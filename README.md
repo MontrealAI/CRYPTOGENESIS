@@ -14,11 +14,36 @@ The engineering begins with explicit assumptions, reproducible experiments, and 
 
 **Anticipate the breakthrough. Out-evolve the threat. Secure the future.**
 
-## Current status
+## GENESIS local testnet
 
-**Research initialization.** This repository establishes the project's direction and first acceptance target. Protocol implementation, experiments, a distributed network, and independent evaluation remain to be completed.
+Four validator processes produce quorum certificates and persist a ledger over loopback. Every transaction, consensus proposal and validator vote uses the active signature policy. GENESIS starts with Ed25519, ML-DSA-44 and SLH-DSA-SHA2-128s. Ownership authorization requires two distinct families. Creation and replacement-key enrollment prove possession of every newly enrolled key.
 
-“Superintelligent cryptographic resilience” names the research ambition, not a demonstrated security guarantee.
+Requirements are Python 3.11+, OpenSSL 3.5+, libsodium, Git and Make.
+
+```sh
+make bootstrap
+make test
+make testnet
+```
+
+Open [the local console](http://127.0.0.1:8080). Create a wallet, request 100 valueless test units, send a transfer to `bob`, inspect its block and prepare and exercise recovery. The console runs an independent set of disposable chains for the survival experiment. It distinguishes live node readings from experiment results. Stop local services with Ctrl+C.
+
+Run the experiments separately and replay their public certificates offline.
+
+```sh
+make catastrophe
+make verify
+make benchmark
+make research
+make integration
+make release
+```
+
+`make catastrophe` writes the three independent sets of public certificates and live observations to `.genesis/survival.json`. `make verify` authenticates their certificates from genesis and recomputes state. Repeat the live run to reproduce negative decisions and follower catch-up. Research uses a bounded offline cycle, and `make integration` demonstrates a Git approval consumer of the portable policy. `make release` requires a clean Git checkout and builds a commit-derived tarball with a SHA-256 checksum. For container qualification, build with `docker build -t cryptogenesis-genesis .` and run `docker run --rm --network none cryptogenesis-genesis make bootstrap test catastrophe verify research integration`.
+
+The working directory `.genesis/` includes local test secrets. Keep it private. Preserve each validator database alongside its keys and never start two processes sharing one validator key or roll its database back. A fresh directory creates a separate network with independent keys. The default topology is fixed-membership and fixed-leader. If the leader or quorum cannot progress safely, the network halts. Prepared recovery requires two surviving recovery credentials. The release currently demonstrates continued operation with two intact families after retirement. A qualified independent replacement and mainnet readiness remain open.
+
+See the [release verdict and operator runbook](docs/RELEASE.md), [protocol and threat assumptions](docs/PROTOCOL.md), and [runtime inventory](docs/DEPENDENCIES.md).
 
 ## Design priorities
 
@@ -40,14 +65,14 @@ The experiment must demonstrate that:
 4. The system retires the compromised family and restores the intended defensive redundancy.
 5. Failure controls expose the configurations in which ownership protection or migration availability no longer holds.
 
-This is an experimental target, not a completed result. Assumptions about key custody, implementations, and consensus must be explicit.
+GENESIS exercises survival and migration, with the redundancy restoration target still open. The protocol specifies the key custody, implementation and consensus assumptions.
 
 ## Initial milestones
 
-- [ ] Specify the threat model, authorization policy, and migration state machine.
-- [ ] Build a minimal executable ledger and isolated compromise simulator.
-- [ ] Publish reproducible results, counterexamples, and limitations.
-- [ ] Extend the experiment to distributed consensus and network-wide upgrades.
+- [x] Specify the threat model, authorization policy, and migration state machine.
+- [x] Build a minimal executable ledger and isolated compromise simulator.
+- [x] Publish reproducible results, counterexamples, and limitations.
+- [x] Extend the experiment to distributed consensus and network-wide upgrades.
 - [ ] Commission independent review before considering deployment with real assets.
 
 **Build now. Verify relentlessly. Evolve continuously.**

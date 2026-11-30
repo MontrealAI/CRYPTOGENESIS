@@ -1,0 +1,46 @@
+name: GENESIS qualification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testnet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Qualify the exact pull request head
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git checkout --detach "$HEAD_SHA" || {
+            git fetch --no-tags origin "$HEAD_SHA"
+            git checkout --detach FETCH_HEAD
+          }
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+      - name: Build testnet environment
+        run: docker build -t cryptogenesis-genesis .
+      - name: Verify exact source in an isolated container
+        run: |
+          mkdir -p .genesis
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$PWD/.genesis:/src/.genesis" cryptogenesis-genesis \
+            make bootstrap test catastrophe verify benchmark research integration
+      - name: Build and validate the archive
+        run: |
+          make release
+          (cd .genesis/release && sha256sum -c -- *.sha256)
+      - name: Stage public files only
+        run: |
+          mkdir qualification
+          cp .genesis/survival.json .genesis/benchmark.json .genesis/research-state.json \
+            .genesis/git-approval.json .genesis/release/*.tar.gz .genesis/release/*.sha256 qualification/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: genesis-qualification
+          path: qualification/
+          if-no-files-found: error

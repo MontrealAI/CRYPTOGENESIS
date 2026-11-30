@@ -1,0 +1,4 @@
+.git
+.genesis
+**/__pycache__
+**/*.pyc
