@@ -1,4 +1,7 @@
 .git
-.genesis
+runs
 **/__pycache__
-**/*.pyc
+**/*.pem
+**/*wallet.json
+**/control.json
+**/*.sqlite3*

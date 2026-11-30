@@ -1,139 +1,153 @@
-"""Strict multi-family signatures using OpenSSL 3.5 or newer."""
+"""Bounded, real signature operations through OpenSSL 3.5 or newer.
+
+No signature algorithm is implemented here. Keys use canonical base64 DER
+SubjectPublicKeyInfo, with strict encoding and libsodium Ed25519 point checks.
+Private keys never occur in subprocess arguments.
+This subprocess adapter is a research implementation, not an HSM integration.
+"""
+
+from __future__ import annotations
 
 import base64
 import binascii
 import ctypes
 import ctypes.util
-import functools
+from dataclasses import dataclass, field
+from functools import lru_cache
+import hmac
 import os
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from types import MappingProxyType
+
+
+class CryptoError(ValueError):
+    """A cryptographic operation cannot safely be completed."""
 
 
 @dataclass(frozen=True)
 class Algorithm:
+    name: str
     openssl_name: str
     family: str
-    public_prefix: bytes
-    public_size: int
-    signature_size: int
+    oid: str
+    public_bytes: int
+    signature_bytes: int
 
 
-# Each fixed SubjectPublicKeyInfo header encodes the registered algorithm OID
-# with absent parameters and a byte-aligned bit string of the prescribed size.
-REGISTRY = {
+ALGORITHMS = MappingProxyType({
     "ed25519": Algorithm(
-        "ED25519", "elliptic-curve", bytes.fromhex("302a300506032b6570032100"), 32, 64
+        "ed25519", "ED25519", "elliptic-curve", "1.3.101.112", 32, 64
     ),
-    "ml-dsa-44": Algorithm(
-        "ML-DSA-44", "module-lattice",
-        bytes.fromhex("30820532300b06096086480165030403110382052100"), 1312, 2420
+    "ml-dsa-65": Algorithm(
+        "ml-dsa-65", "ML-DSA-65", "lattice", "2.16.840.1.101.3.4.3.18",
+        1952, 3309,
     ),
-    "slh-dsa-sha2-128s": Algorithm(
-        "SLH-DSA-SHA2-128s", "stateless-hash",
-        bytes.fromhex("3030300b0609608648016503040314032100"), 32, 7856
+    "slh-dsa-sha2-128f": Algorithm(
+        "slh-dsa-sha2-128f", "SLH-DSA-SHA2-128f", "hash-based",
+        "2.16.840.1.101.3.4.3.21", 32, 17088,
     ),
-}
-ALGORITHMS = tuple(REGISTRY)
-FAMILIES = {name: profile.family for name, profile in REGISTRY.items()}
-_MAX_MESSAGE_BYTES = 2 * 1024 * 1024
-_MAX_PRIVATE_BYTES = 16 * 1024
+})
+DEFAULT_ALGORITHMS = tuple(ALGORITHMS)
+MAX_PUBLIC_KEY_BYTES = 4096
+MAX_PRIVATE_KEY_BYTES = 32768
+MAX_MESSAGE_BYTES = 4 * 1024 * 1024
+OPERATION_TIMEOUT_SECONDS = 20
+SIGNATURE_CONTEXT = "CRYPTOGENESIS-v1"
 _ED25519_POINT = ctypes.c_ubyte * 32
-_ED25519_IDENTITY = bytes.fromhex("01" + "00" * 31)
+_ED25519_IDENTITY = b"\x01" + bytes(31)
 _ED25519_ORDER_MINUS_ONE = bytes.fromhex(
     "ecd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010"
 )
 
 
-class CryptoError(RuntimeError):
-    """OpenSSL execution or local signing failed."""
+@dataclass(frozen=True)
+class KeyPair:
+    algorithm: str
+    private_pem: bytes = field(repr=False)
+    public_key: str = field(repr=False)
 
 
-def _run(*args, data=None):
+def _algorithm(name: str) -> Algorithm:
+    if type(name) is not str or name not in ALGORITHMS:
+        raise CryptoError("Unsupported signature algorithm")
+    return ALGORITHMS[name]
+
+
+def _decode_base64(value: str, maximum: int) -> bytes:
+    if type(value) is not str or not value or len(value) > 4 * ((maximum + 2) // 3):
+        raise CryptoError("Invalid encoded cryptographic material")
     try:
-        return subprocess.run(
-            ["openssl", *args],
-            input=data,
-            stdin=subprocess.DEVNULL if data is None else None,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            check=False,
-            timeout=20,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise CryptoError("OpenSSL 3.5+ signature provider is unavailable") from exc
+        decoded = base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise CryptoError("Invalid encoded cryptographic material") from exc
+    if len(decoded) > maximum or base64.b64encode(decoded).decode("ascii") != value:
+        raise CryptoError("Noncanonical encoded cryptographic material")
+    return decoded
 
 
-def _require(*args, data=None):
-    result = _run(*args, data=data)
-    if result.returncode != 0:
-        raise CryptoError(f"OpenSSL {args[0]} failed")
-    return result.stdout
+def _oid_bytes(oid: str) -> bytes:
+    arcs = [int(value) for value in oid.split(".")]
+    encoded = bytearray()
+    for value in [40 * arcs[0] + arcs[1], *arcs[2:]]:
+        octets = [value & 0x7F]
+        value >>= 7
+        while value:
+            octets.append(0x80 | (value & 0x7F))
+            value >>= 7
+        encoded.extend(reversed(octets))
+    return bytes(encoded)
 
 
-def _encode(data):
-    return base64.b64encode(data).decode("ascii")
+def _tlv(data: bytes, offset: int, tag: int) -> tuple[bytes, int]:
+    """Read one minimal DER TLV; indefinite and nonminimal lengths fail."""
+    if offset + 2 > len(data) or data[offset] != tag:
+        raise CryptoError("Invalid public-key encoding")
+    first = data[offset + 1]
+    offset += 2
+    if first < 128:
+        length = first
+    else:
+        count = first & 0x7F
+        if count == 0 or count > 4 or offset + count > len(data):
+            raise CryptoError("Invalid public-key encoding")
+        if data[offset] == 0:
+            raise CryptoError("Nonminimal public-key encoding")
+        length = int.from_bytes(data[offset:offset + count], "big")
+        offset += count
+        if length < 128:
+            raise CryptoError("Nonminimal public-key encoding")
+    end = offset + length
+    if end > len(data):
+        raise CryptoError("Truncated public-key encoding")
+    return data[offset:end], end
 
 
-def _decode(value, size):
-    if type(value) is not str or len(value) != 4 * ((size + 2) // 3):
-        return None
-    try:
-        raw = base64.b64decode(value, validate=True)
-    except (binascii.Error, ValueError):
-        return None
-    if len(raw) != size or _encode(raw) != value:
-        return None
-    return raw
+def _validate_spki(algorithm: Algorithm, data: bytes) -> None:
+    outer, end = _tlv(data, 0, 0x30)
+    if end != len(data):
+        raise CryptoError("Trailing public-key data")
+    identifier, cursor = _tlv(outer, 0, 0x30)
+    oid, oid_end = _tlv(identifier, 0, 0x06)
+    # These three signature algorithms require absent AlgorithmIdentifier
+    # parameters.  A NULL parameter, second OID, or trailing field is rejected.
+    if oid_end != len(identifier) or oid != _oid_bytes(algorithm.oid):
+        raise CryptoError("Public key does not match its algorithm")
+    bits, bits_end = _tlv(outer, cursor, 0x03)
+    if bits_end != len(outer) or len(bits) != algorithm.public_bytes + 1 or bits[0] != 0:
+        raise CryptoError("Invalid public-key bit string")
+    if algorithm.name == "ed25519" and not _valid_ed25519_point(bits[1:]):
+        raise CryptoError("Invalid Ed25519 public point")
 
 
-def _algorithm_names(algorithms):
-    if isinstance(algorithms, (bytes, str)):
-        return None
-    try:
-        names = tuple(algorithms)
-    except TypeError:
-        return None
-    if not all(type(name) is str and name in REGISTRY for name in names):
-        return None
-    if len(set(names)) != len(names):
-        return None
-    if len({FAMILIES[name] for name in names}) != len(names):
-        return None
-    return names
-
-
-def _bound_payload(payload):
-    return type(payload) is bytes and 0 < len(payload) <= _MAX_MESSAGE_BYTES
-
-
-def _decode_public(name, value):
-    profile = REGISTRY[name]
-    length = len(profile.public_prefix) + profile.public_size
-    raw = _decode(value, length)
-    if raw is None or not raw.startswith(profile.public_prefix):
-        return None
-    return raw
-
-
-@functools.lru_cache(maxsize=256)
-def _public_check(raw):
-    ed25519_prefix = REGISTRY["ed25519"].public_prefix
-    if raw.startswith(ed25519_prefix) and not _valid_ed25519(raw[len(ed25519_prefix):]):
-        return False
-    return _run(
-        "pkey", "-provider", "default", "-pubin", "-inform", "DER",
-        "-pubcheck", "-noout", data=raw,
-    ).returncode == 0
-
-
-@functools.cache
-def _sodium():
-    library = os.getenv("CRYPTOGENESIS_LIBSODIUM") or ctypes.util.find_library("sodium")
+@lru_cache(maxsize=1)
+def _sodium() -> ctypes.CDLL:
+    library = os.environ.get("CRYPTOGENESIS_LIBSODIUM") or ctypes.util.find_library("sodium")
     if not library:
-        raise CryptoError("libsodium is required to validate Ed25519 public keys")
+        raise CryptoError("libsodium is required for Ed25519 public-key validation")
     try:
         sodium = ctypes.CDLL(library)
         sodium.sodium_init.argtypes = []
@@ -153,13 +167,14 @@ def _sodium():
         raise CryptoError("libsodium with Ed25519 point validation is required") from exc
 
 
-def _valid_ed25519(raw):
+def _valid_ed25519_point(raw: bytes) -> bool:
     sodium = _sodium()
     public = _ED25519_POINT.from_buffer_copy(raw)
     if sodium.crypto_core_ed25519_is_valid_point(public) != 1:
         return False
-    # libsodium <= 1.0.20 can accept some mixed-order points in the check
-    # above. Its documented subgroup check uses [L-1]P + P = identity.
+    # libsodium <= 1.0.20 may accept mixed-order points in the check above.
+    # Its compatibility check tests [L-1]P + P = identity:
+    # https://doc.libsodium.org/advanced/point-arithmetic
     scalar = _ED25519_POINT.from_buffer_copy(_ED25519_ORDER_MINUS_ONE)
     multiple, summed = _ED25519_POINT(), _ED25519_POINT()
     if sodium.crypto_scalarmult_ed25519_noclamp(multiple, scalar, public) != 0:
@@ -169,115 +184,210 @@ def _valid_ed25519(raw):
     return bytes(summed) == _ED25519_IDENTITY
 
 
-def validate_public_keys(public_keys, required=ALGORITHMS):
-    """Check all supplied keys and require every specified algorithm."""
-    names = _algorithm_names(required)
-    if type(public_keys) is not dict or not public_keys or names is None:
-        return False
-    if not set(names).issubset(public_keys) or _algorithm_names(public_keys) is None:
-        return False
-    for name, value in public_keys.items():
-        raw = _decode_public(name, value)
-        if raw is None or not _public_check(raw):
-            return False
-    return True
+def _write_private(path: Path, content: bytes) -> None:
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "wb") as stream:
+        stream.write(content)
 
 
-def generate(algorithms=ALGORITHMS):
-    """Generate independent PKCS#8 private PEM keys and canonical public DER."""
-    names = _algorithm_names(algorithms)
-    if not names:
-        raise ValueError("at least one unique registered algorithm is required")
-    public_keys, private_keys = {}, {}
-    for name in names:
-        profile = REGISTRY[name]
-        pem = _require("genpkey", "-provider", "default", "-algorithm", profile.openssl_name)
-        der = _require("pkey", "-provider", "default", "-pubout", "-outform", "DER", data=pem)
-        public = _encode(der)
-        if _decode_public(name, public) is None or not _public_check(der):
-            raise CryptoError(f"OpenSSL emitted an unexpected public key for {name}")
-        public_keys[name] = public
-        private_keys[name] = pem.decode("ascii")
-    return public_keys, private_keys
+def _message(message: bytes) -> None:
+    # pkeyutl does not support an empty input file. Protocol transcripts always
+    # contain a domain tag; reject empty input explicitly rather than silently
+    # changing the message or returning an implementation-dependent error.
+    if type(message) is not bytes or not (1 <= len(message) <= MAX_MESSAGE_BYTES):
+        raise CryptoError("Message must be nonempty bytes within the protocol size limit")
 
 
-def _write_private(path, key):
-    if type(key) is not str or not 0 < len(key) <= _MAX_PRIVATE_BYTES:
-        raise ValueError("invalid private key encoding")
-    try:
-        pem = key.encode("ascii")
-    except UnicodeEncodeError as exc:
-        raise ValueError("invalid private key encoding") from exc
-    if not pem.startswith(b"-----BEGIN PRIVATE KEY-----\n"):
-        raise ValueError("an unencrypted PKCS#8 PEM key is required")
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "wb") as stream:
-        stream.write(pem)
-    return pem
+class OpenSSLCrypto:
+    """Allowlisted signature backend with finite process and input bounds.
 
+    Verification failures, malformed material, and unavailable verification
+    operations return False.  Key generation and signing failures raise
+    CryptoError. Messages must be nonempty, domain-separated transcripts.
+    Private-key PEM bytes are unencrypted in caller memory and
+    briefly in a mode-0600 file inside a private temporary directory; memory
+    zeroization and hardware-backed custody are not provided.
+    """
 
-def sign(private_keys, payload_bytes, algorithms=ALGORITHMS[:2]):
-    """Sign exact domain-separated bytes with the selected algorithms."""
-    names = _algorithm_names(algorithms)
-    if not _bound_payload(payload_bytes) or not names or type(private_keys) is not dict:
-        raise ValueError("invalid signing request")
-    if not set(names).issubset(private_keys):
-        raise ValueError("a selected private key is unavailable")
-    signatures = {}
-    with tempfile.TemporaryDirectory(prefix="cg-sign-") as directory:
-        message_path = Path(directory, "message")
-        message_path.write_bytes(payload_bytes)
-        for name in names:
-            key_path = Path(directory, name)
-            pem = _write_private(key_path, private_keys[name])
-            der = _require("pkey", "-provider", "default", "-pubout", "-outform", "DER", data=pem)
-            if _decode_public(name, _encode(der)) is None:
-                raise ValueError("private key does not match its algorithm")
-            sig = _require(
-                "pkeyutl", "-provider", "default", "-sign", "-rawin",
-                "-inkey", str(key_path), "-in", str(message_path),
+    def __init__(self, binary: str | None = None):
+        if binary is not None and (type(binary) is not str or not binary):
+            raise CryptoError("Invalid OpenSSL executable")
+        resolved = shutil.which(binary or "openssl")
+        if not resolved:
+            raise CryptoError("OpenSSL 3.5 or newer is required")
+        self.binary = str(Path(resolved).resolve())
+        # Ignore external OpenSSL configuration/provider overrides.  The
+        # selected executable and its installed default provider are trusted.
+        self._environment = dict(os.environ)
+        for name in ("OPENSSL_CONF_INCLUDE", "OPENSSL_ENGINES", "OPENSSL_MODULES"):
+            self._environment.pop(name, None)
+        self._environment.update({"OPENSSL_CONF": os.devnull, "LC_ALL": "C", "LANG": "C"})
+        result = self._run(["version"])
+        self.version = result.stdout.decode("ascii", errors="replace").strip()
+        match = re.match(r"OpenSSL (\d+)\.(\d+)\.(\d+)(?:\D|$)", self.version)
+        if not match or tuple(map(int, match.groups())) < (3, 5, 0):
+            raise CryptoError("OpenSSL 3.5 or newer is required")
+        available = self._run(["list", "-signature-algorithms", "-provider", "default"])
+        names = available.stdout.decode("ascii", errors="replace").upper()
+        if any(item.openssl_name.upper() not in names for item in ALGORITHMS.values()):
+            raise CryptoError("Required signature algorithms are unavailable in OpenSSL")
+        _sodium()
+
+    def _run(self, arguments: list[str], *, reject_failure: bool = True) -> subprocess.CompletedProcess:
+        try:
+            result = subprocess.run(
+                [self.binary, *arguments], stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+                timeout=OPERATION_TIMEOUT_SECONDS, env=self._environment,
             )
-            if len(sig) != REGISTRY[name].signature_size:
-                raise CryptoError(f"OpenSSL emitted an unexpected signature size for {name}")
-            signatures[name] = _encode(sig)
-    return signatures
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise CryptoError("OpenSSL operation unavailable or timed out") from exc
+        if reject_failure and result.returncode != 0:
+            # Never propagate stderr: it can include paths, input values, or
+            # key diagnostics.  No PEM, passphrase, or message goes in argv.
+            raise CryptoError("OpenSSL operation failed")
+        return result
 
+    @staticmethod
+    def _provider_options() -> list[str]:
+        return ["-provider", "default", "-propquery", "provider=default"]
 
-def verify(public_keys, payload_bytes, signatures, allowed=ALGORITHMS, threshold=2):
-    """Require the threshold and reject any malformed, invalid, or retired signature."""
-    allowed_names = _algorithm_names(allowed)
-    if not _bound_payload(payload_bytes) or not allowed_names:
-        return False
-    if type(threshold) is not int or not 1 <= threshold <= len(allowed_names):
-        return False
-    if type(public_keys) is not dict or type(signatures) is not dict:
-        return False
-    if not threshold <= len(signatures) <= len(allowed_names):
-        return False
-    names = _algorithm_names(signatures)
-    if not names or not set(names).issubset(allowed_names):
-        return False
-    key_signatures = []
-    for name in names:
-        key = _decode_public(name, public_keys.get(name))
-        signature = _decode(signatures[name], REGISTRY[name].signature_size)
-        if key is None or signature is None or not _public_check(key):
-            return False
-        key_signatures.append((key, signature))
+    @staticmethod
+    def _context_options(algorithm: Algorithm) -> list[str]:
+        if algorithm.name == "ed25519":
+            return []
+        return ["-pkeyopt", f"context-string:{SIGNATURE_CONTEXT}"]
 
-    with tempfile.TemporaryDirectory(prefix="cg-verify-") as directory:
-        message_path = Path(directory, "message")
-        key_path = Path(directory, "public")
-        signature_path = Path(directory, "signature")
-        message_path.write_bytes(payload_bytes)
-        for key, signature in key_signatures:
-            key_path.write_bytes(key)
-            signature_path.write_bytes(signature)
-            result = _run(
-                "pkeyutl", "-provider", "default", "-verify", "-rawin", "-pubin",
-                "-keyform", "DER", "-inkey", str(key_path),
-                "-in", str(message_path), "-sigfile", str(signature_path),
-            )
-            if result.returncode != 0:
+    @lru_cache(maxsize=256)
+    def _validated_public_bytes(self, name: str, public_key: str) -> bytes:
+        # Cache successful validation only. In particular, a transient process
+        # timeout must not make a valid owner's key permanently unavailable.
+        algorithm = _algorithm(name)
+        raw = _decode_base64(public_key, MAX_PUBLIC_KEY_BYTES)
+        _validate_spki(algorithm, raw)
+        with tempfile.TemporaryDirectory(prefix="cryptogenesis-public-") as directory:
+            path = Path(directory) / "public.der"
+            path.write_bytes(raw)
+            self._run([
+                "pkey", "-pubin", "-inform", "DER", "-in", str(path),
+                "-pubcheck", "-noout", *self._provider_options(),
+            ])
+        return raw
+
+    def _public_bytes(self, name: str, public_key: str) -> bytes | None:
+        # Guard before the cache so unhashable values and oversized strings
+        # cannot produce cache errors or retain arbitrary amounts of memory.
+        if type(name) is not str or name not in ALGORITHMS or type(public_key) is not str:
+            return None
+        if len(public_key) > 4 * ((MAX_PUBLIC_KEY_BYTES + 2) // 3):
+            return None
+        try:
+            return self._validated_public_bytes(name, public_key)
+        except (CryptoError, OSError):
+            return None
+
+    def validate_public_key(self, algorithm: str, public_key: str) -> bool:
+        return self._public_bytes(algorithm, public_key) is not None
+
+    def generate(self, algorithm: str) -> KeyPair:
+        selected = _algorithm(algorithm)
+        try:
+            with tempfile.TemporaryDirectory(prefix="cryptogenesis-keygen-") as directory:
+                private = Path(directory) / "private.pem"
+                _write_private(private, b"")
+                self._run([
+                    "genpkey", "-algorithm", selected.openssl_name, "-out", str(private),
+                    *self._provider_options(),
+                ])
+                if private.stat().st_size > MAX_PRIVATE_KEY_BYTES:
+                    raise CryptoError("Unexpected private-key size")
+                pem = private.read_bytes()
+                result = self._run([
+                    "pkey", "-in", str(private), "-passin", "pass:", "-pubout",
+                    "-outform", "DER", *self._provider_options(),
+                ])
+                public = base64.b64encode(result.stdout).decode("ascii")
+                if not self.validate_public_key(algorithm, public):
+                    raise CryptoError("Generated public key failed validation")
+                return KeyPair(algorithm, pem, public)
+        except OSError as exc:
+            raise CryptoError("Cannot create temporary cryptographic material") from exc
+
+    def sign(self, key: KeyPair, message: bytes) -> str:
+        _message(message)
+        if not isinstance(key, KeyPair):
+            raise CryptoError("Signing requires a KeyPair")
+        selected = _algorithm(key.algorithm)
+        public = self._public_bytes(key.algorithm, key.public_key)
+        if public is None:
+            raise CryptoError("Invalid signing public key")
+        if type(key.private_pem) is not bytes or not (1 <= len(key.private_pem) <= MAX_PRIVATE_KEY_BYTES):
+            raise CryptoError("Invalid private-key material")
+        try:
+            with tempfile.TemporaryDirectory(prefix="cryptogenesis-sign-") as directory:
+                private = Path(directory) / "private.pem"
+                payload = Path(directory) / "message.bin"
+                signature = Path(directory) / "signature.bin"
+                _write_private(private, key.private_pem)
+                payload.write_bytes(message)
+                actual = self._run([
+                    "pkey", "-in", str(private), "-passin", "pass:", "-pubout",
+                    "-outform", "DER", *self._provider_options(),
+                ]).stdout
+                if not hmac.compare_digest(actual, public):
+                    raise CryptoError("Private key does not match its public key")
+                self._run([
+                    "pkeyutl", "-sign", "-rawin", "-inkey", str(private),
+                    "-passin", "pass:", "-in", str(payload), "-out", str(signature),
+                    *self._context_options(selected), *self._provider_options(),
+                ])
+                if signature.stat().st_size != selected.signature_bytes:
+                    raise CryptoError("Unexpected signature size")
+                return base64.b64encode(signature.read_bytes()).decode("ascii")
+        except OSError as exc:
+            raise CryptoError("Cannot create temporary cryptographic material") from exc
+
+    def verify(self, algorithm: str, public_key: str, signature: str, message: bytes) -> bool:
+        try:
+            _message(message)
+            selected = _algorithm(algorithm)
+            public = self._public_bytes(algorithm, public_key)
+            if public is None:
                 return False
-    return True
+            signed = _decode_base64(signature, selected.signature_bytes)
+            if len(signed) != selected.signature_bytes:
+                return False
+            with tempfile.TemporaryDirectory(prefix="cryptogenesis-verify-") as directory:
+                path = Path(directory)
+                (path / "public.der").write_bytes(public)
+                (path / "message.bin").write_bytes(message)
+                (path / "signature.bin").write_bytes(signed)
+                result = self._run([
+                    "pkeyutl", "-verify", "-rawin", "-pubin", "-keyform", "DER",
+                    "-inkey", str(path / "public.der"), "-in", str(path / "message.bin"),
+                    "-sigfile", str(path / "signature.bin"),
+                    *self._context_options(selected), *self._provider_options(),
+                ], reject_failure=False)
+            return result.returncode == 0
+        except (CryptoError, OSError):
+            return False
+
+    def doctor(self) -> dict:
+        """Run ephemeral key generation, signing, and verification for each suite."""
+        results = []
+        for name, algorithm in ALGORITHMS.items():
+            try:
+                pair = self.generate(name)
+                message = b"CRYPTOGENESIS/v1/backend-self-test"
+                signature = self.sign(pair, message)
+                valid = self.verify(name, pair.public_key, signature, message)
+                altered_rejected = not self.verify(name, pair.public_key, signature, message + b"!")
+                results.append({
+                    "algorithm": name, "family": algorithm.family,
+                    "public_key_bytes": len(base64.b64decode(pair.public_key)),
+                    "signature_bytes": algorithm.signature_bytes,
+                    "ok": valid and altered_rejected,
+                })
+            except CryptoError:
+                results.append({"algorithm": name, "family": algorithm.family, "ok": False})
+        return {"ok": all(item["ok"] for item in results), "openssl": self.version, "algorithms": results}

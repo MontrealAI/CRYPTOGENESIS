@@ -1,31 +1,34 @@
 PYTHON ?= python3
+TESTNET_DIR ?= runs/operator
+RUN_DIR ?= runs/catastrophe
+PORT ?= 8788
 
 .PHONY: bootstrap test testnet catastrophe verify benchmark research integration release
 
 bootstrap:
-	$(PYTHON) -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ required"'
-	$(PYTHON) -c 'from cryptogenesis import crypto; public, private = crypto.generate(); assert crypto.verify(public, b"GENESIS bootstrap", crypto.sign(private, b"GENESIS bootstrap", crypto.ALGORITHMS))'
+	$(PYTHON) -m cryptogenesis doctor
 
 test:
-	$(PYTHON) -m unittest discover -s tests -v
+	$(PYTHON) -m unittest discover -v
 
 testnet:
-	$(PYTHON) -m cryptogenesis.testnet
+	test -f "$(TESTNET_DIR)/genesis.json" || $(PYTHON) -m cryptogenesis init --directory "$(TESTNET_DIR)"
+	$(PYTHON) -m cryptogenesis.operator --directory "$(TESTNET_DIR)" --start-network --faucet-account alice --port "$(PORT)"
 
 catastrophe:
-	$(PYTHON) -m cryptogenesis.survival
+	$(PYTHON) -m cryptogenesis.catastrophe --directory "$(RUN_DIR)"
 
 verify:
-	$(PYTHON) -m cryptogenesis.verify
+	$(PYTHON) -m cryptogenesis.catastrophe --directory "$(RUN_DIR)" --verify-only
 
 benchmark:
-	$(PYTHON) -m scripts.benchmark --chain --output .genesis/benchmark.json
+	$(PYTHON) -m cryptogenesis.benchmark
 
 research:
-	$(PYTHON) -m cryptogenesis.research --state .genesis/research-state.json
+	$(PYTHON) -m cryptogenesis.archive_research "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" --checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --output runs/research
 
 integration:
-	$(PYTHON) -m cryptogenesis.git_approval --output .genesis/git-approval.json
+	$(PYTHON) -m cryptogenesis.git_approval
 
 release:
-	$(PYTHON) -m scripts.release
+	$(PYTHON) -m cryptogenesis.release

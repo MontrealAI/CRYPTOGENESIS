@@ -1,0 +1,42 @@
+{
+  "schema": "cryptogenesis.research.proposal.v1",
+  "title": "REPLACE: concise name of the actual experiment",
+  "hypothesis": "REPLACE: explain the proposed mechanism, expected benefit, and assumptions before measuring it.",
+  "baseline_rationale": "REPLACE: identify the strongest practical complete baseline and justify the comparison.",
+  "baseline": {
+    "artifact_sha256": "REPLACE_WITH_BASELINE_MANIFEST_SHA256",
+    "security_policy_sha256": "REPLACE_WITH_UNCHANGED_SECURITY_POLICY_SHA256"
+  },
+  "candidate": {
+    "artifact_sha256": "REPLACE_WITH_CANDIDATE_MANIFEST_SHA256",
+    "security_policy_sha256": "REPLACE_WITH_UNCHANGED_SECURITY_POLICY_SHA256"
+  },
+  "workload_sha256": "REPLACE_WITH_WORKLOAD_MANIFEST_SHA256",
+  "acceptance": {
+    "objective": {
+      "metric": "latency_us",
+      "direction": "lower",
+      "min_improvement_bps": 500
+    },
+    "guardrails": [
+      {
+        "metric": "signature_bytes",
+        "direction": "lower",
+        "max_regression_bps": 0
+      },
+      {
+        "metric": "cost_microunits",
+        "direction": "lower",
+        "max_regression_bps": 0
+      }
+    ],
+    "required_security_cases": [
+      "forgery_rejected",
+      "replay_rejected",
+      "cross_chain_rejected",
+      "policy_downgrade_rejected",
+      "migration_preserved",
+      "quorum_enforced"
+    ]
+  }
+}

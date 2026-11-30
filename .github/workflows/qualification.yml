@@ -1,0 +1,76 @@
+name: GENESIS qualification
+on:
+  push:
+    branches: [main, feat/genesis-reference]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: genesis-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    container: python:3.14-slim-trixie
+    timeout-minutes: 20
+    steps:
+      - name: Install system cryptography and Git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openssl libsodium23 git make
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Record exact qualification commit
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p qualification-output
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git rev-parse HEAD > qualification-output/commit.txt
+      - name: Exercise real signature algorithms
+        run: |
+          mkdir -p qualification-output
+          python -m cryptogenesis doctor > qualification-output/doctor.json
+          cat qualification-output/doctor.json
+      - name: Run adversarial and recovery tests
+        run: |
+          if python -m unittest discover -v > qualification-output/unit-tests.log 2>&1; then
+            cat qualification-output/unit-tests.log
+          else
+            cat qualification-output/unit-tests.log
+            exit 1
+          fi
+      - name: Exhaustive bounded model check
+        run: python -m cryptogenesis modelcheck > qualification-output/modelcheck.json
+      - name: Test each retirement on a separate four-validator network
+        run: |
+          make catastrophe RUN_DIR=runs/ci
+          make verify RUN_DIR=runs/ci > qualification-output/retirement-replay.log
+      - name: Measure signatures and exercise the Git reference
+        run: |
+          python -m cryptogenesis.benchmark --samples 5 > qualification-output/benchmark.json
+          python -m cryptogenesis.git_approval --output qualification-output/git-approval.json
+      - name: Run one evidence-backed research cycle
+        run: make research RUN_DIR=runs/ci
+      - name: Package the exact source commit
+        run: |
+          make release
+          (cd dist && sha256sum -c -- *.sha256)
+      - name: Preserve public evidence only
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: genesis-public-evidence
+          path: |
+            runs/ci/*/public/
+            runs/ci/public-summary.json
+            runs/research/*.json
+            runs/research/*.jsonl
+            runs/research/logs/
+            qualification-output/
+            dist/
+          if-no-files-found: ignore

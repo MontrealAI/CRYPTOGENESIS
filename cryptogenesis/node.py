@@ -1,514 +1,398 @@
-"""Loopback HTTP node for the fixed-leader GENESIS testnet."""
+"""Durable validator voting and a loopback-only research transport.
 
-import argparse
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+One durable vote per height provides safety; it is deliberately NOT a full BFT
+protocol. Conflicting proposals can halt progress because there is no view change.
+"""
+
+from __future__ import annotations
+
+import fcntl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import logging
 import os
 from pathlib import Path
-import re
+import secrets
 import sqlite3
+import stat
 import threading
-from urllib import request
+from urllib.parse import urlsplit
 
-from . import codec, crypto
-from .consensus import ConsensusError, Protocol, PROPOSAL, VOTE
+from .codec import canonical, loads
+from .crypto import ALGORITHMS, OpenSSLCrypto
+from .ledger import Ledger, block_id, block_message
+from .wallet import load_wallet, read_json, sign_message, write_json
 
-MAX_REQUEST = 256 * 1024
-SYNC_BATCH = 8
-MAX_RESPONSE = MAX_REQUEST * (SYNC_BATCH + 1)
-PEER_TIMEOUT = 2
-REQUEST_TIMEOUT = 10
-LOGGER = logging.getLogger(__name__)
+MAX_REQUEST = 4 * 1024 * 1024
 
 
-class RequestFailure(ValueError):
-    """An HTTP request could not complete."""
-
-    def __init__(self, status, message):
-        super().__init__(message)
-        self.status = status
+class NodeError(ValueError):
+    pass
 
 
-class NoRedirects(request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
+def replay_export(data: dict, crypto=None) -> Ledger:
+    if type(data) is not dict or set(data) != {"format", "genesis", "blocks"} or data["format"] != "cryptogenesis.ledger.v1":
+        raise NodeError("invalid ledger export schema")
+    if type(data["blocks"]) is not list or len(data["blocks"]) > 10000:
+        raise NodeError("invalid exported block count")
+    ledger = Ledger(data["genesis"], crypto=crypto)
+    for block in data["blocks"]:
+        ledger.commit(block)
+    return ledger
 
 
-def exchange(url, route, payload=None):
-    opener = request.build_opener(request.ProxyHandler({}), NoRedirects())
-    body = None if payload is None else codec.canonical(payload)
-    req = request.Request(url + route, data=body, headers={"Content-Type": "application/json"})
-    with opener.open(req, timeout=PEER_TIMEOUT) as response:
-        raw = response.read(MAX_RESPONSE + 1)
-    if len(raw) > MAX_RESPONSE:
-        raise ValueError("peer response exceeds size limit")
-    return codec.loads(raw)
+class Store:
+    """Append-only certified blocks and signer locks, with fsync-backed transactions."""
 
+    def __init__(self, directory: Path, genesis: dict, *, validator: str | None = None,
+                 keys=None, crypto=None):
+        self.directory = Path(directory)
+        if self.directory.is_symlink():
+            raise NodeError("node directory must not be a symbolic link")
+        self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        directory_info = self.directory.stat()
+        if not stat.S_ISDIR(directory_info.st_mode) or directory_info.st_mode & 0o077:
+            raise NodeError("node directory must be private with mode 0700")
+        self.crypto = crypto if crypto is not None else OpenSSLCrypto()
+        # Validate the trust anchor before writing metadata or accepting paths
+        # derived from its identity fields.
+        self.ledger = Ledger(genesis, crypto=self.crypto)
+        self.validator, self.keys = validator, keys
+        self.mutex = threading.RLock()
+        self._lock = None
+        self.db = None
+        lock_path = self.directory / "process.lock"
+        db_path = self.directory / "ledger.sqlite3"
+        if lock_path.is_symlink() or db_path.is_symlink():
+            raise NodeError("node storage must not use symbolic links")
+        try:
+            descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            self._lock = os.fdopen(descriptor, "a+b")
+            if not stat.S_ISREG(os.fstat(self._lock.fileno()).st_mode):
+                raise NodeError("process lock must be a regular file")
+            fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if not db_path.exists():
+                descriptor = os.open(db_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+                os.close(descriptor)
+            self.db = sqlite3.connect(db_path, timeout=10, isolation_level=None, check_same_thread=False)
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.db.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            self.db.execute("CREATE TABLE IF NOT EXISTS blocks (height INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL, data TEXT NOT NULL)")
+            self.db.execute("CREATE TABLE IF NOT EXISTS votes (height INTEGER PRIMARY KEY, id TEXT NOT NULL, data TEXT NOT NULL)")
+            original = self.db.execute("SELECT value FROM metadata WHERE key='genesis'").fetchone()
+            if original is None:
+                self.db.execute("INSERT INTO metadata VALUES ('genesis', ?)", (canonical(genesis).decode(),))
+            elif original[0] != canonical(genesis).decode():
+                raise NodeError("genesis does not match the pinned node database")
+            signer = self.db.execute("SELECT value FROM metadata WHERE key='validator'").fetchone()
+            if validator is not None:
+                if validator not in self.ledger.state["validators"]:
+                    raise NodeError("unknown validator")
+                if signer is not None and signer[0] != validator:
+                    raise NodeError("validator identity does not match the pinned node database")
+                if signer is None:
+                    if self.db.execute("SELECT 1 FROM votes LIMIT 1").fetchone():
+                        raise NodeError("unidentified persisted vote locks require offline review")
+                    self.db.execute("INSERT INTO metadata VALUES ('validator', ?)", (validator,))
+                    signer = (validator,)
+            self._pinned_validator = signer[0] if signer is not None else None
+            votes = {}
+            for height, identifier, data in self.db.execute("SELECT height, id, data FROM votes ORDER BY height"):
+                if type(height) is not int or height < 1 or self._pinned_validator is None:
+                    raise NodeError("invalid persisted vote lock")
+                votes[height] = (identifier, data)
+            for height, identifier, data in self.db.execute("SELECT height, id, data FROM blocks ORDER BY height"):
+                if type(height) is not int or height != self.ledger.height + 1:
+                    raise NodeError("stored block sequence is invalid")
+                # A lock may concern a different valid proposal from the one
+                # eventually certified. Verify it under the PRE-height policy,
+                # before any validator-key rotation or family retirement.
+                if height in votes:
+                    self._read_vote_lock(self.ledger, height, *votes.pop(height))
+                block = loads(data)
+                self.ledger.commit(block)
+                if self.ledger.height != height or self.ledger.tip != identifier:
+                    raise NodeError("stored block index or commitment was altered")
+            for height, (identifier, data) in votes.items():
+                if height != self.ledger.height + 1:
+                    raise NodeError("persisted vote lock does not extend the stored chain")
+                self._read_vote_lock(self.ledger, height, identifier, data)
+            if keys is not None:
+                self._check_signing_keys()
+        except Exception:
+            self.close()
+            raise
 
-class Node:
-    def __init__(self, genesis, peers, identifier, keys, database, avoid=()):
-        self.protocol = Protocol(genesis)
-        if identifier not in self.protocol.validators:
-            raise ValueError("local ID is absent from genesis")
-        if not isinstance(peers, dict) or set(peers) != set(self.protocol.validators):
-            raise ValueError("configure one loopback endpoint per genesis validator")
-
-        ports = set()
-        for address in peers.values():
-            if not isinstance(address, str):
-                raise ValueError("peer endpoint must be http://127.0.0.1:PORT")
-            match = re.fullmatch(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})", address)
-            if not match or int(match[1]) > 65535:
-                raise ValueError("peer endpoint must be http://127.0.0.1:PORT")
-            port = int(match[1])
-            if port in ports:
-                raise ValueError("validator endpoints must be distinct")
-            ports.add(port)
-
-        if not isinstance(keys, dict):
-            raise ValueError("validator keys must be an algorithm-to-PEM object")
-
-        self.port = int(peers[identifier].rsplit(":", 1)[1])
-        self.identifier = identifier
-        self.keys = keys
-        self.avoid = frozenset(avoid)
-        self.peers = {name: address for name, address in peers.items() if name != identifier}
-        self.access = threading.RLock()
-        self.submission = threading.Lock()
-        self.db = sqlite3.connect(database, check_same_thread=False, isolation_level=None)
-        self.db.execute("PRAGMA journal_mode=WAL")
-        self.db.execute("PRAGMA synchronous=FULL")
-        self.db.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS blocks (
-                height INTEGER PRIMARY KEY,
-                head TEXT NOT NULL UNIQUE,
-                state BLOB NOT NULL,
-                certificate BLOB,
-                transaction_id TEXT UNIQUE
-            );
-            CREATE TABLE IF NOT EXISTS locks (
-                height INTEGER PRIMARY KEY,
-                head TEXT NOT NULL,
-                block BLOB NOT NULL
-            );
-            """
-        )
-        identity = {"genesis": self.protocol.chain, "validator": identifier}
-        with self.write_transaction():
-            existing = dict(self.db.execute("SELECT key, value FROM metadata"))
-            if not existing:
-                self.db.executemany("INSERT INTO metadata VALUES (?, ?)", identity.items())
-                self.db.execute(
-                    "INSERT INTO blocks VALUES (0, ?, ?, NULL, NULL)",
-                    (self.protocol.chain, codec.canonical(self.protocol.initial)),
-                )
-            elif existing != identity:
-                raise ValueError("database genesis or validator identity does not match configuration")
-            else:
-                self.verify_storage()
-
-    def verify_storage(self):
-        """Replay local certificates from pinned genesis before serving or signing."""
-        head = self.protocol.chain
-        state = self.protocol.initial
-        initial_row = self.db.execute(
-            "SELECT head, state, certificate, transaction_id FROM blocks WHERE height = 0"
-        ).fetchone()
-        if initial_row != (head, codec.canonical(state), None, None):
-            raise ConsensusError("stored genesis does not match pinned genesis")
-
-        height = 0
-        rows = self.db.execute(
-            "SELECT height, head, state, certificate, transaction_id "
-            "FROM blocks WHERE height > 0 ORDER BY height"
-        )
-        for stored_height, stored_head, stored_state, raw_certificate, transaction_id in rows:
-            height += 1
-            certificate = codec.loads(raw_certificate)
-            state = self.protocol.validate_certificate(height, head, state, certificate)
-            block = certificate["block"]
-            head = codec.digest(block)
-            expected = (height, head, codec.canonical(state), codec.digest(block["transaction"]))
-            if (stored_height, stored_head, stored_state, transaction_id) != expected:
-                raise ConsensusError("stored ledger row differs from authenticated replay")
-
-        future_locks = self.db.execute(
-            "SELECT height, head, block FROM locks WHERE height > ?", (height,)
-        ).fetchall()
-        for locked_height, locked_head, raw_block in future_locks:
-            block = codec.loads(raw_block)
-            self.protocol.check_block(height + 1, head, state, block)
-            if locked_height != height + 1 or locked_head != codec.digest(block):
-                raise ConsensusError("stored pending vote lock is inconsistent")
-
-    @contextmanager
-    def write_transaction(self):
-        with self.access:
-            self.db.execute("BEGIN IMMEDIATE")
-            try:
-                yield
-                self.db.execute("COMMIT")
-            except BaseException:
-                self.db.execute("ROLLBACK")
-                raise
-
-    @staticmethod
-    def public_record(row):
-        height, head, state = row
-        return {"height": height, "head": head, "state": codec.loads(state)}
+    def close(self):
+        if self.db is not None:
+            self.db.close()
+            self.db = None
+        if self._lock is not None:
+            self._lock.close()
+            self._lock = None
 
     def status(self):
-        with self.access:
-            row = self.db.execute(
-                "SELECT height, head, state FROM blocks ORDER BY height DESC LIMIT 1"
-            ).fetchone()
-        return self.public_record(row) | {
-            "id": self.identifier,
-            "leader": self.protocol.leader,
-            "quorum": self.protocol.quorum,
-        }
+        with self.mutex:
+            return {"version": "0.1.0", "chain_id": self.ledger.chain_id,
+                    "height": self.ledger.height, "tip": self.ledger.tip,
+                    "validator": self.validator, "state": self.ledger.state,
+                    "mode": "experimental-coordinated-quorum"}
 
-    def block_batch(self, after):
-        with self.access:
-            rows = self.db.execute(
-                "SELECT certificate FROM blocks WHERE height > ? ORDER BY height LIMIT ?",
-                (after, SYNC_BATCH),
-            ).fetchall()
-        return [codec.loads(row[0]) for row in rows]
+    def export(self):
+        with self.mutex:
+            return {"format": "cryptogenesis.ledger.v1", "genesis": self.ledger.genesis,
+                    "blocks": [loads(row[0]) for row in self.db.execute("SELECT data FROM blocks ORDER BY height")]}
 
-    def pending_block(self, height):
-        with self.access:
-            row = self.db.execute("SELECT block FROM locks WHERE height = ?", (height,)).fetchone()
-        return None if row is None else codec.loads(row[0])
-
-    def lock_block(self, block):
-        head = codec.digest(block)
-        height = block["height"]
-        with self.write_transaction():
-            current = self.status()
-            if (height, block["parent"]) != (current["height"] + 1, current["head"]):
-                raise RequestFailure(409, "proposal parent is no longer current")
-
-            lock = self.db.execute("SELECT head FROM locks WHERE height = ?", (height,)).fetchone()
-            if lock is not None and lock[0] != head:
-                raise RequestFailure(409, "validator already locked a different block at this height")
-            if lock is None:
-                self.db.execute(
-                    "INSERT INTO locks VALUES (?, ?, ?)",
-                    (height, head, codec.canonical(block)),
-                )
-
-    def sign(self, domain, block, state, next_state):
-        families = [
-            family
-            for family in self.protocol.signing_families(state, next_state)
-            if family in self.keys and family not in self.avoid
-        ]
-        if len(families) < 2:
-            raise RequestFailure(503, "two usable validator key families are required")
-
-        # The durable lock must be committed before a signature leaves the signer.
-        self.lock_block(block)
-        signatures = crypto.sign(
-            self.keys,
-            self.protocol.signing_message(domain, self.identifier, block),
-            families[:2],
-        )
-        self.protocol.check_signature(
-            domain, self.identifier, state, next_state, block, signatures
-        )
-        return signatures
-
-    def vote(self, proposal):
-        status = self.status()
-        state = status["state"]
-        next_state = self.protocol.check_proposal(
-            status["height"] + 1, status["head"], state, proposal
-        )
-        return self.sign(VOTE, proposal["block"], state, next_state)
-
-    def commit(self, certificate):
-        if not isinstance(certificate, dict) or not isinstance(certificate.get("block"), dict):
-            raise ConsensusError("invalid finality certificate envelope")
-        block = certificate["block"]
-        height = block.get("height")
-        if type(height) is not int or not 1 <= height <= codec.MAX_SAFE_INTEGER:
-            raise ConsensusError("invalid certificate height")
-
-        head = codec.digest(block)
-        with self.write_transaction():
-            status = self.status()
-            if height <= status["height"]:
-                row = self.db.execute(
-                    "SELECT height, head, state FROM blocks WHERE height = ?", (height,)
-                ).fetchone()
-                if row[1] != head:
-                    raise RequestFailure(409, "certificate conflicts with finalized history")
-                parent, parent_state = self.db.execute(
-                    "SELECT head, state FROM blocks WHERE height = ?", (height - 1,)
-                ).fetchone()
-                self.protocol.validate_certificate(
-                    height, parent, codec.loads(parent_state), certificate
-                )
-                return self.public_record(row)
-
-            state = self.protocol.validate_certificate(
-                status["height"] + 1, status["head"], status["state"], certificate
-            )
-            self.db.execute(
-                "INSERT INTO blocks VALUES (?, ?, ?, ?, ?)",
-                (
-                    height,
-                    head,
-                    codec.canonical(state),
-                    codec.canonical(certificate),
-                    codec.digest(block["transaction"]),
-                ),
-            )
-        return {"height": height, "head": head, "state": state}
-
-    def collect_vote(self, validator, proposal, state, next_state):
+    def _read_vote_lock(self, ledger, height, identifier, data):
         try:
-            signatures = exchange(self.peers[validator], "/_vote", proposal)
-            self.protocol.check_signature(
-                VOTE, validator, state, next_state, proposal["block"], signatures
-            )
-            return validator, signatures
-        except (OSError, ValueError, crypto.CryptoError):
-            return validator, None
+            record = loads(data)
+            if type(record) is not dict or set(record) != {"format", "proposal", "vote"} or record["format"] != "cryptogenesis.vote-lock.v1":
+                raise NodeError("invalid persisted vote lock schema")
+            proposal, vote = record["proposal"], record["vote"]
+            if type(proposal) is not dict or type(vote) is not dict:
+                raise NodeError("invalid persisted vote lock")
+            if proposal.get("height") != height or type(proposal.get("height")) is not int:
+                raise NodeError("persisted vote height mismatch")
+            if vote.get("validator") != self._pinned_validator or vote.get("block_id") != identifier:
+                raise NodeError("persisted vote identity or commitment mismatch")
+            ledger.validate_vote(proposal, vote)
+            return record
+        except (ValueError, TypeError, KeyError) as exc:
+            raise NodeError("persisted vote lock failed validation; retain storage for offline review") from exc
 
-    def announce_commit(self, address, certificate):
-        try:
-            exchange(address, "/_commit", certificate)
-        except (OSError, ValueError):
-            # A peer can also recover this certificate using bounded catch-up.
-            pass
+    def _check_signing_keys(self):
+        if self.validator is None or type(self.keys) is not dict:
+            raise NodeError("this node has no signing role")
+        state = self.ledger.state
+        policy = state["validators"][self.validator]
+        active = set()
+        for algorithm, key in self.keys.items():
+            if algorithm not in ALGORITHMS or getattr(key, "algorithm", None) != algorithm:
+                raise NodeError("invalid validator signing key")
+            family = ALGORITHMS[algorithm].family
+            if family not in state["retired_families"] and policy["keys"].get(algorithm) == getattr(key, "public_key", None):
+                active.add(family)
+        if len(active) < policy["threshold"]:
+            raise NodeError("validator wallet lacks the current active keys; install the rotated wallet or inspect retired families")
 
-    def submit(self, transaction):
-        if self.identifier != self.protocol.leader:
-            raise RequestFailure(409, "submit transactions to the fixed leader")
+    def block(self, height):
+        with self.mutex:
+            row = self.db.execute("SELECT data FROM blocks WHERE height=?", (height,)).fetchone()
+            if row is None:
+                raise NodeError("block not available")
+            return loads(row[0])
 
-        with self.submission:
-            with self.access:
-                row = self.db.execute(
-                    "SELECT height, head, state FROM blocks WHERE transaction_id = ?",
-                    (codec.digest(transaction),),
-                ).fetchone()
-            if row is not None:
-                return self.public_record(row)
+    def vote(self, body):
+        with self.mutex:
+            if self.validator is None or self.keys is None:
+                raise NodeError("this node has no signing role")
+            self._check_signing_keys()
+            retired = self.ledger.finality_retired_families(body)
+            height, identifier = body["height"], block_id(body)
+            prior = self.db.execute("SELECT id, data FROM votes WHERE height=?", (height,)).fetchone()
+            if prior:
+                record = self._read_vote_lock(self.ledger, height, *prior)
+                if prior[0] != identifier:
+                    raise NodeError("validator is durably locked to a different proposal at this height")
+                if record["proposal"] != body:
+                    raise NodeError("persisted proposal differs from requested proposal")
+                return record["vote"]
+            state = self.ledger.state
+            policy = state["validators"][self.validator]
+            signatures = sign_message(self.crypto, self.keys, block_message(body),
+                                      retired=retired, policy=policy)
+            if len({ALGORITHMS[alg].family for alg in signatures}) < policy["threshold"]:
+                raise NodeError("validator lacks enough active authorized signing keys")
+            vote = {"validator": self.validator, "block_id": identifier, "signatures": signatures}
+            self.ledger.validate_vote(body, vote)
+            lock = {"format": "cryptogenesis.vote-lock.v1", "proposal": body, "vote": vote}
+            # The lock and exact randomized signature are durable before returning.
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                self.db.execute("INSERT INTO votes VALUES (?, ?, ?)",
+                                (height, identifier, canonical(lock).decode()))
+                self.db.execute("COMMIT")
+            except Exception:
+                self.db.execute("ROLLBACK")
+                raise
+            return vote
 
-            status = self.status()
-            state = status["state"]
-            block, next_state = self.protocol.candidate(
-                status["height"] + 1, status["head"], state, transaction
-            )
-            pending = self.pending_block(block["height"])
-            if pending is not None:
-                if pending["transaction"]["body"] != transaction["body"]:
-                    raise RequestFailure(409, "retry the pending transaction before submitting a different one")
-                # Re-signing may produce another valid authorization for the same
-                # body. Preserve the exact original block and its vote locks.
-                next_state = self.protocol.check_block(
-                    block["height"], status["head"], state, pending
-                )
-                block = pending
-            proposal = {"block": block, "proposal": self.sign(PROPOSAL, block, state, next_state)}
-            votes = {self.identifier: self.vote(proposal)}
-            with ThreadPoolExecutor(max_workers=len(self.peers)) as executor:
-                requests = [
-                    executor.submit(self.collect_vote, validator, proposal, state, next_state)
-                    for validator in self.peers
-                ]
-                for pending in requests:
-                    validator, signature = pending.result()
-                    if signature is not None:
-                        votes[validator] = signature
-
-                quorum = self.protocol.quorum
-                if len(votes) < quorum:
-                    raise RequestFailure(
-                        503, "quorum unavailable; restore peers and retry the same transaction body"
-                    )
-
-                # Prefer the leader's vote, then a deterministic peer order.
-                selected = sorted(votes, key=lambda name: (name != self.identifier, name))[:quorum]
-                certificate = proposal | {"votes": {name: votes[name] for name in selected}}
-                finalized = self.commit(certificate)
-                for address in self.peers.values():
-                    executor.submit(self.announce_commit, address, certificate)
-            return finalized
-
-    def synchronize(self, stop):
-        while not stop.wait(0.7):
-            # Prefer the fixed leader, then another validator holding certificates.
-            addresses = sorted(
-                self.peers, key=lambda name: (name != self.protocol.leader, name)
-            )
-            for name in addresses:
-                if stop.is_set():
-                    return
-                try:
-                    after = self.status()["height"]
-                    certificates = exchange(self.peers[name], f"/blocks?after={after}")
-                    if not isinstance(certificates, list) or len(certificates) > SYNC_BATCH:
-                        continue
-                    for certificate in certificates:
-                        self.commit(certificate)
-                    if certificates:
-                        break
-                except (OSError, ValueError, crypto.CryptoError):
-                    continue
-
-
-class Handler(BaseHTTPRequestHandler):
-    @property
-    def node(self):
-        return self.server.node
-
-    def setup(self):
-        self.request.settimeout(REQUEST_TIMEOUT)
-        super().setup()
-
-    def log_message(self, message, *args):
-        LOGGER.debug(message, *args)
-
-    def parse_request(self):
-        if not super().parse_request():
-            return False
-        port = self.node.port
-        hosts = self.headers.get_all("Host", [])
-        if hosts not in ([f"127.0.0.1:{port}"], [f"localhost:{port}"]):
-            self.respond(400, {"error": "invalid loopback Host header"})
-            return False
-        return True
-
-    def respond(self, status, value):
-        body = codec.canonical(value)
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Connection", "close")
-        self.end_headers()
-        self.wfile.write(body)
-
-    def read_body(self):
-        lengths = self.headers.get_all("Content-Length", [])
-        if self.headers.get("Transfer-Encoding") is not None or len(lengths) != 1:
-            raise RequestFailure(400, "one Content-Length header is required")
-        if not re.fullmatch(r"[0-9]{1,7}", lengths[0]):
-            raise RequestFailure(400, "invalid Content-Length")
-        length = int(lengths[0])
-        if not 0 < length <= MAX_REQUEST:
-            raise RequestFailure(413, "request size exceeds the accepted range")
-        if self.headers.get_content_type() != "application/json":
-            raise RequestFailure(415, "use application/json")
-        body = self.rfile.read(length)
-        if len(body) != length:
-            raise RequestFailure(400, "incomplete request body")
-        return codec.loads(body)
-
-    def do_GET(self):
-        if self.path == "/health":
-            self.respond(200, {"ok": True})
-        elif self.path == "/status":
-            self.respond(200, self.node.status())
-        elif self.path == "/blocks":
-            self.respond(200, self.node.block_batch(0))
-        else:
-            match = re.fullmatch(r"/blocks\?after=(0|[1-9][0-9]{0,18})", self.path)
-            if match and int(match[1]) <= codec.MAX_SAFE_INTEGER:
-                self.respond(200, self.node.block_batch(int(match[1])))
-            else:
-                self.respond(404, {"error": "unknown endpoint"})
-
-    def do_POST(self):
-        operations = {
-            "/submit": self.node.submit,
-            "/_vote": self.node.vote,
-            "/_commit": self.node.commit,
-        }
-        operation = operations.get(self.path)
-        if operation is None:
-            self.respond(404, {"error": "unknown endpoint"})
-            return
-        try:
-            result = operation(self.read_body())
-        except RequestFailure as exc:
-            self.respond(exc.status, {"error": str(exc)})
-        except ValueError as exc:
-            self.respond(400, {"error": str(exc)})
-        except crypto.CryptoError:
-            self.respond(503, {"error": "local cryptographic operation unavailable"})
-        except TimeoutError:
-            self.respond(408, {"error": "request timed out"})
-        else:
-            self.respond(200, result)
+    def commit(self, block):
+        with self.mutex:
+            encoded = canonical(block).decode()
+            if type(block) is not dict or type(block.get("body")) is not dict:
+                raise NodeError("invalid block envelope")
+            height = block["body"].get("height")
+            if type(height) is not int:
+                raise NodeError("invalid block height")
+            existing = self.db.execute("SELECT data FROM blocks WHERE height=?", (height,)).fetchone()
+            if existing:
+                if existing[0] != encoded:
+                    raise NodeError("different data already committed at this height")
+                return {"height": height, "block_id": block_id(block["body"]), "already_committed": True}
+            staged = self.ledger.fork()
+            receipt = staged.commit(block)
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                self.db.execute("INSERT INTO blocks VALUES (?, ?, ?)", (height, staged.tip, encoded))
+                self.db.execute("COMMIT")
+            except Exception:
+                self.db.execute("ROLLBACK")
+                raise
+            self.ledger = staged
+            return receipt
 
 
-class Server(ThreadingHTTPServer):
-    request_queue_size = 32
+class ResearchServer(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 8
 
-    def __init__(self, node):
-        self.node = node
-        self.slots = threading.BoundedSemaphore(32)
-        super().__init__(("127.0.0.1", node.port), Handler)
+    def __init__(self, address, store, token, report=None, *, read_only=False):
+        if address[0] != "127.0.0.1":
+            raise NodeError("the reference transport binds only to 127.0.0.1")
+        if type(token) is not str or not 32 <= len(token) <= 256 or not token.isascii() or any(not (char.isalnum() or char in "-_") for char in token):
+            raise NodeError("a strong local control token is required")
+        if type(read_only) is not bool:
+            raise NodeError("read_only must be a boolean")
+        self.read_only = read_only
+        self.store, self.token, self.report = store, token, report
+        self.slots = threading.BoundedSemaphore(8)
+        super().__init__(address, Handler)
 
-    def process_request(self, request_socket, address):
+    def get_request(self):
+        socket, address = super().get_request()
+        socket.settimeout(10)
+        return socket, address
+
+    def process_request(self, request, client_address):
         if not self.slots.acquire(blocking=False):
-            self.shutdown_request(request_socket)
+            self.shutdown_request(request)
             return
         try:
-            super().process_request(request_socket, address)
-        except BaseException:
+            super().process_request(request, client_address)
+        except Exception:
             self.slots.release()
             raise
 
-    def process_request_thread(self, request_socket, address):
+    def process_request_thread(self, request, client_address):
         try:
-            super().process_request_thread(request_socket, address)
+            super().process_request_thread(request, client_address)
         finally:
             self.slots.release()
 
 
-def read_json(path):
-    return codec.loads(Path(path).read_bytes())
+class Handler(BaseHTTPRequestHandler):
+    server_version = "CRYPTOGENESIS/0.1"
+    sys_version = ""
 
+    def log_message(self, *_):
+        pass  # Never echo request headers, credentials, or malformed payloads.
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--genesis", required=True)
-    parser.add_argument("--config", required=True)
-    parser.add_argument("--id", required=True)
-    parser.add_argument("--keys", required=True)
-    parser.add_argument("--db", required=True)
-    parser.add_argument("--avoid-family", action="append", default=[], choices=crypto.ALGORITHMS)
-    args = parser.parse_args(argv)
+    def _respond(self, code, data, content_type="application/json"):
+        payload = canonical(data) if content_type == "application/json" else data
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(payload)
 
-    os.umask(0o077)
-    node = Node(
-        read_json(args.genesis),
-        read_json(args.config),
-        args.id,
-        read_json(args.keys),
-        args.db,
-        args.avoid_family,
-    )
-    stop = threading.Event()
-    with Server(node) as server:
-        sync = threading.Thread(target=node.synchronize, daemon=True, args=(stop,))
-        sync.start()
+    def _local_request(self):
+        expected = f"127.0.0.1:{self.server.server_port}"
+        origins = self.headers.get_all("Origin", [])
+        return self.headers.get_all("Host", []) == [expected] and origins in ([], [f"http://{expected}"])
+
+    def do_GET(self):
+        if not self._local_request():
+            self._respond(403, {"error": "local origin required"})
+            return
+        route = urlsplit(self.path)
+        if route.query or route.fragment:
+            self._respond(404, {"error": "unknown route"})
+            return
+        if route.path in ("/health", "/state"):
+            self._respond(200, self.server.store.status())
+        elif route.path == "/genesis":
+            self._respond(200, self.server.store.ledger.genesis)
+        elif (route.path.startswith("/blocks/") and route.path[8:].isascii()
+              and route.path[8:].isdigit() and len(route.path[8:]) < 10):
+            try:
+                self._respond(200, self.server.store.block(int(route.path[8:])))
+            except NodeError:
+                self._respond(404, {"error": "block not available"})
+        elif route.path == "/export":
+            try:
+                self._respond(200, self.server.store.export())
+            except ValueError:
+                self._respond(413, {"error": "use bounded block retrieval or the public archive on disk"})
+        elif route.path == "/report":
+            self._respond(200, self.server.report or {"status": "no experiment report loaded"})
+        elif route.path in ("/", "/dashboard.js", "/dashboard.css"):
+            name, mime = {"/": ("dashboard.html", "text/html; charset=utf-8"),
+                          "/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8"),
+                          "/dashboard.css": ("dashboard.css", "text/css; charset=utf-8")}[route.path]
+            self._respond(200, Path(__file__).with_name(name).read_bytes(), mime)
+        else:
+            self._respond(404, {"error": "unknown route"})
+
+    def do_POST(self):
+        if self.server.read_only:
+            self._respond(403, {"error": "this server is read-only"})
+            return
+        authorization = self.headers.get_all("Authorization", [])
+        if not self._local_request() or len(authorization) != 1 or not authorization[0].isascii() or not secrets.compare_digest(
+                authorization[0], "Bearer " + self.server.token):
+            self._respond(403, {"error": "authorized local control request required"})
+            return
+        lengths = self.headers.get_all("Content-Length", [])
+        if (len(lengths) != 1 or not 1 <= len(lengths[0]) <= 10
+                or not lengths[0].isascii() or not lengths[0].isdigit()
+                or "Transfer-Encoding" in self.headers):
+            self._respond(400, {"error": "one explicit Content-Length is required"})
+            return
+        size = int(lengths[0])
+        if not 0 < size <= MAX_REQUEST:
+            self._respond(413, {"error": "request size exceeds limit"})
+            return
+        if self.headers.get_all("Content-Type", []) != ["application/json"]:
+            self._respond(415, {"error": "application/json required"})
+            return
         try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-        finally:
-            stop.set()
+            raw = self.rfile.read(size)
+            if len(raw) != size:
+                raise NodeError("incomplete request")
+            data = loads(raw)
+            if self.path == "/vote":
+                result = self.server.store.vote(data)
+            elif self.path == "/commit":
+                result = self.server.store.commit(data)
+            else:
+                self._respond(404, {"error": "unknown route"})
+                return
+            self._respond(200, result)
+        except (ValueError, TypeError, KeyError, sqlite3.Error):
+            self._respond(422, {"error": "proposal rejected; verify policy, state, quorum, or durable vote lock"})
+        except (TimeoutError, OSError):
+            self._respond(503, {"error": "node operation unavailable"})
 
 
-if __name__ == "__main__":
-    main()
+def serve_node(directory: str, validator: str, port: int, ready: str | None = None):
+    root = Path(directory)
+    genesis = read_json(root / "genesis.json")
+    crypto = OpenSSLCrypto()
+    validated = Ledger(genesis, crypto=crypto)
+    if validator not in validated.state["validators"]:
+        raise NodeError("validator is not registered in genesis")
+    keys = load_wallet(root / "wallets" / f"{validator}.wallet.json", crypto)
+    control = read_json(root / "control.json")
+    store = Store(root / "nodes" / validator, genesis, validator=validator, keys=keys, crypto=crypto)
+    server = ResearchServer(("127.0.0.1", port), store, control["tokens"][validator])
+    try:
+        if ready:
+            write_json(Path(ready), {"validator": validator, "url": f"http://127.0.0.1:{server.server_port}"})
+        server.serve_forever(poll_interval=0.2)
+    finally:
+        server.server_close()
+        store.close()

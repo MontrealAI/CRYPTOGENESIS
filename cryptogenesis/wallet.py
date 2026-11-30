@@ -1,160 +1,120 @@
-"""Operate disposable wallets on a local, valueless GENESIS testnet."""
+"""Local research wallets. Private material is never included in ledger exports."""
 
-import argparse
+from __future__ import annotations
+
 import os
 from pathlib import Path
+import secrets
+import stat
 import tempfile
 
-from . import client, codec, crypto, ledger, testnet
+from .codec import canonical, loads
+from .crypto import ALGORITHMS, DEFAULT_ALGORITHMS, KeyPair, OpenSSLCrypto
 
 
-def save_new(path, data):
-    """Persist a private file without replacing an existing destination."""
-    temporary = None
+class WalletError(ValueError):
+    pass
+
+
+def write_json(path: Path, data: object, *, replace: bool = False) -> None:
+    """Durably write mode-0600 JSON; initial writes never overwrite an existing file."""
+    path = Path(path)
+    if path.is_symlink():
+        raise WalletError("refusing a symbolic-link destination")
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd, temporary = tempfile.mkstemp(prefix=".cryptogenesis-", dir=path.parent)
     try:
-        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", delete=False) as stream:
-            temporary = Path(stream.name)
-            stream.write(codec.canonical(data) + b"\n")
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(canonical(data) + b"\n")
             stream.flush()
             os.fsync(stream.fileno())
-        os.link(temporary, path)
-        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        if replace:
+            os.replace(temporary, path)
+        else:
+            os.link(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY)
         try:
             os.fsync(directory)
         finally:
             os.close(directory)
     finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
-def _source(network, account, selected):
-    if selected is not None:
-        private = testnet.read(selected)
-    elif account in ("alice", "bob", "faucet"):
-        private = network.keys(account)
-    else:
-        raise ValueError("supply --keys with the private file for this account")
-    if type(private) is not dict:
-        raise ValueError("wallet file must contain an algorithm-to-private-key map")
-    return private
-
-
-def _signers(state, private):
-    available = [algorithm for algorithm in state["active"] if algorithm in private]
-    if len(available) < 2:
-        raise ValueError("wallet lacks two active signing families")
-    return available[:2]
-
-
-def _construct(parser):
-    modes = parser.add_subparsers(dest="mode", required=True)
-    changes = argparse.ArgumentParser(add_help=False)
-    changes.add_argument("--save-envelope", type=Path, help="save exact signed transaction for retry")
-    spending = argparse.ArgumentParser(add_help=False, parents=[changes])
-    spending.add_argument("--keys", type=Path, help="private wallet file for the signing role")
-    modes.add_parser("status")
-    submit = modes.add_parser("submit")
-    submit.add_argument("envelope", type=Path)
-    create = modes.add_parser("create", parents=[changes])
-    create.add_argument("destination", type=Path)
-    faucet = modes.add_parser("faucet", parents=[changes])
-    faucet.add_argument("to")
-    transfer = modes.add_parser("transfer", parents=[spending])
-    transfer.add_argument("account")
-    transfer.add_argument("to")
-    transfer.add_argument("amount", type=int)
-    retire = modes.add_parser("retire", parents=[changes])
-    retire.add_argument("algorithm", choices=crypto.ALGORITHMS)
-    old_rotate = modes.add_parser("rotate-alice", parents=[spending])
-    old_rotate.add_argument("destination", type=Path)
-    clear = modes.add_parser("clear-recovery", parents=[spending])
-    clear.add_argument("account")
-    for mode in ("rotate", "prepare-recovery", "recover"):
-        credentials = modes.add_parser(mode, parents=[spending])
-        credentials.add_argument("account")
-        credentials.add_argument("destination", type=Path)
-
-
-def _create(state):
-    public, private = crypto.generate(tuple(state["active"]))
-    body = client.action_body(state, "create", account=ledger.account_id(public), keys=public)
-    return client.envelope(body, private, state["active"]), private
-
-
-def _retire(network, state, algorithm):
-    if algorithm not in state["active"] or len(state["active"]) <= 2:
-        raise ValueError("retirement requires two remaining active signature families")
-    survivors = [name for name in state["active"] if name != algorithm]
-    body = client.action_body(state, "retire", nonce=state["policy_nonce"], algorithm=algorithm)
-    return client.envelope(body, network.keys("council"), survivors)
-
-
-def _account_transaction(network, state, args):
-    account = "alice" if args.mode == "rotate-alice" else args.account
-    if account not in state["accounts"]:
-        raise ValueError("unknown account")
-    if args.mode == "recover" and args.keys is None:
-        raise ValueError("recovery requires --keys pointing to the prepared recovery wallet")
-    old = _source(network, account, args.keys)
-    signers = _signers(state, old)
-    common = {"account": account, "nonce": state["accounts"][account]["nonce"]}
-    if args.mode == "transfer":
-        body = client.action_body(state, "transfer", **common, to=args.to, amount=args.amount)
-        return client.envelope(body, old, signers), None
-    if args.mode == "clear-recovery":
-        body = client.action_body(state, "clear_recovery", **common)
-        return client.envelope(body, old, signers), None
-
-    public, private = crypto.generate(tuple(state["active"]))
-    kind = {"rotate": "rotate", "rotate-alice": "rotate", "prepare-recovery": "set_recovery",
-            "recover": "recover"}[args.mode]
-    body = client.action_body(state, kind, **common, keys=public)
-    return client.envelope(body, old, signers, private, state["active"]), private
-
-
-def operate(network, args):
-    if args.mode == "submit":
-        return network.submit(testnet.read(args.envelope))
-    before = network.status()
-    if args.mode == "status":
-        return before
-    state = before["state"]
-    private = None
-    if args.mode == "retire":
-        tx = _retire(network, state, args.algorithm)
-    elif args.mode == "faucet":
-        tx = client.transfer(state, network.keys("faucet"), "faucet", args.to, 100)
-    elif args.mode == "create":
-        tx, private = _create(state)
-    else:
-        tx, private = _account_transaction(network, state, args)
-
-    # Check the intended transition against the current local view before writing any keys.
-    ledger.transition(state, tx)
-    if private is not None:
-        if args.save_envelope is not None and args.save_envelope.resolve() == args.destination.resolve():
-            raise ValueError("wallet and transaction envelopes require different output paths")
-        save_new(args.destination, private)
-    if args.save_envelope is not None:
-        save_new(args.save_envelope, tx)
-    finalized = network.submit(tx)
-    if args.mode == "create":
-        return {**finalized, "account": tx["body"]["account"]}
-    return finalized
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dir", type=Path, default=Path(".genesis/testnet"))
-    _construct(parser)
-    args = parser.parse_args(argv)
+def _read_regular(path: Path, *, private: bool = False) -> object:
+    path = Path(path)
+    # O_NONBLOCK allows a FIFO to be rejected before a blocking read. fstat
+    # checks the opened object, avoiding a stat/open type or mode race.
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
-        result = operate(testnet.Testnet(args.dir), args)
-    except (OSError, ValueError, RuntimeError) as exc:
-        parser.exit(1, f"{exc}\n")
-    print(codec.canonical(result).decode("utf-8"))
+        descriptor = os.open(path, flags)
+    except OSError as exc:
+        raise WalletError("cannot open a regular local JSON file") from exc
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode):
+            raise WalletError("JSON input must be a regular file")
+        if private and info.st_mode & 0o077:
+            raise WalletError("wallet must be a private file with mode 0600")
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = None
+            data = stream.read(8 * 1024 * 1024 + 1)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+    if len(data) > 8 * 1024 * 1024:
+        raise WalletError("input exceeds the local file size limit")
+    return loads(data)
 
 
-if __name__ == "__main__":
-    main()
+def read_json(path: Path) -> object:
+    return _read_regular(path)
+
+
+def new_keys(crypto: OpenSSLCrypto, algorithms=DEFAULT_ALGORITHMS) -> dict[str, KeyPair]:
+    return {algorithm: crypto.generate(algorithm) for algorithm in algorithms}
+
+
+def save_wallet(path: Path, keys: dict[str, KeyPair], *, replace: bool = False) -> None:
+    write_json(path, {"schema": 1, "keys": {
+        algorithm: {"public_key": key.public_key, "private_pem": key.private_pem.decode("ascii")}
+        for algorithm, key in keys.items()
+    }}, replace=replace)
+
+
+def load_wallet(path: Path, crypto: OpenSSLCrypto) -> dict[str, KeyPair]:
+    path = Path(path)
+    data = _read_regular(path, private=True)
+    if type(data) is not dict or set(data) != {"schema", "keys"} or type(data["schema"]) is not int or data["schema"] != 1:
+        raise WalletError("invalid wallet schema")
+    raw = data["keys"]
+    if type(raw) is not dict or not 1 <= len(raw) <= len(ALGORITHMS):
+        raise WalletError("invalid wallet keys")
+    result = {}
+    for algorithm, item in raw.items():
+        if algorithm not in ALGORITHMS or type(item) is not dict or set(item) != {"public_key", "private_pem"}:
+            raise WalletError("invalid wallet key record")
+        if type(item["private_pem"]) is not str or not item["private_pem"].isascii() or len(item["private_pem"]) > 32768:
+            raise WalletError("invalid private key encoding")
+        if not crypto.validate_public_key(algorithm, item["public_key"]):
+            raise WalletError("invalid public key")
+        key = KeyPair(algorithm, item["private_pem"].encode("ascii"), item["public_key"])
+        # A local load proves that the declared public key matches the private key.
+        challenge = b"CRYPTOGENESIS/wallet-load/v1/" + secrets.token_bytes(32)
+        signature = crypto.sign(key, challenge)
+        if not crypto.verify(algorithm, key.public_key, signature, challenge):
+            raise WalletError("private and public keys do not match")
+        result[algorithm] = key
+    return result
+
+
+def sign_message(crypto: OpenSSLCrypto, keys: dict[str, KeyPair], message: bytes,
+                 *, retired=(), policy: dict | None = None) -> dict[str, str]:
+    """Sign only with keys authorized by the current policy and unretired family."""
+    return {
+        algorithm: crypto.sign(key, message)
+        for algorithm, key in keys.items()
+        if ALGORITHMS[algorithm].family not in retired
+        and (policy is None or policy["keys"].get(algorithm) == key.public_key)
+    }

@@ -1,71 +1,233 @@
-# CRYPTOGENESIS Ω — GENESIS protocol and threat model
+# CRYPTOGENESIS v1 protocol
 
-**English** · [Français](PROTOCOL.fr.md)
+This is an experimental permissioned ledger and a cryptographic migration
+reference implementation. The protocol and tests demonstrate specific behavior
+under the assumptions below. They do not establish production security or
+resilience against arbitrary future intelligence.
 
-GENESIS is an independent, valueless testnet with a fixed validator set and a fixed proposer. Its experiment asks whether owners and validators can keep their authority when an adversary can sign as any identity in one modeled signature family. It isolates that capability from wider failure of implementations and cryptographic primitives.
+## 1. Trust anchor and scope
 
-## Cryptographic policy
+Each node begins with exactly the same trusted genesis document. Genesis names
+the protocol version, initial account allocations and public authorization
+policies, and four validator identities with their public policies. Its
+commitment is the chain identifier and the height-zero parent reference.
 
-| Algorithm ID | Signature family | Standard |
-| --- | --- | --- |
-| `ed25519` | Edwards elliptic curve | [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032) |
-| `ml-dsa-44` | Module lattice | [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) |
-| `slh-dsa-sha2-128s` | Stateless hash based | [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final) |
+Genesis has this shape:
 
-Separate key pairs are generated for each family and each role. OpenSSL supplies the signature primitives. Ed25519 public-key validation also uses libsodium for canonical point and subgroup checks. The testnet uses ML-DSA-44 and SLH-DSA-SHA2-128s to exercise both families at the smallest standardized signature size for each family. The SHA2 profile avoids sharing ML-DSA's SHAKE dependency, while it shares a SHA-256 dependency with the chain's digest. Parameter selection for production would also require security-level and deployment review. [OpenSSL ML-DSA](https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-ML-DSA/) · [OpenSSL SLH-DSA](https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-SLH-DSA/) · [libsodium point validation](https://doc.libsodium.org/advanced/point-arithmetic#point-validation) · [NIST algorithm prerequisites](https://csrc.nist.gov/Projects/cryptographic-algorithm-validation-program/prerequisites)
+```json
+{
+  "protocol": 1,
+  "name": "CRYPTOGENESIS research",
+  "accounts": {
+    "alice": {"balance": 1000, "policy": {"version": 1, "threshold": 2, "keys": {}}}
+  },
+  "validators": {}
+}
+```
 
-Signatures are verified against their declared algorithm, registered key, signing domain and canonical message. The GENESIS JSON profile uses UTF-8, Unicode code-point ordering for object keys and signed integers in the interoperable range ±(2^53 − 1). It rejects duplicate keys and floating-point inputs. It applies no Unicode normalization. Each signed domain prefixes canonical bytes with `CRYPTOGENESIS\0v1\0`, the ASCII domain and a final NUL separator. Canonical JSON hashes use SHA-256. Public keys and signatures use canonical base64, with DER SubjectPublicKeyInfo public keys. Cross-language implementations must reproduce the exact encoded bytes and pass shared vectors.
+The empty key and validator maps above are schematic placeholders, not a valid
+genesis. A valid genesis contains at least two distinct supported families per
+policy and exactly four validators. Public key reuse across genesis identities
+is rejected. Initial allocations are the entire supply: registration creates a
+zero-balance account and transfers conserve total supply. There is no mining,
+minting, staking, fee market, smart-contract virtual machine, or bridge.
 
-## Ownership and retirement
+Account and validator identifiers are case-sensitive ASCII names of at most 64
+characters. They are local ledger identifiers, not claims about legal identity,
+external wallets, or ownership on another chain. `governance` is reserved.
 
-Genesis sets the network identifier, validator keys, council keys, initial accounts and total supply. Transactions bind their kind, network identifier, canonical genesis hash and policy epoch. Account operations bind the account and current nonce. Public credentials cannot be reused across registered identities or simultaneously occupy normal and recovery slots. The local testnet generator also gives each genesis a fresh network identifier.
+## 2. Cryptographic suites and policies
 
-The transaction envelope has `body` and `signatures`. Credential updates also have a `proof` field. The authorization domain is `ledger-authorization/v1`. The proof-of-possession domain is `ledger-credential-possession/v1`. Every body includes `kind`, `network`, `genesis_hash` and `epoch`. Account changes add `account` and `nonce`, with no nonce in `create`. `transfer` adds `to` and `amount`. `create`, `rotate`, `set_recovery` and `recover` add `keys`. `retire` adds `algorithm` and the council's `nonce`.
+The fixed v1 registry contains these suites:
 
-| Operation | Required authorization | Effect |
-| --- | --- | --- |
-| `create` | All active families in the enrolled public key set | Creates an account at zero balance. The ID derives from the initial public credentials. Genesis can also assign accounts directly. |
-| `transfer` | Two distinct active families for the sender | Moves a positive amount to an existing account and increments the sender nonce. |
-| `rotate` | Two active owner families and proof from every active replacement key | Replaces owner credentials while preserving the account ID and balance. |
-| `set_recovery` | Two active owner families and proof from every active recovery key | Enrolls a separate recovery key set. |
-| `recover` | Two active families in the prepared recovery set and proof from every active replacement key | Replaces ownership credentials, consumes the recovery set and keeps the account ID and balance. |
-| `clear_recovery` | Two active owner families | Revokes the prepared recovery set. |
-| `retire` | Both surviving council families and the next policy nonce | Retires one family, increases the policy epoch and keeps the authorization threshold at two. |
+| Algorithm identifier | OpenSSL implementation | Family counted for authorization |
+|---|---|---|
+| `ed25519` | ED25519 | `elliptic-curve` |
+| `ml-dsa-65` | ML-DSA-65 | `lattice` |
+| `slh-dsa-sha2-128f` | SLH-DSA-SHA2-128f | `hash-based` |
 
-The account nonce advances with each successful non-creation account operation. Retirement has a separate council nonce. Transfer is the only operation that moves balances. All balances stay nonnegative, and their sum remains the genesis issuance. The test faucet transfers from its genesis allocation.
+The application delegates primitives to OpenSSL. The public-key encoding is
+canonical base64 DER SubjectPublicKeyInfo. The backend verifies the algorithm
+OID, key length, DER structure and public-key validity before use. A different
+algorithm label cannot turn one key into two families.
 
-A retirement block's proposal and votes must use both prospective survivors. Once that block is finalized, subsequent operations and consensus messages use the new epoch. Historical blocks are still checked against the rules for their own heights. Accounts can keep their identifiers and recover or rotate with the surviving keys. If neither the owner slot nor the prepared recovery slot has both surviving keys available, the affected account cannot migrate. No administrator recovery path is provided.
+An authorization policy contains `version`, `threshold`, and a map of algorithm
+identifiers to public keys. The default is two of three distinct families. Every
+policy requires at least two families; a policy cannot count multiple parameter
+sets or keys from one family as independent defenses. Supplied invalid active
+signatures reject the envelope; missing signatures count as zero.
 
-At genesis, two of three families are sufficient. After one retirement, two of two are required. Degraded operation can continue while both survivors remain available. The network cannot retire another family and keep this threshold without qualified replacement support. The current protocol keeps retired families disabled. It has no procedure for admitting an independent fourth family or reconstituting the original redundancy.
+Signatures from a globally retired family count as zero. Retirement never
+reduces the threshold automatically. New policies cannot contain retired
+families, and a rotation cannot lower its existing threshold. All new keys must
+prove possession, even when the ordinary transaction threshold is lower than
+the total number of keys.
 
-## Finality and synchronization
+Changing this registry requires a reviewed software/protocol change. An AI
+proposal or external JSON document cannot install executable cryptography.
+Adding another key from a broken family does not restore family diversity.
 
-Validators start from trusted genesis, with equal weight and the lexicographically first validator ID as fixed proposer. The implementation permits 4–16 static validators and requires `floor(2n/3) + 1` votes. The shipped four-validator testnet requires three. Each block carries `chain` (canonical genesis hash), `network`, `height`, `parent` (prior block hash), `epoch`, `transaction` and `state_root` (hash of the complete resulting state). The `consensus-proposal/v1` and `consensus-vote/v1` domains bind `chain`, `network`, `height`, `epoch`, `validator` and `block` (the hash of that block). A certificate contains `block`, `proposal` and `votes`, with the exact quorum of validator IDs as vote keys. Honest validators verify the proposal and replay the transaction before signing. A validator persists its selected block for the height before signing and can retry the same selection. A node accepts a block only after verifying the proposer authentication, transaction and quorum certificate under the applicable policy.
+## 3. Canonical wire encoding and commitments
 
-For four identities, any two sets of three share at least two members. With at most one Byzantine identity, a common honest member would have to vote for both blocks for conflicting certificates to exist at the same height. Its durable lock excludes that event. Taking the earliest divergent height extends this argument to conflicting histories from the same genesis. At that height each honest participant applies the same previous state and policy. This is a mathematical argument about the stated model. It depends on the implementation enforcing the checks, on unforgeability of the applicable signature threshold, on the hash commitments, and on the preservation of the honest signer's lock state.
+All protocol objects use a constrained JSON profile:
 
-The fixed proposer must be online and cooperating. A partition can proceed only where the proposer and enough eligible voters can communicate and share the certified parent. Loss of the proposer, loss of quorum, or incompatible outstanding locks can halt progress. No view change clears locks or transfers proposer authority. A local timeout therefore cannot authorize a conflicting vote, reset, or rollback. Restart a validator with its original durable database and never copy one validator's signing identity onto another database. Storage rollback, key cloning, and concurrent independent signing processes invalidate the non-equivocation assumption.
+- UTF-8 input, ASCII strings, exact field sets, sorted object keys on encoding,
+  and no insignificant whitespace in signed transcripts.
+- Duplicate object keys, floating point, non-finite numbers, unsupported types,
+  and integers outside `[-(2^63-1), 2^63-1]` are rejected. Semantic numeric fields
+  have stricter nonnegative or positive bounds and do not accept booleans.
+- A maximum of 2 MiB per encoded object, nesting depth 24, 20,000 structure items,
+  and 262,144 characters per string. Blocks contain at most 64 transactions and
+  the ledger at most 1,024 accounts; the byte limit can bind earlier.
+- An unsigned block reserves 192 KiB of that envelope budget for its finality
+  certificate, so honest validators do not lock a proposal too large to certify.
 
-During catch-up, full-state replay verifies a chain of certificates from the node's accepted starting state. On restart the node checks the persisted identity and genesis digest, replays stored certificates from genesis and checks the pending vote lock against the latest state. A successful replay does not detect storage rollback to an earlier, internally valid state. Keep the original genesis authentic and protect known-good history independently. Replay is meaningful while historical certificate and hash assumptions hold. If sufficient historical credentials later become forgeable, replay from genesis alone may accept an alternative valid-looking history. Production bootstrap requires an independently authenticated recent checkpoint and explicit trust rules for new or long-offline nodes. The testnet does not provide that checkpoint protocol or a light client.
+This profile is deliberately smaller than general JSON and is not RFC 8785.
+Other implementations must reproduce it exactly.
 
-The testnet runs separate validator processes over configured loopback HTTP endpoints. Operators submit signed transactions via `POST /submit` on the fixed proposer. `GET /status` returns the local finalized state, and `GET /blocks?after=N` returns up to eight certificates after height `N`. A transaction's canonical encoding is limited to 64 KiB and a node's HTTP request body to 256 KiB. Transport has no TLS or peer discovery in this local profile. Finality and replay authenticate protocol messages and do not depend on trusting an RPC status response.
+A commitment is SHA-384 and SHA3-384 over the same domain-framed canonical
+object, serialized as `sha384_hex:sha3_384_hex`. Both components must match.
+Genesis, block, and state commitments use distinct domain tags. Retaining two
+hash functions reduces reliance on one chosen primitive, but does not prove
+independence or protection against arbitrary hash failures.
 
-## Scope of the survival claim
+Signatures cover the complete canonical body, prefixed by one of these
+non-interchangeable byte domains:
 
-At most one signature family is forgeable at a time in the modeled period. The adversary lacks valid signatures from the intact families for the exact unauthorized message. Within that model, a one-family capability cannot authorize a transfer, ownership or recovery change, policy change, proposal or vote by itself. The network fault budget separately permits at most one Byzantine validator identity for the safety argument. One corrupted host, signer, or dependency can violate multiple assumptions at once. The local testnet stores its unencrypted demo credentials and databases on the same machine and uses private temporary files during signing. File permissions restrict access under the same OS trust boundary. This setup does not demonstrate operationally independent custody or infrastructure fault domains.
+- `CRYPTOGENESIS/transaction/v1` followed by a zero byte.
+- `CRYPTOGENESIS/possession/v1` followed by a zero byte.
+- `CRYPTOGENESIS/finality/v1` followed by a zero byte.
 
-| Failure or condition | Boundary |
-| --- | --- |
-| One modeled family compromised | A single-family credential cannot satisfy the two-family rule. Retirement and legitimate migration require available survivors. |
-| Two active families compromised | Signature thresholds no longer protect the affected identities. |
-| One active key unavailable after retirement | Authorization for the affected slot is unavailable. Recovery requires its own available pair. |
-| Two or more Byzantine validator identities | The four-validator quorum-intersection safety argument no longer applies. |
-| Shared implementation, random generator, host, or custody failure | A common failure may invalidate several families or identities at once. |
-| Systemic SHA-256 failure | The fault can also affect ledger and consensus commitments. Retiring SLH-DSA does not migrate the chain's digest. |
-| Historical credential exposure | Full replay has no independent checkpoint to disambiguate valid-looking alternative histories. |
+The OpenSSL adapter additionally supplies the fixed `CRYPTOGENESIS-v1` context
+to the two post-quantum signature implementations. Transaction signatures
+cannot be reused as possession proofs or finality votes.
 
-The experiment represents a one-family capability using test-only credentials on isolated instances. It checks authorization and policy behavior with real signing and verification. It does not perform cryptanalysis or establish an arbitrary-adversary guarantee. It supports a distinct-family signature policy with shared OpenSSL, OS randomness, software and host dependencies. Assess those dependencies separately from the mathematical differences between the algorithms. `make verify` authenticates the public finalized histories. Re-run `make catastrophe` to reproduce the rejection and follower catch-up observations. [NIST algorithm prerequisites](https://csrc.nist.gov/Projects/cryptographic-algorithm-validation-program/prerequisites)
+## 4. Transactions and ownership transitions
 
-## Comparison with a mature consensus engine
+Every transaction body contains exactly:
 
-CometBFT provides a mature round-based replication baseline. An ABCI application can enforce diverse transaction credentials, while the underlying native consensus signatures retain their own verification rules. A deliberate integration could use a hybrid vote extension, as ABCI can reject precommits with invalid extensions, but it would still need to establish the joint security of proposals, prevotes, commits, catch-up and light-client verification. A native integration should carry the same authorization policy through these paths and demonstrate migration and recovery under the combined fault model. The GENESIS testnet directly exercises multi-family authorization in its limited proposal and finality path. It gives up leader failover, dynamic validator membership and mature networking to keep that path small and reviewable. [CometBFT ABCI methods](https://docs.cosmos.network/cometbft/latest/spec/abci/Methods) · [CometBFT light-client verification](https://docs.cosmos.network/cometbft/latest/spec/light-client/verification)
+```text
+protocol, chain_id, kind, actor, nonce, policy_version, valid_until, payload
+```
+
+Its envelope always contains `body`, `signatures`, `proof`, and `approvals`.
+Unused signature maps must be empty. The chain identifier prevents cross-genesis
+replay. The next account nonce, current policy version, transaction kind,
+complete payload and expiry height are authenticated together. Expiry is a
+ledger height, not a potentially inconsistent wall clock.
+
+| Kind | Payload | Authorization and effects |
+|---|---|---|
+| `transfer` | `to`, positive integer `amount` | Current owner threshold; moves existing units and increments nonce. |
+| `register` | `policy` | All new keys sign the transaction; creates an unused identifier with zero balance, policy version 1 and next nonce 1. |
+| `rotate` | `policy` | Current owner threshold plus possession proofs from every new key. Increments the policy version and nonce, and clears prepared recovery. |
+| `set_recovery` | `policy` | Current owner threshold and possession proofs from distinct recovery keys. Keeps the spending version and increments the nonce. |
+| `recover` | `policy` | The prepared threshold and possession proofs from replacement keys. Advances the spending version and nonce and consumes prepared recovery. |
+| `clear_recovery` | Empty | Current owner threshold. Clears prepared recovery and increments the nonce. |
+| `retire_family` | `family` | Governance quorum; disables counting that family globally and increments governance nonce and epoch. |
+| `rotate_validator` | `validator`, `policy` | Governance quorum plus possession proofs from every new validator key; increments its policy version and the governance nonce and epoch. |
+
+Rotation binds the complete proposed key set into both old-owner authorization
+and new-key possession proofs. Substituting an attacker's recovery keys invalidates
+those signatures. Keys already registered to another identity cannot be reused
+by registration or rotation.
+
+Governance transactions use the actor `governance`, the next governance nonce,
+and the current governance epoch in `policy_version`. Three distinct current
+validators must independently meet their own family thresholds when approving
+the transaction. New local genesis configurations select `retirement_rule: survivors-v1`. For these chains, governance approvals for retirement must satisfy the previous validator key policies using the prospective surviving families. A retirement leaving fewer than two registered families is rejected. Governance authority covers family retirement and validator rotation. An owner's policy remains under the account's applicable authorization.
+
+## 5. Blocks and certificates
+
+A block body contains exactly:
+
+```text
+protocol, chain_id, height, parent_hash, epoch, transactions, state_root
+```
+
+The block must extend the local head by exactly one height. `epoch` identifies
+the state before execution. Transactions execute sequentially against a copy of
+the current state; every authorization, field, balance and nonce check must
+pass. The proposed state commitment must equal the recomputed result. Any
+failure rejects the entire block without advancing state, height or parent.
+
+A certified block has `body` and `certificate`, where the certificate maps
+validator identifiers to their per-algorithm signatures over the finality
+transcript. At least three of the four distinct validators are required. The
+**Pre-block validator identities and keys** validate the certificate. Under `survivors-v1`, the certificate for a retirement block also excludes every family retired by that block. Legacy genesis configurations verify historical certificates under the pre-block retirement set. The resulting policies govern subsequent blocks and subsequent transaction execution within the block. Older software requires an upgrade before it can verify extended genesis configurations or recovery transactions.
+
+Two three-of-four signer sets intersect in at least two validators. Under an
+assumption of at most one Byzantine validator, and provided an honest validator
+durably refuses a second conflicting vote at a given height, two conflicting
+certificates cannot both acquire an honest intersection vote. The node layer
+must enforce the durable no-double-vote rule; the in-memory ledger alone does
+not keep a voting journal.
+
+This is a certified state machine with coordinated proposals. It does not
+implement leader replacement or a full Byzantine consensus protocol. An
+equivocating or failed proposer can prevent progress even when safety checks
+continue to hold. Database rollback, cloned signer state, or restoration of a
+stale signing journal can invalidate the honest-vote assumption.
+
+## 6. What survival and restoration mean here
+
+In a two-of-three policy, a single family forgery oracle cannot authorize an
+attacker's transaction. Two unaffected signatures still authorize an owner.
+However, two compromised families defeat the original threshold; tests retain
+this as an expected failure control.
+
+After the first compromised family is retired by authenticated governance, its
+signatures no longer count. The two surviving families are both required.
+Owners can rotate to fresh keys in those two remaining families, proving
+possession and retiring obsolete account key material.
+
+This restores the requirement to forge **two currently counted families** to
+steal. It does not invent a third independent family. The tradeoff is explicit:
+the remaining two-of-two policy has no tolerance for losing either usable key.
+With `survivors-v1`, a second retirement is rejected because only one family would remain. Under an older genesis profile, the same change can halt authorization once the threshold becomes unavailable.
+
+A custom three-of-three policy is an even stricter availability choice: it
+cannot authorize after any one of its families is retired. Retiring a family
+does not grant an exception to that owner's or validator's chosen threshold.
+
+## 7. Threat model and limits
+
+The first experiment assumes a correctly pinned genesis, uncompromised
+surviving keys and implementations, sound hash commitments, and the stated
+validator fault bound. The signature-family oracle models the ability to forge
+signatures in that family. It does not model an arbitrary break of the hash
+functions, a memory corruption exploit, or a compromised operating system.
+
+The implementation does not recover ownership once an attacker can satisfy the
+active policy. It does not migrate existing Bitcoin or Ethereum assets, supply
+independent cryptographic review, guarantee liveness during partitions, or
+defend against an unbounded adversary. All generated local development keys
+share a host and are therefore not independently protected custody domains.
+
+The evidence consists of executable tests and reproducible experiments.
+Passing them is evidence for those cases, not a formal proof of cryptographic
+security or a production audit. The AI research path must remain outside the
+authority to sign transactions, approve governance or modify a running node.
+
+### Bootstrap and historical authority
+
+Retirement protects authorization at the current trusted state. It cannot make
+old signatures unforgeable after their underlying families are broken later.
+If enough historically accepted families eventually fail, an attacker may be
+able to construct an alternate history that appears valid to a fresh verifier
+starting only from genesis, even though the live network migrated in time.
+
+An independently trusted recent checkpoint or already trusted durable head is
+therefore necessary to reject such long-range histories. A checkpoint copied
+from the same untrusted archive provides no independent trust. An expected
+chain identifier pins genesis, while an expected recent block commitment also
+pins the selected history. Existing nodes must retain their monotonic state
+and voting journal; restored or cloned old signer state is unsafe.
+
+## Primary references
+
+- [NIST FIPS 204: ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
+- [NIST FIPS 205: SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
+- [OpenSSL 3.5 pkeyutl](https://docs.openssl.org/3.5/man1/openssl-pkeyutl/)
+- [OpenSSL ML-DSA signatures](https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-ML-DSA/)
+- [OpenSSL SLH-DSA keys](https://docs.openssl.org/3.5/man7/EVP_PKEY-SLH-DSA/)

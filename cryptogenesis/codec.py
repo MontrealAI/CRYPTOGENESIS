@@ -1,103 +1,112 @@
-"""Canonical UTF-8 encoding for the GENESIS v1 protocol."""
+"""Bounded, deterministic wire encoding for the CRYPTOGENESIS v1 protocol.
+
+This deliberately small JSON profile excludes floating point and non-ASCII
+strings. It is not advertised as an implementation of RFC 8785.
+"""
+
+from __future__ import annotations
 
 import hashlib
 import json
-import re
+from typing import Any
+
+MAX_BYTES = 2 * 1024 * 1024
+MAX_DEPTH = 24
+MAX_ITEMS = 20_000
+MAX_STRING = 262_144
+MAX_INT = 2**63 - 1
 
 
-MAX_SAFE_INTEGER = (1 << 53) - 1
-_DOMAIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}")
+class CodecError(ValueError):
+    """A value is outside the bounded protocol JSON profile."""
 
 
-def _integer(text):
-    if len(text) > 17 or text == "-0":
-        raise ValueError("noncanonical or out-of-range integer")
-    value = int(text)
-    if not -MAX_SAFE_INTEGER <= value <= MAX_SAFE_INTEGER:
-        raise ValueError("integer outside interoperable range")
-    return value
-
-
-def _reject_number(_text):
-    raise ValueError("only signed safe integers are supported")
-
-
-def _unique_object(items):
-    result = {}
-    for key, value in items:
-        if key in result:
-            raise ValueError("duplicate object key")
-        result[key] = value
-    return result
-
-
-def _validate(value):
+def _validate(value: Any, depth: int = 0, budget: list[int] | None = None) -> None:
+    if budget is None:
+        budget = [MAX_ITEMS]
+    budget[0] -= 1
+    if budget[0] < 0 or depth > MAX_DEPTH:
+        raise CodecError("JSON structure exceeds protocol limits")
     kind = type(value)
     if value is None or kind is bool:
         return
     if kind is int:
-        if not -MAX_SAFE_INTEGER <= value <= MAX_SAFE_INTEGER:
-            raise ValueError("integer outside interoperable range")
+        if not -MAX_INT <= value <= MAX_INT:
+            raise CodecError("integer exceeds the signed 63-bit magnitude limit")
         return
     if kind is str:
-        value.encode("utf-8", "strict")
+        if len(value) > MAX_STRING or not value.isascii():
+            raise CodecError("protocol strings must be bounded ASCII")
         return
     if kind is list:
-        for child in value:
-            _validate(child)
+        for item in value:
+            _validate(item, depth + 1, budget)
         return
     if kind is dict:
-        for key, child in value.items():
+        for key, item in value.items():
             if type(key) is not str:
-                raise ValueError("object keys must be strings")
-            key.encode("utf-8", "strict")
-            _validate(child)
+                raise CodecError("JSON object keys must be strings")
+            _validate(key, depth + 1, budget)
+            _validate(item, depth + 1, budget)
         return
-    raise ValueError("value must be a JSON object, array, string, safe integer, boolean, or null")
+    raise CodecError("unsupported JSON value type")
 
 
-def canonical(obj):
-    """Encode GENESIS JSON using code-point key order and no whitespace."""
+def canonical(value: Any) -> bytes:
+    """Encode the v1 profile with sorted keys and no insignificant whitespace."""
+    _validate(value)
+    encoded = json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+    ).encode("ascii")
+    if len(encoded) > MAX_BYTES:
+        raise CodecError("encoded JSON exceeds protocol byte limit")
+    return encoded
+
+
+def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise CodecError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _not_number(_: str) -> Any:
+    raise CodecError("floating point and non-finite values are forbidden")
+
+
+def loads(data: bytes | str) -> Any:
+    """Decode untrusted JSON while rejecting duplicates and numeric ambiguity."""
+    if type(data) not in (bytes, str):
+        raise CodecError("JSON input must be bytes or text")
+    if len(data) > MAX_BYTES:
+        raise CodecError("JSON input exceeds protocol byte limit")
     try:
-        _validate(obj)
-        return json.dumps(
-            obj,
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-            allow_nan=False,
-        ).encode("utf-8")
-    except (UnicodeError, RecursionError) as exc:
-        raise ValueError("invalid Unicode or JSON nesting") from exc
-
-
-def loads(raw):
-    """Decode JSON without duplicate keys, floats, or ambiguous integers."""
-    try:
-        if isinstance(raw, bytes):
-            raw = raw.decode("utf-8", "strict")
-        if not isinstance(raw, str):
-            raise ValueError("JSON input must be UTF-8 bytes or text")
-        obj = json.loads(
-            raw,
-            object_pairs_hook=_unique_object,
-            parse_int=_integer,
-            parse_float=_reject_number,
-            parse_constant=_reject_number,
+        text = data.decode("utf-8", errors="strict") if type(data) is bytes else data
+        if len(text.encode("utf-8", errors="strict")) > MAX_BYTES:
+            raise CodecError("JSON input exceeds protocol byte limit")
+        value = json.loads(
+            text, object_pairs_hook=_pairs, parse_float=_not_number,
+            parse_constant=_not_number,
         )
-        _validate(obj)
-        return obj
-    except (UnicodeError, RecursionError) as exc:
-        raise ValueError("invalid UTF-8 or JSON nesting") from exc
+        _validate(value)
+        return value
+    except (UnicodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
+        if isinstance(exc, CodecError):
+            raise
+        raise CodecError("invalid protocol JSON") from None
 
 
-def digest(obj):
-    """Return the hexadecimal SHA-256 digest of canonical JSON."""
-    return hashlib.sha256(canonical(obj)).hexdigest()
+def digest(domain: str, value: Any) -> str:
+    """Commit to a value with two domain-separated, distinct hash functions.
 
-
-def message(domain, payload):
-    """Bind canonical payload bytes to a specific protocol signing domain."""
-    if not isinstance(domain, str) or not _DOMAIN.fullmatch(domain):
-        raise ValueError("invalid signing domain")
-    return b"CRYPTOGENESIS\0v1\0" + domain.encode("ascii") + b"\0" + canonical(payload)
+Both hashes must match. This does not remove hash assumptions or provide
+resilience against arbitrary hash or implementation failures.
+"""
+    if type(domain) is not str or not 1 <= len(domain) <= 128:
+        raise CodecError("invalid digest domain")
+    if not domain.isascii() or any(ord(char) < 33 or ord(char) > 126 for char in domain):
+        raise CodecError("invalid digest domain")
+    message = b"CRYPTOGENESIS/digest/v1\x00" + domain.encode("ascii") + b"\x00" + canonical(value)
+    return hashlib.sha384(message).hexdigest() + ":" + hashlib.sha3_384(message).hexdigest()

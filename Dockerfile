@@ -1,7 +1,12 @@
-FROM debian:trixie-slim
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 openssl libsodium23 git make \
-    && rm -rf /var/lib/apt/lists/*
-WORKDIR /src
-COPY . .
-CMD ["make", "testnet"]
+FROM python:3.14-slim-trixie
+RUN apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 genesis
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY cryptogenesis /app/cryptogenesis
+USER genesis
+WORKDIR /data
+ENV PYTHONPATH=/app
+ENTRYPOINT ["python", "-m", "cryptogenesis"]
+CMD ["doctor"]

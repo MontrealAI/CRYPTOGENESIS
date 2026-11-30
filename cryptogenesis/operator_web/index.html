@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>CRYPTOGENESIS Ω · GENESIS Testnet</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script defer src="/dashboard.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-text="skip">Skip to console</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#main" aria-label="CRYPTOGENESIS Ω">
+        <span class="brand-mark" aria-hidden="true">Ω</span>
+        <span class="brand-type">CRYPTOGENESIS <span>Ω</span></span>
+      </a>
+      <nav class="topnav" aria-label="Console" data-label="navigation">
+        <a href="#network" data-text="navNetwork">Network</a>
+        <a href="#wallet" data-text="navWallet">Wallet</a>
+        <a href="#experiment" data-text="navExperiment">Experiment</a>
+        <a href="#explorer" data-text="navExplorer">Explorer</a>
+      </nav>
+      <div class="languages" role="group" aria-label="Language" data-label="language">
+        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" data-language="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section id="network" aria-labelledby="hero-title">
+      <div class="intro">
+        <div class="intro-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span><span data-text="genesis">GENESIS TESTNET</span></p>
+          <h1 id="hero-title" data-text="title">Cryptographic resilience</h1>
+          <p data-text="introduction">Inspect the live network, transact with valueless test assets and see what happens when a signature family is modeled as compromised.</p>
+        </div>
+        <div class="connection">
+          <p id="connection-status" class="status-pill" data-status="checking" role="status"><span aria-hidden="true"></span><b data-text="checking">Connecting</b></p>
+          <p id="network-name" class="mono network-name" data-text="networkPending">Waiting for node status</p>
+        </div>
+      </div>
+      <div class="summary" aria-label="Network summary" data-label="summary">
+        <article><p data-text="height">Finalized height</p><strong id="height-value">—</strong></article>
+        <article><p data-text="validators">Validators online</p><strong id="validator-value">—</strong></article>
+        <article><p data-text="epoch">Policy epoch</p><strong id="epoch-value">—</strong></article>
+        <article><p data-text="authorization">Default authorization</p><strong id="policy-value">—</strong></article>
+      </div>
+      <div class="network-grid">
+        <article class="panel" aria-labelledby="defenses-title">
+          <div class="panel-head"><h2 id="defenses-title" data-text="defenses">Signature families</h2><span class="source-label live" data-text="live">Live</span></div>
+          <ul id="families" class="row-list"></ul>
+          <p id="family-note" class="muted" data-text="waiting">Waiting for network data.</p>
+        </article>
+        <article class="panel" aria-labelledby="validators-title">
+          <div class="panel-head"><h2 id="validators-title" data-text="validatorStatus">Validator status</h2><span class="source-label live" data-text="live">Live</span></div>
+          <ul id="nodes" class="row-list"></ul>
+          <p id="node-note" class="muted" data-text="waiting">Waiting for network data.</p>
+        </article>
+      </div>
+    </section>
+    <div class="workbench">
+      <section id="wallet" class="panel wallet" aria-labelledby="wallet-title">
+        <div class="panel-head"><h2 id="wallet-title" data-text="walletTitle">Testnet wallet</h2><span class="source-label live" data-text="live">Live</span></div>
+        <p class="muted" data-text="walletDescription">Create a local wallet, claim test assets and send a finalized transfer.</p>
+        <div class="wallet-state">
+          <div><small data-text="walletAccount">Account</small><strong id="wallet-id" class="mono">—</strong></div>
+          <div class="balance"><small data-text="balance">Balance</small><strong id="wallet-balance" class="mono">—</strong></div>
+        </div>
+        <div class="actions">
+          <button type="button" id="create-wallet" class="button primary" data-text="createWallet" disabled>Create wallet</button>
+          <button type="button" id="request-assets" class="button secondary" data-text="requestAssets" disabled>Claim test assets</button>
+        </div>
+        <form id="transfer-form" class="transfer-form">
+          <label><span data-text="recipient">Recipient account</span><input id="recipient" name="to" required maxlength="128" autocomplete="off" spellcheck="false" list="account-options" disabled></label>
+          <datalist id="account-options"></datalist>
+          <label class="amount"><span data-text="amount">Amount</span><input id="amount" name="amount" type="text" pattern="[0-9]+" maxlength="19" required inputmode="numeric" disabled></label>
+          <button type="submit" id="send-transfer" class="button secondary" data-text="send" disabled>Send</button>
+        </form>
+        <details class="recovery">
+          <summary data-text="recovery">Recovery credentials</summary>
+          <p id="recovery-status" class="muted" data-text="recoveryNotReady">Recovery credentials have not been prepared.</p>
+          <div class="actions">
+            <button type="button" id="prepare-recovery" class="button secondary" data-text="prepareRecovery" disabled>Prepare recovery</button>
+            <button type="button" id="recover-wallet" class="button secondary" data-text="recoverWallet" disabled>Recover and rotate keys</button>
+          </div>
+        </details>
+        <div id="pending-wallet-action" class="pending-action" hidden>
+          <p class="muted" data-text="pendingWalletAction">A wallet action is awaiting finalization.</p>
+          <button type="button" id="retry-pending" class="button secondary" data-text="retryPending" disabled>Retry pending action</button>
+        </div>
+        <p id="wallet-quorum" class="muted quorum-note" data-text="quorumUnavailable" hidden>A quorum of validators is required to finalize wallet actions.</p>
+        <p id="wallet-feedback" class="feedback" role="status" aria-live="polite"></p>
+      </section>
+      <section id="experiment" class="panel experiment" aria-labelledby="experiment-title">
+        <div class="panel-head"><h2 id="experiment-title" data-text="experimentTitle">Survival experiment</h2><span class="source-label simulation" data-text="isolated">Isolated simulation</span></div>
+        <p class="muted" data-text="experimentDescription">Run three scenarios with valueless assets and a single modeled signature-family compromise in each. The live network is separate.</p>
+        <button type="button" id="run-experiment" class="button primary" data-text="runExperiment">Run isolated experiment</button>
+        <p id="experiment-feedback" class="feedback" role="status" aria-live="polite"></p>
+        <p id="evidence-note" class="muted evidence-note" data-text="noEvidence">No experiment evidence has been loaded.</p>
+        <div id="scenario-list" class="scenario-list"></div>
+      </section>
+    </div>
+    <section id="explorer" class="panel" aria-labelledby="explorer-title">
+      <div class="panel-head"><h2 id="explorer-title" data-text="explorerTitle">Ledger explorer</h2><span class="source-label live" data-text="live">Live</span></div>
+      <p id="head" class="head muted" data-text="noHead">Finalized block hash unavailable.</p>
+      <div class="explorer-grid">
+        <div>
+          <h3 data-text="accounts">Accounts</h3>
+          <div class="scroll-table" tabindex="0" role="region" aria-label="Ledger accounts" data-label="accounts">
+            <table>
+              <thead><tr><th scope="col" data-text="walletAccount">Account</th><th scope="col" data-text="balance">Balance</th><th scope="col" data-text="nonce">Nonce</th></tr></thead>
+              <tbody id="account-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3 data-text="recentBlocks">Recent finalized blocks</h3>
+          <ul id="blocks" class="block-list"></ul>
+          <p id="block-note" class="muted" data-text="noBlocks">No finalized blocks have been loaded.</p>
+        </div>
+      </div>
+    </section>
+    <section id="research" class="panel research" aria-labelledby="research-title">
+      <div class="panel-head"><h2 id="research-title" data-text="researchTitle">Research journal</h2><span class="source-label" data-text="boundedModel">Bounded model</span></div>
+      <div class="research-control">
+        <p id="research-note" class="muted" data-text="noResearch">Run the custody study to generate a local proposal and its verification record.</p>
+        <button type="button" id="run-research" class="button secondary" data-text="runResearch">Run custody study</button>
+      </div>
+      <p id="research-feedback" class="feedback" role="status" aria-live="polite"></p>
+      <div id="research-result" hidden></div>
+    </section>
+    <footer class="footer"><span>MONTREAL.AI</span><p data-text="footer">GENESIS runs with valueless test assets.</p></footer>
+  </main>
+</body>
+</html>

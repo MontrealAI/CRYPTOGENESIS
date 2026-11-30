@@ -4,31 +4,104 @@
 
 *Au-delà de la résistance quantique. Vers une résilience cryptographique superintelligente.*
 
+L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
+
 [English](README.md) · **Français**
-
-## La mission
-
-Construire une infrastructure blockchain capable de s'adapter lorsque les hypothèses cryptographiques changent : préserver la propriété légitime, remplacer les protections vulnérables et rétablir la redondance de protection.
-
-L'ambition est une infrastructure de survie cryptographique pour l'ère de la superintelligence. Le travail d'ingénierie commence par des hypothèses explicites, des expériences reproductibles et des résultats vérifiables de manière indépendante.
 
 **Anticiper la percée. Évoluer plus vite que la menace. Protéger l'avenir.**
 
-## Réseau d'essai local GENESIS
+## De la vision à une implémentation de référence exécutable
 
-Quatre processus validateurs produisent des certificats de quorum et conservent un registre sur l'interface de bouclage. La politique de signature active protège chaque opération, proposition de bloc et vote des validateurs. GENESIS démarre avec Ed25519, ML-DSA-44 et SLH-DSA-SHA2-128s. L'autorisation de propriété exige deux familles distinctes. La création d'un compte et l'inscription de nouvelles clés exigent une preuve de possession de chaque nouvelle clé.
+CRYPTOGENESIS étudie comment un registre peut préserver la propriété légitime
+lorsqu'une hypothèse cryptographique devient invalide, abandonner la famille
+touchée et poursuivre son fonctionnement selon des hypothèses restantes
+explicites. Le projet combine des familles de signatures distinctes, des
+changements de politique authentifiés, des certificats de blocs vérifiés
+indépendamment et un processus de recherche qui conserve aussi les résultats
+défavorables.
 
-Prérequis techniques : Python 3.11+, OpenSSL 3.5+, libsodium, Git et Make.
+**La version 0.1.0 est une implémentation de référence expérimentale destinée à
+la recherche locale.** Elle utilise de véritables signatures cryptographiques et
+un réseau local de quatre processus validateurs. Elle n'a pas fait l'objet d'un
+audit de sécurité indépendant et ne constitue ni un réseau principal public ni
+un système destiné à protéger des actifs réels. La « résilience cryptographique
+superintelligente » reste l'ambition de recherche : la superintelligence autonome
+et la résistance à toute percée future ne sont pas démontrées.
+
+## Exécuter l'expérience
+
+Prérequis : **Python 3.12+**, **OpenSSL 3.5+**, avec les implémentations Ed25519,
+ML-DSA-65 et SLH-DSA-SHA2-128f du fournisseur par défaut, **libsodium** et **Linux ou macOS**.
+Aucune dépendance Python tierce n'est nécessaire à l'exécution. L'exécutable
+OpenSSL doit être accessible dans `PATH`. La commande `doctor` vérifie le moteur installé. Sous Debian trixie, installez `openssl` et `libsodium23`. Sous Homebrew, installez `openssl@3.5` et `libsodium`. Au besoin, indiquez la bibliothèque dans `CRYPTOGENESIS_LIBSODIUM`. Les commandes Make requièrent aussi Git et Make.
+
+```bash
+git clone https://github.com/MontrealAI/CRYPTOGENESIS.git
+cd CRYPTOGENESIS
+python -m cryptogenesis doctor
+python -m cryptogenesis demo --directory runs/genesis
+python -m cryptogenesis verify runs/genesis/public/ledger.jsonl
+```
+
+Choisir un répertoire nouveau ou vide. La démonstration crée des **clés de test
+locales** et des soldes fictifs, démarre quatre processus validateurs distincts
+sur l'interface locale, puis exerce les transferts et la migration. Le
+laboratoire de falsification isolé modélise la compromission d'une famille
+cryptographique : il ne casse pas les algorithmes réels et n'active aucun mode
+de falsification sur le réseau ordinaire.
+
+L'exécution produit :
+
+- `runs/genesis/public/report.json` : les observations et vérifications de
+  cette exécution.
+- `runs/genesis/public/ledger.jsonl` : la genèse publique, l'historique certifié
+  et l'enregistrement de fin obligatoire, rejoués indépendamment.
+- `runs/genesis/public/checkpoint.json` : un engagement exporté portant sur la
+  chaîne, une hauteur et un bloc. Il ne devient un ancrage de confiance qu'après
+  une validation et une conservation indépendantes; le joindre à l'archive ne
+  suffit pas à établir cette confiance.
+- Des portefeuilles locaux privés, des jetons de contrôle et des bases de
+  données de validateurs en dehors du répertoire `public`. Conserver ces fichiers
+  à l'abri et préserver les votes enregistrés lors des redémarrages.
+
+La commande ci-dessus contrôle la cohérence interne et la présence d'une archive
+complète. Pour amorcer un nœud ou récupérer un historique, fournir un point de
+contrôle **obtenu par une source de confiance indépendante** avec
+`--checkpoint trusted/checkpoint.json`. Il fixe la chaîne et le bloc à la hauteur
+déclarée; l'archive peut contenir des blocs ultérieurs. `--expected-tip` fixe
+plutôt la tête finale exacte, et `--expected-chain-id` fixe l'identité de la
+genèse. Le vérificateur n'établit ni la provenance ni la fraîcheur du point de
+contrôle. Voir [la vérification des archives](docs/OPERATIONS.md#verify-completeness-and-independent-trust)
+et la limite historique ci-dessous.
+
+Consulter les résultats dans le tableau de bord local en lecture seule :
+
+```bash
+python -m cryptogenesis dashboard --directory runs/genesis --port 8787
+```
+
+Ouvrir **http://127.0.0.1:8787**. Le tableau de bord lit les données de
+l'exécution; il n'autorise pas de transactions, ne connecte pas un modèle et
+n'active pas de mises à niveau de sécurité. Le [guide d'exploitation](docs/OPERATIONS.md)
+décrit le réseau local interactif et persistant.
+La commande `submit --transaction` soumet une transaction déjà signée;
+`resume --pending` reprend une proposition ou un certificat après une
+interruption. Conserver le matériel exact : l'absence d'accusé de réception ne
+prouve pas qu'aucun vote ni aucun bloc n'a été enregistré.
+
+## Utiliser la console locale bilingue
 
 ```sh
 make bootstrap
-make test
 make testnet
 ```
 
-Ouvrez [la console locale](http://127.0.0.1:8080) et sélectionnez « Français ». Créez un portefeuille, recevez 100 unités d'essai sans valeur, faites un transfert vers `bob`, consultez le bloc, puis préparez et testez la récupération. La console lance des chaînes jetables distinctes pour l'expérience de survie. Les observations du réseau actif et les résultats expérimentaux sont affichés séparément. Arrêtez les services avec Ctrl+C.
+Ouvrez [la console locale](http://127.0.0.1:8788). Inscrivez un portefeuille jetable, demandez 100 unités d'essai et envoyez un transfert à `bob`. Préparez et testez la récupération, consultez les blocs certifiés et lancez l'expérience dans un réseau isolé. Le tableau de bord d'archives demeure disponible en lecture seule.
+
+La console s'adresse à une seule personne et conserve des clés locales d'essai. Protégez les fichiers de portefeuille et les jetons de contrôle par les permissions du système. Gardez le service sur l'interface locale. Les variables `TESTNET_DIR` et `PORT` permettent de choisir un autre répertoire ou port.
 
 ```sh
+make test
 make catastrophe
 make verify
 make benchmark
@@ -37,40 +110,139 @@ make integration
 make release
 ```
 
-`make catastrophe` consigne les certificats publics et les observations des trois expériences dans `.genesis/survival.json`. `make verify` authentifie les certificats depuis la genèse et recalcule l'état. Relancez l'expérience pour reproduire les refus et le rattrapage d'un validateur. La recherche s'exécute hors ligne dans un cycle borné. `make integration` montre comment appliquer la politique à des approbations Git. À partir d'une copie Git propre, `make release` produit une archive associée au commit et sa somme SHA-256. Pour la qualification conteneurisée, construisez l'image avec `docker build -t cryptogenesis-genesis .`, puis exécutez `docker run --rm --network none cryptogenesis-genesis make bootstrap test catastrophe verify research integration`.
+L'expérience utilise trois réseaux neufs de quatre validateurs et conserve leurs archives publiques. Utilisez un nouveau `RUN_DIR` pour la reproduire. Le cycle de recherche mesure la compression d'une même archive sous une politique de vérification identique. L'intégration vérifie l'approbation de vrais objets Git selon la politique du registre. La commande de publication crée une archive du commit source et sa somme SHA-256.
 
-Le répertoire `.genesis/` contient des secrets locaux d'essai. Gardez-le privé. Conservez le stockage de chaque validateur avec ses clés. N'exécutez jamais deux processus qui partagent une clé de validateur et ne restaurez pas d'ancien état de sa base. Un nouveau répertoire crée un réseau distinct avec ses propres clés. Les membres et le proposant sont fixes. Le réseau s'arrête lorsque le proposant ou le quorum ne peut progresser de façon sûre. La récupération préparée exige deux clés de récupération intactes. Après le retrait d'une famille, deux familles restantes permettent de poursuivre l'exploitation. Il reste à qualifier une défense indépendante de remplacement et à établir l'aptitude au réseau principal.
+Consultez [le guide de qualification](docs/GENESIS-QUALIFICATION.md#qualification-en-français).
 
-Consultez le [bilan et le guide d'exploitation](docs/RELEASE.fr.md), le [protocole et les hypothèses](docs/PROTOCOL.fr.md), et l'[inventaire des dépendances](docs/DEPENDENCIES.md).
+## Ce qui est implémenté
 
-## Priorités de conception
+| Composant | Fonctionnement de référence |
+| --- | --- |
+| Signatures réelles | Ed25519, ML-DSA-65 et SLH-DSA-SHA2-128f via OpenSSL; vérification stricte de l'association entre clé et algorithme, entrées bornées. |
+| Autorisation des comptes | Politiques versionnées exigeant au moins deux familles de signatures actives distinctes; règle par défaut de 2 sur 3. |
+| Registre déterministe | Transferts, inscription de comptes, rotation des clés des comptes et validateurs, retrait gouverné d'une famille. |
+| Migration authentifiée | Autorisation par l'ancienne politique et preuve de possession des clés de remplacement; la signature engage le changement complet. |
+| Certificats de quorum | Trois validateurs sur quatre vérifient indépendamment une proposition et la signent avec plusieurs familles avant son acceptation. |
+| Validateurs locaux persistants | Processus distincts, genèse fixée, blocs certifiés enregistrés et verrou de vote unique par hauteur conservé après redémarrage. |
+| Vérification indépendante | Rejeu des signatures, certificats, transitions, engagements et soldes, avec contrôle de l'enregistrement de fin obligatoire; ancrage facultatif sur un point de contrôle historique ou une tête finale exacte. |
+| Reprise après interruption | Conservation des propositions et certificats exacts avant livraison; reprise sans remplacer les signatures ni effacer les verrous de vote. |
+| Laboratoire de défaillance | Compromission de famille explicitement simulée et scénarios défavorables, séparés du vérificateur réseau ordinaire. |
+| Vérification bornée du modèle | Énumération exhaustive de l'espace déclaré des autorisations, retraits, pertes de clés et quorums; conservation des contre-exemples aux affirmations trop fortes. |
+| Journal de recherche | Propositions identifiées par leur contenu et évaluations conservées selon des tests de sécurité, une solution de référence compétente et des contraintes de coût ou de ressources. |
 
-- **Diversité cryptographique :** évaluer des familles de signatures distinctes et des règles d'autorisation tolérant la défaillance modélisée d'une famille.
-- **Agilité cryptographique :** permettre le remplacement des algorithmes, des clés et des politiques de sécurité par des transitions explicites et authentifiées.
-- **Migration préparée :** établir les moyens de récupération et les règles de propriété avant que les signatures d'autorisation existantes deviennent falsifiables.
-- **Mises à niveau vérifiées :** exiger une évaluation reproductible, un examen indépendant et une décision de gouvernance autorisée avant toute activation.
-- **Recherche assistée par l'IA :** utiliser l'IA pour examiner les faiblesses et proposer des améliorations, sans accès illimité aux clés privées ni pouvoir autonome sur la production.
+La liste des algorithmes autorisés est fixe dans cette version. L'ajout d'une
+primitive exige une implémentation, un examen et une décision de protocole.
+Le système n'invente pas un nouvel algorithme sûr; une nouvelle clé issue d'une
+famille cassée ne répare pas la défaillance mathématique de cette famille.
 
-## Premier objectif : survivre, migrer, rétablir
+## « Survivre, migrer, rétablir » : le sens précis ici
 
-Dans un modèle de menace publié, simuler la compromission complète d'une famille de signatures.
+La première expérience examine si un attaquant capable de falsifier **une**
+famille de signatures peut voler des actifs ou remplacer la politique d'un
+propriétaire. Selon les hypothèses modélisées, l'autorisation exige encore une
+autre famille active. Le retrait exclut la famille compromise du calcul de
+l'autorisation; les propriétaires peuvent ensuite faire une rotation à l'aide
+des moyens d'authentification restants.
 
-L'expérience devra démontrer que :
+Avec la politique par défaut, retirer une famille laisse une règle effective
+de **2 sur 2**. Celle-ci peut exiger la compromission des deux familles restantes
+pour permettre un vol, mais **ne rétablit pas la diversité initiale de trois
+familles**. Elle supprime aussi la possibilité de continuer à signer lorsqu'une
+clé devient indisponible. Une politique privée d'un nombre suffisant de moyens
+d'authentification cesse d'autoriser les opérations plutôt que d'abaisser son
+seuil silencieusement.
 
-1. Un attaquant capable de falsifier les signatures de cette famille ne peut autoriser un transfert ou une modification de politique illégitime.
-2. Les propriétaires légitimes peuvent migrer grâce aux règles d'autorisation restantes.
-3. La migration rejette le rejeu, la rétrogradation de sécurité et la substitution des clés de récupération.
-4. Le système retire la famille compromise et rétablit la redondance de protection prévue.
-5. Des scénarios d'échec révèlent les configurations où la protection de la propriété ou la disponibilité de la migration ne tient plus.
+La sécurité dépend des primitives restantes, des implémentations, de la
+protection des clés, d'une genèse de confiance et des hypothèses concernant les
+validateurs. Le réseau utilise un **quorum permissionné coordonné**, dont le
+raisonnement de sûreté suppose au plus un validateur byzantin. Ce n'est pas un
+protocole complet de consensus tolérant les fautes byzantines : aucun mécanisme
+de changement de vue ni aucune garantie générale de progression face à des
+propositions concurrentes n'est fourni. Toutes les clés de démonstration sont
+sur un même hôte; la démonstration ne constitue donc pas un déploiement
+décentralisé exploité par des parties indépendantes.
 
-GENESIS vérifie la survie et la migration. Le rétablissement de la redondance reste à démontrer. Le protocole précise les hypothèses de protection des clés, d'implémentation et de consensus.
+**Limite de la vérification historique :** si suffisamment de familles de
+signatures auparavant acceptées deviennent falsifiables au fil du temps, un
+attaquant peut fabriquer un historique alternatif pour un nouveau vérificateur
+qui repart uniquement de la genèse. Le retrait ne protège pas rétroactivement
+tous les anciens certificats. Les nœuds honnêtes déjà en activité s'appuient sur
+leur tête et leurs verrous de vote conservés intacts; l'amorçage et la récupération
+exigent un point de contrôle récent obtenu indépendamment et digne de confiance.
+Cette version peut vérifier un point de contrôle fourni à une hauteur historique
+incluse dans l'archive, puis accepter des blocs ultérieurs, ou vérifier la tête
+finale exacte. Elle ne découvre pas les points de contrôle, n'évalue pas leur
+fraîcheur et ne les distribue pas par un protocole décentralisé. Un point de
+contrôle à la hauteur zéro n'ancre que la genèse.
 
-## Premières étapes
+## Vérifier le modèle de sécurité borné
 
-- [x] Définir le modèle de menace, les règles d'autorisation et la machine à états de migration.
-- [x] Construire un registre exécutable minimal et un simulateur de compromission isolé.
-- [x] Publier des résultats reproductibles, les contre-exemples et les limites.
-- [x] Étendre l'expérience au consensus distribué et aux mises à niveau du réseau.
-- [ ] Faire réaliser un examen indépendant avant d'envisager un déploiement avec des actifs réels.
+```bash
+python -m cryptogenesis modelcheck
+```
+
+Le vérificateur déterministe énumère l'espace fini déclaré des familles de
+signatures, retraits, pertes de clés et quorums. Le résultat conserve les
+prédicats, hypothèses, décomptes et contre-exemples. Il doit aussi trouver les
+échecs attendus d'affirmations trop fortes, notamment la perte de disponibilité
+après un retrait et la possibilité de certificats contradictoires avec deux
+validateurs byzantins.
+
+Il s'agit d'un modèle abstrait exécutable, pas d'une preuve des algorithmes de
+signature, de l'implémentation Python ou de la progression du réseau. Voir
+[la vérification et ses limites](docs/VERIFICATION.md).
+
+## Des preuves avant les mises à niveau autonomes
+
+Le volet recherche accepte des propositions structurées rédigées par une
+personne, un modèle local ou un assistant utilisé manuellement. Il conserve les
+échecs, compare les mesures soumises, peut recommander de garder la solution de
+référence et repère les candidats justifiant un examen indépendant. Il ne
+possède **aucun pouvoir de signature ou de mise à niveau en production**.
+
+```bash
+python -m cryptogenesis research template > proposal.json
+# Remplacer les champs indicatifs par l'expérience réelle et ses empreintes.
+python -m cryptogenesis research create --journal runs/research.jsonl --proposal proposal.json
+```
+
+Une évaluation vérifie la cohérence des éléments soumis. Elle ne reproduit pas
+à elle seule une mesure de performance et ne prouve pas la véracité des
+déclarations. `review-ready` signifie qu'un examen est indiqué, jamais qu'un
+déploiement est autorisé. Voir [le processus et les schémas de recherche](docs/RESEARCH.md).
+
+## Vérifier et contribuer
+
+La qualification locale enregistrée a réussi **150 tests**, **13 vérifications
+d'intégration sur quatre processus** et **18 cas du laboratoire de falsification
+isolé**. [Consulter les rapports, les empreintes du code et les limites explicites](evidence/README.md).
+
+```bash
+python -m unittest discover -v
+```
+
+Exécuter la suite complète et la démonstration locale avant de s'appuyer sur une
+modification. Conserver les candidats rejetés et les observations défavorables.
+Ne pas affaiblir l'autorisation, désactiver une vérification de sécurité ou
+remplacer la cryptographie réelle par une simulation pour obtenir un résultat
+favorable.
+
+- [Protocole et modèle de menace](docs/PROTOCOL.md)
+- [Vérification bornée et contre-exemples](docs/VERIFICATION.md)
+- [Exploitation et récupération](docs/OPERATIONS.md)
+- [Recherche et éléments de preuve](docs/RESEARCH.md)
+- [Plan de livraison complète en 24 heures](docs/DELIVERY_24H.md)
+- [Périmètre de sécurité et signalement](SECURITY.md)
+- [Contribuer](CONTRIBUTING.md)
+
+## Normes et références d'implémentation
+
+- [NIST FIPS 204 — ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
+- [NIST FIPS 205 — SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
+- [Opérations de signature OpenSSL 3.5](https://docs.openssl.org/3.5/man1/openssl-pkeyutl/)
+- [Agilité cryptographique selon le NIST](https://csrc.nist.gov/projects/crypto-agility)
+
+L'emploi de primitives normalisées ne certifie pas ce protocole ni cette
+implémentation.
 
 **Construire maintenant. Vérifier sans relâche. Évoluer continuellement.**
