@@ -12,15 +12,21 @@ from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler, Requ
 
 from .codec import canonical, loads
 from .crypto import DEFAULT_ALGORITHMS, OpenSSLCrypto
-from .ledger import Ledger, PQ_ONLY_ALGORITHMS, block_id, make_genesis, make_policy
+from .ledger import Ledger, PQ_ONLY_ALGORITHMS, _identifier, block_id, make_genesis, make_policy
 from .node import NodeError, serve_node
 from .wallet import new_keys, read_json, save_wallet, write_json
 
 VALIDATORS = tuple(f"validator-{index}" for index in range(1, 5))
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
+MEMBERSHIP_CHECKPOINT = "membership-checkpoint.json"
+MEMBERSHIP_CONTROL_SCHEMA = 2
 
 
-def initialize(directory: Path, *, pq_only: bool = False):
+def initialize(directory: Path, *, pq_only: bool = False, validator_replacement: bool = False,
+               validator_count: int = 4):
+    if type(validator_count) is not int or validator_count not in (4, 7):
+        raise NodeError("the local network requires four or seven validators")
+    validators = tuple(f"validator-{index}" for index in range(1, validator_count + 1))
     root = Path(directory)
     if root.exists() and any(root.iterdir()):
         raise NodeError("choose a new or empty research directory; existing data is never reset")
@@ -30,17 +36,17 @@ def initialize(directory: Path, *, pq_only: bool = False):
     root.chmod(0o700)
     crypto = OpenSSLCrypto()
     algorithms = PQ_ONLY_ALGORITHMS if pq_only else DEFAULT_ALGORITHMS
-    wallets = {identity: new_keys(crypto, algorithms) for identity in ("alice", "bob", *VALIDATORS)}
+    wallets = {identity: new_keys(crypto, algorithms) for identity in ("alice", "bob", *validators)}
     genesis = make_genesis(
         {"alice": {"balance": 1000, "policy": make_policy(wallets["alice"].values())},
          "bob": {"balance": 0, "policy": make_policy(wallets["bob"].values())}},
-        {identity: make_policy(wallets[identity].values()) for identity in VALIDATORS},
-        survivor_only_retirement=True, pq_only=pq_only)
+        {identity: make_policy(wallets[identity].values()) for identity in validators},
+        survivor_only_retirement=True, pq_only=pq_only, validator_replacement=validator_replacement)
     for identity, keys in wallets.items():
         save_wallet(root / "wallets" / f"{identity}.wallet.json", keys)
     write_json(root / "genesis.json", genesis)
     write_json(root / "control.json", {"schema": 1, "tokens": {
-        identity: secrets.token_urlsafe(32) for identity in VALIDATORS}})
+        identity: secrets.token_urlsafe(32) for identity in validators}})
     return Ledger(genesis, crypto=crypto).chain_id
 
 
@@ -76,7 +82,9 @@ class LocalNetwork:
     def __init__(self, directory: Path, *, base_port: int = 0):
         self.root = Path(directory).resolve()
         self.base_port = base_port
-        self.validators = tuple(Ledger(read_json(self.root / "genesis.json")).state["validators"])
+        chain = Ledger(read_json(self.root / "genesis.json"))
+        self.validators = tuple(chain.state["validators"])
+        self.membership = "validator_membership" in chain.genesis
         if base_port and not 1 <= base_port <= 65536 - len(self.validators):
             raise NodeError("base port and validator count exceed the port range")
         self.processes = {}
@@ -84,11 +92,22 @@ class LocalNetwork:
         self.context = multiprocessing.get_context("spawn")
 
     def start_validator(self, validator):
-        if validator not in self.validators or validator in self.processes:
+        _identifier(validator, "validator")
+        if ((not self.membership and validator not in self.validators)
+                or validator in self.processes
+                or (self.membership and validator not in read_json(self.root / "control.json")["tokens"])):
             raise NodeError("invalid validator start")
         ready = self.root / f".ready-{validator}-{secrets.token_hex(8)}.json"
-        port = 0 if self.base_port == 0 else self.base_port + self.validators.index(validator)
-        process = self.context.Process(target=serve_node, args=(str(self.root), validator, port, str(ready)), daemon=True)
+        port = self.base_port + self.validators.index(validator) if self.base_port and validator in self.validators else 0
+        role_root = self.root
+        if self.membership and validator not in self.validators:
+            roles = read_json(self.root / "local-member-paths.json")
+            if type(roles) is not dict or type(roles.get(validator)) is not str:
+                raise NodeError("the incoming validator has no attached local signer directory")
+            role_root = Path(roles[validator])
+            if not role_root.is_absolute() or role_root.is_symlink() or not role_root.is_dir():
+                raise NodeError("the attached signer directory must be an absolute private path")
+        process = self.context.Process(target=serve_node, args=(str(role_root), validator, port, str(ready)), daemon=True)
         process.start()
         self.processes[validator] = process
         deadline = time.monotonic() + 20
@@ -102,6 +121,10 @@ class LocalNetwork:
             endpoint = read_json(ready)
             self.endpoints[validator] = endpoint["url"]
             write_json(self.root / "endpoints.json", self.endpoints, replace=True)
+        except BaseException:
+            self.stop_validator(validator)
+            self.endpoints.pop(validator, None)
+            raise
         finally:
             ready.unlink(missing_ok=True)
 
@@ -115,7 +138,8 @@ class LocalNetwork:
 
     def __enter__(self):
         try:
-            for validator in self.validators:
+            roles = (read_json(self.root / "control.json")["tokens"] if self.membership else self.validators)
+            for validator in roles:
                 self.start_validator(validator)
             return self
         except Exception:
@@ -141,20 +165,62 @@ class Coordinator:
         self.chain_id = genesis.chain_id
         self.validators = tuple(genesis.state["validators"])
         self.quorum = genesis.quorum
-        self.control = read_json(self.root / "control.json")
+        self.membership = "validator_membership" in self.genesis
+        self.control = self._control()
+
+    def _checkpoint(self, anchor):
+        if (type(anchor) is not dict or set(anchor) != {"schema", "chain_id", "height", "block_id"}
+                or type(anchor["schema"]) is not int or anchor["schema"] != 1
+                or type(anchor["height"]) is not int or not 1 <= anchor["height"] <= 10000
+                or type(anchor["block_id"]) is not str):
+            raise NodeError("invalid checkpoint for coordinator snapshot")
+        if anchor["chain_id"] != self.chain_id:
+            raise NodeError("retained checkpoint belongs to another genesis")
+        return anchor
+
+    def _control(self):
+        control = read_json(self.root / "control.json")
         if (self.root / "control.json").stat().st_mode & 0o077:
             raise NodeError("control file must be private")
-        if (type(self.control) is not dict or set(self.control) != {"schema", "tokens"}
-                or type(self.control["schema"]) is not int or self.control["schema"] != 1
-                or type(self.control["tokens"]) is not dict or set(self.control["tokens"]) != set(self.validators)
-                or any(type(value) is not str or not value.isascii() or len(value) < 32
-                       for value in self.control["tokens"].values())):
+        if type(control) is not dict or type(control.get("schema")) is not int:
             raise NodeError("invalid local control schema")
+        if self.membership and control["schema"] == MEMBERSHIP_CONTROL_SCHEMA:
+            fields = {"schema", "tokens", "decommissioned"}
+            decommissioned = control.get("decommissioned")
+            if type(decommissioned) is not dict or not decommissioned:
+                raise NodeError("decommissioned roles require retained certificate checkpoints")
+        elif control["schema"] == 1:
+            fields, decommissioned = {"schema", "tokens"}, {}
+        else:
+            raise NodeError("invalid local control schema")
+        tokens = control.get("tokens")
+        if (set(control) != fields or type(tokens) is not dict
+                or not set(self.validators) <= (set(tokens) | set(decommissioned))
+                or (not self.membership and set(tokens) != set(self.validators))
+                or set(tokens) & set(decommissioned)
+                or not self.quorum <= len(tokens) or len(tokens) + len(decommissioned) > 64
+                or any(type(value) is not str or not value.isascii() or len(value) < 32
+                       for value in tokens.values())):
+            raise NodeError("invalid local control schema")
+        for validator in set(tokens) | set(decommissioned):
+            _identifier(validator, "validator")
+        for retained in decommissioned.values():
+            self._checkpoint(retained)
+        return control
 
     def endpoints(self):
         data = read_json(self.root / "endpoints.json")
-        if type(data) is not dict or set(data) != set(self.validators):
-            raise NodeError("configure every genesis validator before coordinating")
+        if self.membership:
+            self.control = self._control()
+            retired = self.control.get("decommissioned", {})
+            if type(data) is not dict or len(data) > 64:
+                raise NodeError("configure the validator endpoints before coordinating")
+            data = {role: url for role, url in data.items() if role not in retired}
+            valid_roles = self.quorum <= len(data) and set(data) <= set(self.control["tokens"])
+        else:
+            valid_roles = type(data) is dict and set(data) == set(self.validators)
+        if not valid_roles:
+            raise NodeError("configure the validator endpoints before coordinating")
         for url in data.values():
             if type(url) is not str:
                 raise NodeError("invalid validator endpoint")
@@ -190,19 +256,22 @@ class Coordinator:
                 and status["tip"] == ledger.tip and status["state"] == ledger.state)
 
     def snapshot(self, *, checkpoint=None):
-        if checkpoint is not None:
-            if (type(checkpoint) is not dict or set(checkpoint) != {"schema", "chain_id", "height", "block_id"}
-                    or type(checkpoint["schema"]) is not int or checkpoint["schema"] != 1
-                    or type(checkpoint["height"]) is not int or not 1 <= checkpoint["height"] <= 10000
-                    or type(checkpoint["block_id"]) is not str):
-                raise NodeError("invalid checkpoint for coordinator snapshot")
-            if checkpoint["chain_id"] != self.chain_id:
-                raise NodeError("retained checkpoint belongs to another genesis")
+        endpoints = self.endpoints()
+        anchors = [] if checkpoint is None else [self._checkpoint(checkpoint)]
+        local = self.root / MEMBERSHIP_CHECKPOINT
+        if self.membership and (local.exists() or local.is_symlink()):
+            anchors.append(self._checkpoint(read_json(local)))
+        decommissioned = self.control.get("decommissioned", {})
+        at_height = {}
+        for role, anchor in decommissioned.items():
+            anchors.append(anchor)
+            at_height.setdefault(anchor["height"], set()).add(role)
+        minimum = max((anchor["height"] for anchor in anchors), default=0)
         candidates = []
-        for validator, url in self.endpoints().items():
+        for validator, url in endpoints.items():
             try:
                 status = self._status(validator, url)
-                if checkpoint is None or status["height"] >= checkpoint["height"]:
+                if status["height"] >= minimum:
                     candidates.append((status["height"], validator, url, status))
             except (ValueError, KeyError, TypeError):
                 continue
@@ -218,16 +287,17 @@ class Coordinator:
                     if size > MAX_ARCHIVE_BYTES:
                         raise NodeError("research archive exceeds 64 MiB; use a production storage adapter")
                     ledger.commit(block)
-                    if (checkpoint is not None and index == checkpoint["height"]
-                            and ledger.tip != checkpoint["block_id"]):
+                    if any(index == anchor["height"] and ledger.tip != anchor["block_id"] for anchor in anchors):
                         raise NodeError("peer history does not extend the retained checkpoint")
+                    if index in at_height and not at_height[index] <= set(ledger.state["retired_validators"]):
+                        raise NodeError("the retained checkpoint does not retire the decommissioned role")
                     blocks.append(block)
                 if not self._matches(status, ledger):
                     continue
                 return ledger, blocks
             except (ValueError, KeyError, TypeError):
                 continue
-        if checkpoint is not None:
+        if anchors:
             raise NodeError("no reachable node supplied history consistent with the retained checkpoint")
         raise NodeError("no reachable node supplied a valid chain from the pinned genesis")
 
@@ -235,7 +305,11 @@ class Coordinator:
         if ledger is None:
             ledger, blocks = self.snapshot()
         synced = {}
+        active = set(ledger.state["validators"])
+        retired = ledger.state.get("retired_validators", ())
         for validator, url in self.endpoints().items():
+            if validator not in active and validator not in retired:
+                continue
             try:
                 status = self._status(validator, url)
                 height = status["height"]
@@ -247,7 +321,7 @@ class Coordinator:
                 for block in blocks[height:]:
                     self._request(url, "/commit", token=self.control["tokens"][validator], data=block)
                 final = self._status(validator, url)
-                if self._matches(final, ledger):
+                if self._matches(final, ledger) and validator in active:
                     synced[validator] = final
             except (ValueError, KeyError, TypeError):
                 continue
@@ -304,7 +378,10 @@ class Coordinator:
         self.synchronize(ledger, blocks)
         certificate = {}
         endpoints = self.endpoints()
+        active = set(ledger.state["validators"])
         for validator, url in endpoints.items():
+            if validator not in active:
+                continue
             try:
                 vote = self._request(url, "/vote", token=self.control["tokens"][validator], data=body)
                 ledger.validate_vote(body, vote)
@@ -313,8 +390,8 @@ class Coordinator:
                 certificate[validator] = vote["signatures"]
             except (ValueError, KeyError, TypeError):
                 continue
-        if len(certificate) < self.quorum:
-            required = "three" if self.quorum == 3 else str(self.quorum)
+        if len(certificate) < ledger.quorum:
+            required = "three" if ledger.quorum == 3 else str(ledger.quorum)
             raise NodeError(f"fewer than {required} valid validator votes; resume the exact saved proposal: {pending}")
         block = {"body": body, "certificate": certificate}
         return self._deliver(block, ledger, blocks)

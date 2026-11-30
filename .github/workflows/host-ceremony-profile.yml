@@ -12,7 +12,7 @@ jobs:
   participant:
     name: ${{ inputs.validators }} validators / ${{ matrix.role }}
     runs-on: ${{ (matrix.role == 'w2' || matrix.role == (inputs.validators == 4 && 'v3' || 'v6')) && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
-    container: python:3.14-slim-trixie
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 25
     strategy:
       fail-fast: false

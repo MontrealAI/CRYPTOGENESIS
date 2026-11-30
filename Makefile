@@ -71,6 +71,9 @@ QUANTUM_DIR ?= runs/quantum-catastrophe
 PQ_ARCHIVES ?= runs/pq-submissions
 PQ_OUTPUT ?= runs/pq-qualification.json
 PQ_DOCKER_IMAGE ?=
+SQISIGN_OUTPUT ?= runs/sqisign-evidence.json
+SQISIGN_CMAKE_ROOT ?=
+MEMBERSHIP_DIR ?= runs/membership-qualification
 CUSTODY_DIR ?= runs/custody-qualification
 SOVEREIGN_TRUST ?= runs/sovereign-trust
 PUBLIC_SITE ?= runs/public-explorer
@@ -88,6 +91,13 @@ pq-reserve:
 	$(PYTHON) -m qualification.fetch_pq "$(PQ_ARCHIVES)"
 	$(PYTHON) -m cryptogenesis.sovereign_pq --archives "$(PQ_ARCHIVES)" --output "$(PQ_OUTPUT)" \
 		$(if $(PQ_DOCKER_IMAGE),--docker-image "$(PQ_DOCKER_IMAGE)")
+	$(PYTHON) -m qualification.sqisign --fetch --archive "$(PQ_ARCHIVES)/sqisign.zip" --output "$(SQISIGN_OUTPUT)" \
+		$(if $(PQ_DOCKER_IMAGE),--docker-image "$(PQ_DOCKER_IMAGE)") $(if $(SQISIGN_CMAKE_ROOT),--cmake-root "$(SQISIGN_CMAKE_ROOT)")
+
+.PHONY: membership-qualification
+membership-qualification:
+	$(PYTHON) -m cryptogenesis.membership_qualification --directory "$(MEMBERSHIP_DIR)"
+	$(PYTHON) -m unittest -v tests.test_membership_network
 
 consensus-qualification:
 	$(PYTHON) -m qualification.consensus_gate
@@ -123,3 +133,5 @@ validator-binary:
 
 verify-legacy:
 	$(PYTHON) -m cryptogenesis.historical_compat
+
+include qualification/comet.mk

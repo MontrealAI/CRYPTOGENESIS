@@ -1,0 +1,84 @@
+name: SOVEREIGN pinned CometBFT qualification
+on:
+  workflow_call:
+    inputs:
+      source-sha:
+        description: Exact 40-character source commit to qualify
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  orderer:
+    name: Native ML-DSA-65 ordering and ledger replay (${{ matrix.validators }})
+    runs-on: ubuntu-24.04
+    container:
+      image: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        validators: [4, 7]
+    env:
+      EXPECTED_HEAD: ${{ inputs.source-sha }}
+      VALIDATORS: ${{ matrix.validators }}
+    steps:
+      - name: Install the pinned Debian runtime and build packages
+        run: |
+          set -eu
+          temporary="$(mktemp -d)"
+          chmod 0755 "$temporary"
+          install -d -m 0755 "$temporary/lists"
+          cat > "$temporary/pinned.sources" <<'SNAPSHOT'
+          Types: deb
+          URIs: https://snapshot.debian.org/archive/debian/20261125T000000Z/
+          Suites: trixie
+          Components: main
+          Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+          Check-Valid-Until: no
+          SNAPSHOT
+          apt_snapshot() {
+            apt-get -o "Dir::Etc::sourcelist=$temporary/pinned.sources" \
+              -o Dir::Etc::sourceparts=- -o "Dir::State::lists=$temporary/lists" \
+              -o Acquire::Retries=3 -o Acquire::https::Timeout=120 "$@"
+          }
+          apt_snapshot update
+          printf '%s  %s\n' bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870 \
+            "$temporary/lists/snapshot.debian.org_archive_debian_20261125T000000Z_dists_trixie_InRelease" \
+            | sha256sum --check
+          DEBIAN_FRONTEND=noninteractive apt_snapshot install -y --no-install-recommends \
+            curl=8.14.1-2+deb13u7 git=1:2.47.3-0+deb13u1 make=4.4.1-2 \
+            openssl=3.5.9-1~deb13u1 libsodium23=1.0.18-1+deb13u1
+          rm -rf "$temporary"
+      - name: Checkout the exact source commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.source-sha }}
+          persist-credentials: false
+      - name: Confirm source and record runtime packages
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          mkdir -p qualification-output
+          LC_ALL=C dpkg-query -W -f '${binary:Package}\t${Version}\n' | \
+            LC_ALL=C sort > qualification-output/comet-system-packages.txt
+          python -m cryptogenesis doctor
+      - name: Build the pinned sequencer and exercise this cohort
+        run: make comet-qualification COMET_VALIDATORS="$VALIDATORS"
+      - name: Stage and checksum only verified public evidence
+        run: |
+          set -eu
+          python -m qualification.comet_artifact \
+            --run "runs/comet-orderer/$VALIDATORS" --build dist/comet-orderer \
+            --output "qualification-output/comet-public-$VALIDATORS" \
+            --validators "$VALIDATORS" --commit "$EXPECTED_HEAD" \
+            --system-packages qualification-output/comet-system-packages.txt
+          (cd "qualification-output/comet-public-$VALIDATORS" && sha256sum --check ARTIFACT-SHA256SUMS)
+      - name: Preserve the public qualification artifact
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: sovereign-comet-orderer-${{ matrix.validators }}-public
+          path: qualification-output/comet-public-${{ matrix.validators }}/
+          if-no-files-found: error
+          retention-days: 14

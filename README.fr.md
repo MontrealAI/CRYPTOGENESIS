@@ -223,7 +223,7 @@ favorable.
 - [NIST FIPS 204 — ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
 - [NIST FIPS 205 — SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
 - [Opérations de signature OpenSSL 3.5](https://docs.openssl.org/3.5/man1/openssl-pkeyutl/)
-- [Agilité cryptographique selon le NIST](https://csrc.nist.gov/projects/crypto-agility)
+- [Résultats et conditions de mise en service](docs/SOVEREIGN-GATES.md#français) · [Agilité cryptographique selon le NIST](https://csrc.nist.gov/projects/crypto-agility)
 
 L'emploi de primitives normalisées ne certifie pas ce protocole ni cette
 implémentation.

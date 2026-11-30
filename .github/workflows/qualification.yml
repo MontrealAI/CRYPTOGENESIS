@@ -10,10 +10,15 @@ concurrency:
   group: genesis-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  comet:
+    uses: ./.github/workflows/comet-qualification.yml
+    with:
+      source-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+
   qualify:
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Install system cryptography and Git
         run: |
@@ -75,6 +80,8 @@ jobs:
           make research RUN_DIR=runs/ci FRONTIER_SOURCE=runs/frontier-upstream FRONTIER_STATE=runs/ci-frontier > qualification-output/research.log
       - name: Require direct transport tests for four and seven validators
         run: make consensus-qualification > qualification-output/continuation.log 2>&1 || { cat qualification-output/continuation.log; exit 1; }
+      - name: Certify both fixed-size validator handovers
+        run: python -m cryptogenesis.membership_qualification --directory runs/ci-membership > qualification-output/membership.log
       - name: Qualify the correlated classical failure and two operational halt branches
         run: make quantum-catastrophe pq-only > qualification-output/quantum.log
       - name: Verify witness handover and export the bilingual static explorer
@@ -132,6 +139,9 @@ jobs:
             runs/research/*.json
             runs/research/*.jsonl
             runs/research/logs/
+            runs/ci-membership/public-summary.json
+            runs/ci-membership/*/ledger.jsonl
+            runs/ci-membership/*/report.json
             runs/pq-only/public/
             runs/quantum-catastrophe-dependencies.json
             runs/quantum-catastrophe-portfolio.json
@@ -214,9 +224,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git rev-parse HEAD > qualification-output/commit.txt
           sh qualification/build-pq-toolchain.sh qualification-output/pq-toolchain.iid
-      - name: Cross-check the two pinned public submissions in an isolated build
+      - name: Cross-check three pinned public submissions in an isolated build
         run: |
-          make pq-reserve PYTHON=/usr/bin/python3 PQ_OUTPUT=qualification-output/pq-round3.json \
+          make pq-reserve PYTHON=/usr/bin/python3 PQ_OUTPUT=qualification-output/pq-round3.json SQISIGN_OUTPUT=qualification-output/sqisign.json \
             PQ_DOCKER_IMAGE="$(cat qualification-output/pq-toolchain.iid)"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()

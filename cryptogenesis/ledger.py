@@ -20,6 +20,7 @@ RESEARCH_RESERVE_ALGORITHM = "rsa-pss-3072-sha384"
 RESEARCH_RESERVE_PROFILE = "rsa-pss-3072-sha384-v1"
 PQ_ONLY_LAUNCH_PROFILE = "pq-only-valueless-v1"
 PQ_ONLY_ALGORITHMS = ("ml-dsa-65", "slh-dsa-sha2-128f")
+VALIDATOR_REPLACEMENT_PROFILE = "fixed-cardinality-replacement-v1"
 QUORUM = 3
 VALIDATORS = 4
 MAX_ACCOUNTS = 1024
@@ -32,7 +33,7 @@ _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}\Z")
 _ASSET_SYMBOL = re.compile(r"[A-Z][A-Z0-9]{0,11}\Z")
 _TX_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"}
 _BLOCK_FIELDS = {"protocol", "chain_id", "height", "parent_hash", "epoch", "transactions", "state_root"}
-_GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve"}
+_GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_validator"}
 _KINDS = {"transfer", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
 
 
@@ -89,14 +90,19 @@ def make_policy(keys: Mapping[str, str] | Iterable[KeyPair], version: int = 1, t
 
 def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS research", *,
                  survivor_only_retirement: bool = False, research_reserve: bool = False,
-                 pq_only: bool = False, native_asset: dict | None = None) -> dict:
+                 pq_only: bool = False, native_asset: dict | None = None,
+                 validator_replacement: bool = False) -> dict:
+    if type(validator_replacement) is not bool:
+        raise LedgerError("validator_replacement must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
     if pq_only and research_reserve:
         raise LedgerError("PQ-only genesis cannot enable the classical research reserve")
-    if survivor_only_retirement or research_reserve or pq_only:
+    if survivor_only_retirement or research_reserve or pq_only or validator_replacement:
         genesis["retirement_rule"] = SURVIVORS_RULE
     if research_reserve:
         genesis["research_reserve"] = RESEARCH_RESERVE_PROFILE
+    if validator_replacement:
+        genesis["validator_membership"] = VALIDATOR_REPLACEMENT_PROFILE
     if pq_only:
         genesis["launch_profile"] = PQ_ONLY_LAUNCH_PROFILE
     if native_asset is not None:
@@ -149,6 +155,12 @@ class Ledger:
             if (genesis["research_reserve"] != RESEARCH_RESERVE_PROFILE
                     or genesis.get("retirement_rule") != SURVIVORS_RULE):
                 raise LedgerError("invalid genesis research reserve profile")
+        membership = "validator_membership" in genesis
+        if membership:
+            fields.add("validator_membership")
+            if (genesis["validator_membership"] != VALIDATOR_REPLACEMENT_PROFILE
+                    or genesis.get("retirement_rule") != SURVIVORS_RULE):
+                raise LedgerError("invalid genesis validator membership profile")
         pq_only = "launch_profile" in genesis
         if pq_only:
             fields.add("launch_profile")
@@ -174,6 +186,11 @@ class Ledger:
         state = {"accounts": {}, "validators": {}, "retired_families": retired, "governance_nonce": 0, "epoch": 0}
         if "research_reserve" in genesis:
             state["admitted_reserves"] = []
+        if membership:
+            if set(accounts) & set(validators) or "governance" in validators:
+                raise LedgerError("membership profile requires disjoint account and validator identifiers")
+            state["retired_validators"] = []
+            state["revoked_validator_keys"] = []
         total = 0
         seen_keys: set[str] = set()
         for name, account in accounts.items():
@@ -368,6 +385,9 @@ class Ledger:
     def _ensure_distinct_keys(state: dict, policy: dict, *, account: str | None = None,
                               validator: str | None = None, recovery: bool = False) -> None:
         proposed = set(policy["keys"].values())
+        if "revoked_validator_keys" in state:
+            if {digest("revoked-validator-key", key) for key in proposed}.intersection(state["revoked_validator_keys"]):
+                raise LedgerError("former validator credentials cannot be enrolled again")
         for identity, record in state["accounts"].items():
             if (identity != account or recovery) and proposed & set(record["policy"]["keys"].values()):
                 raise LedgerError("key belongs to an independent spending policy")
@@ -444,6 +464,25 @@ class Ledger:
             if retired != ["elliptic-curve"]:
                 raise LedgerError("research RSA reserve requires prior elliptic-curve retirement")
             return retired, None
+        if kind == "replace_validator":
+            if "validator_membership" not in self._genesis:
+                raise LedgerError("validator replacement is unavailable under this genesis")
+            _object(payload, {"outgoing", "incoming", "policy"}, "validator replacement payload")
+            outgoing = _identifier(payload["outgoing"], "outgoing validator")
+            incoming = _identifier(payload["incoming"], "incoming validator")
+            if outgoing not in state["validators"]:
+                raise LedgerError("outgoing validator is not in the active set")
+            if (incoming in state["validators"] or incoming in state["accounts"]
+                    or incoming in state["retired_validators"] or incoming == "governance"):
+                raise LedgerError("incoming validator requires a fresh identity")
+            new = payload["policy"]
+            old = state["validators"][outgoing]
+            self._policy(new, retired, expected_version=1, admitted=self._admitted_algorithms(state))
+            active_old = {name for name in old["keys"] if self._family(name) not in retired}
+            if set(new["keys"]) != active_old or new["threshold"] != old["threshold"]:
+                raise LedgerError("membership handover must preserve the eligible suites and threshold of its seat")
+            self._ensure_distinct_keys(state, new)
+            return None, new
         _object(payload, {"validator", "policy"}, "validator rotation payload")
         validator = _identifier(payload["validator"], "validator")
         if validator not in state["validators"]:
@@ -510,7 +549,18 @@ class Ledger:
                 state["admitted_reserves"] = [RESEARCH_RESERVE_ALGORITHM]
             else:
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
-                state["validators"][payload["validator"]] = deepcopy(replacement)
+                if kind == "replace_validator":
+                    old = state["validators"].pop(payload["outgoing"])
+                    state["retired_validators"] = sorted([*state["retired_validators"], payload["outgoing"]])
+                    incoming = payload["incoming"]
+                else:
+                    incoming = payload["validator"]
+                    old = state["validators"][incoming]
+                if "revoked_validator_keys" in state:
+                    removed = set(old["keys"].values()) - set(replacement["keys"].values())
+                    revoked = {digest("revoked-validator-key", key) for key in removed}
+                    state["revoked_validator_keys"] = sorted(revoked.union(state["revoked_validator_keys"]))
+                state["validators"][incoming] = deepcopy(replacement)
             state["governance_nonce"] += 1
             state["epoch"] += 1
             return
@@ -518,6 +568,8 @@ class Ledger:
         if actor == "governance" or item["approvals"]:
             raise LedgerError("invalid account transaction envelope")
         if kind == "register":
+            if "retired_validators" in state and (actor in state["validators"] or actor in state["retired_validators"]):
+                raise LedgerError("account cannot reuse a current or former validator identity")
             _object(payload, {"policy"}, "registration payload")
             if actor in state["accounts"] or len(state["accounts"]) >= MAX_ACCOUNTS:
                 raise LedgerError("account already exists or capacity reached")
@@ -568,6 +620,9 @@ class Ledger:
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") == "admit_reserve" for item in transactions):
             raise LedgerError("reserve admission must be certified in its own block")
+        if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
+                                         and item["body"].get("kind") == "replace_validator" for item in transactions):
+            raise LedgerError("validator replacement must be certified in its own block")
         candidate = deepcopy(self._state)
         for item in transactions:
             self._apply(candidate, item, height)

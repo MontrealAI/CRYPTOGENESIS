@@ -10,7 +10,7 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **SOVEREIGN is the valueless Layer 1 release candidate.** Its opt-in genesis requires both ML-DSA-65 and SLH-DSA-SHA2-128f for spending, governance, recovery and block finality. A lost family can halt signing while the last certified owners and balances remain independently verifiable. The published tests cover the original hybrid chains and the new profile. A third post-quantum reserve, full Byzantine liveness and external production qualification remain open.
 
-[Start with the SOVEREIGN release and launch commands](docs/SOVEREIGN.md) · [Independent review packet](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Classical regeneration results](docs/REGENESIS.md)
+[Release decisions and remaining gates](docs/SOVEREIGN-GATES.md) · [Start with the SOVEREIGN release and launch commands](docs/SOVEREIGN.md) · [Independent review packet](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Classical regeneration results](docs/REGENESIS.md)
 
 ## Run the experiment
 

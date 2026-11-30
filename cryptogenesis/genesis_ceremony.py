@@ -12,8 +12,12 @@ DOMAIN = b"CRYPTOGENESIS/genesis-consent/v1\x00"
 
 
 def prepare(spec, registrations):
-    if set(spec) != {"network", "native_asset", "accounts", "profile"}:
+    required = {"network", "native_asset", "accounts", "profile"}
+    if type(spec) is not dict or set(spec) not in (required, required | {"validator_replacement"}):
         raise ValueError("provide network, native_asset, explicit accounts and profile")
+    replacement = spec.get("validator_replacement", False)
+    if type(replacement) is not bool:
+        raise ValueError("validator_replacement must be a boolean")
     if spec["profile"] not in {"pq-only", "hybrid-survivors"}:
         raise ValueError("unknown ceremony profile")
     validators = {}
@@ -26,7 +30,7 @@ def prepare(spec, registrations):
         validators[role] = record["policy"]
         ports[role] = record["port"]
     genesis = make_genesis(spec["accounts"], validators, name=spec["network"], native_asset=spec["native_asset"],
-                           pq_only=spec["profile"] == "pq-only", survivor_only_retirement=True)
+                           pq_only=spec["profile"] == "pq-only", survivor_only_retirement=True, validator_replacement=replacement)
     ledger = Ledger(genesis)
     return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
             "ports": ports}

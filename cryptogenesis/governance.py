@@ -15,7 +15,7 @@ from .wallet import load_wallet, read_json, write_json
 
 REQUEST_SCHEMA = "cryptogenesis.offline-governance.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-governance-fragment.v1"
-OPERATIONS = ("retire_family", "admit_reserve", "rotate_validator")
+OPERATIONS = ("retire_family", "admit_reserve", "rotate_validator", "replace_validator")
 PURPOSES = ("approve", "proof")
 FRAGMENT_FIELDS = {"schema", "request_id", "validator", "algorithm", "purpose", "signature", "receipt"}
 
@@ -43,14 +43,18 @@ def inspect_request(ledger: Ledger, request: dict) -> dict:
 
 
 def _eligible_key(ledger, body, requirements, validator, algorithm, purpose):
-    if (type(validator) is not str or validator not in requirements["validators"]
-            or type(algorithm) is not str or algorithm not in ledger.active_algorithms):
+    if type(validator) is not str or type(algorithm) is not str or algorithm not in ledger.active_algorithms:
         raise ValueError("unknown validator or inactive signing algorithm")
     if purpose == "approve":
+        if validator not in requirements["validators"]:
+            raise ValueError("unknown validator for current quorum approval")
         if SUPPORTED_ALGORITHMS[algorithm].family in requirements["excluded_families"]:
             raise ValueError("governance approval requires a surviving family")
         policy = requirements["validators"][validator]
-    elif purpose == "proof" and body["kind"] == "rotate_validator" and body["payload"]["validator"] == validator:
+    elif purpose == "proof" and body["kind"] in {"rotate_validator", "replace_validator"}:
+        target = "incoming" if body["kind"] == "replace_validator" else "validator"
+        if body["payload"][target] != validator:
+            raise ValueError("the signing purpose does not match this validator operation")
         policy = requirements["possession_policy"]
     else:
         raise ValueError("the signing purpose does not match this validator operation")
