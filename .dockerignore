@@ -1,0 +1,7 @@
+.git
+runs
+**/__pycache__
+**/*.pem
+**/*wallet.json
+**/control.json
+**/*.sqlite3*
