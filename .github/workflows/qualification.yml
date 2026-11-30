@@ -13,12 +13,13 @@ jobs:
   qualify:
     runs-on: ubuntu-24.04
     container: python:3.14-slim-trixie
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Install system cryptography and Git
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends openssl libsodium23 git make
+          apt-get install -y --no-install-recommends openssl libsodium23 git make openssh-client openssh-server
+          install -d -m 0755 /run/sshd
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -45,32 +46,90 @@ jobs:
             exit 1
           fi
       - name: Exhaustive bounded model check
-        run: python -m cryptogenesis modelcheck > qualification-output/modelcheck.json
+        run: |
+          python -m cryptogenesis modelcheck > qualification-output/modelcheck.json
+          python -m cryptogenesis.regenesis_model > qualification-output/regenesis-model.json
       - name: Test each retirement on a separate four-validator network
         run: |
           make catastrophe RUN_DIR=runs/ci
           make verify RUN_DIR=runs/ci > qualification-output/retirement-replay.log
+      - name: Qualify reserve admission and two sequential retirement scenarios
+        run: make regeneration REGEN_DIR=runs/ci-regeneration > qualification-output/regeneration.log
+      - name: Qualify pinned-witness history and its external snapshot consumer
+        run: |
+          make history-demo REGEN_DIR=runs/ci-regeneration HISTORY_DIR=runs/ci-history
+          policy_digest="$(cat runs/ci-history/demo-policy-digest.txt)"
+          make verify-history REGEN_DIR=runs/ci-regeneration HISTORY_DIR=runs/ci-history POLICY_DIGEST="$policy_digest" MINIMUM_HEIGHT=12 > qualification-output/history-replay.log
       - name: Measure signatures and exercise the Git reference
         run: |
           python -m cryptogenesis.benchmark --samples 5 > qualification-output/benchmark.json
           python -m cryptogenesis.git_approval --output qualification-output/git-approval.json
-      - name: Run one evidence-backed research cycle
-        run: make research RUN_DIR=runs/ci
+      - name: Run archive research and qualify connected evidence reuse
+        run: |
+          make research RUN_DIR=runs/ci FRONTIER_STATE=runs/ci-frontier > qualification-output/research.log
       - name: Package the exact source commit
         run: |
           make release
           (cd dist && sha256sum -c -- *.sha256)
+      - name: Build and compare two wheels under the pinned build tools
+        run: |
+          python -m pip install --disable-pip-version-check setuptools==84.2.1
+          launch_epoch="$(git log -1 --format=%ct)"
+          second_wheel="$(mktemp -d)"
+          SOURCE_DATE_EPOCH="$launch_epoch" python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
+          SOURCE_DATE_EPOCH="$launch_epoch" python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$second_wheel" .
+          (cd dist && sha256sum -- *.whl > wheel.sha256 && sha256sum -c wheel.sha256)
+          cmp dist/*.whl "$second_wheel"/*.whl
+          python -m pip install --no-deps dist/*.whl
+          (cd /tmp && python -m cryptogenesis doctor)
       - name: Preserve public evidence only
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
-          name: genesis-public-evidence
+          name: cryptogenesis-public-evidence
           path: |
             runs/ci/*/public/
             runs/ci/public-summary.json
+            runs/ci-regeneration/*/public/
+            runs/ci-regeneration/public-summary.json
+            runs/ci-history/
+            runs/ci-frontier/receipts/
+            runs/ci-frontier/observations/
+            runs/ci-frontier/reports/
+            runs/ci-frontier/research-journal.jsonl
             runs/research/*.json
             runs/research/*.jsonl
             runs/research/logs/
             qualification-output/
             dist/
           if-no-files-found: ignore
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build and exercise the container from an immutable base
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          docker pull python:3.14-slim-trixie
+          base_ref="$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.14-slim-trixie)"
+          mkdir -p image-output
+          printf '%s\n' "$base_ref" > image-output/base-image.txt
+          printf '%s\n' "$HEAD_SHA" > image-output/commit.txt
+          docker build --build-arg PYTHON_IMAGE="$base_ref" --label "org.opencontainers.image.revision=$HEAD_SHA" -t cryptogenesis:regenesis .
+          docker run --rm --network none cryptogenesis:regenesis doctor > image-output/container-doctor.json
+          docker image inspect --format '{{.Id}}' cryptogenesis:regenesis > image-output/image-id.txt
+          docker image save -o image-output/cryptogenesis-regenesis-image.tar cryptogenesis:regenesis
+          gzip -n image-output/cryptogenesis-regenesis-image.tar
+          (cd image-output && sha256sum -- *.tar.gz > image.sha256 && sha256sum -c image.sha256)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cryptogenesis-validator-image
+          path: image-output/
+          if-no-files-found: error

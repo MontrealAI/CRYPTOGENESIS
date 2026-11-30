@@ -52,6 +52,13 @@ ALGORITHMS = MappingProxyType({
     ),
 })
 DEFAULT_ALGORITHMS = tuple(ALGORITHMS)
+RESERVE_ALGORITHMS = MappingProxyType({
+    "rsa-pss-3072-sha384": Algorithm(
+        "rsa-pss-3072-sha384", "RSA-PSS", "integer-factorization", "1.2.840.113549.1.1.10",
+        398, 384,
+    ),
+})
+SUPPORTED_ALGORITHMS = MappingProxyType({**ALGORITHMS, **RESERVE_ALGORITHMS})
 MAX_PUBLIC_KEY_BYTES = 4096
 MAX_PRIVATE_KEY_BYTES = 32768
 MAX_MESSAGE_BYTES = 4 * 1024 * 1024
@@ -61,6 +68,17 @@ _ED25519_POINT = ctypes.c_ubyte * 32
 _ED25519_IDENTITY = b"\x01" + bytes(31)
 _ED25519_ORDER_MINUS_ONE = bytes.fromhex(
     "ecd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010"
+)
+# One canonical RFC 4055 AlgorithmIdentifier parameter profile. The digest
+# AlgorithmIdentifiers include NULL as emitted by OpenSSL. The trailer field
+# uses its DER default (1) and therefore is omitted. The key restricts the
+# minimum salt length. Each sign/verify operation sets the exact length.
+_RSA_PSS_PARAMETERS = bytes.fromhex(
+    "30 34"
+    " a0 0f 30 0d 06 09 60 86 48 01 65 03 04 02 02 05 00"
+    " a1 1c 30 1a 06 09 2a 86 48 86 f7 0d 01 01 08"
+    " 30 0d 06 09 60 86 48 01 65 03 04 02 02 05 00"
+    " a2 03 02 01 30"
 )
 
 
@@ -72,9 +90,9 @@ class KeyPair:
 
 
 def _algorithm(name: str) -> Algorithm:
-    if type(name) is not str or name not in ALGORITHMS:
+    if type(name) is not str or name not in SUPPORTED_ALGORITHMS:
         raise CryptoError("Unsupported signature algorithm")
-    return ALGORITHMS[name]
+    return SUPPORTED_ALGORITHMS[name]
 
 
 def _decode_base64(value: str, maximum: int) -> bytes:
@@ -132,15 +150,28 @@ def _validate_spki(algorithm: Algorithm, data: bytes) -> None:
         raise CryptoError("Trailing public-key data")
     identifier, cursor = _tlv(outer, 0, 0x30)
     oid, oid_end = _tlv(identifier, 0, 0x06)
-    # These three signature algorithms require absent AlgorithmIdentifier
-    # parameters.  A NULL parameter, second OID, or trailing field is rejected.
-    if oid_end != len(identifier) or oid != _oid_bytes(algorithm.oid):
+    expected_parameters = _RSA_PSS_PARAMETERS if algorithm.openssl_name == "RSA-PSS" else b""
+    if identifier[oid_end:] != expected_parameters or oid != _oid_bytes(algorithm.oid):
         raise CryptoError("Public key does not match its algorithm")
     bits, bits_end = _tlv(outer, cursor, 0x03)
     if bits_end != len(outer) or len(bits) != algorithm.public_bytes + 1 or bits[0] != 0:
         raise CryptoError("Invalid public-key bit string")
     if algorithm.name == "ed25519" and not _valid_ed25519_point(bits[1:]):
         raise CryptoError("Invalid Ed25519 public point")
+    if algorithm.openssl_name == "RSA-PSS":
+        _validate_rsa_public_key(bits[1:])
+
+
+def _validate_rsa_public_key(data: bytes) -> None:
+    """Require the unique positive DER form, exact size and fixed exponent."""
+    sequence, end = _tlv(data, 0, 0x30)
+    modulus, offset = _tlv(sequence, 0, 0x02)
+    exponent, exponent_end = _tlv(sequence, offset, 0x02)
+    if end != len(data) or exponent_end != len(sequence) or exponent != b"\x01\x00\x01":
+        raise CryptoError("Invalid RSA public exponent or trailing data")
+    # A 3072-bit, positive modulus always needs exactly one sign octet.
+    if len(modulus) != 385 or modulus[0] != 0 or modulus[1] < 0x80 or modulus[-1] % 2 == 0:
+        raise CryptoError("Invalid RSA public modulus")
 
 
 @lru_cache(maxsize=1)
@@ -253,10 +284,25 @@ class OpenSSLCrypto:
         return ["-provider", "default", "-propquery", "provider=default"]
 
     @staticmethod
-    def _context_options(algorithm: Algorithm) -> list[str]:
+    def _signature_options(algorithm: Algorithm) -> list[str]:
         if algorithm.name == "ed25519":
             return []
+        if algorithm.openssl_name == "RSA-PSS":
+            return [
+                "-digest", "sha384", "-pkeyopt", "rsa_padding_mode:pss",
+                "-pkeyopt", "rsa_pss_saltlen:48", "-pkeyopt", "rsa_mgf1_md:sha384",
+            ]
         return ["-pkeyopt", f"context-string:{SIGNATURE_CONTEXT}"]
+
+    @staticmethod
+    def _keygen_options(algorithm: Algorithm) -> list[str]:
+        if algorithm.openssl_name != "RSA-PSS":
+            return []
+        return [
+            "-pkeyopt", "rsa_keygen_bits:3072", "-pkeyopt", "rsa_keygen_pubexp:65537",
+            "-pkeyopt", "rsa_pss_keygen_md:sha384", "-pkeyopt", "rsa_pss_keygen_mgf1_md:sha384",
+            "-pkeyopt", "rsa_pss_keygen_saltlen:48",
+        ]
 
     @lru_cache(maxsize=256)
     def _validated_public_bytes(self, name: str, public_key: str) -> bytes:
@@ -277,7 +323,7 @@ class OpenSSLCrypto:
     def _public_bytes(self, name: str, public_key: str) -> bytes | None:
         # Guard before the cache so unhashable values and oversized strings
         # cannot produce cache errors or retain arbitrary amounts of memory.
-        if type(name) is not str or name not in ALGORITHMS or type(public_key) is not str:
+        if type(name) is not str or name not in SUPPORTED_ALGORITHMS or type(public_key) is not str:
             return None
         if len(public_key) > 4 * ((MAX_PUBLIC_KEY_BYTES + 2) // 3):
             return None
@@ -297,7 +343,7 @@ class OpenSSLCrypto:
                 _write_private(private, b"")
                 self._run([
                     "genpkey", "-algorithm", selected.openssl_name, "-out", str(private),
-                    *self._provider_options(),
+                    *self._keygen_options(selected), *self._provider_options(),
                 ])
                 if private.stat().st_size > MAX_PRIVATE_KEY_BYTES:
                     raise CryptoError("Unexpected private-key size")
@@ -339,7 +385,7 @@ class OpenSSLCrypto:
                 self._run([
                     "pkeyutl", "-sign", "-rawin", "-inkey", str(private),
                     "-passin", "pass:", "-in", str(payload), "-out", str(signature),
-                    *self._context_options(selected), *self._provider_options(),
+                    *self._signature_options(selected), *self._provider_options(),
                 ])
                 if signature.stat().st_size != selected.signature_bytes:
                     raise CryptoError("Unexpected signature size")
@@ -366,7 +412,7 @@ class OpenSSLCrypto:
                     "pkeyutl", "-verify", "-rawin", "-pubin", "-keyform", "DER",
                     "-inkey", str(path / "public.der"), "-in", str(path / "message.bin"),
                     "-sigfile", str(path / "signature.bin"),
-                    *self._context_options(selected), *self._provider_options(),
+                    *self._signature_options(selected), *self._provider_options(),
                 ], reject_failure=False)
             return result.returncode == 0
         except (CryptoError, OSError):

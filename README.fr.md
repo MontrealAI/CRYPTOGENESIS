@@ -10,6 +10,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 **Anticiper la percée. Évoluer plus vite que la menace. Protéger l'avenir.**
 
+Consultez [l’opération REGENESIS](docs/REGENESIS.md#résumé-en-français) pour la régénération des signatures, les preuves historiques et les outils de déploiement.
+
 ## De la vision à une implémentation de référence exécutable
 
 CRYPTOGENESIS étudie comment un registre peut préserver la propriété légitime

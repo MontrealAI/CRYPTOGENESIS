@@ -8,6 +8,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **Anticipate the breakthrough. Out-evolve the threat. Secure the future.**
 
+For the sequential-retirement experiment, authenticated history, offline custody and multi-host deployment candidate, see [Operation REGENESIS](docs/REGENESIS.md).
+
 ## From vision to an executable reference
 
 CRYPTOGENESIS explores how a ledger can preserve legitimate ownership when a

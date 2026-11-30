@@ -1,4 +1,4 @@
-"""Four-process local research network and explicit operator coordination."""
+"""Local research validators and explicit operator coordination."""
 
 from __future__ import annotations
 
@@ -70,20 +70,23 @@ def request(url: str, route: str, *, token: str | None = None, data=None):
 
 
 class LocalNetwork:
-    """Starts four separate Python validator processes on ephemeral loopback ports."""
+    """Start one Python process per genesis validator on loopback."""
 
     def __init__(self, directory: Path, *, base_port: int = 0):
         self.root = Path(directory).resolve()
         self.base_port = base_port
+        self.validators = tuple(Ledger(read_json(self.root / "genesis.json")).state["validators"])
+        if base_port and not 1 <= base_port <= 65536 - len(self.validators):
+            raise NodeError("base port and validator count exceed the port range")
         self.processes = {}
         self.endpoints = {}
         self.context = multiprocessing.get_context("spawn")
 
     def start_validator(self, validator):
-        if validator not in VALIDATORS or validator in self.processes:
+        if validator not in self.validators or validator in self.processes:
             raise NodeError("invalid validator start")
         ready = self.root / f".ready-{validator}-{secrets.token_hex(8)}.json"
-        port = 0 if self.base_port == 0 else self.base_port + VALIDATORS.index(validator)
+        port = 0 if self.base_port == 0 else self.base_port + self.validators.index(validator)
         process = self.context.Process(target=serve_node, args=(str(self.root), validator, port, str(ready)), daemon=True)
         process.start()
         self.processes[validator] = process
@@ -111,7 +114,7 @@ class LocalNetwork:
 
     def __enter__(self):
         try:
-            for validator in VALIDATORS:
+            for validator in self.validators:
                 self.start_validator(validator)
             return self
         except Exception:
@@ -132,21 +135,24 @@ class Coordinator:
     def __init__(self, directory: Path):
         self.root = Path(directory)
         self.genesis = read_json(self.root / "genesis.json")
+        self.crypto = OpenSSLCrypto()
+        genesis = Ledger(self.genesis, crypto=self.crypto)
+        self.validators = tuple(genesis.state["validators"])
+        self.quorum = genesis.quorum
         self.control = read_json(self.root / "control.json")
         if (self.root / "control.json").stat().st_mode & 0o077:
             raise NodeError("control file must be private")
         if (type(self.control) is not dict or set(self.control) != {"schema", "tokens"}
                 or type(self.control["schema"]) is not int or self.control["schema"] != 1
-                or type(self.control["tokens"]) is not dict or set(self.control["tokens"]) != set(VALIDATORS)
+                or type(self.control["tokens"]) is not dict or set(self.control["tokens"]) != set(self.validators)
                 or any(type(value) is not str or not value.isascii() or len(value) < 32
                        for value in self.control["tokens"].values())):
             raise NodeError("invalid local control schema")
-        self.crypto = OpenSSLCrypto()
 
     def endpoints(self):
         data = read_json(self.root / "endpoints.json")
-        if type(data) is not dict or set(data) != set(VALIDATORS):
-            raise NodeError("start all four validators before coordinating")
+        if type(data) is not dict or set(data) != set(self.validators):
+            raise NodeError("configure every genesis validator before coordinating")
         for url in data.values():
             if type(url) is not str:
                 raise NodeError("invalid validator endpoint")
@@ -156,10 +162,18 @@ class Coordinator:
                 raise NodeError("validator endpoints must be direct loopback HTTP origins")
         return data
 
-    @staticmethod
-    def _status(validator, url):
+    def _request(self, url, route, *, token=None, data=None):
+        remote_markers = (self.root / "ceremony.json", self.root / "ssh-peers.json")
+        if any(marker.exists() or marker.is_symlink() for marker in remote_markers):
+            from .multihost import ssh_request
+            return ssh_request(self.root, url, route, token=token, data=data)
+        if data is None and token is None:
+            return request(url, route)
+        return request(url, route, token=token, data=data)
+
+    def _status(self, validator, url):
         """Treat every endpoint response as untrusted, including its shape."""
-        status = request(url, "/state")
+        status = self._request(url, "/state")
         required = {"height", "chain_id", "tip", "validator", "state"}
         if (type(status) is not dict or not required <= set(status)
                 or type(status["height"]) is not int or not 0 <= status["height"] <= 10000
@@ -188,7 +202,7 @@ class Coordinator:
                     continue
                 blocks, size = [], 0
                 for index in range(1, height + 1):
-                    block = request(url, f"/blocks/{index}")
+                    block = self._request(url, f"/blocks/{index}")
                     size += len(canonical(block))
                     if size > MAX_ARCHIVE_BYTES:
                         raise NodeError("research archive exceeds 64 MiB; use a production storage adapter")
@@ -215,7 +229,7 @@ class Coordinator:
                 if status["tip"] != expected_tip:
                     continue
                 for block in blocks[height:]:
-                    request(url, "/commit", token=self.control["tokens"][validator], data=block)
+                    self._request(url, "/commit", token=self.control["tokens"][validator], data=block)
                 final = self._status(validator, url)
                 if self._matches(final, ledger):
                     synced[validator] = final
@@ -249,11 +263,10 @@ class Coordinator:
         write_json(certified, block)
         return block, certified
 
-    @staticmethod
-    def _receipt(block, committed, pending, certified):
+    def _receipt(self, block, committed, pending, certified):
         return {"height": block["body"]["height"], "block_id": block_id(block["body"]),
                 "certificate_validators": sorted(block["certificate"]), "committed_nodes": sorted(committed),
-                "delivery_complete": len(committed) == 4, "block": block,
+                "delivery_complete": len(committed) == len(self.validators), "block": block,
                 "pending_proposal": str(pending), "pending_certificate": str(certified)}
 
     def _deliver(self, block, before, blocks):
@@ -277,15 +290,16 @@ class Coordinator:
         endpoints = self.endpoints()
         for validator, url in endpoints.items():
             try:
-                vote = request(url, "/vote", token=self.control["tokens"][validator], data=body)
+                vote = self._request(url, "/vote", token=self.control["tokens"][validator], data=body)
                 ledger.validate_vote(body, vote)
                 if vote["validator"] != validator:
                     raise NodeError("endpoint returned another validator's vote")
                 certificate[validator] = vote["signatures"]
             except (ValueError, KeyError, TypeError):
                 continue
-        if len(certificate) < 3:
-            raise NodeError(f"fewer than three valid validator votes; resume the exact saved proposal: {pending}")
+        if len(certificate) < self.quorum:
+            required = "three" if self.quorum == 3 else str(self.quorum)
+            raise NodeError(f"fewer than {required} valid validator votes; resume the exact saved proposal: {pending}")
         block = {"body": body, "certificate": certificate}
         return self._deliver(block, ledger, blocks)
 

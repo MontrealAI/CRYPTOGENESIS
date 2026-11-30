@@ -15,7 +15,6 @@ from urllib.parse import urlsplit
 
 from . import ledger, operations
 from .codec import MAX_INT, canonical, loads
-from .crypto import ALGORITHMS, DEFAULT_ALGORITHMS
 from .network import Coordinator, LocalNetwork
 from .node import NodeError
 from .wallet import load_wallet, new_keys, read_json, save_wallet, sign_message, write_json
@@ -39,17 +38,14 @@ def _hash(value):
     return sha256(canonical(value)).hexdigest()
 
 
-def _active(retired):
-    return [algorithm for algorithm in DEFAULT_ALGORITHMS if ALGORITHMS[algorithm].family not in retired]
-
-
 class Operator:
-    def __init__(self, directory, faucet=None, journal=None):
+    def __init__(self, directory, faucet=None, journal=None, regeneration_report=None):
         self.directory = Path(directory).resolve()
         self.path = self.directory / "operator"
         self.state_file = self.path / "state.json"
         self.study_file = self.path / "custody-study.json"
         self.demo_file = self.path / "survival.json"
+        self.regeneration_report = regeneration_report
         self.faucet = faucet
         self.journal = Path(journal) if journal is not None else self.path / "research.jsonl"
         self.coordinator = Coordinator(self.directory)
@@ -92,7 +88,7 @@ class Operator:
                 if height == chain.height:
                     if not self.coordinator._matches(status, chain):
                         return {"id": name, "online": False, "health": "unverified"}
-                    data.update(epoch=state["epoch"], accounts=accounts, active=_active(state["retired_families"]))
+                    data.update(epoch=state["epoch"], accounts=accounts, active=list(chain.active_algorithms))
                 return data
             except (ValueError, OSError, TypeError, KeyError):
                 return {"id": name, "online": False, "health": "offline"}
@@ -100,7 +96,7 @@ class Operator:
         with ThreadPoolExecutor(max_workers=4) as pool:
             nodes = list(pool.map(peer, self.coordinator.endpoints().items()))
         return {"nodes": nodes, "network": chain.genesis["name"], "chain_id": chain.chain_id, "leader": None,
-                "quorum": ledger.QUORUM, "wallet": self._summary(chain, wallet),
+                "quorum": chain.quorum, "wallet": self._summary(chain, wallet),
                 "faucet_available": self.faucet in accounts and state["accounts"][self.faucet]["balance"] >= FAUCET_AMOUNT,
                 "pending_action": {"action": pending["intent"]["action"]} if pending else None}
 
@@ -175,7 +171,7 @@ class Operator:
         return self._finish(wallet)
 
     def _register(self, chain, wallet):
-        active = _active(chain.state["retired_families"])
+        active = chain.active_algorithms
         actor = wallet["account"]
         if actor is None:
             actor = f"wallet-{secrets.token_hex(16)}"
@@ -200,7 +196,7 @@ class Operator:
         return self.path / "recovery" / (_hash(policy) + ".wallet.json")
 
     def _recovery(self, chain, actor, record, mode):
-        active = _active(chain.state["retired_families"])
+        active = chain.active_algorithms
         spending = record["policy"]
         if mode == "prepare-recovery":
             policy = spending
@@ -296,6 +292,15 @@ def server_for(operator, port):
                 if route == "/api/evidence" and operator.demo_file.exists():
                     from .operator_studies import survival_view
                     return self.json(200, survival_view(read_json(operator.demo_file)))
+                if (route == "/api/regeneration" and operator.regeneration_report is not None
+                        and operator.regeneration_report.is_file()):
+                    report = read_json(operator.regeneration_report)
+                    if report.get("post_quantum_replacement_qualified") is not False:
+                        raise ValueError("unexpected regeneration report")
+                    return self.json(200, {"scenarios": [
+                        {key: item[key] for key in ("sequence", "status", "height", "checks")}
+                        for item in report["scenarios"]
+                    ]})
                 if route == "/api/blocks":
                     return self.json(200, operator.blocks())
                 if route == "/api/research" and (operator.journal.exists() or operator.study_file.exists()):
@@ -347,9 +352,10 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8788)
     parser.add_argument("--faucet-account", help="explicitly allow the named valueless local account to fund operator wallets")
     parser.add_argument("--journal", type=Path, help="local advisory research journal, default operator/research.jsonl")
+    parser.add_argument("--regeneration-report", type=Path, help="local recorded valueless regeneration summary")
     args = parser.parse_args(argv)
     try:
-        operator = Operator(args.directory, args.faucet_account, args.journal)
+        operator = Operator(args.directory, args.faucet_account, args.journal, args.regeneration_report)
         network = LocalNetwork(args.directory) if args.start_network else nullcontext()
         with network, server_for(operator, args.port) as server:
             print(f"GENESIS local operator: http://127.0.0.1:{server.server_port}", flush=True)

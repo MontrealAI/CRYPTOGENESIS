@@ -17,7 +17,7 @@ import threading
 from urllib.parse import urlsplit
 
 from .codec import canonical, loads
-from .crypto import ALGORITHMS, OpenSSLCrypto
+from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
 from .ledger import Ledger, block_id, block_message
 from .wallet import load_wallet, read_json, sign_message, write_json
 
@@ -43,7 +43,7 @@ class Store:
     """Append-only certified blocks and signer locks, with fsync-backed transactions."""
 
     def __init__(self, directory: Path, genesis: dict, *, validator: str | None = None,
-                 keys=None, crypto=None):
+                 keys=None, crypto=None, wallet_resolver=None):
         self.directory = Path(directory)
         if self.directory.is_symlink():
             raise NodeError("node directory must not be a symbolic link")
@@ -56,6 +56,8 @@ class Store:
         # derived from its identity fields.
         self.ledger = Ledger(genesis, crypto=self.crypto)
         self.validator, self.keys = validator, keys
+        self.wallet_resolver = wallet_resolver
+        self.signing_policy_version = None
         self.mutex = threading.RLock()
         self._lock = None
         self.db = None
@@ -116,7 +118,7 @@ class Store:
                 if height != self.ledger.height + 1:
                     raise NodeError("persisted vote lock does not extend the stored chain")
                 self._read_vote_lock(self.ledger, height, identifier, data)
-            if keys is not None:
+            if keys is not None or wallet_resolver is not None:
                 self._check_signing_keys()
         except Exception:
             self.close()
@@ -160,19 +162,17 @@ class Store:
             raise NodeError("persisted vote lock failed validation; retain storage for offline review") from exc
 
     def _check_signing_keys(self):
-        if self.validator is None or type(self.keys) is not dict:
+        if self.validator is None:
             raise NodeError("this node has no signing role")
         state = self.ledger.state
         policy = state["validators"][self.validator]
-        active = set()
-        for algorithm, key in self.keys.items():
-            if algorithm not in ALGORITHMS or getattr(key, "algorithm", None) != algorithm:
-                raise NodeError("invalid validator signing key")
-            family = ALGORITHMS[algorithm].family
-            if family not in state["retired_families"] and policy["keys"].get(algorithm) == getattr(key, "public_key", None):
-                active.add(family)
-        if len(active) < policy["threshold"]:
+        if self.wallet_resolver is not None and self.signing_policy_version != policy["version"]:
+            self.keys = self.wallet_resolver(policy, state["retired_families"])
+        if type(self.keys) is not dict:
+            raise NodeError("this node has no signing role")
+        if len(_matching_families(self.keys, policy, state["retired_families"])) < policy["threshold"]:
             raise NodeError("validator wallet lacks the current active keys; install the rotated wallet or inspect retired families")
+        self.signing_policy_version = policy["version"]
 
     def block(self, height):
         with self.mutex:
@@ -183,7 +183,7 @@ class Store:
 
     def vote(self, body):
         with self.mutex:
-            if self.validator is None or self.keys is None:
+            if self.validator is None or (self.keys is None and self.wallet_resolver is None):
                 raise NodeError("this node has no signing role")
             self._check_signing_keys()
             retired = self.ledger.finality_retired_families(body)
@@ -200,7 +200,7 @@ class Store:
             policy = state["validators"][self.validator]
             signatures = sign_message(self.crypto, self.keys, block_message(body),
                                       retired=retired, policy=policy)
-            if len({ALGORITHMS[alg].family for alg in signatures}) < policy["threshold"]:
+            if len({SUPPORTED_ALGORITHMS[alg].family for alg in signatures}) < policy["threshold"]:
                 raise NodeError("validator lacks enough active authorized signing keys")
             vote = {"validator": self.validator, "block_id": identifier, "signatures": signatures}
             self.ledger.validate_vote(body, vote)
@@ -378,6 +378,33 @@ class Handler(BaseHTTPRequestHandler):
             self._respond(503, {"error": "node operation unavailable"})
 
 
+def _matching_families(keys, policy, retired):
+    families = set()
+    for algorithm, key in keys.items():
+        if algorithm not in SUPPORTED_ALGORITHMS or getattr(key, "algorithm", None) != algorithm:
+            raise NodeError("invalid validator signing key")
+        family = SUPPORTED_ALGORITHMS[algorithm].family
+        if family not in retired and policy["keys"].get(algorithm) == getattr(key, "public_key", None):
+            families.add(family)
+    return families
+
+
+def _resolve_wallet(root, validator, backend, policy, retired):
+    # A policy transition can commit before its delivery receipt reaches the
+    # operator. Read the durable candidate at the certified version first,
+    # then consider a primary wallet with sufficient matching active keys.
+    name = f"{validator}.wallet.json"
+    versioned = f"{validator}.v{policy['version']}.wallet.json"
+    for candidate in (versioned, name):
+        try:
+            keys = load_wallet(root / "wallets" / candidate, backend)
+            if len(_matching_families(keys, policy, retired)) >= policy["threshold"]:
+                return keys
+        except (ValueError, OSError):
+            continue
+    raise NodeError("no durable local validator wallet matches the certified signing policy")
+
+
 def serve_node(directory: str, validator: str, port: int, ready: str | None = None):
     root = Path(directory)
     genesis = read_json(root / "genesis.json")
@@ -385,9 +412,13 @@ def serve_node(directory: str, validator: str, port: int, ready: str | None = No
     validated = Ledger(genesis, crypto=crypto)
     if validator not in validated.state["validators"]:
         raise NodeError("validator is not registered in genesis")
-    keys = load_wallet(root / "wallets" / f"{validator}.wallet.json", crypto)
     control = read_json(root / "control.json")
-    store = Store(root / "nodes" / validator, genesis, validator=validator, keys=keys, crypto=crypto)
+
+    def resolver(policy, retired):
+        return _resolve_wallet(root, validator, crypto, policy, retired)
+
+    store = Store(root / "nodes" / validator, genesis, validator=validator, crypto=crypto,
+                  wallet_resolver=resolver)
     server = ResearchServer(("127.0.0.1", port), store, control["tokens"][validator])
     try:
         if ready:

@@ -12,7 +12,7 @@ const phrases = {
     validatorStatus: 'Validator status', waiting: 'Waiting for network data.', active: 'Active', retired: 'Retired',
     inactive: 'Inactive', nodeOnline: 'Online', nodeOffline: 'Offline', leader: 'Leader',
     quorumUnavailable: 'A quorum of validators is required to finalize wallet actions.',
-    classical: 'Elliptic curve', lattice: 'Module lattice', hash: 'Stateless hash-based',
+    classical: 'Elliptic curve', lattice: 'Module lattice', hash: 'Stateless hash-based', factoring: 'Integer factorization',
     walletTitle: 'Testnet wallet', walletDescription: 'Create a local wallet, claim test assets and send a finalized transfer.',
     walletAccount: 'Account', balance: 'Balance', createWallet: 'Create wallet', requestAssets: 'Claim test assets', assetsClaimed: 'Test assets claimed',
     faucetUnavailable: 'Test faucet unavailable',
@@ -24,6 +24,10 @@ const phrases = {
     experimentTitle: 'Survival experiment', isolated: 'Isolated simulation',
     experimentDescription: 'Run three scenarios with valueless assets and a single modeled signature-family compromise in each. The live network is separate.',
     runExperiment: 'Run isolated experiment', noEvidence: 'No experiment evidence has been loaded.',
+    regenerationTitle: 'Regeneration experiment', recordedLocal: 'Recorded local run',
+    regenerationScope: 'The research profile uses RSA-PSS after Ed25519 retirement. The experiment covers classical single-family failures.',
+    regenerationEmpty: 'Run make regeneration and reload the console to see the results.',
+    quantumReserveOpen: 'Post-quantum replacement remains unqualified.',
     explorerTitle: 'Ledger explorer', noHead: 'Finalized block hash unavailable.', head: 'Finalized block hash',
     accounts: 'Accounts', nonce: 'Nonce', recentBlocks: 'Recent finalized blocks', noBlocks: 'No finalized blocks have been loaded.',
     noAccounts: 'No accounts have been loaded.', hashLabel: 'Hash', policy: 'Policy epoch',
@@ -64,7 +68,7 @@ const phrases = {
     validatorStatus: 'État des validateurs', waiting: 'En attente des données du réseau.', active: 'Active', retired: 'Retirée',
     inactive: 'Inactive', nodeOnline: 'En ligne', nodeOffline: 'Hors ligne', leader: 'Proposeur',
     quorumUnavailable: 'Les opérations du portefeuille nécessitent un quorum de validateurs pour être finalisées.',
-    classical: 'Courbe elliptique', lattice: 'Réseau modulaire', hash: 'Hachage sans état',
+    classical: 'Courbe elliptique', lattice: 'Réseau modulaire', hash: 'Hachage sans état', factoring: 'Factorisation d’entiers',
     walletTitle: 'Portefeuille de test', walletDescription: 'Créez un portefeuille local, obtenez des actifs de test et finalisez un transfert.',
     walletAccount: 'Compte', balance: 'Solde', createWallet: 'Créer un portefeuille', requestAssets: 'Obtenir des actifs de test', assetsClaimed: 'Actifs de test obtenus',
     faucetUnavailable: 'Distribution de test indisponible',
@@ -76,6 +80,10 @@ const phrases = {
     experimentTitle: 'Expérience de résilience', isolated: 'Simulation isolée',
     experimentDescription: 'Exécutez trois scénarios avec des actifs sans valeur. Chacun simule la compromission d’une seule famille de signatures. Le réseau en direct est distinct.',
     runExperiment: 'Lancer l’expérience isolée', noEvidence: 'Aucun résultat d’expérience n’a été chargé.',
+    regenerationTitle: 'Expérience de régénération', recordedLocal: 'Exécution locale consignée',
+    regenerationScope: 'Le profil de recherche utilise RSA-PSS après le retrait d’Ed25519. L’expérience couvre la défaillance classique d’une seule famille à la fois.',
+    regenerationEmpty: 'Exécutez make regeneration et rechargez la console pour consulter les résultats.',
+    quantumReserveOpen: 'La qualification d’un remplacement postquantique reste à établir.',
     explorerTitle: 'Explorateur du registre', noHead: 'Empreinte du bloc finalisé indisponible.', head: 'Empreinte du bloc finalisé',
     accounts: 'Comptes', nonce: 'Nonce', recentBlocks: 'Derniers blocs finalisés', noBlocks: 'Aucun bloc finalisé n’a été chargé.',
     noAccounts: 'Aucun compte n’a été chargé.', hashLabel: 'Empreinte', policy: 'Époque de la politique',
@@ -111,9 +119,10 @@ const families = new Map([
   ['ed25519', ['Ed25519', 'classical']],
   ['ml-dsa-65', ['ML-DSA-65', 'lattice']],
   ['slh-dsa-sha2-128f', ['SLH-DSA-SHA2-128f', 'hash']],
+  ['rsa-pss-3072-sha384', ['RSA-PSS-3072', 'factoring']],
 ]);
 const familyNames = new Map([
-  ['elliptic-curve', 'classical'], ['lattice', 'lattice'], ['hash-based', 'hash'],
+  ['elliptic-curve', 'classical'], ['lattice', 'lattice'], ['hash-based', 'hash'], ['integer-factorization', 'factoring'],
 ]);
 const completion = {
   wallet: 'walletComplete', faucet: 'faucetComplete', transfer: 'transferComplete',
@@ -133,7 +142,7 @@ const transactionLabels = new Map([
 ]);
 const maxAmount = 9223372036854775807n;
 const state = {
-  language: 'en', live: null, connectionFailed: false, wallet: null, evidence: null, evidenceFailed: false,
+  language: 'en', live: null, connectionFailed: false, wallet: null, evidence: null, evidenceFailed: false, regeneration: null,
   blocks: [], blocksFailed: false, refreshing: false, walletBusy: false, experimentBusy: false,
   walletFeedback: null, experimentFeedback: null, research: null, researchBusy: false, researchFeedback: null,
 };
@@ -343,6 +352,24 @@ function renderEvidence() {
   renderFeedback('experiment-feedback', state.experimentFeedback);
 }
 
+function renderRegeneration() {
+  const scenarios = Array.isArray(state.regeneration?.scenarios) ? state.regeneration.scenarios : [];
+  const parts = scenarios.map(item => {
+    const row = element('article', null, 'scenario');
+    const sequence = item.sequence.map(familyName).join(' → ');
+    const passed = Array.isArray(item.checks) ? item.checks.filter(check => check.passed === true).length : 0;
+    row.append(
+      element('strong', sequence),
+      element('p', [text(item.status === 'passed' ? 'pass' : 'fail'),
+                    `${number(passed)} / ${number(item.checks?.length)}`,
+                    `${text('height')} ${number(item.height)}`].join(' · '), 'scenario-detail'),
+    );
+    return row;
+  });
+  byId('regeneration-results').replaceChildren(...parts);
+  set('regeneration-note', text(parts.length ? 'quantumReserveOpen' : 'regenerationEmpty'));
+}
+
 function renderResearch() {
   const result = byId('research-result');
   const proposal = state.research?.proposal;
@@ -456,6 +483,7 @@ function setLanguage(language) {
   renderWallet();
   renderFeedback('wallet-feedback', state.walletFeedback);
   renderEvidence();
+  renderRegeneration();
   renderBlocks();
   renderResearch();
 }
@@ -467,7 +495,7 @@ async function request(path, options = {}, timeout = 8000) {
     cache: 'no-store',
     signal: AbortSignal.timeout(timeout),
   });
-  if (response.status === 404 && ['/api/evidence', '/api/research'].includes(path)) return null;
+  if (response.status === 404 && ['/api/evidence', '/api/research', '/api/regeneration'].includes(path)) return null;
   const data = await response.json();
   if (!response.ok || data?.ok === false) {
     const failure = new Error('request failed');
@@ -509,6 +537,15 @@ async function refreshEvidence() {
     state.evidenceFailed = true;
   }
   renderEvidence();
+}
+
+async function refreshRegeneration() {
+  try {
+    state.regeneration = await request('/api/regeneration');
+  } catch {
+    state.regeneration = null;
+  }
+  renderRegeneration();
 }
 
 async function refreshBlocks() {
@@ -601,7 +638,7 @@ try {
   language = new URL(location.href).searchParams.get('lang') ?? localStorage.getItem('cryptogenesis-language') ?? 'en';
 } catch { /* The console can run without browser storage. */ }
 setLanguage(language === 'fr' ? 'fr' : 'en');
-void Promise.all([refreshLive(), refreshEvidence(), refreshBlocks(), refreshResearch()]);
+void Promise.all([refreshLive(), refreshEvidence(), refreshRegeneration(), refreshBlocks(), refreshResearch()]);
 window.setInterval(() => {
   if (!state.experimentBusy && !state.walletBusy && !state.researchBusy) void refreshLive();
 }, 6000);

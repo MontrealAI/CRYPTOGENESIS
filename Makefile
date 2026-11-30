@@ -1,9 +1,17 @@
 PYTHON ?= python3
 TESTNET_DIR ?= runs/operator
 RUN_DIR ?= runs/catastrophe
+REGEN_DIR ?= runs/regeneration
+HISTORY_DIR ?= runs/history
+HISTORY_ARCHIVE ?= $(REGEN_DIR)/elliptic-curve--lattice/public/ledger.jsonl
+POLICY_DIGEST ?=
+MINIMUM_HEIGHT ?= 1
+AT_UNIX ?=
+PREVIOUS ?=
+FRONTIER_STATE ?= runs/frontier-research
 PORT ?= 8788
 
-.PHONY: bootstrap test testnet catastrophe verify benchmark research integration release
+.PHONY: bootstrap test testnet catastrophe verify benchmark research integration release regeneration         history-demo verify-history adversarial
 
 bootstrap:
 	$(PYTHON) -m cryptogenesis doctor
@@ -13,7 +21,7 @@ test:
 
 testnet:
 	test -f "$(TESTNET_DIR)/genesis.json" || $(PYTHON) -m cryptogenesis init --directory "$(TESTNET_DIR)"
-	$(PYTHON) -m cryptogenesis.operator --directory "$(TESTNET_DIR)" --start-network --faucet-account alice --port "$(PORT)"
+	$(PYTHON) -m cryptogenesis.operator --directory "$(TESTNET_DIR)" --start-network --faucet-account alice --port "$(PORT)" 		--regeneration-report "$(REGEN_DIR)/public-summary.json"
 
 catastrophe:
 	$(PYTHON) -m cryptogenesis.catastrophe --directory "$(RUN_DIR)"
@@ -24,11 +32,37 @@ verify:
 benchmark:
 	$(PYTHON) -m cryptogenesis.benchmark
 
+regeneration:
+	$(PYTHON) -m cryptogenesis.regeneration --directory "$(REGEN_DIR)"
+
+history-demo:
+	$(PYTHON) -m cryptogenesis.history demo "$(HISTORY_ARCHIVE)" --output "$(HISTORY_DIR)"
+
+verify-history:
+	@test -n "$(POLICY_DIGEST)" || { printf '%s\n' 'Set POLICY_DIGEST to the independently trusted witness-policy digest.' >&2; exit 2; }
+	$(PYTHON) -m cryptogenesis.history verify "$(HISTORY_ARCHIVE)" --policy "$(HISTORY_DIR)/policy.json" 		--policy-digest "$(POLICY_DIGEST)" --checkpoint "$(HISTORY_DIR)/checkpoint.json" --minimum-height "$(MINIMUM_HEIGHT)" \
+		$(if $(AT_UNIX),--at-unix "$(AT_UNIX)") $(if $(PREVIOUS),--previous "$(PREVIOUS)")
+
+adversarial:
+	$(PYTHON) -m cryptogenesis modelcheck
+	$(PYTHON) -m cryptogenesis.regenesis_model --output runs/regenesis-model.json
+	$(PYTHON) -m unittest tests.test_ledger tests.test_node_security tests.test_survivor_retirement \
+		tests.test_reserve_protocol tests.test_detached_governance -v
+
 research:
 	$(PYTHON) -m cryptogenesis.archive_research "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" --checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --output runs/research
+	$(PYTHON) -m cryptogenesis.frontier_research --archive "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" 		--checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --state "$(FRONTIER_STATE)" 		$(if $(FRONTIER_SOURCE),--frontier-source "$(FRONTIER_SOURCE)")
 
 integration:
 	$(PYTHON) -m cryptogenesis.git_approval
 
 release:
 	$(PYTHON) -m cryptogenesis.release
+
+MULTIHOST_DIR ?= runs/multihost
+SSH_IDENTITY ?=
+
+.PHONY: testnet-multihost
+testnet-multihost:
+	@test -n "$(SSH_IDENTITY)" || { printf '%s\n' 'Set SSH_IDENTITY to the private OpenSSH coordinator key path.' >&2; exit 2; }
+	$(PYTHON) -m cryptogenesis.multihost tunnel --directory "$(MULTIHOST_DIR)" --identity "$(SSH_IDENTITY)"
