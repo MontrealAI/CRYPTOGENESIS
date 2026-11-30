@@ -100,7 +100,7 @@ make integration
 make release
 ```
 
-The retirement suite uses three fresh four-validator networks and retains their public archives. Set `RUN_DIR` to a fresh path to rerun it. The benchmark uses matched signed inputs. The advisory research cycle measures compression of the same public archive with the verification policy held constant. The integration command tests a Git release approval against actual commit objects and current ledger policy. The release command packages a clean source commit with its SHA-256 checksum.
+The retirement suite uses three fresh four-validator networks and retains their public archives. Set `RUN_DIR` to a fresh path to rerun it. The benchmark uses matched signed inputs. The advisory research cycle measures compression of the same public archive with the verification policy held constant. The integration command tests a Git release approval against actual commit objects and current ledger policy. The release command packages a clean source commit and publishes checksums, a CycloneDX SBOM of the direct tools, and an exact runtime version record.
 
 See the [qualification scope and operator runbook](docs/GENESIS-QUALIFICATION.md).
 

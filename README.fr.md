@@ -110,7 +110,7 @@ make integration
 make release
 ```
 
-L'expérience utilise trois réseaux neufs de quatre validateurs et conserve leurs archives publiques. Utilisez un nouveau `RUN_DIR` pour la reproduire. Le cycle de recherche mesure la compression d'une même archive sous une politique de vérification identique. L'intégration vérifie l'approbation de vrais objets Git selon la politique du registre. La commande de publication crée une archive du commit source et sa somme SHA-256.
+L'expérience utilise trois réseaux neufs de quatre validateurs et conserve leurs archives publiques. Utilisez un nouveau `RUN_DIR` pour la reproduire. Le cycle de recherche mesure la compression d'une même archive sous une politique de vérification identique. L'intégration vérifie l'approbation de vrais objets Git selon la politique du registre. La commande de publication crée une archive du commit source, les sommes SHA-256, une nomenclature CycloneDX des outils directs et un relevé des versions utilisées.
 
 Consultez [le guide de qualification](docs/GENESIS-QUALIFICATION.md#qualification-en-français).
 

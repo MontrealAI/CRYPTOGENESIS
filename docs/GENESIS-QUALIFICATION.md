@@ -24,6 +24,8 @@ Prepared recovery uses distinct keys. Rehearse the custody of both surviving rec
 
 See [protocol details](PROTOCOL.md), [operations](OPERATIONS.md) and [research journal semantics](RESEARCH.md).
 
+The release workflow records exact observed runtime versions and, on Debian, installed packages in a runtime lock. The CycloneDX inventory covers direct runtime and qualification tools. Package availability and binary reproducibility across future OS repositories still require a pinned image and package source.
+
 ## Qualification en français
 
 GENESIS est un réseau d'essai indépendant. Quatre processus conservent des états distincts sur un même hôte. Trois votes authentifiés certifient un bloc. Pour les nouvelles genèses, les deux familles intactes doivent autoriser et certifier le retrait. Les historiques antérieurs conservent leurs règles de vérification.
