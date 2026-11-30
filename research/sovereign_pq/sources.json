@@ -7,6 +7,11 @@
       "parameter_set": "FAEST-128f v3.0",
       "archive": "faest.zip",
       "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip",
+      "publisher_mirror": {
+        "source_page": "https://faest.info/resources.html",
+        "url": "https://drive.usercontent.google.com/uc?id=1Gdah9nO48yoculepTMHIvy8p_8UTjkyo&export=download",
+        "drive_file_id": "1Gdah9nO48yoculepTMHIvy8p_8UTjkyo"
+      },
       "sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
       "reference": "nist_submission_round3/Reference_Implementation/faest_128f",
       "optimized": "nist_submission_round3/Additional_Implementations/avx2/faest_128f",
@@ -18,6 +23,10 @@
       "parameter_set": "SDitH-CAT1-SHORT round 3",
       "archive": "sdith.zip",
       "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sdith3_submission_package.zip",
+      "publisher_mirror": {
+        "source_page": "https://www.sdith.org/resources.html",
+        "url": "https://www.sdith.org/docs/sdith-package-v3.zip"
+      },
       "sha256": "3eedaba7c968096634754e9013ce5c50cbeacda33a43355f8a20985b06d34dc5",
       "reference": "submission_package/Reference_Implementation/cat1_short",
       "optimized": "submission_package/Optimized_Implementation/cat1_short",

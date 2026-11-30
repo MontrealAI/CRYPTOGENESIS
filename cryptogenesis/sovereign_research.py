@@ -23,6 +23,7 @@ from .ledger import block_id
 from .research import EVIDENCE_SCHEMA, PROPOSAL_SCHEMA, ResearchJournal
 
 SCHEMA = "cryptogenesis.research.successor-seed.v1"
+ADVISORY = "cryptogenesis.research.successor-advisory.v1"
 CASES = ("continued_history", "missing_completion", "stale_checkpoint_height", "conflicting_checkpoint")
 FOOTER = "cryptogenesis.archive.end.v1"
 CLAIM = "Verify supply and retirement continuity beyond a retained certified checkpoint."
@@ -317,6 +318,54 @@ def publish_evaluation(state, runs, cost, workload, scope, receipt):
     })
 
 
+def retain_advisory(state, evaluation, graph, seed, setup, checkpoint, provenance, costs, source_receipt):
+    journal = ResearchJournal(state / "research-journal.jsonl")
+    result = evaluation["payload"]["decision"]
+    proposal = {
+        "schema": ADVISORY,
+        "status": "ready-for-independent-review" if result["status"] == "review-ready" else "retain-cold-verifier",
+        "production_authorized": False,
+        "recommendation": "Evaluate exact prefix verification reuse for advisory archive research only.",
+        "baseline": "Complete archive replay with fresh in-process memoization on each research mission.",
+        "assumptions": [
+            "The archive terminal checkpoint and prior local receipt digests were retained through an independent trusted channel.",
+            "The verifier, loaded cryptographic libraries and upstream component digests are unchanged.",
+            "Every previously unseen signature still goes through the ordinary native verification backend.",
+        ],
+        "proposal": journal.export_proposal(evaluation["proposal_id"]),
+        "evaluation": evaluation["record_id"],
+        "checks_and_costs": evaluation["payload"]["evidence"],
+        "measured_both_cycles": {
+            role: {name: run[name] for name in ("both_cycles_openssl_calls", "total_measured_wall_ns")}
+            for role, run in costs.items()
+        },
+        "graph_sha256": graph,
+        "source_receipt": source_receipt,
+        "checkpoint": checkpoint,
+        "frontier": provenance,
+        "reproduce": [
+            "python", "-m", "cryptogenesis.sovereign_research", "--phase", "compare",
+            "--archive", "PUBLIC_ARCHIVE", "--checkpoint", "PINNED_TERMINAL_CHECKPOINT",
+            "--state", "EXISTING_RESEARCH_STATE", "--frontier-source", "PINNED_FRONTIER_SOURCE",
+            "--receipt", seed, "--setup-receipt", setup,
+            *(("--source-receipt", source_receipt) if source_receipt else ()),
+        ],
+        "independent_review_gate": [
+            "Use an independently retained public history and terminal checkpoint.",
+            "Reproduce both arms and the dependency invalidation checks from the same source.",
+            "Review failure cases and cost with retention preparation included.",
+        ],
+    }
+    return retain(state / "upgrade-proposals", proposal)
+
+
+def load_advisory(state, receipt):
+    advisory = retained(state / "upgrade-proposals", receipt)
+    if type(advisory) is not dict or advisory.get("schema") != ADVISORY or advisory.get("production_authorized") is not False:
+        raise ValueError("the receipt does not identify an advisory successor proposal")
+    return advisory
+
+
 def execute(archive, checkpoint, state, frontier_source, *, phase="all", receipt=None,
             setup_receipt=None, source_receipt=None, prefix_height=None):
     setup_started = time.perf_counter_ns()
@@ -405,12 +454,16 @@ def execute(archive, checkpoint, state, frontier_source, *, phase="all", receipt
                                                 + reusable_setup["seed_elapsed_ns"] + restore_ns + runs["candidate"]["elapsed_ns"]},
     }
     evaluation = publish_evaluation(state, runs, costs, experiments, scope, receipt)
-    graph = make_graph(frontier, receipt, evaluation["record_id"], runs, frontier.provenance())
+    provenance = frontier.provenance()
+    graph = make_graph(frontier, receipt, evaluation["record_id"], runs, provenance)
+    graph_receipt = retain(state / "graphs", graph)
+    advisory = retain_advisory(state, evaluation, graph_receipt, receipt, setup_receipt, anchor,
+                               provenance, costs, source_receipt)
     result = {
         "seed_receipt": receipt, "setup_receipt": setup_receipt, "flywheel_record": inherited,
         "source_receipt": source_receipt,
-        "upstream": frontier.provenance(), "first_checkpoint": early, "successor_checkpoint": anchor,
-        "graph_sha256": retain(state / "graphs", graph), "costs": costs,
+        "upstream": provenance, "first_checkpoint": early, "successor_checkpoint": anchor,
+        "graph_sha256": graph_receipt, "upgrade_proposal_sha256": advisory, "costs": costs,
         "decisions_match": runs["baseline"]["outcomes"] == runs["candidate"]["outcomes"],
         "decision": evaluation["payload"]["decision"], "evaluation_id": evaluation["record_id"],
         "cost_scope": "Local input, source and fixture setup, both native verification missions, candidate persistence and restoration. A two-process candidate includes both setup passes. Excludes generating or fetching the common public inputs and publishing the common report.",
@@ -433,7 +486,7 @@ def monitor(state, previous, count, interval):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", required=True, type=Path)
-    parser.add_argument("--phase", choices=("all", "retain", "compare", "monitor"), default="all")
+    parser.add_argument("--phase", choices=("all", "retain", "compare", "monitor", "proposal"), default="all")
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--checkpoint", type=Path)
     parser.add_argument("--frontier-source", type=Path)
@@ -444,7 +497,12 @@ def main(argv=None):
     parser.add_argument("--poll-count", type=int, default=1)
     parser.add_argument("--poll-interval", type=int, default=60)
     args = parser.parse_args(argv)
-    if args.phase == "monitor":
+    if args.phase == "proposal":
+        if not args.receipt or any((args.archive, args.checkpoint, args.frontier_source, args.setup_receipt,
+                                   args.source_receipt, args.prefix_height is not None)):
+            parser.error("proposal export takes exactly --state and the advisory --receipt")
+        output = load_advisory(args.state, args.receipt)
+    elif args.phase == "monitor":
         if any((args.archive, args.checkpoint, args.frontier_source, args.receipt, args.setup_receipt,
                 args.prefix_height is not None)):
             parser.error("source observation takes no archive or executable input")

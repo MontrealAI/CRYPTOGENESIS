@@ -104,6 +104,11 @@ class SovereignResearchTests(unittest.TestCase):
                 self.assertTrue(item["next_cycle"]["dependency_drift"]["changed_requires_verification"])
             self.assertLess(result["costs"]["candidate"]["both_cycles_openssl_calls"],
                             result["costs"]["baseline"]["both_cycles_openssl_calls"])
+            advisory = research.load_advisory(state, result["upgrade_proposal_sha256"])
+            self.assertFalse(advisory["production_authorized"])
+            self.assertEqual(advisory["evaluation"], result["evaluation_id"])
+            self.assertIn(first["seed_receipt"], advisory["reproduce"])
+            self.assertTrue(advisory["checks_and_costs"]["candidate"]["security_cases"]["dependency_drift"])
             graph = retained(state / "graphs", result["graph_sha256"])
             self.assertIn({"from": "successor/parent", "type": "inherits", "to": "seed/artifact:seed-receipt"},
                           graph["edges"])

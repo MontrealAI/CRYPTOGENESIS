@@ -5,6 +5,7 @@ from contextlib import closing
 import json
 import os
 from pathlib import Path
+from platform import machine
 import re
 import time
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -20,8 +21,8 @@ PQ = ("ml-dsa-65", "slh-dsa-sha2-128f")
 GENESIS_KEYS = ("ed25519", *PQ)
 RETIREMENT = {"family": "elliptic-curve"}
 ROUNDS = ("initial", "retirement", "successor")
-REGISTER_DOMAIN = b"CRYPTOGENESIS/runner-registration/v2\x00"
-RESULT_DOMAIN = b"CRYPTOGENESIS/runner-result/v2\x00"
+REGISTER_DOMAIN = b"CRYPTOGENESIS/runner-registration/v3\x00"
+RESULT_DOMAIN = b"CRYPTOGENESIS/runner-result/v3\x00"
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -54,7 +55,7 @@ def _check_fields(value, expected):
 
 
 class Ceremony:
-    def __init__(self, role, directory, exchange, session, validator_count=4):
+    def __init__(self, role, directory, exchange, session, validator_count=4, *, hosted_architectures=False):
         self.validators, self.voters = participants(validator_count)
         self.roles = self.validators + WITNESSES
         self.holdout = self.validators[-1]
@@ -65,7 +66,11 @@ class Ceremony:
         self.root = directory
         self.exchange = exchange
         self.session = session
+        self.hosted_architectures = hosted_architectures
         self.backend = OpenSSLCrypto()
+
+    def expected_architecture(self, role):
+        return "aarch64" if role in (self.holdout, WITNESSES[-1]) else "x86_64"
 
     def send(self, phase, value):
         if self.role not in self.phase_roles[phase]:
@@ -94,7 +99,8 @@ class Ceremony:
         algorithms = GENESIS_KEYS if self.role in self.validators else PQ
         keys = wallet.new_keys(self.backend, algorithms)
         wallet.save_wallet(self.root / "signer.wallet.json", keys)
-        record = {"schema": 2, "role": self.role, "session": self.session, "guest": str(UUID(boot_id)),
+        record = {"schema": 3, "role": self.role, "session": self.session, "guest": str(UUID(boot_id)),
+                  "architecture": machine(),
                   "signer": make_policy(keys.values())}
         if self.role in ("v0", "v1"):
             owner = wallet.new_keys(self.backend, GENESIS_KEYS)
@@ -109,14 +115,16 @@ class Ceremony:
             fragment = self.receive("register", role)
             _check_fields(fragment, ("record", "possession"))
             record = fragment["record"]
-            fields = {"schema", "session", "role", "guest", "signer"}
+            fields = {"schema", "session", "role", "guest", "architecture", "signer"}
             if role in ("v0", "v1"):
                 fields.add("owner")
             _check_fields(record, fields)
-            if (type(record["schema"]) is not int or record["schema"] != 2
+            if (type(record["schema"]) is not int or record["schema"] != 3
                     or record["session"] != self.session or record["role"] != role
                     or str(UUID(record["guest"])) != record["guest"]):
                 raise ValueError("registration belongs to another ceremony, role or guest")
+            if (self.hosted_architectures and record["architecture"] != self.expected_architecture(role)):
+                raise ValueError("reported machine architecture disagrees with the hosted runner assignment")
             policy = record["signer"]
             _check_fields(policy, ("version", "threshold", "keys"))
             algorithms = GENESIS_KEYS if role in self.validators else PQ
@@ -133,6 +141,8 @@ class Ceremony:
             raise ValueError("a distinct reported guest boot identifier is required per role")
         if records[self.role]["signer"] != make_policy(self.keys().values()):
             raise ValueError("local signing keys disagree with the registration")
+        if records[self.role]["architecture"] != machine():
+            raise ValueError("local machine architecture disagrees with the registration")
         if self.role in ("v0", "v1") and records[self.role]["owner"] != make_policy(self.keys("owner").values()):
             raise ValueError("local account keys disagree with the registration")
         accounts = {"alice": {"balance": 100, "policy": records["v0"]["owner"]},
@@ -237,6 +247,8 @@ class Ceremony:
             self.send(f"vote-{round_name}", node.vote(proposal))
 
     def finalize(self, round_name):
+        if round_name == "retirement" and self.role == self.holdout:
+            return
         through = ROUNDS.index(round_name) + 1
         ledger, blocks = self._replay(through)
         expected = ((83, 17), (83, 17), (72, 28))[through - 1]
@@ -247,8 +259,6 @@ class Ceremony:
             raise ValueError("recorded retirement differs from the exercise")
 
         if self.role in self.validators:
-            if round_name == "retirement" and self.role == self.holdout:
-                return
             expected_before = through - 1
             if round_name == "successor" and self.role == self.holdout:
                 expected_before = 1
@@ -287,7 +297,7 @@ class Ceremony:
         expected, _ = self._replay(len(ROUNDS))
         if ledger.tip != expected.tip or ledger.height != 3:
             raise ValueError("witnessed ledger does not match the certified successor")
-        record = {"role": self.role, "session": self.session, "chain_id": ledger.chain_id,
+        record = {"role": self.role, "architecture": machine(), "session": self.session, "chain_id": ledger.chain_id,
                   "height": ledger.height, "tip": ledger.tip, "state_root": anchor["state_root"],
                   "validator_count": ledger.validator_count, "quorum": ledger.quorum,
                   "voters": list(self.voters), "witnesses": list(WITNESSES), "witness_policy_digest": pin,
@@ -308,8 +318,9 @@ class Ceremony:
             record = packet["record"]
             registration = self.receive("register", role)["record"]
             keys = registration["signer"]["keys"]
-            excluded = {"role", "installation"}
-            if (record["role"] != role or set(packet["signatures"]) != set(PQ)
+            excluded = {"role", "installation", "architecture"}
+            if (record["role"] != role or record["architecture"] != registration["architecture"]
+                    or set(packet["signatures"]) != set(PQ)
                     or {k: v for k, v in record.items() if k not in excluded}
                     != {k: v for k, v in expected.items() if k not in excluded}):
                 raise ValueError("participants did not attest to the same ceremony state")
@@ -323,13 +334,17 @@ class Ceremony:
                     raise ValueError("installation receipt does not match the role's expected prefix")
             elif "installation" in record:
                 raise ValueError("witness attestation claims validator installation")
-            participants[role] = {"guest_reported": registration["guest"],
+            participants[role] = {"guest_reported": registration["guest"], "architecture": record["architecture"],
                                   "installed": record.get("installation")}
         if len({item["guest_reported"] for item in participants.values()}) != len(self.roles):
             raise ValueError("participant proof has repeated reported guest identifiers")
-        result = {key: value for key, value in expected.items() if key not in {"role", "installation"}}
+        architectures = sorted({item["architecture"] for item in participants.values()})
+        if self.hosted_architectures and architectures != ["aarch64", "x86_64"]:
+            raise ValueError("the hosted cohort did not report both required CPU architectures")
+        result = {key: value for key, value in expected.items() if key not in {"role", "installation", "architecture"}}
         result.update({"participants": participants, "returning_validator": self.holdout,
-                       "scope": "separate GitHub-hosted runner jobs and reported guest IDs; no native P2P or infrastructure ownership claim"})
+                       "reported_architectures": architectures,
+                       "scope": "separate CI runner jobs with self-reported guest and CPU architecture IDs; common Actions control plane and artifact relay"})
         wallet.write_json(self.root / "summary.json", result)
         print(json.dumps(result, indent=2, sort_keys=True))
 
@@ -377,7 +392,8 @@ def main():
         return
     role = os.environ["CEREMONY_ROLE"]
     session = "-".join((os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], str(count)))
-    ceremony = Ceremony(role, Path("runs/runner-private"), Path("runs/exchange"), session, count)
+    ceremony = Ceremony(role, Path("runs/runner-private"), Path("runs/exchange"), session, count,
+                        hosted_architectures=os.environ.get("CEREMONY_HOSTED_ARCHITECTURES") == "1")
     if args.action == "register":
         ceremony.register(Path("/proc/sys/kernel/random/boot_id").read_text().strip())
     elif args.action in ("propose", "vote", "finalize"):

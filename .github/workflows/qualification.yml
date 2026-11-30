@@ -83,7 +83,9 @@ jobs:
       - name: Exercise offline custody recovery and OCI authorization
         run: make custody-qualification > qualification-output/custody.log
       - name: Observe authoritative public sources on the hosted network
-        run: python -m cryptogenesis.sovereign_research --phase monitor --state runs/sovereign-research --poll-count 2 --poll-interval 30 > qualification-output/monitor.json
+        run: |
+          python -m cryptogenesis.source_monitor --state runs/sovereign-observer > qualification-output/monitor-first.json
+          python -m cryptogenesis.source_monitor --state runs/sovereign-observer > qualification-output/monitor-second.json
       - name: Package the exact source commit
         run: |
           make release
@@ -131,7 +133,10 @@ jobs:
             runs/sovereign-trust/checkpoint-*.json
             runs/sovereign-trust/predecessor-archive.jsonl
             runs/public-explorer/
+            runs/sovereign-observer/source-observations/
             runs/sovereign-research/reports/
+            runs/sovereign-research/graphs/
+            runs/sovereign-research/proposals/
             runs/sovereign-research/source-observations/
             qualification-output/
             dist/

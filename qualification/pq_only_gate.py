@@ -100,9 +100,9 @@ def run(directory):
         recover = chain.transaction("recover", "alice", {"policy": make_policy(recover_to.values(), version=3)})
         signatures = sign_message(backend, prepared, tx_message(recover))
         proof = sign_message(backend, recover_to, proof_message(recover))
+        save_wallet(operations._wallet_path(directory, "alice", 3), recover_to)
         check("Both prepared PQ keys can recover the same account and consume the recovery policy",
               committed(envelope(recover, signatures, proof)) and "recovery" not in current().state["accounts"]["alice"])
-        save_wallet(operations._wallet_path(directory, "alice", 3), recover_to)
         wallets["alice"] = recover_to
 
         target = VALIDATORS[-1]

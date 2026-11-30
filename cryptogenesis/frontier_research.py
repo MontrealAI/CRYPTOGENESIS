@@ -4,168 +4,35 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-from datetime import datetime, timezone
 import hashlib
 import json
-import os
 import platform
 from pathlib import Path
-import re
-import stat
 import tempfile
 from time import perf_counter_ns
 from types import ModuleType
-from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from .archive import verify_archive
 from .codec import canonical, loads
 from .crypto import OpenSSLCrypto, _sodium
 from .research import EVIDENCE_SCHEMA, PROPOSAL_SCHEMA, ResearchJournal
+from .public_observations import observe_sources
+from .research_storage import HEX, directory, read_bounded, retain, retained, sha256
 
 UPSTREAM_COMMIT = "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368"
 UPSTREAM_FILE = "flywheel/retention.py"
 UPSTREAM_SHA256 = "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7"
 MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_CALLS = 4096
-HEX = re.compile(r"[a-f0-9]{64}\Z")
 CHECKS = ("valid_history", "truncated_history", "wrong_checkpoint", "changed_signature")
 SCHEMA = "cryptogenesis.research.archive-signatures.v1"
 PACKAGE = Path(__file__).resolve().parent
-PUBLIC_SOURCES = {
-    "nist_fips_204": "https://csrc.nist.gov/pubs/fips/204/final",
-    "nist_fips_205": "https://csrc.nist.gov/pubs/fips/205/final",
-    "nist_ir_8610": "https://csrc.nist.gov/pubs/ir/8610/final",
-    "nist_sp_800_208": "https://csrc.nist.gov/pubs/sp/800/208/final",
-    "ietf_composite_signatures": "https://datatracker.ietf.org/doc/rfc10073/",
-}
-MAX_SOURCE_BYTES = 768 * 1024
-SOURCE_SCHEMA = "cryptogenesis.research.source-observations.v1"
-
-
 class VerificationBudgetExceeded(ValueError):
     """The study exhausted its configured number of fresh verification calls."""
 
 
-class NoRedirect(HTTPRedirectHandler):
-    """The observation pass follows only exact predeclared URLs."""
-
-    def redirect_request(self, request, fp, code, message, headers, new_url):
-        return None
-
-
-def sha256(data):
-    return hashlib.sha256(data).hexdigest()
-
-
 def object_digest(value):
     return sha256(canonical(value))
-
-
-def read_bounded(path, limit):
-    flags = os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0)
-    fd = os.open(path, flags)
-    with os.fdopen(fd, "rb") as stream:
-        metadata = os.fstat(stream.fileno())
-        if not stat.S_ISREG(metadata.st_mode) or metadata.st_size > limit:
-            raise ValueError("research input must be a bounded regular file")
-        raw = stream.read(limit + 1)
-    if not raw or len(raw) > limit:
-        raise ValueError("research input is empty or too large")
-    return raw
-
-
-def directory(path):
-    if path.is_symlink():
-        raise ValueError("research state directories cannot be symbolic links")
-    path.mkdir(mode=0o700, parents=True, exist_ok=True)
-    return path
-
-
-def retain(root, data):
-    root = directory(root)
-    payload = canonical(data)
-    identity = sha256(payload)
-    final = root / (identity + ".json")
-    fd, temporary = tempfile.mkstemp(prefix=".record-", dir=root)
-    try:
-        with os.fdopen(fd, "wb") as stream:
-            stream.write(payload)
-            stream.flush()
-            os.fsync(stream.fileno())
-        try:
-            os.link(temporary, final)
-        except FileExistsError:
-            if read_bounded(final, len(payload)) != payload:
-                raise ValueError("retained record fails content verification")
-        descriptor = os.open(root, os.O_RDONLY)
-        try:
-            os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
-    finally:
-        Path(temporary).unlink(missing_ok=True)
-    return identity
-
-
-def retained(root, receipt):
-    if type(receipt) is not str or HEX.fullmatch(receipt) is None:
-        raise ValueError("use an independently retained SHA-256 receipt")
-    content = read_bounded(root / (receipt + ".json"), 512 * 1024)
-    if sha256(content) != receipt:
-        raise ValueError("retained record fails content verification")
-    return loads(content)
-
-
-def fetch_public_source(url):
-    if url not in PUBLIC_SOURCES.values():
-        raise ValueError("source is outside the research allowlist")
-    opener = build_opener(ProxyHandler({}), NoRedirect())
-    request = Request(url, headers={"User-Agent": "CRYPTOGENESIS-public-source-observer/1.0"})
-    try:
-        with opener.open(request, timeout=10) as response:
-            data = response.read(MAX_SOURCE_BYTES + 1)
-    except HTTPError as error:
-        error.close()
-        return {"status": "unavailable", "error": f"HTTP {error.code}"}
-    except (OSError, URLError):
-        return {"status": "unavailable", "error": "HTTPS retrieval did not complete"}
-    if not data or len(data) > MAX_SOURCE_BYTES:
-        return {"status": "unavailable", "error": "response is empty or exceeds the source budget"}
-    return {"status": "observed", "sha256": sha256(data), "bytes": len(data)}
-
-
-def observe_sources(state, previous=None, *, fetch=fetch_public_source):
-    store = directory(state) / "source-observations"
-    earlier = retained(store, previous) if previous is not None else None
-    if earlier is not None and (
-        type(earlier) is not dict or earlier.get("schema") != SOURCE_SCHEMA
-        or type(earlier.get("sources")) is not dict
-    ):
-        raise ValueError("previous receipt is not a source observation")
-    known = earlier["sources"] if earlier is not None else {}
-    observed = {}
-    for identifier, url in PUBLIC_SOURCES.items():
-        observation = fetch(url)
-        previous_row = known.get(identifier, {})
-        if observation["status"] != "observed":
-            change = "unavailable"
-        elif previous_row.get("status") != "observed":
-            change = "first_observation"
-        elif observation["sha256"] == previous_row.get("sha256"):
-            change = "same_bytes"
-        else:
-            change = "review_source_change"
-        observed[identifier] = {"url": url, **observation, "change": change}
-    result = {
-        "schema": SOURCE_SCHEMA,
-        "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "prior_receipt": previous,
-        "sources": observed,
-        "authority": "Public source byte observations for human review. No release or signing authority.",
-    }
-    result["receipt_sha256"] = retain(store, result)
-    return result
 
 
 def signature_identity(algorithm, public_key, signature, message):
@@ -219,7 +86,8 @@ def environment(backend):
         "libsodium_version": sodium_version().decode("ascii"),
         "verifier_code": {
             name: sha256(read_bounded(PACKAGE / name, 512 * 1024))
-            for name in ("archive.py", "crypto.py", "ledger.py", "codec.py", "frontier_research.py")
+            for name in ("archive.py", "crypto.py", "ledger.py", "codec.py", "frontier_research.py",
+                         "research_storage.py", "public_observations.py")
         },
     }
 

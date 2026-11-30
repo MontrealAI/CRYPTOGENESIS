@@ -52,3 +52,32 @@ python -m cryptogenesis.sovereign_research --phase monitor \
 The monitor observes exact allowed NIST and IETF HTTPS endpoints. It records response bytes by digest and retains unavailable results. A response change opens a review question. For a subsequent invocation, pass the prior observation digest with `--source-receipt`. Polling is bounded to 20 observations per invocation with intervals of at least 30 seconds. An authorized scheduler can invoke it repeatedly. Source material is never executed, and observations confer no promotion authority.
 
 An archive comparison can take the same `--source-receipt` to make the observation content an applicability dependency. Reobserving identical source bytes does not invalidate its applicability. A changed digest or source availability does. This remains a bounded advisory mechanism. It has no independent security audit, remote model integration or authority to change the chain.
+
+## Install the durable observer timer
+
+Use a dedicated Linux observer user with no signing groups, wallet files, node credentials or repository write credentials. Keep validators on separate OS identities and store all signing material outside the observer installation. The packaged service needs systemd user namespaces, DNS and outbound HTTPS. Installation copies only a standalone observer, its storage codec and its public source list. It leaves the timer disabled.
+
+```sh
+sh deploy/install-source-monitor.sh
+systemd-analyze --user verify \
+  ~/.config/systemd/user/cryptogenesis-source-monitor.service \
+  ~/.config/systemd/user/cryptogenesis-source-monitor.timer
+systemctl --user daemon-reload
+systemctl --user start cryptogenesis-source-monitor.service
+systemctl --user enable --now cryptogenesis-source-monitor.timer
+```
+
+Use the unit path printed by the installer if `XDG_CONFIG_HOME` is set. The default schedule is 00:00, 06:00, 12:00 and 18:00 UTC with up to five minutes of delay. Host policy controls whether a logged-out user manager continues. Check the provider's approval before enabling a persistent user manager. Reset `OnCalendar=` and set a new value using `systemctl --user edit cryptogenesis-source-monitor.timer` to change cadence. Leave the service root and mount allowlist in place. The service sees its own private filesystem root and the explicitly mounted system runtime, resolver, public TLS trust store and observer state. It has no project checkout, wallet directory, control socket or signing code. The only service-owned writable persistent path is its observation state.
+
+The cursor is written only after the referenced observations and any proposal are durably recorded. Every run validates the prior digest and a file lock prevents a second process from polling the same state concurrently. An outage records failure and carries forward the last successful digest. A changed public source creates a focused review advisory with both evidence receipts and explicit human verification steps. Results with every source unavailable exit nonzero after recording the observation. The monitor checks NIST standards and candidate revisions, the IETF composite-signature standard, and the OpenSSL and Debian advisory catalogs. Keep an independent copy of the latest digest to detect wholesale state replacement.
+
+```sh
+journalctl --user -u cryptogenesis-source-monitor.service -n 30
+python -m cryptogenesis.source_monitor \
+  --state "${XDG_STATE_HOME:-$HOME/.local/state}/cryptogenesis-source-monitor" \
+  --show-advisory "$ADVISORY_SHA256"
+```
+
+To upgrade the observer runtime, stop the timer and service, move the installed `app` directory aside, then run the installer using the reviewed new checkout. Preserve the state directory. Before restarting the timer, verify the new units and compare their first observation with the retained cursor.
+
+The bounded archive study emits its own `upgrade_proposal_sha256` containing the complete proposal, decision, cost and security evidence, applicable assumptions, and reproduction command. Export it with `python -m cryptogenesis.sovereign_research --phase proposal --state runs/sovereign-research --receipt "$UPGRADE_PROPOSAL_SHA256"`. All source and archive research proposals require independent review before any implementation or deployment decision.

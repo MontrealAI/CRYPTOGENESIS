@@ -11,7 +11,7 @@ permissions:
 jobs:
   participant:
     name: ${{ inputs.validators }} validators / ${{ matrix.role }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (matrix.role == 'w2' || matrix.role == (inputs.validators == 4 && 'v3' || 'v6')) && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     container: python:3.14-slim-trixie
     timeout-minutes: 25
     strategy:
@@ -21,6 +21,8 @@ jobs:
     env:
       CEREMONY_ROLE: ${{ matrix.role }}
       CEREMONY_VALIDATORS: ${{ inputs.validators }}
+      CEREMONY_HOLDOUT: ${{ inputs.validators == 4 && 'v3' || 'v6' }}
+      CEREMONY_HOSTED_ARCHITECTURES: '1'
       CEREMONY_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Prepare the participant runtime
@@ -112,10 +114,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Await public governance messages
+        if: matrix.role == 'v0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m qualification.runner_ceremony wait --phase governance
       - name: Receive public governance messages
+        if: matrix.role == 'v0'
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
         with:
           pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-governance-*
@@ -133,10 +137,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Await public proposal-retirement messages
+        if: matrix.role != env.CEREMONY_HOLDOUT
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m qualification.runner_ceremony wait --phase proposal-retirement
       - name: Receive public proposal-retirement messages
+        if: matrix.role != env.CEREMONY_HOLDOUT
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
         with:
           pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-proposal-retirement-*
@@ -154,16 +160,19 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Await public vote-retirement messages
+        if: matrix.role != env.CEREMONY_HOLDOUT
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m qualification.runner_ceremony wait --phase vote-retirement
       - name: Receive public vote-retirement messages
+        if: matrix.role != env.CEREMONY_HOLDOUT
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
         with:
           pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-vote-retirement-*
           merge-multiple: true
           path: runs/exchange/vote-retirement
       - name: Verify and install the certificate for Ed25519 retirement
+        if: matrix.role != env.CEREMONY_HOLDOUT
         run: python -m qualification.runner_ceremony finalize --round retirement
       - name: Construct the post-retirement transfer proposal
         if: matrix.role == 'v0'
@@ -207,6 +216,20 @@ jobs:
           pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-vote-successor-*
           merge-multiple: true
           path: runs/exchange/vote-successor
+      - name: Deliver the deferred retirement proposal to the returning validator
+        if: matrix.role == env.CEREMONY_HOLDOUT
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-proposal-retirement-*
+          merge-multiple: true
+          path: runs/exchange/proposal-retirement
+      - name: Deliver the deferred retirement votes to the returning validator
+        if: matrix.role == env.CEREMONY_HOLDOUT
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-vote-retirement-*
+          merge-multiple: true
+          path: runs/exchange/vote-retirement
       - name: Verify and install the certificate for post-retirement transfer
         run: python -m qualification.runner_ceremony finalize --round successor
       - name: Publish public witness message
@@ -237,22 +260,29 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Await public result messages
-        if: matrix.role == (inputs.validators == 4 && 'v3' || 'v6')
+        if: matrix.role == env.CEREMONY_HOLDOUT
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m qualification.runner_ceremony wait --phase result
       - name: Receive public result messages
-        if: matrix.role == (inputs.validators == 4 && 'v3' || 'v6')
+        if: matrix.role == env.CEREMONY_HOLDOUT
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
         with:
           pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-result-*
           merge-multiple: true
           path: runs/exchange/result
+      - name: Collect the retirement authorizations for publication
+        if: matrix.role == env.CEREMONY_HOLDOUT
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-governance-*
+          merge-multiple: true
+          path: runs/exchange/governance
       - name: Verify all signed participant results and the returning validator receipt
-        if: matrix.role == (inputs.validators == 4 && 'v3' || 'v6')
+        if: matrix.role == env.CEREMONY_HOLDOUT
         run: python -m qualification.runner_ceremony summarize
       - name: Preserve the public ceremony evidence
-        if: matrix.role == (inputs.validators == 4 && 'v3' || 'v6')
+        if: matrix.role == env.CEREMONY_HOLDOUT
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: sovereign-cross-host-public-${{ inputs.validators }}-attempt-${{ github.run_attempt }}

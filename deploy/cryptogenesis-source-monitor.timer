@@ -1,0 +1,11 @@
+[Unit]
+Description=Poll CRYPTOGENESIS public cryptography sources every six hours
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:00:00 UTC
+Persistent=true
+RandomizedDelaySec=5min
+Unit=cryptogenesis-source-monitor.service
+
+[Install]
+WantedBy=timers.target

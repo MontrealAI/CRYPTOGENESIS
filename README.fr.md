@@ -10,25 +10,9 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 **Anticiper la percée. Évoluer plus vite que la menace. Protéger l'avenir.**
 
-Consultez [l’opération REGENESIS](docs/REGENESIS.md#résumé-en-français) pour la régénération des signatures, les preuves historiques et les outils de déploiement.
+**SOVEREIGN est la version candidate de notre chaîne de test indépendante.** Son profil de genèse postquantique exige ML-DSA-65 et SLH-DSA-SHA2-128f pour dépenser, récupérer un compte, gouverner et certifier les blocs. La perte d’une famille peut suspendre la signature tout en préservant le dernier état certifié des propriétaires et des soldes. La qualification d’une troisième famille, la progression complète en présence de fautes byzantines et l’audit externe demeurent ouverts.
 
-## De la vision à une implémentation de référence exécutable
-
-CRYPTOGENESIS étudie comment un registre peut préserver la propriété légitime
-lorsqu'une hypothèse cryptographique devient invalide, abandonner la famille
-touchée et poursuivre son fonctionnement selon des hypothèses restantes
-explicites. Le projet combine des familles de signatures distinctes, des
-changements de politique authentifiés, des certificats de blocs vérifiés
-indépendamment et un processus de recherche qui conserve aussi les résultats
-défavorables.
-
-**La version 0.1.0 est une implémentation de référence expérimentale destinée à
-la recherche locale.** Elle utilise de véritables signatures cryptographiques et
-un réseau local de quatre processus validateurs. Elle n'a pas fait l'objet d'un
-audit de sécurité indépendant et ne constitue ni un réseau principal public ni
-un système destiné à protéger des actifs réels. La « résilience cryptographique
-superintelligente » reste l'ambition de recherche : la superintelligence autonome
-et la résistance à toute percée future ne sont pas démontrées.
+[Exploiter SOVEREIGN et reproduire les essais](docs/SOVEREIGN.md#exploitation-en-français) · [Dossier d’audit indépendant](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Résultats de REGENESIS](docs/REGENESIS.md)
 
 ## Exécuter l'expérience
 
@@ -38,7 +22,7 @@ Aucune dépendance Python tierce n'est nécessaire à l'exécution. L'exécutabl
 OpenSSL doit être accessible dans `PATH`. La commande `doctor` vérifie le moteur installé. Sous Debian trixie, installez `openssl` et `libsodium23`. Sous Homebrew, installez `openssl@3.5` et `libsodium`. Au besoin, indiquez la bibliothèque dans `CRYPTOGENESIS_LIBSODIUM`. Les commandes Make requièrent aussi Git et Make.
 
 ```bash
-git clone https://github.com/MontrealAI/CRYPTOGENESIS.git
+git clone --branch codex/genesis-testnet https://github.com/MontrealAI/CRYPTOGENESIS.git
 cd CRYPTOGENESIS
 python -m cryptogenesis doctor
 python -m cryptogenesis demo --directory runs/genesis
@@ -116,7 +100,7 @@ L'expérience utilise trois réseaux neufs de quatre validateurs et conserve leu
 
 Consultez [le guide de qualification](docs/GENESIS-QUALIFICATION.md#qualification-en-français).
 
-## Ce qui est implémenté
+## Fonctionnement de GENESIS
 
 | Composant | Fonctionnement de référence |
 | --- | --- |
@@ -124,7 +108,7 @@ Consultez [le guide de qualification](docs/GENESIS-QUALIFICATION.md#qualificatio
 | Autorisation des comptes | Politiques versionnées exigeant au moins deux familles de signatures actives distinctes; règle par défaut de 2 sur 3. |
 | Registre déterministe | Transferts, inscription de comptes, rotation des clés des comptes et validateurs, retrait gouverné d'une famille. |
 | Migration authentifiée | Autorisation par l'ancienne politique et preuve de possession des clés de remplacement; la signature engage le changement complet. |
-| Certificats de quorum | Trois validateurs sur quatre vérifient indépendamment une proposition et la signent avec plusieurs familles avant son acceptation. |
+| Certificats de quorum | Trois validateurs sur quatre, ou cinq sur sept, vérifient indépendamment une proposition et la signent avec plusieurs familles avant son acceptation. |
 | Validateurs locaux persistants | Processus distincts, genèse fixée, blocs certifiés enregistrés et verrou de vote unique par hauteur conservé après redémarrage. |
 | Vérification indépendante | Rejeu des signatures, certificats, transitions, engagements et soldes, avec contrôle de l'enregistrement de fin obligatoire; ancrage facultatif sur un point de contrôle historique ou une tête finale exacte. |
 | Reprise après interruption | Conservation des propositions et certificats exacts avant livraison; reprise sans remplacer les signatures ni effacer les verrous de vote. |
@@ -173,8 +157,7 @@ leur tête et leurs verrous de vote conservés intacts; l'amorçage et la récup
 exigent un point de contrôle récent obtenu indépendamment et digne de confiance.
 Cette version peut vérifier un point de contrôle fourni à une hauteur historique
 incluse dans l'archive, puis accepter des blocs ultérieurs, ou vérifier la tête
-finale exacte. Elle ne découvre pas les points de contrôle, n'évalue pas leur
-fraîcheur et ne les distribue pas par un protocole décentralisé. Un point de
+finale exacte. Le client SOVEREIGN vérifie la date d’expiration signée et la continuité avec l’état conservé. L’empreinte initiale doit être obtenue indépendamment. Un point de
 contrôle à la hauteur zéro n'ancre que la genèse.
 
 ## Vérifier le modèle de sécurité borné
@@ -215,9 +198,7 @@ déploiement est autorisé. Voir [le processus et les schémas de recherche](doc
 
 ## Vérifier et contribuer
 
-La qualification locale enregistrée a réussi **150 tests**, **13 vérifications
-d'intégration sur quatre processus** et **18 cas du laboratoire de falsification
-isolé**. [Consulter les rapports, les empreintes du code et les limites explicites](evidence/README.md).
+Pour vérifier la version candidate, consultez les [contrôles de la demande d’intégration](https://github.com/MontrealAI/CRYPTOGENESIS/pull/2/checks). Comparez le fichier `commit.txt` de la preuve au commit exact examiné. Les [mesures historiques de GENESIS](evidence/README.md) sont conservées.
 
 ```bash
 python -m unittest discover -v

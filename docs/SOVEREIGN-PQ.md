@@ -19,19 +19,15 @@ The laboratory accepts only the pinned public submissions and keeps signing and 
 
 ## Reproduce
 
-Use a Linux x86-64 source checkout with AVX2, AES, PCLMULQDQ and BMI2, GCC and G++ with GCC 14-class C23/C++23 support, Make and binutils, OpenSSL development headers, bubblewrap with unprivileged namespaces, and libseccomp. Download the exact submission archives into a disposable folder under the names below. The runner hashes the untouched ZIPs before unpacking approved paths. An updated upstream ZIP requires review and a new checked-in source lock.
+Use a Linux x86-64 source checkout with AVX2, AES, PCLMULQDQ and BMI2, GCC and G++ with GCC 14-class C23/C++23 support, Make and binutils, OpenSSL development headers, bubblewrap with unprivileged namespaces, and libseccomp. The runner hashes the untouched ZIPs before unpacking approved paths. An updated upstream ZIP requires review and a new checked-in source lock.
 
 ```sh
-mkdir -p runs/pq-submissions
-curl --fail --location \
-  https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip \
-  --output runs/pq-submissions/faest.zip
-curl --fail --location \
-  https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sdith3_submission_package.zip \
-  --output runs/pq-submissions/sdith.zip
+python -m qualification.fetch_pq runs/pq-submissions
 python -m cryptogenesis.sovereign_pq --archives runs/pq-submissions \
   --samples 15 --output runs/sovereign-pq-evidence.json
 ```
+
+The fetcher tries the NIST URL first, then the submitter's public alternate link. Both mirrors were checked byte-for-byte against the existing NIST archive digests. The FAEST link may return a Google Drive large-file confirmation form. The fetcher follows the exact public form for the pinned file ID and rejects authentication pages and unexpected forms. Existing local ZIPs are accepted only if they match the same digest. [FAEST resources](https://faest.info/resources.html) · [SDitH resources](https://www.sdith.org/resources.html)
 
 Native code runs with a stripped environment, private filesystem view and PID namespace, and seccomp denial of IPv4, IPv6 and Unix sockets. The startup probe verifies socket denial and isolation from the workspace root. It fails closed if the host cannot establish isolation. The supplied test drivers regenerate 100 upstream known-answer records per implementation and compare each output file to the exact pinned vector digest. The same fixed 384-byte public transcript supplies native benchmarks. Reference signatures are accepted by the optimized build and vice versa. Wrong-key, modified-transcript and modified-signature controls must fail in both builds.
 
@@ -49,3 +45,5 @@ Each of the four builds reproduced 100 cases byte-for-byte. Both cross-verificat
 | SDitH-CAT1-SHORT | AVX2 | 70 | 3,721 | 0.039 | 3.801 | 2.851 |
 
 On this host, FAEST was faster across the observed signing and verification trials at the median, while SDitH used a smaller signature. This provides two concrete candidates for further review under different bandwidth and hardware assumptions. The two builds per suite establish cross-build consistency from the same submission. An independent implementation and interoperable consensus deployment remain open. [Raw observations and source hashes](../evidence/sovereign-pq-round3.json)
+
+Each build process inherits a 2 GiB address-space limit, a 128 MiB per-file limit and disabled core dumps. The outer runner enforces command deadlines and caps captured output. Aggregate CPU, memory and disk across a process tree, constant-time behavior and worst-case verification under public load remain external qualification tasks.

@@ -176,6 +176,9 @@ def main(argv=None):
             result = {"verified": True, "chain_id": ledger.chain_id, "height": ledger.height, "tip": ledger.tip,
                       **anchor_status(ledger, expected_chain_id=args.expected_chain_id,
                                       expected_tip=args.expected_tip, checkpoint=checkpoint)}
+            if "launch_profile" in ledger.genesis:
+                result["launch_profile"] = ledger.genesis["launch_profile"]
+                result["active_algorithms"] = list(ledger.active_algorithms)
         elif args.command == "init":
             from .network import initialize
             result = {"chain_id": initialize(args.directory, pq_only=args.pq_only),

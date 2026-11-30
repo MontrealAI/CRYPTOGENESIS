@@ -10,6 +10,7 @@ from hashlib import file_digest
 import json
 from pathlib import Path, PurePosixPath
 import platform
+import resource
 import shutil
 import stat
 from statistics import median
@@ -113,6 +114,19 @@ def export_network_filter(fd):
         seccomp.seccomp_release(policy)
 
 
+MAX_VIRTUAL_MEMORY = 2 * 1024**3
+MAX_CHILD_FILE = 128 * 1024**2
+
+
+def _limit_build_child():
+    for kind, limit in ((resource.RLIMIT_AS, MAX_VIRTUAL_MEMORY),
+                        (resource.RLIMIT_FSIZE, MAX_CHILD_FILE),
+                        (resource.RLIMIT_CORE, 0)):
+        _, hard = resource.getrlimit(kind)
+        bound = limit if hard == resource.RLIM_INFINITY else min(limit, hard)
+        resource.setrlimit(kind, (bound, bound))
+
+
 class Sandbox:
     def __init__(self, workspace, policy):
         self.workspace = workspace
@@ -134,14 +148,20 @@ class Sandbox:
         ]
         self.policy.seek(0)
         command.extend(("--seccomp", str(self.policy.fileno()), "--", *arguments))
-        process = subprocess.run(
-            command, pass_fds=(self.policy.fileno(),), cwd=self.workspace,
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, check=False,
-        )
-        if process.returncode != 0:
-            detail = process.stderr.decode("utf-8", errors="replace")[-2500:].strip()
-            raise LabError(f"{arguments[0]} exited {process.returncode}: {detail}")
-        return process.stdout.decode("utf-8", errors="strict")
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            process = subprocess.run(
+                command, pass_fds=(self.policy.fileno(),), cwd=self.workspace,
+                stdin=subprocess.DEVNULL, stdout=out, stderr=err, timeout=timeout, check=False,
+                preexec_fn=_limit_build_child,
+            )
+            if process.returncode != 0:
+                err.seek(max(0, err.tell() - 2500))
+                detail = err.read(2500).decode("utf-8", errors="replace").strip()
+                raise LabError(f"{arguments[0]} exited {process.returncode}: {detail}")
+            if out.tell() > 2 * 1024**2:
+                raise LabError("sandbox response exceeds its output budget")
+            out.seek(0)
+            return out.read().decode("utf-8", errors="strict")
 
     def probe(self):
         probe = (
@@ -272,6 +292,8 @@ def qualify(archives, *, samples=15):
         "schema": "cryptogenesis.sovereign-pq-evidence.v1",
         "scope": "disposable synthetic transcripts and public NIST submission vectors",
         "isolation": "bubblewrap private mount, user and PID namespaces; seccomp-denied sockets",
+        "resource_limits": {"per_process_address_bytes": MAX_VIRTUAL_MEMORY, "per_file_bytes": MAX_CHILD_FILE,
+                            "command_timeout_seconds": BUILD_TIMEOUT, "core_file_bytes": 0},
         "platform": platform.platform(),
         "cpu": next((line.split(":", 1)[1].strip() for line in cpuinfo if line.startswith("model name")), "unknown"),
         "candidate_selection": ["FAEST-128f", "SDitH-CAT1-SHORT"],

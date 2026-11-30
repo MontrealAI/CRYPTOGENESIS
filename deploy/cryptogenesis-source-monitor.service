@@ -1,0 +1,33 @@
+[Unit]
+Description=CRYPTOGENESIS public cryptography source observer
+Documentation=https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/SOVEREIGN-RESEARCH.md
+
+[Service]
+Type=oneshot
+RootDirectory=%h/.local/share/cryptogenesis-source-monitor/root
+WorkingDirectory=/
+StateDirectory=cryptogenesis-source-monitor
+StateDirectoryMode=0700
+BindReadOnlyPaths=/usr:/usr -/bin:/bin -/lib:/lib -/lib64:/lib64
+BindReadOnlyPaths=/etc/resolv.conf:/etc/resolv.conf /etc/hosts:/etc/hosts /etc/nsswitch.conf:/etc/nsswitch.conf
+BindReadOnlyPaths=/etc/ssl/certs:/etc/ssl/certs
+BindReadOnlyPaths=%h/.local/share/cryptogenesis-source-monitor/app:/opt/cryptogenesis-source-monitor
+BindPaths=%S/cryptogenesis-source-monitor:/var/lib/cryptogenesis-source-monitor
+ReadWritePaths=+/var/lib/cryptogenesis-source-monitor
+ExecStart=/usr/bin/python3 -ISB /opt/cryptogenesis-source-monitor/run-monitor.py --state /var/lib/cryptogenesis-source-monitor
+Environment=HOME=/nonexistent LANG=C.UTF-8
+UnsetEnvironment=HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy SSL_CERT_FILE SSL_CERT_DIR PYTHONPATH PYTHONHOME
+PrivateUsers=yes
+PrivateDevices=yes
+PrivateTmp=disconnected
+InaccessiblePaths=-+/proc -+/sys
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+NoNewPrivileges=yes
+SystemCallArchitectures=native
+SystemCallFilter=~@mount @raw-io @reboot @swap @module @debug
+UMask=0077
+MemoryMax=128M
+TasksMax=8
+TimeoutStartSec=5min

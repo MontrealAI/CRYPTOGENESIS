@@ -51,7 +51,7 @@ adversarial:
 
 research: sovereign-research
 	$(PYTHON) -m cryptogenesis.archive_research "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" --checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --output runs/research
-	$(PYTHON) -m cryptogenesis.frontier_research --archive "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" 		--checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --state "$(FRONTIER_STATE)" 		$(if $(FRONTIER_SOURCE),--frontier-source "$(FRONTIER_SOURCE)")
+	$(PYTHON) -m cryptogenesis.frontier_research --archive "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" 		--checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --state "$(FRONTIER_STATE)" 		--frontier-source "$(if $(FRONTIER_SOURCE),$(FRONTIER_SOURCE),$(FRONTIER_CHECKOUT))"
 
 integration:
 	$(PYTHON) -m cryptogenesis.git_approval
@@ -109,7 +109,7 @@ FRONTIER_CHECKOUT ?= runs/frontier-upstream
 .PHONY: sovereign-research
 sovereign-research:
 	$(PYTHON) -m qualification.frontier_checkout "$(if $(FRONTIER_SOURCE),$(FRONTIER_SOURCE),$(FRONTIER_CHECKOUT))"
-	$(PYTHON) -m cryptogenesis.sovereign_research --archive "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" --checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --state "$(SOVEREIGN_RESEARCH)" --frontier-source "$(if $(FRONTIER_SOURCE),$(FRONTIER_SOURCE),$(FRONTIER_CHECKOUT))"
+	$(PYTHON) -m qualification.research_pair --archive "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" --checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --state "$(SOVEREIGN_RESEARCH)" --frontier-source "$(if $(FRONTIER_SOURCE),$(FRONTIER_SOURCE),$(FRONTIER_CHECKOUT))"
 
 .PHONY: pq-only
 pq-only:
