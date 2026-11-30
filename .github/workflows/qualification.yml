@@ -126,6 +126,12 @@ jobs:
         run: python -m cryptogenesis.membership_qualification --directory runs/ci-membership > qualification-output/membership.log
       - name: Qualify the correlated classical failure and two operational halt branches
         run: make quantum-catastrophe pq-only > qualification-output/quantum.log
+      - name: Qualify the threat graph, policy synthesis and proposed round handover
+        run: make adaptive-resilience TRANSCENDENCE_OUTPUT=qualification-output/transcendence
+      - name: Replay Frontier Event 001, its successor and the signed round transcript
+        run: |
+          make frontier-event FRONTIER_EVENT_OUTPUT=qualification-output/frontier-event-001
+          make round-transcript ROUND_TRANSCRIPT_OUTPUT=qualification-output/round-transcript.json
       - name: Verify witness handover and export the bilingual static explorer
         run: |
           make witness-renewal public-explorer REGEN_DIR=runs/ci-regeneration > qualification-output/witness-renewal.log

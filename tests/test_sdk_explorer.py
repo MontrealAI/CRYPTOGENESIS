@@ -39,10 +39,14 @@ class PublicClientTests(unittest.TestCase):
                 "accounts": [{"id": "alice", "balance": str(2**61), "policy_version": 2}],
                 "retirements": [{"height": 1, "family": "elliptic-curve", "retained_accounts": 1,
                                  "prior_accounts": 1, "unchanged_balances": 1}],
-                "events": [{"kind": "retire_family", "actor": "governance", "height": 1, "family": "elliptic-curve"}]}
+                "events": [{"kind": "retire_family", "actor": "governance", "height": 1, "family": "elliptic-curve"}],
+                "resilience": {"incidents": {"module-lattice-compromise": {"ownership_bound": True,
+                                                                            "available_validator_count": 0}}}}
         for lang in ("en", "fr"):
             html = public_explorer.render(data, lang)
             self.assertIn("&lt;test&gt;", html)
             self.assertIn(str(2**61), html)
             self.assertIn('1/1', html)
+            self.assertIn("0 / 3", html)
+            self.assertIn("Modeled resilience" if lang == "en" else "Résilience modélisée", html)
             self.assertNotIn("<script", html)

@@ -39,6 +39,26 @@ The probe checks that IPv4, IPv6 and Unix sockets are refused in the unprivilege
 | Portable, 32-bit field radix | 37.36 ms | 112.27 ms | 13.97 ms |
 | Broadwell assembly | 17.04 ms | 42.38 ms | 4.61 ms |
 
+## Separate Rust verifier
+
+An optional check builds Anchorage's `sqisign-verify` 0.6.1 from its pinned Cargo lockfile using only the portable Rust arithmetic backend. It verifies the Level I NIST signatures and a fresh synthetic transcript from each of the three native C builds. It also tests a different valid public key, a changed message, a truncated signature and a truncated public key for every record. The verifier receives only public bytes. The Rust port follows the reference verification logic and retains shared protocol assumptions. [Versioned verifier documentation](https://docs.rs/sqisign-verify/0.6.1/sqisign_verify/)
+
+On Linux x86-64, the Rust port verified all 100 published records and all three fresh C signatures. All four defensive controls failed verification for each of the 103 inputs, for 412 expected rejections. The same run reproduced 100 known-answer records in each C build and passed the six distinct C-to-C interoperability checks. [Run evidence](../evidence/sovereign-sqisign-rust-interop.json)
+
+Set `RUST_ROOT` to the install prefix of a trusted standalone Rust distribution and fetch the locked Cargo dependencies into a dedicated cache. The test builds offline in a separate bubblewrap workspace with a read-only compiler mount. During compilation an anonymous Unix socket pair is available so Cargo can launch compiler processes. The verifier runs with the original socket-denying policy and receives only the rechecked NIST vectors and size-checked public transcripts. Rust 1.90.0 was used for the recorded experiment. Supply `--cmake-root` when system CMake is unavailable.
+
+```sh
+mkdir -p runs
+CARGO_HOME="$PWD/runs/sqisign-cargo" PATH="$RUST_ROOT/bin:$PATH" \
+  "$RUST_ROOT/bin/cargo" fetch --locked --manifest-path qualification/sqisign-verifier/Cargo.toml
+python -m qualification.sqisign --fetch \
+  --archive runs/pq-sources/sqisign.zip \
+  --rust-root "$RUST_ROOT" --cargo-cache runs/sqisign-cargo \
+  --samples 3 --output runs/sqisign-rust-interop.json
+```
+
+**Vérification en Rust.** Le port Rust 0.6.1 a vérifié les 100 signatures de niveau I publiées par le NIST et une signature produite par chacune des trois compilations C. Quatre contrôles par signature ont confirmé 412 rejets. Le test s’est exécuté hors réseau. Sa portée couvre l’interopérabilité des signatures dans un seul sens sur une seule architecture.
+
 ## Qualification boundary
 
-The submission authors describe signing complexity, variable-time behavior in the submitted implementation and evolving concrete security estimates for the underlying problem. The two portable builds and optimized assembly share the same submission's higher-level code. Matching encodings and interoperable signatures establish correctness for this sample and published vectors. Independent implementation agreement, side-channel qualification, production parameter selection, independent expert review and admission into a SOVEREIGN policy remain open. [Round 3 specification, sections 1.1, 1.4 and 8.5](https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sqisign_specification.pdf)
+The submission authors describe signing complexity, variable-time behavior in the submitted implementation and evolving concrete security estimates for the underlying problem. The two portable builds and optimized assembly share the same submission's higher-level code. Matching encodings and interoperable signatures establish agreement for the sampled and published vectors. Verification by an implementation developed independently from the reference, side-channel qualification, production parameter selection, independent expert review and admission into a SOVEREIGN policy remain open. [Round 3 specification, sections 1.1, 1.4 and 8.5](https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sqisign_specification.pdf)

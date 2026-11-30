@@ -28,7 +28,10 @@ CASES = ("continued_history", "missing_completion", "stale_checkpoint_height", "
 FOOTER = "cryptogenesis.archive.end.v1"
 CLAIM = "Verify supply and retirement continuity beyond a retained certified checkpoint."
 CODE = Path(__file__).resolve().parent
-CONTROLS = ("baseline", "candidate")
+COMPARATORS = {
+    "baseline": "Full archive replay with fresh in-process memoization in each mission.",
+    "persistent": "Direct archive checks with an independently populated, receipt-pinned persistent signature memo.",
+}
 HEX_COMMITMENT = re.compile(r"[a-f0-9]{96}:[a-f0-9]{96}\Z")
 
 
@@ -113,41 +116,36 @@ def claim_matches(current, previous, checkpoint):
             and current["epoch"] >= previous["epoch"])
 
 
-def dependencies(backend, frontier, source_receipt):
+def dependencies(backend, source_receipt):
     return {
         "runtime": object_digest(environment(backend)),
         "linked_libraries": object_digest(crypto_dependency_identity(backend)),
-        "frontier_sources": object_digest(frontier.provenance()),
-        "research_code": object_digest({
-            name: sha256(read_bounded(CODE / name, 512 * 1024))
-            for name in ("sovereign_research.py", "frontier_adapter.py")
-        }),
+        "research_code": sha256(read_bounded(Path(__file__), 512 * 1024)),
         **({"public_source_observation": source_receipt} if source_receipt else {}),
     }
 
 
-def measure_prefix(path, checkpoint, verifier):
+def measure_prefix(path, checkpoint):
     wall, cpu = time.perf_counter_ns(), time.process_time_ns()
+    verifier = ObservedVerifier(OpenSSLCrypto())
     prefix = summary(verify_archive(path, checkpoint=checkpoint, crypto=verifier))
     elapsed = {"elapsed_ns": time.perf_counter_ns() - wall, "process_cpu_ns": time.process_time_ns() - cpu,
                "openssl_calls": verifier.calls}
-    return prefix, elapsed
+    return prefix, elapsed, verifier.verified
 
 
-def save_seed(state, prefix_file, early, scope, backend):
-    verifier = ObservedVerifier(backend)
-    prefix, observations = measure_prefix(prefix_file, early, verifier)
-    if not verifier.verified:
+def save_seed(state, prefix_file, early, scope):
+    prefix, observations, verified = measure_prefix(prefix_file, early)
+    if not verified:
         raise ValueError("the retained prefix did not exercise real signature checks")
     record = {
         "schema": SCHEMA, "scope": scope, "prefix": prefix,
-        "signature_fingerprints": sorted(verifier.verified), "measurements": observations,
+        "signature_fingerprints": sorted(verified), "measurements": observations,
     }
     persistence_started = time.perf_counter_ns()
     receipt = retain(state / "seeds", record)
     persistence = {"elapsed_ns": time.perf_counter_ns() - persistence_started,
                    "seed_bytes": (state / "seeds" / (receipt + ".json")).stat().st_size}
-    retain(state / "setup", {"seed_receipt": receipt, **persistence})
     return receipt, record, persistence
 
 
@@ -162,6 +160,15 @@ def load_seed(state, receipt, scope):
             or signatures != sorted(set(signatures))):
         raise ValueError("invalid retained signature fingerprints")
     return previous
+
+
+def rejects_changed_scope(state, receipt, scope):
+    changed = {**scope, "dependencies": {**scope["dependencies"], "research_code": "0" * 64}}
+    try:
+        load_seed(state, receipt, changed)
+    except ValueError:
+        return True
+    return False
 
 
 def flywheel_record(state, frontier, receipt, scope, *, record):
@@ -210,8 +217,9 @@ def build_cases(work, full, checkpoint, prefix, early, prefix_state, bound_depen
     return workload, experiments
 
 
-def study(frontier, cases, experiments, previous, verifier):
+def study(frontier, cases, experiments, previous, *, seed=(), changed_seed_rejected=None):
     wall, cpu = time.perf_counter_ns(), time.process_time_ns()
+    verifier = ObservedVerifier(OpenSSLCrypto(), seed)
 
     def verify(spec):
         label = spec["case"]
@@ -225,27 +233,38 @@ def study(frontier, cases, experiments, previous, verifier):
         accepted = label == "continued_history" and claim_matches(resumed, previous, checkpoint)
         return {"accepted": accepted, "archive_accepted": True, "terminal": resumed}
 
-    index = frontier.evidence_index("cryptogenesis-signed-archive-and-supply")
-    outcome = frontier.successor_select(index, experiments, len(CASES), verify)
-    if outcome["unresolved"] or len(outcome["outcomes"]) != len(CASES):
-        raise ValueError("the successor did not complete the fixed research workload")
-    elapsed = time.perf_counter_ns() - wall
-    process_cpu = time.process_time_ns() - cpu
-    first = experiments[0]
-    changed = {**first["dependencies"], "research_code": "0" * 64}
-    before_drift = not index.needs_verification(first["spec"], first["dependencies"])
-    after_drift = index.needs_verification(first["spec"], changed)
-    removed = index.invalidate(["research_code"])
-    invalidated = index.needs_verification(first["spec"], first["dependencies"])
+    drift = {}
+    if changed_seed_rejected is not None:
+        drift["changed_seed_rejected"] = changed_seed_rejected
+    if frontier is None:
+        outcomes = {entry["id"]: verify(entry["spec"]) for entry in experiments}
+        harness_metrics = {}
+    else:
+        index = frontier.evidence_index("cryptogenesis-signed-archive-and-supply")
+        outcome = frontier.successor_select(index, experiments, len(CASES), verify)
+        if outcome["unresolved"] or len(outcome["outcomes"]) != len(CASES):
+            raise ValueError("the successor did not complete the fixed research workload")
+        outcomes = {item["id"]: item["result"] for item in outcome["outcomes"]}
+        first = experiments[0]
+        changed = {**first["dependencies"], "research_code": "0" * 64}
+        drift.update({
+            "current_initially_reused": not index.needs_verification(first["spec"], first["dependencies"]),
+            "changed_requires_verification": index.needs_verification(first["spec"], changed),
+            "cached_checks_invalidated": index.invalidate(["research_code"]),
+            "previous_requires_verification": index.needs_verification(first["spec"], first["dependencies"]),
+        })
+        harness_metrics = {"harness_new_checks": outcome["verification_calls"]}
+    if changed_seed_rejected is None:
+        drift["no_retained_evidence_used"] = verifier.retained_hits == 0
     return {
-        "outcomes": {item["id"]: item["result"] for item in outcome["outcomes"]},
-        "harness_new_checks": outcome["verification_calls"],
+        "outcomes": outcomes,
+        "workload_checks": len(outcomes),
+        **harness_metrics,
         "openssl_calls": verifier.calls,
         "reuse_hits": verifier.retained_hits,
-        "elapsed_ns": elapsed,
-        "process_cpu_ns": process_cpu,
-        "dependency_drift": {"current_initially_reused": before_drift, "changed_requires_verification": after_drift,
-                             "cached_checks_invalidated": removed, "previous_requires_verification": invalidated},
+        "elapsed_ns": time.perf_counter_ns() - wall,
+        "process_cpu_ns": time.process_time_ns() - cpu,
+        "dependency_drift": drift,
     }
 
 
@@ -278,55 +297,76 @@ def make_graph(frontier, receipt, record, outcomes, provenance):
     return complete
 
 
-def publish_evaluation(state, runs, cost, workload, scope, receipt):
-    decisions_match = runs["baseline"]["outcomes"] == runs["candidate"]["outcomes"]
+def create_comparison(journal, comparator, workload, scope):
     identity = object_digest(scope["dependencies"])
     policy = object_digest({"security": "research admission only", "verifier": identity,
                             "required": list(CASES), "trusted_seed_required": True})
-    artifacts = {role: {"artifact_sha256": object_digest({"role": role, "identity": identity}),
-                        "security_policy_sha256": policy} for role in CONTROLS}
+    arms = {"baseline": comparator, "candidate": "candidate"}
+    artifacts = {role: {"artifact_sha256": object_digest({"arm": arm, "identity": identity}),
+                         "security_policy_sha256": policy} for role, arm in arms.items()}
     proposal = {
         "schema": PROPOSAL_SCHEMA, "title": CLAIM,
-        "hypothesis": "Retained certified prefix work lowers end-to-end native calls by at least 10 percent.",
-        "baseline_rationale": "The same high-level missions and checkpoint rules use full native archive verification with a fresh in-process memo per mission. A manual persistent memo with identical trust rules is an equivalent comparator.",
+        "hypothesis": "The connected research workflow reduces native verification calls by at least 10 percent.",
+        "baseline_rationale": COMPARATORS[comparator],
         "workload_sha256": object_digest(workload), **artifacts,
         "acceptance": {"objective": {"metric": "total_openssl_calls", "direction": "lower",
                                      "min_improvement_bps": 1000},
                        "guardrails": [], "required_security_cases": list(CASES) + ["dependency_drift", "matched_decisions"]},
     }
-    journal = ResearchJournal(state / "research-journal.jsonl")
-    proposal_id = journal.create(proposal)["proposal_id"]
+    return journal.create(proposal)["proposal_id"], proposal
+
+
+def check_results(run):
+    drift = run["dependency_drift"]
+    harness_complete = ("harness_new_checks" not in run or
+                        drift["current_initially_reused"] and drift["changed_requires_verification"]
+                        and drift["cached_checks_invalidated"] == len(CASES)
+                        and drift["previous_requires_verification"])
+    scope_checked = drift.get("changed_seed_rejected", drift.get("no_retained_evidence_used"))
+    return {**{case: run["outcomes"][case]["accepted"] for case in CASES},
+            "dependency_drift": bool(harness_complete and scope_checked)}
+
+
+def publish_evaluation(state, journal, comparator, comparison, runs, costs, scope, receipt):
+    proposal_id, proposal = comparison
+    decisions_match = runs[comparator]["outcomes"] == runs["candidate"]["outcomes"]
+    identity = object_digest(scope["dependencies"])
     evidence = {}
-    for role in CONTROLS:
-        run = runs[role]
-        drift = run["dependency_drift"]
-        saved = retain(state / "observations", {"role": role, "seed_receipt": receipt,
-                                                "cost": cost[role], "result": run})
+    for role, arm in (("baseline", comparator), ("candidate", "candidate")):
+        run = runs[arm]
+        saved = retain(state / "observations", {"arm": arm, "seed_receipt": receipt,
+                                                 "cost": costs[arm], "result": run})
         evidence[role] = {
-            **artifacts[role], "workload_sha256": proposal["workload_sha256"],
+            **proposal[role], "workload_sha256": proposal["workload_sha256"],
             "environment_sha256": identity, "run_log_sha256": saved, "measurement_kind": "observed",
-            "metrics": {"total_openssl_calls": cost[role]["both_cycles_openssl_calls"]},
-            "security_cases": {**{case: run["outcomes"][case]["accepted"] for case in CASES},
-                               "matched_decisions": decisions_match,
-                               "dependency_drift": bool(drift["current_initially_reused"] and drift["changed_requires_verification"]
-                                                        and drift["cached_checks_invalidated"] == len(CASES)
-                                                        and drift["previous_requires_verification"])},
+            "metrics": {"total_openssl_calls": costs[arm]["both_cycles_openssl_calls"]},
+            "security_cases": {**check_results(run), "matched_decisions": decisions_match},
         }
     return journal.evaluate(proposal_id, {
         "schema": EVIDENCE_SCHEMA, "proposal_id": proposal_id, **evidence,
-        "notes": "Proof of exact bounded research reuse. Costs include the first verified mission for both arms and are local observations. No deployment or external security qualification.",
+        "notes": "Observed replay of a fixed archive workload. Counts include the first verified mission for each arm. The journal decision confers no deployment authority.",
     })
 
 
-def retain_advisory(state, evaluation, graph, seed, setup, checkpoint, provenance, costs, source_receipt):
+def retain_advisory(state, evaluations, graph, seed, setup, checkpoint, provenance, costs, source_receipt,
+                    qualification_passed):
     journal = ResearchJournal(state / "research-journal.jsonl")
+    evaluation = evaluations["persistent"]
     result = evaluation["payload"]["decision"]
+    if not qualification_passed:
+        status = "qualification-failed"
+    elif result["status"] == "review-ready":
+        status = "ready-for-independent-review"
+    else:
+        status = "retain-conventional-verifier"
     proposal = {
         "schema": ADVISORY,
-        "status": "ready-for-independent-review" if result["status"] == "review-ready" else "retain-cold-verifier",
+        "status": status,
         "production_authorized": False,
         "recommendation": "Evaluate exact prefix verification reuse for advisory archive research only.",
-        "baseline": "Complete archive replay with fresh in-process memoization on each research mission.",
+        "baseline": COMPARATORS["persistent"],
+        "cold_comparison": {"baseline": COMPARATORS["baseline"], "evaluation": evaluations["baseline"]["record_id"],
+                            "decision": evaluations["baseline"]["payload"]["decision"]},
         "assumptions": [
             "The archive terminal checkpoint and prior local receipt digests were retained through an independent trusted channel.",
             "The verifier, loaded cryptographic libraries and upstream component digests are unchanged.",
@@ -352,7 +392,7 @@ def retain_advisory(state, evaluation, graph, seed, setup, checkpoint, provenanc
         ],
         "independent_review_gate": [
             "Use an independently retained public history and terminal checkpoint.",
-            "Reproduce both arms and the dependency invalidation checks from the same source.",
+            "Reproduce all three arms and the dependency invalidation checks from the same source.",
             "Review failure cases and cost with retention preparation included.",
         ],
     }
@@ -366,10 +406,23 @@ def load_advisory(state, receipt):
     return advisory
 
 
+def arm_cost(first_cycle, next_cycle, shared_setup_ns, arm_setup_ns=0):
+    return {
+        "first_cycle": first_cycle, "next_cycle": next_cycle,
+        "shared_setup_ns": shared_setup_ns, "arm_setup_ns": arm_setup_ns,
+        "both_cycles_openssl_calls": first_cycle["openssl_calls"] + next_cycle["openssl_calls"],
+        "total_measured_wall_ns": shared_setup_ns + arm_setup_ns + first_cycle["elapsed_ns"]
+                                  + next_cycle["elapsed_ns"],
+    }
+
+
 def execute(archive, checkpoint, state, frontier_source, *, phase="all", receipt=None,
             setup_receipt=None, source_receipt=None, prefix_height=None):
+    if phase not in {"all", "retain", "compare"}:
+        raise ValueError("invalid research phase")
     setup_started = time.perf_counter_ns()
     state = directory(Path(state))
+    control_state = directory(state / "persistent-control")
     observation_identity = None
     if source_receipt is not None:
         observation = retained(state / "source-observations", source_receipt)
@@ -379,25 +432,29 @@ def execute(archive, checkpoint, state, frontier_source, *, phase="all", receipt
             name: {key: observation["sources"][name].get(key) for key in ("url", "status", "sha256")}
             for name in observation["sources"]
         })
-    frontier = connect(frontier_source)
-    retained_metadata_ns = 0
     if phase == "compare":
-        retained_metadata_started = time.perf_counter_ns()
         if receipt is None or setup_receipt is None:
             raise ValueError("comparison needs the prior trusted seed and setup receipts")
-        prior_preview = retained(state / "seeds", receipt)
-        if type(prior_preview) is not dict or type(prior_preview.get("prefix")) is not dict:
-            raise ValueError("invalid retained checkpoint metadata")
-        prefix_height = prior_preview["prefix"].get("height")
-        if type(prefix_height) is not int:
-            raise ValueError("invalid retained checkpoint height")
-        retained_metadata_ns = time.perf_counter_ns() - retained_metadata_started
+        setup = retained(state / "seed-costs", setup_receipt)
+        if type(setup) is not dict or setup.get("seed_receipt") != receipt:
+            raise ValueError("setup receipt belongs to a different seed")
+        if not {"baseline", "persistent", "candidate"} <= setup.keys():
+            raise ValueError("retain a fresh prefix with this research runtime before comparison")
+        prefix_height = setup["baseline"]["prefix"]["height"]
     full, anchor, prefix, early = collect_inputs(archive, checkpoint, prefix_height=prefix_height,
                                                    allow_full_prefix=phase == "retain")
     backend = OpenSSLCrypto()
     scope = {"bytes": sha256(prefix), "checkpoint": object_digest(early),
-             "dependencies": dependencies(backend, frontier, observation_identity)}
-    common_setup_ns = time.perf_counter_ns() - setup_started - retained_metadata_ns
+             "dependencies": dependencies(backend, observation_identity)}
+    common_setup_ns = time.perf_counter_ns() - setup_started
+    frontier_started = time.perf_counter_ns()
+    frontier = connect(frontier_source)
+    provenance = frontier.provenance()
+    candidate_scope = {**scope, "dependencies": {
+        **scope["dependencies"], "frontier_sources": object_digest(provenance),
+        "frontier_adapter": sha256(read_bounded(CODE / "frontier_adapter.py", 512 * 1024)),
+    }}
+    frontier_setup_ns = time.perf_counter_ns() - frontier_started
     with tempfile.TemporaryDirectory(prefix="cryptogenesis-sovereign-research-") as path:
         work = Path(path)
         prefix_started = time.perf_counter_ns()
@@ -405,68 +462,99 @@ def execute(archive, checkpoint, state, frontier_source, *, phase="all", receipt
         prefix_file.write_bytes(prefix)
         prefix_stage_ns = time.perf_counter_ns() - prefix_started
         if phase in {"retain", "all"}:
+            baseline_prefix, cold_first, _ = measure_prefix(prefix_file, early)
+            control_receipt, _, control_writes = save_seed(control_state, prefix_file, early, scope)
+            receipt, prior, candidate_writes = save_seed(state, prefix_file, early, candidate_scope)
             phase_started = time.perf_counter_ns()
-            receipt, prior, uses = save_seed(state, prefix_file, early, scope, backend)
-            frontier_identity = flywheel_record(state, frontier, receipt, scope, record=True)
-            seed_total = time.perf_counter_ns() - phase_started
-            reusable_setup = {
-                "seed_elapsed_ns": seed_total,
+            frontier_identity = flywheel_record(state, frontier, receipt, candidate_scope, record=True)
+            candidate_flywheel_ns = time.perf_counter_ns() - phase_started
+            setup = {
+                "seed_receipt": receipt,
                 "first_process_setup_ns": common_setup_ns + prefix_stage_ns if phase == "retain" else 0,
-                "flywheel_record": frontier_identity, **uses,
+                "baseline": {"prefix": baseline_prefix, "measurements": cold_first},
+                "persistent": {"seed_receipt": control_receipt, "persistence": control_writes},
+                "candidate": {"flywheel_record": frontier_identity, "persistence": candidate_writes,
+                              "extra_setup_ns": candidate_flywheel_ns + candidate_writes["elapsed_ns"]
+                                                + (frontier_setup_ns if phase == "retain" else 0)},
             }
-            setup_receipt = retain(state / "seed-costs", {"seed_receipt": receipt, **reusable_setup})
+            setup_receipt = retain(state / "seed-costs", setup)
             if phase == "retain":
                 return {"seed_receipt": receipt, "setup_receipt": setup_receipt, "seed": prior["prefix"],
-                        "cost": reusable_setup, "upstream": frontier.provenance()}
-        elif phase != "compare":
-            raise ValueError("invalid research phase")
+                        "cost": setup, "upstream": provenance}
 
         restore_started = time.perf_counter_ns()
-        reusable_setup = retained(state / "seed-costs", setup_receipt)
-        if reusable_setup["seed_receipt"] != receipt:
-            raise ValueError("setup receipt belongs to a different seed")
-        prior = load_seed(state, receipt, scope)
-        inherited = flywheel_record(state, frontier, receipt, scope, record=False)
-        if reusable_setup["flywheel_record"] != inherited:
+        prior = load_seed(state, receipt, candidate_scope)
+        inherited = flywheel_record(state, frontier, receipt, candidate_scope, record=False)
+        if setup["candidate"]["flywheel_record"] != inherited:
             raise ValueError("retained setup does not bind the current scoped instrument")
-        restore_ns = time.perf_counter_ns() - restore_started + retained_metadata_ns
-        cold_backend = OpenSSLCrypto()
-        baseline_prefix, cold_first = measure_prefix(prefix_file, early, ObservedVerifier(cold_backend))
-        if baseline_prefix != prior["prefix"]:
-            raise ValueError("independent prefix verification contradicts the retained result")
+        candidate_drift_rejected = rejects_changed_scope(state, receipt, candidate_scope)
+        candidate_restore_ns = time.perf_counter_ns() - restore_started
+        restore_started = time.perf_counter_ns()
+        control_receipt = setup["persistent"]["seed_receipt"]
+        control = load_seed(control_state, control_receipt, scope)
+        control_drift_rejected = rejects_changed_scope(control_state, control_receipt, scope)
+        control_restore_ns = time.perf_counter_ns() - restore_started
+
+        baseline_prefix = setup["baseline"]["prefix"]
+        if baseline_prefix != prior["prefix"] or baseline_prefix != control["prefix"]:
+            raise ValueError("independent prefix verification disagrees across research arms")
         fixtures_started = time.perf_counter_ns()
-        cases, experiments = build_cases(work, full, anchor, prefix, early, baseline_prefix, scope["dependencies"])
-        shared_setup_ns = common_setup_ns + prefix_stage_ns + time.perf_counter_ns() - fixtures_started
+        cases, experiments = build_cases(work, full, anchor, prefix, early, baseline_prefix,
+                                         candidate_scope["dependencies"])
+        journal = ResearchJournal(state / "research-journal.jsonl")
+        comparisons = {arm: create_comparison(journal, arm, experiments, candidate_scope) for arm in COMPARATORS}
+        shared_setup_ns = (setup["first_process_setup_ns"] + common_setup_ns + prefix_stage_ns
+                           + time.perf_counter_ns() - fixtures_started)
         runs = {
-            "baseline": study(frontier, cases, experiments, baseline_prefix, ObservedVerifier(OpenSSLCrypto())),
+            "baseline": study(None, cases, experiments, baseline_prefix),
+            "persistent": study(None, cases, experiments, baseline_prefix,
+                                seed=control["signature_fingerprints"],
+                                changed_seed_rejected=control_drift_rejected),
             "candidate": study(frontier, cases, experiments, prior["prefix"],
-                               ObservedVerifier(OpenSSLCrypto(), prior["signature_fingerprints"])),
+                               seed=prior["signature_fingerprints"],
+                               changed_seed_rejected=candidate_drift_rejected),
         }
+    control_persistence = setup["persistent"]["persistence"]
+    candidate_setup = setup["candidate"]
     costs = {
-        "baseline": {"first_cycle": cold_first, "next_cycle": runs["baseline"],
-                     "shared_setup_ns": shared_setup_ns,
-                     "both_cycles_openssl_calls": cold_first["openssl_calls"] + runs["baseline"]["openssl_calls"],
-                     "total_measured_wall_ns": shared_setup_ns + cold_first["elapsed_ns"] + runs["baseline"]["elapsed_ns"]},
-        "candidate": {"first_cycle": prior["measurements"], "next_cycle": runs["candidate"],
-                      "shared_setup_ns": shared_setup_ns, "retention_setup": reusable_setup, "restore_ns": restore_ns,
-                      "both_cycles_openssl_calls": prior["measurements"]["openssl_calls"] + runs["candidate"]["openssl_calls"],
-                      "total_measured_wall_ns": shared_setup_ns + reusable_setup["first_process_setup_ns"]
-                                                + reusable_setup["seed_elapsed_ns"] + restore_ns + runs["candidate"]["elapsed_ns"]},
+        "baseline": arm_cost(setup["baseline"]["measurements"], runs["baseline"], shared_setup_ns),
+        "persistent": {
+            **arm_cost(control["measurements"], runs["persistent"], shared_setup_ns,
+                       control_persistence["elapsed_ns"] + control_restore_ns),
+            "retention_setup": control_persistence, "restore_ns": control_restore_ns,
+        },
+        "candidate": {
+            **arm_cost(prior["measurements"], runs["candidate"], shared_setup_ns,
+                       candidate_setup["extra_setup_ns"] + candidate_restore_ns + frontier_setup_ns),
+            "retention_setup": candidate_setup["persistence"], "restore_ns": candidate_restore_ns,
+        },
     }
-    evaluation = publish_evaluation(state, runs, costs, experiments, scope, receipt)
-    provenance = frontier.provenance()
-    graph = make_graph(frontier, receipt, evaluation["record_id"], runs, provenance)
+    evaluations = {arm: publish_evaluation(state, journal, arm, comparison, runs, costs, candidate_scope, receipt)
+                   for arm, comparison in comparisons.items()}
+    primary = evaluations["persistent"]
+    graph_started = time.perf_counter_ns()
+    graph = make_graph(frontier, receipt, primary["record_id"], runs, provenance)
     graph_receipt = retain(state / "graphs", graph)
-    advisory = retain_advisory(state, evaluation, graph_receipt, receipt, setup_receipt, anchor,
-                               provenance, costs, source_receipt)
+    graph_ns = time.perf_counter_ns() - graph_started
+    costs["candidate"]["graph_ns"] = graph_ns
+    costs["candidate"]["total_measured_wall_ns"] += graph_ns
+    decisions_match = runs["baseline"]["outcomes"] == runs["persistent"]["outcomes"] == runs["candidate"]["outcomes"]
+    qualification_passed = decisions_match and all(all(check_results(run).values()) for run in runs.values())
+    advisory = retain_advisory(state, evaluations, graph_receipt, receipt, setup_receipt, anchor,
+                               provenance, costs, source_receipt, qualification_passed)
     result = {
         "seed_receipt": receipt, "setup_receipt": setup_receipt, "flywheel_record": inherited,
+        "persistent_control_seed_receipt": control_receipt,
         "source_receipt": source_receipt,
         "upstream": provenance, "first_checkpoint": early, "successor_checkpoint": anchor,
         "graph_sha256": graph_receipt, "upgrade_proposal_sha256": advisory, "costs": costs,
-        "decisions_match": runs["baseline"]["outcomes"] == runs["candidate"]["outcomes"],
-        "decision": evaluation["payload"]["decision"], "evaluation_id": evaluation["record_id"],
-        "cost_scope": "Local input, source and fixture setup, both native verification missions, candidate persistence and restoration. A two-process candidate includes both setup passes. Excludes generating or fetching the common public inputs and publishing the common report.",
+        "decisions_match": decisions_match, "qualification_passed": qualification_passed,
+        "decision": primary["payload"]["decision"], "evaluation_id": primary["record_id"],
+        "comparisons": {arm: {"decision": evaluation["payload"]["decision"], "evaluation_id": evaluation["record_id"]}
+                        for arm, evaluation in evaluations.items()},
+        "cost_scope": ("Local inputs and fixtures, both native verification missions, arm-specific persistence, "
+                       "restoration, and connected source setup and Graph construction. Between-process workloads "
+                       "include both setup passes. Common input acquisition and publication of benchmark records are excluded."),
     }
     result["report_sha256"] = retain(state / "reports", result)
     return result
@@ -522,8 +610,7 @@ def main(argv=None):
                          phase=args.phase, receipt=args.receipt, setup_receipt=args.setup_receipt,
                          source_receipt=args.source_receipt, prefix_height=args.prefix_height)
     print(json.dumps(output, indent=2, sort_keys=True))
-    return int(output.get("decision", {}).get("status", "review-ready") != "review-ready"
-               or output.get("decisions_match", True) is not True)
+    return int(output.get("qualification_passed", True) is not True)
 
 
 if __name__ == "__main__":

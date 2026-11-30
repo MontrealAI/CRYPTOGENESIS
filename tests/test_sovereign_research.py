@@ -98,14 +98,26 @@ class SovereignResearchTests(unittest.TestCase):
             result = research.execute(history, anchor, state, source, phase="compare",
                                       receipt=first["seed_receipt"], setup_receipt=first["setup_receipt"])
             self.assertTrue(result["decisions_match"])
-            self.assertEqual(result["decision"]["status"], "review-ready")
-            for item in result["costs"].values():
-                self.assertEqual(item["next_cycle"]["harness_new_checks"], 4)
-                self.assertTrue(item["next_cycle"]["dependency_drift"]["changed_requires_verification"])
-            self.assertLess(result["costs"]["candidate"]["both_cycles_openssl_calls"],
-                            result["costs"]["baseline"]["both_cycles_openssl_calls"])
+            self.assertTrue(result["qualification_passed"])
+            self.assertEqual(result["decision"]["recommendation"], "retain-baseline")
+            self.assertEqual(result["comparisons"]["baseline"]["decision"]["status"], "review-ready")
+            self.assertEqual(result["comparisons"]["persistent"]["decision"], result["decision"])
+            cold, conventional, connected = (result["costs"][name] for name in ("baseline", "persistent", "candidate"))
+            for arm in (cold, conventional, connected):
+                self.assertEqual(arm["next_cycle"]["workload_checks"], 4)
+                self.assertEqual(arm["both_cycles_openssl_calls"],
+                                 arm["first_cycle"]["openssl_calls"] + arm["next_cycle"]["openssl_calls"])
+            self.assertEqual(connected["next_cycle"]["harness_new_checks"], 4)
+            self.assertTrue(connected["next_cycle"]["dependency_drift"]["changed_requires_verification"])
+            self.assertNotIn("harness_new_checks", conventional["next_cycle"])
+            self.assertTrue(conventional["next_cycle"]["dependency_drift"]["changed_seed_rejected"])
+            self.assertLess(connected["both_cycles_openssl_calls"], cold["both_cycles_openssl_calls"])
+            self.assertEqual(connected["both_cycles_openssl_calls"], conventional["both_cycles_openssl_calls"])
+            self.assertGreater(conventional["next_cycle"]["reuse_hits"], 0)
+            self.assertGreater(conventional["retention_setup"]["seed_bytes"], 0)
             advisory = research.load_advisory(state, result["upgrade_proposal_sha256"])
             self.assertFalse(advisory["production_authorized"])
+            self.assertEqual(advisory["status"], "retain-conventional-verifier")
             self.assertEqual(advisory["evaluation"], result["evaluation_id"])
             self.assertIn(first["seed_receipt"], advisory["reproduce"])
             self.assertTrue(advisory["checks_and_costs"]["candidate"]["security_cases"]["dependency_drift"])
@@ -113,6 +125,16 @@ class SovereignResearchTests(unittest.TestCase):
             self.assertIn({"from": "successor/parent", "type": "inherits", "to": "seed/artifact:seed-receipt"},
                           graph["edges"])
             self.assertTrue((state / "flywheel" / first["seed_receipt"] / (result["flywheel_record"] + ".json")).exists())
+            control_state = state / "persistent-control" / "seeds"
+            control_receipt = result["persistent_control_seed_receipt"]
+            self.assertEqual(first["cost"]["persistent"]["seed_receipt"], control_receipt)
+            self.assertNotEqual(first["seed_receipt"], control_receipt)
+            seed = retained(control_state, control_receipt)
+            self.assertNotIn("frontier_sources", seed["scope"]["dependencies"])
+            (control_state / (control_receipt + ".json")).write_bytes(b"{}")
+            with self.assertRaisesRegex(ValueError, "retained record fails content verification"):
+                research.execute(history, anchor, state, source, phase="compare",
+                                 receipt=first["seed_receipt"], setup_receipt=first["setup_receipt"])
 
 
 if __name__ == "__main__":

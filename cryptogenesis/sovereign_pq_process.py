@@ -6,6 +6,7 @@ import ctypes.util
 import errno
 import os
 import resource
+import socket
 import sys
 
 
@@ -15,14 +16,24 @@ BLOCKED_SYSCALLS = (
 )
 MAX_VIRTUAL_MEMORY = 2 * 1024**3
 MAX_CHILD_FILE = 128 * 1024**2
+SCMP_CMP_NE = 1
 
 
 class LabError(ValueError):
     """A pinned input, build, isolation check or evidence gate failed."""
 
 
+class _SyscallArgument(ctypes.Structure):
+    _fields_ = (
+        ("index", ctypes.c_uint),
+        ("comparison", ctypes.c_int),
+        ("value", ctypes.c_uint64),
+        ("mask", ctypes.c_uint64),
+    )
+
+
 @contextmanager
-def _configured_filter():
+def _configured_filter(*, allow_local_socketpairs=False):
     library = ctypes.util.find_library("seccomp")
     if library is None:
         raise LabError("sandbox requires libseccomp")
@@ -34,6 +45,11 @@ def _configured_filter():
     seccomp.seccomp_rule_add.argtypes = [
         ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint,
     ]
+    seccomp.seccomp_rule_add_array.argtypes = [
+        ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint,
+        ctypes.POINTER(_SyscallArgument),
+    ]
+    seccomp.seccomp_rule_add_array.restype = ctypes.c_int
     seccomp.seccomp_export_bpf.argtypes = [ctypes.c_void_p, ctypes.c_int]
     seccomp.seccomp_load.argtypes = [ctypes.c_void_p]
     seccomp.seccomp_release.argtypes = [ctypes.c_void_p]
@@ -45,15 +61,23 @@ def _configured_filter():
     try:
         for name in BLOCKED_SYSCALLS:
             number = seccomp.seccomp_syscall_resolve_name(name.encode("ascii"))
-            if number < 0 or seccomp.seccomp_rule_add(policy, reject, number, 0) != 0:
+            if number < 0:
+                raise LabError(f"could not block research sandbox syscall {name}")
+            if name == "socketpair" and allow_local_socketpairs:
+                # The Rust toolchain uses an anonymous AF_UNIX pair to spawn compilers.
+                comparison = _SyscallArgument(0, SCMP_CMP_NE, socket.AF_UNIX, 0)
+                status = seccomp.seccomp_rule_add_array(policy, reject, number, 1, ctypes.byref(comparison))
+            else:
+                status = seccomp.seccomp_rule_add(policy, reject, number, 0)
+            if status != 0:
                 raise LabError(f"could not block research sandbox syscall {name}")
         yield seccomp, policy
     finally:
         seccomp.seccomp_release(policy)
 
 
-def export_network_filter(fd):
-    with _configured_filter() as (seccomp, policy):
+def export_network_filter(fd, *, allow_local_socketpairs=False):
+    with _configured_filter(allow_local_socketpairs=allow_local_socketpairs) as (seccomp, policy):
         if seccomp.seccomp_export_bpf(policy, fd) != 0:
             raise LabError("unable to export the network-denial policy")
 

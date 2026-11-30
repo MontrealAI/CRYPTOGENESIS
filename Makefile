@@ -128,6 +128,30 @@ sovereign-research:
 pq-only:
 	$(PYTHON) -m qualification.pq_only_gate --directory "$(if $(PQ_NETWORK_DIR),$(PQ_NETWORK_DIR),runs/pq-only)"
 
+THREAT_ARCHIVE ?= runs/pq-only/public/ledger.jsonl
+THREAT_ACCOUNT ?= alice
+TRANSCENDENCE_OUTPUT ?= runs/transcendence-qualification
+FRONTIER_EVENT_OUTPUT ?= runs/frontier-event-001
+ROUND_TRANSCRIPT_OUTPUT ?= runs/round-transcript.json
+
+.PHONY: threat-graph policy-foundry adaptive-resilience frontier-event round-handover round-transcript
+threat-graph policy-foundry:
+	@test -n "$(THREAT_CHAIN_ID)" && test -n "$(THREAT_TIP)" || { printf '%s\n' 'Set THREAT_CHAIN_ID and THREAT_TIP to the independently trusted commitments.' >&2; exit 2; }
+	$(PYTHON) -m cryptogenesis.$(subst -,_,$@) --archive "$(THREAT_ARCHIVE)" --account "$(THREAT_ACCOUNT)" --chain-id "$(THREAT_CHAIN_ID)" --tip "$(THREAT_TIP)"
+
+adaptive-resilience:
+	$(PYTHON) -m qualification.transcendence_gate --pq-directory "$(if $(PQ_NETWORK_DIR),$(PQ_NETWORK_DIR),runs/pq-only)" --output "$(TRANSCENDENCE_OUTPUT)"
+
+frontier-event:
+	$(PYTHON) -m qualification.frontier_event --pq-directory "$(if $(PQ_NETWORK_DIR),$(PQ_NETWORK_DIR),runs/pq-only)" --output "$(FRONTIER_EVENT_OUTPUT)"
+
+round-handover:
+	$(PYTHON) -m cryptogenesis.round_handover
+
+round-transcript:
+	$(PYTHON) -m qualification.round_transcript --output "$(ROUND_TRANSCRIPT_OUTPUT)"
+	$(PYTHON) -m qualification.round_transcript --verify "$(ROUND_TRANSCRIPT_OUTPUT)"
+
 .PHONY: validator-binary verify-legacy
 validator-binary:
 	$(PYTHON) -m qualification.build_validator --output "$(if $(NODE_OUTPUT),$(NODE_OUTPUT),dist/sovereign-validator)"

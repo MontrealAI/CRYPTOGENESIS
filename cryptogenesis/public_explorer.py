@@ -10,6 +10,7 @@ import tempfile
 import time
 
 from . import archive, history_renewal
+from .threat_graph import INCIDENTS, ThreatGraph
 
 LABELS = {
     "en": ("Certified ledger", "Historical snapshot", "Height", "Validators", "Quorum", "Valueless units",
@@ -31,6 +32,12 @@ ACTIONS = {
     "set_recovery": ("Recovery enrollment", "Inscription de clés de secours"),
     "recover": ("Account recovery", "Récupération du compte"),
 }
+RESILIENCE_INCIDENTS = {
+    "correlated-classical-compromise": ("Correlated classical compromise", "Compromission classique corrélée"),
+    "module-lattice-compromise": ("Module-lattice signature failure", "Défaillance des signatures sur réseaux modulaires"),
+    "hash-signature-compromise": ("Hash-based signature failure", "Défaillance des signatures à base de hachage"),
+    "shared-signing-service-unavailable": ("Shared signing service outage", "Panne du service de signature partagé"),
+}
 STYLE = """
 :root{color-scheme:dark;background:#140f21;color:#f9f4e9;font:17px/1.5 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0}main{max-width:1040px;margin:auto;padding:2rem 1rem 4rem}
@@ -41,8 +48,21 @@ h2{font-size:1.65rem;margin:1.25em 0 .5em}p{margin:.45em 0}.eyebrow{color:#f4cf8
 .metric{border-top:2px solid #827099;padding:.55rem 0}.metric b{display:block;font:2.1rem Georgia,serif}
 table{border-collapse:collapse;width:100%;text-align:left;overflow-wrap:anywhere}th,td{padding:.5rem;border-bottom:1px solid #4a4056}
 code,td{overflow-wrap:anywhere}code{font-size:.8rem;color:#d8cedf}.note{color:#d4c9da}.actions{padding-left:0;list-style:none}
+.resilience{margin:2rem 0;padding:1px 1.1rem 1.1rem;border:1px solid #625572;background:#1e162c}
+.resilience h2{margin-top:.75em}.resilience td:last-child{font-variant-numeric:tabular-nums}
 @media(max-width:500px){main{padding:.85rem}.metrics{grid-template-columns:1fr 1fr}th,td{padding:.3rem}}
 """
+
+
+def resilience(ledger, accounts):
+    selected = min((name for name, entry in accounts.items() if entry["balance"]), default=min(accounts))
+    graph = ThreatGraph(ledger, selected)
+    rows = {}
+    for name in RESILIENCE_INCIDENTS:
+        result = graph.assess(INCIDENTS[name])["current"]
+        rows[name] = {"ownership_bound": result["scoped_accounts_outside_ownership_bound"] == 0,
+                      "available_validator_count": result["available_validator_count"]}
+    return {"scope": "conditional-model-at-witnessed-checkpoint", "incidents": rows}
 
 
 def snapshot(archive_path, state, *, now):
@@ -82,7 +102,8 @@ def snapshot(archive_path, state, *, now):
             "supply": str(sum(a["balance"] for a in accounts.values())),
             "active_algorithms": list(ledger.active_algorithms), "retired_families": ledger.state["retired_families"],
             "accounts": [{"id": name, "balance": str(record["balance"]), "policy_version": record["policy"]["version"]}
-                         for name, record in sorted(accounts.items())], "events": events}
+                         for name, record in sorted(accounts.items())], "events": events,
+            "resilience": resilience(ledger, accounts)}
 
 
 def render(data, language):
@@ -98,6 +119,22 @@ def render(data, language):
     metrics = "".join(f'<div class="metric"><b>{e(data[key])}</b>{label}</div>' for label, key in
                       ((height, "height"), (validators, "validator_count"), (quorum, "quorum"), (units, "supply")))
     accounts = table((account, balance, version), ((a["id"], a["balance"], a["policy_version"]) for a in data["accounts"]))
+    resilience_panel = ""
+    if data.get("resilience"):
+        if language == "en":
+            section, hypothesis, bound, signing = "Modeled resilience", "Incident", "Ownership bound", "Signing quorum"
+            caption = "Uses the enrollments at this witnessed checkpoint. Availability assumes healthy transport and compatible validator locks."
+            within, outside = "Within bound", "Outside bound"
+        else:
+            section, hypothesis, bound, signing = "Résilience modélisée", "Incident", "Préservation de la propriété", "Quorum de signature"
+            caption = "Le calcul utilise les inscriptions à ce point de contrôle attesté. Il suppose un réseau fonctionnel et des verrous compatibles."
+            within, outside = "Dans les limites", "Hors limites"
+        incident_rows = table((hypothesis, bound, signing), (
+            (RESILIENCE_INCIDENTS[name][language == "fr"], within if row["ownership_bound"] else outside,
+             f'{row["available_validator_count"]} / {data["quorum"]}')
+            for name, row in data["resilience"]["incidents"].items()
+        ))
+        resilience_panel = f'<section class="resilience"><h2>{section}</h2><p class="note">{caption}</p>{incident_rows}</section>'
     rows = []
     for tx in reversed(data["events"][-60:]):
         label = ACTIONS.get(tx["kind"], (tx["kind"], tx["kind"]))[language == "fr"]
@@ -126,7 +163,7 @@ def render(data, language):
 <header><b>CRYPTOGENESIS Ω</b><a href="{link}">{alternate}</a></header>
 <p class="eyebrow">{subtitle}</p><h1>{title}</h1><p>{e(data['network'])}</p>
 <p class="note">{verified} <time>{e(data['verified_at'])}</time></p><div class="metrics">{metrics}</div>
-{milestones}<h2>{ownership}</h2>{accounts}<h2>{chain}</h2>{events}
+{resilience_panel}{milestones}<h2>{ownership}</h2>{accounts}<h2>{chain}</h2>{events}
 <h2>{evidence}</h2><p>{active} · {e(", ".join(data["active_algorithms"]))}</p>
 <p>{retired} · {e(", ".join(data["retired_families"]) or none)}</p>
 <p>{genesis}<br><code>{e(data['chain_id'])}</code></p><p>{tip}<br><code>{e(data['tip'])}</code></p>

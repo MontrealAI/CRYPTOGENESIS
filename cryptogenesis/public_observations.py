@@ -12,10 +12,13 @@ PUBLIC_SOURCES = {
     "nist_ir_8610": "https://csrc.nist.gov/pubs/ir/8610/final",
     "nist_sp_800_208": "https://csrc.nist.gov/pubs/sp/800/208/final",
     "ietf_composite_signatures": "https://datatracker.ietf.org/doc/rfc10073/",
+    "ietf_scitt_mmr_receipts": "https://datatracker.ietf.org/doc/draft-ietf-scitt-receipts-mmr-profile/",
     "nist_ir_8547": "https://csrc.nist.gov/pubs/ir/8547/final",
     "nist_pq_signatures_round_3": "https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures",
     "openssl_35_advisories": "https://openssl-library.org/news/vulnerabilities-3.5/index.html",
     "debian_openssl_advisories": "https://security-tracker.debian.org/tracker/source-package/openssl",
+    "cirg_statement_001": "https://cirg.org/statements/1/",
+    "anthropic_lattice_readme": "https://raw.githubusercontent.com/anthropics/formal-math/main/lattices/README.md",
 }
 MAX_SOURCE_BYTES = 768 * 1024
 SOURCE_SCHEMA = "cryptogenesis.research.source-observations.v1"

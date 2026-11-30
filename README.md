@@ -12,6 +12,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 [Release decisions and remaining gates](docs/SOVEREIGN-GATES.md) · [Start with the SOVEREIGN release and launch commands](docs/SOVEREIGN.md) · [Independent review packet](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Classical regeneration results](docs/REGENESIS.md)
 
+**TRANSCENDENCE** adds an archive-backed Threat Graph, a Policy Foundry that compares signing policies under shared failures, and a bounded consensus handover qualification. The witnessed explorer presents ownership and signing bounds in English and French. [Results and reproduction](docs/TRANSCENDENCE.md)
+
 ## Run the experiment
 
 Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's

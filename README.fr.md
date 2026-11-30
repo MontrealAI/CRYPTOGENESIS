@@ -14,6 +14,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 [Exploiter SOVEREIGN et reproduire les essais](docs/SOVEREIGN.md#exploitation-en-français) · [Dossier d’audit indépendant](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Résultats de REGENESIS](docs/REGENESIS.md)
 
+**TRANSCENDENCE** ajoute un graphe de dépendances fondé sur les archives certifiées, une fonderie de politiques de signature et un essai borné de relève du consensus. L’explorateur attesté présente les limites de propriété et de quorum en français et en anglais. [Résultats et reproduction](docs/TRANSCENDENCE.md#français)
+
 ## Exécuter l'expérience
 
 Prérequis : **Python 3.12+**, **OpenSSL 3.5+**, avec les implémentations Ed25519,

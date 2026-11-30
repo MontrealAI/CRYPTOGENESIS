@@ -17,6 +17,7 @@ from cryptogenesis.sovereign_pq import (
 )
 
 from .fetch_pq import _check_digest, _download
+from .sqisign_interop import build_rust_verifier, qualify_rust_verifier
 
 SUBMISSION = "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sqisign.zip"
 SPECIFICATION = "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sqisign_specification.pdf"
@@ -191,7 +192,7 @@ def _transfer_public_transcript(workspace, origin, target):
             output.write(payload)
 
 
-def qualify(path, *, samples=5, cmake_root=None, docker_image=None):
+def qualify(path, *, samples=5, cmake_root=None, docker_image=None, rust_root=None, cargo_cache=None):
     architecture = platform.machine()
     if platform.system() != "Linux" or architecture != "x86_64":
         raise LabError("this SQIsign qualification profile requires Linux x86-64")
@@ -199,6 +200,10 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None):
         raise LabError("samples must be an integer between 1 and 25")
     if docker_image is not None and cmake_root is not None:
         raise LabError("Docker qualification uses the toolchain image's CMake")
+    if (rust_root is None) != (cargo_cache is None):
+        raise LabError("the separate verifier needs --rust-root and --cargo-cache together")
+    if docker_image is not None and rust_root is not None:
+        raise LabError("the separate verifier currently uses the local bubblewrap sandbox")
     tools = ("docker",) if docker_image is not None else ("bwrap", "gcc", "make")
     for tool in tools:
         if not shutil.which(tool):
@@ -216,7 +221,9 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None):
     outcomes = {}
     policy_file = nullcontext() if docker_image is not None else tempfile.TemporaryFile()
     temp_root = "/tmp" if docker_image is not None else None
-    with tempfile.TemporaryDirectory(prefix="sovereign-sqisign-", dir=temp_root) as scratch, policy_file as policy:
+    verifier_directory = nullcontext() if rust_root is None else tempfile.TemporaryDirectory(prefix="sqisign-verifier-")
+    with (tempfile.TemporaryDirectory(prefix="sovereign-sqisign-", dir=temp_root) as scratch,
+          policy_file as policy, verifier_directory as verifier_scratch):
         workspace = Path(scratch).resolve()
         if docker_image is None:
             cmake = _cmake(workspace, cmake_root)
@@ -226,6 +233,11 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None):
             cmake = "/usr/bin/cmake"
             sandbox = DockerSandbox(workspace, docker_image)
         sandbox.probe()
+        rust_evidence = None
+        if verifier_scratch is not None:
+            verifier_sandbox = Sandbox(Path(verifier_scratch).resolve(), policy)
+            verifier_sandbox.probe()
+            rust_evidence = build_rust_verifier(verifier_sandbox, rust_root, cargo_cache)
         vector = extract_pinned_archive(Path(path), candidate, workspace)
         _check_kat(vector, workspace)
         for source in {candidate["reference"], candidate["optimized"]}:
@@ -256,7 +268,10 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None):
                 _transfer_public_transcript(workspace, origin, destination)
                 sandbox.run(destination, ["./build/qualification_harness", "cross-verify"], timeout=RUN_TIMEOUT)
                 crosschecks.append({"signed_by": origin, "verified_by": destination, "passed": True})
-    return {
+        if rust_evidence is not None:
+            _check_kat(vector, workspace)
+            rust_evidence.update(qualify_rust_verifier(verifier_sandbox, vector, workspace, tuple(outcomes)))
+    report = {
         "schema": "cryptogenesis.sqisign-evidence.v1", "verdict": "research-only-native-reproduction",
         "candidate": "SQIsign 3.0", "parameter_set": "NIST Level I (p324_3)",
         "source": {"submission": SUBMISSION, "specification": SPECIFICATION, "sha256": candidate["sha256"],
@@ -276,6 +291,9 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None):
         "provenance": "pinned upstream sources and native system randomness for fresh synthetic transcripts",
         "production_qualification": False,
     }
+    if rust_evidence is not None:
+        report["separate_verifier"] = rust_evidence
+    return report
 
 
 def main(argv=None):
@@ -284,6 +302,8 @@ def main(argv=None):
     parser.add_argument("--fetch", action="store_true", help="fetch a pinned NIST or submitter archive if missing")
     parser.add_argument("--cmake-root", type=Path, help="trusted local CMake distribution, if /usr/bin/cmake is absent")
     parser.add_argument("--docker-image", help="immutable local research-toolchain image ID (sha256:...)")
+    parser.add_argument("--rust-root", type=Path, help="trusted standalone Rust distribution with cargo and rustc")
+    parser.add_argument("--cargo-cache", type=Path, help="CARGO_HOME pre-fetched against the verifier lockfile")
     parser.add_argument("--samples", type=int, default=5)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
@@ -291,7 +311,8 @@ def main(argv=None):
         if args.output is not None and (args.output.exists() or args.output.is_symlink()):
             raise LabError("choose a new evidence output")
         source = fetch_archive(args.archive) if args.fetch else args.archive
-        result = qualify(source, samples=args.samples, cmake_root=args.cmake_root, docker_image=args.docker_image)
+        result = qualify(source, samples=args.samples, cmake_root=args.cmake_root, docker_image=args.docker_image,
+                         rust_root=args.rust_root, cargo_cache=args.cargo_cache)
     except (ValueError, OSError, TimeoutExpired) as exc:
         parser.exit(2, f"SQIsign qualification stopped: {exc}\n")
     output = json.dumps(result, indent=2, sort_keys=True) + "\n"

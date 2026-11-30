@@ -105,9 +105,10 @@ def _capture(command, *, workspace, timeout, label, pass_fds=()):
 
 
 class Sandbox:
-    def __init__(self, workspace, policy):
+    def __init__(self, workspace, policy, *, toolchain_bindings=()):
         self.workspace = workspace
         self.policy = policy
+        self.toolchain_bindings = toolchain_bindings
 
     def run(self, relative_directory, arguments, *, timeout=BUILD_TIMEOUT):
         # Mount no home directory, repository, credentials, or ordinary /etc.
@@ -123,6 +124,8 @@ class Sandbox:
             "--setenv", "OPENSSL_CONF", "/dev/null",
             "--chdir", str(PurePosixPath("/lab") / relative_directory),
         ]
+        for source, target in self.toolchain_bindings:
+            command.extend(("--ro-bind", str(source), target))
         self.policy.seek(0)
         command.extend(("--seccomp", str(self.policy.fileno()), "--", *arguments))
         return _capture(command, workspace=self.workspace, timeout=timeout, label=arguments[0],
