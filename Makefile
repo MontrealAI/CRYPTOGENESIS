@@ -105,6 +105,7 @@ consensus-qualification:
 custody-qualification:
 	$(PYTHON) -m cryptogenesis.custody_drill --output "$(CUSTODY_DIR)/report.json" --archive "$(CUSTODY_DIR)/ledger.jsonl"
 	$(PYTHON) -m cryptogenesis.oci_approval exercise --output "$(CUSTODY_DIR)/oci.json"
+	CRYPTOGENESIS_REQUIRE_SOFTHSM=1 $(PYTHON) -m unittest -v tests.test_pkcs11
 
 witness-renewal:
 	$(PYTHON) -m cryptogenesis.history_renewal demo "$(HISTORY_ARCHIVE)" --output "$(SOVEREIGN_TRUST)"

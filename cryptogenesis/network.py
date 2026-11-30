@@ -256,11 +256,11 @@ class Coordinator:
                 and status["tip"] == ledger.tip and status["state"] == ledger.state)
 
     def snapshot(self, *, checkpoint=None):
-        endpoints = self.endpoints()
         anchors = [] if checkpoint is None else [self._checkpoint(checkpoint)]
         local = self.root / MEMBERSHIP_CHECKPOINT
         if self.membership and (local.exists() or local.is_symlink()):
             anchors.append(self._checkpoint(read_json(local)))
+        endpoints = self.endpoints()
         decommissioned = self.control.get("decommissioned", {})
         at_height = {}
         for role, anchor in decommissioned.items():

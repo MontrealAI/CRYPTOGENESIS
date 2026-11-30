@@ -52,3 +52,9 @@ The rehearsal records presence of common PKCS#11, TPM and security-key utilities
 Le scénario local fait fonctionner quatre validateurs distincts. Une politique de récupération est inscrite avant le retrait d'Ed25519. La récupération échoue lorsque seulement une clé intacte est disponible. Après restauration de la deuxième clé depuis une sauvegarde chiffrée, le compte conserve son identité et ses actifs de test, transfère des unités avec les nouvelles clés, puis son historique certifié est vérifié indépendamment. Le scénario fonctionne sur un seul hôte et ne qualifie pas le matériel de signature.
 
 La commande `oci_approval verify` vérifie un manifeste OCI et ses couches, ainsi que l'approbation du compte de déploiement pour l'environnement et le point de validation indiqués. Après une modification de l'état certifié, une approbation fraîche est exigée. Le pipeline doit utiliser l'empreinte immuable exacte vérifiée. Aucun déploiement n'est exécuté par ce module.
+
+## Governance custody boundary
+
+Each participating validator may split its eligible family keys across operators and produce governance approvals offline. Governance requests and block votes bind distinct signed messages. The incumbent validator policy supplies both authorizations in this release. Capturing that validator’s signing threshold therefore affects its vote and its governance approval. A separately enrolled governance key set with independent rotation remains a production gate. Account spending and prepared account recovery retain their separately enrolled policies.
+
+La gouvernance et le vote d’un validateur utilisent des messages distincts et la même politique de clés. Les opérateurs peuvent répartir ces clés et signer hors ligne. Une politique de clés de gouvernance inscrite séparément reste à qualifier.

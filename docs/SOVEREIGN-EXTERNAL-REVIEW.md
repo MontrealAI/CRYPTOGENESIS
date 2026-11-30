@@ -64,6 +64,12 @@ The analyzer replays the archive and reads enrolled account, optional recovery a
 | A witness authority uses two of three identities. | Two qualifying sets may intersect only in a dishonest witness. Global non-equivocation requires an honest intersection, independently validated finality, or an explicitly stronger operational premise. The cross-runner ceremony uses unanimous approval by its three witnesses. |
 | Publication artifacts, CI keys or the repository administrator share one administrative domain. | Independent guest processes and fresh keys demonstrate process and VM separation. Independent ownership, provider, geographic or disaster recovery claims require separate evidence. |
 
+Review the dual use of each incumbent validator policy for domain-separated governance approvals and consensus votes. Production custody needs independently administered authorities and a qualified role-specific rotation procedure. [Custody boundary](SOVEREIGN-CUSTODY.md)
+
 These matrices and tests describe bounded behavior. The reviewer must separately examine every proposed governance transition, proof of possession, previous anchor and admissible proposal. Availability numbers assume delivery and compatible locks. Genuine post-quantum redundancy restoration and autonomous Byzantine liveness remain explicit qualification gates.
 
 The cryptographic candidate source and published program status are available from [NIST IR 8610](https://csrc.nist.gov/pubs/ir/8610/final) and [NIST's round-three submissions](https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures).
+
+## Interrupted qualification evidence
+
+At revision `9ad82e521587a929396c5ad4148b1e81ad06aa1c`, the hosted relay advertised a vote artifact before all consumers could download its bytes. The proposal workflow stopped when the expected vote was absent. A coordinator regression tried to load its endpoint manifest before rejecting a witness checkpoint from a different genesis. The fixture intentionally omits endpoints so an accidental network dependency is observable. These observations remain part of the release history. Final qualification requires the complete ceremony and the original recovery test to pass at the candidate revision. [Cross-host run](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46524103286) · [Recovery test run](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46524103463)

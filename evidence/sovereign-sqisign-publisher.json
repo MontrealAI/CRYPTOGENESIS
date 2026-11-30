@@ -1,0 +1,198 @@
+{
+  "candidate": "SQIsign 3.0",
+  "defensive_controls": {
+    "changed_message_rejected": true,
+    "changed_signature_rejected": true,
+    "truncated_signed_message_rejected": true,
+    "wrong_key_rejected": true
+  },
+  "fresh_native_cross_verification": [
+    {
+      "passed": true,
+      "signed_by": "portable-64",
+      "verified_by": "portable-32-radix"
+    },
+    {
+      "passed": true,
+      "signed_by": "portable-64",
+      "verified_by": "optimized-native"
+    },
+    {
+      "passed": true,
+      "signed_by": "portable-32-radix",
+      "verified_by": "portable-64"
+    },
+    {
+      "passed": true,
+      "signed_by": "portable-32-radix",
+      "verified_by": "optimized-native"
+    },
+    {
+      "passed": true,
+      "signed_by": "optimized-native",
+      "verified_by": "portable-64"
+    },
+    {
+      "passed": true,
+      "signed_by": "optimized-native",
+      "verified_by": "portable-32-radix"
+    }
+  ],
+  "implementations": {
+    "optimized-native": {
+      "field_radix": 64,
+      "implementation": "broadwell",
+      "kat_records": 100,
+      "kat_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+      "median_ns": {
+        "keygen": 10979826,
+        "sign": 34305321,
+        "verify": 4170601
+      },
+      "public_key_bytes": 83,
+      "samples_ns": [
+        {
+          "keygen": 13065598,
+          "sign": 47201904,
+          "verify": 4054590
+        },
+        {
+          "keygen": 13480782,
+          "sign": 30930281,
+          "verify": 4425651
+        },
+        {
+          "keygen": 10979826,
+          "sign": 39880703,
+          "verify": 4470067
+        },
+        {
+          "keygen": 10697195,
+          "sign": 31450627,
+          "verify": 4090346
+        },
+        {
+          "keygen": 10930824,
+          "sign": 34305321,
+          "verify": 4170601
+        }
+      ],
+      "signature_bytes": 200,
+      "transcript_bytes": 384
+    },
+    "portable-32-radix": {
+      "field_radix": 32,
+      "implementation": "ref",
+      "kat_records": 100,
+      "kat_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+      "median_ns": {
+        "keygen": 46761498,
+        "sign": 122492024,
+        "verify": 16298525
+      },
+      "public_key_bytes": 83,
+      "samples_ns": [
+        {
+          "keygen": 88690666,
+          "sign": 164790027,
+          "verify": 24936088
+        },
+        {
+          "keygen": 59445713,
+          "sign": 123945994,
+          "verify": 15207655
+        },
+        {
+          "keygen": 43956430,
+          "sign": 99384158,
+          "verify": 14505338
+        },
+        {
+          "keygen": 42888975,
+          "sign": 103446164,
+          "verify": 16298525
+        },
+        {
+          "keygen": 46761498,
+          "sign": 122492024,
+          "verify": 18388534
+        }
+      ],
+      "signature_bytes": 200,
+      "transcript_bytes": 384
+    },
+    "portable-64": {
+      "field_radix": 64,
+      "implementation": "ref",
+      "kat_records": 100,
+      "kat_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+      "median_ns": {
+        "keygen": 19783764,
+        "sign": 57102319,
+        "verify": 8272673
+      },
+      "public_key_bytes": 83,
+      "samples_ns": [
+        {
+          "keygen": 37895066,
+          "sign": 102842587,
+          "verify": 8835605
+        },
+        {
+          "keygen": 19783764,
+          "sign": 57102319,
+          "verify": 11729800
+        },
+        {
+          "keygen": 29328899,
+          "sign": 62552577,
+          "verify": 8272673
+        },
+        {
+          "keygen": 17957087,
+          "sign": 47173618,
+          "verify": 6110088
+        },
+        {
+          "keygen": 14641559,
+          "sign": 54548774,
+          "verify": 5974541
+        }
+      ],
+      "signature_bytes": 200,
+      "transcript_bytes": 384
+    }
+  },
+  "parameter_set": "NIST Level I (p324_3)",
+  "platform": {
+    "architecture": "x86_64",
+    "cmake": "cmake version 3.31.6",
+    "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "optimization_target": "broadwell",
+    "system": "Linux"
+  },
+  "production_qualification": false,
+  "provenance": "pinned upstream sources and native system randomness for fresh synthetic transcripts",
+  "sandbox": {
+    "backend": "bubblewrap",
+    "docker_image_id": null,
+    "network_probe_denied_inet_inet6_unix": true,
+    "resource_bounded": true
+  },
+  "schema": "cryptogenesis.sqisign-evidence.v1",
+  "scope": "one host architecture; two portable field radix modes and one native optimized supplied implementation",
+  "source": {
+    "build_tree_count": 345,
+    "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+    "license": "Apache-2.0 with included notices",
+    "license_sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "packaging": "submitters' pinned nist-v3 Git archive",
+    "publisher_revision": "6d017708db403bf83977fa70770fc4f7f9e9ff21",
+    "retrieval_url": "https://codeload.github.com/SQISign/the-sqisign/zip/6d017708db403bf83977fa70770fc4f7f9e9ff21",
+    "sha256": "95308dd39f618e19ff8c9334989426f958a56e3dd64b829906e35c089865d07f",
+    "specification": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sqisign_specification.pdf",
+    "submission": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sqisign.zip"
+  },
+  "verdict": "research-only-native-reproduction"
+}

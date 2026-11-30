@@ -74,7 +74,12 @@ jobs:
             --output "qualification-output/comet-public-$VALIDATORS" \
             --validators "$VALIDATORS" --commit "$EXPECTED_HEAD" \
             --system-packages qualification-output/comet-system-packages.txt
-          (cd "qualification-output/comet-public-$VALIDATORS" && sha256sum --check ARTIFACT-SHA256SUMS)
+          public="qualification-output/comet-public-$VALIDATORS"
+          chain_id="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["native_chain_id"])' "$public/admission.json")"
+          tip="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["native_tip"])' "$public/report.json")"
+          python -m qualification.crypto_interop --go dist/comet-orderer/go/bin/go --archive "$public/ledger.jsonl" \
+            --expected-chain-id "$chain_id" --expected-tip "$tip" > "$public/crypto-interop.json"
+          (cd "$public" && sha256sum crypto-interop.json >> ARTIFACT-SHA256SUMS && sha256sum --check ARTIFACT-SHA256SUMS)
       - name: Preserve the public qualification artifact
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:

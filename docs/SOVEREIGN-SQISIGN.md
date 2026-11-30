@@ -31,7 +31,13 @@ python -m qualification.sqisign --fetch \
 
 The qualifier accepts a separately acquired file that matches either pinned ZIP hash. Without `--docker-image` it uses the existing bubblewrap sandbox and needs `bwrap`, libseccomp, CMake, GCC, Make and OpenSSL development files. `--cmake-root` supplies a separately verified CMake installation when there is no system CMake. The local run used the [official Kitware CMake 3.31.6 x86-64 bundle and published checksum](https://github.com/Kitware/CMake/releases/tag/v3.31.6).
 
-The probe checks that IPv4, IPv6 and Unix sockets are refused in the unprivileged research process. Compilation and the native tests then run under the same bounded sandbox. Only disposable messages, published test vectors and generated public transcript bytes enter the cross-check. Evidence includes raw key-generation, signing and verification times and the median of five samples per build. This is a microbenchmark with no validator process or transaction-generation cost. [Observed evidence](../evidence/sovereign-sqisign-round3.json)
+The probe checks that IPv4, IPv6 and Unix sockets are refused in the unprivileged research process. Compilation and the native tests then run under the same bounded sandbox. Only disposable messages, published test vectors and generated public transcript bytes enter the cross-check. The table reports five-sample medians from the NIST ZIP run on the Intel Xeon Platinum 8573C host. The submitters' archive independently passed the same vectors, six interoperability checks and negative controls. The benchmark excludes validator process and transaction-generation costs. [NIST ZIP evidence](../evidence/sovereign-sqisign-round3.json) · [Submitters' Git ZIP evidence](../evidence/sovereign-sqisign-publisher.json)
+
+| Build | Key generation | Signing | Verification |
+|---|---:|---:|---:|
+| Portable, 64-bit field radix | 19.35 ms | 53.82 ms | 7.80 ms |
+| Portable, 32-bit field radix | 37.36 ms | 112.27 ms | 13.97 ms |
+| Broadwell assembly | 17.04 ms | 42.38 ms | 4.61 ms |
 
 ## Qualification boundary
 

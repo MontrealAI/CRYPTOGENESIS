@@ -56,6 +56,16 @@ jobs:
           fi
       - name: Replay the five original signed GENESIS and REGENESIS archives
         run: python -m cryptogenesis.historical_compat --output qualification-output/historical-replay.json
+      - name: Obtain the original REGENESIS implementation for mixed-version operation
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 795be81ea89e6ea37a8a0eba515bff799ac220a0
+          path: runs/regenesis-previous
+          persist-credentials: false
+      - name: Verify original histories and rehearse mixed-version finality
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/runs/regenesis-previous"
+          python -m qualification.mixed_versions --previous-checkout "$GITHUB_WORKSPACE/runs/regenesis-previous" --output qualification-output/mixed-versions.json
       - name: Exhaustive bounded model check
         run: |
           python -m cryptogenesis modelcheck > qualification-output/modelcheck.json
@@ -89,6 +99,12 @@ jobs:
           make witness-renewal public-explorer REGEN_DIR=runs/ci-regeneration > qualification-output/witness-renewal.log
           init_pin="$(python -c "from cryptogenesis.history import policy_digest; from cryptogenesis.wallet import read_json; print(policy_digest(read_json('runs/sovereign-trust/policy-1.json')))")"
           python -m cryptogenesis.history_renewal audit runs/ci-regeneration/elliptic-curve--lattice/public/ledger.jsonl --state runs/sovereign-trust/protected --initial-policy-digest "$init_pin" > qualification-output/witness-audit.json
+      - name: Package the witnessed English and French public explorer
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-witnessed-explorer
+          path: runs/public-explorer/
+          if-no-files-found: error
       - name: Exercise offline custody recovery and OCI authorization
         run: make custody-qualification > qualification-output/custody.log
       - name: Observe authoritative public sources on the hosted network
@@ -201,8 +217,11 @@ jobs:
           cmp image-output/validator.oci.tar.gz "$second/validator.oci.tar.gz"
           gzip -dc image-output/validator.oci.tar.gz > "$second/validator.tar"
           skopeo copy "oci-archive:$second/validator.tar" docker-daemon:sovereign-validator:verified
+          validator_id="$(docker image inspect --format '{{.Id}}' sovereign-validator:verified)"
+          /usr/bin/python3 -m qualification.image_inventory --image "$validator_id" --revision "$(git rev-parse HEAD)" \
+            --archive image-output/validator.oci.tar.gz --output image-output/validator-image.cdx.json
           docker run --rm --network none --read-only --tmpfs /tmp sovereign-validator:verified doctor > image-output/reproduced-doctor.json
-          (cd image-output && sha256sum validator.oci.tar.gz > validator.sha256 && sha256sum -c validator.sha256)
+          (cd image-output && sha256sum validator.oci.tar.gz validator-image.cdx.json > validator.sha256 && sha256sum -c validator.sha256)
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: cryptogenesis-validator-image

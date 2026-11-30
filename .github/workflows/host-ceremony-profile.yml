@@ -46,16 +46,10 @@ jobs:
           path: runs/exchange/register/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public register messages
+      - name: Receive public register messages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase register
-      - name: Receive public register messages
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-register-*
-          merge-multiple: true
-          path: runs/exchange/register
+        run: python -m qualification.runner_ceremony receive-artifacts --phase register
       - name: Retain genesis and witness-policy pins
         run: python -m qualification.runner_ceremony configure
       - name: Construct the initial transfer proposal
@@ -69,16 +63,10 @@ jobs:
           path: runs/exchange/proposal-initial/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public proposal-initial messages
+      - name: Receive public proposal-initial messages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase proposal-initial
-      - name: Receive public proposal-initial messages
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-proposal-initial-*
-          merge-multiple: true
-          path: runs/exchange/proposal-initial
+        run: python -m qualification.runner_ceremony receive-artifacts --phase proposal-initial
       - name: Persist the native post-quantum vote for initial transfer
         if: contains(fromJSON(inputs.validators == 4 && '["v0","v1","v2"]' || '["v0","v1","v2","v3","v4"]'), matrix.role)
         run: python -m qualification.runner_ceremony vote --round initial
@@ -90,16 +78,10 @@ jobs:
           path: runs/exchange/vote-initial/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public vote-initial messages
+      - name: Receive public vote-initial messages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase vote-initial
-      - name: Receive public vote-initial messages
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-vote-initial-*
-          merge-multiple: true
-          path: runs/exchange/vote-initial
+        run: python -m qualification.runner_ceremony receive-artifacts --phase vote-initial
       - name: Verify and install the certificate for initial transfer
         run: python -m qualification.runner_ceremony finalize --round initial
       - name: Sign the coordinated retirement body with both survivors
@@ -113,18 +95,11 @@ jobs:
           path: runs/exchange/governance/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public governance messages
+      - name: Receive public governance messages
         if: matrix.role == 'v0'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase governance
-      - name: Receive public governance messages
-        if: matrix.role == 'v0'
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-governance-*
-          merge-multiple: true
-          path: runs/exchange/governance
+        run: python -m qualification.runner_ceremony receive-artifacts --phase governance
       - name: Construct the Ed25519 retirement proposal
         if: matrix.role == 'v0'
         run: python -m qualification.runner_ceremony propose --round retirement
@@ -136,18 +111,11 @@ jobs:
           path: runs/exchange/proposal-retirement/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public proposal-retirement messages
+      - name: Receive public proposal-retirement messages
         if: matrix.role != env.CEREMONY_HOLDOUT
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase proposal-retirement
-      - name: Receive public proposal-retirement messages
-        if: matrix.role != env.CEREMONY_HOLDOUT
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-proposal-retirement-*
-          merge-multiple: true
-          path: runs/exchange/proposal-retirement
+        run: python -m qualification.runner_ceremony receive-artifacts --phase proposal-retirement
       - name: Persist the native post-quantum vote for Ed25519 retirement
         if: contains(fromJSON(inputs.validators == 4 && '["v0","v1","v2"]' || '["v0","v1","v2","v3","v4"]'), matrix.role)
         run: python -m qualification.runner_ceremony vote --round retirement
@@ -159,18 +127,11 @@ jobs:
           path: runs/exchange/vote-retirement/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public vote-retirement messages
+      - name: Receive public vote-retirement messages
         if: matrix.role != env.CEREMONY_HOLDOUT
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase vote-retirement
-      - name: Receive public vote-retirement messages
-        if: matrix.role != env.CEREMONY_HOLDOUT
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-vote-retirement-*
-          merge-multiple: true
-          path: runs/exchange/vote-retirement
+        run: python -m qualification.runner_ceremony receive-artifacts --phase vote-retirement
       - name: Verify and install the certificate for Ed25519 retirement
         if: matrix.role != env.CEREMONY_HOLDOUT
         run: python -m qualification.runner_ceremony finalize --round retirement
@@ -185,16 +146,10 @@ jobs:
           path: runs/exchange/proposal-successor/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public proposal-successor messages
+      - name: Receive public proposal-successor messages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase proposal-successor
-      - name: Receive public proposal-successor messages
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-proposal-successor-*
-          merge-multiple: true
-          path: runs/exchange/proposal-successor
+        run: python -m qualification.runner_ceremony receive-artifacts --phase proposal-successor
       - name: Persist the native post-quantum vote for post-retirement transfer
         if: contains(fromJSON(inputs.validators == 4 && '["v0","v1","v2"]' || '["v0","v1","v2","v3","v4"]'), matrix.role)
         run: python -m qualification.runner_ceremony vote --round successor
@@ -206,30 +161,20 @@ jobs:
           path: runs/exchange/vote-successor/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public vote-successor messages
+      - name: Receive public vote-successor messages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase vote-successor
-      - name: Receive public vote-successor messages
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-vote-successor-*
-          merge-multiple: true
-          path: runs/exchange/vote-successor
+        run: python -m qualification.runner_ceremony receive-artifacts --phase vote-successor
       - name: Deliver the deferred retirement proposal to the returning validator
         if: matrix.role == env.CEREMONY_HOLDOUT
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-proposal-retirement-*
-          merge-multiple: true
-          path: runs/exchange/proposal-retirement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m qualification.runner_ceremony receive-artifacts --phase proposal-retirement
       - name: Deliver the deferred retirement votes to the returning validator
         if: matrix.role == env.CEREMONY_HOLDOUT
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-vote-retirement-*
-          merge-multiple: true
-          path: runs/exchange/vote-retirement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m qualification.runner_ceremony receive-artifacts --phase vote-retirement
       - name: Verify and install the certificate for post-retirement transfer
         run: python -m qualification.runner_ceremony finalize --round successor
       - name: Publish public witness message
@@ -240,16 +185,10 @@ jobs:
           path: runs/exchange/witness/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public witness messages
+      - name: Receive public witness messages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase witness
-      - name: Receive public witness messages
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-witness-*
-          merge-multiple: true
-          path: runs/exchange/witness
+        run: python -m qualification.runner_ceremony receive-artifacts --phase witness
       - name: Authenticate the witnessed balances and history
         run: python -m qualification.runner_ceremony verify
       - name: Publish public result message
@@ -259,28 +198,37 @@ jobs:
           path: runs/exchange/result/${{ matrix.role }}.json
           if-no-files-found: error
           retention-days: 7
-      - name: Await public result messages
+      - name: Receive public result messages
         if: matrix.role == env.CEREMONY_HOLDOUT
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase result
-      - name: Receive public result messages
-        if: matrix.role == env.CEREMONY_HOLDOUT
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-result-*
-          merge-multiple: true
-          path: runs/exchange/result
+        run: python -m qualification.runner_ceremony receive-artifacts --phase result
       - name: Collect the retirement authorizations for publication
         if: matrix.role == env.CEREMONY_HOLDOUT
-        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-${{ inputs.validators }}-governance-*
-          merge-multiple: true
-          path: runs/exchange/governance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m qualification.runner_ceremony receive-artifacts --phase governance
       - name: Verify all signed participant results and the returning validator receipt
         if: matrix.role == env.CEREMONY_HOLDOUT
         run: python -m qualification.runner_ceremony summarize
+      - name: Replay using only the public ceremony files and the retained pins
+        if: matrix.role == env.CEREMONY_HOLDOUT
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import json, shutil, subprocess, sys, tempfile
+          state = Path("runs/runner-private")
+          pins = json.loads((state / "pins.json").read_text())
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              public = root / "runner-private"
+              public.mkdir()
+              for name in ("ledger.jsonl", "policy.json", "summary.json", "pins.json"):
+                  shutil.copyfile(state / name, public / name)
+              shutil.copytree("runs/exchange", root / "exchange")
+              subprocess.run([sys.executable, "-m", "qualification.hosted_replay", str(root),
+                              "--chain-id", pins["genesis"], "--policy-digest", pins["witnesses"]], check=True)
+          PYTHON
       - name: Preserve the public ceremony evidence
         if: matrix.role == env.CEREMONY_HOLDOUT
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4

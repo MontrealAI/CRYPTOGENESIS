@@ -51,8 +51,21 @@ python -m cryptogenesis.membership attach-loopback --directory runs/replacement 
 
 The loopback attachment retains the authenticated checkpoint and stages the incoming endpoint configuration. Restart the local `network` command to start the additional role. Existing process supervisors can start the role directly via `LocalNetwork.start_validator`. The restarted outgoing role remains available through its last certified history.
 
+## Decommission a retired route
+
+After attaching and starting the replacement, use a certified archive and independently confirmed terminal tip that prove the outgoing role is retired. Omission of a live role is rejected.
+
+```sh
+python -m cryptogenesis.membership decommission-loopback \
+  --network runs/membership --validator validator-4 \
+  --archive runs/post-replacement.jsonl \
+  --expected-chain-id "$CHAIN_ID" --expected-tip "$NEW_TIP"
+```
+
+The command atomically removes the outgoing control token and saves its certificate checkpoint. Subsequent history replay confirms the retirement at that checkpoint. A currently running retired endpoint remains readable until its own supervisor stops it. On the next local restart, its route and storage are no longer needed. Existing databases, signing locks and histories are preserved. Keep a separately retained archive copy if that history should remain available from the departed role.
+
 ## Qualification and limits
 
-`python -m unittest tests.test_membership_network -v` exercises real four- and seven-validator process cohorts, detached readiness proofs, early activation refusal, independent archive pin checks, old-key-free historical restart, and successor finalization that requires the replacement. It also checks successor governance with the new roster.
+`python -m unittest tests.test_membership_network -v` exercises real four- and seven-validator process cohorts, detached readiness proofs, early activation refusal, independent archive pin checks, old-key-free historical restart, and successor finalization that requires the replacement. It also checks successor governance with the new roster, active-network restarts after decommissioning with the retired database removed from its old path, and separate read-only serving of that archived database.
 
 The scope is fixed-count single-seat replacement. Authenticated archive installation is portable to an independently administered signer. Live roster reconfiguration of the existing independently operated SSH transport and mature BFT adaptive membership remains a separate qualification. These results do not establish deployment over independent host failure domains.

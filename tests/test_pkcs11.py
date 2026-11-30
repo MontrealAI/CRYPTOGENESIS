@@ -124,6 +124,8 @@ class SoftHSMCustodyTest(unittest.TestCase):
     def setUpClass(cls):
         cls.module_path = _module_path()
         if cls.module_path is None:
+            if os.environ.get("CRYPTOGENESIS_REQUIRE_SOFTHSM") == "1":
+                raise RuntimeError("custody qualification requires a real SoftHSM library")
             raise unittest.SkipTest("Debian libsofthsm2 or CRYPTOGENESIS_SOFTHSM_MODULE is required")
         stack = ExitStack()
         cls.addClassCleanup(stack.close)

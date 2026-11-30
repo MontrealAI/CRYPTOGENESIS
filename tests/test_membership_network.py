@@ -2,12 +2,13 @@
 
 from pathlib import Path
 import tempfile
+import threading
 import unittest
 
 from cryptogenesis import archive, governance, membership, operations
 from cryptogenesis.crypto import SUPPORTED_ALGORITHMS
 from cryptogenesis.network import Coordinator, LocalNetwork, initialize, request
-from cryptogenesis.node import NodeError, Store
+from cryptogenesis.node import NodeError, ResearchServer, Store
 from cryptogenesis.wallet import read_json
 
 
@@ -118,10 +119,46 @@ class LiveMembershipTests(unittest.TestCase):
                 replay = archive.verify_archive(saved, expected_chain_id=chain_id, expected_tip=final.tip)
                 self.assertEqual(replay.state["accounts"]["bob"]["balance"], 20)
                 self.assertEqual(replay.state, final.state)
+                with self.assertRaisesRegex(NodeError, "requires a certified retired validator"):
+                    membership.decommission_loopback(network_path, replacement, saved, chain_id, final.tip)
+                decommissioned = membership.decommission_loopback(network_path, old, saved, chain_id, final.tip)
+                self.assertEqual(decommissioned["decommissioned_at"]["block_id"], final.tip)
+                self.assertIn(old, read_json(network_path / "endpoints.json"))
+                self.assertNotIn(old, Coordinator(network_path).endpoints())
+                self.assertNotIn(old, read_json(network_path / "control.json")["tokens"])
+                self.assertEqual(request(network.endpoints[old], "/state")["validator_membership"], "retired-read-only")
+                self.assertEqual(membership.decommission_loopback(network_path, old, saved, chain_id, final.tip),
+                                 decommissioned)
+
+            old_store = network_path / "nodes" / old
+            parked = root / "standalone-archive"
+            old_store.rename(parked)
+            self.assertFalse(old_store.exists())
             with LocalNetwork(network_path) as restarted:
-                self.assertIn(replacement, restarted.processes)
+                self.assertEqual(set(restarted.processes), set(final.state["validators"]))
                 self.assertEqual(request(restarted.endpoints[replacement], "/state")["tip"], final.tip)
-                self.assertEqual(request(restarted.endpoints[old], "/state")["validator_membership"], "retired-read-only")
+                completed = operations.transfer(network_path, "alice", "bob", 1)
+                self.assertEqual(set(completed["committed_nodes"]), set(final.state["validators"]))
+                self.assertGreaterEqual(len(completed["certificate_validators"]), final.quorum)
+                self.assertIn(replacement, completed["certificate_validators"])
+                self.assertFalse(old_store.exists())
+            with self.subTest(retired_history=True):
+                retained = Store(parked, final.genesis, validator=old)
+                try:
+                    self.assertEqual(retained.status()["validator_membership"], "retired-read-only")
+                    self.assertEqual(retained.block(1), history[0])
+                    with self.assertRaises(NodeError):
+                        retained.commit(completed["block"])
+                    with ResearchServer(("127.0.0.1", 0), retained, outgoing_token, read_only=True) as server:
+                        server.timeout = 5
+                        observer = threading.Thread(target=server.handle_request)
+                        observer.start()
+                        try:
+                            self.assertEqual(request(f"http://127.0.0.1:{server.server_port}", "/blocks/1"), history[0])
+                        finally:
+                            observer.join(timeout=5)
+                finally:
+                    retained.close()
 
     @staticmethod
     def fragments(chain, request_body, network, roles, *, alternate=None):

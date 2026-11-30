@@ -1,0 +1,66 @@
+{
+  "archive_blocks_verified": 6,
+  "archive_signatures_verified": 66,
+  "certified_archives_by_validator_count": {
+    "4": {
+      "archive_sha256": "c2a267c93234210929e8bbcea537d2d9e0085b8ae69820302a4f5407b51d65f5",
+      "chain_id": "500e9297c5035cc12753da3e233e2b0996ad18ae0ac61dadcd530c3aa3275a87d8364bc3a58e2ed9e648a810f19794c4:758bfb7735a12fbc9620f28129bd5ec46a7a3dd3c38c1eef7b3d486f70ce955612289e5fe6ddeb5a9eee8a37882eac2b",
+      "height": 3,
+      "native_finality_signatures_verified_by_circl": {
+        "ml-dsa-65": 12,
+        "slh-dsa-sha2-128f": 12
+      },
+      "tip": "2af32ddd8d00f9f37039b88026602daed961d2e498e43e787a62b7b845db8e3de2ff4e813195109724087dcc8a410057:b404110be33a2eb580cdf21a92a015dc6da897688949b33c0beaac67286f0c11244d5dab13166a5c83f61623a514c7cc"
+    },
+    "7": {
+      "archive_sha256": "f869b8b018577f1eac6ac6175244194078e6c463780586e0482a8f561f618040",
+      "chain_id": "2d046ca94c633788fe52fab672751db2c9439b25c01abf21689d6b154479085ca1055076e615451abc89c9150abb8562:630e01bcc750d84ec11d3b9fe0d75cc049522584e5c10d2cb69da8355b7aa5d4bd69b1a999a35bc7e7be512a1244b167",
+      "height": 3,
+      "native_finality_signatures_verified_by_circl": {
+        "ml-dsa-65": 21,
+        "slh-dsa-sha2-128f": 21
+      },
+      "tip": "ab97b0a978071cbe95c302c3540506fec327ba636fa0d3113cd8f002f36618a0ed6352622044618d9a61ed7c0963660b:d181f43a5c61c89e474828de53ca48015ebcd5ab74c66f8fe0de080da7d35113088eef6abf6067d31e499d3917b55dc8"
+    }
+  },
+  "checks": 16,
+  "circl_checksum": "h1:9GPOhQGF9MCYUeXyMYlqTR6a5gTrgR/fBLXvUgtVcg8=",
+  "circl_version": "v1.6.3",
+  "format": "cryptogenesis.signature-interop.v1",
+  "fresh_transfer_transcript_sha256": "410b53a6155f79b981ad19661cb66e9c201b59d4ec93b428faf797c7cc4dbbdc",
+  "go_version": "go1.26.5",
+  "ok": true,
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "passed": 16,
+  "signature_context": "CRYPTOGENESIS-v1",
+  "suites": {
+    "ml-dsa-65": {
+      "circl_to_openssl": {
+        "changed_context_rejected": true,
+        "changed_message_rejected": true,
+        "changed_signature_rejected": true,
+        "valid": true
+      },
+      "openssl_to_circl": {
+        "changed_context_rejected": true,
+        "changed_message_rejected": true,
+        "changed_signature_rejected": true,
+        "valid": true
+      }
+    },
+    "slh-dsa-sha2-128f": {
+      "circl_to_openssl": {
+        "changed_context_rejected": true,
+        "changed_message_rejected": true,
+        "changed_signature_rejected": true,
+        "valid": true
+      },
+      "openssl_to_circl": {
+        "changed_context_rejected": true,
+        "changed_message_rejected": true,
+        "changed_signature_rejected": true,
+        "valid": true
+      }
+    }
+  }
+}

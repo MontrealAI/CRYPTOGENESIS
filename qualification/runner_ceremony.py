@@ -6,11 +6,10 @@ import json
 import os
 from pathlib import Path
 from platform import machine
-import re
 import time
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import UUID
 
+from qualification import artifact_relay
 from cryptogenesis import archive, codec, history, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import Ledger, block_id, envelope, make_genesis, make_policy, tx_message
@@ -23,11 +22,6 @@ RETIREMENT = {"family": "elliptic-curve"}
 ROUNDS = ("initial", "retirement", "successor")
 REGISTER_DOMAIN = b"CRYPTOGENESIS/runner-registration/v3\x00"
 RESULT_DOMAIN = b"CRYPTOGENESIS/runner-result/v3\x00"
-
-
-class NoRedirects(HTTPRedirectHandler):
-    def redirect_request(self, *_arguments):
-        return None
 
 
 def participants(count):
@@ -109,7 +103,7 @@ class Ceremony:
         message = REGISTER_DOMAIN + codec.canonical(record)
         self.send("register", {"record": record, "possession": wallet.sign_message(self.backend, keys, message)})
 
-    def configure(self, require_distinct_guests=True):
+    def public_registrations(self, require_distinct_guests=True):
         records = {}
         for role in self.roles:
             fragment = self.receive("register", role)
@@ -139,12 +133,9 @@ class Ceremony:
             records[role] = record
         if require_distinct_guests and len({record["guest"] for record in records.values()}) != len(self.roles):
             raise ValueError("a distinct reported guest boot identifier is required per role")
-        if records[self.role]["signer"] != make_policy(self.keys().values()):
-            raise ValueError("local signing keys disagree with the registration")
-        if records[self.role]["architecture"] != machine():
-            raise ValueError("local machine architecture disagrees with the registration")
-        if self.role in ("v0", "v1") and records[self.role]["owner"] != make_policy(self.keys("owner").values()):
-            raise ValueError("local account keys disagree with the registration")
+        return records
+
+    def public_configuration(self, records):
         accounts = {"alice": {"balance": 100, "policy": records["v0"]["owner"]},
                     "bob": {"balance": 0, "policy": records["v1"]["owner"]}}
         for account in accounts.values():
@@ -162,6 +153,18 @@ class Ceremony:
         digest = history.policy_digest(policy)
         witness_keys = history.validate_policy(policy, digest, self.backend)
         history._check_no_role_overlap(ledger.state, witness_keys)
+        return ledger, policy
+
+    def configure(self, require_distinct_guests=True):
+        records = self.public_registrations(require_distinct_guests)
+        if records[self.role]["signer"] != make_policy(self.keys().values()):
+            raise ValueError("local signing keys disagree with the registration")
+        if records[self.role]["architecture"] != machine():
+            raise ValueError("local machine architecture disagrees with the registration")
+        if self.role in ("v0", "v1") and records[self.role]["owner"] != make_policy(self.keys("owner").values()):
+            raise ValueError("local account keys disagree with the registration")
+        ledger, policy = self.public_configuration(records)
+        genesis, digest = ledger.genesis, history.policy_digest(policy)
         wallet.write_json(self.root / "genesis.json", genesis)
         wallet.write_json(self.root / "policy.json", policy)
         wallet.write_json(self.root / "pins.json", {"genesis": ledger.chain_id, "witnesses": digest})
@@ -194,7 +197,9 @@ class Ceremony:
                 raise ValueError("transfer differs from the reviewed valueless exercise")
 
     def _replay(self, through):
-        ledger = self.ledger()
+        return self.replay_relay(self.ledger(), through)
+
+    def replay_relay(self, ledger, through):
         blocks = []
         for round_name in ROUNDS[:through]:
             body = self._proposal(round_name)["body"]
@@ -309,7 +314,7 @@ class Ceremony:
         message = RESULT_DOMAIN + codec.canonical(record)
         self.send("result", {"record": record, "signatures": self._signature(self.keys(), message)})
 
-    def summarize(self):
+    def public_summary(self):
         expected = self.receive("result", self.role)["record"]
         participants = {}
         for role in self.roles:
@@ -345,50 +350,29 @@ class Ceremony:
         result.update({"participants": participants, "returning_validator": self.holdout,
                        "reported_architectures": architectures,
                        "scope": "separate CI runner jobs with self-reported guest and CPU architecture IDs; common Actions control plane and artifact relay"})
+        return result
+
+    def summarize(self):
+        result = self.public_summary()
         wallet.write_json(self.root / "summary.json", result)
         print(json.dumps(result, indent=2, sort_keys=True))
-
-
-def wait_for_artifacts(phase, count):
-    repo = os.environ["GITHUB_REPOSITORY"]
-    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*", repo) is None:
-        raise ValueError("bad GitHub repository identifier")
-    run = int(os.environ["GITHUB_RUN_ID"])
-    attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
-    expected = {f"sv-{attempt}-{count}-{phase}-{role}" for role in phase_roles(count)[phase]}
-    url = f"https://api.github.com/repos/{repo}/actions/runs/{run}/artifacts"
-    opener = build_opener(NoRedirects())
-    deadline = time.monotonic() + 600
-    available = set()
-    while time.monotonic() < deadline:
-        available.clear()
-        for page in range(1, 11):
-            request = Request(f"{url}?per_page=100&page={page}",
-                              headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
-                                       "Accept": "application/vnd.github+json"})
-            with opener.open(request, timeout=15) as response:
-                batch = json.load(response)["artifacts"]
-            available.update(item["name"] for item in batch if not item["expired"])
-            if expected <= available:
-                return
-            if len(batch) < 100:
-                break
-        time.sleep(6)
-    raise TimeoutError(f"relay did not receive {phase}: {sorted(expected - available)}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("register", "configure", "approve", "propose", "vote", "finalize",
-                                           "verify", "summarize", "wait"))
+                                           "verify", "summarize", "receive-artifacts"))
     parser.add_argument("--phase")
     parser.add_argument("--round", choices=ROUNDS)
     args = parser.parse_args()
     count = int(os.environ.get("CEREMONY_VALIDATORS", "4"))
-    if args.action == "wait":
+    if args.action == "receive-artifacts":
         if args.phase not in phase_roles(count):
             parser.error("--phase must identify a public relay phase")
-        wait_for_artifacts(args.phase, count)
+        artifact_relay.receive(os.environ["GITHUB_REPOSITORY"], int(os.environ["GITHUB_RUN_ID"]),
+                               int(os.environ["GITHUB_RUN_ATTEMPT"]), count, args.phase,
+                               phase_roles(count)[args.phase], Path("runs/exchange") / args.phase,
+                               os.environ["GH_TOKEN"])
         return
     role = os.environ["CEREMONY_ROLE"]
     session = "-".join((os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], str(count)))
