@@ -1,11 +1,15 @@
 import hashlib
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from cryptogenesis.crypto import SUPPORTED_ALGORITHMS
-from cryptogenesis.sovereign_pq import LabError, extract_pinned_archive, load_lock, observations
+from cryptogenesis.sovereign_pq import (
+    DockerSandbox, LabError, extract_pinned_archive, lab_output, load_lock, observations,
+)
 
 
 class SovereignPQTests(unittest.TestCase):
@@ -44,3 +48,45 @@ class SovereignPQTests(unittest.TestCase):
         self.assertEqual(record["median_ns"], {"keygen": 50, "sign": 200, "verify": 200})
         with self.assertRaises(LabError):
             observations(captured, 3)
+
+    def test_host_only_accepts_bounded_regular_lab_results(self):
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory).resolve()
+            (workspace / "result").write_bytes(b"public vector")
+            self.assertEqual(lab_output(workspace, "result").read_bytes(), b"public vector")
+            (workspace / "redirected").symlink_to(workspace / "result")
+            (workspace / "subdirectory").mkdir()
+            with self.assertRaisesRegex(LabError, "redirected"):
+                lab_output(workspace, "redirected")
+            with self.assertRaisesRegex(LabError, "bounded regular file"):
+                lab_output(workspace, "subdirectory")
+
+    @patch("cryptogenesis.sovereign_pq.os.getuid", return_value=1000)
+    @patch("cryptogenesis.sovereign_pq.os.getgid", return_value=1001)
+    @patch("cryptogenesis.sovereign_pq._capture")
+    def test_docker_uses_one_public_mount_and_removes_timed_out_container(self, capture, _gid, _uid):
+        image = "sha256:" + "a" * 64
+        workspace = Path("/tmp/public-lab-test")
+        capture.side_effect = ["container-id", subprocess.TimeoutExpired("probe", 1), "removed"]
+        with self.assertRaisesRegex(LabError, "immutable local Docker image ID"):
+            DockerSandbox(workspace, "python:latest")
+        with self.assertRaises(subprocess.TimeoutExpired):
+            DockerSandbox(workspace, image).run("candidate", ["probe"], timeout=1)
+        create, start, remove = [call.args[0] for call in capture.call_args_list]
+        self.assertEqual(create[:3], ["docker", "create", "--name"])
+        for argument in ("--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
+                         "--user=1000:1001", "--security-opt=no-new-privileges", "--pids-limit=128"):
+            self.assertIn(argument, create)
+        self.assertEqual(create.count("--mount"), 1)
+        self.assertEqual(create[create.index("--mount") + 1],
+                         "type=bind,src=/tmp/public-lab-test,dst=/lab,bind-propagation=rprivate")
+        self.assertNotIn("seccomp=unconfined", " ".join(create))
+        self.assertEqual(create[-4:], [image, "-I", "/opt/sovereign-pq/entry.py", "probe"])
+        self.assertEqual(start, ["docker", "start", "--attach", create[3]])
+        self.assertEqual(remove, ["docker", "rm", "--force", create[3]])
+        self.assertLessEqual(capture.call_args_list[1].kwargs["timeout"], 1)
+
+    @patch("cryptogenesis.sovereign_pq.os.getuid", return_value=0)
+    def test_docker_rejects_root_worker(self, _uid):
+        with self.assertRaisesRegex(LabError, "nonroot user"):
+            DockerSandbox(Path("/tmp/public-lab-test"), "sha256:" + "a" * 64)

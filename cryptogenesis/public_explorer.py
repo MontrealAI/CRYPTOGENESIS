@@ -48,8 +48,13 @@ code,td{overflow-wrap:anywhere}code{font-size:.8rem;color:#d8cedf}.note{color:#d
 def snapshot(archive_path, state, *, now):
     pin = history_renewal.retained_checkpoint(state, at_unix=now)
     events = []
+    retirements = []
+    previous = {}
     def record(ledger, block):
+        nonlocal previous
+        balances = {name: item["balance"] for name, item in ledger.state["accounts"].items()}
         if block is None:
+            previous = balances
             return
         for tx in block["body"]["transactions"]:
             body = tx["body"]
@@ -59,11 +64,18 @@ def snapshot(archive_path, state, *, now):
                 if key in payload:
                     event[key] = str(payload[key]) if key == "amount" else payload[key]
             events.append(event)
+            if body["kind"] == "retire_family":
+                retirements.append({"height": ledger.height, "family": payload["family"],
+                                    "prior_accounts": len(previous), "retained_accounts": len(previous.keys() & balances.keys()),
+                                    "unchanged_balances": sum(balances.get(name) == value for name, value in previous.items()),
+                                    "supply_before": str(sum(previous.values())), "supply_after": str(sum(balances.values()))})
+        previous = balances
     ledger = archive.verify_archive(archive_path, checkpoint=pin, expected_tip=pin["block_id"], observe_state=record)
     if ledger.height != pin["height"]:
         raise ValueError("the public snapshot must end at the protected witness checkpoint")
     accounts = ledger.state["accounts"]
     return {"schema": "cryptogenesis.public-explorer.v1", "network": ledger.genesis["name"],
+            "native_asset": ledger.genesis.get("native_asset"), "retirements": retirements,
             "verified_at": datetime.fromtimestamp(now, timezone.utc).isoformat(),
             "chain_id": ledger.chain_id, "tip": ledger.tip, "height": ledger.height,
             "validator_count": ledger.validator_count, "quorum": ledger.quorum,
@@ -95,6 +107,18 @@ def render(data, language):
         detail.extend(str(tx[k]) for k in ("validator", "family", "algorithm") if k in tx)
         rows.append((tx["height"], label, " ".join(detail)))
     events = table((block, action, details), rows)
+    milestones = ""
+    if data["retirements"]:
+        if language == "en":
+            section, family, retained, unchanged = ("Ownership through retirement", "Retired family", "Accounts preserved", "Balances unchanged")
+            explanation = "Counts compare certified states immediately before and after each retirement block."
+        else:
+            section, family, retained, unchanged = ("Propriété après un retrait", "Famille retirée", "Comptes préservés", "Soldes inchangés")
+            explanation = "Les comptes et les soldes sont comparés immédiatement avant et après chaque bloc de retrait certifié."
+        milestones = f"<h2>{section}</h2><p>{explanation}</p>" + table(
+            (block, family, retained, unchanged),
+            ((r["height"], r["family"], f'{r["retained_accounts"]}/{r["prior_accounts"]}',
+              f'{r["unchanged_balances"]}/{r["prior_accounts"]}') for r in data["retirements"]))
     return f"""<!doctype html><html lang="{language}"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
@@ -102,7 +126,7 @@ def render(data, language):
 <header><b>CRYPTOGENESIS Ω</b><a href="{link}">{alternate}</a></header>
 <p class="eyebrow">{subtitle}</p><h1>{title}</h1><p>{e(data['network'])}</p>
 <p class="note">{verified} <time>{e(data['verified_at'])}</time></p><div class="metrics">{metrics}</div>
-<h2>{ownership}</h2>{accounts}<h2>{chain}</h2>{events}
+{milestones}<h2>{ownership}</h2>{accounts}<h2>{chain}</h2>{events}
 <h2>{evidence}</h2><p>{active} · {e(", ".join(data["active_algorithms"]))}</p>
 <p>{retired} · {e(", ".join(data["retired_families"]) or none)}</p>
 <p>{genesis}<br><code>{e(data['chain_id'])}</code></p><p>{tip}<br><code>{e(data['tip'])}</code></p>

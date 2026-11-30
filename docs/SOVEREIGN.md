@@ -2,6 +2,8 @@
 
 SOVEREIGN is a review candidate for an independent, valueless Layer 1. A member of the public can inspect a bilingual, witnessed snapshot without possessing signing software. An operator can reproduce the same balances and transitions from the original genesis. An owner can migrate with surviving credentials. The attainable outcome depends on which credentials remain trustworthy **when the transition is finalized**.
 
+The five original GENESIS and REGENESIS public CI archives are checked in byte-for-byte in compressed form. Run `python -m cryptogenesis.historical_compat` to recheck all 39 previously certified blocks, including both RSA reserve admissions and second retirements. The original CI artifact IDs, commitments and checksums are recorded in the [compatibility record](HISTORICAL-COMPATIBILITY.md).
+
 ## Choose the genesis before deployment
 
 | Committed profile | Authorization and demonstrated boundary |
@@ -57,3 +59,18 @@ SOVEREIGN prépare un réseau de test sans valeur financière. Le profil de gen�
 Pour reproduire les deux scénarios, lancez `make bootstrap`, puis `make quantum-catastrophe pq-only`. Les commandes `make regeneration witness-renewal public-explorer` produisent ensuite l’explorateur bilingue. Ouvrez `fr.html`. Pour un véritable déploiement, obtenez l’empreinte de la politique des témoins par un canal indépendant et protégez l’état de confiance du client. Seuls les quatre fichiers statiques de l’explorateur peuvent être diffusés publiquement. La console de signature et le portefeuille du robinet restent privés.
 
 Les cérémonies hébergées qualifient des machines virtuelles distinctes dans un même domaine administratif. Les essais SSH qualifient les coupures de liaison et la reprise d’une proposition déjà votée. L’exploitation permanente par plusieurs organisations, la progression face à des propositions concurrentes, la garde matérielle, une troisième famille postquantique qualifiée et l’audit externe demeurent à établir.
+
+### Developer access
+
+The installable Python SDK uses the locally pinned witness state, checks freshness on every operation, and retains integer base units. Detached signing uses the same request object as the custody CLI. For example:
+
+```python
+from cryptogenesis.sdk import WitnessedClient
+
+client = WitnessedClient("ledger.jsonl", "client-trust")
+print(client.head(), client.balance("alice"))
+request = client.transfer_request("alice", "bob", 7)
+print(client.review(request))
+```
+
+Collect the required separately signed fragments, call `client.assemble(request, approved_request_digest, fragments)`, and use the existing private `submit --transaction` workflow to submit the resulting envelope. Opening the SDK requires only the public archive and protected client pin. [Offline signing procedure](CUSTODY.md)

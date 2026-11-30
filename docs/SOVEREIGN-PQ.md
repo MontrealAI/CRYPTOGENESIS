@@ -27,6 +27,17 @@ python -m cryptogenesis.sovereign_pq --archives runs/pq-submissions \
   --samples 15 --output runs/sovereign-pq-evidence.json
 ```
 
+On Linux x86-64 systems where the local policy disallows bubblewrap's unprivileged UID mapping, use the restricted Docker backend on a seccomp-enabled, local Docker Engine with Buildx and working memory, CPU and PID controllers. Run the workload as an ordinary user with access to the Engine. The build downloads a digest-pinned Python Trixie base and Debian compiler packages. Its build context contains only the toolchain Dockerfile and the trusted sandbox entrypoint. The built image ID is recorded and the native runs use that exact local image.
+
+```sh
+mkdir -p runs
+sh qualification/build-pq-toolchain.sh runs/pq-toolchain.iid
+make pq-reserve PQ_DOCKER_IMAGE="$(cat runs/pq-toolchain.iid)" \
+  PQ_OUTPUT=runs/sovereign-pq-docker-evidence.json
+```
+
+The Docker runner retains the daemon's default seccomp protection and loads the same socket-denial filter inside the nonroot research process. It uses no network, a read-only image, no Linux capabilities, `no-new-privileges` and one private, checkout-free bind directory for the public lab inputs and temporary synthetic results. A bounded `/tmp` is the other writable filesystem. Every candidate passes the socket probe and Docker checks of the restricted process and filesystem before any native source is extracted. Each command has a deadline and the runner removes its uniquely named container even if the attached command times out. The daemon and toolchain image remain part of the local trust base. [Docker's default seccomp profile](https://docs.docker.com/engine/security/seccomp/) · [Docker resource controls](https://docs.docker.com/engine/containers/resource_constraints/)
+
 The fetcher tries the NIST URL first, then the submitter's public alternate link. Both mirrors were checked byte-for-byte against the existing NIST archive digests. The FAEST link may return a Google Drive large-file confirmation form. The fetcher follows the exact public form for the pinned file ID and rejects authentication pages and unexpected forms. Existing local ZIPs are accepted only if they match the same digest. [FAEST resources](https://faest.info/resources.html) · [SDitH resources](https://www.sdith.org/resources.html)
 
 Native code runs with a stripped environment, private filesystem view and PID namespace, and seccomp denial of IPv4, IPv6 and Unix sockets. The startup probe verifies socket denial and isolation from the workspace root. It fails closed if the host cannot establish isolation. The supplied test drivers regenerate 100 upstream known-answer records per implementation and compare each output file to the exact pinned vector digest. The same fixed 384-byte public transcript supplies native benchmarks. Reference signatures are accepted by the optimized build and vice versa. Wrong-key, modified-transcript and modified-signature controls must fail in both builds.
@@ -46,4 +57,4 @@ Each of the four builds reproduced 100 cases byte-for-byte. Both cross-verificat
 
 On this host, FAEST was faster across the observed signing and verification trials at the median, while SDitH used a smaller signature. This provides two concrete candidates for further review under different bandwidth and hardware assumptions. The two builds per suite establish cross-build consistency from the same submission. An independent implementation and interoperable consensus deployment remain open. [Raw observations and source hashes](../evidence/sovereign-pq-round3.json)
 
-Each build process inherits a 2 GiB address-space limit, a 128 MiB per-file limit and disabled core dumps. The outer runner enforces command deadlines and caps captured output. Aggregate CPU, memory and disk across a process tree, constant-time behavior and worst-case verification under public load remain external qualification tasks.
+Each build process inherits a 2 GiB address-space limit, a 128 MiB per-file limit and disabled core dumps. The outer runner enforces command deadlines and caps captured output. The Docker backend additionally caps each command's process tree at 2 CPUs, 2 GiB memory without swap, 128 processes and a 128 MiB temporary filesystem. Aggregate disk usage in the public bind directory, constant-time behavior and worst-case verification under public load remain external qualification tasks.

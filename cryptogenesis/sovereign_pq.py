@@ -3,33 +3,35 @@
 from __future__ import annotations
 
 import argparse
-import ctypes
-import ctypes.util
-import errno
+from contextlib import nullcontext
 from hashlib import file_digest
 import json
+import os
 from pathlib import Path, PurePosixPath
 import platform
-import resource
+import re
 import shutil
 import stat
 from statistics import median
 import subprocess
 import tempfile
+from time import monotonic
+from uuid import uuid4
 from zipfile import ZipFile
+
+from .sovereign_pq_process import (
+    LabError, MAX_CHILD_FILE, MAX_VIRTUAL_MEMORY, export_network_filter, limit_build_child,
+)
 
 LAB = Path(__file__).resolve().parent.parent / "research" / "sovereign_pq"
 MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 100 * 1024 * 1024
 BUILD_TIMEOUT = 180
-BLOCKED_SYSCALLS = (
-    "socket", "socketpair", "connect", "bind", "listen", "accept", "accept4",
-    "io_uring_setup", "ptrace", "bpf",
-)
-
-
-class LabError(ValueError):
-    """A pinned input, build, isolation check or evidence gate failed."""
+DOCKER_MEMORY_BYTES = 2 * 1024**3
+DOCKER_TMP_BYTES = 128 * 1024**2
+DOCKER_CPUS = 2
+DOCKER_PIDS = 128
+DOCKER_CLEANUP_TIMEOUT = 15
 
 
 def digest(path):
@@ -85,46 +87,21 @@ def extract_pinned_archive(path, candidate, workspace):
     return kat
 
 
-def export_network_filter(fd):
-    library = ctypes.util.find_library("seccomp")
-    if library is None:
-        raise LabError("sandbox requires libseccomp")
-    seccomp = ctypes.CDLL(library)
-    seccomp.seccomp_init.argtypes = [ctypes.c_uint32]
-    seccomp.seccomp_init.restype = ctypes.c_void_p
-    seccomp.seccomp_syscall_resolve_name.argtypes = [ctypes.c_char_p]
-    seccomp.seccomp_syscall_resolve_name.restype = ctypes.c_int
-    seccomp.seccomp_rule_add.argtypes = [
-        ctypes.c_void_p, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint,
-    ]
-    seccomp.seccomp_export_bpf.argtypes = [ctypes.c_void_p, ctypes.c_int]
-    seccomp.seccomp_release.argtypes = [ctypes.c_void_p]
-    default_allow, reject = 0x7FFF0000, 0x00050000 | errno.EPERM
-    policy = seccomp.seccomp_init(default_allow)
-    if not policy:
-        raise LabError("unable to initialize the network-denial policy")
-    try:
-        for name in BLOCKED_SYSCALLS:
-            number = seccomp.seccomp_syscall_resolve_name(name.encode("ascii"))
-            if number < 0 or seccomp.seccomp_rule_add(policy, reject, number, 0) != 0:
-                raise LabError(f"could not block research sandbox syscall {name}")
-        if seccomp.seccomp_export_bpf(policy, fd) != 0:
-            raise LabError("unable to export the network-denial policy")
-    finally:
-        seccomp.seccomp_release(policy)
-
-
-MAX_VIRTUAL_MEMORY = 2 * 1024**3
-MAX_CHILD_FILE = 128 * 1024**2
-
-
-def _limit_build_child():
-    for kind, limit in ((resource.RLIMIT_AS, MAX_VIRTUAL_MEMORY),
-                        (resource.RLIMIT_FSIZE, MAX_CHILD_FILE),
-                        (resource.RLIMIT_CORE, 0)):
-        _, hard = resource.getrlimit(kind)
-        bound = limit if hard == resource.RLIM_INFINITY else min(limit, hard)
-        resource.setrlimit(kind, (bound, bound))
+def _capture(command, *, workspace, timeout, label, pass_fds=()):
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        process = subprocess.run(
+            command, pass_fds=pass_fds, cwd=workspace,
+            stdin=subprocess.DEVNULL, stdout=out, stderr=err, timeout=timeout, check=False,
+            preexec_fn=limit_build_child,
+        )
+        if process.returncode != 0:
+            err.seek(max(0, err.tell() - 2500))
+            detail = err.read(2500).decode("utf-8", errors="replace").strip()
+            raise LabError(f"{label} exited {process.returncode}: {detail}")
+        if out.tell() > 2 * 1024**2:
+            raise LabError("sandbox response exceeds its output budget")
+        out.seek(0)
+        return out.read().decode("utf-8", errors="strict")
 
 
 class Sandbox:
@@ -148,20 +125,8 @@ class Sandbox:
         ]
         self.policy.seek(0)
         command.extend(("--seccomp", str(self.policy.fileno()), "--", *arguments))
-        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-            process = subprocess.run(
-                command, pass_fds=(self.policy.fileno(),), cwd=self.workspace,
-                stdin=subprocess.DEVNULL, stdout=out, stderr=err, timeout=timeout, check=False,
-                preexec_fn=_limit_build_child,
-            )
-            if process.returncode != 0:
-                err.seek(max(0, err.tell() - 2500))
-                detail = err.read(2500).decode("utf-8", errors="replace").strip()
-                raise LabError(f"{arguments[0]} exited {process.returncode}: {detail}")
-            if out.tell() > 2 * 1024**2:
-                raise LabError("sandbox response exceeds its output budget")
-            out.seek(0)
-            return out.read().decode("utf-8", errors="strict")
+        return _capture(command, workspace=self.workspace, timeout=timeout, label=arguments[0],
+                        pass_fds=(self.policy.fileno(),))
 
     def probe(self):
         probe = (
@@ -176,6 +141,69 @@ class Sandbox:
             "  raise RuntimeError('sandbox unexpectedly permits a socket')\n"
         )
         self.run(".", ["python3", "-c", probe], timeout=15)
+
+
+def _validate_docker_image(image):
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
+        raise LabError("use an immutable local Docker image ID from docker build --iidfile")
+
+
+class DockerSandbox(Sandbox):
+    def __init__(self, workspace, image):
+        _validate_docker_image(image)
+        self.uid, self.gid = os.getuid(), os.getgid()
+        if not self.uid or not self.gid:
+            raise LabError("run the Docker research lab as an ordinary nonroot user")
+        self.workspace = workspace
+        self.image = image
+
+    def run(self, relative_directory, arguments, *, timeout=BUILD_TIMEOUT):
+        name = f"sovereign-pq-{uuid4().hex}"
+        command = [
+            "docker", "create", "--name", name, "--pull=never", "--network=none", "--ipc=none",
+            "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+            "--log-driver=none", f"--memory={DOCKER_MEMORY_BYTES}",
+            f"--memory-swap={DOCKER_MEMORY_BYTES}", f"--cpus={DOCKER_CPUS}",
+            f"--pids-limit={DOCKER_PIDS}", f"--tmpfs=/tmp:rw,noexec,nosuid,nodev,mode=1777,size={DOCKER_TMP_BYTES}",
+            f"--user={self.uid}:{self.gid}",
+            "--mount", f"type=bind,src={self.workspace},dst=/lab,bind-propagation=rprivate",
+            "--workdir", str(PurePosixPath("/lab") / relative_directory),
+            "--entrypoint=/usr/local/bin/python3", self.image, "-I", "/opt/sovereign-pq/entry.py", *arguments,
+        ]
+        deadline = monotonic() + timeout
+        try:
+            _capture(command, workspace=self.workspace, timeout=timeout, label="docker create")
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(arguments, timeout)
+            return _capture(["docker", "start", "--attach", name], workspace=self.workspace,
+                            timeout=remaining, label=arguments[0])
+        finally:
+            # The attached client can exit before its workload. Remove the named container even on timeout.
+            try:
+                _capture(["docker", "rm", "--force", name], workspace=self.workspace,
+                         timeout=DOCKER_CLEANUP_TIMEOUT, label="docker rm")
+            except LabError as exc:
+                if "No such container" not in str(exc):
+                    raise
+
+    def probe(self):
+        super().probe()
+        # The shared socket probe must succeed before any public candidate source is extracted.
+        checks = (
+            "import os\n"
+            "assert os.getuid() != 0 and os.getgid() != 0\n"
+            "assert not os.path.exists('/var/run/docker.sock')\n"
+            "assert os.statvfs('/').f_flag & os.ST_RDONLY\n"
+            "assert not os.statvfs('/lab').f_flag & os.ST_RDONLY\n"
+            "with open('/proc/self/status', encoding='ascii') as status:\n"
+            " fields = dict(line.partition(':')[::2] for line in status)\n"
+            "assert int(fields['CapEff'], 16) == 0\n"
+            "assert int(fields['NoNewPrivs']) == 1 and int(fields['Seccomp']) == 2\n"
+            # Linux reports the number of installed filters separately from their operating mode.
+            "assert int(fields['Seccomp_filters']) >= 2\n"
+        )
+        self.run(".", ["python3", "-c", checks], timeout=15)
 
 
 def faest_build(sandbox, directory, role):
@@ -240,6 +268,18 @@ def observations(output, samples):
     }
 
 
+def lab_output(workspace, relative_path):
+    # The sandbox has exited before the host reads an output. Reject redirected paths
+    # and special files, including any symlink in the artifact's parents.
+    path = workspace / relative_path
+    if path.resolve(strict=True) != path:
+        raise LabError("sandbox output path was redirected")
+    info = path.stat()
+    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_CHILD_FILE:
+        raise LabError("sandbox output must be a bounded regular file")
+    return path
+
+
 def qualify_candidate(sandbox, candidate, expected_kat, samples):
     builds = {}
     for role in ("reference", "optimized"):
@@ -247,8 +287,9 @@ def qualify_candidate(sandbox, candidate, expected_kat, samples):
         build = faest_build if candidate["id"] == "faest" else sdith_build
         native_kat, generated = build(sandbox, directory, role)
         sandbox.run(directory, [native_kat])
-        regenerated = sandbox.workspace / directory / generated
-        records = sum(line.startswith(b"count = ") for line in regenerated.read_bytes().splitlines())
+        regenerated = lab_output(sandbox.workspace, Path(directory) / generated)
+        with regenerated.open("rb") as vectors:
+            records = sum(line.startswith(b"count = ") for line in vectors)
         actual = digest(regenerated)
         if records != 100 or actual != expected_kat:
             raise LabError(f"{role} output ({records} records, sha256 {actual}) disagrees with pinned vectors")
@@ -257,10 +298,13 @@ def qualify_candidate(sandbox, candidate, expected_kat, samples):
             **observations(sandbox.run(directory, ["./harness", str(samples), role]), samples),
         }
     for sender, receiver in (("reference", "optimized"), ("optimized", "reference")):
-        origin = sandbox.workspace / candidate[sender]
         target = sandbox.workspace / candidate[receiver]
+        if target.resolve(strict=True) != target:
+            raise LabError("sandbox receiver directory was redirected")
         for suffix in ("pk", "sm"):
-            shutil.copyfile(origin / f"sample.{suffix}", target / f"peer.{suffix}")
+            origin = lab_output(sandbox.workspace, Path(candidate[sender]) / f"sample.{suffix}")
+            with origin.open("rb") as source, (target / f"peer.{suffix}").open("xb") as output:
+                shutil.copyfileobj(source, output)
         sandbox.run(candidate[receiver], ["./harness", "cross-verify"])
     return {
         "id": candidate["id"], "parameter_set": candidate["parameter_set"], "submission": candidate["url"],
@@ -276,12 +320,15 @@ def qualify_candidate(sandbox, candidate, expected_kat, samples):
     }
 
 
-def qualify(archives, *, samples=15):
+def qualify(archives, *, samples=15, docker_image=None):
     if platform.system() != "Linux" or platform.machine() != "x86_64":
         raise LabError("this qualification runner requires Linux x86-64")
     if type(samples) is not int or not 1 <= samples <= 100:
         raise LabError("samples must be between 1 and 100")
-    for tool in ("bwrap", "make", "gcc", "g++", "ar"):
+    if docker_image is not None:
+        _validate_docker_image(docker_image)
+    tools = ("docker",) if docker_image is not None else ("bwrap", "make", "gcc", "g++", "ar")
+    for tool in tools:
         if not shutil.which(tool):
             raise LabError(f"research sandbox tool unavailable: {tool}")
     cpuinfo = Path("/proc/cpuinfo").read_text(encoding="ascii").splitlines()
@@ -302,13 +349,27 @@ def qualify(archives, *, samples=15):
         "samples_per_build": samples,
         "results": [],
     }
-    with tempfile.NamedTemporaryFile(mode="w+b") as policy:
-        export_network_filter(policy.fileno())
+    if docker_image is not None:
+        report["isolation"] = "restricted Docker namespaces; additive seccomp-denied sockets"
+        report["docker_image_id"] = docker_image
+        report["resource_limits"].update({
+            "container_memory_bytes": DOCKER_MEMORY_BYTES, "container_swap_bytes": 0,
+            "container_cpus": DOCKER_CPUS, "container_pids": DOCKER_PIDS,
+            "container_tmpfs_bytes": DOCKER_TMP_BYTES, "container_cleanup_timeout_seconds": DOCKER_CLEANUP_TIMEOUT,
+        })
+    policy_file = nullcontext() if docker_image is not None else tempfile.NamedTemporaryFile(mode="w+b")
+    with policy_file as policy:
+        if policy is not None:
+            export_network_filter(policy.fileno())
         for candidate in load_lock():
-            with tempfile.TemporaryDirectory(prefix="sovereign-pq-") as temporary:
-                workspace = Path(temporary)
+            temp_root = "/tmp" if docker_image is not None else None
+            with tempfile.TemporaryDirectory(prefix="sovereign-pq-", dir=temp_root) as temporary:
+                workspace = Path(temporary).resolve()
                 shutil.copyfile(LAB / "harness.c", workspace / "harness.c")
-                sandbox = Sandbox(workspace, policy)
+                if docker_image is None:
+                    sandbox = Sandbox(workspace, policy)
+                else:
+                    sandbox = DockerSandbox(workspace, docker_image)
                 sandbox.probe()
                 report["compiler"] = sandbox.run(".", ["gcc", "--version"], timeout=15).splitlines()[0]
                 report["openssl"] = sandbox.run(".", ["openssl", "version"], timeout=15).strip()
@@ -329,11 +390,12 @@ def main(argv=None):
     argp.add_argument("--archives", required=True, type=Path, help="directory of exact submission ZIPs")
     argp.add_argument("--samples", type=int, default=15)
     argp.add_argument("--output", type=Path, help="new JSON evidence file")
+    argp.add_argument("--docker-image", help="immutable local research-toolchain image ID (sha256:...)")
     args = argp.parse_args(argv)
     try:
         if args.output is not None and (args.output.exists() or args.output.is_symlink()):
             raise LabError("choose a new evidence output")
-        report = qualify(args.archives, samples=args.samples)
+        report = qualify(args.archives, samples=args.samples, docker_image=args.docker_image)
         rendered = json.dumps(report, indent=2) + "\n"
         if args.output is None:
             print(rendered, end="")

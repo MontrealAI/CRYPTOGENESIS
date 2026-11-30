@@ -18,7 +18,7 @@ jobs:
       - name: Install system cryptography and Git
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends openssl libsodium23 git make openssh-client openssh-server
+          apt-get install -y --no-install-recommends openssl libsodium23 libsofthsm2 git make gcc libc6-dev openssh-client openssh-server
           install -d -m 0755 /run/sshd
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -49,6 +49,8 @@ jobs:
             cat qualification-output/unit-tests.log
             exit 1
           fi
+      - name: Replay the five original signed GENESIS and REGENESIS archives
+        run: python -m cryptogenesis.historical_compat --output qualification-output/historical-replay.json
       - name: Exhaustive bounded model check
         run: |
           python -m cryptogenesis modelcheck > qualification-output/modelcheck.json
@@ -90,6 +92,17 @@ jobs:
         run: |
           make release
           (cd dist && sha256sum -c -- *.sha256)
+      - name: Build two identical native Linux validator executables
+        run: |
+          mkdir -p dist
+          make validator-binary NODE_OUTPUT=dist/sovereign-validator
+          second="$(mktemp -d)"
+          make validator-binary NODE_OUTPUT="$second/sovereign-validator"
+          cmp dist/sovereign-validator "$second/sovereign-validator"
+          dist/sovereign-validator doctor > qualification-output/elf-doctor.json
+          dist/sovereign-validator verify runs/ci-regeneration/elliptic-curve--lattice/public/ledger.jsonl > qualification-output/elf-replay.json
+          python -m qualification.native_gate --validator dist/sovereign-validator > qualification-output/elf-network.json
+          (cd dist && sha256sum sovereign-validator > validator.sha256 && sha256sum -c validator.sha256)
       - name: Build and compare two wheels under the pinned build tools
         run: |
           python -m pip install --disable-pip-version-check setuptools==84.2.1
@@ -132,6 +145,7 @@ jobs:
             runs/sovereign-trust/policy-*.json
             runs/sovereign-trust/checkpoint-*.json
             runs/sovereign-trust/predecessor-archive.jsonl
+            runs/sovereign-trust/protected/evidence/
             runs/public-explorer/
             runs/sovereign-observer/source-observations/
             runs/sovereign-research/reports/
@@ -194,15 +208,16 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Install native research build dependencies
+      - name: Build the pinned research toolchain outside the checkout
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y bubblewrap libseccomp2 build-essential libssl-dev
           mkdir -p qualification-output
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git rev-parse HEAD > qualification-output/commit.txt
+          sh qualification/build-pq-toolchain.sh qualification-output/pq-toolchain.iid
       - name: Cross-check the two pinned public submissions in an isolated build
-        run: make pq-reserve PYTHON=/usr/bin/python3 PQ_OUTPUT=qualification-output/pq-round3.json
+        run: |
+          make pq-reserve PYTHON=/usr/bin/python3 PQ_OUTPUT=qualification-output/pq-round3.json \
+            PQ_DOCKER_IMAGE="$(cat qualification-output/pq-toolchain.iid)"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:

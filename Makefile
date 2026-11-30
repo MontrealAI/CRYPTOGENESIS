@@ -70,6 +70,7 @@ testnet-multihost:
 QUANTUM_DIR ?= runs/quantum-catastrophe
 PQ_ARCHIVES ?= runs/pq-submissions
 PQ_OUTPUT ?= runs/pq-qualification.json
+PQ_DOCKER_IMAGE ?=
 CUSTODY_DIR ?= runs/custody-qualification
 SOVEREIGN_TRUST ?= runs/sovereign-trust
 PUBLIC_SITE ?= runs/public-explorer
@@ -85,7 +86,8 @@ quantum-catastrophe:
 
 pq-reserve:
 	$(PYTHON) -m qualification.fetch_pq "$(PQ_ARCHIVES)"
-	$(PYTHON) -m cryptogenesis.sovereign_pq --archives "$(PQ_ARCHIVES)" --output "$(PQ_OUTPUT)"
+	$(PYTHON) -m cryptogenesis.sovereign_pq --archives "$(PQ_ARCHIVES)" --output "$(PQ_OUTPUT)" \
+		$(if $(PQ_DOCKER_IMAGE),--docker-image "$(PQ_DOCKER_IMAGE)")
 
 consensus-qualification:
 	$(PYTHON) -m qualification.consensus_gate
@@ -114,3 +116,10 @@ sovereign-research:
 .PHONY: pq-only
 pq-only:
 	$(PYTHON) -m qualification.pq_only_gate --directory "$(if $(PQ_NETWORK_DIR),$(PQ_NETWORK_DIR),runs/pq-only)"
+
+.PHONY: validator-binary verify-legacy
+validator-binary:
+	$(PYTHON) -m qualification.build_validator --output "$(if $(NODE_OUTPUT),$(NODE_OUTPUT),dist/sovereign-validator)"
+
+verify-legacy:
+	$(PYTHON) -m cryptogenesis.historical_compat
