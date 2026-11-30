@@ -9,125 +9,14 @@ concurrency:
   group: sovereign-guests-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  participant:
-    runs-on: ubuntu-24.04
-    container: python:3.14-slim-trixie
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        role: [v0, v1, v2, v3, w0, w1, w2]
-    env:
-      CEREMONY_ROLE: ${{ matrix.role }}
-    steps:
-      - name: Prepare the participant runtime
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends openssl libsodium23 git
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - name: Verify immutable source
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
-      - name: Generate credentials on this VM
-        run: python -m qualification.runner_ceremony register
-      - name: Share public register
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: sv-${{ github.run_attempt }}-register-${{ matrix.role }}
-          path: runs/exchange/register/${{ matrix.role }}.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Wait for public register messages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase register
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-register-*
-          merge-multiple: true
-          path: runs/exchange/register
-      - name: Derive and retain role and genesis pins
-        run: python -m qualification.runner_ceremony configure
-      - name: Authorize a valueless transfer
-        if: matrix.role == 'v0'
-        run: python -m qualification.runner_ceremony propose
-      - name: Share public proposal
-        if: matrix.role == 'v0'
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: sv-${{ github.run_attempt }}-proposal-${{ matrix.role }}
-          path: runs/exchange/proposal/${{ matrix.role }}.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Wait for public proposal messages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase proposal
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-proposal-*
-          merge-multiple: true
-          path: runs/exchange/proposal
-      - name: Persist native two-family vote
-        if: contains(fromJSON('["v0","v1","v2"]'), matrix.role)
-        run: python -m qualification.runner_ceremony vote
-      - name: Share public vote
-        if: contains(fromJSON('["v0","v1","v2"]'), matrix.role)
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: sv-${{ github.run_attempt }}-vote-${{ matrix.role }}
-          path: runs/exchange/vote/${{ matrix.role }}.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Wait for public vote messages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase vote
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-vote-*
-          merge-multiple: true
-          path: runs/exchange/vote
-      - name: Install or independently replay the certificate
-        run: python -m qualification.runner_ceremony finalize
-      - name: Share public witness
-        if: startsWith(matrix.role, 'w')
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: sv-${{ github.run_attempt }}-witness-${{ matrix.role }}
-          path: runs/exchange/witness/${{ matrix.role }}.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Wait for public witness messages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -m qualification.runner_ceremony wait --phase witness
-      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
-        with:
-          pattern: sv-${{ github.run_attempt }}-witness-*
-          merge-multiple: true
-          path: runs/exchange/witness
-      - name: Authenticate the witnessed balance and history
-        run: python -m qualification.runner_ceremony verify
-      - name: Share public result
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: sv-${{ github.run_attempt }}-result-${{ matrix.role }}
-          path: runs/exchange/result/${{ matrix.role }}.json
-          if-no-files-found: error
-          retention-days: 7
-      - name: Preserve ledger and signed witness evidence
-        if: matrix.role == 'v3'
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
-        with:
-          name: sovereign-cross-host-public
-          path: |
-            runs/exchange/
-            runs/runner-private/ledger.jsonl
-            runs/runner-private/policy.json
-            runs/runner-private/pins.json
-          if-no-files-found: error
+  four:
+    name: Four validators and three witnesses
+    uses: ./.github/workflows/host-ceremony-profile.yml
+    with:
+      validators: 4
+  seven:
+    name: Seven validators and three witnesses
+    needs: four
+    uses: ./.github/workflows/host-ceremony-profile.yml
+    with:
+      validators: 7

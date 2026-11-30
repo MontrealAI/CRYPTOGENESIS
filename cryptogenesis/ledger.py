@@ -18,6 +18,8 @@ PROTOCOL = 1
 SURVIVORS_RULE = "survivors-v1"
 RESEARCH_RESERVE_ALGORITHM = "rsa-pss-3072-sha384"
 RESEARCH_RESERVE_PROFILE = "rsa-pss-3072-sha384-v1"
+PQ_ONLY_LAUNCH_PROFILE = "pq-only-valueless-v1"
+PQ_ONLY_ALGORITHMS = ("ml-dsa-65", "slh-dsa-sha2-128f")
 QUORUM = 3
 VALIDATORS = 4
 MAX_ACCOUNTS = 1024
@@ -27,6 +29,7 @@ MAX_TRANSACTIONS = 64
 # serialized certificate can fit in the accepted block envelope.
 MAX_BLOCK_BODY_BYTES = MAX_BYTES - 192 * 1024
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}\Z")
+_ASSET_SYMBOL = re.compile(r"[A-Z][A-Z0-9]{0,11}\Z")
 _TX_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"}
 _BLOCK_FIELDS = {"protocol", "chain_id", "height", "parent_hash", "epoch", "transactions", "state_root"}
 _GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve"}
@@ -64,6 +67,13 @@ def _wire(value: Any) -> None:
         raise LedgerError(str(exc)) from None
 
 
+def _native_asset(value: dict) -> None:
+    asset = _object(value, {"symbol", "decimals"}, "native asset metadata")
+    if type(asset["symbol"]) is not str or not _ASSET_SYMBOL.fullmatch(asset["symbol"]):
+        raise LedgerError("native asset symbol must contain 1–12 uppercase ASCII letters or digits, starting with a letter")
+    _integer(asset["decimals"], 0, 18, "native asset decimals")
+
+
 def make_policy(keys: Mapping[str, str] | Iterable[KeyPair], version: int = 1, threshold: int = 2) -> dict:
     """Construct a policy. Ledger validation supplies the security checks."""
     if isinstance(keys, Mapping):
@@ -78,12 +88,20 @@ def make_policy(keys: Mapping[str, str] | Iterable[KeyPair], version: int = 1, t
 
 
 def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS research", *,
-                 survivor_only_retirement: bool = False, research_reserve: bool = False) -> dict:
+                 survivor_only_retirement: bool = False, research_reserve: bool = False,
+                 pq_only: bool = False, native_asset: dict | None = None) -> dict:
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
-    if survivor_only_retirement or research_reserve:
+    if pq_only and research_reserve:
+        raise LedgerError("PQ-only genesis cannot enable the classical research reserve")
+    if survivor_only_retirement or research_reserve or pq_only:
         genesis["retirement_rule"] = SURVIVORS_RULE
     if research_reserve:
         genesis["research_reserve"] = RESEARCH_RESERVE_PROFILE
+    if pq_only:
+        genesis["launch_profile"] = PQ_ONLY_LAUNCH_PROFILE
+    if native_asset is not None:
+        _native_asset(native_asset)
+        genesis["native_asset"] = native_asset
     return deepcopy(genesis)
 
 
@@ -131,6 +149,16 @@ class Ledger:
             if (genesis["research_reserve"] != RESEARCH_RESERVE_PROFILE
                     or genesis.get("retirement_rule") != SURVIVORS_RULE):
                 raise LedgerError("invalid genesis research reserve profile")
+        pq_only = "launch_profile" in genesis
+        if pq_only:
+            fields.add("launch_profile")
+            if (genesis["launch_profile"] != PQ_ONLY_LAUNCH_PROFILE
+                    or genesis.get("retirement_rule") != SURVIVORS_RULE
+                    or "research_reserve" in genesis):
+                raise LedgerError("invalid PQ-only valueless genesis profile")
+        if "native_asset" in genesis:
+            fields.add("native_asset")
+            _native_asset(genesis["native_asset"])
         _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
         if type(genesis["name"]) is not str or not 1 <= len(genesis["name"]) <= 128:
@@ -141,7 +169,9 @@ class Ledger:
             raise LedgerError("invalid genesis account count")
         if len(validators) not in (VALIDATORS, 7):
             raise LedgerError("genesis requires four or seven validators")
-        state = {"accounts": {}, "validators": {}, "retired_families": [], "governance_nonce": 0, "epoch": 0}
+        retired = ["elliptic-curve"] if pq_only else []
+        admitted = PQ_ONLY_ALGORITHMS if pq_only else DEFAULT_ALGORITHMS
+        state = {"accounts": {}, "validators": {}, "retired_families": retired, "governance_nonce": 0, "epoch": 0}
         if "research_reserve" in genesis:
             state["admitted_reserves"] = []
         total = 0
@@ -155,12 +185,12 @@ class Ledger:
             total += balance
             if total > MAX_INT:
                 raise LedgerError("genesis supply exceeds protocol limit")
-            self._policy(account["policy"], [], expected_version=1)
+            self._policy(account["policy"], retired, expected_version=1, admitted=admitted)
             self._unique_genesis_keys(account["policy"], seen_keys)
             state["accounts"][name] = {"balance": balance, "nonce": 0, "policy": deepcopy(account["policy"])}
         for name, policy in validators.items():
             _identifier(name, "validator")
-            self._policy(policy, [], expected_version=1)
+            self._policy(policy, retired, expected_version=1, admitted=admitted)
             self._unique_genesis_keys(policy, seen_keys)
             state["validators"][name] = deepcopy(policy)
         self._genesis = deepcopy(genesis)
@@ -205,8 +235,9 @@ class Ledger:
     def quorum(self) -> int:
         return (2 * self.validator_count) // 3 + 1
 
-    @staticmethod
-    def _admitted_algorithms(state: dict) -> tuple[str, ...]:
+    def _admitted_algorithms(self, state: dict) -> tuple[str, ...]:
+        if self._genesis.get("launch_profile") == PQ_ONLY_LAUNCH_PROFILE:
+            return PQ_ONLY_ALGORITHMS
         return (*DEFAULT_ALGORITHMS, *state.get("admitted_reserves", ()))
 
     @staticmethod
@@ -308,10 +339,12 @@ class Ledger:
     def _retirement(self, family: str, state: dict) -> list[str]:
         families = {self._family(name) for name in self._admitted_algorithms(state)}
         retired = state["retired_families"]
-        if type(family) is not str or family not in families:
+        if type(family) is not str:
             raise LedgerError("unknown cryptographic family")
         if family in retired:
             raise LedgerError("invalid or repeated retirement")
+        if family not in families:
+            raise LedgerError("unknown cryptographic family")
         next_retired = sorted([*retired, family])
         if "retirement_rule" in self._genesis and len(families.difference(next_retired)) < 2:
             raise LedgerError("retirement must leave at least two signature families")

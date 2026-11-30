@@ -1,4 +1,4 @@
-name: GENESIS qualification
+name: SOVEREIGN qualification
 on:
   push:
     branches: [main, feat/genesis-reference]
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   qualify:
     runs-on: ubuntu-24.04
-    container: python:3.14-slim-trixie
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
     timeout-minutes: 30
     steps:
       - name: Install system cryptography and Git
@@ -37,7 +37,11 @@ jobs:
           mkdir -p qualification-output
           python -m cryptogenesis doctor > qualification-output/doctor.json
           cat qualification-output/doctor.json
+      - name: Obtain and validate the pinned FRONTIER research sources
+        run: python -m qualification.frontier_checkout runs/frontier-upstream
       - name: Run adversarial and recovery tests
+        env:
+          FRONTIER_TEST_SOURCE: runs/frontier-upstream
         run: |
           if python -m unittest discover -v > qualification-output/unit-tests.log 2>&1; then
             cat qualification-output/unit-tests.log
@@ -66,7 +70,20 @@ jobs:
           python -m cryptogenesis.git_approval --output qualification-output/git-approval.json
       - name: Run archive research and qualify connected evidence reuse
         run: |
-          make research RUN_DIR=runs/ci FRONTIER_STATE=runs/ci-frontier > qualification-output/research.log
+          make research RUN_DIR=runs/ci FRONTIER_SOURCE=runs/frontier-upstream FRONTIER_STATE=runs/ci-frontier > qualification-output/research.log
+      - name: Require direct transport tests for four and seven validators
+        run: make consensus-qualification > qualification-output/continuation.log 2>&1 || { cat qualification-output/continuation.log; exit 1; }
+      - name: Qualify the correlated classical failure and two operational halt branches
+        run: make quantum-catastrophe pq-only > qualification-output/quantum.log
+      - name: Verify witness handover and export the bilingual static explorer
+        run: |
+          make witness-renewal public-explorer REGEN_DIR=runs/ci-regeneration > qualification-output/witness-renewal.log
+          init_pin="$(python -c "from cryptogenesis.history import policy_digest; from cryptogenesis.wallet import read_json; print(policy_digest(read_json('runs/sovereign-trust/policy-1.json')))")"
+          python -m cryptogenesis.history_renewal audit runs/ci-regeneration/elliptic-curve--lattice/public/ledger.jsonl --state runs/sovereign-trust/protected --initial-policy-digest "$init_pin" > qualification-output/witness-audit.json
+      - name: Exercise offline custody recovery and OCI authorization
+        run: make custody-qualification > qualification-output/custody.log
+      - name: Observe authoritative public sources on the hosted network
+        run: python -m cryptogenesis.sovereign_research --phase monitor --state runs/sovereign-research --poll-count 2 --poll-interval 30 > qualification-output/monitor.json
       - name: Package the exact source commit
         run: |
           make release
@@ -100,6 +117,22 @@ jobs:
             runs/research/*.json
             runs/research/*.jsonl
             runs/research/logs/
+            runs/pq-only/public/
+            runs/quantum-catastrophe-dependencies.json
+            runs/quantum-catastrophe-portfolio.json
+            runs/quantum-catastrophe/public-summary.json
+            runs/quantum-catastrophe/*/ledger.jsonl
+            runs/quantum-catastrophe/*/report.json
+            runs/quantum-catastrophe/*/progress.json
+            runs/custody-qualification/
+            runs/sovereign-trust/renewal.json
+            runs/sovereign-trust/report.json
+            runs/sovereign-trust/policy-*.json
+            runs/sovereign-trust/checkpoint-*.json
+            runs/sovereign-trust/predecessor-archive.jsonl
+            runs/public-explorer/
+            runs/sovereign-research/reports/
+            runs/sovereign-research/source-observations/
             qualification-output/
             dist/
           if-no-files-found: ignore
@@ -117,19 +150,56 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
-          docker pull python:3.14-slim-trixie
-          base_ref="$(docker image inspect --format '{{index .RepoDigests 0}}' python:3.14-slim-trixie)"
+          docker pull python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+          base_ref="$(docker image inspect --format '{{index .RepoDigests 0}}' python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604)"
           mkdir -p image-output
           printf '%s\n' "$base_ref" > image-output/base-image.txt
           printf '%s\n' "$HEAD_SHA" > image-output/commit.txt
-          docker build --build-arg PYTHON_IMAGE="$base_ref" --label "org.opencontainers.image.revision=$HEAD_SHA" -t cryptogenesis:regenesis .
-          docker run --rm --network none cryptogenesis:regenesis doctor > image-output/container-doctor.json
-          docker image inspect --format '{{.Id}}' cryptogenesis:regenesis > image-output/image-id.txt
-          docker image save -o image-output/cryptogenesis-regenesis-image.tar cryptogenesis:regenesis
-          gzip -n image-output/cryptogenesis-regenesis-image.tar
+          docker build --build-arg PYTHON_IMAGE="$base_ref" --label "org.opencontainers.image.revision=$HEAD_SHA" -t cryptogenesis:sovereign-operator .
+          docker run --rm --network none cryptogenesis:sovereign-operator doctor > image-output/container-doctor.json
+          docker image inspect --format '{{.Id}}' cryptogenesis:sovereign-operator > image-output/image-id.txt
+          docker image save -o image-output/cryptogenesis-operator-image.tar cryptogenesis:sovereign-operator
+          gzip -n image-output/cryptogenesis-operator-image.tar
           (cd image-output && sha256sum -- *.tar.gz > image.sha256 && sha256sum -c image.sha256)
+      - name: Rebuild the Linux amd64 validator OCI archive twice
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y skopeo
+          docker buildx create --use --driver docker-container
+          make validator-image IMAGE_OUTPUT=image-output/validator.oci.tar.gz
+          second="$(mktemp -d)"
+          make validator-image IMAGE_OUTPUT="$second/validator.oci.tar.gz"
+          cmp image-output/validator.oci.tar.gz "$second/validator.oci.tar.gz"
+          gzip -dc image-output/validator.oci.tar.gz > "$second/validator.tar"
+          skopeo copy "oci-archive:$second/validator.tar" docker-daemon:sovereign-validator:verified
+          docker run --rm --network none --read-only --tmpfs /tmp sovereign-validator:verified doctor > image-output/reproduced-doctor.json
+          (cd image-output && sha256sum validator.oci.tar.gz > validator.sha256 && sha256sum -c validator.sha256)
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: cryptogenesis-validator-image
           path: image-output/
           if-no-files-found: error
+
+
+  pq-research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install native research build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap libseccomp2 build-essential libssl-dev
+          mkdir -p qualification-output
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD > qualification-output/commit.txt
+      - name: Cross-check the two pinned public submissions in an isolated build
+        run: make pq-reserve PYTHON=/usr/bin/python3 PQ_OUTPUT=qualification-output/pq-round3.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: sovereign-reserve-laboratory
+          path: qualification-output/

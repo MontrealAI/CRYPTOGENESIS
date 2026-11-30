@@ -22,7 +22,10 @@ def parser():
     for command in ("init", "demo", "status", "network", "node", "transfer", "retire", "rotate", "submit", "resume", "dashboard"):
         item = commands.add_parser(command)
         item.add_argument("--directory", type=Path, required=True)
-        if command == "network":
+        if command == "init":
+            item.add_argument("--pq-only", action="store_true",
+                              help="require ML-DSA and SLH-DSA from genesis on a valueless testnet")
+        elif command == "network":
             item.add_argument("--base-port", type=int, default=8761)
         elif command == "node":
             item.add_argument("--validator", required=True)
@@ -175,7 +178,11 @@ def main(argv=None):
                                       expected_tip=args.expected_tip, checkpoint=checkpoint)}
         elif args.command == "init":
             from .network import initialize
-            result = {"chain_id": initialize(args.directory), "directory": str(args.directory), "status": "initialized"}
+            result = {"chain_id": initialize(args.directory, pq_only=args.pq_only),
+                      "directory": str(args.directory), "status": "initialized"}
+            if args.pq_only:
+                from .ledger import PQ_ONLY_LAUNCH_PROFILE
+                result["launch_profile"] = PQ_ONLY_LAUNCH_PROFILE
         elif args.command == "demo":
             from .demo import run_demo
             result = run_demo(args.directory)
@@ -221,6 +228,9 @@ def main(argv=None):
                           "retired_families": ledger.state["retired_families"],
                           "accounts": {name: {"balance": account["balance"], "nonce": account["nonce"],
                               "policy_version": account["policy"]["version"]} for name, account in ledger.state["accounts"].items()}}
+                if "launch_profile" in ledger.genesis:
+                    result["launch_profile"] = ledger.genesis["launch_profile"]
+                    result["active_algorithms"] = list(ledger.active_algorithms)
         emit(result)
         if isinstance(result, dict) and (result.get("ok") is False or result.get("all_passed") is False or result.get("status") == "failed"):
             return 1

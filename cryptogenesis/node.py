@@ -181,6 +181,17 @@ class Store:
                 raise NodeError("block not available")
             return loads(row[0])
 
+    def pending_vote(self, context):
+        """Return the next durable signed lock without changing signer state."""
+        with self.mutex:
+            height = self.ledger.height + 1
+            expected = {"chain_id": self.ledger.chain_id, "height": height, "parent_hash": self.ledger.tip}
+            if (type(context) is not dict or type(context.get("height")) is not int
+                    or context != expected or self.validator is None):
+                raise NodeError("vote inspection requires this validator's exact current parent")
+            saved = self.db.execute("SELECT id, data FROM votes WHERE height=?", (height,)).fetchone()
+            return {"record": self._read_vote_lock(self.ledger, height, *saved) if saved else None}
+
     def vote(self, body):
         with self.mutex:
             if self.validator is None or (self.keys is None and self.wallet_resolver is None):
@@ -368,6 +379,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.store.vote(data)
             elif self.path == "/commit":
                 result = self.server.store.commit(data)
+            elif self.path == "/pending-vote":
+                result = self.server.store.pending_vote(data)
             else:
                 self._respond(404, {"error": "unknown route"})
                 return

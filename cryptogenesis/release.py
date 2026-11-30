@@ -74,12 +74,12 @@ def main():
     head = git("rev-parse", "HEAD").decode("ascii").strip()
     output = Path("dist")
     output.mkdir(exist_ok=True)
-    archive = output / f"CRYPTOGENESIS-GENESIS-{head[:12]}.tar.gz"
-    content = git("archive", "--format=tar", "--prefix=CRYPTOGENESIS-GENESIS/", head)
+    archive = output / f"CRYPTOGENESIS-SOVEREIGN-{head[:12]}.tar.gz"
+    content = git("archive", "--format=tar", "--prefix=CRYPTOGENESIS-SOVEREIGN/", head)
     with archive.open("wb") as stream:
         with gzip.GzipFile(filename="", fileobj=stream, mode="wb", compresslevel=9, mtime=0) as artifact:
             artifact.write(content)
-    stem = f"CRYPTOGENESIS-GENESIS-{head[:12]}"
+    stem = f"CRYPTOGENESIS-SOVEREIGN-{head[:12]}"
     inventory = runtime_inventory(head)
     lock_path = output / f"{stem}.runtime-lock.json"
     bom_path = output / f"{stem}.bom.json"

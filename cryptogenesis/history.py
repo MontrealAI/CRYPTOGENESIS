@@ -154,11 +154,15 @@ def authenticate(policy, expected_digest, bundle, *, at_unix, minimum_height=0,
                        minimum_height=minimum_height)
     anchor = retained_anchor(statement)
     _check_previous(anchor, previous)
-    approvals = bundle["approvals"]
+    verify_approvals(policy, bundle["approvals"], checkpoint_message(statement), backend)
+    return anchor, witness_keys
+
+
+def verify_approvals(policy, approvals, message, backend):
+    """Check both identity and family thresholds under an already validated policy."""
     witnesses = policy["witnesses"]
     if type(approvals) is not dict or not policy["witness_threshold"] <= len(approvals) <= len(witnesses):
         raise HistoryError("checkpoint did not reach the independent witness quorum")
-    message = checkpoint_message(statement)
     for name, signatures in approvals.items():
         if name not in witnesses or type(signatures) is not dict:
             raise HistoryError("unknown witness or invalid signature bundle")
@@ -170,7 +174,6 @@ def authenticate(policy, expected_digest, bundle, *, at_unix, minimum_height=0,
                 algorithm, configuration["keys"][algorithm], signature, message
             ):
                 raise HistoryError("checkpoint witness signature verification failed")
-    return anchor, witness_keys
 
 
 def _check_no_role_overlap(state, witness_keys):

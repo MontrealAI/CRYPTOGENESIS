@@ -2,6 +2,7 @@
 
 from contextlib import ExitStack
 import getpass
+import json
 from pathlib import Path
 import shutil
 import socket
@@ -17,7 +18,7 @@ from cryptogenesis.ledger import make_policy
 from cryptogenesis.network import Coordinator, request
 from cryptogenesis.node import NodeError
 from cryptogenesis.operations import transfer
-from cryptogenesis.wallet import load_wallet, new_keys, save_wallet, write_json
+from cryptogenesis.wallet import load_wallet, new_keys, read_json, save_wallet, write_json
 
 
 def _free_ports(count):
@@ -81,8 +82,10 @@ class SSHDeploymentTest(unittest.TestCase):
     def _network(self, count, root, stack):
         user = getpass.getuser()
         identity = root / "coordinator-key"
-        identity_public = _keys(identity)
+        standby_identity = root / "standby-key"
+        identities = (_keys(identity), _keys(standby_identity))
         coordinator = root / "coordinator"
+        standby = root / "standby"
         role_ports = _free_ports(count * 2)
         roles = [f"validator-{index + 1}" for index in range(count)]
         registrations, controls, peers = [], [], {}
@@ -100,6 +103,10 @@ class SSHDeploymentTest(unittest.TestCase):
         document = {"schema": multihost.PEERS_SCHEMA, "chain_id": ceremony["chain_id"], "peers": peers}
         write_json(manifest, document)
         multihost.configure(coordinator, manifest, controls)
+        standby.mkdir(mode=0o700)
+        for name in ("genesis.json", "ceremony.json"):
+            write_json(standby / name, read_json(coordinator / name))
+        multihost.configure(standby, manifest, controls)
         daemons, validators = {}, {}
         for role in roles:
             directory = root / role
@@ -108,7 +115,8 @@ class SSHDeploymentTest(unittest.TestCase):
             config = directory / "sshd_config"
             authorized = directory / "authorized_keys"
             authorized.write_text(
-                f'restrict,port-forwarding,permitopen="127.0.0.1:{peer["rpc_port"]}" {identity_public}\n',
+                "".join(f'restrict,port-forwarding,permitopen="127.0.0.1:{peer["rpc_port"]}" {key}\n'
+                        for key in identities),
                 encoding="ascii",
             )
             config.write_text(
@@ -133,7 +141,7 @@ class SSHDeploymentTest(unittest.TestCase):
             _wait(lambda: request(f"http://127.0.0.1:{peer['rpc_port']}", "/state")["validator"] == role,
                   validator)
             validators[role] = validator
-        return coordinator, identity, roles, document, daemons, validators
+        return coordinator, identity, standby, standby_identity, roles, document, daemons, validators
 
     def _start_sshd(self, config, port, stack):
         daemon = subprocess.Popen((self.sshd, "-D", "-e", "-f", str(config)),
@@ -145,11 +153,13 @@ class SSHDeploymentTest(unittest.TestCase):
     def _qualify(self, count):
         with ExitStack() as stack:
             root = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="cg-ssh-demo-")))
-            coordinator, identity, roles, document, daemons, validators = self._network(count, root, stack)
+            (coordinator, identity, standby, standby_identity,
+             roles, document, daemons, validators) = self._network(count, root, stack)
             controller = Coordinator(coordinator)
             allowed_down = count - controller.quorum
             self.assertEqual(controller.quorum, 3 if count == 4 else 5)
-            with multihost.TunnelNetwork(coordinator, identity):
+            with (multihost.TunnelNetwork(coordinator, identity),
+                  multihost.TunnelNetwork(standby, standby_identity)):
                 result = transfer(coordinator, "alice", "bob", 9)
                 self.assertTrue(result["delivery_complete"])
                 self.assertEqual(len(result["certificate_validators"]), count)
@@ -163,18 +173,38 @@ class SSHDeploymentTest(unittest.TestCase):
                 with self.assertRaisesRegex(NodeError, f"fewer than {required} valid validator votes"):
                     transfer(coordinator, "alice", "bob", 8)
                 self.assertEqual(controller.snapshot()[0].height, 2)
+                waiting = self._continue(standby)
+                self.assertEqual(waiting.returncode, 2, waiting.stderr)
+                self.assertEqual(json.loads(waiting.stdout)["status"], "waiting_for_quorum")
 
             with self.assertRaisesRegex(NodeError, "no reachable node"):
                 # The fixture still has direct TCP listeners. Without a
                 # verified session the coordinator must not fall back to them.
                 controller.snapshot()
 
-            for role in roles[:allowed_down + 1]:
-                self._start_sshd(root / role / "sshd_config", document["peers"][role]["ssh_port"], stack)
+            last_stopped = roles[allowed_down]
+            self._start_sshd(root / last_stopped / "sshd_config", document["peers"][last_stopped]["ssh_port"], stack)
             proposal, = (coordinator / "pending").glob("3-*.json")
+            retained = read_json(proposal)
+            self.assertFalse((standby / "pending").exists())
+            self.assertFalse((standby / "wallets").exists())
+            with multihost.TunnelNetwork(standby, standby_identity, allow_quorum_start=True) as secondary:
+                self.assertEqual(len(secondary.verified_roles), controller.quorum)
+                step = self._continue(standby)
+                self.assertEqual(step.returncode, 0, step.stderr)
+                result = json.loads(step.stdout)
+                self.assertEqual(result["status"], "continued")
+                self.assertEqual(result["height"], 3)
+                self.assertEqual(len(result["committed_nodes"]), controller.quorum)
+                self.assertEqual(Coordinator(standby).snapshot()[1][-1]["body"], retained)
+                for role in roles[:allowed_down]:
+                    self._start_sshd(root / role / "sshd_config", document["peers"][role]["ssh_port"], stack)
+                step = self._continue(standby)
+                self.assertEqual(step.returncode, 0, step.stderr)
+                synced = json.loads(step.stdout)
+                self.assertEqual(synced["status"], "idle")
+                self.assertEqual(len(synced["synchronized_peers"]), count)
             with multihost.TunnelNetwork(coordinator, identity):
-                result = controller.resume(proposal)
-                self.assertTrue(result["delivery_complete"])
                 ledger, _ = controller.snapshot()
                 self.assertEqual(ledger.height, 3)
                 self.assertEqual(ledger.state["accounts"]["bob"]["balance"], 28)
@@ -194,6 +224,10 @@ class SSHDeploymentTest(unittest.TestCase):
                     with multihost.TunnelNetwork(coordinator, identity):
                         self.fail("a different host identity was accepted")
                 self.assertFalse((coordinator / "ssh-session.json").exists())
+
+    def _continue(self, directory):
+        return subprocess.run((sys.executable, "-m", "cryptogenesis.continuation", "--directory", str(directory)),
+                              capture_output=True, text=True, timeout=90)
 
     def _retire_and_rotate(self, root, coordinator, ledger, roles, validators, document, stack):
         surviving_algorithms = ("ml-dsa-65", "slh-dsa-sha2-128f")

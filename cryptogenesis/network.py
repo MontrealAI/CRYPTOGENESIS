@@ -11,8 +11,8 @@ from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler, Request
 
 from .codec import canonical, loads
-from .crypto import OpenSSLCrypto
-from .ledger import Ledger, block_id, make_genesis, make_policy
+from .crypto import DEFAULT_ALGORITHMS, OpenSSLCrypto
+from .ledger import Ledger, PQ_ONLY_ALGORITHMS, block_id, make_genesis, make_policy
 from .node import NodeError, serve_node
 from .wallet import new_keys, read_json, save_wallet, write_json
 
@@ -20,7 +20,7 @@ VALIDATORS = tuple(f"validator-{index}" for index in range(1, 5))
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 
 
-def initialize(directory: Path):
+def initialize(directory: Path, *, pq_only: bool = False):
     root = Path(directory)
     if root.exists() and any(root.iterdir()):
         raise NodeError("choose a new or empty research directory; existing data is never reset")
@@ -29,12 +29,13 @@ def initialize(directory: Path):
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     root.chmod(0o700)
     crypto = OpenSSLCrypto()
-    wallets = {identity: new_keys(crypto) for identity in ("alice", "bob", *VALIDATORS)}
+    algorithms = PQ_ONLY_ALGORITHMS if pq_only else DEFAULT_ALGORITHMS
+    wallets = {identity: new_keys(crypto, algorithms) for identity in ("alice", "bob", *VALIDATORS)}
     genesis = make_genesis(
         {"alice": {"balance": 1000, "policy": make_policy(wallets["alice"].values())},
          "bob": {"balance": 0, "policy": make_policy(wallets["bob"].values())}},
         {identity: make_policy(wallets[identity].values()) for identity in VALIDATORS},
-        survivor_only_retirement=True)
+        survivor_only_retirement=True, pq_only=pq_only)
     for identity, keys in wallets.items():
         save_wallet(root / "wallets" / f"{identity}.wallet.json", keys)
     write_json(root / "genesis.json", genesis)
@@ -137,6 +138,7 @@ class Coordinator:
         self.genesis = read_json(self.root / "genesis.json")
         self.crypto = OpenSSLCrypto()
         genesis = Ledger(self.genesis, crypto=self.crypto)
+        self.chain_id = genesis.chain_id
         self.validators = tuple(genesis.state["validators"])
         self.quorum = genesis.quorum
         self.control = read_json(self.root / "control.json")
@@ -187,12 +189,21 @@ class Coordinator:
         return (status["height"] == ledger.height and status["chain_id"] == ledger.chain_id
                 and status["tip"] == ledger.tip and status["state"] == ledger.state)
 
-    def snapshot(self):
+    def snapshot(self, *, checkpoint=None):
+        if checkpoint is not None:
+            if (type(checkpoint) is not dict or set(checkpoint) != {"schema", "chain_id", "height", "block_id"}
+                    or type(checkpoint["schema"]) is not int or checkpoint["schema"] != 1
+                    or type(checkpoint["height"]) is not int or not 1 <= checkpoint["height"] <= 10000
+                    or type(checkpoint["block_id"]) is not str):
+                raise NodeError("invalid checkpoint for coordinator snapshot")
+            if checkpoint["chain_id"] != self.chain_id:
+                raise NodeError("retained checkpoint belongs to another genesis")
         candidates = []
         for validator, url in self.endpoints().items():
             try:
                 status = self._status(validator, url)
-                candidates.append((status["height"], validator, url, status))
+                if checkpoint is None or status["height"] >= checkpoint["height"]:
+                    candidates.append((status["height"], validator, url, status))
             except (ValueError, KeyError, TypeError):
                 continue
         for height, validator, url, status in sorted(candidates, reverse=True):
@@ -207,12 +218,17 @@ class Coordinator:
                     if size > MAX_ARCHIVE_BYTES:
                         raise NodeError("research archive exceeds 64 MiB; use a production storage adapter")
                     ledger.commit(block)
+                    if (checkpoint is not None and index == checkpoint["height"]
+                            and ledger.tip != checkpoint["block_id"]):
+                        raise NodeError("peer history does not extend the retained checkpoint")
                     blocks.append(block)
                 if not self._matches(status, ledger):
                     continue
                 return ledger, blocks
             except (ValueError, KeyError, TypeError):
                 continue
+        if checkpoint is not None:
+            raise NodeError("no reachable node supplied history consistent with the retained checkpoint")
         raise NodeError("no reachable node supplied a valid chain from the pinned genesis")
 
     def synchronize(self, ledger=None, blocks=None):

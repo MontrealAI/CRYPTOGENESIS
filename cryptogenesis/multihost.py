@@ -25,8 +25,8 @@ import tempfile
 import time
 
 from .codec import MAX_BYTES, MAX_INT, canonical, loads
-from .crypto import OpenSSLCrypto
-from .ledger import Ledger, make_genesis, make_policy
+from .crypto import DEFAULT_ALGORITHMS, OpenSSLCrypto
+from .ledger import Ledger, PQ_ONLY_ALGORITHMS, make_genesis, make_policy
 from .node import NodeError, serve_node
 from .wallet import load_wallet, new_keys, read_json, save_wallet, sign_message, write_json
 
@@ -40,7 +40,7 @@ SESSION_SCHEMA = "cryptogenesis.ssh-session.v1"
 SSH_TIMEOUT_SECONDS = 12
 MAX_WIRE_RESPONSE = MAX_BYTES + 64 * 1024
 REGISTRATION_DOMAIN = b"CRYPTOGENESIS/validator-registration/v1\x00"
-SSH_ROUTE = re.compile(r"/(?:state|blocks/(?:[1-9][0-9]{0,3}|10000)|vote|commit)\Z")
+SSH_ROUTE = re.compile(r"/(?:state|blocks/(?:[1-9][0-9]{0,3}|10000)|vote|commit|pending-vote)\Z")
 
 
 def _private_directory(path: Path, *, create: bool = False):
@@ -97,13 +97,13 @@ def _registration(path, backend=None):
     return data
 
 
-def prepare_validator(directory: Path, role: str, port: int):
+def prepare_validator(directory: Path, role: str, port: int, *, pq_only: bool = False):
     """Generate one validator's keys and token in its own protected directory."""
     _validate_role(role)
     _validate_port(port)
     _private_directory(directory, create=True)
     crypto = OpenSSLCrypto()
-    keys = new_keys(crypto)
+    keys = new_keys(crypto, PQ_ONLY_ALGORITHMS if pq_only else DEFAULT_ALGORITHMS)
     save_wallet(directory / "wallets" / f"{role}.wallet.json", keys)
     write_json(directory / "control.json", {"schema": 1, "tokens": {role: secrets.token_urlsafe(32)}})
     registration = {
@@ -120,7 +120,7 @@ def prepare_validator(directory: Path, role: str, port: int):
 
 def assemble(directory: Path, registrations: list[Path], *,
              name: str = "CRYPTOGENESIS valueless multi-host testnet", alice_balance: int = 1000,
-             bob_balance: int = 0, research_reserve: bool = False):
+             bob_balance: int = 0, research_reserve: bool = False, pq_only: bool = False):
     """Commit independently generated public validator policies to one genesis."""
     if type(name) is not str or not 1 <= len(name) <= 128:
         raise NodeError("provide a network name between 1 and 128 characters")
@@ -137,13 +137,14 @@ def assemble(directory: Path, registrations: list[Path], *,
     ports = {registration["port"] for registration in enrolled}
     if len(ports) != len(enrolled):
         raise NodeError("assign a distinct node RPC port to each validator")
-    wallets = {actor: new_keys(crypto) for actor in balances}
+    algorithms = PQ_ONLY_ALGORITHMS if pq_only else DEFAULT_ALGORITHMS
+    wallets = {actor: new_keys(crypto, algorithms) for actor in balances}
     genesis = make_genesis(
         {actor: {"balance": balances[actor], "policy": make_policy(keys.values())}
          for actor, keys in wallets.items()},
         policies,
         name,
-        survivor_only_retirement=True, research_reserve=research_reserve,
+        survivor_only_retirement=True, research_reserve=research_reserve, pq_only=pq_only,
     )
     ledger = Ledger(genesis, crypto=crypto)
     _private_directory(directory, create=True)
@@ -459,7 +460,7 @@ def _stop(process):
 class TunnelNetwork:
     """Publish SSH direct-channel configuration after checking every pinned node."""
 
-    def __init__(self, directory: Path, identity: Path):
+    def __init__(self, directory: Path, identity: Path, *, allow_quorum_start: bool = False):
         directory = directory.absolute()
         identity = identity.absolute()
         _private_directory(directory)
@@ -468,10 +469,13 @@ class TunnelNetwork:
         self.identity = identity
         self.ceremony = _ceremony(directory)
         self.peers = _peers(read_json(directory / "ssh-peers.json"), self.ceremony)
+        self.required_peers = (2 * len(self.peers)) // 3 + 1 if allow_quorum_start else len(self.peers)
         self.stack = ExitStack()
+        self.verified_roles = []
 
     def __enter__(self):
         session = self.directory / "ssh-session.json"
+        self.verified_roles = []
         try:
             lock_path = self.directory / ".ssh-session.lock"
             descriptor = os.open(lock_path, os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)
@@ -491,14 +495,19 @@ class TunnelNetwork:
                     stream.write(f"{_alias(role)} {peer['host_key']}\n")
             endpoints = {}
             for role, peer in self.peers.items():
+                endpoints[_endpoint(peer["rpc_port"])] = {"role": role, "peer": peer}
                 try:
                     state = _transport_request(peer, role, self.identity, known_hosts, "/state")
                 except NodeError as exc:
-                    raise NodeError(f"SSH validation failed for {role}: {exc}") from None
+                    if self.required_peers == len(self.peers):
+                        raise NodeError(f"SSH validation failed for {role}: {exc}") from None
+                    continue
                 if (type(state) is not dict or state.get("validator") != role
                         or state.get("chain_id") != self.ceremony["chain_id"]):
                     raise NodeError("forwarded node does not match the pinned role and genesis")
-                endpoints[_endpoint(peer["rpc_port"])] = {"role": role, "peer": peer}
+                self.verified_roles.append(role)
+            if len(self.verified_roles) < self.required_peers:
+                raise NodeError(f"fewer than {self.required_peers} pinned validators passed SSH preflight")
             write_json(session, {"schema": SESSION_SCHEMA, "identity": os.fspath(self.identity),
                                  "known_hosts": os.fspath(known_hosts), "peers": endpoints})
             return self
@@ -530,13 +539,18 @@ def main(argv=None):
     prepare = commands.add_parser("prepare-validator", help="generate one private validator role and public registration")
     prepare.add_argument("--validator", required=True)
     prepare.add_argument("--port", type=int, required=True)
+    prepare.add_argument("--pq-only", action="store_true",
+                         help="generate exactly the ML-DSA and SLH-DSA genesis keys")
     collect = commands.add_parser("assemble", help="assemble a valueless genesis from public registrations")
     collect.add_argument("--registration", action="append", type=Path, required=True)
     collect.add_argument("--name", default="CRYPTOGENESIS valueless multi-host testnet")
     collect.add_argument("--alice-balance", type=int, default=1000)
     collect.add_argument("--bob-balance", type=int, default=0)
-    collect.add_argument("--research-reserve", action="store_true",
-                         help="enable the isolated classical reserve experiment on a new valueless genesis")
+    profiles = collect.add_mutually_exclusive_group()
+    profiles.add_argument("--research-reserve", action="store_true",
+                          help="enable the isolated classical reserve experiment on a new valueless genesis")
+    profiles.add_argument("--pq-only", action="store_true",
+                          help="use the valueless genesis requiring exactly ML-DSA and SLH-DSA")
     enroll = commands.add_parser("install", help="verify public genesis against the independently obtained chain ID")
     enroll.add_argument("--genesis", type=Path, required=True)
     enroll.add_argument("--expected-chain-id", required=True)
@@ -546,6 +560,8 @@ def main(argv=None):
     serve = commands.add_parser("serve", help="serve the installed validator on loopback")
     tunnel = commands.add_parser("tunnel", help="establish authenticated private forwards for normal coordinator commands")
     tunnel.add_argument("--identity", type=Path, required=True)
+    tunnel.add_argument("--allow-quorum-start", action="store_true",
+                        help="allow a standby to start with a verified quorum of the configured peers")
     archive = commands.add_parser("snapshot", help="export a verified public archive")
     archive.add_argument("--output", type=Path, required=True)
     for command in (prepare, collect, enroll, config, serve, tunnel, archive):
@@ -554,11 +570,11 @@ def main(argv=None):
     directory = arguments.directory
     try:
         if arguments.command == "prepare-validator":
-            result = prepare_validator(directory, arguments.validator, arguments.port)
+            result = prepare_validator(directory, arguments.validator, arguments.port, pq_only=arguments.pq_only)
         elif arguments.command == "assemble":
             result = assemble(directory, arguments.registration, name=arguments.name,
                               alice_balance=arguments.alice_balance, bob_balance=arguments.bob_balance,
-                              research_reserve=arguments.research_reserve)
+                              research_reserve=arguments.research_reserve, pq_only=arguments.pq_only)
         elif arguments.command == "install":
             result = install(directory, arguments.genesis, arguments.expected_chain_id)
         elif arguments.command == "configure":
@@ -572,9 +588,11 @@ def main(argv=None):
             return 0
         else:
             signal.signal(signal.SIGTERM, _interrupt)
-            with TunnelNetwork(directory, arguments.identity) as network:
+            with TunnelNetwork(directory, arguments.identity,
+                               allow_quorum_start=arguments.allow_quorum_start) as network:
                 print(json.dumps({"status": "connected", "chain_id": network.ceremony["chain_id"],
-                                  "validators": sorted(network.peers)}), flush=True)
+                                  "validators": sorted(network.peers),
+                                  "preflight_verified": sorted(network.verified_roles)}), flush=True)
                 while True:
                     signal.pause()
         print(json.dumps(result, sort_keys=True, indent=2))

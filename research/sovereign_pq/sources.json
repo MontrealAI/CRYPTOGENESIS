@@ -1,0 +1,28 @@
+{
+  "schema": "cryptogenesis.sovereign-pq-sources.v1",
+  "nist_index": "https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures",
+  "candidates": [
+    {
+      "id": "faest",
+      "parameter_set": "FAEST-128f v3.0",
+      "archive": "faest.zip",
+      "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip",
+      "sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "reference": "nist_submission_round3/Reference_Implementation/faest_128f",
+      "optimized": "nist_submission_round3/Additional_Implementations/avx2/faest_128f",
+      "kat": "nist_submission_round3/KAT/faest_128f/PQCsignKAT_faest_128f.rsp",
+      "kat_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e"
+    },
+    {
+      "id": "sdith",
+      "parameter_set": "SDitH-CAT1-SHORT round 3",
+      "archive": "sdith.zip",
+      "url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sdith3_submission_package.zip",
+      "sha256": "3eedaba7c968096634754e9013ce5c50cbeacda33a43355f8a20985b06d34dc5",
+      "reference": "submission_package/Reference_Implementation/cat1_short",
+      "optimized": "submission_package/Optimized_Implementation/cat1_short",
+      "kat": "submission_package/KAT/sdith_cat1_short/PQCsignKAT_147.rsp",
+      "kat_sha256": "8bd4178ef1bef87d08287ee3b4e0a91b283751f85c321c7899434092e5b7cf5c"
+    }
+  ]
+}

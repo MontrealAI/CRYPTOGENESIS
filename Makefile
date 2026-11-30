@@ -49,7 +49,7 @@ adversarial:
 	$(PYTHON) -m unittest tests.test_ledger tests.test_node_security tests.test_survivor_retirement \
 		tests.test_reserve_protocol tests.test_detached_governance -v
 
-research:
+research: sovereign-research
 	$(PYTHON) -m cryptogenesis.archive_research "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" --checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --output runs/research
 	$(PYTHON) -m cryptogenesis.frontier_research --archive "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" 		--checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --state "$(FRONTIER_STATE)" 		$(if $(FRONTIER_SOURCE),--frontier-source "$(FRONTIER_SOURCE)")
 
@@ -66,3 +66,51 @@ SSH_IDENTITY ?=
 testnet-multihost:
 	@test -n "$(SSH_IDENTITY)" || { printf '%s\n' 'Set SSH_IDENTITY to the private OpenSSH coordinator key path.' >&2; exit 2; }
 	$(PYTHON) -m cryptogenesis.multihost tunnel --directory "$(MULTIHOST_DIR)" --identity "$(SSH_IDENTITY)"
+
+QUANTUM_DIR ?= runs/quantum-catastrophe
+PQ_ARCHIVES ?= runs/pq-submissions
+PQ_OUTPUT ?= runs/pq-qualification.json
+CUSTODY_DIR ?= runs/custody-qualification
+SOVEREIGN_TRUST ?= runs/sovereign-trust
+PUBLIC_SITE ?= runs/public-explorer
+IMAGE_OUTPUT ?= dist/sovereign-validator.oci.tar.gz
+
+.PHONY: quantum-catastrophe pq-reserve consensus-qualification custody-qualification witness-renewal public-explorer validator-image
+
+quantum-catastrophe:
+	$(PYTHON) -m cryptogenesis.sovereign_portfolio --output "$(QUANTUM_DIR)-portfolio.json"
+	$(PYTHON) -m cryptogenesis.quantum_catastrophe --directory "$(QUANTUM_DIR)"
+	$(PYTHON) -m cryptogenesis.quantum_catastrophe --directory "$(QUANTUM_DIR)" --verify-only
+	$(PYTHON) -m cryptogenesis.portfolio_dependencies --archive "$(QUANTUM_DIR)/hash-based/ledger.jsonl" --height 1 --height 9 --height 11 --output "$(QUANTUM_DIR)-dependencies.json"
+
+pq-reserve:
+	$(PYTHON) -m qualification.fetch_pq "$(PQ_ARCHIVES)"
+	$(PYTHON) -m cryptogenesis.sovereign_pq --archives "$(PQ_ARCHIVES)" --output "$(PQ_OUTPUT)"
+
+consensus-qualification:
+	$(PYTHON) -m qualification.consensus_gate
+
+custody-qualification:
+	$(PYTHON) -m cryptogenesis.custody_drill --output "$(CUSTODY_DIR)/report.json" --archive "$(CUSTODY_DIR)/ledger.jsonl"
+	$(PYTHON) -m cryptogenesis.oci_approval exercise --output "$(CUSTODY_DIR)/oci.json"
+
+witness-renewal:
+	$(PYTHON) -m cryptogenesis.history_renewal demo "$(HISTORY_ARCHIVE)" --output "$(SOVEREIGN_TRUST)"
+
+public-explorer:
+	$(PYTHON) -m cryptogenesis.public_explorer "$(HISTORY_ARCHIVE)" --trust-state "$(SOVEREIGN_TRUST)/protected" --output "$(PUBLIC_SITE)"
+
+validator-image:
+	sh deploy/build-validator-image.sh "$(IMAGE_OUTPUT)"
+
+SOVEREIGN_RESEARCH ?= runs/sovereign-research
+FRONTIER_CHECKOUT ?= runs/frontier-upstream
+
+.PHONY: sovereign-research
+sovereign-research:
+	$(PYTHON) -m qualification.frontier_checkout "$(if $(FRONTIER_SOURCE),$(FRONTIER_SOURCE),$(FRONTIER_CHECKOUT))"
+	$(PYTHON) -m cryptogenesis.sovereign_research --archive "$(RUN_DIR)/elliptic-curve/public/ledger.jsonl" --checkpoint "$(RUN_DIR)/elliptic-curve/public/checkpoint.json" --state "$(SOVEREIGN_RESEARCH)" --frontier-source "$(if $(FRONTIER_SOURCE),$(FRONTIER_SOURCE),$(FRONTIER_CHECKOUT))"
+
+.PHONY: pq-only
+pq-only:
+	$(PYTHON) -m qualification.pq_only_gate --directory "$(if $(PQ_NETWORK_DIR),$(PQ_NETWORK_DIR),runs/pq-only)"
