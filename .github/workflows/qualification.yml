@@ -15,6 +15,50 @@ jobs:
     with:
       source-sha: ${{ github.event.pull_request.head.sha || github.sha }}
 
+  tests:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 30
+    steps:
+      - name: Install system cryptography and Git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openssl libsodium23 libsofthsm2 git make gcc libc6-dev openssh-client openssh-server
+          install -d -m 0755 /run/sshd
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Record exact qualification commit
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p qualification-output
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git rev-parse HEAD > qualification-output/commit.txt
+      - name: Obtain and validate the pinned FRONTIER research sources
+        run: python -m qualification.frontier_checkout runs/frontier-upstream
+      - name: Run adversarial and recovery tests
+        env:
+          FRONTIER_TEST_SOURCE: runs/frontier-upstream
+        run: |
+          if python -m unittest discover -v > qualification-output/unit-tests.log 2>&1; then
+            cat qualification-output/unit-tests.log
+          else
+            cat qualification-output/unit-tests.log
+            exit 1
+          fi
+      - name: Require direct transport tests for four and seven validators
+        run: make consensus-qualification > qualification-output/continuation.log 2>&1 || { cat qualification-output/continuation.log; exit 1; }
+      - name: Preserve exact-source test and strict transport results
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cryptogenesis-test-evidence
+          path: qualification-output/
+          if-no-files-found: error
+
   qualify:
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
@@ -44,16 +88,6 @@ jobs:
           cat qualification-output/doctor.json
       - name: Obtain and validate the pinned FRONTIER research sources
         run: python -m qualification.frontier_checkout runs/frontier-upstream
-      - name: Run adversarial and recovery tests
-        env:
-          FRONTIER_TEST_SOURCE: runs/frontier-upstream
-        run: |
-          if python -m unittest discover -v > qualification-output/unit-tests.log 2>&1; then
-            cat qualification-output/unit-tests.log
-          else
-            cat qualification-output/unit-tests.log
-            exit 1
-          fi
       - name: Replay the five original signed GENESIS and REGENESIS archives
         run: python -m cryptogenesis.historical_compat --output qualification-output/historical-replay.json
       - name: Obtain the original REGENESIS implementation for mixed-version operation
@@ -88,8 +122,6 @@ jobs:
       - name: Run archive research and qualify connected evidence reuse
         run: |
           make research RUN_DIR=runs/ci FRONTIER_SOURCE=runs/frontier-upstream FRONTIER_STATE=runs/ci-frontier > qualification-output/research.log
-      - name: Require direct transport tests for four and seven validators
-        run: make consensus-qualification > qualification-output/continuation.log 2>&1 || { cat qualification-output/continuation.log; exit 1; }
       - name: Certify both fixed-size validator handovers
         run: python -m cryptogenesis.membership_qualification --directory runs/ci-membership > qualification-output/membership.log
       - name: Qualify the correlated classical failure and two operational halt branches
