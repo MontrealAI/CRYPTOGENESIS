@@ -1,0 +1,400 @@
+{
+  "cases": [
+    {
+      "facts": {
+        "checkpoint-age": true,
+        "handover-proof": true,
+        "new-witness-quorum": true,
+        "old-witness-quorum": false,
+        "presented-tip": true,
+        "quorum-revoked": false
+      },
+      "task": {
+        "budget": 12,
+        "checks": [
+          {
+            "id": "presented-tip",
+            "units": 3
+          },
+          {
+            "id": "old-witness-quorum",
+            "units": 5
+          },
+          {
+            "id": "new-witness-quorum",
+            "units": 6
+          },
+          {
+            "id": "checkpoint-age",
+            "units": 1
+          },
+          {
+            "id": "quorum-revoked",
+            "units": 2
+          },
+          {
+            "id": "handover-proof",
+            "units": 3
+          }
+        ],
+        "id": "fresh-w14-checkpoint-renewal",
+        "requirements": [
+          {
+            "id": "signing-route",
+            "routes": [
+              [
+                "old-witness-quorum"
+              ],
+              [
+                "new-witness-quorum",
+                "handover-proof"
+              ]
+            ]
+          },
+          {
+            "id": "selection",
+            "routes": [
+              [
+                "presented-tip",
+                "checkpoint-age",
+                "!quorum-revoked"
+              ]
+            ]
+          }
+        ],
+        "schema": "cryptogenesis.continuity-question.v1"
+      }
+    },
+    {
+      "facts": {
+        "direct-owner": false,
+        "new-policy-possession": true,
+        "prepared-recovery": true,
+        "recovery-policy-current": false,
+        "separate-governance": true,
+        "supply-agrees": true
+      },
+      "task": {
+        "budget": 10,
+        "checks": [
+          {
+            "id": "new-policy-possession",
+            "units": 4
+          },
+          {
+            "id": "direct-owner",
+            "units": 5
+          },
+          {
+            "id": "prepared-recovery",
+            "units": 4
+          },
+          {
+            "id": "recovery-policy-current",
+            "units": 2
+          },
+          {
+            "id": "separate-governance",
+            "units": 2
+          },
+          {
+            "id": "supply-agrees",
+            "units": 3
+          }
+        ],
+        "id": "fresh-m62-controller-loss",
+        "requirements": [
+          {
+            "id": "owner-route",
+            "routes": [
+              [
+                "direct-owner"
+              ],
+              [
+                "prepared-recovery",
+                "recovery-policy-current"
+              ]
+            ]
+          },
+          {
+            "id": "protected-activation",
+            "routes": [
+              [
+                "new-policy-possession",
+                "separate-governance",
+                "supply-agrees"
+              ]
+            ]
+          }
+        ],
+        "schema": "cryptogenesis.continuity-question.v1"
+      }
+    },
+    {
+      "facts": {
+        "compatible-locks": false,
+        "evidence-revoked": false,
+        "live-quorum": true,
+        "prior-round-proof": true,
+        "reliable-transport": true,
+        "same-durable-parent": true
+      },
+      "task": {
+        "budget": 13,
+        "checks": [
+          {
+            "id": "compatible-locks",
+            "units": 4
+          },
+          {
+            "id": "same-durable-parent",
+            "units": 2
+          },
+          {
+            "id": "live-quorum",
+            "units": 5
+          },
+          {
+            "id": "prior-round-proof",
+            "units": 2
+          },
+          {
+            "id": "evidence-revoked",
+            "units": 2
+          },
+          {
+            "id": "reliable-transport",
+            "units": 2
+          }
+        ],
+        "id": "fresh-r27-round-restoration",
+        "requirements": [
+          {
+            "id": "round-selection",
+            "routes": [
+              [
+                "compatible-locks"
+              ],
+              [
+                "prior-round-proof",
+                "!evidence-revoked"
+              ]
+            ]
+          },
+          {
+            "id": "progress",
+            "routes": [
+              [
+                "same-durable-parent",
+                "live-quorum",
+                "reliable-transport"
+              ]
+            ]
+          }
+        ],
+        "schema": "cryptogenesis.continuity-question.v1"
+      }
+    },
+    {
+      "facts": {
+        "admin-path": true,
+        "custody-isolation": true,
+        "provider-isolation": false,
+        "same-hsm-control": false,
+        "sufficient-quorum": true,
+        "witness-standalone": true
+      },
+      "task": {
+        "budget": 11,
+        "checks": [
+          {
+            "id": "admin-path",
+            "units": 7
+          },
+          {
+            "id": "sufficient-quorum",
+            "units": 3
+          },
+          {
+            "id": "provider-isolation",
+            "units": 4
+          },
+          {
+            "id": "custody-isolation",
+            "units": 2
+          },
+          {
+            "id": "same-hsm-control",
+            "units": 4
+          },
+          {
+            "id": "witness-standalone",
+            "units": 2
+          }
+        ],
+        "id": "fresh-h83-host-separation",
+        "requirements": [
+          {
+            "id": "role-isolation",
+            "routes": [
+              [
+                "admin-path",
+                "provider-isolation"
+              ],
+              [
+                "custody-isolation",
+                "!same-hsm-control"
+              ]
+            ]
+          },
+          {
+            "id": "quorum-isolation",
+            "routes": [
+              [
+                "sufficient-quorum",
+                "witness-standalone"
+              ]
+            ]
+          }
+        ],
+        "schema": "cryptogenesis.continuity-question.v1"
+      }
+    },
+    {
+      "facts": {
+        "common-dependency-rejected": true,
+        "first-native-interoperability": true,
+        "first-signer-review": false,
+        "replacement-source-pin": true,
+        "second-native-interoperability": true,
+        "second-signer-review": false,
+        "valueless-genesis": true
+      },
+      "task": {
+        "budget": 12,
+        "checks": [
+          {
+            "id": "first-native-interoperability",
+            "units": 4
+          },
+          {
+            "id": "first-signer-review",
+            "units": 8
+          },
+          {
+            "id": "replacement-source-pin",
+            "units": 1
+          },
+          {
+            "id": "second-native-interoperability",
+            "units": 4
+          },
+          {
+            "id": "second-signer-review",
+            "units": 8
+          },
+          {
+            "id": "common-dependency-rejected",
+            "units": 3
+          },
+          {
+            "id": "valueless-genesis",
+            "units": 1
+          }
+        ],
+        "id": "fresh-c48-vetted-replacement",
+        "requirements": [
+          {
+            "id": "candidate",
+            "routes": [
+              [
+                "first-native-interoperability",
+                "first-signer-review"
+              ],
+              [
+                "second-native-interoperability",
+                "second-signer-review"
+              ]
+            ]
+          },
+          {
+            "id": "scope",
+            "routes": [
+              [
+                "replacement-source-pin",
+                "common-dependency-rejected",
+                "valueless-genesis"
+              ]
+            ]
+          }
+        ],
+        "schema": "cryptogenesis.continuity-question.v1"
+      }
+    },
+    {
+      "facts": {
+        "evaluator-id-current": false,
+        "first-source-valid": true,
+        "publisher-confirms-change": true,
+        "retained-record-current": true,
+        "scope-dependency-changed": true,
+        "second-source-valid": false
+      },
+      "task": {
+        "budget": 10,
+        "checks": [
+          {
+            "id": "scope-dependency-changed",
+            "units": 3
+          },
+          {
+            "id": "publisher-confirms-change",
+            "units": 4
+          },
+          {
+            "id": "first-source-valid",
+            "units": 2
+          },
+          {
+            "id": "second-source-valid",
+            "units": 3
+          },
+          {
+            "id": "retained-record-current",
+            "units": 1
+          },
+          {
+            "id": "evaluator-id-current",
+            "units": 2
+          }
+        ],
+        "id": "fresh-s51-evidence-revision",
+        "requirements": [
+          {
+            "id": "review-blocker",
+            "routes": [
+              [
+                "scope-dependency-changed",
+                "publisher-confirms-change"
+              ],
+              [
+                "first-source-valid",
+                "second-source-valid"
+              ]
+            ]
+          },
+          {
+            "id": "reuse-validation",
+            "routes": [
+              [
+                "retained-record-current",
+                "evaluator-id-current"
+              ]
+            ]
+          }
+        ],
+        "schema": "cryptogenesis.continuity-question.v1"
+      }
+    }
+  ]
+}

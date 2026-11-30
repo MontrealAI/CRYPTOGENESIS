@@ -16,6 +16,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 **TRANSCENDENCE** ajoute un graphe de dépendances fondé sur les archives certifiées, une fonderie de politiques de signature et un essai borné de relève du consensus. L’explorateur attesté présente les limites de propriété et de quorum en français et en anglais. [Résultats et reproduction](docs/TRANSCENDENCE.md#français)
 
+**CONTINUUM** exerce le retrait authentifié d’une famille postquantique avec une réserve dormante, dans une genèse d’essai sans valeur. Il ajoute des essais de rondes distribuées, un contrôle de préparation au déploiement et un service de recherche défensive. [Qualification et reproduction](docs/CONTINUUM.md#français)
+
 ## Exécuter l'expérience
 
 Prérequis : **Python 3.12+**, **OpenSSL 3.5+**, avec les implémentations Ed25519,

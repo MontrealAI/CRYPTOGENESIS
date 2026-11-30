@@ -152,6 +152,21 @@ round-transcript:
 	$(PYTHON) -m qualification.round_transcript --output "$(ROUND_TRANSCRIPT_OUTPUT)"
 	$(PYTHON) -m qualification.round_transcript --verify "$(ROUND_TRANSCRIPT_OUTPUT)"
 
+CONTINUUM_PQ_DIR ?= runs/prepared-pq
+CONTINUUM_RETIRED_FAMILY ?= lattice
+CONTINUUM_VALIDATORS ?= 4
+CONTINUUM_SQISIGN_ARCHIVE ?= $(PQ_ARCHIVES)/sqisign.zip
+CONTINUUM_ROUNDS_DIR ?= runs/distributed-round
+
+.PHONY: pq-regeneration distributed-round
+pq-regeneration:
+	$(PYTHON) -m qualification.pq_regeneration --sqisign-archive "$(CONTINUUM_SQISIGN_ARCHIVE)" \
+		--retire "$(CONTINUUM_RETIRED_FAMILY)" --validators "$(CONTINUUM_VALIDATORS)" \
+		--output "$(CONTINUUM_PQ_DIR)" $(if $(SQISIGN_CMAKE_ROOT),--cmake-root "$(SQISIGN_CMAKE_ROOT)")
+
+distributed-round:
+	$(PYTHON) -m qualification.distributed_round --output "$(CONTINUUM_ROUNDS_DIR)"
+
 .PHONY: validator-binary verify-legacy
 validator-binary:
 	$(PYTHON) -m qualification.build_validator --output "$(if $(NODE_OUTPUT),$(NODE_OUTPUT),dist/sovereign-validator)"

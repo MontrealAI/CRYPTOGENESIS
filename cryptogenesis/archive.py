@@ -12,10 +12,10 @@ from .ledger import Ledger
 from .node import NodeError
 
 
-def write_archive(path: Path, genesis: dict, blocks: list[dict]):
+def write_archive(path: Path, genesis: dict, blocks: list[dict], *, crypto=None, ledger_type=Ledger):
     if type(blocks) is not list or len(blocks) > 10000:
         raise NodeError("invalid archive block list")
-    ledger = Ledger(genesis)
+    ledger = ledger_type(genesis, crypto=crypto)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if path.exists() or path.is_symlink():
@@ -51,7 +51,7 @@ def write_archive(path: Path, genesis: dict, blocks: list[dict]):
 
 
 def verify_archive(path: Path, *, expected_chain_id=None, expected_tip=None, checkpoint=None,
-                   crypto=None, observe_state=None):
+                   crypto=None, observe_state=None, ledger_type=Ledger):
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
         descriptor = os.open(path, flags)
@@ -66,7 +66,7 @@ def verify_archive(path: Path, *, expected_chain_id=None, expected_tip=None, che
         header = loads(first[:-1])
         if type(header) is not dict or set(header) != {"format", "genesis"} or header["format"] != "cryptogenesis.archive.v1":
             raise NodeError("invalid archive header")
-        ledger = Ledger(header["genesis"], crypto=crypto)
+        ledger = ledger_type(header["genesis"], crypto=crypto)
         if checkpoint is not None:
             if (type(checkpoint) is not dict or set(checkpoint) != {"schema", "chain_id", "height", "block_id"}
                     or type(checkpoint["schema"]) is not int or checkpoint["schema"] != 1

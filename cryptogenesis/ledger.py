@@ -9,6 +9,7 @@ from __future__ import annotations
 from copy import deepcopy
 import re
 from collections.abc import Iterable, Mapping
+from types import MappingProxyType
 from typing import Any
 
 from .codec import CodecError, MAX_BYTES, MAX_INT, canonical, digest
@@ -141,6 +142,9 @@ class Ledger:
     No private keys are accepted or stored by this class.
     """
 
+    _LAUNCH_PROFILES = MappingProxyType({PQ_ONLY_LAUNCH_PROFILE: PQ_ONLY_ALGORITHMS})
+    _SIGNATURE_SUITES = SUPPORTED_ALGORITHMS
+
     def __init__(self, genesis: dict, crypto: OpenSSLCrypto | None = None):
         self.crypto = crypto if crypto is not None else OpenSSLCrypto()
         _wire(genesis)
@@ -164,7 +168,8 @@ class Ledger:
         pq_only = "launch_profile" in genesis
         if pq_only:
             fields.add("launch_profile")
-            if (genesis["launch_profile"] != PQ_ONLY_LAUNCH_PROFILE
+            profile = genesis["launch_profile"]
+            if (type(profile) is not str or profile not in self._LAUNCH_PROFILES
                     or genesis.get("retirement_rule") != SURVIVORS_RULE
                     or "research_reserve" in genesis):
                 raise LedgerError("invalid PQ-only valueless genesis profile")
@@ -182,7 +187,7 @@ class Ledger:
         if len(validators) not in (VALIDATORS, 7):
             raise LedgerError("genesis requires four or seven validators")
         retired = ["elliptic-curve"] if pq_only else []
-        admitted = PQ_ONLY_ALGORITHMS if pq_only else DEFAULT_ALGORITHMS
+        admitted = self._LAUNCH_PROFILES[profile] if pq_only else DEFAULT_ALGORITHMS
         state = {"accounts": {}, "validators": {}, "retired_families": retired, "governance_nonce": 0, "epoch": 0}
         if "research_reserve" in genesis:
             state["admitted_reserves"] = []
@@ -253,13 +258,13 @@ class Ledger:
         return (2 * self.validator_count) // 3 + 1
 
     def _admitted_algorithms(self, state: dict) -> tuple[str, ...]:
-        if self._genesis.get("launch_profile") == PQ_ONLY_LAUNCH_PROFILE:
-            return PQ_ONLY_ALGORITHMS
+        if "launch_profile" in self._genesis:
+            return self._LAUNCH_PROFILES[self._genesis["launch_profile"]]
         return (*DEFAULT_ALGORITHMS, *state.get("admitted_reserves", ()))
 
-    @staticmethod
-    def _family(algorithm: str) -> str:
-        return SUPPORTED_ALGORITHMS[algorithm].family
+    @classmethod
+    def _family(cls, algorithm: str) -> str:
+        return cls._SIGNATURE_SUITES[algorithm].family
 
     def _active_algorithms(self, state: dict) -> tuple[str, ...]:
         retired = set(state["retired_families"])
@@ -314,7 +319,7 @@ class Ledger:
             raise LedgerError("proof of possession requires every new key")
         good: set[str] = set()
         for algorithm, signature in signatures.items():
-            maximum_encoded = 4 * ((SUPPORTED_ALGORITHMS[algorithm].signature_bytes + 2) // 3)
+            maximum_encoded = 4 * ((self._SIGNATURE_SUITES[algorithm].signature_bytes + 2) // 3)
             if type(signature) is not str or len(signature) > maximum_encoded:
                 raise LedgerError("invalid signature representation")
             family = self._family(algorithm)

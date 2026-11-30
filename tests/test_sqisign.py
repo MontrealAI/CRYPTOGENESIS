@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from cryptogenesis.sovereign_pq import LabError, extract_pinned_archive
-from qualification import sqisign
+from qualification import sqisign, sqisign_bridge
 
 
 class SQIsignAdapterTests(unittest.TestCase):
@@ -55,3 +55,16 @@ class SQIsignAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(LabError, "redirected"):
                 sqisign._transfer_public_transcript(root, "source", "receiver")
             self.assertFalse((root / "receiver" / "peer.pk").exists())
+
+    def test_detached_bridge_rejects_bad_sizes_before_opening_a_process(self):
+        bridge = sqisign_bridge.SQIsignBridge(None, {})
+        public = bytes(sqisign_bridge.PUBLIC_KEY_BYTES)
+        secret = bytes(sqisign_bridge.SECRET_KEY_BYTES)
+        signature = bytes(sqisign_bridge.SIGNATURE_BYTES)
+        with patch.object(bridge, "_operation") as operation:
+            self.assertFalse(bridge.verify(public[1:], b"test", signature))
+            self.assertFalse(bridge.verify(public, b"test", signature[1:]))
+            self.assertFalse(bridge.verify(public, b"", signature))
+            with self.assertRaisesRegex(ValueError, "bounded"):
+                bridge.sign(secret, bytes(sqisign_bridge.MAX_MESSAGE_BYTES + 1))
+            operation.assert_not_called()

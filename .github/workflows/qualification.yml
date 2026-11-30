@@ -132,6 +132,24 @@ jobs:
         run: |
           make frontier-event FRONTIER_EVENT_OUTPUT=qualification-output/frontier-event-001
           make round-transcript ROUND_TRANSCRIPT_OUTPUT=qualification-output/round-transcript.json
+      - name: Exercise and replay four- and seven-process native round qualification
+        run: |
+          make distributed-round CONTINUUM_ROUNDS_DIR=qualification-output/continuum-rounds
+          for transcript in qualification-output/continuum-rounds/*/rounds.json; do
+            python -m qualification.distributed_round --verify "$transcript"
+          done
+      - name: Replay the frozen method on independently selected tasks
+        run: |
+          mkdir -p qualification-output/continuum-research
+          python -m qualification.continuum_research --phase develop \
+            --suite qualification/continuum_research_development.json --state runs/continuum-study \
+            --frontier-source runs/frontier-upstream > qualification-output/continuum-research/development.json
+          method_receipt="$(python -c 'import json; print(json.load(open("qualification-output/continuum-research/development.json"))["report"]["retained_method_receipt"])')"
+          python -m qualification.continuum_research --phase evaluate \
+            --suite qualification/continuum_research_reviewed.json --state runs/continuum-study \
+            --expected-suite-sha256 b01a32018c05bd93217cc4c7d51a1dd8648a7bec6fe2e10333ee294bdb4799af \
+            --method-receipt "$method_receipt" --frontier-source runs/frontier-upstream \
+            > qualification-output/continuum-research/heldout.json
       - name: Verify witness handover and export the bilingual static explorer
         run: |
           make witness-renewal public-explorer REGEN_DIR=runs/ci-regeneration > qualification-output/witness-renewal.log

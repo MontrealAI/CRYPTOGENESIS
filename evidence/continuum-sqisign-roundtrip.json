@@ -1,0 +1,167 @@
+{
+  "controls": [
+    "different generated public key",
+    "changed message",
+    "changed signature",
+    "truncated signature"
+  ],
+  "implementations": {
+    "native-c-x86-64": {
+      "binary_sha256": "eaf9f04e3c35cf00904d84077e102b2e1b410cc574ff0655faee812900d6aa6a",
+      "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "distribution": "NIST Round 3 submission",
+      "distribution_sha256": "c2136c49a103f94b69e1a79b3385ad087184b0daee08954ad6807e860edf2261",
+      "harness_sha256": "42424f84edbbb094d32308ba4485c97a67ee9a3585976bc4ef65ba6c208decbf",
+      "production_qualification": false,
+      "profile": "SQIsign 3.0 NIST Level I p324_3 portable-64"
+    },
+    "rust-arm64-emulated": {
+      "architecture": "aarch64",
+      "binary_sha256": "6ee2daebc1b35e24de52aa934943445339d8bf2e98bb30d5fa5e902ccbc117a3",
+      "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+      "cargo_lock_sha256": "c974817a44508503b8690adc5c4abc4fb6d9e5f3d17862b03e6e97136e387085",
+      "compiler_ipc": "anonymous AF_UNIX socketpairs",
+      "distribution": "Anchorage Digital sqisign-rs v0.6.40",
+      "emulation": {
+        "sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+        "sysroot_sha256": "a603e135d4eb67ababdd193268a69937fa4490bafde592f2c931d17c7567b228",
+        "version": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+      },
+      "git_archive_sha256": "409a3750907c7cc931a6d2522556679eab802c7b66208c9f98257aaae4c2d7b8",
+      "harness_sha256": "d71cd27c210976ce28b259e3506174ff43c4559115d744787857f1cfcb73e668",
+      "license_sha256": {
+        "LICENSE-APACHE": "4dd5e092bcaa53216be65e15513bb8860e475f0f313d2aa9897c3987657c44f3",
+        "LICENSE-MIT": "f2ab870fb3137b796482ec8fe7376f036d89108198144d2cccd124773248013a"
+      },
+      "production_qualification": false,
+      "revision": "bd8bebd36177449c7080eb1310f2f121de352bec",
+      "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)"
+    },
+    "rust-x86-64": {
+      "architecture": "x86_64",
+      "binary_sha256": "b3da6913e7ea668ac2d40ebc602ad77eed56ecf23762a93f131bcdc59ec40a2f",
+      "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+      "cargo_lock_sha256": "c974817a44508503b8690adc5c4abc4fb6d9e5f3d17862b03e6e97136e387085",
+      "compiler_ipc": "anonymous AF_UNIX socketpairs",
+      "distribution": "Anchorage Digital sqisign-rs v0.6.40",
+      "emulation": null,
+      "git_archive_sha256": "409a3750907c7cc931a6d2522556679eab802c7b66208c9f98257aaae4c2d7b8",
+      "harness_sha256": "d71cd27c210976ce28b259e3506174ff43c4559115d744787857f1cfcb73e668",
+      "license_sha256": {
+        "LICENSE-APACHE": "4dd5e092bcaa53216be65e15513bb8860e475f0f313d2aa9897c3987657c44f3",
+        "LICENSE-MIT": "f2ab870fb3137b796482ec8fe7376f036d89108198144d2cccd124773248013a"
+      },
+      "production_qualification": false,
+      "revision": "bd8bebd36177449c7080eb1310f2f121de352bec",
+      "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)"
+    }
+  },
+  "known_answers": {
+    "architecture": "x86_64",
+    "harness_binary_sha256": "c37630995b53c82a06274f609afaba33e706cb690fe9421b5cb382198e295578",
+    "mode": "release, all 100 entries per suite",
+    "rust_revision": "bd8bebd36177449c7080eb1310f2f121de352bec",
+    "scope": "byte-for-byte deterministic key generation and signing, verification and changed-message rejection",
+    "source_distribution_sha256": "c2136c49a103f94b69e1a79b3385ad087184b0daee08954ad6807e860edf2261",
+    "suites": {
+      "level1": {
+        "file": "PQCsignKAT_270_SQIsign_p324_3.rsp",
+        "passed": true,
+        "records": 100,
+        "sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b"
+      },
+      "level3": {
+        "file": "PQCsignKAT_417_SQIsign_p500_27.rsp",
+        "passed": true,
+        "records": 100,
+        "sha256": "986a28c7752428ba0eff2784af4f07b996d259646b192b16407a647a584d7537"
+      },
+      "level5": {
+        "file": "PQCsignKAT_549_SQIsign_p664_17.rsp",
+        "passed": true,
+        "records": 100,
+        "sha256": "d3755945811f8eecb8004d1a8c02092311a700f59a4836378d3c54b91f7ec61a"
+      }
+    }
+  },
+  "limits": [
+    "Round 3 Level I interoperability is distinct from independent cryptographic or implementation review.",
+    "The Rust port retains reference-derived design and verification logic.",
+    "Emulator execution measures Arm64 instruction and encoding compatibility only.",
+    "Single-host disposable keys and timing observations confer no hardware custody or side-channel assurance."
+  ],
+  "parameter_set": "SQIsign Level I, p324_3",
+  "preparations": {
+    "native-c-x86-64": {
+      "keygen_median_ns": 34719275,
+      "sign_median_ns": 67342619
+    },
+    "rust-arm64-emulated": {
+      "keygen_median_ns": 422772217,
+      "sign_median_ns": 721085807
+    },
+    "rust-x86-64": {
+      "keygen_median_ns": 35291258,
+      "sign_median_ns": 67202447
+    }
+  },
+  "production_qualification": false,
+  "roundtrips": [
+    {
+      "controls_per_signature": 4,
+      "rejections": 12,
+      "signed_by": "native-c-x86-64",
+      "valid_signatures": 3,
+      "verified_by": "rust-x86-64",
+      "verify_median_ns": 18242615
+    },
+    {
+      "controls_per_signature": 4,
+      "rejections": 12,
+      "signed_by": "native-c-x86-64",
+      "valid_signatures": 3,
+      "verified_by": "rust-arm64-emulated",
+      "verify_median_ns": 167423226
+    },
+    {
+      "controls_per_signature": 4,
+      "rejections": 12,
+      "signed_by": "rust-x86-64",
+      "valid_signatures": 3,
+      "verified_by": "native-c-x86-64",
+      "verify_median_ns": 34280976
+    },
+    {
+      "controls_per_signature": 4,
+      "rejections": 12,
+      "signed_by": "rust-x86-64",
+      "valid_signatures": 3,
+      "verified_by": "rust-arm64-emulated",
+      "verify_median_ns": 217289955
+    },
+    {
+      "controls_per_signature": 4,
+      "rejections": 12,
+      "signed_by": "rust-arm64-emulated",
+      "valid_signatures": 3,
+      "verified_by": "native-c-x86-64",
+      "verify_median_ns": 19136217
+    },
+    {
+      "controls_per_signature": 4,
+      "rejections": 12,
+      "signed_by": "rust-arm64-emulated",
+      "valid_signatures": 3,
+      "verified_by": "rust-x86-64",
+      "verify_median_ns": 18224092
+    }
+  ],
+  "sample_count_per_signer": 3,
+  "schema": "cryptogenesis.sqisign-roundtrip.v1",
+  "timing_scope": "wall clock, including isolated process launch and file transport",
+  "wire_sizes": {
+    "public_key": 83,
+    "signature": 200
+  }
+}

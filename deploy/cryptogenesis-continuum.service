@@ -1,0 +1,34 @@
+[Unit]
+Description=CRYPTOGENESIS offline defensive research worker
+After=cryptogenesis-source-monitor.service
+Documentation=https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/CONTINUUM-SERVICE.md
+
+[Service]
+Type=oneshot
+RootDirectory=%h/.local/share/cryptogenesis-continuum/root
+WorkingDirectory=/
+StateDirectory=cryptogenesis-continuum
+StateDirectoryMode=0700
+BindReadOnlyPaths=/usr/bin:/usr/bin /usr/lib:/usr/lib -/usr/sbin:/usr/sbin -/bin:/bin -/sbin:/sbin -/lib:/lib -/lib64:/lib64
+BindReadOnlyPaths=-/etc/ld.so.cache:/etc/ld.so.cache
+BindReadOnlyPaths=%h/.local/share/cryptogenesis-continuum/app:/opt/cryptogenesis-continuum
+BindReadOnlyPaths=-%S/cryptogenesis-source-monitor:/var/lib/cryptogenesis-source-monitor
+BindPaths=%S/cryptogenesis-continuum:/var/lib/cryptogenesis-continuum
+ReadWritePaths=+/var/lib/cryptogenesis-continuum
+ExecStart=/usr/bin/python3 -ISB /opt/cryptogenesis-continuum/run-continuum.py --observer-state /var/lib/cryptogenesis-source-monitor --state /var/lib/cryptogenesis-continuum --fixtures /opt/cryptogenesis-continuum/fixtures
+Environment=HOME=/nonexistent LANG=C.UTF-8 PATH=/usr/bin:/bin OPENSSL_CONF=/dev/null
+UnsetEnvironment=HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy PYTHONPATH PYTHONHOME CRYPTOGENESIS_LIBSODIUM OPENSSL_MODULES OPENSSL_ENGINES OPENSSL_CONF_INCLUDE LD_PRELOAD LD_LIBRARY_PATH
+PrivateUsers=yes
+PrivateDevices=yes
+PrivateTmp=disconnected
+PrivateNetwork=yes
+InaccessiblePaths=-+/proc -+/sys
+ProtectSystem=strict
+SystemCallArchitectures=native
+SystemCallFilter=~@network-io @mount @raw-io @reboot @swap @module @debug
+RestrictNamespaces=yes
+NoNewPrivileges=yes
+UMask=0077
+MemoryMax=128M
+TasksMax=8
+TimeoutStartSec=5min

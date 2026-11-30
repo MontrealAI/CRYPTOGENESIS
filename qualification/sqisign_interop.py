@@ -1,6 +1,7 @@
 """Check the native SQIsign round-3 encodings with a separately packaged Rust port."""
 
 from hashlib import sha256
+from contextlib import contextmanager
 from pathlib import Path
 import re
 import shutil
@@ -63,48 +64,68 @@ def _fresh_transcripts(workspace, labels):
         yield _record(key, signed[:SIGNATURE_BYTES], signed[SIGNATURE_BYTES:])
 
 
-def build_rust_verifier(sandbox, rust_root, cargo_cache):
-    """Build the pinned verifier port before running the native experiments."""
-    workspace = sandbox.workspace
+@contextmanager
+def offline_rust_compiler(workspace, rust_root, cargo_cache, *, arm_sysroot=None):
+    """Supply the local Cargo command and its bounded, socket-denying environment."""
     if not (rust_root / "bin" / "rustc").is_file() or not (rust_root / "bin" / "cargo").is_file():
         raise LabError("provide a trusted Rust distribution with bin/cargo and bin/rustc")
     if not (rust_root / "lib" / "rustlib").is_dir() or not (cargo_cache / "registry").is_dir():
         raise LabError("provide the compiled Rust sysroot and the pre-fetched Cargo registry cache")
 
+    shutil.copytree(cargo_cache / "registry", workspace / "cargo-cache" / "registry",
+                    ignore=shutil.ignore_patterns("src"))
+
+    toolchain = "/rust-toolchain/bin"
+    bindings = [(rust_root.resolve() / name, f"/rust-toolchain/{name}") for name in ("bin", "lib")]
+    flags = "-Clinker=/usr/bin/gcc"
+    target = []
+    if arm_sysroot is not None:
+        bindings.append((arm_sysroot, "/arm-std"))
+        rust_lld = "/rust-toolchain/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
+        flags = f"--sysroot=/arm-std -Clinker={rust_lld} -Clinker-flavor=ld.lld"
+        target = ["--target", "aarch64-unknown-linux-musl"]
+    cargo = ["/usr/bin/env", "CARGO_HOME=/lab/cargo-cache",
+             f"PATH={toolchain}:/usr/bin:/bin", f"RUSTC={toolchain}/rustc", f"RUSTFLAGS={flags}",
+             "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=/usr/bin/gcc",
+             f"{toolchain}/cargo"]
+    with tempfile.TemporaryFile() as policy:
+        export_network_filter(policy.fileno(), allow_local_socketpairs=True)
+        compiler = Sandbox(workspace, policy, toolchain_bindings=bindings)
+        compiler.probe()
+        yield compiler, cargo, target
+
+
+def compile_rust_fixture(workspace, directory, rust_root, cargo_cache, *, arm_sysroot=None):
+    """Run an offline Cargo release build under the bounded compiler sandbox."""
+    with offline_rust_compiler(workspace, rust_root, cargo_cache, arm_sysroot=arm_sysroot) as config:
+        compiler, cargo, target = config
+        toolchain = "/rust-toolchain/bin"
+        rustc_version = compiler.run(directory, [f"{toolchain}/rustc", "--version"]).strip()
+        cargo_version = compiler.run(directory, cargo + ["--version"]).strip()
+        compiler.run(directory, cargo + ["build", "--jobs", "1", "--release", "--locked", "--offline", *target],
+                     timeout=180)
+    return {"rustc": rustc_version, "cargo": cargo_version, "compiler_ipc": "anonymous AF_UNIX socketpairs"}
+
+
+def build_rust_verifier(sandbox, rust_root, cargo_cache):
+    """Build the pinned verifier port before running the native experiments."""
+    workspace = sandbox.workspace
     verifier = workspace / "separate-verifier"
     shutil.copytree(CRATE, verifier, ignore=shutil.ignore_patterns("target"))
-    file_lock = verifier / "Cargo.lock"
-    lock_bytes = file_lock.read_bytes()
+    lock_bytes = (verifier / "Cargo.lock").read_bytes()
     lock_entry = (
         f'name = "sqisign-verify"\nversion = "{VERIFIER_VERSION}"\n'
         rf'source = "[^"\n]+"\nchecksum = "{VERIFIER_CHECKSUM}"'
     )
     if re.search(lock_entry, lock_bytes.decode("utf-8")) is None:
         raise LabError("the Rust verifier's registry package does not match the source pin")
-    shutil.copytree(cargo_cache / "registry", workspace / "cargo-cache" / "registry",
-                    ignore=shutil.ignore_patterns("src"))
-
-    toolchain = "/rust-toolchain/bin"
-    cargo = ["/usr/bin/env", "CARGO_HOME=/lab/cargo-cache",
-             f"PATH={toolchain}:/usr/bin:/bin", f"RUSTC={toolchain}/rustc", "RUSTFLAGS=-Clinker=/usr/bin/gcc",
-             f"{toolchain}/cargo"]
-    with tempfile.TemporaryFile() as policy:
-        export_network_filter(policy.fileno(), allow_local_socketpairs=True)
-        bindings = tuple((rust_root.resolve() / name, f"/rust-toolchain/{name}") for name in ("bin", "lib"))
-        compiler = Sandbox(workspace, policy, toolchain_bindings=bindings)
-        compiler.probe()
-        rustc_version = compiler.run("separate-verifier", [f"{toolchain}/rustc", "--version"]).strip()
-        cargo_version = compiler.run("separate-verifier", cargo + ["--version"]).strip()
-        compiler.run("separate-verifier", cargo + ["build", "--jobs", "1", "--release", "--locked", "--offline"], timeout=180)
     return {
         "distribution": "sqisign-verify",
         "version": VERIFIER_VERSION,
         "registry_package_sha256": VERIFIER_CHECKSUM,
         "cargo_lock_sha256": sha256(lock_bytes).hexdigest(),
-        "rustc": rustc_version,
-        "cargo": cargo_version,
         "arithmetic": "portable Rust kernels",
-        "compiler_ipc": "anonymous AF_UNIX socketpairs",
+        **compile_rust_fixture(workspace, "separate-verifier", rust_root, cargo_cache),
     }
 
 

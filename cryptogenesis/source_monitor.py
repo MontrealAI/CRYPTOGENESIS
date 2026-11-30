@@ -96,7 +96,8 @@ def load_cursor(root):
     return cursor
 
 
-def make_advisory(root, result):
+def review_advisory(root, result):
+    """Derive the advisory from recorded observations without writing to the store."""
     changes = {
         name: {"url": row["url"], "previous_sha256": row["last_observed_sha256"],
                "prior_successful_receipt": row["last_observed_receipt"], "observed_sha256": row["sha256"]}
@@ -109,7 +110,7 @@ def make_advisory(root, result):
         if (type(previous) is not dict or previous.get("status") != "observed"
                 or previous.get("url") != change["url"] or previous.get("sha256") != change["previous_sha256"]):
             raise ValueError("a source change no longer has its prior successful evidence")
-    proposal = {
+    return {
         "schema": ADVISORY_SCHEMA, "status": "human-review-required", "approval_authority": False,
         "title": "Review a changed primary source before considering a dependency or portfolio change",
         "observations": {"before": result["prior_receipt"], "after": result["receipt_sha256"]},
@@ -128,7 +129,11 @@ def make_advisory(root, result):
                       "--show-observation", result["receipt_sha256"]],
         "deployment": "No automatic protocol change or production deployment is authorized.",
     }
-    return retain(root / "advisories", proposal)
+
+
+def make_advisory(root, result):
+    proposal = review_advisory(root, result)
+    return retain(root / "advisories", proposal) if proposal else None
 
 
 def poll(state, *, initial_receipt=None, fetch=fetch_public_source):

@@ -1,0 +1,363 @@
+"""Fixed-height, fixed-roster dual-PQ peer for the valueless round experiment."""
+
+from contextlib import suppress
+from http.client import HTTPConnection, HTTPException
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import os
+from pathlib import Path
+import sqlite3
+from threading import Thread
+import time
+
+from cryptogenesis.codec import MAX_BYTES, canonical, loads
+from cryptogenesis.crypto import OpenSSLCrypto
+from cryptogenesis.ledger import LedgerError, _integer, _object
+from cryptogenesis.node import Store
+from cryptogenesis.wallet import load_wallet, sign_message, write_json
+from qualification.round_transcript import DOMAIN, PHASES, _Rules, _Signer
+
+
+ROUND_LIMIT = 6
+ROUND_WAIT = 2.7
+LEADER_WAIT = 0.65
+PACEMAKER_DOMAIN = b"CRYPTOGENESIS/round-peer/research/v1\x00"
+FIELDS = {
+    "proposal": {"kind", "validator", "round", "proposal", "prior", "signatures"},
+    "prevote": {"kind", "validator", "round", "proposal", "signatures"},
+    "precommit": {"kind", "validator", "round", "proposal", "signatures"},
+    "timeout": {"kind", "validator", "round", "signatures"},
+    "application": {"kind", "validator", "proposal", "signatures"},
+}
+
+
+def signed_message(rules, packet):
+    kind = packet["kind"]
+    if kind in PHASES:
+        return DOMAIN + canonical(rules.body(packet["round"], kind, packet["proposal"]))
+    return PACEMAKER_DOMAIN + canonical({
+        **rules.anchor, **{key: value for key, value in packet.items() if key != "signatures"},
+    })
+
+
+def leader(roster, number):
+    return roster[number % len(roster)]
+
+
+def check_packet(rules, packet, proposals=None):
+    _object(packet, label="peer packet")
+    kind = packet.get("kind")
+    if type(kind) is not str or kind not in FIELDS:
+        raise LedgerError("unknown peer packet kind")
+    _object(packet, FIELDS[kind], "peer packet")
+    validator = packet["validator"]
+    if type(validator) is not str or validator not in rules.state["validators"]:
+        raise LedgerError("peer packet identity is outside the pinned roster")
+    if kind == "application":
+        commitment = packet["proposal"]
+        if proposals is None or type(commitment) is not str or commitment not in proposals:
+            raise LedgerError("native vote does not identify a pinned candidate")
+        rules.ledger.validate_vote(proposals[commitment], {
+            "validator": validator, "block_id": commitment, "signatures": packet["signatures"],
+        })
+        return
+    number = _integer(packet["round"], 0, ROUND_LIMIT, "peer round")
+    if kind == "proposal":
+        if validator != leader(tuple(sorted(rules.state["validators"])), number) or packet["proposal"] not in rules.proposals:
+            raise LedgerError("proposal signer or commitment is outside its round")
+        _integer(packet["prior"], -1, number - 1, "proposal proof round")
+    rules.authorize(validator, packet["signatures"], signed_message(rules, packet))
+
+
+class _Handler(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def do_GET(self):
+        if self.path != "/messages":
+            self.send_error(404)
+            return
+        wire = self.server.wire
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(wire)))
+        self.end_headers()
+        with suppress(BrokenPipeError, ConnectionResetError):
+            self.wfile.write(wire)
+
+
+class _Server(HTTPServer):
+    def get_request(self):
+        accepted, address = super().get_request()
+        accepted.settimeout(0.3)
+        return accepted, address
+
+
+def pull(port):
+    """The fixture uses private loopback endpoints and signed public messages."""
+    connection = HTTPConnection("127.0.0.1", port, timeout=0.22)
+    try:
+        connection.request("GET", "/messages")
+        response = connection.getresponse()
+        if response.status == 200:
+            value = loads(response.read(MAX_BYTES + 1))
+            if type(value) is list and len(value) <= 100:
+                return value
+    except (OSError, HTTPException, ValueError):
+        pass
+    finally:
+        connection.close()
+    return []
+
+
+class Peer:
+    def __init__(self, identity, store, db, rules, proposals, keys, server, result):
+        self.identity, self.store, self.db = identity, store, db
+        self.rules, self.keys, self.server = rules, keys, server
+        self.result = result
+        self.roster = tuple(sorted(self.rules.state["validators"]))
+        self.majority = self.rules.ledger.quorum
+        self.proposals = dict(zip(rules.proposals, proposals, strict=True))
+        self.signer = _Signer(db, rules, identity, keys)
+        self.inbox = {}
+        self.own = {}
+        self.finality = None
+        self.completed = False
+        db.execute("CREATE TABLE IF NOT EXISTS peer_state (name TEXT PRIMARY KEY, record BLOB NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS peer_outbox (name TEXT PRIMARY KEY, record BLOB NOT NULL)")
+        tip = db.execute("SELECT record FROM peer_state WHERE name='round'").fetchone()
+        self.number = _integer(tip[0], 0, ROUND_LIMIT, "saved peer round") if tip else 0
+        self.started = time.monotonic()
+        self.initial_round = self.number
+        self.reopened_lock = self.lock()
+        for (record,) in db.execute("SELECT record FROM peer_outbox"):
+            self.remember_own(loads(record))
+        for number, phase, proposal, signatures in db.execute("SELECT * FROM votes"):
+            self.remember_own(self.vote_packet(PHASES[phase], number, proposal, loads(signatures)))
+        final = db.execute("SELECT record FROM peer_state WHERE name='finality'").fetchone()
+        if final is not None:
+            self.finality = loads(final[0])
+            if self.finality["phase"] != "precommit":
+                raise LedgerError("persisted finality must be a precommit quorum")
+            rules.verify(self.finality)
+            for name, signatures in self.finality["signatures"].items():
+                packet = {key: self.finality[key] for key in ("round", "proposal")}
+                packet.update(kind="precommit", validator=name, signatures=signatures)
+                self.inbox[self.index(packet)] = packet
+        self.publish()
+
+    @staticmethod
+    def index(packet):
+        return packet["kind"], packet.get("round"), packet.get("proposal"), packet["validator"]
+
+    def receive(self, packet):
+        if type(packet) is not dict:
+            return
+        try:
+            identity = self.index(packet)
+            if identity in self.inbox:
+                return
+            check_packet(self.rules, packet, self.proposals)
+        except (ValueError, KeyError, TypeError):
+            return
+        self.inbox[identity] = packet
+
+    def remember_own(self, packet):
+        check_packet(self.rules, packet, self.proposals)
+        if packet["validator"] != self.identity:
+            raise LedgerError("journal packet belongs to another validator")
+        self.inbox[self.index(packet)] = packet
+        self.own[packet["kind"], packet.get("round")] = packet
+
+    def send(self, kind, **fields):
+        key = (kind, fields.get("round"))
+        if key in self.own:
+            return
+        packet = {"kind": kind, "validator": self.identity, **fields}
+        if kind != "application":
+            packet["signatures"] = sign_message(self.rules.ledger.crypto, self.keys, signed_message(self.rules, packet))
+        check_packet(self.rules, packet, self.proposals)
+        self.db.execute("INSERT INTO peer_outbox VALUES (?, ?)", (f"{kind}/{fields.get('round')}", canonical(packet)))
+        self.inbox[self.index(packet)] = packet
+        self.own[key] = packet
+
+    def vote_packet(self, phase, number, proposal, signatures):
+        return {"kind": phase, "validator": self.identity, "round": number,
+                "proposal": proposal, "signatures": signatures}
+
+    def cast(self, phase, proposal, proof=None):
+        key = (phase, self.number)
+        if key not in self.own:
+            signatures = self.signer.vote(self.number, phase, proposal, proof)
+            self.remember_own(self.vote_packet(phase, self.number, proposal, signatures))
+
+    def lock(self):
+        return self.db.execute(
+            "SELECT number, proposal, signatures FROM votes WHERE phase=1 ORDER BY number DESC LIMIT 1"
+        ).fetchone()
+
+    def quorum(self, phase, number, proposal=None):
+        members = {v: p for (k, n, c, v), p in self.inbox.items() if (k, n, c) == (phase, number, proposal)}
+        return [members[validator] for validator in sorted(members)[:self.majority]] if len(members) >= self.majority else []
+
+    def proof(self, phase, number, proposal):
+        votes = self.quorum(phase, number, proposal)
+        if votes:
+            return {"round": number, "phase": phase, "proposal": proposal,
+                    "signatures": {vote["validator"]: vote["signatures"] for vote in votes}}
+
+    def highest_prevote(self, ceiling):
+        for number in range(ceiling, -1, -1):
+            for commitment in self.rules.proposals:
+                proof = self.proof("prevote", number, commitment)
+                if proof:
+                    return proof
+
+    def publish(self):
+        # A returning validator can receive prior-round proof fragments directly
+        # from another member. The packet keeps its original signer's identity.
+        packets = {self.index(item): item for item in self.own.values()}
+        proof = self.highest_prevote(self.number)
+        if proof:
+            for item in self.quorum("prevote", proof["round"], proof["proposal"]):
+                packets[self.index(item)] = item
+        if self.finality:
+            commitment = self.finality["proposal"]
+            for item in self.quorum("precommit", self.finality["round"], commitment):
+                packets[self.index(item)] = item
+            for item in self.quorum("application", None, commitment):
+                packets[self.index(item)] = item
+        self.server.wire = canonical(list(packets.values()))
+
+    def consensus(self):
+        if self.finality is not None:
+            return
+        decisions = {}
+        for number in range(ROUND_LIMIT + 1):
+            for commitment in self.rules.proposals:
+                proof = self.proof("precommit", number, commitment)
+                if proof:
+                    decisions[commitment] = proof
+        if len(decisions) > 1:
+            raise LedgerError("conflicting research finality proofs require a halt")
+        if decisions:
+            proof = next(iter(decisions.values()))
+            self.rules.verify(proof)
+            self.db.execute("INSERT INTO peer_state VALUES ('finality', ?)", (canonical(proof),))
+            self.finality = proof
+            return
+
+        if self.number < ROUND_LIMIT and self.quorum("timeout", self.number):
+            self.number += 1
+            self.db.execute("INSERT OR REPLACE INTO peer_state VALUES ('round', ?)", (self.number,))
+            self.started = time.monotonic()
+        next_leader = leader(self.roster, self.number)
+        elapsed = time.monotonic() - self.started
+        if next_leader == self.identity and elapsed >= LEADER_WAIT and ("proposal", self.number) not in self.own:
+            prior = self.highest_prevote(self.number - 1)
+            choice = prior["proposal"] if prior else self.rules.proposals[min(1, self.number)]
+            self.send("proposal", round=self.number, proposal=choice, prior=prior["round"] if prior else -1)
+
+        for commitment in self.rules.proposals:
+            proposal = self.inbox.get(("proposal", self.number, commitment, next_leader))
+            if proposal is None:
+                continue
+            earlier = None
+            if proposal["prior"] != -1:
+                earlier = self.proof("prevote", proposal["prior"], commitment)
+                if earlier is None:
+                    continue
+            frozen = self.lock()
+            if frozen is None or frozen[1] == commitment or earlier and earlier["round"] >= frozen[0]:
+                self.cast("prevote", commitment, earlier)
+            proof = self.proof("prevote", self.number, commitment)
+            if proof:
+                self.cast("precommit", commitment, proof)
+            break
+        if elapsed >= ROUND_WAIT:
+            self.send("timeout", round=self.number)
+
+    def apply(self):
+        if self.finality is None or self.completed:
+            return
+        commitment = self.finality["proposal"]
+        body = self.proposals[commitment]
+        if self.store.ledger.height == 0:
+            if ("application", None) not in self.own:
+                own_vote = self.store.vote(body)
+                self.send("application", proposal=commitment, signatures=own_vote["signatures"])
+            votes = self.quorum("application", None, commitment)
+            if not votes:
+                return
+            block = {"body": body, "certificate": {item["validator"]: item["signatures"] for item in votes}}
+            self.store.commit(block)
+        block = self.store.block(1)
+        if self.store.ledger.tip != commitment:
+            raise LedgerError("the native commit and round proof disagree")
+        reloaded = None
+        if self.reopened_lock is not None:
+            number, proposal, signatures = self.reopened_lock
+            reloaded = self.vote_packet("precommit", number, proposal, loads(signatures))
+        write_json(self.result, {
+            "pid": os.getpid(), "validator": self.identity, "initial_round": self.initial_round,
+            "reloaded_lock": reloaded, "finality": self.finality, "native_block": block,
+            "timeout_proofs": [self.quorum("timeout", number) for number in range(self.finality["round"])],
+            "balance": {owner: entry["balance"] for owner, entry in self.store.ledger.state["accounts"].items()},
+        }, replace=True)
+        self.completed = True
+
+
+def _delivered(peer, packet, scenario):
+    """Only the reproducible transport filter controls arrival of authentic messages."""
+    if scenario == "split-lock" and peer.number < 2 and type(packet) is dict and packet.get("kind") == "prevote":
+        number = packet.get("round")
+        if type(number) is int and number in (0, 1):
+            return peer.identity == peer.roster[number]
+    return True
+
+
+def run_peer(identity, reservation, endpoints, genesis, proposals, root, scenario, ready, start, stopped):
+    node = Path(root) / identity
+    crypto = OpenSSLCrypto()
+    keys = load_wallet(node / "wallet.json", crypto)
+    rules = _Rules(genesis, proposals, crypto, validator_count=len(endpoints))
+    store = Store(node, genesis, validator=identity, keys=keys, crypto=crypto)
+    server = _Server(reservation.getsockname(), _Handler, bind_and_activate=False)
+    server.socket.close()
+    server.socket = reservation
+    server.server_activate()
+    server.wire = b"[]"
+    db = sqlite3.connect(node / "round.sqlite3", isolation_level=None)
+    (node / "round.sqlite3").chmod(0o600)
+    thread = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": 0.05})
+    thread.start()
+    try:
+        peer = Peer(identity, store, db, rules, proposals, keys, server, node / "receipt.json")
+        ready.value = 1
+        deadline = time.monotonic() + 20
+        while not start.value:
+            if stopped.value:
+                return
+            if time.monotonic() >= deadline:
+                raise LedgerError("peer fixture startup exceeded its time budget")
+            time.sleep(0.025)
+        peer.started = time.monotonic()
+        reachable = peer.roster[:peer.majority]
+        while not stopped.value:
+            if scenario == "split-lock" and peer.number >= 2 and identity not in reachable:
+                time.sleep(0.05)
+                continue
+            for remote, port in endpoints.items():
+                if remote == identity or scenario == "split-lock" and peer.number >= 2 and remote not in reachable:
+                    continue
+                for packet in pull(port):
+                    if _delivered(peer, packet, scenario):
+                        peer.receive(packet)
+            peer.consensus()
+            peer.apply()
+            peer.publish()
+            time.sleep(0.035)
+    finally:
+        server.shutdown()
+        server.server_close()
+        db.close()
+        store.close()

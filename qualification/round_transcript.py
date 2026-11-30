@@ -22,12 +22,13 @@ PHASES = ("prevote", "precommit")
 
 
 class _Rules:
-    def __init__(self, genesis, proposals, crypto):
+    def __init__(self, genesis, proposals, crypto, *, validator_count=4):
         self.ledger = Ledger(genesis, crypto=crypto)
         self.state = self.ledger.state
-        if (self.ledger.validator_count != 4 or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
+        if (self.ledger.validator_count != validator_count or validator_count not in (4, 7)
+                or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
                 or type(proposals) is not list or len(proposals) != 2):
-            raise LedgerError("the transcript requires a fixed four-validator PQ-only fixture")
+            raise LedgerError("the transcript requires the declared fixed PQ-only validator roster")
         for proposal in proposals:
             self.ledger.validate_proposal(proposal)
         self.proposals = tuple(block_id(proposal) for proposal in proposals)
@@ -127,9 +128,10 @@ def _quorum(signers, number, phase, proposal, proof=None):
     }}
 
 
-def _fixture(crypto):
+def _fixture(crypto, validator_count=4):
     accounts = {name: new_keys(crypto, PQ_ONLY_ALGORITHMS) for name in ("alice", "bob")}
-    wallets = {f"validator-{index}": new_keys(crypto, PQ_ONLY_ALGORITHMS) for index in range(1, 5)}
+    wallets = {f"validator-{index}": new_keys(crypto, PQ_ONLY_ALGORITHMS)
+               for index in range(1, validator_count + 1)}
     genesis = make_genesis(
         {name: {"policy": make_policy(keys.values()), "balance": 1000 if name == "alice" else 0}
          for name, keys in accounts.items()},
