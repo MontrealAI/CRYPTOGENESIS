@@ -1,0 +1,50 @@
+name: GENESIS qualification
+on:
+  push:
+    branches: [main, feat/genesis-reference]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: genesis-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    container: python:3.14-slim-trixie
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install system cryptography
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openssl
+      - name: Exercise real signature algorithms
+        run: |
+          mkdir -p qualification-output
+          python -m cryptogenesis doctor > qualification-output/doctor.json
+          cat qualification-output/doctor.json
+      - name: Run adversarial and recovery tests
+        run: |
+          if python -m unittest discover -v > qualification-output/unit-tests.log 2>&1; then
+            cat qualification-output/unit-tests.log
+          else
+            cat qualification-output/unit-tests.log
+            exit 1
+          fi
+      - name: Exhaustive bounded model check
+        run: python -m cryptogenesis modelcheck > qualification-output/modelcheck.json
+      - name: Four-process migration and failure experiment
+        run: python -m cryptogenesis demo --directory runs/ci
+      - name: Independently replay public archive
+        run: python -m cryptogenesis verify runs/ci/public/ledger.jsonl --checkpoint runs/ci/public/checkpoint.json > qualification-output/archive-replay.json
+      - name: Preserve public evidence only
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: genesis-public-evidence
+          path: |
+            runs/ci/public/
+            qualification-output/
+          if-no-files-found: ignore

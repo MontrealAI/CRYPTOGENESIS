@@ -1,0 +1,285 @@
+{
+  "all_passed": true,
+  "assumptions": [
+    "Compromise grants perfect forgery for that family; other families remain independent and unforgeable.",
+    "A lost owner key removes signing ability but is not assumed known to an attacker.",
+    "Retirement is already authorized, affects all verifiers consistently, and never lowers the threshold.",
+    "Honest validators authenticate distinct identities and never vote for conflicting proposals at the same height.",
+    "Prior ownership theft, full storage rollback, and cloned validator identities are excluded."
+  ],
+  "checks": [
+    {
+      "applicable": 2560,
+      "counterexample": null,
+      "evaluated": 2560,
+      "failures": 0,
+      "name": "attacker_characterization",
+      "passed": true,
+      "predicate": "attacker_can_authorize iff |(P - R) intersect C| >= t"
+    },
+    {
+      "applicable": 2560,
+      "counterexample": null,
+      "evaluated": 2560,
+      "failures": 0,
+      "name": "owner_characterization",
+      "passed": true,
+      "predicate": "owner_can_authorize iff |P - R - L| >= t"
+    },
+    {
+      "applicable": 2304,
+      "counterexample": null,
+      "evaluated": 2560,
+      "failures": 0,
+      "name": "single_active_family_rejected",
+      "passed": true,
+      "predicate": "|(P - R) intersect C| <= 1 implies not attacker_can_authorize"
+    },
+    {
+      "applicable": 2560,
+      "counterexample": null,
+      "evaluated": 2560,
+      "failures": 0,
+      "name": "retired_families_do_not_help_forgery",
+      "passed": true,
+      "predicate": "attacker_can_authorize(C, R) == attacker_can_authorize(C - R, R)"
+    },
+    {
+      "applicable": 184,
+      "counterexample": null,
+      "evaluated": 2560,
+      "failures": 0,
+      "name": "retirement_cannot_increase_forgery",
+      "passed": true,
+      "predicate": "attacker_can_authorize(C, R) implies attacker_can_authorize(C, empty)"
+    },
+    {
+      "applicable": 184,
+      "counterexample": null,
+      "evaluated": 2560,
+      "failures": 0,
+      "name": "retirement_cannot_increase_availability",
+      "passed": true,
+      "predicate": "owner_can_authorize(L, R) implies owner_can_authorize(L, empty)"
+    },
+    {
+      "applicable": 1856,
+      "counterexample": null,
+      "evaluated": 2560,
+      "failures": 0,
+      "name": "below_threshold_fails_closed",
+      "passed": true,
+      "predicate": "|P - R| < t implies neither actor can authorize"
+    },
+    {
+      "applicable": 6,
+      "counterexample": null,
+      "evaluated": 6,
+      "failures": 0,
+      "name": "retirement_restores_two_family_forgery_requirement",
+      "passed": true,
+      "predicate": "P=F,t=2,R={known},C={known,future}: no forgery after retirement; forgery without it"
+    },
+    {
+      "applicable": 80,
+      "counterexample": null,
+      "evaluated": 80,
+      "failures": 0,
+      "name": "honest_quorum_intersection",
+      "passed": true,
+      "predicate": "|Q1|=|Q2|=3,|V|=4,|B|<=1 implies |(Q1 intersect Q2) - B|>=1"
+    },
+    {
+      "applicable": 80,
+      "counterexample": null,
+      "evaluated": 80,
+      "failures": 0,
+      "name": "no_conflicting_certificates_with_one_byzantine",
+      "passed": true,
+      "predicate": "|B|<=1 and honest validators never double-vote implies no two conflicting certificates"
+    }
+  ],
+  "counts": {
+    "family_configurations": 2560,
+    "ordered_quorum_pairs_at_most_one_byzantine": 80,
+    "ordered_quorum_pairs_exactly_two_byzantine": 96,
+    "policies": 5,
+    "signature_candidates": 20480,
+    "two_byzantine_counterexamples": 12
+  },
+  "expected_negative_controls": [
+    {
+      "counterexample": {
+        "attacker_can_authorize": true,
+        "attacker_without_retirement": true,
+        "attacker_witness": [
+          "elliptic-curve",
+          "lattice"
+        ],
+        "compromised": [
+          "elliptic-curve",
+          "lattice"
+        ],
+        "lost_owner_keys": [],
+        "owner_can_authorize": true,
+        "owner_without_retirement": true,
+        "owner_without_retirement_witness": [
+          "elliptic-curve",
+          "lattice"
+        ],
+        "owner_witness": [
+          "elliptic-curve",
+          "lattice"
+        ],
+        "policy_families": [
+          "elliptic-curve",
+          "hash-based",
+          "lattice"
+        ],
+        "retired": [],
+        "threshold": 2
+      },
+      "false_claim": "A two-of-three policy survives two complete active-family compromises.",
+      "found": true,
+      "name": "two_active_family_compromises"
+    },
+    {
+      "counterexample": {
+        "attacker_can_authorize": false,
+        "attacker_without_retirement": false,
+        "attacker_witness": null,
+        "compromised": [
+          "elliptic-curve"
+        ],
+        "lost_owner_keys": [
+          "lattice"
+        ],
+        "owner_can_authorize": false,
+        "owner_without_retirement": true,
+        "owner_without_retirement_witness": [
+          "elliptic-curve",
+          "hash-based"
+        ],
+        "owner_witness": null,
+        "policy_families": [
+          "elliptic-curve",
+          "hash-based",
+          "lattice"
+        ],
+        "retired": [
+          "elliptic-curve"
+        ],
+        "threshold": 2
+      },
+      "false_claim": "Retiring one family preserves the original one-key-loss availability margin.",
+      "found": true,
+      "name": "retirement_removes_key_loss_tolerance"
+    },
+    {
+      "counterexample": {
+        "attacker_can_authorize": false,
+        "attacker_without_retirement": true,
+        "attacker_witness": null,
+        "compromised": [
+          "elliptic-curve",
+          "lattice"
+        ],
+        "lost_owner_keys": [],
+        "owner_can_authorize": false,
+        "owner_without_retirement": true,
+        "owner_without_retirement_witness": [
+          "elliptic-curve",
+          "lattice"
+        ],
+        "owner_witness": null,
+        "policy_families": [
+          "elliptic-curve",
+          "hash-based",
+          "lattice"
+        ],
+        "retired": [
+          "elliptic-curve",
+          "lattice"
+        ],
+        "threshold": 2
+      },
+      "false_claim": "A threshold-two policy remains available after two of three families retire.",
+      "found": true,
+      "name": "second_retirement_halts_default_policy"
+    },
+    {
+      "counterexample": {
+        "attacker_can_authorize": false,
+        "attacker_without_retirement": false,
+        "attacker_witness": null,
+        "compromised": [
+          "elliptic-curve"
+        ],
+        "lost_owner_keys": [],
+        "owner_can_authorize": false,
+        "owner_without_retirement": true,
+        "owner_without_retirement_witness": [
+          "elliptic-curve",
+          "hash-based",
+          "lattice"
+        ],
+        "owner_witness": null,
+        "policy_families": [
+          "elliptic-curve",
+          "hash-based",
+          "lattice"
+        ],
+        "retired": [
+          "elliptic-curve"
+        ],
+        "threshold": 3
+      },
+      "false_claim": "A threshold-three policy can keep authorizing after one family retires.",
+      "found": true,
+      "name": "threshold_three_retirement_halts"
+    },
+    {
+      "counterexample": {
+        "byzantine": [
+          "v0",
+          "v1"
+        ],
+        "conflicting_certificates_possible": true,
+        "first_quorum": [
+          "v0",
+          "v1",
+          "v2"
+        ],
+        "honest_intersection": [],
+        "second_quorum": [
+          "v0",
+          "v1",
+          "v3"
+        ]
+      },
+      "false_claim": "Three-of-four finality is safe with two equivocating Byzantine validators.",
+      "found": true,
+      "name": "two_byzantine_validators_can_conflict"
+    }
+  ],
+  "families": [
+    "elliptic-curve",
+    "lattice",
+    "hash-based"
+  ],
+  "format": "cryptogenesis.abstract-security.v1",
+  "limits": [
+    "No cryptographic reductions, algorithm security proofs, or proofs against superintelligence.",
+    "No proof that Python, OpenSSL, persistence, transport, or governance implements the abstract model.",
+    "No network timing, message schedule, migration race, leader replacement, or liveness verification.",
+    "No new algorithm family is invented or validated by retirement or by this enumeration."
+  ],
+  "minimum_honest_quorum_intersection": 1,
+  "scope": "exhaustive finite abstract model; not cryptographic or implementation proof",
+  "validators": [
+    "v0",
+    "v1",
+    "v2",
+    "v3"
+  ]
+}

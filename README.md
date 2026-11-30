@@ -6,48 +6,197 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **English** · [Français](README.fr.md)
 
-## The mission
-
-Build blockchain infrastructure that can adapt as cryptographic assumptions change: preserve legitimate ownership, replace vulnerable defenses, and restore defensive redundancy.
-
-The engineering begins with explicit assumptions, reproducible experiments, and independently reviewable evidence.
-
 **Anticipate the breakthrough. Out-evolve the threat. Secure the future.**
 
-## Current status
+## From vision to an executable reference
 
-**Research initialization.** This repository establishes the project's direction and first acceptance target. Protocol implementation, experiments, a distributed network, and independent evaluation remain to be completed.
+CRYPTOGENESIS explores how a ledger can preserve legitimate ownership when a
+cryptographic assumption fails, migrate away from the affected family, and
+continue under explicit remaining assumptions. The design combines distinct
+signature families, authenticated policy changes, independently checked block
+certificates, and a research workflow that preserves adverse evidence.
 
-“Superintelligent cryptographic resilience” names the research ambition, not a demonstrated security guarantee.
+**v0.1.0 is an experimental reference implementation for local research.** It
+includes real cryptographic signatures and a four-process local validator
+network. It has not received an independent security audit and is not a public
+mainnet or a system for protecting real assets. “Superintelligent cryptographic
+resilience” remains the research ambition; autonomous superintelligence and
+resilience against arbitrary future breakthroughs are not demonstrated.
 
-## Design priorities
+## Run the experiment
 
-- **Cryptographic diversity:** evaluate distinct signature families and authorization policies that tolerate a modeled family failure.
-- **Cryptographic agility:** make algorithms, keys, and security policies replaceable through explicit, authenticated transitions.
-- **Prepared migration:** establish recovery credentials and ownership rules before existing authorization signatures become forgeable.
-- **Verified upgrades:** require reproducible evaluation, independent review, and authorized governance before activation.
-- **AI-assisted research:** use AI to investigate weaknesses and propose improvements, with no unrestricted access to private keys or production authority.
+Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's
+Ed25519, ML-DSA-65, and SLH-DSA-SHA2-128f implementations, and **Linux or macOS**.
+There are no third-party Python runtime dependencies. Make the required OpenSSL
+executable available on `PATH`; `doctor` checks the installed backend.
 
-## First acceptance target: survive, migrate, restore
+```bash
+git clone https://github.com/MontrealAI/CRYPTOGENESIS.git
+cd CRYPTOGENESIS
+python -m cryptogenesis doctor
+python -m cryptogenesis demo --directory runs/genesis
+python -m cryptogenesis verify runs/genesis/public/ledger.jsonl
+```
 
-Under a published threat model, simulate the complete compromise of one signature family.
+Choose a new or empty directory. The demo creates fresh **local test keys** and
+test balances, starts four separate loopback validator processes, exercises
+transfers and migration, and records its observations. Its isolated forgery
+laboratory models an algorithm-family compromise; it does not break the actual
+signature algorithms or enable a forgery mode on the network.
 
-The experiment must demonstrate that:
+The run produces:
 
-1. An attacker able to forge signatures from that family cannot authorize an unauthorized transfer or policy change.
-2. Legitimate owners can migrate using the surviving authorization rules.
-3. The migration rejects replay, downgrade, and substituted recovery keys.
-4. The system retires the compromised family and restores the intended defensive redundancy.
-5. Failure controls expose the configurations in which ownership protection or migration availability no longer holds.
+- `runs/genesis/public/report.json`: the observations and checks from that run.
+- `runs/genesis/public/ledger.jsonl`: the public genesis, certified history, and
+  required completion record, which the verifier replays independently.
+- `runs/genesis/public/checkpoint.json`: an exported chain/height/block
+  commitment. It becomes a trust anchor only when independently trusted and
+  retained; distributing it beside the archive does not establish that trust.
+- Private local wallets, control tokens, and validator databases outside the
+  `public` directory. Keep those files private and preserve the validator vote
+  records when restarting.
 
-This is an experimental target, not a completed result. Assumptions about key custody, implementations, and consensus must be explicit.
+The verification command above checks internal consistency and archive
+completeness. For bootstrap or recovery, supply an **independently trusted**
+checkpoint with `--checkpoint trusted/checkpoint.json`. It pins the chain and
+the block at its declared height; the archive may continue beyond that height.
+`--expected-tip` instead pins the exact terminal tip, and `--expected-chain-id`
+pins genesis identity. The verifier does not establish a checkpoint's source or
+freshness. See [archive verification](docs/OPERATIONS.md#verify-completeness-and-independent-trust)
+and the historical-verification limit below.
 
-## Initial milestones
+Inspect the run through the read-only local dashboard:
 
-- [ ] Specify the threat model, authorization policy, and migration state machine.
-- [ ] Build a minimal executable ledger and isolated compromise simulator.
-- [ ] Publish reproducible results, counterexamples, and limitations.
-- [ ] Extend the experiment to distributed consensus and network-wide upgrades.
-- [ ] Commission independent review before considering deployment with real assets.
+```bash
+python -m cryptogenesis dashboard --directory runs/genesis --port 8787
+```
+
+Open **http://127.0.0.1:8787**. The dashboard reads the run's data; it does not
+authorize transactions, hold a model connection, or activate security upgrades.
+See [operations](docs/OPERATIONS.md) for a persistent interactive local network.
+The operator CLI also supports `submit --transaction` for a previously signed
+transaction and `resume --pending` for an interrupted proposal or certificate.
+Retain the exact recovery material; a missing acknowledgement is not evidence
+that nothing was signed or committed.
+
+## What is implemented
+
+| Component | Reference behavior |
+| --- | --- |
+| Real signature backend | Ed25519, ML-DSA-65, and SLH-DSA-SHA2-128f through OpenSSL; strict algorithm/key binding and bounded inputs. |
+| Account authorization | Versioned policies requiring at least two distinct active signature families; the default is 2-of-3. |
+| Deterministic ledger | Transfers, account registration, account-key rotation, validator-key rotation, and governed family retirement. |
+| Authenticated migration | Old-policy authorization and proof of possession of replacement keys; signed transcripts bind the complete change. |
+| Quorum certificates | Three of four validators independently validate a proposal and supply hybrid signatures before a block is accepted. |
+| Durable local validators | Separate processes, pinned genesis, persisted certified blocks, and a single-vote-per-height lock retained across restart. |
+| Independent replay | Recheck signatures, certificates, transitions, commitments, balances, and the mandatory archive footer; optionally check a trusted historical checkpoint or exact terminal tip. |
+| Interrupted delivery | Retain exact proposals and certificates before delivery; resume them without replacing signatures or clearing vote locks. |
+| Failure laboratory | Explicitly simulated family compromise and adverse controls, separated from the ordinary network verifier. |
+| Bounded model checking | Exhaustively enumerate the declared authorization/retirement/key-loss and quorum spaces, retaining counterexamples to stronger false claims. |
+| Research journal | Content-addressed proposals and retained evaluations against declared security cases, a capable baseline, and cost/resource guardrails. |
+
+The algorithm allowlist is deliberately fixed in this release. Adding a new
+primitive requires implementation, review, and a protocol decision. The system
+does not invent a safe replacement algorithm or treat a new key from a broken
+family as a repair for that family's mathematical failure.
+
+## What “survive, migrate, restore” means here
+
+The first experiment asks whether an attacker able to forge **one** signature
+family can steal assets or replace an owner's policy. Under the modeled
+assumptions, authorization still requires another active family. Retirement
+removes the compromised family from the set that can satisfy authorization;
+owners can then rotate using the surviving credentials.
+
+With the default policy, retiring one family leaves an effective **2-of-2** rule.
+This can require two remaining-family forgeries for theft, but it **does not
+restore three-family diversity**. It also removes the earlier allowance for one
+unavailable signing credential. A policy with too few surviving credentials
+stops authorizing operations rather than silently lowering its threshold.
+
+Security depends on the remaining primitives, correct implementations and key
+custody, a trusted genesis, and the stated validator assumptions. The local
+network uses a **coordinated permissioned quorum**, with safety reasoning assuming
+at most one Byzantine validator. It is not a complete Byzantine fault-tolerant
+consensus implementation: there is no view-change protocol or general liveness
+guarantee under conflicting proposals. All demonstration keys share one host,
+so the demo is not an independently operated decentralized deployment.
+
+**Historical-verification limit:** if enough formerly accepted signature
+families become forgeable over time, an attacker can construct an alternative
+history for a new verifier starting from genesis alone. Retirement does not
+retroactively protect every old certificate. Continuing honest nodes rely on
+intact stored heads and voting locks; bootstrap and recovery need an independently
+trusted recent checkpoint. This release can check a supplied checkpoint at an
+included historical height while allowing later blocks, or check the archive's
+exact final tip. It does not discover checkpoints, assess their freshness, or
+provide a decentralized checkpoint-distribution protocol. A height-zero
+checkpoint only anchors genesis.
+
+## Check the bounded security model
+
+```bash
+python -m cryptogenesis modelcheck
+```
+
+The deterministic checker enumerates the declared finite space for signature
+families, retirement, lost keys, and validator quorums. Its result includes the
+predicates, assumptions, counts, and adverse counterexamples. It must find the
+expected failures of stronger claims, including lost availability after
+retirement and conflicting certificates with two Byzantine validators.
+
+This is an executable abstract model, not a proof of the signature algorithms,
+the Python implementation, or network liveness. See [verification and its
+boundaries](docs/VERIFICATION.md).
+
+## Evidence before autonomous upgrades
+
+The research lane accepts structured proposals from a person, a local model, or
+a manually operated assistant. It can retain failures, compare supplied
+measurements, recommend keeping the baseline, and identify a candidate for
+independent review. It has **no production signing or upgrade authority**.
+
+```bash
+python -m cryptogenesis research template > proposal.json
+# Replace the template's placeholders with the actual experiment and digests.
+python -m cryptogenesis research create --journal runs/research.jsonl --proposal proposal.json
+```
+
+An evaluation checks the consistency of submitted evidence; it does not by
+itself reproduce a benchmark or prove that the submitted claims are true.
+`review-ready` is a request for review, never permission to deploy. See
+[the research workflow and schemas](docs/RESEARCH.md).
+
+## Verify and contribute
+
+The recorded local qualification passed **150 tests**, **13 four-process
+integration checks**, and **18 isolated forgery-laboratory cases**.
+[Inspect the reports, source manifest, and explicit limitations](evidence/README.md).
+
+```bash
+python -m unittest discover -v
+```
+
+Run the complete suite and the local demo before relying on an implementation
+change. Preserve rejected candidates and failing observations. Do not weaken
+authorization, disable a security check, or replace real cryptography with a test
+double to obtain a passing result.
+
+- [Protocol and threat model](docs/PROTOCOL.md)
+- [Bounded verification and counterexamples](docs/VERIFICATION.md)
+- [Operations and recovery](docs/OPERATIONS.md)
+- [Research and evidence](docs/RESEARCH.md)
+- [24-hour total delivery plan](docs/DELIVERY_24H.md)
+- [Security scope and reporting](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+
+## Standards and implementation references
+
+- [NIST FIPS 204 — ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
+- [NIST FIPS 205 — SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
+- [OpenSSL 3.5 signature operations](https://docs.openssl.org/3.5/man1/openssl-pkeyutl/)
+- [NIST cryptographic agility](https://csrc.nist.gov/projects/crypto-agility)
+
+Using standardized primitives does not certify this protocol or implementation.
 
 **Build now. Verify relentlessly. Evolve continuously.**
