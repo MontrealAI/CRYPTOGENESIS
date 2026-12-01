@@ -12,7 +12,9 @@ from cryptogenesis import ledger, wallet, wallet_sdk
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.wallet_app import WalletApplication
 from qualification import compute_commissioning, production_profile
+from qualification.native_history import NativeHistory
 from qualification.unified_rules import StandardNativeLedger
+from qualification.wallet_journey import SealingFixture
 from sovereign_compute import agent, assets, handoff, isolated_vm, native, runtime
 from tests import test_economic_genesis
 
@@ -155,6 +157,32 @@ class SovereignCompletionTests(unittest.TestCase):
             following = journal.next(self.chain, mission)
             self.assertNotEqual(following["handoff"]["simulation"]["head"], original["handoff"]["simulation"]["head"])
             self.assertEqual(following["handoff"]["proposal"], original["handoff"]["proposal"])
+
+    def test_aged_out_agent_receipt_is_recovered_without_reducing_verified_height(self):
+        mandate = {"schema": agent.SCHEMA, "chain": self.chain.chain_id, "owner": "member", "principal": "worker",
+                   "policy_version": 1, "objective": digest("test-objective", "reconstruct an aged out receipt"),
+                   "expires": 8, "funds": self.job["amount"], "fees": 2,
+                   "steps": [{"id": "commission", "after": [], "kind": "wallet",
+                              "parameters": {"actor": "member", "action": "job_commission", "input": self.job}}]}
+        with TemporaryDirectory() as directory, agent.Journal(Path(directory), self.chain.chain_id) as journal:
+            mission = journal.enroll(self.chain, mandate, self.sign("member", agent.message(mandate)))
+            journal.next(self.chain, mission)
+            first = self.packet("job_commission", self.job)
+            source = SealingFixture(self.chain, self.validators, self.keys)
+            with patch.object(native, "MAX_RECEIPTS", 1):
+                source.include(first)
+                self.chain = source.ledger
+                source.include(self.packet("job_commission", {**self.job, "job": "next"}))
+                history = NativeHistory(self.genesis, self.chain.chain_id, lambda height: source.seals[height - 1],
+                                        retain_blocks=False)
+                head, _ = history.advance(2, source.ledger.tip)
+                self.assertEqual(journal.next(head, mission)["status"], "awaiting-certified-outcome")
+                with self.assertRaises(ValueError):
+                    journal.confirm(head, mission, "commission", first)
+                observed = journal.confirm(head, mission, "commission", first, history=history)
+                self.assertEqual(observed["status"], "complete")
+                with self.assertRaisesRegex(ValueError, "stale"):
+                    journal.confirm(self.chain, mission, "commission", first)
 
     def test_visible_wallet_revocation_enforces_the_actual_owner(self):
         self.commit(self.packet("deploy", {"contract": 1, "module": assets.module()}))

@@ -34,7 +34,7 @@ def main(argv=None):
             journal.revoke(ledger, data["mission"], data["signatures"])
             result = {"status": "revoked", "mission": data["mission"]}
         elif args.action == "confirm":
-            result = journal.confirm(ledger, data["mission"], data["step"], data["transaction"])
+            result = journal.confirm(ledger, data["mission"], data["step"], data["transaction"], history=history)
         elif args.action == "recover-absence":
             result = journal.recover_absence(history, data["mission"], data["step"])
         elif args.action == "match-handoff":

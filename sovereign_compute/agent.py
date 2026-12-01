@@ -239,7 +239,7 @@ class Journal:
                 return {"step": key, "status": status, **result}
         return {"status": "complete"}
 
-    def confirm(self, ledger, identity, step, packet):
+    def confirm(self, ledger, identity, step, packet, *, history=None):
         """Resolve an exact pending intent only from consensus-certified application state."""
         with self.db:
             self._begin(ledger)
@@ -255,8 +255,22 @@ class Journal:
                 if saved.get("txid") != txid:
                     raise LedgerError("step was resolved by a different certified transaction")
                 return {"status": row[0], "txid": txid}
-            root = ledger.state_commitment()
-            proof = native_sdk.record_proof(ledger, "receipts", txid)
+            certified = ledger
+            if txid not in ledger.state["compute"]["receipts"] and history is not None:
+                from qualification.native_history import NativeHistory
+
+                if history.ledger is not ledger or len(history.blocks) != ledger.height:
+                    raise LedgerError("receipt recovery requires the complete current certified archive")
+                height = saved["body"]["valid_until"]
+                if not 1 <= height <= ledger.height:
+                    raise LedgerError("the intent has not reached its eligible certified block")
+                anchor = history.blocks[height - 1]["body"]
+                if anchor["parent_hash"] != saved["handoff"]["simulation"]["head"] or packet not in anchor["transactions"]:
+                    raise LedgerError("the signed attempt is absent from its sole eligible block")
+                prefix = NativeHistory(ledger.genesis, self.chain, history.read_seal, retain_blocks=False)
+                certified, _ = prefix.advance(height, history.tip_at(height))
+            root = certified.state_commitment()
+            proof = native_sdk.record_proof(certified, "receipts", txid)
             result = native_sdk.verify_record_proof(proof, root, "receipts", txid)
             status = "complete" if result["status"] == "committed" else "reverted"
             self.db.execute("UPDATE progress SET status=?,data=? WHERE mission=? AND step=?",
