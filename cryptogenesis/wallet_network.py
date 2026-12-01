@@ -125,7 +125,7 @@ class WalletNetwork:
             if advertised["height"] == client.ledger.height and advertised["tip"] != client.ledger.tip:
                 raise ValueError("gateway head differs from the authenticated checkpoint")
             now = int(time())
-            if candidate is None and now >= client.valid_until:
+            if candidate is None and now >= client.valid_until and target == advertised["height"]:
                 candidate = gateway._request("/v1/sync/bundle")
                 client.renew(candidate, at_unix=now)
             return {"verified": state_head(client.ledger), "more": target < advertised["height"],

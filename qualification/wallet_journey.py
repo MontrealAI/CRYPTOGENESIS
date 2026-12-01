@@ -4,8 +4,9 @@ from argparse import ArgumentParser
 from contextlib import ExitStack
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
-from subprocess import Popen, PIPE
+from subprocess import Popen, PIPE, run
 from tempfile import TemporaryDirectory
 from threading import Event, Lock, Thread
 from time import monotonic, sleep, time
@@ -334,6 +335,15 @@ def main(argv=None):
             try:
                 local = process.stdout.readline().strip()
                 assert local.startswith("http://127.0.0.1:")
+                browser_probe = root / "browser-probe"
+                capture = root / "browser-capture.txt"
+                browser_probe.write_text(
+                    '#!/bin/sh\nprintf "%s\\n" "$1" > "$SOVEREIGN_BROWSER_CAPTURE"\n', encoding="ascii")
+                browser_probe.chmod(0o700)
+                run((args.wallet_launcher, "--data-dir", store, "--launch", "--valueless-loopback-gateway"),
+                    env={**os.environ, "BROWSER": str(browser_probe), "SOVEREIGN_BROWSER_CAPTURE": str(capture)},
+                    check=True, timeout=15, capture_output=True)
+                assert capture.read_text(encoding="ascii").strip() == local
                 with sync_playwright() as engine:
                     browser = engine.chromium.launch(executable_path=args.chromium)
                     desktop = browser.new_page(viewport={"width": 1440, "height": 920}, accept_downloads=True)
@@ -362,6 +372,7 @@ def main(argv=None):
         result["scope"] = "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture"
         result["source_chain"] = fixture.initial.chain_id
         result["checkpoint"] = fixture.ledger.tip
+        result["desktop_reopened_existing_private_session"] = True
         public = args.output / "public"
         wallet.write_json(public / "genesis.json", fixture.initial.genesis)
         wallet.write_json(public / "witness-policy.json", fixture.witness_policy)

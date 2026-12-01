@@ -38,6 +38,11 @@ ASSETS = {"/": ("index.html", "text/html; charset=utf-8"),
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
        "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 _DECIMAL_LENGTH = re.compile(r"[0-9]{1,7}")
+_SESSION_URL = re.compile(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})/#[A-Za-z0-9_-]{43}")
+
+
+class WalletAlreadyOpen(ValueError):
+    pass
 
 
 def _password(value):
@@ -462,8 +467,14 @@ def desktop_instance(directory):
         try:
             flock(lock, LOCK_EX | LOCK_NB)
         except BlockingIOError:
-            raise ValueError("the wallet is already open") from None
+            raise WalletAlreadyOpen("the wallet is already open") from None
         yield
+
+
+def open_wallet_window(url):
+    match = _SESSION_URL.fullmatch(url)
+    if match is None or int(match[1]) > 65535 or not webbrowser.open(url, new=1):
+        raise ValueError("could not open the active local wallet window")
 
 
 def main(argv=None):
@@ -511,14 +522,26 @@ def main(argv=None):
             vault = Vault(args.vault, chain.ledger().crypto)
         application = WalletApplication(chain, vault, gateway, network=network)
         guard = desktop_instance(vault.root) if network is not None else nullcontext()
-        with guard, WalletServer(application, args.port) as server:
-            url = server.origin + "/#" + server.token
-            if args.launch:
-                if not webbrowser.open(url, new=1):
-                    raise ValueError("could not open a local browser; start the wallet to obtain its private session link")
-            else:
-                print(url, flush=True)
-            server.serve_forever()
+        marker = application.local.root / "launch-session.json"
+        try:
+            with guard, WalletServer(application, args.port) as server:
+                url = server.origin + "/#" + server.token
+                if network is not None:
+                    wallet.write_json(marker, {"url": url}, replace=True)
+                try:
+                    if args.launch:
+                        open_wallet_window(url)
+                    else:
+                        print(url, flush=True)
+                    server.serve_forever()
+                finally:
+                    if network is not None:
+                        marker.unlink(missing_ok=True)
+        except WalletAlreadyOpen:
+            if not (network is not None and args.launch):
+                raise
+            existing = _object(wallet._read_regular(marker, private=True), {"url"}, "active local wallet")
+            open_wallet_window(existing["url"])
     except (ValueError, OSError, KeyError, TypeError) as error:
         parser.exit(2, f"{error}\n")
 
