@@ -446,7 +446,24 @@ def main(argv=None):
                     desktop.goto(local)
                     result = exercise(desktop, fixture, store, root, args.output)
                     mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
-                    mobile.goto(local)
+                    waiting = []
+
+                    def delay_initial_overview(request):
+                        if not waiting:
+                            waiting.append(request)
+                        else:
+                            request.continue_()
+
+                    mobile.route("**/api/overview", delay_initial_overview)
+                    with mobile.expect_request("**/api/overview"):
+                        mobile.goto(local)
+                    mobile.locator("#account-id").fill("recipient")
+                    with mobile.expect_response("**/api/overview"):
+                        waiting[0].continue_()
+                    expect(mobile.locator("#trust-dot.verified")).to_be_visible(timeout=30_000)
+                    expect(mobile.locator("#account-id")).to_have_value("recipient")
+                    mobile.unroute("**/api/overview", delay_initial_overview)
+                    result["initial_refresh_preserved_typed_account"] = True
                     mobile.locator("#language").click()
                     expect(mobile.locator("h1:visible")).to_have_text("Vue d’ensemble")
                     select_account(mobile, "recipient")

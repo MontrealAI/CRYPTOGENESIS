@@ -263,15 +263,17 @@ function updateOverview() {
   renderOutbox();
 }
 async function refresh() {
-  latest = await rpc("overview", {account:selected});
-  get("account-id").value = selected;
+  const account = selected;
+  const overview = await rpc("overview", {account});
+  if (account !== selected) return;
+  latest = overview;
   get("receive-account").value ||= selected;
   get("address-account").value ||= selected;
   if (latest?.network?.origin && !get("gateway-origin").value) get("gateway-origin").value = latest.network.origin;
   updateOverview();
 }
 function needAccount() {
-  if (!latest?.account?.active) throw new Error(translate("accountRequired"));
+  if (!latest?.account?.active || latest.account.id !== selected) throw new Error(translate("accountRequired"));
   return selected;
 }
 function download(name, data) {
@@ -359,6 +361,7 @@ async function prepare(operation, input) {
 async function switchAccount(name) {
   selected = name;
   localStorage.setItem("sovereign-account", selected);
+  get("account-id").value = selected;
   get("receive-account").value = selected;
   get("address-account").value = selected;
   await refresh();
@@ -742,6 +745,7 @@ get("language").addEventListener("click", () => {
   applyLocale();
 });
 window.addEventListener("hashchange", route);
+get("account-id").value = selected;
 applyLocale();
 route();
 refresh().then(() => {
