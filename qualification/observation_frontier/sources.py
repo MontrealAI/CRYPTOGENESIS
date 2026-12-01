@@ -19,10 +19,13 @@ EVIDENCE = ROOT / "evidence"
 HISTORICAL_PIN = "6f22d05cdcfdf519db2ccaa6fe85e1cfd7ee7bbec86df9610dcd6581e0dd6af7"
 INVENTORY_PIN = "1bfceb417a25e063a0005054f61687013c60fa95370e85f9c844c88ed5176ed2"
 VAULT_PIN = "d30c4e6c4483f7bb02b542c5f08475925b013850f174121af273b1f239accf16"
+PUBLISHED_PIN = "5469312a8a39c43cc335012a0b491b6d97095fd1ea5acdbc04336f1b74a1b440"
+CONSENSUS_PIN = "44bf6a714c31df98d9ba3f7b4ca71551770b80d80d00b9bab22b10c079f85751"
 SCOPE = {
     "history": {"kind": "signed-public-historical-prefixes", "manifest_sha256": HISTORICAL_PIN},
     "proof": {"kind": "detached-records-of-selected-lattice-statements", "retained_vault_sha256": VAULT_PIN,
-              "inventory_sha256": INVENTORY_PIN},
+              "inventory_sha256": INVENTORY_PIN, "comparison_sha256": PUBLISHED_PIN,
+              "consensus_receipt_sha256": CONSENSUS_PIN},
 }
 
 
@@ -113,10 +116,14 @@ def proof(*, reference=False):
     vault = EVIDENCE / "EVOLUTION-hosted-originals.zip"
     inventory = EVIDENCE / "evolution-hosted-inventory.json"
     published = EVIDENCE / "nanoda-requalification.json"
+    consensus = EVIDENCE / "evolution-cross-round-kernels.json"
     raw = vault.read_bytes()
     if fingerprint(raw) != VAULT_PIN:
         raise ValueError("unexpected archived qualification bytes")
-    ids = {part: row["id"] for part, row in json.loads(published.read_bytes())["original_artifacts"].items()}
+    comparison, legacy = published.read_bytes(), consensus.read_bytes()
+    if fingerprint(comparison) != PUBLISHED_PIN or fingerprint(legacy) != CONSENSUS_PIN:
+        raise ValueError("proof comparison or historical consensus anchor differs from its commitment")
+    ids = {part: row["id"] for part, row in json.loads(comparison)["original_artifacts"].items()}
     with TemporaryDirectory() as folder:
         path = Path(folder) / "pinned.zip"
         assemble(inventory, INVENTORY_PIN, vault, list(ids.values()), len(raw), path)
@@ -144,7 +151,7 @@ def proof(*, reference=False):
             records[f"statement/{name}"] = {"axioms": sorted(used), "part": partition[name]}
             for axiom in used:
                 records[f"axiom/{axiom}/{name}"] = partition[name]
-    scanned = len(raw) + inventory.stat().st_size + published.stat().st_size
+    scanned = len(raw) + inventory.stat().st_size + len(comparison) + len(legacy)
     return records, {"statements": len(partition), "axiom_records": len(axioms),
                      "consensus_theorems_in_parent_qualification": verified["consensus_theorems"],
                      "source_bytes": scanned}

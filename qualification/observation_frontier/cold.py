@@ -20,7 +20,7 @@ CORE_MODULES = (
 OBS_MODULES = ("index", "sources", "challenge")
 HISTORY_PATHS = tuple(str(path.relative_to(sources.ROOT)) for path in sorted(sources.HISTORICAL.glob("*")) if path.is_file())
 PROOF_PATHS = ("evidence/EVOLUTION-hosted-originals.zip", "evidence/evolution-hosted-inventory.json",
-               "evidence/nanoda-requalification.json")
+               "evidence/nanoda-requalification.json", "evidence/evolution-cross-round-kernels.json")
 DATA = {"history": HISTORY_PATHS, "proof": PROOF_PATHS}
 SCRIPT = '''
 import json, os, pathlib, resource, sys
