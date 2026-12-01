@@ -1,0 +1,51 @@
+{
+  "cases": 86,
+  "examples": {
+    "no-affordable-available-observation-set-settles-verdict": {
+      "actual_observations": {
+        "binding": 1,
+        "controls": 1,
+        "headline": 0,
+        "replay": 1,
+        "scope": 1
+      },
+      "affordable_observation_sets_exhausted": 16,
+      "cohort": 0,
+      "compatible_counterexample_world": {
+        "binding": 1,
+        "controls": 1,
+        "headline": 0,
+        "replay": 0,
+        "scope": 1
+      },
+      "family": "unattended",
+      "heldout_receipt": "6253592a35d6595e472317d974ff62739003a60509bd79c926d71813f6d1e22f",
+      "profile": "withheld"
+    },
+    "training-does-not-identify-verdict-even-with-all-five-observations": {
+      "actual_observations": {
+        "binding": 1,
+        "controls": 0,
+        "headline": 1,
+        "replay": 0,
+        "scope": 1
+      },
+      "cohort": 0,
+      "family": "checkpoint",
+      "heldout_receipt": "b67a7bd3ea69a80f566856d346d5917a3fe11b7d5363d98cde729f47e1aa6a38",
+      "profile": "available",
+      "two_development_compatible_verdicts": [
+        false,
+        true
+      ]
+    }
+  },
+  "fixture_sha256": "49cfe33a68e864347d989ac5006b9cf72bfb811a11eac8eb4260630aedd21565",
+  "partition": {
+    "no-affordable-available-observation-set-settles-verdict": 6,
+    "training-does-not-identify-verdict-even-with-all-five-observations": 80
+  },
+  "production_authority": false,
+  "programs_sha256": "56ae6b9b3bcee525b856c2c6d4e8a75ca81688916474e9624e9dc668b809a085",
+  "schema": "cryptogenesis.autogenesis-rsi-barriers.v1"
+}

@@ -1,0 +1,96 @@
+{
+  "baseline": "67d05f33406399a1096b592b95e51928c5aec21f",
+  "baseline_evolution_zip_sha256": "d30c4e6c4483f7bb02b542c5f08475925b013850f174121af273b1f239accf16",
+  "baseline_hosted_jobs": 26,
+  "baseline_native_zip_sha256": "78733ab48851c4180b3e2de440a9abd5a7bb03e24676fae1a63d05dc612af429",
+  "baseline_tests": 416,
+  "cost_limits": {
+    "accounting": "observation units are declared experimental costs; CPU, RSS, wall time and bytes were measured. End-to-end engineering time, electricity, provider metering and economic costs are unmeasured.",
+    "inference": "four Astra Ultra requests, UI completion bounds and model response commitments recorded; usage and provider compute unavailable",
+    "initial_runner_failure": "Transfer replay stopped while comparing decoded list and tuple representations of the same fixture. The correction compares canonical bytes. No withheld verdict had been evaluated on that attempt."
+  },
+  "cpu_environment": {
+    "cpu_count": 9,
+    "local_model_runtime": "unavailable",
+    "managed_cli_configuration": "read-only",
+    "nvidia_devices": false,
+    "workstation_selector": "only the cloud environment was offered in the current session"
+  },
+  "earlier_model_discovery_checks": {
+    "observer": "The original study retained matching full seven-state sequences for its offline observed and conventional arms. The proposal did not establish behavior during a new live incident.",
+    "provider": "Both original replay observations include the same five signed archive SHA-256 commitments and identical verification records. The proposal did not establish a new gap in the qualified corpus."
+  },
+  "files": {
+    "barriers.json": {
+      "bytes": 1557,
+      "sha256": "1a6d5fe4d3f3f9e17d6943d3db5594bf34823777b20e3c037507df4a21f9cf5b"
+    },
+    "initial-measurements.json": {
+      "bytes": 2778,
+      "sha256": "9dbdf41e382e8184e307cd072a2b9640afebdbf937aa5e0b6f37bdfceec31cfa"
+    },
+    "primary-flywheel.json": {
+      "bytes": 1763,
+      "sha256": "409c976541836c1ba54c75df2d411e165aea0e8095e33ce897d0cf53683c0d10"
+    },
+    "primary-measurements.json": {
+      "bytes": 8732,
+      "sha256": "7586a532554bc1d7cda8240b7a7d12fad1e3c23df4e074427551c74637a6ca1d"
+    },
+    "primary-qualification.json": {
+      "bytes": 14080,
+      "sha256": "ec35f53b25d050c5f281bcdd1434adf7f216e62f9527dba3389a676ea94b491a"
+    },
+    "primary-replay.json.gz": {
+      "bytes": 52891,
+      "compressed_sha256": "092331f4bf4883c0f0bfbf9417457f947f416a802594f1eb29064b6f80c7e547",
+      "replay_sha256": "c882aebb4cdaf213f621913e11f3436a13d6e03eb12c1e0752693c0e6ee2d76e"
+    },
+    "transfer-flywheel.json": {
+      "bytes": 1858,
+      "sha256": "f70d84214379058a59cd60a9dc8b082d6827664ef1fb62f6138b51e502a891ae"
+    },
+    "transfer-measurements.json": {
+      "bytes": 11247,
+      "sha256": "eec5d9f1f7ed372bda1892e0075c2f2d73ed5ba674793e47a40f80d7329897f3"
+    },
+    "transfer-qualification.json": {
+      "bytes": 7972,
+      "sha256": "b5345ad0b60cbb294895aedb4f9cd61d2d3c2ce1bcb8d84dea050aa100751309"
+    },
+    "transfer-replay.json.gz": {
+      "bytes": 35193,
+      "compressed_sha256": "cf79316fa29ad76bfc31ad9e1139dd5c7309d97ed38edeea61da8c2e6894cc1b",
+      "replay_sha256": "95ddc160ca2a4d072bd9b0bb52a73fd2aa06adee2e7d223691ca73a6c243c94c"
+    }
+  },
+  "hosted_runs": [
+    46642136343,
+    46642136461,
+    46642136317,
+    46642136514
+  ],
+  "independent_rounds": "Three fresh isolated local process batches, with deterministic case and program replay.",
+  "production_authority": false,
+  "program_source_sha256": {
+    "barriers.py": "d830f1d6f1b40a0abef9afaf136bc3c8a1ec228f1aef39d70052efd52d52d6f2",
+    "fixtures.py": "0a9950a4011fd2e21920c7740dd4323256e0be98208247f65c78fad7d4136e52",
+    "followup.py": "26e624dd4e64892e750291478b46cc34acdd8009cc2b94f27305b1143bce997d",
+    "followup_fixtures.py": "978115ee39a01a76bb24175e62e3546c55114e422ddfa3326d8a460e0b1ca149",
+    "inventor.py": "7d0df531fc0bbf695c23d166ab0d95362430b67cb65dbd6f34c34c2a9483c024",
+    "review.py": "b03cd113164540de43a177e370930c0e25dcf9309f2a9c8666b91ac95a450762",
+    "study.py": "19da2587701557ee0e1349a5c46e6caa0a89ccef3497a5536ae370592f5adf09"
+  },
+  "schema": "cryptogenesis.autogenesis-rsi.evidence.v1",
+  "transformational_intelligence": {
+    "applied": [
+      "test a changed representation and dependency source",
+      "retain attempted, rejected and successful arms",
+      "reset the comparison when a scoped gain fails to transfer",
+      "keep complete conventional controls"
+    ],
+    "guidance_sha256": "c2f49b85366ec725222491db6ce633d3bab3d426d77bc4fd1f15979ce7c0b3e8",
+    "observed_lessons_sha256": "ead0fc0fcd6f8c290c28e01c1003f727438c2cc9b591be014a60438182127ad6",
+    "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368"
+  }
+}
