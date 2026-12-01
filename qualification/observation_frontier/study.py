@@ -53,7 +53,7 @@ def controls(artifact, requested, packet):
     omitted = deepcopy(packet)
     omitted["leaves"].pop(len(omitted["leaves"]) // 2)
     edited = deepcopy(packet)
-    edited["leaves"][0][2] = None
+    edited["leaves"][0][3] = None
     extra = deepcopy(packet)
     extra["proof"].append(None)
     moved = deepcopy(packet)
@@ -68,6 +68,21 @@ def controls(artifact, requested, packet):
     for name, fixture in cases.items():
         try:
             review.verify(artifact.pin, requested, fixture)
+        except ValueError as error:
+            rejected[name] = str(error)
+        else:
+            raise ValueError(f"unsound detached acceptance for {name}")
+    single = [artifact.keys[len(artifact.keys) // 2]]
+    narrow = artifact.disclose(single)
+    for name in ("unrequested-value-disclosed", "requested-value-suppressed", "boundary-commitment-changed"):
+        candidate = deepcopy(narrow)
+        targeted = next(row for row in candidate["leaves"] if row[2] == (name == "requested-value-suppressed"))
+        if name == "boundary-commitment-changed":
+            targeted[3] = "0" * 64
+        else:
+            targeted[2] = not targeted[2]
+        try:
+            review.verify(artifact.pin, single, candidate)
         except ValueError as error:
             rejected[name] = str(error)
         else:
@@ -130,7 +145,8 @@ def exercise(kind, seed, reuse_mode=None):
             if mode == (reuse_mode or "shared"):
                 pairs.append({"request": requested, "packet": packet})
         rows.append({"request": requested, "answer_sha256": fingerprint(index.encode(exact)), "wire_bytes": sizes,
-                     "result_rows": sum(map(len, exact.values())), "empty_queries": sum(not x for x in exact.values())})
+                     "result_rows": sum(map(len, exact.values())), "empty_queries": sum(not x for x in exact.values()),
+                     "boundary_values_withheld": sum(not row[2] for row in packet["leaves"])})
         measurements.append(timing)
     # One invocation per batch keeps file and response limits aligned with a
     # detached operator. Select alternate large and small batches for isolation.
@@ -194,7 +210,7 @@ def run(frontier_source, output, seed=None):
     results = {item["domain"]: item for item in (history, proof)}
     index_of_evidence = frontier.evidence_index("independently-reviewed-public-observations")
     verified = frontier.successor_select(index_of_evidence, specifications, len(specifications),
-                                        lambda spec: {"accepted": len(results[spec["domain"]]["rejected"]) == 6})
+                                        lambda spec: {"accepted": len(results[spec["domain"]]["rejected"]) == 9})
     if verified["unresolved"] or any(not item["accepted"] for item in verified["outcomes"]):
         raise ValueError("candidate observations have unfinished independent checks")
     graph = frontier.graph({

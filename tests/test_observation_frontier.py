@@ -28,7 +28,7 @@ class ObservationFrontierTests(unittest.TestCase):
 
     def test_mutated_data_or_external_pin_cannot_be_verified(self):
         packet = self.index.disclose(["a/"])
-        for action in (lambda p: p["leaves"].pop(1), lambda p: p["leaves"][1].__setitem__(2, 5),
+        for action in (lambda p: p["leaves"].pop(1), lambda p: p["leaves"][1].__setitem__(3, 5),
                        lambda p: p["proof"].append(None), lambda p: p["pin"].update(scope="wrong")):
             copy = deepcopy(packet)
             action(copy)
@@ -39,6 +39,16 @@ class ObservationFrontierTests(unittest.TestCase):
         request = ["bb/", "ac/"]
         self.assertEqual(verify(self.index.pin, request, self.index.disclose(request)),
                          {"bb/": [], "ac/": []})
+
+    def test_adjacent_unrequested_values_are_withheld(self):
+        request = ["a/1"]
+        for mode in ("paths", "shared"):
+            packet = self.index.disclose(request, mode)
+            self.assertEqual([row[2] for row in packet["leaves"]], [False, True, False])
+            self.assertEqual(verify(self.index.pin, request, packet), {"a/1": [["a/1", 1]]})
+            packet["leaves"][0][2:] = [True, 0]
+            with self.assertRaisesRegex(ValueError, "disclosure"):
+                verify(self.index.pin, request, packet)
 
 
 if __name__ == "__main__":

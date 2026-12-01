@@ -19,7 +19,8 @@ def root_for_exact(records):
             if offset >= count:
                 return pad
             key = keys[offset]
-            return sha256(b"\x00" + encode([key, records[key]])).digest()
+            commitment = sha256(b"\x03" + encode(records[key])).digest()
+            return sha256(b"\x00" + encode(key) + commitment).digest()
         half = size // 2
         return sha256(b"\x01" + tree(offset, half) + tree(offset + half, half)).digest()
 

@@ -1,6 +1,6 @@
 """Detached checking of the exact trusted scope, range completeness and Merkle paths."""
 
-from .index import MAX_ROWS, branch, leaf, requests
+from .index import MAX_ROWS, branch, leaf, requests, value_commitment
 
 
 def _digest(value):
@@ -29,20 +29,24 @@ def _bounds(pin, prefixes, packet):
     return count, intervals, expected
 
 
-def _leaves(packet, expected):
+def _leaves(packet, expected, intervals):
     entries = packet["leaves"]
     if type(entries) is not list or len(entries) != len(expected):
         raise ValueError("missing or extra authenticated rows")
-    leaves = {}
+    included = {i for start, end in intervals for i in range(start, end)}
+    leaves, nodes = {}, {}
     previous = ""
     for expected_index, row in zip(sorted(expected), entries, strict=True):
-        if (type(row) is not list or len(row) != 3 or type(row[0]) is not int or row[0] != expected_index
+        if (type(row) is not list or len(row) != 4 or type(row[0]) is not int or row[0] != expected_index
                 or type(row[1]) is not str or not row[1].isascii() or row[1] <= previous):
             raise ValueError("unordered, repeated or misplaced leaf")
-        index, key, value = row
+        index, key, visible, value = row
+        if visible is not (index in included):
+            raise ValueError("unexpected value disclosure or suppression")
+        nodes[index] = leaf(key, value_commitment(value) if visible else _digest(value))
         leaves[index] = (key, value)
         previous = key
-    return leaves
+    return leaves, nodes
 
 
 def _paths(proof, nodes, depth, root):
@@ -83,11 +87,10 @@ def _shared(proof, nodes, depth, root):
 def verify(pin, prefixes, packet):
     if (type(packet) is not dict or set(packet) != {"pin", "prefixes", "intervals", "mode", "leaves", "proof"}
             or packet["pin"] != pin or packet["prefixes"] != prefixes
-            or pin["schema"] != "cryptogenesis.observation-root.v1"):
+            or pin["schema"] != "cryptogenesis.observation-root.v2"):
         raise ValueError("packet does not match the detached request and trust anchor")
     count, intervals, expected = _bounds(pin, prefixes, packet)
-    leaves = _leaves(packet, expected)
-    nodes = {index: leaf(*row) for index, row in leaves.items()}
+    leaves, nodes = _leaves(packet, expected, intervals)
     root = _digest(pin["root"])
     depth = (count - 1).bit_length()
     if packet["mode"] == "paths":

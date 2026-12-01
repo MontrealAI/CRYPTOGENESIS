@@ -10,8 +10,12 @@ MAX_REQUESTS = 64
 NULL = sha256(b"\x02").digest()
 
 
-def leaf(key, value):
-    return sha256(b"\x00" + canonical([key, value])).digest()
+def value_commitment(value):
+    return sha256(b"\x03" + canonical(value)).digest()
+
+
+def leaf(key, commitment):
+    return sha256(b"\x00" + canonical(key) + commitment).digest()
 
 
 def branch(left, right):
@@ -43,13 +47,14 @@ class Index:
             raise ValueError("index keys must use printable ASCII")
         self.keys = [key for key, _ in self.rows]
         count = len(self.rows)
-        nodes = [leaf(*row) for row in self.rows]
+        self.commitments = [value_commitment(value) for _, value in self.rows]
+        nodes = [leaf(row[0], commitment) for row, commitment in zip(self.rows, self.commitments, strict=True)]
         nodes.extend([NULL] * ((1 << (count - 1).bit_length()) - count))
         self.levels = [nodes]
         while len(nodes) > 1:
             nodes = [branch(left, right) for left, right in zip(nodes[::2], nodes[1::2], strict=True)]
             self.levels.append(nodes)
-        self.pin = {"schema": "cryptogenesis.observation-root.v1", "scope": scope,
+        self.pin = {"schema": "cryptogenesis.observation-root.v2", "scope": scope,
                     "count": count, "root": self.levels[-1][0].hex()}
 
     def _ranges(self, prefixes):
@@ -74,5 +79,11 @@ class Index:
                 active = {i >> 1 for i in active}
         else:
             raise ValueError("unknown opening format")
+        included = {i for start, end in intervals for i in range(start, end)}
+        leaves = []
+        for i in sorted(positions):
+            key, value = self.rows[i]
+            visible = i in included
+            leaves.append([i, key, visible, value if visible else self.commitments[i].hex()])
         return {"pin": self.pin, "prefixes": prefixes, "intervals": intervals, "mode": mode,
-                "leaves": [[i, *self.rows[i]] for i in sorted(positions)], "proof": proof}
+                "leaves": leaves, "proof": proof}
