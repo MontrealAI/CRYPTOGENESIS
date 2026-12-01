@@ -603,7 +603,7 @@ refresh().then(() => {
   if (location.hash === "#activity") return loadActivity();
 }).catch(error => {notice(error.message || translate("historyFailed"), true);});
 window.setInterval(() => {
-  if (!document.hidden && !dialog.open && ["#settings","#overview"].includes(location.hash)) {
+  if (!document.hidden && document.hasFocus() && !dialog.open && ["#settings","#overview"].includes(location.hash)) {
     syncNetwork(false).catch(() => undefined);
   }
 }, 45000);

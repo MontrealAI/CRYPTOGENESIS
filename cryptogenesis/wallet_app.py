@@ -438,7 +438,9 @@ class WalletHandler(BaseHTTPRequestHandler):
             if len(raw) != int(sizes[0]):
                 raise ValueError("incomplete wallet request")
             data = loads(raw)
-            if not self.server.operation.acquire(blocking=False):
+            # A second local window can arrive during sync or vault work.
+            # Keep admission bounded while allowing it to wait for the active operation.
+            if not self.server.operation.acquire(timeout=8):
                 return self._json(503, {"error": "wallet is processing another operation"})
             try:
                 result = route(data)
