@@ -32,8 +32,7 @@ def source_fragments():
             "headline": unattended["distinct_certified_blocks"],
             "binding": [unattended["source_commit"], unattended["source_tree"]],
             "replay": [item["pins"] for item in replay.values()],
-            "scope": [[replay[name]["validator_count"] if "validator_count" in replay[name]
-                       else replay[name]["validators"], replay[name]["quorum"]]
+            "scope": [[replay[name]["validators"], replay[name]["quorum"]]
                       for name in ("continuous-four", "continuous-seven")],
             "controls": unattended["negative_controls"],
         },

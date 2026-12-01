@@ -123,9 +123,10 @@ def run(frontier_source, out):
     retain_start = perf_counter_ns()
     retained = None
     if improved and not g2["errors"]:
+        scope = {**CAPABILITY, "fixture_sha256": fixture_seal["fixtures_sha256"]}
         retained = frontier.retention.store(out / "flywheel", {
             "instrument": artifact, "applicability": {
-                "schema_version": 1, "conditions": CAPABILITY,
+                "schema_version": 1, "conditions": scope,
                 "assumptions": ["A declared finite set of passive producers and a fixed protected review."],
                 "uncertainty": "Improvement over the ordered predecessor in a controlled availability experiment.",
                 "failures": [],
@@ -138,7 +139,7 @@ def run(frontier_source, out):
             "costs": inputs["G2"]["constructor"], "exposure": [], "supersedes": [],
         })
         recalled = frontier.retention.retrieve(out / "flywheel",
-                                               {"schema_version": 1, "conditions": CAPABILITY}, ROOT)
+                                               {"schema_version": 1, "conditions": scope}, ROOT)
         if not any(row["id"] == retained for row in recalled["records"]):
             raise ValueError("retained research method failed exact retrieval")
     retain_ns = perf_counter_ns() - retain_start
