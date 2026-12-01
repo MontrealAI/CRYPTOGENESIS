@@ -1,0 +1,11 @@
+{
+  "cells": 16,
+  "contract_sha256": "cf8f56bc362035f9753099fab278c7be93db04839c69ca1c9a611d63cc457b6f",
+  "fixtures_sha256": "49cfe33a68e864347d989ac5006b9cf72bfb811a11eac8eb4260630aedd21565",
+  "heldout_per_cell": 16,
+  "scope": "Prospective transfer to alternative-evidence propositions using public sources.",
+  "sources": {
+    "evidence/emergence-native-checkpoint.json": "e8449fd650b3738c354769bde64151d71f5f68e811b177c2d5ff125da0afd54e",
+    "evidence/evolution-unattended-replay.json": "9d7be6583acf84a07ce4c33cd90eb1fecffa24edcae8a38fc844a7a1c60b46d9"
+  }
+}

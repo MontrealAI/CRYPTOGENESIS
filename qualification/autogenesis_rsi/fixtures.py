@@ -109,7 +109,7 @@ def readout(family, baseline, item):
             for name in FIELDS}
 
 
-def make_cases(family, baseline, cohort):
+def make_cases(family, baseline, cohort, *, rule=None, split=None):
     training, withheld = [], []
     seed = digest(serialize([family, cohort, SOURCES]))
     random = Random(seed)
@@ -117,8 +117,9 @@ def make_cases(family, baseline, cohort):
     # withheld in each cohort, and no IDs, expected labels or raw held-out
     # fragments are included in the constructor input.
     for flags in product((0, 1), repeat=len(FIELDS)):
-        label = all(flags[FIELDS.index(name)] for name in REQUIRED[family])
-        hidden = sum(flags) % 2 == cohort
+        label = (all(flags[FIELDS.index(name)] for name in REQUIRED[family])
+                 if rule is None else rule(dict(zip(FIELDS, flags))))
+        hidden = sum(flags) % 2 == cohort if split is None else split(flags, cohort)
         ordering = list(FIELDS)
         random.shuffle(ordering)
         fragments = {}
