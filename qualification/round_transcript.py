@@ -22,6 +22,8 @@ PHASES = ("prevote", "precommit")
 
 
 class _Rules:
+    profile = PQ_ONLY_LAUNCH_PROFILE
+
     def __init__(self, genesis, proposals, crypto, *, validator_count=4):
         self._configure(Ledger(genesis, crypto=crypto), proposals, validator_count, (2,))
 
@@ -35,7 +37,7 @@ class _Rules:
         self.ledger = ledger
         self.state = self.ledger.state
         if (self.ledger.validator_count != validator_count or validator_count not in (4, 7)
-                or self.ledger.genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
+                or self.ledger.genesis.get("launch_profile") != self.profile
                 or type(proposals) is not list or len(proposals) not in proposal_counts):
             raise LedgerError("the transcript requires the declared fixed PQ-only validator roster")
         for proposal in proposals:
@@ -66,6 +68,18 @@ class _Rules:
         self.ledger._authorize(self.state["validators"][validator], signatures, message,
                                self.state["retired_families"], all_keys=True)
 
+    def authorize_packet(self, packet, message):
+        self.authorize(packet["validator"], packet["signatures"], message)
+
+    def sign_packet(self, keys, packet, message):
+        return sign_message(self.ledger.crypto, keys, message)
+
+    def can_sign_proposal(self, keys, proposal):
+        return True
+
+    def vote_packet(self, validator, number, phase, proposal):
+        return {"kind": phase, "validator": validator, "round": number, "proposal": proposal}
+
 
 class _Signer:
     """SQLite transcript fixture. Each committed precommit is a durable lock."""
@@ -87,7 +101,8 @@ class _Signer:
                 if phase not in (0, 1):
                     raise LedgerError("invalid stored round phase")
                 body = self.rules.body(number, PHASES[phase], proposal)
-                self.rules.authorize(validator, loads(signatures), DOMAIN + canonical(body))
+                packet = self.rules.vote_packet(validator, number, PHASES[phase], proposal)
+                self.rules.authorize_packet({**packet, "signatures": loads(signatures)}, DOMAIN + canonical(body))
 
     def vote(self, number, phase, proposal, proof=None):
         message = DOMAIN + canonical(self.rules.body(number, phase, proposal))
@@ -116,8 +131,11 @@ class _Signer:
                 self._require_prevote_proof(proof, proposal, number, number)
             elif lock is not None and lock[1] != proposal:
                 self._require_prevote_proof(proof, proposal, lock[0], number - 1)
-            signatures = sign_message(self.rules.ledger.crypto, self.keys, message)
-            self.rules.authorize(self.validator, signatures, message)
+            packet = self.rules.vote_packet(self.validator, number, phase, proposal)
+            signatures = self.rules.sign_packet(self.keys, packet, message)
+            if signatures is None:
+                raise LedgerError("the selected signing route is unavailable")
+            self.rules.authorize_packet({**packet, "signatures": signatures}, message)
             self.database.execute("INSERT INTO votes VALUES (?, ?, ?, ?)",
                                   (number, phase_index, proposal, canonical(signatures)))
         return signatures

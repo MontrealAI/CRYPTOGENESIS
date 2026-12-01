@@ -13,7 +13,7 @@ from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import LedgerError, _integer, _object, block_id
 from cryptogenesis.node import Store
-from cryptogenesis.wallet import load_wallet, sign_message, write_json
+from cryptogenesis.wallet import load_wallet, write_json
 from qualification.round_transcript import DOMAIN, PHASES, _Rules, _Signer
 
 
@@ -66,7 +66,7 @@ def check_packet(rules, packet, proposals=None):
                 or packet["proposal"] not in rules.proposals):
             raise LedgerError("proposal signer or commitment is outside its round")
         _integer(packet["prior"], -1, number - 1, "proposal proof round")
-    rules.authorize(validator, packet["signatures"], signed_message(rules, packet))
+    rules.authorize_packet(packet, signed_message(rules, packet))
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -114,11 +114,13 @@ def pull(port):
 
 
 class Peer:
-    def __init__(self, identity, store, db, rules, proposals, keys, server, result, *, install=None):
+    def __init__(self, identity, store, db, rules, proposals, keys, server, result, *,
+                 install=None, round_wait=ROUND_WAIT):
         self.identity, self.store, self.db = identity, store, db
         self.rules, self.keys, self.server = rules, keys, server
         self.result = result
         self.install = install
+        self.round_wait = round_wait
         self.roster = tuple(sorted(self.rules.state["validators"]))
         self.majority = self.rules.ledger.quorum
         self.proposals = dict(zip(rules.proposals, proposals, strict=True))
@@ -179,19 +181,21 @@ class Peer:
             return
         packet = {"kind": kind, "validator": self.identity, **fields}
         if kind != "application":
-            packet["signatures"] = sign_message(self.rules.ledger.crypto, self.keys, signed_message(self.rules, packet))
+            signatures = self.rules.sign_packet(self.keys, packet, signed_message(self.rules, packet))
+            if signatures is None:
+                return
+            packet["signatures"] = signatures
         check_packet(self.rules, packet, self.proposals)
         self.db.execute("INSERT INTO peer_outbox VALUES (?, ?)", (f"{kind}/{fields.get('round')}", canonical(packet)))
         self.inbox[self.index(packet)] = packet
         self.own[key] = packet
 
     def vote_packet(self, phase, number, proposal, signatures):
-        return {"kind": phase, "validator": self.identity, "round": number,
-                "proposal": proposal, "signatures": signatures}
+        return {**self.rules.vote_packet(self.identity, number, phase, proposal), "signatures": signatures}
 
     def cast(self, phase, proposal, proof=None):
         key = (phase, self.number)
-        if key not in self.own:
+        if key not in self.own and self.rules.can_sign_proposal(self.keys, proposal):
             signatures = self.signer.vote(self.number, phase, proposal, proof)
             self.remember_own(self.vote_packet(phase, self.number, proposal, signatures))
 
@@ -259,8 +263,14 @@ class Peer:
         elapsed = time.monotonic() - self.started
         if next_leader == self.identity and elapsed >= LEADER_WAIT and ("proposal", self.number) not in self.own:
             prior = self.highest_prevote(self.number - 1)
-            choice = prior["proposal"] if prior else self.rules.proposals[min(len(self.rules.proposals) - 1, self.number)]
-            self.send("proposal", round=self.number, proposal=choice, prior=prior["round"] if prior else -1)
+            if prior:
+                self.send("proposal", round=self.number, proposal=prior["proposal"], prior=prior["round"])
+            else:
+                preferred = self.rules.proposals[min(len(self.rules.proposals) - 1, self.number)]
+                for choice in (preferred, *self.rules.proposals):
+                    if self.rules.can_sign_proposal(self.keys, choice):
+                        self.send("proposal", round=self.number, proposal=choice, prior=-1)
+                        break
 
         for commitment in self.rules.proposals:
             proposal = self.inbox.get(("proposal", self.number, commitment, next_leader))
@@ -278,7 +288,7 @@ class Peer:
             if proof:
                 self.cast("precommit", commitment, proof)
             break
-        if elapsed >= ROUND_WAIT:
+        if elapsed >= self.round_wait:
             self.send("timeout", round=self.number)
 
     def apply(self):
@@ -288,7 +298,7 @@ class Peer:
         body = self.proposals[commitment]
         height = self.rules.anchor["height"]
         if self.store.ledger.height == height - 1:
-            if ("application", None) not in self.own:
+            if ("application", None) not in self.own and self.rules.can_sign_proposal(self.keys, commitment):
                 own_vote = self.store.vote(body)
                 self.send("application", proposal=commitment, signatures=own_vote["signatures"])
             votes = self.quorum("application", None, commitment)

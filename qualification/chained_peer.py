@@ -11,7 +11,7 @@ import time
 from cryptogenesis import archive
 from cryptogenesis.codec import canonical
 from cryptogenesis.crypto import OpenSSLCrypto
-from cryptogenesis.ledger import Ledger, LedgerError, _integer, _object
+from cryptogenesis.ledger import Ledger, LedgerError, _integer, _object, block_id
 from cryptogenesis.node import Store
 from cryptogenesis.wallet import load_wallet, read_json, write_json
 from qualification.distributed_peer import (
@@ -26,21 +26,23 @@ FINAL_HEIGHT = 4
 SOAK_HEIGHT = 12
 
 
-def verify_seal(ledger, seal, candidates=None):
+def verify_seal(ledger, seal, candidates=None, *, rules=None):
     """Bind both certificate types to the exact certified pre-height state."""
     _object(seal, {"format", "anchor", "proposal", "timeouts", "prior_prevotes", "prevotes",
                    "precommits", "native_block"}, "chained round certificate")
     if seal["format"] != SEAL_FORMAT:
         raise LedgerError("unknown chained round certificate format")
     block = _object(seal["native_block"], {"body", "certificate"}, "native block")
-    rules = _Rules.from_certified_parent(ledger, [block["body"]] if candidates is None else candidates)
+    if rules is None:
+        rules = _Rules.from_certified_parent(ledger, [block["body"]] if candidates is None else candidates)
     if canonical(seal["anchor"]) != canonical(rules.anchor):
         raise LedgerError("round certificate does not extend the certified parent and roster")
     proposal = seal["proposal"]
     check_packet(rules, proposal)
     number = _integer(proposal.get("round"), 0, ROUND_LIMIT, "proposal round")
-    if proposal["kind"] != "proposal" or proposal["proposal"] != rules.proposals[0]:
-        raise LedgerError("unexpected proposal in the one-candidate chained fixture")
+    selected = block_id(block["body"])
+    if proposal["kind"] != "proposal" or proposal["proposal"] != selected:
+        raise LedgerError("the round proposal differs from the native block")
     earlier = seal["prior_prevotes"]
     if proposal["prior"] == -1:
         if earlier is not None:
@@ -54,7 +56,7 @@ def verify_seal(ledger, seal, candidates=None):
     for name, phase in (("prevotes", "prevote"), ("precommits", "precommit")):
         proof = seal[name]
         rules.verify(proof)
-        if (proof["round"], proof["phase"], proof["proposal"]) != (number, phase, rules.proposals[0]):
+        if (proof["round"], proof["phase"], proof["proposal"]) != (number, phase, selected):
             raise LedgerError("round proof is not for the selected proposal and phase")
     timeouts = seal["timeouts"]
     if type(timeouts) is not list or len(timeouts) != number:
@@ -70,7 +72,7 @@ def verify_seal(ledger, seal, candidates=None):
             raise LedgerError("timeout proof must have distinct validators")
     staged = ledger.fork()
     staged.commit(block)
-    if staged.tip != rules.proposals[0]:
+    if staged.tip != selected:
         raise LedgerError("native certificate and round finality do not identify the same block")
     return staged
 

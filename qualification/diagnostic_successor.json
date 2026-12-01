@@ -1,0 +1,27 @@
+{
+  "schema": "cryptogenesis.diagnostic-intake.v1",
+  "cases": [
+    {
+      "id": "mirror-science-record-restore",
+      "domains": ["manifest-valid", "decoder-agrees", "reference-replay-agrees", "license-current", "redaction-current", "mirror-reachable"],
+      "requirements": [
+        {"id": "verified-origin", "routes": [["manifest-valid"]]},
+        {"id": "equivalent-decoding", "routes": [["decoder-agrees"], ["reference-replay-agrees"]]},
+        {"id": "permitted-publication", "routes": [["license-current", "redaction-current"]]}
+      ],
+      "budget": 5,
+      "installed": [
+        {"id": "origin-registry-proof", "units": 1, "routes": [["manifest-valid"]]},
+        {"id": "decoder-catalog-probe", "units": 2, "routes": [["decoder-agrees"]]},
+        {"id": "license-cache-proof", "units": 1, "routes": [["license-current"]]},
+        {"id": "redaction-stamp-proof", "units": 1, "routes": [["redaction-current"]]},
+        {"id": "mirror-status", "units": 1, "routes": [["mirror-reachable"]]}
+      ],
+      "available": [
+        {"id": "record-equivalence-proof", "units": 2, "routes": [["decoder-agrees"], ["reference-replay-agrees"]]},
+        {"id": "reference-fixture-check", "units": 2, "routes": [["reference-replay-agrees"]]},
+        {"id": "signed-mirror-listing", "units": 1, "routes": [["manifest-valid", "mirror-reachable"]]}
+      ]
+    }
+  ]
+}

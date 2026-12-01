@@ -7,12 +7,13 @@ import json
 from pathlib import Path
 import sqlite3
 
-from . import source_monitor
+from . import continuity_program, source_monitor
 from .codec import canonical, loads
+from .continuity_research import Task
 from .continuum_missions import evaluator_identity, run_selected
 from .frontier_replay import replay
 from .historical_compat import DEFAULT_FIXTURES
-from .research_quarantine import FILE_LIMIT, construct_candidate, stage_candidate
+from .research_quarantine import FILE_LIMIT, PROGRAM_KIND, construct_candidate, continuity_candidate, stage_candidate
 from .research_storage import HEX, read_bounded, retain, retained, sha256
 
 
@@ -28,6 +29,26 @@ def _receipt(value):
 
 def _optional_receipt(value):
     return value is None or _receipt(value)
+
+
+def specialist_generator_digest():
+    source = read_bounded(Path(continuity_program.__file__), FILE_LIMIT)
+    return sha256(canonical({"program_sha256": sha256(source), "method": "exact-conventional"}))
+
+
+def construct_specialist(state, task_file, pin, policy_pin, *, parent_cycle=None):
+    if not _receipt(pin) or not _receipt(policy_pin):
+        raise ValueError("construction needs independent SHA-256 task and policy pins")
+    source = read_bounded(task_file, FILE_LIMIT)
+    if sha256(source) != pin:
+        raise ValueError("construction task differs from its authorized SHA-256 pin")
+    task = Task.read(loads(source))
+    payload, explored = continuity_program.conventional_program(task)
+    candidate = continuity_candidate(payload, kind=PROGRAM_KIND, generator_sha256=specialist_generator_digest(),
+                                     policy_sha256=policy_pin)
+    staged = stage_candidate(state, candidate, parent_cycle=parent_cycle)
+    return {**staged, "construction_task_sha256": pin, "task_sha256": task.sha256,
+            "explored_states": explored, "program_nodes": len(payload["nodes"])}
 
 
 def show_cycle(state, receipt):
@@ -185,6 +206,7 @@ def main(argv=None):
     action.add_argument("--observer-state", type=Path, help="read-only source-monitor state")
     action.add_argument("--show-cycle", metavar="SHA256", help="retrieve an already committed research cycle")
     action.add_argument("--construct-candidate", type=Path, metavar="TASK", help="build and stage a pinned defensive program")
+    action.add_argument("--construct-specialist", type=Path, metavar="TASK", help="build an exact conventional program")
     action.add_argument("--stage-candidate", type=Path, metavar="JSON", help="stage a typed defensive candidate from outside the worker")
     parser.add_argument("--task-sha256", metavar="SHA256")
     parser.add_argument("--review-policy-sha256", metavar="SHA256")
@@ -192,17 +214,19 @@ def main(argv=None):
     parser.add_argument("--fixtures", type=Path, default=DEFAULT_FIXTURES, help="checkout of the pinned public archives")
     args = parser.parse_args(argv)
     pins = (args.task_sha256, args.review_policy_sha256)
-    if args.construct_candidate and not all(pins):
-        parser.error("--construct-candidate needs --task-sha256 and --review-policy-sha256")
-    if not args.construct_candidate and any(pins):
-        parser.error("construction pins belong with --construct-candidate")
-    if args.parent_cycle and not (args.construct_candidate or args.stage_candidate):
+    construction = args.construct_specialist or args.construct_candidate
+    if construction and not all(pins):
+        parser.error("construction needs --task-sha256 and --review-policy-sha256")
+    if not construction and any(pins):
+        parser.error("construction pins belong with a construction action")
+    if args.parent_cycle and not (construction or args.stage_candidate):
         parser.error("--parent-cycle belongs with a candidate action")
     try:
         if args.parent_cycle:
             show_cycle(args.state, args.parent_cycle)
-        if args.construct_candidate:
-            result = construct_candidate(args.state, args.construct_candidate, *pins, parent_cycle=args.parent_cycle)
+        if construction:
+            constructor = construct_specialist if args.construct_specialist else construct_candidate
+            result = constructor(args.state, construction, *pins, parent_cycle=args.parent_cycle)
         elif args.stage_candidate:
             result = stage_candidate(args.state, loads(read_bounded(args.stage_candidate, FILE_LIMIT)),
                                      parent_cycle=args.parent_cycle)

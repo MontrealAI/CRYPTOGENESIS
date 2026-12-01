@@ -18,6 +18,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 The next CONTINUUM qualification stages a replacement through two family exits, exercises chained validator reconfiguration and builds defensive continuity programs under separate review. [Results and remaining gates](docs/CONTINUUM-MISSION.md)
 
+**UNIFICATION** runs the staged retirements through native validator peers on the same valueless ledger. It adds independent dual-kernel proof checks and a research worker that constructs independently reviewed diagnostics. [Qualification and reproduction](docs/CONTINUUM-UNIFICATION.md)
+
 ## Run the experiment
 
 Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's

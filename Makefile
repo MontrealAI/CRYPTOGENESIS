@@ -161,7 +161,7 @@ CONTINUUM_SECOND_FAMILY ?=
 CONTINUUM_ROUNDS_DIR ?= runs/distributed-round
 CONTINUUM_CHAINED_DIR ?= runs/chained-round
 
-.PHONY: pq-regeneration pq-restoration distributed-round chained-round
+.PHONY: pq-regeneration pq-restoration distributed-round chained-round unified-campaign
 pq-regeneration:
 	$(PYTHON) -m qualification.pq_regeneration --sqisign-archive "$(CONTINUUM_SQISIGN_ARCHIVE)" \
 		--retire "$(CONTINUUM_RETIRED_FAMILY)" --validators "$(CONTINUUM_VALIDATORS)" \
@@ -179,6 +179,13 @@ pq-restoration:
 
 chained-round:
 	$(PYTHON) -m qualification.chained_round --output "$(CONTINUUM_CHAINED_DIR)"
+
+unified-campaign:
+	$(PYTHON) -m qualification.unified_campaign --sqisign-archive "$(CONTINUUM_SQISIGN_ARCHIVE)" \
+		--faest-archive "$(CONTINUUM_FAEST_ARCHIVE)" --first "$(CONTINUUM_RETIRED_FAMILY)" \
+		--validators "$(CONTINUUM_VALIDATORS)" --output "$(CONTINUUM_PQ_DIR)" \
+		$(if $(CONTINUUM_SECOND_FAMILY),--second "$(CONTINUUM_SECOND_FAMILY)") \
+		$(if $(SQISIGN_CMAKE_ROOT),--cmake-root "$(SQISIGN_CMAKE_ROOT)")
 
 .PHONY: validator-binary verify-legacy
 validator-binary:

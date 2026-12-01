@@ -42,6 +42,8 @@ def replay_export(data: dict, crypto=None) -> Ledger:
 class Store:
     """Append-only certified blocks and signer locks, with fsync-backed transactions."""
 
+    _ledger_type = Ledger
+
     def __init__(self, directory: Path, genesis: dict, *, validator: str | None = None,
                  keys=None, crypto=None, wallet_resolver=None):
         self.directory = Path(directory)
@@ -54,7 +56,7 @@ class Store:
         self.crypto = crypto if crypto is not None else OpenSSLCrypto()
         # Validate the trust anchor before writing metadata or accepting paths
         # derived from its identity fields.
-        self.ledger = Ledger(genesis, crypto=self.crypto)
+        self.ledger = self._ledger_type(genesis, crypto=self.crypto)
         self.membership = "validator_membership" in genesis
         self.validator, self.keys = validator, keys
         self.wallet_resolver = wallet_resolver
@@ -204,7 +206,7 @@ class Store:
             self.db.execute("BEGIN IMMEDIATE")
             try:
                 installed = verify_archive(archive, expected_chain_id=self.ledger.chain_id, expected_tip=expected_tip,
-                                           crypto=self.crypto, observe_state=save)
+                                           crypto=self.crypto, ledger_type=self._ledger_type, observe_state=save)
                 current = installed.state["validators"].get(validator)
                 if current is None or {name: key.public_key for name, key in keys.items()} != current["keys"]:
                     raise NodeError("certified history does not authorize the installed wallet for this validator")
@@ -291,10 +293,7 @@ class Store:
                 return record["vote"]
             state = self.ledger.state
             policy = state["validators"][self.validator]
-            signatures = sign_message(self.crypto, self.keys, block_message(body),
-                                      retired=retired, policy=policy)
-            if len({SUPPORTED_ALGORITHMS[alg].family for alg in signatures}) < policy["threshold"]:
-                raise NodeError("validator lacks enough active authorized signing keys")
+            signatures = self._sign_vote(body, policy, retired)
             vote = {"validator": self.validator, "block_id": identifier, "signatures": signatures}
             self.ledger.validate_vote(body, vote)
             lock = {"format": "cryptogenesis.vote-lock.v1", "proposal": body, "vote": vote}
@@ -308,6 +307,12 @@ class Store:
                 self.db.execute("ROLLBACK")
                 raise
             return vote
+
+    def _sign_vote(self, body, policy, retired):
+        signatures = sign_message(self.crypto, self.keys, block_message(body), retired=retired, policy=policy)
+        if len({SUPPORTED_ALGORITHMS[algorithm].family for algorithm in signatures}) < policy["threshold"]:
+            raise NodeError("validator lacks enough active authorized signing keys")
+        return signatures
 
     def commit(self, block):
         with self.mutex:

@@ -20,6 +20,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 La qualification suivante exerce deux retraits avec inscription d’une réserve de remplacement, le changement de validateur sur plusieurs hauteurs et la construction de programmes défensifs soumis à un examen distinct. [Résultats et limites](docs/CONTINUUM-MISSION.md#français)
 
+**UNIFICATION** exerce les retraits sur un même registre d’essai par les pairs natifs. Deux noyaux vérifient les énoncés locaux. Le service de recherche construit aussi des diagnostics soumis à une vérification distincte. [Qualification et reproduction](docs/CONTINUUM-UNIFICATION.md#français)
+
 ## Exécuter l'expérience
 
 Prérequis : **Python 3.12+**, **OpenSSL 3.5+**, avec les implémentations Ed25519,
