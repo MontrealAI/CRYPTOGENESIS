@@ -99,6 +99,8 @@ def lattice_result(out, part, status):
 
 def hosted_sandbox(workspace, lean_root, nanoda, policy):
     """Apply the same seccomp and mount restrictions on hosted Ubuntu runners."""
+    # Only disposable public staging is shared with the launcher.
+    workspace.chmod(0o777)
     command = _sandbox(workspace, lean_root, nanoda, policy)
     command[0] = "/usr/bin/bwrap"
     command.insert(1, "--unshare-net")
@@ -146,9 +148,10 @@ def consensus_result(out, old, candidate, *, sandbox=_sandbox):
                 (room / "nanoda.json").write_bytes(config_text)
                 policy.seek(0)
                 stem = out / f"{checker}-{name}"
+                invocation = sandbox(room, lean_root, binary.resolve(strict=True), policy)
+                invocation[invocation.index("/lab") - 2] = "--ro-bind"
                 command = ["/usr/bin/time", "-v", "-o", str(stem.with_suffix(".resources")),
-                           *sandbox(room, lean_root, binary.resolve(strict=True), policy),
-                           "/nanoda", "nanoda.json"]
+                           *invocation, "/nanoda", "nanoda.json"]
                 start = perf_counter_ns()
                 with stem.with_suffix(".stdout").open("wb") as stdout, stem.with_suffix(".stderr").open("wb") as stderr:
                     try:
@@ -205,10 +208,16 @@ def main():
         sandbox = hosted_sandbox
         cross_round_proof._sandbox = sandbox
         lean_root = Path(shutil.which("lean")).resolve().parent.parent
-        receipt = cross_round_proof.replay(
-            lean_root, args.exporter, args.hosted_baseline_source, args.old,
-            sha256(args.old.read_bytes()), args.out / "consensus",
-        )
+        # A runner-owned repository may be unreadable to the mapped launcher.
+        # Generate only fixed public proof inputs in a disposable staging root.
+        with TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            stage.chmod(0o755)
+            receipt = cross_round_proof.replay(
+                lean_root, args.exporter, args.hosted_baseline_source, args.old,
+                sha256(args.old.read_bytes()), stage / "consensus",
+            )
+            shutil.copytree(stage / "consensus", args.out / "consensus")
         (args.out / "baseline-export.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")
     report = (lattice_result(args.out, args.part, args.comparator_status) if args.part
               else consensus_result(args.out, args.old, args.candidate, sandbox=sandbox))
