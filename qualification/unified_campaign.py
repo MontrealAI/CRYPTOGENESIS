@@ -215,7 +215,11 @@ class Campaign:
             height = self.network.publish([transaction], alternatives=([old_alternative],),
                                           outages=self.outages, scenario={"partition": [list(group) for group in parts]})
             observed = self.network.observe_halt(height, self.active)
-            self.faults["partition"] = {"groups": parts, "disabled_signing_suites": self.outages, "observation": observed}
+            self.faults["partition"] = {
+                "groups": [list(group) for group in parts],
+                "disabled_signing_suites": list(self.outages),
+                "observation": observed,
+            }
             self.check("partition_below_quorum_left_the_parent_unchanged",
                        max(map(len, parts)) < self.ledger.quorum and observed["tip"] == anchor)
             self.network.heal(height)
@@ -280,7 +284,7 @@ class Campaign:
         disabled = (*self.outages, further)
         height = self.network.publish([], outages=disabled)
         observed = self.network.observe_halt(height, self.active)
-        self.faults["third_loss"] = {"disabled_signing_suites": disabled, "observation": observed}
+        self.faults["third_loss"] = {"disabled_signing_suites": list(disabled), "observation": observed}
         self.check("further_loss_kept_the_certified_head_and_ownership",
                    observed["tip"] == anchor and balances(self.ledger) == BALANCES)
         return restored_height
@@ -297,6 +301,7 @@ class Campaign:
                 write_archive(self.output / "ledger.jsonl", self.genesis.genesis,
                               [seal["native_block"] for seal in network.seals], crypto=self.crypto,
                               ledger_type=UnifiedLedger)
+        write_json(self.output / "live-observations.json", self.faults)
         replayed = verify_campaign(self.output, self.crypto, ledger.chain_id, ledger.tip)
         self.check("pinned_public_replay_restored_the_same_ownership_and_terminal_state",
                    replayed["height"] == ledger.height and replayed["balances"] == BALANCES)
