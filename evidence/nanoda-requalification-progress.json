@@ -1,0 +1,255 @@
+{
+  "schema": "cryptogenesis.nanoda-requalification-progress.v1",
+  "verdict": "incomplete",
+  "consensus": {
+    "cargo_lock_sha256": {
+      "0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929": "c8e351355cd2d02d7be2f7b231998e7313e5224d1f0b216704d72ee2f12d3e1f",
+      "7aa17cf6d5aca6a298db935f5a317076db2d1e25": "b5e760944612c80f23247460dbbdfc76974274644e15aed2689652877f4ee8f2"
+    },
+    "comparison": {
+      "checkers": {
+        "nanoda-baseline": {
+          "valid": {
+            "config_sha256": "7c65e197136be581630906d2af775f1e57fd593f26be76a423e9f3f06e4171a8",
+            "elapsed_ns": 264647842,
+            "exit": 0,
+            "expected_observed": true,
+            "input_sha256": "e8a266e520e86425886ec81c0b838b3a9ec0159b83001d787007460ee94ba1dc",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "0d9f78765b40d5b4edcaf2991b76049c0b128c7ff611620cc16461ddfecd4653"
+          },
+          "withheld-axiom": {
+            "config_sha256": "691df73293f93ea6b44f3d8f4ec0719ff58dd824303961c8ac5e65ffe04bcb69",
+            "elapsed_ns": 64282739,
+            "exit": 1,
+            "expected_observed": true,
+            "input_sha256": "e8a266e520e86425886ec81c0b838b3a9ec0159b83001d787007460ee94ba1dc",
+            "stderr_sha256": "515bbe599561c36418e74bc41ae404d788e760890692db2906c0427822fcfa9a",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wrong-term": {
+            "config_sha256": "7c65e197136be581630906d2af775f1e57fd593f26be76a423e9f3f06e4171a8",
+            "elapsed_ns": 264798113,
+            "exit": 101,
+            "expected_observed": true,
+            "input_sha256": "87b83ba56f5a23aad623e24dbe0afc73fe77d4cb5b5c98e4dbf6c738661ea541",
+            "stderr_sha256": "dc6798ca450de863fba9cc93d62627f58f29552e627af1e22579b78e3ba07206",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "nanoda-candidate": {
+          "valid": {
+            "config_sha256": "7c65e197136be581630906d2af775f1e57fd593f26be76a423e9f3f06e4171a8",
+            "elapsed_ns": 264831188,
+            "exit": 0,
+            "expected_observed": true,
+            "input_sha256": "e8a266e520e86425886ec81c0b838b3a9ec0159b83001d787007460ee94ba1dc",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_sha256": "0d9f78765b40d5b4edcaf2991b76049c0b128c7ff611620cc16461ddfecd4653"
+          },
+          "withheld-axiom": {
+            "config_sha256": "691df73293f93ea6b44f3d8f4ec0719ff58dd824303961c8ac5e65ffe04bcb69",
+            "elapsed_ns": 64254005,
+            "exit": 1,
+            "expected_observed": true,
+            "input_sha256": "e8a266e520e86425886ec81c0b838b3a9ec0159b83001d787007460ee94ba1dc",
+            "stderr_sha256": "515bbe599561c36418e74bc41ae404d788e760890692db2906c0427822fcfa9a",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "wrong-term": {
+            "config_sha256": "7c65e197136be581630906d2af775f1e57fd593f26be76a423e9f3f06e4171a8",
+            "elapsed_ns": 264769814,
+            "exit": 101,
+            "expected_observed": true,
+            "input_sha256": "87b83ba56f5a23aad623e24dbe0afc73fe77d4cb5b5c98e4dbf6c738661ea541",
+            "stderr_sha256": "643b9753308ddd719a0f17314730f9f513d43879cf87929c9834cde6a3d9b266",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      "declarations": 1783,
+      "input_sha256": "e8a266e520e86425886ec81c0b838b3a9ec0159b83001d787007460ee94ba1dc",
+      "metadata": {
+        "exporter": {
+          "name": "lean4export",
+          "version": "3.1.0"
+        },
+        "format": {
+          "version": "3.1.0"
+        },
+        "lean": {
+          "githash": "5045d0056413266e57c625dcd7c365b10e377c52",
+          "version": "4.34.1"
+        }
+      },
+      "part": "consensus",
+      "scope": "Certified consensus model only.",
+      "theorems": [
+        "Evolution.journal_barrier",
+        "Evolution.cross_round_agreement",
+        "Evolution.certified_prefix",
+        "Evolution.precommit_agreement",
+        "Evolution.Correspondence.fresh_iff_permits"
+      ],
+      "upstream_regression": "No separate upstream test fixture was identified in PR #98.",
+      "verdict": "pass"
+    },
+    "diagnostics": {
+      "nanoda-baseline": [
+        "thread 'thread_0' (3) panicked at src/tc.rs:988:71:",
+        "assertion failed: self.def_eq(u, v)"
+      ],
+      "nanoda-candidate": [
+        "thread 'thread_0' (3) panicked at src/tc.rs:1006:71:",
+        "assertion failed: self.def_eq(u, v)"
+      ]
+    },
+    "manifest_sha256": "77b1067c2c25c269d1ca70a2ee2eb8bacbc522e4fe9ec83f8085729f2ded8534",
+    "production_authority": false,
+    "resources": {
+      "build-0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929": [
+        "User time (seconds): 27.59",
+        "System time (seconds): 1.61",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.64",
+        "Maximum resident set size (kbytes): 435616"
+      ],
+      "build-7aa17cf6d5aca6a298db935f5a317076db2d1e25": [
+        "User time (seconds): 28.23",
+        "System time (seconds): 1.69",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.80",
+        "Maximum resident set size (kbytes): 435164"
+      ],
+      "consensus-export": [
+        "User time (seconds): 1.06",
+        "System time (seconds): 0.13",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.75",
+        "Maximum resident set size (kbytes): 57288"
+      ],
+      "nanoda-baseline-valid": [
+        "User time (seconds): 0.00",
+        "System time (seconds): 0.00",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.23",
+        "Maximum resident set size (kbytes): 7116"
+      ],
+      "nanoda-baseline-withheld-axiom": [
+        "User time (seconds): 0.00",
+        "System time (seconds): 0.00",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.03",
+        "Maximum resident set size (kbytes): 7124"
+      ],
+      "nanoda-baseline-wrong-term": [
+        "User time (seconds): 0.00",
+        "System time (seconds): 0.00",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.23",
+        "Maximum resident set size (kbytes): 7152"
+      ],
+      "nanoda-candidate-valid": [
+        "User time (seconds): 0.00",
+        "System time (seconds): 0.00",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.24",
+        "Maximum resident set size (kbytes): 7132"
+      ],
+      "nanoda-candidate-withheld-axiom": [
+        "User time (seconds): 0.00",
+        "System time (seconds): 0.00",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.03",
+        "Maximum resident set size (kbytes): 7124"
+      ],
+      "nanoda-candidate-wrong-term": [
+        "User time (seconds): 0.00",
+        "System time (seconds): 0.00",
+        "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.23",
+        "Maximum resident set size (kbytes): 7112"
+      ]
+    },
+    "run_identity": {
+      "attempt": "1",
+      "harness": "d2ad0bc620bca08a9fa41362c5bd20bd9d4754d9",
+      "part": "consensus",
+      "run": "46589723670",
+      "source": "487d55985d80f85f6b749248c513ec43eae38336",
+      "status": "success"
+    },
+    "schema": "cryptogenesis.nanoda-consensus-audit.v1",
+    "source_revisions": {
+      "baseline": "0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929",
+      "candidate": "7aa17cf6d5aca6a298db935f5a317076db2d1e25"
+    },
+    "tool_sha256": {
+      "lean": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+      "nanoda-baseline": "eed76f43402ffef4dbc2d775ce114bb511e130d47ade8d717be7a9b8f20a0442",
+      "nanoda-candidate": "1f34b6452bf5ef387e5dda3e80f953d67856f714bd0667132e3abfe6d79545cd"
+    },
+    "verdict": "pass",
+    "run": 46589723670,
+    "job": 142444292493,
+    "archive": {
+      "id": 15458777079,
+      "name": "nanoda-requalification-consensus-46589723670-1",
+      "bytes": 909576,
+      "sha256": "920f6956824aafa4f68ee9a4452da42264312350e8c8cc2e4bd288cad012fb08"
+    },
+    "independent_audit": {
+      "run": 46590196291,
+      "job": 142445874128,
+      "archive": {
+        "id": 15458678613,
+        "name": "nanoda-consensus-detached-audit",
+        "bytes": 1917,
+        "sha256": "7997488fb3d2e6d64d894a0a592db415f9066973cd54cb872b0a939e45fcaeb3"
+      }
+    }
+  },
+  "lattice": {
+    "head": "c5c8d90a67774b671f604191fdbf6baa0fcba644",
+    "run": 46589205682,
+    "verified_statements": 63,
+    "required_statements": 385,
+    "machine": {
+      "axiom_policy": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "checkers": {
+        "nanoda-baseline": {
+          "accepted": true,
+          "input_sha256": [
+            "360b936fe61e58a0e8b7b83e0e32f02d3733af0eac578ece46ed10b91afdf479"
+          ],
+          "status_and_wall_ms": [
+            [
+              0,
+              14952
+            ]
+          ]
+        },
+        "nanoda-candidate": {
+          "accepted": true,
+          "input_sha256": [
+            "360b936fe61e58a0e8b7b83e0e32f02d3733af0eac578ece46ed10b91afdf479"
+          ],
+          "status_and_wall_ms": [
+            [
+              0,
+              15159
+            ]
+          ]
+        }
+      },
+      "comparator_exit_status": 0,
+      "input_bytes_identical": true,
+      "original_config_sha256": "d13ce5a45db46fa4da993a58c5298cd945e3bb14a9a2235bfaf41baa44a3ec52",
+      "part": "machine",
+      "verdict": "pass",
+      "artifact": {
+        "id": 15458394768,
+        "name": "nanoda-requalification-machine-46589205682-1",
+        "bytes": 24337,
+        "sha256": "6289ff5c5ac7aab884237d611438ddefa12fd7189964bbaffbbfbfd005374e6e"
+      },
+      "job": 142442555038
+    }
+  },
+  "production_authority": false
+}

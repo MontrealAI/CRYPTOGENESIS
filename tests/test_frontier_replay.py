@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from cryptogenesis.assurance_requalification import PINS as ASSURANCE_SOURCE_ROUTES
 from cryptogenesis.frontier_replay import PORTFOLIO, replay
 from cryptogenesis.public_observations import PUBLIC_SOURCES
 from cryptogenesis.research_storage import retain, retained, sha256
@@ -29,7 +30,7 @@ def fixture(observer):
 class FrontierReplayTests(unittest.TestCase):
     def test_source_change_reopens_dependent_questions_and_keeps_other_blockers(self):
         mapped_sources = set().union(*(set(item["sources"]) for item in PORTFOLIO.values()))
-        self.assertLessEqual(set(PUBLIC_SOURCES), mapped_sources)
+        self.assertEqual(set(PUBLIC_SOURCES), mapped_sources | ASSURANCE_SOURCE_ROUTES.keys())
         for source in ("cirg_statement_001", "anthropic_lattice_readme"):
             self.assertEqual({name for name, item in PORTFOLIO.items() if source in item["sources"]},
                              {"independent-third-pq-family", "recover-after-pq-family-loss"})

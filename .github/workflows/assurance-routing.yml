@@ -34,7 +34,7 @@ jobs:
             /products/alpha-genesis-harness/bridge/workflows.py
             /products/alpha-genesis-harness/bridge/workshop.py
       - name: Exercise the normal monitor and offline worker
-        run: python3 -m unittest tests.test_assurance_requalification tests.test_source_monitor tests.test_continuum -v
+        run: python3 -m unittest tests.test_assurance_requalification tests.test_source_monitor tests.test_continuum tests.test_frontier_replay -v
       - name: Retain and reuse the actual reviewed Frontier definitions
         run: python3 -m qualification.requalification_transfer --frontier-source frontier-source --output routing-evidence
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
