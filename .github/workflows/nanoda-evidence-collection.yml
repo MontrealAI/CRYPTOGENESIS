@@ -1,0 +1,31 @@
+name: Publish detached nanoda qualification
+on:
+  push:
+    branches: [codex/nanoda-evidence-collection]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 185
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Reconcile the completed checker lanes with original GitHub artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m qualification.nanoda_collection \
+            --lattice-head c5c8d90a67774b671f604191fdbf6baa0fcba644 --lattice-run 46589205682 \
+            --consensus-head d2ad0bc620bca08a9fa41362c5bd20bd9d4754d9 --consensus-run 46589723670 \
+            --out detached-evidence
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: nanoda-detached-qualification
+          path: detached-evidence/
+          if-no-files-found: error
+          retention-days: 90
