@@ -1,0 +1,37 @@
+{
+  "schema": "cryptogenesis.verification-lab.experiment.v1",
+  "parent": "82bad6372a187b1a4f8f958a3c5e51ad85a22bad",
+  "source_domains": ["signed historical balance movement", "original selected proof-partition records"],
+  "claim": "Verify exact sums over externally authorized row positions without sending the individual row values or blindings.",
+  "wire_limit_bytes": 65536,
+  "constructor_candidate_budget": 96,
+  "constructor_node_limit": 5,
+  "fresh_challenges": {
+    "random_batches_per_domain": 12,
+    "maximum_queries_per_batch": 12,
+    "fixed_boundaries": ["empty", "first", "last", "whole", "overlap"]
+  },
+  "alternatives": [
+    "exact independent source replay",
+    "gzip of the full exact values authenticated by a separate digest when full disclosure is permitted",
+    "gzip of the full blinded commitments with an aggregate opening and no clear rows",
+    "individual authenticated paths for the committed prefixes",
+    "shared authenticated paths for the committed prefixes",
+    "exhaustive bounded expression search with independently derived column-dependence pruning"
+  ],
+  "gates": [
+    "Each compatible transport must equal all independent exact results and fail closed on corrupted or extra data.",
+    "The independently reconstructed opening and prefix commitments must agree over every source position. A source omission must stop cold reconstruction.",
+    "A detached observer may receive the separate public anchor, the authorized intervals and the packet. The observer receives neither individual values and blindings nor reference results.",
+    "The constructor receives only its grammar, public examples and proposed search policy. The evaluator holds fresh counterexamples and independent source-derived outcomes in a separate process boundary.",
+    "Promote a policy only on a strict gain on subsequent families at the same candidate and node budgets. Disclose search, calibration, generation and verification costs. A tie or loss against exact search remains adverse evidence.",
+    "Local Jobs accept only zero-value evidence with an externally enrolled review policy, evidence-bound review signatures and distinct eligible reviewers. Missing, substituted, or conflicting evidence cannot qualify."
+  ],
+  "interpretation": [
+    "An opening verifies an original exact sum of the enrolled bounded projection, with no secret setup. Enrollment itself requires independent full source verification. Drawing two unrelated endpoints cannot authenticate an unreviewed prefix recurrence.",
+    "The proof files contain group elements, positions and requested totals. A disclosure owner must authorize the query slate and account for what aggregate combinations reveal.",
+    "An offline proof can certify the computation relation on committed inputs. It establishes no author, runtime, timing or original proof-kernel execution by itself.",
+    "Demonstrate new observable results on fresh tasks. Preserve the original information-limited benchmark and its evaluator labels.",
+    "Locally process-isolated review is separate from organizational independence. Bounded search-policy improvement establishes no general autonomous RSI."
+  ]
+}
