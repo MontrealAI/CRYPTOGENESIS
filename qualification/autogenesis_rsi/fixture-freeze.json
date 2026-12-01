@@ -1,0 +1,42 @@
+{
+  "cells": 40,
+  "contract": "c4985448c1d8df8f28835d1ba768e1eede5d42dc8e1eb28a4a9cb07edcad5f68",
+  "families": 5,
+  "fixtures_sha256": "f139b8ee5abf2a9b219ae4031c2ccc4137bcfa6261a0f394ad2e04a139fada32",
+  "heldout_per_cell": 16,
+  "reference": {
+    "native": [
+      "binding",
+      "replay",
+      "scope"
+    ],
+    "observer": [
+      "binding",
+      "replay",
+      "controls"
+    ],
+    "proof": [
+      "binding",
+      "replay",
+      "controls"
+    ],
+    "provider": [
+      "binding",
+      "replay",
+      "scope"
+    ],
+    "retention": [
+      "binding",
+      "scope",
+      "controls"
+    ]
+  },
+  "sources": {
+    "evidence/autogenesis-omega/flywheel.json": "0898b037ef9b725510cdec0e1108b0a186e397a9e394243861082ee7639b0bc4",
+    "evidence/autogenesis-omega/native-qualification.json": "b99fd72bd2fbc1db012f280cbb3aa0214250fd9a3ecd0bbb04971deeab3b1a9b",
+    "evidence/autogenesis-omega/native-replay.json": "16682efaa90937c78088f41148258504ea08f9ccd94aa699efe65d2358311a3e",
+    "evidence/autogenesis-omega/study.json": "fd7e47daf1d7735241743164fc5a9eef2ad166bb8c10f22706003ba8079b84e6",
+    "evidence/libsodium-requalification.json": "dd2fc7f51cac371676911f714a261b884435c75c7713c23aa3337cd6bb67813d",
+    "evidence/nanoda-requalification.json": "5469312a8a39c43cc335012a0b491b6d97095fd1ea5acdbc04336f1b74a1b440"
+  }
+}
