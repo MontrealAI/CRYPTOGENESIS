@@ -39,6 +39,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           python -m qualification.native_readiness --validators "$VALIDATORS" --heights 14 --output native-public
+          python -m qualification.native_readiness --sustained --validators "$VALIDATORS" --heights 14 --output native-public/sustained
           git rev-parse HEAD > native-public/commit.txt
           (cd native-public && find . -type f -print0 | sort -z | xargs -0 sha256sum) > native-manifest
           mv native-manifest native-public/SHA256SUMS

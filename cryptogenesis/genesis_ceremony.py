@@ -13,7 +13,8 @@ DOMAIN = b"CRYPTOGENESIS/genesis-consent/v1\x00"
 
 def prepare(spec, registrations):
     required = {"network", "native_asset", "accounts", "profile"}
-    optional = {"validator_replacement", "native_fees", "governors", "native_rounds"}
+    optional = {"validator_replacement", "native_fees", "governors", "native_rounds", "sustained_rounds",
+                "validator_economics", "financial_authority"}
     if type(spec) is not dict or not required <= set(spec) <= required | optional:
         raise ValueError("provide network, native_asset, explicit accounts and profile")
     replacement = spec.get("validator_replacement", False)
@@ -35,7 +36,10 @@ def prepare(spec, registrations):
     genesis = make_genesis(spec["accounts"], validators, name=spec["network"], native_asset=spec["native_asset"],
                            pq_only=spec["profile"] == "pq-only", survivor_only_retirement=True,
                            validator_replacement=replacement, native_fees=spec.get("native_fees"),
-                           governors=spec.get("governors"), native_rounds=spec.get("native_rounds", False))
+                           governors=spec.get("governors"), native_rounds=spec.get("native_rounds", False),
+                           sustained_rounds=spec.get("sustained_rounds", False),
+                           validator_economics=spec.get("validator_economics"),
+                           financial_authority=spec.get("financial_authority"))
     ledger = Ledger(genesis)
     return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
             "ports": ports}
@@ -132,8 +136,8 @@ def seal(candidate, expected, fragments, destination):
     with tempfile.TemporaryDirectory(dir=destination.parent) as scratch:
         ready = Path(scratch) / "sealed"
         wallet.write_json(ready / "genesis.json", ledger.genesis)
-        wallet.write_json(ready / "ceremony.json", {"chain_id": expected, "ports": candidate["ports"],
-                                                    "scope": "valueless testnet"})
+        scope = "financial activation held" if "financial_authority" in ledger.genesis else "valueless testnet"
+        wallet.write_json(ready / "ceremony.json", {"chain_id": expected, "ports": candidate["ports"], "scope": scope})
         bundle = {"chain_id": expected, "approvals": consents}
         if "round_protocol" in ledger.genesis:
             bundle["ports"] = candidate["ports"]

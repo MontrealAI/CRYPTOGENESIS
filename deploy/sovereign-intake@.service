@@ -1,0 +1,28 @@
+[Unit]
+Description=SOVEREIGN account-only native ingress for %i
+After=cryptogenesis-native-peer@%i.service
+Requires=cryptogenesis-native-peer@%i.service
+
+[Service]
+User=cryptogenesis-%i
+Group=sovereign-intake
+WorkingDirectory=/opt/sovereign
+RuntimeDirectory=sovereign-intake-%i
+RuntimeDirectoryMode=0750
+EnvironmentFile=/etc/sovereign/intake-%i.env
+ExecStart=/opt/sovereign/venv/bin/python -IB -m qualification.intake_bridge --role-directory /var/lib/cryptogenesis-native/%i --socket /run/sovereign-intake-%i/admit.sock --relay-uid ${RELAY_UID}
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/var/lib/cryptogenesis-native/%i
+
+[Install]
+WantedBy=multi-user.target

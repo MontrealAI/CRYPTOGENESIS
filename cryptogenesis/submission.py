@@ -160,6 +160,21 @@ class TransactionPool:
         with self._connect() as conn:
             return _row(conn.execute("SELECT * FROM envelopes WHERE id=?", (identity,)).fetchone())
 
+    def compact(self, retain_from):
+        """Remove terminal cache entries before a verified local height."""
+        if type(retain_from) is not int or retain_from < 1:
+            raise AdmissionError("choose a positive retained receipt height")
+        with self._write() as conn:
+            height = conn.execute("SELECT height FROM cursor").fetchone()[0]
+            if retain_from > height:
+                raise AdmissionError("receipt compaction cannot pass certified history")
+            obsolete = """state != 'queued' AND coalesce(included_height,expiry) < ?
+                          AND id NOT IN (SELECT id FROM attempt)"""
+            conn.execute("DELETE FROM offers WHERE id IN (SELECT id FROM envelopes WHERE " + obsolete + ")",
+                         (retain_from,))
+            removed = conn.execute("DELETE FROM envelopes WHERE " + obsolete, (retain_from,)).rowcount
+        return {"removed_terminal_receipts": removed, "retained_from_height": retain_from}
+
     @contextmanager
     def _relay_lock(self):
         descriptor = os.open(self.root / "relay.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
@@ -286,12 +301,35 @@ class WitnessedView:
             return self.client._current()
 
 
+class PublicSync:
+    def __init__(self, snapshot=None, bundle=None, seals=None):
+        self.snapshot, self.bundle, self.seals = snapshot, bundle, seals
+
+    def get(self, path):
+        if path == "/v1/sync/manifest" and self.snapshot:
+            return read_json(self.snapshot / "manifest.json")
+        if path == "/v1/sync/bundle" and self.bundle:
+            return read_json(self.bundle)
+        prefix = "/v1/sync/page/"
+        if self.snapshot and path.startswith(prefix):
+            page = path.removeprefix(prefix)
+            if re.fullmatch(r"[0-9a-f]{96}-[0-9a-f]{96}", page):
+                return read_json(self.snapshot / "pages" / (page + ".json"))
+        prefix = "/v1/sync/seal/"
+        if self.seals and path.startswith(prefix):
+            height = path.removeprefix(prefix)
+            if re.fullmatch(r"[1-9][0-9]{0,18}", height):
+                return read_json(self.seals / f"{int(height):08d}.json")
+        return None
+
+
 class AdmissionServer(ThreadingHTTPServer):
     request_queue_size = 32
     daemon_threads = True
 
-    def __init__(self, port, view, pool):
+    def __init__(self, port, view, pool, sync=None):
         self.view, self.pool = view, pool
+        self.sync = sync
         self.slots = BoundedSemaphore(MAX_ACTIVE)
         super().__init__(("127.0.0.1", port), AdmissionHandler)
 
@@ -370,6 +408,10 @@ class AdmissionHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
+            if self.path.startswith("/v1/sync/") and self.server.sync:
+                record = self.server.sync.get(self.path)
+                if record is not None:
+                    return self._json(200, record)
             match = RECEIPT.fullmatch(self.path)
             if match:
                 receipt = self.server.pool.receipt(match[1])
@@ -395,11 +437,18 @@ def main(argv=None):
     serve = sub.add_parser("serve", help="serve the keyless API on loopback")
     serve.add_argument("--archive", type=Path, required=True)
     serve.add_argument("--port", type=int, default=8794)
+    serve.add_argument("--sync-snapshot", type=Path)
+    serve.add_argument("--sync-bundle", type=Path)
+    serve.add_argument("--sync-seals", type=Path)
     queue = sub.add_parser("enqueue", help="admit a detached signed envelope without a web server")
     queue.add_argument("--archive", type=Path, required=True)
     queue.add_argument("--envelope", type=Path, required=True)
     drive = sub.add_parser("relay", help="perform one native delivery iteration in a separate process")
     drive.add_argument("--coordinator", type=Path, required=True)
+    compact = sub.add_parser("compact", help="compact the disposable terminal receipt cache")
+    compact.add_argument("--retain-from-height", type=int, required=True)
+    compact.add_argument("--pool", type=Path, required=True)
+    compact.add_argument("--chain-id", required=True)
     for command in (serve, queue, drive):
         command.add_argument("--pool", type=Path, required=True)
         command.add_argument("--chain-id", required=True)
@@ -407,14 +456,19 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         pool = TransactionPool(args.pool, args.chain_id)
-        if args.command == "relay":
+        if args.command == "compact":
+            result = pool.compact(args.retain_from_height)
+        elif args.command == "relay":
             result = pool.drive(Coordinator(args.coordinator), args.trust_state)
         else:
             view = WitnessedView(args.archive, args.trust_state)
             if view.current().chain_id != pool.chain_id:
                 raise AdmissionError("witnessed archive belongs to another chain")
             if args.command == "serve":
-                with AdmissionServer(args.port, view, pool) as server:
+                if bool(args.sync_snapshot) != bool(args.sync_bundle):
+                    parser.error("public state snapshots require a corresponding signed bundle")
+                source = PublicSync(args.sync_snapshot, args.sync_bundle, args.sync_seals)
+                with AdmissionServer(args.port, view, pool, source) as server:
                     server.serve_forever()
                 return
             result = pool.submit(read_json(args.envelope), view.current())

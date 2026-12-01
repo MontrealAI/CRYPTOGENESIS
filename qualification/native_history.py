@@ -15,16 +15,44 @@ from .unified_network import StandardCrypto, verify_certified
 from .unified_rules import StandardNativeLedger
 
 
+class _SealedPrefix:
+    """Keep only verified block commitments resident and recover bodies lazily."""
+
+    def __init__(self, fetch):
+        self.fetch, self.tips = fetch, []
+
+    def __len__(self):
+        return len(self.tips)
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return (self[position] for position in range(*index.indices(len(self))))
+        number = index if index >= 0 else len(self) + index
+        if not 0 <= number < len(self):
+            raise IndexError(index)
+        block = self.fetch(number + 1)["native_block"]
+        if block_id(block["body"]) != self.tips[number]:
+            raise LedgerError("certified history changed after verification")
+        return block
+
+    def __iter__(self):
+        return iter(self[:])
+
+
 class NativeHistory:
-    def __init__(self, genesis, chain_id, read_seal):
+    def __init__(self, genesis, chain_id, read_seal, *, retain_blocks=True):
         self.ledger = StandardNativeLedger(genesis, StandardCrypto())
         if self.ledger.chain_id != _commitment(chain_id, "chain ID"):
             raise LedgerError("native history does not belong to independently trusted genesis")
         self.read_seal = read_seal
-        self.blocks = []
+        self.blocks = [] if retain_blocks else _SealedPrefix(read_seal)
 
     def tip_at(self, height):
-        return block_id(self.blocks[height - 1]["body"]) if height else self.ledger.chain_id
+        if not height:
+            return self.ledger.chain_id
+        if isinstance(self.blocks, _SealedPrefix):
+            return self.blocks.tips[height - 1]
+        return block_id(self.blocks[height - 1]["body"])
 
     def advance(self, height, expected_tip, *, checkpoint=None, apply=None):
         _integer(height, self.ledger.height, label="native history height")
@@ -33,24 +61,29 @@ class NativeHistory:
                                        or not 0 <= checkpoint["height"] <= height):
             raise LedgerError("certified source cannot reach the retained witness checkpoint")
         staged = self.ledger
-        range_blocks = []
+        range_blocks, range_tips = [], []
         for index in range(staged.height + 1, height + 1):
             seal = self.read_seal(index)
             staged = verify_certified(staged, seal)
-            range_blocks.append(seal["native_block"])
+            range_tips.append(staged.tip)
+            if type(self.blocks) is list or apply is not None:
+                range_blocks.append(seal["native_block"])
         if staged.tip != expected_tip:
             raise LedgerError("verified native history differs from the required terminal commitment")
         if checkpoint is not None:
             floor = checkpoint["height"]
             tip = (self.tip_at(floor) if floor <= self.ledger.height
-                   else block_id(range_blocks[floor - self.ledger.height - 1]["body"]))
+                   else range_tips[floor - self.ledger.height - 1])
             if tip != checkpoint["block_id"]:
                 raise LedgerError("native history does not extend the retained witness checkpoint")
         if apply is not None:
             for block in range_blocks:
                 apply(block)
         self.ledger = staged
-        self.blocks.extend(range_blocks)
+        if isinstance(self.blocks, _SealedPrefix):
+            self.blocks.tips.extend(range_tips)
+        else:
+            self.blocks.extend(range_blocks)
         return self.ledger, self.blocks
 
 

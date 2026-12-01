@@ -20,7 +20,7 @@ from .unified_network import StandardCrypto
 from .unified_rules import StandardNativeLedger
 
 
-def run(output, count, heights):
+def run(output, count, heights, *, sustained=False):
     backend = StandardCrypto()
     validators = tuple(f"validator-{index}" for index in range(1, count + 1))
     governors = tuple(f"governor-{index}" for index in range(1, count + 1))
@@ -34,7 +34,7 @@ def run(output, count, heights):
         {name: {"balance": 5000 if name == "payer" else 0, "policy": policy(name)}
          for name in ("payer", "collector")},
         {name: policy(name) for name in validators}, "SOVEREIGN standard native qualification",
-        pq_only=True, validator_replacement=True, native_rounds=True,
+        pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=sustained,
         native_fees={"collector": "collector", "transfer": 2, "registration": 5},
         governors={name: policy(name) for name in governors},
     )
@@ -190,11 +190,12 @@ def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--validators", type=int, choices=(4, 7), required=True)
     parser.add_argument("--heights", type=int, choices=range(3, 33), default=14)
+    parser.add_argument("--sustained", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         args.output.mkdir(mode=0o700, parents=True)
-        print(canonical(run(args.output, args.validators, args.heights)).decode())
+        print(canonical(run(args.output, args.validators, args.heights, sustained=args.sustained)).decode())
     except (OSError, ValueError) as error:
         parser.exit(2, f"{error}\n")
 

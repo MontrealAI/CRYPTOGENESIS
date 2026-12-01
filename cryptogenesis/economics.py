@@ -18,9 +18,11 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
     starting_height = None
     fees = {"transfer": 0, "sponsor_account": 0}
     counts = {"transfer": 0, "sponsor_account": 0}
+    credits = {}
+    prior = None
 
     def observe(ledger, block):
-        nonlocal collector, starting_height, starting_balance
+        nonlocal collector, starting_height, starting_balance, prior
         if block is None:
             policy = ledger.genesis.get("native_fees")
             if policy is None:
@@ -30,11 +32,15 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
             for transaction in block["body"]["transactions"]:
                 body = transaction["body"]
                 if body["kind"] in fees:
-                    fees[body["kind"]] += body["payload"]["fee"]
+                    charge = body["payload"]["fee"]
+                    fees[body["kind"]] += charge
                     counts[body["kind"]] += 1
+                    for payee, amount in ledger.split_fee(prior, charge).items():
+                        credits[payee] = credits.get(payee, 0) + amount
         if ledger.tip == start_tip:
             starting_height = ledger.height
             starting_balance = ledger.state["accounts"][collector]["balance"]
+        prior = ledger.state if "validator_economics" in ledger.genesis else {}
 
     result = archive.verify_archive(Path(path), expected_chain_id=chain_id, expected_tip=end_tip,
                                     observe_state=observe)
@@ -51,8 +57,11 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
         "certified_operations": counts,
         "collector": {"account": collector, "start_base_units": str(starting_balance),
                       "end_base_units": str(end_balance),
-                      "net_non_fee_flows_base_units": str(end_balance - starting_balance - total)},
+                      "net_non_fee_flows_base_units": str(end_balance - starting_balance - credits.get(collector, 0))},
     }
+    distribution = "validator_economics" in result.genesis
+    if distribution:
+        record["fee_credits_base_units"] = {account: str(amount) for account, amount in credits.items()}
     if costs is not None:
         if (type(costs) is not dict or not costs or len(costs) > 64
                 or any(type(name) is not str or not name or len(name) > 64 or
@@ -62,7 +71,7 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
         record["declared_operator_costs"] = {
             "individual_base_units": {name: str(value) for name, value in costs.items()},
             "total_base_units": str(declared),
-            "coverage_delta_base_units": str(total - declared),
+            "coverage_delta_base_units": str((total - credits.get(collector, 0) if distribution else total) - declared),
         }
     return record
 

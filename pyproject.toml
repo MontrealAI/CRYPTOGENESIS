@@ -18,9 +18,10 @@ classifiers = [
 
 [project.scripts]
 cryptogenesis = "cryptogenesis.cli:main"
+sovereign-wallet = "cryptogenesis.wallet_app:main"
 
 [tool.setuptools.packages.find]
-include = ["cryptogenesis*"]
+include = ["cryptogenesis*", "qualification*"]
 
 [tool.setuptools.package-data]
-cryptogenesis = ["dashboard.html", "dashboard.css", "dashboard.js", "operator_web/*.html", "operator_web/*.css", "operator_web/*.js"]
+cryptogenesis = ["dashboard.html", "dashboard.css", "dashboard.js", "operator_web/*.html", "operator_web/*.css", "operator_web/*.js", "wallet_web/*.html", "wallet_web/*.css", "wallet_web/*.js"]

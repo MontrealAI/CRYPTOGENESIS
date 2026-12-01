@@ -13,7 +13,7 @@ import warnings
 from .archive import verify_archive
 from .codec import canonical, digest
 from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
-from .ledger import MAX_ACCOUNTS, Ledger, LedgerError, envelope, proof_message, tx_message
+from .ledger import Ledger, LedgerError, envelope, proof_message, tx_message
 from .wallet import load_wallet, new_keys, read_json, save_wallet, write_json
 
 REQUEST_SCHEMA = "cryptogenesis.offline-transaction.v1"
@@ -79,7 +79,7 @@ def _policies(ledger: Ledger, body: dict) -> tuple[dict, dict | None]:
     if kind == "register":
         if "native_fees" in ledger.genesis:
             raise CustodyError("this chain requires sponsored registration")
-        if actor in state["accounts"] or len(state["accounts"]) >= MAX_ACCOUNTS:
+        if actor in state["accounts"] or len(state["accounts"]) >= ledger.account_capacity:
             raise CustodyError("account already exists or capacity is reached at the approved head")
         policy = _object(payload, {"policy"}, "registration payload")["policy"]
         policy = _new_policy(ledger, policy, retired, 1, 2)

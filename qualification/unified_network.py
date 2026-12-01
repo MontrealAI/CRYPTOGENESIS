@@ -15,7 +15,8 @@ import time
 from cryptogenesis import archive
 from cryptogenesis.codec import canonical
 from cryptogenesis.crypto import KeyPair, OpenSSLCrypto
-from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILE, _identifier, _integer, _object, block_id
+from cryptogenesis.financial_gate import AuthorizedActivation
+from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
 from cryptogenesis.sovereign_pq import Sandbox, export_network_filter
 from cryptogenesis.wallet import _read_regular, load_wallet, read_json, save_wallet, write_json
 
@@ -35,13 +36,18 @@ WORKER_TIMEOUT = 150
 ROUND_WAIT = 7.0
 INTERRUPTED = 81
 GOVERNED_SEAL_FORMAT = "cryptogenesis.governed-live-seal.v1"
+SUSTAINED_SEAL_FORMAT = "cryptogenesis.governed-live-seal.v2"
 
 
-def verify_certified(ledger, seal):
+def verify_certified(ledger, seal, *, witness_keys=()):
     """Replay proposal-bound phase proofs and an independent native certificate."""
     _object(seal, label="unified peer seal")
-    prepared = seal.get("format") == GOVERNED_SEAL_FORMAT
     standard = isinstance(ledger, StandardNativeLedger)
+    sustained = standard and ledger.genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE
+    expected = SUSTAINED_SEAL_FORMAT if sustained else GOVERNED_SEAL_FORMAT
+    if seal.get("format") == SUSTAINED_SEAL_FORMAT and not sustained:
+        raise LedgerError("compact round seals require the sustained round genesis profile")
+    prepared = seal.get("format") == expected
     if standard and not prepared:
         raise LedgerError("standard native finality requires an authenticated live intent")
     candidates = seal.get("candidates")
@@ -79,7 +85,11 @@ def verify_certified(ledger, seal):
     base = {key: value for key, value in seal.items() if key not in ("candidates", "lock_observations")}
     if prepared:
         base["format"] = SEAL_FORMAT
-    return verify_seal(ledger, base, rules=routes)
+    advanced = verify_seal(ledger, base, rules=routes)
+    if witness_keys:
+        from cryptogenesis.history import _observes_history
+        _observes_history(witness_keys)(advanced, seal["native_block"])
+    return advanced
 
 
 class CachedCrypto(RestoredCrypto):
@@ -133,7 +143,7 @@ def peer_packets(fetch, identity):
 
 class _Node:
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch=None, durable_floors=(),
-                 external_signing=False):
+                 external_signing=False, certified_base=None, checkpoint_witnesses=(), activation=None):
         self.identity = identity
         self.root = root
         self.node = root / identity
@@ -141,15 +151,26 @@ class _Node:
         self.server = server
         self.endpoints = endpoints
         self.fetch = fetch if fetch is not None else lambda name, path: get_peer_value(endpoints[name], path)
-        standard = genesis.get("round_protocol") == NATIVE_ROUND_PROFILE
+        standard = genesis.get("round_protocol") in NATIVE_ROUND_PROFILES
+        self.disk_history = genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE
         if external_signing and not standard:
             raise LedgerError("native device signing requires the standard-only round profile")
+        if certified_base is not None and (not self.disk_history or not external_signing):
+            raise LedgerError("validator checkpoint restart requires the sustained profile and device continuity")
         self.external_signing = external_signing
+        self.certified_base = certified_base
+        self.checkpoint_witnesses = checkpoint_witnesses
         self.ledger_type = StandardNativeLedger if standard else UnifiedLedger
         self.store_type = StandardNativeStore if standard else UnifiedStore
-        self.ledger = self.ledger_type(genesis, crypto)
+        self.ledger = self.ledger_type(genesis, crypto) if certified_base is None else certified_base.fork()
+        if "financial_authority" in genesis and (
+                not isinstance(activation, AuthorizedActivation) or activation.chain_id != self.ledger.chain_id
+                or not external_signing):
+            raise LedgerError("financial peer startup requires exact independent activation and device custody")
+        self.base_height = self.ledger.height
         self.store_path = self.node / "native"
-        self.store = self.store_type(self.store_path, genesis, crypto=crypto)
+        store_options = {} if certified_base is None else {"certified_base": certified_base}
+        self.store = self.store_type(self.store_path, genesis, crypto=crypto, **store_options)
         self.seals = []
         self.sources = {}
         self.peer = self.db = None
@@ -166,7 +187,8 @@ class _Node:
                     or identity in persisted["retired_validators"]):
                 self._activate()
             directory = self.node / "seals"
-            for height, path in enumerate(sorted(directory.glob("*.json")), start=1):
+            retained = sorted(directory.glob("*.json"), key=lambda entry: int(entry.stem))
+            for height, path in enumerate(retained, start=self.base_height + 1):
                 if path != self._seal_path(height):
                     raise LedgerError("unified sealed history is not a contiguous prefix")
                 record = read_json(path)
@@ -175,6 +197,8 @@ class _Node:
                 raise LedgerError("persisted unified native state lacks its matching round certificates")
             self.initial_height = self.ledger.height
             self._report()
+            if self.disk_history:
+                self.server.read_seal = self.certified_frame
         except BaseException:
             self.store.close()
             raise
@@ -201,27 +225,46 @@ class _Node:
 
     def _activate(self):
         self.store.close()
+        store_options = {} if self.certified_base is None else {"certified_base": self.certified_base}
         self.store = self.store_type(self.store_path, self.ledger.genesis, crypto=self.crypto,
-                                     validator=self.identity, wallet_resolver=self._wallet)
+                                     validator=self.identity, wallet_resolver=self._wallet, **store_options)
 
     def _seal_path(self, height):
         return self.node / "seals" / f"{height:08d}.json"
 
+    def certified_frame(self, path):
+        if not path.startswith("/certified/"):
+            return None
+        value = path.removeprefix("/certified/")
+        if not value.isascii() or not value.isdecimal() or len(value) > 19:
+            return None
+        height = int(value)
+        if not self.base_height < height <= self.ledger.height:
+            return None
+        try:
+            return canonical(read_json(self._seal_path(height))["seal"])
+        except (ValueError, OSError, KeyError, TypeError):
+            return None
+
     def _report(self):
         state = self.ledger.state
-        write_json(self.node / "status.json", {
+        report = {
             "height": self.ledger.height, "tip": self.ledger.tip, "pid": os.getpid(),
             "store_height": self.store.ledger.height, "initial_height": self.initial_height,
             "active": self.identity in state["validators"], "epoch": state["epoch"],
             "retired_families": state["retired_families"], "sources": self.sources,
-            "balances": {name: entry["balance"] for name, entry in state["accounts"].items()},
-        }, replace=True)
+        }
+        if self.disk_history:
+            report["accounts"] = len(state["accounts"])
+        else:
+            report["balances"] = {name: entry["balance"] for name, entry in state["accounts"].items()}
+        write_json(self.node / "status.json", report, replace=True)
 
     def _install(self, seal, source, *, durable=False, advanced=None):
         if source not in ("local-quorum", "peer-sync"):
             raise LedgerError("unknown unified certificate source")
         if advanced is None:
-            advanced = verify_certified(self.ledger, seal)
+            advanced = verify_certified(self.ledger, seal, witness_keys=self.checkpoint_witnesses)
         height = advanced.height
         native = seal["native_block"]
         if not durable:
@@ -232,23 +275,32 @@ class _Node:
                     "prior_store_height": self.store.ledger.height, "pid": os.getpid(),
                 }, replace=True)
                 os._exit(INTERRUPTED)
-        self.seals.append(seal)
+        if not self.disk_history:
+            self.seals.append(seal)
         if self.store.ledger.height < height:
             if self.store.validator is not None:
                 self.store.commit(native)
             elif self.identity in advanced.state["validators"]:
                 keys = self._wallet(advanced.state["validators"][self.identity], advanced.state["retired_families"])
-                with TemporaryDirectory(dir=self.node) as prefix:
-                    path = Path(prefix) / "ledger.jsonl"
-                    archive.write_archive(path, self.ledger.genesis, [seal["native_block"] for seal in self.seals],
-                                          crypto=self.crypto, ledger_type=self.ledger_type)
-                    self.store.install_member(self.identity, path, advanced.tip, keys)
+                if self.disk_history:
+                    blocks = (read_json(self._seal_path(position))["seal"]["native_block"]
+                              for position in range(self.base_height + 1, height + 1))
+                    self.store.install_member(self.identity, None, advanced.tip, keys, blocks=blocks)
+                else:
+                    with TemporaryDirectory(dir=self.node) as prefix:
+                        path = Path(prefix) / "ledger.jsonl"
+                        archive.write_archive(path, self.ledger.genesis, [seal["native_block"] for seal in self.seals],
+                                              crypto=self.crypto, ledger_type=self.ledger_type)
+                        self.store.install_member(self.identity, path, advanced.tip, keys)
                 self._activate()
         if self.store.ledger.height >= height and self.store.block(height) != native:
             raise LedgerError("unified durable seal and native store disagree")
         self.ledger = advanced
         self.sources[str(height)] = source
-        self.server.sealed[f"/certified/{height}"] = canonical(seal)
+        if self.disk_history:
+            self.sources.pop(str(height - 128), None)
+        else:
+            self.server.sealed[f"/certified/{height}"] = canonical(seal)
         if not durable:
             self._report()
 

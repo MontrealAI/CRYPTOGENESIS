@@ -14,8 +14,9 @@ from time import time
 from types import SimpleNamespace
 
 from cryptogenesis.genesis_ceremony import verify_native_consents
+from cryptogenesis.financial_gate import verify as verify_financial_activation
 from cryptogenesis.history import _check_no_role_overlap, _observes_history
-from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILE, _identifier
+from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, _identifier
 from cryptogenesis.peer_tls import PeerClient, PeerTLSServer, read_topology
 from cryptogenesis.transport_renewal import operator_topology
 from cryptogenesis.wallet import read_json
@@ -62,7 +63,7 @@ class _OperatorPeer(LiveNode):
 
     def _install(self, seal, source, *, durable=False, advanced=None):
         if advanced is None:
-            advanced = verify_certified(self.ledger, seal)
+            advanced = verify_certified(self.ledger, seal, witness_keys=self.checkpoint_witnesses)
         if self._observe_transport_independence is not None:
             self._observe_transport_independence(advanced, seal["native_block"])
         if self.restart is not None and advanced.height == self.restart.floors[0][0]:
@@ -76,9 +77,11 @@ class _OperatorPeer(LiveNode):
 
 @contextmanager
 def open_operator(identity, state, initial, possession, crypto, topology, credentials, listener, *,
-                  authority=None, restart=None, governed=False, outages=(), external_signing=False):
+                  authority=None, restart=None, governed=False, outages=(), external_signing=False,
+                  certified_base=None, checkpoint_witnesses=(), activation=None):
     """Validate genesis and durable state, then expose the live peer over mTLS."""
-    if restart is None and not initial.state["validators"].keys() <= topology.endpoints.keys():
+    start = certified_base if certified_base is not None else initial
+    if restart is None and not start.state["validators"].keys() <= topology.endpoints.keys():
         raise LedgerError("the pinned genesis peers differ from the operator topology")
     if isinstance(initial, StandardNativeLedger):
         verify_native_consents(initial, possession)
@@ -86,6 +89,10 @@ def open_operator(identity, state, initial, possession, crypto, topology, creden
         initial.verify_genesis_possession(possession)
     if authority is not None:
         _check_no_role_overlap(initial.state, authority.keyset)
+        if certified_base is not None:
+            _check_no_role_overlap(certified_base.state, authority.keyset)
+            if set(authority.keyset) & set(checkpoint_witnesses):
+                raise LedgerError("transport authorities and checkpoint witnesses must be distinct")
     if restart is not None:
         restart.check_topology(topology)
     client = PeerClient(credentials)
@@ -97,12 +104,16 @@ def open_operator(identity, state, initial, possession, crypto, topology, creden
         pending = SimpleNamespace(wire=b"[]", sealed={})
         peer = _OperatorPeer(identity, state, initial.genesis, crypto, pending, topology.endpoints,
                              fetch=fetch, approval_keys=authority.keyset if authority else None,
-                             restart=restart, governed=governed, outages=outages, external_signing=external_signing)
+                             restart=restart, governed=governed, outages=outages, external_signing=external_signing,
+                             certified_base=certified_base, checkpoint_witnesses=checkpoint_witnesses,
+                             activation=activation)
         stack.callback(peer.close)
         reservation = stack.enter_context(listener)
         server = PeerTLSServer(reservation, _Handler, credentials, topology.allowed_clients())
         stack.callback(server.server_close)
         server.wire, server.sealed = pending.wire, pending.sealed
+        if peer.disk_history:
+            server.read_seal = peer.certified_frame
         peer.server = server
         worker = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": 0.05})
         worker.start()
@@ -143,7 +154,7 @@ def run(args):
         stopping.set()
 
     with ExitStack() as stack:
-        if genesis.get("round_protocol") == NATIVE_ROUND_PROFILE:
+        if genesis.get("round_protocol") in NATIVE_ROUND_PROFILES:
             crypto = StandardCrypto()
             initial = StandardNativeLedger(genesis, crypto)
         else:
@@ -155,12 +166,36 @@ def run(args):
             initial = UnifiedLedger(genesis, crypto)
         if initial.chain_id != args.chain_id:
             raise LedgerError("the supplied genesis differs from the independently pinned chain")
+        certified_base, checkpoint_keys = None, ()
+        inputs = (args.state_snapshot, args.state_bundle, args.state_witness_policy, args.state_witness_pin)
+        if any(inputs):
+            if not all(inputs) or not args.external_signing or restart is not None:
+                raise LedgerError("checkpoint bootstrap requires all independent pins and existing device continuity")
+            from .checkpoint_sync import page_name, restore_ledger
+            certified_base, checkpoint_keys = restore_ledger(
+                genesis, args.chain_id, read_json(args.state_witness_policy), args.state_witness_pin,
+                read_json(args.state_bundle), read_json(args.state_snapshot / "manifest.json"),
+                lambda commitment: read_json(args.state_snapshot / "pages" / page_name(commitment)),
+                at_unix=int(time()), minimum_height=args.minimum_checkpoint_height, backend=crypto,
+            )
+        activation = None
+        if "financial_authority" in genesis:
+            if not (args.activation_policy and args.activation_approval and args.release_sha and args.external_signing):
+                raise LedgerError("financial peer is held pending independent release authorization and external signing")
+            activation = verify_financial_activation(
+                certified_base if certified_base is not None else initial,
+                read_json(args.activation_policy), read_json(args.activation_approval),
+                release_sha=args.release_sha, topology_sha256=args.topology_sha256, at_unix=int(time()),
+                other_keys=set(checkpoint_keys) | (set(authority.keyset) if authority else set()),
+            )
         listener = _listener(address, topology.endpoints[identity].port)
         for number in (signal.SIGINT, signal.SIGTERM):
             stack.callback(signal.signal, number, signal.signal(number, stop))
         with open_operator(identity, state, initial, possession, crypto, topology, credentials, listener,
                            authority=authority, restart=restart, governed=args.governed_migration,
-                           outages=args.disable_signing_suite, external_signing=args.external_signing) as peer:
+                           outages=args.disable_signing_suite, external_signing=args.external_signing,
+                           certified_base=certified_base, checkpoint_witnesses=checkpoint_keys,
+                           activation=activation) as peer:
             while not stopping.wait(0.04):
                 peer.poll()
 
@@ -186,6 +221,14 @@ def main(argv=None):
                         help="locally disable a research signing suite for a valueless rehearsal")
     launch.add_argument("--external-signing", action="store_true",
                         help="require native signing through enrolled local device brokers")
+    launch.add_argument("--state-snapshot", type=Path)
+    launch.add_argument("--state-bundle", type=Path)
+    launch.add_argument("--state-witness-policy", type=Path)
+    launch.add_argument("--state-witness-pin")
+    launch.add_argument("--minimum-checkpoint-height", type=int, default=1)
+    launch.add_argument("--activation-policy", type=Path)
+    launch.add_argument("--activation-approval", type=Path)
+    launch.add_argument("--release-sha")
     for key in ("topology", "ca", "certificate", "tls-key", "genesis", "genesis-possession"):
         launch.add_argument(f"--{key}", required=True, type=Path)
     launch.add_argument("--sqisign-archive", type=Path)

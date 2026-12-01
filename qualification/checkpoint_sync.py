@@ -1,0 +1,295 @@
+"""Witness-authenticated state bootstrap and atomic pruning for keyless native followers."""
+
+from argparse import ArgumentParser
+from contextlib import contextmanager
+import os
+from pathlib import Path
+import sqlite3
+import time
+
+from cryptogenesis import history, state_pages, wallet
+from cryptogenesis.codec import MAX_INT, canonical, loads
+from cryptogenesis.ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object
+from cryptogenesis.wallet_sdk import Gateway
+
+from .native_history import NativeHistory, seal_reader
+from .unified_network import StandardCrypto, verify_certified
+from .unified_rules import StandardNativeLedger
+
+
+SCHEMA = "cryptogenesis.native-sync.v1"
+HEAD_FIELDS = {"chain_id", "height", "block_id", "state_root"}
+
+
+def state_head(ledger):
+    return {"chain_id": ledger.chain_id, "height": ledger.height, "block_id": ledger.tip,
+            "state_root": ledger.state_commitment()}
+
+
+def page_name(commitment):
+    history._commitment(commitment, "state page digest")
+    return commitment.replace(":", "-") + ".json"
+
+
+def publish(ledger, folder):
+    if ledger.genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE or not ledger.height:
+        raise LedgerError("snapshot requires a certified head with paged native state")
+    target = Path(folder)
+    target.mkdir(mode=0o700)
+    state = ledger.state
+    manifest = state_pages.index(state)
+    for page, commitment in zip(state_pages.batches(state["accounts"]), manifest["pages"], strict=True):
+        wallet.write_json(target / "pages" / page_name(commitment), page)
+    package = {"schema": SCHEMA, "head": state_head(ledger), "index": manifest}
+    wallet.write_json(target / "manifest.json", package)
+    return package
+
+
+def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manifest, fetch, *,
+                   at_unix, minimum_height=0, backend=None):
+    """Every downloaded page is subordinate to the independent witness commitment."""
+    ledger = StandardNativeLedger(genesis, backend if backend is not None else StandardCrypto())
+    if ledger.chain_id != expected_chain_id or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE:
+        raise LedgerError("snapshot requires the independently pinned native genesis")
+    anchor, witness_keys = history.authenticate(policy, policy_pin, bundle, at_unix=at_unix,
+                                                minimum_height=minimum_height, backend=ledger.crypto)
+    _object(manifest, {"schema", "head", "index"}, "native state manifest")
+    head = _object(manifest["head"], HEAD_FIELDS, "snapshot head")
+    if (manifest["schema"] != SCHEMA or head["chain_id"] != ledger.chain_id
+            or head != {field: anchor[field] for field in HEAD_FIELDS}
+            or state_pages.root(manifest["index"]) != head["state_root"]):
+        raise LedgerError("snapshot manifest differs from the witness-signed state")
+    state = state_pages.restore(manifest["index"], fetch)
+    history._check_no_role_overlap(ledger.state, witness_keys)
+    history._check_no_role_overlap(state, witness_keys)
+    _validate_state(ledger, state)
+    ledger._state, ledger._height, ledger._tip = state, head["height"], head["block_id"]
+    return ledger, witness_keys
+
+
+def _validate_state(ledger, state):
+    if state.keys() != ledger.state.keys():
+        raise LedgerError("snapshot state does not match the active native rules")
+    if state["retired_families"] != ["elliptic-curve"]:
+        raise LedgerError("standard-only snapshot cannot change the active signature families")
+    for name in ("epoch", "governance_nonce"):
+        _integer(state[name], label=name)
+    if state["governance_nonce"] != state["epoch"]:
+        raise LedgerError("snapshot governance sequence differs from its epoch")
+    if "validator_payees" in state:
+        _integer(state["fee_fraction"], 0, 9_999, "fee fraction")
+        _integer(state["reward_cursor"], 0, len(state["validators"]) - 1, "payout cursor")
+        payouts = _object(state["validator_payees"], set(state["validators"]), "snapshot payout roster")
+        for seat, payee in payouts.items():
+            ledger._check_payee(state, seat, payee)
+    names, keys, supply = set(), set(), 0
+    for field in ("validators", "governors"):
+        group = _object(state[field], label=field)
+        if len(group) != len(ledger.genesis[field]):
+            raise LedgerError("snapshot changes the size of an authority roster")
+        for identity, policy in group.items():
+            _identifier(identity, "authority")
+            ledger._policy(policy, state["retired_families"], admitted=ledger.active_algorithms)
+            ledger._unique_genesis_keys(policy, keys)
+            if identity in names or identity == "governance":
+                raise LedgerError("authority identity overlaps another role")
+            names.add(identity)
+    for name, account in state["accounts"].items():
+        _identifier(name, "account")
+        if name in names or name == "governance":
+            raise LedgerError("account identifier overlaps a privileged role")
+        if type(account) is not dict or set(account) not in ({"balance", "nonce", "policy"},
+                                                              {"balance", "nonce", "policy", "recovery"}):
+            raise LedgerError("invalid account record in authenticated snapshot")
+        supply += _integer(account["balance"], label="balance")
+        _integer(account["nonce"], label="account nonce")
+        for policy in [account["policy"], *([account["recovery"]] if "recovery" in account else [])]:
+            ledger._policy(policy, state["retired_families"], admitted=ledger.active_algorithms)
+            ledger._unique_genesis_keys(policy, keys)
+    if supply != ledger._supply:
+        raise LedgerError("snapshot changes the genesis supply")
+
+
+class Follower:
+    """Replay an authenticated suffix. A checkpoint never creates a signing identity."""
+
+    def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0):
+        self.root = Path(directory)
+        self.root.mkdir(parents=True, mode=0o700, exist_ok=True)
+        info = self.root.stat()
+        if self.root.is_symlink() or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+            raise LedgerError("native follower requires a private operator-owned directory")
+        database = self.root / "history.sqlite3"
+        if database.is_symlink():
+            raise LedgerError("follower database cannot be a symbolic link")
+        self.db = sqlite3.connect(database, isolation_level=None)
+        self.genesis, self.chain_id, self.policy, self.policy_pin = genesis, chain_id, policy, policy_pin
+        self.minimum_height = minimum_height
+        try:
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.db.executescript("""
+                CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, content BLOB NOT NULL);
+                CREATE TABLE IF NOT EXISTS pages (commitment TEXT PRIMARY KEY, content BLOB NOT NULL);
+                CREATE TABLE IF NOT EXISTS seals (height INTEGER PRIMARY KEY, content BLOB NOT NULL);
+            """)
+            binding = canonical({"chain_id": chain_id, "witness_policy": policy_pin})
+            self.db.execute("INSERT OR IGNORE INTO settings VALUES ('binding',?)", (binding,))
+            if self.db.execute("SELECT content FROM settings WHERE name='binding'").fetchone()[0] != binding:
+                raise LedgerError("follower trust configuration differs from the retained chain")
+            self._reload()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        self.db.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+    @contextmanager
+    def _write(self):
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            yield
+
+    def _page(self, commitment):
+        row = self.db.execute("SELECT content FROM pages WHERE commitment=?", (commitment,)).fetchone()
+        if row is None:
+            raise LedgerError("missing retained state page")
+        return loads(row[0])
+
+    def _reload(self):
+        saved = self.db.execute("SELECT content FROM settings WHERE name='base'").fetchone()
+        self.witness_keys = set()
+        self.valid_until = 0
+        if saved:
+            document = loads(saved[0])
+            self.valid_until = document["bundle"]["statement"]["valid_until"]
+            checked = _integer(document["accepted_at"], 0, int(time.time()), "retained verification time")
+            self.ledger, self.witness_keys = restore_ledger(
+                self.genesis, self.chain_id, self.policy, self.policy_pin, document["bundle"],
+                document["manifest"], self._page, at_unix=checked, minimum_height=self.minimum_height,
+            )
+        else:
+            self.ledger = StandardNativeLedger(self.genesis, StandardCrypto())
+            if self.ledger.chain_id != self.chain_id:
+                raise LedgerError("follower genesis differs from its trusted chain ID")
+        self.base_height = self.ledger.height
+        for height, raw in self.db.execute("SELECT height,content FROM seals ORDER BY height"):
+            if height != self.ledger.height + 1:
+                raise LedgerError("retained seal sequence has a gap")
+            self.ledger = self._verify(self.ledger, loads(raw))
+
+    def _verify(self, parent, seal):
+        return verify_certified(parent, seal, witness_keys=self.witness_keys)
+
+    def bootstrap(self, bundle, manifest, fetch, *, at_unix=None):
+        now = int(time.time()) if at_unix is None else at_unix
+        with self._write():
+            self._reload()
+            base = self.ledger.height
+            def page(commitment):
+                known = self.db.execute("SELECT content FROM pages WHERE commitment=?", (commitment,)).fetchone()
+                if known is not None:
+                    return loads(known[0])
+                content = fetch(commitment)
+                if state_pages.page_digest(content) != commitment:
+                    raise LedgerError("remote page differs from its committed digest")
+                self.db.execute("INSERT INTO pages VALUES (?,?)", (commitment, canonical(content)))
+                return content
+            ledger, witness_keys = restore_ledger(
+                self.genesis, self.chain_id, self.policy, self.policy_pin, bundle, manifest, page,
+                at_unix=now, minimum_height=max(base, self.minimum_height),
+            )
+            if base and state_head(self.ledger) != state_head(ledger):
+                raise LedgerError("replay the certified suffix before advancing the local checkpoint")
+            record = canonical({"manifest": manifest, "bundle": bundle, "accepted_at": now})
+            self.db.execute("INSERT OR REPLACE INTO settings VALUES ('base',?)", (record,))
+            # The new checkpoint and deletion of obsolete cached data are atomic.
+            self.db.execute("DELETE FROM seals")
+            self.db.execute("CREATE TEMP TABLE IF NOT EXISTS keep_pages (commitment TEXT PRIMARY KEY)")
+            self.db.execute("DELETE FROM keep_pages")
+            self.db.executemany("INSERT OR IGNORE INTO keep_pages VALUES (?)",
+                                ((name,) for name in manifest["index"]["pages"]))
+            self.db.execute("DELETE FROM pages WHERE commitment NOT IN (SELECT commitment FROM keep_pages)")
+        self.ledger, self.witness_keys, self.base_height = ledger, witness_keys, ledger.height
+        self.valid_until = bundle["statement"]["valid_until"]
+
+    def apply(self, seal):
+        with self._write():
+            # Compare the durable cursor under the database write lock.
+            record = self.db.execute("SELECT max(height) FROM seals").fetchone()
+            floor = self.db.execute("SELECT content FROM settings WHERE name='base'").fetchone()
+            durable = record[0] if record[0] is not None else (
+                loads(floor[0])["manifest"]["head"]["height"] if floor else 0
+            )
+            if durable != self.ledger.height:
+                raise LedgerError("follower advanced in another process; reopen before applying")
+            advanced = self._verify(self.ledger, seal)
+            self.db.execute("INSERT INTO seals VALUES (?,?)", (advanced.height, canonical(seal)))
+        self.ledger = advanced
+        return state_head(advanced)
+
+
+def main(argv=None):
+    parser = ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="mode", required=True)
+    export = modes.add_parser("publish")
+    export.add_argument("--seals", type=Path, required=True)
+    export.add_argument("--output", type=Path, required=True)
+    export.add_argument("--height", type=int, required=True)
+    export.add_argument("--tip", required=True)
+    follower = modes.add_parser("sync")
+    follower.add_argument("--storage", type=Path, required=True)
+    follower.add_argument("--witness-policy", type=Path, required=True)
+    follower.add_argument("--witness-pin", required=True)
+    follower.add_argument("--minimum-height", type=int, default=0)
+    follower.add_argument("--snapshot", type=Path)
+    follower.add_argument("--bundle", type=Path)
+    follower.add_argument("--seals", type=Path)
+    follower.add_argument("--through", type=int)
+    follower.add_argument("--https-origin")
+    for mode in (export, follower):
+        mode.add_argument("--genesis", type=Path, required=True)
+        mode.add_argument("--chain-id", required=True)
+    args = parser.parse_args(argv)
+    try:
+        genesis = wallet.read_json(args.genesis)
+        if args.mode == "publish":
+            verifier = NativeHistory(genesis, args.chain_id, seal_reader(args.seals))
+            verifier.advance(args.height, args.tip)
+            print(canonical(publish(verifier.ledger, args.output)["head"]).decode())
+            return
+        if (args.snapshot is None) != (args.bundle is None) or (
+                args.seals is not None and args.through is None):
+            parser.error("provide a snapshot with its witness bundle and a suffix with its terminal height")
+        if args.https_origin and (args.snapshot or args.seals):
+            parser.error("choose an explicit HTTPS source or locally retained evidence")
+        remote = Gateway(args.https_origin) if args.https_origin else None
+        with Follower(args.storage, genesis, args.chain_id, wallet.read_json(args.witness_policy),
+                      args.witness_pin, minimum_height=args.minimum_height) as client:
+            if args.snapshot is not None:
+                client.bootstrap(wallet.read_json(args.bundle), wallet.read_json(args.snapshot / "manifest.json"),
+                                 lambda digest: wallet.read_json(args.snapshot / "pages" / page_name(digest)))
+            if remote is not None and client.ledger.height == 0:
+                client.bootstrap(remote._request("/v1/sync/bundle"), remote._request("/v1/sync/manifest"),
+                                 lambda digest: remote._request("/v1/sync/page/" + page_name(digest)[:-5]))
+            if args.through is not None:
+                if args.seals is None and remote is None:
+                    parser.error("provide a local or remote certified suffix")
+                fetch = (lambda height: remote._request("/v1/sync/seal/" + str(height))) if remote else seal_reader(args.seals)
+                end = _integer(args.through, client.ledger.height, MAX_INT, "terminal height")
+                for number in range(client.ledger.height + 1, end + 1):
+                    client.apply(fetch(number))
+            print(canonical(state_head(client.ledger)).decode())
+    except (OSError, ValueError, TypeError, KeyError, sqlite3.Error) as error:
+        parser.exit(2, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

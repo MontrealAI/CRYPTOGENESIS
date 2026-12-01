@@ -11,14 +11,14 @@ import stat
 from time import monotonic, sleep
 
 from cryptogenesis.codec import canonical, digest, loads
-from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILE, _integer, _object, block_id
+from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE, _integer, _object, block_id
 from cryptogenesis.wallet import _read_regular, read_json, write_json
 
 from .chained_peer import SEAL_FORMAT
 from .distributed_peer import FIELDS, ROUND_LIMIT, Peer, check_packet, leader, signed_message
 from .prepared_pq import SUITES
 from .restored_pq import REPLACEMENT
-from .unified_network import GOVERNED_SEAL_FORMAT, ROUND_WAIT, _Node, verify_certified
+from .unified_network import GOVERNED_SEAL_FORMAT, SUSTAINED_SEAL_FORMAT, ROUND_WAIT, _Node, verify_certified
 from .unified_rules import LIVE_MIGRATION_KINDS, STANDARD_LIVE_KINDS, Routes, StandardNativeLedger
 
 
@@ -213,7 +213,7 @@ class LiveRoutes(Routes):
     def announcement(self, record):
         _object(record, {"body", "packet"}, "live round announcement")
         packet = _object(record["packet"], FIELDS["proposal"], "live proposal packet")
-        number = _integer(packet["round"], 0, ROUND_LIMIT, "live proposal round")
+        number = _integer(packet["round"], 0, getattr(self, "round_limit", ROUND_LIMIT), "live proposal round")
         roster = tuple(sorted(self.state["validators"]))
         if (packet["kind"] != "proposal" or packet["validator"] != leader(roster, number, self.anchor["height"])
                 or packet["proposal"] != block_id(record["body"])):
@@ -233,7 +233,7 @@ class LiveRoutes(Routes):
 
 
 class LivePeer(Peer):
-    def __init__(self, identity, store, db, rules, server, queue, install):
+    def __init__(self, identity, store, db, rules, server, queue, install, *, additional_announcements=()):
         self.queue = queue
         self.announcements = {}
         available = {}
@@ -246,6 +246,11 @@ class LivePeer(Peer):
                 raise LedgerError("stored live candidate round differs from the signed message")
             self.announcements[number] = record
             available[record["packet"]["proposal"]] = record["body"]
+        for record in additional_announcements:
+            rules.announcement(record)
+            packet = record["packet"]
+            self.announcements.setdefault(packet["round"], record)
+            available[packet["proposal"]] = record["body"]
         super().__init__(identity, store, db, rules, [available[c] for c in rules.proposals],
                          store.keys, server, None, install=install,
                          round_wait=GOVERNED_ROUND_WAIT if rules.governed else ROUND_WAIT)
@@ -280,7 +285,7 @@ class LivePeer(Peer):
 
     def receive_announcement(self, record):
         try:
-            number = _integer(record["packet"]["round"], 0, ROUND_LIMIT, "announced round")
+            number = _integer(record["packet"]["round"], 0, self.round_limit, "announced round")
             if number in self.announcements:
                 return
             self.rules.announcement(record)
@@ -306,13 +311,16 @@ class LiveNode(_Node):
     """Native valueless peer with local admission and no per-height plan files."""
 
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch, governed=False, outages=(),
-                 durable_floors=(), external_signing=False):
-        standard = genesis.get("round_protocol") == NATIVE_ROUND_PROFILE
+                 durable_floors=(), external_signing=False, certified_base=None, checkpoint_witnesses=(),
+                 activation=None):
+        standard = genesis.get("round_protocol") in NATIVE_ROUND_PROFILES
+        self.sustained = genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE
         self.governed = governed or standard
         self.outages = frozenset(outages)
         self.queue = self.requests = None
         super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
-                         durable_floors=durable_floors, external_signing=external_signing)
+                         durable_floors=durable_floors, external_signing=external_signing,
+                         certified_base=certified_base, checkpoint_witnesses=checkpoint_witnesses, activation=activation)
         try:
             if self.outages and (standard or not governed or self.outages - {*SUITES, REPLACEMENT}):
                 raise LedgerError("a local disabled suite must be supported in governed valueless mode")
@@ -368,8 +376,11 @@ class LiveNode(_Node):
         self.db = sqlite3.connect(rounds_path, isolation_level=None)
         rounds_path.chmod(0o600)
         rules = LiveRoutes(self.ledger, governed=self.governed, outages=self.outages)
-        self.peer = LivePeer(self.identity, self.store, self.db, rules, self.server,
-                             self.queue, self._install_local)
+        peer_type = LivePeer
+        if self.sustained:
+            from .sustained_peer import SustainedPeer
+            peer_type = SustainedPeer
+        self.peer = peer_type(self.identity, self.store, self.db, rules, self.server, self.queue, self._install_local)
 
     def _after_install(self):
         self._close_round()
@@ -377,6 +388,14 @@ class LiveNode(_Node):
         self.publish_queue()
 
     def _install_local(self, peer, native):
+        if self.sustained:
+            if peer.decision is None:
+                return False
+            fields = {name: value for name, value in peer.decision.items() if name != "announcement"}
+            self._install({**fields, "format": SUSTAINED_SEAL_FORMAT, "anchor": peer.rules.anchor,
+                           "native_block": native, "candidates": [native["body"]],
+                           "lock_observations": []}, "local-quorum")
+            return True
         proof = peer.finality
         number, commitment = proof["round"], proof["proposal"]
         proposal = peer.inbox.get(("proposal", number, commitment,
@@ -399,6 +418,7 @@ class LiveNode(_Node):
 
     def _close_round(self):
         self.server.sealed.pop("/live-proposals", None)
+        self.server.sealed.pop("/round-sync", None)
         super()._close_round()
 
     def _fetch_peers(self, identities, path):
@@ -414,7 +434,7 @@ class LiveNode(_Node):
             if seal is None:
                 continue
             try:
-                advanced = verify_certified(self.ledger, seal)
+                advanced = verify_certified(self.ledger, seal, witness_keys=self.checkpoint_witnesses)
             except (ValueError, TypeError, KeyError):
                 continue
             self._install(seal, "peer-sync", advanced=advanced)
@@ -433,9 +453,14 @@ class LiveNode(_Node):
                         self.queue.admit(self.ledger, item)
                     except (ValueError, TypeError, KeyError):
                         continue
-        for updates in self._fetch_peers(remote_peers, "/live-proposals"):
-            if type(updates) is list and len(updates) <= ROUND_LIMIT + 1:
-                announcements.extend(updates)
+        frames = []
+        if self.sustained:
+            frames = [frame for frame in self._fetch_peers(remote_peers, "/round-sync") if type(frame) is dict]
+            announcements = [frame.get("announcement") for frame in frames]
+        else:
+            for updates in self._fetch_peers(remote_peers, "/live-proposals"):
+                if type(updates) is list and len(updates) <= ROUND_LIMIT + 1:
+                    announcements.extend(updates)
         self.publish_queue()
         if self.peer is None:
             rounds_path = self.node / f"round-{height}.sqlite3"
@@ -443,12 +468,16 @@ class LiveNode(_Node):
                 return
             self._start_round(rounds_path)
         peer = self.peer
-        for record in announcements:
-            peer.receive_announcement(record)
-        for messages in self._fetch_peers(remote_peers, "/messages"):
-            if type(messages) is list and len(messages) <= 100:
-                for packet in messages:
-                    peer.receive(packet)
+        if self.sustained:
+            for frame in frames:
+                peer.receive_progress(frame)
+        else:
+            for record in announcements:
+                peer.receive_announcement(record)
+            for messages in self._fetch_peers(remote_peers, "/messages"):
+                if type(messages) is list and len(messages) <= 100:
+                    for packet in messages:
+                        peer.receive(packet)
         peer.consensus()
         peer.apply()
         if peer.completed:

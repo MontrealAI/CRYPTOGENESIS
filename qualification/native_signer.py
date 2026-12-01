@@ -9,13 +9,14 @@ import stat
 from struct import pack, unpack
 from time import monotonic
 
-from cryptogenesis.codec import canonical, loads
+from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import CryptoError, MAX_MESSAGE_BYTES
 from cryptogenesis.ledger import _integer, _object
 from cryptogenesis.wallet import _read_regular
 
 
 SCHEMA = "cryptogenesis.native-device-signing.v1"
+EVIDENCE_SCHEMA = "cryptogenesis.native-device-signing.v2"
 FRAME_LIMIT = 32 * 1024
 DEADLINE_SECONDS = 10
 
@@ -38,12 +39,19 @@ class DeviceKey:
     socket_path: str
     uid: int
 
-    def sign(self, backend, message):
+    def sign(self, backend, message, *, evidence=None):
         if type(message) is not bytes or not 1 <= len(message) <= MAX_MESSAGE_BYTES:
             raise CryptoError("invalid device signing message")
         identity = secrets.token_hex(32)
-        header = canonical({"schema": SCHEMA, "request": identity, "algorithm": self.algorithm,
-                            "public_key": self.public_key, "message_length": len(message)})
+        fields = {"schema": SCHEMA, "request": identity, "algorithm": self.algorithm,
+                  "public_key": self.public_key, "message_length": len(message)}
+        proof = b""
+        if evidence is not None:
+            proof = canonical(evidence)
+            if len(proof) > MAX_BYTES:
+                raise CryptoError("native device evidence exceeds its frame bound")
+            fields.update(schema=EVIDENCE_SCHEMA, evidence_length=len(proof))
+        header = canonical(fields)
         deadline = monotonic() + DEADLINE_SECONDS
         try:
             if not stat.S_ISSOCK(os.lstat(self.socket_path).st_mode):
@@ -55,7 +63,7 @@ class DeviceKey:
                 if uid != self.uid:
                     raise CryptoError("native signing broker does not have the pinned local identity")
                 connection.settimeout(max(0, deadline - monotonic()))
-                connection.sendall(pack("!I", len(header)) + header + message)
+                connection.sendall(pack("!I", len(header)) + header + message + proof)
                 length, = unpack("!I", _read(connection, 4, deadline))
                 if not 1 <= length <= FRAME_LIMIT:
                     raise CryptoError("native signing broker response exceeds its bound")
@@ -65,7 +73,7 @@ class DeviceKey:
             raise
         except (OSError, ValueError) as error:
             raise CryptoError("the enrolled device broker is unavailable or returned an invalid response") from error
-        if (result["schema"] != SCHEMA or result["request"] != identity
+        if (result["schema"] != fields["schema"] or result["request"] != identity
                 or not backend.verify(self.algorithm, self.public_key, result["signature"], message)):
             raise CryptoError("device signature does not match the enrolled key and exact request")
         return result["signature"]

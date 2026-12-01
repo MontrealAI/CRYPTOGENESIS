@@ -1,0 +1,338 @@
+"""Adversarial controls for the sustained native, custody and extension boundaries."""
+
+from base64 import b64encode
+from copy import deepcopy
+from hashlib import sha256
+from http.client import HTTPConnection
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+from threading import Thread
+from time import time
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from cryptogenesis import archive, economics, extensions, financial_gate, history, history_renewal, ledger, state_pages, wallet
+from cryptogenesis.codec import canonical, digest, loads
+from cryptogenesis.wallet_app import WalletApplication, WalletServer
+from cryptogenesis.wallet_sdk import Vault
+from qualification.checkpoint_sync import Follower, page_name, publish, state_head
+from qualification.device_broker import SignerJournal
+from qualification.distributed_peer import leader, signed_message
+from qualification.intake_bridge import SCHEMA as INTAKE, process
+from qualification.live_admission import LiveRoutes
+from qualification.sustained_peer import PROGRESS, SustainedPeer
+from qualification.unified_network import SUSTAINED_SEAL_FORMAT, StandardCrypto, verify_certified
+from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
+
+
+class CompletionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.backend = StandardCrypto()
+        cls.validators = tuple(f"validator-{n}" for n in range(4))
+        cls.governors = tuple(f"governor-{n}" for n in range(4))
+        cls.payees = tuple(f"payee-{n}" for n in range(4))
+        identities = ("alice", "bob", "treasury", "app", *cls.validators, *cls.governors, *cls.payees)
+        cls.keys = {name: wallet.new_keys(cls.backend, ledger.PQ_ONLY_ALGORITHMS) for name in identities}
+
+    def policy(self, actor):
+        return ledger.make_policy(self.keys[actor].values())
+
+    def chain(self, *, compensation=False):
+        operators = dict(zip(self.validators, self.payees, strict=True))
+        genesis = ledger.make_genesis(
+            {name: {"balance": 10**17 if name == "alice" else 0, "policy": self.policy(name)}
+             for name in ("alice", "bob", "treasury", *self.payees)},
+            {name: self.policy(name) for name in self.validators},
+            pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
+            governors={name: self.policy(name) for name in self.governors},
+            native_fees={"collector": "treasury", "transfer": 9, "registration": 14},
+            validator_economics={"share_bps": 5_000, "payees": operators} if compensation else None,
+        )
+        return StandardNativeLedger(genesis, self.backend)
+
+    def transfer(self, chain, value=11):
+        body = chain.transaction("transfer", "alice", {"to": "bob", "amount": value})
+        return ledger.envelope(body, wallet.sign_message(self.backend, self.keys["alice"], ledger.tx_message(body)))
+
+    def packet(self, rules, **fields):
+        return dict(fields, signatures=wallet.sign_message(self.backend, self.keys[fields["validator"]],
+                                                           signed_message(rules, fields)))
+
+    def timeout(self, rules, round_number):
+        return [self.packet(rules, kind="timeout", validator=name, round=round_number)
+                for name in self.validators[:3]]
+
+    def seal(self, chain, item, number=0):
+        body = chain.prepare_block([item])
+        rules = LiveRoutes(chain, governed=True)
+        commitment = rules.add(body)
+        owner = leader(self.validators, number, chain.height + 1)
+        proposal = self.packet(rules, kind="proposal", validator=owner, round=number, proposal=commitment, prior=-1)
+        phases = {}
+        for phase, label in (("prevote", "prevotes"), ("precommit", "precommits")):
+            phases[label] = {"round": number, "phase": phase, "proposal": commitment, "signatures": {
+                name: self.packet(rules, kind=phase, validator=name, round=number, proposal=commitment)["signatures"]
+                for name in self.validators[:3]}}
+        native = {"body": body, "certificate": {name: wallet.sign_message(self.backend, self.keys[name],
+                                                                        ledger.block_message(body))
+                                              for name in self.validators[:3]}}
+        return {"format": SUSTAINED_SEAL_FORMAT, "anchor": rules.anchor, "proposal": proposal, **phases,
+                "timeouts": [self.timeout(rules, number - 1)] if number else [], "prior_prevotes": None,
+                "native_block": native, "candidates": [body], "lock_observations": []}
+
+    def witnesses(self, chain):
+        return history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, self.backend)
+
+    def witness_bundle(self, chain, policy, keys, now):
+        statement = {"schema": history.STATEMENT, "chain_id": chain.chain_id,
+                     "policy_digest": history.policy_digest(policy), "policy_version": policy["version"],
+                     "height": chain.height, "block_id": chain.tip, "state_root": chain.state_commitment(),
+                     "issued_at": now, "valid_until": now + 90}
+        return {"schema": history.BUNDLE, "statement": statement, "approvals": {
+            name: wallet.sign_message(self.backend, keys[name], history.checkpoint_message(statement))
+            for name in list(keys)[:policy["witness_threshold"]]}}
+
+    def test_pacemaker_crosses_six_rounds_and_catches_up_after_reopen(self):
+        chain = self.chain()
+        with TemporaryDirectory() as root:
+            path = Path(root) / "round.sqlite3"
+            server = SimpleNamespace(sealed={})
+            store = SimpleNamespace(keys=self.keys[self.validators[0]])
+
+            def peer(database):
+                return SustainedPeer(self.validators[0], store, database, LiveRoutes(chain, governed=True),
+                                     server, SimpleNamespace(pending=lambda: []), lambda *_: False)
+
+            with sqlite3.connect(path, isolation_level=None) as db:
+                replica = peer(db)
+                for number in range(9):
+                    for packet in self.timeout(replica.rules, number):
+                        replica.receive(packet)
+                    replica.consensus()
+                    self.assertEqual(replica.number, number + 1)
+                replica.publish()
+                self.assertEqual(db.execute("SELECT count(*) FROM peer_timeouts").fetchone()[0], 1)
+            with sqlite3.connect(path, isolation_level=None) as db:
+                replica = peer(db)
+                self.assertEqual(replica.number, 9)
+                progress = loads(server.sealed[PROGRESS])
+                with sqlite3.connect(":memory:", isolation_level=None) as late_db:
+                    late = peer(late_db)
+                    late.receive_progress({**progress, "timeout": progress["timeout"][:2]})
+                    self.assertEqual(late.number, 0)
+                    late.receive_progress(progress)
+                    self.assertEqual(late.number, 9)
+            sealed = self.seal(chain, self.transfer(chain), 9)
+            self.assertEqual(verify_certified(chain, sealed).height, 1)
+            adverse = {**sealed, "timeouts": [sealed["timeouts"][0][:2]]}
+            with self.assertRaises(ValueError):
+                verify_certified(chain, adverse)
+
+    def test_native_checkpoint_bootstrap_verified_suffix_and_atomic_pruning(self):
+        chain = self.chain(compensation=True)
+        seal1 = self.seal(chain, self.transfer(chain), 9)
+        first = verify_certified(chain, seal1)
+        seal2 = self.seal(first, self.transfer(first))
+        second = verify_certified(first, seal2)
+        policy, keys = self.witnesses(chain)
+        now = int(time())
+        pin = history.policy_digest(policy)
+        with TemporaryDirectory() as root:
+            one, two, directory = (Path(root) / name for name in ("one", "two", "follower"))
+            snapshot1, snapshot2 = publish(first, one), publish(second, two)
+
+            def get(parent, commitment):
+                return wallet.read_json(parent / "pages" / page_name(commitment))
+
+            with Follower(directory, chain.genesis, chain.chain_id, policy, pin) as follower:
+                signed = self.witness_bundle(first, policy, keys, now)
+                with self.assertRaises(ValueError):
+                    follower.bootstrap(signed, snapshot1, lambda _: [], at_unix=now)
+                self.assertEqual(follower.ledger.height, 0)
+                follower.bootstrap(signed, snapshot1, lambda key: get(one, key), at_unix=now)
+                self.assertEqual(follower.apply(seal2), state_head(second))
+                follower.bootstrap(self.witness_bundle(second, policy, keys, now), snapshot2,
+                                   lambda key: get(two, key), at_unix=now)
+                self.assertEqual(follower.db.execute("SELECT count(*) FROM seals").fetchone()[0], 0)
+            with Follower(directory, chain.genesis, chain.chain_id, policy, pin) as follower:
+                self.assertEqual(follower.ledger.state, second.state)
+                self.assertEqual(follower.base_height, 2)
+            native = Path(root) / "native"
+            store = StandardNativeStore(native, chain.genesis, crypto=self.backend, certified_base=first)
+            store.commit(seal2["native_block"])
+            store.close()
+            with self.assertRaisesRegex(ValueError, "originally authenticated checkpoint"):
+                StandardNativeStore(native, chain.genesis, crypto=self.backend)
+            reopened = StandardNativeStore(native, chain.genesis, crypto=self.backend, certified_base=first)
+            self.assertEqual(reopened.ledger.tip, second.tip)
+            self.assertIsNone(reopened._pinned_validator)
+            reopened.close()
+        accounts = {f"a{index:05d}": {"balance": index, "nonce": 0} for index in range(1041)}
+        state = {"accounts": accounts, "epoch": 0}
+        manifest = state_pages.index(state)
+        parts = {state_pages.page_digest(page): page for page in state_pages.batches(accounts)}
+        self.assertEqual(state_pages.restore(manifest, parts.__getitem__), state)
+        self.assertGreater(chain.account_capacity, 1024)
+
+    def test_validator_fee_rounding_and_owner_authorized_payee_change(self):
+        chain = self.chain(compensation=True)
+        first = self.seal(chain, self.transfer(chain))
+        advanced = verify_certified(chain, first)
+        self.assertEqual(advanced.state["accounts"]["treasury"]["balance"], 5)
+        self.assertTrue(all(advanced.state["accounts"][name]["balance"] == 1 for name in self.payees))
+        body = advanced.transaction("set_validator_payee", "governance",
+                                    {"validator": self.validators[0], "payee": "bob"})
+        approvals = {name: wallet.sign_message(self.backend, self.keys[name], ledger.tx_message(body))
+                     for name in self.governors[:3]}
+        with self.assertRaises(ValueError):
+            advanced.prepare_block([ledger.envelope(body, approvals=approvals)])
+        consent = wallet.sign_message(self.backend, self.keys["bob"], ledger.proof_message(body))
+        second = self.seal(advanced, ledger.envelope(body, proof=consent, approvals=approvals))
+        advanced = verify_certified(advanced, second)
+        third = self.seal(advanced, self.transfer(advanced))
+        terminal = verify_certified(advanced, third)
+        self.assertEqual(terminal.state["accounts"]["bob"]["balance"], 24)
+        with TemporaryDirectory() as root:
+            path = Path(root) / "chain.jsonl"
+            archive.write_archive(path, chain.genesis, [s["native_block"] for s in (first, second, third)])
+            report = economics.report(path, chain_id=chain.chain_id, start_tip=chain.tip, end_tip=terminal.tip)
+        self.assertEqual(report["fees_base_units"]["total"], "18")
+        self.assertEqual(report["fee_credits_base_units"]["bob"], "2")
+        self.assertEqual(report["collector"]["net_non_fee_flows_base_units"], "0")
+
+    def test_encrypted_wallet_signs_exact_large_amount_and_local_routes_are_origin_bound(self):
+        chain = self.chain()
+        chain_view = SimpleNamespace(ledger=lambda: chain, receipt=lambda identity: None)
+        password = "phrase locale chiffrée et jetable"
+        encoded = b64encode(password.encode()).decode()
+        with TemporaryDirectory() as root:
+            path = Path(root)
+            vault = Vault(path / "vault", self.backend)
+            encrypted = wallet.wallet_document(self.keys["alice"])
+            from cryptogenesis.backup import _seal
+            vault.restore("owner", _seal(canonical(encrypted), password), password)
+            vault.restore("reopened", vault.extract("owner"), password)
+            app = WalletApplication(chain_view, vault)
+            amount = "9007199254740993"
+            plan = app.prepare({"operation": "transfer", "actor": "alice", "input": {"to": "bob", "amount": amount}})
+            self.assertEqual(plan["review"]["amount"], amount)
+            fields = {"request": plan["request"], "approval": plan["review"]["approval"],
+                      "credentials": [{"vault": "reopened", "password": encoded, "purpose": "authorize"}]}
+            result = app.sign(fields)
+            signed = app.assemble({"request": fields["request"], "approval": fields["approval"],
+                                   "fragments": [result["fragments"]]})
+            self.assertEqual(loads(signed["envelope"])["body"]["payload"]["amount"], int(amount))
+            self.assertNotIn("PRIVATE KEY", (path / "vault/owner.json").read_text())
+            with WalletServer(app) as server:
+                worker = Thread(target=server.serve_forever, daemon=True)
+                worker.start()
+                try:
+                    def request(origin):
+                        client = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                        client.request("POST", "/api/overview", canonical({"account": "alice"}),
+                                       {"Authorization": "Bearer " + server.token,
+                                        "Content-Type": "application/json", "Origin": origin})
+                        response = client.getresponse()
+                        status, data = response.status, loads(response.read())
+                        client.close()
+                        return status, data
+                    self.assertEqual(request("https://untrusted.example")[0], 403)
+                    self.assertEqual(request(server.origin)[1]["account"]["balance"], str(10**17))
+                finally:
+                    server.shutdown()
+                    worker.join()
+
+    def test_extension_docket_is_non_privileged_and_replay_checked(self):
+        chain = self.chain()
+        registration = {"schema": extensions.REGISTRY, "chain_id": chain.chain_id, "version": 1,
+                        "extensions": {"agi-jobs": {"capabilities": ["job-docket"], "policy": self.policy("app")}}}
+        pin = extensions.registry_pin(registration)
+        content = b"valueless docket"
+        now = int(time())
+        body = {"schema": extensions.RECORD, "chain_id": chain.chain_id, "height": chain.height,
+                "tip": chain.tip, "registry": pin, "principal": "agi-jobs", "capability": "job-docket",
+                "sequence": 1, "issued_at": now, "expires_at": now + 20,
+                "artifact": {"sha256": sha256(content).hexdigest(), "size": len(content), "format": "text/plain"}}
+        record = {"body": body, "signatures": wallet.sign_message(self.backend, self.keys["app"], extensions.message(body))}
+        with TemporaryDirectory() as root:
+            path = Path(root)
+            path.joinpath("evidence.txt").write_bytes(content)
+            with extensions.Inbox(path / "box", chain.chain_id, pin) as box:
+                approved = box.accept(chain, registration, record, path / "evidence.txt", at_unix=now)
+                self.assertEqual(approved["status"], "evidence-only")
+                self.assertEqual(box.accept(chain, registration, record, path / "evidence.txt", at_unix=now), approved)
+                with self.assertRaises(ValueError):
+                    box.accept(chain, registration, record, path / "evidence.txt", at_unix=now + 21)
+                self.assertEqual(chain.height, 0)
+        overlap = deepcopy(registration)
+        overlap["extensions"]["agi-jobs"]["policy"] = self.policy("alice")
+        with self.assertRaises(ValueError):
+            extensions.validate_registry(chain, overlap, extensions.registry_pin(overlap))
+
+    def test_device_journal_verifies_phase_proofs_and_retains_exact_lock(self):
+        chain = self.chain()
+        fixture = self.seal(chain, self.transfer(chain), 9)
+        body = fixture["native_block"]["body"]
+        rules = LiveRoutes(chain, governed=True)
+        value = rules.add(body)
+        who = self.validators[0]
+        key = self.keys[who]["ml-dsa-65"]
+        wire = signed_message(rules, {"kind": "precommit", "round": 9, "validator": who, "proposal": value})
+        context = {"candidate": body, "announcement": {"body": body, "packet": fixture["proposal"]},
+                   "prevotes": fixture["prevotes"], "timeout": fixture["timeouts"][0]}
+        with TemporaryDirectory() as root:
+            args = (root, chain.chain_id, who, "ml-dsa-65", key.public_key)
+            with SignerJournal(*args, initialize=True) as guard:
+                with self.assertRaises(ValueError):
+                    guard.sign(chain, wire, {**context, "prevotes": None}, lambda _: self.fail("unverified phase signed"))
+                signature = guard.sign(chain, wire, context, lambda raw: self.backend.sign(key, raw))
+            old = self.seal(chain, self.transfer(chain, 12), 8)
+            alternate = old["native_block"]["body"]
+            previous = rules.add(alternate)
+            alternate_wire = signed_message(rules, {"kind": "prevote", "round": 8, "validator": who, "proposal": previous})
+            alternate_context = {"candidate": alternate, "announcement": {"body": alternate, "packet": old["proposal"]},
+                                 "prevotes": None, "timeout": old["timeouts"][0]}
+            with SignerJournal(*args) as guard:
+                self.assertEqual(guard.sign(chain, wire, context, lambda _: self.fail("device re-signed")), signature)
+                with self.assertRaisesRegex(ValueError, "durable round"):
+                    guard.sign(chain, alternate_wire, alternate_context, lambda _: self.fail("device signed a stale phase"))
+
+    def test_financial_scope_requires_an_exact_independent_release_approval(self):
+        chain = self.chain(compensation=True)
+        names = [f"reviewer-{n}" for n in range(4)]
+        keysets = {name: wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for name in names}
+        policy = {"schema": financial_gate.POLICY,
+                  "authorities": {name: ledger.make_policy(keysets[name].values()) for name in names}}
+        genesis = {**chain.genesis, "financial_authority": financial_gate.policy_pin(policy),
+                   "native_asset": {"symbol": "TEST", "decimals": 0}}
+        staged = StandardNativeLedger(genesis, self.backend)
+        now, release, topology = int(time()), "a" * 40, "b" * 64
+        statement = {"schema": financial_gate.APPROVAL, "chain_id": staged.chain_id, "release": release,
+                     "topology_sha256": topology, "issued_at": now, "valid_until": now + 60,
+                     "review_evidence": {key: digest("fixture-evidence", key)
+                                         for key in ("security", "operators", "hardware", "recovery", "economics")}}
+        body = {"statement": statement, "approvals": {
+            name: wallet.sign_message(self.backend, keysets[name], financial_gate.message(statement))
+            for name in names[:3]}}
+        approved = financial_gate.verify(staged, policy, body, release_sha=release, topology_sha256=topology, at_unix=now)
+        self.assertEqual(approved.chain_id, staged.chain_id)
+        with self.assertRaisesRegex(ValueError, "exact chain"):
+            financial_gate.verify(staged, policy, body, release_sha="c" * 40, topology_sha256=topology, at_unix=now)
+        del body["approvals"][names[0]]
+        with self.assertRaisesRegex(ValueError, "quorum"):
+            financial_gate.verify(staged, policy, body, release_sha=release, topology_sha256=topology, at_unix=now)
+
+    def test_public_intake_bridge_cannot_route_governance_to_the_peer(self):
+        chain = self.chain()
+        item = self.transfer(chain)
+        with patch("qualification.intake_bridge.submit", return_value={"accepted": True}) as resolved:
+            self.assertTrue(process(Path("/fixture"), {"schema": INTAKE, "envelope": item})["accepted"])
+            resolved.assert_called_once()
+        body = chain.transaction("retire_family", "governance", {"family": "lattice"})
+        with patch("qualification.intake_bridge.submit") as sealed:
+            with self.assertRaisesRegex(ValueError, "signed account operations"):
+                process(Path("/fixture"), {"schema": INTAKE, "envelope": ledger.envelope(body)})
+            sealed.assert_not_called()

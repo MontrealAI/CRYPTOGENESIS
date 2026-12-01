@@ -12,6 +12,7 @@ from collections.abc import Iterable, Mapping
 from types import MappingProxyType
 from typing import Any
 
+from . import state_pages
 from .codec import CodecError, MAX_BYTES, MAX_INT, canonical, digest
 from .crypto import DEFAULT_ALGORITHMS, SUPPORTED_ALGORITHMS, KeyPair, OpenSSLCrypto
 
@@ -22,6 +23,8 @@ RESEARCH_RESERVE_PROFILE = "rsa-pss-3072-sha384-v1"
 PQ_ONLY_LAUNCH_PROFILE = "pq-only-valueless-v1"
 PQ_ONLY_ALGORITHMS = ("ml-dsa-65", "slh-dsa-sha2-128f")
 NATIVE_ROUND_PROFILE = "standard-dual-pq-rounds-v1"
+SUSTAINED_ROUND_PROFILE = "standard-dual-pq-rounds-v2"
+NATIVE_ROUND_PROFILES = (NATIVE_ROUND_PROFILE, SUSTAINED_ROUND_PROFILE)
 VALIDATOR_REPLACEMENT_PROFILE = "fixed-cardinality-replacement-v1"
 QUORUM = 3
 VALIDATORS = 4
@@ -37,6 +40,7 @@ _TX_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version"
 _BLOCK_FIELDS = {"protocol", "chain_id", "height", "parent_hash", "epoch", "transactions", "state_root"}
 _GOVERNOR_CHANGES = {"rotate_governor", "replace_governor"}
 _GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_validator"} | _GOVERNOR_CHANGES
+_GOVERNANCE.add("set_validator_payee")
 _PAYMENTS = {"transfer", "sponsor_account"}
 _KINDS = _PAYMENTS | {"register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
 
@@ -96,7 +100,9 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  survivor_only_retirement: bool = False, research_reserve: bool = False,
                  pq_only: bool = False, native_asset: dict | None = None,
                  validator_replacement: bool = False, native_fees: dict | None = None,
-                 governors: dict | None = None, native_rounds: bool = False) -> dict:
+                 governors: dict | None = None, native_rounds: bool = False,
+                 sustained_rounds: bool = False, validator_economics: dict | None = None,
+                 financial_authority: str | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -117,8 +123,14 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["native_fees"] = native_fees
     if governors is not None:
         genesis["governors"] = governors
+    if type(sustained_rounds) is not bool or (sustained_rounds and not native_rounds):
+        raise LedgerError("sustained rounds require the native round profile")
     if native_rounds:
-        genesis["round_protocol"] = NATIVE_ROUND_PROFILE
+        genesis["round_protocol"] = SUSTAINED_ROUND_PROFILE if sustained_rounds else NATIVE_ROUND_PROFILE
+    if validator_economics is not None:
+        genesis["validator_economics"] = validator_economics
+    if financial_authority is not None:
+        genesis["financial_authority"] = financial_authority
     return deepcopy(genesis)
 
 
@@ -198,9 +210,21 @@ class Ledger:
                 raise LedgerError("separate governance requires survivor-only retirement")
         if "round_protocol" in genesis:
             fields.add("round_protocol")
-            if (genesis["round_protocol"] != NATIVE_ROUND_PROFILE or not membership
+            if (genesis["round_protocol"] not in NATIVE_ROUND_PROFILES or not membership
                     or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE or "governors" not in genesis):
                 raise LedgerError("native rounds require the standard PQ-only profile, separate governors and membership")
+        if "validator_economics" in genesis:
+            fields.add("validator_economics")
+            if genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE or "native_fees" not in genesis:
+                raise LedgerError("validator compensation requires sustained rounds and a native fee policy")
+            economics = _object(genesis["validator_economics"], {"share_bps", "payees"}, "validator economics")
+            _integer(economics["share_bps"], 1, 10_000, "validator allocation basis points")
+        if "financial_authority" in genesis:
+            fields.add("financial_authority")
+            pin = genesis["financial_authority"]
+            if (type(pin) is not str or re.fullmatch(r"[0-9a-f]{96}:[0-9a-f]{96}", pin) is None
+                    or "validator_economics" not in genesis or "native_asset" not in genesis):
+                raise LedgerError("financial genesis requires a pinned activation authority and explicit allocations")
         _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
         if type(genesis["name"]) is not str or not 1 <= len(genesis["name"]) <= 128:
@@ -253,6 +277,15 @@ class Ledger:
                 self._policy(policy, retired, expected_version=1, admitted=admitted)
                 self._unique_genesis_keys(policy, seen_keys)
             state.update(governors=deepcopy(governors), retired_governors=[], revoked_governor_keys=[])
+        if "validator_economics" in genesis:
+            payees = _object(economics["payees"], set(validators), "validator payout roster")
+            collected = genesis["native_fees"]["collector"]
+            for payee in payees.values():
+                if _identifier(payee, "validator payee") not in accounts or payee == collected:
+                    raise LedgerError("each payout account must exist separately from the fee collector")
+            if len(set(payees.values())) != len(payees):
+                raise LedgerError("validator payout accounts must be distinct")
+            state.update(validator_payees=deepcopy(payees), fee_fraction=0, reward_cursor=0)
         self._genesis = deepcopy(genesis)
         self._state = state
         self._height = 0
@@ -274,6 +307,16 @@ class Ledger:
     @property
     def state(self) -> dict:
         return deepcopy(self._state)
+
+    @property
+    def account_capacity(self) -> int:
+        return state_pages.MAX_ACCOUNTS if self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE else MAX_ACCOUNTS
+
+    def state_commitment(self, state=None) -> str:
+        selected = self._state if state is None else state
+        if self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE:
+            return state_pages.root(state_pages.index(selected))
+        return digest("state", selected)
 
     @property
     def height(self) -> int:
@@ -552,14 +595,28 @@ class Ledger:
                 raise LedgerError("governance threshold downgrade")
             self._ensure_distinct_keys(state, new, governor=name if rotating else None)
             return None, new
+        if kind == "set_validator_payee":
+            _object(payload, {"validator", "payee"}, "payout update")
+            seat = _identifier(payload["validator"], "payout seat")
+            if "validator_payees" not in state or seat not in state["validators"]:
+                raise LedgerError("this chain or seat does not support validator compensation")
+            self._check_payee(state, seat, payload["payee"])
+            return None, state["accounts"][payload["payee"]]["policy"]
         if kind == "replace_validator":
             if "validator_membership" not in self._genesis:
                 raise LedgerError("validator replacement is unavailable under this genesis")
-            _object(payload, {"outgoing", "incoming", "policy"}, "validator replacement payload")
+            fields = {"outgoing", "incoming", "policy"}
+            if "validator_payees" in state:
+                fields.add("payee")
+            _object(payload, fields, "validator replacement payload")
             outgoing = _identifier(payload["outgoing"], "outgoing validator")
             incoming = _identifier(payload["incoming"], "incoming validator")
             if outgoing not in state["validators"]:
                 raise LedgerError("outgoing validator is not in the active set")
+            if "validator_payees" in state:
+                self._check_payee(state, outgoing, payload["payee"])
+                if payload["payee"] != state["validator_payees"][outgoing]:
+                    raise LedgerError("seat replacement preserves its payee until a separately approved payout change")
             if (incoming in state["validators"] or incoming in state["accounts"]
                     or incoming in state.get("governors", {}) or incoming in state.get("retired_governors", ())
                     or incoming in state["retired_validators"] or incoming == "governance"):
@@ -583,6 +640,30 @@ class Ledger:
             raise LedgerError("authorization threshold downgrade")
         self._ensure_distinct_keys(state, new, validator=validator)
         return None, new
+
+    def _check_payee(self, state, seat, payee):
+        name = _identifier(payee, "validator payee")
+        if (name not in state["accounts"] or name == self._genesis["native_fees"]["collector"]
+                or any(other != seat and value == name for other, value in state["validator_payees"].items())
+                or not self._account_ready(state["accounts"][name], set(state["retired_families"]))):
+            raise LedgerError("governed payout needs an existing, distinct and spendable account")
+
+    def split_fee(self, state, fee):
+        """Compute exact fee credits and advance the payout cursor in caller-owned state."""
+        collector = self._genesis["native_fees"]["collector"]
+        if "validator_payees" not in state:
+            return {collector: fee}
+        seats = sorted(state["validator_payees"])
+        bps = self._genesis["validator_economics"]["share_bps"]
+        reward, state["fee_fraction"] = divmod(fee * bps + state["fee_fraction"], 10_000)
+        base, remainder = divmod(reward, len(seats))
+        cursor = state["reward_cursor"]
+        credits = {collector: fee - reward}
+        for index, seat in enumerate(seats):
+            payee = state["validator_payees"][seat]
+            credits[payee] = base + int((index - cursor) % len(seats) < remainder)
+        state["reward_cursor"] = (cursor + remainder) % len(seats)
+        return credits
 
     def governance_requirements(self, body: dict) -> dict:
         """Check unsigned governance intent against the pinned current head."""
@@ -615,7 +696,7 @@ class Ledger:
             recipient = _identifier(payload["account"], "new account")
             if (recipient == "governance" or recipient in state["accounts"] or recipient in state["validators"]
                     or recipient in state.get("retired_validators", ()) or recipient in state.get("governors", {})
-                    or recipient in state.get("retired_governors", ()) or len(state["accounts"]) >= MAX_ACCOUNTS):
+                    or recipient in state.get("retired_governors", ()) or len(state["accounts"]) >= self.account_capacity):
                 raise LedgerError("sponsored registration requires a fresh account within capacity")
             new_policy = payload["policy"]
             self._policy(new_policy, retired, expected_version=1, admitted=self._admitted_algorithms(state))
@@ -678,6 +759,9 @@ class Ledger:
                 if item["proof"]:
                     raise LedgerError("reserve admission takes no proof")
                 state["admitted_reserves"] = [payload["algorithm"]]
+            elif kind == "set_validator_payee":
+                self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
+                state["validator_payees"][payload["validator"]] = payload["payee"]
             elif kind in _GOVERNOR_CHANGES:
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
                 if kind == "replace_governor":
@@ -698,6 +782,9 @@ class Ledger:
                     old = state["validators"].pop(payload["outgoing"])
                     state["retired_validators"] = sorted([*state["retired_validators"], payload["outgoing"]])
                     incoming = payload["incoming"]
+                    if "validator_payees" in state:
+                        del state["validator_payees"][payload["outgoing"]]
+                        state["validator_payees"][incoming] = payload["payee"]
                 else:
                     incoming = payload["validator"]
                     old = state["validators"][incoming]
@@ -720,7 +807,7 @@ class Ledger:
             if "retired_validators" in state and (actor in state["validators"] or actor in state["retired_validators"]):
                 raise LedgerError("account cannot reuse a current or former validator identity")
             _object(payload, {"policy"}, "registration payload")
-            if actor in state["accounts"] or len(state["accounts"]) >= MAX_ACCOUNTS:
+            if actor in state["accounts"] or len(state["accounts"]) >= self.account_capacity:
                 raise LedgerError("account already exists or capacity reached")
             if nonce != 0 or version != 1 or item["proof"]:
                 raise LedgerError("invalid registration version or proof")
@@ -751,7 +838,10 @@ class Ledger:
             account["balance"] -= amount + fee
             state["accounts"][recipient]["balance"] += amount
             if fee:
-                state["accounts"][self._genesis["native_fees"]["collector"]]["balance"] += fee
+                for payee, amount in self.split_fee(state, fee).items():
+                    if amount and not self._account_ready(state["accounts"][payee], set(retired)):
+                        raise LedgerError("fee payout would strand funds in an inactive policy")
+                    state["accounts"][payee]["balance"] += amount
         elif kind == "clear_recovery":
             _object(payload, set(), "recovery revocation payload")
             if item["proof"]:
@@ -768,14 +858,16 @@ class Ledger:
                                          and item["body"].get("kind") == "admit_reserve" for item in transactions):
             raise LedgerError("reserve admission must be certified in its own block")
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
-                                         and item["body"].get("kind") == "replace_validator" for item in transactions):
+                                         and item["body"].get("kind") in ("replace_validator", "set_validator_payee")
+                                         for item in transactions):
             raise LedgerError("validator replacement must be certified in its own block")
         candidate = deepcopy(self._state)
         for item in transactions:
             self._apply(candidate, item, height)
         if sum(account["balance"] for account in candidate["accounts"].values()) != self._supply:
             raise LedgerError("supply invariant violated")
-        _wire(candidate)
+        if self._genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE:
+            _wire(candidate)
         return candidate
 
     def prepare_block(self, transactions: list) -> dict:
@@ -785,7 +877,7 @@ class Ledger:
         candidate = self._execute(transactions, self.height + 1)
         body = {"protocol": PROTOCOL, "chain_id": self.chain_id, "height": self.height + 1,
                 "parent_hash": self.tip, "epoch": self._state["epoch"],
-                "transactions": deepcopy(transactions), "state_root": digest("state", candidate)}
+                "transactions": deepcopy(transactions), "state_root": self.state_commitment(candidate)}
         _wire(body)
         if len(canonical(body)) > MAX_BLOCK_BODY_BYTES:
             raise LedgerError("block proposal leaves no room for its certificate")
@@ -806,7 +898,7 @@ class Ledger:
         if body["epoch"] != self._state["epoch"]:
             raise LedgerError("stale block epoch")
         candidate = self._execute(body["transactions"], body["height"])
-        root = digest("state", candidate)
+        root = self.state_commitment(candidate)
         if body["state_root"] != root:
             raise LedgerError("state commitment mismatch")
         receipt = {"height": body["height"], "block_hash": block_id(body), "state_root": root,

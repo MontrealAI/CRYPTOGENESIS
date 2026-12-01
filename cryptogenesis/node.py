@@ -45,7 +45,7 @@ class Store:
     _ledger_type = Ledger
 
     def __init__(self, directory: Path, genesis: dict, *, validator: str | None = None,
-                 keys=None, crypto=None, wallet_resolver=None):
+                 keys=None, crypto=None, wallet_resolver=None, certified_base=None):
         self.directory = Path(directory)
         if self.directory.is_symlink():
             raise NodeError("node directory must not be a symbolic link")
@@ -57,6 +57,12 @@ class Store:
         # Validate the trust anchor before writing metadata or accepting paths
         # derived from its identity fields.
         self.ledger = self._ledger_type(genesis, crypto=self.crypto)
+        if certified_base is not None:
+            if (self._ledger_type is Ledger or not isinstance(certified_base, self._ledger_type)
+                    or certified_base.chain_id != self.ledger.chain_id or not certified_base.height):
+                raise NodeError("invalid independently verified native checkpoint")
+            self.ledger = certified_base.fork()
+        self.base_height = self.ledger.height
         if self._ledger_type is Ledger and validator is not None and "round_protocol" in genesis:
             raise NodeError("this genesis requires a native round peer for validator signing")
         self.membership = "validator_membership" in genesis
@@ -90,6 +96,16 @@ class Store:
                 self.db.execute("INSERT INTO metadata VALUES ('genesis', ?)", (canonical(genesis).decode(),))
             elif original[0] != canonical(genesis).decode():
                 raise NodeError("genesis does not match the pinned node database")
+            retained_base = self.db.execute("SELECT value FROM metadata WHERE key='verified_snapshot'").fetchone()
+            required_base = None if certified_base is None else canonical({
+                "height": self.base_height, "tip": self.ledger.tip, "state_root": self.ledger.state_commitment(),
+            }).decode()
+            if retained_base is not None and retained_base[0] != required_base:
+                raise NodeError("native store requires its originally authenticated checkpoint")
+            if retained_base is None and required_base is not None:
+                if self.db.execute("SELECT 1 FROM blocks UNION ALL SELECT 1 FROM votes LIMIT 1").fetchone():
+                    raise NodeError("checkpoint bootstrapping requires a fresh native store")
+                self.db.execute("INSERT INTO metadata VALUES ('verified_snapshot',?)", (required_base,))
             signer = self.db.execute("SELECT value FROM metadata WHERE key='validator'").fetchone()
             enrolled = self.db.execute("SELECT value FROM metadata WHERE key='membership_bootstrap'").fetchone()
             initial = set(self.ledger.state["validators"])
@@ -182,7 +198,7 @@ class Store:
         current = self.ledger.state if state is None else state
         return self.validator in current["retired_validators"]
 
-    def install_member(self, validator, archive, expected_tip, keys):
+    def install_member(self, validator, archive, expected_tip, keys, *, blocks=None):
         """Pin an incoming role and verified history together, before it can vote."""
         from .archive import verify_archive
 
@@ -192,7 +208,7 @@ class Store:
                 raise NodeError("membership installation requires an opted-in observer store")
             if validator in self.ledger.genesis["validators"]:
                 raise NodeError("genesis validators must keep their original signer stores")
-            if self._pinned_validator is not None or self.ledger.height:
+            if self._pinned_validator is not None or self.ledger.height != self.base_height:
                 if (self._pinned_validator == validator and self.ledger.tip == expected_tip
                         and self.ledger.state["validators"].get(validator) is not None):
                     policy = self.ledger.state["validators"][validator]
@@ -207,8 +223,16 @@ class Store:
 
             self.db.execute("BEGIN IMMEDIATE")
             try:
-                installed = verify_archive(archive, expected_chain_id=self.ledger.chain_id, expected_tip=expected_tip,
-                                           crypto=self.crypto, ledger_type=self._ledger_type, observe_state=save)
+                if blocks is None:
+                    installed = verify_archive(archive, expected_chain_id=self.ledger.chain_id, expected_tip=expected_tip,
+                                               crypto=self.crypto, ledger_type=self._ledger_type, observe_state=save)
+                else:
+                    installed = self.ledger.fork()
+                    for block in blocks:
+                        installed.commit(block)
+                        save(installed, block)
+                    if installed.tip != expected_tip:
+                        raise NodeError("streamed membership history differs from the trusted terminal commitment")
                 current = installed.state["validators"].get(validator)
                 if current is None or {name: key.public_key for name, key in keys.items()} != current["keys"]:
                     raise NodeError("certified history does not authorize the installed wallet for this validator")
@@ -224,6 +248,8 @@ class Store:
             return anchor
 
     def export(self):
+        if self.base_height:
+            raise NodeError("checkpoint-backed peers expose a certified suffix")
         with self.mutex:
             return {"format": "cryptogenesis.ledger.v1", "genesis": self.ledger.genesis,
                     "blocks": [loads(row[0]) for row in self.db.execute("SELECT data FROM blocks ORDER BY height")]}

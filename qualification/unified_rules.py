@@ -2,11 +2,12 @@
 
 from types import MappingProxyType
 
-from cryptogenesis.codec import canonical, digest
-from cryptogenesis.ledger import Ledger, LedgerError, NATIVE_ROUND_PROFILE, PQ_ONLY_ALGORITHMS, _object, block_message
+from cryptogenesis.codec import MAX_INT, canonical, digest
+from cryptogenesis.ledger import Ledger, LedgerError, NATIVE_ROUND_PROFILES, PQ_ONLY_ALGORITHMS, SUSTAINED_ROUND_PROFILE, _object, block_message
 from cryptogenesis.node import NodeError, Store
 
 from .prepared_pq import SUITES
+from .native_signer import DeviceKey
 from .restored_pq import RestoredLedger
 from .round_transcript import DOMAIN, _Rules
 
@@ -17,7 +18,7 @@ LIVE_MIGRATION_KINDS = frozenset({
     "rotate_validator", "replace_validator", "admit_reserve", "retire_family",
 })
 STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
-    "sponsor_account", "rotate_governor", "replace_governor",
+    "sponsor_account", "rotate_governor", "replace_governor", "set_validator_payee",
 }
 
 
@@ -45,7 +46,7 @@ class StandardNativeLedger(Ledger):
     """The native peer's standard-only profile uses the ordinary ledger rules and certificates."""
 
     def __init__(self, genesis, crypto=None):
-        if type(genesis) is not dict or genesis.get("round_protocol") != NATIVE_ROUND_PROFILE:
+        if type(genesis) is not dict or genesis.get("round_protocol") not in NATIVE_ROUND_PROFILES:
             raise LedgerError("standard native peer requires its explicit genesis round profile")
         super().__init__(genesis, crypto)
 
@@ -63,6 +64,10 @@ class Routes(_Rules):
             self.profile = ledger.genesis["launch_profile"]
         elif not isinstance(ledger, UnifiedLedger):
             raise LedgerError("unified rules require a native round ledger")
+        self.sustained = ledger.genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE
+        if self.sustained:
+            # A timeout at the greatest representable round cannot be advanced.
+            self.round_limit = MAX_INT - 1
         self._configure(ledger, proposals, ledger.validator_count, (1, 2))
         self.anchor["roster"] = digest("unified-round-roster-v1", {
             "validators": self.state["validators"], "retired_families": self.state["retired_families"],
@@ -121,8 +126,16 @@ class Routes(_Rules):
     def sign_packet(self, keys, packet, message):
         for pair, _ in self._packet_routes(packet):
             if self._available(keys, pair):
-                return {suite: self.ledger.crypto.sign(keys[suite], message) for suite in pair}
+                return {suite: self._sign_round_key(keys[suite], message) for suite in pair}
         return None
+
+    def _sign_round_key(self, key, message):
+        if self.sustained and isinstance(key, DeviceKey):
+            evidence = getattr(self, "device_evidence", None)
+            if evidence is None:
+                raise LedgerError("a sustained-round device requires the authenticated signing context")
+            return key.sign(self.ledger.crypto, message, evidence=evidence)
+        return self.ledger.crypto.sign(key, message)
 
     def verify(self, proof):
         _object(proof, {"round", "phase", "proposal", "signatures"}, "unified round proof")
@@ -158,3 +171,14 @@ class UnifiedStore(Store):
 
 class StandardNativeStore(UnifiedStore):
     _ledger_type = StandardNativeLedger
+
+    def _sign_vote(self, body, policy, retired):
+        if (self.ledger.genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
+                or not any(isinstance(key, DeviceKey) for key in self.keys.values())):
+            return super()._sign_vote(body, policy, retired)
+        decision = getattr(self, "device_decision", None)
+        if decision is None:
+            raise NodeError("a sustained-round device requires the certified native decision")
+        message = block_message(body)
+        return {suite: self.keys[suite].sign(self.crypto, message, evidence=decision)
+                for suite in self.ledger.authorization_suites(retired)}

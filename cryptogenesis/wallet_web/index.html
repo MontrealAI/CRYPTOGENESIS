@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>SOVEREIGN Ω Wallet</title>
+  <link rel="stylesheet" href="/wallet.css">
+  <script src="/wallet.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Skip to wallet</a>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#overview" aria-label="SOVEREIGN Ω">
+        <span class="emblem" aria-hidden="true">Ω</span>
+        <span><strong>SOVEREIGN</strong><small data-t="wallet">Wallet</small></span>
+      </a>
+      <nav aria-label="Wallet" id="navigation">
+        <a href="#overview"><span aria-hidden="true">◇</span><span data-t="overview">Overview</span></a>
+        <a href="#send"><span aria-hidden="true">↗︎</span><span data-t="send">Send</span></a>
+        <a href="#receive"><span aria-hidden="true">↙︎</span><span data-t="receive">Receive</span></a>
+        <a href="#activity"><span aria-hidden="true">≋</span><span data-t="activity">Verify</span></a>
+        <a href="#vault"><span aria-hidden="true">⟐</span><span data-t="navVault">Vault</span></a>
+      </nav>
+      <div class="rail-footer"><span class="tiny-dot"></span><span data-t="local">Local self-custody</span></div>
+    </aside>
+    <main id="main" class="main">
+      <header class="topbar">
+        <div class="network"><span class="tiny-dot" id="trust-dot"></span><span id="network-label" data-t="connecting">Reading verified history</span></div>
+        <button id="language" class="quiet" type="button" aria-label="Français">FR</button>
+      </header>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section id="overview" class="view">
+        <div class="page-title"><h1 data-t="overview">Overview</h1></div>
+        <div class="overview-grid">
+          <div class="card balance-card">
+            <div class="card-label"><span data-t="balance">Verified balance</span><span class="lock-icon" aria-hidden="true">◇</span></div>
+            <div class="balance-value" id="balance">—</div>
+            <div class="balance-unit" data-t="units">native base units</div>
+            <div class="balance-footer"><span id="active-account">—</span><span id="account-status" class="pill" data-t="selectAccount">Select an account</span></div>
+          </div>
+          <form id="account-form" class="card account-card">
+            <h2 data-t="account">Account</h2>
+            <p data-t="accountGuide">Choose the account you want to view. Signing keys stay in your vault.</p>
+            <label for="account-id" data-t="accountId">Account ID</label>
+            <input id="account-id" name="account" autocomplete="off" spellcheck="false" required maxlength="64">
+            <button type="submit" data-t="switch">View account</button>
+          </form>
+        </div>
+        <div class="overview-grid secondary">
+          <article class="card">
+            <h2 data-t="network">Verified network</h2>
+            <dl class="facts">
+              <div><dt data-t="height">Block height</dt><dd id="height">—</dd></div>
+              <div><dt data-t="checkpoint">Witness checkpoint</dt><dd class="mono clipped" id="checkpoint">—</dd></div>
+              <div><dt data-t="recovery">Recovery policy</dt><dd id="recovery-status">—</dd></div>
+            </dl>
+          </article>
+          <article class="card">
+            <h2 data-t="fees">Network fees</h2>
+            <dl class="facts">
+              <div><dt data-t="transfer">Transfer</dt><dd id="fee-transfer">—</dd></div>
+              <div><dt data-t="registration">Sponsored registration</dt><dd id="fee-registration">—</dd></div>
+            </dl>
+            <p data-t="feeGuide">Amounts use whole native base units. You review the exact charge before signing.</p>
+          </article>
+        </div>
+      </section>
+      <section id="send" class="view" hidden>
+        <div class="page-title"><h1 data-t="send">Send</h1></div>
+        <div class="split">
+          <form id="send-form" class="card form-card">
+            <h2 data-t="transferDetails">Transfer details</h2>
+            <label for="recipient" data-t="recipient">Recipient account ID</label><input id="recipient" name="to" required maxlength="64" autocomplete="off">
+            <label for="amount" data-t="amount">Amount in native base units</label><input id="amount" name="amount" required inputmode="numeric" maxlength="19" pattern="[0-9]+">
+            <button type="submit" data-t="reviewTransfer">Review transfer</button>
+          </form>
+          <form id="sponsor-form" class="card form-card">
+            <h2 data-t="sponsor">Sponsor an account</h2>
+            <label for="new-card" data-t="cardFile">Receive card (.json)</label><input type="file" id="new-card" accept=".json,application/json" required>
+            <label for="seed-amount" data-t="initialAmount">Initial amount in base units</label><input id="seed-amount" name="amount" required inputmode="numeric" maxlength="19" pattern="[0-9]+">
+            <button type="submit" class="quiet" data-t="reviewSponsor">Review sponsorship</button>
+          </form>
+        </div>
+      </section>
+      <section id="receive" class="view" hidden>
+        <div class="page-title"><h1 data-t="receive">Receive</h1></div>
+        <form id="receive-form" class="card form-card fit">
+          <h2 data-t="receiveCard">Receive card</h2>
+          <p data-t="receiveGuide">Share a verified account ID to receive a payment, or share a new card with an existing account to request sponsorship.</p>
+          <label for="receive-account" data-t="accountId">Account ID</label><input id="receive-account" name="account" required maxlength="64">
+          <label for="receive-vault" data-t="keyVault">Key vault</label><select id="receive-vault" name="vault" class="vault-choice" required></select>
+          <button type="submit" data-t="buildCard">Prepare receive card</button>
+          <div id="receive-result" class="result" hidden><p id="receive-status"></p><code id="receive-id"></code>
+            <div class="actions"><button type="button" id="copy-id" class="quiet" data-t="copy">Copy account ID</button><button type="button" id="export-card" data-t="downloadCard">Download card</button></div>
+          </div>
+        </form>
+      </section>
+      <section id="activity" class="view" hidden>
+        <div class="page-title"><h1 data-t="activity">Verify</h1></div>
+        <form id="verify-form" class="card form-card fit">
+          <h2 data-t="certification">Certified transaction</h2>
+          <p data-t="verifyGuide">Find an exact signed transaction in the locally verified history.</p>
+          <label for="transaction-id" data-t="transactionId">Transaction ID</label><input id="transaction-id" name="id" required pattern="[0-9a-f]{64}" maxlength="64" autocomplete="off" class="mono">
+          <button type="submit" data-t="verifyTransaction">Verify transaction</button>
+          <div id="verify-result" class="result" aria-live="polite" hidden></div>
+        </form>
+      </section>
+      <section id="vault" class="view" hidden>
+        <div class="page-title"><h1 data-t="vault">Vault &amp; recovery</h1></div>
+        <div class="split">
+          <form id="create-form" class="card form-card">
+            <h2 data-t="createVault">Create a key vault</h2>
+            <label for="vault-name" data-t="vaultName">Vault name</label><input id="vault-name" name="name" required maxlength="64" autocomplete="off">
+            <label for="vault-pass" data-t="passphrase">Passphrase</label><input id="vault-pass" name="password" type="password" required minlength="16" autocomplete="new-password">
+            <label for="vault-confirm" data-t="confirmPass">Repeat passphrase</label><input id="vault-confirm" name="repeat" type="password" required minlength="16" autocomplete="new-password">
+            <button type="submit" data-t="createVault">Create a key vault</button>
+          </form>
+          <form id="restore-form" class="card form-card">
+            <h2 data-t="restoreBackup">Restore encrypted backup</h2>
+            <label for="restore-name" data-t="vaultName">Vault name</label><input id="restore-name" name="name" required maxlength="64">
+            <label for="backup-file" data-t="encryptedBackup">Encrypted backup (.json)</label><input id="backup-file" type="file" accept=".json,application/json" required>
+            <label for="restore-pass" data-t="passphrase">Passphrase</label><input id="restore-pass" name="password" type="password" required minlength="16" autocomplete="current-password">
+            <button type="submit" class="quiet" data-t="restoreBackup">Restore encrypted backup</button>
+          </form>
+          <form id="backup-form" class="card form-card">
+            <h2 data-t="exportBackup">Export encrypted backup</h2>
+            <label for="backup-vault" data-t="keyVault">Key vault</label><select id="backup-vault" name="vault" class="vault-choice" required></select>
+            <button type="submit" class="quiet" data-t="downloadBackup">Download backup</button>
+          </form>
+          <form id="migration-form" class="card form-card">
+            <h2 data-t="credentials">Account credentials</h2>
+            <label for="migration-action" data-t="operation">Operation</label>
+            <select id="migration-action" name="operation"><option value="set_recovery" data-t="set_recovery">Prepare a recovery policy</option><option value="rotate" data-t="rotate">Rotate spending keys</option><option value="recover" data-t="recover">Recover spending access</option><option value="clear_recovery" data-t="clear_recovery">Revoke recovery policy</option></select>
+            <label for="replacement-vault" data-t="replacement">New key vault</label><select id="replacement-vault" name="vault" class="vault-choice"></select>
+            <button type="submit" class="quiet" data-t="reviewOperation">Review operation</button>
+          </form>
+          <form id="import-form" class="card form-card">
+            <h2 data-t="importRequest">Review an existing request</h2>
+            <label for="request-file" data-t="requestFile">Unsigned request (.json)</label><input id="request-file" type="file" accept=".json,application/json" required>
+            <button type="submit" class="quiet" data-t="importRequest">Review an existing request</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <header class="dialog-head"><h2 id="review-title" data-t="signingReview">Review before signing</h2><button id="close-review" type="button" class="quiet icon" aria-label="Close">×</button></header>
+    <dl class="facts" id="review-facts"></dl>
+    <div class="files"><button id="export-request" class="quiet" type="button" data-t="downloadRequest">Download unsigned request</button></div>
+    <form id="sign-form" class="form-card">
+      <div class="split creds">
+        <label><span data-t="signRole">Signing role</span><select name="purpose" id="sign-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option></select></label>
+        <label><span data-t="keyVault">Key vault</span><select name="vault" class="vault-choice" required></select></label>
+      </div>
+      <label for="sign-password" data-t="passphrase">Passphrase</label><input id="sign-password" name="password" type="password" required minlength="16" autocomplete="current-password">
+      <button type="submit" data-t="approveSign">Approve and sign</button>
+    </form>
+    <div class="files">
+      <label for="fragment-file" data-t="fragmentFile">Import signed fragments (.json)</label><input id="fragment-file" type="file" accept=".json,application/json" multiple>
+      <div class="actions"><button id="export-fragments" class="quiet" type="button" disabled data-t="downloadFragments">Download local fragments</button><button id="assemble" class="quiet" type="button" disabled data-t="assemble">Assemble signed transaction</button></div>
+    </div>
+    <div id="approved-result" class="result" hidden>
+      <p id="approved-id" class="mono"></p>
+      <div class="actions"><button type="button" id="export-envelope" class="quiet" data-t="downloadEnvelope">Download signed transaction</button><button type="button" id="submit-envelope" data-t="submitSigned">Submit signed transaction</button></div>
+    </div>
+    <p id="dialog-notice" role="status" aria-live="polite" hidden></p>
+  </dialog>
+</body>
+</html>
