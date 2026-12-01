@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import re
 import socket
-from socketserver import BaseRequestHandler, UnixStreamServer
+from socketserver import BaseRequestHandler
 import sqlite3
 from struct import pack, unpack
 from tempfile import TemporaryDirectory
@@ -252,6 +252,8 @@ class ProviderDevice:
 
 
 def main(argv=None):
+    from socketserver import UnixStreamServer
+
     parser = ArgumentParser(description=__doc__)
     for path in ("journal", "socket", "genesis", "trust-state", "seals", "head", "public-key", "module"):
         parser.add_argument("--" + path, type=Path, required=True)

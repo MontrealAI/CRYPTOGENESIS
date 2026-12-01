@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 import os
 from pathlib import Path
 import socket
-from socketserver import BaseRequestHandler, UnixStreamServer
+from socketserver import BaseRequestHandler
 import stat
 from struct import pack, unpack
 from time import monotonic
@@ -86,6 +86,8 @@ class Handler(BaseRequestHandler):
 
 
 def main(argv=None):
+    from socketserver import UnixStreamServer
+
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--role-directory", type=Path, required=True)
     parser.add_argument("--socket", type=Path, required=True)
