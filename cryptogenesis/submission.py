@@ -185,7 +185,7 @@ class TransactionPool:
                 raise AdmissionError("another local relay owns this pool") from error
             yield
 
-    def _next(self, ledger, blocks, *, reserve=True):
+    def _plans(self, ledger, blocks, *, reserve, count):
         if ledger.chain_id != self.chain_id or len(blocks) != ledger.height:
             raise AdmissionError("relay requires a verified history for the configured chain")
         with self._write() as conn:
@@ -211,12 +211,13 @@ class TransactionPool:
                             or transaction_id(proposal["transactions"][0]) != attempt["id"]):
                         raise AdmissionError("retained proposal differs from the certified parent or envelope")
                     ledger.validate_proposal(proposal)
-                    return attempt["id"], proposal
+                    return [(attempt["id"], proposal)]
                 conn.execute("DELETE FROM attempt")
             conn.execute("UPDATE envelopes SET state='expired' WHERE state='queued' AND expiry<=?", (ledger.height,))
             accounts = ledger.state["accounts"]
             candidates = conn.execute("""SELECT envelopes.* FROM envelopes LEFT JOIN offers USING(id)
                                          WHERE state='queued' ORDER BY coalesce(offers.count, 0), serial""").fetchall()
+            selected = []
             for candidate in candidates:
                 item = loads(candidate["envelope"])
                 record = accounts.get(candidate["actor"])
@@ -241,8 +242,14 @@ class TransactionPool:
                 else:
                     conn.execute("INSERT INTO offers VALUES (?,1) ON CONFLICT(id) DO UPDATE SET count=count+1",
                                  (candidate["id"],))
-                return candidate["id"], proposal
-            return None
+                selected.append((candidate["id"], proposal))
+                if len(selected) == count:
+                    break
+            return selected
+
+    def _next(self, ledger, blocks, *, reserve=True):
+        selected = self._plans(ledger, blocks, reserve=reserve, count=1)
+        return selected[0] if selected else None
 
     def drive(self, coordinator, witness_state):
         """One fail-closed relay iteration with a durable proposal and native quorum."""
@@ -271,19 +278,23 @@ class TransactionPool:
             return {"state": "delivery-attempted", "id": identity, "height": result["height"],
                     "block_id": result["block_id"], "nodes": len(result["committed_nodes"])}
 
-    def drive_native(self, snapshot, offer, witness_state):
+    def drive_native(self, snapshot, offer, witness_state, *, batch=False):
         """Relay envelope bytes only. Round peers choose and certify the proposal."""
         with self._relay_lock():
             pin = retained_checkpoint(witness_state)
             ledger, blocks = snapshot(pin)
-            planned = self._next(ledger, blocks, reserve=False)
-            if planned is None:
+            count = ledger.native_batch_limit if batch else 1
+            planned = self._plans(ledger, blocks, reserve=False, count=count)
+            if not planned:
                 return {"state": "idle", "certified_height": ledger.height}
-            identity, proposal = planned
             if retained_checkpoint(witness_state) != pin:
                 raise AdmissionError("witness checkpoint changed before envelope delivery")
-            result = offer(proposal["transactions"][0])
-            return {"state": "delivery-attempted", "id": identity, "peer_accepted": result.get("accepted") is True}
+            deliveries = []
+            for identity, proposal in planned:
+                result = offer(proposal["transactions"][0])
+                deliveries.append({"state": "delivery-attempted", "id": identity,
+                                   "peer_accepted": result.get("accepted") is True})
+            return deliveries[0] if count == 1 else {"state": "delivery-attempted", "deliveries": deliveries}
 
 
 class WitnessedView:
@@ -299,6 +310,21 @@ class WitnessedView:
             if self.client._checkpoint != pin:
                 self.client = WitnessedClient(self.archive, self.trust_state)
             return self.client._current()
+
+
+class NativeWitnessedView:
+    def __init__(self, genesis, chain_id, trust, head, seals):
+        from qualification.native_history import NativeHistory, seal_reader
+        self.trust, self.head = Path(trust), Path(head)
+        self.history = NativeHistory(genesis, chain_id, seal_reader(seals), retain_blocks=False)
+        self.lock = Lock()
+
+    def current(self):
+        with self.lock:
+            pin = retained_checkpoint(self.trust)
+            status = read_json(self.head)
+            ledger, _ = self.history.advance(status["height"], status["tip"], checkpoint=pin)
+            return ledger
 
 
 class PublicSync:
@@ -392,7 +418,7 @@ class AdmissionHandler(BaseHTTPRequestHandler):
             return self._json(400, {"error": "invalid JSON envelope"})
         try:
             ledger = self.server.view.current()
-        except (ValueError, OSError):
+        except (ValueError, OSError, TypeError, KeyError):
             return self._json(503, {"error": "witnessed history unavailable"})
         try:
             receipt = self.server.pool.submit(item, ledger)
@@ -427,7 +453,7 @@ class AdmissionHandler(BaseHTTPRequestHandler):
                     return self._json(404, {"error": "account not found"})
                 head.update(account=account[1], balance=str(record["balance"]), nonce=str(record["nonce"]))
             self._json(200, head)
-        except (ValueError, OSError, sqlite3.Error):
+        except (ValueError, OSError, TypeError, KeyError, sqlite3.Error):
             self._json(503, {"error": "witnessed view or queue unavailable"})
 
 
@@ -435,8 +461,11 @@ def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     serve = sub.add_parser("serve", help="serve the keyless API on loopback")
-    serve.add_argument("--archive", type=Path, required=True)
+    serve.add_argument("--archive", type=Path)
     serve.add_argument("--port", type=int, default=8794)
+    serve.add_argument("--native-genesis", type=Path)
+    serve.add_argument("--native-head", type=Path)
+    serve.add_argument("--native-seals", type=Path)
     serve.add_argument("--sync-snapshot", type=Path)
     serve.add_argument("--sync-bundle", type=Path)
     serve.add_argument("--sync-seals", type=Path)
@@ -461,13 +490,23 @@ def main(argv=None):
         elif args.command == "relay":
             result = pool.drive(Coordinator(args.coordinator), args.trust_state)
         else:
-            view = WitnessedView(args.archive, args.trust_state)
+            native = ((args.native_genesis, args.native_head, args.native_seals)
+                      if args.command == "serve" else ())
+            if any(native):
+                if not all(native) or args.archive:
+                    parser.error("provide an archive or all of native genesis, mirrored head and certified seal directory")
+                view = NativeWitnessedView(read_json(args.native_genesis), args.chain_id, args.trust_state,
+                                           args.native_head, args.native_seals)
+            elif args.archive:
+                view = WitnessedView(args.archive, args.trust_state)
+            else:
+                parser.error("an independently witnessed archive or certified native source is required")
             if view.current().chain_id != pool.chain_id:
                 raise AdmissionError("witnessed archive belongs to another chain")
             if args.command == "serve":
                 if bool(args.sync_snapshot) != bool(args.sync_bundle):
                     parser.error("public state snapshots require a corresponding signed bundle")
-                source = PublicSync(args.sync_snapshot, args.sync_bundle, args.sync_seals)
+                source = PublicSync(args.sync_snapshot, args.sync_bundle, args.sync_seals or args.native_seals)
                 with AdmissionServer(args.port, view, pool, source) as server:
                     server.serve_forever()
                 return

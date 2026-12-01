@@ -59,7 +59,7 @@ def main(argv=None):
                              intake=IntakeClient(args.intake_socket, args.intake_uid))
         while True:
             try:
-                result = pool.drive_native(peer.snapshot, peer.offer, args.trust_state)
+                result = pool.drive_native(peer.snapshot, peer.offer, args.trust_state, batch=True)
                 if result["state"] != "idle" or not args.follow:
                     print(canonical(result).decode(), flush=True)
             except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):

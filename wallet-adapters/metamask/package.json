@@ -1,0 +1,14 @@
+{
+  "name": "@montrealai/sovereign-wallet-review",
+  "version": "0.1.0",
+  "description": "Passive SOVEREIGN native wallet transaction preview",
+  "private": true,
+  "repository": {"type": "git", "url": "https://github.com/MontrealAI/CRYPTOGENESIS"},
+  "files": ["dist/bundle.js", "snap.manifest.json", "review.mjs", "README.md", "icon.svg"],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "engines": {"node": ">=20"},
+  "devDependencies": {"@metamask/snaps-sdk": "10.4.0"}
+}

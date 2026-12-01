@@ -30,6 +30,9 @@ QUORUM = 3
 VALIDATORS = 4
 MAX_ACCOUNTS = 1024
 MAX_TRANSACTIONS = 64
+# A round progress response can carry four copies of a candidate in different
+# proofs. Reserve the other half of the frame for seven-seat PQ proofs.
+MAX_NATIVE_BATCH_BYTES = MAX_BYTES // 8
 # Leave enough room for seven maximum-sized registered signature bundles and
 # framing. Otherwise validators could lock a near-limit proposal for which no
 # serialized certificate can fit in the accepted block envelope.
@@ -102,7 +105,7 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  validator_replacement: bool = False, native_fees: dict | None = None,
                  governors: dict | None = None, native_rounds: bool = False,
                  sustained_rounds: bool = False, validator_economics: dict | None = None,
-                 financial_authority: str | None = None) -> dict:
+                 financial_authority: str | None = None, native_batch: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -131,6 +134,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["validator_economics"] = validator_economics
     if financial_authority is not None:
         genesis["financial_authority"] = financial_authority
+    if native_batch is not None:
+        genesis["native_batch"] = native_batch
     return deepcopy(genesis)
 
 
@@ -219,6 +224,13 @@ class Ledger:
                 raise LedgerError("validator compensation requires sustained rounds and a native fee policy")
             economics = _object(genesis["validator_economics"], {"share_bps", "payees"}, "validator economics")
             _integer(economics["share_bps"], 1, 10_000, "validator allocation basis points")
+        if "native_batch" in genesis:
+            fields.add("native_batch")
+            if genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE:
+                raise LedgerError("native transaction batches require sustained rounds")
+            batch = _object(genesis["native_batch"], {"max_transfers", "collect_ms"}, "native batch policy")
+            _integer(batch["max_transfers"], 2, MAX_TRANSACTIONS, "maximum batch transfers")
+            _integer(batch["collect_ms"], 0, 5000, "batch collection milliseconds")
         if "financial_authority" in genesis:
             fields.add("financial_authority")
             pin = genesis["financial_authority"]
@@ -317,6 +329,31 @@ class Ledger:
         if self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE:
             return state_pages.root(state_pages.index(selected))
         return digest("state", selected)
+
+    @property
+    def native_batch_limit(self) -> int:
+        batch = self._genesis.get("native_batch")
+        return batch["max_transfers"] if batch else 1
+
+    @property
+    def native_batch_collection_seconds(self) -> float:
+        batch = self._genesis.get("native_batch")
+        return batch["collect_ms"] / 1000 if batch else 0
+
+    def validate_native_batch(self, transactions):
+        if not 1 <= len(transactions) <= self.native_batch_limit:
+            raise LedgerError("transaction count exceeds the signed native batch policy")
+        if len(transactions) == 1:
+            return
+        if len(canonical(transactions)) > MAX_NATIVE_BATCH_BYTES:
+            raise LedgerError("native transfer batch exceeds the round wire budget")
+        actors = set()
+        for intent in transactions:
+            body = _object(_object(intent, label="batched envelope").get("body"), label="batched body")
+            actor = _identifier(body.get("actor"), "batched sender")
+            if body.get("kind") != "transfer" or actor in actors:
+                raise LedgerError("a batch requires transfers from distinct senders")
+            actors.add(actor)
 
     @property
     def height(self) -> int:
@@ -854,6 +891,8 @@ class Ledger:
     def _execute(self, transactions: list, height: int) -> dict:
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
             raise LedgerError("invalid transaction list")
+        if "native_batch" in self._genesis and len(transactions) > 1:
+            self.validate_native_batch(transactions)
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") == "admit_reserve" for item in transactions):
             raise LedgerError("reserve admission must be certified in its own block")

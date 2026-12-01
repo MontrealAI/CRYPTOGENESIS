@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 import os
 import re
+from time import monotonic
 
 from . import backup, custody, detached_signer, wallet
 from .codec import MAX_BYTES, MAX_INT, canonical, digest, loads
@@ -19,12 +20,40 @@ RECEIVE = "cryptogenesis.wallet.receive.v1"
 VAULT = "cryptogenesis.wallet.vault-entry.v1"
 OPERATIONS = {"transfer", "sponsor_account", "rotate", "recover", "set_recovery", "clear_recovery"}
 _ID = re.compile("[0-9a-f]{64}")
+_ADDRESS = re.compile(r"sovereign:v1:([0-9a-f]{96}:[0-9a-f]{96}):([A-Za-z0-9][A-Za-z0-9_.:-]{0,63})")
+_RECEIPT_STATES = frozenset({"queued", "certified", "expired", "superseded"})
 
 
 def parse_amount(value):
     if type(value) is not str or not re.fullmatch(r"0|[1-9][0-9]{0,18}", value):
         raise ValueError("enter a whole amount in native base units")
     return _integer(int(value), 0, MAX_INT, "amount")
+
+
+def parse_display_amount(value, decimals):
+    _integer(decimals, 0, 18, "native decimal precision")
+    if type(value) is not str or len(value) > 38 or not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?", value):
+        raise ValueError("enter an exact amount using digits and an optional decimal separator")
+    whole, _, fraction = value.partition(".")
+    if len(fraction) > decimals:
+        raise ValueError("amount exceeds the network decimal precision")
+    return _integer(int(whole + fraction.ljust(decimals, "0")), 0, MAX_INT, "amount")
+
+
+def address(chain_id, account):
+    custody._commitment(chain_id, "address chain")
+    return f"sovereign:v1:{chain_id}:{_identifier(account, 'receive account')}"
+
+
+def recipient(value, chain_id):
+    if type(value) is not str:
+        raise ValueError("enter an account ID or SOVEREIGN address")
+    if not value.startswith("sovereign:v1:"):
+        return _identifier(value, "recipient")
+    parsed = _ADDRESS.fullmatch(value)
+    if parsed is None or parsed[1] != chain_id:
+        raise ValueError("the receiving address uses a different network or format")
+    return parsed[2]
 
 
 def receive_card(chain_id, account, policy):
@@ -162,6 +191,40 @@ def certify(blocks, identity):
     return None
 
 
+def activity(blocks, account, *, before=None, limit=24):
+    """Summarize a descending stream of already certified blocks for one account."""
+    _identifier(account, "activity account")
+    _integer(limit, 1, 48, "activity page length")
+    if before is not None:
+        _object(before, {"height", "index"}, "activity cursor")
+        previous = (_integer(before["height"], 1, label="activity height"),
+                    _integer(before["index"], 0, 63, "activity position"))
+    else:
+        previous = None
+    entries = []
+    cursor = None
+    for block in blocks:
+        body = block["body"]
+        height = body["height"]
+        for index, item in reversed(tuple(enumerate(body["transactions"]))):
+            if previous is not None and (height, index) >= previous:
+                continue
+            tx = item["body"]
+            payload = tx["payload"]
+            to = payload.get("to", payload.get("account"))
+            if account not in (tx["actor"], to):
+                continue
+            if len(entries) == limit:
+                return {"entries": entries, "next": cursor}
+            entries.append({"id": transaction_id(item), "height": height, "index": index,
+                            "operation": tx["kind"], "from": tx["actor"], "to": to,
+                            "amount": str(payload["amount"]) if "amount" in payload else None,
+                            "fee": str(payload["fee"]) if "fee" in payload else None,
+                            "block_id": block_id(body)})
+            cursor = {"height": height, "index": index}
+    return {"entries": entries, "next": None}
+
+
 class _Direct(HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
@@ -171,10 +234,14 @@ class Gateway:
     """Submit public envelopes to an explicitly configured HTTPS origin."""
 
     def __init__(self, url, *, allow_loopback=False):
+        if (type(url) is not str or not url.isascii() or not 1 <= len(url) <= 512
+                or any(ord(ch) <= 32 or ord(ch) == 127 for ch in url) or "\\" in url):
+            raise ValueError("configure an explicit HTTPS gateway origin")
         parsed = urlsplit(url)
         direct_local = allow_loopback and parsed.scheme == "http" and parsed.hostname == "127.0.0.1"
         if ((parsed.scheme != "https" and not direct_local) or not parsed.hostname or parsed.username or
-                parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment):
+                parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment
+                or (parsed.port is not None and parsed.port < 1)):
             raise ValueError("configure an explicit HTTPS gateway origin")
         self.origin = url.rstrip("/")
         self.opener = build_opener(ProxyHandler({}), _Direct())
@@ -184,21 +251,45 @@ class Gateway:
         request = Request(self.origin + route, body, headers={"Accept": "application/json",
                           "Content-Type": "application/json"}, method="GET" if body is None else "POST")
         try:
+            deadline = monotonic() + 8
             with self.opener.open(request, timeout=8) as handle:
-                return loads(handle.read(MAX_BYTES + 1))
-        except (OSError, HTTPError) as error:
+                raw = bytearray()
+                while monotonic() < deadline and len(raw) <= MAX_BYTES:
+                    part = handle.read1(min(65536, MAX_BYTES + 1 - len(raw)))
+                    if not part:
+                        return loads(bytes(raw))
+                    raw.extend(part)
+                raise ValueError("gateway response exceeded its time or byte bound")
+        except HTTPError as error:
+            error.close()
+            raise ValueError("the configured admission gateway refused or did not answer") from error
+        except OSError as error:
             raise ValueError("the configured admission gateway refused or did not answer") from error
 
+    def head(self):
+        head = _object(self._request("/v1/head"), {"chain_id", "height", "tip"}, "gateway head")
+        custody._commitment(head["chain_id"], "gateway chain")
+        custody._commitment(head["tip"], "gateway tip")
+        _integer(head["height"], label="gateway height")
+        return head
+
+    @staticmethod
+    def _receipt(record, identity):
+        _object(record, {"id", "state", "admitted_height", "included_height", "included_block"}, "gateway receipt")
+        if record["id"] != identity or type(record["state"]) is not str or record["state"] not in _RECEIPT_STATES:
+            raise ValueError("gateway receipt differs from the signed transaction or supported statuses")
+        admission = _integer(record["admitted_height"], label="gateway admission height")
+        if record["state"] == "certified":
+            _integer(record["included_height"], admission, label="gateway inclusion height")
+            custody._commitment(record["included_block"], "gateway inclusion tip")
+        elif record["included_height"] is not None or record["included_block"] is not None:
+            raise ValueError("gateway returned inclusion fields for a pending transaction")
+        return record
+
     def submit(self, item):
-        receipt = self._request("/v1/transactions", item)
-        if type(receipt) is not dict or receipt.get("id") != transaction_id(item):
-            raise ValueError("gateway receipt does not identify the signed transaction")
-        return receipt
+        return self._receipt(self._request("/v1/transactions", item), transaction_id(item))
 
     def receipt(self, identity):
         if type(identity) is not str or not _ID.fullmatch(identity):
             raise ValueError("invalid transaction ID")
-        data = self._request("/v1/transactions/" + identity)
-        if type(data) is not dict or data.get("id") != identity:
-            raise ValueError("gateway receipt is for another transaction")
-        return data
+        return self._receipt(self._request("/v1/transactions/" + identity), identity)

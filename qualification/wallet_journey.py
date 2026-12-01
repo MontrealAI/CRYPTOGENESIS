@@ -1,0 +1,378 @@
+"""Install and exercise the desktop wallet against a valueless, certified native network."""
+
+from argparse import ArgumentParser
+from contextlib import ExitStack
+from copy import deepcopy
+import json
+from pathlib import Path
+from subprocess import Popen, PIPE
+from tempfile import TemporaryDirectory
+from threading import Event, Lock, Thread
+from time import monotonic, sleep, time
+from types import SimpleNamespace
+
+from cryptogenesis import archive, backup, history, history_renewal, ledger, submission, wallet
+from cryptogenesis.codec import canonical
+from cryptogenesis.wallet_network import PROFILE, profile_pin
+from qualification.checkpoint_sync import publish
+from qualification.live_admission import submit
+from qualification.live_admission_campaign import LiveNetwork
+from qualification.native_relay import PeerRelay
+from qualification.unified_network import StandardCrypto
+from qualification.unified_rules import StandardNativeLedger
+
+
+PASSPHRASE = "Disposable-qualification-passphrase-2026"
+START_FUNDS = 9_007_199_254_740_993
+
+
+class InterruptedHandler(submission.AdmissionHandler):
+    def _json(self, status, record):
+        if status == 202 and self.server.interrupt.is_set():
+            self.server.interrupt.clear()
+            self.close_connection = True
+            return
+        super()._json(status, record)
+
+
+class JourneyNetwork:
+    def __init__(self, root, resources):
+        self.root, self.resources = root, resources
+        self.roles = tuple(f"validator-{n}" for n in range(4))
+        self.governors = tuple(f"governor-{n}" for n in range(4))
+        self.crypto = StandardCrypto()
+        identities = ("sponsor", "recipient", "treasury", *self.roles, *self.governors)
+        self.keys = {name: wallet.new_keys(self.crypto, ledger.PQ_ONLY_ALGORITHMS) for name in identities}
+
+        def policy(name):
+            return ledger.make_policy(self.keys[name].values())
+
+        genesis = ledger.make_genesis(
+            {name: {"balance": START_FUNDS + 100_000 if name == "sponsor" else 0, "policy": policy(name)}
+             for name in ("sponsor", "recipient", "treasury")},
+            {name: policy(name) for name in self.roles}, name="SOVEREIGN valueless wallet acceptance",
+            pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
+            governors={name: policy(name) for name in self.governors},
+            native_fees={"collector": "treasury", "transfer": 9, "registration": 14},
+            native_batch={"max_transfers": 4, "collect_ms": 1300},
+        )
+        self.initial = StandardNativeLedger(genesis, self.crypto)
+        self.ledger = self.initial
+        self.peers = self.resources.enter_context(LiveNetwork(root / "peers", self.initial,
+            {name: self.keys[name] for name in self.roles}, tls=True))
+        self.ingress = root / "peers" / self.roles[0]
+        self.peers.start(self.roles)
+        self.lock = Lock()
+        self.interrupt, self.deliver, self.done = Event(), Event(), Event()
+        self.deliver.set()
+        self.error = None
+        first = self.payment("sponsor", "recipient", 1)
+        assert submit(self.ingress, first, standard=True)["accepted"]
+        self.peers.collect(1, self.roles)
+        self.ledger = self.peers.ledger
+        self.mirror, self.seals, self.trust = root / "mirror", root / "mirror/seals", root / "trust"
+        self._publish(1)
+        self.witness_policy, witness_keys = history_renewal._fixture_policy(
+            self.initial.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, self.crypto)
+        self.witness_pin = history.policy_digest(self.witness_policy)
+        history_input = root / "history.jsonl"
+        archive.write_archive(history_input, genesis, [self.peers.seals[0]["native_block"]])
+        now = int(time())
+        checkpoint = history.create_statement(history_input, self.witness_policy, self.witness_pin,
+            expected_tip=self.ledger.tip, issued_at=now, valid_until=now + 900, backend=self.crypto)
+        bundle = history.assemble([history._sign(name, keys, checkpoint, self.witness_policy, self.crypto)
+            for name, keys in list(witness_keys.items())[:self.witness_policy["witness_threshold"]]])
+        history_renewal.bootstrap(self.trust, history_input, self.witness_policy, self.witness_pin, bundle, at_unix=now)
+        self.bundle_path = root / "bundle.json"
+        wallet.write_json(self.bundle_path, bundle)
+        self.profile = {"schema": PROFILE, "chain_id": self.initial.chain_id, "genesis": genesis,
+                        "witness_policy": self.witness_policy, "witness_pin": self.witness_pin, "minimum_height": 1}
+        self.pool = submission.TransactionPool(root / "pool", self.initial.chain_id)
+        view = submission.NativeWitnessedView(genesis, self.initial.chain_id, self.trust, self.mirror / "head.json", self.seals)
+        server = self.resources.enter_context(submission.AdmissionServer(0, view, self.pool,
+            submission.PublicSync(root / "snapshot", self.bundle_path, self.seals)))
+        server.RequestHandlerClass, server.interrupt = InterruptedHandler, self.interrupt
+        publish(self.ledger, root / "snapshot")
+        self.origin = f"http://127.0.0.1:{server.server_port}"
+        self.relay = PeerRelay(genesis, self.initial.chain_id, head=self.mirror / "head.json", seals=self.seals,
+                               intake=SimpleNamespace(offer=lambda item: submit(self.ingress, item, standard=True)))
+        http = Thread(target=server.serve_forever, daemon=True)
+        http.start()
+        self.resources.callback(http.join, 8)
+        self.resources.callback(server.shutdown)
+        worker = Thread(target=self._relay, daemon=True)
+        worker.start()
+        self.resources.callback(worker.join, 35)
+        self.resources.callback(self.done.set)
+
+    def payment(self, owner, to, amount):
+        body = self.ledger.transaction("transfer", owner, {"to": to, "amount": amount})
+        return ledger.envelope(body, wallet.sign_message(self.crypto, self.keys[owner], ledger.tx_message(body)))
+
+    def _publish(self, height):
+        wallet.write_json(self.seals / f"{height:08d}.json", self.peers.seals[height - 1])
+        wallet.write_json(self.mirror / "head.json", {"height": height, "tip": self.ledger.tip}, replace=True)
+
+    def _relay(self):
+        try:
+            while not self.done.is_set():
+                if self.deliver.is_set():
+                    step = self.pool.drive_native(self.relay.snapshot, self.relay.offer, self.trust, batch=True)
+                    outcomes = step.get("deliveries", [step])
+                    if any(item.get("peer_accepted") for item in outcomes):
+                        height = self.ledger.height + 1
+                        self.peers.collect(height, self.roles)
+                        with self.lock:
+                            self.ledger = self.peers.ledger
+                            self._publish(height)
+                self.done.wait(.15)
+        except Exception as error:
+            self.error = error
+
+    def wait_receipt(self, identity):
+        deadline = monotonic() + 80
+        while monotonic() < deadline:
+            if self.error:
+                raise self.error
+            item = self.pool.receipt(identity)
+            if item and item["state"] == "certified":
+                return item
+            sleep(.15)
+        raise TimeoutError("native peers did not publish the exact transfer certificate")
+
+    def backup(self, name):
+        return backup._seal(canonical(wallet.wallet_document(self.keys[name])), PASSPHRASE)
+
+
+def click_request(page, action, target):
+    with page.expect_response(lambda response: response.url.endswith("/api/" + action), timeout=90_000) as event:
+        page.locator(target).click()
+    result = event.value
+    assert result.ok, (action, result.status, result.body()[:250])
+    return result.json()
+
+
+def go(page, view):
+    page.locator(f'#navigation a[href="#{view}"]').click()
+    page.locator(f"#{view}").wait_for(state="visible")
+
+
+def select_account(page, name, *, watch=False):
+    go(page, "overview")
+    page.locator("#account-id").fill(name)
+    click_request(page, "track" if watch else "overview",
+        "#watch-account" if watch else "#account-form button[type=submit]")
+    from playwright.sync_api import expect
+    expect(page.locator("#active-account")).to_have_text(name, timeout=30_000)
+
+
+def authorise(page, credentials):
+    for role, vault in credentials:
+        page.locator("#sign-role").select_option(role)
+        page.locator('#sign-form select[name="vault"]').select_option(vault)
+        page.locator("#sign-password").fill(PASSPHRASE)
+        click_request(page, "sign", '#sign-form button[type="submit"]')
+    return click_request(page, "assemble", "#assemble")
+
+
+def sync(page):
+    go(page, "settings")
+    return click_request(page, "sync", "#sync-network")
+
+
+def verify_receipt(page, identity, expected):
+    go(page, "activity")
+    page.locator("#transaction-id").fill(identity)
+    result = click_request(page, "verify", '#verify-form button[type="submit"]')
+    assert result["certificate"]["id"] == identity
+    assert result["certificate"]["block_id"] == expected["included_block"]
+
+
+def commit(page, fixture, identity):
+    result = click_request(page, "submit", "#submit-envelope")
+    assert result["id"] == identity and result["delivery"] == "reported"
+    receipt = fixture.wait_receipt(identity)
+    sync(page)
+    verify_receipt(page, identity, receipt)
+    return receipt
+
+
+def save_download(page, button, destination):
+    with page.expect_download(timeout=50_000) as event:
+        page.locator(button).click()
+    event.value.save_as(destination)
+
+
+def new_vault(page, name):
+    go(page, "vault")
+    page.locator("#vault-name").fill(name)
+    page.locator("#vault-pass").fill(PASSPHRASE)
+    page.locator("#vault-confirm").fill(PASSPHRASE)
+    click_request(page, "create", '#create-form button[type="submit"]')
+
+
+def restore_vault(page, name, source):
+    go(page, "vault")
+    page.locator("#restore-name").fill(name)
+    page.locator("#backup-file").set_input_files(source)
+    page.locator("#restore-pass").fill(PASSPHRASE)
+    click_request(page, "restore", '#restore-form button[type="submit"]')
+
+
+def migration(page, kind, replacement, authorize, fixture):
+    go(page, "vault")
+    page.locator("#migration-action").select_option(kind)
+    page.locator("#replacement-vault").select_option(replacement)
+    reviewed = click_request(page, "prepare", '#migration-form button[type="submit"]')
+    assert reviewed["review"]["new_keys"]
+    prepared = authorise(page, (("authorize", authorize), ("proof", replacement)))
+    commit(page, fixture, prepared["id"])
+    return prepared["id"]
+
+
+def exercise(page, fixture, store, root, output):
+    from playwright.sync_api import expect
+
+    profile_file, sponsor_backup = root / "profile.json", root / "sponsor.json"
+    wallet.write_json(profile_file, fixture.profile)
+    wallet.write_json(sponsor_backup, fixture.backup("sponsor"))
+    expect(page.locator("#welcome")).to_be_visible(timeout=30_000)
+    go(page, "settings")
+    page.locator("#network-file").set_input_files(profile_file)
+    page.locator("#network-pin").fill(profile_pin(fixture.profile))
+    page.locator("#network-origin").fill(fixture.origin)
+    click_request(page, "connect", '#network-form button[type="submit"]')
+    expect(page.locator("#status-height")).to_have_text("1", timeout=90_000)
+    restore_vault(page, "sponsor", sponsor_backup)
+
+    page.locator("#new-name").fill("new-owner")
+    page.locator("#new-pass").fill(PASSPHRASE)
+    page.locator("#new-confirm").fill(PASSPHRASE)
+    click_request(page, "open-account", '#new-account-form button[type="submit"]')
+    card = root / "receive.json"
+    save_download(page, "#new-card-save", card)
+    select_account(page, "sponsor")
+    go(page, "send")
+    page.locator("#new-card").set_input_files(card)
+    page.locator("#seed-amount").fill(str(START_FUNDS))
+    reviewed = click_request(page, "prepare", '#sponsor-form button[type="submit"]')
+    assert reviewed["review"]["amount"] == str(START_FUNDS)
+    funding = authorise(page, (("authorize", "sponsor"), ("proof", "new-owner")))
+    commit(page, fixture, funding["id"])
+
+    select_account(page, "new-owner")
+    expect(page.locator("#balance")).to_have_text("9,007,199,254,740,993", timeout=30_000)
+    page.screenshot(path=output / "wallet-desktop.png", full_page=True)
+    go(page, "receive")
+    page.locator("#address-account").fill("recipient")
+    verified_address = click_request(page, "address", '#address-form button[type="submit"]')["address"]
+    qr_image = root / "address.png"
+    save_download(page, "#save-qr", qr_image)
+    page.screenshot(path=output / "wallet-receive.png", full_page=True)
+    go(page, "send")
+    page.locator("#qr-file").set_input_files(qr_image)
+    expect(page.locator("#recipient")).to_have_value(verified_address, timeout=30_000)
+    page.locator("#amount").fill("31")
+    reviewed = click_request(page, "prepare", '#send-form button[type="submit"]')
+    assert reviewed["review"]["recipient"] == "recipient" and reviewed["review"]["total"] == "40"
+    payment = authorise(page, (("authorize", "new-owner"),))
+
+    fixture.deliver.clear()
+    fixture.interrupt.set()
+    result = click_request(page, "submit", "#submit-envelope")
+    assert result == {"id": payment["id"], "delivery": "unknown"}
+    action = page.locator("#outbox-list li").filter(has_text=payment["id"]).get_by_role("button", name="Retry")
+    with page.expect_response(lambda result: result.url.endswith("/api/retry"), timeout=30_000) as event:
+        action.click()
+    retry = event.value.json()
+    assert retry["id"] == payment["id"] and retry["gateway_report"] == "queued"
+    fixture.deliver.set()
+    receipt = fixture.wait_receipt(payment["id"])
+    sync(page)
+    verify_receipt(page, payment["id"], receipt)
+    go(page, "activity")
+    expect(page.locator("#activity-list")).to_contain_text("Sent 31", timeout=30_000)
+
+    backup_file = root / "encrypted-backup.json"
+    go(page, "vault")
+    page.locator("#backup-vault").select_option("new-owner")
+    save_download(page, '#backup-form button[type="submit"]', backup_file)
+    restore_vault(page, "restored-owner", backup_file)
+    (store / "vault/new-owner.json").rename(root / "original-vault-retained-by-test.json")
+    new_vault(page, "rotated")
+    rotated = migration(page, "rotate", "rotated", "restored-owner", fixture)
+    new_vault(page, "emergency")
+    recovery = migration(page, "set_recovery", "emergency", "rotated", fixture)
+    (store / "vault/rotated.json").rename(root / "lost-credential-retained-by-test.json")
+    new_vault(page, "recovered")
+    recovered = migration(page, "recover", "recovered", "emergency", fixture)
+    select_account(page, "recipient", watch=True)
+    assert fixture.ledger.state["accounts"]["new-owner"]["balance"] == START_FUNDS - 40
+    assert fixture.ledger.state["accounts"]["new-owner"]["policy"]["version"] == 3
+    assert "recovery" not in fixture.ledger.state["accounts"]["new-owner"]
+    assert fixture.ledger.state["accounts"]["recipient"]["balance"] == 32
+    return {"funded": funding["id"], "transferred": payment["id"], "rotated": rotated,
+            "recovery_prepared": recovery, "recovered": recovered, "replayed_exact_retry": True,
+            "verified_activity": True, "qr_read_verified": True, "height": fixture.ledger.height}
+
+
+def main(argv=None):
+    from playwright.sync_api import expect, sync_playwright
+
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--wallet-launcher", type=Path, required=True)
+    parser.add_argument("--chromium", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    args.output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="sovereign-wallet-journey-") as temporary, ExitStack() as resources:
+        root = Path(temporary)
+        fixture = JourneyNetwork(root, resources)
+        store = root / "installed-wallet"
+        with Popen((args.wallet_launcher, "--data-dir", store, "--valueless-loopback-gateway"),
+                   stdout=PIPE, text=True) as process:
+            try:
+                local = process.stdout.readline().strip()
+                assert local.startswith("http://127.0.0.1:")
+                with sync_playwright() as engine:
+                    browser = engine.chromium.launch(executable_path=args.chromium)
+                    desktop = browser.new_page(viewport={"width": 1440, "height": 920}, accept_downloads=True)
+                    desktop.goto(local)
+                    result = exercise(desktop, fixture, store, root, args.output)
+                    mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+                    mobile.goto(local)
+                    mobile.locator("#language").click()
+                    expect(mobile.locator("h1:visible")).to_have_text("Vue d’ensemble")
+                    select_account(mobile, "recipient")
+                    assert mobile.evaluate("document.documentElement.scrollWidth === innerWidth")
+                    mobile.screenshot(path=args.output / "wallet-mobile-fr.png", full_page=True)
+                    assert mobile.locator("#navigation a").count() == 6
+                    go(mobile, "receive")
+                    mobile.locator("#address-account").fill("recipient")
+                    mobile_address = click_request(mobile, "address", '#address-form button[type="submit"]')
+                    assert mobile_address["address"].endswith(":recipient")
+                    go(mobile, "activity")
+                    expect(mobile.locator("#activity-list")).to_contain_text("Reçu 31")
+                    verify_receipt(mobile, result["transferred"], fixture.wait_receipt(result["transferred"]))
+                    result["french_mobile_qr_and_finality"] = True
+                    browser.close()
+            finally:
+                process.terminate()
+                process.wait(timeout=12)
+        result["scope"] = "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture"
+        result["source_chain"] = fixture.initial.chain_id
+        result["checkpoint"] = fixture.ledger.tip
+        public = args.output / "public"
+        wallet.write_json(public / "genesis.json", fixture.initial.genesis)
+        wallet.write_json(public / "witness-policy.json", fixture.witness_policy)
+        wallet.write_json(public / "checkpoint.json", wallet.read_json(fixture.bundle_path))
+        for height, seal in enumerate(fixture.peers.seals, 1):
+            wallet.write_json(public / "seals" / f"{height:08d}.json", seal)
+        archive.write_archive(public / "ledger.jsonl", fixture.initial.genesis,
+                              [seal["native_block"] for seal in fixture.peers.seals])
+        (args.output / "wallet-journey.json").write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

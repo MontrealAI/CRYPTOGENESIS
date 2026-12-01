@@ -137,7 +137,9 @@ class Follower:
             self.db.execute("INSERT OR IGNORE INTO settings VALUES ('binding',?)", (binding,))
             if self.db.execute("SELECT content FROM settings WHERE name='binding'").fetchone()[0] != binding:
                 raise LedgerError("follower trust configuration differs from the retained chain")
-            self._reload()
+            with self.db:
+                self.db.execute("BEGIN")
+                self._reload()
         except BaseException:
             self.close()
             raise
@@ -180,10 +182,45 @@ class Follower:
             if self.ledger.chain_id != self.chain_id:
                 raise LedgerError("follower genesis differs from its trusted chain ID")
         self.base_height = self.ledger.height
+        freshness = self.db.execute("SELECT content FROM settings WHERE name='freshness'").fetchone()
+        anchor = None
+        if freshness:
+            renewed = loads(freshness[0])
+            checked = _integer(renewed["accepted_at"], 0, int(time.time()), "retained renewal time")
+            anchor, witness_keys = history.authenticate(self.policy, self.policy_pin, renewed["bundle"],
+                at_unix=checked, minimum_height=self.base_height, backend=self.ledger.crypto)
+            if anchor["chain_id"] != self.chain_id or witness_keys != self.witness_keys:
+                raise LedgerError("renewed checkpoint uses another chain or witness set")
+        reached = anchor is None or self._at_anchor(self.ledger, anchor)
         for height, raw in self.db.execute("SELECT height,content FROM seals ORDER BY height"):
             if height != self.ledger.height + 1:
                 raise LedgerError("retained seal sequence has a gap")
             self.ledger = self._verify(self.ledger, loads(raw))
+            if anchor is not None and self._at_anchor(self.ledger, anchor):
+                reached = True
+        if not reached:
+            raise LedgerError("retained suffix does not prove the renewed witness head")
+        if anchor is not None:
+            self.valid_until = max(self.valid_until, renewed["bundle"]["statement"]["valid_until"])
+
+    @staticmethod
+    def _at_anchor(ledger, anchor):
+        return (ledger.height == anchor["height"] and ledger.tip == anchor["block_id"]
+                and ledger.state_commitment() == anchor["state_root"])
+
+    @contextmanager
+    def certified_blocks(self, *, newest=False):
+        """Bind read-only iteration to the exact replayed SQLite snapshot."""
+        with self.db:
+            self.db.execute("BEGIN")
+            self._reload()
+            order = "DESC" if newest else "ASC"
+            rows = self.db.execute("SELECT content FROM seals WHERE height <= ? ORDER BY height " + order,
+                                   (self.ledger.height,))
+            try:
+                yield (loads(raw)["native_block"] for (raw,) in rows)
+            finally:
+                rows.close()
 
     def _verify(self, parent, seal):
         return verify_certified(parent, seal, witness_keys=self.witness_keys)
@@ -210,6 +247,7 @@ class Follower:
                 raise LedgerError("replay the certified suffix before advancing the local checkpoint")
             record = canonical({"manifest": manifest, "bundle": bundle, "accepted_at": now})
             self.db.execute("INSERT OR REPLACE INTO settings VALUES ('base',?)", (record,))
+            self.db.execute("DELETE FROM settings WHERE name='freshness'")
             # The new checkpoint and deletion of obsolete cached data are atomic.
             self.db.execute("DELETE FROM seals")
             self.db.execute("CREATE TEMP TABLE IF NOT EXISTS keep_pages (commitment TEXT PRIMARY KEY)")
@@ -219,6 +257,24 @@ class Follower:
             self.db.execute("DELETE FROM pages WHERE commitment NOT IN (SELECT commitment FROM keep_pages)")
         self.ledger, self.witness_keys, self.base_height = ledger, witness_keys, ledger.height
         self.valid_until = bundle["statement"]["valid_until"]
+
+    def renew(self, bundle, *, at_unix=None):
+        """Refresh witness validity at the exact head, preserving verified transaction history."""
+        now = int(time.time()) if at_unix is None else at_unix
+        with self._write():
+            self._reload()
+            if not self.base_height:
+                raise LedgerError("renewal needs a witnessed bootstrap")
+            anchor, keys = history.authenticate(self.policy, self.policy_pin, bundle, at_unix=now,
+                minimum_height=self.ledger.height, backend=self.ledger.crypto)
+            if anchor["chain_id"] != self.chain_id or keys != self.witness_keys or not self._at_anchor(self.ledger, anchor):
+                raise LedgerError("renewal must witness the exact certified head")
+            valid_until = bundle["statement"]["valid_until"]
+            if valid_until <= self.valid_until:
+                raise LedgerError("renewal must extend the current witness validity")
+            self.db.execute("INSERT OR REPLACE INTO settings VALUES ('freshness',?)",
+                            (canonical({"bundle": bundle, "accepted_at": now}),))
+        self.valid_until = valid_until
 
     def apply(self, seal):
         with self._write():

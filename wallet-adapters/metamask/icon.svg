@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SOVEREIGN">
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="#29183d" stroke="#edc583" stroke-width="2"/>
+  <path d="M17 47h12v-7a14 14 0 1 1 6 0v7h12M17 47v-6m30 6v-6" fill="none" stroke="#f6d598" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -257,6 +257,10 @@ jobs:
           cmp dist/*.whl "$second_wheel"/*.whl
           python -m pip install --no-deps dist/*.whl
           (cd /tmp && python -m cryptogenesis doctor)
+          python -m qualification.wallet_package --wheel dist/*.whl --source "$HEAD_SHA" --epoch "$launch_epoch"
+          (cd dist && sha256sum -c SOVEREIGN-WALLET-*.tar.gz.sha256)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Preserve public evidence only
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5

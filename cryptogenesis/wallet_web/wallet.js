@@ -40,6 +40,36 @@ const fr = {
   walletReady:"Historique attesté vérifié",total:"Débit total",close:"Fermer"
 };
 const en = Object.fromEntries([...document.querySelectorAll("[data-t]")].map(el => [el.dataset.t, el.textContent]));
+Object.assign(fr, {
+  units:"unités natives",amount:"Montant en unités natives",initialAmount:"Montant initial en unités natives",
+  feeGuide:"Les montants suivent la précision vérifiée du réseau. Relisez les frais exacts avant de signer.",
+  activity:"Activité",settings:"Réseau",welcome:"Configurez votre portefeuille",
+  welcomeGuide:"Connectez un réseau pour ouvrir ou suivre un compte. Vous pouvez créer ou restaurer un coffre chiffré avant de vous connecter.",
+  connectNetwork:"Connecter un réseau",openVault:"Ouvrir le coffre",savedAccounts:"Comptes enregistrés",watch:"Suivre en lecture seule",
+  watchOnly:"Lecture seule",chooseAccount:"Choisir un compte",recipient:"Identifiant ou adresse du destinataire",
+  uploadQR:"Lire le code QR du destinataire",receiveAddress:"Adresse de réception",
+  addressGuide:"Partagez l’adresse vérifiée et demandez à l’expéditeur de confirmer le compte et le réseau.",
+  showAddress:"Afficher l’adresse et le code QR",receiveQr:"Code QR de réception",copyAddress:"Copier l’adresse",saveQr:"Enregistrer l’image QR",
+  accountHistory:"Activité du compte",historyGuide:"Seules les transactions vérifiées sur cet appareil apparaissent ici.",
+  olderActivity:"Afficher les opérations précédentes",outbox:"Transactions signées en attente",
+  outboxGuide:"Si la connexion est interrompue, renvoyez exactement la transaction conservée.",
+  openAccount:"Ouvrir un compte",openAccountGuide:"Choisissez un identifiant et une phrase secrète. Partagez ensuite la fiche avec un compte actif qui pourra parrainer l’inscription.",
+  createAccount:"Créer le compte et la fiche de réception",networkStatus:"État du réseau",networkType:"Type de réseau",
+  gatewayOrigin:"Adresse HTTPS du relais",syncHeight:"Dernière hauteur vérifiée",profilePin:"Empreinte du profil",
+  sync:"Synchroniser l’historique vérifié",chooseGateway:"Utiliser ce relais",
+  profileGuide:"Importez un profil réseau et comparez son empreinte avec une source de confiance distincte.",
+  networkFile:"Profil réseau (.json)",trustProfile:"Vérifier et enregistrer le profil",researchScope:"Réseau de recherche sans valeur",
+  financialScope:"Profil financier",disconnected:"Aucun réseau connecté",syncRequired:"Synchronisation requise",
+  syncing:"Vérification des preuves du réseau…",syncMore:"Preuves vérifiées. Une autre synchronisation est nécessaire.",
+  synced:"Les preuves jusqu’à la hauteur indiquée ont été vérifiées.",profileSaved:"Profil enregistré. Synchronisez l’historique pour continuer.",
+  gatewaySaved:"Relais sélectionné. Synchronisez l’historique pour le vérifier.",watchSaved:"Compte enregistré en lecture seule.",
+  received:"Reçu",sent:"Envoyé",noActivity:"Aucune opération vérifiée pour ce compte dans l’historique conservé.",
+  retainedFrom:"Historique conservé à partir du bloc",retry:"Renvoyer",forget:"Retirer du suivi",
+  confirmForget:"Retirer cette copie locale ? Une transaction déjà envoyée peut toujours être certifiée.",
+  unknownDelivery:"Réponse du relais inconnue. La transaction exacte est conservée pour un nouvel envoi.",
+  copiedAddress:"Adresse copiée.",badQr:"Choisissez une image lisible d’un code QR d’adresse SOVEREIGN.",
+  newKeys:"Empreinte des nouvelles clés",chainCommitment:"Réseau signé",verifyId:"Vérifier",savedAccount:"Fiche créée. Téléchargez-la pour demander un parrainage."
+});
 Object.assign(en, {
   active:"Active",pending:"Sponsorship required",configured:"Prepared",unset:"Prepare a policy",chooseVault:"Choose a vault",
   sessionRequired:"Open the session link printed by the local wallet application.",
@@ -52,7 +82,19 @@ Object.assign(en, {
   sponsor_account:"Sponsorship",signedFragments:"Fragments signed. Assemble or exchange the required proofs.",
   assembled:"Transaction assembled. Review its ID before submission.",queued:"Sent to the gateway. Verify inclusion separately.",
   validFile:"Choose a JSON file smaller than 256 KiB.",offline:"Gateway unavailable. Download the signed transaction.",
-  walletReady:"Witnessed history verified",total:"Total debit",close:"Close"
+  walletReady:"Witnessed history verified",total:"Total debit",close:"Close",receiveQr:"Receiving QR code",
+  watchOnly:"Watch only",chooseAccount:"Choose a saved account",researchScope:"Valueless research network",
+  financialScope:"Financial network profile",disconnected:"No network connected",syncRequired:"Sync required",
+  syncing:"Verifying network proofs…",syncMore:"Proofs verified. Continue syncing to reach the advertised head.",
+  synced:"Proofs through the displayed height have been verified.",profileSaved:"Profile saved. Sync its history to continue.",
+  gatewaySaved:"Gateway selected. Sync its history to verify it.",watchSaved:"Account saved for watch-only access.",
+  received:"Received",sent:"Sent",noActivity:"No certified activity for this account in retained history.",
+  retainedFrom:"History retained from block",retry:"Retry",forget:"Remove from outbox",
+  confirmForget:"Remove this local copy? A transaction already sent can still be certified.",
+  unknownDelivery:"Gateway response unknown. The exact signed transaction is retained for retry.",
+  copiedAddress:"Address copied.",badQr:"Choose a readable image of a SOVEREIGN address QR.",
+  newKeys:"New key fingerprint",chainCommitment:"Signed network",verifyId:"Verify",
+  savedAccount:"Receive card created. Download it to request sponsorship."
 });
 
 const get = id => document.getElementById(id);
@@ -62,6 +104,11 @@ let latest = null;
 let card = null;
 let draft = null;
 let signed = null;
+let newCard = null;
+let displayedAddress = null;
+let activityCursor = null;
+let syncing = false;
+let requestQueue = Promise.resolve();
 const localFragments = new Map();
 const dialog = get("review-dialog");
 let token = sessionStorage.getItem("sovereign-session") || "";
@@ -88,6 +135,14 @@ function number(value) {
     return String(value);
   }
 }
+function units(value) {
+  if (value === null || value === undefined || !latest?.decimals) return number(value);
+  const decimals = latest.decimals;
+  const digits = String(value).padStart(decimals + 1, "0");
+  const fractional = digits.slice(-decimals).replace(/0+$/, "");
+  return number(digits.slice(0, -decimals)) + (fractional ? (language === "fr" ? "," : ".") + fractional : "");
+}
+const enteredAmount = value => language === "fr" ? value.replace(",", ".") : value;
 function applyLocale() {
   document.documentElement.lang = language;
   for (const item of document.querySelectorAll("[data-t]")) {
@@ -95,7 +150,7 @@ function applyLocale() {
   }
   get("language").textContent = language === "fr" ? "EN" : "FR";
   get("language").setAttribute("aria-label", language === "fr" ? "English" : "Français");
-  get("close-review").setAttribute("aria-label", translate("close"));
+  for (const item of document.querySelectorAll("[data-aria-t]")) item.setAttribute("aria-label", translate(item.dataset.ariaT));
   updateOverview();
   if (draft) reviewFields();
 }
@@ -108,12 +163,18 @@ function route() {
     else item.removeAttribute("aria-current");
   }
   notice("");
+  if (section === "activity") loadActivity().catch(error => notice(error.message || translate("failure"), true));
 }
-async function rpc(action, fields) {
+function rpc(action, fields) {
+  const operation = requestQueue.then(() => request(action, fields));
+  requestQueue = operation.catch(() => undefined);
+  return operation;
+}
+async function request(action, fields) {
   if (!token) throw new Error(translate("sessionRequired"));
   const response = await fetch("/api/" + action, {method:"POST", cache:"no-store", headers:{
     "Content-Type":"application/json","Authorization":"Bearer " + token
-  }, body:JSON.stringify(fields)});
+  }, body:typeof fields === "string" ? fields : JSON.stringify(fields)});
   const data = await response.json();
   if (!response.ok) throw new Error(language === "fr" ? translate("failure") : data.error);
   return data;
@@ -122,10 +183,24 @@ function encoded(value) {
   return btoa(String.fromCharCode(...new TextEncoder().encode(value)));
 }
 function updateOverview() {
-  set("network-label", latest ? translate("walletReady") : translate("connecting"));
-  get("trust-dot").classList.toggle("verified", Boolean(latest));
+  const network = latest?.network;
+  const scope = network?.scope === "research" ? "researchScope" : network?.scope === "financial" ? "financialScope" : null;
+  set("network-label", translate(!latest ? "connecting" : !network?.configured ? "disconnected" : latest.verified ? "walletReady" : "syncRequired"));
+  get("trust-dot").classList.toggle("verified", Boolean(latest?.verified));
+  set("network-scope", scope ? translate(scope) : "");
+  get("network-scope").hidden = !scope;
+  get("network-scope").dataset.kind = network?.scope || "";
+  get("welcome").hidden = !(latest?.managed && !network?.configured);
+  get("network-form").hidden = latest?.managed === false;
+  get("gateway-form").hidden = !(network?.configured && latest?.managed);
+  get("sync-network").hidden = !(network?.configured && latest?.managed);
+  get("new-account-form").hidden = !latest?.verified;
+  set("status-scope", scope ? translate(scope) : "—");
+  set("status-origin", network?.origin || "—");
+  set("status-height", number(latest?.height));
+  set("status-pin", network?.pin || "—");
   const account = latest?.account;
-  set("balance", number(account?.balance));
+  set("balance", units(account?.balance));
   get("balance").classList.toggle("long-value", Boolean(account?.balance && account.balance.length >= 13));
   set("active-account", account?.id || "—");
   set("account-status", translate(account ? account.active ? "active" : "pending" : "selectAccount"));
@@ -133,20 +208,30 @@ function updateOverview() {
   set("checkpoint", latest?.tip?.slice(0, 19) || "—");
   get("checkpoint").title = latest?.tip || "";
   set("recovery-status", account?.active ? translate(account.recovery ? "configured" : "unset") : "—");
-  set("fee-transfer", number(latest?.fees?.transfer));
-  set("fee-registration", number(latest?.fees?.registration));
+  set("fee-transfer", units(latest?.fees?.transfer));
+  set("fee-registration", units(latest?.fees?.registration));
   get("submit-envelope").disabled = !latest?.gateway;
+  const tracked = get("tracked-accounts");
+  tracked.replaceChildren(new Option(translate("chooseAccount"), ""));
+  for (const entry of latest?.accounts || []) {
+    const label = entry.watch_only ? entry.name + " · " + translate("watchOnly") : entry.name;
+    tracked.add(new Option(label, entry.name));
+  }
+  if ([...tracked.options].some(entry => entry.value === selected)) tracked.value = selected;
   for (const select of document.querySelectorAll(".vault-choice")) {
     const held = select.value;
     select.replaceChildren(new Option(translate("chooseVault"), ""));
     for (const name of latest?.vaults || []) select.add(new Option(name, name));
     if ([...select.options].some(option => option.value === held)) select.value = held;
   }
+  renderOutbox();
 }
 async function refresh() {
   latest = await rpc("overview", {account:selected});
   get("account-id").value = selected;
   get("receive-account").value ||= selected;
+  get("address-account").value ||= selected;
+  if (latest?.network?.origin && !get("gateway-origin").value) get("gateway-origin").value = latest.network.origin;
   updateOverview();
 }
 function needAccount() {
@@ -162,8 +247,8 @@ function download(name, data) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
-async function readFile(file) {
-  if (!file || file.size < 1 || file.size > 256 * 1024) throw new Error(translate("validFile"));
+async function readFile(file, limit = 256 * 1024) {
+  if (!file || file.size < 1 || file.size > limit) throw new Error(translate("validFile"));
   return file.text();
 }
 function register(id, action) {
@@ -185,26 +270,31 @@ function register(id, action) {
   });
 }
 function action(id, effect) {
-  get(id).addEventListener("click", async () => {
-    try { await effect(); } catch (error) { notice(error.message || translate("failure"), true); }
+  const button = get(id);
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try { await effect(); }
+    catch (error) { notice(error.message || translate("failure"), true); }
+    finally { button.disabled = false; }
   });
 }
 function reviewFields() {
   const r = draft.review;
   const rows = [["operation",translate(r.operation)],["account",r.actor],["recipient",r.recipient],
-    ["amount",r.amount === null ? null : number(r.amount)],["fee",number(r.fee)],
-    ["total",r.total === null ? null : number(r.total)],
-    ["expiry",number(r.expires)],["anchor",r.tip],["approval",r.approval]];
+    ["amount",r.amount === null ? null : units(r.amount)],["fee",units(r.fee)],
+    ["total",r.total === null ? null : units(r.total)],
+    ["expiry",number(r.expires)],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
+    ["anchor",r.tip],["approval",r.approval]];
   const facts = get("review-facts");
   facts.replaceChildren();
   for (const [name, value] of rows) {
-    if (value === null) continue;
+    if (value === null || value === undefined) continue;
     const row = document.createElement("div");
     const dt = document.createElement("dt");
     const dd = document.createElement("dd");
     dt.textContent = translate(name);
     dd.textContent = value;
-    if (["anchor","approval"].includes(name)) dd.classList.add("mono");
+    if (["anchor","approval","newKeys","chainCommitment"].includes(name)) dd.classList.add("mono");
     row.append(dt, dd);
     facts.append(row);
   }
@@ -227,16 +317,189 @@ async function prepare(operation, input) {
   const result = await rpc("prepare", {operation, actor:needAccount(), input});
   openReview(result.request, result.review);
 }
-register("account-form", async input => {
-  selected = input.get("account");
+async function switchAccount(name) {
+  selected = name;
   localStorage.setItem("sovereign-account", selected);
   get("receive-account").value = selected;
+  get("address-account").value = selected;
   await refresh();
+}
+function smallButton(label, handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "quiet";
+  button.textContent = translate(label);
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try { await handler(); }
+    catch (error) { notice(error.message || translate("failure"), true); }
+    finally { button.disabled = false; }
+  });
+  return button;
+}
+async function loadActivity(older = false) {
+  const list = get("activity-list");
+  if (!older) {
+    activityCursor = null;
+    list.replaceChildren();
+  }
+  get("older-activity").hidden = true;
+  if (!selected || !latest?.account?.active) return;
+  const result = await rpc("activity", {account:selected,before:activityCursor});
+  activityCursor = result.next;
+  set("activity-scope", translate("retainedFrom") + " " + number(result.retained_from));
+  if (!result.entries.length && !older) {
+    const empty = document.createElement("li");
+    empty.className = "activity-empty";
+    empty.textContent = translate("noActivity");
+    list.append(empty);
+  }
+  for (const item of result.entries) {
+    const row = document.createElement("li");
+    const text = document.createElement("div");
+    const title = document.createElement("strong");
+    const detail = document.createElement("p");
+    const isIncoming = item.to === selected && item.from !== selected;
+    title.textContent = item.amount === null ? translate(item.operation) :
+      translate(isIncoming ? "received" : "sent") + " " + units(item.amount);
+    detail.textContent = [isIncoming ? item.from : item.to, translate("height") + " " + number(item.height)].filter(Boolean).join(" · ");
+    text.append(title, detail);
+    row.append(text, smallButton("verifyId", () => {
+      get("transaction-id").value = item.id;
+      get("verify-form").requestSubmit();
+    }));
+    list.append(row);
+  }
+  get("older-activity").hidden = !activityCursor;
+}
+function renderOutbox() {
+  const list = get("outbox-list");
+  list.replaceChildren();
+  for (const id of latest?.pending || []) {
+    const row = document.createElement("li");
+    const identifier = document.createElement("code");
+    const buttons = document.createElement("div");
+    buttons.className = "actions";
+    identifier.textContent = id;
+    buttons.append(smallButton("retry", async () => {
+      const result = await rpc("retry", {id});
+      await refresh();
+      notice(translate(deliveryMessage(result.delivery)));
+    }), smallButton("forget", async () => {
+      if (window.confirm(translate("confirmForget"))) {
+        await rpc("forget", {id});
+        await refresh();
+      }
+    }));
+    row.append(identifier, buttons);
+    list.append(row);
+  }
+  get("outbox").hidden = !latest?.pending?.length;
+}
+function deliveryMessage(state) {
+  return state === "verified" ? "verified" : state === "unknown" ? "unknownDelivery" : "queued";
+}
+function drawQr(matrix) {
+  const canvas = get("address-qr");
+  const pixels = 4;
+  canvas.width = canvas.height = (matrix.length + 8) * pixels;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#110c20";
+  matrix.forEach((row, y) => [...row].forEach((cell, x) => {
+    if (cell === "1") context.fillRect((x + 4) * pixels, (y + 4) * pixels, pixels, pixels);
+  }));
+}
+async function syncNetwork(showResult = true) {
+  if (syncing || !latest?.managed || !latest?.network?.configured || dialog.open) return;
+  syncing = true;
+  get("sync-network").disabled = true;
+  if (showResult) notice(translate("syncing"));
+  try {
+    const outcome = await rpc("sync", {});
+    await refresh();
+    if (location.hash === "#activity") await loadActivity();
+    if (showResult) notice(translate(outcome.more ? "syncMore" : "synced"));
+  } catch (error) {
+    await refresh();
+    throw error;
+  } finally {
+    syncing = false;
+    get("sync-network").disabled = false;
+  }
+}
+register("account-form", async input => {
+  await switchAccount(input.get("account"));
 });
-register("send-form", input => prepare("transfer", {to:input.get("to"),amount:input.get("amount")}));
+get("tracked-accounts").addEventListener("change", () => {
+  if (get("tracked-accounts").value) switchAccount(get("tracked-accounts").value).catch(error => notice(error.message, true));
+});
+action("watch-account", async () => {
+  const result = await rpc("track", {account:get("account-id").value.trim()});
+  await switchAccount(result.name);
+  notice(translate("watchSaved"));
+});
+register("network-form", async input => {
+  const profile = await readFile(get("network-file").files[0], 2 * 1024 * 1024 - 2048);
+  // Keep native 63-bit values as the exact JSON supplied by the network profile.
+  const pin = JSON.stringify(input.get("pin").trim());
+  const origin = JSON.stringify(input.get("origin").trim());
+  await rpc("connect", '{"profile":' + profile + ',"pin":' + pin + ',"origin":' + origin + '}');
+  await refresh();
+  notice(translate("profileSaved"));
+  await syncNetwork();
+});
+register("gateway-form", async input => {
+  await rpc("gateway", {origin:input.get("origin").trim()});
+  await refresh();
+  notice(translate("gatewaySaved"));
+});
+action("sync-network", () => syncNetwork());
+register("send-form", input => prepare("transfer", {to:input.get("to"),display_amount:enteredAmount(input.get("amount"))}));
+get("qr-import").hidden = typeof window.jsQR !== "function" || typeof window.createImageBitmap !== "function";
+get("qr-file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  try {
+    if (!file || file.size > 8 * 1024 * 1024) throw new Error(translate("badQr"));
+    const bitmap = await createImageBitmap(file);
+    let result;
+    try {
+      const canvas = document.createElement("canvas");
+      const ratio = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+      canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+      const context = canvas.getContext("2d", {willReadFrequently:true});
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      result = window.jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+    } finally {
+      bitmap.close();
+    }
+    if (!result?.data || result.data.length > 280 || !result.data.startsWith("sovereign:v1:")) throw new Error(translate("badQr"));
+    get("recipient").value = result.data;
+  } catch (error) {
+    notice(error.message || translate("badQr"), true);
+  } finally {
+    event.target.value = "";
+  }
+});
 register("sponsor-form", async input => prepare("sponsor_account", {
-  card:await readFile(get("new-card").files[0]),amount:input.get("amount")
+  card:await readFile(get("new-card").files[0]),display_amount:enteredAmount(input.get("amount"))
 }));
+register("address-form", async input => {
+  const result = await rpc("address", {account:input.get("account")});
+  displayedAddress = result.address;
+  drawQr(result.qr);
+  set("address-text", displayedAddress);
+  get("address-result").hidden = false;
+});
+action("copy-address", async () => { await navigator.clipboard.writeText(displayedAddress); notice(translate("copiedAddress")); });
+action("save-qr", () => {
+  const link = document.createElement("a");
+  link.download = "sovereign-receive.png";
+  link.href = get("address-qr").toDataURL("image/png");
+  link.click();
+});
 register("receive-form", async input => {
   const result = await rpc("receive", {account:input.get("account"),vault:input.get("vault")});
   card = result.card;
@@ -246,6 +509,7 @@ register("receive-form", async input => {
 });
 action("copy-id", async () => { await navigator.clipboard.writeText(card.account); notice(translate("copied")); });
 action("export-card", () => download("sovereign-receive.json", card));
+action("older-activity", () => loadActivity(true));
 register("verify-form", async input => {
   const result = await rpc("verify", {id:input.get("id")});
   const output = [result.certificate
@@ -261,6 +525,15 @@ register("create-form", async input => {
   await refresh();
   notice(translate("vaultCreated"));
 });
+register("new-account-form", async input => {
+  if (input.get("password") !== input.get("repeat")) throw new Error(translate("equalPass"));
+  const opened = await rpc("open-account", {name:input.get("name"),password:encoded(input.get("password"))});
+  newCard = opened.card;
+  await switchAccount(opened.name);
+  get("new-card-save").hidden = false;
+  notice(translate("savedAccount"));
+});
+action("new-card-save", () => download("sovereign-receive.json", newCard));
 register("restore-form", async input => {
   await rpc("restore", {name:input.get("name"),backup:await readFile(get("backup-file").files[0]),
                        password:encoded(input.get("password"))});
@@ -303,12 +576,13 @@ action("assemble", async () => {
 });
 action("export-envelope", () => download("sovereign-signed-transaction.json", signed.envelope));
 action("submit-envelope", async () => {
-  await rpc("submit", {envelope:signed.envelope});
+  const result = await rpc("submit", {envelope:signed.envelope});
   get("transaction-id").value = signed.id;
   dialog.close();
   location.hash = "activity";
+  await refresh();
   await new Promise(resolve => setTimeout(resolve, 0));
-  notice(translate("queued"), false, "notice");
+  notice(translate(deliveryMessage(result.delivery)), false, "notice");
 });
 action("close-review", () => dialog.close());
 dialog.addEventListener("close", () => {
@@ -325,4 +599,11 @@ get("language").addEventListener("click", () => {
 window.addEventListener("hashchange", route);
 applyLocale();
 route();
-refresh().catch(error => {notice(error.message || translate("historyFailed"), true);});
+refresh().then(() => {
+  if (location.hash === "#activity") return loadActivity();
+}).catch(error => {notice(error.message || translate("historyFailed"), true);});
+window.setInterval(() => {
+  if (!document.hidden && !dialog.open && ["#settings","#overview"].includes(location.hash)) {
+    syncNetwork(false).catch(() => undefined);
+  }
+}, 45000);

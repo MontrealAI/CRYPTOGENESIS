@@ -22,6 +22,19 @@ STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
 }
 
 
+def live_intents(ledger, proposal, *, standard, governed):
+    transactions = _object(proposal, label="live proposal").get("transactions")
+    if type(transactions) is not list or not transactions:
+        raise LedgerError("live finality requires one or more authenticated intents")
+    ledger.validate_native_batch(transactions)
+    kinds = STANDARD_LIVE_KINDS if standard else LIVE_MIGRATION_KINDS if governed else {"transfer"}
+    for item in transactions:
+        body = _object(_object(item, label="live envelope").get("body"), label="live intent body")
+        if type(body.get("kind")) is not str or body["kind"] not in kinds:
+            raise LedgerError("intent is outside governed live admission")
+    return transactions
+
+
 class UnifiedLedger(RestoredLedger):
     _PROFILE = PROFILE
     _LAUNCH_PROFILES = MappingProxyType({PROFILE: SUITES})

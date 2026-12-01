@@ -10,8 +10,11 @@ import sqlite3
 import stat
 from time import monotonic, sleep
 
-from cryptogenesis.codec import canonical, digest, loads
-from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE, _integer, _object, block_id
+from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
+from cryptogenesis.ledger import (
+    MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
+    _integer, _object, block_id,
+)
 from cryptogenesis.wallet import _read_regular, read_json, write_json
 
 from .chained_peer import SEAL_FORMAT
@@ -19,7 +22,7 @@ from .distributed_peer import FIELDS, ROUND_LIMIT, Peer, check_packet, leader, s
 from .prepared_pq import SUITES
 from .restored_pq import REPLACEMENT
 from .unified_network import GOVERNED_SEAL_FORMAT, SUSTAINED_SEAL_FORMAT, ROUND_WAIT, _Node, verify_certified
-from .unified_rules import LIVE_MIGRATION_KINDS, STANDARD_LIVE_KINDS, Routes, StandardNativeLedger
+from .unified_rules import LIVE_MIGRATION_KINDS, STANDARD_LIVE_KINDS, Routes, StandardNativeLedger, live_intents
 
 
 MAX_TRANSFER_BYTES = 64 * 1024
@@ -58,6 +61,7 @@ class TransferQueue:
         self.chain_id = ledger.chain_id
         self.governed = governed
         self.standard = isinstance(ledger, StandardNativeLedger)
+        self.limit = MAX_TRANSACTIONS if self.standard and ledger.native_batch_limit > 1 else MAX_PENDING
         if self.path.is_symlink():
             raise LedgerError("transfer journal cannot be a symbolic link")
         self.db = sqlite3.connect(self.path)
@@ -99,7 +103,7 @@ class TransferQueue:
                     if seen[0] == identity:
                         return {"accepted": True, "duplicate": True, "id": identity}
                     raise LedgerError("another transfer already occupies this account nonce")
-                if self.db.execute("SELECT count(*) FROM pending").fetchone()[0] >= MAX_PENDING:
+                if self.db.execute("SELECT count(*) FROM pending").fetchone()[0] >= self.limit:
                     raise LedgerError("live transfer queue is full")
                 self.db.execute("INSERT INTO pending VALUES (?, ?, ?, ?)",
                                 (identity, body["actor"], body["nonce"], raw))
@@ -110,11 +114,22 @@ class TransferQueue:
     def pending(self):
         return [loads(raw) for (raw,) in self.db.execute("SELECT envelope FROM pending ORDER BY id")]
 
+    def broadcast(self):
+        if self.limit == MAX_PENDING:
+            return canonical(self.pending())
+        pending, size = [], 2
+        for (raw,) in self.db.execute("SELECT envelope FROM pending ORDER BY id"):
+            size += len(raw) + 1
+            if size > MAX_BYTES // 2:
+                break
+            pending.append(loads(raw))
+        return canonical(pending)
+
     def prune(self, ledger):
         if ledger.chain_id != self.chain_id:
             raise LedgerError("transfer journal belongs to another chain")
-        rows = self.db.execute("SELECT id, actor, nonce, envelope FROM pending LIMIT ?", (MAX_PENDING + 1,)).fetchall()
-        if len(rows) > MAX_PENDING:
+        rows = self.db.execute("SELECT id, actor, nonce, envelope FROM pending LIMIT ?", (self.limit + 1,)).fetchall()
+        if len(rows) > self.limit:
             raise LedgerError("stored transfer journal exceeds its capacity")
         with self.db:
             for identity, actor, nonce, raw in rows:
@@ -194,12 +209,10 @@ class LiveRoutes(Routes):
         return super()._packet_routes(packet)
 
     def _intent(self, proposal):
-        transactions = _object(proposal, label="live proposal").get("transactions")
-        if type(transactions) is not list or len(transactions) != 1:
-            raise LedgerError("live rounds admit exactly one signed intent per block")
-        transaction = transactions[0]
-        _wire_intent(transaction, governed=self.governed, standard=self.standard)
-        return transaction["body"]
+        transactions = live_intents(self.ledger, proposal, standard=self.standard, governed=self.governed)
+        for transaction in transactions:
+            _wire_intent(transaction, governed=self.governed, standard=self.standard)
+        return transactions[0]["body"]
 
     def add(self, proposal):
         commitment = block_id(proposal)
@@ -299,7 +312,28 @@ class LivePeer(Peer):
         self.publish_announcements()
 
     def choose_proposal(self):
-        for intent in self.queue.pending():
+        ledger = self.rules.ledger
+        pending = self.queue.pending()
+        if ledger.native_batch_limit > 1 and pending and pending[0]["body"]["kind"] == "transfer":
+            transfers, size = [], 2
+            for item in pending:
+                if item["body"]["kind"] != "transfer":
+                    continue
+                size += len(canonical(item)) + 1
+                if size > MAX_NATIVE_BATCH_BYTES:
+                    break
+                transfers.append(item)
+                if len(transfers) == ledger.native_batch_limit:
+                    break
+            collecting = monotonic() - self.started < ledger.native_batch_collection_seconds
+            if len(transfers) < ledger.native_batch_limit and collecting:
+                return None
+            proposal = ledger.prepare_block(transfers)
+            commitment = self.rules.add(proposal)
+            self.proposals[commitment] = proposal
+            if self.rules.can_sign_proposal(self.keys, commitment):
+                return commitment
+        for intent in pending:
             proposal = self.rules.ledger.prepare_block([intent])
             commitment = self.rules.add(proposal)
             self.proposals[commitment] = proposal
@@ -338,7 +372,7 @@ class LiveNode(_Node):
         return self.identity in self.ledger.state["validators"]
 
     def publish_queue(self):
-        self.server.sealed["/transfer-intake"] = canonical(self.queue.pending())
+        self.server.sealed["/transfer-intake"] = self.queue.broadcast()
 
     def _admit_local(self):
         pending = self.node / SUBMISSION_REQUEST
@@ -447,7 +481,7 @@ class LiveNode(_Node):
         remote_peers = [name for name in sorted(self.ledger.state["validators"])
                         if name != self.identity and name in self.endpoints]
         for entries in self._fetch_peers(remote_peers, "/transfer-intake"):
-            if type(entries) is list and len(entries) <= MAX_PENDING:
+            if type(entries) is list and len(entries) <= self.queue.limit:
                 for item in entries:
                     try:
                         self.queue.admit(self.ledger, item)

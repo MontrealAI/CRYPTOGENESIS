@@ -14,7 +14,7 @@ DOMAIN = b"CRYPTOGENESIS/genesis-consent/v1\x00"
 def prepare(spec, registrations):
     required = {"network", "native_asset", "accounts", "profile"}
     optional = {"validator_replacement", "native_fees", "governors", "native_rounds", "sustained_rounds",
-                "validator_economics", "financial_authority"}
+                "validator_economics", "financial_authority", "native_batch"}
     if type(spec) is not dict or not required <= set(spec) <= required | optional:
         raise ValueError("provide network, native_asset, explicit accounts and profile")
     replacement = spec.get("validator_replacement", False)
@@ -39,7 +39,7 @@ def prepare(spec, registrations):
                            governors=spec.get("governors"), native_rounds=spec.get("native_rounds", False),
                            sustained_rounds=spec.get("sustained_rounds", False),
                            validator_economics=spec.get("validator_economics"),
-                           financial_authority=spec.get("financial_authority"))
+                           financial_authority=spec.get("financial_authority"), native_batch=spec.get("native_batch"))
     ledger = Ledger(genesis)
     return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
             "ports": ports}

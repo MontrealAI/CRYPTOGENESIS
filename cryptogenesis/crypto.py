@@ -215,12 +215,6 @@ def _valid_ed25519_point(raw: bytes) -> bool:
     return bytes(summed) == _ED25519_IDENTITY
 
 
-def _write_private(path: Path, content: bytes) -> None:
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(descriptor, "wb") as stream:
-        stream.write(content)
-
-
 def _message(message: bytes) -> None:
     # pkeyutl does not support an empty input file. Protocol transcripts always
     # contain a domain tag; reject empty input explicitly rather than silently
@@ -235,9 +229,8 @@ class OpenSSLCrypto:
     Verification failures, malformed material, and unavailable verification
     operations return False.  Key generation and signing failures raise
     CryptoError. Messages must be nonempty, domain-separated transcripts.
-    Private-key PEM bytes are unencrypted in caller memory and
-    briefly in a mode-0600 file inside a private temporary directory; memory
-    zeroization and hardware-backed custody are not provided.
+    Unlocked private-key PEM bytes pass through process memory and standard
+    input. Only public transcripts are written to temporary files.
     """
 
     def __init__(self, binary: str | None = None):
@@ -264,10 +257,11 @@ class OpenSSLCrypto:
             raise CryptoError("Required signature algorithms are unavailable in OpenSSL")
         _sodium()
 
-    def _run(self, arguments: list[str], *, reject_failure: bool = True) -> subprocess.CompletedProcess:
+    def _run(self, arguments: list[str], *, reject_failure: bool = True,
+             input_bytes: bytes | None = None) -> subprocess.CompletedProcess:
         try:
             result = subprocess.run(
-                [self.binary, *arguments], stdin=subprocess.DEVNULL,
+                [self.binary, *arguments], stdin=subprocess.DEVNULL if input_bytes is None else None, input=input_bytes,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
                 timeout=OPERATION_TIMEOUT_SECONDS, env=self._environment,
             )
@@ -337,27 +331,18 @@ class OpenSSLCrypto:
 
     def generate(self, algorithm: str) -> KeyPair:
         selected = _algorithm(algorithm)
-        try:
-            with tempfile.TemporaryDirectory(prefix="cryptogenesis-keygen-") as directory:
-                private = Path(directory) / "private.pem"
-                _write_private(private, b"")
-                self._run([
-                    "genpkey", "-algorithm", selected.openssl_name, "-out", str(private),
-                    *self._keygen_options(selected), *self._provider_options(),
-                ])
-                if private.stat().st_size > MAX_PRIVATE_KEY_BYTES:
-                    raise CryptoError("Unexpected private-key size")
-                pem = private.read_bytes()
-                result = self._run([
-                    "pkey", "-in", str(private), "-passin", "pass:", "-pubout",
-                    "-outform", "DER", *self._provider_options(),
-                ])
-                public = base64.b64encode(result.stdout).decode("ascii")
-                if not self.validate_public_key(algorithm, public):
-                    raise CryptoError("Generated public key failed validation")
-                return KeyPair(algorithm, pem, public)
-        except OSError as exc:
-            raise CryptoError("Cannot create temporary cryptographic material") from exc
+        pem = self._run(["genpkey", "-algorithm", selected.openssl_name,
+                         *self._keygen_options(selected), *self._provider_options()]).stdout
+        if not 1 <= len(pem) <= MAX_PRIVATE_KEY_BYTES:
+            raise CryptoError("Unexpected private-key size")
+        public = base64.b64encode(self._private_public_bytes(pem)).decode("ascii")
+        if not self.validate_public_key(algorithm, public):
+            raise CryptoError("Generated public key failed validation")
+        return KeyPair(algorithm, pem, public)
+
+    def _private_public_bytes(self, pem):
+        return self._run(["pkey", "-in", "/dev/stdin", "-passin", "pass:", "-pubout",
+                          "-outform", "DER", *self._provider_options()], input_bytes=pem).stdout
 
     def sign(self, key: KeyPair, message: bytes) -> str:
         _message(message)
@@ -369,27 +354,19 @@ class OpenSSLCrypto:
             raise CryptoError("Invalid signing public key")
         if type(key.private_pem) is not bytes or not (1 <= len(key.private_pem) <= MAX_PRIVATE_KEY_BYTES):
             raise CryptoError("Invalid private-key material")
+        if not hmac.compare_digest(self._private_public_bytes(key.private_pem), public):
+            raise CryptoError("Private key does not match its public key")
         try:
             with tempfile.TemporaryDirectory(prefix="cryptogenesis-sign-") as directory:
-                private = Path(directory) / "private.pem"
                 payload = Path(directory) / "message.bin"
-                signature = Path(directory) / "signature.bin"
-                _write_private(private, key.private_pem)
                 payload.write_bytes(message)
-                actual = self._run([
-                    "pkey", "-in", str(private), "-passin", "pass:", "-pubout",
-                    "-outform", "DER", *self._provider_options(),
-                ]).stdout
-                if not hmac.compare_digest(actual, public):
-                    raise CryptoError("Private key does not match its public key")
-                self._run([
-                    "pkeyutl", "-sign", "-rawin", "-inkey", str(private),
-                    "-passin", "pass:", "-in", str(payload), "-out", str(signature),
+                signature = self._run([
+                    "pkeyutl", "-sign", "-rawin", "-inkey", "/dev/stdin", "-passin", "pass:", "-in", str(payload),
                     *self._signature_options(selected), *self._provider_options(),
-                ])
-                if signature.stat().st_size != selected.signature_bytes:
+                ], input_bytes=key.private_pem).stdout
+                if len(signature) != selected.signature_bytes:
                     raise CryptoError("Unexpected signature size")
-                return base64.b64encode(signature.read_bytes()).decode("ascii")
+                return base64.b64encode(signature).decode("ascii")
         except OSError as exc:
             raise CryptoError("Cannot create temporary cryptographic material") from exc
 

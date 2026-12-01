@@ -23,6 +23,8 @@ CAPABILITIES = frozenset({"research-evidence", "contribution-review", "job-docke
 KNOWN_LANES = {"autogenesis": "research-evidence", "proof-of-contribution": "contribution-review",
                "agi-jobs": "job-docket", "living-capability-graph": "capability-receipt",
                "frontier": "opportunity-brief"}
+VERSION_TWO_LANES = {"agi-fleet": "fleet-execution-receipt", "successor": "successor-qualification",
+                     "alpha-genesis-flywheel": "retained-capability-evidence"}
 _HEX = re.compile(r"[0-9a-f]{64}")
 
 
@@ -42,6 +44,10 @@ def validate_registry(ledger, registry, pin, *, protected_keys=()):
     if not compare_digest(registry_pin(registry), pin):
         raise ValueError("extension registry differs from the approved digest")
     _integer(registry["version"], 1, label="extension registry version")
+    accepted_kinds, known_lanes = CAPABILITIES, KNOWN_LANES
+    if registry["version"] >= 2:
+        accepted_kinds = CAPABILITIES | frozenset(VERSION_TWO_LANES.values())
+        known_lanes = {**KNOWN_LANES, **VERSION_TWO_LANES}
     roles = _object(registry["extensions"], label="extension principals")
     if not 1 <= len(roles) <= 64:
         raise ValueError("registry must contain between one and 64 extension principals")
@@ -53,10 +59,10 @@ def validate_registry(ledger, registry, pin, *, protected_keys=()):
         _object(entry, {"capabilities", "policy"}, "extension authorization")
         capabilities = entry["capabilities"]
         if (type(capabilities) is not list or not capabilities or
-                any(type(kind) is not str or kind not in CAPABILITIES for kind in capabilities)
+                any(type(kind) is not str or kind not in accepted_kinds for kind in capabilities)
                 or len(set(capabilities)) != len(capabilities)):
             raise ValueError("extensions grant evidence scopes only")
-        if name in KNOWN_LANES and set(capabilities) != {KNOWN_LANES[name]}:
+        if name in known_lanes and set(capabilities) != {known_lanes[name]}:
             raise ValueError("the integration lane has one fixed evidence capability")
         ledger._policy(entry["policy"], state["retired_families"], admitted=ledger.active_algorithms)
         for public in entry["policy"]["keys"].values():

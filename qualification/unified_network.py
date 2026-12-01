@@ -26,10 +26,7 @@ from .distributed_peer import Peer, _Handler, _Server, check_packet, get_peer_va
 from .native_signer import DeviceKey, load_devices
 from .peer_tls_fixture import OBSERVER, lab_transport
 from .restored_pq import RestoredCrypto
-from .unified_rules import (
-    LIVE_MIGRATION_KINDS, STANDARD_LIVE_KINDS, Routes, StandardNativeLedger, StandardNativeStore,
-    UnifiedLedger, UnifiedStore,
-)
+from .unified_rules import Routes, StandardNativeLedger, StandardNativeStore, UnifiedLedger, UnifiedStore, live_intents
 
 
 WORKER_TIMEOUT = 150
@@ -54,13 +51,7 @@ def verify_certified(ledger, seal, *, witness_keys=()):
     if prepared:
         if type(candidates) is not list or len(candidates) != 1:
             raise LedgerError("governed live finality requires the sole certified candidate")
-        txs = _object(candidates[0], label="governed live candidate").get("transactions")
-        if type(txs) is not list or len(txs) != 1:
-            raise LedgerError("governed live finality requires one authenticated intent")
-        body = _object(_object(txs[0], label="governed live intent").get("body"), label="live intent body")
-        admitted = STANDARD_LIVE_KINDS if standard else LIVE_MIGRATION_KINDS
-        if type(body.get("kind")) is not str or body["kind"] not in admitted:
-            raise LedgerError("intent is outside governed live admission")
+        live_intents(ledger, candidates[0], standard=standard, governed=True)
     routes = Routes(ledger, candidates, prepared_timeouts=prepared)
     observations = seal.get("lock_observations")
     if type(observations) is not list or len(observations) not in (0, 2):

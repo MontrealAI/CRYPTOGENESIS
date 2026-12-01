@@ -18,6 +18,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 [Sustained native implementation, financial launch boundary, wallet and extension interfaces](docs/SOVEREIGN-MAINNET-IMPLEMENTATION.md)
 
+[Release operations](docs/SOVEREIGN-RELEASE-OPERATIONS.md) · [Wallet installation](docs/WALLET-EN.md) · [Guide français](docs/WALLET-FR.md) · [Wallet SDK](docs/SOVEREIGN-WALLET-SDK.md) · [Wallet source licence](docs/WALLET-LICENCE.md)
+
 **TRANSCENDENCE** adds an archive-backed Threat Graph, a Policy Foundry that compares signing policies under shared failures, and a bounded consensus handover qualification. The witnessed explorer presents ownership and signing bounds in English and French. [Results and reproduction](docs/TRANSCENDENCE.md)
 
 **CONTINUUM** rehearses an authenticated post-quantum family exit with a dormant reserve in an isolated valueless genesis. It adds distributed round tests, deployment preflight and a persistent defensive research worker. [Qualification and reproduction](docs/CONTINUUM.md)
