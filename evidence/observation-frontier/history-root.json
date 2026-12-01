@@ -1,0 +1,9 @@
+{
+  "count": 44,
+  "root": "947fcb1988928a408435e53d5238eb09ddbbf2a65a3e278ae2c2d1ae7ec59d0e",
+  "schema": "cryptogenesis.observation-root.v2",
+  "scope": {
+    "kind": "signed-public-historical-prefixes",
+    "manifest_sha256": "6f22d05cdcfdf519db2ccaa6fe85e1cfd7ee7bbec86df9610dcd6581e0dd6af7"
+  }
+}

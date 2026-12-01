@@ -1,0 +1,12 @@
+{
+  "count": 1540,
+  "root": "7d52bdc738bda575ce89012707e1ed6280eed6cc6d9f81d8e5e15ead7754ef82",
+  "schema": "cryptogenesis.observation-root.v2",
+  "scope": {
+    "comparison_sha256": "5469312a8a39c43cc335012a0b491b6d97095fd1ea5acdbc04336f1b74a1b440",
+    "consensus_receipt_sha256": "44bf6a714c31df98d9ba3f7b4ca71551770b80d80d00b9bab22b10c079f85751",
+    "inventory_sha256": "1bfceb417a25e063a0005054f61687013c60fa95370e85f9c844c88ed5176ed2",
+    "kind": "detached-records-of-selected-lattice-statements",
+    "retained_vault_sha256": "d30c4e6c4483f7bb02b542c5f08475925b013850f174121af273b1f239accf16"
+  }
+}
