@@ -1,0 +1,61 @@
+name: SOVEREIGN COMPUTE detached qualification
+on:
+  push:
+    branches: ['research/sovereign-compute']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  produce:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install -r sovereign_compute/benchmark-requirements.txt
+          python -m sovereign_compute.demonstrate execute campaign
+          python -m sovereign_compute.benchmark campaign/engine-comparison.json
+          git rev-parse HEAD > campaign/source.txt
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-compute-signed-inputs
+          path: campaign/
+          if-no-files-found: error
+  replay:
+    needs: produce
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: sovereign-compute-signed-inputs
+          path: campaign
+      - run: |
+          set -eu
+          test "$(cat campaign/source.txt)" = "$GITHUB_SHA"
+          python -m pip install -r sovereign_compute/requirements.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from sovereign_compute.demonstrate import replay
+          root = Path("campaign")
+          pins = json.loads((root / "report.json").read_text())
+          result = replay(root, pins["native_chain_id"], pins["native_tip"], pins["app_root"])
+          print(json.dumps(result, sort_keys=True))
+          PY
