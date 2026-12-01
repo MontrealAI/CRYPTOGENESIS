@@ -1,0 +1,7 @@
+# Contribution 0001 · Valueless settlement rehearsal
+
+The coordinator replayed the commission, reproduced the proposed anchor from its signed public sources, checked the detached result and rejected all six adverse conditions. The coordinator signed a local rehearsal report with a dedicated disposable key. The public key and report are provided for cryptographic replay. Separate administration and acceptance are pending in [issue #5](https://github.com/MontrealAI/CRYPTOGENESIS/issues/5).
+
+The pinned AGI Job Manager executed the commission and rehearsal-review digests on an unforked in-memory EVM. The financial contract refused a literal zero payout, so the exercise used 100 nominal mock units. It refused early finalization, settled after fixture votes and the review window, conserved mock balances and cleared the reserves. The receipt records zero units of real value and zero broadcasts. The actual work order is off-chain and unfunded.
+
+Replay in the repository with the toolchain described in the commission guide. The settlement script takes the compiled Manager checkout at the receipt's revision and a local fixture context. That context names the mode local-signature-fixture, the independently pinned commission hash, and the output of the review signature verification. Copy the commission and signed local review bytes into the same directory as the context using the names commission.json and signed-rehearsal-review.json.
