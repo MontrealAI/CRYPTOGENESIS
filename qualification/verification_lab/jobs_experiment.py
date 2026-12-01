@@ -134,3 +134,22 @@ def exercise(jobs_source, output, anchor, queries, packet, expected):
     verified = jobs.replay(output, **pins)
     return {"docket": verified, "external_pins": pins, "controls": controls, "detached_wall_ns": time_ns,
             "receiver": _route(jobs_source, output, pins), "production_authority": False}
+
+
+def main():
+    """Inspect a local docket through the pinned, separately staged Jobs receiver."""
+    from argparse import ArgumentParser
+
+    parser = ArgumentParser(description=main.__doc__)
+    parser.add_argument("--jobs-source", required=True, type=Path)
+    parser.add_argument("--bundle", required=True, type=Path)
+    parser.add_argument("--anchor-sha", required=True)
+    parser.add_argument("--policy-sha", required=True)
+    parser.add_argument("--job-sha", required=True)
+    args = parser.parse_args()
+    pins = {"anchor_sha": args.anchor_sha, "policy_sha": args.policy_sha, "job_sha": args.job_sha}
+    print(json.dumps(_route(args.jobs_source, args.bundle, pins), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
