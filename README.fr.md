@@ -1,6 +1,6 @@
 # 🌌♾️ CRYPTOGENESIS Ω
 
-[Ouvrir les instructions de vérification hors ligne](docs/AUTOGENESIS.md#reproduction-hors-ligne) · [Qualification EVOLUTION](docs/EVOLUTION.md) · [Essais AUTOGENESIS Ω](docs/AUTOGENESIS-OMEGA.md#français) · [Essais RSI](docs/AUTOGENESIS-RSI.md#français) · [Observations vérifiables](docs/AUTOGENESIS-OBSERVATIONS.md#français)
+[Ouvrir les instructions de vérification hors ligne](docs/AUTOGENESIS.md#reproduction-hors-ligne) · [Qualification EVOLUTION](docs/EVOLUTION.md) · [Essais AUTOGENESIS Ω](docs/AUTOGENESIS-OMEGA.md#français) · [Essais RSI](docs/AUTOGENESIS-RSI.md#français) · [Observations vérifiables](docs/AUTOGENESIS-OBSERVATIONS.md#français) · [Instruments de vérification et Jobs locaux](docs/AUTOGENESIS-VERIFICATION.md#français)
 
 **Édition de recherche.** Ouvrez `START-AUTOGENESIS.html` dans la distribution décompressée et choisissez Français. Explorez la chaîne native signée hors ligne, préparez un transfert non signé, lancez un portefeuille local jetable ou reproduisez la migration archivée. Aucun compte n’est requis. [Guide de participation](docs/EVOLUTION-PARTICIPATE.md#français)
 
