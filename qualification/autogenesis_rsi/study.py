@@ -40,13 +40,16 @@ print(json.dumps({"programs": json.loads(result.getvalue()),
 '''
 
 
-def construct(specifications, arm, nominations):
+def construct(specifications, arm, nominations, *, policy=None):
     hypotheses = nominations["direct" if arm == "direct-model" else "structured"]["recipes"]
     if hypotheses.keys() != {task["family"] for task in specifications}:
         raise ValueError("the nomination family list does not match the study scope")
     for cases in hypotheses.values():
         checked_recipes(cases)
     public = [{**task, "recipes": hypotheses[task["family"]]} for task in specifications]
+    if policy is not None:
+        for task in public:
+            task["policy"] = policy
     raw = serialize(public)
     with TemporaryDirectory(prefix="passive-rsi-") as folder, TemporaryFile() as policy:
         workspace = Path(folder)

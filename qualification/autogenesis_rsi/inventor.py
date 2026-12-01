@@ -128,9 +128,9 @@ def exact_routes(task):
     return routes
 
 
-def adaptive(task):
+def adaptive(task, data=None, allowed=FIELDS):
     """Construct a contingent acquisition policy over development worlds."""
-    data = task["development"]
+    data = task["development"] if data is None else data
     initial = frozenset(task["available"])
 
     @cache
@@ -140,7 +140,7 @@ def adaptive(task):
         if label is not None or not rows:
             return len(rows), 0, {"label": label}
         winner = (0, 0, {"label": None})
-        for field in FIELDS:
+        for field in allowed:
             if field in available:
                 continue
             split = tuple(tuple(i for i in rows if data[i]["facts"][field] == bit) for bit in (0, 1))
@@ -161,24 +161,75 @@ def adaptive(task):
     return {"tree": solve(tuple(range(len(data))), CAP, initial)[2], "attempts": []}
 
 
+def fixed(task, data, allowed=FIELDS):
+    paths = exact_routes(task)
+    best = (0, 0)
+    result = {"tree": {"label": None}, "attempts": []}
+    for fields, (units, steps) in sorted(paths.items(), key=lambda item: (item[1], tuple(sorted(item[0])))):
+        if not fields <= set(allowed):
+            continue
+        names = sorted(fields)
+        table = fit(data, names)
+        resolved = sum(table["".join(str(row["facts"][name]) for name in names)] is not None for row in data)
+        if (resolved, -units) > best:
+            best = (resolved, -units)
+            result = {"fields": names, "table": table, "steps": list(steps), "attempts": []}
+    return result
+
+
+def completions(rows, assumption):
+    """Propagate only conclusions shared by every compatible evidence world."""
+    universe = tuple(product((0, 1), repeat=len(FIELDS)))
+    training = [(tuple(row["facts"][name] for name in FIELDS), row["label"]) for row in rows]
+    if assumption == "conjunction":
+        rules = [tuple(i for i, needed in enumerate(mask) if needed) for mask in universe]
+        rules = [rule for rule in rules if all(all(world[i] for i in rule) == label for world, label in training)]
+        possible = [{all(world[i] for i in rule) for rule in rules} for world in universe]
+    else:
+        def below(smaller, larger):
+            return all(x <= y for x, y in zip(smaller, larger, strict=True))
+
+        positive = [world for world, label in training if label]
+        negative = [world for world, label in training if not label]
+        if any(below(yes, no) for yes, no in product(positive, negative)):
+            return [{"facts": dict(zip(FIELDS, world)), "label": None} for world in universe]
+        possible = []
+        for world in universe:
+            if any(below(known, world) for known in positive):
+                possible.append({True})
+            elif any(below(world, known) for known in negative):
+                possible.append({False})
+            else:
+                possible.append({False, True})
+    return [{"facts": dict(zip(FIELDS, world)), "label": labels.pop() if len(labels) == 1 else None}
+            for world, labels in zip(universe, possible, strict=True)]
+
+
+def compile_policy(task):
+    policy = task["policy"]
+    choices = {"assumption": ("conjunction", "monotone"), "search": ("nominated", "exhaustive"),
+               "acquisition": ("fixed", "contingent")}
+    if (type(policy) is not dict or set(policy) != set(choices)
+            or any(policy[name] not in values for name, values in choices.items())):
+        raise ValueError("unsupported passive inventor policy")
+    recipes = checked_recipes(task["recipes"])
+    nominated = set().union(*recipes)
+    allowed = tuple(name for name in FIELDS if policy["search"] == "exhaustive" or name in nominated)
+    data = completions(task["development"], policy["assumption"])
+    if policy["acquisition"] == "contingent":
+        return adaptive(task, data, allowed)
+    return fixed(task, data, allowed)
+
+
 def compile_method(task, method):
     rows = task["development"]
     recipes = checked_recipes(task["recipes"])
     if method == "adaptive":
         return adaptive(task)
     if method == "exact":
-        paths = exact_routes(task)
-        best = (0, 0)
-        result = {"tree": {"label": None}, "attempts": []}
-        for fields, (units, steps) in sorted(paths.items(), key=lambda item: (item[1], tuple(sorted(item[0])))):
-            names = sorted(fields)
-            table = fit(rows, names)
-            resolved = sum(table["".join(str(row["facts"][name]) for name in names)] is not None
-                           for row in rows)
-            if (resolved, -units) > best:
-                best = (resolved, -units)
-                result = {"fields": names, "table": table, "steps": list(steps), "attempts": []}
-        return result
+        return fixed(task, rows)
+    if method == "policy":
+        return compile_policy(task)
 
     attempts = []
     remaining = CAP
@@ -214,7 +265,7 @@ def compile_method(task, method):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("method", choices=METHODS)
+    parser.add_argument("method", choices=(*METHODS, "policy"))
     parser.add_argument("dossier", type=Path)
     args = parser.parse_args()
     with args.dossier.open("rb") as file:
