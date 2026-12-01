@@ -1,0 +1,30 @@
+{
+  "schema": "sovereign-network-001/snapshot/1",
+  "source_revision": "67d05f33406399a1096b592b95e51928c5aec21f",
+  "network": "SOVEREIGN Ω · Network 001",
+  "profile": "pq-only-valueless-v1",
+  "captured_at_utc": "2026-12-01T12:51:26+00:00",
+  "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+  "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8",
+  "height": 2,
+  "validator_count": 4,
+  "quorum": 3,
+  "algorithms": [
+    "ml-dsa-65",
+    "slh-dsa-sha2-128f"
+  ],
+  "provenance": "Signed archive replayed against the workstation chain ID and tip; a separate trust channel is required for those pins.",
+  "archive_sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d",
+  "valueless": true,
+  "single_host": true,
+  "blocks": [
+    {
+      "height": 1,
+      "id": "726ace4944c9c8f1f9b3f4e63a3361dd0ed1c895f87663b199e296776a821b8663921e6c032aa720b19cbd57303fbc4d:afff1581a03949ab40aeeb5c1f5604273500d42024fe85dca47441256063558dd7d5227f5f9976320607f9d627aafb79"
+    },
+    {
+      "height": 2,
+      "id": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+    }
+  ]
+}
