@@ -106,15 +106,21 @@ class LiveNetwork(Network):
             started.append(flag)
         self._wait(lambda: all(flag.value for flag in started), "independent live peer startup")
 
-    def collect(self, height, expected):
+    def collect(self, height, expected, *, allow_ahead=False):
         states = {name: self.status(name, height) for name in expected}
         if not any(item["sources"].get(str(height)) == "local-quorum" for item in states.values()):
             raise LedgerError("the live cohort did not assemble an observed local quorum")
         selected = next(iter(states))
         seal = self._wait(lambda: self.fetch(selected, f"/certified/{height}"), "live public round certificate")
         advanced = verify_certified(self.ledger, seal)
-        if any(state["height"] != height or state["tip"] != advanced.tip for state in states.values()):
-            raise LedgerError("independent live peers did not certify the same tip")
+        for name, state in states.items():
+            if allow_ahead and state["height"] > height:
+                peer_seal = self._wait(lambda: self.fetch(name, f"/certified/{height}"), "retained peer certificate")
+                tip = block_id(peer_seal["native_block"]["body"])
+            else:
+                tip = state["tip"] if state["height"] == height else None
+            if tip != advanced.tip:
+                raise LedgerError("independent live peers did not certify the same tip")
         self.ledger = advanced
         self.seals.append(seal)
         return seal

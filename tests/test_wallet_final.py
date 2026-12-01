@@ -15,7 +15,8 @@ from cryptogenesis.codec import canonical, loads
 from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet_app import CheckpointWalletHistory, WalletApplication
 from cryptogenesis.wallet_network import PROFILE, inspect_profile, profile_pin
-from cryptogenesis.wallet_sdk import Gateway, Vault, address, parse_display_amount, recipient, sign_with_device
+from cryptogenesis.wallet_sdk import (TRANSFER_HANDOFF, Gateway, Vault, address, parse_display_amount,
+                                      prepare_transfer_handoff, recipient, sign_with_device)
 from qualification.checkpoint_sync import Follower, page_name, publish
 from qualification.unified_network import verify_certified
 from qualification.unified_rules import StandardNativeLedger, live_intents
@@ -80,6 +81,18 @@ class FinalWalletControls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     Gateway(source)
 
+    def test_transfer_handoff_rebuilds_a_bounded_unsigned_request(self):
+        chain = self.fixture.chain()
+        fee = chain.genesis["native_fees"]["transfer"]
+        proposal = {"schema": TRANSFER_HANDOFF, "chain_id": chain.chain_id, "actor": "alice",
+                    "recipient": address(chain.chain_id, "bob"), "amount": "42", "fee": str(fee)}
+        planned = prepare_transfer_handoff(chain, proposal, "alice")
+        self.assertEqual(planned["review"]["transaction"]["payload"], {"to": "bob", "amount": 42, "fee": fee})
+        for change in ({"actor": "bob"}, {"chain_id": chain.chain_id[::-1]}, {"fee": str(fee + 1)},
+                       {"amount": 42}, {"signature": "untrusted"}, {"schema": "other"}):
+            with self.assertRaises(ValueError):
+                prepare_transfer_handoff(chain, {**proposal, **change}, "alice")
+
     def test_independent_profile_and_renewal_preserve_certified_wallet_activity(self):
         chain = self.fixture.chain()
         seal = self.fixture.seal(chain, self.fixture.transfer(chain))
@@ -108,6 +121,41 @@ class FinalWalletControls(unittest.TestCase):
             recent = view.activity("alice", None)
             self.assertEqual(recent["retained_from"], 2)
             self.assertEqual([(entry["amount"], entry["to"]) for entry in recent["entries"]], [("3", "bob")])
+            self.assertEqual(view.ledger().tip, second.tip)
+
+    def test_checkpoint_archive_accepts_only_exact_ancestry_and_commits_complete_pages(self):
+        chain = self.fixture.chain()
+        seal1 = self.fixture.seal(chain, self.fixture.transfer(chain, 2))
+        first = verify_certified(chain, seal1)
+        seal2 = self.fixture.seal(first, self.fixture.transfer(first, 3))
+        second = verify_certified(first, seal2)
+        bodies = {1: seal1["native_block"]["body"], 2: seal2["native_block"]["body"]}
+        identity = transaction_id(bodies[1]["transactions"][0])
+        policy, keys = self.fixture.witnesses(chain)
+        pin, now = history.policy_digest(policy), int(time())
+        with TemporaryDirectory() as root:
+            snapshot, store = Path(root) / "snapshot", Path(root) / "follower"
+            manifest = publish(second, snapshot)
+            with Follower(store, chain.genesis, chain.chain_id, policy, pin) as follower:
+                follower.bootstrap(self.fixture.witness_bundle(second, policy, keys, now), manifest,
+                    lambda key: wallet.read_json(snapshot / "pages" / page_name(key)), at_unix=now)
+                with self.assertRaisesRegex(ValueError, "checkpoint-linked commitment"):
+                    follower.backfill(lambda height: bodies[2], limit=2)
+                self.assertEqual(follower.archive_status(), (2, second.tip))
+                self.assertEqual(follower.backfill(bodies.__getitem__, limit=1), 2)
+            view = CheckpointWalletHistory(chain.genesis, chain.chain_id, store, policy, pin)
+            self.assertIsNone(view.receipt(identity))
+            self.assertEqual(view.activity("alice", None)["retained_from"], 2)
+            with Follower(store, chain.genesis, chain.chain_id, policy, pin) as follower:
+                self.assertEqual(follower.backfill(bodies.__getitem__, limit=1), 1)
+                self.assertEqual(follower.archive_status(), (0, chain.chain_id))
+                self.assertEqual(view.receipt(identity)["block_id"], first.tip)
+                result = view.activity("alice", None)
+                self.assertEqual(result["retained_from"], 1)
+                self.assertEqual([entry["amount"] for entry in result["entries"]], ["3", "2"])
+                follower.db.execute("UPDATE archive SET content=? WHERE height=1", (canonical(bodies[2]),))
+                with self.assertRaisesRegex(ValueError, "checkpoint-linked commitment"):
+                    view.receipt(identity)
             self.assertEqual(view.ledger().tip, second.tip)
 
     def test_batch_is_signed_genesis_opt_in_with_one_sender_per_slot(self):

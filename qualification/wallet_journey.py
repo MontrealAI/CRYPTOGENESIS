@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 from subprocess import Popen, PIPE, run
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Lock, Thread
 from time import monotonic, sleep, time
@@ -15,6 +16,7 @@ from types import SimpleNamespace
 from cryptogenesis import archive, backup, history, history_renewal, ledger, submission, wallet
 from cryptogenesis.codec import canonical
 from cryptogenesis.wallet_network import PROFILE, profile_pin
+from cryptogenesis.wallet_sdk import TRANSFER_HANDOFF
 from qualification.checkpoint_sync import publish
 from qualification.live_admission import submit
 from qualification.live_admission_campaign import LiveNetwork
@@ -68,6 +70,7 @@ class JourneyNetwork:
         self.deliver.set()
         self.error = None
         first = self.payment("sponsor", "recipient", 1)
+        self.first_transaction = submission.transaction_id(first)
         assert submit(self.ingress, first, standard=True)["accepted"]
         self.peers.collect(1, self.roles)
         self.ledger = self.peers.ledger
@@ -245,6 +248,13 @@ def exercise(page, fixture, store, root, output):
     click_request(page, "connect", '#network-form button[type="submit"]')
     expect(page.locator("#status-height")).to_have_text("1", timeout=90_000)
     restore_vault(page, "sponsor", sponsor_backup)
+    select_account(page, "sponsor")
+    go(page, "activity")
+    expect(page.locator("#activity-scope")).to_have_text("History verified from block 2")
+    assert click_request(page, "sync-archive", "#sync-archive") == {"retained_from": 1}
+    expect(page.locator("#activity-scope")).to_have_text("History verified from the first block")
+    verify_receipt(page, fixture.first_transaction, {"included_block": fixture.ledger.tip})
+    go(page, "vault")
 
     page.locator("#new-name").fill("new-owner")
     page.locator("#new-pass").fill(PASSPHRASE)
@@ -273,9 +283,17 @@ def exercise(page, fixture, store, root, output):
     go(page, "send")
     page.locator("#qr-file").set_input_files(qr_image)
     expect(page.locator("#recipient")).to_have_value(verified_address, timeout=30_000)
+    proposal = root / "handoff.json"
+    wallet.write_json(proposal, {"schema": TRANSFER_HANDOFF, "chain_id": fixture.initial.chain_id,
+        "actor": "new-owner", "recipient": verified_address, "amount": "31", "fee": "9"})
+    page.locator('#send-form summary').click()
+    page.locator("#transfer-handoff").set_input_files(proposal)
+    imported = click_request(page, "prepare-handoff", "#review-handoff")
+    page.locator("#close-review").click()
     page.locator("#amount").fill("31")
     reviewed = click_request(page, "prepare", '#send-form button[type="submit"]')
     assert reviewed["review"]["recipient"] == "recipient" and reviewed["review"]["total"] == "40"
+    assert imported == reviewed
     payment = authorise(page, (("authorize", "new-owner"),))
 
     fixture.deliver.clear()
@@ -314,7 +332,8 @@ def exercise(page, fixture, store, root, output):
     assert fixture.ledger.state["accounts"]["recipient"]["balance"] == 32
     return {"funded": funding["id"], "transferred": payment["id"], "rotated": rotated,
             "recovery_prepared": recovery, "recovered": recovered, "replayed_exact_retry": True,
-            "verified_activity": True, "qr_read_verified": True, "height": fixture.ledger.height}
+            "verified_activity": True, "verified_pre_checkpoint_activity": True,
+            "qr_read_verified": True, "transfer_handoff_exact_review": True, "height": fixture.ledger.height}
 
 
 def main(argv=None):
@@ -322,7 +341,7 @@ def main(argv=None):
 
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--wallet-launcher", type=Path, required=True)
-    parser.add_argument("--chromium", type=Path, required=True)
+    parser.add_argument("--chromium", type=Path, help="override the pinned Playwright Chromium executable")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     args.output.mkdir(parents=True, exist_ok=True)
@@ -369,7 +388,8 @@ def main(argv=None):
             finally:
                 process.terminate()
                 process.wait(timeout=12)
-        result["scope"] = "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture"
+        platform = {"linux": "Linux", "darwin": "macOS"}[sys.platform]
+        result["scope"] = f"Installed {platform} application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture"
         result["source_chain"] = fixture.initial.chain_id
         result["checkpoint"] = fixture.ledger.tip
         result["desktop_reopened_existing_private_session"] = True

@@ -20,7 +20,7 @@ RELEASE = "cryptogenesis.wallet.release.v1"
 DOMAIN = b"CRYPTOGENESIS/wallet-release/v1\x00"
 _SHA256 = re.compile(r"[a-f0-9]{64}")
 _GIT = re.compile(r"[a-f0-9]{40}")
-_PACKAGE = re.compile(r"SOVEREIGN-WALLET-[a-f0-9]{12}\.tar\.gz")
+_PACKAGE = re.compile(r"SOVEREIGN-WALLET-([a-f0-9]{12})(?:\.tar\.gz|-macos\.zip)")
 
 
 def policy_pin(policy):
@@ -62,8 +62,8 @@ def verify(policy, pin, signed, package, *, now, retained=None, backend=None):
     target = _object(signed["manifest"], {"schema", "sequence", "commit", "issued_at",
                                          "expires_at", "filename", "size", "sha256"}, "wallet update manifest")
     if (target["schema"] != RELEASE or type(target["commit"]) is not str or not _GIT.fullmatch(target["commit"])
-            or type(target["filename"]) is not str or not _PACKAGE.fullmatch(target["filename"])
-            or target["filename"] != f"SOVEREIGN-WALLET-{target['commit'][:12]}.tar.gz"
+            or type(target["filename"]) is not str or not (package_match := _PACKAGE.fullmatch(target["filename"]))
+            or package_match[1] != target["commit"][:12]
             or Path(package).name != target["filename"] or type(target["sha256"]) is not str
             or not _SHA256.fullmatch(target["sha256"])):
         raise ValueError("wallet manifest does not identify the exact release package")

@@ -27,7 +27,7 @@ from .wallet_local import LocalWalletState
 from .wallet_network import WalletNetwork
 from .wallet_sdk import (
     Gateway, Vault, activity, address, assemble, certify, inspect_receive, parse_amount, parse_display_amount,
-    prepare, receive_card, recipient,
+    prepare, prepare_transfer_handoff, receive_card, recipient,
 )
 
 
@@ -98,8 +98,9 @@ class CheckpointWalletHistory:
 
     def _load(self, *, fresh=True):
         from qualification.checkpoint_sync import Follower
-        follower = self.network.follower() if self.network else Follower(
-            self.storage, self.genesis, self.chain_id, self.policy, self.policy_pin, minimum_height=self.minimum_height)
+        follower = self.network.follower(read_snapshot=True) if self.network else Follower(
+            self.storage, self.genesis, self.chain_id, self.policy, self.policy_pin,
+            minimum_height=self.minimum_height, read_snapshot=True)
         if not follower.base_height or (fresh and int(time()) >= follower.valid_until):
             follower.close()
             raise ValueError("refresh the independently authenticated wallet checkpoint")
@@ -110,12 +111,12 @@ class CheckpointWalletHistory:
             return follower.ledger
 
     def receipt(self, identity):
-        with self._load(fresh=False) as follower, follower.certified_blocks() as blocks:
+        with self._load(fresh=False) as follower, follower.certified_blocks(newest=True, include_archive=True) as blocks:
             return certify(blocks, identity)
 
     def activity(self, account, before):
-        with self._load(fresh=False) as follower, follower.certified_blocks(newest=True) as blocks:
-            return {**activity(blocks, account, before=before), "retained_from": follower.base_height + 1}
+        with self._load(fresh=False) as follower, follower.certified_blocks(newest=True, include_archive=True) as blocks:
+            return {**activity(blocks, account, before=before), "retained_from": follower.archive_status()[0] + 1}
 
 
 class WalletApplication:
@@ -128,8 +129,8 @@ class WalletApplication:
             "receive": self.receive, "prepare": self.prepare, "inspect": self.inspect, "sign": self.sign,
             "assemble": self.assemble, "submit": self.submit, "verify": self.verify,
             "activity": self.activity, "track": self.track, "address": self.address, "open-account": self.open_account,
-            "connect": self.connect, "sync": self.sync, "gateway": self.select_gateway,
-            "retry": self.retry, "forget": self.forget,
+            "connect": self.connect, "sync": self.sync, "sync-archive": self.sync_archive, "gateway": self.select_gateway,
+            "prepare-handoff": self.prepare_handoff, "retry": self.retry, "forget": self.forget,
         }
 
     @property
@@ -152,6 +153,10 @@ class WalletApplication:
     def sync(self, data):
         _object(data, set(), "network refresh")
         return self._network().sync()
+
+    def sync_archive(self, data):
+        _object(data, set(), "older history synchronization")
+        return self._network().sync_archive()
 
     def overview(self, data):
         _object(data, {"account"}, "wallet selection")
@@ -278,6 +283,13 @@ class WalletApplication:
             _object(values, set(), "wallet operation fields")
             payload = {}
         planned = prepare(ledger, operation, actor, payload)
+        return {"request": canonical(planned["request"]).decode("ascii"), "review": _review(planned["review"])}
+
+    def prepare_handoff(self, data):
+        _object(data, {"account", "proposal"}, "local transfer handoff review")
+        if type(data["proposal"]) is not str or len(data["proposal"]) > 2048:
+            raise ValueError("choose a bounded transfer proposal file")
+        planned = prepare_transfer_handoff(self.history.ledger(), loads(data["proposal"]), data["account"])
         return {"request": canonical(planned["request"]).decode("ascii"), "review": _review(planned["review"])}
 
     def inspect(self, data):

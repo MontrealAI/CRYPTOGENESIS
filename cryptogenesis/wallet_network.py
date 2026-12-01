@@ -13,6 +13,7 @@ from .wallet_sdk import Gateway
 
 PROFILE = "cryptogenesis.wallet.network.v1"
 SYNC_PAGE = 12
+ARCHIVE_PAGE = 8
 
 
 def profile_pin(profile):
@@ -85,7 +86,7 @@ class WalletNetwork:
                 "chain_id": self.profile["chain_id"] if self.profile else None,
                 "pin": self.pin}
 
-    def follower(self):
+    def follower(self, *, read_snapshot=False):
         from qualification.checkpoint_sync import Follower
 
         if self.profile is None:
@@ -94,7 +95,14 @@ class WalletNetwork:
         # Distinct witness policies have distinct protected stores.
         name = digest("wallet-follower-store", [profile["chain_id"], profile["witness_pin"]])[:96]
         return Follower(self.root / name, profile["genesis"], profile["chain_id"],
-                        profile["witness_policy"], profile["witness_pin"], minimum_height=profile["minimum_height"])
+                        profile["witness_policy"], profile["witness_pin"], minimum_height=profile["minimum_height"],
+                        read_snapshot=read_snapshot)
+
+    def sync_archive(self):
+        with self.follower() as client:
+            retained = client.backfill(lambda height: self.gateway._request("/v1/sync/body/" + str(height)),
+                                       limit=ARCHIVE_PAGE)
+            return {"retained_from": retained}
 
     def sync(self):
         from qualification.checkpoint_sync import page_name, state_head

@@ -1,11 +1,11 @@
 # SOVEREIGN Ω Wallet
 
-The wallet runs on your own Linux desktop and opens in your local browser. The app keeps your private keys in an encrypted vault on your device. It uses independently pinned witnesses and native consensus proofs to verify the network.
+The desktop wallet opens a local browser session. It keeps your private keys in an encrypted vault on your device and uses independently pinned witnesses and native consensus proofs to verify the network.
 
 ## Install and connect
 
 1. Obtain the exact wallet package and its signed release information from your trusted distributor. Compare the package digest from a separate trusted source. If you already have the wallet's release authority, verify the update as described below.
-2. Install Python 3.12 or later with pip, OpenSSL 3.5 or later, and libsodium through your operating system. Extract the verified package. Run `./install-wallet` from the extracted folder. It installs for your user and uses its bundled wheel without downloading dependencies.
+2. On Linux, install Python 3.12 or later with pip, OpenSSL 3.5 or later, and libsodium through your operating system. Extract the verified package. Run `./install-wallet` from the extracted folder. It installs for your user and uses its bundled wheel without downloading dependencies.
 3. Open **SOVEREIGN Ω Wallet** from your applications menu. Allow the desktop launcher to open a local session in your browser. Keep that session link private.
 4. Choose **Network**. Select the network profile file, enter the fingerprint you obtained separately, and enter the HTTPS gateway address. Save and sync. The status shows the last verified height and whether the profile is for valueless research or a financial network.
 
@@ -23,7 +23,9 @@ Your distributor or operator provides the public network profile. Changing the g
 2. In **Send**, paste an address or account ID, or import a QR image. Confirm the network and the recipient before entering the amount in native units. The wallet applies the network's verified decimal precision.
 3. Review the amount, fee, total debit, expiry and signed network. Select your vault, enter its passphrase, and choose **Approve and sign**. For sponsorship, recovery and rotation, gather the requested ownership and possession fragments. The recipient or replacement-key holder can sign its own fragment on a separate wallet.
 4. Assemble and submit. If the connection drops, **Activity → Signed outbox** retains the exact signed transaction for an explicit retry. Removing a local copy leaves any gateway or on-chain submission in place.
-5. Sync and verify by transaction ID or from **Activity**. Only a **Certified inclusion verified** result confirms settlement. A checkpoint-backed wallet shows the verified suffix after its starting checkpoint. Earlier transactions can be checked against a separately verified full archive using operator mode.
+5. Sync and verify by transaction ID or from **Activity**. Only a **Certified inclusion verified** result confirms settlement. Choose **Verify earlier blocks** to work back from the witness checkpoint. The wallet shows the earliest verified block. If the gateway has pruned older records, choose a trusted archival gateway for the same network in **Network**.
+
+Use **Send → Import a transfer proposal** to open a proposal file from an application such as the MetaMask Snap. The wallet prepares the transaction from verified network data. Compare the recipient and amount with a separate trusted source before signing.
 
 ## Back up, rotate and recover
 
@@ -45,4 +47,8 @@ sovereign-wallet-update --policy release-policy.json --policy-pin "$TRUSTED_PIN"
 
 Install the verified package using the same installer. Vaults and network selections remain in your user data directory. Release signing authorities must be enrolled before production update distribution. The wallet only verifies the downloaded update and the user starts installation explicitly.
 
-The supported desktop build is Linux with the listed runtime dependencies. The responsive English and French screens also work in the tested mobile-size Chromium browser. Native mobile packaging, mobile operating-system custody and device testing have their own qualification work. [SDK and devices](SOVEREIGN-WALLET-SDK.md) · [French guide](WALLET-FR.md)
+Linux is the supported desktop release. The macOS evaluation bundle targets macOS 14 or later. On a research machine with Homebrew, install `python@3.13`, `openssl@3` and `libsodium`. Extract the verified ZIP and place `SOVEREIGN Wallet.app` in your Applications folder. Use the exact hosted qualification evidence to check platform coverage. The unsigned build is for controlled evaluation. Public distribution needs a signed and notarized bundle and a separately pinned release policy.
+
+For a macOS ZIP, run `'<path-to-app>/Contents/MacOS/sovereign-wallet' --verify-update` with the same verifier arguments and a private, macOS-specific rollback floor. Replace the app after verification and close the old instance before opening the replacement. Your vault and profile remain under `~/Library/Application Support/SovereignWallet`.
+
+The mobile-size Chromium tests cover the English and French browser layout. Windows, iOS and Android have separate installer, on-device testing and platform custody work. [SDK and devices](SOVEREIGN-WALLET-SDK.md) · [French guide](WALLET-FR.md)

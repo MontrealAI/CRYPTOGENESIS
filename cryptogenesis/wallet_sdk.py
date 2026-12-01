@@ -18,6 +18,7 @@ from .submission import transaction_id
 VERSION = 1
 RECEIVE = "cryptogenesis.wallet.receive.v1"
 VAULT = "cryptogenesis.wallet.vault-entry.v1"
+TRANSFER_HANDOFF = "cryptogenesis.wallet.transfer-handoff.v1"
 OPERATIONS = {"transfer", "sponsor_account", "rotate", "recover", "set_recovery", "clear_recovery"}
 _ID = re.compile("[0-9a-f]{64}")
 _ADDRESS = re.compile(r"sovereign:v1:([0-9a-f]{96}:[0-9a-f]{96}):([A-Za-z0-9][A-Za-z0-9_.:-]{0,63})")
@@ -157,6 +158,20 @@ def prepare(ledger, operation, actor, payload, *, valid_for=20):
     request = custody.prepare_request(ledger, operation, actor, payload, valid_for=valid_for)
     checked = custody.inspect_request(ledger, request)
     return {"request": request, "review": checked}
+
+
+def prepare_transfer_handoff(ledger, proposal, selected_account):
+    """Rebuild an external suggestion from authenticated local state before human authorization."""
+    _object(proposal, {"schema", "chain_id", "actor", "recipient", "amount", "fee"}, "transfer handoff")
+    if (proposal["schema"] != TRANSFER_HANDOFF or proposal["chain_id"] != ledger.chain_id
+            or proposal["actor"] != _identifier(selected_account, "selected account")):
+        raise ValueError("transfer handoff differs from the selected account or pinned network")
+    to = recipient(proposal["recipient"], ledger.chain_id)
+    amount, fee = parse_amount(proposal["amount"]), parse_amount(proposal["fee"])
+    planned = prepare(ledger, "transfer", selected_account, {"to": to, "amount": amount})
+    if planned["review"]["transaction"]["payload"].get("fee", 0) != fee:
+        raise ValueError("suggested fee differs from the current network fee")
+    return planned
 
 
 def assemble(ledger, request, approved, fragments):

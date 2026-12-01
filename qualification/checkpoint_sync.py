@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from contextlib import contextmanager
+from itertools import chain
 import os
 from pathlib import Path
 import sqlite3
@@ -9,7 +10,7 @@ import time
 
 from cryptogenesis import history, state_pages, wallet
 from cryptogenesis.codec import MAX_INT, canonical, loads
-from cryptogenesis.ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object
+from cryptogenesis.ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
 from cryptogenesis.wallet_sdk import Gateway
 
 from .native_history import NativeHistory, seal_reader
@@ -113,7 +114,7 @@ def _validate_state(ledger, state):
 class Follower:
     """Replay an authenticated suffix. A checkpoint never creates a signing identity."""
 
-    def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0):
+    def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0, read_snapshot=False):
         self.root = Path(directory)
         self.root.mkdir(parents=True, mode=0o700, exist_ok=True)
         info = self.root.stat()
@@ -125,6 +126,7 @@ class Follower:
         self.db = sqlite3.connect(database, isolation_level=None)
         self.genesis, self.chain_id, self.policy, self.policy_pin = genesis, chain_id, policy, policy_pin
         self.minimum_height = minimum_height
+        self.read_snapshot = read_snapshot
         try:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA synchronous=FULL")
@@ -132,14 +134,16 @@ class Follower:
                 CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, content BLOB NOT NULL);
                 CREATE TABLE IF NOT EXISTS pages (commitment TEXT PRIMARY KEY, content BLOB NOT NULL);
                 CREATE TABLE IF NOT EXISTS seals (height INTEGER PRIMARY KEY, content BLOB NOT NULL);
+                CREATE TABLE IF NOT EXISTS archive (height INTEGER PRIMARY KEY, id TEXT NOT NULL, content BLOB NOT NULL);
             """)
             binding = canonical({"chain_id": chain_id, "witness_policy": policy_pin})
             self.db.execute("INSERT OR IGNORE INTO settings VALUES ('binding',?)", (binding,))
             if self.db.execute("SELECT content FROM settings WHERE name='binding'").fetchone()[0] != binding:
                 raise LedgerError("follower trust configuration differs from the retained chain")
-            with self.db:
-                self.db.execute("BEGIN")
-                self._reload()
+            self.db.execute("BEGIN")
+            self._reload()
+            if not read_snapshot:
+                self.db.commit()
         except BaseException:
             self.close()
             raise
@@ -182,6 +186,7 @@ class Follower:
             if self.ledger.chain_id != self.chain_id:
                 raise LedgerError("follower genesis differs from its trusted chain ID")
         self.base_height = self.ledger.height
+        self.base_tip = self.ledger.tip
         freshness = self.db.execute("SELECT content FROM settings WHERE name='freshness'").fetchone()
         anchor = None
         if freshness:
@@ -209,18 +214,79 @@ class Follower:
                 and ledger.state_commitment() == anchor["state_root"])
 
     @contextmanager
-    def certified_blocks(self, *, newest=False):
+    def certified_blocks(self, *, newest=False, include_archive=False):
         """Bind read-only iteration to the exact replayed SQLite snapshot."""
+        if self.read_snapshot:
+            with self._blocks(newest, include_archive) as blocks:
+                yield blocks
+            return
         with self.db:
             self.db.execute("BEGIN")
             self._reload()
-            order = "DESC" if newest else "ASC"
-            rows = self.db.execute("SELECT content FROM seals WHERE height <= ? ORDER BY height " + order,
-                                   (self.ledger.height,))
-            try:
-                yield (loads(raw)["native_block"] for (raw,) in rows)
-            finally:
-                rows.close()
+            with self._blocks(newest, include_archive) as blocks:
+                yield blocks
+
+    @contextmanager
+    def _blocks(self, newest, include_archive):
+        if include_archive and not newest:
+            raise LedgerError("the checkpoint archive is authenticated in descending order")
+        order = "DESC" if newest else "ASC"
+        rows = self.db.execute("SELECT content FROM seals WHERE height <= ? ORDER BY height " + order,
+                               (self.ledger.height,))
+        suffix = (loads(raw)["native_block"] for (raw,) in rows)
+        archive = self._archival_bodies()
+        try:
+            yield chain(suffix, archive) if include_archive else suffix
+        finally:
+            archive.close()
+            rows.close()
+
+    def _check_body(self, body, height, expected):
+        _object(body, label="archived block body")
+        if body.get("chain_id") != self.chain_id or body.get("height") != height or block_id(body) != expected:
+            raise LedgerError("archived block differs from its checkpoint-linked commitment")
+        parent = body.get("parent_hash")
+        history._commitment(parent, "archived parent commitment")
+        if height == 1 and parent != self.chain_id:
+            raise LedgerError("the archived history does not reach the pinned genesis")
+
+    def _archival_bodies(self):
+        expected_height, expected = self.base_height, self.base_tip
+        rows = self.db.execute("SELECT height,id,content FROM archive WHERE height <= ? ORDER BY height DESC",
+                               (self.base_height,))
+        try:
+            for height, identity, raw in rows:
+                if height != expected_height or identity != expected:
+                    break
+                body = loads(raw)
+                self._check_body(body, height, expected)
+                expected = body["parent_hash"]
+                expected_height -= 1
+                yield {"body": body}
+        finally:
+            rows.close()
+
+    def archive_status(self):
+        """Check the cached range by walking from the current independently witnessed anchor."""
+        height, tip = self.base_height, self.base_tip
+        for block in self._archival_bodies():
+            height, tip = block["body"]["height"] - 1, block["body"]["parent_hash"]
+        return height, tip
+
+    def backfill(self, fetch, *, limit):
+        """Retain a bounded, atomic page of older bodies without changing spendable state."""
+        _integer(limit, 1, 48, "archive page size")
+        with self._write():
+            self._reload()
+            if not self.base_height:
+                raise LedgerError("archive retrieval needs an authenticated checkpoint")
+            pending, expected = self.archive_status()
+            for height in range(pending, max(0, pending - limit), -1):
+                body = fetch(height)
+                self._check_body(body, height, expected)
+                self.db.execute("INSERT OR REPLACE INTO archive VALUES (?,?,?)", (height, expected, canonical(body)))
+                expected = body["parent_hash"]
+        return max(0, pending - limit) + 1
 
     def _verify(self, parent, seal):
         return verify_certified(parent, seal, witness_keys=self.witness_keys)
@@ -255,7 +321,7 @@ class Follower:
             self.db.executemany("INSERT OR IGNORE INTO keep_pages VALUES (?)",
                                 ((name,) for name in manifest["index"]["pages"]))
             self.db.execute("DELETE FROM pages WHERE commitment NOT IN (SELECT commitment FROM keep_pages)")
-        self.ledger, self.witness_keys, self.base_height = ledger, witness_keys, ledger.height
+        self.ledger, self.witness_keys, self.base_height, self.base_tip = ledger, witness_keys, ledger.height, ledger.tip
         self.valid_until = bundle["statement"]["valid_until"]
 
     def renew(self, bundle, *, at_unix=None):

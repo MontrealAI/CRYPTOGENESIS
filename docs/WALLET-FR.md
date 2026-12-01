@@ -1,11 +1,11 @@
 # Portefeuille SOVEREIGN Ω
 
-Le portefeuille s’installe sur votre poste Linux et s’ouvre dans votre navigateur local. Les clés privées restent dans un coffre chiffré sur votre appareil. Le portefeuille vérifie les preuves du consensus natif à partir de témoins dont vous avez confirmé l’empreinte.
+Le portefeuille de bureau ouvre une session dans votre navigateur local. Les clés privées restent dans un coffre chiffré sur votre appareil. Le portefeuille vérifie les preuves du consensus natif à partir de témoins dont vous avez confirmé l’empreinte.
 
 ## Installer et connecter
 
 1. Obtenez le paquet du portefeuille et ses informations de version signées auprès d’un distributeur de confiance. Comparez l’empreinte du paquet avec celle reçue par un canal distinct. Si vous détenez déjà l’empreinte des responsables de version, utilisez la procédure de mise à jour ci-dessous.
-2. Installez Python 3.12 ou une version ultérieure avec pip, OpenSSL 3.5 ou une version ultérieure et libsodium. Extrayez le paquet que vous avez vérifié. Lancez `./install-wallet` depuis le dossier extrait. Le programme installe le portefeuille pour votre compte, sans télécharger de dépendances.
+2. Sur Linux, installez Python 3.12 ou une version ultérieure avec pip, OpenSSL 3.5 ou une version ultérieure et libsodium. Extrayez le paquet que vous avez vérifié. Lancez `./install-wallet` depuis le dossier extrait. Le programme installe le portefeuille pour votre compte sans télécharger de dépendances.
 3. Ouvrez **Portefeuille SOVEREIGN Ω** dans le menu de vos applications. Le lanceur ouvre la session dans votre navigateur local. Gardez le lien de session privé.
 4. Dans **Réseau**, importez le profil réseau, saisissez son empreinte obtenue séparément et indiquez l’adresse HTTPS du relais. Enregistrez le profil et lancez la synchronisation. Le portefeuille affiche la dernière hauteur vérifiée et indique s’il s’agit d’un réseau de recherche sans valeur ou d’un profil financier.
 
@@ -23,7 +23,9 @@ Votre distributeur ou opérateur fournit le profil public. Vous pouvez changer d
 2. Dans **Envoyer**, collez un identifiant ou une adresse, ou importez l’image d’un code QR. Confirmez le réseau et le destinataire. Entrez le montant en unités natives selon la précision du réseau.
 3. Relisez le montant, les frais, le débit total, l’échéance et l’empreinte du réseau. Choisissez le coffre puis **Approuver et signer**. Pour un parrainage, une rotation ou une récupération, recueillez également les preuves demandées. Le titulaire des nouvelles clés peut signer sur son propre portefeuille.
 4. Assemblez puis transmettez la transaction. Si la connexion est interrompue, **Activité → Transactions signées en attente** garde la transaction exacte pour un nouvel envoi explicite. Retirer la copie locale n’annule aucune opération déjà transmise.
-5. Synchronisez et vérifiez l’inclusion à l’aide de l’identifiant de la transaction ou depuis l’activité. L’historique conservé démarre après le point de contrôle utilisé pour l’initialisation. Pour une opération antérieure, un opérateur peut fournir une archive complète à vérifier séparément.
+5. Synchronisez et vérifiez l’inclusion à l’aide de l’identifiant de la transaction ou depuis l’activité. Choisissez **Vérifier les blocs précédents** pour remonter à partir du point de contrôle. Le portefeuille indique le premier bloc vérifié. Si votre relais a élagué les blocs précédents, choisissez un relais d’archives de confiance pour le même réseau dans **Réseau**.
+
+Dans **Envoyer → Importer une proposition de transfert**, ouvrez un fichier fourni par une application comme le Snap MetaMask. Le portefeuille prépare le transfert à partir des données vérifiées du réseau. Comparez le montant et le destinataire avec une source de confiance distincte avant de signer.
 
 ## Sauvegarder, renouveler et récupérer
 
@@ -37,4 +39,8 @@ Votre distributeur ou opérateur fournit le profil public. Vous pouvez changer d
 
 Lors d’une mise à jour, conservez le profil signé des responsables de version et le fichier local de protection contre le retour à une ancienne version. Utilisez `sovereign-wallet-update` pour vérifier le quorum, la date de validité et l’empreinte exacte du paquet. Extrayez et installez ensuite le paquet vérifié. Les coffres et profils réseau restent dans votre répertoire utilisateur.
 
-Le paquet de bureau pris en charge est destiné à Linux avec les dépendances indiquées. L’affichage mobile bilingue a été vérifié dans Chromium à une taille d’écran de téléphone. Une application mobile native nécessite son propre paquet, une intégration de la garde des clés et des essais sur appareil. [Guide anglais](WALLET-EN.md) · [SDK et appareils](SOVEREIGN-WALLET-SDK.md)
+Linux est la version de bureau prise en charge. Le paquet d’évaluation macOS vise macOS 14 ou ultérieur. Sur un poste de recherche avec Homebrew, installez `python@3.13`, `openssl@3` et `libsodium`. Extrayez le fichier ZIP vérifié et placez `SOVEREIGN Wallet.app` dans le dossier Applications. Consultez les résultats d’essais de la révision exacte pour connaître les plateformes testées. Le paquet non signé sert à l’évaluation contrôlée. Une distribution publique nécessite une application signée et notariée, ainsi qu’une politique de version confirmée séparément.
+
+Pour un fichier ZIP macOS, lancez `'<chemin-vers-app>/Contents/MacOS/sovereign-wallet' --verify-update` avec les mêmes paramètres de vérification et un fichier privé de protection propre à macOS. Fermez l’ancienne instance et remplacez l’application après vérification. Vos coffres et votre profil restent dans `~/Library/Application Support/SovereignWallet`.
+
+Les essais Chromium à une taille d’écran de téléphone couvrent l’interface bilingue. Windows, iOS et Android nécessitent chacun un paquet, des essais sur appareil et une intégration de la garde des clés. [Guide anglais](WALLET-EN.md) · [SDK et appareils](SOVEREIGN-WALLET-SDK.md)

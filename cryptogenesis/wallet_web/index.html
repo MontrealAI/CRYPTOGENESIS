@@ -85,6 +85,13 @@
             <div id="qr-import" hidden><label for="qr-file" data-t="uploadQR">Scan a recipient QR image</label><input type="file" id="qr-file" accept="image/png,image/jpeg,image/webp" capture="environment"></div>
             <label for="amount" data-t="amount">Amount in native units</label><input id="amount" name="amount" required inputmode="decimal" maxlength="38" pattern="[0-9]+([.,][0-9]+)?">
             <button type="submit" data-t="reviewTransfer">Review transfer</button>
+            <details>
+              <summary data-t="importTransfer">Import a transfer proposal</summary>
+              <p data-t="handoffGuide">Compare the recipient, amount and fee with the details you received through a trusted channel.</p>
+              <label for="transfer-handoff" data-t="handoffFile">Transfer proposal (.json)</label>
+              <input type="file" id="transfer-handoff" accept=".json,application/json">
+              <button type="button" class="quiet" id="review-handoff" data-t="reviewHandoff">Review imported transfer</button>
+            </details>
           </form>
           <form id="sponsor-form" class="card form-card">
             <h2 data-t="sponsor">Sponsor an account</h2>
@@ -128,6 +135,7 @@
           <p id="activity-scope" data-t="historyGuide">Only transactions verified on this device appear here.</p>
           <ul class="activity-list" id="activity-list"></ul>
           <button type="button" id="older-activity" class="quiet" data-t="olderActivity" hidden>Load older activity</button>
+          <button type="button" id="sync-archive" class="quiet" data-t="syncArchive" hidden>Verify earlier blocks</button>
         </article>
         <form id="verify-form" class="card form-card">
           <h2 data-t="certification">Certified transaction</h2>

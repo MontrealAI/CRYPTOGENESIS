@@ -32,7 +32,7 @@ const fr = {
   equalPass:"Les phrases secrètes doivent correspondre.",vaultCreated:"Coffre créé sur cet appareil.",
   vaultRestored:"Sauvegarde vérifiée et coffre restauré.",cardActive:"Fiche reliée au compte vérifié.",
   cardPending:"Demandez à un compte existant de parrainer cette fiche.",verified:"Inclusion certifiée vérifiée",
-  receiptPending:"Cette transaction est absente de l’historique attesté actuel.",gatewayStatus:"État signalé par le relais",
+  receiptPending:"Aucun reçu vérifié sur cet appareil.",gatewayStatus:"État signalé par le relais",
   fee:"Frais",expiry:"Valide jusqu’au bloc",anchor:"Point de contrôle",approval:"Empreinte de la demande",
   sponsor_account:"Parrainage",signedFragments:"Fragments signés. Assemblez ou échangez les preuves nécessaires.",
   assembled:"Transaction assemblée. Vérifiez son identifiant avant l’envoi.",queued:"Transmission au relais. Vérifiez ensuite l’inclusion.",
@@ -64,10 +64,14 @@ Object.assign(fr, {
   synced:"Les preuves jusqu’à la hauteur indiquée ont été vérifiées.",profileSaved:"Profil enregistré. Synchronisez l’historique pour continuer.",
   gatewaySaved:"Relais sélectionné. Synchronisez l’historique pour le vérifier.",watchSaved:"Compte enregistré en lecture seule.",
   received:"Reçu",sent:"Envoyé",noActivity:"Aucune opération vérifiée pour ce compte dans l’historique conservé.",
-  retainedFrom:"Historique conservé à partir du bloc",retry:"Renvoyer",forget:"Retirer du suivi",
+  retainedFrom:"Historique vérifié à partir du bloc",completeHistory:"Historique vérifié depuis le premier bloc",
+  syncArchive:"Vérifier les blocs précédents",archiveChecked:"Historique vérifié mis à jour.",retry:"Renvoyer",forget:"Retirer du suivi",
   confirmForget:"Retirer cette copie locale ? Une transaction déjà envoyée peut toujours être certifiée.",
   unknownDelivery:"Réponse du relais inconnue. La transaction exacte est conservée pour un nouvel envoi.",
   copiedAddress:"Adresse copiée.",badQr:"Choisissez une image lisible d’un code QR d’adresse SOVEREIGN.",
+  importTransfer:"Importer une proposition de transfert",handoffFile:"Proposition de transfert (.json)",
+  handoffGuide:"Comparez le destinataire, le montant et les frais avec les renseignements reçus d’une source de confiance.",
+  reviewHandoff:"Relire le transfert importé",
   newKeys:"Empreinte des nouvelles clés",chainCommitment:"Réseau signé",verifyId:"Vérifier",savedAccount:"Fiche créée. Téléchargez-la pour demander un parrainage."
 });
 Object.assign(en, {
@@ -77,7 +81,7 @@ Object.assign(en, {
   accountRequired:"Choose an account in Overview first.",copied:"Account ID copied.",equalPass:"Passphrases must match.",
   vaultCreated:"Vault created on this device.",vaultRestored:"Backup verified and vault restored.",cardActive:"Card bound to the verified account.",
   cardPending:"Share this card with an existing account to request sponsorship.",verified:"Certified inclusion verified",
-  receiptPending:"This transaction is absent from the currently witnessed history.",gatewayStatus:"Gateway report",
+  receiptPending:"No receipt verified on this device.",gatewayStatus:"Gateway report",
   fee:"Fee",expiry:"Valid through block",anchor:"Witness checkpoint",approval:"Request fingerprint",
   sponsor_account:"Sponsorship",signedFragments:"Fragments signed. Assemble or exchange the required proofs.",
   assembled:"Transaction assembled. Review its ID before submission.",queued:"Sent to the gateway. Verify inclusion separately.",
@@ -89,7 +93,8 @@ Object.assign(en, {
   synced:"Proofs through the displayed height have been verified.",profileSaved:"Profile saved. Sync its history to continue.",
   gatewaySaved:"Gateway selected. Sync its history to verify it.",watchSaved:"Account saved for watch-only access.",
   received:"Received",sent:"Sent",noActivity:"No certified activity for this account in retained history.",
-  retainedFrom:"History retained from block",retry:"Retry",forget:"Remove from outbox",
+  retainedFrom:"History verified from block",completeHistory:"History verified from the first block",
+  archiveChecked:"Verified history updated.",retry:"Retry",forget:"Remove from outbox",
   confirmForget:"Remove this local copy? A transaction already sent can still be certified.",
   unknownDelivery:"Gateway response unknown. The exact signed transaction is retained for retry.",
   copiedAddress:"Address copied.",badQr:"Choose a readable image of a SOVEREIGN address QR.",
@@ -344,10 +349,13 @@ async function loadActivity(older = false) {
     list.replaceChildren();
   }
   get("older-activity").hidden = true;
+  get("sync-archive").hidden = true;
   if (!selected || !latest?.account?.active) return;
   const result = await rpc("activity", {account:selected,before:activityCursor});
   activityCursor = result.next;
-  set("activity-scope", translate("retainedFrom") + " " + number(result.retained_from));
+  set("activity-scope", result.retained_from === 1 ? translate("completeHistory") :
+    translate("retainedFrom") + " " + number(result.retained_from));
+  get("sync-archive").hidden = !latest.managed || result.retained_from === 1;
   if (!result.entries.length && !older) {
     const empty = document.createElement("li");
     empty.className = "activity-empty";
@@ -457,6 +465,13 @@ register("gateway-form", async input => {
 });
 action("sync-network", () => syncNetwork());
 register("send-form", input => prepare("transfer", {to:input.get("to"),display_amount:enteredAmount(input.get("amount"))}));
+action("review-handoff", async () => {
+  const input = get("transfer-handoff");
+  const proposal = await readFile(input.files[0], 2048);
+  const result = await rpc("prepare-handoff", {account:needAccount(), proposal});
+  input.value = "";
+  openReview(result.request, result.review);
+});
 get("qr-import").hidden = typeof window.jsQR !== "function" || typeof window.createImageBitmap !== "function";
 get("qr-file").addEventListener("change", async event => {
   const file = event.target.files[0];
@@ -510,6 +525,11 @@ register("receive-form", async input => {
 action("copy-id", async () => { await navigator.clipboard.writeText(card.account); notice(translate("copied")); });
 action("export-card", () => download("sovereign-receive.json", card));
 action("older-activity", () => loadActivity(true));
+action("sync-archive", async () => {
+  await rpc("sync-archive", {});
+  await loadActivity();
+  notice(translate("archiveChecked"));
+});
 register("verify-form", async input => {
   const result = await rpc("verify", {id:input.get("id")});
   const output = [result.certificate

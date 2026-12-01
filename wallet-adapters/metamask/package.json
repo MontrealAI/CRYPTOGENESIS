@@ -1,7 +1,7 @@
 {
   "name": "@montrealai/sovereign-wallet-review",
   "version": "0.1.0",
-  "description": "Passive SOVEREIGN native wallet transaction preview",
+  "description": "SOVEREIGN wallet transaction preview and unsigned transfer handoff",
   "private": true,
   "repository": {"type": "git", "url": "https://github.com/MontrealAI/CRYPTOGENESIS"},
   "files": ["dist/bundle.js", "snap.manifest.json", "review.mjs", "README.md", "icon.svg"],

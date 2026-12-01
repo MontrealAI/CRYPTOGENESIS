@@ -346,6 +346,13 @@ class PublicSync:
             height = path.removeprefix(prefix)
             if re.fullmatch(r"[1-9][0-9]{0,18}", height):
                 return read_json(self.seals / f"{int(height):08d}.json")
+        prefix = "/v1/sync/body/"
+        if self.seals and path.startswith(prefix):
+            height = path.removeprefix(prefix)
+            if re.fullmatch(r"[1-9][0-9]{0,18}", height):
+                source = self.seals / f"{int(height):08d}.json"
+                if source.is_file():
+                    return read_json(source)["native_block"]["body"]
         return None
 
 
