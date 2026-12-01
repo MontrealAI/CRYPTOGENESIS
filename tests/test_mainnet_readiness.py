@@ -1,15 +1,18 @@
 import base64
-from contextlib import closing
+from contextlib import contextmanager, closing, ExitStack
+import errno
 from http.client import HTTPConnection
 from pathlib import Path
 import os
 import secrets
+import socket
 from socketserver import StreamRequestHandler, UnixStreamServer
 from struct import pack, unpack
 from tempfile import TemporaryDirectory
 from threading import Thread
 import time
 import unittest
+from unittest.mock import patch
 
 from cryptogenesis import archive, codec, crypto, custody, detached_signer, economics, genesis_ceremony, governance
 from cryptogenesis import history, history_renewal, ledger, network, submission, wallet
@@ -221,6 +224,57 @@ class NativeSubmissionTest(MainnetReviewFixture, unittest.TestCase):
 
 
 class NativeDeviceRouteTests(unittest.TestCase):
+    @contextmanager
+    def broker(self, endpoint, handler):
+        try:
+            service = UnixStreamServer(str(endpoint), handler)
+        except OSError as error:
+            if error.errno not in (errno.EPERM, errno.EACCES, errno.EAFNOSUPPORT):
+                raise
+        else:
+            with service:
+                worker = Thread(target=service.serve_forever, daemon=True)
+                worker.start()
+                try:
+                    yield
+                finally:
+                    service.shutdown()
+                    worker.join()
+            return
+
+        # Restricted executors may permit local socket pairs without permitting
+        # listeners. Retain real stream framing and kernel peer credentials there.
+        endpoint.touch(mode=0o600)
+        with ExitStack() as managed:
+            pairs = [tuple(managed.enter_context(end) for end in socket.socketpair()) for _ in range(3)]
+
+            class Connected:
+                def __init__(self, stream):
+                    self.stream = stream
+
+                def __getattr__(self, key):
+                    return getattr(self.stream, key)
+
+                def connect(self, address):
+                    if address != str(endpoint):
+                        raise OSError("unexpected attached socket path")
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *_):
+                    self.stream.close()
+
+            workers = [Thread(target=handler, args=(server, None, None), daemon=True) for _, server in pairs]
+            for worker in workers:
+                worker.start()
+            with (patch("qualification.native_signer.stat.S_ISSOCK", return_value=True),
+                  patch("qualification.native_signer.socket.socket", side_effect=[Connected(client) for client, _ in pairs])):
+                yield
+            for worker in workers:
+                worker.join(2)
+                self.assertFalse(worker.is_alive())
+
     def test_enrolled_vault_route_checks_local_identity_and_exact_broker_reply(self):
         backend = StandardCrypto()
         key = backend.generate("ml-dsa-65")
@@ -232,7 +286,10 @@ class NativeDeviceRouteTests(unittest.TestCase):
 
             class Broker(StreamRequestHandler):
                 def handle(self):
-                    size, = unpack("!I", self.rfile.read(4))
+                    prefix = self.rfile.read(4)
+                    if not prefix:
+                        return
+                    size, = unpack("!I", prefix)
                     request = codec.loads(self.rfile.read(size))
                     payload = self.rfile.read(request["message_length"])
                     request_log.append((request, payload))
@@ -245,18 +302,12 @@ class NativeDeviceRouteTests(unittest.TestCase):
             route = {"socket": str(endpoint), "public_key": key.public_key, "uid": os.getuid()}
             wallet.write_json(path, {"schema": SCHEMA, "keys": {key.algorithm: route}})
             device = load_devices(path, policy)[key.algorithm]
-            with UnixStreamServer(str(endpoint), Broker) as service:
-                worker = Thread(target=service.serve_forever, daemon=True)
-                worker.start()
-                try:
-                    self.assertTrue(backend.verify(key.algorithm, key.public_key, backend.sign(device, message), message))
-                    self.assertEqual(request_log[0][1], message)
-                    with self.assertRaisesRegex(crypto.CryptoError, "exact request"):
-                        backend.sign(device, message)
-                    route["uid"] += 1
-                    wallet.write_json(path, {"schema": SCHEMA, "keys": {key.algorithm: route}}, replace=True)
-                    with self.assertRaisesRegex(crypto.CryptoError, "local identity"):
-                        backend.sign(load_devices(path, policy)[key.algorithm], message)
-                finally:
-                    service.shutdown()
-                    worker.join()
+            with self.broker(endpoint, Broker):
+                self.assertTrue(backend.verify(key.algorithm, key.public_key, backend.sign(device, message), message))
+                self.assertEqual(request_log[0][1], message)
+                with self.assertRaisesRegex(crypto.CryptoError, "exact request"):
+                    backend.sign(device, message)
+                route["uid"] += 1
+                wallet.write_json(path, {"schema": SCHEMA, "keys": {key.algorithm: route}}, replace=True)
+                with self.assertRaisesRegex(crypto.CryptoError, "local identity"):
+                    backend.sign(load_devices(path, policy)[key.algorithm], message)
