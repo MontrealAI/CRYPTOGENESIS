@@ -17,7 +17,7 @@ from cryptogenesis.frontier_adapter import connect
 from cryptogenesis.research_storage import retain
 from cryptogenesis.sovereign_pq import Sandbox, export_network_filter
 
-from . import challenge, index, review, sources
+from . import challenge, index, measurements as proposed_measurements, review, sources
 
 HERE = Path(__file__).resolve().parent
 WIRE_LIMIT = 65536
@@ -107,6 +107,11 @@ def exercise(kind, seed, reuse_mode=None):
 
     expected, pairs, rows, measurements = [], [], [], []
     static = index.encode({"pin": artifact.pin, "records": reference})
+    # A compressed complete exact table is an ordinary alternative under the
+    # same enrolled trust anchor. Verify it as an artifact before comparing it.
+    decoded = codec.loads(gzip.decompress(gzip.compress(static, compresslevel=9, mtime=0)))
+    if decoded["pin"] != artifact.pin or challenge.root_for_exact(decoded["records"]) != exact_root:
+        raise ValueError("conventional full-table artifact differs from the enrolled root")
     for requested in challenge.batches(kind, reference, seed):
         exact, exact_cost = meter(challenge.exact, reference, requested)
         expected.append(exact)
@@ -133,12 +138,20 @@ def exercise(kind, seed, reuse_mode=None):
     _, detached_cost = meter(_assert_detached, artifact.pin, pairs, expected, checks)
     requested = ["prefix/"] if kind == "history" else ["statement/"]
     rejected = controls(artifact, requested, artifact.disclose(requested))
+    complete_request = sorted({key.rsplit("/", 1)[0] + "/" for key in reference}) if kind == "history" else requested
+    observations, new_cost = meter(
+        proposed_measurements.observe, kind,
+        review.verify(artifact.pin, complete_request, artifact.disclose(complete_request)),
+        challenge.exact(reference, complete_request),
+    )
     within = {key: sum(row["wire_bytes"][key] <= WIRE_LIMIT for row in rows)
               for key in rows[0]["wire_bytes"] if key != "request_raw"}
     report = {"domain": kind, "scope": artifact.pin, "source": prod, "reference": ref, "batches": rows,
               "matched_capacity": within, "detached_checks": checks, "rejected": rejected,
+              "model_proposed_observations": observations,
               "cost": {"source": source_cost, "reference": ref_cost, "construct_index": construct,
-                       "exact_root": root_cost, "sandbox_verification": detached_cost, "queries": measurements}}
+                       "exact_root": root_cost, "sandbox_verification": detached_cost,
+                       "secondary_observations": new_cost, "queries": measurements}}
     return report, {"answers": expected, "shared_packets": pairs}
 
 
