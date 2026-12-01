@@ -1,0 +1,36 @@
+name: Archive original EMERGENCE qualification
+on:
+  push:
+    branches: [codex/archive-emergence-evidence]
+permissions: {}
+jobs:
+  archive:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify all read-only archive inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          echo '80830d790bf28922d994e7d71ae643555e216b850381723fb218cde732ac9b92  evidence/emergence-hosted-inventory.json' | sha256sum -c -
+          python3 -m qualification.hosted_archive fetch "$RUNNER_TEMP/objects"
+          python3 -m qualification.hosted_archive pack "$RUNNER_TEMP/objects" "$RUNNER_TEMP/EMERGENCE-hosted-originals.zip"
+          cd "$RUNNER_TEMP"
+          echo '41889955bb00717a3ba7a969ba463e2dbf57e334ce78157156a878a15284118b  EMERGENCE-hosted-originals.zip' | sha256sum -c -
+      - name: Preserve the public research evidence on its historical source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release create emergence-evidence-bd17c8c "$RUNNER_TEMP/EMERGENCE-hosted-originals.zip" \
+            --target bd17c8cc1ae60bee29af686e71feec09ddf78d02 --prerelease --latest=false \
+            --title 'EMERGENCE · Original research evidence / Archives de recherche' \
+            --notes '93 original public qualification ZIPs. SHA-256 41889955bb00717a3ba7a969ba463e2dbf57e334ce78157156a878a15284118b. Valueless research release. / Les 93 archives publiques originales de qualification. Version de recherche sans valeur financière.'
