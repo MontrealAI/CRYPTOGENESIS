@@ -1,5 +1,5 @@
 import unittest
-from qualification.autogenesis_rsi.inventor import availability as a
+from qualification.autogenesis_rsi.temporal_probe import availability as a
 from qualification.autogenesis_rsi.research import benchmark as b
 class MatchedInventorTests(unittest.TestCase):
     def test_graph_matches_exhaustive_reference(self):

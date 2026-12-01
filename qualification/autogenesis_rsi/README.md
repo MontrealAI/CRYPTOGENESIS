@@ -9,8 +9,8 @@ The source for the inventor proposals is the [model-trial record at qualified re
 Run from repository root:
 
 ```sh
-python3 qualification/autogenesis_rsi/inventor/availability.py /tmp/availability-verdict.json
-python3 -m unittest discover -s tests -p 'test_autogenesis_rsi.py' -v
+python3 qualification/autogenesis_rsi/temporal_probe/availability.py /tmp/availability-verdict.json
+python3 -m unittest discover -s tests -p 'test_autogenesis_titan_transfer.py' -v
 ```
 
 The study operationalizes the two proposals on 96 synthetic mathematical evidence-acquisition cases. G₀ tries the direct incumbent first. G₁ first compares eligible one-step alternatives under the simulated time and cost budget. G₂ searches an availability graph, excludes evaluator-only inputs, and chooses the least-cost timely plan. An independent exhaustive enumerator is the strong conventional alternative. G₀ and G₁ are explicit operationalizations, not exact replays of the original language model. Case families are synthetic and share a generator; labels were authored by the same experiment team.
@@ -26,7 +26,7 @@ The complete conventional method agreed **case for case** with G₂ on accepted 
 
 Matched local-model search gives **both** arms conventional greedy coverage. Models may invent additional mathematical input generators. It first searches quota allocation and then transfers source development evidence to short-route selection. Only one target arm receives the source generator recipes. The model has no access to confirmation outcomes. Exact numerical comparators and two fresh seed/scale schedules are used after both policies are frozen. Confirmations are separate samples, not external case custody. Counts, overhead, disagreements, and rejected proposals must remain visible.
 
-The frozen protocol is in [the evidence directory](../../evidence/autogenesis-rsi/frozen.json). No GPU verdict is asserted in this staging revision. The final campaign report and offline replay inputs belong in that directory after the run terminates.
+The original capped protocol is in [the evidence directory](../../evidence/autogenesis-rsi/frozen.json). The completed uncapped run found no inherited advantage. See the [result and CPU replay instructions](uncapped-replay/README.md).
 
 The runtime script is intended for two preconfigured authenticated localhost llama.cpp workers sharing only the generated test workload. The environment-specific key file is not part of this release. No provider API or privileged ledger service is required. Do not evaluate model-authored prose as code.
 
