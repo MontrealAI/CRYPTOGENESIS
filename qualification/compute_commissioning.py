@@ -1,0 +1,113 @@
+"""Reconstruct an execution review against exact proposed operator and launch inputs."""
+
+from argparse import ArgumentParser
+from hashlib import sha384, sha3_384
+from os import fdopen, fstat
+from pathlib import Path
+from stat import S_ISREG
+
+from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
+from cryptogenesis.ledger import LedgerError, _integer, _object
+from cryptogenesis.wallet import read_json
+from cryptogenesis.wallet_storage import regular_fd
+from sovereign_compute import native
+from sovereign_compute.proof_bundle import load_history
+
+from . import production_profile
+
+
+MANIFEST = "sovereign.compute-commissioning.v1"
+PERFORMANCE = "sovereign.compute-mixed-workload-result.v1"
+OPERATIONS = {"invocations", "module_changes", "job_settlements"}
+PLATFORMS = {"linux-x86-64", "linux-arm64"}
+
+
+def campaign_context(ledger, manifest, *, release):
+    _object(manifest, {"schema", "topology", "predecessor", "workload"}, "Compute commissioning manifest")
+    profile = ledger.genesis.get("native_compute", {})
+    if manifest["schema"] != MANIFEST or profile.get("profile") != native.STRICT_PROFILE:
+        raise LedgerError("review requires the strict opt-in candidate")
+    native.commitment(manifest["topology"])
+    predecessor = manifest["predecessor"]
+    if predecessor is not None:
+        _object(predecessor, {"chain", "height", "tip", "root"}, "governed predecessor anchor")
+        for name in ("chain", "tip", "root"):
+            native.commitment(predecessor[name])
+        _integer(predecessor["height"], 1, label="predecessor anchor height")
+    workload = _object(manifest["workload"], {"minimum_accounts", "minimum_blocks", "minimum_ops_per_minute",
+                                             "maximum_p95_ms", "maximum_peak_process_bytes"}, "prospective mixed workload")
+    _integer(workload["minimum_accounts"], 1, ledger.account_capacity, "launch workload accounts")
+    for name in ("minimum_blocks", "maximum_p95_ms", "maximum_peak_process_bytes"):
+        _integer(workload[name], 1, label=name)
+    _object(workload["minimum_ops_per_minute"], OPERATIONS, "minimum launch mix")
+    for label, quantity in workload["minimum_ops_per_minute"].items():
+        _integer(quantity, 1, label=label)
+    if type(release) is not str or production_profile.REVISION.fullmatch(release) is None:
+        raise LedgerError("commissioning requires the exact reviewed source revision")
+    return {"chain": ledger.chain_id, "genesis_profile": profile, "release": release, **manifest}
+
+
+def verify(ledger, manifest, reviewer_policy, policy_pin, packet, files, *, release, now, protected_keys=()):
+    context = campaign_context(ledger, manifest, release=release)
+    commitment = digest("sovereign-strict-compute-commissioning-v1", context)
+    statement = _object(_object(packet, label="admission dossier").get("statement"), label="admission statement")
+    if statement.get("scope") != "execution" or statement.get("component") != native.STRICT_PROFILE:
+        raise LedgerError("dossier reviews another execution scope or profile")
+    dossier = production_profile.verify(ledger, reviewer_policy, policy_pin, packet, files,
+                                         release=release, deployment=commitment, now=now, protected_keys=protected_keys)
+    with fdopen(regular_fd(Path(files["performance"])), "rb") as report:
+        if not S_ISREG(fstat(report.fileno()).st_mode):
+            raise LedgerError("performance evidence requires a regular file")
+        raw = report.read(MAX_BYTES + 1)
+    if sha384(raw).hexdigest() + ":" + sha3_384(raw).hexdigest() != statement["evidence"]["performance"]:
+        raise LedgerError("performance bytes differ from the signed review")
+    result = loads(raw)
+    _object(result, {"schema", "context", "platforms"}, "signed mixed workload result")
+    if result["schema"] != PERFORMANCE or result["context"] != commitment:
+        raise LedgerError("performance result differs from the frozen commissioning context")
+    results = _object(result["platforms"], PLATFORMS, "qualification platforms")
+    requirements = context["workload"]
+    pins = set()
+    for value in results.values():
+        _object(value, {"accounts", "blocks", "operations", "elapsed_ms", "p95_ms", "peak_process_bytes",
+                        "state_root", "tip", "restart_recovered"}, "measured result")
+        _integer(value["accounts"], requirements["minimum_accounts"], ledger.account_capacity, "observed accounts")
+        _integer(value["blocks"], requirements["minimum_blocks"], label="observed blocks")
+        elapsed = _integer(value["elapsed_ms"], 1, label="measured duration")
+        _integer(value["p95_ms"], 1, requirements["maximum_p95_ms"], "observed finality p95")
+        _integer(value["peak_process_bytes"], 1, requirements["maximum_peak_process_bytes"], "observed memory peak")
+        volumes = _object(value["operations"], OPERATIONS, "observed operations")
+        for name, required in requirements["minimum_ops_per_minute"].items():
+            if 60_000 * _integer(volumes[name], 1, label=name) < required * elapsed:
+                raise LedgerError("the measured workload falls below its frozen requirement")
+        if value["restart_recovered"] is not True:
+            raise LedgerError("review requires checkpoint and restart recovery")
+        pins.add((native.commitment(value["state_root"]), native.commitment(value["tip"]), value["blocks"]))
+    if len(pins) != 1:
+        raise LedgerError("supported architectures did not reproduce the same certified history")
+    if pins != {(ledger.state_commitment(), ledger.tip, ledger.height)}:
+        raise LedgerError("reviewed results differ from the exact replayed history")
+    return {"context": commitment, "dossier": dossier, "decision": "review-evidence-verified",
+            "financial_activation": "held"}
+
+
+def main(argv=None):
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("commitment", "verify"))
+    parser.add_argument("--request", type=Path, required=True)
+    args = parser.parse_args(argv)
+    request = read_json(args.request)
+    ledger = load_history(Path(request["history"]), request["pins"])
+    manifest, release = request["manifest"], request["release"]
+    if args.action == "commitment":
+        context = campaign_context(ledger, manifest, release=release)
+        result = {"context": digest("sovereign-strict-compute-commissioning-v1", context)}
+    else:
+        result = verify(ledger, manifest, request["reviewers"], request["reviewers_pin"], request["dossier"],
+                        request["files"], release=release, now=request["review_time"],
+                        protected_keys=request.get("protected_keys", ()))
+    print(canonical(result).decode("ascii"))
+
+
+if __name__ == "__main__":
+    main()

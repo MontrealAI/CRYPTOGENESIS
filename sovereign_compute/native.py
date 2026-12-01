@@ -1,7 +1,7 @@
 """Consensus transition rules for the opt-in valueless Compute profile."""
 
 from copy import deepcopy
-from functools import lru_cache
+from functools import lru_cache, partial
 from hashlib import sha256
 import re
 
@@ -16,7 +16,9 @@ from . import isolated_vm, native_jobs
 PROFILE = "sovereign-native-compute-valueless-v1"
 BATCH_PROFILE = "sovereign-native-compute-valueless-v2"
 ECONOMY_PROFILE = "sovereign-native-compute-valueless-v3"
-POOLED_PROFILES = (BATCH_PROFILE, ECONOMY_PROFILE)
+STRICT_PROFILE = "sovereign-native-compute-valueless-v4"
+ISOLATED_PROFILES = (ECONOMY_PROFILE, STRICT_PROFILE)
+POOLED_PROFILES = (BATCH_PROFILE, *ISOLATED_PROFILES)
 EXCLUSIVE_ACTIONS = {"deploy", "upgrade", native_jobs.BUNDLE_ACTION}
 MAX_RECEIPTS = 32
 MAX_GRANTS = 256
@@ -42,11 +44,19 @@ def initialize(state, config):
     batch = config.get("profile") in POOLED_PROFILES if type(config) is dict else False
     if batch:
         fields.update({"batch", "storage"})
+    if batch and config["profile"] == STRICT_PROFILE:
+        fields.add("compile_byte_fee")
     _object(config, fields, "Compute configuration")
     if config["profile"] not in (PROFILE, *POOLED_PROFILES):
         raise LedgerError("unknown native Compute profile")
     _integer(config["base_fee"], 1, MAX_INT // 2, "Compute base fee")
     _integer(config["fuel_price"], 1, MAX_INT // (2 * MAX_FUEL), "Compute fuel price")
+    if config["profile"] == STRICT_PROFILE:
+        from .runtime import MAX_CODE
+
+        _integer(config["compile_byte_fee"], 1, MAX_INT // (4 * MAX_CODE), "Wasm compilation byte fee")
+        _integer(config["base_fee"] + MAX_FUEL * config["fuel_price"] + MAX_CODE * config["compile_byte_fee"],
+                 1, label="maximum strict execution fee")
     engine()
     state["compute"] = {"contracts": {}, "jobs": {}, "grants": {}, "receipts": {}}
     if batch:
@@ -88,14 +98,20 @@ def required_fee(config, payload):
     action = _identifier(payload["action"], "Compute action")
     data = _object(payload["input"], label="Compute input")
     if action == native_jobs.BUNDLE_ACTION:
-        if config["profile"] != ECONOMY_PROFILE or "batch" in fields:
-            raise LedgerError("milestone commission requires its own block on the v3 profile")
+        if config["profile"] not in ISOLATED_PROFILES or "batch" in fields:
+            raise LedgerError("milestone commission requires an isolated profile and its own block")
         return _integer(config["base_fee"] * len(native_jobs.bundle_steps(data)), 1, label="milestone fee")
     if action not in VM_ACTIONS | native_jobs.ACTIONS | {"grant", "revoke"}:
         raise LedgerError("unknown Compute action")
     if "batch" in fields and action in EXCLUSIVE_ACTIONS:
         raise LedgerError("module installation must use its own block")
     fuel = declared_fuel(payload)
+    if config["profile"] == STRICT_PROFILE and action in {"deploy", "upgrade"}:
+        from cryptogenesis.crypto import _decode_base64
+        from .runtime import MAX_CODE
+
+        compilation = len(_decode_base64(data.get("module"), MAX_CODE)) * config["compile_byte_fee"]
+        return _integer(config["base_fee"] + fuel * config["fuel_price"] + compilation, 1, label="Compute fee")
     return config["base_fee"] + fuel * config["fuel_price"]
 
 
@@ -159,8 +175,10 @@ def _run(ledger, state, actor, action, data, height):
     from .runtime import ExecutionFailure
 
     executor = engine()
-    isolated = ledger._genesis["native_compute"]["profile"] == ECONOMY_PROFILE
-    validate = isolated_vm.validate if isolated else None
+    profile = ledger._genesis["native_compute"]["profile"]
+    isolated = profile in ISOLATED_PROFILES
+    strict = profile == STRICT_PROFILE
+    validate = partial(isolated_vm.validate, strict=strict) if isolated else None
     compute = state["compute"]
     contracts = compute["contracts"]
     account_ids = {name: item["compute_id"] for name, item in state["accounts"].items()}
@@ -234,7 +252,8 @@ def _run(ledger, state, actor, action, data, height):
         operation, args, fuel = invocation(request)
         if isolated:
             payable = _payable(ledger, state, recipients)
-            effects = isolated_vm.execute(contracts, identity, caller, operation, args, fuel, payable, dependencies)
+            effects = isolated_vm.execute(contracts, identity, caller, operation, args, fuel, payable, dependencies,
+                                          strict=strict)
             for contract, words in effects["words"].items():
                 contracts[contract]["words"] = words
             for source, target, volume in effects["payments"]:
@@ -353,8 +372,8 @@ def validate_snapshot(ledger, state, height):
         if contract["code"] != digest("sovereign-compute-module-v1", contract["module"]):
             raise LedgerError("contract code differs from the snapshot commitment")
         with executor._lock:
-            if config["profile"] == ECONOMY_PROFILE:
-                isolated_vm.validate(contract["module"])
+            if config["profile"] in ISOLATED_PROFILES:
+                isolated_vm.validate(contract["module"], strict=config["profile"] == STRICT_PROFILE)
             else:
                 executor._code(contract["module"])
         words = _object(contract["words"], label="contract words")
@@ -364,7 +383,7 @@ def validate_snapshot(ledger, state, height):
             _word_key(word, 0)
             if _integer(value, -MAX_INT, label="storage word") == 0:
                 raise LedgerError("zero storage words are omitted from canonical state")
-    native_jobs.validate_snapshot(compute["jobs"], accounts, milestones=config["profile"] == ECONOMY_PROFILE)
+    native_jobs.validate_snapshot(compute["jobs"], accounts, milestones=config["profile"] in ISOLATED_PROFILES)
     for identity, grant in compute["grants"].items():
         _identifier(identity, "grant ID")
         _object(grant, {"agent", "contract", "code", "epoch", "operation", "args", "per_use", "limit",
@@ -412,12 +431,14 @@ def query(ledger, identity, code, epoch, operation, args, fuel=MAX_FUEL, *, depe
     op, words, limit = invocation({"operation": operation, "args": args, "fuel": fuel})
     vm = {"account_ids": state["accounts"], "contracts": state["compute"]["contracts"]}
     executor = engine()
+    profile = ledger._genesis["native_compute"]["profile"]
     with executor._lock:
-        if ledger._genesis["native_compute"]["profile"] == ECONOMY_PROFILE:
+        if profile in ISOLATED_PROFILES:
             dependencies = {} if dependencies is None else dependencies
             _dependencies(dependencies, vm["contracts"], address_limit=storage_contract_limit(compute))
             effects = isolated_vm.execute(vm["contracts"], identity, 0, op, words, limit,
-                                          "0" * len(state["accounts"]), dependencies, readonly=True)
+                                          "0" * len(state["accounts"]), dependencies, readonly=True,
+                                          strict=profile == STRICT_PROFILE)
             result, used = effects["result"], effects["fuel"]
         else:
             if dependencies is not None:

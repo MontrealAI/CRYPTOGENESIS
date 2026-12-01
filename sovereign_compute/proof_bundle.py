@@ -16,13 +16,18 @@ SECTIONS = {name for name, _, _ in state_pages.COMPUTE_SECTIONS}
 
 
 def load_history(source, pins):
+    return verified_history(source, pins).ledger
+
+
+def verified_history(source, pins):
     from qualification.native_history import NativeHistory, seal_reader
 
-    chain = NativeHistory(read_json(source / "genesis.json"), pins["chain_id"], seal_reader(source / "seals"))
+    chain = NativeHistory(read_json(source / "genesis.json"), pins["chain_id"], seal_reader(source / "seals"),
+                          retain_blocks=False)
     current, _ = chain.advance(pins["height"], pins["tip"])
     if current.state_commitment() != pins["root"]:
         raise ValueError("source history differs from the frozen state commitment")
-    return current
+    return chain
 
 
 def _selection(values):

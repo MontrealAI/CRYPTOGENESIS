@@ -28,6 +28,7 @@ sovereign-compute = "sovereign_compute.native_cli:main"
 sovereign-proof = "sovereign_compute.proof_cli:main"
 sovereign-handoff = "sovereign_compute.handoff:main"
 sovereign-economy = "sovereign_compute.workflow_cli:main"
+sovereign-agent = "sovereign_compute.agent_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*", "sovereign_compute", "sovereign_compute.*"]

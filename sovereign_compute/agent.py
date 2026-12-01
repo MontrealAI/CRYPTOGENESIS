@@ -1,0 +1,264 @@
+"""Owner-authorized, durable orchestration without custody or submission authority."""
+
+from hashlib import sha256
+import sqlite3
+
+from cryptogenesis.codec import canonical, digest, loads
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from cryptogenesis.wallet_storage import private_directory
+
+from . import handoff, native, native_jobs, native_sdk
+from .workflow import Workbench
+
+
+SCHEMA = "sovereign.agent-workflow.v1"
+LIMIT = 32
+WALLET_ACTIONS = native_jobs.ACTIONS | {native_jobs.BUNDLE_ACTION, "invoke", "agent_invoke"}
+
+
+def message(statement):
+    return b"SOVEREIGN/agent-workflow/v1\x00" + canonical(statement)
+
+
+def revoke_message(chain, identity):
+    return b"SOVEREIGN/agent-workflow-revoke/v1\x00" + canonical([chain, identity])
+
+
+def _authorize(ledger, owner, signatures, data):
+    accounts = ledger.state["accounts"]
+    policy = accounts[owner]["policy"]
+    ledger._authorize(policy, signatures, data, ledger.state["retired_families"], exclude_retired=True)
+
+
+def _exposure(action, inputs):
+    if action in ("invoke", "agent_invoke"):
+        return _integer(inputs.get("value"), label="planned contract deposit")
+    if action == "job_commission":
+        return _integer(inputs.get("amount"), 1, label="planned escrow")
+    if action == native_jobs.BUNDLE_ACTION:
+        return sum(_integer(step.get("amount"), 1, label="planned milestone escrow")
+                   for step in native_jobs.bundle_steps(inputs))
+    return 0
+
+
+def validate(ledger, statement):
+    _object(statement, {"schema", "chain", "owner", "principal", "policy_version", "objective", "expires",
+                        "funds", "fees", "steps"}, "agent authorization")
+    if (statement["schema"] != SCHEMA or statement["chain"] != ledger.chain_id
+            or "native_compute" not in ledger.genesis or "financial_authority" in ledger.genesis):
+        raise LedgerError("agent workflow requires its enrolled valueless Compute chain")
+    owner, principal = (_identifier(statement[key], f"agent {key}") for key in ("owner", "principal"))
+    accounts = ledger.state["accounts"]
+    if owner == principal or owner not in accounts or principal not in accounts:
+        raise LedgerError("agent principal and owner must be distinct active accounts")
+    if _integer(statement["policy_version"], 1, label="owner policy version") != accounts[owner]["policy"]["version"]:
+        raise LedgerError("owner policy changed since enrollment")
+    native.commitment(statement["objective"])
+    _integer(statement["expires"], ledger.height + 1, label="agent mandate expiry")
+    funds = _integer(statement["funds"], label="maximum workflow escrow and deposits")
+    fees = _integer(statement["fees"], label="maximum workflow fees")
+    steps = statement["steps"]
+    if type(steps) is not list or not 1 <= len(steps) <= LIMIT:
+        raise LedgerError("agent workflow requires a bounded ordered plan")
+    previous, requested, reserved = set(), 0, 0
+    config = ledger.genesis["native_compute"]
+    for step in steps:
+        _object(step, {"id", "after", "kind", "parameters"}, "workflow step")
+        name = _identifier(step["id"], "step ID")
+        dependencies = step["after"]
+        if (name in previous or type(dependencies) is not list or any(type(dep) is not str for dep in dependencies)
+                or not set(dependencies) <= previous or sorted(set(dependencies)) != dependencies):
+            raise LedgerError("step prerequisites must identify unique earlier steps in canonical order")
+        previous.add(name)
+        kind, parameters = step["kind"], step["parameters"]
+        if kind == "wallet":
+            _object(parameters, {"actor", "action", "input"}, "economic step")
+            actor, action = parameters["actor"], _identifier(parameters["action"], "planned action")
+            if actor not in (owner, principal) or action not in WALLET_ACTIONS:
+                raise LedgerError("agent cannot delegate authority, change governance or act for another account")
+            if actor == principal and action == "invoke":
+                raise LedgerError("agent contract calls require a pinned native grant")
+            inputs = _object(parameters["input"], label="planned native input")
+            reserved += native.required_fee(config, {"action": action, "input": inputs})
+            requested += _exposure(action, inputs)
+        elif kind == "verify":
+            _object(parameters, {"section", "key", "value_commitment"}, "authenticated read step")
+            _identifier(parameters["section"], "proof section")
+            _identifier(parameters["key"], "proof key")
+            native.commitment(parameters["value_commitment"])
+        elif kind == "discover":
+            _object(parameters, {"use"}, "capability discovery")
+            _identifier(parameters["use"], "capability use")
+        else:
+            raise LedgerError("step has no installed typed adapter")
+    if requested > funds or reserved > fees:
+        raise LedgerError("the immutable plan exceeds its funds or fee budget")
+
+
+class Journal:
+    def __init__(self, directory, chain):
+        self.chain = native.commitment(chain)
+        root = private_directory(directory, "agent plans require private local storage")
+        path = root / "agent.sqlite3"
+        if path.is_symlink():
+            raise LedgerError("agent journal must use a regular local database")
+        self.db = sqlite3.connect(path)
+        try:
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.db.executescript("""
+                CREATE TABLE IF NOT EXISTS binding (slot INTEGER PRIMARY KEY, chain TEXT, height INTEGER, tip TEXT);
+                CREATE TABLE IF NOT EXISTS missions (id TEXT PRIMARY KEY, mandate BLOB NOT NULL, revoked INTEGER DEFAULT 0);
+                CREATE TABLE IF NOT EXISTS progress (mission TEXT, step TEXT, status TEXT, data BLOB NOT NULL,
+                                                     PRIMARY KEY (mission, step));
+            """)
+            with self.db:
+                self.db.execute("INSERT OR IGNORE INTO binding VALUES (1, ?, -1, '')", (chain,))
+                if self.db.execute("SELECT chain FROM binding WHERE slot=1").fetchone()[0] != chain:
+                    raise LedgerError("journal belongs to another chain")
+        except BaseException:
+            self.db.close()
+            raise
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.db.close()
+
+    def _begin(self, ledger):
+        self.db.execute("BEGIN IMMEDIATE")
+        height, tip = self.db.execute("SELECT height,tip FROM binding WHERE slot=1").fetchone()
+        if ledger.chain_id != self.chain or ledger.height < height or (ledger.height == height and ledger.tip != tip):
+            raise LedgerError("agent journal refuses a stale or conflicting verified head")
+        self.db.execute("UPDATE binding SET height=?,tip=? WHERE slot=1", (ledger.height, ledger.tip))
+
+    def _mandate(self, identity):
+        row = self.db.execute("SELECT mandate,revoked FROM missions WHERE id=?", (native.commitment(identity),)).fetchone()
+        if row is None:
+            raise LedgerError("unknown agent authorization")
+        return loads(row[0]), row[1]
+
+    def enroll(self, ledger, statement, signatures):
+        validate(ledger, statement)
+        _authorize(ledger, statement["owner"], signatures, message(statement))
+        identity = digest("sovereign-agent-workflow-v1", statement)
+        with self.db:
+            self._begin(ledger)
+            self.db.execute("INSERT OR IGNORE INTO missions(id,mandate) VALUES(?,?)", (identity, canonical(statement)))
+        return identity
+
+    def revoke(self, ledger, identity, signatures):
+        with self.db:
+            self._begin(ledger)
+            statement, _ = self._mandate(identity)
+            _authorize(ledger, statement["owner"], signatures, revoke_message(self.chain, identity))
+            self.db.execute("UPDATE missions SET revoked=1 WHERE id=?", (identity,))
+
+    def match_handoff(self, ledger, identity, step, offered):
+        """Match a paired resource response against a staged and still-authorized local intent."""
+        with self.db:
+            self._begin(ledger)
+            statement, revoked = self._mandate(identity)
+            if revoked:
+                raise LedgerError("agent mandate was revoked")
+            validate(ledger, statement)
+            row = self.db.execute("SELECT data FROM progress WHERE mission=? AND step=? AND status='pending'",
+                                  (identity, step)).fetchone()
+            if row is None:
+                raise LedgerError("paired response has no staged authorization")
+            expected = loads(row[0])["handoff"]
+            if expected["simulation"]["head"] != ledger.tip or canonical(handoff._envelope(offered)) != canonical(expected):
+                raise LedgerError("paired response differs from the authorized exact wallet intent")
+            return expected
+
+    def recover_absence(self, history, identity, step):
+        """Free a staged attempt only after replaying the sole block eligible to include it."""
+        ledger = history.ledger
+        with self.db:
+            self._begin(ledger)
+            self._mandate(identity)
+            row = self.db.execute("SELECT data FROM progress WHERE mission=? AND step=? AND status='pending'",
+                                  (identity, step)).fetchone()
+            if row is None:
+                raise LedgerError("there is no unresolved wallet attempt")
+            staged = loads(row[0])
+            height = staged["body"]["valid_until"]
+            if ledger.height < height:
+                raise LedgerError("eligible block is not yet certified")
+            certified = history.blocks[height - 1]["body"]
+            if (certified["height"] != height or certified["chain_id"] != self.chain
+                    or certified["parent_hash"] != staged["handoff"]["simulation"]["head"]):
+                raise LedgerError("certified block differs from the staged attempt's signing history")
+            if any(item["body"] == staged["body"] for item in certified["transactions"]):
+                raise LedgerError("included attempt requires its certified receipt")
+            self.db.execute("DELETE FROM progress WHERE mission=? AND step=?", (identity, step))
+            return {"status": "expired-and-absent", "height": height}
+
+    def next(self, ledger, identity, *, workbench=None):
+        with self.db:
+            self._begin(ledger)
+            statement, revoked = self._mandate(identity)
+            if revoked:
+                raise LedgerError("agent mandate was revoked")
+            validate(ledger, statement)
+            state = {key: (status, loads(data)) for key, status, data in self.db.execute(
+                "SELECT step,status,data FROM progress WHERE mission=?", (identity,))}
+            for step in statement["steps"]:
+                key, kind, parameters = step["id"], step["kind"], step["parameters"]
+                if key in state:
+                    status, saved = state[key]
+                    if status == "complete":
+                        continue
+                    if status == "pending" and saved["body"]["valid_until"] == ledger.height + 1:
+                        return {"step": key, "status": status, "handoff": saved["handoff"]}
+                    return {"step": key, "status": "awaiting-certified-outcome" if status == "pending" else status}
+                if any(state.get(dep, (None,))[0] != "complete" for dep in step["after"]):
+                    return {"step": key, "status": "waiting-for-prerequisite"}
+                if kind == "wallet":
+                    actor, action, inputs = parameters["actor"], parameters["action"], parameters["input"]
+                    value = Workbench._prepare(ledger, actor, action, inputs)
+                    body = ledger.transaction("compute", actor, value["proposal"]["payload"], valid_for=1)
+                    saved, status = {"body": body, "handoff": value}, "pending"
+                    result = {"handoff": value}
+                elif kind == "verify":
+                    section, record = parameters["section"], parameters["key"]
+                    proof = native_sdk.record_proof(ledger, section, record)
+                    root = ledger.state_commitment()
+                    value = native_sdk.verify_record_proof(proof, root, section, record)
+                    if digest("sovereign-agent-verified-value-v1", value) != parameters["value_commitment"]:
+                        raise LedgerError("authenticated result differs from the signed workflow criterion")
+                    saved, status = {"root": root, "value_commitment": parameters["value_commitment"]}, "complete"
+                    result = {"observation": saved}
+                else:
+                    if workbench is None or workbench.chain_id != self.chain:
+                        raise LedgerError("capability discovery requires the bound local workbench")
+                    matches = [item["id"] for item in workbench.discover(parameters["use"])][:LIMIT]
+                    saved, status = {"matches": matches}, "complete"
+                    result = {"observation": saved}
+                self.db.execute("INSERT INTO progress VALUES(?,?,?,?)", (identity, key, status, canonical(saved)))
+                return {"step": key, "status": status, **result}
+        return {"status": "complete"}
+
+    def confirm(self, ledger, identity, step, packet):
+        """Resolve an exact pending intent only from consensus-certified application state."""
+        with self.db:
+            self._begin(ledger)
+            self._mandate(identity)
+            row = self.db.execute("SELECT status,data FROM progress WHERE mission=? AND step=?", (identity, step)).fetchone()
+            if row is None:
+                raise LedgerError("step has no staged wallet intent")
+            saved = loads(row[1])
+            if saved.get("body") != _object(packet, {"body", "signatures", "proof", "approvals"}, "native envelope")["body"]:
+                raise LedgerError("certified transaction differs from the staged one-use intent")
+            txid = sha256(canonical(packet)).hexdigest()
+            if row[0] != "pending":
+                if saved.get("txid") != txid:
+                    raise LedgerError("step was resolved by a different certified transaction")
+                return {"status": row[0], "txid": txid}
+            root = ledger.state_commitment()
+            proof = native_sdk.record_proof(ledger, "receipts", txid)
+            result = native_sdk.verify_record_proof(proof, root, "receipts", txid)
+            status = "complete" if result["status"] == "committed" else "reverted"
+            self.db.execute("UPDATE progress SET status=?,data=? WHERE mission=? AND step=?",
+                            (status, canonical({**saved, "txid": txid, "root": root}), identity, step))
+            return {"status": status, "txid": txid}

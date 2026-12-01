@@ -75,9 +75,35 @@ def sandbox():
         sec.seccomp_release(ctx)
 
 
-def compile_module(executor, raw):
+def require_word_storage(module):
+    """The strict guest has neither linear memory nor dynamic tables."""
+    if not module.startswith(b"\x00asm\x01\x00\x00\x00"):
+        raise ValueError("expected a core Wasm module")
+    offset = 8
+    while offset < len(module):
+        section = module[offset]
+        offset += 1
+        if section in (4, 5):
+            raise ValueError("strict Compute uses bounded host words and direct calls")
+        size = 0
+        for shift in range(0, 35, 7):
+            if offset >= len(module):
+                raise ValueError("truncated Wasm section size")
+            byte = module[offset]
+            offset += 1
+            size |= (byte & 127) << shift
+            if byte < 128:
+                break
+        if byte >= 128 or size > len(module) - offset:
+            raise ValueError("invalid Wasm section size")
+        offset += size
+
+
+def compile_module(executor, raw, strict):
     try:
         module = _decode_base64(raw, MAX_CODE)
+        if strict:
+            require_word_storage(module)
         wasmtime.Module.validate(executor.engine, module)
     except (wasmtime.WasmtimeError, ValueError):
         return {"status": "invalid"}
@@ -101,11 +127,13 @@ def run_guest(executor, request):
         return {"filesystem": _denial(lambda: os.open("/dev/null", os.O_RDONLY)),
                 "network": _denial(socket.socket)}
     if request["kind"] == "validate":
-        return compile_module(executor, request["module"])
+        return compile_module(executor, request["module"], request["strict"])
     if request["kind"] != "execute":
         raise ValueError("unknown sandbox request")
     contracts = {key: loads(raw) for key, raw in request["contracts"].items()}
     for contract in contracts.values():
+        if request["strict"]:
+            require_word_storage(_decode_base64(contract["module"], MAX_CODE))
         executor._code(contract["module"])
     payable = request["payable"]
     state = {"contracts": contracts, "account_count": len(payable)}

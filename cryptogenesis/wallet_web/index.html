@@ -141,6 +141,13 @@
           <label for="compute-handoff" data-t="computeFile">Compute proposal (.json)</label>
           <input type="file" id="compute-handoff" accept=".json,application/json">
           <button type="button" class="quiet" id="review-compute" data-t="reviewCompute">Review proposal</button>
+          <form id="revoke-grant-form" class="form-card">
+            <h3 data-t="walletGrantTitle">Agent permissions</h3>
+            <p data-t="walletGrantGuide">Review the verified permission before revoking it. Revocation applies after certification.</p>
+            <label for="revoke-grant-id" data-t="grantId">Permission ID</label>
+            <input id="revoke-grant-id" name="grant" required maxlength="64" autocomplete="off" spellcheck="false">
+            <button type="submit" class="quiet" data-t="reviewGrantRevoke">Review revocation</button>
+          </form>
           <form id="compute-record-form" class="form-card">
             <h3 data-t="computeExplorer">Explore verified application state</h3>
             <label for="compute-section" data-t="computeSection">Record type</label>

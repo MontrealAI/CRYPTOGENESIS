@@ -63,10 +63,19 @@ def _review(checked):
         from sovereign_compute.native_sdk import review_data
 
         result["compute"] = canonical(review_data(payload)).decode("ascii")
+        action, details = payload["action"], payload["input"]
         if payload["action"] == BUNDLE_ACTION:
-            steps = payload["input"]["steps"]
+            steps = details["steps"]
             amount = sum(step["amount"] for step in steps)
             result.update(milestones=str(len(steps)), amount=str(amount), total=str(amount + payload["fee"]))
+        if action == "job_commission":
+            result.update(amount=str(details["amount"]), total=str(details["amount"] + payload["fee"]))
+        if action in ("grant", "revoke", "agent_invoke"):
+            result.update(application_action="compute_" + action, grant=details["grant"])
+        if action == "grant":
+            result.update(grantee=details["agent"], grant_contract=str(details["contract"]),
+                          grant_limit=str(details["limit"]), grant_per_use=str(details["per_use"]),
+                          grant_expires=str(details["expires"]))
     return result
 
 
@@ -138,6 +147,7 @@ class WalletApplication:
             "connect": self.connect, "sync": self.sync, "sync-archive": self.sync_archive, "gateway": self.select_gateway,
             "prepare-handoff": self.prepare_handoff, "prepare-compute": self.prepare_compute,
             "inspect-compute": self.inspect_compute, "prepare-asset": self.prepare_asset, "inspect-asset": self.inspect_asset,
+            "revoke-compute-grant": self.prepare_grant_revoke,
             "retry": self.retry, "forget": self.forget,
             "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
             "dismiss-inbox": self.dismiss_handoff,
@@ -339,6 +349,16 @@ class WalletApplication:
             raise ValueError("choose a bounded Compute proposal")
         return self._review_compute(self.history.ledger(), data["account"], loads(data["proposal"]))
 
+    def prepare_grant_revoke(self, data):
+        from sovereign_compute.native_sdk import proposal
+
+        _object(data, {"account", "grant"}, "agent grant revocation")
+        ledger = self.history.ledger()
+        account = _identifier(data["account"], "selected owner account")
+        grant = _identifier(data["grant"], "agent grant ID")
+        value = proposal(ledger, account, "revoke", {"grant": grant})
+        return self._review_compute(ledger, account, value)
+
     @staticmethod
     def _review_compute(ledger, account, value):
         from sovereign_compute.native_sdk import read_proposal, simulate
@@ -350,6 +370,10 @@ class WalletApplication:
         review["compute_status"] = preview["execution"]["status"]
         if review["compute_status"] != "committed":
             raise ValueError("Compute simulation reverted at the verified height")
+        if payload["action"] == "revoke":
+            record = ledger.state["compute"]["grants"][payload["input"]["grant"]]
+            review.update(grantee=record["agent"], grant_contract=str(record["contract"]),
+                          grant_remaining=str(record["remaining"]), grant_expires=str(record["expires"]))
         return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
 
     def prepare_asset(self, data):

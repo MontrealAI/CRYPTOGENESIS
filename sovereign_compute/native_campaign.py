@@ -95,7 +95,7 @@ def _verify_defensive(output, artifact):
     return report
 
 
-def run(output, *, isolated=False):
+def run(output, *, isolated=False, strict=False):
     output.mkdir(mode=0o700)
     seals_dir = output / "seals"
     seals_dir.mkdir()
@@ -110,12 +110,14 @@ def run(output, *, isolated=False):
         return ledger.make_policy(keys[name].values())
 
     compute = {"profile": native.PROFILE, "base_fee": 3, "fuel_price": 1}
-    if isolated:
+    if isolated or strict:
         from cryptogenesis import state_pages
 
         compute.update(profile=native.ECONOMY_PROFILE,
             batch={"actions": 4, "bytes": ledger.MAX_NATIVE_BATCH_BYTES, "fuel": native.MAX_FUEL, "collect_ms": 0},
             storage={"pages": state_pages.APP_PAGE_ENVELOPE, "reserved_bytes": state_pages.APP_BYTE_ENVELOPE})
+    if strict:
+        compute.update(profile=native.STRICT_PROFILE, compile_byte_fee=1)
     genesis = ledger.make_genesis(
         {name: {"balance": 2_000_000 if name != "collector" else 0, "policy": policy(name)} for name in actors},
         {name: policy(name) for name in validators}, "SOVEREIGN valueless Compute qualification",
@@ -316,10 +318,12 @@ def main():
     parser.add_argument("action", choices=("run", "replay"))
     parser.add_argument("directory", type=Path)
     parser.add_argument("--pins", type=Path, help="separately retained report with exact chain, tip, root and witness pin")
-    parser.add_argument("--isolated", action="store_true", help="exercise the Linux v3 profile")
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--isolated", action="store_true", help="exercise the Linux v3 profile")
+    profile.add_argument("--strict", action="store_true", help="exercise the valueless Linux v4 profile")
     args = parser.parse_args()
     if args.action == "run":
-        result = run(args.directory, isolated=args.isolated)
+        result = run(args.directory, isolated=args.isolated, strict=args.strict)
     else:
         result = replay(args.directory, wallet.read_json(args.pins or args.directory / "report.json"))
     print(canonical(result).decode("ascii"))

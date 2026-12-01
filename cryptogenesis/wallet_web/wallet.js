@@ -4,6 +4,11 @@ const fr = {
   proposalInbox:"Propositions du compagnon",refreshHandoffs:"Vérifier les propositions",
   reviewQueued:"Examiner",dismissQueued:"Retirer",milestoneCount:"Nombre de jalons",
   noHandoffs:"Aucune proposition pour ce compte à la hauteur vérifiée.",
+  walletGrantTitle:"Autorisations des agents",grantId:"Identifiant de l’autorisation",
+  walletGrantGuide:"Relisez l’autorisation vérifiée avant de la révoquer. La révocation prend effet après certification.",
+  reviewGrantRevoke:"Examiner la révocation",compute_grant:"Autoriser un agent",compute_revoke:"Révoquer l’autorisation",
+  compute_agent_invoke:"Exécuter par délégation",grantAgent:"Agent autorisé",grantContract:"Contrat autorisé",
+  grantLimit:"Budget total",grantPerUse:"Plafond par opération",grantRemaining:"Budget restant",grantExpires:"Autorisation valide jusqu’au bloc",
 
   assetTitle:"Actifs numériques",assetGuide:"Créez une collection, consultez un solde ou relisez une transaction d’une collection vérifiée.",
   asset_inspect:"Consulter le solde",asset_deploy:"Déployer une collection",asset_define:"Définir un actif",
@@ -64,6 +69,9 @@ en.reviewQueued = "Review";
 en.dismissQueued = "Dismiss";
 en.milestoneCount = "Milestones";
 en.noHandoffs = "No proposals for this account at the verified height.";
+Object.assign(en, {compute_grant:"Authorize an agent",compute_revoke:"Revoke agent permission",
+  compute_agent_invoke:"Invoke using agent permission",grantAgent:"Authorized agent",grantContract:"Authorized contract",
+  grantLimit:"Total budget",grantPerUse:"Per-operation limit",grantRemaining:"Budget remaining",grantExpires:"Permission valid through block"});
 
 en.assetCap = "Issuance cap";
 en.assetLive = "Units in circulation";
@@ -318,12 +326,17 @@ function action(id, effect) {
 }
 function reviewFields() {
   const r = draft.review;
-  const rows = [["operation",translate(r.asset_action || r.operation)],["account",r.actor],["recipient",r.recipient],
+  const rows = [["operation",translate(r.asset_action || r.application_action || r.operation)],["account",r.actor],["recipient",r.recipient],
     ["assetContract",r.asset_contract],["assetIdentity",r.asset_identity],["assetRecipient",r.asset_recipient],
     ["assetQuantity",r.asset_quantity],["assetKind",r.asset_kind ? translate("asset_" + r.asset_kind) : null],
     ["amount",r.amount === null ? null : units(r.amount)],["fee",units(r.fee)],
     ["total",r.total === null ? null : units(r.total)],
-    ["expiry",number(r.expires)],["milestoneCount",r.milestones],["computeDetails",r.compute],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
+    ["expiry",number(r.expires)],["milestoneCount",r.milestones],["grantId",r.grant],["grantAgent",r.grantee],
+    ["grantContract",r.grant_contract],["grantLimit",r.grant_limit === undefined ? null : units(r.grant_limit)],
+    ["grantPerUse",r.grant_per_use === undefined ? null : units(r.grant_per_use)],
+    ["grantRemaining",r.grant_remaining === undefined ? null : units(r.grant_remaining)],
+    ["grantExpires",r.grant_expires === undefined ? null : number(r.grant_expires)],
+    ["computeDetails",r.compute],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
     ["anchor",r.tip],["approval",r.approval]];
   const facts = get("review-facts");
   facts.replaceChildren();
@@ -584,6 +597,10 @@ action("review-compute", async () => {
   const proposal = await readFile(input.files[0], 64 * 1024);
   const result = await rpc("prepare-compute", {account:needAccount(), proposal});
   input.value = "";
+  openReview(result.request, result.review);
+});
+register("revoke-grant-form", async input => {
+  const result = await rpc("revoke-compute-grant", {account:needAccount(), grant:input.get("grant").trim()});
   openReview(result.request, result.review);
 });
 register("compute-record-form", async input => {

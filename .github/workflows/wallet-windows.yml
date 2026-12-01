@@ -1,7 +1,7 @@
 name: SOVEREIGN wallet on Windows
 on:
   push:
-    branches: ['research/sovereign-economic-genesis']
+    branches: ['research/sovereign-economic-genesis', 'research/sovereign-completion']
   pull_request:
   workflow_dispatch:
 permissions:

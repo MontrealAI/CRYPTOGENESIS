@@ -1,10 +1,12 @@
-"""Linux process boundary for the valueless v3 Compute guest."""
+"""Linux process boundary and local result reuse for isolated Compute."""
 
+from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 from subprocess import DEVNULL, TimeoutExpired, run
 import sys
 from tempfile import TemporaryFile
+from threading import Lock
 
 from cryptogenesis.codec import MAX_BYTES, MAX_INT, canonical, loads
 from cryptogenesis.ledger import LedgerError, _integer, _object
@@ -14,13 +16,51 @@ class WorkerUnavailable(RuntimeError):
     """An operator must abstain or stop when local isolation cannot complete."""
 
 
-def _request(value):
+class _EffectMemo:
+    """Reuse checked immutable effects for byte-identical requests in this process."""
+
+    def __init__(self, limit=4 * MAX_BYTES, entries=128):
+        self.limit = limit
+        self.entries = entries
+        self.results = OrderedDict()
+        self.size = 0
+        self.lock = Lock()
+
+    def get(self, request):
+        with self.lock:
+            result = self.results.get(request)
+            if result is not None:
+                self.results.move_to_end(request)
+            return result
+
+    def record(self, request, result):
+        size = len(request) + len(result)
+        if size > self.limit:
+            return
+        with self.lock:
+            present = self.results.get(request)
+            if present is not None:
+                if present != result:
+                    raise WorkerUnavailable("isolated Compute returned conflicting effects for one exact request")
+                self.results.move_to_end(request)
+                return
+            while self.size + size > self.limit or len(self.results) >= self.entries:
+                key, value = self.results.popitem(last=False)
+                self.size -= len(key) + len(value)
+            self.results[request] = result
+            self.size += size
+
+
+_EFFECTS = _EffectMemo()
+
+
+def _request(encoded):
     if sys.platform != "linux":
         raise WorkerUnavailable("isolated Compute requires a Linux worker")
     entry = Path(__file__).with_name("vm_worker.py")
     try:
         with TemporaryFile() as output:
-            completed = run([sys.executable, "-I", "-B", str(entry)], input=canonical(value), stdout=output,
+            completed = run([sys.executable, "-I", "-B", str(entry)], input=encoded, stdout=output,
                             stderr=DEVNULL, close_fds=True, env={"LANG": "C"}, timeout=12)
             output.seek(0)
             response = output.read(MAX_BYTES + 1)
@@ -38,10 +78,10 @@ def _request(value):
 
 
 @lru_cache(maxsize=32)
-def validate(raw):
+def validate(raw, *, strict=False):
     if type(raw) is not str:
         raise LedgerError("expected encoded contract module")
-    result = _request({"kind": "validate", "module": raw})
+    result = _request(canonical({"kind": "validate", "module": raw, "strict": strict}))
     if result == {"status": "invalid"}:
         raise LedgerError("module rejected by the isolated Compute profile")
     if result != {"status": "accepted"}:
@@ -49,26 +89,29 @@ def validate(raw):
 
 
 def probe():
-    result = _request({"kind": "probe"})
+    result = _request(canonical({"kind": "probe"}))
     if result != {"filesystem": "denied", "network": "denied"}:
         raise WorkerUnavailable("isolated Compute policy did not deny host resources")
     return result
 
 
-def execute(contracts, identity, caller, operation, args, fuel, payable, dependencies, *, readonly=False):
+def execute(contracts, identity, caller, operation, args, fuel, payable, dependencies, *, readonly=False, strict=False):
     from .runtime import ExecutionFailure, MAX_EVENTS, MAX_WORDS
 
     selected = {str(identity), *dependencies}
     inputs = {key: canonical(contracts[key]).decode("ascii") for key in sorted(selected)}
-    result = _request({"kind": "execute", "contracts": inputs, "identity": identity, "caller": caller,
-                       "operation": operation, "args": list(args), "fuel": fuel, "payable": payable,
-                       "dependencies": sorted(dependencies), "readonly": readonly})
+    request = canonical({"kind": "execute", "contracts": inputs, "identity": identity, "caller": caller,
+                         "operation": operation, "args": list(args), "fuel": fuel, "payable": payable,
+                         "dependencies": sorted(dependencies), "readonly": readonly, "strict": strict})
+    cached = _EFFECTS.get(request)
+    result = _request(request) if cached is None else loads(cached)
     if result == {"status": "reverted"}:
         raise ExecutionFailure("isolated Compute guest reverted")
     try:
         _object(result, {"status", "words", "payments", "events", "result", "fuel"}, "isolated invocation")
         if result["status"] != "committed":
             raise LedgerError("unexpected invocation status")
+        encoded = canonical(result) if cached is None else cached
         words = _object(result["words"], selected, "isolated storage references")
         for key, raw in words.items():
             record = _object(loads(raw), label="isolated storage record")
@@ -107,4 +150,6 @@ def execute(contracts, identity, caller, operation, args, fuel, payable, depende
         _integer(result["fuel"], 0, fuel, "isolated fuel")
     except (TypeError, ValueError) as error:
         raise WorkerUnavailable("isolated Compute worker returned invalid effects") from error
+    if cached is None:
+        _EFFECTS.record(request, encoded)
     return result
