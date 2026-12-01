@@ -1,0 +1,283 @@
+"""Native Ω Assets, portable inspection and exact unsigned wallet intents."""
+
+from hashlib import sha384, sha3_384
+from os import fdopen, fstat
+from pathlib import Path
+import re
+from stat import S_ISREG
+
+from cryptogenesis.codec import MAX_INT, canonical, digest
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from cryptogenesis.wallet_storage import regular_fd
+
+from . import native, native_sdk, omega_protocol, proof_bundle
+
+
+SCHEMA = "sovereign.omega-asset.v1"
+PROOF = "sovereign.omega-asset-proof.v1"
+FUEL = 1200
+METADATA_BYTES = 16 * 1024
+EXTENSION = re.compile(r"[a-z][a-z0-9-]{0,31}\.[a-z][a-z0-9_.-]{0,63}\Z")
+OPS = {"offer-transfer": 1, "acquire": 2, "offer-licence": 3, "accept-licence": 4,
+       "revoke-licence": 5, "operate": 6, "retire": 7}
+RIGHTS = {"operate": 1, "modify": 2, "reproduce": 4, "distribute": 8}
+
+
+def metadata_commitment(document):
+    required = {"schema", "type", "version", "implementation", "rights"}
+    optional = {"capabilities", "provenance", "qualification", "requirements", "dependencies", "arrangements", "predecessor", "extensions"}
+    _object(document, label="Ω Asset description")
+    if document.get("schema") != SCHEMA or not required <= set(document) <= required | optional:
+        raise LedgerError("unsupported Ω Asset description")
+    _identifier(document["type"], "asset type")
+    _identifier(document["version"], "implementation version")
+    for name in ("implementation", "rights"):
+        native.commitment(document[name])
+    for name in ("provenance", "arrangements"):
+        if name in document:
+            _ordered(document[name], native.commitment, name)
+    for name in ("capabilities", "requirements"):
+        if name in document:
+            _ordered(document[name], lambda value: _identifier(value, "capability name"), name)
+    if "predecessor" in document:
+        native.commitment(document["predecessor"])
+    if "dependencies" in document:
+        _ordered(document["dependencies"], native.commitment, "dependencies")
+    if "qualification" in document:
+        claim = _object(document["qualification"], {"job", "spec", "evidence"}, "qualification source")
+        _identifier(claim["job"], "certified Job name")
+        native.commitment(claim["spec"])
+        native.commitment(claim["evidence"])
+    if "extensions" in document:
+        extensions = _object(document["extensions"], label="Ω Asset extensions")
+        if any(EXTENSION.fullmatch(key) is None for key in extensions):
+            raise LedgerError("extension names require a namespace")
+    if len(canonical(document)) > METADATA_BYTES:
+        raise LedgerError("Ω Asset description exceeds the bounded format")
+    return digest("sovereign-omega-asset-description-v1", document)
+
+
+def _ordered(items, check, name):
+    if type(items) is not list or len(items) > 32:
+        raise LedgerError(f"provide a bounded {name} list")
+    parsed = [check(item) for item in items]
+    if parsed != sorted(set(parsed)):
+        raise LedgerError(f"{name} must be unique and ordered")
+
+
+def artifact_commitment(path):
+    left, right = sha384(), sha3_384()
+    with fdopen(regular_fd(Path(path)), "rb") as file:
+        start = fstat(file.fileno())
+        if not S_ISREG(start.st_mode) or not 0 < start.st_size <= 16 * 1024 * 1024:
+            raise LedgerError("artifact must be a bounded regular file")
+        remaining = start.st_size
+        while remaining:
+            chunk = file.read(min(65536, remaining))
+            if not chunk:
+                raise LedgerError("artifact changed while reading")
+            remaining -= len(chunk)
+            left.update(chunk)
+            right.update(chunk)
+        if file.read(1) or fstat(file.fileno()).st_mtime_ns != start.st_mtime_ns:
+            raise LedgerError("artifact changed while reading")
+    return left.hexdigest() + ":" + right.hexdigest()
+
+
+def asset_id(chain, contract):
+    return digest("sovereign-omega-native-id-v1", [native.commitment(chain), _integer(contract, 1, label="contract ID")])
+
+
+def _chain_profile(genesis, chain):
+    config = genesis.get("native_compute", {})
+    if (config.get("profile") != native.STRICT_PROFILE or config.get("omega_assets") != omega_protocol.PROFILE
+            or "financial_authority" in genesis or digest("genesis", genesis) != chain):
+        raise LedgerError("the pinned chain did not enable immutable valueless Ω Assets")
+
+
+def _target(ledger, contract):
+    _chain_profile(ledger.genesis, ledger.chain_id)
+    compute = ledger.state["compute"]
+    key = str(_integer(contract, 1, native.storage_contract_limit(compute), "asset contract"))
+    record = compute["contracts"].get(key)
+    if not record or not omega_protocol.descriptor(record["module"]) or record["epoch"] != 1:
+        raise LedgerError("no certified Ω Asset at the selected contract")
+    return record
+
+
+def _actor(ledger, account):
+    entry = ledger.state["accounts"].get(_identifier(account, "native principal"))
+    if entry is None:
+        raise LedgerError("the selected principal has no verified native account")
+    return entry["compute_id"]
+
+
+def terms(rights, until, *, exclusive, revocable):
+    if type(rights) is not list or not rights or any(type(name) is not str or name not in RIGHTS for name in rights):
+        raise LedgerError("select named digital rights")
+    if len(set(rights)) != len(rights) or type(exclusive) is not bool or type(revocable) is not bool:
+        raise LedgerError("rights and licence flags must be explicit")
+    if exclusive and rights != ["operate"]:
+        raise LedgerError("exclusive mode applies to operating permission")
+    expiry = _integer(until, 1, MAX_INT // 64, "exclusive expiry block")
+    return expiry * 64 + sum(RIGHTS[name] for name in rights) + 16 * exclusive + 32 * revocable
+
+
+def decode_terms(packed):
+    expiry, flags = divmod(packed, 64)
+    return {"expires": expiry, "rights": [right for right, bit in RIGHTS.items() if flags & bit],
+            "exclusive": bool(flags & 16), "revocable": bool(flags & 32)}
+
+
+def _word(record, number):
+    return record["words"].get(str(number), 0)
+
+
+def _view(record, height, principal=None):
+    owner = _word(record, 1) or record["owner"]
+    exclusive = _word(record, 6)
+    if exclusive and decode_terms(_word(record, 34 + 4 * exclusive))["expires"] <= height:
+        exclusive = 0
+    result = {"issuer_id": record["owner"], "owner_id": owner, "ownership_revision": _word(record, 2) + 1,
+              "offered_to_id": _word(record, 3) or None, "retired": bool(_word(record, 4)),
+              "exclusive_operator_id": exclusive or None}
+    if principal is not None:
+        codec = decode_terms(_word(record, 34 + 4 * principal))
+        active = codec["expires"] > height and not result["retired"]
+        enabled = not result["retired"] and (principal == exclusive if exclusive else principal == owner
+                                              or active and "operate" in codec["rights"])
+        offered = _word(record, 32 + 4 * principal)
+        result["principal"] = {"id": principal, "licence": codec, "licence_active": active,
+            "can_operate": enabled, "operation_sequence": _word(record, 35 + 4 * principal),
+            "offer": decode_terms(offered) if offered else None, "offer_terms": offered,
+            "offer_revision": _word(record, 33 + 4 * principal)}
+    return result
+
+
+def prepare(ledger, actor, action, contract, values):
+    _chain_profile(ledger.genesis, ledger.chain_id)
+    principal = _actor(ledger, actor)
+    compute = ledger.state["compute"]
+    _integer(contract, 1, native.storage_contract_limit(compute), "asset contract")
+    if action == "register":
+        document = _object(values, {"description"}, "asset registration")["description"]
+        module = omega_protocol.make_module(metadata_commitment(document))
+        proposal = native_sdk.proposal(ledger, actor, "deploy", {"contract": contract, "module": module})
+    else:
+        if action not in OPS:
+            raise LedgerError("unknown Ω Asset action")
+        asset = _target(ledger, contract)
+        view = _view(asset, ledger.height, principal)
+        revision = view["ownership_revision"]
+        if action == "offer-transfer":
+            target = _object(values, {"recipient"}, "ownership offer")["recipient"]
+            a, b = (0 if target is None else _actor(ledger, target)), revision
+        elif action == "acquire":
+            _object(values, set(), "ownership acceptance")
+            a, b = revision, view["owner_id"]
+        elif action == "offer-licence":
+            _object(values, {"recipient", "rights", "until", "exclusive", "revocable"}, "licence offer")
+            a = _actor(ledger, values["recipient"])
+            b = terms(values["rights"], values["until"], exclusive=values["exclusive"], revocable=values["revocable"])
+        elif action == "accept-licence":
+            _object(values, {"exact_terms"}, "licence acceptance")
+            a, b = _integer(values["exact_terms"], 1, label="reviewed terms"), revision
+        elif action == "revoke-licence":
+            _object(values, {"recipient"}, "licence revocation")
+            a = _actor(ledger, values["recipient"])
+            b = _word(asset, 34 + 4 * a)
+        elif action == "operate":
+            _object(values, {"capability"}, "operating intent")
+            a, b = view["principal"]["operation_sequence"] + 1, _integer(values["capability"], 1, label="operating capability")
+        else:
+            _object(values, set(), "asset retirement")
+            a, b = revision, 0
+        proposal = native_sdk.proposal(ledger, actor, "invoke", {"contract": contract, "code": asset["code"],
+            "epoch": 1, "value": 0, "dependencies": {}, "call": {"operation": OPS[action], "args": [a, b, 0], "fuel": FUEL}})
+    body = ledger.transaction("compute", actor, proposal["payload"], valid_for=1)
+    preview = native_sdk.simulate(ledger, body)
+    if preview["execution"]["status"] != "committed":
+        raise LedgerError("the verified head refuses this Ω Asset action")
+    return {"authority": "unsigned-only", "proposal": proposal, "simulation": preview}
+
+
+def prove(ledger, contract, document):
+    record = _target(ledger, contract)
+    if metadata_commitment(document) != omega_protocol.descriptor(record["module"]):
+        raise LedgerError("description does not match the sealed registration")
+    selected = [["contracts", str(contract)]]
+    claim = document.get("qualification")
+    if claim and claim["job"] in ledger.state["compute"]["jobs"]:
+        selected.append(["jobs", claim["job"]])
+    return {"schema": PROOF, "contract": contract, "description": document,
+            "selection": selected, "bundle": proof_bundle.create(ledger, selected)}
+
+
+def verify(proof, *, genesis, pins, principal=None):
+    _object(proof, {"schema", "contract", "description", "selection", "bundle"}, "Ω Asset proof")
+    _object(pins, {"chain_id", "height", "tip", "root"}, "independent certified pins")
+    _chain_profile(genesis, pins["chain_id"])
+    native.commitment(pins["tip"])
+    height = _integer(pins["height"], 1, label="verified asset height")
+    contract = _integer(proof["contract"], 1, label="asset contract")
+    if proof["schema"] != PROOF:
+        raise LedgerError("unknown Ω Asset proof version")
+    document = proof["description"]
+    commitment = metadata_commitment(document)
+    target = ["contracts", str(contract)]
+    claim = document.get("qualification")
+    selection = proof["selection"]
+    base_selection = [target]
+    if selection != base_selection and (not claim or selection != base_selection + [["jobs", claim["job"]]]):
+        raise LedgerError("proof does not select the exact asset and optional evidence")
+    entries = proof_bundle.verify(proof["bundle"], pins["root"], selection)
+    record = entries[0]["value"]
+    if (record["epoch"] != 1 or omega_protocol.descriptor(record["module"]) != commitment
+            or record["code"] != digest("sovereign-compute-module-v1", record["module"])):
+        raise LedgerError("asset description, template, or epoch differs from the certified record")
+    qualification = "unestablished"
+    if len(entries) == 2:
+        job = entries[1]["value"]
+        if job["status"] == "settled" and (job["spec"], job["evidence"]) == (claim["spec"], claim["evidence"]):
+            qualification = "exact-settled-job"
+    principal = _integer(principal, 1, label="native principal ID") if principal is not None else None
+    return {"id": asset_id(pins["chain_id"], contract), "contract": contract, "commitment": commitment,
+            "description": document, "qualification": qualification, "height": height,
+            **_view(record, height, principal)}
+
+
+def inspect(ledger, contract, document, *, account=None):
+    pins = {"chain_id": ledger.chain_id, "height": ledger.height, "tip": ledger.tip, "root": ledger.state_commitment()}
+    return verify(prove(ledger, contract, document), genesis=ledger.genesis, pins=pins,
+                  principal=_actor(ledger, account) if account is not None else None)
+
+
+def review(ledger, payload):
+    """Translate the exact signed fields for the consent screen."""
+    if ledger.genesis.get("native_compute", {}).get("omega_assets") != omega_protocol.PROFILE:
+        return {}
+    action, details = payload["action"], payload["input"]
+    if action == "deploy":
+        commitment = omega_protocol.descriptor(details["module"])
+        return {"omega_action": "register", "omega_commitment": commitment} if commitment else {}
+    if action not in ("invoke", "agent_invoke"):
+        return {}
+    contract = ledger.state["compute"]["contracts"].get(str(details["contract"]))
+    if not contract or not omega_protocol.descriptor(contract["module"]):
+        return {}
+    operation = details["call"]["operation"]
+    name = next(label for label, number in OPS.items() if number == operation)
+    a, b, _ = details["call"]["args"]
+    result = {"omega_action": name, "omega_identity": asset_id(ledger.chain_id, details["contract"])}
+    accounts = {data["compute_id"]: who for who, data in ledger.state["accounts"].items()}
+    if name in ("offer-transfer", "offer-licence", "revoke-licence") and a:
+        result["recipient"] = accounts[a]
+    if name == "acquire":
+        result["omega_from"] = accounts[b]
+    if name in ("offer-licence", "accept-licence", "revoke-licence"):
+        info = decode_terms(a if name == "accept-licence" else b)
+        result.update(omega_rights=info["rights"], omega_expiry=str(info["expires"]),
+                      omega_exclusive=info["exclusive"], omega_revocable=info["revocable"])
+    if name == "operate":
+        result.update(omega_capability=str(b), omega_sequence=str(a))
+    return result

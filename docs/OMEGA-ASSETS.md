@@ -1,0 +1,69 @@
+# Ω ASSETS
+
+Own the means of creating tomorrow’s value. [Français](#français)
+
+## Native record and commitments
+
+Ω Assets v1 uses the opt-in `omega_assets: "omega-assets-v1"` setting of strict valueless native Compute v4. The ordinary blockchain can operate with Compute and Ω Assets disabled. No consensus mechanism, monetary rules or financial activation gate is added. Strict native replay uses Linux with the pinned worker and Wasmtime build.
+
+An asset’s persistent identity is the `sovereign-omega-native-id-v1` dual commitment over its chain and contract number. Its issuer is the certified deploying account. Ownership and licence principals are persistent native account IDs. Native key rotation and recovery preserve that identity. The portable verifier resolves numerical IDs at the supplied certified root. The wallet resolves the corresponding verified account names locally.
+
+The reviewed reference module is sealed when deployed. Its bytecode contains only the dual commitment to the description, in a custom section. Genesis-pinned rules refuse upgrades of or into this template and refuse nested rights calls. Native invocation supplies the certified block height after checking the signed third argument is zero. The template cannot accept deposits. Add an improved implementation as a new contract with the predecessor link. Existing ownership, licences and earlier evidence remain verifiable at their original roots.
+
+The description needs `schema`, `type`, `version`, `implementation` and `rights`. Capability names, exact dependency IDs, capability requirements, provenance, scoped Job evidence, arrangements, predecessor and namespaced extensions are optional. The structural schema is in `sovereign_compute/omega-asset.schema.json`. The canonical encoder also enforces ASCII strings, integer bounds, sorted unique lists and the 16 KiB description limit. Implementations and terms can remain private. Registration does not require a market value, expected returns, or publication of proprietary documents.
+
+The asset identity binds its record. `implementation` is SHA-384 and SHA3-384 of the exact selected artifact bytes. `rights` commits to terms supplied and evaluated outside consensus. The on-chain record provides digital permissions. Legal title, rights in other works, exclusive legal rights and revenue entitlements require their own agreements and evidence.
+
+## Rights and operations
+
+| Action | Authorization and effect |
+| --- | --- |
+| Register | Native sender deploys the deterministic module bound to an exact description. |
+| Offer ownership | Current owner selects a recipient at the exact ownership revision. A zero recipient clears the proposal. |
+| Acquire | Offered recipient accepts the current owner and ownership revision. Existing accepted licences survive. |
+| Offer licence | Current owner specifies the recipient, exact rights mask, expiry and flags. Four bits cover operate, modify, reproduce and distribute. |
+| Accept licence | Recipient confirms the exact terms against the current ownership revision. A signed pending offer from an earlier ownership revision cannot authorize acceptance. |
+| Revoke licence | Current owner can revoke an exact accepted licence marked revocable. Other licences expire under their terms. |
+| Authorize operation | The account holds an active operating right at execution height. An exclusive grant suppresses the owner’s operation for its duration. A monotonically increasing sequence and exact capability code are certified in the receipt. |
+| Retire | Owner retires the record after the exclusive period and conservative nonexclusive ceiling. The historical state and proofs remain available. |
+
+The licence word encodes `expires * 64 + rights + flags`, with rights 1, 2, 4, 8, exclusive operation 16 and revocability 32. The first invalid block is `expires`. Exclusive grants are for operation only and cannot begin during the conservative nonexclusive ceiling. Revoking a nonexclusive grant does not shorten that ceiling. The checked code runs what was authorized by the receipt. The reference instrument compares the committed artifact with separately installed, reviewed bytes. Retrieving a description or proving ownership never executes software.
+
+## Six objects and the graph
+
+| Object | Implemented boundary |
+| --- | --- |
+| Opportunity Ω | The existing FRONTIER public catalogue and authenticated opportunity handoff. Private opportunities can stay entirely in the existing local workspace. |
+| Mission Ω | Existing signed agent plans, frozen acceptance and native Job milestones. Use a separate authority for any economic action. |
+| Proof Ω | Certified native record bundles and exact Job evidence reference. `exact-settled-job` identifies certified acceptance of scoped evidence. The qualification’s meaning depends on the actual criteria, provenance, independent verification and risks. |
+| Ω Asset | Sealed Wasm record, portable state proof, digital operating permissions and accepted licences. |
+| Capture Ω | A voluntary scoped native Job service agreement with fixed parties, exact frozen asset/input/acceptance commitments, dispute and refund routes. The reference binds a service Job and operating receipt. It creates no implicit royalties. |
+| Successor Ω | A new version carries its exact predecessor, separately scoped proof and optional required dependencies. The graph can resolve alternatives and report missing capabilities, rights, evidence and available artifacts. |
+
+## Wallet, proofs and developer workflow
+
+Install the exact Python wheel with the pinned `compute` dependencies. Configure the wallet using authenticated native history. In **Send → Compute applications → Ω Assets**, choose the record and action. Import the exact description to verify the contract and its rights. Accept an offered licence from the verified view. Review and sign the exact native intent separately. Download its proof for another verifier. Always obtain its chain, height, tip and root together from a trusted certified source. Verification requires the genesis whose commitment is that chain ID.
+
+```sh
+sovereign-omega-asset inspect --history native-archive --pins certified-head.json --input inspect.json
+sovereign-omega-asset prepare --history native-archive --pins certified-head.json --input action.json --inbox private-inbox
+sovereign-omega-asset discover --history native-archive --pins certified-head.json --input catalogue-query.json --artifacts approved-artifacts
+```
+
+`inspect`, `prove`, `verify`, `discover`, `prepare`, `commission` and `receipt` are separate operations. A prepared intent has `authority: "unsigned-only"`. An inbox is a private directory explicitly selected by the operator. The installed instrument reconciles each terminal Job record against its signed archive resolution. Use `python -m sovereign_compute.omega_instrument archive pins.json` for voluntary direct operation.
+
+## Commissioning register
+
+The implemented reference supports valueless opt-in registries, canonical proofs, native rights, scoped service escrow, operating receipts and capability composition. The campaign covers locally administered validators and reviewers and a public FRONTIER signal. The protected member resource and paired bridge require member enrollment, deployed issuer and exact role, consent and custody configuration. Contribution 0001 awaits its actual independent authenticated verdict.
+
+Further software includes divisible rights, subscriptions and usage pricing, atomic paid licence settlement, broad general-purpose planning, field qualification revocation, and the complete member and enterprise experience. External legal rights and any fractionalized financial participation require separate authority and review. Independent production security and economic review, separate operators and witnesses, physical signing hardware, platform approval and explicit financial activation remain separate commissioning requirements. The valueless branch supplies no financial activation authority.
+
+## Français
+
+Le profil strict sans valeur peut activer la norme `omega-assets-v1`. L’identité de l’actif découle de sa chaîne et de son contrat. Son module scellé contient l’engagement de la description. Le titulaire du registre, l’émetteur et les personnes autorisées correspondent à des comptes natifs. Le renouvellement des clés préserve l’identité. Les droits numériques certifiés et les titres juridiques suivent des procédures distinctes.
+
+Le titulaire propose un transfert ou une licence. Le destinataire accepte les conditions exactes. Une licence acceptée survit à un transfert et expire à la hauteur prévue. Les licences révocables peuvent être révoquées. Les opérations utilisent la hauteur certifiée et un numéro de séquence. Une nouvelle version conserve le lien vers son prédécesseur et sa propre qualification.
+
+Dans **Envoyer → Applications Compute → Actifs Ω**, sélectionnez le contrat, importez la description pour vérifier l’actif, puis relisez l’opération avant une signature distincte. Téléchargez la preuve et transmettez les engagements certifiés par un canal de confiance. Le compagnon peut acheminer une proposition non signée dans la boîte locale du portefeuille. L’exploitation conserve ses propres limites, preuves et autorisations.
+
+Le laboratoire mesure des résultats avec des unités sans valeur. Le membre réel et HARNESS doivent être autorisés et jumelés. Les opérateurs et relecteurs indépendants, les dispositifs physiques et l’autorisation financière demeurent des étapes séparées.

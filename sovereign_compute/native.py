@@ -10,7 +10,7 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
                                   _identifier, _integer, _object)
 
-from . import isolated_vm, native_jobs
+from . import isolated_vm, native_jobs, omega_protocol
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
@@ -46,6 +46,10 @@ def initialize(state, config):
         fields.update({"batch", "storage"})
     if batch and config["profile"] == STRICT_PROFILE:
         fields.add("compile_byte_fee")
+        if "omega_assets" in config:
+            if config["omega_assets"] != omega_protocol.PROFILE:
+                raise LedgerError("unknown sealed asset policy")
+            fields.add("omega_assets")
     _object(config, fields, "Compute configuration")
     if config["profile"] not in (PROFILE, *POOLED_PROFILES):
         raise LedgerError("unknown native Compute profile")
@@ -175,7 +179,9 @@ def _run(ledger, state, actor, action, data, height):
     from .runtime import ExecutionFailure
 
     executor = engine()
-    profile = ledger._genesis["native_compute"]["profile"]
+    config = ledger._genesis["native_compute"]
+    profile = config["profile"]
+    sealed_assets = config.get("omega_assets") == omega_protocol.PROFILE
     isolated = profile in ISOLATED_PROFILES
     strict = profile == STRICT_PROFILE
     validate = partial(isolated_vm.validate, strict=strict) if isolated else None
@@ -200,6 +206,8 @@ def _run(ledger, state, actor, action, data, height):
         if action == "upgrade":
             _object(data, {"contract", "code", "epoch", "module", "migration", "dependencies"}, "native contract upgrade")
             old = _target(contracts, identity, data["code"], data["epoch"], address_limit=address_limit)
+            if sealed_assets and (omega_protocol.descriptor(old["module"]) or omega_protocol.descriptor(data["module"])):
+                raise LedgerError("sealed Ω Asset contracts cannot change bytecode in place")
             if old["epoch"] == MAX_INT:
                 raise LedgerError("contract epoch counter is exhausted")
             executor._install(vm, caller, identity, "upgrade",
@@ -218,6 +226,8 @@ def _run(ledger, state, actor, action, data, height):
             _target(contracts, identity, data["code"], data["epoch"], address_limit=address_limit)
             request = data["call"]
             value = _integer(data["value"], label="contract deposit")
+            if sealed_assets and value and omega_protocol.descriptor(contracts[key]["module"]):
+                raise LedgerError("Ω Asset rights calls do not accept native deposits")
             source = actor
             if action == "agent_invoke":
                 grant = compute["grants"].get(_identifier(data["grant"], "agent grant"))
@@ -250,6 +260,13 @@ def _run(ledger, state, actor, action, data, height):
                 raise LedgerError("nested call requires a signed dependency pin")
 
         operation, args, fuel = invocation(request)
+        if sealed_assets:
+            if any(omega_protocol.descriptor(contracts[dependency]["module"]) for dependency in dependencies):
+                raise LedgerError("Ω Asset rights require a native account call")
+            if omega_protocol.descriptor(contracts[key]["module"]):
+                if args[2] != 0 or dependencies:
+                    raise LedgerError("Ω Asset rights use certified height and no nested dependencies")
+                args = (*args[:2], height)
         if isolated:
             payable = _payable(ledger, state, recipients)
             effects = isolated_vm.execute(contracts, identity, caller, operation, args, fuel, payable, dependencies,

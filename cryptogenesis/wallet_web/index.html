@@ -131,6 +131,45 @@
             <button type="submit" class="quiet" data-t="assetSubmit">Continue</button>
             <dl id="asset-result" class="facts" aria-live="polite" hidden></dl>
           </form>
+          <section id="omega-assets" hidden>
+            <form id="omega-asset-form" class="form-card">
+              <h3 data-t="omegaTitle">Ω Assets</h3>
+              <p data-t="omegaGuide">Verify an asset and its operating rights before you sign. Asset descriptions are read as data.</p>
+              <label for="omega-action" data-t="operation">Operation</label>
+              <select id="omega-action" name="action">
+                <option value="inspect" data-t="omega_inspect">Verify and inspect</option>
+                <option value="register" data-t="omega_register">Register an asset</option>
+                <option value="offer-transfer" data-t="omega_offer-transfer">Offer ownership</option>
+                <option value="acquire" data-t="omega_acquire">Accept ownership</option>
+                <option value="offer-licence" data-t="omega_offer-licence">Offer a licence</option>
+                <option value="accept-licence" data-t="omega_accept-licence">Accept verified licence</option>
+                <option value="revoke-licence" data-t="omega_revoke-licence">Revoke a licence</option>
+                <option value="operate" data-t="omega_operate">Authorize operation</option>
+                <option value="retire" data-t="omega_retire">Retire the asset</option>
+              </select>
+              <label for="omega-contract" data-t="omegaContract">Asset contract ID</label>
+              <input id="omega-contract" name="contract" required inputmode="numeric" pattern="[0-9]+" maxlength="19">
+              <div id="omega-file-field"><label for="omega-description" data-t="omegaDescription">Asset description (.json)</label>
+                <input id="omega-description" name="description" type="file" accept=".json,application/json"></div>
+              <div id="omega-recipient-field" hidden><label for="omega-recipient" data-t="recipient">Recipient account ID</label>
+                <input id="omega-recipient" name="recipient" maxlength="64" autocomplete="off"></div>
+              <div id="omega-licence-fields" class="form-card" hidden>
+                <label for="omega-until" data-t="omegaExpiry">Expires before block</label>
+                <input id="omega-until" name="until" inputmode="numeric" pattern="[0-9]+" maxlength="18">
+                <label><input type="checkbox" name="rights" value="operate" checked> <span data-t="omegaRightOperate">Operate</span></label>
+                <label><input type="checkbox" name="rights" value="modify"> <span data-t="omegaRightModify">Modify</span></label>
+                <label><input type="checkbox" name="rights" value="reproduce"> <span data-t="omegaRightReproduce">Reproduce</span></label>
+                <label><input type="checkbox" name="rights" value="distribute"> <span data-t="omegaRightDistribute">Distribute</span></label>
+                <label><input type="checkbox" name="exclusive"> <span data-t="omegaExclusive">Exclusive operation</span></label>
+                <label><input type="checkbox" name="revocable"> <span data-t="omegaRevocable">Revocable</span></label>
+              </div>
+              <div id="omega-use-field" hidden><label for="omega-capability" data-t="omegaCapability">Capability code</label>
+                <input id="omega-capability" name="capability" inputmode="numeric" pattern="[0-9]+" maxlength="19"></div>
+              <button type="submit" id="omega-continue" class="quiet" data-t="assetSubmit">Continue</button>
+            </form>
+            <dl id="omega-facts" class="facts" aria-live="polite" hidden></dl>
+            <button type="button" id="omega-download" class="quiet" data-t="omegaProof" hidden>Download portable proof</button>
+          </section>
           <section id="proposal-inbox" hidden>
             <h3 data-t="proposalInbox">Companion proposals</h3>
             <button type="button" id="refresh-handoffs" class="quiet" data-t="refreshHandoffs">Check for proposals</button>

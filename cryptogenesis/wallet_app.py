@@ -148,6 +148,7 @@ class WalletApplication:
             "prepare-handoff": self.prepare_handoff, "prepare-compute": self.prepare_compute,
             "inspect-compute": self.inspect_compute, "prepare-asset": self.prepare_asset, "inspect-asset": self.inspect_asset,
             "revoke-compute-grant": self.prepare_grant_revoke,
+            "omega-asset": self.omega_asset,
             "retry": self.retry, "forget": self.forget,
             "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
             "dismiss-inbox": self.dismiss_handoff,
@@ -213,6 +214,7 @@ class WalletApplication:
         return {**result, "account": account, "tip": ledger.tip, "height": str(ledger.height),
                 "decimals": metadata.get("native_asset", {}).get("decimals", 0),
                 "compute_enabled": "native_compute" in metadata,
+                "omega_enabled": "omega_assets" in metadata.get("native_compute", {}),
                 "proposal_inbox": self.proposal_inbox is not None and "native_compute" in metadata,
                 "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
 
@@ -361,6 +363,7 @@ class WalletApplication:
 
     @staticmethod
     def _review_compute(ledger, account, value):
+        from sovereign_compute import omega_assets
         from sovereign_compute.native_sdk import read_proposal, simulate
 
         payload = read_proposal(ledger, account, value)
@@ -370,11 +373,45 @@ class WalletApplication:
         review["compute_status"] = preview["execution"]["status"]
         if review["compute_status"] != "committed":
             raise ValueError("Compute simulation reverted at the verified height")
+        review.update(omega_assets.review(ledger, payload))
         if payload["action"] == "revoke":
             record = ledger.state["compute"]["grants"][payload["input"]["grant"]]
             review.update(grantee=record["agent"], grant_contract=str(record["contract"]),
                           grant_remaining=str(record["remaining"]), grant_expires=str(record["expires"]))
         return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
+
+    def omega_asset(self, data):
+        from sovereign_compute import omega_assets
+
+        _object(data, {"account", "action", "contract", "parameters"}, "Ω Asset wallet intent")
+        action = _identifier(data["action"], "Ω Asset action")
+        contract = parse_amount(data["contract"])
+        account = _identifier(data["account"], "account")
+        parameters = _object(data["parameters"], label="Ω Asset parameters")
+        ledger = self.history.ledger()
+        if action in ("register", "inspect"):
+            _object(parameters, {"description"}, "Ω Asset description file")
+            value = parameters["description"]
+            if type(value) is not str or len(value.encode("utf-8")) > omega_assets.METADATA_BYTES:
+                raise ValueError("select one bounded Ω Asset description file")
+            parameters = {"description": loads(value)}
+        if action == "inspect":
+            doc = parameters["description"]
+            view = omega_assets.inspect(ledger, contract, doc, account=account)
+            principal = view["principal"]
+            if principal["offer"]:
+                principal["offer_terms"] = str(principal["offer_terms"])
+                principal["offer"]["expires"] = str(principal["offer"]["expires"])
+            principal["licence"]["expires"] = str(principal["licence"]["expires"])
+            principal["operation_sequence"] = str(principal["operation_sequence"])
+            ids = {data["compute_id"]: name for name, data in ledger.state["accounts"].items()}
+            view.update(owner=ids[view["owner_id"]], issuer=ids[view["issuer_id"]], height=str(view["height"]))
+            return {"asset": view, "proof": canonical(omega_assets.prove(ledger, contract, doc)).decode("ascii")}
+        for field in ("until", "exact_terms", "capability"):
+            if field in parameters:
+                parameters[field] = parse_amount(parameters[field])
+        prepared = omega_assets.prepare(ledger, account, action, contract, parameters)
+        return self._review_compute(ledger, account, prepared["proposal"])
 
     def prepare_asset(self, data):
         from sovereign_compute import assets

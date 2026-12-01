@@ -1,0 +1,83 @@
+name: SOVEREIGN Ω Assets qualification
+on:
+  push:
+    branches: ['research/omega-assets']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 14
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install -r sovereign_compute/requirements.txt
+          python -m unittest tests.test_omega_assets tests.test_economic_genesis tests.test_completion_profile -v
+          python -m qualification.omega_assets_gate certify reference
+          git rev-parse HEAD > reference/source.txt
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: omega-asset-certified-reference
+          path: reference/
+          if-no-files-found: error
+  replay:
+    needs: certify
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.platform }}
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: omega-asset-certified-reference
+          path: reference
+      - run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat reference/source.txt)" = "$GITHUB_SHA"
+          python -m pip install -r sovereign_compute/requirements.txt
+          python -m unittest tests.test_omega_assets -v
+          python -m qualification.omega_assets_gate verify reference --pins reference/pins.json
+  wallet-wheel:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 10
+    env:
+      SOURCE_DATE_EPOCH: 1796163600
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install pip==26.2.2 setuptools==84.2.1 wheel==0.48.0
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir first .
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir second .
+          cmp first/cryptogenesis_omega-0.1.0-py3-none-any.whl second/cryptogenesis_omega-0.1.0-py3-none-any.whl
+          cd first
+          sha256sum *.whl > SHA256SUMS
+          git rev-parse HEAD > source.txt
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: omega-asset-wallet-wheel
+          path: first/
+          if-no-files-found: error

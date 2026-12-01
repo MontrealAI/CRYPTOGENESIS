@@ -29,6 +29,7 @@ sovereign-proof = "sovereign_compute.proof_cli:main"
 sovereign-handoff = "sovereign_compute.handoff:main"
 sovereign-economy = "sovereign_compute.workflow_cli:main"
 sovereign-agent = "sovereign_compute.agent_cli:main"
+sovereign-omega-asset = "sovereign_compute.omega_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*", "sovereign_compute", "sovereign_compute.*"]
@@ -36,4 +37,4 @@ include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*
 [tool.setuptools.package-data]
 cryptogenesis = ["dashboard.html", "dashboard.css", "dashboard.js", "operator_web/*.html", "operator_web/*.css", "operator_web/*.js", "wallet_web/*.html", "wallet_web/*.css", "wallet_web/*.js", "wallet_web/*.txt"]
 
-sovereign_compute = ["contracts/*.wat", "comparators/*.sol", "comparators/*.mjs", "native-comparison-plan.json", "batch-plan.json", "asset-engine-plan.json", "economic-genesis-plan.json"]
+sovereign_compute = ["contracts/*.wat", "comparators/*.sol", "comparators/*.mjs", "native-comparison-plan.json", "batch-plan.json", "asset-engine-plan.json", "economic-genesis-plan.json", "omega-asset.schema.json"]
