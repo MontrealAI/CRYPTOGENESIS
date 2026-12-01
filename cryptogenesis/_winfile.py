@@ -95,7 +95,10 @@ def _private(handle):
     try:
         user = _current_user()
         administrators = "S-1-5-32-544"
-        allowed = {user, administrators, "S-1-5-18"}
+        owner_rights = "S-1-3-4"
+        # CPython's private directory ACL grants OWNER RIGHTS, which Windows
+        # resolves to this object's owner. Keep the independent owner check.
+        allowed = {user, administrators, "S-1-5-18", owner_rights}
         if not dacl or not owner or _sid(owner) not in {user, administrators}:
             raise ValueError("wallet storage must belong to the current Windows account")
         count = C.cast(dacl, C.POINTER(Acl)).contents.count
@@ -110,7 +113,7 @@ def _private(handle):
             trustee = _sid(pointer.value + Ace.sid_start.offset)
             if trustee not in allowed:
                 raise ValueError("wallet storage grants access to another Windows account")
-            if trustee == user and not (ace.flags & 0x08):
+            if trustee in {user, owner_rights} and not (ace.flags & 0x08):
                 current_user_access = True
         if not current_user_access:
             raise ValueError("wallet storage must explicitly grant access to the current account")
