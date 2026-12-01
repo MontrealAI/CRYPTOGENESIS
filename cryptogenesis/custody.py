@@ -20,7 +20,7 @@ REQUEST_SCHEMA = "cryptogenesis.offline-transaction.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-fragment.v1"
 _BODY_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"}
 _PROOF_KINDS = ("rotate", "recover", "set_recovery", "sponsor_account")
-_ACCOUNT_KINDS = ("transfer", "register", "clear_recovery", *_PROOF_KINDS)
+_ACCOUNT_KINDS = ("compute", "transfer", "register", "clear_recovery", *_PROOF_KINDS)
 _PURPOSES = ("authorize", "proof")
 _COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}\Z")
 
@@ -93,6 +93,11 @@ def _policies(ledger: Ledger, body: dict) -> tuple[dict, dict | None]:
         except LedgerError as error:
             raise CustodyError(str(error)) from error
         return spending, possession
+    if kind == "compute":
+        from sovereign_compute.native_sdk import simulate
+
+        simulate(ledger, body)
+        return spending, None
     if kind == "clear_recovery":
         _object(payload, set(), "recovery revocation payload")
         return spending, None

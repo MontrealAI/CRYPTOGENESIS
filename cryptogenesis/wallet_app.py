@@ -49,7 +49,7 @@ def _password(value):
 def _review(checked):
     body = checked["transaction"]
     payload = body["payload"]
-    return {"approval": checked["request_id"], "operation": body["kind"], "actor": body["actor"],
+    result = {"approval": checked["request_id"], "operation": body["kind"], "actor": body["actor"],
             "recipient": payload.get("to", payload.get("account")), "amount": (
                 str(payload["amount"]) if "amount" in payload else None),
             "fee": str(payload["fee"]) if "fee" in payload else "0",
@@ -58,6 +58,11 @@ def _review(checked):
             "tip": checked["anchor"]["tip"], "chain_id": body["chain_id"],
             "new_keys": digest("wallet-reviewed-policy", payload["policy"]) if "policy" in payload else None,
             "proof_required": checked["possession_policy"] is not None}
+    if body["kind"] == "compute":
+        from sovereign_compute.native_sdk import review_data
+
+        result["compute"] = canonical(review_data(payload)).decode("ascii")
+    return result
 
 
 class WalletHistory:
@@ -125,7 +130,8 @@ class WalletApplication:
             "assemble": self.assemble, "submit": self.submit, "verify": self.verify,
             "activity": self.activity, "track": self.track, "address": self.address, "open-account": self.open_account,
             "connect": self.connect, "sync": self.sync, "sync-archive": self.sync_archive, "gateway": self.select_gateway,
-            "prepare-handoff": self.prepare_handoff, "retry": self.retry, "forget": self.forget,
+            "prepare-handoff": self.prepare_handoff, "prepare-compute": self.prepare_compute,
+            "inspect-compute": self.inspect_compute, "retry": self.retry, "forget": self.forget,
         }
 
     @property
@@ -167,7 +173,7 @@ class WalletApplication:
         result = {"account": None, "chain_id": network["chain_id"], "tip": None, "height": None, "fees": None,
                   "vaults": [entry["name"] for entry in self.vault.list()], "gateway": self.gateway is not None,
                   "network": network, "managed": self.network is not None, "verified": ledger is not None,
-                  "accounts": [], "pending": [], "decimals": 0}
+                  "accounts": [], "pending": [], "decimals": 0, "compute_enabled": False}
         if network["chain_id"]:
             tracked = self.local.accounts(network["chain_id"])
             result["accounts"] = [{"name": name, "watch_only": vault is None} for name, vault in tracked.items()]
@@ -187,6 +193,7 @@ class WalletApplication:
         fees = metadata.get("native_fees")
         return {**result, "account": account, "tip": ledger.tip, "height": str(ledger.height),
                 "decimals": metadata.get("native_asset", {}).get("decimals", 0),
+                "compute_enabled": "native_compute" in metadata,
                 "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
 
     def track(self, data):
@@ -286,6 +293,31 @@ class WalletApplication:
             raise ValueError("choose a bounded transfer proposal file")
         planned = prepare_transfer_handoff(self.history.ledger(), loads(data["proposal"]), data["account"])
         return {"request": canonical(planned["request"]).decode("ascii"), "review": _review(planned["review"])}
+
+    def prepare_compute(self, data):
+        from sovereign_compute.native_sdk import MAX_HANDOFF, read_proposal, simulate
+
+        _object(data, {"account", "proposal"}, "local Compute proposal review")
+        if type(data["proposal"]) is not str or len(data["proposal"]) > MAX_HANDOFF:
+            raise ValueError("choose a bounded Compute proposal")
+        ledger = self.history.ledger()
+        payload = read_proposal(ledger, data["account"], loads(data["proposal"]))
+        planned = prepare(ledger, "compute", data["account"], payload, valid_for=1)
+        preview = simulate(ledger, planned["review"]["transaction"])
+        review = _review(planned["review"])
+        review["compute_status"] = preview["execution"]["status"]
+        if review["compute_status"] != "committed":
+            raise ValueError("Compute simulation reverted at the verified height")
+        return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
+
+    def inspect_compute(self, data):
+        from sovereign_compute.native_sdk import inspect_application
+
+        _object(data, {"section", "key"}, "application inspection")
+        if data["section"] not in ("contracts", "jobs", "grants", "receipts"):
+            raise ValueError("choose a current authenticated application section")
+        result = inspect_application(self.history.ledger(), data["section"], data["key"])
+        return {"document": canonical(result).decode("ascii")}
 
     def inspect(self, data):
         _object(data, {"request"}, "wallet review")

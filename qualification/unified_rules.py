@@ -18,7 +18,7 @@ LIVE_MIGRATION_KINDS = frozenset({
     "rotate_validator", "replace_validator", "admit_reserve", "retire_family",
 })
 STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
-    "sponsor_account", "rotate_governor", "replace_governor", "set_validator_payee",
+    "compute", "sponsor_account", "rotate_governor", "replace_governor", "set_validator_payee",
 }
 
 

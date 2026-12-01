@@ -25,6 +25,7 @@ MAX_EVENTS = 48
 MAX_DEPTH = 8
 HOST_FUEL = 16
 CONTRACT_ROLE = 1 << 62
+_ENGINE_LOCK = RLock()
 
 
 def _number(value):
@@ -33,7 +34,8 @@ def _number(value):
     return value
 
 
-def _engine():
+@lru_cache(maxsize=2)
+def _engine(native=False):
     if version('wasmtime') != ENGINE_VERSION:
         raise ValueError('the execution profile requires its pinned Wasmtime version')
     config = wasmtime.Config()
@@ -44,6 +46,11 @@ def _engine():
     config.wasm_memory64 = False
     config.wasm_multi_memory = False
     _ffi.wasmtime_config_cranelift_nan_canonicalization_set(config.ptr(), True)
+    if native:
+        config.wasm_gc = False
+        config.wasm_tail_call = False
+        config.wasm_exceptions = False
+        config.wasm_extended_const = False
     return wasmtime.Engine(config)
 
 
@@ -51,16 +58,11 @@ class ExecutionFailure(Exception):
     pass
 
 
-class Runtime:
-    def __init__(self, ledger):
-        if 'financial_authority' in ledger.genesis:
-            raise ValueError('this execution profile is reserved for valueless qualification')
-        self.ledger = ledger
-        self.state = {'profile': PROFILE, 'chain': ledger.chain_id, 'native_tip': ledger.tip,
-                      'account_ids': {name: number for number, name in enumerate(sorted(ledger.state['accounts']), 1)},
-                      'nonces': {}, 'contracts': {}}
-        self.engine = _engine()
-        self._lock = RLock()
+class Executor:
+    def __init__(self, *, native=False):
+        self.native = native
+        self.engine = _engine(native)
+        self._lock = _ENGINE_LOCK
 
     @lru_cache(maxsize=12)
     def _module(self, code):
@@ -73,6 +75,8 @@ class Runtime:
         module = self._module(code)
         interfaces = {'read': (1, 1), 'write': (2, 0), 'emit': (3, 0),
                       'call': (5, 1), 'owner': (0, 1), 'account': (1, 1)}
+        if self.native:
+            interfaces['pay'] = (2, 0)
         for item in module.imports:
             if item.module != 'sovereign' or item.name not in interfaces:
                 raise ValueError('unsupported application host import')
@@ -89,6 +93,122 @@ class Runtime:
         if (not isinstance(kind, wasmtime.FuncType) or [str(v) for v in kind.params] != ['i64'] * parameters
                 or [str(v) for v in kind.results] != ['i64'] * results):
             raise ValueError('contract interface must use the exact i64 signature')
+
+    def _install(self, state, caller, identity, operation, payload):
+        _object(payload, {'module', 'previous_code'}, 'contract deployment')
+        key = str(identity)
+        old = state['contracts'].get(key)
+        if operation == 'deploy':
+            if old is not None or payload['previous_code'] is not None:
+                raise ValueError('contract ID already exists or deployment has a predecessor')
+        elif old is None or old['owner'] != caller or old['code'] != payload['previous_code']:
+            raise ValueError('contract upgrade requires the owner and exact predecessor')
+        try:
+            self._code(payload['module'])
+        except wasmtime.WasmtimeError as error:
+            raise ValueError('module rejected by the pinned execution profile') from error
+        state['contracts'][key] = {'owner': caller, 'code': digest('sovereign-compute-module-v1', payload['module']),
+            'module': payload['module'], 'epoch': (old['epoch'] + 1) if old else 1, 'words': old['words'] if old else {}}
+
+    @staticmethod
+    def _invocation(payload):
+        _object(payload, {'operation', 'args', 'fuel'}, 'application invocation')
+        args = payload['args']
+        if type(args) is not list or len(args) != 3:
+            raise ValueError('invocation requires three word arguments')
+        return (_integer(payload['operation'], 0, MAX_INT, 'application operation'), tuple(map(_number, args)),
+                _integer(payload['fuel'], 1, MAX_FUEL, 'application fuel'))
+
+    def _execute(self, state, identity, caller, operation, args, budget, events, *, depth=1, readonly=False, pay=None, call_allowed=None):
+        if depth > MAX_DEPTH or str(identity) not in state['contracts']:
+            raise ExecutionFailure('contract is unavailable or call depth is exhausted')
+        target = state['contracts'][str(identity)]
+        words = target['words']
+        store = wasmtime.Store(self.engine)
+        store.set_limits(memory_size=4 * 65536, table_elements=256, instances=1, tables=1, memories=1)
+        store.set_fuel(budget)
+        linker = wasmtime.Linker(self.engine)
+
+        def charge():
+            left = store.get_fuel()
+            if left < HOST_FUEL:
+                raise wasmtime.Trap('host fuel exhausted')
+            store.set_fuel(left - HOST_FUEL)
+
+        def read(key):
+            charge()
+            return words.get(str(_integer(key, 0, MAX_INT, 'storage word')), 0)
+
+        def write(key, value):
+            charge()
+            if readonly:
+                raise wasmtime.Trap('query cannot write state')
+            index = str(_integer(key, 0, MAX_INT, 'storage word'))
+            value = _number(value)
+            if value and index not in words and len(words) >= MAX_WORDS:
+                raise wasmtime.Trap('contract storage exhausted')
+            if value:
+                words[index] = value
+            else:
+                words.pop(index, None)
+
+        def emit(kind, first, second):
+            charge()
+            if readonly or len(events) == MAX_EVENTS:
+                raise wasmtime.Trap('event is unavailable or event limit reached')
+            events.append({'contract': identity, 'kind': _number(kind), 'values': [_number(first), _number(second)]})
+
+        def call(other, op, a, b, c):
+            charge()
+            if call_allowed is not None:
+                call_allowed(other)
+            left = store.get_fuel()
+            value, used = self._execute(state, other, CONTRACT_ROLE + identity, op, tuple(map(_number, (a, b, c))),
+                                        left, events, depth=depth + 1, readonly=readonly, pay=pay, call_allowed=call_allowed)
+            store.set_fuel(left - used)
+            if value < 0:
+                raise wasmtime.Trap('nested contract reverted')
+            return value
+
+        def owner():
+            charge()
+            return target['owner']
+
+        def account(identity):
+            charge()
+            return int(1 <= identity <= len(state['account_ids']))
+
+        def transfer(recipient, amount):
+            charge()
+            if readonly or pay is None:
+                raise wasmtime.Trap('native transfer is unavailable')
+            pay(identity, recipient, amount)
+
+        interfaces = (('read', read, 1, 1), ('write', write, 2, 0),
+                ('emit', emit, 3, 0), ('call', call, 5, 1), ('owner', owner, 0, 1), ('account', account, 1, 1))
+        if self.native:
+            interfaces += (('pay', transfer, 2, 0),)
+        for name, function, count, results in interfaces:
+            linker.define_func('sovereign', name, wasmtime.FuncType([wasmtime.ValType.i64()] * count,
+                               [wasmtime.ValType.i64()] * results), function)
+        try:
+            instance = linker.instantiate(store, self._code(target['module']))
+            entry = instance.exports(store)['query' if readonly else 'execute']
+            result = _number(entry(store, caller, operation, *args))
+            return result, budget - store.get_fuel()
+        except (wasmtime.Trap, wasmtime.WasmtimeError, ValueError) as error:
+            raise ExecutionFailure('bounded application execution reverted') from error
+
+
+class Runtime(Executor):
+    def __init__(self, ledger):
+        if 'financial_authority' in ledger.genesis:
+            raise ValueError('this execution profile is reserved for valueless qualification')
+        self.ledger = ledger
+        self.state = {'profile': PROFILE, 'chain': ledger.chain_id, 'native_tip': ledger.tip,
+                      'account_ids': {name: number for number, name in enumerate(sorted(ledger.state['accounts']), 1)},
+                      'nonces': {}, 'contracts': {}}
+        super().__init__()
 
     @property
     def root(self):
@@ -143,106 +263,12 @@ class Runtime:
                 'state_root': self.root, 'contract': contract, 'status': status, 'result': result,
                 'fuel_charged': fuel, 'events': events}
 
-    def _install(self, state, caller, identity, operation, payload):
-        _object(payload, {'module', 'previous_code'}, 'contract deployment')
-        key = str(identity)
-        old = state['contracts'].get(key)
-        if operation == 'deploy':
-            if old is not None or payload['previous_code'] is not None:
-                raise ValueError('contract ID already exists or deployment has a predecessor')
-        elif old is None or old['owner'] != caller or old['code'] != payload['previous_code']:
-            raise ValueError('contract upgrade requires the owner and exact predecessor')
-        try:
-            self._code(payload['module'])
-        except wasmtime.WasmtimeError as error:
-            raise ValueError('module rejected by the pinned execution profile') from error
-        state['contracts'][key] = {'owner': caller, 'code': digest('sovereign-compute-module-v1', payload['module']),
-            'module': payload['module'], 'epoch': (old['epoch'] + 1) if old else 1, 'words': old['words'] if old else {}}
-
-    @staticmethod
-    def _invocation(payload):
-        _object(payload, {'operation', 'args', 'fuel'}, 'application invocation')
-        args = payload['args']
-        if type(args) is not list or len(args) != 3:
-            raise ValueError('invocation requires three word arguments')
-        return (_integer(payload['operation'], 0, MAX_INT, 'application operation'), tuple(map(_number, args)),
-                _integer(payload['fuel'], 1, MAX_FUEL, 'application fuel'))
-
     def query(self, contract, operation, args, *, fuel=MAX_FUEL):
         _integer(contract, 1, MAX_CONTRACTS, 'contract id')
         op, args, limit = self._invocation({'operation': operation, 'args': args, 'fuel': fuel})
         with self._lock:
             value, consumed = self._execute(deepcopy(self.state), contract, 0, op, args, limit, [], readonly=True)
             return {'state_root': self.root, 'value': value, 'fuel': consumed}
-
-    def _execute(self, state, identity, caller, operation, args, budget, events, *, depth=1, readonly=False):
-        if depth > MAX_DEPTH or str(identity) not in state['contracts']:
-            raise ExecutionFailure('contract is unavailable or call depth is exhausted')
-        target = state['contracts'][str(identity)]
-        words = target['words']
-        store = wasmtime.Store(self.engine)
-        store.set_limits(memory_size=4 * 65536, table_elements=256, instances=1, tables=1, memories=1)
-        store.set_fuel(budget)
-        linker = wasmtime.Linker(self.engine)
-
-        def charge():
-            left = store.get_fuel()
-            if left < HOST_FUEL:
-                raise wasmtime.Trap('host fuel exhausted')
-            store.set_fuel(left - HOST_FUEL)
-
-        def read(key):
-            charge()
-            return words.get(str(_integer(key, 0, MAX_INT, 'storage word')), 0)
-
-        def write(key, value):
-            charge()
-            if readonly:
-                raise wasmtime.Trap('query cannot write state')
-            index = str(_integer(key, 0, MAX_INT, 'storage word'))
-            value = _number(value)
-            if value and index not in words and len(words) >= MAX_WORDS:
-                raise wasmtime.Trap('contract storage exhausted')
-            if value:
-                words[index] = value
-            else:
-                words.pop(index, None)
-
-        def emit(kind, first, second):
-            charge()
-            if readonly or len(events) == MAX_EVENTS:
-                raise wasmtime.Trap('event is unavailable or event limit reached')
-            events.append({'contract': identity, 'kind': _number(kind), 'values': [_number(first), _number(second)]})
-
-        def call(other, op, a, b, c):
-            charge()
-            left = store.get_fuel()
-            value, used = self._execute(state, other, CONTRACT_ROLE + identity, op, tuple(map(_number, (a, b, c))),
-                                        left, events, depth=depth + 1, readonly=readonly)
-            store.set_fuel(left - used)
-            if value < 0:
-                raise wasmtime.Trap('nested contract reverted')
-            return value
-
-        def owner():
-            charge()
-            return target['owner']
-
-        def account(identity):
-            charge()
-            return int(1 <= identity <= len(state['account_ids']))
-
-        for name, function, count, results in (('read', read, 1, 1), ('write', write, 2, 0),
-                ('emit', emit, 3, 0), ('call', call, 5, 1), ('owner', owner, 0, 1), ('account', account, 1, 1)):
-            linker.define_func('sovereign', name, wasmtime.FuncType([wasmtime.ValType.i64()] * count,
-                               [wasmtime.ValType.i64()] * results), function)
-        try:
-            instance = linker.instantiate(store, self._code(target['module']))
-            entry = instance.exports(store)['query' if readonly else 'execute']
-            result = _number(entry(store, caller, operation, *args))
-            return result, budget - store.get_fuel()
-        except (wasmtime.Trap, wasmtime.WasmtimeError, ValueError) as error:
-            raise ExecutionFailure('bounded application execution reverted') from error
 
 
 def compile_contract(wat):

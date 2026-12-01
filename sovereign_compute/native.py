@@ -1,0 +1,341 @@
+"""Consensus transition rules for the opt-in valueless Compute profile."""
+
+from copy import deepcopy
+from functools import lru_cache
+from hashlib import sha256
+import re
+
+from cryptogenesis.codec import MAX_INT, canonical, digest
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+
+from . import native_jobs
+
+
+PROFILE = "sovereign-native-compute-valueless-v1"
+MAX_RECEIPTS = 32
+MAX_GRANTS = 256
+MAX_FUEL = 250_000
+MAX_CONTRACTS = 48
+MAX_DEPENDENCIES = 8
+VM_ACTIONS = {"deploy", "upgrade", "invoke", "agent_invoke"}
+HASH = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
+TXID = re.compile(r"[0-9a-f]{64}")
+
+
+@lru_cache(maxsize=1)
+def engine():
+    try:
+        from .runtime import Executor
+    except ImportError as error:
+        raise LedgerError("native Compute requires the pinned Wasmtime dependency") from error
+    return Executor(native=True)
+
+
+def initialize(state, config):
+    _object(config, {"profile", "base_fee", "fuel_price"}, "Compute configuration")
+    if config["profile"] != PROFILE:
+        raise LedgerError("unknown native Compute profile")
+    _integer(config["base_fee"], 1, MAX_INT // 2, "Compute base fee")
+    _integer(config["fuel_price"], 1, MAX_INT // (2 * MAX_FUEL), "Compute fuel price")
+    engine()
+    state["compute"] = {"contracts": {}, "jobs": {}, "grants": {}, "receipts": {}}
+    for identity, name in enumerate(sorted(state["accounts"]), 1):
+        state["accounts"][name]["compute_id"] = identity
+
+
+def commitment(value):
+    if type(value) is not str or HASH.fullmatch(value) is None:
+        raise LedgerError("expected a complete dual commitment")
+    return value
+
+
+def invocation(arguments):
+    _object(arguments, {"operation", "args", "fuel"}, "Compute invocation")
+    args = arguments["args"]
+    if type(args) is not list or len(args) != 3:
+        raise LedgerError("Compute invocation requires three word arguments")
+    return (_integer(arguments["operation"], label="Compute operation"),
+            tuple(_integer(word, -MAX_INT, MAX_INT, "Compute argument") for word in args),
+            _integer(arguments["fuel"], 1, MAX_FUEL, "Compute fuel"))
+
+
+def required_fee(config, payload):
+    if config is None:
+        raise LedgerError("native Compute is disabled at this genesis")
+    if set(payload) not in ({"action", "input"}, {"action", "input", "fee"}):
+        raise LedgerError("invalid Compute payload fields")
+    action = _identifier(payload["action"], "Compute action")
+    data = _object(payload["input"], label="Compute input")
+    if action not in VM_ACTIONS | native_jobs.ACTIONS | {"grant", "revoke"}:
+        raise LedgerError("unknown Compute action")
+    fuel = 0
+    if action in {"invoke", "agent_invoke"} or (action == "upgrade" and data.get("migration") is not None):
+        _, _, fuel = invocation(data.get("migration" if action == "upgrade" else "call"))
+    return config["base_fee"] + fuel * config["fuel_price"]
+
+
+def _target(contracts, identity, code, epoch):
+    key = str(_integer(identity, 1, MAX_CONTRACTS, "contract ID"))
+    _integer(epoch, 1, label="contract epoch")
+    contract = contracts.get(key)
+    if contract is None or commitment(code) != contract["code"] or epoch != contract["epoch"]:
+        raise LedgerError("contract differs from the signed code and epoch")
+    return contract
+
+
+def _payment(ledger, state, account, amount):
+    value = _integer(amount, label="native payment")
+    recipient = state["accounts"].get(account)
+    if recipient is None or not ledger._account_ready(recipient, set(state["retired_families"])):
+        raise LedgerError("native recipient requires an active ownership policy")
+    recipient["balance"] += value
+
+
+def _dependencies(dependencies, contracts, *, active=True):
+    _object(dependencies, label="Compute dependency map")
+    if len(dependencies) > MAX_DEPENDENCIES:
+        raise LedgerError("too many pinned contract dependencies")
+    for key, pin in dependencies.items():
+        identity = _word_key(key, 1, MAX_CONTRACTS)
+        _object(pin, {"code", "epoch"}, "dependency pin")
+        if active:
+            _target(contracts, identity, pin["code"], pin["epoch"])
+        else:
+            commitment(pin["code"])
+            _integer(pin["epoch"], 1, label="dependency epoch")
+
+
+def _run(ledger, state, actor, action, data, height):
+    from .runtime import ExecutionFailure
+
+    executor = engine()
+    compute = state["compute"]
+    contracts = compute["contracts"]
+    account_ids = {name: item["compute_id"] for name, item in state["accounts"].items()}
+    recipients = {identity: name for name, identity in account_ids.items()}
+    vm = {"account_ids": account_ids, "contracts": contracts}
+    identity = _integer(data.get("contract"), 1, MAX_CONTRACTS, "contract ID")
+    caller = account_ids[actor]
+    key = str(identity)
+    events = []
+    charged, result = 0, 0
+    with executor._lock:
+        if action == "deploy":
+            _object(data, {"contract", "module"}, "native contract deployment")
+            executor._install(vm, caller, identity, "deploy", {"module": data["module"], "previous_code": None})
+            contracts[key]["balance"] = 0
+            return result, charged, events
+        if action == "upgrade":
+            _object(data, {"contract", "code", "epoch", "module", "migration", "dependencies"}, "native contract upgrade")
+            old = _target(contracts, identity, data["code"], data["epoch"])
+            if old["epoch"] == MAX_INT:
+                raise LedgerError("contract epoch counter is exhausted")
+            executor._install(vm, caller, identity, "upgrade",
+                              {"module": data["module"], "previous_code": data["code"]})
+            contracts[key]["balance"] = old["balance"]
+            if data["migration"] is None:
+                if data["dependencies"] != {}:
+                    raise LedgerError("an upgrade without migration has no dependencies")
+                return result, charged, events
+            request = data["migration"]
+        else:
+            fields = {"contract", "code", "epoch", "value", "call", "dependencies"}
+            if action == "agent_invoke":
+                fields.add("grant")
+            _object(data, fields, "native contract invocation")
+            _target(contracts, identity, data["code"], data["epoch"])
+            request = data["call"]
+            value = _integer(data["value"], label="contract deposit")
+            source = actor
+            if action == "agent_invoke":
+                grant = compute["grants"].get(_identifier(data["grant"], "agent grant"))
+                if (grant is None or grant["agent"] != actor or grant["revoked"] or height > grant["expires"]
+                        or grant["contract"] != identity or grant["code"] != data["code"]
+                        or grant["epoch"] != data["epoch"] or grant["operation"] != request["operation"]
+                        or grant["args"] != request["args"] or grant["dependencies"] != data["dependencies"]
+                        or value > min(grant["per_use"], grant["remaining"])
+                        or grant["policy_version"] != state["accounts"][grant["owner"]]["policy"]["version"]):
+                    raise LedgerError("invocation exceeds the agent's current grant")
+                grant["remaining"] -= value
+                source = grant["owner"]
+            source_account = state["accounts"][source]
+            if value > source_account["balance"]:
+                raise LedgerError("insufficient native balance for contract deposit")
+            source_account["balance"] -= value
+            contracts[key]["balance"] += value
+
+        def pay(contract, recipient, amount):
+            vault = contracts[str(contract)]
+            _integer(amount, 1, vault["balance"], "contract payout")
+            _payment(ledger, state, recipients.get(recipient), amount)
+            vault["balance"] -= amount
+
+        dependencies = data["dependencies"]
+        _dependencies(dependencies, contracts)
+
+        def call_allowed(other):
+            if str(other) not in dependencies:
+                raise LedgerError("nested call requires a signed dependency pin")
+
+        operation, args, fuel = invocation(request)
+        result, charged = executor._execute(vm, identity, caller, operation, args, fuel, events,
+                                            pay=pay, call_allowed=call_allowed)
+        if result < 0:
+            raise ExecutionFailure("the contract declined this invocation")
+    return result, charged, events
+
+
+def _grant(state, actor, action, data, height):
+    grants = state["compute"]["grants"]
+    if action == "revoke":
+        _object(data, {"grant"}, "grant revocation")
+        grant = grants.get(_identifier(data["grant"], "grant ID"))
+        if grant is None or grant["owner"] != actor or grant["revoked"]:
+            raise LedgerError("grant revocation requires its active owner")
+        grant["revoked"] = True
+        return
+    _object(data, {"grant", "agent", "contract", "code", "epoch", "operation", "args", "per_use",
+                   "limit", "expires", "dependencies"}, "agent grant")
+    identity = _identifier(data["grant"], "grant ID")
+    agent = _identifier(data["agent"], "agent account")
+    if identity in grants or len(grants) >= MAX_GRANTS or agent == actor or agent not in state["accounts"]:
+        raise LedgerError("grant identity, agent account, or capacity is invalid")
+    _target(state["compute"]["contracts"], data["contract"], data["code"], data["epoch"])
+    _dependencies(data["dependencies"], state["compute"]["contracts"])
+    invocation({"operation": data["operation"], "args": data["args"], "fuel": 1})
+    _integer(data["expires"], height + 1, min(MAX_INT, height + 100_000), "grant expiry")
+    limit = _integer(data["limit"], label="grant budget")
+    _integer(data["per_use"], 0, limit, "per-use grant budget")
+    grants[identity] = deepcopy({key: value for key, value in data.items() if key != "grant"})
+    grants[identity].update(owner=actor, remaining=limit, revoked=False,
+                            policy_version=state["accounts"][actor]["policy"]["version"])
+
+
+def apply(ledger, state, item, height, *, charge=True):
+    body = item["body"]
+    payload = body["payload"]
+    fee = required_fee(ledger._genesis.get("native_compute"), payload)
+    if _integer(payload.get("fee"), label="signed Compute fee") != fee:
+        raise LedgerError("signed Compute fee differs from the genesis schedule")
+    actor, action, data = body["actor"], payload["action"], payload["input"]
+    accounts = state["accounts"]
+    if accounts[actor]["balance"] < fee:
+        raise LedgerError("insufficient native balance for Compute fee")
+    accounts[actor]["balance"] -= fee
+
+    status, result, used, events = "committed", 0, 0, []
+    if action in VM_ACTIONS:
+        from .runtime import ExecutionFailure
+
+        staged = deepcopy(state)
+        try:
+            result, used, events = _run(ledger, staged, actor, action, data, height)
+        except ExecutionFailure:
+            status, result, used = "reverted", -1, None
+        else:
+            state.update(staged)
+    elif action in native_jobs.ACTIONS:
+        native_jobs.apply(state, actor, action, data, height,
+                          lambda recipient, value: _payment(ledger, state, recipient, value))
+    else:
+        _grant(state, actor, action, data, height)
+
+    for payee, amount in ledger.split_fee(state, fee).items():
+        if amount:
+            _payment(ledger, state, payee, amount)
+    receipt = {"height": height, "action": action, "status": status, "fee": fee, "result": result,
+               "fuel_used": used, "events": events}
+    if charge:
+        receipts = state["compute"]["receipts"]
+        if len(receipts) == MAX_RECEIPTS:
+            oldest = min(receipts, key=lambda key: (receipts[key]["height"], key))
+            del receipts[oldest]
+        receipts[sha256(canonical(item)).hexdigest()] = receipt
+    return receipt
+
+
+def locked_supply(state):
+    compute = state["compute"]
+    return (sum(_integer(item["balance"], label="contract balance") for item in compute["contracts"].values())
+            + sum(_integer(item["escrow"], label="Job escrow") for item in compute["jobs"].values()))
+
+
+def validate_snapshot(ledger, state, height):
+    from .runtime import MAX_WORDS
+
+    accounts = state["accounts"]
+    numbers = {_integer(item["compute_id"], 1, len(accounts), "Compute account ID") for item in accounts.values()}
+    if len(numbers) != len(accounts):
+        raise LedgerError("snapshot contains duplicate Compute account IDs")
+    compute = _object(state["compute"], {"contracts", "jobs", "grants", "receipts"}, "Compute state")
+    if (len(compute["contracts"]) > MAX_CONTRACTS or len(compute["jobs"]) > native_jobs.MAX_JOBS
+            or len(compute["grants"]) > MAX_GRANTS or len(compute["receipts"]) > MAX_RECEIPTS):
+        raise LedgerError("snapshot exceeds the Compute profile capacity")
+    executor = engine()
+    for identity, contract in compute["contracts"].items():
+        _word_key(identity, 1, MAX_CONTRACTS)
+        _object(contract, {"owner", "code", "module", "epoch", "words", "balance"}, "snapshot contract")
+        _integer(contract["owner"], 1, len(accounts), "contract owner")
+        _integer(contract["epoch"], 1, label="contract epoch")
+        if contract["code"] != digest("sovereign-compute-module-v1", contract["module"]):
+            raise LedgerError("contract code differs from the snapshot commitment")
+        with executor._lock:
+            executor._code(contract["module"])
+        words = _object(contract["words"], label="contract words")
+        if len(words) > MAX_WORDS:
+            raise LedgerError("snapshot exceeds the contract storage budget")
+        for word, value in words.items():
+            _word_key(word, 0)
+            if _integer(value, -MAX_INT, label="storage word") == 0:
+                raise LedgerError("zero storage words are omitted from canonical state")
+    native_jobs.validate_snapshot(compute["jobs"], accounts)
+    for identity, grant in compute["grants"].items():
+        _identifier(identity, "grant ID")
+        _object(grant, {"agent", "contract", "code", "epoch", "operation", "args", "per_use", "limit",
+                        "expires", "owner", "remaining", "revoked", "policy_version", "dependencies"}, "snapshot grant")
+        identity = str(_integer(grant["contract"], 1, MAX_CONTRACTS, "grant contract"))
+        if (grant["agent"] not in accounts or grant["owner"] not in accounts or grant["agent"] == grant["owner"]
+                or identity not in compute["contracts"] or type(grant["revoked"]) is not bool):
+            raise LedgerError("snapshot grant has an invalid principal, contract, or revocation flag")
+        _integer(grant["epoch"], 1, compute["contracts"][identity]["epoch"], "grant epoch")
+        _integer(grant["policy_version"], 1, accounts[grant["owner"]]["policy"]["version"], "grant policy version")
+        commitment(grant["code"])
+        _integer(grant["expires"], 1, label="grant expiry")
+        limit = _integer(grant["limit"], label="grant budget")
+        for name in ("remaining", "per_use"):
+            _integer(grant[name], 0, limit, f"grant {name}")
+        _dependencies(grant["dependencies"], compute["contracts"], active=False)
+        invocation({"operation": grant["operation"], "args": grant["args"], "fuel": 1})
+    for txid, receipt in compute["receipts"].items():
+        _object(receipt, {"height", "action", "status", "fee", "result", "fuel_used", "events"}, "Compute receipt")
+        if TXID.fullmatch(txid) is None or receipt["status"] not in {"committed", "reverted"}:
+            raise LedgerError("invalid Compute receipt commitment or status")
+        _integer(receipt["height"], 1, height, "receipt height")
+        _integer(receipt["fee"], 1, label="receipt fee")
+        if receipt["status"] == "reverted":
+            if receipt["result"] != -1 or receipt["fuel_used"] is not None or receipt["events"] != []:
+                raise LedgerError("reverted receipt contains effects")
+        else:
+            _integer(receipt["result"], label="receipt result")
+            _integer(receipt["fuel_used"], 0, MAX_FUEL, "receipt fuel")
+
+
+def _word_key(value, minimum, maximum=MAX_INT):
+    if not value.isascii() or not value.isdecimal() or len(value) > 19 or str(int(value)) != value:
+        raise LedgerError("expected a canonical decimal word key")
+    return _integer(int(value), minimum, maximum, "word key")
+
+
+def query(ledger, identity, code, epoch, operation, args, fuel=MAX_FUEL):
+    """Read deterministic application output over the caller's verified ledger."""
+    state = ledger.state
+    if "compute" not in state:
+        raise LedgerError("native Compute is disabled at this genesis")
+    _target(state["compute"]["contracts"], identity, code, epoch)
+    op, words, limit = invocation({"operation": operation, "args": args, "fuel": fuel})
+    vm = {"account_ids": state["accounts"], "contracts": state["compute"]["contracts"]}
+    executor = engine()
+    with executor._lock:
+        result, used = executor._execute(vm, identity, 0, op, words, limit, [], readonly=True)
+    return {"height": ledger.height, "tip": ledger.tip, "state_root": ledger.state_commitment(),
+            "contract": identity, "code": code, "epoch": epoch, "result": result, "fuel_used": used}

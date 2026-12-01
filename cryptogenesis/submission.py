@@ -24,7 +24,7 @@ MAX_PENDING = 1024
 MAX_ACTIVE = 8
 REQUEST_SECONDS = 8
 ACCOUNT_OPERATIONS = {
-    "transfer", "sponsor_account", "rotate", "recover", "set_recovery", "clear_recovery",
+    "compute", "transfer", "sponsor_account", "rotate", "recover", "set_recovery", "clear_recovery",
 }
 COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 TXID = re.compile(r"[0-9a-f]{64}")

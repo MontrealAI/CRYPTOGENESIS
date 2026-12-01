@@ -129,3 +129,5 @@ dialog::backdrop { background: #0a0712d9; backdrop-filter: blur(3px); }
   .welcome-emblem { width: 62px; }
 }
 @media (max-width: 330px) { .creds { grid-template-columns: minmax(0, 1fr); } }
+
+.compute-record { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 17rem; overflow: auto; }

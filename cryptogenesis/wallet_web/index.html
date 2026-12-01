@@ -100,6 +100,28 @@
             <button type="submit" class="quiet" data-t="reviewSponsor">Review sponsorship</button>
           </form>
         </div>
+        <article class="card form-card" id="compute-actions" hidden>
+          <h2 data-t="compute">Compute applications</h2>
+          <h3 data-t="computeProposal">Review a Compute proposal</h3>
+          <p data-t="computeGuide">The wallet checks the selected research network and simulates the proposal. Review the procedure, fees and recipients before authorizing.</p>
+          <label for="compute-handoff" data-t="computeFile">Compute proposal (.json)</label>
+          <input type="file" id="compute-handoff" accept=".json,application/json">
+          <button type="button" class="quiet" id="review-compute" data-t="reviewCompute">Review proposal</button>
+          <form id="compute-record-form" class="form-card">
+            <h3 data-t="computeExplorer">Explore verified application state</h3>
+            <label for="compute-section" data-t="computeSection">Record type</label>
+            <select id="compute-section" name="section">
+              <option value="contracts" data-t="computeContracts">Contracts</option>
+              <option value="jobs" data-t="computeJobs">Jobs and escrow</option>
+              <option value="grants" data-t="computeGrants">Agent grants</option>
+              <option value="receipts" data-t="computeReceipts">Recent execution receipts</option>
+            </select>
+            <label for="compute-record-key" data-t="computeKey">Record ID</label>
+            <input id="compute-record-key" name="key" required maxlength="64" autocomplete="off" spellcheck="false">
+            <button type="submit" class="quiet" data-t="viewCompute">Verify record</button>
+            <pre id="compute-record" class="compute-record" aria-live="polite" tabindex="0" hidden></pre>
+          </form>
+        </article>
       </section>
       <section id="receive" class="view" hidden>
         <div class="page-title"><h1 data-t="receive">Receive</h1></div>

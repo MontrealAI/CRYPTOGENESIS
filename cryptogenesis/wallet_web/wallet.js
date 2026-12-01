@@ -1,6 +1,13 @@
 "use strict";
 
 const fr = {
+  compute:"Applications Compute",computeProposal:"Examiner une proposition Compute",
+  computeGuide:"Le portefeuille vérifie le réseau de recherche choisi et simule la proposition. Relisez l’opération, les frais et les destinataires avant d’autoriser.",
+  computeFile:"Proposition Compute (.json)",reviewCompute:"Examiner la proposition",
+  computeExplorer:"Explorer l’état certifié des applications",computeSection:"Type de fiche",
+  computeContracts:"Contrats",computeJobs:"Mandats et fonds sous séquestre",computeGrants:"Autorisations des agents",
+  computeReceipts:"Reçus d’exécution récents",computeKey:"Identifiant de la fiche",
+  viewCompute:"Vérifier la fiche",computeDetails:"Paramètres certifiés lors de la simulation",
   skip:"Accéder au portefeuille",wallet:"Portefeuille",overview:"Vue d’ensemble",send:"Envoyer",receive:"Recevoir",
   activity:"Vérifier",vault:"Coffre et récupération",navVault:"Coffre",local:"Autogarde locale",connecting:"Lecture de l’historique vérifié",
   balance:"Solde vérifié",units:"unités natives de base",selectAccount:"Choisir un compte",
@@ -40,6 +47,7 @@ const fr = {
   walletReady:"Historique attesté vérifié",total:"Débit total",close:"Fermer"
 };
 const en = Object.fromEntries([...document.querySelectorAll("[data-t]")].map(el => [el.dataset.t, el.textContent]));
+en.computeDetails = "Simulated transaction parameters";
 Object.assign(fr, {
   units:"unités natives",amount:"Montant en unités natives",initialAmount:"Montant initial en unités natives",
   feeGuide:"Les montants suivent la précision vérifiée du réseau. Relisez les frais exacts avant de signer.",
@@ -200,6 +208,7 @@ function updateOverview() {
   get("gateway-form").hidden = !(network?.configured && latest?.managed);
   get("sync-network").hidden = !(network?.configured && latest?.managed);
   get("new-account-form").hidden = !latest?.verified;
+  get("compute-actions").hidden = !latest?.compute_enabled;
   set("status-scope", scope ? translate(scope) : "—");
   set("status-origin", network?.origin || "—");
   set("status-height", number(latest?.height));
@@ -288,7 +297,7 @@ function reviewFields() {
   const rows = [["operation",translate(r.operation)],["account",r.actor],["recipient",r.recipient],
     ["amount",r.amount === null ? null : units(r.amount)],["fee",units(r.fee)],
     ["total",r.total === null ? null : units(r.total)],
-    ["expiry",number(r.expires)],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
+    ["expiry",number(r.expires)],["computeDetails",r.compute],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
     ["anchor",r.tip],["approval",r.approval]];
   const facts = get("review-facts");
   facts.replaceChildren();
@@ -299,6 +308,7 @@ function reviewFields() {
     const dd = document.createElement("dd");
     dt.textContent = translate(name);
     dd.textContent = value;
+    if (name === "computeDetails") dd.classList.add("compute-record");
     if (["anchor","approval","newKeys","chainCommitment"].includes(name)) dd.classList.add("mono");
     row.append(dt, dd);
     facts.append(row);
@@ -465,6 +475,20 @@ register("gateway-form", async input => {
 });
 action("sync-network", () => syncNetwork());
 register("send-form", input => prepare("transfer", {to:input.get("to"),display_amount:enteredAmount(input.get("amount"))}));
+action("review-compute", async () => {
+  const input = get("compute-handoff");
+  const proposal = await readFile(input.files[0], 64 * 1024);
+  const result = await rpc("prepare-compute", {account:needAccount(), proposal});
+  input.value = "";
+  openReview(result.request, result.review);
+});
+register("compute-record-form", async input => {
+  const output = get("compute-record");
+  output.hidden = true;
+  const result = await rpc("inspect-compute", {section:input.get("section"), key:input.get("key").trim()});
+  output.textContent = result.document;
+  output.hidden = false;
+});
 action("review-handoff", async () => {
   const input = get("transfer-handoff");
   const proposal = await readFile(input.files[0], 2048);

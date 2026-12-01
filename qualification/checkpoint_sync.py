@@ -39,7 +39,7 @@ def publish(ledger, folder):
     target.mkdir(mode=0o700)
     state = ledger.state
     manifest = state_pages.index(state)
-    for page, commitment in zip(state_pages.batches(state["accounts"]), manifest["pages"], strict=True):
+    for page, commitment in zip(state_pages.contents(state), manifest["pages"], strict=True):
         wallet.write_json(target / "pages" / page_name(commitment), page)
     package = {"schema": SCHEMA, "head": state_head(ledger), "index": manifest}
     wallet.write_json(target / "manifest.json", package)
@@ -63,12 +63,12 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
     state = state_pages.restore(manifest["index"], fetch)
     history._check_no_role_overlap(ledger.state, witness_keys)
     history._check_no_role_overlap(state, witness_keys)
-    _validate_state(ledger, state)
+    _validate_state(ledger, state, head["height"])
     ledger._state, ledger._height, ledger._tip = state, head["height"], head["block_id"]
     return ledger, witness_keys
 
 
-def _validate_state(ledger, state):
+def _validate_state(ledger, state, height):
     if state.keys() != ledger.state.keys():
         raise LedgerError("snapshot state does not match the active native rules")
     if state["retired_families"] != ["elliptic-curve"]:
@@ -99,14 +99,21 @@ def _validate_state(ledger, state):
         _identifier(name, "account")
         if name in names or name == "governance":
             raise LedgerError("account identifier overlaps a privileged role")
-        if type(account) is not dict or set(account) not in ({"balance", "nonce", "policy"},
-                                                              {"balance", "nonce", "policy", "recovery"}):
+        fields = {"balance", "nonce", "policy"}
+        if "compute" in state:
+            fields.add("compute_id")
+        if type(account) is not dict or set(account) not in (fields, fields | {"recovery"}):
             raise LedgerError("invalid account record in authenticated snapshot")
         supply += _integer(account["balance"], label="balance")
         _integer(account["nonce"], label="account nonce")
         for policy in [account["policy"], *([account["recovery"]] if "recovery" in account else [])]:
             ledger._policy(policy, state["retired_families"], admitted=ledger.active_algorithms)
             ledger._unique_genesis_keys(policy, keys)
+    if "compute" in state:
+        from sovereign_compute import native
+
+        native.validate_snapshot(ledger, state, height)
+        supply += native.locked_supply(state)
     if supply != ledger._supply:
         raise LedgerError("snapshot changes the genesis supply")
 
