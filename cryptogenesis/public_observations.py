@@ -19,6 +19,11 @@ PUBLIC_SOURCES = {
     "openssl_35_advisories": "https://openssl-library.org/news/vulnerabilities-3.5/index.html",
     "debian_openssl_advisories": "https://security-tracker.debian.org/tracker/source-package/openssl",
     "cirg_statement_001": "https://cirg.org/statements/1/",
+    "nanoda_publisher_ref": "https://api.github.com/repos/ammkrn/nanoda_lib/git/ref/heads/master",
+    "lean_exporter_publisher_ref": "https://api.github.com/repos/leanprover/lean4export/git/ref/heads/master",
+    "lean_publisher_release": "https://api.github.com/repos/leanprover/lean4/releases/latest",
+    "openssl_publisher_releases": "https://api.github.com/repos/openssl/openssl/releases?per_page=20",
+    "libsodium_publisher_release": "https://api.github.com/repos/jedisct1/libsodium/releases/latest",
     "anthropic_lattice_readme": "https://raw.githubusercontent.com/anthropics/formal-math/main/lattices/README.md",
 }
 MAX_SOURCE_BYTES = 768 * 1024

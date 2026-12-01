@@ -14,7 +14,7 @@ from cryptogenesis.research_storage import HEX, read_bounded, sha256
 
 COLLECTIONS = {
     "observer": {"source-observations", "advisories", "source-bodies"},
-    "worker": {"cycles", "frontier-replays", "segments", "source-programs"},
+    "worker": {"cycles", "frontier-replays", "segments", "source-programs", "requalifications"},
 }
 
 
