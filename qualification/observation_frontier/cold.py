@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 import json
 from pathlib import Path
+import platform
 from shutil import copyfile
 from tempfile import TemporaryDirectory, TemporaryFile
 from time import perf_counter_ns
@@ -22,7 +23,7 @@ PROOF_PATHS = ("evidence/EVOLUTION-hosted-originals.zip", "evidence/evolution-ho
                "evidence/nanoda-requalification.json")
 DATA = {"history": HISTORY_PATHS, "proof": PROOF_PATHS}
 SCRIPT = '''
-import json, pathlib, resource, sys
+import json, os, pathlib, resource, sys
 from qualification.observation_frontier import challenge, index, sources
 assert not pathlib.Path("/workspace").exists()
 assert not pathlib.Path("/home/agent").exists()
@@ -30,6 +31,8 @@ assert sorted(p.name for p in pathlib.Path(".").iterdir()) in [
     ["cryptogenesis", "qualification", "tests"], ["cryptogenesis", "evidence", "qualification"]]
 assert not list(pathlib.Path("/tmp").iterdir())
 kind = sys.argv[1]
+if kind == "history":
+    os.environ["CRYPTOGENESIS_LIBSODIUM"] = "/review-libsodium.so"
 rows, source = sources.SOURCES[kind]()
 root = index.Index(rows, sources.SCOPE[kind]).pin
 assert root["root"] == challenge.root_for_exact(rows)
@@ -61,8 +64,15 @@ def fresh(kind, omit=None):
     with TemporaryDirectory(prefix="cold-observation-") as folder, TemporaryFile() as policy:
         root = Path(folder)
         inputs = materialize(root, kind, omit)
+        bindings = ()
+        if kind == "history":
+            sodium = Path("/usr/lib") / (platform.machine() + "-linux-gnu") / "libsodium.so.23"
+            sodium = sodium.resolve(strict=True)
+            inputs["native/libsodium"] = sources.fingerprint(sodium.read_bytes())
+            inputs["native/openssl"] = sources.fingerprint(Path("/usr/bin/openssl").read_bytes())
+            bindings = ((sodium, "/review-libsodium.so"),)
         export_network_filter(policy.fileno())
-        sandbox = Sandbox(root, policy, read_only_workspace=True)
+        sandbox = Sandbox(root, policy, read_only_workspace=True, toolchain_bindings=bindings)
         sandbox.probe()
         try:
             raw = sandbox.run(".", ["python3", "-B", "-c", SCRIPT, kind], timeout=40)
