@@ -3,12 +3,27 @@ import tempfile
 import unittest
 
 from cryptogenesis.network import LocalNetwork, initialize
-from cryptogenesis.operator import Operator, PendingOperation
+from cryptogenesis.operator import Operator, PendingOperation, server_for
 from cryptogenesis.operator_studies import custody_study, research_view
 from cryptogenesis.research import ResearchJournal
 
 
 class OperatorTests(unittest.TestCase):
+    def test_departing_browser_does_not_trigger_a_second_response(self):
+        from unittest.mock import Mock
+
+        with server_for(None, 0) as server:
+            for failed_at in ("headers", "body"):
+                with self.subTest(failed_at=failed_at):
+                    handler = Mock()
+                    if failed_at == "headers":
+                        handler.end_headers.side_effect = ConnectionResetError()
+                    else:
+                        handler.wfile.write.side_effect = BrokenPipeError()
+                    server.RequestHandlerClass.respond(handler, 200, b"status")
+                    self.assertIs(handler.close_connection, True)
+                    handler.send_response.assert_called_once_with(200)
+
     def test_exact_transfer_resumes_after_lost_receipt(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "network"

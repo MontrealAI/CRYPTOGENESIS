@@ -1,0 +1,227 @@
+{
+  "campaigns": [
+    {
+      "archive_sha256": "f957eeec2fd33b3200dda5730c050398fc2bd5b0b20af04933c4fba0f43b851c",
+      "certificate_sha256": "eb2361756b65c737077a57bf585c9a9ec8c92373f1cd9358772ec304672a4b40",
+      "elapsed_ms_after_verifier_builds": 9797,
+      "external_pins_digest": "3c0673d76664fbe31d2e5259a337182e4556bad35078bdd14a16461deadcf89f6d443dbcea53bb68e0a5749423171252:b06afaca6398365cb506e71095a757640563ee3b17d11669c1d95847aaa78a00dd0420cb6355dcc3640c14dc79e69b47",
+      "final": {
+        "anchor": {
+          "block_id": "03e99e8881573123e423c78b8177cb5dcbdad61356eb49867d7660e75cd8d7a13b3e81af2ef7075625a0ec392264bda6:770a0cc62a90697746a9278a6edf8b749a4fe70727bc4b1b482b18f794c2c780db85c1f9b5b2b1dd6df9d1091876a6a8",
+          "chain_id": "5344d6e50af4b1a185d19e2962c25530758342681608d515f6f28bb631e622930f47601b53ef0952074aec140bae22dc:5a8e8f6c790fa36b6f5959c740255042893694cd302142700b4b95d534a616c0fec1aeb59bde7ba3810d80af0ae49a99",
+          "height": 19,
+          "issued_at": 1796103694,
+          "policy_digest": "74bdabd3f3bdba04657295ed7a0698fd4aef399dabb2e714a9378809b458c7d63b89d98a838800d03619bdd354ee8cde:4f350bc8f2bb8696bbfdcb584088f5113b91fd0317621eab9fb58360f605f680f15779b3f74898e6c4fc1a47cb830097",
+          "policy_version": 2,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "f5fb6db4df9b02496104652e6f2fb9499899c321d3b5a7c336f37576d95ae9b84bcc833324a487403be0f306995d591d:6892a0405a3cc3669113b61e5565839f7b4a1c5e52389b642015b00f24307af8efa50f25e4ef08eb2845d27d197546f8"
+        },
+        "balances": {
+          "alice": 963,
+          "bob": 37
+        },
+        "challenge_digest": "01a073528da3e861c4109dfc0ca18072db69408d7ce3e8233dceda767e32387b91c63dabf03ffc2fb26ea1073590f98f:0eb339e49d48adc0b715a8be569d642f16f89bc653443eab434aff44d005082e2ad245094b0a766f2a2892f9587796fe",
+        "pin_policy_digest": "152a0cf5dc94c1cd5f5cb1e4ff280196ea6f775336bd60dc1f5cd71e4cf01382e66c2b1827d035e26ea86d237db49fa3:81c6b76ed6c793fae29be7fa72ce47cba2ff5aff1766e541110955481516d480c70b7e9a224408f79787c1bf53f4a830",
+        "previous_anchor": {
+          "block_id": "b61f2c11d3f9e45f19863f6ddddde0174bde02ea4d3bd48a6fe466be387b7478aeffdfac21cb673319ca60976df42c27:4e3ec915476c33d9b127a2d82ecc249c560ef8572483d48bb10faf79fc298d23fc401b73fd4faaa171f7f530bad80eca",
+          "chain_id": "5344d6e50af4b1a185d19e2962c25530758342681608d515f6f28bb631e622930f47601b53ef0952074aec140bae22dc:5a8e8f6c790fa36b6f5959c740255042893694cd302142700b4b95d534a616c0fec1aeb59bde7ba3810d80af0ae49a99",
+          "height": 1,
+          "issued_at": 1796103691,
+          "policy_digest": "74bdabd3f3bdba04657295ed7a0698fd4aef399dabb2e714a9378809b458c7d63b89d98a838800d03619bdd354ee8cde:4f350bc8f2bb8696bbfdcb584088f5113b91fd0317621eab9fb58360f605f680f15779b3f74898e6c4fc1a47cb830097",
+          "policy_version": 2,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "29246386bc9288cb8e96e56be335e10590ea63063040d8f65f834bdde1014fc5d3be83f22ce405ab4d49663808a7818c:c5602098d78495747fe1473e7462717d0db338e9d6897ece93e7cac96d48f95742f9172656b4dbb6aa0fe8a8b60c45cf"
+        },
+        "production_qualification": false,
+        "retained_by": [
+          "incoming-custodian-0",
+          "incoming-custodian-1",
+          "incoming-custodian-2"
+        ],
+        "schema": "cryptogenesis.unified-checkpoint-recovery.v1",
+        "valid_until": 1796103998,
+        "validator_count": 4,
+        "verified": true,
+        "verified_at": 1796103699
+      },
+      "installed": {
+        "balances": {
+          "alice": 983,
+          "bob": 17
+        },
+        "certificate": "ddbcd056a3c422b0fe1eab3ed625e8c4d829d674c59a5ba7e50458edf995df372d38f8c7b5c1a1cb31aed6a839178e7b:e9f65e8738374b11b8454553bd597636dbd0438bf0abd0703d2ca5524c2973ab5c2b8d08cb0354ad4e48b93ad2458016",
+        "current": {
+          "block_id": "b61f2c11d3f9e45f19863f6ddddde0174bde02ea4d3bd48a6fe466be387b7478aeffdfac21cb673319ca60976df42c27:4e3ec915476c33d9b127a2d82ecc249c560ef8572483d48bb10faf79fc298d23fc401b73fd4faaa171f7f530bad80eca",
+          "chain_id": "5344d6e50af4b1a185d19e2962c25530758342681608d515f6f28bb631e622930f47601b53ef0952074aec140bae22dc:5a8e8f6c790fa36b6f5959c740255042893694cd302142700b4b95d534a616c0fec1aeb59bde7ba3810d80af0ae49a99",
+          "height": 1,
+          "issued_at": 1796103691,
+          "policy_digest": "74bdabd3f3bdba04657295ed7a0698fd4aef399dabb2e714a9378809b458c7d63b89d98a838800d03619bdd354ee8cde:4f350bc8f2bb8696bbfdcb584088f5113b91fd0317621eab9fb58360f605f680f15779b3f74898e6c4fc1a47cb830097",
+          "policy_version": 2,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "29246386bc9288cb8e96e56be335e10590ea63063040d8f65f834bdde1014fc5d3be83f22ce405ab4d49663808a7818c:c5602098d78495747fe1473e7462717d0db338e9d6897ece93e7cac96d48f95742f9172656b4dbb6aa0fe8a8b60c45cf"
+        },
+        "prior": {
+          "block_id": "b61f2c11d3f9e45f19863f6ddddde0174bde02ea4d3bd48a6fe466be387b7478aeffdfac21cb673319ca60976df42c27:4e3ec915476c33d9b127a2d82ecc249c560ef8572483d48bb10faf79fc298d23fc401b73fd4faaa171f7f530bad80eca",
+          "chain_id": "5344d6e50af4b1a185d19e2962c25530758342681608d515f6f28bb631e622930f47601b53ef0952074aec140bae22dc:5a8e8f6c790fa36b6f5959c740255042893694cd302142700b4b95d534a616c0fec1aeb59bde7ba3810d80af0ae49a99",
+          "height": 1,
+          "issued_at": 1796103690,
+          "policy_digest": "2d2f45666daf988e7c701d44cecab6024236221dc9e98682a0bf4ac728acd7c7da68c4be73653f8595ae626ab43a4bee:a4ddabbc8a98753645b5edc29d63f658f541c60d18ea6d5ed0382380d95d7ff0c68c33eaf1d48007becd250b2e4c4824",
+          "policy_version": 1,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "29246386bc9288cb8e96e56be335e10590ea63063040d8f65f834bdde1014fc5d3be83f22ce405ab4d49663808a7818c:c5602098d78495747fe1473e7462717d0db338e9d6897ece93e7cac96d48f95742f9172656b4dbb6aa0fe8a8b60c45cf"
+        }
+      },
+      "old_anchor": {
+        "block_id": "b61f2c11d3f9e45f19863f6ddddde0174bde02ea4d3bd48a6fe466be387b7478aeffdfac21cb673319ca60976df42c27:4e3ec915476c33d9b127a2d82ecc249c560ef8572483d48bb10faf79fc298d23fc401b73fd4faaa171f7f530bad80eca",
+        "chain_id": "5344d6e50af4b1a185d19e2962c25530758342681608d515f6f28bb631e622930f47601b53ef0952074aec140bae22dc:5a8e8f6c790fa36b6f5959c740255042893694cd302142700b4b95d534a616c0fec1aeb59bde7ba3810d80af0ae49a99",
+        "height": 1,
+        "issued_at": 1796103690,
+        "policy_digest": "2d2f45666daf988e7c701d44cecab6024236221dc9e98682a0bf4ac728acd7c7da68c4be73653f8595ae626ab43a4bee:a4ddabbc8a98753645b5edc29d63f658f541c60d18ea6d5ed0382380d95d7ff0c68c33eaf1d48007becd250b2e4c4824",
+        "policy_version": 1,
+        "schema": "cryptogenesis.retained-anchor.v1",
+        "state_root": "29246386bc9288cb8e96e56be335e10590ea63063040d8f65f834bdde1014fc5d3be83f22ce405ab4d49663808a7818c:c5602098d78495747fe1473e7462717d0db338e9d6897ece93e7cac96d48f95742f9172656b4dbb6aa0fe8a8b60c45cf"
+      },
+      "production_qualification": false,
+      "rejected": {
+        "boolean_activation_height": "certificate does not name the exact replayed handover",
+        "client_has_no_old_floor": "renewal requires an independently installed old client floor",
+        "conflicting_ready_successor_outgoing-custodian": "operator already sealed a different renewal decision",
+        "conflicting_ready_successor_outgoing-witness": "operator already sealed a different renewal decision",
+        "duplicate_vote": "mixed or duplicate committee vote",
+        "incoming_only_client_cannot_claim_retry": "incoming client has no retained certificate for this handover",
+        "insufficient_incoming-custodian": "missing or oversized incoming-custodian quorum",
+        "insufficient_incoming-witness": "missing or oversized incoming-witness quorum",
+        "insufficient_outgoing-custodian": "missing or oversized outgoing-custodian quorum",
+        "insufficient_outgoing-witness": "missing or oversized outgoing-witness quorum",
+        "interrupted_pointer_write": "simulated interrupted activation write",
+        "missing_incoming_retention": "pin floor requires a fresh independent custodian quorum",
+        "old_responses_on_new_challenge": "pin response did not sign the current challenge",
+        "one_signature_family": "invalid renewal dual-PQ signatures fields",
+        "outgoing_before_incoming_ready": "invalid requested committee quorums fields",
+        "outgoing_key_reenrolled_incoming": "full committee replacement requires disjoint old and new credentials",
+        "repeat_after_newer_floor": "client already advanced beyond this committee handover",
+        "retired_committee_client_rollback": "native checkpoint state names a different operator or pin policy",
+        "sealed_incumbent_custodian_respond": "operator has sealed its outgoing committee renewal",
+        "sealed_incumbent_custodian_retain": "operator has sealed its outgoing committee renewal",
+        "sealed_incumbent_witness": "operator has sealed its outgoing committee renewal",
+        "substituted_voter": "invalid incoming-custodian renewal signature",
+        "weakened_freshness": "committee renewal weakens an incumbent trust or availability bound",
+        "wrong_activation_height": "certificate does not name the exact replayed handover",
+        "wrong_external_pin": "independent committee and activation pins do not match"
+      },
+      "scope": "four two-family quorums on one disposable host"
+    },
+    {
+      "archive_sha256": "76400f40bb2495104e11241c480e4fb030ae82622dad25de66c6c4f25d7d3cf6",
+      "certificate_sha256": "ba5fefc3a3128798b52346086e889edea55ddec8d3a2e44a30fd56d604fca7e4",
+      "elapsed_ms_after_verifier_builds": 12296,
+      "external_pins_digest": "8fec0d96681d3577fa72a52124d609e1493beb146c810a84773f3ed6cf38547cfc77414f6babfb360c6153daecee4174:3bd0de15ef6148fbe88e6a9cce9dcf7ac75e47d078f92eb2def8b0b163588245b287b06dc9bb3e32b882be80096efe28",
+      "final": {
+        "anchor": {
+          "block_id": "accdfa1a6405e9c93f450801d14b719f5b3ad5632ed5eb634fecbb42db5ec6bf4e2e7ee47fb1bde0ea9d3ab5ad2c8573:6b741076e9a9262fd314a6b3e7a5921628caedeae58d0eef9298c02d99114333600a9b3a7272f270db9c68dc79e03d57",
+          "chain_id": "6a8103d68b89e4d3b9e2102b49231190b78cffe2b9e5ee261806909b12beb5adfa31497d3dea46661a9997ecf5f8478e:bec6cfc15b047ff9f148a7da82bf929211dadafbc934681a22048ce3492a8728fa42a44be50e15fd4fe5707b4d8b9ced",
+          "height": 22,
+          "issued_at": 1796103704,
+          "policy_digest": "3a3d76c56a2fe1d88dd2039edeb36531fee2b41cfd3359bf325f2c6e22e87b95f2d239914eef24f630709b341cac9e56:c093baa04f1ab8da2ad3a9a09850448be0b0787da03c10ac821b6fd74c2b407bb36c4f7e2b4e1c342eb1e11c7a71f16d",
+          "policy_version": 2,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "21bc57c2ec078c2110c6e55ea1fa89916c55524104c927f2455e6385aa03fdcdef3aecd7a64c44514290f3b6f56530e5:a720b6ef0f0d3a53006834909bdcb8965e56e58d96ac589a79bffbe0dc18cb1e8b450854683d42230a0843cae6225fdf"
+        },
+        "balances": {
+          "alice": 963,
+          "bob": 37
+        },
+        "challenge_digest": "4859754ca053cb00b6da13386da403fc311bcbbb73adfc60f2e3d7c49f668db6b0957fc03721b539385deb9d7970a334:80d6d58cb608c251156d84bea2edc0fec99ced383b340cf30291140b5bde4146295d16d94ecd30bf36c0d07012e1eace",
+        "pin_policy_digest": "e272edd0cf752333bc16a7efba195e800411ea350ac1b73a444be388d09d418de3ff4eda26da72300628fbc6b5794d55:e5d9d237449ab67b7468aa0963be2bc1e11a760ba712522b6d0a2d3973b0a0e3ed0d045844018383594209b8cb3dc279",
+        "previous_anchor": {
+          "block_id": "1eb24cc30b9a8838b836f02578f4d8f75f4e4017e34d912b8d6e272b1961bbcb017a489c2e46406df2ce1a9aabdba4ca:23312ea1ad07b0c014f9373dcecb89b62de36dd29b2437d7c56b10ab477bd07a8cbff176b23fa1b4925aaeed96545f09",
+          "chain_id": "6a8103d68b89e4d3b9e2102b49231190b78cffe2b9e5ee261806909b12beb5adfa31497d3dea46661a9997ecf5f8478e:bec6cfc15b047ff9f148a7da82bf929211dadafbc934681a22048ce3492a8728fa42a44be50e15fd4fe5707b4d8b9ced",
+          "height": 1,
+          "issued_at": 1796103701,
+          "policy_digest": "3a3d76c56a2fe1d88dd2039edeb36531fee2b41cfd3359bf325f2c6e22e87b95f2d239914eef24f630709b341cac9e56:c093baa04f1ab8da2ad3a9a09850448be0b0787da03c10ac821b6fd74c2b407bb36c4f7e2b4e1c342eb1e11c7a71f16d",
+          "policy_version": 2,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "c1cc14595362a23b49f9b284ecdbde343555a42b2ed82c6d303a67673f444a85160df4eb6d57e23b29ea4d6bc320188c:2ac02885d669444f8122b4e6bb422552b87832bc00ae6b4ffbe3ff17f291584606580d6921c29c68457c5f3d3cdb82b4"
+        },
+        "production_qualification": false,
+        "retained_by": [
+          "incoming-custodian-0",
+          "incoming-custodian-1",
+          "incoming-custodian-2"
+        ],
+        "schema": "cryptogenesis.unified-checkpoint-recovery.v1",
+        "valid_until": 1796104011,
+        "validator_count": 7,
+        "verified": true,
+        "verified_at": 1796103711
+      },
+      "installed": {
+        "balances": {
+          "alice": 983,
+          "bob": 17
+        },
+        "certificate": "4a64f9c325b53663e1f82acc3265bde634590f96a3dacd49a3abaf351a560c32969c81adaa78f6948054d05040c1738a:6bbd413fa73ac6c2d16223b82c0a8281afd9550f9e029c02efd0b3c14d7ef8d0e766ab1ba26bd601fdacd1e89164ab4b",
+        "current": {
+          "block_id": "1eb24cc30b9a8838b836f02578f4d8f75f4e4017e34d912b8d6e272b1961bbcb017a489c2e46406df2ce1a9aabdba4ca:23312ea1ad07b0c014f9373dcecb89b62de36dd29b2437d7c56b10ab477bd07a8cbff176b23fa1b4925aaeed96545f09",
+          "chain_id": "6a8103d68b89e4d3b9e2102b49231190b78cffe2b9e5ee261806909b12beb5adfa31497d3dea46661a9997ecf5f8478e:bec6cfc15b047ff9f148a7da82bf929211dadafbc934681a22048ce3492a8728fa42a44be50e15fd4fe5707b4d8b9ced",
+          "height": 1,
+          "issued_at": 1796103701,
+          "policy_digest": "3a3d76c56a2fe1d88dd2039edeb36531fee2b41cfd3359bf325f2c6e22e87b95f2d239914eef24f630709b341cac9e56:c093baa04f1ab8da2ad3a9a09850448be0b0787da03c10ac821b6fd74c2b407bb36c4f7e2b4e1c342eb1e11c7a71f16d",
+          "policy_version": 2,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "c1cc14595362a23b49f9b284ecdbde343555a42b2ed82c6d303a67673f444a85160df4eb6d57e23b29ea4d6bc320188c:2ac02885d669444f8122b4e6bb422552b87832bc00ae6b4ffbe3ff17f291584606580d6921c29c68457c5f3d3cdb82b4"
+        },
+        "prior": {
+          "block_id": "1eb24cc30b9a8838b836f02578f4d8f75f4e4017e34d912b8d6e272b1961bbcb017a489c2e46406df2ce1a9aabdba4ca:23312ea1ad07b0c014f9373dcecb89b62de36dd29b2437d7c56b10ab477bd07a8cbff176b23fa1b4925aaeed96545f09",
+          "chain_id": "6a8103d68b89e4d3b9e2102b49231190b78cffe2b9e5ee261806909b12beb5adfa31497d3dea46661a9997ecf5f8478e:bec6cfc15b047ff9f148a7da82bf929211dadafbc934681a22048ce3492a8728fa42a44be50e15fd4fe5707b4d8b9ced",
+          "height": 1,
+          "issued_at": 1796103700,
+          "policy_digest": "8d9656eb0552558a0f146c01fe07a2b2a7e31664ce0f13d4e61b94c839e797e3d83e79031313f914752dcbe4708bf478:c2c1893f53fbaa3b99f192caa30f8608a6678228b403b761c8e50b45fbd4243f95b046ab861c2a39b26635cfac44f9e7",
+          "policy_version": 1,
+          "schema": "cryptogenesis.retained-anchor.v1",
+          "state_root": "c1cc14595362a23b49f9b284ecdbde343555a42b2ed82c6d303a67673f444a85160df4eb6d57e23b29ea4d6bc320188c:2ac02885d669444f8122b4e6bb422552b87832bc00ae6b4ffbe3ff17f291584606580d6921c29c68457c5f3d3cdb82b4"
+        }
+      },
+      "old_anchor": {
+        "block_id": "1eb24cc30b9a8838b836f02578f4d8f75f4e4017e34d912b8d6e272b1961bbcb017a489c2e46406df2ce1a9aabdba4ca:23312ea1ad07b0c014f9373dcecb89b62de36dd29b2437d7c56b10ab477bd07a8cbff176b23fa1b4925aaeed96545f09",
+        "chain_id": "6a8103d68b89e4d3b9e2102b49231190b78cffe2b9e5ee261806909b12beb5adfa31497d3dea46661a9997ecf5f8478e:bec6cfc15b047ff9f148a7da82bf929211dadafbc934681a22048ce3492a8728fa42a44be50e15fd4fe5707b4d8b9ced",
+        "height": 1,
+        "issued_at": 1796103700,
+        "policy_digest": "8d9656eb0552558a0f146c01fe07a2b2a7e31664ce0f13d4e61b94c839e797e3d83e79031313f914752dcbe4708bf478:c2c1893f53fbaa3b99f192caa30f8608a6678228b403b761c8e50b45fbd4243f95b046ab861c2a39b26635cfac44f9e7",
+        "policy_version": 1,
+        "schema": "cryptogenesis.retained-anchor.v1",
+        "state_root": "c1cc14595362a23b49f9b284ecdbde343555a42b2ed82c6d303a67673f444a85160df4eb6d57e23b29ea4d6bc320188c:2ac02885d669444f8122b4e6bb422552b87832bc00ae6b4ffbe3ff17f291584606580d6921c29c68457c5f3d3cdb82b4"
+      },
+      "production_qualification": false,
+      "rejected": {
+        "boolean_activation_height": "certificate does not name the exact replayed handover",
+        "client_has_no_old_floor": "renewal requires an independently installed old client floor",
+        "conflicting_ready_successor_outgoing-custodian": "operator already sealed a different renewal decision",
+        "conflicting_ready_successor_outgoing-witness": "operator already sealed a different renewal decision",
+        "duplicate_vote": "mixed or duplicate committee vote",
+        "incoming_only_client_cannot_claim_retry": "incoming client has no retained certificate for this handover",
+        "insufficient_incoming-custodian": "missing or oversized incoming-custodian quorum",
+        "insufficient_incoming-witness": "missing or oversized incoming-witness quorum",
+        "insufficient_outgoing-custodian": "missing or oversized outgoing-custodian quorum",
+        "insufficient_outgoing-witness": "missing or oversized outgoing-witness quorum",
+        "interrupted_pointer_write": "simulated interrupted activation write",
+        "missing_incoming_retention": "pin floor requires a fresh independent custodian quorum",
+        "old_responses_on_new_challenge": "pin response did not sign the current challenge",
+        "one_signature_family": "invalid renewal dual-PQ signatures fields",
+        "outgoing_before_incoming_ready": "invalid requested committee quorums fields",
+        "outgoing_key_reenrolled_incoming": "full committee replacement requires disjoint old and new credentials",
+        "repeat_after_newer_floor": "client already advanced beyond this committee handover",
+        "retired_committee_client_rollback": "native checkpoint state names a different operator or pin policy",
+        "sealed_incumbent_custodian_respond": "operator has sealed its outgoing committee renewal",
+        "sealed_incumbent_custodian_retain": "operator has sealed its outgoing committee renewal",
+        "sealed_incumbent_witness": "operator has sealed its outgoing committee renewal",
+        "substituted_voter": "invalid incoming-custodian renewal signature",
+        "weakened_freshness": "committee renewal weakens an incumbent trust or availability bound",
+        "wrong_activation_height": "certificate does not name the exact replayed handover",
+        "wrong_external_pin": "independent committee and activation pins do not match"
+      },
+      "scope": "four two-family quorums on one disposable host"
+    }
+  ],
+  "implementation": "62768f8"
+}

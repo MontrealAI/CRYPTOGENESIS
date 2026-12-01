@@ -3,9 +3,14 @@
 set -eu
 umask 077
 repository=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
-runtime="$HOME/.local/share/cryptogenesis-source-monitor"
-unit_directory="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
-state="${XDG_STATE_HOME:-$HOME/.local/state}/cryptogenesis-source-monitor"
+prefix=${SOURCE_MONITOR_STAGE_ROOT:-}
+case "$prefix" in
+    ""|/*) ;;
+    *) echo "The staging root must be absolute." >&2; exit 1 ;;
+esac
+runtime="$prefix$HOME/.local/share/cryptogenesis-source-monitor"
+unit_directory="$prefix${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+state="$prefix${XDG_STATE_HOME:-$HOME/.local/state}/cryptogenesis-source-monitor"
 
 if [ -L "$runtime" ] || [ -L "$runtime/root" ] || [ -L "$runtime/app" ] || [ -L "$state" ]; then
     echo "Refusing a symbolic-link observer directory." >&2

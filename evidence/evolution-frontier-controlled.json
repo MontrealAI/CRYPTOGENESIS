@@ -1,0 +1,84 @@
+{
+  "approval_authority": false,
+  "events": [
+    {
+      "outcome": "first_observation",
+      "worker": "advanced"
+    },
+    {
+      "outcome": "unavailable",
+      "worker": "advanced"
+    },
+    {
+      "cycle": "2be59eb2b00b8ae5d6373bbd1872c93e3241f9d335a51a20c549fd1c3e0b081d",
+      "missions": {
+        "portfolio-bounds": "passed"
+      },
+      "outcome": "review_source_change",
+      "projections": {
+        "binding_decisions": [
+          "consistent",
+          "consistent",
+          "inconsistent",
+          "inconsistent"
+        ],
+        "binding_program": "d25a55733614649ed94de925dec073c0742b59c6f08df5000d86c0589d22b239",
+        "changed_term_counts": {},
+        "lexical_sequence_changed": false,
+        "observed": "7026b4a9a9160f644f6c115939a80b056dcbfb4bbb3c8fe1fa9e3f223eb47fee",
+        "observed_projection": "215e8f660bb69bcd2f91c8232edbf37ac16b095d8fee2b72b951bb52fd13d9d9",
+        "observed_tokens": 1027,
+        "previous": "646a341e253ee4ec388eaa2ea25fc81d8c5284d1838b74d12b96c40da096f4bf",
+        "previous_projection": "215e8f660bb69bcd2f91c8232edbf37ac16b095d8fee2b72b951bb52fd13d9d9",
+        "previous_tokens": 1027,
+        "projection": "lexical-sequence-v1",
+        "status": "checked"
+      },
+      "worker": "dispatched"
+    },
+    {
+      "cycle": "0d2da96fb671c9caea5511cf6e4127b61d3ba3405fb1ee0f16dd450eb503f230",
+      "missions": {
+        "portfolio-bounds": "passed"
+      },
+      "outcome": "review_source_change",
+      "projections": {
+        "binding_decisions": [
+          "consistent",
+          "consistent",
+          "inconsistent",
+          "inconsistent"
+        ],
+        "binding_program": "d25a55733614649ed94de925dec073c0742b59c6f08df5000d86c0589d22b239",
+        "changed_term_counts": {
+          "parameters": [
+            1,
+            2
+          ],
+          "proof": [
+            42,
+            43
+          ],
+          "verification": [
+            0,
+            1
+          ]
+        },
+        "lexical_sequence_changed": true,
+        "observed": "828d9d7f18b5f8c18533fbe687f7c18c9ab361f9435337381f6d05d25ba8cb0d",
+        "observed_projection": "66827ae601638502efff84c3f7bd48fd3408c12a0c9ba49291601c6745db8804",
+        "observed_tokens": 1033,
+        "previous": "7026b4a9a9160f644f6c115939a80b056dcbfb4bbb3c8fe1fa9e3f223eb47fee",
+        "previous_projection": "215e8f660bb69bcd2f91c8232edbf37ac16b095d8fee2b72b951bb52fd13d9d9",
+        "previous_tokens": 1027,
+        "projection": "lexical-sequence-v1",
+        "status": "checked"
+      },
+      "worker": "dispatched"
+    }
+  ],
+  "file": "lattices/README.md",
+  "scope": "Pinned public bytes, one modeled outage and two authored changes. These controls are separate from live source checks.",
+  "source": "487d55985d80f85f6b749248c513ec43eae38336",
+  "source_sha256": "646a341e253ee4ec388eaa2ea25fc81d8c5284d1838b74d12b96c40da096f4bf"
+}

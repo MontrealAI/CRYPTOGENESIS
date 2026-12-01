@@ -1,0 +1,30 @@
+{
+  "all_task_truth_sha256": "2a2e5df9ab84c8f8ec903bd748afc994f33d7417b1e3dc872d6d3443891da668",
+  "base": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+  "case_count": 6,
+  "max_budget": 2,
+  "methods": [
+    "no-query",
+    "first",
+    "one-step",
+    "two-step",
+    "exact-conventional"
+  ],
+  "metrics": [
+    "correct decisive",
+    "wrong decisive",
+    "undetermined",
+    "questions asked"
+  ],
+  "queries": 28,
+  "schema": "cryptogenesis.evolution-acquisition-holdout.v1",
+  "scope": "Reviewer-supplied finite oracles over public receipt projections. An explicit domain rule is a known-schema ceiling with extra knowledge, not an information-matched acquisition arm.",
+  "source_sha256": {
+    "evidence/continuum-faest-roundtrip.json": "33c81f5518b873b5d52f4ef91d9aad12ef88cb7bf98362f80498db602a7530d1",
+    "evidence/emergence-governed-quorum-bound.json": "90735ba24606cbcd12f8ce72ce7a9007a5fdfe3203c029ac1123e335b4f3bf60",
+    "evidence/sovereign-pq-only-launch.json": "99043161759090efb82ccc53c38c37026df9ade3153aa67b8701c41e98f4e030",
+    "evidence/sovereign-signature-interop.json": "4187bca698cc3531131c333a284b7176559c709c7bc072e4ee257e1f9a49ca5b",
+    "evidence/sovereign-sqisign-rust-interop.json": "bf1cbbe935658ddad32fbccd30d4881a28bb64ab9efb9d8ae90cfd5e28b61de3",
+    "evidence/unification-faest-arm64-optimized.json": "e93941f3fe50b3d707720c6ead9c6273b124d681d03da2b072b404ac7d13f5c5"
+  }
+}

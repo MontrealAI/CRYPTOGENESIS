@@ -1,0 +1,14 @@
+{
+  "controlled_training_inconsistencies": 32,
+  "instrument_decision_on_fresh_balance_disagreement": "undetermined",
+  "instrument_sha256": "4f7751abc4af7675d5ff7608142247461c3ffad003a411d86aa5b213123d7035",
+  "mission": "historical-ownership-corroboration",
+  "original_public_histories_matched": 2,
+  "prior_checker_decision_on_fresh_balance_disagreement": "inconsistent",
+  "production_authority": false,
+  "program_sha256": "e90e31eeb47249af50f824856f7ab68e3695ddc2c5fa6337508cc452b330058f",
+  "reviewer": "separate passive evaluator over public sources",
+  "schema": "cryptogenesis.binding-review.v1",
+  "scope": "Advisory consistency on the two pinned public reports and explicit discrepancies. Replaying either certificate or checking a trusted exact field requires the independent domain verifier.",
+  "verified": true
+}

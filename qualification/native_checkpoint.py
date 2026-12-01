@@ -14,6 +14,14 @@ from .unified_rules import UnifiedLedger
 WITNESS = "native-witness.json"
 CUSTODIAN = "native-custodian.json"
 RECOVERY = "native-recovery.json"
+RETIRED = "native-outgoing-renewal.json"
+
+
+def require_active(directory):
+    """Keep all incumbent signing paths closed after a durable outgoing handover vote."""
+    marker = directory / RETIRED
+    if marker.exists() or marker.is_symlink():
+        raise history.HistoryError("operator has sealed its outgoing committee renewal")
 STATE_SCHEMA = "cryptogenesis.unified-checkpoint-state.v1"
 RECEIPT = "cryptogenesis.unified-checkpoint-recovery.v1"
 
@@ -66,8 +74,8 @@ class NativeArchive:
         self.policies = policies
         self.verifier = verifier
 
-    def replay(self, anchor=None, *, floors=()):
-        observed = history._observes_history(self.policies.keys, *floors, anchor)
+    def replay(self, anchor=None, *, floors=(), additional_keys=()):
+        observed = history._observes_history(self.policies.keys.union(additional_keys), *floors, anchor)
 
         def observe(ledger, block):
             if block is None:
@@ -101,6 +109,7 @@ class NativeArchive:
         """Replay against local pins and durably retain the witness floor before exporting approval."""
         _role(self.policies.witnesses, identity)
         with history_renewal._state_lock(state) as directory:
+            require_active(directory)
             now = int(time.time())
             target = directory / WITNESS
             previous = self._operator_floor(target, identity, now, initialize)
@@ -116,6 +125,7 @@ class NativeArchive:
         """Install a witness-approved floor on a separate custodian's protected state."""
         _role(self.policies.custodians, identity)
         with history_renewal._state_lock(state) as directory:
+            require_active(directory)
             now = int(time.time())
             target = directory / CUSTODIAN
             previous = self._operator_floor(target, identity, now, initialize)
@@ -214,6 +224,7 @@ def respond(state, policies, request, identity, keyset):
     standard = crypto.OpenSSLCrypto()
     role = _role(policies.custodians, identity)
     with history_renewal._state_lock(state) as directory:
+        require_active(directory)
         now = int(time.time())
         pin_floor._check_challenge(request, *policies.pins, now)
         retained = _read(directory / CUSTODIAN, policies, identity, now)

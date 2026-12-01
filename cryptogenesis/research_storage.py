@@ -39,10 +39,18 @@ def directory(path):
 
 
 def retain(root, data):
+    return _put(root, canonical(data), ".json")
+
+
+def retain_bytes(root, payload):
+    """Keep the exact public source body under its SHA-256 without interpreting it."""
+    return _put(root, payload, ".bin")
+
+
+def _put(root, payload, suffix):
     root = directory(root)
-    payload = canonical(data)
     identity = sha256(payload)
-    final = root / (identity + ".json")
+    final = root / (identity + suffix)
     fd, temporary = tempfile.mkstemp(prefix=".record-", dir=root)
     try:
         with os.fdopen(fd, "wb") as stream:

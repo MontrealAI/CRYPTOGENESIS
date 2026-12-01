@@ -16,7 +16,7 @@ from cryptogenesis.research_storage import read_bounded, sha256
 
 
 def response(content):
-    return {"status": "observed", "sha256": sha256(content), "bytes": len(content)}
+    return {"status": "observed", "sha256": sha256(content), "bytes": len(content), "_payload": content}
 
 
 def _construction_inputs(repository, root):
@@ -138,6 +138,10 @@ print(json.dumps({
         checks = {
             **isolation,
             **construction_isolation,
+            "offline_worker_compiled_source_binding": all(
+                cycle["source_experiment"]["sources"][key]["binding_decisions"] ==
+                ["consistent", "consistent", "inconsistent", "inconsistent"]
+                for key in ("nist_pq_signatures_round_3", "openssl_35_advisories", "ietf_scitt_mmr_receipts")),
             "three_fixed_missions_passed": sorted(missions) == ["historical-replay", "portfolio-bounds", "witness-bounds"]
             and all(value["status"] == "passed" for value in missions.values()),
             "outage_and_all_observations_consumed": step["consumed_observations"] == 3

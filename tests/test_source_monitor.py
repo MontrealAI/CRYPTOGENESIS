@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from cryptogenesis import public_observations, source_monitor
 
@@ -36,6 +37,26 @@ class SourceMonitorTests(unittest.TestCase):
             self.assertEqual(cursor["latest_advisory"], resumed["advisory"])
             with self.assertRaisesRegex(ValueError, "cannot be reset"):
                 source_monitor.poll(root, initial_receipt=first["observation"], fetch=lambda _: FIRST)
+
+    def test_explicit_loopback_proxy_preserves_origin_and_scope(self):
+        allowed = public_observations.PUBLIC_SOURCES["cirg_statement_001"]
+        with patch.object(public_observations, "build_opener") as make:
+            response = make.return_value.open.return_value.__enter__.return_value
+            response.read.return_value = b"observed"
+            outcome = public_observations.fetch_public_source(allowed, loopback_proxy_port=8888)
+            self.assertEqual(outcome["status"], "observed")
+            request = make.return_value.open.call_args.args[0]
+            self.assertEqual(request.full_url, allowed)
+            self.assertEqual(request.type, "https")
+            self.assertEqual(request.host, "cirg.org")
+            self.assertEqual(make.call_args.args[0].proxies, {"https": "http://127.0.0.1:8888"})
+            self.assertIsInstance(make.call_args.args[1], public_observations.NoRedirect)
+            for port in (0, 65536, "8888", True):
+                with self.assertRaises(ValueError):
+                    public_observations.fetch_public_source(allowed, loopback_proxy_port=port)
+            with self.assertRaises(ValueError):
+                public_observations.fetch_public_source("https://invalid.example/", loopback_proxy_port=8888)
+            self.assertEqual(make.return_value.open.call_count, 1)
 
     def test_inconsistent_cursor_fails_before_polling(self):
         with tempfile.TemporaryDirectory() as work:

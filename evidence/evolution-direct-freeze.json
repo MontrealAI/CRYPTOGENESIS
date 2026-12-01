@@ -1,0 +1,69 @@
+{
+  "schema": "independent-direct-comparator-receipt.v1",
+  "brief": "qualification/evolution_direct_brief.md",
+  "model": {
+    "family": "Codex based on GPT-6",
+    "specific_variant": null,
+    "sessions": 1,
+    "other_agents_consulted": 0
+  },
+  "first_clock_sample_utc": "2026-12-01T05:34:45.625377743Z",
+  "source_freeze_utc": "2026-12-01T05:36:54.399744Z",
+  "elapsed_clock_sample_to_freeze_seconds": 128.774366257,
+  "elapsed_scope": "First clock sample followed the brief read. Time between the request and first clock sample is unmetered.",
+  "through_freeze": {
+    "functions_exec_calls": 7,
+    "shell_invocations": 9,
+    "independent_implementations_per_cli": 1,
+    "failed_tests": 0,
+    "revisions_after_private_tests": 0,
+    "heldout_cases_or_results_seen": 0,
+    "external_network_calls": 0
+  },
+  "sources": {
+    "passive.py": {
+      "bytes": 3183,
+      "sha256": "59a7d1a42b02f4eb89ae7495a7378bbab8f9f6fc1694e3f61ed35b652620a4ab"
+    },
+    "selector.py": {
+      "bytes": 8489,
+      "sha256": "9e1b828f6ab4246581751781fc47a0e60489a23f5a4cb439fdef3579ff56ee75"
+    }
+  },
+  "private_checks": {
+    "seed_369": {
+      "tasks": 400,
+      "queries": 4800,
+      "total_discrepancies_vs_exhaustive_conjunctions": 0
+    },
+    "seed_912": {
+      "probe_label_support_instances": 125,
+      "discrepancies_vs_explicit_hypotheses": 0
+    },
+    "cli_cases": [
+      "passive predictions",
+      "one- and two-step selector",
+      "null when every probe is determined",
+      "incorrect full input hashes rejected with nonzero status for both CLIs"
+    ],
+    "seed_1234": {
+      "training_positives": 128,
+      "training_negatives": 128,
+      "probes": 12,
+      "keys": 32,
+      "budget": 2,
+      "selected_index": 5,
+      "one_process_observed_solve_seconds": 0.329
+    }
+  },
+  "unmetered": [
+    "exact model variant",
+    "inference tokens",
+    "model calls internal to this session",
+    "inference cost",
+    "energy",
+    "human effort",
+    "request-to-first-clock-sample time"
+  ],
+  "selector_method": "Deduplicate uncertain probes by failed common predicates. Enumerate feasible joint labelings and assign them equal weight. Search up to two adaptive oracle steps for maximum expected decisive coverage on probe failure masks and one-field empirical variations. Break ties by immediate coverage, balanced split, and earliest candidate."
+}

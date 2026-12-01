@@ -1,0 +1,10 @@
+{
+  "matches": true,
+  "mismatches": {
+    "4": [],
+    "7": []
+  },
+  "production_authority": false,
+  "schema": "cryptogenesis.cross-report-ownership.v1",
+  "scope": "Typed equality of archive, block, chain, height and complete balance maps across two pinned reports."
+}

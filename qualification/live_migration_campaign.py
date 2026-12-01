@@ -30,7 +30,7 @@ from .unified_rules import UnifiedLedger
 SCHEMA = "cryptogenesis.governed-live-migration.v1"
 
 
-def replay(directory, crypto, chain_id, tip):
+def replay(directory, crypto, chain_id, tip, *, observe_certified=None):
     """Check every round seal against the signed native archive."""
     blocks = []
 
@@ -44,6 +44,8 @@ def replay(directory, crypto, chain_id, tip):
     if ledger.chain_id != chain_id or len(list(directory.glob("seal-*.json"))) != len(blocks):
         raise LedgerError("governed live seals must cover the pinned archive")
     ledger.verify_genesis_possession(read_json(directory / "genesis-possession.json"))
+    if observe_certified is not None:
+        observe_certified(ledger, None)
     events = []
     for height, block in enumerate(blocks, 1):
         seal = read_json(seal_path(directory, height))
@@ -51,6 +53,8 @@ def replay(directory, crypto, chain_id, tip):
             raise LedgerError("governed live round and archive bytes disagree")
         previous = set(ledger.state["retired_families"])
         ledger = verify_certified(ledger, seal)
+        if observe_certified is not None:
+            observe_certified(ledger, seal)
         intent, = block["body"]["transactions"]
         events.append({"height": height, "kind": intent["body"]["kind"], "round": seal["precommits"]["round"],
                        "new_retirements": sorted(set(ledger.state["retired_families"]) - previous),

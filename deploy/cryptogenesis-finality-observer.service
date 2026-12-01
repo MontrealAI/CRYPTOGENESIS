@@ -1,0 +1,34 @@
+[Unit]
+Description=CRYPTOGENESIS public valueless finality observer
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=cryptogenesis-observer
+Group=cryptogenesis-observer
+WorkingDirectory=/opt/cryptogenesis-native
+EnvironmentFile=/etc/cryptogenesis-observer/observer.conf
+UnsetEnvironment=PYTHONPATH PYTHONHOME LD_PRELOAD LD_LIBRARY_PATH OPENSSL_MODULES OPENSSL_ENGINES OPENSSL_CONF CRYPTOGENESIS_LIBSODIUM
+ExecStart=/usr/bin/python3 -s -B -m qualification.finality_observer --genesis /etc/cryptogenesis-observer/genesis.json --genesis-possession /etc/cryptogenesis-observer/genesis-possession.json --chain-id ${CHAIN_ID} --checkpoint-height ${CHECKPOINT_HEIGHT} --checkpoint-tip ${CHECKPOINT_TIP} --topology /etc/cryptogenesis-observer/topology.json --topology-sha256 ${TOPOLOGY_SHA256} --ca /etc/cryptogenesis-observer/ca.pem --certificate /etc/cryptogenesis-observer/observer.pem --tls-key /etc/cryptogenesis-observer/observer-key.pem --journal /var/lib/cryptogenesis-observer --sqisign-archive /var/lib/cryptogenesis-native-inputs/sqisign.zip --faest-archive /var/lib/cryptogenesis-native-inputs/faest.zip
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=15
+UMask=0077
+StateDirectory=cryptogenesis-observer
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

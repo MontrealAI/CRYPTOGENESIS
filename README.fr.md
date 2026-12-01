@@ -1,5 +1,9 @@
 # 🌌♾️ CRYPTOGENESIS Ω
 
+[Télécharger la version bilingue](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/evolution-research-v1/CRYPTOGENESIS-EVOLUTION-PARTICIPANT.zip) · [Qualification et vérification](docs/EVOLUTION.md)
+
+**Édition de recherche.** Ouvrez `START-HERE.html` dans la distribution décompressée et choisissez Français. Explorez la chaîne native signée hors ligne, préparez un transfert non signé, lancez un portefeuille local jetable ou reproduisez la migration archivée. Aucun compte n’est requis. [Guide de participation](docs/EVOLUTION-PARTICIPATE.md#français)
+
 **Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.**
 
 *Au-delà de la résistance quantique. Vers une résilience cryptographique superintelligente.*

@@ -1,0 +1,65 @@
+{
+  "attempt": 1,
+  "harness": "a42c284972ad45142ea942fc42c38284c8824288",
+  "parts": {
+    "build": {
+      "archive_sha256": "70ae5339b18e62daf2c79c619a5f3144e86e1f13988de65c6a54405e95b357aa",
+      "artifact_id": 15450429108,
+      "axiom_inventory_names": 385,
+      "job_id": 142336165720,
+      "raw_axioms_sha256": "bc8e9dd385f793637797394ce627284e03a444757c9a059632df89ad926712bc"
+    },
+    "machine": {
+      "archive_sha256": "b2d26459504e0167f82a8b29e58bdade6e91d82b893d86bb2741963eb08b8ddb",
+      "artifact_id": 15444387002,
+      "comparator_log_sha256": "568303a3104e500dffd22bb609f7a50efb3006b9b7af9d0f36afe6e9ab9c5304",
+      "job_id": 142336165932,
+      "messages": [
+        "nanoda kernel accepts the solution",
+        "Lean default kernel accepts the solution",
+        "Your solution is okay!"
+      ],
+      "part": "machine",
+      "raw_exports_checked": 2,
+      "selected": 63,
+      "theorems_per_export": 63
+    },
+    "paper1": {
+      "archive_sha256": "14171727d124640808016301ca2b5e16ef706d13e14429f5bb81c2fc3c37b33e",
+      "artifact_id": 15451345849,
+      "comparator_log_sha256": "7d439f866913338fe007e1560b465f72382dc59b2a1a6429f1f20a0e247bb53e",
+      "job_id": 142336165610,
+      "messages": [
+        "nanoda kernel accepts the solution",
+        "Lean default kernel accepts the solution",
+        "Your solution is okay!"
+      ],
+      "part": "paper1",
+      "raw_exports_checked": 2,
+      "selected": 185,
+      "theorems_per_export": 185
+    },
+    "papers2to4": {
+      "archive_sha256": "7e491f6083d360afbb6c12370b5e4ffcd39a31bff0bbd7ba836b5377db313314",
+      "artifact_id": 15448452344,
+      "comparator_log_sha256": "73ab8156816bd00dd517ab1621e86ffe990ab7d6bbd286373f707ff71f9ade4e",
+      "job_id": 142336165929,
+      "messages": [
+        "nanoda kernel accepts the solution",
+        "Lean default kernel accepts the solution",
+        "Your solution is okay!"
+      ],
+      "part": "papers2to4",
+      "raw_exports_checked": 2,
+      "selected": 137,
+      "theorems_per_export": 137
+    }
+  },
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "run": 46557498246,
+  "schema": "cryptogenesis.lattice-replay-receipt.v1",
+  "scope": "complete",
+  "source": "487d55985d80f85f6b749248c513ec43eae38336",
+  "verified_axiom_inventory_names": 385,
+  "verified_dual_kernel_statements": 385
+}

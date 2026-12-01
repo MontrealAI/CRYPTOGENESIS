@@ -1,0 +1,50 @@
+{
+  "declarations_checked": 1783,
+  "export_bytes": 5520586,
+  "export_metadata": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "5045d0056413266e57c625dcd7c365b10e377c52",
+      "version": "4.34.1"
+    }
+  },
+  "export_sha256": "e8a266e520e86425886ec81c0b838b3a9ec0159b83001d787007460ee94ba1dc",
+  "exporter": {
+    "commit": "076e8e57707e813375e8f9da8bf989799ace9680",
+    "sources": {
+      "Export.lean": "6e9f24262253678960b05b8392a1774a3cbf36b21ed2fc1b834906659b8ca95a",
+      "Main.lean": "bd8e350903f1382b25fe767f9086dd9882000f01085f7046ea06545e7848842a"
+    }
+  },
+  "lean_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+  "nanoda_commit": "0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929",
+  "nanoda_sha256": "20c621dfb37f4962ef5be9be4a6c12068ccd3b21e9d50c097c035b4398cfc5cb",
+  "permitted_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "proof_sources_sha256": {
+    "NativeCrossRound.lean": "1f785705fc7957f316af36ec5259f35fef266132fd7cb2be4aaeebe5fe83e0a3",
+    "SameParentQuorum.lean": "275f39fc71d8a5bc082f287bf031fe489d797e4bb685f94a24076f2664011cf4",
+    "SignerCases.lean": "0fca08c99d99c686229b208a192ca29918af32cda7dab872909648f8f7739609"
+  },
+  "schema": "cryptogenesis.cross-round-proof.v1",
+  "targets": [
+    "Evolution.journal_barrier",
+    "Evolution.cross_round_agreement",
+    "Evolution.certified_prefix",
+    "Evolution.precommit_agreement",
+    "Evolution.Correspondence.fresh_iff_permits"
+  ],
+  "vectors": 240,
+  "vectors_sha256": "1610a24a71809ba89f11c1498ad0a55026724120894a20896eea0562c49cbf84",
+  "withheld_required_axiom_rejected": "Classical.choice",
+  "wrong_proof_term_rejected_sha256": "87b83ba56f5a23aad623e24dbe0afc73fe77d4cb5b5c98e4dbf6c738661ea541"
+}

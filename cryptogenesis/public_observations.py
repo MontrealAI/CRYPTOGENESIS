@@ -1,10 +1,11 @@
 """Bounded public standards and advisory observations without repository access."""
 
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
-from .research_storage import directory, retain, retained, sha256
+from .research_storage import directory, retain, retain_bytes, retained, sha256
 
 PUBLIC_SOURCES = {
     "nist_fips_204": "https://csrc.nist.gov/pubs/fips/204/final",
@@ -31,10 +32,16 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def fetch_public_source(url):
+def fetch_public_source(url, *, loopback_proxy_port=None):
     if url not in PUBLIC_SOURCES.values():
         raise ValueError("source is outside the research allowlist")
-    opener = build_opener(ProxyHandler({}), NoRedirect())
+    proxies = {}
+    if loopback_proxy_port is not None:
+        if type(loopback_proxy_port) is not int or not 1 <= loopback_proxy_port <= 65535:
+            raise ValueError("expected a loopback HTTPS tunnel port in 1..65535")
+        # An explicit HTTPS CONNECT tunnel retains origin TLS and the redirect policy.
+        proxies["https"] = f"http://127.0.0.1:{loopback_proxy_port}"
+    opener = build_opener(ProxyHandler(proxies), NoRedirect())
     request = Request(url, headers={"User-Agent": "CRYPTOGENESIS-public-source-observer/1.0"})
     try:
         with opener.open(request, timeout=10) as response:
@@ -46,7 +53,7 @@ def fetch_public_source(url):
         return {"status": "unavailable", "error": "HTTPS retrieval did not complete"}
     if not data or len(data) > MAX_SOURCE_BYTES:
         return {"status": "unavailable", "error": "response is empty or exceeds the source budget"}
-    return {"status": "observed", "sha256": sha256(data), "bytes": len(data)}
+    return {"status": "observed", "sha256": sha256(data), "bytes": len(data), "_payload": data}
 
 
 def observe_sources(state, previous=None, *, fetch=fetch_public_source):
@@ -60,7 +67,15 @@ def observe_sources(state, previous=None, *, fetch=fetch_public_source):
     known = earlier["sources"] if earlier is not None else {}
     observed = {}
     for identifier, url in PUBLIC_SOURCES.items():
-        observation = fetch(url)
+        observation = dict(fetch(url))
+        # Historical records and offline fetch providers may carry only a digest.
+        payload = observation.pop("_payload", None)
+        if payload is not None:
+            if (type(payload) is not bytes or not 1 <= len(payload) <= MAX_SOURCE_BYTES
+                    or observation["status"] != "observed" or observation["bytes"] != len(payload)
+                    or observation["sha256"] != sha256(payload)):
+                raise ValueError("observed public source differs from its declared size or digest")
+            observation["payload_sha256"] = retain_bytes(Path(state) / "source-bodies", payload)
         previous_row = known.get(identifier, {})
         if previous_row.get("url") != url:
             previous_row = {}

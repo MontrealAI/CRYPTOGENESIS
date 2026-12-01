@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 import fcntl
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -162,6 +163,8 @@ def poll(state, *, initial_receipt=None, fetch=fetch_public_source):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--loopback-proxy-port", type=int, metavar="PORT",
+                        help="use an operator-designated local HTTPS CONNECT proxy for the fixed public sources")
     commands = parser.add_mutually_exclusive_group()
     commands.add_argument("--initial-receipt", metavar="SHA256", help="adopt an existing observation only on first run")
     commands.add_argument("--show-observation", metavar="SHA256")
@@ -175,7 +178,8 @@ def main(argv=None):
             if type(result) is not dict or result.get("schema") != ADVISORY_SCHEMA:
                 raise ValueError("the identified artifact is not a source review advisory")
         else:
-            result = poll(options.state, initial_receipt=options.initial_receipt)
+            fetch = partial(fetch_public_source, loopback_proxy_port=options.loopback_proxy_port)
+            result = poll(options.state, initial_receipt=options.initial_receipt, fetch=fetch)
     except MonitorBusy:
         result = {"status": "already-running"}
     except (OSError, ValueError) as error:

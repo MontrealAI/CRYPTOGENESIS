@@ -1,0 +1,12 @@
+{
+  "accepted": 88,
+  "accepted_idempotent": 88,
+  "cases": 240,
+  "existing_signature_replays": 20,
+  "journals": 3,
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "refused_unchanged": 152,
+  "schema": "cryptogenesis.native-cross-round-correspondence.v1",
+  "signed_certificates_verified": 4,
+  "vectors_sha256": "1610a24a71809ba89f11c1498ad0a55026724120894a20896eea0562c49cbf84"
+}

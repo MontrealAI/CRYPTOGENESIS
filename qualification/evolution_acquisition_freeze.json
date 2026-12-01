@@ -1,0 +1,10 @@
+{
+  "schema": "cryptogenesis.receipt-acquisition-freeze.v1",
+  "automatic_control": "Use the independently generated program's undetermined witnesses to construct a contingent diagnostic experiment. The implementation of experiment generation, its objective and depth are engineered externally.",
+  "training": "Use at most two independent typed binary labels. An answer is supplied by the external labeling evaluator. Never consult protected final queries to select questions. Training and acquisition concern consistency of projections, not acceptance of a real ledger.",
+  "methods": ["Abstain without acquisition", "first unresolved", "maximize the immediate worst-case decisions on the candidate pool", "construct a depth-two contingency tree maximizing worst-case decisions on the candidate pool", "capable exact domain-specific specialist"],
+  "heldout_outcome": "Independent adjudication of errors, overly confident decisions, appropriate abstention, correct and newly decisive answers; conventional specialist receives all the same public information and oracle budget. Separate the cost of acquiring expert labels, construction, evaluation and runtime.",
+  "budget": {"maximum_oracle_calls": 2, "maximum_candidates": 12, "maximum_depth": 2},
+  "resource_bound": "The selector sees only training and up to twelve question candidates. Each experiment is bounded by the qualification environment wall and CPU limits. An arm that fails the budget is recorded. A pool optimization score has no power to establish a general improvement on withheld decision targets.",
+  "promotion": "No method is promoted from development performance or from synthetic accuracy alone."
+}

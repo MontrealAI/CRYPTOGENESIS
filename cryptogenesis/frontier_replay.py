@@ -102,6 +102,11 @@ def verify_advisory(observer, advisory_receipt):
                 or current.get("last_observed_sha256") != prior_digest):
             raise ValueError(f"advisory disagrees with the verified source observations for {name}")
         evidence[name] = {**expected, "previous_bytes": prior["bytes"], "observed_bytes": current["bytes"]}
+        for label, row in (("previous", prior), ("observed", current)):
+            if "payload_sha256" in row:
+                if row["payload_sha256"] != row["sha256"]:
+                    raise ValueError("public source body commitment disagrees with observed bytes")
+                evidence[name][label + "_body_retained"] = True
     return observations, evidence
 
 

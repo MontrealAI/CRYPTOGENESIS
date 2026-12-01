@@ -1,0 +1,118 @@
+{
+  "build": {
+    "command_stages": {
+      "axioms": {
+        "elapsed_s": 6.35,
+        "exit": 0,
+        "max_rss_kib": 8429636,
+        "system_cpu_s": 1.86,
+        "user_cpu_s": 4.19
+      },
+      "build": {
+        "elapsed_s": 6953.0,
+        "exit": 0,
+        "max_rss_kib": 8455640,
+        "system_cpu_s": 2380.21,
+        "user_cpu_s": 24770.34
+      },
+      "cache": {
+        "elapsed_s": 86.57,
+        "exit": 0,
+        "max_rss_kib": 1018352,
+        "system_cpu_s": 34.57,
+        "user_cpu_s": 102.3
+      }
+    },
+    "job_elapsed_s": 7071.0,
+    "prepared_available_ram_bytes": 15765344256,
+    "prepared_free_disk_bytes": 84375703552,
+    "prepared_swap_bytes": 9663668224
+  },
+  "machine": {
+    "command_stages": {
+      "build": {
+        "elapsed_s": 304.16,
+        "exit": 0,
+        "max_rss_kib": 3310892,
+        "system_cpu_s": 152.77,
+        "user_cpu_s": 1018.51
+      },
+      "cache": {
+        "elapsed_s": 82.73,
+        "exit": 0,
+        "max_rss_kib": 1019568,
+        "system_cpu_s": 48.19,
+        "user_cpu_s": 136.41
+      },
+      "comparator": {
+        "elapsed_s": 193.77,
+        "exit": 0,
+        "max_rss_kib": 3510336,
+        "system_cpu_s": 22.41,
+        "user_cpu_s": 221.12
+      }
+    },
+    "job_elapsed_s": 600.0,
+    "prepared_available_ram_bytes": 15810088960,
+    "prepared_free_disk_bytes": 84375638016,
+    "prepared_swap_bytes": 9663668224
+  },
+  "paper1": {
+    "command_stages": {
+      "build": {
+        "elapsed_s": 5495.0,
+        "exit": 0,
+        "max_rss_kib": 7527896,
+        "system_cpu_s": 1548.08,
+        "user_cpu_s": 19888.54
+      },
+      "cache": {
+        "elapsed_s": 100.42,
+        "exit": 0,
+        "max_rss_kib": 1014440,
+        "system_cpu_s": 28.83,
+        "user_cpu_s": 149.6
+      },
+      "comparator": {
+        "elapsed_s": 1794.27,
+        "exit": 0,
+        "max_rss_kib": 11517428,
+        "system_cpu_s": 50.36,
+        "user_cpu_s": 2303.14
+      }
+    },
+    "job_elapsed_s": 7419.0,
+    "prepared_available_ram_bytes": 15738142720,
+    "prepared_free_disk_bytes": 84375773184,
+    "prepared_swap_bytes": 9663668224
+  },
+  "papers2to4": {
+    "command_stages": {
+      "build": {
+        "elapsed_s": 3634.0,
+        "exit": 0,
+        "max_rss_kib": 7567636,
+        "system_cpu_s": 1463.09,
+        "user_cpu_s": 12672.96
+      },
+      "cache": {
+        "elapsed_s": 82.62,
+        "exit": 0,
+        "max_rss_kib": 1017296,
+        "system_cpu_s": 29.44,
+        "user_cpu_s": 85.47
+      },
+      "comparator": {
+        "elapsed_s": 1103.11,
+        "exit": 0,
+        "max_rss_kib": 9407508,
+        "system_cpu_s": 39.92,
+        "user_cpu_s": 1476.46
+      }
+    },
+    "job_elapsed_s": 4844.0,
+    "prepared_available_ram_bytes": 15762980864,
+    "prepared_free_disk_bytes": 84375691264,
+    "prepared_swap_bytes": 9663668224
+  }
+}

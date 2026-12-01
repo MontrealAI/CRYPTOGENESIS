@@ -1,0 +1,244 @@
+{
+  "checked_includes_live_inputs": true,
+  "consumed": [
+    {
+      "backlog": false,
+      "completed_observation": "e27ef647620c5afa0b0c8e4248c1be278b4f8efc50882c72ec23000d5dd2bcbb",
+      "consumed_observations": 3,
+      "latest_cycle": null,
+      "new_cycle": null,
+      "status": "advanced"
+    },
+    {
+      "backlog": false,
+      "completed_observation": "89509140ac36f6e4ddbc87ef4d9f3292d86c0540529b43237546f578fd67b8f6",
+      "consumed_observations": 1,
+      "latest_cycle": "afd6101c8d9ba72f83e83d80e109ea02b9935f27612315b527c4b2e49127511a",
+      "new_cycle": "afd6101c8d9ba72f83e83d80e109ea02b9935f27612315b527c4b2e49127511a",
+      "status": "dispatched"
+    }
+  ],
+  "designated_egress_initial_failure": {
+    "advisory": null,
+    "latest_advisory": null,
+    "observation": "e4d283db38eb07bc2df0855cdb2b75fc6c3a5db127c23660bb7b24d25b2a8dd1",
+    "previous_observation": "0ec1210508e5910ab9ff5f3aa5938966023e23971dd0e3dbb3759155ef1b64d7",
+    "source_outcomes": {
+      "anthropic_lattice_readme": "unavailable",
+      "cirg_statement_001": "unavailable",
+      "debian_openssl_advisories": "unavailable",
+      "ietf_composite_signatures": "unavailable",
+      "ietf_scitt_mmr_receipts": "unavailable",
+      "nist_fips_204": "unavailable",
+      "nist_fips_205": "unavailable",
+      "nist_ir_8547": "unavailable",
+      "nist_ir_8610": "unavailable",
+      "nist_pq_signatures_round_3": "unavailable",
+      "nist_sp_800_208": "unavailable",
+      "openssl_35_advisories": "unavailable"
+    },
+    "status": "all-sources-unavailable"
+  },
+  "fresh_cryptographic_event_confirmed": false,
+  "initial_outage": {
+    "advisory": null,
+    "latest_advisory": null,
+    "observation": "0ec1210508e5910ab9ff5f3aa5938966023e23971dd0e3dbb3759155ef1b64d7",
+    "previous_observation": null,
+    "source_outcomes": {
+      "anthropic_lattice_readme": "unavailable",
+      "cirg_statement_001": "unavailable",
+      "debian_openssl_advisories": "unavailable",
+      "ietf_composite_signatures": "unavailable",
+      "ietf_scitt_mmr_receipts": "unavailable",
+      "nist_fips_204": "unavailable",
+      "nist_fips_205": "unavailable",
+      "nist_ir_8547": "unavailable",
+      "nist_ir_8610": "unavailable",
+      "nist_pq_signatures_round_3": "unavailable",
+      "nist_sp_800_208": "unavailable",
+      "openssl_35_advisories": "unavailable"
+    },
+    "status": "all-sources-unavailable"
+  },
+  "legacy_blocks_checked": 39,
+  "missions": {
+    "historical-replay": true,
+    "portfolio-bounds": true
+  },
+  "polls": [
+    {
+      "advisory": null,
+      "latest_advisory": null,
+      "observation": "e27ef647620c5afa0b0c8e4248c1be278b4f8efc50882c72ec23000d5dd2bcbb",
+      "previous_observation": "e4d283db38eb07bc2df0855cdb2b75fc6c3a5db127c23660bb7b24d25b2a8dd1",
+      "source_outcomes": {
+        "anthropic_lattice_readme": "first_observation",
+        "cirg_statement_001": "first_observation",
+        "debian_openssl_advisories": "first_observation",
+        "ietf_composite_signatures": "unavailable",
+        "ietf_scitt_mmr_receipts": "unavailable",
+        "nist_fips_204": "first_observation",
+        "nist_fips_205": "first_observation",
+        "nist_ir_8547": "first_observation",
+        "nist_ir_8610": "first_observation",
+        "nist_pq_signatures_round_3": "first_observation",
+        "nist_sp_800_208": "first_observation",
+        "openssl_35_advisories": "first_observation"
+      },
+      "status": "observed"
+    },
+    {
+      "advisory": "bc54faa5332215d22a8bd6cde4090d743bffb5471290b29194cde37b1a9cfb51",
+      "latest_advisory": "bc54faa5332215d22a8bd6cde4090d743bffb5471290b29194cde37b1a9cfb51",
+      "observation": "89509140ac36f6e4ddbc87ef4d9f3292d86c0540529b43237546f578fd67b8f6",
+      "previous_observation": "e27ef647620c5afa0b0c8e4248c1be278b4f8efc50882c72ec23000d5dd2bcbb",
+      "source_outcomes": {
+        "anthropic_lattice_readme": "same_bytes",
+        "cirg_statement_001": "same_bytes",
+        "debian_openssl_advisories": "same_bytes",
+        "ietf_composite_signatures": "unavailable",
+        "ietf_scitt_mmr_receipts": "unavailable",
+        "nist_fips_204": "review_source_change",
+        "nist_fips_205": "review_source_change",
+        "nist_ir_8547": "review_source_change",
+        "nist_ir_8610": "review_source_change",
+        "nist_pq_signatures_round_3": "review_source_change",
+        "nist_sp_800_208": "review_source_change",
+        "openssl_35_advisories": "same_bytes"
+      },
+      "status": "observed"
+    }
+  ],
+  "restart": {
+    "backlog": false,
+    "completed_observation": "89509140ac36f6e4ddbc87ef4d9f3292d86c0540529b43237546f578fd67b8f6",
+    "consumed_observations": 0,
+    "latest_cycle": "afd6101c8d9ba72f83e83d80e109ea02b9935f27612315b527c4b2e49127511a",
+    "new_cycle": null,
+    "status": "idle"
+  },
+  "schema": "cryptogenesis.evolution-live-research.v1",
+  "snapshot": {
+    "archive_sha256": "9846f7b40742937aa82d0e24ef76c5e07e0faa9dcf3a2f80e8973db15e7967f1",
+    "latest_cycle": "afd6101c8d9ba72f83e83d80e109ea02b9935f27612315b527c4b2e49127511a",
+    "observation": "89509140ac36f6e4ddbc87ef4d9f3292d86c0540529b43237546f578fd67b8f6",
+    "observations": 4
+  },
+  "sources": {
+    "nist_fips_204": {
+      "binding_decisions": [
+        "consistent",
+        "consistent",
+        "inconsistent",
+        "inconsistent"
+      ],
+      "binding_program": "ba80eeb3be9e2a13e866248441a1fbb7a54b63f3a205bac1fe24b79ee9f4acda",
+      "changed_term_counts": {},
+      "lexical_sequence_changed": false,
+      "observed": "591dcec585bb85c2be9b2e7aadcfd29a1b82ebb48ec84f593d9fcca412795777",
+      "observed_projection": "0fa38ff5bfb6cc0c3654929400767d5540edd363144a2d0e46efa46c67fcdb92",
+      "observed_tokens": 711,
+      "previous": "307231bc978b8aba91606442b36e4e2334965aef8e97755eedc3fd7c1b7f331d",
+      "previous_projection": "0fa38ff5bfb6cc0c3654929400767d5540edd363144a2d0e46efa46c67fcdb92",
+      "previous_tokens": 711,
+      "projection": "lexical-sequence-v1",
+      "status": "checked"
+    },
+    "nist_fips_205": {
+      "binding_decisions": [
+        "consistent",
+        "consistent",
+        "inconsistent",
+        "inconsistent"
+      ],
+      "binding_program": "6da6242c7af3d863570d31212836c28d3f36457cf930a9858403c257ba3b24c7",
+      "changed_term_counts": {},
+      "lexical_sequence_changed": false,
+      "observed": "fcf57689649f68d781fcf99105994766bc8be6bb6f77c30970371debb586bfa3",
+      "observed_projection": "a4a3d08b64874d7e628df78887df9b079b630fd89a07c5bf4ecab1da597bb6a7",
+      "observed_tokens": 650,
+      "previous": "cae2f8ff4d757d042f1b234e5093aadf2f1e69ce5d1f1f0c1f9a222e02be5196",
+      "previous_projection": "a4a3d08b64874d7e628df78887df9b079b630fd89a07c5bf4ecab1da597bb6a7",
+      "previous_tokens": 650,
+      "projection": "lexical-sequence-v1",
+      "status": "checked"
+    },
+    "nist_ir_8547": {
+      "binding_decisions": [
+        "consistent",
+        "consistent",
+        "inconsistent",
+        "inconsistent"
+      ],
+      "binding_program": "874586837728d5f04bfdd439cd0b7bd58a68a9e82a0dab31fab9f751bf15959a",
+      "changed_term_counts": {},
+      "lexical_sequence_changed": false,
+      "observed": "f21e419ed5c1896861a3dbdf416e936e23811b817dc86ec87c5fc30ff24e12df",
+      "observed_projection": "d4a57638bd792f394ba6517d245a9374c679d498f40bb25f027242db6d9b53fe",
+      "observed_tokens": 627,
+      "previous": "a10f9ab842cc72da96428c681b2192f6ecc61f3e6c2d8e98e82ee70fd8c0e770",
+      "previous_projection": "d4a57638bd792f394ba6517d245a9374c679d498f40bb25f027242db6d9b53fe",
+      "previous_tokens": 627,
+      "projection": "lexical-sequence-v1",
+      "status": "checked"
+    },
+    "nist_ir_8610": {
+      "binding_decisions": [
+        "consistent",
+        "consistent",
+        "inconsistent",
+        "inconsistent"
+      ],
+      "binding_program": "acede7dcddf82ba9fb48410b24e78589d437b890e1a66c94aa812aa7d692a4f8",
+      "changed_term_counts": {},
+      "lexical_sequence_changed": false,
+      "observed": "0c8e0fa00f10eef96b449ff6fb4b99463a48bb5b3a7c4eaede48df8b04189aeb",
+      "observed_projection": "a7be8a46c0ca7c32eeab5f211d36d39118a920e2f982acbec5f73bd1a9a3c750",
+      "observed_tokens": 757,
+      "previous": "65a324b1eb0b655e2b5a5b46c03cc0e38e2c847f7f66d75423bca51c5998cae0",
+      "previous_projection": "a7be8a46c0ca7c32eeab5f211d36d39118a920e2f982acbec5f73bd1a9a3c750",
+      "previous_tokens": 757,
+      "projection": "lexical-sequence-v1",
+      "status": "checked"
+    },
+    "nist_pq_signatures_round_3": {
+      "binding_decisions": [
+        "consistent",
+        "consistent",
+        "inconsistent",
+        "inconsistent"
+      ],
+      "binding_program": "469944f69d0878f3375b5c7997df92083e2855df938f6501c0ffdd7ae6e2c4e6",
+      "changed_term_counts": {},
+      "lexical_sequence_changed": false,
+      "observed": "a5073c7fa8561fb2fb6c1896e94c4115201aae7c4eb75b67054556e2810a7c5c",
+      "observed_projection": "95aaa43dee0a27262dd846c51ac38d064abfc1eed6f1d53848eb8a8e25ac3690",
+      "observed_tokens": 1026,
+      "previous": "c03aa6f772525caa69f99635ed9c1c7a8f4429102027e520b72a5003d2f4d255",
+      "previous_projection": "95aaa43dee0a27262dd846c51ac38d064abfc1eed6f1d53848eb8a8e25ac3690",
+      "previous_tokens": 1026,
+      "projection": "lexical-sequence-v1",
+      "status": "checked"
+    },
+    "nist_sp_800_208": {
+      "binding_decisions": [
+        "consistent",
+        "consistent",
+        "inconsistent",
+        "inconsistent"
+      ],
+      "binding_program": "28583b75046be8e0000cb5c328dc2ac1ab5607e59e0bb20b18ee6668346b404d",
+      "changed_term_counts": {},
+      "lexical_sequence_changed": false,
+      "observed": "3e0df08af77496ad74acefce7c0ddaba07ba9f55be8db6cf90fd396f2a9e4aee",
+      "observed_projection": "bb23de55789582933093d51b73d31cc7731ad554546beb82a5e385f7efb44333",
+      "observed_tokens": 549,
+      "previous": "8469eb6b4c644ebabe92808ef1b224311d6a7befcd3ad9eca2ce51a04ee5cea2",
+      "previous_projection": "bb23de55789582933093d51b73d31cc7731ad554546beb82a5e385f7efb44333",
+      "previous_tokens": 549,
+      "projection": "lexical-sequence-v1",
+      "status": "checked"
+    }
+  }
+}

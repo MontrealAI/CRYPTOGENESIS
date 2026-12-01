@@ -16,6 +16,26 @@ from .unified_network import verify_certified
 from .unified_rules import UnifiedLedger
 
 
+def survey(ledger, names, fetch, pool):
+    """Check all served successors against one certified parent."""
+    height = ledger.height + 1
+    path = f"/certified/{height}"
+    verified = {}
+    rejected, silent = [], []
+    for name, seal in zip(names, pool.map(lambda name: fetch(name, path), names), strict=True):
+        if seal is None:
+            silent.append(name)
+            continue
+        try:
+            advanced = verify_certified(ledger, seal)
+        except (ValueError, TypeError, KeyError):
+            rejected.append(name)
+            continue
+        verified.setdefault(advanced.tip, (advanced, seal, []))[2].append(name)
+    return verified, {"height": height, "certified": {tip: r[2] for tip, r in sorted(verified.items())},
+                      "rejected": rejected, "no_certificate_observed": silent}
+
+
 def observe(source, output, crypto, chain_id, checkpoint_height, checkpoint_tip, names, fetch, limit):
     """Verify the retained floor and compare public successor proofs from all queried peers."""
     genesis = read_json(source / "genesis.json")
@@ -43,21 +63,8 @@ def observe(source, output, crypto, chain_id, checkpoint_height, checkpoint_tip,
     with ThreadPoolExecutor(max_workers=min(7, len(names)), thread_name_prefix="native-monitor") as pool:
         for _ in range(limit):
             height = ledger.height + 1
-            path = f"/certified/{height}"
-            verified = {}
-            rejected, silent = [], []
-            for name, seal in zip(names, pool.map(lambda name: fetch(name, path), names), strict=True):
-                if seal is None:
-                    silent.append(name)
-                    continue
-                try:
-                    advanced = verify_certified(ledger, seal)
-                except (ValueError, TypeError, KeyError):
-                    rejected.append(name)
-                    continue
-                verified.setdefault(advanced.tip, (advanced, seal, []))[2].append(name)
-            events.append({"height": height, "certified": {tip: r[2] for tip, r in sorted(verified.items())},
-                           "rejected": rejected, "no_certificate_observed": silent})
+            verified, event = survey(ledger, names, fetch, pool)
+            events.append(event)
             if not verified:
                 status = "no-valid-successor-observed"
                 break

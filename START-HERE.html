@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>CRYPTOGENESIS Ω · Research edition</title>
+<link rel="stylesheet" href="participant/edition.css">
+<script defer src="participant/history.js"></script><script defer src="participant/edition.js"></script>
+</head><body>
+<a class="skip" id="skip" href="#content">Skip to content</a>
+<header><div class="mast"><strong class="brand">CRYPTOGENESIS <b>Ω</b></strong><span id="edition">Research edition</span></div><nav aria-label="Language"><a id="english" lang="en" href="?lang=en">English</a> / <a id="french" lang="fr" href="?lang=fr">Français</a></nav></header>
+<noscript><p>Enable JavaScript for the offline explorer or open <a href="README.md">the English guide</a>. Activez JavaScript pour l’explorateur hors ligne ou consultez <a href="README.fr.md">le guide français</a>.</p></noscript>
+<div class="shell">
+<nav id="sections" aria-label="Research tools"><a href="#explorer" id="navExplorer">Explorer</a><a href="#wallet" id="navWallet">Wallet</a><a href="#operate" id="navOperate">Operate</a><a href="#review" id="navReview">Reproduce</a></nav>
+<main id="content" tabindex="-1">
+<section id="explorer" aria-labelledby="explorerTitle">
+<p class="kicker" id="historical">Certified archive · Valueless research network</p><h1 id="explorerTitle">Follow ownership through two retirements.</h1><p class="lead" id="explorerIntro"></p>
+<div class="sheet"><div class="sectionhead"><h2 id="historyTitle"></h2><label><span id="selectLabel"></span> <select id="height"></select></label></div>
+<div class="milestones" id="milestones" aria-label="Milestones"></div>
+<div id="chosen" role="status" aria-live="polite"></div>
+<div class="paper"><div><h3 id="ownershipHeading"></h3><table><thead><tr><th id="accountHeading" scope="col"></th><th id="balanceHeading" scope="col"></th><th id="versionHeading" scope="col"></th></tr></thead><tbody id="accounts"></tbody></table></div>
+<div><h3 id="consensusHeading"></h3><dl id="consensus"></dl></div></div>
+<details><summary id="detailsHeading"></summary><dl id="commitments"></dl></details>
+</div></section>
+<section id="wallet" aria-labelledby="walletTitle" hidden>
+<p class="kicker" id="watchOnly"></p><h1 id="walletTitle"></h1><p class="lead" id="walletIntro"></p>
+<div class="paper"><div class="sheet"><h2 id="requestHeading"></h2><form id="draft" novalidate>
+<label><span id="fromLabel"></span><select id="from"></select></label><label><span id="toLabel"></span><select id="to"></select></label>
+<label><span id="amountLabel"></span><input id="amount" inputmode="numeric" autocomplete="off" maxlength="19" value="1" required></label>
+<p class="muted" id="available"></p><button type="submit" id="preview"></button></form><p id="draftStatus" role="status" aria-live="polite"></p><div hidden id="reviewDraft"><pre id="draftBody"></pre><button id="download" type="button"></button></div></div>
+<div><h2 id="localWalletHeading"></h2><p id="localWalletText"></p><pre>make bootstrap
+make testnet</pre><p id="walletSteps"></p><a class="cta" id="openWallet" href="http://127.0.0.1:8788/" rel="noreferrer"></a><p class="muted" id="localStop"></p></div></div></section>
+<section id="operate" aria-labelledby="operateTitle" hidden>
+<p class="kicker" id="operationKicker"></p><h1 id="operateTitle"></h1><p class="lead" id="operateIntro"></p>
+<div class="paper"><article class="sheet"><h2 id="demoHeading"></h2><p id="demoText"></p><pre>python3 -m cryptogenesis doctor
+python3 -m cryptogenesis demo --directory runs/participant-demo
+python3 -m cryptogenesis verify runs/participant-demo/public/ledger.jsonl</pre><p id="demoExpected"></p></article>
+<article><h2 id="assignHeading"></h2><p id="assignText"></p><ul id="roles"></ul><a id="serviceDoc" href="docs/CONTINUUM-NATIVE-DEPLOYMENT.md"></a></article></div>
+<details><summary id="migrationHeading"></summary><p id="migrationText"></p><pre>python3 -m qualification.live_migration_campaign --validators 4 \
+  --first lattice --second hash-based --monitor \
+  --sqisign-archive "$SQISIGN_ARCHIVE" --faest-archive "$FAEST_ARCHIVE" \
+  --output runs/participant-governed</pre><a href="docs/EMERGENCE-LIVE-MIGRATION.md" id="migrationDoc"></a></details></section>
+<section id="review" aria-labelledby="reviewTitle" hidden>
+<p class="kicker" id="reviewKicker"></p><h1 id="reviewTitle"></h1><p class="lead" id="reviewIntro"></p>
+<div class="sheet"><h2 id="replayHeading"></h2><p id="replayText"></p><dl id="pins"></dl>
+<p id="sources"></p><a href="docs/EMERGENCE-RESERVE.md" id="reserveDoc"></a><pre id="replayCommand"></pre><p id="reviewRequest"></p><pre id="reviewCommand"></pre></div>
+<div class="paper"><div><h2 id="scopeHeading"></h2><p id="scopeText"></p></div><div><h2 id="reviewerHeading"></h2><p id="reviewerText"></p><a href="docs/SOVEREIGN-EXTERNAL-REVIEW.md" id="externalDoc"></a></div></div></section>
+</main>
+<footer><b>Ω</b> MONTREAL.AI <span id="footnote"></span></footer></div>
+</body></html>

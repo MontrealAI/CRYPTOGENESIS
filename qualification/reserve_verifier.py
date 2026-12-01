@@ -93,7 +93,9 @@ def _build_faest(builder, archive):
     directory = candidate["reference"]
     vector = extract_pinned_archive(archive, {**candidate, "optimized": directory}, builder.workspace)
     shutil.copyfile(HARNESS, builder.workspace / "reserve_verify.c")
-    builder.run(directory, ["make", "--silent", "-j2", "CC=gcc", f"CFLAGS={FAEST_FLAGS}",
+    # The FAEST AES and vector translation units have overlapping compiler memory peaks.
+    # Serialize this public build so restarting an observer competes less with live peers.
+    builder.run(directory, ["make", "--silent", "-j1", "CC=gcc", f"CFLAGS={FAEST_FLAGS}",
                             "CPPFLAGS=-I. -Isha3 -DNDEBUG -DFAEST_EXPORT=", "libfaest.a"])
     builder.run(directory, ["gcc", *FAEST_FLAGS.split(), "-I.", "/lab/reserve_verify.c", "libfaest.a",
                             "-Wl,--gc-sections", "-o", "reserve_verify"])

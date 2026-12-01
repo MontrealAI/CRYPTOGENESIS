@@ -1,5 +1,7 @@
 # 🌌♾️ CRYPTOGENESIS Ω
 
+**Research edition.** Open `START-HERE.html` from the extracted source distribution to explore a signed native chain offline, prepare an unsigned transfer, start a disposable local wallet or reproduce the archived migration. The English and French editions work without an account. [Download the bilingual edition](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/evolution-research-v1/CRYPTOGENESIS-EVOLUTION-PARTICIPANT.zip) · [Release qualification](docs/EVOLUTION.md) · [Participant guide](docs/EVOLUTION-PARTICIPATE.md)
+
 **Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.**
 
 The cryptographic survival infrastructure for the age of superintelligence.

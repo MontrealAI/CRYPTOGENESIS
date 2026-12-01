@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from . import continuity_program, source_monitor
+from . import continuity_program, frontier_change, source_monitor
 from .codec import canonical, loads
 from .continuity_research import Task
 from .continuum_missions import evaluator_identity, run_selected
@@ -127,6 +127,9 @@ def _dispatch(observer, state, cursor, observation, advisory, fixtures):
         "replay_receipt": route["replay_receipt"], "previous_cycle": cursor["cycle"],
         "portfolio_sha256": route["portfolio_sha256"], "evaluator_sources": evaluator_identity(),
         "changed_sources": sorted(route["changes"]), "missions": checks,
+        "source_experiment": frontier_change.analyze(observer, state, route["changes"]),
+        "source_experiment_files": {m.__name__: sha256(read_bounded(Path(m.__file__), 65536))
+                                    for m in (frontier_change, frontier_change.evidence_binding)},
         "review_status": "publisher-and-dependency-review-required",
     }
     return retain(state / "cycles", report)

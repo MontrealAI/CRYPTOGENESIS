@@ -1,0 +1,336 @@
+[
+  {
+    "approval_authority": false,
+    "cases": [
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 294093,
+            "elapsed_ns": 293287,
+            "matches_sealed": true,
+            "result_sha256": "86ca0b8ee4ad5e82b7109cf0852f30c4ab4f0a460a816d250befa05feb314e6f"
+          },
+          "transfer": {
+            "cpu_ns": 964471,
+            "elapsed_ns": 963513,
+            "matches_sealed": true,
+            "result_sha256": "86ca0b8ee4ad5e82b7109cf0852f30c4ab4f0a460a816d250befa05feb314e6f"
+          }
+        },
+        "case": "checkpoint-policy-bindings",
+        "decisions": 6,
+        "pin": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 267084,
+            "elapsed_ns": 279092,
+            "matches_sealed": true,
+            "result_sha256": "64c408124f541edd440124446065bdca4dbb4d9c48b881f5e99e51d9012da5c0"
+          },
+          "transfer": {
+            "cpu_ns": 698131,
+            "elapsed_ns": 696819,
+            "matches_sealed": true,
+            "result_sha256": "64c408124f541edd440124446065bdca4dbb4d9c48b881f5e99e51d9012da5c0"
+          }
+        },
+        "case": "reproducible-investigation-output",
+        "decisions": 6,
+        "pin": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 200900,
+            "elapsed_ns": 200329,
+            "matches_sealed": true,
+            "result_sha256": "3b85bb80336827b4c2e389c407477608b06f71c1e0d094c29710361779678c57"
+          },
+          "transfer": {
+            "cpu_ns": 735762,
+            "elapsed_ns": 735007,
+            "matches_sealed": true,
+            "result_sha256": "3b85bb80336827b4c2e389c407477608b06f71c1e0d094c29710361779678c57"
+          }
+        },
+        "case": "reserve-qualification-boundary",
+        "decisions": 6,
+        "pin": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 154397,
+            "elapsed_ns": 153598,
+            "matches_sealed": true,
+            "result_sha256": "8cf4b75c992548a3a0531593dce4e0edf9973ff914a78ad0c2454a22ff43282b"
+          },
+          "transfer": {
+            "cpu_ns": 586498,
+            "elapsed_ns": 585240,
+            "matches_sealed": true,
+            "result_sha256": "8cf4b75c992548a3a0531593dce4e0edf9973ff914a78ad0c2454a22ff43282b"
+          }
+        },
+        "case": "restart-certificate-counts",
+        "decisions": 6,
+        "pin": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 126799,
+            "elapsed_ns": 126306,
+            "matches_sealed": true,
+            "result_sha256": "fe0fd92b515f40d9c4c6e8835f3cb1e01def0280232faf83f4a43c74e10011e4"
+          },
+          "transfer": {
+            "cpu_ns": 798226,
+            "elapsed_ns": 3235444,
+            "matches_sealed": true,
+            "result_sha256": "fe0fd92b515f40d9c4c6e8835f3cb1e01def0280232faf83f4a43c74e10011e4"
+          }
+        },
+        "case": "contradictory-lab-observations",
+        "decisions": 4,
+        "pin": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 239013,
+            "elapsed_ns": 237888,
+            "matches_sealed": true,
+            "result_sha256": "352e2391bb99f730c55d02f0e9bdb53331115697e9a09ae86a11f64f39df6c38"
+          },
+          "transfer": {
+            "cpu_ns": 565534,
+            "elapsed_ns": 564478,
+            "matches_sealed": true,
+            "result_sha256": "352e2391bb99f730c55d02f0e9bdb53331115697e9a09ae86a11f64f39df6c38"
+          }
+        },
+        "case": "uninformative-positive-observation",
+        "decisions": 4,
+        "pin": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6"
+      }
+    ],
+    "discovery": {
+      "cpu_ns": 10492393,
+      "elapsed_ns": 31008750
+    },
+    "external_review": "ed67da24700be12d6d4ca46d213e2b9b5aa75ac367596a7e7385aca448bc9fe0",
+    "frontier": {
+      "flywheel": "flywheel.retention.store/retrieve",
+      "graph": "bridge.workshop._graph",
+      "harness": "bridge.genesis_next.EvidenceIndex",
+      "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+      "sha256": {
+        "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+        "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+        "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+        "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+        "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+      },
+      "successor": "bridge.genesis_next.select_experiments"
+    },
+    "frontier_loading": {
+      "cpu_ns": 68822527,
+      "elapsed_ns": 125328569
+    },
+    "generated_program": "e90e31eeb47249af50f824856f7ab68e3695ddc2c5fa6337508cc452b330058f",
+    "instrument": "4f7751abc4af7675d5ff7608142247461c3ffad003a411d86aa5b213123d7035",
+    "received": {
+      "approval_authority": false,
+      "capability": "c2b683366f35f50ea7e11ff50a866fc3d07ea81e052d3f674ed0664017005eba",
+      "external_receipt_sha256": "ed67da24700be12d6d4ca46d213e2b9b5aa75ac367596a7e7385aca448bc9fe0"
+    },
+    "retention": {
+      "cpu_ns": 3787985,
+      "elapsed_ns": 8743274
+    },
+    "scope": "Cold setup and training charged once. Per-case timings include input, constructing the new program and scoring. Transfer also authenticates the retained operator. External adjudicator costs are reported separately. Model, authoring and human costs unmetered.",
+    "sealed": {
+      "base_commit": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+      "cases": 6,
+      "cases_sha256": "9fa6bc26050242b57b6cfba70effb77aa96fce24a0c5a3829c4725a4b2cf897d",
+      "decisions": 32,
+      "literal_expected_sha256": "e905051ddaeda546ef93788dd47d57c8e988b07d52ca518bdf6e877874a1a39c",
+      "source_sha256": {
+        "evidence/emergence-governed-timeout-retention.json": "95b77da8a32d953b32291a3c5f91258140f2ca79c1f5107486a8b310b96b380f",
+        "evidence/emergence-native-checkpoint.json": "e8449fd650b3738c354769bde64151d71f5f68e811b177c2d5ff125da0afd54e",
+        "evidence/emergence-readiness-independent.json": "b277fda24f1b99422d003f752f687951a72f8294bced47b68884a0a48a67e265",
+        "evidence/emergence-reserve-public-verifier.json": "a4d95f68bd6d8ad79fccfd9f8f62e1ff934420ffa1e141ecdc4f05c9eee4cea8"
+      }
+    }
+  },
+  {
+    "approval_authority": false,
+    "cases": [
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 312277,
+            "elapsed_ns": 311221,
+            "matches_sealed": true,
+            "result_sha256": "86ca0b8ee4ad5e82b7109cf0852f30c4ab4f0a460a816d250befa05feb314e6f"
+          },
+          "transfer": {
+            "cpu_ns": 984765,
+            "elapsed_ns": 983282,
+            "matches_sealed": true,
+            "result_sha256": "86ca0b8ee4ad5e82b7109cf0852f30c4ab4f0a460a816d250befa05feb314e6f"
+          }
+        },
+        "case": "checkpoint-policy-bindings",
+        "decisions": 6,
+        "pin": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 223257,
+            "elapsed_ns": 222808,
+            "matches_sealed": true,
+            "result_sha256": "64c408124f541edd440124446065bdca4dbb4d9c48b881f5e99e51d9012da5c0"
+          },
+          "transfer": {
+            "cpu_ns": 735677,
+            "elapsed_ns": 4923014,
+            "matches_sealed": true,
+            "result_sha256": "64c408124f541edd440124446065bdca4dbb4d9c48b881f5e99e51d9012da5c0"
+          }
+        },
+        "case": "reproducible-investigation-output",
+        "decisions": 6,
+        "pin": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 179693,
+            "elapsed_ns": 179070,
+            "matches_sealed": true,
+            "result_sha256": "3b85bb80336827b4c2e389c407477608b06f71c1e0d094c29710361779678c57"
+          },
+          "transfer": {
+            "cpu_ns": 735290,
+            "elapsed_ns": 733803,
+            "matches_sealed": true,
+            "result_sha256": "3b85bb80336827b4c2e389c407477608b06f71c1e0d094c29710361779678c57"
+          }
+        },
+        "case": "reserve-qualification-boundary",
+        "decisions": 6,
+        "pin": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 290593,
+            "elapsed_ns": 289617,
+            "matches_sealed": true,
+            "result_sha256": "8cf4b75c992548a3a0531593dce4e0edf9973ff914a78ad0c2454a22ff43282b"
+          },
+          "transfer": {
+            "cpu_ns": 564660,
+            "elapsed_ns": 563244,
+            "matches_sealed": true,
+            "result_sha256": "8cf4b75c992548a3a0531593dce4e0edf9973ff914a78ad0c2454a22ff43282b"
+          }
+        },
+        "case": "restart-certificate-counts",
+        "decisions": 6,
+        "pin": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 177703,
+            "elapsed_ns": 177055,
+            "matches_sealed": true,
+            "result_sha256": "fe0fd92b515f40d9c4c6e8835f3cb1e01def0280232faf83f4a43c74e10011e4"
+          },
+          "transfer": {
+            "cpu_ns": 600822,
+            "elapsed_ns": 4932661,
+            "matches_sealed": true,
+            "result_sha256": "fe0fd92b515f40d9c4c6e8835f3cb1e01def0280232faf83f4a43c74e10011e4"
+          }
+        },
+        "case": "contradictory-lab-observations",
+        "decisions": 4,
+        "pin": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8"
+      },
+      {
+        "arms": {
+          "fresh-exact": {
+            "cpu_ns": 102615,
+            "elapsed_ns": 102117,
+            "matches_sealed": true,
+            "result_sha256": "352e2391bb99f730c55d02f0e9bdb53331115697e9a09ae86a11f64f39df6c38"
+          },
+          "transfer": {
+            "cpu_ns": 814270,
+            "elapsed_ns": 813184,
+            "matches_sealed": true,
+            "result_sha256": "352e2391bb99f730c55d02f0e9bdb53331115697e9a09ae86a11f64f39df6c38"
+          }
+        },
+        "case": "uninformative-positive-observation",
+        "decisions": 4,
+        "pin": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6"
+      }
+    ],
+    "discovery": {
+      "cpu_ns": 10478559,
+      "elapsed_ns": 24446227
+    },
+    "external_review": "ed67da24700be12d6d4ca46d213e2b9b5aa75ac367596a7e7385aca448bc9fe0",
+    "frontier": {
+      "flywheel": "flywheel.retention.store/retrieve",
+      "graph": "bridge.workshop._graph",
+      "harness": "bridge.genesis_next.EvidenceIndex",
+      "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+      "sha256": {
+        "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+        "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+        "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+        "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+        "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+      },
+      "successor": "bridge.genesis_next.select_experiments"
+    },
+    "frontier_loading": {
+      "cpu_ns": 69721598,
+      "elapsed_ns": 187649069
+    },
+    "generated_program": "e90e31eeb47249af50f824856f7ab68e3695ddc2c5fa6337508cc452b330058f",
+    "instrument": "4f7751abc4af7675d5ff7608142247461c3ffad003a411d86aa5b213123d7035",
+    "received": {
+      "approval_authority": false,
+      "capability": "e39004048f0e1448d1cdf4bd0d361f11c6aef9081b04fcc4e3a3a134558a80c6",
+      "external_receipt_sha256": "ed67da24700be12d6d4ca46d213e2b9b5aa75ac367596a7e7385aca448bc9fe0"
+    },
+    "retention": {
+      "cpu_ns": 2877143,
+      "elapsed_ns": 10243616
+    },
+    "scope": "Cold setup and training charged once. Per-case timings include input, constructing the new program and scoring. Transfer also authenticates the retained operator. External adjudicator costs are reported separately. Model, authoring and human costs unmetered.",
+    "sealed": {
+      "base_commit": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+      "cases": 6,
+      "cases_sha256": "9fa6bc26050242b57b6cfba70effb77aa96fce24a0c5a3829c4725a4b2cf897d",
+      "decisions": 32,
+      "literal_expected_sha256": "e905051ddaeda546ef93788dd47d57c8e988b07d52ca518bdf6e877874a1a39c",
+      "source_sha256": {
+        "evidence/emergence-governed-timeout-retention.json": "95b77da8a32d953b32291a3c5f91258140f2ca79c1f5107486a8b310b96b380f",
+        "evidence/emergence-native-checkpoint.json": "e8449fd650b3738c354769bde64151d71f5f68e811b177c2d5ff125da0afd54e",
+        "evidence/emergence-readiness-independent.json": "b277fda24f1b99422d003f752f687951a72f8294bced47b68884a0a48a67e265",
+        "evidence/emergence-reserve-public-verifier.json": "a4d95f68bd6d8ad79fccfd9f8f62e1ff934420ffa1e141ecdc4f05c9eee4cea8"
+      }
+    }
+  }
+]

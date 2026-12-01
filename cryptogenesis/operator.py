@@ -269,8 +269,12 @@ def server_for(operator, port):
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'")
-            self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                # A departing browser may cancel a status refresh after it has been computed.
+                self.close_connection = True
 
         def json(self, status, value):
             self.respond(status, json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8"))

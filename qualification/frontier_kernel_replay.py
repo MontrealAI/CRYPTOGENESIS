@@ -72,12 +72,12 @@ def _sandbox(workspace, lean_root, nanoda, policy):
     ]
 
 
-def _run(command, policy, arguments, *, expected=0):
+def _run(command, policy, arguments, *, expected=0, timeout=60):
     policy.seek(0)
     with TemporaryFile() as out, TemporaryFile() as err:
         result = subprocess.run(
             [*command, *arguments], pass_fds=(policy.fileno(),), stdin=subprocess.DEVNULL,
-            stdout=out, stderr=err, check=False, timeout=60,
+            stdout=out, stderr=err, check=False, timeout=timeout,
         )
         out.seek(0)
         err.seek(0)
@@ -112,9 +112,9 @@ def _export_inventory(export):
     return metadata, theorems, axioms
 
 
-def _wrong_proof_term(export, theorems):
-    _, first = theorems[PROOF_THEOREMS[0]]
-    index, second = theorems[PROOF_THEOREMS[1]]
+def _wrong_proof_term(export, theorems, targets=PROOF_THEOREMS):
+    _, first = theorems[targets[0]]
+    index, second = theorems[targets[1]]
     proof = first["thm"]["value"]
     if second["thm"]["value"] == proof:
         raise LabError("the type-checking control did not change the proof term")
