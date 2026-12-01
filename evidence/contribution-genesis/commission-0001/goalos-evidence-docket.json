@@ -1,0 +1,12 @@
+{
+  "claim_boundary": "Source-pinned valueless replay. Administrative independence and acceptance pending.",
+  "cost_ledger": "Zero budget. Reviewer time not measured.",
+  "decision_state": "ready_for_validation",
+  "id": "sovereign-contribution-0001",
+  "mission_id": "sovereign-contribution-genesis",
+  "proof_bundles": [
+    "e970ac99d6200604dd3981245467743f317213fac34215f8f35930c98cd6cac6"
+  ],
+  "risk_ledger": "Public signed archive and offline proof only.",
+  "validator_reports": []
+}

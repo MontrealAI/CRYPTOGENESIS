@@ -1,0 +1,90 @@
+{
+  "claim_boundary": {
+    "not_claimed": [
+      "External acceptance",
+      "Consensus authority",
+      "Financial settlement"
+    ],
+    "public_boundary": "Signed research histories and verification packet only.",
+    "supported_claims": [
+      "An issuer-signed commission binds a public signed-history verification packet."
+    ]
+  },
+  "claims_matrix": [
+    {
+      "claim_id": "commission-issued",
+      "claim_text": "An issuer-signed commission binds a public signed-history verification packet.",
+      "evidence_refs": [
+        "e970ac99d6200604dd3981245467743f317213fac34215f8f35930c98cd6cac6"
+      ],
+      "public_claim_allowed": true
+    }
+  ],
+  "commitment_record": {
+    "allowed_tools": [
+      "read-public-repository",
+      "local-source-replay",
+      "detached-proof-verifier",
+      "offline-review-signature"
+    ],
+    "authorized_by": "MONTREAL.AI",
+    "constraints": [
+      "Public evidence only",
+      "Zero budget"
+    ],
+    "failure_criteria": [
+      "Mismatch, missing control or incomplete independent enrollment"
+    ],
+    "goal": "Reconstruct and check authenticated sums of absolute balance movement in pinned signed histories.",
+    "required_evals": [
+      "Independently replay the original signed histories and reproduce the projected row commitments and anchor.",
+      "Verify the same packet with the authorized queries in a separate detached process.",
+      "Reject all adverse controls and retain the receipts.",
+      "Publish a signed review from a separately administered account, host and key."
+    ],
+    "risk_class": "bounded-offline-verification",
+    "rollback_required": false,
+    "success_criteria": [
+      "Independently replay the original signed histories and reproduce the projected row commitments and anchor.",
+      "Verify the same packet with the authorized queries in a separate detached process.",
+      "Reject all adverse controls and retain the receipts.",
+      "Publish a signed review from a separately administered account, host and key."
+    ]
+  },
+  "evaluation_results": [],
+  "evidence_inventory": [
+    {
+      "access_class": "public",
+      "description": "Signed work order and artifact commitments",
+      "evidence_id": "e970ac99d6200604dd3981245467743f317213fac34215f8f35930c98cd6cac6",
+      "evidence_type": "signed-commission",
+      "public_safe": true
+    }
+  ],
+  "execution_summary": {
+    "agent_or_system": "CRYPTOGENESIS detached verification lab",
+    "output_summary": "Reproducible public review bundle.",
+    "run_id": "sovereign-contribution-0001",
+    "status": "commissioned"
+  },
+  "manifest": {
+    "confidentiality_class": "public",
+    "created_at": "2026-12-01T15:51:29+00:00",
+    "docket_id": "sovereign-contribution-0001",
+    "owner": "MONTREAL.AI",
+    "protocol": "AEP-002",
+    "protocol_version": "0.1",
+    "status": "awaiting-independent-review",
+    "title": "Contribution Genesis verification work order"
+  },
+  "rollback_plan": {
+    "action": "Close the unfilled commission without a payout"
+  },
+  "selection_certificate": {
+    "approver": "reviewer pending",
+    "decision": "needs_more_evidence",
+    "reason": "Await separately administered reviewer and signed acceptance",
+    "rollback_target": "withdraw the unfilled commission",
+    "scope": "five signed CRYPTOGENESIS histories"
+  }
+}
