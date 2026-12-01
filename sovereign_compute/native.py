@@ -10,12 +10,14 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
                                   _identifier, _integer, _object)
 
-from . import native_jobs
+from . import isolated_vm, native_jobs
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
 BATCH_PROFILE = "sovereign-native-compute-valueless-v2"
-EXCLUSIVE_ACTIONS = {"deploy", "upgrade"}
+ECONOMY_PROFILE = "sovereign-native-compute-valueless-v3"
+POOLED_PROFILES = (BATCH_PROFILE, ECONOMY_PROFILE)
+EXCLUSIVE_ACTIONS = {"deploy", "upgrade", native_jobs.BUNDLE_ACTION}
 MAX_RECEIPTS = 32
 MAX_GRANTS = 256
 MAX_FUEL = 250_000
@@ -37,11 +39,11 @@ def engine():
 
 def initialize(state, config):
     fields = {"profile", "base_fee", "fuel_price"}
-    batch = config.get("profile") == BATCH_PROFILE if type(config) is dict else False
+    batch = config.get("profile") in POOLED_PROFILES if type(config) is dict else False
     if batch:
         fields.update({"batch", "storage"})
     _object(config, fields, "Compute configuration")
-    if config["profile"] not in (PROFILE, BATCH_PROFILE):
+    if config["profile"] not in (PROFILE, *POOLED_PROFILES):
         raise LedgerError("unknown native Compute profile")
     _integer(config["base_fee"], 1, MAX_INT // 2, "Compute base fee")
     _integer(config["fuel_price"], 1, MAX_INT // (2 * MAX_FUEL), "Compute fuel price")
@@ -79,12 +81,16 @@ def required_fee(config, payload):
     if config is None:
         raise LedgerError("native Compute is disabled at this genesis")
     fields = {"action", "input"}
-    if "batch" in payload and config["profile"] == BATCH_PROFILE and payload["batch"] is True:
+    if "batch" in payload and config["profile"] in POOLED_PROFILES and payload["batch"] is True:
         fields.add("batch")
     if set(payload) not in (fields, fields | {"fee"}):
         raise LedgerError("invalid Compute payload fields")
     action = _identifier(payload["action"], "Compute action")
     data = _object(payload["input"], label="Compute input")
+    if action == native_jobs.BUNDLE_ACTION:
+        if config["profile"] != ECONOMY_PROFILE or "batch" in fields:
+            raise LedgerError("milestone commission requires its own block on the v3 profile")
+        return _integer(config["base_fee"] * len(native_jobs.bundle_steps(data)), 1, label="milestone fee")
     if action not in VM_ACTIONS | native_jobs.ACTIONS | {"grant", "revoke"}:
         raise LedgerError("unknown Compute action")
     if "batch" in fields and action in EXCLUSIVE_ACTIONS:
@@ -143,10 +149,18 @@ def _dependencies(dependencies, contracts, *, active=True, address_limit=MAX_CON
             _integer(pin["epoch"], 1, label="dependency epoch")
 
 
+def _payable(ledger, state, recipients):
+    retired = set(state["retired_families"])
+    return "".join("1" if ledger._account_ready(state["accounts"][recipients[identity]], retired) else "0"
+                   for identity in range(1, len(recipients) + 1))
+
+
 def _run(ledger, state, actor, action, data, height):
     from .runtime import ExecutionFailure
 
     executor = engine()
+    isolated = ledger._genesis["native_compute"]["profile"] == ECONOMY_PROFILE
+    validate = isolated_vm.validate if isolated else None
     compute = state["compute"]
     contracts = compute["contracts"]
     account_ids = {name: item["compute_id"] for name, item in state["accounts"].items()}
@@ -161,7 +175,8 @@ def _run(ledger, state, actor, action, data, height):
     with executor._lock:
         if action == "deploy":
             _object(data, {"contract", "module"}, "native contract deployment")
-            executor._install(vm, caller, identity, "deploy", {"module": data["module"], "previous_code": None})
+            executor._install(vm, caller, identity, "deploy", {"module": data["module"], "previous_code": None},
+                              validate=validate)
             contracts[key]["balance"] = 0
             return result, charged, events
         if action == "upgrade":
@@ -170,7 +185,7 @@ def _run(ledger, state, actor, action, data, height):
             if old["epoch"] == MAX_INT:
                 raise LedgerError("contract epoch counter is exhausted")
             executor._install(vm, caller, identity, "upgrade",
-                              {"module": data["module"], "previous_code": data["code"]})
+                              {"module": data["module"], "previous_code": data["code"]}, validate=validate)
             contracts[key]["balance"] = old["balance"]
             if data["migration"] is None:
                 if data["dependencies"] != {}:
@@ -217,8 +232,17 @@ def _run(ledger, state, actor, action, data, height):
                 raise LedgerError("nested call requires a signed dependency pin")
 
         operation, args, fuel = invocation(request)
-        result, charged = executor._execute(vm, identity, caller, operation, args, fuel, events,
-                                            pay=pay, call_allowed=call_allowed)
+        if isolated:
+            payable = _payable(ledger, state, recipients)
+            effects = isolated_vm.execute(contracts, identity, caller, operation, args, fuel, payable, dependencies)
+            for contract, words in effects["words"].items():
+                contracts[contract]["words"] = words
+            for source, target, volume in effects["payments"]:
+                pay(source, target, volume)
+            result, charged, events = effects["result"], effects["fuel"], effects["events"]
+        else:
+            result, charged = executor._execute(vm, identity, caller, operation, args, fuel, events,
+                                                pay=pay, call_allowed=call_allowed)
         if result < 0:
             raise ExecutionFailure("the contract declined this invocation")
     return result, charged, events
@@ -276,6 +300,8 @@ def apply(ledger, state, item, height, *, charge=True):
             status, result, used = "reverted", -1, None
         else:
             state.update(staged)
+    elif action == native_jobs.BUNDLE_ACTION:
+        result = native_jobs.commission_bundle(state, actor, data, height)
     elif action in native_jobs.ACTIONS:
         native_jobs.apply(state, actor, action, data, height,
                           lambda recipient, value: _payment(ledger, state, recipient, value))
@@ -311,7 +337,7 @@ def validate_snapshot(ledger, state, height):
         raise LedgerError("snapshot contains duplicate Compute account IDs")
     config = ledger._genesis["native_compute"]
     fields = {"contracts", "jobs", "grants", "receipts"}
-    if config["profile"] == BATCH_PROFILE:
+    if config["profile"] in POOLED_PROFILES:
         fields.add("storage")
     compute = _object(state["compute"], fields, "Compute state")
     if compute.get("storage") != config.get("storage"):
@@ -327,7 +353,10 @@ def validate_snapshot(ledger, state, height):
         if contract["code"] != digest("sovereign-compute-module-v1", contract["module"]):
             raise LedgerError("contract code differs from the snapshot commitment")
         with executor._lock:
-            executor._code(contract["module"])
+            if config["profile"] == ECONOMY_PROFILE:
+                isolated_vm.validate(contract["module"])
+            else:
+                executor._code(contract["module"])
         words = _object(contract["words"], label="contract words")
         if len(words) > MAX_WORDS:
             raise LedgerError("snapshot exceeds the contract storage budget")
@@ -335,7 +364,7 @@ def validate_snapshot(ledger, state, height):
             _word_key(word, 0)
             if _integer(value, -MAX_INT, label="storage word") == 0:
                 raise LedgerError("zero storage words are omitted from canonical state")
-    native_jobs.validate_snapshot(compute["jobs"], accounts)
+    native_jobs.validate_snapshot(compute["jobs"], accounts, milestones=config["profile"] == ECONOMY_PROFILE)
     for identity, grant in compute["grants"].items():
         _identifier(identity, "grant ID")
         _object(grant, {"agent", "contract", "code", "epoch", "operation", "args", "per_use", "limit",
@@ -373,7 +402,7 @@ def _word_key(value, minimum, maximum=MAX_INT):
     return _integer(int(value), minimum, maximum, "word key")
 
 
-def query(ledger, identity, code, epoch, operation, args, fuel=MAX_FUEL):
+def query(ledger, identity, code, epoch, operation, args, fuel=MAX_FUEL, *, dependencies=None):
     """Read deterministic application output over the caller's verified ledger."""
     state = ledger.state
     if "compute" not in state:
@@ -384,6 +413,15 @@ def query(ledger, identity, code, epoch, operation, args, fuel=MAX_FUEL):
     vm = {"account_ids": state["accounts"], "contracts": state["compute"]["contracts"]}
     executor = engine()
     with executor._lock:
-        result, used = executor._execute(vm, identity, 0, op, words, limit, [], readonly=True)
+        if ledger._genesis["native_compute"]["profile"] == ECONOMY_PROFILE:
+            dependencies = {} if dependencies is None else dependencies
+            _dependencies(dependencies, vm["contracts"], address_limit=storage_contract_limit(compute))
+            effects = isolated_vm.execute(vm["contracts"], identity, 0, op, words, limit,
+                                          "0" * len(state["accounts"]), dependencies, readonly=True)
+            result, used = effects["result"], effects["fuel"]
+        else:
+            if dependencies is not None:
+                raise LedgerError("query dependency pins require the isolated profile")
+            result, used = executor._execute(vm, identity, 0, op, words, limit, [], readonly=True)
     return {"height": ledger.height, "tip": ledger.tip, "state_root": ledger.state_commitment(),
             "contract": identity, "code": code, "epoch": epoch, "result": result, "fuel_used": used}

@@ -8,9 +8,10 @@ import sqlite3
 from cryptogenesis import extensions
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _object
+from cryptogenesis.wallet import write_json, _read_regular
 from cryptogenesis.wallet_storage import private_directory
 
-from . import native, native_frontier, native_sdk
+from . import native, native_frontier, native_jobs, native_sdk, proof_bundle
 
 
 class Workbench:
@@ -18,6 +19,7 @@ class Workbench:
 
     def __init__(self, directory, chain_id):
         root = private_directory(directory, "the workbench requires private local storage")
+        self.objects = root / "objects"
         path = root / "workbench.sqlite3"
         if path.is_symlink():
             raise LedgerError("workbench database cannot be a symbolic link")
@@ -61,16 +63,42 @@ class Workbench:
         slot = request["payload"]["input"]["job"]
         # Keep immutable terms and participant roles. Recompute fees and validity from verified state.
         stored = {"terms": plan["terms"], "sponsor": request["actor"], "commission": request["payload"]["input"]}
-        content = canonical(stored)
+        self._store_missions(ledger, [(slot, stored)])
+        return plan
+
+    def _store_missions(self, ledger, missions):
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             self._observe(ledger)
-            previous = self.db.execute("SELECT plan FROM cases WHERE job=?", (slot,)).fetchone()
-            if previous is None:
-                self.db.execute("INSERT INTO cases VALUES (?,?)", (slot, content))
-            elif previous[0] != content:
-                raise LedgerError("a different mission already occupies this native Job ID")
-        return plan
+            for slot, stored in missions:
+                content = canonical(stored)
+                previous = self.db.execute("SELECT plan FROM cases WHERE job=?", (slot,)).fetchone()
+                if previous is None:
+                    self.db.execute("INSERT INTO cases VALUES (?,?)", (slot, content))
+                elif previous[0] != content:
+                    raise LedgerError("a different mission already occupies this native Job ID")
+
+    def enroll_milestones(self, ledger, registry, registry_pin, signed, artifact, *, now, sponsor, milestones):
+        """Freeze one protected opportunity, one sponsor and exact per-milestone Jobs dockets."""
+        steps, cases = [], []
+        native_jobs.bundle_steps({"steps": milestones})
+        for mission in milestones:
+            _object(mission, {"worker", "reviewer", "arbiter", "job", "amount", "expires", "docket_pins"},
+                    "workbench milestone")
+            plan = native_frontier.prepare_job(ledger, registry, registry_pin, signed, artifact,
+                                               now=now, sponsor=sponsor, **mission)
+            commission = plan["proposal"]["payload"]["input"]
+            steps.append(commission)
+            cases.append({"terms": plan["terms"], "sponsor": sponsor, "commission": commission})
+        result = self._prepare(ledger, sponsor, native_jobs.BUNDLE_ACTION, {"steps": steps})
+        plan_id = native_jobs.plan(sponsor, steps)
+        enrolled = []
+        for index, case in enumerate(cases):
+            case["bundle"] = {"steps": steps}
+            case["milestone"] = {"plan": plan_id, "position": index, "previous": steps[index - 1]["job"] if index else None}
+            enrolled.append((case["commission"]["job"], case))
+        self._store_missions(ledger, enrolled)
+        return result
 
     def _job(self, ledger, identity):
         identity = _identifier(identity, "workflow Job")
@@ -81,6 +109,7 @@ class Workbench:
         native_record = ledger.state["compute"]["jobs"].get(identity)
         if native_record and (native_record["spec"] != stored["commission"]["spec"]
                               or native_record["sponsor"] != stored["sponsor"]
+                              or native_record.get("milestone") != stored.get("milestone")
                               or any(native_record[key] != stored["commission"][key]
                                      for key in ("worker", "reviewer", "arbiter", "expires", "amount"))):
             raise LedgerError("certified Job differs from the enrolled workflow terms")
@@ -105,6 +134,8 @@ class Workbench:
             if job is None:
                 if actor != stored["sponsor"]:
                     raise LedgerError("only the named sponsor can commission the enrolled Job")
+                if "bundle" in stored:
+                    return self._prepare(ledger, actor, native_jobs.BUNDLE_ACTION, stored["bundle"])
                 return self._prepare(ledger, actor, "job_commission", stored["commission"])
 
             phase = job["status"]
@@ -175,6 +206,84 @@ class Workbench:
             self.db.execute("INSERT INTO capacities VALUES (?,?,?,NULL)", (identity_key, identity, canonical(evidence)))
         return deepcopy(evidence)
 
+    def retain_artifact(self, ledger, job, terms, artifact):
+        """Retain an available artifact whose rights and inputs were frozen by the sponsor."""
+        _object(terms, {"schema", "use", "licence", "references", "inputs"}, "capability terms")
+        if terms["schema"] != "sovereign.artifact-retention-terms.v1" or terms["licence"] != "authorized-local-replay-v1":
+            raise LedgerError("the artifact requires explicit bounded reuse terms")
+        _identifier(terms["use"], "capability use")
+        references, inputs = terms["references"], terms["inputs"]
+        if type(references) is not list or type(inputs) is not list or not inputs:
+            raise LedgerError("capability requires provenance and explicit dependencies")
+        if sorted({_identifier(item, "prerequisite Job") for item in references}) != references:
+            raise LedgerError("capability dependencies must be unique and ordered")
+        for item in inputs:
+            native.commitment(item)
+        content = _read_regular(Path(artifact))
+        artifact_id = digest("sovereign-retained-artifact-v1", content)
+        wanted = [["jobs", job]]
+        root = ledger.state_commitment()
+        proof = proof_bundle.create(ledger, wanted)
+        record = proof_bundle.verify(proof, root, wanted)[0]["value"]
+        if (record["status"] != "settled" or record["spec"] != digest("sovereign-capability-terms-v1", terms)
+                or record["evidence"] != artifact_id):
+            raise LedgerError("the artifact and reuse terms do not match the certified settlement")
+        object_dir = private_directory(self.objects, "capability objects require private storage")
+        path = object_dir / (artifact_id.split(":")[0] + ".json")
+        node = {"schema": "sovereign.artifact-capability.v1", "job": job, "evidence": artifact_id, "chain_id": ledger.chain_id,
+                "terms": terms, "state_root": root, "tip": ledger.tip, "authority": "evidence-only"}
+        identity = digest("sovereign-artifact-capability-v1", node)
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            self._observe(ledger)
+            links = []
+            for dependency in references:
+                row = self.db.execute("SELECT id FROM capacities WHERE job=?", (dependency,)).fetchone()
+                if row is None or not self.eligible(row[0]):
+                    raise LedgerError("a prerequisite artifact is unavailable or invalidated")
+                links.append(row[0])
+            value = {"node": node, "id": identity, "references": sorted(links), "licence": terms["licence"], "proof": proof}
+            old = self.db.execute("SELECT evidence FROM capacities WHERE job=?", (job,)).fetchone()
+            if old is not None:
+                earlier = loads(old[0])
+                if earlier["node"].get("evidence") != artifact_id or earlier["node"].get("terms") != terms:
+                    raise LedgerError("the settled Job already has a different retained capability")
+                if _read_regular(path, private=True) != content:
+                    raise LedgerError("the retained artifact is unavailable or modified")
+                return earlier
+            if path.exists():
+                if _read_regular(path, private=True) != content:
+                    raise LedgerError("content-addressed artifact has a conflicting copy")
+            else:
+                write_json(path, content)
+            self.db.execute("INSERT INTO capacities VALUES (?,?,?,NULL)", (identity, job, canonical(value)))
+        return deepcopy(value)
+
+    def _artifact(self, entry):
+        pin = entry["node"]["evidence"]
+        content = _read_regular(self.objects / (pin.split(":")[0] + ".json"), private=True)
+        if digest("sovereign-retained-artifact-v1", content) != pin:
+            raise LedgerError("content-addressed capability is unavailable or modified")
+        return content
+
+    def open_artifact(self, reference):
+        if not self.eligible(reference):
+            raise LedgerError("capability is unavailable or invalidated")
+        row = self.db.execute("SELECT evidence FROM capacities WHERE id=?", (reference,)).fetchone()
+        entry = loads(row[0])
+        if entry["node"]["schema"] != "sovereign.artifact-capability.v1":
+            raise LedgerError("capability does not include a locally retained artifact")
+        return self._artifact(entry)
+
+    def discover(self, use):
+        use = _identifier(use, "successor use")
+        matches = []
+        for identity, evidence in self.db.execute("SELECT id,evidence FROM capacities WHERE revoked IS NULL ORDER BY id"):
+            entry = loads(evidence)
+            if entry["node"].get("terms", {}).get("use") == use and self.eligible(identity):
+                matches.append({"id": identity, "job": entry["node"]["job"], "licence": entry["licence"]})
+        return matches
+
     def eligible(self, reference):
         """Check recorded evidence validity and its dependencies without traversing untrusted recursion."""
         pending, seen = [native.commitment(reference)], set()
@@ -186,7 +295,13 @@ class Workbench:
             stored = self.db.execute("SELECT evidence,revoked FROM capacities WHERE id=?", (current,)).fetchone()
             if stored is None or stored[1] is not None:
                 return False
-            pending.extend(loads(stored[0])["references"])
+            record = loads(stored[0])
+            if record["node"]["schema"] == "sovereign.artifact-capability.v1":
+                try:
+                    self._artifact(record)
+                except (OSError, ValueError):
+                    return False
+            pending.extend(record["references"])
         return True
 
     def invalidate(self, ledger, registry, pin, signed, artifact, *, now):

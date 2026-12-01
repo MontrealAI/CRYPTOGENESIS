@@ -59,9 +59,14 @@ def _review(checked):
             "new_keys": digest("wallet-reviewed-policy", payload["policy"]) if "policy" in payload else None,
             "proof_required": checked["possession_policy"] is not None}
     if body["kind"] == "compute":
+        from sovereign_compute.native_jobs import BUNDLE_ACTION
         from sovereign_compute.native_sdk import review_data
 
         result["compute"] = canonical(review_data(payload)).decode("ascii")
+        if payload["action"] == BUNDLE_ACTION:
+            steps = payload["input"]["steps"]
+            amount = sum(step["amount"] for step in steps)
+            result.update(milestones=str(len(steps)), amount=str(amount), total=str(amount + payload["fee"]))
     return result
 
 
@@ -120,9 +125,10 @@ class CheckpointWalletHistory:
 
 
 class WalletApplication:
-    def __init__(self, history, vault, gateway=None, *, network=None):
+    def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None):
         self.history, self.vault, self.fixed_gateway = history, vault, gateway
         self.network = network
+        self.proposal_inbox = proposal_inbox
         self.local = LocalWalletState(vault.root / "local-state")
         self.routes = {
             "overview": self.overview, "create": self.create, "restore": self.restore, "backup": self.backup,
@@ -133,6 +139,8 @@ class WalletApplication:
             "prepare-handoff": self.prepare_handoff, "prepare-compute": self.prepare_compute,
             "inspect-compute": self.inspect_compute, "prepare-asset": self.prepare_asset, "inspect-asset": self.inspect_asset,
             "retry": self.retry, "forget": self.forget,
+            "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
+            "dismiss-inbox": self.dismiss_handoff,
         }
 
     @property
@@ -195,6 +203,7 @@ class WalletApplication:
         return {**result, "account": account, "tip": ledger.tip, "height": str(ledger.height),
                 "decimals": metadata.get("native_asset", {}).get("decimals", 0),
                 "compute_enabled": "native_compute" in metadata,
+                "proposal_inbox": self.proposal_inbox is not None and "native_compute" in metadata,
                 "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
 
     def track(self, data):
@@ -295,15 +304,47 @@ class WalletApplication:
         planned = prepare_transfer_handoff(self.history.ledger(), loads(data["proposal"]), data["account"])
         return {"request": canonical(planned["request"]).decode("ascii"), "review": _review(planned["review"])}
 
+    def _handoff_inbox(self):
+        if self.proposal_inbox is None:
+            raise ValueError("no local proposal inbox is configured")
+        from sovereign_compute.handoff import Inbox
+
+        return Inbox(self.proposal_inbox)
+
+    def list_handoffs(self, data):
+        _object(data, {"account"}, "local proposal listing")
+        ledger = self.history.ledger()
+        with self._handoff_inbox() as inbox:
+            return {"proposals": inbox.list_current(ledger, data["account"])}
+
+    def review_handoff(self, data):
+        _object(data, {"account", "id"}, "local inbox review")
+        ledger = self.history.ledger()
+        with self._handoff_inbox() as inbox:
+            proposal = inbox.proposal(ledger, data["account"], data["id"])
+        return self._review_compute(ledger, data["account"], proposal)
+
+    def dismiss_handoff(self, data):
+        _object(data, {"account", "id"}, "local proposal dismissal")
+        ledger = self.history.ledger()
+        with self._handoff_inbox() as inbox:
+            inbox.dismiss(ledger, data["account"], data["id"])
+        return {"dismissed": data["id"]}
+
     def prepare_compute(self, data):
-        from sovereign_compute.native_sdk import MAX_HANDOFF, read_proposal, simulate
+        from sovereign_compute.native_sdk import MAX_HANDOFF
 
         _object(data, {"account", "proposal"}, "local Compute proposal review")
         if type(data["proposal"]) is not str or len(data["proposal"]) > MAX_HANDOFF:
             raise ValueError("choose a bounded Compute proposal")
-        ledger = self.history.ledger()
-        payload = read_proposal(ledger, data["account"], loads(data["proposal"]))
-        planned = prepare(ledger, "compute", data["account"], payload, valid_for=1)
+        return self._review_compute(self.history.ledger(), data["account"], loads(data["proposal"]))
+
+    @staticmethod
+    def _review_compute(ledger, account, value):
+        from sovereign_compute.native_sdk import read_proposal, simulate
+
+        payload = read_proposal(ledger, account, value)
+        planned = prepare(ledger, "compute", account, payload, valid_for=1)
         preview = simulate(ledger, planned["review"]["transaction"])
         review = _review(planned["review"])
         review["compute_status"] = preview["execution"]["status"]
@@ -493,6 +534,8 @@ class WalletHandler(BaseHTTPRequestHandler):
         self._send(200, files("cryptogenesis").joinpath("wallet_web", name).read_bytes(), content_type)
 
     def do_POST(self):
+        from sovereign_compute.isolated_vm import WorkerUnavailable
+
         header = self.headers.get_all("Authorization", [])
         if (not self._trusted() or len(header) != 1 or not header[0].isascii()
                 or not compare_digest(header[0], "Bearer " + self.server.token)):
@@ -519,6 +562,8 @@ class WalletHandler(BaseHTTPRequestHandler):
             finally:
                 self.server.operation.release()
             self._json(200, result)
+        except WorkerUnavailable:
+            return self._json(503, {"error": "isolated Compute is unavailable on this host"})
         except (ValueError, OSError, KeyError, TypeError) as error:
             self._json(400, {"error": str(error).encode("ascii", "replace").decode("ascii")[:256]})
 
@@ -553,6 +598,7 @@ def main(argv=None):
     parser.add_argument("--minimum-height", type=int, default=1)
     parser.add_argument("--chain-id")
     parser.add_argument("--vault", type=Path)
+    parser.add_argument("--proposal-inbox", type=Path, help="private local folder for unsigned companion handoffs")
     parser.add_argument("--data-dir", type=Path, default=default_storage())
     parser.add_argument("--launch", action="store_true", help="open the local wallet window in your browser")
     parser.add_argument("--port", type=int, default=0)
@@ -587,7 +633,7 @@ def main(argv=None):
                 gateway = Gateway(args.gateway, allow_loopback=args.valueless_loopback_gateway
                                   and "financial_authority" not in genesis)
             vault = Vault(args.vault, chain.ledger().crypto)
-        application = WalletApplication(chain, vault, gateway, network=network)
+        application = WalletApplication(chain, vault, gateway, network=network, proposal_inbox=args.proposal_inbox)
         guard = desktop_instance(vault.root) if network is not None else nullcontext()
         marker = application.local.root / "launch-session.json"
         try:

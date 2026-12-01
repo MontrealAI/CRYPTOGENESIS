@@ -2,11 +2,15 @@
 
 import re
 
-from cryptogenesis.codec import MAX_INT
+from cryptogenesis.codec import MAX_INT, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from cryptogenesis.state_pages import JOB_PAGE_SIZE
 
 
 MAX_JOBS = 256
+COMMISSION = {"job", "worker", "reviewer", "arbiter", "spec", "amount", "expires"}
+BUNDLE_ACTION = "job_milestones"
+MILESTONE = {"plan", "position", "previous"}
 ACTIONS = {
     "job_commission", "job_submit", "job_review", "job_dispute", "job_accept",
     "job_settle", "job_cancel", "job_refund",
@@ -24,7 +28,7 @@ def _pin(value, label):
 def _commission(state, actor, identity, data, height):
     jobs = state["compute"]["jobs"]
     accounts = state["accounts"]
-    _object(data, {"job", "worker", "reviewer", "arbiter", "spec", "amount", "expires"}, "Job commission")
+    _object(data, COMMISSION, "Job commission")
     worker = _identifier(data["worker"], "Job worker")
     reviewer = _identifier(data["reviewer"], "Job reviewer")
     arbiter = _identifier(data["arbiter"], "Job arbiter")
@@ -40,6 +44,53 @@ def _commission(state, actor, identity, data, height):
                       "challenge": None, "reason": None}
 
 
+def bundle_steps(data):
+    _object(data, {"steps"}, "milestone commission")
+    steps = data["steps"]
+    if type(steps) is not list or not 2 <= len(steps) <= JOB_PAGE_SIZE:
+        raise LedgerError("milestone commission must fit the signed Job page size")
+    return steps
+
+
+def plan(sponsor, steps):
+    return digest("sovereign-native-milestone-plan-v1", {"sponsor": sponsor, "steps": steps})
+
+
+def commission_bundle(state, actor, data, height):
+    steps = bundle_steps(data)
+    jobs = state["compute"]["jobs"]
+    ordered = []
+    previous_expiry = height
+    total = 0
+    balance = state["accounts"][actor]["balance"]
+    for step in steps:
+        _object(step, COMMISSION, "milestone Job")
+        identity = _identifier(step["job"], "milestone Job ID")
+        if identity in jobs or identity in ordered:
+            raise LedgerError("milestone Job ID is already in use")
+        total += _integer(step["amount"], 1, balance, "milestone escrow amount")
+        previous_expiry = _integer(step["expires"], previous_expiry + 3, min(MAX_INT, height + 100_000),
+                                   "milestone deadline")
+        ordered.append(identity)
+    if total > balance:
+        raise LedgerError("insufficient native balance for all milestone escrows")
+    plan_id = plan(actor, steps)
+    previous = None
+    for position, step in enumerate(steps):
+        identity = step["job"]
+        _commission(state, actor, identity, step, height)
+        jobs[identity]["milestone"] = {"plan": plan_id, "position": position, "previous": previous}
+        previous = identity
+    return len(steps)
+
+
+def _predecessor(jobs, job):
+    milestone = job.get("milestone")
+    if milestone and milestone["previous"] is not None:
+        return jobs[milestone["previous"]]["status"]
+    return None
+
+
 def apply(state, actor, action, data, height, credit):
     identity = _identifier(data.get("job"), "Job ID")
     if action == "job_commission":
@@ -49,12 +100,14 @@ def apply(state, actor, action, data, height, credit):
     if job is None:
         raise LedgerError("unknown Job")
     phase = job["status"]
+    predecessor = _predecessor(state["compute"]["jobs"], job)
     sponsor, worker, reviewer = job["sponsor"], job["worker"], job["reviewer"]
     if phase in {"settled", "refunded"}:
         raise LedgerError("Job escrow already resolved")
     if action == "job_submit":
         _object(data, {"job", "spec", "evidence"}, "Job evidence")
-        if actor != worker or phase != "open" or height > job["expires"] or data["spec"] != job["spec"]:
+        if (actor != worker or phase != "open" or predecessor not in (None, "settled")
+                or height > job["expires"] or data["spec"] != job["spec"]):
             raise LedgerError("evidence requires the commissioned worker and frozen acceptance specification")
         job.update(evidence=_pin(data["evidence"], "submitted evidence"), status="submitted")
     elif action == "job_review":
@@ -87,19 +140,32 @@ def apply(state, actor, action, data, height, credit):
         elif action == "job_cancel" and actor == worker and phase == "open":
             credit(sponsor, job["escrow"])
             job.update(escrow=0, status="refunded", reason="worker-cancelled")
-        elif action == "job_refund" and actor in {worker, sponsor} and height > job["expires"] and phase in {
-                "open", "submitted", "approved", "rejected", "disputed"}:
+        elif (action == "job_refund" and actor in {worker, sponsor}
+              and (height > job["expires"] or predecessor == "refunded") and phase in {
+                "open", "submitted", "approved", "rejected", "disputed"}):
             credit(sponsor, job["escrow"])
-            job.update(escrow=0, status="refunded", reason="expired")
+            reason = "prerequisite-refunded" if predecessor == "refunded" else "expired"
+            job.update(escrow=0, status="refunded", reason=reason)
         else:
             raise LedgerError("Job escrow is not eligible for this resolution")
 
 
-def validate_snapshot(jobs, accounts):
+def validate_snapshot(jobs, accounts, *, milestones=False):
+    groups = {}
     for identity, job in jobs.items():
         _identifier(identity, "Job ID")
-        _object(job, {"sponsor", "worker", "reviewer", "arbiter", "status", "spec", "amount", "escrow",
-                      "expires", "evidence", "verdict", "challenge", "reason"}, "authenticated Job")
+        fields = {"sponsor", "worker", "reviewer", "arbiter", "status", "spec", "amount",
+                  "escrow", "expires", "evidence", "verdict", "challenge", "reason"}
+        if milestones and "milestone" in job:
+            fields.add("milestone")
+        _object(job, fields, "authenticated Job")
+        if "milestone" in job:
+            record = _object(job["milestone"], MILESTONE, "milestone placement")
+            plan_id = _pin(record["plan"], "milestone plan")
+            position = _integer(record["position"], 0, JOB_PAGE_SIZE - 1, "milestone position")
+            if record["previous"] is not None:
+                _identifier(record["previous"], "milestone predecessor")
+            groups.setdefault(plan_id, []).append((position, identity))
         principals = {_identifier(job[key]) for key in ("sponsor", "worker", "reviewer", "arbiter")}
         phase = _identifier(job["status"], "Job status")
         if len(principals) != 4 or not principals.issubset(accounts) or phase not in STATUSES:
@@ -113,9 +179,30 @@ def validate_snapshot(jobs, accounts):
         if _integer(job["escrow"], label="Job escrow") != (0 if phase in {"settled", "refunded"} else amount):
             raise LedgerError("Job escrow differs from its phase")
         valid_reasons = {"settled": {"accepted"}, "refunded": {"expired", "worker-cancelled"}}
+        if "milestone" in job:
+            valid_reasons["refunded"].add("prerequisite-refunded")
         if job["reason"] not in valid_reasons.get(phase, {None}):
             raise LedgerError("Job escrow resolution reason differs from its phase")
         if phase in {"approved", "rejected", "accepted", "settled"} and not job["verdict"]:
             raise LedgerError("Job decision requires a review commitment")
         if phase in {"submitted", "approved", "rejected", "disputed", "accepted", "settled"} and not job["evidence"]:
             raise LedgerError("Job phase requires an evidence commitment")
+    for plan_id, ordered in groups.items():
+        ordered.sort()
+        if not 2 <= len(ordered) <= JOB_PAGE_SIZE:
+            raise LedgerError("milestone plan is incomplete")
+        steps, previous = [], None
+        sponsor = jobs[ordered[0][1]]["sponsor"]
+        for expected, (position, identity) in enumerate(ordered):
+            job = jobs[identity]
+            if (position != expected or job["sponsor"] != sponsor or job["milestone"]["previous"] != previous
+                    or previous is not None and job["expires"] < jobs[previous]["expires"] + 3):
+                raise LedgerError("milestone plan does not reproduce its frozen order and terms")
+            predecessor = _predecessor(jobs, job)
+            if (job["status"] not in ("open", "refunded") and predecessor not in (None, "settled")
+                    or job["reason"] == "prerequisite-refunded" and predecessor != "refunded"):
+                raise LedgerError("milestone progress differs from its predecessor")
+            steps.append({key: identity if key == "job" else job[key] for key in COMMISSION})
+            previous = identity
+        if plan(sponsor, steps) != plan_id:
+            raise LedgerError("milestone plan does not match its certified commitment")

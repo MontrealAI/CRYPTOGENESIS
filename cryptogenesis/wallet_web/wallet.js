@@ -1,6 +1,10 @@
 "use strict";
 
 const fr = {
+  proposalInbox:"Propositions du compagnon",refreshHandoffs:"Vérifier les propositions",
+  reviewQueued:"Examiner",dismissQueued:"Retirer",milestoneCount:"Nombre de jalons",
+  noHandoffs:"Aucune proposition pour ce compte à la hauteur vérifiée.",
+
   assetTitle:"Actifs numériques",assetGuide:"Créez une collection, consultez un solde ou relisez une transaction d’une collection vérifiée.",
   asset_inspect:"Consulter le solde",asset_deploy:"Déployer une collection",asset_define:"Définir un actif",
   asset_mint:"Émettre des unités",asset_transfer:"Transférer des unités",asset_revoke:"Révoquer un justificatif",
@@ -56,6 +60,11 @@ const fr = {
 };
 const en = Object.fromEntries([...document.querySelectorAll("[data-t]")].map(el => [el.dataset.t, el.textContent]));
 en.computeDetails = "Simulated transaction parameters";
+en.reviewQueued = "Review";
+en.dismissQueued = "Dismiss";
+en.milestoneCount = "Milestones";
+en.noHandoffs = "No proposals for this account at the verified height.";
+
 en.assetCap = "Issuance cap";
 en.assetLive = "Units in circulation";
 en.assetIssued = "Units issued";
@@ -220,6 +229,8 @@ function updateOverview() {
   get("sync-network").hidden = !(network?.configured && latest?.managed);
   get("new-account-form").hidden = !latest?.verified;
   get("compute-actions").hidden = !latest?.compute_enabled;
+  get("proposal-inbox").hidden = !latest?.proposal_inbox;
+  get("handoff-list").replaceChildren();
   set("status-scope", scope ? translate(scope) : "—");
   set("status-origin", network?.origin || "—");
   set("status-height", number(latest?.height));
@@ -310,7 +321,7 @@ function reviewFields() {
     ["assetQuantity",r.asset_quantity],["assetKind",r.asset_kind ? translate("asset_" + r.asset_kind) : null],
     ["amount",r.amount === null ? null : units(r.amount)],["fee",units(r.fee)],
     ["total",r.total === null ? null : units(r.total)],
-    ["expiry",number(r.expires)],["computeDetails",r.compute],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
+    ["expiry",number(r.expires)],["milestoneCount",r.milestones],["computeDetails",r.compute],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
     ["anchor",r.tip],["approval",r.approval]];
   const facts = get("review-facts");
   facts.replaceChildren();
@@ -525,6 +536,45 @@ register("asset-form", async input => {
     panel.append(row);
   }
   panel.hidden = false;
+});
+action("refresh-handoffs", async () => {
+  const account = needAccount();
+  const response = await rpc("proposal-inbox", {account});
+  if (account !== needAccount()) return;
+  const list = get("handoff-list");
+  list.replaceChildren();
+  if (!response.proposals.length) {
+    const empty = document.createElement("li");
+    empty.textContent = translate("noHandoffs");
+    list.append(empty);
+  }
+  for (const entry of response.proposals) {
+    const row = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = entry.action;
+    row.append(label);
+    for (const [name,route] of [["reviewQueued","review-inbox"],["dismissQueued","dismiss-inbox"]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "quiet";
+      button.textContent = translate(name);
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          if (needAccount() !== account) return;
+          const result = await rpc(route, {account,id:entry.id});
+          if (route === "review-inbox") openReview(result.request,result.review);
+          else row.remove();
+        } catch (error) {
+          notice(error.message || translate("failure"), true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+      row.append(button);
+    }
+    list.append(row);
+  }
 });
 action("review-compute", async () => {
   const input = get("compute-handoff");

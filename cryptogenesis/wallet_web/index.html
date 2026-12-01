@@ -131,6 +131,11 @@
             <button type="submit" class="quiet" data-t="assetSubmit">Continue</button>
             <dl id="asset-result" class="facts" aria-live="polite" hidden></dl>
           </form>
+          <section id="proposal-inbox" hidden>
+            <h3 data-t="proposalInbox">Companion proposals</h3>
+            <button type="button" id="refresh-handoffs" class="quiet" data-t="refreshHandoffs">Check for proposals</button>
+            <ul id="handoff-list" class="activity-list" aria-live="polite"></ul>
+          </section>
           <h3 data-t="computeProposal">Review a Compute proposal</h3>
           <p data-t="computeGuide">The wallet checks the selected research network and simulates the proposal. Review the procedure, fees and recipients before authorizing.</p>
           <label for="compute-handoff" data-t="computeFile">Compute proposal (.json)</label>

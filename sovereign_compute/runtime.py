@@ -34,8 +34,8 @@ def _number(value):
     return value
 
 
-@lru_cache(maxsize=2)
-def _engine(native=False):
+@lru_cache(maxsize=3)
+def _engine(native=False, isolated=False):
     if version('wasmtime') != ENGINE_VERSION:
         raise ValueError('the execution profile requires its pinned Wasmtime version')
     config = wasmtime.Config()
@@ -51,6 +51,11 @@ def _engine(native=False):
         config.wasm_tail_call = False
         config.wasm_exceptions = False
         config.wasm_extended_const = False
+    if isolated:
+        config.parallel_compilation = False
+        config.memory_reservation = 4 * 65536
+        config.memory_reservation_for_growth = 0
+        config.memory_guard_size = 65536
     return wasmtime.Engine(config)
 
 
@@ -59,9 +64,10 @@ class ExecutionFailure(Exception):
 
 
 class Executor:
-    def __init__(self, *, native=False):
+    def __init__(self, *, native=False, isolated=False):
         self.native = native
-        self.engine = _engine(native)
+        self.isolated = isolated
+        self.engine = _engine(native, isolated)
         self._lock = _ENGINE_LOCK
 
     @lru_cache(maxsize=12)
@@ -94,7 +100,7 @@ class Executor:
                 or [str(v) for v in kind.results] != ['i64'] * results):
             raise ValueError('contract interface must use the exact i64 signature')
 
-    def _install(self, state, caller, identity, operation, payload):
+    def _install(self, state, caller, identity, operation, payload, *, validate=None):
         _object(payload, {'module', 'previous_code'}, 'contract deployment')
         key = str(identity)
         old = state['contracts'].get(key)
@@ -104,7 +110,7 @@ class Executor:
         elif old is None or old['owner'] != caller or old['code'] != payload['previous_code']:
             raise ValueError('contract upgrade requires the owner and exact predecessor')
         try:
-            self._code(payload['module'])
+            (validate or self._code)(payload['module'])
         except wasmtime.WasmtimeError as error:
             raise ValueError('module rejected by the pinned execution profile') from error
         state['contracts'][key] = {'owner': caller, 'code': digest('sovereign-compute-module-v1', payload['module']),
@@ -176,7 +182,8 @@ class Executor:
 
         def account(identity):
             charge()
-            return int(1 <= identity <= len(state['account_ids']))
+            count = state['account_count'] if 'account_count' in state else len(state['account_ids'])
+            return int(1 <= identity <= count)
 
         def transfer(recipient, amount):
             charge()
@@ -196,7 +203,11 @@ class Executor:
             entry = instance.exports(store)['query' if readonly else 'execute']
             result = _number(entry(store, caller, operation, *args))
             return result, budget - store.get_fuel()
-        except (wasmtime.Trap, wasmtime.WasmtimeError, ValueError) as error:
+        except (wasmtime.Trap, ValueError) as error:
+            raise ExecutionFailure('bounded application execution reverted') from error
+        except wasmtime.WasmtimeError as error:
+            if self.isolated:
+                raise RuntimeError("worker engine could not complete execution") from error
             raise ExecutionFailure('bounded application execution reverted') from error
 
 

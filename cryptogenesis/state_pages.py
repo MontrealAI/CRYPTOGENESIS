@@ -7,7 +7,8 @@ SCHEMA = "cryptogenesis.paged-state.v1"
 COMPUTE_SCHEMA = "cryptogenesis.paged-state.v2"
 POOLED_COMPUTE_SCHEMA = "cryptogenesis.paged-state.v3"
 # Contract words can use a full page. The smaller records are packed by section.
-COMPUTE_SECTIONS = (("contracts", 1, 48), ("jobs", 16, 256), ("grants", 16, 256),
+JOB_PAGE_SIZE = 16
+COMPUTE_SECTIONS = (("contracts", 1, 48), ("jobs", JOB_PAGE_SIZE, 256), ("grants", 16, 256),
                     ("receipts", 4, 32))
 PAGE_SIZE = 16
 MAX_ACCOUNTS = 32_768

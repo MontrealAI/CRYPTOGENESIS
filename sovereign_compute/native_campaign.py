@@ -95,7 +95,7 @@ def _verify_defensive(output, artifact):
     return report
 
 
-def run(output):
+def run(output, *, isolated=False):
     output.mkdir(mode=0o700)
     seals_dir = output / "seals"
     seals_dir.mkdir()
@@ -109,6 +109,13 @@ def run(output):
     def policy(name):
         return ledger.make_policy(keys[name].values())
 
+    compute = {"profile": native.PROFILE, "base_fee": 3, "fuel_price": 1}
+    if isolated:
+        from cryptogenesis import state_pages
+
+        compute.update(profile=native.ECONOMY_PROFILE,
+            batch={"actions": 4, "bytes": ledger.MAX_NATIVE_BATCH_BYTES, "fuel": native.MAX_FUEL, "collect_ms": 0},
+            storage={"pages": state_pages.APP_PAGE_ENVELOPE, "reserved_bytes": state_pages.APP_BYTE_ENVELOPE})
     genesis = ledger.make_genesis(
         {name: {"balance": 2_000_000 if name != "collector" else 0, "policy": policy(name)} for name in actors},
         {name: policy(name) for name in validators}, "SOVEREIGN valueless Compute qualification",
@@ -116,7 +123,7 @@ def run(output):
         governors={name: policy(name) for name in governors},
         native_fees={"collector": "collector", "registration": 5, "transfer": 2},
         native_batch={"max_transfers": 8, "collect_ms": 0},
-        native_compute={"profile": native.PROFILE, "base_fee": 3, "fuel_price": 1},
+        native_compute=compute,
     )
     initial = StandardNativeLedger(genesis, backend)
     wallet.write_json(output / "genesis.json", genesis)
@@ -309,9 +316,10 @@ def main():
     parser.add_argument("action", choices=("run", "replay"))
     parser.add_argument("directory", type=Path)
     parser.add_argument("--pins", type=Path, help="separately retained report with exact chain, tip, root and witness pin")
+    parser.add_argument("--isolated", action="store_true", help="exercise the Linux v3 profile")
     args = parser.parse_args()
     if args.action == "run":
-        result = run(args.directory)
+        result = run(args.directory, isolated=args.isolated)
     else:
         result = replay(args.directory, wallet.read_json(args.pins or args.directory / "report.json"))
     print(canonical(result).decode("ascii"))
