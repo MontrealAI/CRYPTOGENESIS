@@ -2,6 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from cryptogenesis.ledger import LedgerError
 from cryptogenesis.wallet import read_json, write_json
@@ -90,3 +91,21 @@ class TransferAdmissionTests(unittest.TestCase):
         self.assertEqual(read_json(self.node / SUBMISSION_RECEIPT), receipt)
         self.assertEqual(self.ledger.checked, [item])
         self.assertFalse((self.node / SUBMISSION_REQUEST).exists())
+
+    def test_live_initialization_retains_the_injected_peer_transport(self):
+        (self.node / "v1").mkdir(mode=0o700)
+        ledger = SimpleNamespace(chain_id="fixture", height=0, tip="fixture",
+                                 state={"validators": {}, "retired_validators": [], "accounts": {},
+                                        "retired_families": [], "epoch": 0})
+        store = SimpleNamespace(ledger=ledger, close=lambda: None)
+        server = SimpleNamespace(sealed={}, wire=b"[]")
+        with (patch("qualification.unified_network.UnifiedLedger", return_value=ledger),
+              patch("qualification.unified_network.UnifiedStore", return_value=store),
+              patch("qualification.unified_network.get_peer_value", side_effect=AssertionError("unexpected cleartext"))):
+            peer = LiveNode("v1", self.node, {"validators": {}}, None, server, {"v2": 10000},
+                            fetch=lambda name, path: {"peer": name, "path": path})
+            try:
+                self.assertEqual(list(peer._fetch_peers(("v2",), "/messages")),
+                                 [{"peer": "v2", "path": "/messages"}])
+            finally:
+                peer.close()

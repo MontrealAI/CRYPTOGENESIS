@@ -281,8 +281,7 @@ class LiveNode(_Node):
 
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch):
         self.queue = self.requests = None
-        self.fetch = fetch
-        super().__init__(identity, root, genesis, crypto, server, endpoints)
+        super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch)
         try:
             self.requests = ThreadPoolExecutor(max_workers=7, thread_name_prefix="live-peer-read")
             with _private_directory(self.node):
