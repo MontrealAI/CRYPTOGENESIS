@@ -107,6 +107,8 @@ def experiment(frontier_source, out):
         "verification": {"checks": [{"passed": item["accepted"]} for item in new_results]},
         "spec": {"inherited_capability": first},
     }, {"status": "admitted"}, [])
+    for item in graph["nodes"]:
+        item["title"] = item["title"].replace(" · ", " | ")
     report = {
         "schema": "cryptogenesis.assurance-dispatch-transfer.v1", "approval_authority": False,
         "scope": "Retrospective routing on real releases. Cryptographic candidate binaries are outside this comparison.",
@@ -128,7 +130,7 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     report = experiment(args.frontier_source, args.output)
-    print(json.dumps({"verdict": report["verdict"], "path": str(args.output / "qualification.json")}))
+    print(json.dumps({key: report[key] for key in ("verdict", "measurements", "conventional", "retained_record")}, sort_keys=True))
 
 
 if __name__ == "__main__":
