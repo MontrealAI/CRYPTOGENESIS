@@ -1,0 +1,67 @@
+name: SOVEREIGN Ω Explorer
+on:
+  pull_request:
+    paths:
+      - 'explorer/**'
+      - 'scripts/verify_explorer_snapshot.py'
+      - '.github/workflows/sovereign-explorer.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'explorer/**'
+      - 'scripts/verify_explorer_snapshot.py'
+      - '.github/workflows/sovereign-explorer.yml'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: python3 scripts/verify_explorer_snapshot.py explorer
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: explorer
+  publishing-source:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      workflow: ${{ steps.mode.outputs.workflow }}
+    steps:
+      - id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mode="$(gh api "repos/$REPO/pages" --jq .build_type)"
+          case "$mode" in
+            workflow) echo 'workflow=true' >> "$GITHUB_OUTPUT" ;;
+            legacy) echo 'workflow=false' >> "$GITHUB_OUTPUT"; echo 'Keeping existing branch deployment.' ;;
+            *) echo 'Unexpected Pages publishing mode' >&2; exit 1 ;;
+          esac
+  deploy:
+    if: github.ref == 'refs/heads/main' && needs.publishing-source.outputs.workflow == 'true'
+    needs: [validate, publishing-source]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: sovereign-explorer-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
