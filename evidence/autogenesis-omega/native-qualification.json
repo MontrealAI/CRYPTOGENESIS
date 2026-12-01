@@ -1,0 +1,273 @@
+{
+  "cmake_runtime_sha256": {
+    "bin/cmake": "9a2692f4d712265eb29c90c3366bfc40df400ea586b0477edabbcf3bae745dc1",
+    "lib/librhash.so.1": "2030a286a6e0647cdb76485617d096370e77b2e3b92f7885a2b613e24d105995",
+    "lib/libuv.so.1": "45ab1c65e26ca96c0b44b752fd7ce8eadb35df2c6e05c641fc285c1ebec0878c"
+  },
+  "cmake_wrapper_sha256": "9a80b2d5c267d69a9102225ab5b327f5685864c974f895f876e8fc5c8181c9f9",
+  "cohorts": [
+    {
+      "balances": {
+        "alice": 963,
+        "bob": 37
+      },
+      "chain_id": "ea500e846ad6625bf8b1511b28af3de3f9c4fceddf949e9a0b00cfb418709c3a88ec59141e1856f5f4de603a023fb9b4:44a5ba0dac354c37aea7b288713ef80e1ed60efd4283b9eead008c5bf550a815beee62665500ef181683ca67887794ed",
+      "cost": {
+        "children_cpu_seconds": 127.281744,
+        "children_largest_rss_kib": 54408,
+        "own_cpu_seconds": 7.449056,
+        "own_peak_rss_kib": 52320,
+        "wall_ns": 370259194257
+      },
+      "directory": "four",
+      "height": 19,
+      "ledger_sha256": "68a0b26e30ef10ace6fd3536bb074d0246a7491f388265616213a7a287977014",
+      "passed_checks": 29,
+      "public_manifest_sha256": "66501505ed4f98d99511e908c994756f1cfaf4f02d0bb5df13f882b88f5b21fa",
+      "retirement_order": [
+        "lattice",
+        "hash-based"
+      ],
+      "signers": [
+        {
+          "binary_sha256": "eaf9f04e3c35cf00904d84077e102b2e1b410cc574ff0655faee812900d6aa6a",
+          "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+          "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+          "distribution": "submitters' pinned nist-v3 Git archive",
+          "distribution_sha256": "95308dd39f618e19ff8c9334989426f958a56e3dd64b829906e35c089865d07f",
+          "harness_sha256": "42424f84edbbb094d32308ba4485c97a67ee9a3585976bc4ef65ba6c208decbf",
+          "production_qualification": false,
+          "profile": "SQIsign 3.0 NIST Level I p324_3 portable-64"
+        },
+        {
+          "binary_sha256": "f8cd6e4ca7e685dcb5fc01f00e40741f807ac2b6aa0ced80c4aba16f7579d7f7",
+          "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+          "distribution": "NIST Round 3 submission",
+          "distribution_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+          "distribution_url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip",
+          "harness_sha256": "51f454eef715f72d5a98f29f7dfa9e5c1c194591114b2e1b55ea878585ca8cc9",
+          "implementation": "reference",
+          "production_qualification": false,
+          "profile": "FAEST-128f v3.0 NIST Round 3",
+          "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+          "rng": "Linux getrandom with complete-read and fail-closed policy",
+          "source_directory": "nist_submission_round3/Reference_Implementation/faest_128f"
+        }
+      ],
+      "tip": "88435b2ba5030923f5713102af934a7b60c6fc8f8ee10f7dd85d567ac16c61044c961c95cb716fa93d4610be4b7331ea:13727affb2edf97f7c36058929d847b796bd4c2b4234e53e5d95a6ff295528d70b20d272d2d9a67a1dd30798b72cbdcb",
+      "validators": 4,
+      "verifiers": [
+        {
+          "architecture": "x86_64",
+          "archive_sha256": "95308dd39f618e19ff8c9334989426f958a56e3dd64b829906e35c089865d07f",
+          "binary_sha256": "8748c3df284103f0ad955a5522a0165bbdd1cee354a3a67c739c61b9c6bd31bb",
+          "build_inspection": {
+            "dynamic_libraries": [
+              "libc.so.6"
+            ],
+            "elf_machine": 62,
+            "inspected_symbols": 114,
+            "signing_and_entropy_symbol_matches": [],
+            "verification_entry": "sqisign_p324_3_ref_crypto_sign_verify"
+          },
+          "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+          "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+          "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+          "production_qualification": false,
+          "profile": "SQIsign 3.0 p324_3 portable-64",
+          "published_vector_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+          "runtime_checks": {
+            "keygen_rejected": true,
+            "read_only_request_directory": true,
+            "sign_rejected": true,
+            "socket_probe_passed": true
+          },
+          "signing_build_option": "ENABLE_SIGN=OFF",
+          "system": "Linux"
+        },
+        {
+          "architecture": "x86_64",
+          "archive_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+          "binary_sha256": "ff9dab103c08bcc903e65ac6d0b6f84ffb821cf0c80cdf584c664124d34462fc",
+          "build_inspection": {
+            "dynamic_libraries": [
+              "libc.so.6"
+            ],
+            "elf_machine": 62,
+            "inspected_symbols": 271,
+            "signing_and_entropy_symbol_matches": [],
+            "verification_entry": "faest_128f_verify"
+          },
+          "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+          "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+          "hash_implementation": "bundled Keccak",
+          "production_qualification": false,
+          "profile": "FAEST-128f v3.0",
+          "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+          "runtime_checks": {
+            "keygen_rejected": true,
+            "read_only_request_directory": true,
+            "sign_rejected": true,
+            "socket_probe_passed": true
+          },
+          "signing_build_option": "garbage-collect unused function and data sections",
+          "system": "Linux"
+        }
+      ]
+    },
+    {
+      "balances": {
+        "alice": 963,
+        "bob": 37
+      },
+      "chain_id": "99210da8a39b0ebb5d353c694d06e4542bd516b583e93ddc43ef13c5c352a424695932f0f3205e928371cb603adf8ad1:b15eab2366b11018bbe915ab741b5a14d970b74808593e7021f9e0101ac173136abe6d07c0e49aeeab5ced92f4f3f601",
+      "cost": {
+        "children_cpu_seconds": 408.658299,
+        "children_largest_rss_kib": 50024,
+        "own_cpu_seconds": 10.342046999999999,
+        "own_peak_rss_kib": 50636,
+        "wall_ns": 463391566265
+      },
+      "directory": "seven",
+      "height": 22,
+      "ledger_sha256": "1b5ca97dd6de75a13bce3f3fdc3819e7c235f6e22b909f319eed1a96a3e08497",
+      "passed_checks": 32,
+      "public_manifest_sha256": "1263141e4b9581477abe9272b394eae75e7ea57bf5ec71779c232400aa53b467",
+      "retirement_order": [
+        "hash-based",
+        "isogeny-research"
+      ],
+      "signers": [
+        {
+          "binary_sha256": "eaf9f04e3c35cf00904d84077e102b2e1b410cc574ff0655faee812900d6aa6a",
+          "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+          "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+          "distribution": "submitters' pinned nist-v3 Git archive",
+          "distribution_sha256": "95308dd39f618e19ff8c9334989426f958a56e3dd64b829906e35c089865d07f",
+          "harness_sha256": "42424f84edbbb094d32308ba4485c97a67ee9a3585976bc4ef65ba6c208decbf",
+          "production_qualification": false,
+          "profile": "SQIsign 3.0 NIST Level I p324_3 portable-64"
+        },
+        {
+          "binary_sha256": "f8cd6e4ca7e685dcb5fc01f00e40741f807ac2b6aa0ced80c4aba16f7579d7f7",
+          "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+          "distribution": "NIST Round 3 submission",
+          "distribution_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+          "distribution_url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip",
+          "harness_sha256": "51f454eef715f72d5a98f29f7dfa9e5c1c194591114b2e1b55ea878585ca8cc9",
+          "implementation": "reference",
+          "production_qualification": false,
+          "profile": "FAEST-128f v3.0 NIST Round 3",
+          "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+          "rng": "Linux getrandom with complete-read and fail-closed policy",
+          "source_directory": "nist_submission_round3/Reference_Implementation/faest_128f"
+        }
+      ],
+      "tip": "9423ad49b8b11376c20d088660df7b4992656113bc33425ce65551b6da1295deb11cab5522b4400505d60bd74d2b46a8:844345fcc432bf914cb2038358dc1af91712f9554ec0d8ad8f887eb26ac1438ef04b8f16b04794ca74f2394786ecd76c",
+      "validators": 7,
+      "verifiers": [
+        {
+          "architecture": "x86_64",
+          "archive_sha256": "95308dd39f618e19ff8c9334989426f958a56e3dd64b829906e35c089865d07f",
+          "binary_sha256": "8748c3df284103f0ad955a5522a0165bbdd1cee354a3a67c739c61b9c6bd31bb",
+          "build_inspection": {
+            "dynamic_libraries": [
+              "libc.so.6"
+            ],
+            "elf_machine": 62,
+            "inspected_symbols": 114,
+            "signing_and_entropy_symbol_matches": [],
+            "verification_entry": "sqisign_p324_3_ref_crypto_sign_verify"
+          },
+          "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+          "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+          "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+          "production_qualification": false,
+          "profile": "SQIsign 3.0 p324_3 portable-64",
+          "published_vector_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+          "runtime_checks": {
+            "keygen_rejected": true,
+            "read_only_request_directory": true,
+            "sign_rejected": true,
+            "socket_probe_passed": true
+          },
+          "signing_build_option": "ENABLE_SIGN=OFF",
+          "system": "Linux"
+        },
+        {
+          "architecture": "x86_64",
+          "archive_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+          "binary_sha256": "ff9dab103c08bcc903e65ac6d0b6f84ffb821cf0c80cdf584c664124d34462fc",
+          "build_inspection": {
+            "dynamic_libraries": [
+              "libc.so.6"
+            ],
+            "elf_machine": 62,
+            "inspected_symbols": 271,
+            "signing_and_entropy_symbol_matches": [],
+            "verification_entry": "faest_128f_verify"
+          },
+          "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+          "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+          "hash_implementation": "bundled Keccak",
+          "production_qualification": false,
+          "profile": "FAEST-128f v3.0",
+          "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+          "runtime_checks": {
+            "keygen_rejected": true,
+            "read_only_request_directory": true,
+            "sign_rejected": true,
+            "socket_probe_passed": true
+          },
+          "signing_build_option": "garbage-collect unused function and data sections",
+          "system": "Linux"
+        }
+      ]
+    }
+  ],
+  "debian": {
+    "sha256": {
+      "InRelease": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+      "Packages.xz": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+      "cmake-data_3.31.6-2_all.deb": "d9060145be892f43cd1888024114ceab019c81479d4b0a3383fe14cebe2295cb",
+      "cmake_3.31.6-2_amd64.deb": "dee2fc94973325240604ffbca677a3f16b462fb6520946bd81be1ecbac770a02",
+      "librhash1_1.4.5-1_amd64.deb": "9bf56d7d8ce3e7680a0dd8e3cfe8acdf50e0aa3b98b0a907cf744a4d1711af72",
+      "libuv1t64_1.50.0-2_amd64.deb": "5fec8035002e0c745b64d1c5b3e1dc42790d1a77574315b976cf3e4aab9ddc0a"
+    },
+    "snapshot": "https://snapshot.debian.org/archive/debian/20261125T000000Z/",
+    "verified_fingerprints": [
+      "04B54C3CDCA79751B16BC6B5225629DF75B188BD",
+      "41587F7DB8C774BCCF131416762F67A0B2C39DE4",
+      "B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8"
+    ],
+    "verified_keyring": "Debian archive distribution keyring"
+  },
+  "detached_replay_sha256": "16682efaa90937c78088f41148258504ea08f9ccd94aa699efe65d2358311a3e",
+  "execution": {
+    "architecture": "x86_64",
+    "host": "managed research executor",
+    "production_authority": false
+  },
+  "initial_failed_attempts": {
+    "attempts": 2,
+    "cause": "The first measurement driver lacked the Python multiprocessing main guard. Spawned peers tried to recreate the output directory. The original qualification source and acceptance criteria were preserved.",
+    "complete_costs_available": false,
+    "logs": {
+      "four.log": "c0cb8ba4c441bb9f2431f735affbe7f40c0644c8d4575d4a8d92f4d13fab2551",
+      "seven.log": "4656a8882d3e0e20c467735365fb642d548984e30d6f270faf13072d7e14469c"
+    },
+    "stage": "peer startup after provider compilation"
+  },
+  "inputs": {
+    "faest.zip": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+    "sqisign-nist-v3.github.zip": "95308dd39f618e19ff8c9334989426f958a56e3dd64b829906e35c089865d07f"
+  },
+  "metering_driver_sha256": "a84405c6e937437c33a1d3494450962cadf0060b67c8c223949bbf0060aa6669",
+  "qualification_source": "5cddafe463a7094c4269144d7cd82db2e951b8df",
+  "source_tree": "4f190d14293b4ba282bcb6d2aaab11be44d7be01",
+  "standard_tools_sha256": {
+    "bwrap": "573236e5328ac2ebb08f59ae3a9805b4f8d12bdef14be8af4450d5463294985f",
+    "gcc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "openssl": "238d03b1d3a7f5aa3c9cf8171d483a32c227df0f5a606a55ab31f154c8aa60be"
+  }
+}

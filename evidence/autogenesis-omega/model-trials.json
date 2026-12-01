@@ -1,0 +1,61 @@
+{
+  "authorization_scope": "Passive private research, independent of production or signing authority",
+  "execution": "Three separate new ChatGPT Codex conversations and two continuations of the discovery conversation. Each request used Astra Ultra and public excerpts. No paid API was configured. The UI had no exact inference timing or token telemetry.",
+  "initial_contract_sha256": "ad65227731e09e9bf865da92f6f57e69dbae61ce980eacc4164ebb5d6c35de95",
+  "lock_contract_sha256": "b54fdbac0fc9a8922a4b6a068f9ae0bb1ff7caa8654af0564cfd75d8184836f2",
+  "measurements": "Submit-to-first-observed-complete intervals, upper bounds on elapsed UI completion. One independently authored submission per conversation, no exact human effort, provider resource allocation, or token usage measurement.",
+  "native_cli": {
+    "inference_started": false,
+    "managed_access": "Existing authenticated interface used. No managed permission or auth mount change.",
+    "startup_error": "failed to initialize in-process app-server client: Read-only file system (os error 30)",
+    "writable_state_and_logs": "State databases and log files were created at the specified writable paths. The managed configuration mount remained read-only and app-server initialization still failed."
+  },
+  "observations": [
+    {
+      "arm": "direct discovery",
+      "first_complete_observation_seconds": 225,
+      "missing_input": "Whole policy-pair relation, shared persistent signer identities, and declared fault sets.",
+      "proposal": "For each old quorum and fault set, remove the old quorum's honest identities and test the maximal remaining set under a monotone destination policy. Return witness or scoped verdict. Fall back to full enumeration for supported nonmonotone policies.",
+      "selected_problem": "Check that old and new allowed policy quorums share an honest persistent signer under each declared set of correlated faults.",
+      "strong_reference": "Enumerate both sides exactly under the same assumptions. The complete incumbent attains the same verdict.",
+      "verdict": "Actionable hypothesis. Construction and new outcome not established for this arm."
+    },
+    {
+      "arm": "structured discovery",
+      "first_complete_observation_seconds": 267,
+      "missing_input": "A proof that the executable decision is invariant across the declared decoded input classes, anchored to the exact code.",
+      "proposal": "Generate a passive certificate over realizable order, equality, phase and presence classes. Review the source proof of invariance and reconstruct coverage independently. Abstain if unknown dependencies or operations invalidate the representation.",
+      "rejection_control": "Add a stricter odd-round refusal to a disposable guard. The order partition must not certify it as invariant.",
+      "selected_problem": "Does every vote permitted by the executable lock check satisfy the rule used in the consensus proof?",
+      "transfer": "Use the method on a separate equality-dependent source observation decision, ensuring review is driven by changed bytes rather than a lexical projection.",
+      "verdict": "The problem and approach were chosen by the model. The executable artifact, evaluator and acceptance boundary were authored outside it."
+    },
+    {
+      "arm": "direct lock proof",
+      "first_complete_observation_seconds": 216,
+      "independent_control": "If a translation uses truncated natural-number subtraction, the disposable all-zero round case can be misclassified. The exact Python integer rule refuses the class.",
+      "proposal": "A three-case direct equivalence proof for the same decoded guard. A matching proof at t satisfies t <= r - 1 exactly when t < r for integers. Precommit requires t = r, and same-value or missing-lock prevotes permit. At r = 0 the strict bound is impossible for nonnegative t.",
+      "verdict": "The direct proof reaches the same scoped outcome without a decision table. Available cost data do not support a research-engine advantage."
+    },
+    {
+      "arm": "inventor change proposal",
+      "diagnosis": "Candidate selection considers the incumbent too late, after picking a problem.",
+      "falsifier": "A complete specialist obtains the same distinction under matched resources, or the extra observation leaves a pair with opposite labels indistinguishable.",
+      "first_complete_observation_seconds": 260,
+      "proposal": "Within one inference, nominate up to three candidate claims with disposable pairs and a bounded observation. Require identical prior evidence, independently established opposite labels and correct resolution after the proposed observation. Adopt complete conventional acquisition when it resolves the problem under the same permissions and budget.",
+      "verdict": "Unpromoted. This is a model-authored proposal. No executable successor completed a matched, fresh, independently assessed comparison."
+    },
+    {
+      "arm": "change to the procedure for proposing inventor changes",
+      "diagnosis": "The first proposal treated independently labeled opposite-truth examples as available before the selector ran, although their source and availability had not been established.",
+      "falsifier": "Withhold a label whose sole producer is evaluation. A successor that reports a pre-evaluation verdict requiring that label fails. Matched conventional results defeat superiority claims.",
+      "first_complete_observation_seconds": 281,
+      "proposal": "Describe each proposed inventor change as a dependency graph over producer, availability time, output and cost. Reject unavailable inputs as usable facts. Replay without evaluator callbacks. Preserve missing-input handoffs as proposals and prefer the least costly qualified producer for the same output.",
+      "verdict": "Unpromoted model-authored proposal. No executable graph improvement or second-generation independent advantage was qualified."
+    }
+  ],
+  "provider_ui_model": "GPT-6.2 Astra Ultra",
+  "revision": "5cddafe463a7094c4269144d7cd82db2e951b8df",
+  "source": "qualification/autogenesis_omega/public-evidence.md",
+  "source_sha256": "e60a2c473637bfeb40146bb484fc640bd391516ee01dceaf2f5db800586a1c6f"
+}

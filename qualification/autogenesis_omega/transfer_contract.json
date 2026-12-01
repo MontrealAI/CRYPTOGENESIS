@@ -1,0 +1,20 @@
+{
+  "schema": "cryptogenesis.autogenesis-omega.transfer-contract.v1",
+  "frozen_rule": "Classify a decoded, bounded public-source observation using availability, existence of a last successful digest, and equality to that digest. Retain this scoped verification method only after all exact checks pass.",
+  "source_sha256": {
+    "cryptogenesis/public_observations.py": "996a22aacf19fdb7f999e42243644da760200ddbe2d014d7f1bc65a73d0e0236",
+    "cryptogenesis/source_monitor.py": "9e35047c866fa72d585396eb36ce51b2ca77bba520bbb7a6a455957059560306"
+  },
+  "source": "Public libsodium compatibility receipt. Publisher record bodies are deterministic disposable projections of the measured version fields.",
+  "scenarios": [
+    ["incumbent", "first_observation"],
+    ["incumbent", "same_bytes"],
+    ["unavailable", "unavailable"],
+    ["incumbent", "same_bytes"],
+    ["unavailable", "unavailable"],
+    ["candidate", "review_source_change"],
+    ["candidate", "same_bytes"]
+  ],
+  "advisory": "Require exactly one fresh advisory for libsodium, bind both original disposable bodies and both digests, preserve the previous advisories for unaffected observations, and leave approval authority false.",
+  "comparison": "Exact source inspection plus direct polling with identical inputs and no retained method gives the reference verdict."
+}

@@ -1,6 +1,6 @@
 # 🌌♾️ CRYPTOGENESIS Ω
 
-**Research edition.** Open `START-AUTOGENESIS.html` to review the original proof receipts offline or replay five signed public histories. The bilingual entry point also links to the recorded native explorer and the local valueless wallet. [Offline guide](docs/AUTOGENESIS.md) · [EVOLUTION qualification](docs/EVOLUTION.md)
+**Research edition.** Open `START-AUTOGENESIS.html` to review the original proof receipts offline or replay five signed public histories. The bilingual entry point also links to the recorded native explorer and the local valueless wallet. [Offline guide](docs/AUTOGENESIS.md) · [EVOLUTION qualification](docs/EVOLUTION.md) · [AUTOGENESIS Ω experiments](docs/AUTOGENESIS-OMEGA.md)
 
 **Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.**
 
