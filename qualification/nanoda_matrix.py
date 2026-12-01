@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 import gzip
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -11,6 +12,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from time import perf_counter_ns
 
 from cryptogenesis.sovereign_pq import export_network_filter
+from qualification import cross_round_proof
 from qualification.cross_round_proof import AXIOMS, TARGETS
 from qualification.frontier_kernel_replay import _export_inventory, _sandbox, _wrong_proof_term
 from cryptogenesis.research_storage import sha256
@@ -95,7 +97,20 @@ def lattice_result(out, part, status):
     }
 
 
-def consensus_result(out, old, candidate):
+def hosted_sandbox(workspace, lean_root, nanoda, policy):
+    """Apply the same seccomp and mount restrictions on hosted Ubuntu runners."""
+    command = _sandbox(workspace, lean_root, nanoda, policy)
+    command[0] = "/usr/bin/bwrap"
+    command.insert(1, "--unshare-net")
+    command[command.index("--seccomp") + 1] = "3"
+    policy_path = f"/proc/{os.getpid()}/fd/{policy.fileno()}"
+    # The runner permits a privileged launcher but restricts unprivileged UID maps.
+    # No Python, Lean source or proof checker runs outside the restricted namespace as root.
+    return ["/usr/bin/sudo", "-n", "/bin/sh", "-c",
+            'exec 3< "$1"; shift; exec "$@"', "open-seccomp-policy", policy_path, *command]
+
+
+def consensus_result(out, old, candidate, *, sandbox=_sandbox):
     prior = json.loads((out / "consensus/receipt.json").read_text())
     with gzip.open(out / "consensus/export.ndjson.gz", "rb") as stream:
         export = stream.read(8 * 1024 * 1024 + 1)
@@ -132,7 +147,7 @@ def consensus_result(out, old, candidate):
                 policy.seek(0)
                 stem = out / f"{checker}-{name}"
                 command = ["/usr/bin/time", "-v", "-o", str(stem.with_suffix(".resources")),
-                           *_sandbox(room, lean_root, binary.resolve(strict=True), policy),
+                           *sandbox(room, lean_root, binary.resolve(strict=True), policy),
                            "/nanoda", "nanoda.json"]
                 start = perf_counter_ns()
                 with stem.with_suffix(".stdout").open("wb") as stdout, stem.with_suffix(".stderr").open("wb") as stderr:
@@ -174,14 +189,29 @@ def main():
     parser.add_argument("--comparator-status", type=int)
     parser.add_argument("--old", type=Path)
     parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--hosted-baseline-source", type=Path)
+    parser.add_argument("--exporter", type=Path)
     args = parser.parse_args()
     if args.instrument:
         instrument(args.instrument)
         return 0
     if not args.out or (args.part is None and not (args.old and args.candidate)):
         parser.error("supply the output directory and both consensus checkers or the lattice part")
+
+    sandbox = _sandbox
+    if args.hosted_baseline_source:
+        if args.part or not args.exporter:
+            parser.error("hosted consensus needs the pinned exporter and both checkers")
+        sandbox = hosted_sandbox
+        cross_round_proof._sandbox = sandbox
+        lean_root = Path(shutil.which("lean")).resolve().parent.parent
+        receipt = cross_round_proof.replay(
+            lean_root, args.exporter, args.hosted_baseline_source, args.old,
+            sha256(args.old.read_bytes()), args.out / "consensus",
+        )
+        (args.out / "baseline-export.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")
     report = (lattice_result(args.out, args.part, args.comparator_status) if args.part
-              else consensus_result(args.out, args.old, args.candidate))
+              else consensus_result(args.out, args.old, args.candidate, sandbox=sandbox))
     (args.out / "requalification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps({key: value for key, value in report.items() if key != "theorems"}, sort_keys=True))
     return 0 if report["verdict"] == "pass" else 1

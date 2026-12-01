@@ -2,7 +2,7 @@ name: Nanoda compatibility requalification
 on:
   workflow_dispatch:
   push:
-    branches: [codex/nanoda-requalification]
+    branches: [codex/nanoda-requalification, codex/nanoda-consensus]
 permissions:
   contents: read
 
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [consensus, build, paper1, papers2to4, machine]
+        part: ${{ fromJSON(github.ref_name == 'codex/nanoda-consensus' && '["consensus"]' || '["consensus","build","paper1","papers2to4","machine"]') }}
     env:
       PART: ${{ matrix.part }}
       SOURCE_PIN: 487d55985d80f85f6b749248c513ec43eae38336
@@ -70,19 +70,19 @@ jobs:
           limit=14000000000
           if [[ "$PART" == build ]]; then limit=12000000000; fi
           test "$(awk '/^(MemAvailable|SwapFree):/ {s += $2} END {printf "%.0f", s * 1024}' /proc/meminfo)" -ge "$limit"
-      - name: Install authenticated elan and the pinned Lean runtime
+      - name: Install the pinned Lean runtime
         run: |
-          cd "$RUNNER_TEMP"
-          curl --fail --location --retry 3 --proto '=https' --tlsv1.2 -o elan.tar.gz https://github.com/leanprover/elan/releases/download/v4.2.3/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo 'df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2  elan.tar.gz' | sha256sum -c
-          tar -xzf elan.tar.gz elan-init
-          ./elan-init -y --no-modify-path --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          cd "$GITHUB_WORKSPACE/upstream/lattices"
-          export PATH="$HOME/.elan/bin:$PATH"
-          lean --version | tee "$OUT/lean-version.txt"
-          prefix="$(lean --print-prefix)"
-          echo "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550  $prefix/bin/lean" | sha256sum -c
+          archive="$RUNNER_TEMP/lean-4.34.1-linux.tar.zst"
+          prefix="$RUNNER_TEMP/lean-4.34.1"
+          mkdir -p "$prefix"
+          curl --fail --location --retry 3 --proto '=https' --tlsv1.2 -o "$archive" \
+            "https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst?job=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PART"
+          printf '%s  %s\n' 47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4 "$archive" | sha256sum --check
+          tar --zstd -xf "$archive" -C "$prefix" --strip-components=1
+          rm "$archive"
+          "$prefix/bin/lean" --version | tee "$OUT/lean-version.txt"
+          printf '%s  %s\n' e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550 "$prefix/bin/lean" | sha256sum --check
+          printf '%s\n' "$prefix/bin" >> "$GITHUB_PATH"
       - name: Requalify public consensus exports and controls
         if: matrix.part == 'consensus'
         run: |

@@ -11,6 +11,7 @@ readonly rust=1.91.1
 
 : "${PART:?}" "${OUT:?}" "${TOOLS_DIR:?}" "${GITHUB_WORKSPACE:?}"
 export PATH="$(lean --print-prefix)/bin:$PATH"
+export PYTHONPATH="$GITHUB_WORKSPACE"
 rustup toolchain install "$rust" --profile minimal
 rustc "+$rust" -Vv > "$OUT/rustc.txt"
 {
@@ -43,11 +44,9 @@ done
 fetch_pin leanprover/lean4export "$exporter" "$TOOLS_DIR/lean4export"
 if [[ "$PART" = consensus ]]; then
     cd "$GITHUB_WORKSPACE"
-    /usr/bin/time -v -o "$OUT/consensus-export.resources" python3 -m qualification.cross_round_proof \
-        --lean-root "$(lean --print-prefix)" --exporter "$TOOLS_DIR/lean4export" \
-        --nanoda-source "$TOOLS_DIR/nanoda-$old" --nanoda-bin "${checkers[0]}" \
-        --nanoda-sha256 "$(sha256sum "${checkers[0]}" | cut -d ' ' -f1)" --output "$OUT/consensus"
-    python3 -m qualification.nanoda_matrix --out "$OUT" --old "${checkers[0]}" --candidate "${checkers[1]}"
+    /usr/bin/time -v -o "$OUT/consensus-export.resources" python3 -m qualification.nanoda_matrix \
+        --out "$OUT" --old "${checkers[0]}" --candidate "${checkers[1]}" \
+        --hosted-baseline-source "$TOOLS_DIR/nanoda-$old" --exporter "$TOOLS_DIR/lean4export"
     exit
 fi
 
