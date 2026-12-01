@@ -150,7 +150,8 @@ def main(argv=None):
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--expected-sha256", required=True)
     parser.add_argument("--frontier-source", type=Path, required=True)
-    parser.add_argument("--arm", choices=("constructed", "exact"), default="constructed")
+    parser.add_argument("--arm", choices=("constructed", "exact"), default="exact",
+                        help="use the exact specialist by default or select the retained experimental constructor")
     parser.add_argument("--metrics", type=Path)
     args = parser.parse_args(argv)
     wall, cpu = perf_counter_ns(), process_time_ns()

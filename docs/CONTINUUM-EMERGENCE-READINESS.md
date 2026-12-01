@@ -39,7 +39,7 @@ The outer wait inherited from the initial qualification runner omitted sandbox p
 
 ## Reproduce the pilot
 
-Stage the read-only pinned FRONTIER source separately. Pass an independently obtained input hash to both processes.
+Stage the read-only pinned FRONTIER source separately. Pass an independently obtained input hash to both processes. The command defaults to the exact specialist after the matched comparison. Select `--arm constructed` to run the retained experiment.
 
 ```sh
 python -m qualification.frontier_checkout /tmp/frontier-emergence

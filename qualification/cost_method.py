@@ -64,7 +64,8 @@ def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--expected-sha256", required=True)
-    parser.add_argument("--arm", choices=("compiled", "exact"), default="compiled")
+    parser.add_argument("--arm", choices=("compiled", "exact"), default="exact",
+                        help="use the exact specialist by default or select the retained compiled method")
     parser.add_argument("--metrics", type=Path)
     args = parser.parse_args(argv)
     wall, cpu = perf_counter_ns(), process_time_ns()

@@ -41,7 +41,7 @@ python -m cryptogenesis.cost_coverage \
   --proposed cost-audit.json
 ```
 
-To run the isolated experiment, supply the local source-pinned FRONTIER checkout to `qualification.cost_gate` as `--frontier-source`. Pass each independently pinned case as `--case PATH=SHA256`. The gate records detached review, prefix isolation and retention costs, cold process CPU, and peak RSS. [Withheld fixture hashes](../qualification/emergence_cost_holdout/freeze.json)
+To run the isolated experiment, supply the local source-pinned FRONTIER checkout to `qualification.cost_gate` as `--frontier-source`. Pass each independently pinned case as `--case PATH=SHA256`. The gate records detached review, prefix isolation and retention costs, cold process CPU, and peak RSS. The standalone cost method defaults to the conventional exact solver because its solver-only measurements were lower. Use `--arm compiled` to select the retained experiment. [Withheld fixture hashes](../qualification/emergence_cost_holdout/freeze.json)
 
 [Prior undercount and corrected resource evidence](../evidence/emergence-readiness.json) · [Frozen protocol](../qualification/emergence_cost_freeze.json)
 
