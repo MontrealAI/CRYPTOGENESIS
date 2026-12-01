@@ -13,13 +13,13 @@ import warnings
 from .archive import verify_archive
 from .codec import canonical, digest
 from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
-from .ledger import MAX_ACCOUNTS, Ledger, envelope, proof_message, tx_message
+from .ledger import MAX_ACCOUNTS, Ledger, LedgerError, envelope, proof_message, tx_message
 from .wallet import load_wallet, new_keys, read_json, save_wallet, write_json
 
 REQUEST_SCHEMA = "cryptogenesis.offline-transaction.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-fragment.v1"
 _BODY_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"}
-_PROOF_KINDS = ("rotate", "recover", "set_recovery")
+_PROOF_KINDS = ("rotate", "recover", "set_recovery", "sponsor_account")
 _ACCOUNT_KINDS = ("transfer", "register", "clear_recovery", *_PROOF_KINDS)
 _PURPOSES = ("authorize", "proof")
 _COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}\Z")
@@ -77,6 +77,8 @@ def _policies(ledger: Ledger, body: dict) -> tuple[dict, dict | None]:
     state = ledger.state
     retired = state["retired_families"]
     if kind == "register":
+        if "native_fees" in ledger.genesis:
+            raise CustodyError("this chain requires sponsored registration")
         if actor in state["accounts"] or len(state["accounts"]) >= MAX_ACCOUNTS:
             raise CustodyError("account already exists or capacity is reached at the approved head")
         policy = _object(payload, {"policy"}, "registration payload")["policy"]
@@ -85,13 +87,12 @@ def _policies(ledger: Ledger, body: dict) -> tuple[dict, dict | None]:
         return policy, None
     account = state["accounts"][actor]
     spending = account["policy"]
-    if kind == "transfer":
-        _object(payload, {"to", "amount"}, "transfer payload")
-        if type(payload["to"]) is not str or payload["to"] not in state["accounts"]:
-            raise CustodyError("recipient is absent at the approved head")
-        if type(payload["amount"]) is not int or not 1 <= payload["amount"] <= account["balance"]:
-            raise CustodyError("transfer amount is invalid at the approved head")
-        return spending, None
+    if kind in {"transfer", "sponsor_account"}:
+        try:
+            _, _, _, possession = ledger._payment(state, kind, actor, payload)
+        except LedgerError as error:
+            raise CustodyError(str(error)) from error
+        return spending, possession
     if kind == "clear_recovery":
         _object(payload, set(), "recovery revocation payload")
         return spending, None

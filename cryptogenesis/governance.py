@@ -15,7 +15,10 @@ from .wallet import load_wallet, read_json, write_json
 
 REQUEST_SCHEMA = "cryptogenesis.offline-governance.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-governance-fragment.v1"
-OPERATIONS = ("retire_family", "admit_reserve", "rotate_validator", "replace_validator")
+OPERATIONS = ("retire_family", "admit_reserve", "rotate_validator", "replace_validator",
+              "rotate_governor", "replace_governor")
+_POSSESSION = {"rotate_validator": "validator", "replace_validator": "incoming",
+               "rotate_governor": "governor", "replace_governor": "incoming"}
 PURPOSES = ("approve", "proof")
 FRAGMENT_FIELDS = {"schema", "request_id", "validator", "algorithm", "purpose", "signature", "receipt"}
 
@@ -51,8 +54,8 @@ def _eligible_key(ledger, body, requirements, validator, algorithm, purpose):
         if SUPPORTED_ALGORITHMS[algorithm].family in requirements["excluded_families"]:
             raise ValueError("governance approval requires a surviving family")
         policy = requirements["validators"][validator]
-    elif purpose == "proof" and body["kind"] in {"rotate_validator", "replace_validator"}:
-        target = "incoming" if body["kind"] == "replace_validator" else "validator"
+    elif purpose == "proof" and body["kind"] in _POSSESSION:
+        target = _POSSESSION[body["kind"]]
         if body["payload"][target] != validator:
             raise ValueError("the signing purpose does not match this validator operation")
         policy = requirements["possession_policy"]
@@ -90,7 +93,7 @@ def sign_request(ledger: Ledger, request: dict, approved_request: str, wallet: P
 def combine_fragments(ledger: Ledger, request: dict, approved_request: str, fragments: list[dict]) -> dict:
     _commitment(approved_request, "approved request")
     _, body, requirements = _resolve(ledger, request, approved_request)
-    maximum = (ledger.validator_count + 1) * len(ledger.active_algorithms)
+    maximum = (len(requirements["validators"]) + 1) * len(ledger.active_algorithms)
     if type(fragments) is not list or not 1 <= len(fragments) <= maximum:
         raise ValueError("invalid number of governance fragments")
     approvals, proof = {}, {}

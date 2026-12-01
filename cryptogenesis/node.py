@@ -57,6 +57,8 @@ class Store:
         # Validate the trust anchor before writing metadata or accepting paths
         # derived from its identity fields.
         self.ledger = self._ledger_type(genesis, crypto=self.crypto)
+        if self._ledger_type is Ledger and validator is not None and "round_protocol" in genesis:
+            raise NodeError("this genesis requires a native round peer for validator signing")
         self.membership = "validator_membership" in genesis
         self.validator, self.keys = validator, keys
         self.wallet_resolver = wallet_resolver

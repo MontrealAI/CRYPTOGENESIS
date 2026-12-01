@@ -18,7 +18,7 @@ import sys
 import time
 import warnings
 
-from . import crypto, custody, wallet
+from . import crypto, custody, governance, wallet
 
 ALGORITHM = "rsa-pss-3072-sha384"
 RSA_BYTES = 384
@@ -297,27 +297,46 @@ def sign_request(ledger, request, approved_request, module, uri, pin, *, purpose
     return fragment
 
 
+def sign_governance_request(ledger, request, approved_request, module, uri, pin, *, member, purpose):
+    """Create an approved governance fragment with a pinned token identity."""
+    governance._commitment(approved_request, "approved request")
+    _, body, requirements = governance._resolve(ledger, request, approved_request)
+    expected = governance._eligible_key(ledger, body, requirements, member, ALGORITHM, purpose)
+    with open_signer(module, uri, pin, ledger.crypto) as signer:
+        if not hmac.compare_digest(signer.public_key, expected):
+            raise TokenError("the token key differs from the independently pinned governance policy")
+        fragment = {"schema": governance.FRAGMENT_SCHEMA, "request_id": approved_request, "validator": member,
+                    "purpose": purpose, "algorithm": ALGORITHM,
+                    "signature": signer.sign(governance._message(body, purpose))}
+        fragment["receipt"] = signer.sign(governance._receipt_message(fragment))
+    return fragment
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("public-key", "sign"):
+    for name in ("public-key", "sign", "sign-governance"):
         command = commands.add_parser(name)
         command.add_argument("--module", type=Path, required=True)
         command.add_argument("--uri", required=True)
         command.add_argument("--pin-fd", type=int, help="read one line from an inherited private file or pipe descriptor")
         command.add_argument("--output", type=Path, required=True)
-        if name == "sign":
+        if name != "public-key":
             custody._pinned_arguments(command)
             command.add_argument("--request", type=Path, required=True)
             command.add_argument("--approved-request", required=True)
-            command.add_argument("--purpose", choices=("authorize", "proof"), default="authorize")
+            if name == "sign":
+                command.add_argument("--purpose", choices=("authorize", "proof"), default="authorize")
+            else:
+                command.add_argument("--member", required=True)
+                command.add_argument("--purpose", choices=governance.PURPOSES, default="approve")
     arguments = parser.parse_args(argv)
     pin = bytearray()
     try:
         parse_uri(arguments.uri)
         if arguments.output.exists() or arguments.output.is_symlink():
             raise TokenError("choose a new output file")
-        if arguments.command == "sign":
+        if arguments.command != "public-key":
             ledger = custody.load_pinned_history(arguments.archive, arguments.expected_chain_id, arguments.expected_tip)
             request = wallet.read_json(arguments.request)
         pin = _prompt_pin() if arguments.pin_fd is None else _pin_from_fd(arguments.pin_fd)
@@ -327,8 +346,13 @@ def main(argv=None):
             wallet.write_json(arguments.output, result)
             print(json.dumps({"algorithm": ALGORITHM, "public_key_exported": True}))
         else:
-            result = sign_request(ledger, request, arguments.approved_request,
-                                  arguments.module, arguments.uri, pin, purpose=arguments.purpose)
+            if arguments.command == "sign-governance":
+                result = sign_governance_request(ledger, request, arguments.approved_request,
+                                                 arguments.module, arguments.uri, pin,
+                                                 member=arguments.member, purpose=arguments.purpose)
+            else:
+                result = sign_request(ledger, request, arguments.approved_request,
+                                      arguments.module, arguments.uri, pin, purpose=arguments.purpose)
             wallet.write_json(arguments.output, result)
             print(json.dumps({"algorithm": ALGORITHM, "purpose": arguments.purpose,
                               "request_id": result["request_id"]}))

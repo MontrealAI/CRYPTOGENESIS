@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from cryptogenesis import archive, crypto, custody, ledger, pkcs11, wallet
+from cryptogenesis import archive, crypto, custody, governance, ledger, pkcs11, wallet
 
 U, P = pkcs11.U, pkcs11.P
 A = pkcs11.Attribute
@@ -289,6 +289,37 @@ class SoftHSMCustodyTest(unittest.TestCase):
         self.assertEqual(chain.height, 4)
         self.assertEqual(chain.state["accounts"]["alice"]["balance"], 16)
         self.assertEqual(chain.state["accounts"]["bob"]["balance"], 7)
+
+    def test_governance_command_proves_the_enrolled_token_key(self):
+        chain, keys, blocks, certify = self._research_chain()
+        with pkcs11.open_signer(self.module_path, self._uri(1), bytearray(self.pin), chain.crypto) as signer:
+            token_public = signer.public_key
+        replacement = ledger.make_policy({"ml-dsa-65": keys["v1"]["ml-dsa-65"].public_key,
+                                          pkcs11.ALGORITHM: token_public}, version=2)
+        action = governance.prepare_request(chain, "rotate_validator", {"validator": "v1", "policy": replacement})
+        approved = governance.inspect_request(chain, action)["request_id"]
+        archive_path = self.root / "governance-ledger.jsonl"
+        request_path = self.root / "governance-request.json"
+        fragment_path = self.root / "governance-fragment.json"
+        archive.write_archive(archive_path, chain.genesis, blocks)
+        wallet.write_json(request_path, action)
+        result = self._token_command("sign-governance", fragment_path, "--request", str(request_path),
+                                     "--approved-request", approved, "--archive", str(archive_path),
+                                     "--expected-chain-id", chain.chain_id, "--expected-tip", chain.tip,
+                                     "--member", "v1", "--purpose", "proof")
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertNotIn(self.pin, result.stdout + result.stderr)
+        fragments = [wallet.read_json(fragment_path)]
+        for member in ("v1", "v2", "v3"):
+            path = self.root / f"governance-{member}.wallet.json"
+            wallet.save_wallet(path, keys[member])
+            for algorithm in keys[member]:
+                fragments.append(governance.sign_request(chain, action, approved, path, member, algorithm))
+            if member == "v1":
+                fragments.append(governance.sign_request(chain, action, approved, path, member, "ml-dsa-65",
+                                                          purpose="proof"))
+        certify(governance.combine_fragments(chain, action, approved, fragments))
+        self.assertEqual(chain.state["validators"]["v1"], replacement)
 
 
 if __name__ == "__main__":

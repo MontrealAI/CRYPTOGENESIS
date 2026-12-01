@@ -14,6 +14,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 [Release decisions and remaining gates](docs/SOVEREIGN-GATES.md) · [Start with the SOVEREIGN release and launch commands](docs/SOVEREIGN.md) · [Independent review packet](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Classical regeneration results](docs/REGENESIS.md)
 
+[Mainnet engineering review and reproducible standard native qualification](docs/SOVEREIGN-MAINNET-REVIEW.md)
+
 **TRANSCENDENCE** adds an archive-backed Threat Graph, a Policy Foundry that compares signing policies under shared failures, and a bounded consensus handover qualification. The witnessed explorer presents ownership and signing bounds in English and French. [Results and reproduction](docs/TRANSCENDENCE.md)
 
 **CONTINUUM** rehearses an authenticated post-quantum family exit with a dormant reserve in an isolated valueless genesis. It adds distributed round tests, deployment preflight and a persistent defensive research worker. [Qualification and reproduction](docs/CONTINUUM.md)

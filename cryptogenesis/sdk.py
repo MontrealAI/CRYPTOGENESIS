@@ -38,6 +38,10 @@ class WitnessedClient:
         return custody.prepare_request(self._current(), "transfer", owner,
                                       {"to": recipient, "amount": amount}, valid_for=valid_for)
 
+    def sponsorship_request(self, sponsor, account, policy, amount, *, valid_for=20):
+        return custody.prepare_request(self._current(), "sponsor_account", sponsor,
+                                      {"account": account, "policy": policy, "amount": amount}, valid_for=valid_for)
+
     def review(self, request):
         return custody.inspect_request(self._current(), request)
 

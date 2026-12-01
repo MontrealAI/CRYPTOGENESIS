@@ -3,7 +3,7 @@
 from types import MappingProxyType
 
 from cryptogenesis.codec import canonical, digest
-from cryptogenesis.ledger import LedgerError, _object, block_message
+from cryptogenesis.ledger import Ledger, LedgerError, NATIVE_ROUND_PROFILE, PQ_ONLY_ALGORITHMS, _object, block_message
 from cryptogenesis.node import NodeError, Store
 
 from .prepared_pq import SUITES
@@ -16,6 +16,9 @@ LIVE_MIGRATION_KINDS = frozenset({
     "transfer", "set_recovery", "clear_recovery", "rotate", "recover",
     "rotate_validator", "replace_validator", "admit_reserve", "retire_family",
 })
+STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
+    "sponsor_account", "rotate_governor", "replace_governor",
+}
 
 
 class UnifiedLedger(RestoredLedger):
@@ -38,18 +41,32 @@ class UnifiedLedger(RestoredLedger):
         return super().commit(block)
 
 
+class StandardNativeLedger(Ledger):
+    """The native peer's standard-only profile uses the ordinary ledger rules and certificates."""
+
+    def __init__(self, genesis, crypto=None):
+        if type(genesis) is not dict or genesis.get("round_protocol") != NATIVE_ROUND_PROFILE:
+            raise LedgerError("standard native peer requires its explicit genesis round profile")
+        super().__init__(genesis, crypto)
+
+    def authorization_suites(self, retired):
+        return tuple(suite for suite in PQ_ONLY_ALGORITHMS if self._family(suite) not in retired)
+
+
 class Routes(_Rules):
     """Keep one round journal per parent while deriving each exact pair from its candidate."""
 
     profile = PROFILE
 
     def __init__(self, ledger, proposals, *, outages=(), prepared_timeouts=False):
-        if not isinstance(ledger, UnifiedLedger):
-            raise LedgerError("unified rules require the isolated valueless ledger")
+        if isinstance(ledger, StandardNativeLedger):
+            self.profile = ledger.genesis["launch_profile"]
+        elif not isinstance(ledger, UnifiedLedger):
+            raise LedgerError("unified rules require a native round ledger")
         self._configure(ledger, proposals, ledger.validator_count, (1, 2))
         self.anchor["roster"] = digest("unified-round-roster-v1", {
             "validators": self.state["validators"], "retired_families": self.state["retired_families"],
-            "admitted_reserves": self.state["admitted_reserves"],
+            "admitted_reserves": self.state.get("admitted_reserves", []),
         })
         self.routes = {commitment: self.route(ledger.finality_retired_families(proposal))
                        for commitment, proposal in zip(self.proposals, proposals, strict=True)}
@@ -137,3 +154,7 @@ class UnifiedStore(Store):
             raise NodeError("unified native finality route is unavailable")
         message = block_message(body)
         return {suite: self.crypto.sign(self.keys[suite], message) for suite in pair}
+
+
+class StandardNativeStore(UnifiedStore):
+    _ledger_type = StandardNativeLedger

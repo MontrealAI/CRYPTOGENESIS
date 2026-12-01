@@ -11,7 +11,7 @@ import stat
 from time import monotonic, sleep
 
 from cryptogenesis.codec import canonical, digest, loads
-from cryptogenesis.ledger import LedgerError, _integer, _object, block_id
+from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILE, _integer, _object, block_id
 from cryptogenesis.wallet import _read_regular, read_json, write_json
 
 from .chained_peer import SEAL_FORMAT
@@ -19,7 +19,7 @@ from .distributed_peer import FIELDS, ROUND_LIMIT, Peer, check_packet, leader, s
 from .prepared_pq import SUITES
 from .restored_pq import REPLACEMENT
 from .unified_network import GOVERNED_SEAL_FORMAT, ROUND_WAIT, _Node, verify_certified
-from .unified_rules import LIVE_MIGRATION_KINDS, Routes
+from .unified_rules import LIVE_MIGRATION_KINDS, STANDARD_LIVE_KINDS, Routes, StandardNativeLedger
 
 
 MAX_TRANSFER_BYTES = 64 * 1024
@@ -31,12 +31,15 @@ SUBMISSION_RECEIPT = "intake-receipt.json"
 SUBMISSION_WAIT = 12
 
 
-def _wire_intent(item, *, governed):
+def _wire_intent(item, *, governed, standard=False):
     _object(item, {"body", "signatures", "proof", "approvals"}, "live intent envelope")
     kind = _object(item["body"], label="live intent body").get("kind")
     if kind == "transfer":
         if item["proof"] != {} or item["approvals"] != {}:
             raise LedgerError("live transfers cannot include possession or governance approvals")
+    elif standard:
+        if type(kind) is not str or kind not in STANDARD_LIVE_KINDS:
+            raise LedgerError("intent is outside standard live admission")
     elif not governed:
         raise LedgerError("ordinary intake accepts owner-signed transfers only")
     elif type(kind) is not str or kind not in LIVE_MIGRATION_KINDS:
@@ -54,6 +57,7 @@ class TransferQueue:
         self.path = Path(path)
         self.chain_id = ledger.chain_id
         self.governed = governed
+        self.standard = isinstance(ledger, StandardNativeLedger)
         if self.path.is_symlink():
             raise LedgerError("transfer journal cannot be a symbolic link")
         self.db = sqlite3.connect(self.path)
@@ -79,7 +83,7 @@ class TransferQueue:
     def admit(self, ledger, item):
         if ledger.chain_id != self.chain_id:
             raise LedgerError("transfer journal belongs to another chain")
-        raw = _wire_intent(item, governed=self.governed)
+        raw = _wire_intent(item, governed=self.governed, standard=self.standard)
         identity = digest("unified-live-transfer-v1", item)
         if self.db.execute("SELECT 1 FROM pending WHERE id=?", (identity,)).fetchone():
             return {"accepted": True, "duplicate": True, "id": identity}
@@ -116,7 +120,7 @@ class TransferQueue:
             for identity, actor, nonce, raw in rows:
                 try:
                     item = loads(raw)
-                    _wire_intent(item, governed=self.governed)
+                    _wire_intent(item, governed=self.governed, standard=self.standard)
                     if (digest("unified-live-transfer-v1", item) != identity
                             or item["body"].get("actor") != actor or item["body"].get("nonce") != nonce):
                         raise LedgerError("stored transfer commitment differs from its bytes")
@@ -137,9 +141,9 @@ def _private_directory(directory):
         os.close(descriptor)
 
 
-def submit(directory, item, *, governed=False):
+def submit(directory, item, *, governed=False, standard=False):
     """Submit an already signed envelope to this operator's local durable mailbox."""
-    _wire_intent(item, governed=governed)
+    _wire_intent(item, governed=governed, standard=standard)
     directory = Path(directory)
     pending, replied = directory / SUBMISSION_REQUEST, directory / SUBMISSION_RECEIPT
     ticket = token_hex(16)
@@ -168,8 +172,8 @@ def submit(directory, item, *, governed=False):
     raise TimeoutError("the live intake receipt is pending; retain the submitted envelope")
 
 
-def submit_file(directory, path, *, governed=False):
-    return submit(directory, read_json(path), governed=governed)
+def submit_file(directory, path, *, governed=False, standard=False):
+    return submit(directory, read_json(path), governed=governed, standard=standard)
 
 
 class LiveRoutes(Routes):
@@ -179,6 +183,7 @@ class LiveRoutes(Routes):
         empty = ledger.prepare_block([])
         super().__init__(ledger, [empty], outages=outages, prepared_timeouts=governed)
         self.governed = governed
+        self.standard = isinstance(ledger, StandardNativeLedger)
         self.ordinary = self.routes[block_id(empty)]
         self.routes.clear()
         self.proposals = ()
@@ -193,7 +198,7 @@ class LiveRoutes(Routes):
         if type(transactions) is not list or len(transactions) != 1:
             raise LedgerError("live rounds admit exactly one signed intent per block")
         transaction = transactions[0]
-        _wire_intent(transaction, governed=self.governed)
+        _wire_intent(transaction, governed=self.governed, standard=self.standard)
         return transaction["body"]
 
     def add(self, proposal):
@@ -301,19 +306,20 @@ class LiveNode(_Node):
     """Native valueless peer with local admission and no per-height plan files."""
 
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch, governed=False, outages=(),
-                 durable_floors=()):
-        self.governed = governed
+                 durable_floors=(), external_signing=False):
+        standard = genesis.get("round_protocol") == NATIVE_ROUND_PROFILE
+        self.governed = governed or standard
         self.outages = frozenset(outages)
         self.queue = self.requests = None
         super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
-                         durable_floors=durable_floors)
+                         durable_floors=durable_floors, external_signing=external_signing)
         try:
-            if self.outages and (not governed or self.outages - {*SUITES, REPLACEMENT}):
+            if self.outages and (standard or not governed or self.outages - {*SUITES, REPLACEMENT}):
                 raise LedgerError("a local disabled suite must be supported in governed valueless mode")
             self.requests = ThreadPoolExecutor(max_workers=7, thread_name_prefix="live-peer-read")
             with _private_directory(self.node):
                 pass
-            self.queue = TransferQueue(self.node / "pending.sqlite3", self.ledger, governed=governed)
+            self.queue = TransferQueue(self.node / "pending.sqlite3", self.ledger, governed=self.governed)
             self.publish_queue()
         except BaseException:
             self.close()

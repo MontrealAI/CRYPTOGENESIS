@@ -13,11 +13,14 @@ DOMAIN = b"CRYPTOGENESIS/genesis-consent/v1\x00"
 
 def prepare(spec, registrations):
     required = {"network", "native_asset", "accounts", "profile"}
-    if type(spec) is not dict or set(spec) not in (required, required | {"validator_replacement"}):
+    optional = {"validator_replacement", "native_fees", "governors", "native_rounds"}
+    if type(spec) is not dict or not required <= set(spec) <= required | optional:
         raise ValueError("provide network, native_asset, explicit accounts and profile")
     replacement = spec.get("validator_replacement", False)
     if type(replacement) is not bool:
         raise ValueError("validator_replacement must be a boolean")
+    if any(name in spec and type(spec[name]) is not dict for name in ("native_fees", "governors")):
+        raise ValueError("native fees and governors must use explicit objects")
     if spec["profile"] not in {"pq-only", "hybrid-survivors"}:
         raise ValueError("unknown ceremony profile")
     validators = {}
@@ -30,7 +33,9 @@ def prepare(spec, registrations):
         validators[role] = record["policy"]
         ports[role] = record["port"]
     genesis = make_genesis(spec["accounts"], validators, name=spec["network"], native_asset=spec["native_asset"],
-                           pq_only=spec["profile"] == "pq-only", survivor_only_retirement=True, validator_replacement=replacement)
+                           pq_only=spec["profile"] == "pq-only", survivor_only_retirement=True,
+                           validator_replacement=replacement, native_fees=spec.get("native_fees"),
+                           governors=spec.get("governors"), native_rounds=spec.get("native_rounds", False))
     ledger = Ledger(genesis)
     return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
             "ports": ports}
@@ -55,6 +60,8 @@ def policy(ledger, role, name):
         return ledger.state["accounts"][name]["policy"]
     if role == "validator" and name in ledger.state["validators"]:
         return ledger.state["validators"][name]
+    if role == "governor" and name in ledger.state.get("governors", {}):
+        return ledger.state["governors"][name]
     raise ValueError("unknown genesis consent role or identity")
 
 
@@ -73,7 +80,7 @@ def approve(candidate, expected, role, name, keys):
     return {"statement": request, "signatures": signatures}
 
 
-def seal(candidate, expected, fragments, destination):
+def _verify_consents(candidate, expected, fragments):
     ledger = inspect(candidate, expected)
     collected = {}
     for fragment in fragments:
@@ -90,15 +97,34 @@ def seal(candidate, expected, fragments, destination):
             raise ValueError("empty or duplicate genesis approval")
         current.update(signatures)
     required = {("validator", v) for v in ledger.state["validators"]}
-    required.update(("owner", a) for a, r in ledger.state["accounts"].items() if r["balance"] > 0)
+    required.update(("governor", name) for name in ledger.state.get("governors", {}))
+    required.update(("owner", account) for account, record in ledger.state["accounts"].items()
+                    if record["balance"] > 0 or "round_protocol" in ledger.genesis)
+    if "native_fees" in ledger.genesis:
+        required.add(("owner", ledger.genesis["native_fees"]["collector"]))
     if not required <= collected.keys():
-        raise ValueError("every validator and initially funded owner must attest this ceremony")
+        raise ValueError("every validator and initially funded owner must attest this ceremony, along with any governors and fee collector")
     consents = []
     for (role, name), signatures in sorted(collected.items()):
         s = statement(ledger, candidate, role, name)
         ledger._authorize(policy(ledger, role, name), signatures, DOMAIN + codec.canonical(s),
                           ledger.state["retired_families"])
         consents.append({"statement": s, "signatures": signatures})
+    return ledger, consents
+
+
+def verify_native_consents(ledger, bundle):
+    if type(bundle) is not dict or set(bundle) != {"chain_id", "ports", "approvals"}:
+        raise ValueError("native operator requires the sealed genesis consents and ports")
+    if bundle["chain_id"] != ledger.chain_id:
+        raise ValueError("native consents belong to a different genesis")
+    candidate = {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": ledger.genesis,
+                 "chain_id": ledger.chain_id, "ports": bundle["ports"]}
+    _verify_consents(candidate, ledger.chain_id, bundle["approvals"])
+
+
+def seal(candidate, expected, fragments, destination):
+    ledger, consents = _verify_consents(candidate, expected, fragments)
     destination = Path(destination)
     if destination.exists() or destination.is_symlink():
         raise ValueError("choose a new output directory")
@@ -108,7 +134,10 @@ def seal(candidate, expected, fragments, destination):
         wallet.write_json(ready / "genesis.json", ledger.genesis)
         wallet.write_json(ready / "ceremony.json", {"chain_id": expected, "ports": candidate["ports"],
                                                     "scope": "valueless testnet"})
-        wallet.write_json(ready / "consents.json", {"chain_id": expected, "approvals": consents})
+        bundle = {"chain_id": expected, "approvals": consents}
+        if "round_protocol" in ledger.genesis:
+            bundle["ports"] = candidate["ports"]
+        wallet.write_json(ready / "consents.json", bundle)
         os.rename(ready, destination)
     return {"chain_id": expected, "approved_roles": len(consents),
             "supply_base_units": str(sum(a["balance"] for a in ledger.state["accounts"].values()))}
@@ -121,7 +150,7 @@ def main():
     issue.add_argument("--spec", type=Path, required=True)
     issue.add_argument("--registration", type=Path, action="append", required=True)
     signer = cmds.add_parser("approve")
-    signer.add_argument("--role", choices=("owner", "validator"), required=True)
+    signer.add_argument("--role", choices=("owner", "validator", "governor"), required=True)
     signer.add_argument("--id", required=True)
     signer.add_argument("--wallet", type=Path, required=True)
     final = cmds.add_parser("seal")

@@ -178,6 +178,7 @@ def verify_approvals(policy, approvals, message, backend):
 
 def _check_no_role_overlap(state, witness_keys):
     policies = list(state["validators"].values())
+    policies.extend(state.get("governors", {}).values())
     for account in state["accounts"].values():
         policies.append(account["policy"])
         if "recovery" in account:

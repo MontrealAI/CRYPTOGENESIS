@@ -160,6 +160,8 @@ class Coordinator:
     def __init__(self, directory: Path):
         self.root = Path(directory)
         self.genesis = read_json(self.root / "genesis.json")
+        if "round_protocol" in self.genesis:
+            raise NodeError("this chain requires the native round peer and cannot use coordinated signing")
         self.crypto = OpenSSLCrypto()
         genesis = Ledger(self.genesis, crypto=self.crypto)
         self.chain_id = genesis.chain_id
@@ -401,7 +403,7 @@ class Coordinator:
         body = ledger.prepare_block([transaction])
         return self._coordinate(body, ledger, blocks)
 
-    def resume(self, pending_path):
+    def resume(self, pending_path, *, checkpoint=None, expected_proposal=None):
         """Resume exact signed material; never generate replacement signatures.
 
         Accepts a saved block proposal, certified block, or transaction envelope.
@@ -410,11 +412,13 @@ class Coordinator:
         saved = read_json(Path(pending_path))
         if type(saved) is not dict:
             raise NodeError("invalid recovery artifact")
-        ledger, blocks = self.snapshot()
+        ledger, blocks = self.snapshot(checkpoint=checkpoint) if checkpoint is not None else self.snapshot()
         certificate = None
         if set(saved) == {"body", "certificate"}:
             body, certificate = saved["body"], saved
         elif set(saved) == {"body", "signatures", "proof", "approvals"}:
+            if expected_proposal is not None:
+                raise NodeError("recovery requires the exact expected proposal or its certificate")
             matched = next((block for block in blocks
                             if any(canonical(item) == canonical(saved) for item in block["body"]["transactions"])), None)
             if matched is None:
@@ -422,6 +426,8 @@ class Coordinator:
             body = matched["body"]
         else:
             body = saved
+        if expected_proposal is not None and canonical(body) != canonical(expected_proposal):
+            raise NodeError("recovery artifact differs from the exact expected proposal")
         if type(body) is not dict or type(body.get("height")) is not int or not 1 <= body["height"] <= 10000:
             raise NodeError("invalid recovery proposal height")
         height = body["height"]

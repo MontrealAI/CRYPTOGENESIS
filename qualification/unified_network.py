@@ -14,17 +14,21 @@ import time
 
 from cryptogenesis import archive
 from cryptogenesis.codec import canonical
-from cryptogenesis.crypto import KeyPair
-from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object, block_id
+from cryptogenesis.crypto import KeyPair, OpenSSLCrypto
+from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILE, _identifier, _integer, _object, block_id
 from cryptogenesis.sovereign_pq import Sandbox, export_network_filter
-from cryptogenesis.wallet import _read_regular, read_json, write_json
+from cryptogenesis.wallet import _read_regular, load_wallet, read_json, save_wallet, write_json
 
 from .chained_peer import SEAL_FORMAT, verify_seal
 from .detached_bridge import DetachedSignatureBridge
 from .distributed_peer import Peer, _Handler, _Server, check_packet, get_peer_value, leader
+from .native_signer import DeviceKey, load_devices
 from .peer_tls_fixture import OBSERVER, lab_transport
 from .restored_pq import RestoredCrypto
-from .unified_rules import LIVE_MIGRATION_KINDS, Routes, UnifiedLedger, UnifiedStore
+from .unified_rules import (
+    LIVE_MIGRATION_KINDS, STANDARD_LIVE_KINDS, Routes, StandardNativeLedger, StandardNativeStore,
+    UnifiedLedger, UnifiedStore,
+)
 
 
 WORKER_TIMEOUT = 150
@@ -37,6 +41,9 @@ def verify_certified(ledger, seal):
     """Replay proposal-bound phase proofs and an independent native certificate."""
     _object(seal, label="unified peer seal")
     prepared = seal.get("format") == GOVERNED_SEAL_FORMAT
+    standard = isinstance(ledger, StandardNativeLedger)
+    if standard and not prepared:
+        raise LedgerError("standard native finality requires an authenticated live intent")
     candidates = seal.get("candidates")
     if prepared:
         if type(candidates) is not list or len(candidates) != 1:
@@ -45,7 +52,8 @@ def verify_certified(ledger, seal):
         if type(txs) is not list or len(txs) != 1:
             raise LedgerError("governed live finality requires one authenticated intent")
         body = _object(_object(txs[0], label="governed live intent").get("body"), label="live intent body")
-        if type(body.get("kind")) is not str or body["kind"] not in LIVE_MIGRATION_KINDS:
+        admitted = STANDARD_LIVE_KINDS if standard else LIVE_MIGRATION_KINDS
+        if type(body.get("kind")) is not str or body["kind"] not in admitted:
             raise LedgerError("intent is outside governed live admission")
     routes = Routes(ledger, candidates, prepared_timeouts=prepared)
     observations = seal.get("lock_observations")
@@ -80,6 +88,17 @@ class CachedCrypto(RestoredCrypto):
         return super().verify(algorithm, public, signature, message)
 
 
+class StandardCrypto(OpenSSLCrypto):
+    def sign(self, key, message):
+        if isinstance(key, DeviceKey):
+            return key.sign(self, message)
+        return super().sign(key, message)
+
+    @lru_cache(maxsize=256)
+    def verify(self, algorithm, public, signature, message):
+        return super().verify(algorithm, public, signature, message)
+
+
 def _bridge_spec(bridge):
     return (bridge._sandbox.toolchain_bindings, bridge.identity, bridge._program,
             (bridge._public_size, bridge._secret_size), bridge._signature_size, bridge._name)
@@ -87,6 +106,9 @@ def _bridge_spec(bridge):
 
 @contextmanager
 def _node_crypto(path, specs):
+    if not specs:
+        yield StandardCrypto()
+        return
     with ExitStack() as stack:
         bridges = []
         for bindings, identity, program, key_sizes, signature_size, name in specs:
@@ -110,7 +132,8 @@ def peer_packets(fetch, identity):
 
 
 class _Node:
-    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch=None, durable_floors=()):
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch=None, durable_floors=(),
+                 external_signing=False):
         self.identity = identity
         self.root = root
         self.node = root / identity
@@ -118,9 +141,15 @@ class _Node:
         self.server = server
         self.endpoints = endpoints
         self.fetch = fetch if fetch is not None else lambda name, path: get_peer_value(endpoints[name], path)
-        self.ledger = UnifiedLedger(genesis, crypto)
+        standard = genesis.get("round_protocol") == NATIVE_ROUND_PROFILE
+        if external_signing and not standard:
+            raise LedgerError("native device signing requires the standard-only round profile")
+        self.external_signing = external_signing
+        self.ledger_type = StandardNativeLedger if standard else UnifiedLedger
+        self.store_type = StandardNativeStore if standard else UnifiedStore
+        self.ledger = self.ledger_type(genesis, crypto)
         self.store_path = self.node / "native"
-        self.store = UnifiedStore(self.store_path, genesis, crypto=crypto)
+        self.store = self.store_type(self.store_path, genesis, crypto=crypto)
         self.seals = []
         self.sources = {}
         self.peer = self.db = None
@@ -151,6 +180,13 @@ class _Node:
             raise
 
     def _wallet(self, policy, _retired):
+        if self.ledger_type is StandardNativeLedger:
+            if self.external_signing:
+                return load_devices(self.node / f"signers-{policy['version']}.json", policy)
+            keys = load_wallet(_wallet_path(self.node, policy["version"]), self.crypto)
+            if {suite: key.public_key for suite, key in keys.items()} != policy["keys"]:
+                raise LedgerError("standard validator wallet differs from the certified enrollment")
+            return keys
         doc = _read_regular(_wallet_path(self.node, policy["version"]), private=True)
         _object(doc, label="unified private wallet")
         if doc.keys() != policy["keys"].keys():
@@ -165,8 +201,8 @@ class _Node:
 
     def _activate(self):
         self.store.close()
-        self.store = UnifiedStore(self.store_path, self.ledger.genesis, crypto=self.crypto,
-                                  validator=self.identity, wallet_resolver=self._wallet)
+        self.store = self.store_type(self.store_path, self.ledger.genesis, crypto=self.crypto,
+                                     validator=self.identity, wallet_resolver=self._wallet)
 
     def _seal_path(self, height):
         return self.node / "seals" / f"{height:08d}.json"
@@ -205,7 +241,7 @@ class _Node:
                 with TemporaryDirectory(dir=self.node) as prefix:
                     path = Path(prefix) / "ledger.jsonl"
                     archive.write_archive(path, self.ledger.genesis, [seal["native_block"] for seal in self.seals],
-                                          crypto=self.crypto, ledger_type=UnifiedLedger)
+                                          crypto=self.crypto, ledger_type=self.ledger_type)
                     self.store.install_member(self.identity, path, advanced.tip, keys)
                 self._activate()
         if self.store.ledger.height >= height and self.store.block(height) != native:
@@ -369,9 +405,13 @@ class Network:
         self.root = Path(root).resolve()
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.genesis = ledger.genesis
-        crypto = CachedCrypto(ledger.crypto.bridge, ledger.crypto.replacement)
-        self.ledger = UnifiedLedger(self.genesis, crypto)
-        self.specs = tuple(_bridge_spec(bridge) for bridge in (crypto.bridge, crypto.replacement))
+        if isinstance(ledger, StandardNativeLedger):
+            self.ledger = StandardNativeLedger(self.genesis, StandardCrypto())
+            self.specs = ()
+        else:
+            crypto = CachedCrypto(ledger.crypto.bridge, ledger.crypto.replacement)
+            self.ledger = UnifiedLedger(self.genesis, crypto)
+            self.specs = tuple(_bridge_spec(bridge) for bridge in (crypto.bridge, crypto.replacement))
         self.plans, self.seals = {}, []
         self.context = multiprocessing.get_context("spawn")
         self.stopped = self.context.Value("b", 0, lock=False)
@@ -403,7 +443,11 @@ class Network:
     def stage_wallet(self, identity, version, keys):
         _identifier(identity, "unified validator")
         _integer(version, 1, label="wallet version")
-        write_json(_wallet_path(self.root / identity, version), {
+        destination = _wallet_path(self.root / identity, version)
+        if isinstance(self.ledger, StandardNativeLedger):
+            save_wallet(destination, keys)
+            return
+        write_json(destination, {
             suite: {"public": key.public_key, "private": b64encode(key.private_pem).decode("ascii")}
             for suite, key in keys.items()
         })

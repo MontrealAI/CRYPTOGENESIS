@@ -13,8 +13,9 @@ from threading import Event, Thread
 from time import time
 from types import SimpleNamespace
 
+from cryptogenesis.genesis_ceremony import verify_native_consents
 from cryptogenesis.history import _check_no_role_overlap, _observes_history
-from cryptogenesis.ledger import LedgerError, _identifier
+from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILE, _identifier
 from cryptogenesis.peer_tls import PeerClient, PeerTLSServer, read_topology
 from cryptogenesis.transport_renewal import operator_topology
 from cryptogenesis.wallet import read_json
@@ -24,8 +25,8 @@ from .faest_bridge import open_bridge as open_faest
 from .live_admission import LiveNode, submit_file
 from .roster_restart import read_restart
 from .sqisign_bridge import open_bridge as open_sqisign
-from .unified_network import CachedCrypto, verify_certified
-from .unified_rules import UnifiedLedger
+from .unified_network import CachedCrypto, StandardCrypto, verify_certified
+from .unified_rules import StandardNativeLedger, UnifiedLedger
 
 
 @contextmanager
@@ -75,11 +76,14 @@ class _OperatorPeer(LiveNode):
 
 @contextmanager
 def open_operator(identity, state, initial, possession, crypto, topology, credentials, listener, *,
-                  authority=None, restart=None, governed=False, outages=()):
+                  authority=None, restart=None, governed=False, outages=(), external_signing=False):
     """Validate genesis and durable state, then expose the live peer over mTLS."""
     if restart is None and not initial.state["validators"].keys() <= topology.endpoints.keys():
         raise LedgerError("the pinned genesis peers differ from the operator topology")
-    initial.verify_genesis_possession(possession)
+    if isinstance(initial, StandardNativeLedger):
+        verify_native_consents(initial, possession)
+    else:
+        initial.verify_genesis_possession(possession)
     if authority is not None:
         _check_no_role_overlap(initial.state, authority.keyset)
     if restart is not None:
@@ -93,7 +97,7 @@ def open_operator(identity, state, initial, possession, crypto, topology, creden
         pending = SimpleNamespace(wire=b"[]", sealed={})
         peer = _OperatorPeer(identity, state, initial.genesis, crypto, pending, topology.endpoints,
                              fetch=fetch, approval_keys=authority.keyset if authority else None,
-                             restart=restart, governed=governed, outages=outages)
+                             restart=restart, governed=governed, outages=outages, external_signing=external_signing)
         stack.callback(peer.close)
         reservation = stack.enter_context(listener)
         server = PeerTLSServer(reservation, _Handler, credentials, topology.allowed_clients())
@@ -139,10 +143,16 @@ def run(args):
         stopping.set()
 
     with ExitStack() as stack:
-        sqisign = stack.enter_context(open_sqisign(args.sqisign_archive, cmake_root=args.cmake_root))
-        faest = stack.enter_context(open_faest(args.faest_archive))
-        crypto = CachedCrypto(sqisign, faest)
-        initial = UnifiedLedger(genesis, crypto)
+        if genesis.get("round_protocol") == NATIVE_ROUND_PROFILE:
+            crypto = StandardCrypto()
+            initial = StandardNativeLedger(genesis, crypto)
+        else:
+            if args.sqisign_archive is None or args.faest_archive is None:
+                raise LedgerError("the research genesis requires both pinned reserve archives")
+            sqisign = stack.enter_context(open_sqisign(args.sqisign_archive, cmake_root=args.cmake_root))
+            faest = stack.enter_context(open_faest(args.faest_archive))
+            crypto = CachedCrypto(sqisign, faest)
+            initial = UnifiedLedger(genesis, crypto)
         if initial.chain_id != args.chain_id:
             raise LedgerError("the supplied genesis differs from the independently pinned chain")
         listener = _listener(address, topology.endpoints[identity].port)
@@ -150,7 +160,7 @@ def run(args):
             stack.callback(signal.signal, number, signal.signal(number, stop))
         with open_operator(identity, state, initial, possession, crypto, topology, credentials, listener,
                            authority=authority, restart=restart, governed=args.governed_migration,
-                           outages=args.disable_signing_suite) as peer:
+                           outages=args.disable_signing_suite, external_signing=args.external_signing) as peer:
             while not stopping.wait(0.04):
                 peer.poll()
 
@@ -174,19 +184,23 @@ def main(argv=None):
                         help="admit preauthorized migration intents on the pinned valueless chain")
     launch.add_argument("--disable-signing-suite", action="append", default=[],
                         help="locally disable a research signing suite for a valueless rehearsal")
-    for key in ("topology", "ca", "certificate", "tls-key", "genesis", "genesis-possession",
-                "sqisign-archive", "faest-archive"):
+    launch.add_argument("--external-signing", action="store_true",
+                        help="require native signing through enrolled local device brokers")
+    for key in ("topology", "ca", "certificate", "tls-key", "genesis", "genesis-possession"):
         launch.add_argument(f"--{key}", required=True, type=Path)
+    launch.add_argument("--sqisign-archive", type=Path)
+    launch.add_argument("--faest-archive", type=Path)
     launch.add_argument("--cmake-root", type=Path)
     local = modes.add_parser("submit", help="offer a signed envelope to the local operator mailbox")
     local.add_argument("--role-directory", required=True, type=Path)
     local.add_argument("--governed-migration", action="store_true", help="submit a preauthorized migration intent")
+    local.add_argument("--standard", action="store_true", help="submit to a standard-only native peer")
     local.add_argument("envelope", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "submit":
             print(json.dumps(submit_file(args.role_directory, args.envelope,
-                                         governed=args.governed_migration), sort_keys=True))
+                                         governed=args.governed_migration, standard=args.standard), sort_keys=True))
         else:
             run(args)
     except (OSError, ValueError) as error:
