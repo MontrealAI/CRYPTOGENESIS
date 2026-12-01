@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from . import continuity_program, frontier_change, source_monitor
+from . import assurance_requalification, continuity_program, frontier_change, source_monitor
 from .codec import canonical, loads
 from .continuity_research import Task
 from .continuum_missions import evaluator_identity, run_selected
@@ -140,6 +140,7 @@ def _drain(observer, state, cursor, fixtures):
     batch = cursor["batch"]
     consumed = 0
     latest_cycle = None
+    requalifications = []
     while batch["segment"] is not None and consumed < SEGMENT_LIMIT:
         segment = _segment(state, batch["segment"], batch["offset"])
         ordered = segment["newest_first"][::-1]
@@ -151,9 +152,10 @@ def _drain(observer, state, cursor, fixtures):
             if _prior(record) != cursor["observation"]:
                 raise ValueError("observer receipt does not extend the processed history")
             proposed = source_monitor.review_advisory(observer, {**record, "receipt_sha256": receipt})
+            if proposed and latest_cycle is not None:
+                break
+            requalifications.extend(assurance_requalification.queue_observation(observer, state, receipt, record))
             if proposed:
-                if latest_cycle is not None:
-                    break
                 advisory = sha256(canonical(proposed))
                 latest_cycle = _dispatch(observer, state, cursor, receipt, advisory, fixtures)
                 cursor["cycle"] = latest_cycle
@@ -171,7 +173,7 @@ def _drain(observer, state, cursor, fixtures):
     source_monitor.save_cursor(state, cursor)
     return {"status": "dispatched" if latest_cycle else "advanced", "completed_observation": cursor["observation"],
             "new_cycle": latest_cycle, "latest_cycle": cursor["cycle"], "backlog": cursor["batch"] is not None,
-            "consumed_observations": consumed}
+            "consumed_observations": consumed, "requalifications": requalifications}
 
 
 def advance(observer_state, state, *, fixtures=DEFAULT_FIXTURES):

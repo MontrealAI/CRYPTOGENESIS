@@ -1,5 +1,7 @@
 # EVOLUTION · Research release / Version de recherche
 
+[Independent proof checker requalification · Requalification du vérificateur indépendant](EVOLUTION-REQUALIFICATION.md)
+
 [Download the bilingual participant edition](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/evolution-research-v1/CRYPTOGENESIS-EVOLUTION-PARTICIPANT.zip) · [Télécharger les éléments de vérification](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/evolution-research-v1)
 
 Extract the participant ZIP and open **START-HERE.html**. It contains the exact source, a public signed ledger, genesis possession and nineteen original finality seals. The offline explorer follows both modeled cryptographic retirements. Participants can inspect, compose, locally test and independently replay a transfer. An observer or an external reviewer can work entirely with public evidence. [Participant guide](EVOLUTION-PARTICIPATE.md)

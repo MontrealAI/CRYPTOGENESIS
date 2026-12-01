@@ -1,0 +1,138 @@
+name: Nanoda compatibility requalification
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/nanoda-requalification, codex/nanoda-consensus]
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(github.ref_name == 'codex/nanoda-consensus' && '["consensus"]' || '["consensus","build","paper1","papers2to4","machine"]') }}
+    env:
+      PART: ${{ matrix.part }}
+      SOURCE_PIN: 487d55985d80f85f6b749248c513ec43eae38336
+      LEAN4EXPORT_COMMIT: 076e8e57707e813375e8f9da8bf989799ace9680
+      LANDRUN_COMMIT: 811cfff51ceaf3d9843708aa6d22e9b84ccac8b4
+      LEAN_ABORT_ON_PANIC: 1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: anthropics/formal-math
+          ref: ${{ env.SOURCE_PIN }}
+          path: upstream
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/pins
+            lattices
+      - name: Record immutable inputs and disposable runner headroom
+        run: |
+          out="$GITHUB_WORKSPACE/qualification-output"
+          mkdir -p "$out"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+          echo "TOOLS_DIR=$RUNNER_TEMP/replay-tools" >> "$GITHUB_ENV"
+          echo "LOG_DIR=$out/comparator" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C upstream rev-parse HEAD)" = "$SOURCE_PIN"
+          git rev-parse HEAD > "$out/harness.txt"
+          git -C upstream rev-parse HEAD > "$out/source.txt"
+          python3 -m qualification.frontier_math_scope --snapshot upstream > "$out/source-inventory.json"
+          python3 -m qualification.emergence_replay inventory upstream > "$out/selected-statements.json"
+          { date -u; uname -a; nproc; free -b; df -B1 .; } > "$out/runner-before.txt"
+          if [[ "$PART" == consensus ]]; then exit 0; fi
+          if (( $(df --output=avail -B1 . | tail -1) < 38000000000 )); then
+            # Only expendable, preinstalled SDKs on this fresh standard runner.
+            sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          fi
+          if (( $(awk '/^SwapTotal:/ {print $2}' /proc/meminfo) < 4000000 )) && (( $(df --output=avail -B1 . | tail -1) >= 32000000000 )); then
+            if sudo fallocate -l 6G "$RUNNER_TEMP/replay.swap"; then
+              sudo chmod 600 "$RUNNER_TEMP/replay.swap"
+              if ! sudo mkswap "$RUNNER_TEMP/replay.swap" || ! sudo swapon "$RUNNER_TEMP/replay.swap"; then
+                sudo rm -f -- "$RUNNER_TEMP/replay.swap"
+              fi
+            fi
+          fi
+          { date -u; free -b; df -B1 .; } > "$out/runner-prepared.txt"
+          test "$(df --output=avail -B1 . | tail -1)" -ge 21000000000
+          limit=14000000000
+          if [[ "$PART" == build ]]; then limit=12000000000; fi
+          test "$(awk '/^(MemAvailable|SwapFree):/ {s += $2} END {printf "%.0f", s * 1024}' /proc/meminfo)" -ge "$limit"
+      - name: Install the pinned Lean runtime
+        run: |
+          archive="$RUNNER_TEMP/lean-4.34.1-linux.tar.zst"
+          prefix="$(mktemp -d /tmp/cryptogenesis-lean.XXXXXXXX)"
+          chmod 0755 "$prefix"
+          curl --fail --location --retry 3 --proto '=https' --tlsv1.2 -o "$archive" \
+            "https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst?job=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PART"
+          printf '%s  %s\n' 47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4 "$archive" | sha256sum --check
+          tar --zstd -xf "$archive" -C "$prefix" --strip-components=1
+          rm "$archive"
+          "$prefix/bin/lean" --version | tee "$OUT/lean-version.txt"
+          printf '%s  %s\n' e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550 "$prefix/bin/lean" | sha256sum --check
+          printf '%s\n' "$prefix/bin" >> "$GITHUB_PATH"
+      - name: Requalify public consensus exports and controls
+        if: matrix.part == 'consensus'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap libseccomp2
+          bash qualification/nanoda_requalification.sh
+      - name: Fetch pinned dependencies and build the selected Lean modules
+        if: matrix.part != 'consensus'
+        working-directory: upstream/lattices
+        run: |
+          /usr/bin/time -v -o "$OUT/cache.resources" lake exe cache get > "$OUT/cache.log" 2>&1
+          while read -r name rev; do
+            test "$(git -C ".lake/packages/$name" rev-parse HEAD)" = "$rev"
+          done < <(jq -r '.packages[] | [.name, .rev] | @tsv' lake-manifest.json)
+          test ! -d .lake/build/lib/lean/Solution
+          targets=()
+          if [[ "$PART" != build ]]; then
+            cfg="comparator-$PART.json"
+            targets=("$(jq -er .challenge_module "$cfg")" "$(jq -er .solution_module "$cfg")")
+          fi
+          /usr/bin/time -v -o "$OUT/build.resources" lake build "${targets[@]}" 2>&1 | tee "$OUT/build.log"
+          python3 -m qualification.emergence_replay build "$OUT/build.log"
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+      - name: Record each compared theorem's axiom dependencies
+        if: matrix.part == 'build'
+        working-directory: upstream/lattices
+        run: |
+          /usr/bin/time -v -o "$OUT/axioms.resources" lake env lean scripts/PrintAxioms.lean > "$OUT/axioms.log" 2>&1
+          python3 -m qualification.emergence_replay axioms "$GITHUB_WORKSPACE/upstream" "$OUT/axioms.log" > "$OUT/axioms.json"
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+      - name: Compare both checkers against the same public export
+        if: matrix.part != 'build' && matrix.part != 'consensus'
+        working-directory: upstream/lattices
+        run: bash "$GITHUB_WORKSPACE/qualification/nanoda_requalification.sh"
+      - name: Capture exit state and file hashes
+        if: always()
+        env:
+          REPLAY_STATUS: ${{ job.status }}
+        run: |
+          out="$GITHUB_WORKSPACE/qualification-output"
+          mkdir -p "$out"
+          { date -u; free -b; df -B1 .; } > "$out/runner-after.txt"
+          jq -n --arg part "$PART" --arg status "$REPLAY_STATUS" --arg harness "$GITHUB_SHA" --arg source "$SOURCE_PIN" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" '{part:$part,status:$status,harness:$harness,source:$source,run:$run,attempt:$attempt}' > "$out/job.json"
+          (cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum) > "$out/SHA256SUMS"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: nanoda-requalification-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: qualification-output/
+          if-no-files-found: error
+          retention-days: 90

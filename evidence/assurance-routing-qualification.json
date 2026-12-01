@@ -1,0 +1,33 @@
+{
+  "schema": "cryptogenesis.assurance-routing-external-receipt.v1",
+  "qualified_source": "7494575f51e739e4915813d4f4393626bd1fd0a7",
+  "github_run": 46589203314,
+  "github_job": 142442547257,
+  "artifact": {
+    "id": 15458627091,
+    "sha256": "0a4b6012b520d444576b30ba89b4be7d871bc4bfec6d3001ea9dfbf45b8d2310",
+    "bytes": 3746
+  },
+  "automated_tests": 14,
+  "initial": "nanoda",
+  "successors": [
+    "openssl",
+    "libsodium"
+  ],
+  "successor_verifications": 2,
+  "verdict": "matched-conventional-routing",
+  "production_authority": false,
+  "cryptographic_replay_savings": null,
+  "retained_record": "ef9f896b34c875af41810468bd37e459986ec5dbc734bd1cf793ddd4eee7aff4",
+  "resources": {
+    "complete_wall_ns": 53153436,
+    "conventional_lookup": {
+      "cpu_ns": 2955,
+      "wall_ns": 2895
+    },
+    "successor": {
+      "cpu_ns": 298298,
+      "wall_ns": 298135
+    }
+  }
+}
