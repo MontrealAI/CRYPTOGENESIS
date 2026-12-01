@@ -2,11 +2,11 @@
 
 [Independent proof checker requalification · Requalification du vérificateur indépendant](EVOLUTION-REQUALIFICATION.md)
 
-[Download the bilingual participant edition](https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/evolution-research-v1/CRYPTOGENESIS-EVOLUTION-PARTICIPANT.zip) · [Télécharger les éléments de vérification](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/evolution-research-v1)
+[Open the offline participant instructions](AUTOGENESIS.md) · [Ouvrir les instructions hors ligne](AUTOGENESIS.md#reproduction-hors-ligne)
 
-Extract the participant ZIP and open **START-HERE.html**. It contains the exact source, a public signed ledger, genesis possession and nineteen original finality seals. The offline explorer follows both modeled cryptographic retirements. Participants can inspect, compose, locally test and independently replay a transfer. An observer or an external reviewer can work entirely with public evidence. [Participant guide](EVOLUTION-PARTICIPATE.md)
+Open `START-AUTOGENESIS.html` to review the retained original proof archives and replay the five signed public histories. The entry point also links to the recorded native explorer and valueless local wallet. The governed migration’s original public certificates are a separate input for a full replay.
 
-Décompressez la version de recherche et ouvrez **START-HERE.html**. Sélectionnez « Français ». Suivez les deux retraits cryptographiques dans l’historique signé, préparez un transfert et essayez le portefeuille sur une chaîne locale sans valeur. Les exploitants et les auditeurs disposent d’un parcours distinct avec les exigences de garde et d’administration. [Exploitation et audit](EVOLUTION-EXPLOITATION.fr.md)
+Ouvrez `START-AUTOGENESIS.html` pour vérifier les archives originales des preuves et rejouer les cinq historiques publics signés. La page donne aussi accès à l’explorateur natif et au portefeuille local sans valeur. Un rejeu complet de la migration nécessite les certificats publics originaux de ce scénario.
 
 ## Qualification and independent review
 

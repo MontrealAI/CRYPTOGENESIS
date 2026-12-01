@@ -1,0 +1,122 @@
+{
+  "schema": "cryptogenesis.hosted-archive.v1",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "runs": [
+    {
+      "name": "ev-lattice",
+      "run": 46589205682,
+      "source": "c5c8d90a67774b671f604191fdbf6baa0fcba644",
+      "attempt": 1,
+      "artifacts": [
+        {
+          "id": 15458394768,
+          "name": "nanoda-requalification-machine-46589205682-1",
+          "bytes": 24337,
+          "sha256": "6289ff5c5ac7aab884237d611438ddefa12fd7189964bbaffbbfbfd005374e6e"
+        },
+        {
+          "id": 15463619293,
+          "name": "nanoda-requalification-paper1-46589205682-1",
+          "bytes": 77254,
+          "sha256": "d5c2571efe1b55bbdcda2e4793d072a5c8b9c94d9d87dae2e53fc0c44c6585d2"
+        },
+        {
+          "id": 15465235562,
+          "name": "nanoda-requalification-build-46589205682-1",
+          "bytes": 85001,
+          "sha256": "9a845d381e6ba309fb166b8bcaa0b4177fb9003984294ed15cde5cda47c7a6d3"
+        },
+        {
+          "id": 15467080528,
+          "name": "nanoda-requalification-papers2to4-46589205682-1",
+          "bytes": 65232,
+          "sha256": "eacd34dabfc0105b0d4dd00e555d3ee67e68590029ca3435ed12f6700102eec4"
+        }
+      ]
+    },
+    {
+      "name": "ev-consensus",
+      "run": 46589723670,
+      "source": "d2ad0bc620bca08a9fa41362c5bd20bd9d4754d9",
+      "attempt": 1,
+      "artifacts": [
+        {
+          "id": 15458777079,
+          "name": "nanoda-requalification-consensus-46589723670-1",
+          "bytes": 909576,
+          "sha256": "920f6956824aafa4f68ee9a4452da42264312350e8c8cc2e4bd288cad012fb08"
+        }
+      ]
+    },
+    {
+      "name": "ev-detached",
+      "run": 46591069869,
+      "source": "79402d233eebf0539c7ef977b42c0e28971462ff",
+      "attempt": 1,
+      "artifacts": [
+        {
+          "id": 15465494800,
+          "name": "nanoda-detached-qualification",
+          "bytes": 7053,
+          "sha256": "15797dcbd9313fee000ecf53fff90bb392f90d90de2856e18fefa0661ba1cd86"
+        }
+      ]
+    },
+    {
+      "name": "ev-libsodium",
+      "run": 46591682621,
+      "source": "b737308e49096578b0c24ba25a4ed308e5a6ed26",
+      "attempt": 1,
+      "artifacts": [
+        {
+          "id": 15460065495,
+          "name": "libsodium-compatibility-evidence",
+          "bytes": 15808,
+          "sha256": "0e7e61fad8c1c5665ee16669005c4824fe68997e5a6b16223b7c9316ae4d41ad"
+        }
+      ]
+    },
+    {
+      "name": "ev-consensus-audit",
+      "run": 46590196291,
+      "source": "56dfcd71eefb1254c72c33fcf17aa8ef3ea9700b",
+      "attempt": 1,
+      "artifacts": [
+        {
+          "id": 15458678613,
+          "name": "nanoda-consensus-detached-audit",
+          "bytes": 1917,
+          "sha256": "7997488fb3d2e6d64d894a0a592db415f9066973cd54cb872b0a939e45fcaeb3"
+        }
+      ]
+    },
+    {
+      "name": "ev-routing-study",
+      "run": 46589203314,
+      "source": "7494575f51e739e4915813d4f4393626bd1fd0a7",
+      "attempt": 1,
+      "artifacts": [
+        {
+          "id": 15458627091,
+          "name": "assurance-routing-evidence",
+          "bytes": 3746,
+          "sha256": "0a4b6012b520d444576b30ba89b4be7d871bc4bfec6d3001ea9dfbf45b8d2310"
+        }
+      ]
+    },
+    {
+      "name": "ev-final-routing",
+      "run": 46607274779,
+      "source": "aef7abe232d1bf73473a8a434e37c3da614245c8",
+      "attempt": 1,
+      "artifacts": [
+        {
+          "id": 15466976046,
+          "name": "assurance-routing-evidence",
+          "bytes": 3750,
+          "sha256": "d235c3f5baf4a0bd1db8ca1ea46fa21d5f155fc6ebc2fcb4f9071726ac60c64a"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "cryptogenesis.offline-evidence-study.v1",
+  "qualification": "Every selected byte and ID must match the pre-existing public inventory. Reject over-budget output and preserve the original hosted ZIPs without rebuilding them.",
+  "promotion": "An invented method must match the complete conventional method on all acceptance checks and reduce median end-to-end CPU time by at least 10 percent on every withheld case. Otherwise keep the conventional method.",
+  "repetitions": 5,
+  "training": {
+    "family": "evolution",
+    "runs": ["ev-lattice", "ev-consensus"],
+    "budget": 1170000,
+    "expected_ids": [15458394768, 15458777079, 15463619293, 15465235562, 15467080528]
+  },
+  "confirmation": {
+    "historical-formal-proof": {
+      "family": "emergence",
+      "runs": ["lattice"],
+      "budget": 255000,
+      "expected_ids": [15444387002, 15448452344, 15450429108, 15451345849]
+    },
+    "native-hardware-receipts": {
+      "family": "emergence",
+      "runs": ["arm64"],
+      "budget": 5300,
+      "expected_ids": [15445129028, 15446150867]
+    },
+    "historical-provider-transfer": {
+      "family": "evolution",
+      "runs": ["ev-libsodium"],
+      "budget": 16800,
+      "expected_ids": [15460065495]
+    }
+  }
+}
