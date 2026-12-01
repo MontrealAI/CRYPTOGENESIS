@@ -148,8 +148,8 @@ def _verify_record_evidence(directory, record, at_unix, backend):
         raise history.HistoryError("retained anchor differs from its verified evidence")
 
 
-def audit(state_directory, archive_path, initial_digest):
-    """Replay retained handovers against the independently pinned first witness policy."""
+def audit(state_directory, archive_path, initial_digest, *, required_anchors=(), independent_keys=()):
+    """Replay retained handovers and any independently authenticated ancestry requirements."""
     history._commitment(initial_digest, "independently trusted initial policy digest")
     directory = Path(state_directory)
     backend = crypto.OpenSSLCrypto()
@@ -188,9 +188,19 @@ def audit(state_directory, archive_path, initial_digest):
     _verify_record_evidence(directory, current, current["last_verified_at"], backend)
     if previous != current["anchor"]:
         raise history.HistoryError("audited history does not reach the protected trust anchor")
+    positions = {anchor["height"]: (anchor["block_id"], anchor["state_root"]) for anchor in anchors}
+    for required in required_anchors:
+        history._check_previous(previous, required)
+        identity = (required["block_id"], required["state_root"])
+        if positions.setdefault(required["height"], identity) != identity:
+            raise history.HistoryError("independent pin conflicts with an audited checkpoint")
+        anchors.append(required)
+    independent_keys = set(independent_keys)
+    if independent_keys.intersection(all_keys):
+        raise history.HistoryError("a pin custodian key is reused by a checkpoint witness")
     ledger = archive.verify_archive(
         archive_path, expected_chain_id=previous["chain_id"], expected_tip=previous["block_id"],
-        crypto=backend, observe_state=history._observes_history(all_keys, *anchors),
+        crypto=backend, observe_state=history._observes_history(all_keys | independent_keys, *anchors),
     )
     if ledger.height != previous["height"]:
         raise history.HistoryError("audited archive does not end at the protected trust height")

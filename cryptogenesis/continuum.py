@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sqlite3
 
 from . import source_monitor
 from .codec import canonical, loads
 from .continuum_missions import evaluator_identity, run_selected
 from .frontier_replay import replay
 from .historical_compat import DEFAULT_FIXTURES
+from .research_quarantine import FILE_LIMIT, construct_candidate, stage_candidate
 from .research_storage import HEX, read_bounded, retain, retained, sha256
 
 
@@ -182,16 +184,35 @@ def main(argv=None):
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--observer-state", type=Path, help="read-only source-monitor state")
     action.add_argument("--show-cycle", metavar="SHA256", help="retrieve an already committed research cycle")
+    action.add_argument("--construct-candidate", type=Path, metavar="TASK", help="build and stage a pinned defensive program")
+    action.add_argument("--stage-candidate", type=Path, metavar="JSON", help="stage a typed defensive candidate from outside the worker")
+    parser.add_argument("--task-sha256", metavar="SHA256")
+    parser.add_argument("--review-policy-sha256", metavar="SHA256")
+    parser.add_argument("--parent-cycle", metavar="SHA256", help="link a recorded local cycle to the candidate")
     parser.add_argument("--fixtures", type=Path, default=DEFAULT_FIXTURES, help="checkout of the pinned public archives")
     args = parser.parse_args(argv)
+    pins = (args.task_sha256, args.review_policy_sha256)
+    if args.construct_candidate and not all(pins):
+        parser.error("--construct-candidate needs --task-sha256 and --review-policy-sha256")
+    if not args.construct_candidate and any(pins):
+        parser.error("construction pins belong with --construct-candidate")
+    if args.parent_cycle and not (args.construct_candidate or args.stage_candidate):
+        parser.error("--parent-cycle belongs with a candidate action")
     try:
-        if args.show_cycle:
+        if args.parent_cycle:
+            show_cycle(args.state, args.parent_cycle)
+        if args.construct_candidate:
+            result = construct_candidate(args.state, args.construct_candidate, *pins, parent_cycle=args.parent_cycle)
+        elif args.stage_candidate:
+            result = stage_candidate(args.state, loads(read_bounded(args.stage_candidate, FILE_LIMIT)),
+                                     parent_cycle=args.parent_cycle)
+        elif args.show_cycle:
             result = show_cycle(args.state, args.show_cycle)
         else:
             result = advance(args.observer_state, args.state, fixtures=args.fixtures)
     except source_monitor.MonitorBusy:
         result = {"status": "already-running"}
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as error:
         parser.exit(1, f"continuum: {error}\n")
     print(json.dumps(result, sort_keys=True, indent=2))
     return 0

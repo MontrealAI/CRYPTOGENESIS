@@ -551,7 +551,7 @@ class Ledger:
             elif kind == "admit_reserve":
                 if item["proof"]:
                     raise LedgerError("reserve admission takes no proof")
-                state["admitted_reserves"] = [RESEARCH_RESERVE_ALGORITHM]
+                state["admitted_reserves"] = [payload["algorithm"]]
             else:
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
                 if kind == "replace_validator":

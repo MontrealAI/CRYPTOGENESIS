@@ -1,0 +1,81 @@
+{
+  "assumptions": [
+    "AES-based one-way function and VOLE-in-the-head transcript",
+    "shared software, hash, entropy, host, and operator risks require separate assessment"
+  ],
+  "controls": [
+    "different fresh valid key",
+    "changed message",
+    "changed signature",
+    "truncated signature"
+  ],
+  "directions": {
+    "optimized-to-reference": {
+      "expected_rejections": 12,
+      "valid_signatures": 3,
+      "wall_clock_median_ns": {
+        "keygen": 9420736,
+        "sign": 9361713,
+        "verify": 36596574
+      }
+    },
+    "reference-to-optimized": {
+      "expected_rejections": 12,
+      "valid_signatures": 3,
+      "wall_clock_median_ns": {
+        "keygen": 9704091,
+        "sign": 66337636,
+        "verify": 9571152
+      }
+    }
+  },
+  "implementations": {
+    "optimized": {
+      "binary_sha256": "3e64e41c0673fadfa0a5510cc8d18bdda6ff62606d8318c408c3aa39a3083fee",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "distribution": "NIST Round 3 submission",
+      "distribution_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "distribution_url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip",
+      "harness_sha256": "51f454eef715f72d5a98f29f7dfa9e5c1c194591114b2e1b55ea878585ca8cc9",
+      "implementation": "optimized",
+      "known_answers": {
+        "records": 100,
+        "sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e"
+      },
+      "production_qualification": false,
+      "profile": "FAEST-128f v3.0 NIST Round 3",
+      "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+      "rng": "Linux getrandom with complete-read and fail-closed policy",
+      "source_directory": "nist_submission_round3/Additional_Implementations/avx2/faest_128f"
+    },
+    "reference": {
+      "binary_sha256": "33dbbb4c6ddc14c88bcd8336089d49a34217f1e1a57a816da6d01b909954d361",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "distribution": "NIST Round 3 submission",
+      "distribution_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "distribution_url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip",
+      "harness_sha256": "51f454eef715f72d5a98f29f7dfa9e5c1c194591114b2e1b55ea878585ca8cc9",
+      "implementation": "reference",
+      "known_answers": {
+        "records": 100,
+        "sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e"
+      },
+      "production_qualification": false,
+      "profile": "FAEST-128f v3.0 NIST Round 3",
+      "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+      "rng": "Linux getrandom with complete-read and fail-closed policy",
+      "source_directory": "nist_submission_round3/Reference_Implementation/faest_128f"
+    }
+  },
+  "native_arm64": "not-tested",
+  "platform": "Linux x86-64",
+  "production_qualification": false,
+  "provenance_scope": "separate implementation paths within the same NIST submission",
+  "raw_sizes": {
+    "public_key": 32,
+    "secret_key": 32,
+    "signature": 5170
+  },
+  "schema": "cryptogenesis.faest-detached-qualification.v1",
+  "timing_scope": "wall clock including private operation transport and process startup"
+}

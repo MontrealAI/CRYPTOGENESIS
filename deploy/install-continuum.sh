@@ -30,8 +30,9 @@ install -m 0400 /dev/null "$runtime/root/etc/ld.so.cache"
 app=$(mktemp -d "$runtime/.app-XXXXXXXX")
 trap 'rm -rf -- "$app"' EXIT HUP INT TERM
 install -d -m 0700 "$app/cryptogenesis" "$app/fixtures"
-for module in __init__ archive codec continuum continuum_missions crypto frontier_replay historical_compat ledger node \
-              public_observations regenesis_model research_storage sovereign_portfolio source_monitor wallet; do
+for module in __init__ archive codec continuum continuum_missions continuity_program continuity_research crypto \
+              frontier_replay historical_compat ledger node public_observations regenesis_model research_quarantine \
+              research_storage sovereign_portfolio source_monitor wallet; do
     install -m 0400 "$repository/cryptogenesis/$module.py" "$app/cryptogenesis/$module.py"
 done
 for fixture in "$repository"/tests/fixtures/historical/manifest.json "$repository"/tests/fixtures/historical/*.origin.json \

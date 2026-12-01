@@ -166,10 +166,11 @@ def _check_interrupted_write(root, cohort, rules, identity, keys, proof):
 
 
 class _Cohort:
-    def __init__(self, root, genesis, proposals, wallets, scenario):
+    def __init__(self, root, genesis, proposals, wallets, scenario, *, runner=run_peer):
         self.root, self.genesis, self.proposals = root, genesis, proposals
         self.roster = tuple(sorted(wallets))
         self.scenario = scenario
+        self.runner = runner
         self.context = multiprocessing.get_context("spawn")
         # A SIGKILL can strand a semaphore held by the killed process. The
         # harness publishes one-way flags and needs no shared process lock.
@@ -203,7 +204,7 @@ class _Cohort:
         new = []
         for identity in identities:
             ready = self.context.Value("b", 0, lock=False)
-            process = self.context.Process(target=run_peer, name=identity,
+            process = self.context.Process(target=self.runner, name=identity,
                                            args=(identity, self.reservations[identity], self.endpoints,
                                                  self.genesis, self.proposals, self.root, self.scenario,
                                                  ready, self.start_rounds, self.stop))
@@ -212,14 +213,18 @@ class _Cohort:
             new.append(ready)
         self.wait(lambda: all(flag.value for flag in new), "peer startup")
 
-    def restart(self, identity):
+    def stop_role(self, identity):
         process, _ = self.members.pop(identity)
-        before = process.pid
+        pid = process.pid
         process.kill()
         process.join(timeout=4)
         if process.is_alive():
             raise LedgerError("the prior peer still holds the signer store")
         process.close()
+        return pid
+
+    def restart(self, identity):
+        before = self.stop_role(identity)
         self.start((identity,))
         return before, self.members[identity][0].pid
 

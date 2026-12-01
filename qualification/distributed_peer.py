@@ -11,7 +11,7 @@ import time
 
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
-from cryptogenesis.ledger import LedgerError, _integer, _object
+from cryptogenesis.ledger import LedgerError, _integer, _object, block_id
 from cryptogenesis.node import Store
 from cryptogenesis.wallet import load_wallet, sign_message, write_json
 from qualification.round_transcript import DOMAIN, PHASES, _Rules, _Signer
@@ -39,8 +39,8 @@ def signed_message(rules, packet):
     })
 
 
-def leader(roster, number):
-    return roster[number % len(roster)]
+def leader(roster, number, height=1):
+    return roster[(height - 1 + number) % len(roster)]
 
 
 def check_packet(rules, packet, proposals=None):
@@ -62,7 +62,8 @@ def check_packet(rules, packet, proposals=None):
         return
     number = _integer(packet["round"], 0, ROUND_LIMIT, "peer round")
     if kind == "proposal":
-        if validator != leader(tuple(sorted(rules.state["validators"])), number) or packet["proposal"] not in rules.proposals:
+        if (validator != leader(tuple(sorted(rules.state["validators"])), number, rules.anchor["height"])
+                or packet["proposal"] not in rules.proposals):
             raise LedgerError("proposal signer or commitment is outside its round")
         _integer(packet["prior"], -1, number - 1, "proposal proof round")
     rules.authorize(validator, packet["signatures"], signed_message(rules, packet))
@@ -73,16 +74,17 @@ class _Handler(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path != "/messages":
-            self.send_error(404)
-            return
-        wire = self.server.wire
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(wire)))
-        self.end_headers()
-        with suppress(BrokenPipeError, ConnectionResetError):
-            self.wfile.write(wire)
+        if self.path == "/messages":
+            wire = self.server.wire
+        else:
+            wire = getattr(self.server, "sealed", {}).get(self.path)
+        with suppress(BrokenPipeError, ConnectionResetError, TimeoutError):
+            self.send_response(404 if wire is None else 200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(0 if wire is None else len(wire)))
+            self.end_headers()
+            if wire is not None:
+                self.wfile.write(wire)
 
 
 class _Server(HTTPServer):
@@ -92,28 +94,31 @@ class _Server(HTTPServer):
         return accepted, address
 
 
-def pull(port):
+def get_peer_value(port, path):
     """The fixture uses private loopback endpoints and signed public messages."""
     connection = HTTPConnection("127.0.0.1", port, timeout=0.22)
     try:
-        connection.request("GET", "/messages")
+        connection.request("GET", path)
         response = connection.getresponse()
         if response.status == 200:
-            value = loads(response.read(MAX_BYTES + 1))
-            if type(value) is list and len(value) <= 100:
-                return value
+            return loads(response.read(MAX_BYTES + 1))
     except (OSError, HTTPException, ValueError):
         pass
     finally:
         connection.close()
-    return []
+
+
+def pull(port):
+    value = get_peer_value(port, "/messages")
+    return value if type(value) is list and len(value) <= 100 else []
 
 
 class Peer:
-    def __init__(self, identity, store, db, rules, proposals, keys, server, result):
+    def __init__(self, identity, store, db, rules, proposals, keys, server, result, *, install=None):
         self.identity, self.store, self.db = identity, store, db
         self.rules, self.keys, self.server = rules, keys, server
         self.result = result
+        self.install = install
         self.roster = tuple(sorted(self.rules.state["validators"]))
         self.majority = self.rules.ledger.quorum
         self.proposals = dict(zip(rules.proposals, proposals, strict=True))
@@ -250,11 +255,11 @@ class Peer:
             self.number += 1
             self.db.execute("INSERT OR REPLACE INTO peer_state VALUES ('round', ?)", (self.number,))
             self.started = time.monotonic()
-        next_leader = leader(self.roster, self.number)
+        next_leader = leader(self.roster, self.number, self.rules.anchor["height"])
         elapsed = time.monotonic() - self.started
         if next_leader == self.identity and elapsed >= LEADER_WAIT and ("proposal", self.number) not in self.own:
             prior = self.highest_prevote(self.number - 1)
-            choice = prior["proposal"] if prior else self.rules.proposals[min(1, self.number)]
+            choice = prior["proposal"] if prior else self.rules.proposals[min(len(self.rules.proposals) - 1, self.number)]
             self.send("proposal", round=self.number, proposal=choice, prior=prior["round"] if prior else -1)
 
         for commitment in self.rules.proposals:
@@ -281,7 +286,8 @@ class Peer:
             return
         commitment = self.finality["proposal"]
         body = self.proposals[commitment]
-        if self.store.ledger.height == 0:
+        height = self.rules.anchor["height"]
+        if self.store.ledger.height == height - 1:
             if ("application", None) not in self.own:
                 own_vote = self.store.vote(body)
                 self.send("application", proposal=commitment, signatures=own_vote["signatures"])
@@ -289,10 +295,18 @@ class Peer:
             if not votes:
                 return
             block = {"body": body, "certificate": {item["validator"]: item["signatures"] for item in votes}}
-            self.store.commit(block)
-        block = self.store.block(1)
-        if self.store.ledger.tip != commitment:
+            if self.install is None:
+                self.store.commit(block)
+            elif not self.install(self, block):
+                return
+        block = self.store.block(height)
+        if block_id(block["body"]) != commitment:
             raise LedgerError("the native commit and round proof disagree")
+        if self.result is not None:
+            self.write_receipt(block)
+        self.completed = True
+
+    def write_receipt(self, block):
         reloaded = None
         if self.reopened_lock is not None:
             number, proposal, signatures = self.reopened_lock
@@ -303,7 +317,6 @@ class Peer:
             "timeout_proofs": [self.quorum("timeout", number) for number in range(self.finality["round"])],
             "balance": {owner: entry["balance"] for owner, entry in self.store.ledger.state["accounts"].items()},
         }, replace=True)
-        self.completed = True
 
 
 def _delivered(peer, packet, scenario):

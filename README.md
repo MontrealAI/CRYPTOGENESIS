@@ -16,6 +16,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **CONTINUUM** rehearses an authenticated post-quantum family exit with a dormant reserve in an isolated valueless genesis. It adds distributed round tests, deployment preflight and a persistent defensive research worker. [Qualification and reproduction](docs/CONTINUUM.md)
 
+The next CONTINUUM qualification stages a replacement through two family exits, exercises chained validator reconfiguration and builds defensive continuity programs under separate review. [Results and remaining gates](docs/CONTINUUM-MISSION.md)
+
 ## Run the experiment
 
 Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's

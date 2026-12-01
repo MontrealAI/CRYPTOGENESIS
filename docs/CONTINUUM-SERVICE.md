@@ -2,6 +2,8 @@
 
 The public source observer and the offline research worker run as separate services. The observer polls the existing HTTPS allowlist. CONTINUUM reads the committed observation chain, verifies the source and advisory receipts, and executes relevant fixed checks. Editorial confirmation, primitive qualification, and any change to deployed authority require separate evidence and review.
 
+An independently approved local task can also enter the worker's [defensive construction and quarantine path](CONTINUUM-CONSTRUCTION.md).
+
 ## Automatic missions
 
 | Reopened objective | Executed check | Scope of the evidence |

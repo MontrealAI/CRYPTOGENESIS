@@ -18,6 +18,7 @@ GENESIS_DOMAIN = b"CRYPTOGENESIS/prepared-pq/genesis-possession/v1\0"
 
 
 class PreparedLedger(Ledger):
+    _PROFILE = PROFILE
     _LAUNCH_PROFILES = MappingProxyType({PROFILE: SUITES})
     _SIGNATURE_SUITES = MappingProxyType({
         **SUPPORTED_ALGORITHMS, RESERVE: Algorithm(RESERVE, "", "isogeny-research", "", 83, 200),
@@ -26,7 +27,7 @@ class PreparedLedger(Ledger):
     def __init__(self, genesis, crypto=None):
         if not isinstance(crypto, PreparedCrypto):
             raise LedgerError("prepared research genesis requires the isolated SQIsign backend")
-        if (type(genesis) is not dict or genesis.get("launch_profile") != PROFILE
+        if (type(genesis) is not dict or genesis.get("launch_profile") != self._PROFILE
                 or genesis.get("native_asset") != dict(ASSET) or "validator_membership" in genesis):
             raise LedgerError("prepared research genesis must use the fixed valueless profile")
         super().__init__(genesis, crypto)
@@ -74,9 +75,9 @@ class PreparedLedger(Ledger):
                                 ["elliptic-curve"], all_keys=True)
 
 
-def genesis(accounts, validators, name):
+def genesis(accounts, validators, name, *, profile=PROFILE):
     initial = make_genesis(accounts, validators, name, pq_only=True, native_asset=dict(ASSET))
-    initial["launch_profile"] = PROFILE
+    initial["launch_profile"] = profile
     return initial
 
 

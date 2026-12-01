@@ -18,6 +18,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 **CONTINUUM** exerce le retrait authentifié d’une famille postquantique avec une réserve dormante, dans une genèse d’essai sans valeur. Il ajoute des essais de rondes distribuées, un contrôle de préparation au déploiement et un service de recherche défensive. [Qualification et reproduction](docs/CONTINUUM.md#français)
 
+La qualification suivante exerce deux retraits avec inscription d’une réserve de remplacement, le changement de validateur sur plusieurs hauteurs et la construction de programmes défensifs soumis à un examen distinct. [Résultats et limites](docs/CONTINUUM-MISSION.md#français)
+
 ## Exécuter l'expérience
 
 Prérequis : **Python 3.12+**, **OpenSSL 3.5+**, avec les implémentations Ed25519,

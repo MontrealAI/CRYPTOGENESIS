@@ -138,6 +138,11 @@ jobs:
           for transcript in qualification-output/continuum-rounds/*/rounds.json; do
             python -m qualification.distributed_round --verify "$transcript"
           done
+      - name: Certify multiple heights with membership, rotation and peer recovery
+        run: |
+          make chained-round CONTINUUM_CHAINED_DIR=qualification-output/chained-rounds
+          python -m qualification.chained_round --verify qualification-output/chained-rounds/4
+          python -m qualification.chained_round --verify qualification-output/chained-rounds/7
       - name: Replay the frozen method on independently selected tasks
         run: |
           mkdir -p qualification-output/continuum-research
@@ -150,6 +155,18 @@ jobs:
             --expected-suite-sha256 b01a32018c05bd93217cc4c7d51a1dd8648a7bec6fe2e10333ee294bdb4799af \
             --method-receipt "$method_receipt" --frontier-source runs/frontier-upstream \
             > qualification-output/continuum-research/heldout.json
+      - name: Qualify constructed defensive programs on the frozen workloads
+        run: |
+          python -c 'import json; source=json.load(open("qualification/continuum_research_development.json")); json.dump([row["task"] for row in source["cases"]], open("runs/synthesis-training.json", "w"))'
+          python -m qualification.continuity_synthesis train --suite runs/synthesis-training.json \
+            --state runs/synthesis-study --frontier-source runs/frontier-upstream \
+            > qualification-output/continuum-research/synthesis-training.json
+          constructor_receipt="$(python -c 'import json; print(json.load(open("qualification-output/continuum-research/synthesis-training.json"))["method_receipt"])')"
+          python -m qualification.continuity_synthesis evaluate \
+            --suite qualification/continuity_synthesis_holdout.json \
+            --expected-suite-sha256 3d793b4734cfd8ed5f14928998b904681148b1fb3142e822da34946a0dc80038 \
+            --state runs/synthesis-study --frontier-source runs/frontier-upstream \
+            --method-receipt "$constructor_receipt" > qualification-output/continuum-research/synthesis-holdout.json
       - name: Verify witness handover and export the bilingual static explorer
         run: |
           make witness-renewal public-explorer REGEN_DIR=runs/ci-regeneration > qualification-output/witness-renewal.log

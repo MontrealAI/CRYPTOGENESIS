@@ -36,14 +36,16 @@ def declines(operation, reason):
     return False
 
 
-def circuit(archive, possession, crypto, chain_id, tip):
-    replayed = verify_archive(archive, crypto=crypto, ledger_type=PreparedLedger,
+def circuit(archive, possession, crypto, chain_id, tip, *, ledger_type=PreparedLedger):
+    replayed = verify_archive(archive, crypto=crypto, ledger_type=ledger_type,
                              expected_chain_id=chain_id, expected_tip=tip)
     replayed.verify_genesis_possession(read_json(possession))
     return replayed
 
 
 class Rehearsal:
+    ledger_type = PreparedLedger
+
     def __init__(self, directory, crypto, family, validator_count):
         self.directory = directory
         self.crypto = crypto
@@ -54,9 +56,9 @@ class Rehearsal:
             {name: {"balance": balance, "policy": make_policy(self.owners[name].values())}
              for name, balance in (("alice", 1000), ("bob", 0))},
             {name: make_policy(keys.values()) for name, keys in self.validators.items()},
-            f"CRYPTOGENESIS disposable PQ qualification {family}",
+            f"CRYPTOGENESIS disposable PQ qualification {family}", profile=self.ledger_type._PROFILE,
         )
-        self.chain = PreparedLedger(initial, crypto)
+        self.chain = self.ledger_type(initial, crypto)
         self.blocks = []
         self.checks = {}
 

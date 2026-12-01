@@ -23,17 +23,26 @@ PHASES = ("prevote", "precommit")
 
 class _Rules:
     def __init__(self, genesis, proposals, crypto, *, validator_count=4):
-        self.ledger = Ledger(genesis, crypto=crypto)
+        self._configure(Ledger(genesis, crypto=crypto), proposals, validator_count, (2,))
+
+    @classmethod
+    def from_certified_parent(cls, ledger, proposals):
+        rules = cls.__new__(cls)
+        rules._configure(ledger, proposals, ledger.validator_count, (1,))
+        return rules
+
+    def _configure(self, ledger, proposals, validator_count, proposal_counts):
+        self.ledger = ledger
         self.state = self.ledger.state
         if (self.ledger.validator_count != validator_count or validator_count not in (4, 7)
-                or genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
-                or type(proposals) is not list or len(proposals) != 2):
+                or self.ledger.genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
+                or type(proposals) is not list or len(proposals) not in proposal_counts):
             raise LedgerError("the transcript requires the declared fixed PQ-only validator roster")
         for proposal in proposals:
             self.ledger.validate_proposal(proposal)
         self.proposals = tuple(block_id(proposal) for proposal in proposals)
-        if len(set(self.proposals)) != 2:
-            raise LedgerError("the two fixture proposals must be different")
+        if len(set(self.proposals)) != len(proposals):
+            raise LedgerError("fixture proposals must be distinct")
         self.anchor = {
             "chain_id": self.ledger.chain_id, "height": self.ledger.height + 1,
             "parent": self.ledger.tip, "epoch": self.state["epoch"],
