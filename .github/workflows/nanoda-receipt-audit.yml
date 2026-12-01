@@ -1,0 +1,31 @@
+name: Detached nanoda evidence audit
+on:
+  push:
+    branches: [codex/nanoda-receipt-audit]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Fetch the original approved archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15458777079/zip > consensus.zip
+          echo "920f6956824aafa4f68ee9a4452da42264312350e8c8cc2e4bd288cad012fb08  consensus.zip" | sha256sum --check
+      - name: Verify manifest, exact export and reported control diagnostics
+        run: |
+          python3 -m qualification.nanoda_receipt_audit consensus.zip > consensus-audit.json
+          cat consensus-audit.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: nanoda-consensus-detached-audit
+          path: consensus-audit.json
+          if-no-files-found: error
+          retention-days: 90
