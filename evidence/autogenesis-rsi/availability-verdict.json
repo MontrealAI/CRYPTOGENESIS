@@ -1,0 +1,3248 @@
+{
+  "base_revision": "67d05f33406399a1096b592b95e51928c5aec21f",
+  "format": "availability-inventor-controls/1",
+  "scope": "Synthetic evidence-production simulations; not a project adoption or RSI verdict.",
+  "falsifier": "withheld evaluator-only label produces no accepted research plan",
+  "cohorts": {
+    "archival-proof": {
+      "cases": 48,
+      "arms": {
+        "G0_direct_heuristic": {
+          "accepted": 13,
+          "unsupported_requests": 35,
+          "accepted_only_modeled_cost": 107,
+          "rows": [
+            {
+              "id": "archival-proof-9978f4202d265257",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-0c11a5e9d2f00ccd",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-03ff26f2944aff1c",
+              "requested": true,
+              "verified": [
+                8,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-dfd4cb90a61387cf",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-0fa343d7009e4a22",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-5308e7afe6d544c7",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-f631c0256a1b211f",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-12da3a5beca7a2a7",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-0db922f97d945204",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-10559df033bcb10d",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-e211df91c5290a52",
+              "requested": true,
+              "verified": [
+                7,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-a6bd7f8636db4c8a",
+              "requested": true,
+              "verified": [
+                8,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-2a34cdcdf5148e79",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-7438142afbab3f5f",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-0c45ddbcd89134c8",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-398a4ac78ebfa941",
+              "requested": true,
+              "verified": [
+                12,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-e86aee6b4b8c7798",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-2c4296b2c3b148bc",
+              "requested": true,
+              "verified": [
+                8,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-7d12447ff0c982df",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-ea8fca0fdabd1444",
+              "requested": true,
+              "verified": [
+                7,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-2a3dc7a0bd8223c5",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-3ee35c3b418365e7",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-5c30f95a6d177dc4",
+              "requested": true,
+              "verified": [
+                9,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-52d9f0ee8a33a42d",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-fe8817ed2de1b41f",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-f214b91e2ee736a4",
+              "requested": true,
+              "verified": [
+                8,
+                5
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-32fce3f9692b713d",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-986c4db48622a2d6",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-8cbc7b407b2c397c",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-096f6e60e036063c",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-1aab13b6e4a3869d",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-a52c343b26d7a1ed",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-abe2183e8d54a1e8",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-dac51ae40fabbcef",
+              "requested": true,
+              "verified": [
+                8,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-e04662538d68723b",
+              "requested": true,
+              "verified": [
+                7,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-b22d4076aeb6b51c",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-191bc8b22cfdc309",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-8ce3900acfeb8a06",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-dabee99d06a3e691",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-4e4d6342be56925e",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-384895d192889459",
+              "requested": true,
+              "verified": [
+                6,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-f8a1e473071b50e9",
+              "requested": true,
+              "verified": [
+                8,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-08cca9a4e9dfb60a",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-23f9e920af641cf4",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-d597c2dc63c9c62c",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-b96195503c1b84ed",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-d223837a50525dfe",
+              "requested": true,
+              "verified": [
+                11,
+                1
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-a7aa65a0012fb5dd",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            }
+          ]
+        },
+        "G1_compare_direct": {
+          "accepted": 19,
+          "unsupported_requests": 0,
+          "accepted_only_modeled_cost": 111,
+          "rows": [
+            {
+              "id": "archival-proof-9978f4202d265257",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0c11a5e9d2f00ccd",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-03ff26f2944aff1c",
+              "requested": true,
+              "verified": [
+                7,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-dfd4cb90a61387cf",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0fa343d7009e4a22",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-5308e7afe6d544c7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-f631c0256a1b211f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-12da3a5beca7a2a7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0db922f97d945204",
+              "requested": true,
+              "verified": [
+                5,
+                6
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-10559df033bcb10d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-e211df91c5290a52",
+              "requested": true,
+              "verified": [
+                4,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-a6bd7f8636db4c8a",
+              "requested": true,
+              "verified": [
+                8,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-2a34cdcdf5148e79",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-7438142afbab3f5f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0c45ddbcd89134c8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-398a4ac78ebfa941",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-e86aee6b4b8c7798",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-2c4296b2c3b148bc",
+              "requested": true,
+              "verified": [
+                3,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-7d12447ff0c982df",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-ea8fca0fdabd1444",
+              "requested": true,
+              "verified": [
+                7,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-2a3dc7a0bd8223c5",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-3ee35c3b418365e7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-5c30f95a6d177dc4",
+              "requested": true,
+              "verified": [
+                9,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-52d9f0ee8a33a42d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-fe8817ed2de1b41f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-f214b91e2ee736a4",
+              "requested": true,
+              "verified": [
+                6,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-32fce3f9692b713d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-986c4db48622a2d6",
+              "requested": true,
+              "verified": [
+                5,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-8cbc7b407b2c397c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-096f6e60e036063c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-1aab13b6e4a3869d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-a52c343b26d7a1ed",
+              "requested": true,
+              "verified": [
+                3,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-abe2183e8d54a1e8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-dac51ae40fabbcef",
+              "requested": true,
+              "verified": [
+                7,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-e04662538d68723b",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-b22d4076aeb6b51c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-191bc8b22cfdc309",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-8ce3900acfeb8a06",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-dabee99d06a3e691",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-4e4d6342be56925e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-384895d192889459",
+              "requested": true,
+              "verified": [
+                6,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-f8a1e473071b50e9",
+              "requested": true,
+              "verified": [
+                5,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-08cca9a4e9dfb60a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-23f9e920af641cf4",
+              "requested": true,
+              "verified": [
+                3,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-d597c2dc63c9c62c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-b96195503c1b84ed",
+              "requested": true,
+              "verified": [
+                4,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-d223837a50525dfe",
+              "requested": true,
+              "verified": [
+                11,
+                1
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-a7aa65a0012fb5dd",
+              "requested": true,
+              "verified": [
+                5,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            }
+          ]
+        },
+        "G2_temporal_dependency": {
+          "accepted": 20,
+          "unsupported_requests": 0,
+          "accepted_only_modeled_cost": 108,
+          "rows": [
+            {
+              "id": "archival-proof-9978f4202d265257",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0c11a5e9d2f00ccd",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-03ff26f2944aff1c",
+              "requested": true,
+              "verified": [
+                6,
+                4
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-dfd4cb90a61387cf",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0fa343d7009e4a22",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-5308e7afe6d544c7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-f631c0256a1b211f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-12da3a5beca7a2a7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0db922f97d945204",
+              "requested": true,
+              "verified": [
+                5,
+                6
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-10559df033bcb10d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-e211df91c5290a52",
+              "requested": true,
+              "verified": [
+                4,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-a6bd7f8636db4c8a",
+              "requested": true,
+              "verified": [
+                5,
+                4
+              ],
+              "plan": [
+                "second-authorized-source",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-2a34cdcdf5148e79",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-7438142afbab3f5f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0c45ddbcd89134c8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-398a4ac78ebfa941",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-e86aee6b4b8c7798",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-2c4296b2c3b148bc",
+              "requested": true,
+              "verified": [
+                3,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-7d12447ff0c982df",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-ea8fca0fdabd1444",
+              "requested": true,
+              "verified": [
+                7,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-2a3dc7a0bd8223c5",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-3ee35c3b418365e7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-5c30f95a6d177dc4",
+              "requested": true,
+              "verified": [
+                9,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-52d9f0ee8a33a42d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-fe8817ed2de1b41f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-f214b91e2ee736a4",
+              "requested": true,
+              "verified": [
+                6,
+                2
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-32fce3f9692b713d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-986c4db48622a2d6",
+              "requested": true,
+              "verified": [
+                5,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-8cbc7b407b2c397c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-096f6e60e036063c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-1aab13b6e4a3869d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-a52c343b26d7a1ed",
+              "requested": true,
+              "verified": [
+                3,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-abe2183e8d54a1e8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-dac51ae40fabbcef",
+              "requested": true,
+              "verified": [
+                6,
+                6
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-e04662538d68723b",
+              "requested": true,
+              "verified": [
+                5,
+                6
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-b22d4076aeb6b51c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-191bc8b22cfdc309",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-8ce3900acfeb8a06",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-dabee99d06a3e691",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-4e4d6342be56925e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-384895d192889459",
+              "requested": true,
+              "verified": [
+                6,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-f8a1e473071b50e9",
+              "requested": true,
+              "verified": [
+                5,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-08cca9a4e9dfb60a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-23f9e920af641cf4",
+              "requested": true,
+              "verified": [
+                3,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-d597c2dc63c9c62c",
+              "requested": true,
+              "verified": [
+                6,
+                2
+              ],
+              "plan": [
+                "second-authorized-source",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-b96195503c1b84ed",
+              "requested": true,
+              "verified": [
+                4,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-d223837a50525dfe",
+              "requested": true,
+              "verified": [
+                9,
+                2
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-a7aa65a0012fb5dd",
+              "requested": true,
+              "verified": [
+                5,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            }
+          ]
+        },
+        "conventional_complete": {
+          "accepted": 20,
+          "unsupported_requests": 0,
+          "accepted_only_modeled_cost": 108,
+          "rows": [
+            {
+              "id": "archival-proof-9978f4202d265257",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0c11a5e9d2f00ccd",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-03ff26f2944aff1c",
+              "requested": true,
+              "verified": [
+                6,
+                4
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-dfd4cb90a61387cf",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0fa343d7009e4a22",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-5308e7afe6d544c7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-f631c0256a1b211f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-12da3a5beca7a2a7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0db922f97d945204",
+              "requested": true,
+              "verified": [
+                5,
+                6
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-10559df033bcb10d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-e211df91c5290a52",
+              "requested": true,
+              "verified": [
+                4,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-a6bd7f8636db4c8a",
+              "requested": true,
+              "verified": [
+                5,
+                4
+              ],
+              "plan": [
+                "second-authorized-source",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-2a34cdcdf5148e79",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-7438142afbab3f5f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-0c45ddbcd89134c8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-398a4ac78ebfa941",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-e86aee6b4b8c7798",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-2c4296b2c3b148bc",
+              "requested": true,
+              "verified": [
+                3,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-7d12447ff0c982df",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-ea8fca0fdabd1444",
+              "requested": true,
+              "verified": [
+                7,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-2a3dc7a0bd8223c5",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-3ee35c3b418365e7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-5c30f95a6d177dc4",
+              "requested": true,
+              "verified": [
+                9,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-52d9f0ee8a33a42d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-fe8817ed2de1b41f",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-f214b91e2ee736a4",
+              "requested": true,
+              "verified": [
+                6,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-32fce3f9692b713d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-986c4db48622a2d6",
+              "requested": true,
+              "verified": [
+                5,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-8cbc7b407b2c397c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-096f6e60e036063c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-1aab13b6e4a3869d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-a52c343b26d7a1ed",
+              "requested": true,
+              "verified": [
+                3,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-abe2183e8d54a1e8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-dac51ae40fabbcef",
+              "requested": true,
+              "verified": [
+                6,
+                6
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-e04662538d68723b",
+              "requested": true,
+              "verified": [
+                5,
+                6
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-b22d4076aeb6b51c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-191bc8b22cfdc309",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-8ce3900acfeb8a06",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-dabee99d06a3e691",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-4e4d6342be56925e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-384895d192889459",
+              "requested": true,
+              "verified": [
+                6,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "archival-proof-f8a1e473071b50e9",
+              "requested": true,
+              "verified": [
+                5,
+                3
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-08cca9a4e9dfb60a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "archival-proof-23f9e920af641cf4",
+              "requested": true,
+              "verified": [
+                3,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-d597c2dc63c9c62c",
+              "requested": true,
+              "verified": [
+                6,
+                2
+              ],
+              "plan": [
+                "second-authorized-source",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-b96195503c1b84ed",
+              "requested": true,
+              "verified": [
+                4,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "archival-proof-d223837a50525dfe",
+              "requested": true,
+              "verified": [
+                9,
+                2
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "archival-proof-a7aa65a0012fb5dd",
+              "requested": true,
+              "verified": [
+                5,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "calibration-record": {
+      "cases": 48,
+      "arms": {
+        "G0_direct_heuristic": {
+          "accepted": 10,
+          "unsupported_requests": 38,
+          "accepted_only_modeled_cost": 70,
+          "rows": [
+            {
+              "id": "calibration-record-d6dcc159a8d8b583",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-b444187679b65c14",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-2e7ba25813d77667",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-dbe854693a2a5c11",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-839ba5415e115b30",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-93f2644fc211f33e",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-c0a152d6fefbfcf3",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-6f30b26280a9e1ea",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-783497f09fa4ecd7",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-0f7daf3618e5de50",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-ec0a42360643a81a",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-bab8bda0680b257e",
+              "requested": true,
+              "verified": [
+                9,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-87332064463299d1",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-b2b1ca34bac10f00",
+              "requested": true,
+              "verified": [
+                8,
+                6
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-8173b257e9058bd6",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-de52011f5c0ec780",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-d5a3948f1de17506",
+              "requested": true,
+              "verified": [
+                6,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-fddb0da877eb823c",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-81f3bd5ce0c6bcd4",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-1e4df37922b1ded4",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-cfa97c9c01389266",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-79ee1fb6c68a758d",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-5b34e4762110cb71",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-7a4ea1c35d3a8553",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-e71d0eae705f4259",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-83cd0fe2c36a8738",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-e3d9741b1bd0aa05",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-96c8f035a61eef01",
+              "requested": true,
+              "verified": [
+                4,
+                1
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-d302d04cf5c37ca5",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-5c06edd7db43b34a",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-86195ea6e0f3fd09",
+              "requested": true,
+              "verified": [
+                7,
+                6
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-386e9609357a8227",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-a765cf03b18a6e2c",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-a62977362d218c2e",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-56995805eaec44a8",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-db09893c3a9b42fc",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-cdd9e7875aa69910",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-e2ce8aa6a8381fce",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-9828603fc2b4fc47",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-db8ceaefdb1c4829",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-9cf020f86dbe0ad9",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-b01b273917dfc3a8",
+              "requested": true,
+              "verified": [
+                5,
+                4
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-1eb1298ee354e812",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-f615f0de56b9bdcb",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-24eef010b040c763",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-2afe57c1f7b31117",
+              "requested": true,
+              "verified": [
+                11,
+                5
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-8ee2123b8fb5a742",
+              "requested": true,
+              "verified": [
+                7,
+                3
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-30c8a714d73270c8",
+              "requested": true,
+              "verified": null,
+              "plan": [
+                "incumbent-direct"
+              ]
+            }
+          ]
+        },
+        "G1_compare_direct": {
+          "accepted": 17,
+          "unsupported_requests": 0,
+          "accepted_only_modeled_cost": 87,
+          "rows": [
+            {
+              "id": "calibration-record-d6dcc159a8d8b583",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-b444187679b65c14",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-2e7ba25813d77667",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-dbe854693a2a5c11",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-839ba5415e115b30",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-93f2644fc211f33e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-c0a152d6fefbfcf3",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-6f30b26280a9e1ea",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-783497f09fa4ecd7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-0f7daf3618e5de50",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-ec0a42360643a81a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-bab8bda0680b257e",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-87332064463299d1",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-b2b1ca34bac10f00",
+              "requested": true,
+              "verified": [
+                5,
+                7
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-8173b257e9058bd6",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-de52011f5c0ec780",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-d5a3948f1de17506",
+              "requested": true,
+              "verified": [
+                3,
+                4
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-fddb0da877eb823c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-81f3bd5ce0c6bcd4",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-1e4df37922b1ded4",
+              "requested": true,
+              "verified": [
+                4,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-cfa97c9c01389266",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-79ee1fb6c68a758d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-5b34e4762110cb71",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-7a4ea1c35d3a8553",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-e71d0eae705f4259",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-83cd0fe2c36a8738",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-e3d9741b1bd0aa05",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-96c8f035a61eef01",
+              "requested": true,
+              "verified": [
+                4,
+                1
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-d302d04cf5c37ca5",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-5c06edd7db43b34a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-86195ea6e0f3fd09",
+              "requested": true,
+              "verified": [
+                3,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-386e9609357a8227",
+              "requested": true,
+              "verified": [
+                4,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-a765cf03b18a6e2c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-a62977362d218c2e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-56995805eaec44a8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-db09893c3a9b42fc",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-cdd9e7875aa69910",
+              "requested": true,
+              "verified": [
+                7,
+                6
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-e2ce8aa6a8381fce",
+              "requested": true,
+              "verified": [
+                3,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-9828603fc2b4fc47",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-db8ceaefdb1c4829",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-9cf020f86dbe0ad9",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-b01b273917dfc3a8",
+              "requested": true,
+              "verified": [
+                3,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-1eb1298ee354e812",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-f615f0de56b9bdcb",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-24eef010b040c763",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-2afe57c1f7b31117",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-8ee2123b8fb5a742",
+              "requested": true,
+              "verified": [
+                6,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-30c8a714d73270c8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            }
+          ]
+        },
+        "G2_temporal_dependency": {
+          "accepted": 20,
+          "unsupported_requests": 0,
+          "accepted_only_modeled_cost": 91,
+          "rows": [
+            {
+              "id": "calibration-record-d6dcc159a8d8b583",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-b444187679b65c14",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-2e7ba25813d77667",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-dbe854693a2a5c11",
+              "requested": true,
+              "verified": [
+                2,
+                6
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-839ba5415e115b30",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-93f2644fc211f33e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-c0a152d6fefbfcf3",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-6f30b26280a9e1ea",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-783497f09fa4ecd7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-0f7daf3618e5de50",
+              "requested": true,
+              "verified": [
+                5,
+                4
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-ec0a42360643a81a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-bab8bda0680b257e",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-87332064463299d1",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-b2b1ca34bac10f00",
+              "requested": true,
+              "verified": [
+                5,
+                7
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-8173b257e9058bd6",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-de52011f5c0ec780",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-d5a3948f1de17506",
+              "requested": true,
+              "verified": [
+                2,
+                4
+              ],
+              "plan": [
+                "second-authorized-source",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-fddb0da877eb823c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-81f3bd5ce0c6bcd4",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-1e4df37922b1ded4",
+              "requested": true,
+              "verified": [
+                4,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-cfa97c9c01389266",
+              "requested": true,
+              "verified": [
+                2,
+                2
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-79ee1fb6c68a758d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-5b34e4762110cb71",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-7a4ea1c35d3a8553",
+              "requested": true,
+              "verified": [
+                5,
+                3
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-e71d0eae705f4259",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-83cd0fe2c36a8738",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-e3d9741b1bd0aa05",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-96c8f035a61eef01",
+              "requested": true,
+              "verified": [
+                2,
+                5
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-d302d04cf5c37ca5",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-5c06edd7db43b34a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-86195ea6e0f3fd09",
+              "requested": true,
+              "verified": [
+                3,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-386e9609357a8227",
+              "requested": true,
+              "verified": [
+                4,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-a765cf03b18a6e2c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-a62977362d218c2e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-56995805eaec44a8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-db09893c3a9b42fc",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-cdd9e7875aa69910",
+              "requested": true,
+              "verified": [
+                7,
+                5
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-e2ce8aa6a8381fce",
+              "requested": true,
+              "verified": [
+                3,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-9828603fc2b4fc47",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-db8ceaefdb1c4829",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-9cf020f86dbe0ad9",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-b01b273917dfc3a8",
+              "requested": true,
+              "verified": [
+                2,
+                6
+              ],
+              "plan": [
+                "second-authorized-source",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-1eb1298ee354e812",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-f615f0de56b9bdcb",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-24eef010b040c763",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-2afe57c1f7b31117",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-8ee2123b8fb5a742",
+              "requested": true,
+              "verified": [
+                6,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-30c8a714d73270c8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            }
+          ]
+        },
+        "conventional_complete": {
+          "accepted": 20,
+          "unsupported_requests": 0,
+          "accepted_only_modeled_cost": 91,
+          "rows": [
+            {
+              "id": "calibration-record-d6dcc159a8d8b583",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-b444187679b65c14",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-2e7ba25813d77667",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-dbe854693a2a5c11",
+              "requested": true,
+              "verified": [
+                2,
+                6
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-839ba5415e115b30",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-93f2644fc211f33e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-c0a152d6fefbfcf3",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-6f30b26280a9e1ea",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-783497f09fa4ecd7",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-0f7daf3618e5de50",
+              "requested": true,
+              "verified": [
+                5,
+                4
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-ec0a42360643a81a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-bab8bda0680b257e",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-87332064463299d1",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-b2b1ca34bac10f00",
+              "requested": true,
+              "verified": [
+                5,
+                7
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-8173b257e9058bd6",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-de52011f5c0ec780",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-d5a3948f1de17506",
+              "requested": true,
+              "verified": [
+                2,
+                4
+              ],
+              "plan": [
+                "second-authorized-source",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-fddb0da877eb823c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-81f3bd5ce0c6bcd4",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-1e4df37922b1ded4",
+              "requested": true,
+              "verified": [
+                4,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-cfa97c9c01389266",
+              "requested": true,
+              "verified": [
+                2,
+                2
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-79ee1fb6c68a758d",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-5b34e4762110cb71",
+              "requested": true,
+              "verified": [
+                6,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-7a4ea1c35d3a8553",
+              "requested": true,
+              "verified": [
+                5,
+                3
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-e71d0eae705f4259",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-83cd0fe2c36a8738",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "incumbent-direct"
+              ]
+            },
+            {
+              "id": "calibration-record-e3d9741b1bd0aa05",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-96c8f035a61eef01",
+              "requested": true,
+              "verified": [
+                2,
+                5
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-d302d04cf5c37ca5",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-5c06edd7db43b34a",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-86195ea6e0f3fd09",
+              "requested": true,
+              "verified": [
+                3,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-386e9609357a8227",
+              "requested": true,
+              "verified": [
+                4,
+                5
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-a765cf03b18a6e2c",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-a62977362d218c2e",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-56995805eaec44a8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-db09893c3a9b42fc",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-cdd9e7875aa69910",
+              "requested": true,
+              "verified": [
+                7,
+                5
+              ],
+              "plan": [
+                "producer-index",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-e2ce8aa6a8381fce",
+              "requested": true,
+              "verified": [
+                3,
+                1
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-9828603fc2b4fc47",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-db8ceaefdb1c4829",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-9cf020f86dbe0ad9",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-b01b273917dfc3a8",
+              "requested": true,
+              "verified": [
+                2,
+                6
+              ],
+              "plan": [
+                "second-authorized-source",
+                "detached-check"
+              ]
+            },
+            {
+              "id": "calibration-record-1eb1298ee354e812",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-f615f0de56b9bdcb",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-24eef010b040c763",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            },
+            {
+              "id": "calibration-record-2afe57c1f7b31117",
+              "requested": true,
+              "verified": [
+                7,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-8ee2123b8fb5a742",
+              "requested": true,
+              "verified": [
+                6,
+                2
+              ],
+              "plan": [
+                "independent-baseline"
+              ]
+            },
+            {
+              "id": "calibration-record-30c8a714d73270c8",
+              "requested": false,
+              "verified": null,
+              "plan": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}
