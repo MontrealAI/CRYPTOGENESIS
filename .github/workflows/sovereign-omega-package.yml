@@ -1,0 +1,37 @@
+name: SOVEREIGN Ω audited wallet wheel
+on:
+  push:
+    branches: ['release/sovereign-omega-valueless-wheel']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: d9c8bf5f23c3b19580a879555e890e2b5d203689
+          persist-credentials: false
+      - run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = d9c8bf5f23c3b19580a879555e890e2b5d203689
+          test "$(git rev-parse HEAD^{tree})" = 3f1d61feb4ecb27511ba639901785f7e7b480f07
+          python -m pip install pip==26.2.2 setuptools==84.2.1 wheel==0.48.0
+          export SOURCE_DATE_EPOCH=1796160662
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir wheel .
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir control .
+          cmp wheel/cryptogenesis_omega-0.1.0-py3-none-any.whl control/cryptogenesis_omega-0.1.0-py3-none-any.whl
+          cd wheel
+          echo 'b3fa614c8c8ba5c73738d23c694ab94cdfb543a1b1178390f0e4000bdb2ae88b  cryptogenesis_omega-0.1.0-py3-none-any.whl' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          git rev-parse HEAD > source.txt
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-omega-valueless-wallet-d9c8bf5
+          path: wheel/
+          if-no-files-found: error
