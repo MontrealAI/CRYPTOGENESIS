@@ -1,0 +1,8 @@
+{
+  "model": "GPT-6.2 Astra Ultra",
+  "observed_complete_by_seconds": 154,
+  "proposal": "Use paired clean and reference builds of the original Lean/nanoda experiment. Hold tools and inputs fixed, constrain file reads, and isolate a missing declared input by removal and restoration.",
+  "complete_alternative": "Independent hermetic rebuild with all exact original rules and receipt comparisons.",
+  "bounded_experiment": "Apply the declared-input constraint and negative controls to cold reproduction of the two observation producers. Fresh mathematical rebuild of the complete historical Lean/nanoda toolchain remains a distinct, unexecuted proposal.",
+  "model_operational_authority": false
+}

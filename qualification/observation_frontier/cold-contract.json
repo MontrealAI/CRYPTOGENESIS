@@ -1,0 +1,7 @@
+{
+  "schema": "cryptogenesis.observation-frontier.cold.v1",
+  "question": "Can each new index be rederived from pinned evidence and reviewed code in an empty, offline workspace?",
+  "arms": ["usual exact in-process reconstruction", "isolated reconstruction with only approved application files and public source artifacts mounted read-only"],
+  "acceptance": "Both independently computed roots must match the frozen results. Omitting the historical manifest, historical replay material, the proof vault, proof inventory, or published comparison must stop reconstruction.",
+  "limits": "The cold run measures reproducibility of the observation producer. It does not recompile Lean or nanoda, rerun the 385 proofs, test undeclared operating-system dependencies, or make any production assertion."
+}

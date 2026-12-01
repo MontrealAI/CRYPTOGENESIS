@@ -1,0 +1,24 @@
+{
+  "schema": "cryptogenesis.autogenesis-rsi.contract.v1",
+  "base": "67d05f33406399a1096b592b95e51928c5aec21f",
+  "question": "Can a passive inventor discover a disposition that remains correct after changing how a public assurance claim is presented, within the same authorized acquisition budget?",
+  "arms": {
+    "G0": "Select the first nominated in-budget observation. Learn its decision from independent development labels, abstaining on ambiguous or unseen observations.",
+    "G1": "Before selection require side-by-side development evidence with identical prior evidence and opposite reference labels. Require complete resolution with the nominated observation. Attempt producers in the supervisor's declared order, charging unsuccessful attempts.",
+    "G2": "Use the G1 discriminating-pair gate. Bind every proposed observation to a producer dependency graph. Select the least-cost reachable producer closure before evaluation. Allow only declared facts and operations available at selection time.",
+    "adaptive": "Construct a conditional sequence of passive observations. Search for the cheapest split that resolves the development labels at equal worst-case acquisition budget.",
+    "conventional": "Reference search using exhaustive legal observation subsets and reachable producer closures. Include a specialist's direct assertion when it can be evaluated from the same admitted inputs and budget.",
+    "direct_model": "One independent ChatGPT nomination from the same public dossier and vocabulary. Give the direct arm the same executable adapter, evaluation and per-case acquisition budget."
+  },
+  "promotion": {
+    "quality": "Count false definitive dispositions, undecided cases, correct decisions and distinct accepted families. A new defensible outcome requires a complete correct disposition on all blinded cases in a family.",
+    "gate": "Reject a family with any false definitive disposition, inaccessible dependency, unauthorized evaluator input, or budget overrun. Evaluate gains against predecessor and strongest complete controls. Ties support retaining the simpler complete method.",
+    "recursion": "A second distinct predecessor advantage, external control of unseen challenges, executable machine authorship and complete cost comparison are separate requirements for a recursive improvement claim."
+  },
+  "protocol": {
+    "authority": "Model output may nominate only declared passive observation names. No model-supplied code, network access, signing inputs, authority claims or evaluator callbacks.",
+    "blindness": "Freeze each arm's executable proposal before the controller releases blinded observation packets. Never mount evaluator labels or source fixtures in a candidate sandbox.",
+    "meter": "Record model requests, returned bytes, known matched budget, attempt losses, worst-case and realized acquisition units, wall time, CPU, RSS, and unknown provider and engineering costs.",
+    "scope": "Authentic anchored public evidence with prospectively generated disposable holdouts and benign presentation transforms. Independent external authorship and generalization beyond the five qualification domains are separate."
+  }
+}

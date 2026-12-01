@@ -1,0 +1,374 @@
+{
+  "cold_findings": {
+    "fresh_mathematical_rebuild": false,
+    "initial_failed_attempts": [
+      {
+        "error": "libsodium is required for Ed25519 public-key validation",
+        "remediation": "declare the exact installed verification library as a read-only input",
+        "stage": "history"
+      },
+      {
+        "error": "FileNotFoundError: evidence/evolution-cross-round-kernels.json",
+        "remediation": "declare, pin and independently review the historical consensus receipt",
+        "stage": "proof"
+      }
+    ],
+    "negative_cases": 6,
+    "scope": "new observation producer regeneration under a clean tmpfs and qualified runtime",
+    "successful_sources": [
+      "history",
+      "proof"
+    ]
+  },
+  "complete_costs": {
+    "gpu_execution": null,
+    "implementation_and_review_labor": null,
+    "provider_inference": null
+  },
+  "files": {
+    "cold-reproduction.json": {
+      "bytes": 23982,
+      "raw_sha256": "5cd5928cff7fd0b0ecd3d2706584c4a24f7b110a813c3a77bcf36a41b50ccd07",
+      "sha256": "5cd5928cff7fd0b0ecd3d2706584c4a24f7b110a813c3a77bcf36a41b50ccd07"
+    },
+    "final-qualification.json.gz": {
+      "bytes": 11941,
+      "raw_sha256": "1fd2e0d76e49fa9430cb297124c7d476955a33085cd4dc8cfd8ed354cadc2fff",
+      "sha256": "2157a764029e14ff536d59eb9c6beff64babb52bd1f0d6d7e0e9a612221c7d4b"
+    },
+    "first-qualification.json.gz": {
+      "bytes": 9472,
+      "raw_sha256": "8c399512cf4764bb382b0971d39a1f2929ef6942438880f7ed3979cf21f34a50",
+      "sha256": "78945c6e99c5e119ce304b8d5d9f3a5e632fc7e13ea5ee5c5e4a5bd268812113"
+    },
+    "history-root.json": {
+      "bytes": 302,
+      "raw_sha256": "77390faf63263f9408c75b1b44475b4d8a86858501bd3f92443a58948e8e6f09",
+      "sha256": "77390faf63263f9408c75b1b44475b4d8a86858501bd3f92443a58948e8e6f09"
+    },
+    "history-scope-receipt.json": {
+      "bytes": 1320,
+      "raw_sha256": "2e36dbdeda6a89433041c6e77c0d545571113c819896fe9ab7c2dc0cfd679b78",
+      "sha256": "2e36dbdeda6a89433041c6e77c0d545571113c819896fe9ab7c2dc0cfd679b78"
+    },
+    "proof-root.json": {
+      "bytes": 609,
+      "raw_sha256": "b01105e5ecdd9f5fd0ceee117c370bf6c3d8450fe6a489049e452a84a71c7f30",
+      "sha256": "b01105e5ecdd9f5fd0ceee117c370bf6c3d8450fe6a489049e452a84a71c7f30"
+    },
+    "retained-interval-method.json": {
+      "bytes": 1543,
+      "raw_sha256": "2fe56168e879484ac4cff550e62850859324402d441e2804cdb1efe2077069ff",
+      "sha256": "2fe56168e879484ac4cff550e62850859324402d441e2804cdb1efe2077069ff"
+    },
+    "v2-before-cold-qualification.json.gz": {
+      "bytes": 12039,
+      "raw_sha256": "676be8f6554b11035f8eb622308bc4bcf0bb81746a02fb9dae90061910e6fbbf",
+      "sha256": "4f246f4ec6e265d9b8b82ef1eaa812d357f3ead71e07b83951dae53219c08492"
+    },
+    "v2-fresh-qualification.json.gz": {
+      "bytes": 12228,
+      "raw_sha256": "e52bcd460920dac5277fdb166b6ec15b5200dc2237bcc4a1d7ee4130af10c579",
+      "sha256": "582b50f28eb20ff3e2c77b4518cc6783cffdef2ef6fce03460352622d28cab38"
+    },
+    "v2-fresh-replay.json.gz": {
+      "bytes": 75608,
+      "raw_sha256": "ac0b1e7b178d68899e370bb33bf5f692213f20498d5c2b35bcbc523aeb7d0aa5",
+      "sha256": "661539c6db0fde517ff83c6819260859bdbd99ba69db9b90d56567e14cc4a7b9"
+    },
+    "v2-qualification.json.gz": {
+      "bytes": 12163,
+      "raw_sha256": "34452d06359bae00ee1a274791ac9a720fc74cc84c5b9b33fe9d7ef347a48822",
+      "sha256": "8c379ff41987142437f99b19752383ddd2d178baea9fce58dc659158ce22e1ff"
+    },
+    "v2-repeat-qualification.json.gz": {
+      "bytes": 12184,
+      "raw_sha256": "f4fbe7a998eca659735b9f79462b8dd450aa6a9d60914a754c7059ddf020111b",
+      "sha256": "23012d9ea8259acbf1929a049c94ced4cd82d8b09ad21471b4d3b226093e1d06"
+    },
+    "v2-replay.json.gz": {
+      "bytes": 74633,
+      "raw_sha256": "cd5c9c644c25e67de955ec909649834e307a3b9540ee4884724b2f33b3cf64bd",
+      "sha256": "bac8b898e2a27de7024fdd947ef56fc807f989c77bbe274ac9d4ad3cd1de4822"
+    }
+  },
+  "history": {
+    "all_queries": 102,
+    "batches": 22,
+    "boundary_values_withheld": 157,
+    "controls": 9,
+    "empty_queries": 23,
+    "modeled_observations": {
+      "prefix/genesis-elliptic-curve/alice": {
+        "certified_change_blocks": [
+          "e321d2a9b18deb644ab60d72b7366acf7d4d215a769d3c6a1e00a019b9b68ae130616e3108eb15514715342574881ef1:cb00a30bdf4b5fc4cbd261f5d78577a2830db864b87cd72fba0c38853b8013f8e1aa7d37d35f76b92fa5f788512f206c",
+          "74f04904b86f0eb636aa387fa9c1b8a010e346721137543cad27b9db08ffb26429ed41dfe0704a1bd0b3d2d53883e807:7be27b6b998d72943c690b24e444d5ac530d763a611516f1990603b89c425c5dd4fd8bc891d79de769631da6d53832ad",
+          "f470e4293b396058bc14dd99cbbabce47cf1b02dd87e28cb64ff14b049af58bce4881a77718a480c8848306c33f6f961:592b9fcc2c475c5d7298021d22270a996b7045b2d8c3dc24b2e47d9266ab3abde2ce00018b843bd5bcee8a0586d3d01d"
+        ],
+        "changes": [
+          1,
+          4,
+          5
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/genesis-elliptic-curve/bob": {
+        "certified_change_blocks": [
+          "e321d2a9b18deb644ab60d72b7366acf7d4d215a769d3c6a1e00a019b9b68ae130616e3108eb15514715342574881ef1:cb00a30bdf4b5fc4cbd261f5d78577a2830db864b87cd72fba0c38853b8013f8e1aa7d37d35f76b92fa5f788512f206c",
+          "74f04904b86f0eb636aa387fa9c1b8a010e346721137543cad27b9db08ffb26429ed41dfe0704a1bd0b3d2d53883e807:7be27b6b998d72943c690b24e444d5ac530d763a611516f1990603b89c425c5dd4fd8bc891d79de769631da6d53832ad",
+          "f470e4293b396058bc14dd99cbbabce47cf1b02dd87e28cb64ff14b049af58bce4881a77718a480c8848306c33f6f961:592b9fcc2c475c5d7298021d22270a996b7045b2d8c3dc24b2e47d9266ab3abde2ce00018b843bd5bcee8a0586d3d01d"
+        ],
+        "changes": [
+          1,
+          4,
+          5
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/genesis-hash-based/alice": {
+        "certified_change_blocks": [
+          "ca67ea0994b2b0d80f94ad07e414194f1323572834aec4167bc9f678722dc65df8cfd473ac7e42f22317b249c1163b8c:c2889a3303f32eab536b806b91bddbda5d1aa1940b36f17cab2dcfef5b9188ad21f318a0ba3e83319456679ee7e6b2c0",
+          "7bf2e701e5e5fd4baf6bb29fbc429b2087ff0e80a2c583a22cc5e6598fb83756a93f068e93441e934e4f1a4b0fcd1de6:2d8f5b83becaf852d0fa3229ae61ffea3324c85a4c694eaf551621ed49a8a8463a7777f5a532fcc2a777fb7667654e74",
+          "66496c16b02d982a77c33d7ca5a29eedca1c1a82593c627ccc5af64e9979fcaae23cea0993d13eb824a9c56465e43791:7b5491e3cd203adfe42ee1e004f9733366b76df190451c711e6aaf7251120d00eedf2285f1a5d9e5f621d98c2c2f6c16"
+        ],
+        "changes": [
+          1,
+          4,
+          5
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/genesis-hash-based/bob": {
+        "certified_change_blocks": [
+          "ca67ea0994b2b0d80f94ad07e414194f1323572834aec4167bc9f678722dc65df8cfd473ac7e42f22317b249c1163b8c:c2889a3303f32eab536b806b91bddbda5d1aa1940b36f17cab2dcfef5b9188ad21f318a0ba3e83319456679ee7e6b2c0",
+          "7bf2e701e5e5fd4baf6bb29fbc429b2087ff0e80a2c583a22cc5e6598fb83756a93f068e93441e934e4f1a4b0fcd1de6:2d8f5b83becaf852d0fa3229ae61ffea3324c85a4c694eaf551621ed49a8a8463a7777f5a532fcc2a777fb7667654e74",
+          "66496c16b02d982a77c33d7ca5a29eedca1c1a82593c627ccc5af64e9979fcaae23cea0993d13eb824a9c56465e43791:7b5491e3cd203adfe42ee1e004f9733366b76df190451c711e6aaf7251120d00eedf2285f1a5d9e5f621d98c2c2f6c16"
+        ],
+        "changes": [
+          1,
+          4,
+          5
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/genesis-lattice/alice": {
+        "certified_change_blocks": [
+          "d6bad31bbd91936cfc3b27598d0a5502cba3952e359f1abbaf719210d887d952ff811b91b7619ab53416ab1e0241a383:2fdcaf050026e6f9dc3b5a22066bfc230cfd8c1138b7998943e299fe730448e04f9f2ab654da9733ca3935daeb938858",
+          "6527c5799ae841471200680897a8daa6a5bc4bb8a353f8d27c7325fa85c22d960b3fb956ef2270e93c2842ff9fafb1e1:138c7a502593220915f79a7e3950d179bdd08963b989ade4dd438fba66b5c3720d61ce4d6c6ea55bf0bc123c275822b2",
+          "096925eeda3a43e25d7c95ae2b3648b5cb59cf9532238a25cb3313d0fa1ef4fd3791ab3afef367fb7e76c733604983a7:6f9f0b228b9b154f3a1fae607ebc004a0c2d912cc0a4cf31954510b4f3f33df0abd65fe46c5188fc1855c3d293368b1a"
+        ],
+        "changes": [
+          1,
+          4,
+          5
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/genesis-lattice/bob": {
+        "certified_change_blocks": [
+          "d6bad31bbd91936cfc3b27598d0a5502cba3952e359f1abbaf719210d887d952ff811b91b7619ab53416ab1e0241a383:2fdcaf050026e6f9dc3b5a22066bfc230cfd8c1138b7998943e299fe730448e04f9f2ab654da9733ca3935daeb938858",
+          "6527c5799ae841471200680897a8daa6a5bc4bb8a353f8d27c7325fa85c22d960b3fb956ef2270e93c2842ff9fafb1e1:138c7a502593220915f79a7e3950d179bdd08963b989ade4dd438fba66b5c3720d61ce4d6c6ea55bf0bc123c275822b2",
+          "096925eeda3a43e25d7c95ae2b3648b5cb59cf9532238a25cb3313d0fa1ef4fd3791ab3afef367fb7e76c733604983a7:6f9f0b228b9b154f3a1fae607ebc004a0c2d912cc0a4cf31954510b4f3f33df0abd65fe46c5188fc1855c3d293368b1a"
+        ],
+        "changes": [
+          1,
+          4,
+          5
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/regenesis-elliptic-curve--hash-based/alice": {
+        "certified_change_blocks": [
+          "f81b0a5218c49127a2a05689359563a4a9bed645ec2a0a4a528416fa3db846bd473bf42c810f373dbc07981babf4de4f:8eeb015f3d0d155ab8b20a2dbc3e9e2ad2df919b26e6d6cb6f987f39563c9f5dbdeb228d7519fcc4e2b6824135ce1d7c",
+          "b4c74687868c79a5f5ae14575602fc7842823b8d1837a9b5a69bea5eeb96cacc34fc5f96ab752beaecf5e71c4cd9d844:0a1f9966c834dda05dd3988c7fd6f1bfcb25e3601949c8429b45bba469b63c923095815291aa39996a855453ec6fa8b2",
+          "fd8f09dd7de8c4d6ccb215f3bfc5ec20576c7f41136b294a3b05e8e48ace203025299a077a9ad86a90579bf26350eae8:c2d64bcb725e58485b3adfeed424912dd5e5678655c342ef43a21a40f3d97b3166691205296b7c75bab470798c378db5"
+        ],
+        "changes": [
+          1,
+          10,
+          12
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/regenesis-elliptic-curve--hash-based/bob": {
+        "certified_change_blocks": [
+          "f81b0a5218c49127a2a05689359563a4a9bed645ec2a0a4a528416fa3db846bd473bf42c810f373dbc07981babf4de4f:8eeb015f3d0d155ab8b20a2dbc3e9e2ad2df919b26e6d6cb6f987f39563c9f5dbdeb228d7519fcc4e2b6824135ce1d7c",
+          "b4c74687868c79a5f5ae14575602fc7842823b8d1837a9b5a69bea5eeb96cacc34fc5f96ab752beaecf5e71c4cd9d844:0a1f9966c834dda05dd3988c7fd6f1bfcb25e3601949c8429b45bba469b63c923095815291aa39996a855453ec6fa8b2",
+          "fd8f09dd7de8c4d6ccb215f3bfc5ec20576c7f41136b294a3b05e8e48ace203025299a077a9ad86a90579bf26350eae8:c2d64bcb725e58485b3adfeed424912dd5e5678655c342ef43a21a40f3d97b3166691205296b7c75bab470798c378db5"
+        ],
+        "changes": [
+          1,
+          10,
+          12
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/regenesis-elliptic-curve--lattice/alice": {
+        "certified_change_blocks": [
+          "bca9a0809aae2bf643be81e13e2f80be317870e1de08fd8b358fbef65d92f731fd793968af783800b236e44926fbe7a1:74615af2af2a8e4d34d0ccbb72bcba77ac00a88f5fc1a4edb026c5f371043f997bd8d9b15be064d82c96f63b5e45181c",
+          "18ea551351ac85b8ac22970571392091349371ce4b7bafeb3767768a4841b6ad6e507d3540d48de15456908a7de970dc:42757a2296613c86af60030282045adf43c662bfbf3f2ee09238f3ffff2a92ae99c7ca00104106113a715435a002d8fd",
+          "03591b87038c65eff5403637c07b89ace789e7248fd8221e1bd4e2d3e0cd971022f7159f7355d12bd6f9a814dcfe931b:a8335ed8c548a5148af5ec1af317816fd7a9365caa0005509c13b17dfcffb1cf2ae3ec9c72112814a3ccb4bf7b6f1b80"
+        ],
+        "changes": [
+          1,
+          10,
+          12
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      },
+      "prefix/regenesis-elliptic-curve--lattice/bob": {
+        "certified_change_blocks": [
+          "bca9a0809aae2bf643be81e13e2f80be317870e1de08fd8b358fbef65d92f731fd793968af783800b236e44926fbe7a1:74615af2af2a8e4d34d0ccbb72bcba77ac00a88f5fc1a4edb026c5f371043f997bd8d9b15be064d82c96f63b5e45181c",
+          "18ea551351ac85b8ac22970571392091349371ce4b7bafeb3767768a4841b6ad6e507d3540d48de15456908a7de970dc:42757a2296613c86af60030282045adf43c662bfbf3f2ee09238f3ffff2a92ae99c7ca00104106113a715435a002d8fd",
+          "03591b87038c65eff5403637c07b89ace789e7248fd8221e1bd4e2d3e0cd971022f7159f7355d12bd6f9a814dcfe931b:a8335ed8c548a5148af5ec1af317816fd7a9365caa0005509c13b17dfcffb1cf2ae3ec9c72112814a3ccb4bf7b6f1b80"
+        ],
+        "changes": [
+          1,
+          10,
+          12
+        ],
+        "departures_and_first_returns": [],
+        "excess_changes": 2
+      }
+    },
+    "scope": {
+      "count": 44,
+      "root": "947fcb1988928a408435e53d5238eb09ddbbf2a65a3e278ae2c2d1ae7ec59d0e",
+      "schema": "cryptogenesis.observation-root.v2",
+      "scope": {
+        "kind": "signed-public-historical-prefixes",
+        "manifest_sha256": "6f22d05cdcfdf519db2ccaa6fe85e1cfd7ee7bbec86df9610dcd6581e0dd6af7"
+      }
+    },
+    "source": {
+      "source_bytes": 6206568,
+      "verified_blocks": 39,
+      "verified_histories": 5
+    },
+    "within_64_kib": {
+      "exact_table_gzip": 22,
+      "exact_table_raw": 22,
+      "paths_gzip": 22,
+      "paths_raw": 22,
+      "shared_gzip": 22,
+      "shared_raw": 22,
+      "source_materialized": 0
+    }
+  },
+  "out_series": {
+    "out-design": "22914761f00eb55a2a6929b382a562619465de8c27a67846b378fe3de90f1ee5",
+    "out-evolve": "83960e5b7c2a66d2fc11fa4cb206dc80225bf37a17e240500437f77ccc6825e0",
+    "out-learn": "d95437f6bce5b4a5e70f903875d5cadbad8f09aa379167727192c4af86f1ad64",
+    "out-think": "05c55546950dea0ac115a0009173a48353da946d168ef0a7d759db2279f2684b",
+    "source": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368"
+  },
+  "prior_benchmark_reopened": false,
+  "production_authority": false,
+  "proof": {
+    "all_queries": 200,
+    "batches": 14,
+    "boundary_values_withheld": 328,
+    "controls": 9,
+    "empty_queries": 11,
+    "modeled_observations": {
+      "different_profiles_merging_after_choice_erasure": 0,
+      "recorded_axiom_intersections": {
+        "Classical.choice/Quot.sound": 385,
+        "Classical.choice/propext": 385,
+        "Quot.sound/propext": 385
+      }
+    },
+    "scope": {
+      "count": 1540,
+      "root": "7d52bdc738bda575ce89012707e1ed6280eed6cc6d9f81d8e5e15ead7754ef82",
+      "schema": "cryptogenesis.observation-root.v2",
+      "scope": {
+        "comparison_sha256": "5469312a8a39c43cc335012a0b491b6d97095fd1ea5acdbc04336f1b74a1b440",
+        "consensus_receipt_sha256": "44bf6a714c31df98d9ba3f7b4ca71551770b80d80d00b9bab22b10c079f85751",
+        "inventory_sha256": "1bfceb417a25e063a0005054f61687013c60fa95370e85f9c844c88ed5176ed2",
+        "kind": "detached-records-of-selected-lattice-statements",
+        "retained_vault_sha256": "d30c4e6c4483f7bb02b542c5f08475925b013850f174121af273b1f239accf16"
+      }
+    },
+    "source": {
+      "axiom_records": 385,
+      "consensus_theorems_in_parent_qualification": 5,
+      "source_bytes": 1218705,
+      "statements": 385
+    },
+    "within_64_kib": {
+      "exact_table_gzip": 14,
+      "exact_table_raw": 0,
+      "paths_gzip": 13,
+      "paths_raw": 6,
+      "shared_gzip": 14,
+      "shared_raw": 14,
+      "source_materialized": 0
+    }
+  },
+  "qualified_parent": "aaabd1c4938fdc33a800f67945f3921694afd5aa",
+  "qualified_parent_hosted_jobs": 26,
+  "qualified_parent_tests": 421,
+  "replication": {
+    "fresh_seed": "1369290458109176158",
+    "same_seed_candidate_and_passive_results_byte_identical": true
+  },
+  "runs": {
+    "final": {
+      "max_rss_kib": 36388,
+      "seed": "15348249245818241954",
+      "wall_ns": 10450588189
+    },
+    "first": {
+      "max_rss_kib": 36080,
+      "seed": "2493229350106030006",
+      "wall_ns": 10153393865
+    },
+    "v2": {
+      "max_rss_kib": 36404,
+      "seed": "6913589713568284722",
+      "wall_ns": 10134437567
+    },
+    "v2-before-cold": {
+      "max_rss_kib": 36468,
+      "seed": "6913589713568284722",
+      "wall_ns": 10260842032
+    },
+    "v2-fresh": {
+      "max_rss_kib": 35756,
+      "seed": "1369290458109176158",
+      "wall_ns": 10644916575
+    },
+    "v2-repeat": {
+      "max_rss_kib": 35592,
+      "seed": "6913589713568284722",
+      "wall_ns": 10482954351
+    }
+  },
+  "schema": "cryptogenesis.observation-frontier.scope.v1",
+  "source": {
+    "challenge.py": "f3475b95b0ae255c127f2a662ae28d081b56e769d52a27dc6661ae2871c86b5d",
+    "cli.py": "9e236c3e1ccfccc1794905dd44a4ed2991ad86f3f1f254abb286e070d2a98098",
+    "cold-contract.json": "ec35ebb7c69816ed977c486e879d5fe551a0156069be4396b8790734e71adc5d",
+    "cold.py": "e74730c8f42c7f20d480764456c6b55a469f055d12bc400685874ad5a8fa5d55",
+    "contract.json": "ceabe6ad7a4d587d0527c565a98c25076ddb071d1736c7baf24683ad747e8a4b",
+    "disclosure-contract.json": "33ed13d65eb127c1c8f75442ad79ff3e296d93ebba58adfb2ee03f9f5ed6445d",
+    "index.py": "a02c536e46408ff832c981006412e25c3279a863a9d596edbb493b61eb834434",
+    "measurements.py": "356df6ff337ea9217795debdc08e2dc0da313018a42b25cee93e4118b242802a",
+    "model-measurement-contract.json": "4a9cd1b36969cf451fe3b6cb31b9e6cc8806ddcdc1be9172e4ee7758ed779342",
+    "model-proposals.json": "b13894e9c0b7461a03bbfbd9ba2650424a69406be3ee99a8caaa4698227aa1ef",
+    "review.py": "792c1fdbd343fab9622d8ccdee97a94eff4e1422dc74ae10db28aedfe22061b0",
+    "sources.py": "8eae9c42936f89856910c1c310b30629cdb072fcc02942ddd0a90c52612ce68d",
+    "study.py": "cd641d076a54c0dd3cf74b1ae5e4a9417e646f46215f9983a94b0602bb47a40c",
+    "successor-note.json": "68b88ed00adfcdf65c9f4b7b374098849067622ee99cf25edd74f47507d898ff"
+  }
+}

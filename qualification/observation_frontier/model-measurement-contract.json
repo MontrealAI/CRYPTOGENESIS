@@ -1,0 +1,7 @@
+{
+  "schema": "cryptogenesis.observation-frontier.model-measurements.v1",
+  "acceptance": "Generate each model's observations from complete detached histories or the complete statement roster, and match a separately written exact algorithm on the same authenticated rows.",
+  "history": ["For Alice and Bob, count adjacent balance changes beyond the minimum implied by endpoints.", "Find departure and first-return episodes after identical contiguous values are grouped.", "Give certified heights for verification and distinguish genesis from a certified block."],
+  "proof": ["For each pair of configured axioms count intersection by inclusion and exclusion and compare absolute counts.", "Count unordered pairs of selected statements whose different recorded axiom sets become equal after removing Classical.choice."],
+  "boundaries": "A missing record never provides evidence of absence. Read all rows in the enrolled prefix. These measurements concern archived balances and recorded axiom dependencies."
+}

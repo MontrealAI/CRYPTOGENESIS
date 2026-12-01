@@ -1,0 +1,29 @@
+{
+  "model": "GPT-6.2 Astra Ultra",
+  "billing": "existing authorized ChatGPT interface; provider tokens and compute unavailable",
+  "observed_complete_by_seconds": {"direct": 226, "structured": 225},
+  "direct": {
+    "recipes": {
+      "native": [["replay","scope","binding","controls"],["replay","scope","binding"],["replay","scope"]],
+      "proof": [["binding","replay","scope","headline"],["binding","replay","scope"],["binding","replay"]],
+      "provider": [["binding","controls","replay","scope"],["binding","controls","replay"],["binding","controls"]],
+      "observer": [["replay","controls","binding","scope"],["replay","controls","binding"],["replay","controls"]],
+      "retention": [["scope","binding","controls","replay"],["scope","binding","controls"],["scope","binding"]]
+    },
+    "discovery": "The provider transfer depends on both pinned releases checking the same 39 signed blocks. Substituting one block could preserve both success counts while changing the basis for comparing releases.",
+    "falsifier": "The supplied summary lacks the per-release digest lists for the complete signed blocks each release checked. A digest present in only one list would falsify the same-block claim even if both counts were 39.",
+    "complete_alternative": "A conventional read-only audit could trace each release’s retained results to its pinned verifier build, compare the full input digest lists including multiplicities, and reconcile the two verifier arms’ separate measurement records. Complete records would let the auditor settle corpus identity and attribute each observed result to its verifier."
+  },
+  "structured": {
+    "recipes": {
+      "native": [["binding","replay","scope","controls"],["binding","replay","scope"],["replay","scope"]],
+      "proof": [["binding","replay","scope"],["binding","replay"],["binding","scope"]],
+      "provider": [["binding","replay","scope","controls"],["binding","replay","scope"],["binding","controls"]],
+      "observer": [["binding","replay","controls","scope"],["binding","replay","controls"],["binding","controls"]],
+      "retention": [["scope","binding","replay","controls"],["scope","binding","controls"],["scope","binding"]]
+    },
+    "discovery": "Two observer reports could agree on the release digests, outages exercised and post-recovery counts. During an outage, one run could reproduce the earlier release’s unavailable status while the other continued to report the source as healthy. The observation missing from those summaries is the status emitted during the outage, keyed to the release, source and outage phase in both the retained monitor record and the independent direct check.",
+    "falsifier": "For the same source at a matched point during an outage, direct checks showing unavailable on the earlier release and healthy on the changed release, corroborated by the respective retained records, would falsify the claimed behavioral equivalence.",
+    "complete_alternative": "An offline specialist could verify which release produced each record, align the retained and direct observations by source and outage phase, and compare every status transition in scope. Complete records covering outage onset through recovery could settle equivalence for the documented cases."
+  }
+}

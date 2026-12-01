@@ -1,0 +1,22 @@
+{
+  "schema": "cryptogenesis.observation-frontier.contract.v1",
+  "baseline": "aaabd1c4938fdc33a800f67945f3921694afd5aa",
+  "sources": {
+    "historical_manifest_sha256": "6f22d05cdcfdf519db2ccaa6fe85e1cfd7ee7bbec86df9610dcd6581e0dd6af7",
+    "evolution_inventory_sha256": "1bfceb417a25e063a0005054f61687013c60fa95370e85f9c844c88ed5176ed2",
+    "evolution_originals_sha256": "d30c4e6c4483f7bb02b542c5f08475925b013850f174121af273b1f239accf16"
+  },
+  "primary": "Produce claims about individually certified historical prefixes, including exact balances, signer families and the absence or first presence of a retirement. Use the five public histories, and retain a negative result when evidence is missing.",
+  "successor": "Transfer the same bounded construction to the distinct proof-artifact corpus. Establish individual name and axiom membership and complete enumeration queries within the selected 385 that were already independently replayed. Name omissions outside the selected corpus as out of scope.",
+  "arms": {
+    "summary": "Existing terminal summaries and published proof qualification by themselves.",
+    "direct": "Conventional full source verification and exact query over independently materialized rows, with the same offline resource ceilings.",
+    "conventional_scoped": "The exact static sorted index and ordinary authenticated paths, with identical external trust anchors and verification.",
+    "shared": "Compose repeated evidence leaves and share authenticated paths for intervals and batches. Verify complete intervals by ordered membership and adjacent boundary positions."
+  },
+  "gate": "Require agreement for every admitted positive and negative query with the independently evaluated exact source. Reject missing or changed leaf, missing interior record, wrong scope or trust pin, wrong index, and trailing proof data.",
+  "scopes": "One-time review of complete approved archives establishes a root for a specific adapter, source and index. Detached verification uses that independently delivered root and has no production authority. It does not rerun cryptography on the original signed records or theorem proving.",
+  "budget": "New research workload. Default 65536 detached-wire bytes per query batch for both scoped arms, including all referenced proof nodes and encoded request. Also report unbounded exact results, all transport sizes, source byte costs and verification cost. A byte advantage is not evidence of a superior inventor.",
+  "blindness": "Commit candidate code before generating new detached query challenges in a controller. Producer inputs are public source bytes and requests only. Case outcomes remain in the exact evaluator.",
+  "promotion": "Gate claims by enumerated acceptance and rejected controls. Report advantage only where the strongest complete alternative under matched trust and resources fails. Do not count a reusable format or externally implemented iteration as recursive self-improvement."
+}
