@@ -3,7 +3,6 @@
 from argparse import ArgumentParser
 from contextlib import ExitStack
 from copy import deepcopy
-from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 import subprocess
@@ -83,7 +82,9 @@ def exercise(directory, output, backend, release):
         ca = output / "ca.pem"
         ca.write_bytes(transport.credentials[roles["validators"][0]].ca.read_bytes())
         full_topology = {"format": "cryptogenesis.peer-topology.v1", "chain_id": chain,
-                         "peers": {name: asdict(endpoint) for name, endpoint in transport.endpoints.items()},
+                         "peers": {name: {field: getattr(endpoint, field)
+                                          for field in ("address", "port", "name", "pin")}
+                                   for name, endpoint in transport.endpoints.items()},
                          "observer_pins": []}
         topology = {**full_topology, "peers": {name: full_topology["peers"][name] for name in roles["validators"]}}
         topology_path = output / "topology.json"
