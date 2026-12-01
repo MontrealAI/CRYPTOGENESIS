@@ -23,6 +23,7 @@ def simulate(ledger, body):
         raise LedgerError("Compute simulation requires an exact current native intent")
     scratch = ledger.state
     receipt = native.apply(ledger, scratch, envelope(body), ledger.height + 1, charge=False)
+    state_pages.index(scratch)
     return {"head": ledger.tip, "height": ledger.height, "chain_id": ledger.chain_id,
             "input": review_data(body["payload"]), "execution": receipt}
 
@@ -50,22 +51,15 @@ def read_proposal(ledger, selected_account, value):
 
 
 def _section(manifest, section):
-    if manifest.get("schema") != state_pages.COMPUTE_SCHEMA:
-        raise LedgerError("application records require a version two state manifest")
-    counts = _object(manifest.get("compute_counts"), {name for name, _, _ in state_pages.COMPUTE_SECTIONS},
-                     "Compute proof counts")
-    account_count = _integer(manifest.get("count"), 1, state_pages.MAX_ACCOUNTS, "proof account count")
-    offset = (account_count + state_pages.PAGE_SIZE - 1) // state_pages.PAGE_SIZE
-    selected = None
-    for name, size, capacity in state_pages.COMPUTE_SECTIONS:
-        count = _integer(counts[name], 0, capacity, "proof section count")
+    if section == "accounts":
+        raise LedgerError("choose an application record section")
+    offset = 0
+    for name, size, count in state_pages.layout(manifest):
         pages = (count + size - 1) // size
         if section == name:
-            selected = size, count, range(offset, offset + pages)
+            return size, count, range(offset, offset + pages)
         offset += pages
-    if type(manifest.get("pages")) is not list or len(manifest["pages"]) != offset or selected is None:
-        raise LedgerError("invalid Compute proof page index or section")
-    return selected
+    raise LedgerError("invalid Compute proof section")
 
 
 def record_proof(ledger, section, key):
@@ -85,8 +79,7 @@ def verify_record_proof(proof, trusted_root, section, key):
     _object(proof, {"schema", "manifest", "section", "position", "key", "page"}, "Compute record proof")
     if proof["schema"] != PROOF or (proof["section"], proof["key"]) != (section, key):
         raise LedgerError("unexpected application proof format, section, or identity")
-    manifest = _object(proof["manifest"], {"schema", "count", "metadata", "pages", "compute_counts"},
-                       "Compute proof manifest")
+    manifest = _object(proof["manifest"], label="Compute proof manifest")
     if state_pages.root(manifest) != native.commitment(trusted_root):
         raise LedgerError("Compute proof does not match the verified state root")
     size, count, positions = _section(manifest, section)

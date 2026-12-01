@@ -352,20 +352,44 @@ class Ledger:
         batch = self._genesis.get("native_batch")
         return batch["collect_ms"] / 1000 if batch else 0
 
+    @property
+    def compute_batch_policy(self):
+        return deepcopy(self._genesis.get("native_compute", {}).get("batch"))
+
+    @property
+    def live_batch_limit(self):
+        compute = self.compute_batch_policy
+        return max(self.native_batch_limit, compute["actions"] if compute else 1)
+
     def validate_native_batch(self, transactions):
-        if not 1 <= len(transactions) <= self.native_batch_limit:
-            raise LedgerError("transaction count exceeds the signed native batch policy")
+        if not 1 <= len(transactions) <= MAX_TRANSACTIONS:
+            raise LedgerError("invalid native transaction count")
         if len(transactions) == 1:
             return
-        if len(canonical(transactions)) > MAX_NATIVE_BATCH_BYTES:
-            raise LedgerError("native transfer batch exceeds the round wire budget")
-        actors = set()
-        for intent in transactions:
-            body = _object(_object(intent, label="batched envelope").get("body"), label="batched body")
-            actor = _identifier(body.get("actor"), "batched sender")
-            if body.get("kind") != "transfer" or actor in actors:
-                raise LedgerError("a batch requires transfers from distinct senders")
-            actors.add(actor)
+        bodies = [_object(_object(intent, label="batched envelope").get("body"), label="batched body")
+                  for intent in transactions]
+        compute = self.compute_batch_policy if bodies[0].get("kind") == "compute" else None
+        kind = "compute" if compute else "transfer"
+        limit = compute["actions"] if compute else self.native_batch_limit
+        if len(transactions) > limit:
+            raise LedgerError("transaction count exceeds the signed native batch policy")
+        if len(canonical(transactions)) > (compute["bytes"] if compute else MAX_NATIVE_BATCH_BYTES):
+            raise LedgerError("native batch exceeds the round wire budget")
+        actors = {_identifier(body.get("actor"), "batched sender") for body in bodies}
+        if len(actors) != len(bodies) or any(body.get("kind") != kind for body in bodies):
+            raise LedgerError("a batch requires one transaction kind and distinct senders")
+        if compute:
+            from sovereign_compute import native
+
+            consumed = 0
+            for body in bodies:
+                payload = _object(body.get("payload"), label="batched Compute payload")
+                native.required_fee(self._genesis["native_compute"], payload)
+                if payload.get("batch") is not True:
+                    raise LedgerError("an ordered Compute batch requires explicit signed consent")
+                consumed += native.declared_fuel(payload)
+            if consumed > compute["fuel"]:
+                raise LedgerError("native batch exceeds the signed aggregate fuel budget")
 
     @property
     def height(self) -> int:
@@ -919,8 +943,11 @@ class Ledger:
     def _execute(self, transactions: list, height: int) -> dict:
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
             raise LedgerError("invalid transaction list")
-        if "native_batch" in self._genesis and len(transactions) > 1:
-            self.validate_native_batch(transactions)
+        if len(transactions) > 1:
+            has_compute = any(type(item) is dict and type(item.get("body")) is dict
+                              and item["body"].get("kind") == "compute" for item in transactions)
+            if "native_batch" in self._genesis or has_compute:
+                self.validate_native_batch(transactions)
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") == "admit_reserve" for item in transactions):
             raise LedgerError("reserve admission must be certified in its own block")
@@ -928,9 +955,6 @@ class Ledger:
                                          and item["body"].get("kind") in ("replace_validator", "set_validator_payee")
                                          for item in transactions):
             raise LedgerError("validator replacement must be certified in its own block")
-        if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
-                                         and item["body"].get("kind") == "compute" for item in transactions):
-            raise LedgerError("Compute actions require an individual certified block")
         candidate = deepcopy(self._state)
         for item in transactions:
             self._apply(candidate, item, height)

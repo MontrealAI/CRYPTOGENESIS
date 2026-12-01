@@ -284,7 +284,7 @@ class TransactionPool:
         with self._relay_lock():
             pin = retained_checkpoint(witness_state)
             ledger, blocks = snapshot(pin)
-            count = ledger.native_batch_limit if batch else 1
+            count = ledger.live_batch_limit if batch else 1
             planned = self._plans(ledger, blocks, reserve=False, count=count)
             if not planned:
                 return {"state": "idle", "certified_height": ledger.height}

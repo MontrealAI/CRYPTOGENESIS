@@ -1,13 +1,21 @@
 "use strict";
 
 const fr = {
+  assetTitle:"Actifs numériques",assetGuide:"Créez une collection, consultez un solde ou relisez une transaction d’une collection vérifiée.",
+  asset_inspect:"Consulter le solde",asset_deploy:"Déployer une collection",asset_define:"Définir un actif",
+  asset_mint:"Émettre des unités",asset_transfer:"Transférer des unités",asset_revoke:"Révoquer un justificatif",
+  assetContract:"Identifiant du contrat de collection",assetIdentity:"Identifiant de l’actif",
+  assetRecipient:"Destinataire ou titulaire",assetKind:"Type d’actif",assetQuantity:"Quantité ou plafond d’émission",
+  asset_lot:"Unités fongibles",asset_unique:"Objet de collection unique",asset_credential:"Justificatif non transférable",
+  assetSubmit:"Continuer",assetCap:"Plafond d’émission",assetLive:"Unités en circulation",assetIssued:"Unités émises",
+
   compute:"Applications Compute",computeProposal:"Examiner une proposition Compute",
   computeGuide:"Le portefeuille vérifie le réseau de recherche choisi et simule la proposition. Relisez l’opération, les frais et les destinataires avant d’autoriser.",
   computeFile:"Proposition Compute (.json)",reviewCompute:"Examiner la proposition",
   computeExplorer:"Explorer l’état certifié des applications",computeSection:"Type de fiche",
   computeContracts:"Contrats",computeJobs:"Mandats et fonds sous séquestre",computeGrants:"Autorisations des agents",
   computeReceipts:"Reçus d’exécution récents",computeKey:"Identifiant de la fiche",
-  viewCompute:"Vérifier la fiche",computeDetails:"Paramètres certifiés lors de la simulation",
+  viewCompute:"Vérifier la fiche",computeDetails:"Paramètres de la transaction simulée",
   skip:"Accéder au portefeuille",wallet:"Portefeuille",overview:"Vue d’ensemble",send:"Envoyer",receive:"Recevoir",
   activity:"Vérifier",vault:"Coffre et récupération",navVault:"Coffre",local:"Autogarde locale",connecting:"Lecture de l’historique vérifié",
   balance:"Solde vérifié",units:"unités natives de base",selectAccount:"Choisir un compte",
@@ -48,6 +56,9 @@ const fr = {
 };
 const en = Object.fromEntries([...document.querySelectorAll("[data-t]")].map(el => [el.dataset.t, el.textContent]));
 en.computeDetails = "Simulated transaction parameters";
+en.assetCap = "Issuance cap";
+en.assetLive = "Units in circulation";
+en.assetIssued = "Units issued";
 Object.assign(fr, {
   units:"unités natives",amount:"Montant en unités natives",initialAmount:"Montant initial en unités natives",
   feeGuide:"Les montants suivent la précision vérifiée du réseau. Relisez les frais exacts avant de signer.",
@@ -294,7 +305,9 @@ function action(id, effect) {
 }
 function reviewFields() {
   const r = draft.review;
-  const rows = [["operation",translate(r.operation)],["account",r.actor],["recipient",r.recipient],
+  const rows = [["operation",translate(r.asset_action || r.operation)],["account",r.actor],["recipient",r.recipient],
+    ["assetContract",r.asset_contract],["assetIdentity",r.asset_identity],["assetRecipient",r.asset_recipient],
+    ["assetQuantity",r.asset_quantity],["assetKind",r.asset_kind ? translate("asset_" + r.asset_kind) : null],
     ["amount",r.amount === null ? null : units(r.amount)],["fee",units(r.fee)],
     ["total",r.total === null ? null : units(r.total)],
     ["expiry",number(r.expires)],["computeDetails",r.compute],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
@@ -475,6 +488,44 @@ register("gateway-form", async input => {
 });
 action("sync-network", () => syncNetwork());
 register("send-form", input => prepare("transfer", {to:input.get("to"),display_amount:enteredAmount(input.get("amount"))}));
+get("asset-action").addEventListener("change", () => {
+  const action = get("asset-action").value;
+  get("asset-identity-fields").hidden = action === "deploy";
+  get("asset-target-fields").hidden = !["mint","transfer","revoke"].includes(action);
+  get("asset-kind-fields").hidden = action !== "define";
+  get("asset-amount-fields").hidden = ["inspect","deploy"].includes(action);
+  get("asset-result").hidden = true;
+});
+register("asset-form", async input => {
+  const action = input.get("action");
+  const account = needAccount();
+  const fields = {account, action, contract:input.get("contract"),
+    asset:action === "deploy" ? "" : input.get("asset"),
+    other:action === "define" ? input.get("kind") : action === "deploy" ? "" : input.get("other"),
+    amount:action === "deploy" ? "" : input.get("amount")};
+  const panel = get("asset-result");
+  panel.hidden = true;
+  if (action !== "inspect") {
+    const result = await rpc("prepare-asset", fields);
+    openReview(result.request, result.review);
+    return;
+  }
+  const record = await rpc("inspect-asset", {account,contract:fields.contract,asset:fields.asset});
+  const values = [["assetKind",translate("asset_" + record.kind)],["balance",number(record.balance)],
+    ["assetCap",number(record.cap)],["assetLive",number(record.live)],["assetIssued",number(record.issued)],
+    ["height",number(record.height)]];
+  panel.replaceChildren();
+  for (const [label,value] of values) {
+    const row = document.createElement("div");
+    const term = document.createElement("dt");
+    const detail = document.createElement("dd");
+    term.textContent = translate(label);
+    detail.textContent = value;
+    row.append(term,detail);
+    panel.append(row);
+  }
+  panel.hidden = false;
+});
 action("review-compute", async () => {
   const input = get("compute-handoff");
   const proposal = await readFile(input.files[0], 64 * 1024);

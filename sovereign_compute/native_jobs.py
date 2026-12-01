@@ -28,7 +28,7 @@ def _commission(state, actor, identity, data, height):
     worker = _identifier(data["worker"], "Job worker")
     reviewer = _identifier(data["reviewer"], "Job reviewer")
     arbiter = _identifier(data["arbiter"], "Job arbiter")
-    if (identity in jobs or len(jobs) == MAX_JOBS or len({actor, worker, reviewer, arbiter}) != 4
+    if (identity in jobs or ("storage" not in state["compute"] and len(jobs) >= MAX_JOBS) or len({actor, worker, reviewer, arbiter}) != 4
             or any(account not in accounts for account in (worker, reviewer, arbiter))):
         raise LedgerError("Job requires a new ID and distinct existing principals")
     amount = _integer(data["amount"], 1, accounts[actor]["balance"], "escrow amount")

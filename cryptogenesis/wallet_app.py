@@ -131,7 +131,8 @@ class WalletApplication:
             "activity": self.activity, "track": self.track, "address": self.address, "open-account": self.open_account,
             "connect": self.connect, "sync": self.sync, "sync-archive": self.sync_archive, "gateway": self.select_gateway,
             "prepare-handoff": self.prepare_handoff, "prepare-compute": self.prepare_compute,
-            "inspect-compute": self.inspect_compute, "retry": self.retry, "forget": self.forget,
+            "inspect-compute": self.inspect_compute, "prepare-asset": self.prepare_asset, "inspect-asset": self.inspect_asset,
+            "retry": self.retry, "forget": self.forget,
         }
 
     @property
@@ -309,6 +310,38 @@ class WalletApplication:
         if review["compute_status"] != "committed":
             raise ValueError("Compute simulation reverted at the verified height")
         return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
+
+    def prepare_asset(self, data):
+        from sovereign_compute import assets
+
+        _object(data, {"account", "action", "contract", "asset", "other", "amount"}, "wallet asset intent")
+        ledger = self.history.ledger()
+        action = _identifier(data["action"], "wallet asset action")
+        contract = parse_amount(data["contract"])
+        if action == "deploy":
+            if any(data[key] != "" for key in ("asset", "other", "amount")):
+                raise ValueError("clear other fields before installing a collection")
+            value = assets.prepare(ledger, data["account"], action, contract)
+        else:
+            asset = parse_amount(data["asset"])
+            amount = parse_amount(data["amount"])
+            other = parse_amount(data["other"]) if action == "define" else recipient(data["other"], ledger.chain_id)
+            value = assets.prepare(ledger, data["account"], action, contract, asset=asset, other=other, amount=amount)
+        planned = prepare(ledger, "compute", data["account"], value["payload"], valid_for=1)
+        review = _review(planned["review"])
+        review.update(asset_action="asset_" + action, asset_contract=str(contract))
+        if action != "deploy":
+            review.update(asset_identity=str(asset), asset_quantity=str(amount),
+                          asset_recipient=str(other) if action != "define" else None,
+                          asset_kind=assets.KINDS[other] if action == "define" else None)
+        return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
+
+    def inspect_asset(self, data):
+        from sovereign_compute import assets
+
+        _object(data, {"account", "contract", "asset"}, "wallet asset lookup")
+        return assets.inspect(self.history.ledger(), parse_amount(data["contract"]),
+                              parse_amount(data["asset"]), data["account"])
 
     def inspect_compute(self, data):
         from sovereign_compute.native_sdk import inspect_application

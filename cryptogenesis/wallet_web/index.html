@@ -102,6 +102,35 @@
         </div>
         <article class="card form-card" id="compute-actions" hidden>
           <h2 data-t="compute">Compute applications</h2>
+          <form id="asset-form" class="form-card">
+            <h3 data-t="assetTitle">Digital assets</h3>
+            <p data-t="assetGuide">Create a collection, inspect a balance, or review a transaction for a verified collection.</p>
+            <label for="asset-action" data-t="operation">Operation</label>
+            <select id="asset-action" name="action">
+              <option value="inspect" data-t="asset_inspect">Inspect balance</option>
+              <option value="deploy" data-t="asset_deploy">Deploy collection</option>
+              <option value="define" data-t="asset_define">Define an asset</option>
+              <option value="mint" data-t="asset_mint">Issue units</option>
+              <option value="transfer" data-t="asset_transfer">Transfer units</option>
+              <option value="revoke" data-t="asset_revoke">Revoke credential</option>
+            </select>
+            <label for="asset-contract" data-t="assetContract">Collection contract ID</label>
+            <input id="asset-contract" name="contract" inputmode="numeric" required maxlength="19">
+            <div id="asset-identity-fields"><label for="asset-id" data-t="assetIdentity">Asset ID</label>
+            <input id="asset-id" name="asset" inputmode="numeric" maxlength="4"></div>
+            <div id="asset-target-fields" hidden><label for="asset-other" data-t="assetRecipient">Recipient or credential holder</label>
+            <input id="asset-other" name="other" maxlength="280" autocomplete="off"></div>
+            <div id="asset-kind-fields" hidden><label for="asset-kind" data-t="assetKind">Asset type</label>
+            <select id="asset-kind" name="kind">
+              <option value="1" data-t="asset_lot">Fungible units</option>
+              <option value="2" data-t="asset_unique">Unique collectible</option>
+              <option value="3" data-t="asset_credential">Non-transferable credential</option>
+            </select></div>
+            <div id="asset-amount-fields" hidden><label for="asset-amount" data-t="assetQuantity">Quantity or issuance cap</label>
+            <input id="asset-amount" name="amount" inputmode="numeric" maxlength="19"></div>
+            <button type="submit" class="quiet" data-t="assetSubmit">Continue</button>
+            <dl id="asset-result" class="facts" aria-live="polite" hidden></dl>
+          </form>
           <h3 data-t="computeProposal">Review a Compute proposal</h3>
           <p data-t="computeGuide">The wallet checks the selected research network and simulates the proposal. Review the procedure, fees and recipients before authorizing.</p>
           <label for="compute-handoff" data-t="computeFile">Compute proposal (.json)</label>
