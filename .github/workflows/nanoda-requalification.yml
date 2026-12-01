@@ -73,8 +73,8 @@ jobs:
       - name: Install the pinned Lean runtime
         run: |
           archive="$RUNNER_TEMP/lean-4.34.1-linux.tar.zst"
-          prefix="$RUNNER_TEMP/lean-4.34.1"
-          mkdir -p "$prefix"
+          prefix="$(mktemp -d /tmp/cryptogenesis-lean.XXXXXXXX)"
+          chmod 0755 "$prefix"
           curl --fail --location --retry 3 --proto '=https' --tlsv1.2 -o "$archive" \
             "https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst?job=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$PART"
           printf '%s  %s\n' 47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4 "$archive" | sha256sum --check

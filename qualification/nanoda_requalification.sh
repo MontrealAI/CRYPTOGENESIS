@@ -11,6 +11,7 @@ readonly rust=1.91.1
 
 : "${PART:?}" "${OUT:?}" "${TOOLS_DIR:?}" "${GITHUB_WORKSPACE:?}"
 export PATH="$(lean --print-prefix)/bin:$PATH"
+export PYTHONPATH="$GITHUB_WORKSPACE"
 rustup toolchain install "$rust" --profile minimal
 rustc "+$rust" -Vv > "$OUT/rustc.txt"
 {

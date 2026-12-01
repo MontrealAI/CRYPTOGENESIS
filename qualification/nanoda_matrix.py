@@ -213,14 +213,24 @@ def main():
         with TemporaryDirectory() as tmp:
             stage = Path(tmp)
             stage.chmod(0o755)
+
+            for name in ("old", "candidate"):
+                target = stage / name
+                shutil.copyfile(getattr(args, name), target)
+                target.chmod(0o555)
+                setattr(args, name, target)
             receipt = cross_round_proof.replay(
                 lean_root, args.exporter, args.hosted_baseline_source, args.old,
                 sha256(args.old.read_bytes()), stage / "consensus",
             )
             shutil.copytree(stage / "consensus", args.out / "consensus")
+            report = consensus_result(args.out, args.old, args.candidate, sandbox=sandbox)
         (args.out / "baseline-export.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")
-    report = (lattice_result(args.out, args.part, args.comparator_status) if args.part
-              else consensus_result(args.out, args.old, args.candidate, sandbox=sandbox))
+
+    elif args.part:
+        report = lattice_result(args.out, args.part, args.comparator_status)
+    else:
+        report = consensus_result(args.out, args.old, args.candidate, sandbox=sandbox)
     (args.out / "requalification.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps({key: value for key, value in report.items() if key != "theorems"}, sort_keys=True))
     return 0 if report["verdict"] == "pass" else 1
