@@ -233,9 +233,20 @@ class OpenSSLCrypto:
     input. Only public transcripts are written to temporary files.
     """
 
-    def __init__(self, binary: str | None = None):
+    def __init__(self, binary: str | None = None, *, memory_library=None):
         if binary is not None and (type(binary) is not str or not binary):
             raise CryptoError("Invalid OpenSSL executable")
+        self.memory = None
+        if os.name == "nt" or memory_library is not None:
+            from ._evp import MemoryCrypto
+
+            library = memory_library if memory_library is not None else os.environ.get("CRYPTOGENESIS_LIBCRYPTO")
+            if not library or binary is not None:
+                raise CryptoError("the memory backend requires its selected libcrypto")
+            self.memory = MemoryCrypto(library)
+            self.version = self.memory.version
+            _sodium()
+            return
         resolved = shutil.which(binary or "openssl")
         if not resolved:
             raise CryptoError("OpenSSL 3.5 or newer is required")
@@ -298,6 +309,16 @@ class OpenSSLCrypto:
             "-pkeyopt", "rsa_pss_keygen_saltlen:48",
         ]
 
+    @staticmethod
+    def _memory_controls(arguments):
+        return [tuple(option.split(":", 1)) for flag, option in zip(arguments[::2], arguments[1::2], strict=True)
+                if flag == "-pkeyopt"]
+
+    def _memory_signature(self, algorithm, material, message, signature=None):
+        digest = b"SHA384" if algorithm.openssl_name == "RSA-PSS" else None
+        return self.memory.signature(material, message, length=algorithm.signature_bytes,
+            options=self._memory_controls(self._signature_options(algorithm)), digest=digest, signature=signature)
+
     @lru_cache(maxsize=256)
     def _validated_public_bytes(self, name: str, public_key: str) -> bytes:
         # Cache successful validation only. In particular, a transient process
@@ -305,6 +326,9 @@ class OpenSSLCrypto:
         algorithm = _algorithm(name)
         raw = _decode_base64(public_key, MAX_PUBLIC_KEY_BYTES)
         _validate_spki(algorithm, raw)
+        if self.memory is not None:
+            self.memory.check_public(raw)
+            return raw
         with tempfile.TemporaryDirectory(prefix="cryptogenesis-public-") as directory:
             path = Path(directory) / "public.der"
             path.write_bytes(raw)
@@ -331,8 +355,12 @@ class OpenSSLCrypto:
 
     def generate(self, algorithm: str) -> KeyPair:
         selected = _algorithm(algorithm)
-        pem = self._run(["genpkey", "-algorithm", selected.openssl_name,
-                         *self._keygen_options(selected), *self._provider_options()]).stdout
+        controls = self._keygen_options(selected)
+        if self.memory is not None:
+            pem = self.memory.generate(selected.openssl_name, self._memory_controls(controls))
+        else:
+            pem = self._run(["genpkey", "-algorithm", selected.openssl_name,
+                             *controls, *self._provider_options()]).stdout
         if not 1 <= len(pem) <= MAX_PRIVATE_KEY_BYTES:
             raise CryptoError("Unexpected private-key size")
         public = base64.b64encode(self._private_public_bytes(pem)).decode("ascii")
@@ -341,6 +369,8 @@ class OpenSSLCrypto:
         return KeyPair(algorithm, pem, public)
 
     def _private_public_bytes(self, pem):
+        if self.memory is not None:
+            return self.memory.public_bytes(pem)
         return self._run(["pkey", "-in", "/dev/stdin", "-passin", "pass:", "-pubout",
                           "-outform", "DER", *self._provider_options()], input_bytes=pem).stdout
 
@@ -356,6 +386,8 @@ class OpenSSLCrypto:
             raise CryptoError("Invalid private-key material")
         if not hmac.compare_digest(self._private_public_bytes(key.private_pem), public):
             raise CryptoError("Private key does not match its public key")
+        if self.memory is not None:
+            return base64.b64encode(self._memory_signature(selected, key.private_pem, message)).decode("ascii")
         try:
             with tempfile.TemporaryDirectory(prefix="cryptogenesis-sign-") as directory:
                 payload = Path(directory) / "message.bin"
@@ -380,6 +412,8 @@ class OpenSSLCrypto:
             signed = _decode_base64(signature, selected.signature_bytes)
             if len(signed) != selected.signature_bytes:
                 return False
+            if self.memory is not None:
+                return self._memory_signature(selected, public, message, signature=signed)
             with tempfile.TemporaryDirectory(prefix="cryptogenesis-verify-") as directory:
                 path = Path(directory)
                 (path / "public.der").write_bytes(public)

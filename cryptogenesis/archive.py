@@ -10,6 +10,7 @@ import tempfile
 from .codec import MAX_BYTES, canonical, loads
 from .ledger import Ledger
 from .node import NodeError
+from .wallet_storage import sync_directory
 
 
 def write_archive(path: Path, genesis: dict, blocks: list[dict], *, crypto=None, ledger_type=Ledger):
@@ -41,11 +42,7 @@ def write_archive(path: Path, genesis: dict, blocks: list[dict], *, crypto=None,
             stream.flush()
             os.fsync(stream.fileno())
         os.link(temporary, path)
-        parent = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(parent)
-        finally:
-            os.close(parent)
+        sync_directory(path.parent)
     finally:
         os.unlink(temporary)
 

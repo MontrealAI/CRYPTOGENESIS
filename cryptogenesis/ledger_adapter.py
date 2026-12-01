@@ -2,6 +2,10 @@
 
 from base64 import b64encode
 from hashlib import sha256
+from secrets import randbelow
+from struct import pack, unpack
+from threading import Lock
+from time import monotonic
 
 from .codec import canonical, loads
 from .crypto import ALGORITHMS
@@ -13,6 +17,59 @@ DEVICE_PROTOCOL = "cryptogenesis.wallet.ledger-transcript.v1"
 CHUNK = 220
 MAX_REQUEST = 128 * 1024
 INFO, BEGIN, WRITE, APPROVE, READ = range(0x10, 0x15)
+REPORT_SIZE = 64
+HID_TAG = 0x05
+
+
+class LedgerHID:
+    """Frame APDUs on one explicitly opened HID device. The OS provider owns the handle."""
+
+    def __init__(self, write_report, read_report):
+        self.write_report, self.read_report = write_report, read_report
+        self.channel = 1 + randbelow(65535)
+        self.lock = Lock()
+        self.failed = False
+
+    def __call__(self, apdu):
+        if type(apdu) is not bytes or not 5 <= len(apdu) <= CHUNK + 5:
+            raise ValueError("wallet APDU exceeds the HID exchange length")
+        with self.lock:
+            if self.failed:
+                raise ValueError("reopen the device after an interrupted HID exchange")
+            try:
+                return self._exchange(apdu)
+            except (OSError, ValueError):
+                self.failed = True
+                raise
+
+    def _exchange(self, apdu):
+        data = pack(">H", len(apdu)) + apdu
+        width = REPORT_SIZE - 5
+        for sequence, offset in enumerate(range(0, len(data), width)):
+            payload = data[offset:offset + width].ljust(width, b"\0")
+            self.write_report(pack(">HBH", self.channel, HID_TAG, sequence) + payload)
+        deadline = monotonic() + (90 if apdu[1] == APPROVE else 5)
+        output = bytearray()
+        length = None
+        sequence = 0
+        while length is None or len(output) < length:
+            remaining = int(1000 * (deadline - monotonic()))
+            if remaining <= 0:
+                raise TimeoutError("wallet device did not complete its HID exchange")
+            packet = self.read_report(remaining)
+            if type(packet) is not bytes or len(packet) != REPORT_SIZE:
+                raise ValueError("wallet device returned an invalid HID report size")
+            if unpack(">HBH", packet[:5]) != (self.channel, HID_TAG, sequence):
+                raise ValueError("wallet device returned a different HID channel, tag or sequence")
+            offset = 5
+            if sequence == 0:
+                length = int.from_bytes(packet[5:7], "big")
+                if not 2 <= length <= CHUNK + 2:
+                    raise ValueError("wallet device declared an invalid HID response length")
+                offset = 7
+            output.extend(packet[offset:offset + length - len(output)])
+            sequence += 1
+        return bytes(output)
 
 
 class LedgerTranscriptAdapter:

@@ -1,14 +1,13 @@
 """Manage an explicitly pinned network and verify each public synchronization response."""
 
 from hmac import compare_digest
-import os
-from pathlib import Path
 from time import time
 
 from . import history, wallet
 from .codec import digest
 from .ledger import SUSTAINED_ROUND_PROFILE, _integer, _object, block_id
 from .wallet_sdk import Gateway
+from .wallet_storage import private_directory
 
 
 PROFILE = "cryptogenesis.wallet.network.v1"
@@ -43,11 +42,7 @@ def inspect_profile(profile, expected_pin):
 
 class WalletNetwork:
     def __init__(self, directory, *, allow_valueless_loopback=False):
-        self.root = Path(directory)
-        self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        info = self.root.stat()
-        if self.root.is_symlink() or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-            raise ValueError("wallet network storage must be private and locally owned")
+        self.root = private_directory(directory, "wallet network storage must be private and locally owned")
         self.path = self.root / "network.json"
         self.allow_loopback = allow_valueless_loopback
         self.profile = self.scope = self.gateway = self.pin = None

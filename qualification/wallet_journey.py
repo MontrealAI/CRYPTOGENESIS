@@ -18,10 +18,10 @@ from cryptogenesis.codec import canonical
 from cryptogenesis.wallet_network import PROFILE, profile_pin
 from cryptogenesis.wallet_sdk import TRANSFER_HANDOFF
 from qualification.checkpoint_sync import publish
-from qualification.live_admission import submit
-from qualification.live_admission_campaign import LiveNetwork
+from qualification.distributed_peer import leader, signed_message
+from qualification.live_admission import LiveRoutes, submit
 from qualification.native_relay import PeerRelay
-from qualification.unified_network import StandardCrypto
+from qualification.unified_network import SUSTAINED_SEAL_FORMAT, StandardCrypto, verify_certified
 from qualification.unified_rules import StandardNativeLedger
 
 
@@ -38,9 +38,44 @@ class InterruptedHandler(submission.AdmissionHandler):
         super()._json(status, record)
 
 
+class SealingFixture:
+    """Sign actual native certificates without running a POSIX validator process."""
+
+    def __init__(self, initial, roles, keys):
+        self.ledger, self.roles, self.keys = initial, roles, keys
+        self.seals = []
+
+    def include(self, envelope):
+        parent = self.ledger
+        body = parent.prepare_block([envelope])
+        rules = LiveRoutes(parent, governed=True)
+        commitment = rules.add(body)
+        seats = self.roles[:3]
+
+        def signed(name, message):
+            return wallet.sign_message(parent.crypto, self.keys[name], message)
+
+        def votes(kind):
+            return {name: signed(name, signed_message(rules, {"kind": kind, "validator": name, "round": 0,
+                                                             "proposal": commitment})) for name in seats}
+
+        announcement = {"kind": "proposal", "validator": leader(self.roles, 0, parent.height + 1),
+                        "round": 0, "proposal": commitment, "prior": -1}
+        proposal = {**announcement, "signatures": signed(announcement["validator"], signed_message(rules, announcement))}
+        phases = {phase + "s": {"round": 0, "phase": phase, "proposal": commitment, "signatures": votes(phase)}
+                  for phase in ("prevote", "precommit")}
+        block = {"body": body, "certificate": {name: signed(name, ledger.block_message(body)) for name in seats}}
+        seal = {"format": SUSTAINED_SEAL_FORMAT, "anchor": rules.anchor, "proposal": proposal, **phases,
+                "timeouts": [], "prior_prevotes": None, "native_block": block,
+                "candidates": [body], "lock_observations": []}
+        self.ledger = verify_certified(parent, seal)
+        self.seals.append(seal)
+
+
 class JourneyNetwork:
-    def __init__(self, root, resources):
+    def __init__(self, root, resources, *, in_process=False):
         self.root, self.resources = root, resources
+        self.in_process = in_process
         self.roles = tuple(f"validator-{n}" for n in range(4))
         self.governors = tuple(f"governor-{n}" for n in range(4))
         self.crypto = StandardCrypto()
@@ -61,18 +96,26 @@ class JourneyNetwork:
         )
         self.initial = StandardNativeLedger(genesis, self.crypto)
         self.ledger = self.initial
-        self.peers = self.resources.enter_context(LiveNetwork(root / "peers", self.initial,
-            {name: self.keys[name] for name in self.roles}, tls=True))
-        self.ingress = root / "peers" / self.roles[0]
-        self.peers.start(self.roles)
+        if in_process:
+            self.peers = SealingFixture(self.initial, self.roles, self.keys)
+        else:
+            from qualification.live_admission_campaign import LiveNetwork
+
+            self.peers = self.resources.enter_context(LiveNetwork(root / "peers", self.initial,
+                {name: self.keys[name] for name in self.roles}, tls=True))
+            self.ingress = root / "peers" / self.roles[0]
+            self.peers.start(self.roles)
         self.lock = Lock()
         self.interrupt, self.deliver, self.done = Event(), Event(), Event()
         self.deliver.set()
         self.error = None
         first = self.payment("sponsor", "recipient", 1)
         self.first_transaction = submission.transaction_id(first)
-        assert submit(self.ingress, first, standard=True)["accepted"]
-        self.peers.collect(1, self.roles)
+        if in_process:
+            self.peers.include(first)
+        else:
+            assert submit(self.ingress, first, standard=True)["accepted"]
+            self.peers.collect(1, self.roles)
         self.ledger = self.peers.ledger
         self.mirror, self.seals, self.trust = root / "mirror", root / "mirror/seals", root / "trust"
         self._publish(1)
@@ -86,25 +129,29 @@ class JourneyNetwork:
             expected_tip=self.ledger.tip, issued_at=now, valid_until=now + 900, backend=self.crypto)
         bundle = history.assemble([history._sign(name, keys, checkpoint, self.witness_policy, self.crypto)
             for name, keys in list(witness_keys.items())[:self.witness_policy["witness_threshold"]]])
-        history_renewal.bootstrap(self.trust, history_input, self.witness_policy, self.witness_pin, bundle, at_unix=now)
+        if not in_process:
+            history_renewal.bootstrap(self.trust, history_input, self.witness_policy, self.witness_pin, bundle,
+                                      at_unix=now)
         self.bundle_path = root / "bundle.json"
         wallet.write_json(self.bundle_path, bundle)
         self.profile = {"schema": PROFILE, "chain_id": self.initial.chain_id, "genesis": genesis,
                         "witness_policy": self.witness_policy, "witness_pin": self.witness_pin, "minimum_height": 1}
         self.pool = submission.TransactionPool(root / "pool", self.initial.chain_id)
-        view = submission.NativeWitnessedView(genesis, self.initial.chain_id, self.trust, self.mirror / "head.json", self.seals)
+        view = SimpleNamespace(current=self._fixture_head) if in_process else submission.NativeWitnessedView(
+            genesis, self.initial.chain_id, self.trust, self.mirror / "head.json", self.seals)
         server = self.resources.enter_context(submission.AdmissionServer(0, view, self.pool,
             submission.PublicSync(root / "snapshot", self.bundle_path, self.seals)))
         server.RequestHandlerClass, server.interrupt = InterruptedHandler, self.interrupt
         publish(self.ledger, root / "snapshot")
         self.origin = f"http://127.0.0.1:{server.server_port}"
-        self.relay = PeerRelay(genesis, self.initial.chain_id, head=self.mirror / "head.json", seals=self.seals,
-                               intake=SimpleNamespace(offer=lambda item: submit(self.ingress, item, standard=True)))
+        if not in_process:
+            self.relay = PeerRelay(genesis, self.initial.chain_id, head=self.mirror / "head.json", seals=self.seals,
+                                   intake=SimpleNamespace(offer=lambda item: submit(self.ingress, item, standard=True)))
         http = Thread(target=server.serve_forever, daemon=True)
         http.start()
         self.resources.callback(http.join, 8)
         self.resources.callback(server.shutdown)
-        worker = Thread(target=self._relay, daemon=True)
+        worker = Thread(target=self._fixture_relay if in_process else self._relay, daemon=True)
         worker.start()
         self.resources.callback(worker.join, 35)
         self.resources.callback(self.done.set)
@@ -132,6 +179,25 @@ class JourneyNetwork:
                 self.done.wait(.15)
         except Exception as error:
             self.error = error
+
+    def _fixture_relay(self):
+        try:
+            while not self.done.is_set():
+                if self.deliver.is_set():
+                    blocks = [seal["native_block"] for seal in self.peers.seals]
+                    plans = self.pool._plans(self.ledger, blocks, reserve=False, count=1)
+                    if plans:
+                        self.peers.include(plans[0][1]["transactions"][0])
+                        with self.lock:
+                            self.ledger = self.peers.ledger
+                            self._publish(self.ledger.height)
+                self.done.wait(.15)
+        except Exception as error:
+            self.error = error
+
+    def _fixture_head(self):
+        with self.lock:
+            return self.ledger
 
     def wait_receipt(self, identity):
         deadline = monotonic() + 80
@@ -341,28 +407,39 @@ def main(argv=None):
 
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--wallet-launcher", type=Path, required=True)
+    parser.add_argument("--wallet-entry", type=Path, help="entry script for a packaged Python launcher")
+    parser.add_argument("--certificate-fixture", action="store_true", help="local exact native certificates without POSIX peers")
     parser.add_argument("--chromium", type=Path, help="override the pinned Playwright Chromium executable")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
+    windows = os.name == "nt"
+    if windows and not (args.wallet_entry and args.certificate_fixture):
+        parser.error("Windows qualification needs the installed entry and certificate fixture")
+    launcher = (args.wallet_launcher, "-IB", args.wallet_entry) if args.wallet_entry else (args.wallet_launcher,)
     args.output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="sovereign-wallet-journey-") as temporary, ExitStack() as resources:
         root = Path(temporary)
-        fixture = JourneyNetwork(root, resources)
+        fixture = JourneyNetwork(root, resources, in_process=args.certificate_fixture)
         store = root / "installed-wallet"
-        with Popen((args.wallet_launcher, "--data-dir", store, "--valueless-loopback-gateway"),
+        command = (*launcher, "--data-dir", store, "--valueless-loopback-gateway")
+        with Popen(command,
                    stdout=PIPE, text=True) as process:
             try:
                 local = process.stdout.readline().strip()
                 assert local.startswith("http://127.0.0.1:")
-                browser_probe = root / "browser-probe"
-                capture = root / "browser-capture.txt"
-                browser_probe.write_text(
-                    '#!/bin/sh\nprintf "%s\\n" "$1" > "$SOVEREIGN_BROWSER_CAPTURE"\n', encoding="ascii")
-                browser_probe.chmod(0o700)
-                run((args.wallet_launcher, "--data-dir", store, "--launch", "--valueless-loopback-gateway"),
-                    env={**os.environ, "BROWSER": str(browser_probe), "SOVEREIGN_BROWSER_CAPTURE": str(capture)},
-                    check=True, timeout=15, capture_output=True)
-                assert capture.read_text(encoding="ascii").strip() == local
+                if windows:
+                    second = run(command, timeout=15, capture_output=True, text=True)
+                    assert second.returncode == 2 and "already open" in second.stderr
+                else:
+                    browser_probe = root / "browser-probe"
+                    capture = root / "browser-capture.txt"
+                    browser_probe.write_text(
+                        '#!/bin/sh\nprintf "%s\\n" "$1" > "$SOVEREIGN_BROWSER_CAPTURE"\n', encoding="ascii")
+                    browser_probe.chmod(0o700)
+                    run((*command, "--launch"),
+                        env={**os.environ, "BROWSER": str(browser_probe), "SOVEREIGN_BROWSER_CAPTURE": str(capture)},
+                        check=True, timeout=15, capture_output=True)
+                    assert capture.read_text(encoding="ascii").strip() == local
                 with sync_playwright() as engine:
                     browser = engine.chromium.launch(executable_path=args.chromium)
                     desktop = browser.new_page(viewport={"width": 1440, "height": 920}, accept_downloads=True)
@@ -388,11 +465,15 @@ def main(argv=None):
             finally:
                 process.terminate()
                 process.wait(timeout=12)
-        platform = {"linux": "Linux", "darwin": "macOS"}[sys.platform]
-        result["scope"] = f"Installed {platform} application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture"
+        platform = {"linux": "Linux", "darwin": "macOS", "win32": "Windows x64"}[sys.platform]
+        fixture_scope = "in-process valueless native certificates" if args.certificate_fixture else "valueless four-validator mTLS fixture"
+        result["scope"] = f"Installed {platform} application, Chromium desktop and emulated mobile browser, {fixture_scope}"
         result["source_chain"] = fixture.initial.chain_id
         result["checkpoint"] = fixture.ledger.tip
-        result["desktop_reopened_existing_private_session"] = True
+        if windows:
+            result["second_desktop_process_excluded"] = True
+        else:
+            result["desktop_reopened_existing_private_session"] = True
         public = args.output / "public"
         wallet.write_json(public / "genesis.json", fixture.initial.genesis)
         wallet.write_json(public / "witness-policy.json", fixture.witness_policy)

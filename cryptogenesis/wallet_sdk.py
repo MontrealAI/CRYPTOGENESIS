@@ -1,10 +1,8 @@
 """Versioned local custody, signed requests and certified receipts for SOVEREIGN wallets."""
 
-from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
-import os
 import re
 from time import monotonic
 
@@ -13,6 +11,7 @@ from .codec import MAX_BYTES, MAX_INT, canonical, digest, loads
 from .crypto import OpenSSLCrypto
 from .ledger import PQ_ONLY_ALGORITHMS, _identifier, _integer, _object, block_id, make_policy
 from .submission import transaction_id
+from .wallet_storage import private_directory
 
 
 VERSION = 1
@@ -93,11 +92,7 @@ class Vault:
     """An encrypted keyset per entry. No decrypted keys are persisted by this vault."""
 
     def __init__(self, directory, backend=None):
-        self.root = Path(directory)
-        self.root.mkdir(parents=True, mode=0o700, exist_ok=True)
-        info = self.root.stat()
-        if self.root.is_symlink() or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-            raise ValueError("wallet storage must be owned by the local user and private")
+        self.root = private_directory(directory, "wallet storage must be owned by the local user and private")
         self.crypto = backend if backend is not None else OpenSSLCrypto()
 
     def _path(self, name):

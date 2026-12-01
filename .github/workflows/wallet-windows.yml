@@ -1,0 +1,85 @@
+name: SOVEREIGN wallet on Windows
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wallet-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-wallet:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_HEAD }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.9'
+          architecture: x64
+      - name: Build two identical bundles from the exact source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne $env:EXPECTED_HEAD) { throw 'Wrong source revision' }
+          New-Item -ItemType Directory qualification-output | Out-Null
+          git rev-parse HEAD | Set-Content -Encoding ascii qualification-output/commit.txt
+          $runtime = Join-Path $env:RUNNER_TEMP 'sovereign-runtime'
+          $wheel = Join-Path $env:RUNNER_TEMP 'sovereign-wheel'
+          $second = Join-Path $env:RUNNER_TEMP 'sovereign-second'
+          New-Item -ItemType Directory $runtime | Out-Null
+          $inputs = python -c "from qualification.wallet_package import WINDOWS_INPUTS; import json; print(json.dumps(WINDOWS_INPUTS))" | ConvertFrom-Json
+          foreach ($part in $inputs.PSObject.Properties) {
+            $file = Join-Path $runtime $part.Name
+            Invoke-WebRequest -Uri $part.Value[0] -OutFile $file
+            if ((Get-FileHash $file -Algorithm SHA256).Hash.ToLower() -ne $part.Value[1]) {
+              throw 'A runtime input differs from the source lock'
+            }
+          }
+          python -m pip install setuptools==84.2.1 playwright==1.62.0
+          python -m playwright install chromium
+          $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir $wheel .
+          $wheelPath = (Get-ChildItem $wheel -Filter '*.whl').FullName
+          foreach ($destination in @('qualification-output', $second)) {
+            python -m qualification.wallet_package --windows-x64 --source $env:EXPECTED_HEAD --epoch $env:SOURCE_DATE_EPOCH `
+              --wheel $wheelPath --python-embed "$runtime/python" --sodium-msvc "$runtime/sodium" `
+              --sodium-license "$runtime/sodium_license" --output $destination
+          }
+          $bundle = (Get-ChildItem qualification-output -Filter '*-windows-x64.zip').FullName
+          $copy = (Get-ChildItem $second -Filter '*-windows-x64.zip').FullName
+          if ((Get-FileHash $bundle).Hash -ne (Get-FileHash $copy).Hash) { throw 'Bundles are not identical' }
+          $expanded = Join-Path $env:RUNNER_TEMP 'sovereign-expanded'
+          Expand-Archive -LiteralPath $bundle -DestinationPath $expanded
+          "SOVEREIGN_TEST_BUNDLE=$expanded/SOVEREIGN-WALLET" >> $env:GITHUB_ENV
+          "SOVEREIGN_TEST_ARCHIVE=$bundle" >> $env:GITHUB_ENV
+      - name: Install and exercise the shared wallet on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $bundle = $env:SOVEREIGN_TEST_BUNDLE
+          $install = Join-Path $env:RUNNER_TEMP 'sovereign-installed'
+          $installed = & "$bundle/python/python.exe" -IB "$bundle/install.py" --destination $install
+          $launcher = "$installed/python/python.exe"
+          $entry = "$installed/launch.py"
+          & $launcher -IB $entry --help
+          $env:CRYPTOGENESIS_LIBCRYPTO = "$installed/python/libcrypto-3.dll"
+          $env:CRYPTOGENESIS_LIBSODIUM = "$installed/native/libsodium.dll"
+          python -m unittest -v tests.test_wallet_final tests.test_wallet_portability
+          python -m qualification.wallet_journey --wallet-launcher $launcher --wallet-entry $entry `
+            --certificate-fixture --output qualification-output/journey
+          python -m qualification.windows_wallet_controls $installed $env:SOVEREIGN_TEST_ARCHIVE qualification-output/windows-controls.json
+      - name: Retain the exact package and valueless evidence
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-wallet-windows-x64-public
+          path: qualification-output/
+          if-no-files-found: error

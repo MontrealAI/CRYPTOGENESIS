@@ -2,8 +2,7 @@
 
 from argparse import ArgumentParser
 from base64 import b64decode
-from contextlib import contextmanager, nullcontext
-from fcntl import LOCK_EX, LOCK_NB, flock
+from contextlib import nullcontext
 from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
@@ -11,7 +10,6 @@ import os
 from pathlib import Path
 import re
 import secrets
-import stat
 import sys
 from threading import BoundedSemaphore, Lock
 from time import time
@@ -25,6 +23,7 @@ from .ledger import _identifier, _object
 from .submission import transaction_id
 from .wallet_local import LocalWalletState
 from .wallet_network import WalletNetwork
+from .wallet_storage import AlreadyLocked as WalletAlreadyOpen, private_directory, private_lock
 from .wallet_sdk import (
     Gateway, Vault, activity, address, assemble, certify, inspect_receive, parse_amount, parse_display_amount,
     prepare, prepare_transfer_handoff, receive_card, recipient,
@@ -39,10 +38,6 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'se
        "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 _DECIMAL_LENGTH = re.compile(r"[0-9]{1,7}")
 _SESSION_URL = re.compile(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})/#[A-Za-z0-9_-]{43}")
-
-
-class WalletAlreadyOpen(ValueError):
-    pass
 
 
 def _password(value):
@@ -466,23 +461,14 @@ class WalletHandler(BaseHTTPRequestHandler):
 def default_storage():
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / "SovereignWallet"
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "SovereignWallet"
     share = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     return share / "sovereign-wallet"
 
 
-@contextmanager
 def desktop_instance(directory):
-    flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
-    descriptor = os.open(directory / "instance.lock", flags, 0o600)
-    with os.fdopen(descriptor, "r+b") as lock:
-        info = os.fstat(lock.fileno())
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-            raise ValueError("wallet instance lock must be a private file")
-        try:
-            flock(lock, LOCK_EX | LOCK_NB)
-        except BlockingIOError:
-            raise WalletAlreadyOpen("the wallet is already open") from None
-        yield
+    return private_lock(directory / "instance.lock")
 
 
 def open_wallet_window(url):
@@ -514,6 +500,8 @@ def main(argv=None):
             if any((args.chain_id, args.seals, args.trust_state, args.follower, args.witness_policy, args.witness_pin,
                     args.gateway, args.vault)):
                 parser.error("choose either managed wallet storage or an explicit operator network")
+            if os.name == "nt":
+                private_directory(args.data_dir, "wallet data root must be private")
             network = WalletNetwork(args.data_dir / "network", allow_valueless_loopback=args.valueless_loopback_gateway)
             chain = CheckpointWalletHistory(network=network)
             vault = Vault(args.data_dir / "vault")

@@ -13,6 +13,7 @@ from . import history, wallet
 from .codec import canonical, digest
 from .crypto import OpenSSLCrypto
 from .ledger import PQ_ONLY_ALGORITHMS, _identifier, _integer, _object
+from .wallet_storage import private_directory, private_lock, regular_fd
 
 
 POLICY = "cryptogenesis.wallet.release-policy.v1"
@@ -20,7 +21,7 @@ RELEASE = "cryptogenesis.wallet.release.v1"
 DOMAIN = b"CRYPTOGENESIS/wallet-release/v1\x00"
 _SHA256 = re.compile(r"[a-f0-9]{64}")
 _GIT = re.compile(r"[a-f0-9]{40}")
-_PACKAGE = re.compile(r"SOVEREIGN-WALLET-([a-f0-9]{12})(?:\.tar\.gz|-macos\.zip)")
+_PACKAGE = re.compile(r"SOVEREIGN-WALLET-([a-f0-9]{12})(?:\.tar\.gz|-(?:macos|windows-x64)\.zip)")
 
 
 def policy_pin(policy):
@@ -32,7 +33,7 @@ def message(manifest):
 
 
 def package_identity(package, size):
-    descriptor = os.open(package, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    descriptor = regular_fd(package)
     with os.fdopen(descriptor, "rb") as stream:
         info = os.fstat(stream.fileno())
         if not stat.S_ISREG(info.st_mode) or info.st_size != size:
@@ -102,14 +103,8 @@ def main(argv=None):
     parser.add_argument("--floor", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        from .wallet_app import desktop_instance
-
-        directory = args.floor.parent
-        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        info = directory.stat()
-        if directory.is_symlink() or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-            raise ValueError("the update floor needs a private locally owned directory")
-        with desktop_instance(directory):
+        directory = private_directory(args.floor.parent, "the update floor needs a private locally owned directory")
+        with private_lock(directory / "instance.lock"):
             existed = args.floor.exists() or args.floor.is_symlink()
             retained = wallet._read_regular(args.floor, private=True) if existed else None
             result = verify(wallet.read_json(args.policy), args.policy_pin, wallet.read_json(args.approval),

@@ -2,7 +2,6 @@
 
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
-import fcntl
 import os
 from pathlib import Path
 from secrets import token_hex
@@ -158,6 +157,8 @@ def _private_directory(directory):
 
 def submit(directory, item, *, governed=False, standard=False):
     """Submit an already signed envelope to this operator's local durable mailbox."""
+    import fcntl
+
     _wire_intent(item, governed=governed, standard=standard)
     directory = Path(directory)
     pending, replied = directory / SUBMISSION_REQUEST, directory / SUBMISSION_RECEIPT

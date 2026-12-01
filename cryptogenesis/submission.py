@@ -2,7 +2,6 @@
 
 from argparse import ArgumentParser
 from contextlib import contextmanager
-import fcntl
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -18,6 +17,7 @@ from .ledger import LedgerError, block_id
 from .network import Coordinator
 from .sdk import WitnessedClient
 from .wallet import read_json
+from .wallet_storage import private_directory
 
 MAX_ENVELOPE = 128 * 1024
 MAX_PENDING = 1024
@@ -83,11 +83,10 @@ class TransactionPool:
         if type(chain_id) is not str or not COMMITMENT.fullmatch(chain_id):
             raise AdmissionError("an independently trusted chain commitment is required")
         self.chain_id = chain_id
-        self.root = Path(root)
-        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
-        info = self.root.stat()
-        if self.root.is_symlink() or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-            raise AdmissionError("the pool directory must be private and owned by its operator")
+        try:
+            self.root = private_directory(root, "the pool directory must be private and owned by its operator")
+        except ValueError as error:
+            raise AdmissionError(str(error)) from error
         self.database = self.root / "pool.sqlite"
         if self.database.is_symlink():
             raise AdmissionError("the pool database cannot be a symlink")
@@ -177,6 +176,8 @@ class TransactionPool:
 
     @contextmanager
     def _relay_lock(self):
+        import fcntl
+
         descriptor = os.open(self.root / "relay.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         with os.fdopen(descriptor, "r+b") as lock:
             try:

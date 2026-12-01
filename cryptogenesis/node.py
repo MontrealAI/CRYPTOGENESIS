@@ -6,7 +6,6 @@ protocol. Conflicting proposals can halt progress because there is no view chang
 
 from __future__ import annotations
 
-import fcntl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
@@ -81,6 +80,7 @@ class Store:
             self._lock = os.fdopen(descriptor, "a+b")
             if not stat.S_ISREG(os.fstat(self._lock.fileno()).st_mode):
                 raise NodeError("process lock must be a regular file")
+            import fcntl
             fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             if not db_path.exists():
                 descriptor = os.open(db_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)

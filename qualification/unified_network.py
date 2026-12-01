@@ -17,11 +17,9 @@ from cryptogenesis.codec import canonical
 from cryptogenesis.crypto import KeyPair, OpenSSLCrypto
 from cryptogenesis.financial_gate import AuthorizedActivation
 from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
-from cryptogenesis.sovereign_pq import Sandbox, export_network_filter
 from cryptogenesis.wallet import _read_regular, load_wallet, read_json, save_wallet, write_json
 
 from .chained_peer import SEAL_FORMAT, verify_seal
-from .detached_bridge import DetachedSignatureBridge
 from .distributed_peer import Peer, _Handler, _Server, check_packet, get_peer_value, leader
 from .native_signer import DeviceKey, load_devices
 from .peer_tls_fixture import OBSERVER, lab_transport
@@ -110,6 +108,9 @@ def _node_crypto(path, specs):
     if not specs:
         yield StandardCrypto()
         return
+    from cryptogenesis.sovereign_pq import Sandbox, export_network_filter
+    from .detached_bridge import DetachedSignatureBridge
+
     with ExitStack() as stack:
         bridges = []
         for bindings, identity, program, key_sizes, signature_size, name in specs:

@@ -1,21 +1,15 @@
 """Local account selections and an exact-byte signed transaction outbox."""
 
-import os
-from pathlib import Path
-
 from . import wallet
 from .codec import digest
 from .ledger import _identifier, _object
 from .submission import transaction_id
+from .wallet_storage import private_directory, sync_directory
 
 
 class LocalWalletState:
     def __init__(self, directory):
-        self.root = Path(directory)
-        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
-        info = self.root.stat()
-        if self.root.is_symlink() or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-            raise ValueError("wallet session data must be private and locally owned")
+        self.root = private_directory(directory, "wallet session data must be private and locally owned")
 
     def _network(self, chain):
         return self.root / digest("wallet-local-chain", chain)[:96]
@@ -66,8 +60,4 @@ class LocalWalletState:
         self.pending(chain, identity)
         folder = self._network(chain) / "pending"
         (folder / (identity + ".json")).unlink()
-        descriptor = os.open(folder, os.O_RDONLY)
-        try:
-            os.fsync(descriptor)
-        finally:
-            os.close(descriptor)
+        sync_directory(folder)

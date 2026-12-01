@@ -3,7 +3,6 @@
 from argparse import ArgumentParser
 from contextlib import contextmanager
 from itertools import chain
-import os
 from pathlib import Path
 import sqlite3
 import time
@@ -12,6 +11,7 @@ from cryptogenesis import history, state_pages, wallet
 from cryptogenesis.codec import MAX_INT, canonical, loads
 from cryptogenesis.ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
 from cryptogenesis.wallet_sdk import Gateway
+from cryptogenesis.wallet_storage import private_directory
 
 from .native_history import NativeHistory, seal_reader
 from .unified_network import StandardCrypto, verify_certified
@@ -115,11 +115,10 @@ class Follower:
     """Replay an authenticated suffix. A checkpoint never creates a signing identity."""
 
     def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0, read_snapshot=False):
-        self.root = Path(directory)
-        self.root.mkdir(parents=True, mode=0o700, exist_ok=True)
-        info = self.root.stat()
-        if self.root.is_symlink() or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-            raise LedgerError("native follower requires a private operator-owned directory")
+        try:
+            self.root = private_directory(directory, "native follower requires a private operator-owned directory")
+        except ValueError as error:
+            raise LedgerError(str(error)) from error
         database = self.root / "history.sqlite3"
         if database.is_symlink():
             raise LedgerError("follower database cannot be a symbolic link")
