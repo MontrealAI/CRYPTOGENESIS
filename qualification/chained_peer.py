@@ -23,6 +23,7 @@ from qualification.round_transcript import _Rules
 ROTATING = "validator-2"
 SEAL_FORMAT = "cryptogenesis.chained-round-seal.v1"
 FINAL_HEIGHT = 4
+SOAK_HEIGHT = 12
 
 
 def verify_seal(ledger, seal, candidates=None):
@@ -80,8 +81,9 @@ class ChainPeer:
         self.server = server
         self.backend = OpenSSLCrypto()
         self.ledger = Ledger(genesis, crypto=self.backend)
-        if type(schedule) is not list or len(schedule) != FINAL_HEIGHT:
-            raise LedgerError("the chained fixture requires its four preauthorized intents")
+        if type(schedule) is not list or len(schedule) not in (FINAL_HEIGHT, SOAK_HEIGHT):
+            raise LedgerError("the chained fixture requires four or twelve preauthorized intents")
+        self.terminal_height = len(schedule)
         self.seals = {}
         self.sources = {}
         self.db = None
@@ -93,10 +95,10 @@ class ChainPeer:
             if (identity in genesis["validators"] or identity in self.store.ledger.state["validators"]
                     or identity in self.store.ledger.state["retired_validators"]):
                 self.activate()
-            for height in range(1, FINAL_HEIGHT + 1):
+            for height in range(1, self.terminal_height + 1):
                 path = self.seal_path(height)
                 if not path.exists():
-                    if any(self.seal_path(later).exists() for later in range(height + 1, FINAL_HEIGHT + 1)):
+                    if any(self.seal_path(later).exists() for later in range(height + 1, self.terminal_height + 1)):
                         raise LedgerError("durable round certificates must form a contiguous prefix")
                     break
                 item = read_json(path)
@@ -214,7 +216,7 @@ class ChainPeer:
         self.server.wire = b"[]"
 
     def poll(self, endpoints):
-        if self.ledger.height == FINAL_HEIGHT or self.identity in self.ledger.state["retired_validators"]:
+        if self.ledger.height == self.terminal_height or self.identity in self.ledger.state["retired_validators"]:
             self.close_round()
             return
         # Stop the selected signer after the rotation commits. On process

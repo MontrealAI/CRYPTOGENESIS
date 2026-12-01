@@ -23,6 +23,14 @@ python -m unittest -v tests.test_chained_round tests.test_distributed_round test
 
 The verification command uses the genesis contained in the disposable evidence. For separately pinned verification, add `--chain-id` and `--tip` with independently trusted commitments. Keep all work directories other than the public case artifacts private.
 
+The optional soak appends eight one-unit transfers after the same replacement, rotation and restart. Withheld validators remain offline through height 12, then verify and install the entire prefix from peers. The expected final balances are 75 and 25. The original four-height exercise is the default.
+
+```sh
+python -m qualification.chained_round --soak --output runs/chained-round-soak
+python -m qualification.chained_round --soak --verify runs/chained-round-soak/4
+python -m qualification.chained_round --soak --verify runs/chained-round-soak/7
+```
+
 ## Français
 
 Cette qualification exerce quatre hauteurs certifiées avec quatre puis sept processus de validation. Le premier proposant est indisponible. Un quorum de messages de délai authentifiés permet au proposant suivant de certifier un transfert. Le registre certifie ensuite le remplacement d’un siège, une rotation de clés postquantiques et un second transfert.
@@ -30,3 +38,5 @@ Cette qualification exerce quatre hauteurs certifiées avec quatre puis sept pro
 Le nouveau validateur vérifie les deux premiers blocs auprès de ses pairs avant de signer. Le validateur remplacé conserve son dernier état certifié à la hauteur 2. Le validateur dont les clés ont été renouvelées redémarre après la hauteur 3 et utilise sa nouvelle politique à la hauteur 4. Les participants retardés récupèrent l’ensemble des certificats auprès des pairs. Le rejeu public contrôle les deux familles de signatures, les transitions de politique et les soldes finaux de 83 et 17.
 
 L’essai utilise une proposition préautorisée par hauteur et un seul hôte. La sécurité du transport en production, la diffusion indépendante des points de contrôle et le fonctionnement permanent de validateurs et de témoins indépendants restent à qualifier.
+
+L’option `--soak` ajoute huit transferts d’une unité. Les validateurs retardés restent hors ligne jusqu’à la hauteur 12, puis vérifient et installent l’historique complet auprès des pairs. Les soldes attendus sont de 75 et 25. Le scénario de quatre hauteurs reste l’option par défaut.

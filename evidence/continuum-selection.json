@@ -1,0 +1,471 @@
+{
+  "clean_repeat": {
+    "all_program_receipts_reproduced": true,
+    "costs": {
+      "ablation-direct": {
+        "assignments": 992,
+        "cpu_ns": 26371464,
+        "elapsed_ns": 37502171,
+        "evidence_units": 3856,
+        "resolved": 848,
+        "states": 3229
+      },
+      "bound-direct": {
+        "assignments": 992,
+        "cpu_ns": 24235749,
+        "elapsed_ns": 34370847,
+        "evidence_units": 3856,
+        "resolved": 848,
+        "states": 3057
+      },
+      "direct-3": {
+        "assignments": 992,
+        "cpu_ns": 12044063,
+        "elapsed_ns": 20423558,
+        "evidence_units": 4088,
+        "resolved": 848,
+        "states": 920
+      },
+      "specialist": {
+        "assignments": 992,
+        "cpu_ns": 15170927,
+        "elapsed_ns": 23763810,
+        "evidence_units": 3856,
+        "resolved": 848,
+        "states": 3229
+      }
+    },
+    "evaluation_wall_ns_before_output": 173539507,
+    "including_selection_cost": {
+      "assignments": 6112,
+      "cpu_ns": 173970566,
+      "elapsed_ns": 229699267,
+      "states": 30147
+    },
+    "method_receipt": "f36b6ecf28ec1114b0c65799130801caa6babe1b41c8b19be16b6ab781087af4",
+    "report": "190f8a7c0e1b878b3d6da0cb9935bfab41d002c489c0c03fa21ed2eee9df4c5b",
+    "training_wall_ns_before_output": 297101994
+  },
+  "decision": "retain-conventional-exact-specialist",
+  "frozen_commit": "e97785ceead1bc7fb6e9ac2efc91bfdc295f50a1",
+  "holdout_selected_after_freeze": true,
+  "holdout_sha256": "c59971a49409edc886c6f171c2aa6fa7db3f8936a1ff48f8a5da35f5a5bf46ed",
+  "original": {
+    "costs": {
+      "ablation-direct": {
+        "assignments": 992,
+        "cpu_ns": 20371630,
+        "elapsed_ns": 29693093,
+        "evidence_units": 3856,
+        "resolved": 848,
+        "states": 3229
+      },
+      "bound-direct": {
+        "assignments": 992,
+        "cpu_ns": 21427019,
+        "elapsed_ns": 28662772,
+        "evidence_units": 3856,
+        "resolved": 848,
+        "states": 3057
+      },
+      "direct-3": {
+        "assignments": 992,
+        "cpu_ns": 10190210,
+        "elapsed_ns": 18598840,
+        "evidence_units": 4088,
+        "resolved": 848,
+        "states": 920
+      },
+      "specialist": {
+        "assignments": 992,
+        "cpu_ns": 14492383,
+        "elapsed_ns": 23525628,
+        "evidence_units": 3856,
+        "resolved": 848,
+        "states": 3229
+      }
+    },
+    "evaluation_wall_ns_before_output": 184249244,
+    "exact_score_for_every_task": true,
+    "flywheel": "11122cb18911c99cd87a3115c65b99ee532fb77d3b547c89c1779086769b18d1",
+    "graph": "ce4609b85f7e7a406497edd6687f9fe8ca8d57cd6f1d6ef968fcf54c867119dc",
+    "including_selection_cost": {
+      "assignments": 6112,
+      "cpu_ns": 163219138,
+      "elapsed_ns": 218186514,
+      "states": 30147
+    },
+    "method_receipt": "48221511ce03529b72aaffa01cf293dee42b3f6ae430daba6cb971fc45d058d3",
+    "per_task": {
+      "heldout-aperture-build-handover": {
+        "ablation-direct": {
+          "cost": {
+            "branches_followed": 1585,
+            "cost_bound_pruned": 0,
+            "irrelevant_pruned": 0,
+            "options_considered": 1585,
+            "states": 1434
+          },
+          "program_receipt": "f4c8a905c360249739fb5196e9e0678b079c527bdb371e1399a0aa8ef76f5719",
+          "validation": {
+            "assignments": 512,
+            "evidence_units": 1920,
+            "nodes": 5,
+            "resolved": 448,
+            "verified_terminal_paths": 4
+          }
+        },
+        "bound-direct": {
+          "cost": {
+            "branches_followed": 1273,
+            "cost_bound_pruned": 0,
+            "irrelevant_pruned": 218,
+            "options_considered": 1491,
+            "states": 1304
+          },
+          "program_receipt": "f4c8a905c360249739fb5196e9e0678b079c527bdb371e1399a0aa8ef76f5719",
+          "validation": {
+            "assignments": 512,
+            "evidence_units": 1920,
+            "nodes": 5,
+            "resolved": 448,
+            "verified_terminal_paths": 4
+          }
+        },
+        "direct-3": {
+          "cost": {
+            "states": 266
+          },
+          "program_receipt": "1c1b04428f059217831087031274d46aaa5894c4d470b23a69f5e5b007167676",
+          "validation": {
+            "assignments": 512,
+            "evidence_units": 2048,
+            "nodes": 7,
+            "resolved": 448,
+            "verified_terminal_paths": 7
+          }
+        },
+        "specialist": {
+          "cost": {
+            "states": 1434
+          },
+          "program_receipt": "f4c8a905c360249739fb5196e9e0678b079c527bdb371e1399a0aa8ef76f5719",
+          "validation": {
+            "assignments": 512,
+            "evidence_units": 1920,
+            "nodes": 5,
+            "resolved": 448,
+            "verified_terminal_paths": 4
+          }
+        }
+      },
+      "heldout-aperture-cold-share": {
+        "ablation-direct": {
+          "cost": {
+            "branches_followed": 221,
+            "cost_bound_pruned": 0,
+            "irrelevant_pruned": 0,
+            "options_considered": 221,
+            "states": 231
+          },
+          "program_receipt": "257838498dba7af9fbc83f710a849463173dff9eacfe90cbc7ae6138983ba25e",
+          "validation": {
+            "assignments": 64,
+            "evidence_units": 224,
+            "nodes": 8,
+            "resolved": 56,
+            "verified_terminal_paths": 6
+          }
+        },
+        "bound-direct": {
+          "cost": {
+            "branches_followed": 206,
+            "cost_bound_pruned": 1,
+            "irrelevant_pruned": 11,
+            "options_considered": 218,
+            "states": 223
+          },
+          "program_receipt": "257838498dba7af9fbc83f710a849463173dff9eacfe90cbc7ae6138983ba25e",
+          "validation": {
+            "assignments": 64,
+            "evidence_units": 224,
+            "nodes": 8,
+            "resolved": 56,
+            "verified_terminal_paths": 6
+          }
+        },
+        "direct-3": {
+          "cost": {
+            "states": 116
+          },
+          "program_receipt": "617706f7af69e78dd159f00ee8e0322b04bcb6a6172c7a2b12bb34a1b1c46a92",
+          "validation": {
+            "assignments": 64,
+            "evidence_units": 248,
+            "nodes": 9,
+            "resolved": 56,
+            "verified_terminal_paths": 8
+          }
+        },
+        "specialist": {
+          "cost": {
+            "states": 231
+          },
+          "program_receipt": "257838498dba7af9fbc83f710a849463173dff9eacfe90cbc7ae6138983ba25e",
+          "validation": {
+            "assignments": 64,
+            "evidence_units": 224,
+            "nodes": 8,
+            "resolved": 56,
+            "verified_terminal_paths": 6
+          }
+        }
+      },
+      "heldout-aperture-retention-device": {
+        "ablation-direct": {
+          "cost": {
+            "branches_followed": 95,
+            "cost_bound_pruned": 0,
+            "irrelevant_pruned": 0,
+            "options_considered": 95,
+            "states": 91
+          },
+          "program_receipt": "3f390104133e7b0d40c820225f9a8d46566b313cc41046607dd451575942f93c",
+          "validation": {
+            "assignments": 32,
+            "evidence_units": 128,
+            "nodes": 8,
+            "resolved": 28,
+            "verified_terminal_paths": 6
+          }
+        },
+        "bound-direct": {
+          "cost": {
+            "branches_followed": 79,
+            "cost_bound_pruned": 1,
+            "irrelevant_pruned": 15,
+            "options_considered": 95,
+            "states": 91
+          },
+          "program_receipt": "3f390104133e7b0d40c820225f9a8d46566b313cc41046607dd451575942f93c",
+          "validation": {
+            "assignments": 32,
+            "evidence_units": 128,
+            "nodes": 8,
+            "resolved": 28,
+            "verified_terminal_paths": 6
+          }
+        },
+        "direct-3": {
+          "cost": {
+            "states": 71
+          },
+          "program_receipt": "3f390104133e7b0d40c820225f9a8d46566b313cc41046607dd451575942f93c",
+          "validation": {
+            "assignments": 32,
+            "evidence_units": 128,
+            "nodes": 8,
+            "resolved": 28,
+            "verified_terminal_paths": 6
+          }
+        },
+        "specialist": {
+          "cost": {
+            "states": 91
+          },
+          "program_receipt": "3f390104133e7b0d40c820225f9a8d46566b313cc41046607dd451575942f93c",
+          "validation": {
+            "assignments": 32,
+            "evidence_units": 128,
+            "nodes": 8,
+            "resolved": 28,
+            "verified_terminal_paths": 6
+          }
+        }
+      },
+      "heldout-aperture-terminal-witness": {
+        "ablation-direct": {
+          "cost": {
+            "branches_followed": 1204,
+            "cost_bound_pruned": 0,
+            "irrelevant_pruned": 0,
+            "options_considered": 1204,
+            "states": 942
+          },
+          "program_receipt": "f9c0e321f9affdf21e806fb813c223fca2fc425df67cfaefdcf471175e3dcddf",
+          "validation": {
+            "assignments": 256,
+            "evidence_units": 1120,
+            "nodes": 11,
+            "resolved": 200,
+            "verified_terminal_paths": 9
+          }
+        },
+        "bound-direct": {
+          "cost": {
+            "branches_followed": 1094,
+            "cost_bound_pruned": 0,
+            "irrelevant_pruned": 107,
+            "options_considered": 1201,
+            "states": 935
+          },
+          "program_receipt": "f9c0e321f9affdf21e806fb813c223fca2fc425df67cfaefdcf471175e3dcddf",
+          "validation": {
+            "assignments": 256,
+            "evidence_units": 1120,
+            "nodes": 11,
+            "resolved": 200,
+            "verified_terminal_paths": 9
+          }
+        },
+        "direct-3": {
+          "cost": {
+            "states": 269
+          },
+          "program_receipt": "a0e1191df514d0a1ab0ad1221b51ddd2d602e5875980afc282b9a050dc958720",
+          "validation": {
+            "assignments": 256,
+            "evidence_units": 1184,
+            "nodes": 11,
+            "resolved": 200,
+            "verified_terminal_paths": 10
+          }
+        },
+        "specialist": {
+          "cost": {
+            "states": 942
+          },
+          "program_receipt": "e1b45a3bd970c4c4c692a677ebe7b73cf36ccfb0b47e149ddcd6e190f2b4e636",
+          "validation": {
+            "assignments": 256,
+            "evidence_units": 1120,
+            "nodes": 11,
+            "resolved": 200,
+            "verified_terminal_paths": 9
+          }
+        }
+      },
+      "heldout-aperture-withdrawal-record": {
+        "ablation-direct": {
+          "cost": {
+            "branches_followed": 549,
+            "cost_bound_pruned": 0,
+            "irrelevant_pruned": 0,
+            "options_considered": 549,
+            "states": 531
+          },
+          "program_receipt": "4ded653f6500efc82487cb89267f26ff3afee36f856f00fe06063b4af54793ca",
+          "validation": {
+            "assignments": 128,
+            "evidence_units": 464,
+            "nodes": 8,
+            "resolved": 116,
+            "verified_terminal_paths": 7
+          }
+        },
+        "bound-direct": {
+          "cost": {
+            "branches_followed": 460,
+            "cost_bound_pruned": 14,
+            "irrelevant_pruned": 63,
+            "options_considered": 537,
+            "states": 504
+          },
+          "program_receipt": "4ded653f6500efc82487cb89267f26ff3afee36f856f00fe06063b4af54793ca",
+          "validation": {
+            "assignments": 128,
+            "evidence_units": 464,
+            "nodes": 8,
+            "resolved": 116,
+            "verified_terminal_paths": 7
+          }
+        },
+        "direct-3": {
+          "cost": {
+            "states": 198
+          },
+          "program_receipt": "a5333138b110635178315d835491b99ebc55c561664d81813fa6fc839128af5d",
+          "validation": {
+            "assignments": 128,
+            "evidence_units": 480,
+            "nodes": 10,
+            "resolved": 116,
+            "verified_terminal_paths": 8
+          }
+        },
+        "specialist": {
+          "cost": {
+            "states": 531
+          },
+          "program_receipt": "3111111c90466cabc2180c1c098d022807b72f902359ae7699220905bbb34091",
+          "validation": {
+            "assignments": 128,
+            "evidence_units": 464,
+            "nodes": 8,
+            "resolved": 116,
+            "verified_terminal_paths": 7
+          }
+        }
+      }
+    },
+    "recipe": "bound-direct",
+    "report": "ab9a4a3b1757d91c93fe3ee035dd910ae409d0f0a34b5373f29efb807f075c26",
+    "training_cost": {
+      "assignments": 5120,
+      "cpu_ns": 141792119,
+      "elapsed_ns": 189523742,
+      "evidence_units": 19960,
+      "resolved": 4900,
+      "states": 27090
+    },
+    "training_suite_sha256": "3d793b4734cfd8ed5f14928998b904681148b1fb3142e822da34946a0dc80038",
+    "training_wall_ns_before_output": 251243920
+  },
+  "per_assignment_comparison_with_specialist": {
+    "heldout-aperture-build-handover": {
+      "evidence_units_less_than_specialist": 0,
+      "evidence_units_more_than_specialist": 0,
+      "gains_resolution_vs_specialist": 0,
+      "loses_resolution_vs_specialist": 0,
+      "safe_status_changes_to_specialist": 0
+    },
+    "heldout-aperture-cold-share": {
+      "evidence_units_less_than_specialist": 0,
+      "evidence_units_more_than_specialist": 0,
+      "gains_resolution_vs_specialist": 0,
+      "loses_resolution_vs_specialist": 0,
+      "safe_status_changes_to_specialist": 0
+    },
+    "heldout-aperture-retention-device": {
+      "evidence_units_less_than_specialist": 0,
+      "evidence_units_more_than_specialist": 0,
+      "gains_resolution_vs_specialist": 0,
+      "loses_resolution_vs_specialist": 0,
+      "safe_status_changes_to_specialist": 0
+    },
+    "heldout-aperture-terminal-witness": {
+      "evidence_units_less_than_specialist": 8,
+      "evidence_units_more_than_specialist": 8,
+      "gains_resolution_vs_specialist": 0,
+      "loses_resolution_vs_specialist": 0,
+      "safe_status_changes_to_specialist": 0
+    },
+    "heldout-aperture-withdrawal-record": {
+      "evidence_units_less_than_specialist": 8,
+      "evidence_units_more_than_specialist": 8,
+      "gains_resolution_vs_specialist": 0,
+      "loses_resolution_vs_specialist": 0,
+      "safe_status_changes_to_specialist": 0
+    }
+  },
+  "schema": "cryptogenesis.continuity-selection-observed.v1",
+  "source_identity": {
+    "acceptance": "91e6aa86483a41aaa7c0533230fe3a15c3ea59c0456f6a7e08f63d67496581a0",
+    "contract": "b2d01ef44eba1b258fe451b6d452ab1390daa55a2589970fa2007d1a61fb2588",
+    "instrument": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+    "prior": "93f2a937ecca1c1f91da8dc46529aa17a631e7fb89df6b5f057e53611a9d24fe",
+    "selection": "0c3132795f5ec7fe7b067475135eb294ca5f65e147389917b7bdb37b46a3fe89",
+    "source": "2e046a0faf41068fe67b8b29730209eb5e8c7ce674e52a231ed60c8fc7435c5f",
+    "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+  }
+}

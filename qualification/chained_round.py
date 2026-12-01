@@ -1,4 +1,4 @@
-"""Qualify four certified heights with validator replacement, rotation and peer catch-up."""
+"""Qualify successive certified heights with validator replacement, rotation and peer catch-up."""
 
 from argparse import ArgumentParser
 import json
@@ -13,7 +13,7 @@ from cryptogenesis.ledger import (
     Ledger, LedgerError, PQ_ONLY_ALGORITHMS, _object, envelope, make_genesis, make_policy, proof_message, tx_message,
 )
 from cryptogenesis.wallet import new_keys, read_json, save_wallet, sign_message, write_json
-from qualification.chained_peer import FINAL_HEIGHT, ROTATING, run_chained_peer, verify_seal
+from qualification.chained_peer import FINAL_HEIGHT, ROTATING, SOAK_HEIGHT, run_chained_peer, verify_seal
 from qualification.distributed_peer import check_packet, get_peer_value, signed_message
 from qualification.distributed_round import _Cohort
 from qualification.round_transcript import _Rules
@@ -22,7 +22,7 @@ from qualification.round_transcript import _Rules
 ENTRANT = "incoming"
 
 
-def fixture(size, crypto):
+def fixture(size, crypto, *, soak=False):
     roster = tuple(f"validator-{index}" for index in range(1, size + 1))
     outgoing = roster[-1]
     keys = {name: new_keys(crypto, PQ_ONLY_ALGORITHMS) for name in ("alice", "bob", *roster, ENTRANT)}
@@ -55,6 +55,8 @@ def fixture(size, crypto):
     # These independently signed fixture intents are inputs. The peers derive
     # proposals from certified state and no finality signatures are staged.
     schedule = [transfer(7, 0), replace, rotate, transfer(10, 1)]
+    if soak:
+        schedule.extend(transfer(1, nonce) for nonce in range(2, 2 + SOAK_HEIGHT - FINAL_HEIGHT))
     wallets = {name: keys[name] for name in (*roster, ENTRANT)}
     return genesis, schedule, wallets, rotated, initial, successor
 
@@ -89,7 +91,7 @@ def verify_key_change(ledger, seal, former_policy):
             raise LedgerError("an obsolete public key validates the post-rotation precommit")
 
 
-def verify_case(directory, *, expected_chain_id=None, expected_tip=None):
+def verify_case(directory, *, expected_chain_id=None, expected_tip=None, soak=False):
     """Replay the incoming and outgoing epochs from public evidence only."""
     genesis = read_json(directory / "genesis.json")
     ledger = Ledger(genesis)
@@ -97,9 +99,10 @@ def verify_case(directory, *, expected_chain_id=None, expected_tip=None):
         raise LedgerError("chained evidence does not match the trusted genesis")
     old = ledger.state["validators"]
     outgoing = max(old)
-    credits = (7, 0, 0, 10)
-    operations = ("transfer", "replace_validator", "rotate_validator", "transfer")
-    epochs = (0, 0, 1, 2)
+    followups = SOAK_HEIGHT - FINAL_HEIGHT if soak else 0
+    credits = (7, 0, 0, 10) + (1,) * followups
+    operations = ("transfer", "replace_validator", "rotate_validator", "transfer") + ("transfer",) * followups
+    epochs = (0, 0, 1, 2) + (2,) * followups
     events, blocks = [], []
     for height, (kind, amount, epoch) in enumerate(zip(operations, credits, epochs, strict=True), start=1):
         seal = read_json(directory / f"height-{height}.json")
@@ -153,7 +156,7 @@ def verify_case(directory, *, expected_chain_id=None, expected_tip=None):
     independent = verify_archive(directory / "ledger.jsonl", expected_chain_id=ledger.chain_id,
                                  expected_tip=ledger.tip, observe_state=compare)
     balances = {actor: item["balance"] for actor, item in independent.state["accounts"].items()}
-    if archived != blocks or independent.state != ledger.state or balances != {"alice": 83, "bob": 17}:
+    if archived != blocks or independent.state != ledger.state or balances != {"alice": 83 - followups, "bob": 17 + followups}:
         raise LedgerError("native archive and chained round replay disagree")
     return {"passed": True, "validators": ledger.validator_count, "quorum": ledger.quorum,
             "height": ledger.height, "chain_id": ledger.chain_id, "tip": ledger.tip,
@@ -210,9 +213,12 @@ def observe_halt(cohort, genesis, backend, successor, body, prefix):
     return control
 
 
-def exercise(size, output):
+def exercise(size, output, *, soak=False):
     backend = OpenSSLCrypto()
-    genesis, schedule, wallets, rotated, initial, successor = fixture(size, backend)
+    genesis, schedule, wallets, rotated, initial, successor = fixture(size, backend, soak=soak)
+    terminal = len(schedule)
+    followups = terminal - FINAL_HEIGHT
+    expected_balances = {"alice": 83 - followups, "bob": 17 + followups}
     roster = tuple(genesis["validators"])
     outgoing = roster[-1]
     late = tuple(name for name in roster if name not in initial)
@@ -237,7 +243,7 @@ def exercise(size, output):
             before = status(cohort, ROTATING, 3)
             prefix = [collect(cohort, ROTATING, height) for height in range(1, FINAL_HEIGHT)]
             prior_pid = cohort.stop_role(ROTATING)
-            halt = observe_halt(cohort, genesis, backend, successor, schedule[-1], prefix)
+            halt = observe_halt(cohort, genesis, backend, successor, schedule[FINAL_HEIGHT - 1], prefix)
             cohort.start((ROTATING,))
             fresh_pid = cohort.members[ROTATING][0].pid
             after = status(cohort, ROTATING, 3)
@@ -245,23 +251,28 @@ def exercise(size, output):
                     or after["initial_height"] != 3 or after["store_height"] < 3 or after["epoch"] != 2
                     or (after["height"] == 3 and after["tip"] != before["tip"])):
                 raise LedgerError("the restarted signer did not reopen its certified rotation")
+            for height in range(FINAL_HEIGHT, terminal):
+                status(cohort, ROTATING, height)
             for identity in successor:
-                status(cohort, identity, FINAL_HEIGHT)
-            tip_peer = status(cohort, ROTATING, FINAL_HEIGHT)
+                status(cohort, identity, terminal)
+            tip_peer = status(cohort, ROTATING, terminal)
             cohort.start(late)
-            receipts = {identity: status(cohort, identity, FINAL_HEIGHT) for identity in (*successor, *late)}
-            if any(item["tip"] != tip_peer["tip"] or item["store_height"] != FINAL_HEIGHT
-                   or item["balances"] != {"alice": 83, "bob": 17} for item in receipts.values()):
+            for height in range(FINAL_HEIGHT, terminal):
+                for identity in late:
+                    status(cohort, identity, height)
+            receipts = {identity: status(cohort, identity, terminal) for identity in (*successor, *late)}
+            if any(item["tip"] != tip_peer["tip"] or item["store_height"] != terminal
+                   or item["balances"] != expected_balances for item in receipts.values()):
                 raise LedgerError("certified continuing peers did not converge")
-            if any(item["initial_height"] != 0 or len(item["sources"]) != FINAL_HEIGHT
+            if any(item["initial_height"] != 0 or len(item["sources"]) != terminal
                    or set(item["sources"].values()) != {"peer-sync"} for item in (receipts[name] for name in late)):
                 raise LedgerError("late incumbents did not install the entire certified chain from peers")
             if (status(cohort, outgoing, 2) != retired
                     or get_peer_value(cohort.endpoints[outgoing], "/certified/3") is not None):
                 raise LedgerError("the retired signer did not retain its last active height")
 
-            seals = [collect(cohort, ROTATING, height) for height in range(1, FINAL_HEIGHT + 1)]
-            for height in range(1, FINAL_HEIGHT + 1):
+            seals = [collect(cohort, ROTATING, height) for height in range(1, terminal + 1)]
+            for height in range(1, terminal + 1):
                 if all(item["sources"].get(str(height)) != "local-quorum"
                        for item in (*receipts.values(), retired)):
                     raise LedgerError(f"height {height} lacks a locally formed peer quorum")
@@ -270,8 +281,9 @@ def exercise(size, output):
             for height, seal in enumerate(seals, start=1):
                 write_json(output / f"height-{height}.json", seal)
             write_archive(output / "ledger.jsonl", genesis, [seal["native_block"] for seal in seals])
-    report = verify_case(output, expected_tip=tip_peer["tip"])
-    report.update({"scope": "four heights, preauthorized intents, one host and bounded peer faults",
+    report = verify_case(output, expected_tip=tip_peer["tip"], soak=soak)
+    duration = "twelve heights" if soak else "four heights"
+    report.update({"scope": f"{duration}, preauthorized intents, one host and bounded peer faults",
                    "openssl": backend.version, "elapsed_milliseconds": round((time.monotonic() - started) * 1000),
                    "retired": retired, "restart": {"before": before, "after": after},
                    "process_receipts": receipts})
@@ -285,16 +297,17 @@ def main(argv=None):
     modes.add_argument("--output", type=Path)
     modes.add_argument("--verify", type=Path)
     parser.add_argument("--validators", type=int, choices=(4, 7), action="append")
+    parser.add_argument("--soak", action="store_true", help="run or verify the optional twelve-height schedule")
     parser.add_argument("--chain-id")
     parser.add_argument("--tip")
     args = parser.parse_args(argv)
     if args.verify:
-        result = verify_case(args.verify, expected_chain_id=args.chain_id, expected_tip=args.tip)
+        result = verify_case(args.verify, expected_chain_id=args.chain_id, expected_tip=args.tip, soak=args.soak)
     else:
         if args.chain_id is not None or args.tip is not None:
             parser.error("supply replay pins only with --verify")
         args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
-        result = [exercise(size, args.output / str(size)) for size in (args.validators or (4, 7))]
+        result = [exercise(size, args.output / str(size), soak=args.soak) for size in (args.validators or (4, 7))]
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0
 

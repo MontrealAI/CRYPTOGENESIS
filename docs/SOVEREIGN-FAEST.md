@@ -18,7 +18,7 @@ The raw-key bridge is scoped to isolated valueless qualification. Independent cr
 
 ## Reproduce
 
-Run on Linux x86-64 with GCC, G++, Make, bubblewrap, libseccomp and OpenSSL development files. The AVX2 cross-check requires AES, AVX2, PCLMULQDQ and BMI2. The portable reference-only ledger bridge does not require the AVX2 cross-check.
+Run on Linux x86-64 with GCC and G++ 14, Make, bubblewrap, libseccomp and OpenSSL development files. The AVX2 cross-check requires AES, AVX2, PCLMULQDQ and BMI2. Run the reference-only bridge for the ledger qualification.
 
 ```sh
 python -m qualification.faest_bridge --fetch --archive runs/pq-sources/faest.zip \
@@ -40,6 +40,20 @@ with open_bridge(Path("runs/pq-sources/faest.zip")) as bridge:
     assert bridge.verify(public, message, signature)
 ```
 
+## Arm64 portability
+
+The optional runner cross-compiles the same pinned reference implementation into a static Armv8-A ELF with its bundled hash code. An isolated QEMU runtime verified 100 published signatures and accepted six fresh signatures across both directions with the x86-64 reference build. It rejected all 24 controls. The separate optimized AArch64 C++ build reached the local 180-second compilation limit. Optimized Arm64 interoperability, physical Arm64 operation and hardware performance remain open. [Arm64 evidence](../evidence/continuum-faest-arm64.json)
+
+Use trusted Debian 13 GCC 14 and binutils packages extracted into a private toolchain directory. The toolchain uses `gcc-14-aarch64-linux-gnu`, `cpp-14-aarch64-linux-gnu`, `binutils-aarch64-linux-gnu`, `libc6-dev-arm64-cross`, and their cross-runtime dependencies. `ARM_EMULATOR` points to the host's trusted `qemu-aarch64` user-mode executable. The report records each resulting binary and the emulator digest.
+
+```sh
+python -m qualification.faest_arm64 --archive runs/pq-sources/faest.zip \
+  --arm-toolchain "$ARM_TOOLCHAIN" --arm-emulator "$ARM_EMULATOR" \
+  --samples 3 --output runs/faest-arm64.json
+```
+
 ## Français
 
 Le laboratoire prépare des signatures FAEST-128f v3 pour les essais sans valeur financière. Les versions de référence et AVX2 ont reproduit chacune les 100 vecteurs officiels. Les deux sens de vérification ont accepté six signatures fraîches au total et confirmé 24 rejets attendus. Les versions proviennent de la même soumission au NIST. La garde des clés, les canaux auxiliaires, la résistance aux fautes et l'examen indépendant restent à qualifier. [Résultats](../evidence/continuum-faest-roundtrip.json)
+
+La version de référence Arm64 exécutée sous QEMU a vérifié 100 signatures officielles et six signatures fraîches en croisant les deux architectures. L'essai sur matériel Arm64 et la variante optimisée demeurent ouverts. [Résultats Arm64](../evidence/continuum-faest-arm64.json)

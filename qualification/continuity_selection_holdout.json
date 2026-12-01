@@ -1,0 +1,126 @@
+[
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "heldout-aperture-cold-share",
+    "budget": 8,
+    "checks": [
+      {"id": "catalog-current", "units": 1},
+      {"id": "east-share-readable", "units": 2},
+      {"id": "west-share-readable", "units": 2},
+      {"id": "escrow-share-readable", "units": 4},
+      {"id": "escrow-release-approved", "units": 2},
+      {"id": "custody-domains-distinct", "units": 3}
+    ],
+    "requirements": [
+      {"id": "custody-inventory", "routes": [["catalog-current", "custody-domains-distinct"]]},
+      {"id": "recoverable-pair", "routes": [
+        ["east-share-readable", "west-share-readable"],
+        ["east-share-readable", "escrow-share-readable", "escrow-release-approved"],
+        ["west-share-readable", "escrow-share-readable", "escrow-release-approved"]
+      ]}
+    ]
+  },
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "heldout-aperture-withdrawal-record",
+    "budget": 10,
+    "checks": [
+      {"id": "approval-revoked", "units": 1},
+      {"id": "instant-receipt-valid", "units": 2},
+      {"id": "quarantine-required", "units": 2},
+      {"id": "timed-receipt-valid", "units": 5},
+      {"id": "time-source-current", "units": 2},
+      {"id": "offline-roster-current", "units": 4},
+      {"id": "replacement-proof-present", "units": 3}
+    ],
+    "requirements": [
+      {"id": "release-authority", "routes": [
+        ["!approval-revoked", "!quarantine-required", "instant-receipt-valid"],
+        ["!approval-revoked", "timed-receipt-valid", "time-source-current"]
+      ]},
+      {"id": "replacement-authority", "routes": [
+        ["!quarantine-required", "replacement-proof-present"],
+        ["offline-roster-current", "replacement-proof-present"]
+      ]}
+    ]
+  },
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "heldout-aperture-terminal-witness",
+    "budget": 8,
+    "checks": [
+      {"id": "bound-prefix-equal", "units": 2},
+      {"id": "retained-time-valid", "units": 2},
+      {"id": "witness-one-current", "units": 1},
+      {"id": "witness-two-current", "units": 2},
+      {"id": "witness-three-current", "units": 3},
+      {"id": "policy-transition-needed", "units": 1},
+      {"id": "transition-record-valid", "units": 3},
+      {"id": "cross-domain-pin-valid", "units": 4}
+    ],
+    "requirements": [
+      {"id": "history-continuity", "routes": [
+        ["bound-prefix-equal", "retained-time-valid"],
+        ["bound-prefix-equal", "cross-domain-pin-valid"]
+      ]},
+      {"id": "witness-quorum", "routes": [
+        ["witness-one-current", "witness-two-current"],
+        ["witness-one-current", "witness-three-current"],
+        ["witness-two-current", "witness-three-current"]
+      ]},
+      {"id": "authorized-policy", "routes": [
+        ["!policy-transition-needed"],
+        ["transition-record-valid", "cross-domain-pin-valid"]
+      ]}
+    ]
+  },
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "heldout-aperture-build-handover",
+    "budget": 9,
+    "checks": [
+      {"id": "build-bytes-reproduced", "units": 5},
+      {"id": "reference-commit-verified", "units": 3},
+      {"id": "review-roster-pinned", "units": 2},
+      {"id": "review-a-present", "units": 1},
+      {"id": "review-b-present", "units": 2},
+      {"id": "signing-service-isolated", "units": 2},
+      {"id": "signing-service-paused", "units": 1},
+      {"id": "offline-signer-approved", "units": 4},
+      {"id": "independent-digest-match", "units": 3}
+    ],
+    "requirements": [
+      {"id": "verified-origin", "routes": [
+        ["reference-commit-verified", "build-bytes-reproduced"],
+        ["reference-commit-verified", "independent-digest-match"]
+      ]},
+      {"id": "release-review", "routes": [
+        ["review-roster-pinned", "review-a-present", "review-b-present"],
+        ["review-roster-pinned", "review-b-present", "independent-digest-match"]
+      ]},
+      {"id": "signer-boundary", "routes": [
+        ["signing-service-isolated", "!signing-service-paused"],
+        ["offline-signer-approved"]
+      ]}
+    ]
+  },
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "heldout-aperture-retention-device",
+    "budget": 5,
+    "checks": [
+      {"id": "device-epoch-pinned", "units": 2},
+      {"id": "paper-seal-intact", "units": 1},
+      {"id": "service-custody-proven", "units": 3},
+      {"id": "local-copy-lost", "units": 1},
+      {"id": "escorted-copy-readable", "units": 2}
+    ],
+    "requirements": [
+      {"id": "recoverable-retention", "routes": [
+        ["device-epoch-pinned", "!local-copy-lost"],
+        ["paper-seal-intact", "escorted-copy-readable"],
+        ["device-epoch-pinned", "service-custody-proven", "escorted-copy-readable"]
+      ]}
+    ]
+  }
+]

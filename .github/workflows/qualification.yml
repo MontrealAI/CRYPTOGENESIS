@@ -138,11 +138,11 @@ jobs:
           for transcript in qualification-output/continuum-rounds/*/rounds.json; do
             python -m qualification.distributed_round --verify "$transcript"
           done
-      - name: Certify multiple heights with membership, rotation and peer recovery
+      - name: Certify twelve heights with membership, rotation and peer recovery
         run: |
-          make chained-round CONTINUUM_CHAINED_DIR=qualification-output/chained-rounds
-          python -m qualification.chained_round --verify qualification-output/chained-rounds/4
-          python -m qualification.chained_round --verify qualification-output/chained-rounds/7
+          python -m qualification.chained_round --soak --output qualification-output/chained-rounds
+          python -m qualification.chained_round --soak --verify qualification-output/chained-rounds/4
+          python -m qualification.chained_round --soak --verify qualification-output/chained-rounds/7
       - name: Replay the frozen method on independently selected tasks
         run: |
           mkdir -p qualification-output/continuum-research
@@ -167,6 +167,18 @@ jobs:
             --expected-suite-sha256 3d793b4734cfd8ed5f14928998b904681148b1fb3142e822da34946a0dc80038 \
             --state runs/synthesis-study --frontier-source runs/frontier-upstream \
             --method-receipt "$constructor_receipt" > qualification-output/continuum-research/synthesis-holdout.json
+      - name: Replay the frozen constructor-selection experiment
+        run: |
+          python -m qualification.continuity_selection train \
+            --suite qualification/continuity_synthesis_holdout.json \
+            --state runs/selection-study --frontier-source runs/frontier-upstream \
+            > qualification-output/continuum-research/selection-training.json
+          freeze_receipt="$(python -c 'import json; print(json.load(open("qualification-output/continuum-research/selection-training.json"))["freeze_receipt"])')"
+          python -m qualification.continuity_selection evaluate \
+            --suite qualification/continuity_selection_holdout.json \
+            --expected-suite-sha256 c59971a49409edc886c6f171c2aa6fa7db3f8936a1ff48f8a5da35f5a5bf46ed \
+            --state runs/selection-study --frontier-source runs/frontier-upstream \
+            --freeze-receipt "$freeze_receipt" > qualification-output/continuum-research/selection-holdout.json
       - name: Verify witness handover and export the bilingual static explorer
         run: |
           make witness-renewal public-explorer REGEN_DIR=runs/ci-regeneration > qualification-output/witness-renewal.log
