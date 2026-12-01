@@ -1,0 +1,20 @@
+{
+  "case": "microscopy-archive-reopen",
+  "probes": [
+    "geometry-certificate-review",
+    "quarantine-register-read"
+  ],
+  "tree": {
+    "check": "digest-ledger-lookup",
+    "true": {
+      "check": "quarantine-register-read",
+      "true": "refuted",
+      "false": {
+        "check": "geometry-certificate-review",
+        "true": "needs-evidence",
+        "false": "refuted"
+      }
+    },
+    "false": "refuted"
+  }
+}

@@ -90,9 +90,12 @@ def _receipt(record, mode):
             "valid_until": record["valid_until"], "evidence_digest": record["evidence_digest"]}
 
 
-def _save_evidence(directory, *, policy, checkpoint, renewal, verified_at, parent):
-    evidence = {"kind": "history-verification", "prior_evidence": parent, "policy": policy,
-                "checkpoint": checkpoint, "renewal": renewal, "verified_at": verified_at}
+def _evidence(policy, checkpoint, renewal, verified_at, parent):
+    return {"kind": "history-verification", "prior_evidence": parent, "policy": policy,
+            "checkpoint": checkpoint, "renewal": renewal, "verified_at": verified_at}
+
+
+def _save_evidence(directory, evidence):
     digest = codec.digest("history-verification-evidence", evidence)
     location = directory / "evidence"
     location.mkdir(mode=0o700, exist_ok=True)
@@ -138,8 +141,12 @@ def _read_evidence(directory, digest):
 
 
 def _verify_record_evidence(directory, record, at_unix, backend):
-    anchor = record["anchor"]
     evidence = _read_evidence(directory, record["evidence_digest"])
+    _verify_evidence(record, evidence, at_unix, backend)
+
+
+def _verify_evidence(record, evidence, at_unix, backend):
+    anchor = record["anchor"]
     checked, _ = history.authenticate(record["policy"], anchor["policy_digest"], evidence["checkpoint"],
                                       at_unix=at_unix, minimum_height=record["minimum_height"], backend=backend)
     if (checked != anchor or evidence["policy"] != record["policy"]
@@ -150,10 +157,18 @@ def _verify_record_evidence(directory, record, at_unix, backend):
 
 def audit(state_directory, archive_path, initial_digest, *, required_anchors=(), independent_keys=()):
     """Replay retained handovers and any independently authenticated ancestry requirements."""
-    history._commitment(initial_digest, "independently trusted initial policy digest")
     directory = Path(state_directory)
     backend = crypto.OpenSSLCrypto()
     current = _read_state(directory / STATE_NAME, backend)
+    return _audit(directory, archive_path, initial_digest, current, backend,
+                  required_anchors=required_anchors, independent_keys=independent_keys)
+
+
+def _audit(directory, archive_path, initial_digest, current, backend, *, required_anchors=(),
+           independent_keys=(), pending=None):
+    history._commitment(initial_digest, "independently trusted initial policy digest")
+    if pending is not None and codec.digest("history-verification-evidence", pending) != current["evidence_digest"]:
+        raise history.HistoryError("proposed evidence does not match the proposed trust state")
     records = []
     total_bytes = 0
     cursor = current["evidence_digest"]
@@ -161,7 +176,7 @@ def audit(state_directory, archive_path, initial_digest, *, required_anchors=(),
         if len(records) == MAX_AUDIT_RECORDS:
             raise history.HistoryError("protected witness audit record limit exceeded")
         history._commitment(cursor, "historical verification evidence digest")
-        record = _read_evidence(directory, cursor)
+        record = pending if pending is not None and not records else _read_evidence(directory, cursor)
         total_bytes += len(codec.canonical(record))
         if total_bytes > MAX_AUDIT_BYTES:
             raise history.HistoryError("protected witness audit byte limit exceeded")
@@ -185,7 +200,7 @@ def audit(state_directory, archive_path, initial_digest, *, required_anchors=(),
         anchors.append(previous)
         all_keys.update(keys)
         old, old_digest, last_checked = policy, pin, checked
-    _verify_record_evidence(directory, current, current["last_verified_at"], backend)
+    _verify_evidence(current, records[0], current["last_verified_at"], backend)
     if previous != current["anchor"]:
         raise history.HistoryError("audited history does not reach the protected trust anchor")
     positions = {anchor["height"]: (anchor["block_id"], anchor["state_root"]) for anchor in anchors}
@@ -217,8 +232,7 @@ def bootstrap(state_directory, archive_path, policy, pinned_digest, checkpoint, 
             raise history.HistoryError("a protected bootstrap anchor already exists")
         _, anchor = history.verify_history(archive_path, policy, pinned_digest, checkpoint,
                                            at_unix=at_unix, minimum_height=minimum_height)
-        evidence = _save_evidence(directory, policy=policy, checkpoint=checkpoint,
-                                  renewal=None, verified_at=at_unix, parent=None)
+        evidence = _save_evidence(directory, _evidence(policy, checkpoint, None, at_unix, None))
         record = _record(policy, anchor, minimum_height, at_unix,
                          checkpoint["statement"]["valid_until"], evidence)
         wallet.write_json(destination, record)
@@ -295,35 +309,44 @@ def advance(state_directory, archive_path, checkpoint, *, at_unix, new_policy=No
     """Verify ascent or a two-sided handover, then replace protected state atomically."""
     backend = crypto.OpenSSLCrypto()
     with _state_lock(state_directory) as directory:
-        destination = directory / STATE_NAME
-        current = _read_state(destination, backend)
-        old, previous = current["policy"], current["anchor"]
-        history._integer(at_unix, current["last_verified_at"], "verification time before retained trusted clock")
-        _verify_record_evidence(directory, current, current["last_verified_at"], backend)
-        minimum = current["minimum_height"]
-        if minimum_height is not None:
-            minimum = history._integer(minimum_height, minimum, "minimum height below retained floor")
-        if (new_policy is None) != (renewal is None):
-            raise history.HistoryError("a new policy and its jointly approved renewal are both required")
-        if new_policy is None:
-            policy, pin = old, previous["policy_digest"]
-            added_keys = set()
-            mode = "same-policy"
-        else:
-            policy = new_policy
-            history._fields(checkpoint, ("schema", "statement", "approvals"), "checkpoint bundle")
-            transition = renewal_statement(previous, checkpoint["statement"])
-            pin, added_keys = _check_renewal(renewal, transition, old, previous["policy_digest"],
-                                            policy, at_unix, backend)
-            mode = "renewed-policy"
-        anchor, witness_keys = history.authenticate(policy, pin, checkpoint, at_unix=at_unix,
-                                                    minimum_height=minimum, previous=previous, backend=backend)
-        _replay(archive_path, anchor, previous, witness_keys | added_keys, backend)
-        evidence = _save_evidence(directory, policy=policy, checkpoint=checkpoint, renewal=renewal,
-                                  verified_at=at_unix, parent=current["evidence_digest"])
-        record = _record(policy, anchor, minimum, at_unix, checkpoint["statement"]["valid_until"], evidence)
-        wallet.write_json(destination, record, replace=True)
+        record, evidence, mode, previous, keys = _prepare_advance(
+            directory, checkpoint, backend, at_unix=at_unix, new_policy=new_policy,
+            renewal=renewal, minimum_height=minimum_height,
+        )
+        _replay(archive_path, record["anchor"], previous, keys, backend)
+        _save_evidence(directory, evidence)
+        wallet.write_json(directory / STATE_NAME, record, replace=True)
     return _receipt(record, mode)
+
+
+def _prepare_advance(directory, checkpoint, backend, *, at_unix, new_policy, renewal, minimum_height):
+    """Build a proposed record under the state lock without publishing it."""
+    current = _read_state(directory / STATE_NAME, backend)
+    old, previous = current["policy"], current["anchor"]
+    history._integer(at_unix, current["last_verified_at"], "verification time before retained trusted clock")
+    _verify_record_evidence(directory, current, current["last_verified_at"], backend)
+    minimum = current["minimum_height"]
+    if minimum_height is not None:
+        minimum = history._integer(minimum_height, minimum, "minimum height below retained floor")
+    if (new_policy is None) != (renewal is None):
+        raise history.HistoryError("a new policy and its jointly approved renewal are both required")
+    if new_policy is None:
+        policy, pin = old, previous["policy_digest"]
+        added_keys = set()
+        mode = "same-policy"
+    else:
+        policy = new_policy
+        history._fields(checkpoint, ("schema", "statement", "approvals"), "checkpoint bundle")
+        transition = renewal_statement(previous, checkpoint["statement"])
+        pin, added_keys = _check_renewal(renewal, transition, old, previous["policy_digest"],
+                                        policy, at_unix, backend)
+        mode = "renewed-policy"
+    anchor, witness_keys = history.authenticate(policy, pin, checkpoint, at_unix=at_unix,
+                                                minimum_height=minimum, previous=previous, backend=backend)
+    evidence = _evidence(policy, checkpoint, renewal, at_unix, current["evidence_digest"])
+    digest = codec.digest("history-verification-evidence", evidence)
+    record = _record(policy, anchor, minimum, at_unix, checkpoint["statement"]["valid_until"], digest)
+    return record, evidence, mode, previous, witness_keys | added_keys
 
 
 def _make_approval(transition, side, witness, keyset, policy, backend):

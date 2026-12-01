@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from cryptogenesis.sovereign_pq import LabError
-from qualification import faest_bridge
+from qualification import faest_bridge, faest_native_arm
 from qualification.detached_bridge import DetachedSignatureBridge, MAX_MESSAGE_BYTES
 
 
@@ -43,3 +43,11 @@ class FAESTBridgeTests(unittest.TestCase):
             with self.assertRaisesRegex(LabError, "fresh keys"):
                 faest_bridge.qualify(Path("unused"), samples=1)
             adapter.assert_not_called()
+
+    @patch.object(faest_native_arm.platform, "system", return_value="Linux")
+    @patch.object(faest_native_arm.platform, "machine", return_value="x86_64")
+    @patch.object(faest_native_arm, "_fetch_one")
+    def test_native_arm_gate_checks_host_before_acquisition(self, download, _machine, _system):
+        with self.assertRaisesRegex(LabError, "requires Linux Arm64"):
+            faest_native_arm.qualify(Path("faest.zip"), fetch=True)
+        download.assert_not_called()

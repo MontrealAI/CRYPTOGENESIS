@@ -1,0 +1,92 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+
+from cryptogenesis.ledger import LedgerError
+from cryptogenesis.wallet import read_json, write_json
+from qualification.live_admission import (
+    MAX_PENDING, SUBMISSION_RECEIPT, SUBMISSION_REQUEST, LiveNode, TransferQueue,
+)
+
+
+class IntakeLedger:
+    chain_id = "fixture-chain"
+
+    def __init__(self):
+        self.next_nonce = 0
+        self.state = {"validators": {"v1": {}}}
+        self.checked = []
+
+    def prepare_block(self, transactions):
+        transaction, = transactions
+        self.checked.append(transaction)
+        if transaction["body"]["nonce"] != self.next_nonce:
+            raise LedgerError("outdated fixture nonce")
+
+
+def envelope(actor="alice", nonce=0, amount=1, kind="transfer"):
+    return {"body": {"kind": kind, "actor": actor, "nonce": nonce, "payload": {"amount": amount, "to": "bob"}},
+            "signatures": {"fixture": "credential"}, "approvals": {}, "proof": {}}
+
+
+class TransferAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.node = Path(directory.name)
+        self.ledger = IntakeLedger()
+        self.path = self.node / "pending.sqlite3"
+
+    def test_durable_current_nonce_admission_and_duplicate_receipt(self):
+        queue = TransferQueue(self.path, self.ledger)
+        item = envelope()
+        receipt = queue.admit(self.ledger, item)
+        self.assertEqual(self.ledger.checked, [item])
+        queue.close()
+        queue = TransferQueue(self.path, self.ledger)
+        self.addCleanup(queue.close)
+        self.assertEqual(queue.pending(), [item])
+        self.assertEqual(queue.admit(self.ledger, item), {**receipt, "duplicate": True})
+        with self.assertRaisesRegex(LedgerError, "occupies"):
+            queue.admit(self.ledger, envelope(amount=2))
+        self.ledger.next_nonce += 1
+        queue.prune(self.ledger)
+        self.assertEqual(queue.pending(), [])
+        with self.assertRaisesRegex(LedgerError, "outdated"):
+            queue.admit(self.ledger, item)
+
+    def test_capacity_order_and_governance_boundary(self):
+        queue = TransferQueue(self.path, self.ledger)
+        self.addCleanup(queue.close)
+        submitted = {}
+        for index in reversed(range(MAX_PENDING)):
+            item = envelope(actor=f"account-{index}")
+            submitted[queue.admit(self.ledger, item)["id"]] = item
+        self.assertEqual(queue.pending(), [submitted[digest] for digest in sorted(submitted)])
+        with self.assertRaisesRegex(LedgerError, "full"):
+            queue.admit(self.ledger, envelope(actor="extra"))
+        with self.assertRaisesRegex(LedgerError, "transfers only"):
+            queue.admit(self.ledger, envelope(kind="retire-family"))
+        self.assertFalse(any(item["body"]["kind"] != "transfer" for item in self.ledger.checked))
+
+    def test_mailbox_repairs_interrupted_receipt_without_resubmitting(self):
+        queue = TransferQueue(self.path, self.ledger)
+        self.addCleanup(queue.close)
+        node = LiveNode.__new__(LiveNode)
+        node.node, node.ledger, node.queue, node.identity = self.node, self.ledger, queue, "v1"
+        node.server = SimpleNamespace(sealed={})
+        ticket = "a" * 32
+        item = envelope()
+        write_json(self.node / SUBMISSION_REQUEST, {"request": ticket, "envelope": item})
+        node._admit_local()
+        receipt = read_json(self.node / SUBMISSION_RECEIPT)
+        self.assertTrue(receipt["receipt"]["accepted"])
+        self.assertFalse((self.node / SUBMISSION_REQUEST).exists())
+
+        # Crash after booking the receipt and before unlinking the completed request.
+        write_json(self.node / SUBMISSION_REQUEST, {"request": ticket, "envelope": item})
+        node._admit_local()
+        self.assertEqual(read_json(self.node / SUBMISSION_RECEIPT), receipt)
+        self.assertEqual(self.ledger.checked, [item])
+        self.assertFalse((self.node / SUBMISSION_REQUEST).exists())

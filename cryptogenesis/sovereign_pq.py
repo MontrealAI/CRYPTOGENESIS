@@ -112,11 +112,12 @@ class Sandbox:
 
     def run(self, relative_directory, arguments, *, timeout=BUILD_TIMEOUT):
         # Mount no home directory, repository, credentials, or ordinary /etc.
+        library64 = ("--ro-bind", "/lib64", "/lib64") if Path("/lib64").is_dir() else ()
         command = [
             "bwrap", "--die-with-parent", "--new-session", "--unshare-user",
             "--unshare-pid", "--unshare-uts", "--unshare-ipc", "--cap-drop", "ALL", "--clearenv",
             "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib",
-            "--ro-bind", "/lib64", "/lib64", "--symlink", "usr/bin", "/bin",
+            *library64, "--symlink", "usr/bin", "/bin",
             "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
             "--bind", str(self.workspace), "/lab",
             "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LC_ALL", "C",
@@ -152,16 +153,20 @@ def _validate_docker_image(image):
 
 
 class DockerSandbox(Sandbox):
-    def __init__(self, workspace, image):
+    def __init__(self, workspace, image, *, toolchain_bindings=()):
         _validate_docker_image(image)
         self.uid, self.gid = os.getuid(), os.getgid()
         if not self.uid or not self.gid:
             raise LabError("run the Docker research lab as an ordinary nonroot user")
         self.workspace = workspace
         self.image = image
+        self.toolchain_bindings = toolchain_bindings
 
     def run(self, relative_directory, arguments, *, timeout=BUILD_TIMEOUT):
         name = f"sovereign-pq-{uuid4().hex}"
+        mounts = [argument for source, target in self.toolchain_bindings for argument in (
+            "--mount", f"type=bind,src={source},dst={target},readonly,bind-propagation=rprivate",
+        )]
         command = [
             "docker", "create", "--name", name, "--pull=never", "--network=none", "--ipc=none",
             "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
@@ -170,6 +175,7 @@ class DockerSandbox(Sandbox):
             f"--pids-limit={DOCKER_PIDS}", f"--tmpfs=/tmp:rw,noexec,nosuid,nodev,mode=1777,size={DOCKER_TMP_BYTES}",
             f"--user={self.uid}:{self.gid}",
             "--mount", f"type=bind,src={self.workspace},dst=/lab,bind-propagation=rprivate",
+            *mounts,
             "--workdir", str(PurePosixPath("/lab") / relative_directory),
             "--entrypoint=/usr/local/bin/python3", self.image, "-I", "/opt/sovereign-pq/entry.py", *arguments,
         ]
@@ -281,6 +287,15 @@ def lab_output(workspace, relative_path):
     if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_CHILD_FILE:
         raise LabError("sandbox output must be a bounded regular file")
     return path
+
+
+def elf64_machine(path):
+    """Read the machine field of a little-endian ELF64 executable."""
+    with path.open("rb") as executable:
+        header = executable.read(20)
+    if len(header) != 20 or header[:6] != b"\x7fELF\x02\x01":
+        raise LabError("reserve executable must be a little-endian ELF64 file")
+    return int.from_bytes(header[18:20], "little")
 
 
 def qualify_candidate(sandbox, candidate, expected_kat, samples):

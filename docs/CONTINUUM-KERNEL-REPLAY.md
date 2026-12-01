@@ -35,6 +35,15 @@ python -m qualification.frontier_kernel_replay \
 
 For the larger published replay, stage and authenticate the pinned Mathlib packages, trusted runtimes and checker tools on a dedicated executor. Independently capture the full Lake build, the 385-statement axiom inventory and comparator acceptance logs for the three configurations. The upstream script re-enables nanoda and enforces a bounded axiom allowlist. [Full upstream reproducibility commands](https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/README.md#how-to-check-it)
 
+Measure the actual intended worker before starting the published replay.
+
+```sh
+python -m qualification.frontier_replay_preflight \
+  --snapshot "$PROOF_SNAPSHOT" --workspace "$PROOF_STAGE" --lean-root "$PINNED_LEAN"
+```
+
+The preflight rechecks the pinned source inventory and reports a nonzero exit if measured disk or currently available memory falls below the publisher's estimates, a required tool is absent, or the x86-64 Lean binary differs from its documented pin. Exit zero records estimated headroom and tool presence. Dependency staging, sandbox policy, executor permission and actual proof acceptance still require their own evidence. It records no proof verdict from capacity alone.
+
 ## Français
 
 Lean 4.34.1 et nanoda ont vérifié les deux énoncés locaux sur le domaine d’application. Nanoda a contrôlé les 152 déclarations transitives de l’export sans axiome et a rejeté le témoin dépendant d’un axiome fabriqué. Le rejeu intégral des 385 énoncés sélectionnés demeure bloqué sur le poste mesuré. [Résultats](../evidence/continuum-kernel-replay.json)

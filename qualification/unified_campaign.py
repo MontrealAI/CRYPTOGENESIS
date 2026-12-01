@@ -22,6 +22,8 @@ from .restored_pq import REPLACEMENT, RestoredCrypto
 from .sqisign_bridge import open_bridge as open_sqisign
 from .sqisign_continuum import _rust_bridge
 from .unified_network import Network, verify_certified
+from .distributed_peer import get_peer_value
+from .peer_tls_fixture import transport_checks
 from .unified_rules import PROFILE, UnifiedLedger
 
 
@@ -41,7 +43,7 @@ def seal_path(directory, height):
 class Campaign:
     """Supply signed disposable intents. Live peer processes produce every certificate."""
 
-    def __init__(self, output, crypto, first, second, size):
+    def __init__(self, output, crypto, first, second, size, *, use_tls=False):
         self.output, self.crypto, self.first, self.second = output, crypto, first, second
         self.initial = tuple(f"v{number}" for number in range(1, size + 1))
         self.validators = {identity: new_keys(crypto, SUITES) for identity in self.initial}
@@ -58,6 +60,7 @@ class Campaign:
         self.outages = ()
         self.checks = {}
         self.faults = {}
+        self.use_tls = use_tls
 
     @property
     def ledger(self):
@@ -233,6 +236,11 @@ class Campaign:
     def recovery_operations(self, entrant):
         healthy = self.initial[1:]
         self.network.start(healthy)
+        if self.use_tls:
+            checks = transport_checks(self.network.transport, healthy[0], get_peer_value)
+            for name, passed in checks.items():
+                self.check(name, passed)
+            self.faults["transport"] = {"profile": "TLS 1.3 and pinned mutual leaf authentication", "checks": checks}
         first = self.certify(self.transfer(17), expected=healthy)
         self.check("first_proposer_loss_required_authenticated_round_progression", first["precommits"]["round"] >= 1)
         withheld = self.initial[0]
@@ -294,7 +302,8 @@ class Campaign:
         self.genesis_evidence()
         entrant = new_keys(self.crypto, tuple(suite for suite in SUITES if self.genesis._family(suite) != self.first))
         with TemporaryDirectory(prefix="cryptogenesis-unified-peers-") as scratch:
-            with Network(Path(scratch), self.genesis, {**self.validators, ENTRANT: entrant}) as network:
+            with Network(Path(scratch), self.genesis, {**self.validators, ENTRANT: entrant},
+                         use_tls=self.use_tls) as network:
                 self.network = network
                 restored_height = self.recovery_operations(entrant)
                 ledger = self.ledger
@@ -393,6 +402,7 @@ def main(argv=None):
     parser.add_argument("--rust-root", type=Path)
     parser.add_argument("--cargo-cache", type=Path)
     parser.add_argument("--faest-optimized", action="store_true")
+    parser.add_argument("--mtls", action="store_true", help="qualify pinned mutual TLS on the disposable peers")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path, help="run and retain a new public campaign")
     mode.add_argument("--verify", type=Path, help="replay a campaign using public files")
@@ -406,6 +416,8 @@ def main(argv=None):
     alternative_build = (args.sqisign_rust_source, args.rust_root, args.cargo_cache)
     if args.verify and (not args.chain_id or not args.tip):
         parser.error("public replay requires trusted --chain-id and --tip")
+    if args.verify and args.mtls:
+        parser.error("transport checks apply to live runs")
     if args.output and args.first == second:
         parser.error("the campaign requires two distinct families")
     if any(alternative_build) and not all(alternative_build):
@@ -423,7 +435,7 @@ def main(argv=None):
                 result = verify_campaign(args.verify, crypto, args.chain_id, args.tip)
             else:
                 args.output.mkdir(parents=True, mode=0o700, exist_ok=False)
-                result = Campaign(args.output, crypto, args.first, second, args.validators).run()
+                result = Campaign(args.output, crypto, args.first, second, args.validators, use_tls=args.mtls).run()
     except (OSError, ValueError) as error:
         parser.exit(1, f"unified qualification: {error}\n")
     print(json.dumps(result, indent=2, sort_keys=True))

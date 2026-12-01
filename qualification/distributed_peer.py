@@ -186,9 +186,19 @@ class Peer:
                 return
             packet["signatures"] = signatures
         check_packet(self.rules, packet, self.proposals)
-        self.db.execute("INSERT INTO peer_outbox VALUES (?, ?)", (f"{kind}/{fields.get('round')}", canonical(packet)))
+        self.record_outbox(packet)
         self.inbox[self.index(packet)] = packet
         self.own[key] = packet
+
+    def record_outbox(self, packet):
+        key = f"{packet['kind']}/{packet.get('round')}"
+        self.db.execute("INSERT INTO peer_outbox VALUES (?, ?)", (key, canonical(packet)))
+
+    def choose_proposal(self):
+        if self.rules.proposals:
+            preferred = self.rules.proposals[min(len(self.rules.proposals) - 1, self.number)]
+            return next((choice for choice in (preferred, *self.rules.proposals)
+                         if self.rules.can_sign_proposal(self.keys, choice)), None)
 
     def vote_packet(self, phase, number, proposal, signatures):
         return {**self.rules.vote_packet(self.identity, number, phase, proposal), "signatures": signatures}
@@ -266,11 +276,9 @@ class Peer:
             if prior:
                 self.send("proposal", round=self.number, proposal=prior["proposal"], prior=prior["round"])
             else:
-                preferred = self.rules.proposals[min(len(self.rules.proposals) - 1, self.number)]
-                for choice in (preferred, *self.rules.proposals):
-                    if self.rules.can_sign_proposal(self.keys, choice):
-                        self.send("proposal", round=self.number, proposal=choice, prior=-1)
-                        break
+                choice = self.choose_proposal()
+                if choice is not None:
+                    self.send("proposal", round=self.number, proposal=choice, prior=-1)
 
         for commitment in self.rules.proposals:
             proposal = self.inbox.get(("proposal", self.number, commitment, next_leader))

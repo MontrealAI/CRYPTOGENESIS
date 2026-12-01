@@ -1,0 +1,148 @@
+{
+  "schema": "cryptogenesis.diagnostic-intake.v1",
+  "cases": [
+    {
+      "id": "microscopy-archive-reopen",
+      "domains": [
+        "digest-verified",
+        "native-reader-ready",
+        "migration-pixels-match",
+        "stage-map-complete",
+        "stage-map-rebuilt",
+        "calibration-linked",
+        "reference-slide-matched",
+        "quarantine-flagged"
+      ],
+      "requirements": [
+        {
+          "id": "image-integrity",
+          "routes": [
+            [
+              "digest-verified",
+              "native-reader-ready"
+            ],
+            [
+              "digest-verified",
+              "migration-pixels-match"
+            ]
+          ]
+        },
+        {
+          "id": "coordinate-provenance",
+          "routes": [
+            [
+              "stage-map-complete"
+            ],
+            [
+              "stage-map-rebuilt",
+              "reference-slide-matched"
+            ]
+          ]
+        },
+        {
+          "id": "scale-traceability",
+          "routes": [
+            [
+              "calibration-linked"
+            ],
+            [
+              "reference-slide-matched"
+            ]
+          ]
+        },
+        {
+          "id": "release-clearance",
+          "routes": [
+            [
+              "!quarantine-flagged"
+            ]
+          ]
+        }
+      ],
+      "budget": 5,
+      "installed": [
+        {
+          "id": "digest-ledger-lookup",
+          "units": 1,
+          "routes": [
+            [
+              "digest-verified"
+            ]
+          ]
+        }
+      ],
+      "available": [
+        {
+          "id": "native-reader-smoke-test",
+          "units": 1,
+          "routes": [
+            [
+              "native-reader-ready"
+            ]
+          ]
+        },
+        {
+          "id": "format-replay-audit",
+          "units": 2,
+          "routes": [
+            [
+              "native-reader-ready"
+            ],
+            [
+              "migration-pixels-match"
+            ]
+          ]
+        },
+        {
+          "id": "coordinate-map-audit",
+          "units": 2,
+          "routes": [
+            [
+              "stage-map-complete"
+            ],
+            [
+              "stage-map-rebuilt",
+              "reference-slide-matched"
+            ]
+          ]
+        },
+        {
+          "id": "calibration-register-lookup",
+          "units": 1,
+          "routes": [
+            [
+              "calibration-linked"
+            ]
+          ]
+        },
+        {
+          "id": "geometry-certificate-review",
+          "units": 2,
+          "routes": [
+            [
+              "stage-map-complete",
+              "calibration-linked"
+            ],
+            [
+              "stage-map-complete",
+              "reference-slide-matched"
+            ],
+            [
+              "stage-map-rebuilt",
+              "reference-slide-matched"
+            ]
+          ]
+        },
+        {
+          "id": "quarantine-register-read",
+          "units": 1,
+          "routes": [
+            [
+              "quarantine-flagged"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

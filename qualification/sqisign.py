@@ -13,7 +13,8 @@ from subprocess import TimeoutExpired
 import tempfile
 
 from cryptogenesis.sovereign_pq import (
-    DockerSandbox, LabError, Sandbox, digest, export_network_filter, extract_pinned_archive, lab_output, observations,
+    DockerSandbox, LabError, Sandbox, digest, elf64_machine, export_network_filter, extract_pinned_archive, lab_output,
+    observations,
 )
 
 from .fetch_pq import _check_digest, _download
@@ -36,6 +37,7 @@ REFERENCE = "SQIsign/Reference_Implementation"
 TARGET = "p324_3"
 HARNESS = Path(__file__).with_name("sqisign_harness.c")
 ARCHITECTURES = {"x86_64": "broadwell", "aarch64": "arm64"}
+ELF_MACHINES = {"x86_64": 62, "aarch64": 183}
 RUN_TIMEOUT = 180
 
 
@@ -112,7 +114,9 @@ def _check_build_tree(root):
         content = entry.read_bytes()
         if relative == "CMakeLists.txt":
             # NIST's optimized packaging changes a default that this runner always sets explicitly.
-            content = content.replace(b'SET(SQISIGN_BUILD_TYPE "broadwell")', b'SET(SQISIGN_BUILD_TYPE "ref")')
+            for target in (b"broadwell", b"arm64"):
+                content = content.replace(b'SET(SQISIGN_BUILD_TYPE "' + target + b'")',
+                                          b'SET(SQISIGN_BUILD_TYPE "ref")')
         files.append(f"{sha256(content).hexdigest()}  {relative}\n")
     actual = sha256("".join(files).encode("utf-8")).hexdigest()
     if len(files) != BUILD_TREE_COUNT or actual != BUILD_TREE_SHA256:
@@ -194,8 +198,8 @@ def _transfer_public_transcript(workspace, origin, target):
 
 def qualify(path, *, samples=5, cmake_root=None, docker_image=None, rust_root=None, cargo_cache=None):
     architecture = platform.machine()
-    if platform.system() != "Linux" or architecture != "x86_64":
-        raise LabError("this SQIsign qualification profile requires Linux x86-64")
+    if platform.system() != "Linux" or architecture not in ARCHITECTURES:
+        raise LabError("this SQIsign qualification profile requires native Linux x86-64 or Arm64")
     if type(samples) is not int or not 1 <= samples <= 25:
         raise LabError("samples must be an integer between 1 and 25")
     if docker_image is not None and cmake_root is not None:
@@ -204,6 +208,8 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None, rust_root=No
         raise LabError("the separate verifier needs --rust-root and --cargo-cache together")
     if docker_image is not None and rust_root is not None:
         raise LabError("the separate verifier currently uses the local bubblewrap sandbox")
+    if architecture != "x86_64" and rust_root is not None:
+        raise LabError("the separate Rust verifier input profile requires Linux x86-64")
     tools = ("docker",) if docker_image is not None else ("bwrap", "gcc", "make")
     for tool in tools:
         if not shutil.which(tool):
@@ -211,9 +217,10 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None, rust_root=No
     target = ARCHITECTURES[architecture]
     cpuinfo = Path("/proc/cpuinfo").read_text(encoding="ascii").splitlines()
     processor = next((line.partition(":")[2].strip() for line in cpuinfo if line.startswith("model name")), None)
-    flags = set(next((line.partition(":")[2].split() for line in cpuinfo if line.startswith("flags")), ()))
-    if not {"adx", "bmi2", "avx2"}.issubset(flags):
-        raise LabError("Broadwell qualification requires ADX, BMI2 and AVX2")
+    if architecture == "x86_64":
+        flags = set(next((line.partition(":")[2].split() for line in cpuinfo if line.startswith("flags")), ()))
+        if not {"adx", "bmi2", "avx2"}.issubset(flags):
+            raise LabError("Broadwell qualification requires ADX, BMI2 and AVX2")
     candidate = identify_archive(Path(path), target)
     builds = (("portable-64", candidate["reference"], "ref", 64),
               ("portable-32-radix", candidate["reference"], "ref", 32),
@@ -233,6 +240,8 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None, rust_root=No
             cmake = "/usr/bin/cmake"
             sandbox = DockerSandbox(workspace, docker_image)
         sandbox.probe()
+        if sandbox.run(".", ["uname", "-m"], timeout=15).strip() != architecture:
+            raise LabError("SQIsign sandbox architecture disagrees with the host")
         rust_evidence = None
         if verifier_scratch is not None:
             verifier_sandbox = Sandbox(Path(verifier_scratch).resolve(), policy)
@@ -251,15 +260,24 @@ def qualify(path, *, samples=5, cmake_root=None, docker_image=None, rust_root=No
         }
         for label, source, implementation, radix in builds:
             directory = _build(sandbox, cmake, source, label, implementation, radix)
-            sandbox.run(directory, [f"./build/sqisign/apps/PQCgenKAT_sign_{TARGET}"], timeout=RUN_TIMEOUT)
+            kat_executable = f"build/sqisign/apps/PQCgenKAT_sign_{TARGET}"
+            harness_executable = "build/qualification_harness"
+            executables = {
+                role: lab_output(workspace, Path(directory) / executable)
+                for role, executable in (("kat", kat_executable), ("harness", harness_executable))
+            }
+            if any(elf64_machine(path) != ELF_MACHINES[architecture] for path in executables.values()):
+                raise LabError("SQIsign executable architecture disagrees with the host")
+            sandbox.run(directory, ["./" + kat_executable], timeout=RUN_TIMEOUT)
             regenerated = lab_output(workspace, Path(directory) / KAT_NAME)
             count = _check_kat(regenerated, workspace)
-            results = sandbox.run(directory, ["./build/qualification_harness", str(samples)], timeout=RUN_TIMEOUT)
+            results = sandbox.run(directory, ["./" + harness_executable, str(samples)], timeout=RUN_TIMEOUT)
             measured = observations(results, samples)
             if (measured["public_key_bytes"], measured["signature_bytes"], measured["transcript_bytes"]) != (83, 200, 384):
                 raise LabError("native key, signature or transcript size differs from the chosen parameter set")
             outcomes[label] = {"implementation": implementation, "field_radix": radix,
-                               "kat_records": count, "kat_sha256": digest(regenerated), **measured}
+                               "kat_records": count, "kat_sha256": digest(regenerated),
+                               "binary_sha256": {role: digest(path) for role, path in executables.items()}, **measured}
         crosschecks = []
         for origin in outcomes:
             for destination in outcomes:

@@ -21,7 +21,8 @@ from cryptogenesis.wallet import _read_regular, read_json, write_json
 
 from .chained_peer import SEAL_FORMAT, verify_seal
 from .detached_bridge import DetachedSignatureBridge
-from .distributed_peer import Peer, _Handler, _Server, check_packet, get_peer_value, leader, pull
+from .distributed_peer import Peer, _Handler, _Server, check_packet, get_peer_value, leader
+from .peer_tls_fixture import OBSERVER, lab_transport
 from .restored_pq import RestoredCrypto
 from .unified_rules import Routes, UnifiedLedger, UnifiedStore
 
@@ -87,14 +88,20 @@ def _wallet_path(node, version):
     return node / f"wallet-{version}.json"
 
 
+def peer_packets(fetch, identity):
+    value = fetch(identity, "/messages")
+    return value if type(value) is list and len(value) <= 100 else []
+
+
 class _Node:
-    def __init__(self, identity, root, genesis, crypto, server, endpoints):
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch=None):
         self.identity = identity
         self.root = root
         self.node = root / identity
         self.crypto = crypto
         self.server = server
         self.endpoints = endpoints
+        self.fetch = fetch if fetch is not None else lambda name, path: get_peer_value(endpoints[name], path)
         self.ledger = UnifiedLedger(genesis, crypto)
         self.store_path = self.node / "native"
         self.store = UnifiedStore(self.store_path, genesis, crypto=crypto)
@@ -266,7 +273,7 @@ class _Node:
         for name in neighbors:
             if name == self.identity:
                 continue
-            sealed = get_peer_value(self.endpoints[name], f"/certified/{height}")
+            sealed = self.fetch(name, f"/certified/{height}")
             if sealed is None:
                 continue
             try:
@@ -284,7 +291,7 @@ class _Node:
         for name in peer.roster:
             if name == self.identity or name not in neighbors:
                 continue
-            for packet in pull(self.endpoints[name]):
+            for packet in peer_packets(self.fetch, name):
                 if self._split_delivers(peer, packet, height):
                     peer.receive(packet)
         peer.consensus()
@@ -301,18 +308,24 @@ class _Node:
         self.store.close()
 
 
-def _run(identity, reservation, endpoints, root, genesis, specs, ready, stopped):
+def _run(identity, reservation, endpoints, root, genesis, specs, ready, stopped, transport=None):
     with _node_crypto(root / identity, specs) as crypto:
-        server = _Server(reservation.getsockname(), _Handler, bind_and_activate=False)
-        server.socket.close()
-        server.socket = reservation
-        server.server_activate()
+        fetch = None
+        if transport is None:
+            server = _Server(reservation.getsockname(), _Handler, bind_and_activate=False)
+            server.socket.close()
+            server.socket = reservation
+            server.server_activate()
+        else:
+            server = transport.server(reservation, _Handler)
+            client = transport.client()
+            fetch = lambda name, path: client.fetch(transport.endpoints[name], path)
         server.wire, server.sealed = b"[]", {}
         thread = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": 0.05})
         thread.start()
         peer = None
         try:
-            peer = _Node(identity, root, genesis, crypto, server, endpoints)
+            peer = _Node(identity, root, genesis, crypto, server, endpoints, fetch=fetch)
             ready.value = 1
             while not stopped.value:
                 peer.poll()
@@ -328,7 +341,7 @@ def _run(identity, reservation, endpoints, root, genesis, specs, ready, stopped)
 class Network:
     """Supply fixture intents and faults while peers produce their own finality."""
 
-    def __init__(self, root, ledger, wallets):
+    def __init__(self, root, ledger, wallets, *, use_tls=False):
         if ledger.height != 0:
             raise LedgerError("the unified fixture starts from its pinned genesis")
         self.root = Path(root).resolve()
@@ -347,6 +360,13 @@ class Network:
             reservation.bind(("127.0.0.1", 0))
             self.sockets[identity] = reservation
             self.endpoints[identity] = reservation.getsockname()[1]
+        self.transport = lab_transport(self.root / "transport", self.endpoints) if use_tls else None
+        self.client = self.transport.client(OBSERVER) if self.transport is not None else None
+
+    def fetch(self, identity, path):
+        if self.client is not None:
+            return self.client.fetch(self.transport.endpoints[identity], path)
+        return get_peer_value(self.endpoints[identity], path)
 
     def __enter__(self):
         return self
@@ -384,10 +404,11 @@ class Network:
             if identity in self.members:
                 raise LedgerError(f"unified peer {identity} is already running")
             flag = self.context.Value("b", 0, lock=False)
+            transport = self.transport.role(identity) if self.transport is not None else None
             role = self.context.Process(
                 target=_run, name=identity,
                 args=(identity, self.sockets[identity], self.endpoints, self.root, self.genesis,
-                      self.specs, flag, self.stopped),
+                      self.specs, flag, self.stopped, transport),
             )
             role.start()
             self.members[identity] = role
@@ -430,7 +451,7 @@ class Network:
         return self._wait(observed, f"peer {identity} interrupted its durable install")
 
     def packets(self, identity):
-        return pull(self.endpoints[identity])
+        return peer_packets(self.fetch, identity)
 
     def publish(self, transactions, *, alternatives=(), outages=(), scenario=None):
         height = self.ledger.height + 1
@@ -470,7 +491,7 @@ class Network:
             for identity in expected:
                 node = self._read_status(identity)
                 if (node is None or node["tip"] != prior or node["height"] != height - 1
-                        or get_peer_value(self.endpoints[identity], f"/certified/{height}") is not None):
+                        or self.fetch(identity, f"/certified/{height}") is not None):
                     raise LedgerError("the declared halt did not preserve every observed parent")
             time.sleep(0.08)
         timeouts = []
@@ -489,7 +510,7 @@ class Network:
         if not any(status["sources"].get(str(height)) == "local-quorum" for status in statuses.values()):
             raise LedgerError("the peer cohort did not record a locally assembled quorum")
         host = next(iter(expected))
-        seal = self._wait(lambda: get_peer_value(self.endpoints[host], f"/certified/{height}"),
+        seal = self._wait(lambda: self.fetch(host, f"/certified/{height}"),
                           f"a public peer certificate at height {height}")
         if canonical(seal["candidates"]) != canonical(self.plans[height]["proposals"]):
             raise LedgerError("healed or certified candidates differ from the authorized fixture intents")

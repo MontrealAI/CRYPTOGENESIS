@@ -52,7 +52,21 @@ python -m cryptogenesis.pin_floor verify CANDIDATE_ARCHIVE.jsonl \
   --response custodian-3.response.json
 ```
 
-The successful receipt gives the exact checkpoint, validating time, challenge digest and custodians that retained the checkpoint. Keep a copy of the challenge and signed replies for replay of the evidence. Run the check again with a new challenge for a subsequent acceptance decision. The operation is read-only for the accepted ledger and trust pointer. For stale local state, obtain the newer signed checkpoints and complete archives and use `history_renewal advance` to follow the existing witness policy or each jointly signed handover. Then retry with a fresh challenge. A client with too few matching responses declines the candidate. Health and authorization of each transport channel remain operator responsibilities.
+The `verify` receipt gives the exact checkpoint, validating time, challenge digest and custodians that retained the checkpoint. Use a new challenge for a subsequent decision. The operation is read-only for the accepted ledger and trust pointer. Health and authorization of each transport channel remain operator responsibilities.
+
+For a restored state that needs to advance, obtain the full successor archive and witness-signed checkpoint. Collect fresh responses from custodians that have independently retained that exact checkpoint.
+
+```sh
+python -m cryptogenesis.pin_floor recover SUCCESSOR_ARCHIVE.jsonl \
+  --state CLIENT_TRUST --checkpoint SUCCESSOR_CHECKPOINT.json \
+  --challenge private-runtime/challenge.json \
+  --pin-policy pin-policy.json --pin-policy-digest "$PIN_POLICY_DIGEST" \
+  --initial-history-policy-digest "$INITIAL_WITNESS_POLICY_DIGEST" \
+  --response custodian-1.response.json --response custodian-2.response.json \
+  --response custodian-3.response.json --output private-runtime/recovery-receipt.json
+```
+
+`recover` supports advancement under the retained witness policy or one jointly approved renewal with `--policy` and `--renewal`. It audits the proposed witness chain and archive with the fresh custodian floors under the protected-state lock. It checks the clock before and after staging signed evidence and authorizes pointer publication only while both checkpoint and challenge are fresh. A rejection keeps the previously published pointer. An interruption after the evidence write can leave a content-addressed record that the old pointer does not reference. If a command is interrupted, inspect the protected pointer on reopening and use a fresh challenge for any new authorization. Retain the signed checkpoint, challenge, custodian responses and recovery receipt for independent review. This command secures the witnessed-history client's pointer on private, cooperative storage. Validator signing journals and physical backup recovery require separate operating evidence.
 
 ## Strength and limits
 
@@ -66,10 +80,10 @@ Remote custody separation requires deployment evidence. Restoration of enough cu
 python -m unittest -v tests.test_pin_floor tests.test_history_renewal
 ```
 
-The fixture uses four local custodian journals and real dual-PQ signatures. It verifies a restored client that the incumbent would still accept, rejects it with a fresh overlapping quorum, and accepts the client after certified recovery. It checks an authentic witness-policy renewal and terminates a separate process immediately before and after durable pointer publication. The reopened custodian signs the old committed checkpoint before publication and the new committed checkpoint after it. These are process interruption tests on one filesystem. Power-loss guarantees depend on the deployed storage.
+The fixture uses four local custodian journals and real dual-PQ signatures. It verifies a restored client that the incumbent would still accept, rejects it with a fresh overlapping quorum, and accepts the client after certified recovery. Guarded recovery rejects an insufficient exact-head set and a renewal without its joint approval before publishing state. The freshness control lets a challenge expire after staging evidence and confirms that the pointer survives. The CLI process-interruption tests terminate immediately before and after durable pointer publication. Reopening verifies the old or the new pointer, respectively. These are tests on one filesystem. Power-loss guarantees depend on the deployed storage.
 
 ## Exploitation en français
 
-Le client obtient un nouvel aléa après restauration et l'envoie à des gardiens d'empreintes qui conservent chacun leur propre historique vérifié. Une preuve valide exige un quorum qui retient exactement le point de contrôle accepté par le client, de vraies signatures ML-DSA-65 et SLH-DSA-SHA2-128f et le rejeu des certificats depuis la genèse. Si le client a restauré un journal trop ancien, le quorum actuel le refuse. Le client peut ensuite avancer à partir de l'archive certifiée et relancer le contrôle.
+Le client obtient un nouvel aléa après restauration et l'envoie à des gardiens d'empreintes qui conservent chacun leur propre historique vérifié. Une preuve valide exige un quorum qui retient exactement le point de contrôle accepté par le client, de vraies signatures ML-DSA-65 et SLH-DSA-SHA2-128f et le rejeu des certificats depuis la genèse. La commande \`recover\` vérifie la fraîcheur du point de contrôle et du défi, puis installe le pointeur sous verrou après l'accord du quorum. Elle préserve le pointeur antérieur en cas de refus.
 
 Les politiques des gardiens et des témoins sont épinglées séparément. Les essais couvrent la rotation conjointe des témoins et l'interruption du processus de part et d'autre de la publication durable. La protection dépend d'un recouvrement de quorum honnête, d'une horloge fiable et de garde indépendante. L'exploitation permanente sur des hôtes distincts, le stockage matériel protégé contre la restauration et l'évaluation externe requièrent des preuves supplémentaires.

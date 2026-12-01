@@ -133,13 +133,55 @@ def verify(state, path, policy, expected, initial, request, responses, *, at_uni
     floors = _verify_responses(responses, request, policy, at_unix, backend)
     with history_renewal._state_lock(state):
         pin, anchor = _checked_checkpoint(state, path, initial, keys, at_unix, floors=floors.values())
-        retained_by = sorted(name for name, floor in floors.items() if floor == anchor)
-        if len(retained_by) < policy["witness_threshold"]:
-            raise history.HistoryError("a quorum has yet to independently retain the exact proposed checkpoint")
+        retained_by = _require_exact_floor(anchor, floors, policy)
     return {"verified": True, "checkpoint": pin, "checkpoint_anchor": anchor, "retained_by": retained_by,
             "pin_policy_digest": expected, "initial_history_policy_digest": initial,
             "verified_at": at_unix, "challenge_valid_until": request["valid_until"],
             "challenge_digest": codec.digest("independent-pin-floor-challenge", request)}
+
+
+def _require_exact_floor(anchor, floors, policy):
+    retained_by = sorted(name for name, floor in floors.items() if floor == anchor)
+    if len(retained_by) < policy["witness_threshold"]:
+        raise history.HistoryError("a quorum has yet to independently retain the exact proposed checkpoint")
+    return retained_by
+
+
+def recover(state, path, policy, expected, initial, request, responses, checkpoint, *, new_policy=None,
+            renewal=None, minimum_height=None):
+    """Publish a fully audited successor only after a fresh, exact-head custodian quorum."""
+    at_unix = int(time.time())
+    backend = crypto.OpenSSLCrypto()
+    keys = _policy(policy, expected, initial, backend)
+    _check_challenge(request, policy, expected, initial, at_unix)
+    floors = _verify_responses(responses, request, policy, at_unix, backend)
+    with history_renewal._state_lock(state) as directory:
+        record, evidence, mode, previous, _ = history_renewal._prepare_advance(
+            directory, checkpoint, backend, at_unix=at_unix, new_policy=new_policy,
+            renewal=renewal, minimum_height=minimum_height,
+        )
+        retained_by = _require_exact_floor(record["anchor"], floors, policy)
+        audit = history_renewal._audit(directory, path, initial, record, backend,
+                                      required_anchors=floors.values(), independent_keys=keys, pending=evidence)
+        expires = min(record["valid_until"], request["valid_until"])
+        _recovery_freshness(at_unix, expires)
+        history_renewal._save_evidence(directory, evidence)
+        authorized_at = _recovery_freshness(at_unix, expires)
+        wallet.write_json(directory / history_renewal.STATE_NAME, record, replace=True)
+    return history_renewal._receipt(record, mode) | {
+        "schema": "cryptogenesis.pin-floor-recovery.v1", "previous_anchor": previous,
+        "authorized_at": authorized_at, "retained_by": retained_by, "audited_records": audit["retained_records"],
+        "pin_policy_digest": expected, "initial_history_policy_digest": initial,
+        "challenge_digest": codec.digest("independent-pin-floor-challenge", request),
+        "challenge_valid_until": request["valid_until"],
+    }
+
+
+def _recovery_freshness(started, expires):
+    now = history._integer(int(time.time()), started, "recovery clock moved backwards")
+    if now >= expires:
+        raise history.HistoryError("the recovery checkpoint or challenge expired before publication")
+    return now
 
 
 def _commands():
@@ -149,7 +191,7 @@ def _commands():
     init.add_argument("--authority", required=True)
     init.add_argument("--wallet", type=Path, required=True)
     init.add_argument("--public-output", type=Path, required=True)
-    for command in ("challenge", "respond", "verify"):
+    for command in ("challenge", "respond", "verify", "recover"):
         item = commands.add_parser(command)
         item.add_argument("--pin-policy", type=Path, required=True)
         item.add_argument("--pin-policy-digest", required=True)
@@ -163,9 +205,14 @@ def _commands():
         if command == "respond":
             item.add_argument("--authority", required=True)
             item.add_argument("--wallet", type=Path, required=True)
-        if command == "verify":
+        if command in ("verify", "recover"):
             item.add_argument("--response", type=Path, action="append", required=True)
-        item.add_argument("--output", type=Path, required=command != "verify")
+        if command == "recover":
+            item.add_argument("--checkpoint", type=Path, required=True)
+            item.add_argument("--policy", type=Path, help="new witness policy for jointly approved renewal")
+            item.add_argument("--renewal", type=Path, help="jointly approved witness renewal bundle")
+            item.add_argument("--minimum-height", type=int)
+        item.add_argument("--output", type=Path, required=command in ("challenge", "respond"))
     return parser
 
 
@@ -191,7 +238,7 @@ def main(argv=None):
         if args.command == "challenge":
             result = challenge(*pins, at_unix=now, lifetime=args.lifetime)
         else:
-            request = (history_renewal._load_private(args.challenge) if args.command == "verify"
+            request = (history_renewal._load_private(args.challenge) if args.command in ("verify", "recover")
                        else wallet.read_json(args.challenge))
             sources = (args.state, args.archive, *pins, request)
             if args.command == "respond":
@@ -200,12 +247,19 @@ def main(argv=None):
             else:
                 if len(args.response) > 8:
                     raise history.HistoryError("provide at most eight responses")
-                result = verify(*sources, [wallet.read_json(path) for path in args.response], at_unix=now)
-            if int(time.time()) >= request["valid_until"]:
+                responses = [wallet.read_json(path) for path in args.response]
+                if args.command == "recover":
+                    result = recover(*sources, responses, wallet.read_json(args.checkpoint),
+                                     new_policy=wallet.read_json(args.policy) if args.policy else None,
+                                     renewal=wallet.read_json(args.renewal) if args.renewal else None,
+                                     minimum_height=args.minimum_height)
+                else:
+                    result = verify(*sources, responses, at_unix=now)
+            if args.command != "recover" and int(time.time()) >= request["valid_until"]:
                 raise history.HistoryError("the pin challenge expired during the operation")
         if args.output is not None:
             wallet.write_json(args.output, result)
-        if args.command == "verify":
+        if args.command in ("verify", "recover"):
             print(codec.canonical(result).decode("ascii"))
         return 0
     except (OSError, ValueError) as exc:

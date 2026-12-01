@@ -44,7 +44,7 @@ with open_bridge(Path("runs/pq-sources/faest.zip")) as bridge:
 
 The optional runner cross-compiles the pinned reference implementation into a static Armv8-A ELF with its bundled hash code. An isolated QEMU runtime verified 100 published signatures and accepted six fresh signatures across both directions with the x86-64 reference build. It rejected all 24 controls. [Reference Arm64 evidence](../evidence/continuum-faest-arm64.json)
 
-The submitted optimized AArch64 C++ build initially reached the earlier 180-second compilation limit. The follow-up used `-O1`, kept the Arm crypto extensions, and linked against the supplied cross-toolchain sysroot. The optimized Arm build verified the same 100 published signatures. Fresh checks between that build and the x86-64 reference accepted six signatures and rejected all 24 controls. Physical Arm64 operation, hardware performance, and an independently authored v3 verification path remain open. The published Rust crate describes compatibility with FAEST v2. [Optimized Arm64 evidence](../evidence/unification-faest-arm64-optimized.json) · [Rust crate](https://docs.rs/faest/0.3.0/faest/)
+The submitted optimized AArch64 C++ build initially reached the earlier 180-second compilation limit. The follow-up used `-O1`, kept the Arm crypto extensions, and linked against the supplied cross-toolchain sysroot. The optimized Arm build verified the same 100 published signatures. Fresh checks between that build and the x86-64 reference accepted six signatures and rejected all 24 controls. The published Rust crate describes compatibility with FAEST v2. An independently authored v3 verification path remains open. [Optimized Arm64 evidence](../evidence/unification-faest-arm64-optimized.json) · [Rust crate](https://docs.rs/faest/0.3.0/faest/)
 
 Use trusted Debian 13 GCC 14 and binutils packages extracted into a private toolchain directory. The toolchain uses `gcc-14-aarch64-linux-gnu`, `cpp-14-aarch64-linux-gnu`, `binutils-aarch64-linux-gnu`, `libc6-dev-arm64-cross`, and their cross-runtime dependencies. The optimized build also needs `g++-14-aarch64-linux-gnu` and its target C++ development libraries. `ARM_EMULATOR` points to the host's trusted `qemu-aarch64` user-mode executable. The report records each resulting binary and the emulator digest.
 
@@ -58,8 +58,21 @@ python -m qualification.faest_arm64 --archive runs/pq-sources/faest.zip \
   --implementation optimized --samples 3 --output runs/faest-arm64-optimized.json
 ```
 
+## Native Arm64 qualification
+
+The native job builds both submitted variants directly on a Linux AArch64 runner. It enforces matching host, sandbox and executable architectures. It checks all 100 official signatures per variant and tests both directions with fresh disposable keys. The qualification artifact identifies the exact commit, the toolchain, the source archive, the vector file, and the executables. Temporary operation files live separately from the read-only executable. [Hosted workflow](../.github/workflows/native-arm-reserves.yml)
+
+```sh
+mkdir -p runs
+sh qualification/build-pq-toolchain.sh runs/pq-toolchain.iid
+python -m qualification.faest_native_arm --fetch --archive runs/pq-sources/faest.zip \
+  --docker-image "$(cat runs/pq-toolchain.iid)" --samples 3 --output runs/faest-native-arm64.json
+```
+
+The job accepts an AArch64 Linux host with NEON, AES and PMULL. A hosted result establishes native guest execution against the exact input pins. It leaves physical-key custody, certification of a chosen operating platform, analysis of side channels and faults, and independent production approval open.
+
 ## Français
 
 Le laboratoire prépare des signatures FAEST-128f v3 pour les essais sans valeur financière. Les versions de référence et AVX2 ont reproduit chacune les 100 vecteurs officiels. Les deux sens de vérification ont accepté six signatures fraîches au total et confirmé 24 rejets attendus. Les versions proviennent de la même soumission au NIST. La garde des clés, les canaux auxiliaires, la résistance aux fautes et l'examen indépendant restent à qualifier. [Résultats](../evidence/continuum-faest-roundtrip.json)
 
-Les versions de référence et optimisée Arm64 exécutées sous QEMU ont chacune vérifié 100 signatures officielles. Pour chaque version Arm64, les deux sens d'interopérabilité avec la référence x86-64 ont accepté six signatures fraîches et rejeté les 24 contrôles. L'essai sur matériel Arm64 et l'examen indépendant du code v3 demeurent ouverts. [Référence Arm64](../evidence/continuum-faest-arm64.json) · [Variante optimisée Arm64](../evidence/unification-faest-arm64-optimized.json)
+Les versions de référence et optimisée Arm64 exécutées sous QEMU ont chacune vérifié 100 signatures officielles. Pour chaque version Arm64, les deux sens d'interopérabilité avec la référence x86-64 ont accepté six signatures fraîches et rejeté les 24 contrôles. Un contrôle distinct exécute les variantes directement sur une machine virtuelle AArch64. La garde matérielle des clés et l'examen indépendant du code v3 demeurent ouverts. [Référence Arm64](../evidence/continuum-faest-arm64.json) · [Variante optimisée Arm64](../evidence/unification-faest-arm64-optimized.json)

@@ -90,3 +90,14 @@ class SovereignPQTests(unittest.TestCase):
     def test_docker_rejects_root_worker(self, _uid):
         with self.assertRaisesRegex(LabError, "nonroot user"):
             DockerSandbox(Path("/tmp/public-lab-test"), "sha256:" + "a" * 64)
+
+    @patch("cryptogenesis.sovereign_pq.os.getuid", return_value=1000)
+    @patch("cryptogenesis.sovereign_pq.os.getgid", return_value=1001)
+    @patch("cryptogenesis.sovereign_pq._capture", side_effect=["container", "valid", "removed"])
+    def test_docker_separates_the_read_only_executable_from_operation_files(self, capture, _gid, _uid):
+        sandbox = DockerSandbox(Path("/tmp/reserve-runtime"), "sha256:" + "a" * 64,
+                                toolchain_bindings=((Path("/tmp/reserve-build/bridge"), "/bridge"),))
+        self.assertEqual(sandbox.run(".", ["/bridge", "verify"]), "valid")
+        command = capture.call_args_list[0].args[0]
+        self.assertIn("type=bind,src=/tmp/reserve-runtime,dst=/lab,bind-propagation=rprivate", command)
+        self.assertIn("type=bind,src=/tmp/reserve-build/bridge,dst=/bridge,readonly,bind-propagation=rprivate", command)

@@ -165,6 +165,114 @@ class PinFloorTest(unittest.TestCase):
             pin_floor.respond(self.client, self.paths[1], *invalid_pins, invalid_request,
                               authority=name, keyset=keys, at_unix=NOW)
 
+    def _trusted_bytes(self):
+        paths = [self.client / renewal.STATE_NAME, *sorted((self.client / "evidence").glob("*.json"))]
+        return {path.relative_to(self.client): path.read_bytes() for path in paths}
+
+    def test_recovery_never_publishes_a_successor_without_exact_quorum(self):
+        for state in list(self.custodians.values())[:2]:
+            self._advance(state)
+        request = pin_floor.challenge(*self.pins, at_unix=NOW)
+        responses = [self._response(request, index, height) for index, height in enumerate((2, 2, 1))]
+        before = self._trusted_bytes()
+        with patch("cryptogenesis.pin_floor.time.time", return_value=NOW):
+            with self.assertRaisesRegex(history.HistoryError, "exact proposed checkpoint"):
+                pin_floor.recover(self.client, self.paths[1], *self.pins, request, responses, self.bundles[1])
+            self.assertEqual(self._trusted_bytes(), before)
+            self._advance(self.custodians["custodian-3"])
+            responses.append(self._response(request, 3, 2))
+            result = pin_floor.recover(self.client, self.paths[1], *self.pins, request, responses, self.bundles[1])
+        self.assertEqual(result["previous_anchor"]["height"], 1)
+        self.assertEqual(result["anchor"]["block_id"], self.tips[1])
+        self.assertEqual(result["retained_by"], ["custodian-0", "custodian-1", "custodian-3"])
+        self.assertEqual(result["audited_records"], 2)
+        self.assertEqual(renewal.retained_checkpoint(self.client, at_unix=NOW)["block_id"], self.tips[1])
+        self.assertTrue(renewal.audit(self.client, self.paths[1], self.history_pin)["verified"])
+
+    def test_recovery_of_a_renewed_witness_policy_requires_joint_approval(self):
+        for state in list(self.custodians.values())[:3]:
+            self._advance(state, rotate=True)
+        request = pin_floor.challenge(*self.pins, at_unix=NOW)
+        responses = [self._response(request, i, 2) for i in range(3)]
+        before = self._trusted_bytes()
+        with patch("cryptogenesis.pin_floor.time.time", return_value=NOW):
+            with self.assertRaisesRegex(history.HistoryError, "both required"):
+                pin_floor.recover(self.client, self.paths[1], *self.pins, request, responses, self.next_bundle,
+                                  new_policy=self.next_policy)
+            self.assertEqual(self._trusted_bytes(), before)
+            result = pin_floor.recover(self.client, self.paths[1], *self.pins, request, responses, self.next_bundle,
+                                       new_policy=self.next_policy, renewal=self.handover)
+        self.assertEqual(result["mode"], "renewed-policy")
+        self.assertEqual(result["anchor"]["policy_digest"], history.policy_digest(self.next_policy))
+        self.assertTrue(renewal.audit(self.client, self.paths[1], self.history_pin)["verified"])
+
+    def test_recovery_freshness_is_rechecked_before_state_publication(self):
+        for state in list(self.custodians.values())[:3]:
+            self._advance(state)
+        request = pin_floor.challenge(*self.pins, at_unix=NOW)
+        responses = [self._response(request, i, 2) for i in range(3)]
+        before = (self.client / renewal.STATE_NAME).read_bytes()
+        with patch("cryptogenesis.pin_floor.time.time", side_effect=(NOW, NOW, request["valid_until"])):
+            with self.assertRaisesRegex(history.HistoryError, "expired before publication"):
+                pin_floor.recover(self.client, self.paths[1], *self.pins, request, responses, self.bundles[1])
+        self.assertEqual((self.client / renewal.STATE_NAME).read_bytes(), before)
+        self.assertEqual(len(list((self.client / "evidence").glob("*.json"))), 2)
+        retry_at = request["valid_until"]
+        fresh = pin_floor.challenge(*self.pins, at_unix=retry_at)
+        responses = [pin_floor.respond(state, self.paths[1], *self.pins, fresh, authority=name,
+                                       keyset=self.floor_keys[name], at_unix=retry_at)
+                     for name, state in list(self.custodians.items())[:3]]
+        with patch("cryptogenesis.pin_floor.time.time", return_value=retry_at):
+            result = pin_floor.recover(self.client, self.paths[1], *self.pins, fresh, responses, self.bundles[1])
+        self.assertEqual(result["audited_records"], 2)
+
+    def test_recovery_cli_reopens_before_and_after_pointer_publication(self):
+        for state in list(self.custodians.values())[:3]:
+            self._advance(state)
+        request = pin_floor.challenge(*self.pins, at_unix=NOW)
+        policy, challenge, checkpoint = (self.root / name for name in ("policy.json", "challenge.json", "head.json"))
+        wallet.write_json(policy, self.floor_policy)
+        wallet.write_json(challenge, request)
+        wallet.write_json(checkpoint, self.bundles[1])
+        args = ["recover", str(self.paths[1]), "--state", str(self.client), "--checkpoint", str(checkpoint),
+                "--challenge", str(challenge), "--pin-policy", str(policy), "--pin-policy-digest", self.floor_pin,
+                "--initial-history-policy-digest", self.history_pin]
+        for index in range(3):
+            response = self.root / f"response-{index}.json"
+            wallet.write_json(response, self._response(request, index, 2))
+            args.extend(["--response", str(response)])
+        command = """
+import os
+from pathlib import Path
+import sys
+from unittest.mock import patch
+
+from cryptogenesis import history_renewal, pin_floor, wallet
+
+boundary, now, *args = sys.argv[1:]
+original = wallet.write_json
+
+def interrupt(path, *args, **kwargs):
+    if Path(path).name == history_renewal.STATE_NAME:
+        if boundary == "before":
+            os._exit(73)
+        original(path, *args, **kwargs)
+        os._exit(74)
+    return original(path, *args, **kwargs)
+
+with patch("cryptogenesis.pin_floor.time.time", return_value=int(now)), patch.object(wallet, "write_json", interrupt):
+    pin_floor.main(args)
+"""
+        for boundary, code, height in (("before", 73, 1), ("after", 74, 2)):
+            with self.subTest(boundary=boundary):
+                child = subprocess.run([sys.executable, "-c", command, boundary, str(NOW), *args],
+                                       capture_output=True, timeout=60)
+                self.assertEqual(child.returncode, code, child.stderr.decode("utf-8", errors="replace"))
+                verified = renewal.retained_checkpoint(self.client, at_unix=NOW)
+                self.assertEqual(verified["block_id"], self.tips[height - 1])
+                self.assertEqual(len(list((self.client / "evidence").glob("*.json"))), 2)
+                self.assertTrue(renewal.audit(self.client, self.paths[height - 1], self.history_pin)["verified"])
+
     def test_custodian_reopen_before_and_after_the_durable_commit(self):
         checkpoint = self.root / "successor.json"
         wallet.write_json(checkpoint, self.bundles[1])

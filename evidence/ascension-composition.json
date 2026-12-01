@@ -1,0 +1,2183 @@
+{
+  "baseline": "14c19c69ded01ff85c608928f9c3d0b8b6605bb4",
+  "blinded_model_review": {
+    "artifact": {
+      "added_probes": [
+        "geometry-certificate-review",
+        "quarantine-register-read"
+      ],
+      "approval_authority": false,
+      "case": "microscopy-archive-reopen",
+      "intake_sha256": "446e65ae2f25ed56c7f1820c3621cbb4049a10d18763fc6676ac1b21ce17fd58",
+      "inventory_sha256": "2bfde6bb745a5ff7d966c54c538b0903a1657a408ad8c2565a353788a8fa8da2",
+      "production_authority": false,
+      "program": {
+        "nodes": [
+          {
+            "verdict": "refuted"
+          },
+          {
+            "verdict": "needs-evidence"
+          },
+          {
+            "check": "geometry-certificate-review",
+            "false": 0,
+            "true": 1
+          },
+          {
+            "check": "quarantine-register-read",
+            "false": 2,
+            "true": 0
+          },
+          {
+            "check": "digest-ledger-lookup",
+            "false": 0,
+            "true": 3
+          }
+        ],
+        "root": 4,
+        "schema": "cryptogenesis.continuity-program.v1",
+        "task_sha256": "041c8bd2d6aa2a43c502e6faab56e29bc76aa32ade627f79549f6f7937493bde"
+      },
+      "schema": "cryptogenesis.composed-diagnostic.v1",
+      "witness": [
+        {
+          "calibration-linked": false,
+          "digest-verified": true,
+          "migration-pixels-match": true,
+          "native-reader-ready": false,
+          "quarantine-flagged": false,
+          "reference-slide-matched": true,
+          "stage-map-complete": false,
+          "stage-map-rebuilt": true
+        },
+        {
+          "calibration-linked": false,
+          "digest-verified": true,
+          "migration-pixels-match": true,
+          "native-reader-ready": false,
+          "quarantine-flagged": false,
+          "reference-slide-matched": false,
+          "stage-map-complete": false,
+          "stage-map-rebuilt": true
+        }
+      ]
+    },
+    "cost_scope": "This measures independent adaptation and review. Model, human, and submitted solver costs are outside this phase.",
+    "review": {
+      "added_probes": [
+        "geometry-certificate-review",
+        "quarantine-register-read"
+      ],
+      "approval_authority": false,
+      "candidate": "fe03b784511c5106e0dd29700486f0193a6fee1b4517738d6137fa52e8642a0a",
+      "case": "microscopy-archive-reopen",
+      "intake_sha256": "446e65ae2f25ed56c7f1820c3621cbb4049a10d18763fc6676ac1b21ce17fd58",
+      "inventory_sha256": "2bfde6bb745a5ff7d966c54c538b0903a1657a408ad8c2565a353788a8fa8da2",
+      "metrics": {
+        "ambiguous_worlds": 128,
+        "evidence_units": 512,
+        "max_path_units": 4,
+        "program_nodes": 5,
+        "resolved": 224,
+        "resolved_ambiguous_worlds": 96,
+        "worlds": 256
+      },
+      "production_authority": false,
+      "review_receipt": "2a94be22e3a04fd93ec9cae7a022a76bdfdd5bacd3657a62db36ef87d3e0ed2e",
+      "schema": "cryptogenesis.composed-diagnostic-review.v1",
+      "verifier": {
+        "codec.py": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+        "composed_review.py": "922c561343d0d26491bb462d0ad80aa9f996bc0fef925e13115207883369cbb9",
+        "continuity_program.py": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+        "continuity_research.py": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+        "diagnostic_review.py": "53ebe62f2e0326faabee3966c6338a23afa268068701b3ebc0f4c5b73aaa25e3"
+      }
+    },
+    "submission_sha256": "718a954d5ef64f49489087a26a6f3b322a1857dedb03a6f38021f9027313d830",
+    "verdicts": {
+      "needs-evidence": 32,
+      "refuted": 224,
+      "supported": 0
+    },
+    "verification_cost": {
+      "cpu_ns": 7987998,
+      "wall_ns": 8448937
+    }
+  },
+  "blinded_model_submission": {
+    "audit_sha256": "bad3372b67f4cec7c0784f0043f8b435e67c0055e78348944093aea90300ba35",
+    "reported_solver_cpu_ns": 7713107,
+    "scope": "Supplied implementation received only the held-out input. Author/model and interpreter startup costs were unmetered. The separate verification phase measured its own CPU and wall.",
+    "sha256": "718a954d5ef64f49489087a26a6f3b322a1857dedb03a6f38021f9027313d830",
+    "solver_source_sha256": "a7da13ce03cdedb2446ae6df7f6c4aa05c767a034f383e93676f6c822eefb124"
+  },
+  "conclusion": {
+    "compounded_scope": "A pair of approved probes can qualify evidence unavailable through any single probe in the same case.",
+    "preferred_general_control": "Exact conventional specialist",
+    "recursive_inventive_improvement": "NOT VERIFIED",
+    "research_transfer": "The same independently retained constructor built and reviewed a distinct microscopy diagnostic with quantified safe abstention.",
+    "screened_cpu_was_lower_on_either_complete_cycle": false
+  },
+  "constructor_and_reviewer_freeze": "6dfa5b67d46ce0fdadf2176a5d3e90f7c1f6f713",
+  "cost_scope": "Per-arm phase CPU and wall include namespace checks, failed choices, independent verification, two witnessed executions and retention where used. Human/model design, host orchestration CPU, and provisioning remain unmetered. No production or approval authority is present.",
+  "failed_preliminary_attempts": [
+    {
+      "cause": "The wrapper disallowed valid positive-witness abstention. The frozen proof checks were unchanged.",
+      "cost": "Rejected after execution. Complete per-phase CPU and wall were not retained for this attempt.",
+      "gate_source": "5715fc18d0a77e5504f7b042762209c6baf0fb4d",
+      "message": "composed gate: independently reviewed program did not execute both witness outcomes"
+    }
+  ],
+  "gate_source": "a2592ce9ac52451c9347e1872fad5ed93ab51f4f",
+  "heldout": {
+    "selection": "A distinct author supplied these bytes after the constructor and reviewer were frozen.",
+    "sha256": "446e65ae2f25ed56c7f1820c3621cbb4049a10d18763fc6676ac1b21ce17fd58"
+  },
+  "heldout_single_probe_review": {
+    "added_probes": [
+      "quarantine-register-read"
+    ],
+    "approval_authority": false,
+    "candidate": "73dc1735d65b7870a8026bc271daf352f85b9efe2b91f86c22d81cc3afa70a38",
+    "case": "microscopy-archive-reopen",
+    "intake_sha256": "446e65ae2f25ed56c7f1820c3621cbb4049a10d18763fc6676ac1b21ce17fd58",
+    "inventory_sha256": "2bfde6bb745a5ff7d966c54c538b0903a1657a408ad8c2565a353788a8fa8da2",
+    "metrics": {
+      "ambiguous_worlds": 128,
+      "evidence_units": 384,
+      "max_path_units": 2,
+      "program_nodes": 4,
+      "resolved": 192,
+      "resolved_ambiguous_worlds": 64,
+      "worlds": 256
+    },
+    "production_authority": false,
+    "review_receipt": "1e9a1a1781dc67f735c2df19e0b85a2f30a93d4f5bc71670d05cfca3537fbf1e",
+    "schema": "cryptogenesis.composed-diagnostic-review.v1",
+    "verifier": {
+      "codec.py": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+      "composed_review.py": "922c561343d0d26491bb462d0ad80aa9f996bc0fef925e13115207883369cbb9",
+      "continuity_program.py": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+      "continuity_research.py": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+      "diagnostic_review.py": "53ebe62f2e0326faabee3966c6338a23afa268068701b3ebc0f4c5b73aaa25e3"
+    }
+  },
+  "pilot_graph": {
+    "edges": [
+      {
+        "from": "question",
+        "to": "goal",
+        "type": "conditions"
+      },
+      {
+        "from": "gate",
+        "to": "claim",
+        "type": "tests"
+      },
+      {
+        "from": "claim",
+        "to": "question",
+        "type": "addresses"
+      },
+      {
+        "from": "tool",
+        "to": "scope",
+        "type": "requires"
+      },
+      {
+        "from": "route:0",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:1",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:2",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:3",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:4",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:5",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "gate",
+        "to": "source:0",
+        "type": "depends_on"
+      },
+      {
+        "from": "artifact:diagnostic-program",
+        "to": "tool",
+        "type": "constructed_by"
+      },
+      {
+        "from": "gate",
+        "to": "artifact:diagnostic-program",
+        "type": "tests"
+      },
+      {
+        "from": "observation:post-restore-witness-agreement",
+        "to": "claim",
+        "type": "supports"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "goal",
+        "kind": "goal",
+        "title": "Identify an unresolved continuity judgment and construct jointly informative observations"
+      },
+      {
+        "id": "question",
+        "kind": "uncertainty",
+        "title": "Can distinct admitted checks jointly identify a latent continuity fault?"
+      },
+      {
+        "id": "claim",
+        "kind": "claim",
+        "title": "The constructed instrument meets the declared scope and checks."
+      },
+      {
+        "id": "gate",
+        "kind": "gate",
+        "title": "awaiting-independent-review"
+      },
+      {
+        "id": "scope",
+        "kind": "permission",
+        "title": "Construct a declarative instrument"
+      },
+      {
+        "id": "tool",
+        "kind": "tool",
+        "title": "construct_instrument"
+      },
+      {
+        "id": "route:0",
+        "kind": "alternative",
+        "title": "restore-marker-observation"
+      },
+      {
+        "id": "route:1",
+        "kind": "alternative",
+        "title": "witness-marker-observation"
+      },
+      {
+        "id": "route:2",
+        "kind": "alternative",
+        "title": "peer-extra-heartbeat"
+      },
+      {
+        "id": "route:3",
+        "kind": "alternative",
+        "title": "route-probe"
+      },
+      {
+        "id": "route:4",
+        "kind": "alternative",
+        "title": "backup-age-observation"
+      },
+      {
+        "id": "route:5",
+        "kind": "alternative",
+        "title": "whole-fleet-crosscheck"
+      },
+      {
+        "id": "source:0",
+        "kind": "source",
+        "title": "Pinned mandate and advisory public evidence inventory"
+      },
+      {
+        "id": "artifact:diagnostic-program",
+        "kind": "artifact",
+        "title": "diagnostic-program | 1a34243e00f3"
+      },
+      {
+        "id": "observation:post-restore-witness-agreement",
+        "kind": "observation",
+        "title": "post-restore-witness-agreement"
+      }
+    ]
+  },
+  "pilot_inventory_anchors": {
+    "ledger-replay-corroboration": "evidence/continuum-kernel-replay.json",
+    "physical-custody-readiness": "evidence/continuum-construction-service.json",
+    "post-restore-witness-agreement": "evidence/unification-diagnostics.json"
+  },
+  "pilot_program": {
+    "added_probes": [
+      "restore-marker-observation",
+      "witness-marker-observation"
+    ],
+    "approval_authority": false,
+    "case": "post-restore-witness-agreement",
+    "intake_sha256": "5b2dbbb0f608b62b279835ac268cb8bdd1adf496f7eed5f5587aaaaca3132b97",
+    "inventory_sha256": "933de800f08d4e16643be0ea96d1fe4fb2a296f2570fb225adeb019562e22620",
+    "production_authority": false,
+    "program": {
+      "nodes": [
+        {
+          "verdict": "refuted"
+        },
+        {
+          "verdict": "supported"
+        },
+        {
+          "check": "witness-marker-observation",
+          "false": 1,
+          "true": 0
+        },
+        {
+          "check": "witness-marker-observation",
+          "false": 0,
+          "true": 1
+        },
+        {
+          "check": "restore-marker-observation",
+          "false": 2,
+          "true": 3
+        },
+        {
+          "check": "archive-integrity-replay",
+          "false": 0,
+          "true": 4
+        }
+      ],
+      "root": 5,
+      "schema": "cryptogenesis.continuity-program.v1",
+      "task_sha256": "34393a45ce66956a17ac4da941b695913d540ef715395425d46510323e984c9b"
+    },
+    "schema": "cryptogenesis.composed-diagnostic.v1",
+    "witness": [
+      {
+        "archive-intact": true,
+        "backup-fresh": false,
+        "peer-reachable": false,
+        "restore-marker": false,
+        "route-reachable": false,
+        "witness-marker": false
+      },
+      {
+        "archive-intact": true,
+        "backup-fresh": false,
+        "peer-reachable": false,
+        "restore-marker": false,
+        "route-reachable": false,
+        "witness-marker": true
+      }
+    ]
+  },
+  "runs": [
+    {
+      "cycle_costs": {
+        "cold_successor": {
+          "cpu_ns": 253692000,
+          "cycle_model_invocations": 0,
+          "exact_search_states": 340,
+          "invocations": 5,
+          "qualification_assignments": 4608,
+          "screen_calls": 21,
+          "verification_calls": 18,
+          "wall_ns": 734688325
+        },
+        "exact_specialist": {
+          "cpu_ns": 585654000,
+          "cycle_model_invocations": 0,
+          "exact_search_states": 1099,
+          "invocations": 10,
+          "qualification_assignments": 6360,
+          "screen_calls": 0,
+          "verification_calls": 39,
+          "wall_ns": 1736027025
+        },
+        "inherited_successor_including_retention": {
+          "cpu_ns": 449426000,
+          "cycle_model_invocations": 0,
+          "exact_search_states": 340,
+          "invocations": 6,
+          "qualification_assignments": 4608,
+          "screen_calls": 21,
+          "verification_calls": 18,
+          "wall_ns": 1106867993
+        },
+        "screened_with_retention": {
+          "cpu_ns": 699405000,
+          "cycle_model_invocations": 0,
+          "exact_search_states": 403,
+          "invocations": 11,
+          "qualification_assignments": 4672,
+          "screen_calls": 39,
+          "verification_calls": 19,
+          "wall_ns": 1782115920
+        }
+      },
+      "pilot": {
+        "exact": {
+          "candidate_sha256": "1a34243e00f3923b760e231c700dd0dc5a507715620a3791e7d74b7e23fce133",
+          "case": "post-restore-witness-agreement",
+          "considered": [
+            {
+              "advisory_inventory": {
+                "case": "physical-custody-readiness",
+                "source_sha256": "545f2ff8fcd39a67028c43a0b4015b6521adc211a3f2059a9408db4b1bf2e55c",
+                "status": "open"
+              },
+              "ambiguous_worlds": 8,
+              "case": "physical-custody-readiness",
+              "search": {
+                "cpu_ns": 1672050,
+                "discarded_by_bound": [],
+                "exact_search_states": 21,
+                "option_count": 3,
+                "qualification_assignments": 24,
+                "screen_calls": 0,
+                "verification_calls": 3,
+                "wall_ns": 1943090,
+                "winner": null
+              },
+              "worlds": 8
+            },
+            {
+              "advisory_inventory": {
+                "case": "post-restore-witness-agreement",
+                "source_sha256": "09e1eddb676f02592d1f1a3841276ac17e88f8e015b4cea7c7b9ada4a95c84ae",
+                "status": "open"
+              },
+              "ambiguous_worlds": 32,
+              "case": "post-restore-witness-agreement",
+              "search": {
+                "cpu_ns": 15504906,
+                "discarded_by_bound": [],
+                "exact_search_states": 693,
+                "option_count": 15,
+                "qualification_assignments": 960,
+                "screen_calls": 0,
+                "verification_calls": 15,
+                "wall_ns": 17804224,
+                "winner": [
+                  "restore-marker-observation",
+                  "witness-marker-observation"
+                ]
+              },
+              "worlds": 64
+            }
+          ],
+          "graph_sha256": "304ce6a8fe20bc963ae136c2fd2f2cb6663ec66d7c294252afbc0d6cfb93a56a",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 32,
+            "evidence_units": 192,
+            "max_path_units": 5,
+            "program_nodes": 6,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 32,
+            "worlds": 64
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 80889000,
+              "invocations": 1,
+              "wall_ns": 115790329
+            },
+            "namespace": {
+              "cpu_ns": 3526000,
+              "invocations": 1,
+              "wall_ns": 63633721
+            },
+            "worker": {
+              "cpu_ns": 3579000,
+              "invocations": 1,
+              "wall_ns": 319408982
+            }
+          },
+          "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 86721000,
+                "invocations": 1,
+                "wall_ns": 116454118
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 5,
+                "observations": {
+                  "archive-integrity-replay": true,
+                  "restore-marker-observation": false,
+                  "witness-marker-observation": false
+                },
+                "production_authority": false,
+                "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+                "verdict": "supported"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 107883000,
+                "invocations": 1,
+                "wall_ns": 185752044
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 5,
+                "observations": {
+                  "archive-integrity-replay": true,
+                  "restore-marker-observation": false,
+                  "witness-marker-observation": true
+                },
+                "production_authority": false,
+                "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        },
+        "screened": {
+          "candidate_sha256": "1a34243e00f3923b760e231c700dd0dc5a507715620a3791e7d74b7e23fce133",
+          "case": "post-restore-witness-agreement",
+          "considered": [
+            {
+              "advisory_inventory": {
+                "case": "physical-custody-readiness",
+                "source_sha256": "545f2ff8fcd39a67028c43a0b4015b6521adc211a3f2059a9408db4b1bf2e55c",
+                "status": "open"
+              },
+              "ambiguous_worlds": 8,
+              "case": "physical-custody-readiness",
+              "search": {
+                "cpu_ns": 58695,
+                "discarded_by_bound": [
+                  "archive-status",
+                  "archive-status/peer-response",
+                  "peer-response"
+                ],
+                "exact_search_states": 0,
+                "option_count": 3,
+                "qualification_assignments": 0,
+                "screen_calls": 3,
+                "verification_calls": 0,
+                "wall_ns": 59750,
+                "winner": null
+              },
+              "worlds": 8
+            },
+            {
+              "advisory_inventory": {
+                "case": "post-restore-witness-agreement",
+                "source_sha256": "09e1eddb676f02592d1f1a3841276ac17e88f8e015b4cea7c7b9ada4a95c84ae",
+                "status": "open"
+              },
+              "ambiguous_worlds": 32,
+              "case": "post-restore-witness-agreement",
+              "search": {
+                "cpu_ns": 1004309,
+                "discarded_by_bound": [
+                  "backup-age-observation",
+                  "backup-age-observation/peer-extra-heartbeat",
+                  "backup-age-observation/restore-marker-observation",
+                  "backup-age-observation/route-probe",
+                  "backup-age-observation/witness-marker-observation",
+                  "peer-extra-heartbeat",
+                  "peer-extra-heartbeat/restore-marker-observation",
+                  "peer-extra-heartbeat/route-probe",
+                  "peer-extra-heartbeat/witness-marker-observation",
+                  "restore-marker-observation",
+                  "restore-marker-observation/route-probe",
+                  "route-probe",
+                  "route-probe/witness-marker-observation",
+                  "witness-marker-observation"
+                ],
+                "exact_search_states": 63,
+                "option_count": 15,
+                "qualification_assignments": 64,
+                "screen_calls": 15,
+                "verification_calls": 1,
+                "wall_ns": 1003298,
+                "winner": [
+                  "restore-marker-observation",
+                  "witness-marker-observation"
+                ]
+              },
+              "worlds": 64
+            }
+          ],
+          "graph_sha256": "304ce6a8fe20bc963ae136c2fd2f2cb6663ec66d7c294252afbc0d6cfb93a56a",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 32,
+            "evidence_units": 192,
+            "max_path_units": 5,
+            "program_nodes": 6,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 32,
+            "worlds": 64
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 81389000,
+              "invocations": 1,
+              "wall_ns": 89052478
+            },
+            "namespace": {
+              "cpu_ns": 4395000,
+              "invocations": 1,
+              "wall_ns": 91352695
+            },
+            "worker": {
+              "cpu_ns": 5285000,
+              "invocations": 1,
+              "wall_ns": 304990674
+            }
+          },
+          "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 79594000,
+                "invocations": 1,
+                "wall_ns": 98467116
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 5,
+                "observations": {
+                  "archive-integrity-replay": true,
+                  "restore-marker-observation": false,
+                  "witness-marker-observation": false
+                },
+                "production_authority": false,
+                "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+                "verdict": "supported"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 79316000,
+                "invocations": 1,
+                "wall_ns": 91384964
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 5,
+                "observations": {
+                  "archive-integrity-replay": true,
+                  "restore-marker-observation": false,
+                  "witness-marker-observation": true
+                },
+                "production_authority": false,
+                "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        },
+        "single_probe": {
+          "candidate_sha256": "7005845c256d44dd4dbf1af9fc2efb667395a73ea6ff95e87964fc3cd530517a",
+          "case": "ledger-replay-corroboration",
+          "considered": [
+            {
+              "advisory_inventory": {
+                "case": "physical-custody-readiness",
+                "source_sha256": "545f2ff8fcd39a67028c43a0b4015b6521adc211a3f2059a9408db4b1bf2e55c",
+                "status": "open"
+              },
+              "ambiguous_worlds": 8,
+              "case": "physical-custody-readiness",
+              "search": {
+                "cpu_ns": 685663,
+                "discarded_by_bound": [],
+                "exact_search_states": 12,
+                "option_count": 2,
+                "qualification_assignments": 16,
+                "screen_calls": 0,
+                "verification_calls": 2,
+                "wall_ns": 685610,
+                "winner": null
+              },
+              "worlds": 8
+            },
+            {
+              "advisory_inventory": {
+                "case": "post-restore-witness-agreement",
+                "source_sha256": "09e1eddb676f02592d1f1a3841276ac17e88f8e015b4cea7c7b9ada4a95c84ae",
+                "status": "open"
+              },
+              "ambiguous_worlds": 32,
+              "case": "post-restore-witness-agreement",
+              "search": {
+                "cpu_ns": 2586058,
+                "discarded_by_bound": [],
+                "exact_search_states": 117,
+                "option_count": 5,
+                "qualification_assignments": 320,
+                "screen_calls": 0,
+                "verification_calls": 5,
+                "wall_ns": 2584280,
+                "winner": null
+              },
+              "worlds": 64
+            },
+            {
+              "advisory_inventory": {
+                "case": "ledger-replay-corroboration",
+                "source_sha256": "22b5cdae062e52ce80b88350996ddc2f02a7f09369f08455229842f943fe5b54",
+                "status": "qualified"
+              },
+              "ambiguous_worlds": 4,
+              "case": "ledger-replay-corroboration",
+              "search": {
+                "cpu_ns": 544412,
+                "discarded_by_bound": [],
+                "exact_search_states": 17,
+                "option_count": 2,
+                "qualification_assignments": 16,
+                "screen_calls": 0,
+                "verification_calls": 2,
+                "wall_ns": 543651,
+                "winner": [
+                  "separate-review"
+                ]
+              },
+              "worlds": 8
+            }
+          ],
+          "graph_sha256": "207264965bcd3dc327912704427946ce2a33a4bbde65eaba70dfe093ed2f522d",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 4,
+            "evidence_units": 12,
+            "max_path_units": 2,
+            "program_nodes": 4,
+            "resolved": 8,
+            "resolved_ambiguous_worlds": 4,
+            "worlds": 8
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 65989000,
+              "invocations": 1,
+              "wall_ns": 89927822
+            },
+            "namespace": {
+              "cpu_ns": 5132000,
+              "invocations": 1,
+              "wall_ns": 131082430
+            },
+            "worker": {
+              "cpu_ns": 3795000,
+              "invocations": 1,
+              "wall_ns": 227919772
+            }
+          },
+          "review_receipt": "185df889cb585d18e703d44e8ba89e61c4bb6e877c1152eb9f95d2784200985e",
+          "witness_execution": []
+        }
+      },
+      "qualification_receipt": "9e34ff50d3d4e440af8dbe16b8db29df3e07b003fa878b4386c45ea3a83f63b7",
+      "qualification_wall_ns": 4722299260,
+      "report_sha256": "43e4bd0f60deee78b6b04470c7a3732402307ccbd1db503c3217d5fbcb007fad",
+      "retained_capability": {
+        "approval_authority": false,
+        "capability_receipt": "76d994d659040d7165cd424e5b3bd49455dcc6727a9f0cd799d37970d2c67c18",
+        "id": "16f0c0ceb2592611eb422ce8854807ee6895c38d3b8d77be7735b1dfb050a0c4",
+        "production_authority": false,
+        "review": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+        "scope": {
+          "instrument": "74e910739826d5018cd0cbff861af12e7c69523ce13f6abe968d991bb047d48e",
+          "method": "a3d92de2abe915d96efab32315e70076d42f9a71bfdd84d1aa6c73db309734d8",
+          "source": "c23cd1fd72d0a8d822b03682ab135b47c05fe1cd1dc203cac363cd9a4cc20290",
+          "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+        },
+        "workloads": [
+          "bd29dab6829a4e3f04d1833b44daf8d2f88c2e33be6ff8370ec6d0dd57562759",
+          "1012f7460e52f764b75cde080c093aaa2d51057f5a6aa95f5f682339befdcdc8",
+          "591f0c92a2c3f338f502686ecb94746afbba22b5b0c71a35177d907dac67b712"
+        ]
+      },
+      "successor": {
+        "cold": {
+          "candidate_sha256": "ff89b420aed2e0031b761ca2e6d03eada46951994128efebde40c6593162a740",
+          "case": "microscopy-archive-reopen",
+          "considered": [
+            {
+              "advisory_inventory": null,
+              "ambiguous_worlds": 128,
+              "case": "microscopy-archive-reopen",
+              "search": {
+                "cpu_ns": 61425802,
+                "discarded_by_bound": [
+                  "calibration-register-lookup",
+                  "calibration-register-lookup/native-reader-smoke-test",
+                  "native-reader-smoke-test"
+                ],
+                "exact_search_states": 340,
+                "option_count": 21,
+                "qualification_assignments": 4608,
+                "screen_calls": 21,
+                "verification_calls": 18,
+                "wall_ns": 61422638,
+                "winner": [
+                  "geometry-certificate-review",
+                  "quarantine-register-read"
+                ]
+              },
+              "worlds": 256
+            }
+          ],
+          "graph_sha256": "6c468b826fb7a87eb4f6695cc0215e08db711e1ef0d45e690f879b8c74f2d897",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 128,
+            "evidence_units": 512,
+            "max_path_units": 4,
+            "program_nodes": 5,
+            "resolved": 224,
+            "resolved_ambiguous_worlds": 96,
+            "worlds": 256
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 82189000,
+              "invocations": 1,
+              "wall_ns": 85545240
+            },
+            "namespace": {
+              "cpu_ns": 3335000,
+              "invocations": 1,
+              "wall_ns": 55348263
+            },
+            "worker": {
+              "cpu_ns": 4501000,
+              "invocations": 1,
+              "wall_ns": 398888194
+            }
+          },
+          "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 83537000,
+                "invocations": 1,
+                "wall_ns": 105997680
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": true,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "needs-evidence"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 80130000,
+                "invocations": 1,
+                "wall_ns": 88908948
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": false,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        },
+        "exact": {
+          "candidate_sha256": "ff89b420aed2e0031b761ca2e6d03eada46951994128efebde40c6593162a740",
+          "case": "microscopy-archive-reopen",
+          "considered": [
+            {
+              "advisory_inventory": null,
+              "ambiguous_worlds": 128,
+              "case": "microscopy-archive-reopen",
+              "search": {
+                "cpu_ns": 38026168,
+                "discarded_by_bound": [],
+                "exact_search_states": 385,
+                "option_count": 21,
+                "qualification_assignments": 5376,
+                "screen_calls": 0,
+                "verification_calls": 21,
+                "wall_ns": 55407910,
+                "winner": [
+                  "geometry-certificate-review",
+                  "quarantine-register-read"
+                ]
+              },
+              "worlds": 256
+            }
+          ],
+          "graph_sha256": "6c468b826fb7a87eb4f6695cc0215e08db711e1ef0d45e690f879b8c74f2d897",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 128,
+            "evidence_units": 512,
+            "max_path_units": 4,
+            "program_nodes": 5,
+            "resolved": 224,
+            "resolved_ambiguous_worlds": 96,
+            "worlds": 256
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 129802000,
+              "invocations": 1,
+              "wall_ns": 208300508
+            },
+            "namespace": {
+              "cpu_ns": 4586000,
+              "invocations": 1,
+              "wall_ns": 106395586
+            },
+            "worker": {
+              "cpu_ns": 4175000,
+              "invocations": 1,
+              "wall_ns": 396327614
+            }
+          },
+          "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 86921000,
+                "invocations": 1,
+                "wall_ns": 118728337
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": true,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "needs-evidence"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 77572000,
+                "invocations": 1,
+                "wall_ns": 105235786
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": false,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        },
+        "inherited": {
+          "candidate_sha256": "ff89b420aed2e0031b761ca2e6d03eada46951994128efebde40c6593162a740",
+          "case": "microscopy-archive-reopen",
+          "considered": [
+            {
+              "advisory_inventory": null,
+              "ambiguous_worlds": 128,
+              "case": "microscopy-archive-reopen",
+              "search": {
+                "cpu_ns": 48551807,
+                "discarded_by_bound": [
+                  "calibration-register-lookup",
+                  "calibration-register-lookup/native-reader-smoke-test",
+                  "native-reader-smoke-test"
+                ],
+                "exact_search_states": 340,
+                "option_count": 21,
+                "qualification_assignments": 4608,
+                "screen_calls": 21,
+                "verification_calls": 18,
+                "wall_ns": 63011519,
+                "winner": [
+                  "geometry-certificate-review",
+                  "quarantine-register-read"
+                ]
+              },
+              "worlds": 256
+            }
+          ],
+          "graph_sha256": "0302cf2976a7d0fcb1d3d4f7a001f2dff6caedba60e33be48e59936a9a899e27",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 128,
+            "evidence_units": 512,
+            "max_path_units": 4,
+            "program_nodes": 5,
+            "resolved": 224,
+            "resolved_ambiguous_worlds": 96,
+            "worlds": 256
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 68976000,
+              "invocations": 1,
+              "wall_ns": 112588582
+            },
+            "namespace": {
+              "cpu_ns": 3690000,
+              "invocations": 1,
+              "wall_ns": 61519203
+            },
+            "worker": {
+              "cpu_ns": 4142000,
+              "invocations": 1,
+              "wall_ns": 401755407
+            }
+          },
+          "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 92913000,
+                "invocations": 1,
+                "wall_ns": 137066134
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": true,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "needs-evidence"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 107696000,
+                "invocations": 1,
+                "wall_ns": 172050006
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": false,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cycle_costs": {
+        "cold_successor": {
+          "cpu_ns": 248412000,
+          "cycle_model_invocations": 0,
+          "exact_search_states": 340,
+          "invocations": 5,
+          "qualification_assignments": 4608,
+          "screen_calls": 21,
+          "verification_calls": 18,
+          "wall_ns": 624169562
+        },
+        "exact_specialist": {
+          "cpu_ns": 588155000,
+          "cycle_model_invocations": 0,
+          "exact_search_states": 1099,
+          "invocations": 10,
+          "qualification_assignments": 6360,
+          "screen_calls": 0,
+          "verification_calls": 39,
+          "wall_ns": 1611517966
+        },
+        "inherited_successor_including_retention": {
+          "cpu_ns": 481167000,
+          "cycle_model_invocations": 0,
+          "exact_search_states": 340,
+          "invocations": 6,
+          "qualification_assignments": 4608,
+          "screen_calls": 21,
+          "verification_calls": 18,
+          "wall_ns": 842216047
+        },
+        "screened_with_retention": {
+          "cpu_ns": 761297000,
+          "cycle_model_invocations": 0,
+          "exact_search_states": 403,
+          "invocations": 11,
+          "qualification_assignments": 4672,
+          "screen_calls": 39,
+          "verification_calls": 19,
+          "wall_ns": 1516627047
+        }
+      },
+      "pilot": {
+        "exact": {
+          "candidate_sha256": "1a34243e00f3923b760e231c700dd0dc5a507715620a3791e7d74b7e23fce133",
+          "case": "post-restore-witness-agreement",
+          "considered": [
+            {
+              "advisory_inventory": {
+                "case": "physical-custody-readiness",
+                "source_sha256": "545f2ff8fcd39a67028c43a0b4015b6521adc211a3f2059a9408db4b1bf2e55c",
+                "status": "open"
+              },
+              "ambiguous_worlds": 8,
+              "case": "physical-custody-readiness",
+              "search": {
+                "cpu_ns": 1151049,
+                "discarded_by_bound": [],
+                "exact_search_states": 21,
+                "option_count": 3,
+                "qualification_assignments": 24,
+                "screen_calls": 0,
+                "verification_calls": 3,
+                "wall_ns": 1150288,
+                "winner": null
+              },
+              "worlds": 8
+            },
+            {
+              "advisory_inventory": {
+                "case": "post-restore-witness-agreement",
+                "source_sha256": "09e1eddb676f02592d1f1a3841276ac17e88f8e015b4cea7c7b9ada4a95c84ae",
+                "status": "open"
+              },
+              "ambiguous_worlds": 32,
+              "case": "post-restore-witness-agreement",
+              "search": {
+                "cpu_ns": 44223142,
+                "discarded_by_bound": [],
+                "exact_search_states": 693,
+                "option_count": 15,
+                "qualification_assignments": 960,
+                "screen_calls": 0,
+                "verification_calls": 15,
+                "wall_ns": 44257344,
+                "winner": [
+                  "restore-marker-observation",
+                  "witness-marker-observation"
+                ]
+              },
+              "worlds": 64
+            }
+          ],
+          "graph_sha256": "304ce6a8fe20bc963ae136c2fd2f2cb6663ec66d7c294252afbc0d6cfb93a56a",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 32,
+            "evidence_units": 192,
+            "max_path_units": 5,
+            "program_nodes": 6,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 32,
+            "worlds": 64
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 94526000,
+              "invocations": 1,
+              "wall_ns": 119336807
+            },
+            "namespace": {
+              "cpu_ns": 4219000,
+              "invocations": 1,
+              "wall_ns": 42369791
+            },
+            "worker": {
+              "cpu_ns": 4437000,
+              "invocations": 1,
+              "wall_ns": 359745065
+            }
+          },
+          "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 97119000,
+                "invocations": 1,
+                "wall_ns": 99208951
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 5,
+                "observations": {
+                  "archive-integrity-replay": true,
+                  "restore-marker-observation": false,
+                  "witness-marker-observation": false
+                },
+                "production_authority": false,
+                "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+                "verdict": "supported"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 87893000,
+                "invocations": 1,
+                "wall_ns": 94667170
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 5,
+                "observations": {
+                  "archive-integrity-replay": true,
+                  "restore-marker-observation": false,
+                  "witness-marker-observation": true
+                },
+                "production_authority": false,
+                "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        },
+        "screened": {
+          "candidate_sha256": "1a34243e00f3923b760e231c700dd0dc5a507715620a3791e7d74b7e23fce133",
+          "case": "post-restore-witness-agreement",
+          "considered": [
+            {
+              "advisory_inventory": {
+                "case": "physical-custody-readiness",
+                "source_sha256": "545f2ff8fcd39a67028c43a0b4015b6521adc211a3f2059a9408db4b1bf2e55c",
+                "status": "open"
+              },
+              "ambiguous_worlds": 8,
+              "case": "physical-custody-readiness",
+              "search": {
+                "cpu_ns": 70067,
+                "discarded_by_bound": [
+                  "archive-status",
+                  "archive-status/peer-response",
+                  "peer-response"
+                ],
+                "exact_search_states": 0,
+                "option_count": 3,
+                "qualification_assignments": 0,
+                "screen_calls": 3,
+                "verification_calls": 0,
+                "wall_ns": 70771,
+                "winner": null
+              },
+              "worlds": 8
+            },
+            {
+              "advisory_inventory": {
+                "case": "post-restore-witness-agreement",
+                "source_sha256": "09e1eddb676f02592d1f1a3841276ac17e88f8e015b4cea7c7b9ada4a95c84ae",
+                "status": "open"
+              },
+              "ambiguous_worlds": 32,
+              "case": "post-restore-witness-agreement",
+              "search": {
+                "cpu_ns": 1159016,
+                "discarded_by_bound": [
+                  "backup-age-observation",
+                  "backup-age-observation/peer-extra-heartbeat",
+                  "backup-age-observation/restore-marker-observation",
+                  "backup-age-observation/route-probe",
+                  "backup-age-observation/witness-marker-observation",
+                  "peer-extra-heartbeat",
+                  "peer-extra-heartbeat/restore-marker-observation",
+                  "peer-extra-heartbeat/route-probe",
+                  "peer-extra-heartbeat/witness-marker-observation",
+                  "restore-marker-observation",
+                  "restore-marker-observation/route-probe",
+                  "route-probe",
+                  "route-probe/witness-marker-observation",
+                  "witness-marker-observation"
+                ],
+                "exact_search_states": 63,
+                "option_count": 15,
+                "qualification_assignments": 64,
+                "screen_calls": 15,
+                "verification_calls": 1,
+                "wall_ns": 1156959,
+                "winner": [
+                  "restore-marker-observation",
+                  "witness-marker-observation"
+                ]
+              },
+              "worlds": 64
+            }
+          ],
+          "graph_sha256": "304ce6a8fe20bc963ae136c2fd2f2cb6663ec66d7c294252afbc0d6cfb93a56a",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 32,
+            "evidence_units": 192,
+            "max_path_units": 5,
+            "program_nodes": 6,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 32,
+            "worlds": 64
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 90359000,
+              "invocations": 1,
+              "wall_ns": 103620375
+            },
+            "namespace": {
+              "cpu_ns": 7825000,
+              "invocations": 1,
+              "wall_ns": 86386514
+            },
+            "worker": {
+              "cpu_ns": 4376000,
+              "invocations": 1,
+              "wall_ns": 295440217
+            }
+          },
+          "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 97168000,
+                "invocations": 1,
+                "wall_ns": 106400227
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 5,
+                "observations": {
+                  "archive-integrity-replay": true,
+                  "restore-marker-observation": false,
+                  "witness-marker-observation": false
+                },
+                "production_authority": false,
+                "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+                "verdict": "supported"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 80402000,
+                "invocations": 1,
+                "wall_ns": 82563667
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 5,
+                "observations": {
+                  "archive-integrity-replay": true,
+                  "restore-marker-observation": false,
+                  "witness-marker-observation": true
+                },
+                "production_authority": false,
+                "review_receipt": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        },
+        "single_probe": {
+          "candidate_sha256": "7005845c256d44dd4dbf1af9fc2efb667395a73ea6ff95e87964fc3cd530517a",
+          "case": "ledger-replay-corroboration",
+          "considered": [
+            {
+              "advisory_inventory": {
+                "case": "physical-custody-readiness",
+                "source_sha256": "545f2ff8fcd39a67028c43a0b4015b6521adc211a3f2059a9408db4b1bf2e55c",
+                "status": "open"
+              },
+              "ambiguous_worlds": 8,
+              "case": "physical-custody-readiness",
+              "search": {
+                "cpu_ns": 789454,
+                "discarded_by_bound": [],
+                "exact_search_states": 12,
+                "option_count": 2,
+                "qualification_assignments": 16,
+                "screen_calls": 0,
+                "verification_calls": 2,
+                "wall_ns": 793827,
+                "winner": null
+              },
+              "worlds": 8
+            },
+            {
+              "advisory_inventory": {
+                "case": "post-restore-witness-agreement",
+                "source_sha256": "09e1eddb676f02592d1f1a3841276ac17e88f8e015b4cea7c7b9ada4a95c84ae",
+                "status": "open"
+              },
+              "ambiguous_worlds": 32,
+              "case": "post-restore-witness-agreement",
+              "search": {
+                "cpu_ns": 4429139,
+                "discarded_by_bound": [],
+                "exact_search_states": 117,
+                "option_count": 5,
+                "qualification_assignments": 320,
+                "screen_calls": 0,
+                "verification_calls": 5,
+                "wall_ns": 4578428,
+                "winner": null
+              },
+              "worlds": 64
+            },
+            {
+              "advisory_inventory": {
+                "case": "ledger-replay-corroboration",
+                "source_sha256": "22b5cdae062e52ce80b88350996ddc2f02a7f09369f08455229842f943fe5b54",
+                "status": "qualified"
+              },
+              "ambiguous_worlds": 4,
+              "case": "ledger-replay-corroboration",
+              "search": {
+                "cpu_ns": 786779,
+                "discarded_by_bound": [],
+                "exact_search_states": 17,
+                "option_count": 2,
+                "qualification_assignments": 16,
+                "screen_calls": 0,
+                "verification_calls": 2,
+                "wall_ns": 784323,
+                "winner": [
+                  "separate-review"
+                ]
+              },
+              "worlds": 8
+            }
+          ],
+          "graph_sha256": "207264965bcd3dc327912704427946ce2a33a4bbde65eaba70dfe093ed2f522d",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 4,
+            "evidence_units": 12,
+            "max_path_units": 2,
+            "program_nodes": 4,
+            "resolved": 8,
+            "resolved_ambiguous_worlds": 4,
+            "worlds": 8
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 100584000,
+              "invocations": 1,
+              "wall_ns": 119369107
+            },
+            "namespace": {
+              "cpu_ns": 5153000,
+              "invocations": 1,
+              "wall_ns": 55046492
+            },
+            "worker": {
+              "cpu_ns": 4581000,
+              "invocations": 1,
+              "wall_ns": 376272669
+            }
+          },
+          "review_receipt": "185df889cb585d18e703d44e8ba89e61c4bb6e877c1152eb9f95d2784200985e",
+          "witness_execution": []
+        }
+      },
+      "qualification_receipt": "315ddbf08098f6928215e4a29647230d0a21c973036ccdebad2992a9f83a111d",
+      "qualification_wall_ns": 4324146810,
+      "report_sha256": "8644607dcca9cd509ace46adac265cea75b787807dcabd0857c06c5d3fe22448",
+      "retained_capability": {
+        "approval_authority": false,
+        "capability_receipt": "76d994d659040d7165cd424e5b3bd49455dcc6727a9f0cd799d37970d2c67c18",
+        "id": "16f0c0ceb2592611eb422ce8854807ee6895c38d3b8d77be7735b1dfb050a0c4",
+        "production_authority": false,
+        "review": "cfea65de3ea56c7c66f5e40592a4b0d3b7080f182c3d6f751c9673dd00c56cf1",
+        "scope": {
+          "instrument": "74e910739826d5018cd0cbff861af12e7c69523ce13f6abe968d991bb047d48e",
+          "method": "a3d92de2abe915d96efab32315e70076d42f9a71bfdd84d1aa6c73db309734d8",
+          "source": "c23cd1fd72d0a8d822b03682ab135b47c05fe1cd1dc203cac363cd9a4cc20290",
+          "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+        },
+        "workloads": [
+          "bd29dab6829a4e3f04d1833b44daf8d2f88c2e33be6ff8370ec6d0dd57562759",
+          "1012f7460e52f764b75cde080c093aaa2d51057f5a6aa95f5f682339befdcdc8",
+          "591f0c92a2c3f338f502686ecb94746afbba22b5b0c71a35177d907dac67b712"
+        ]
+      },
+      "successor": {
+        "cold": {
+          "candidate_sha256": "ff89b420aed2e0031b761ca2e6d03eada46951994128efebde40c6593162a740",
+          "case": "microscopy-archive-reopen",
+          "considered": [
+            {
+              "advisory_inventory": null,
+              "ambiguous_worlds": 128,
+              "case": "microscopy-archive-reopen",
+              "search": {
+                "cpu_ns": 52750291,
+                "discarded_by_bound": [
+                  "calibration-register-lookup",
+                  "calibration-register-lookup/native-reader-smoke-test",
+                  "native-reader-smoke-test"
+                ],
+                "exact_search_states": 340,
+                "option_count": 21,
+                "qualification_assignments": 4608,
+                "screen_calls": 21,
+                "verification_calls": 18,
+                "wall_ns": 56441094,
+                "winner": [
+                  "geometry-certificate-review",
+                  "quarantine-register-read"
+                ]
+              },
+              "worlds": 256
+            }
+          ],
+          "graph_sha256": "6c468b826fb7a87eb4f6695cc0215e08db711e1ef0d45e690f879b8c74f2d897",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 128,
+            "evidence_units": 512,
+            "max_path_units": 4,
+            "program_nodes": 5,
+            "resolved": 224,
+            "resolved_ambiguous_worlds": 96,
+            "worlds": 256
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 83086000,
+              "invocations": 1,
+              "wall_ns": 109776488
+            },
+            "namespace": {
+              "cpu_ns": 5305000,
+              "invocations": 1,
+              "wall_ns": 47749214
+            },
+            "worker": {
+              "cpu_ns": 4223000,
+              "invocations": 1,
+              "wall_ns": 284579166
+            }
+          },
+          "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 78898000,
+                "invocations": 1,
+                "wall_ns": 97741725
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": true,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "needs-evidence"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 76900000,
+                "invocations": 1,
+                "wall_ns": 84322969
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": false,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        },
+        "exact": {
+          "candidate_sha256": "ff89b420aed2e0031b761ca2e6d03eada46951994128efebde40c6593162a740",
+          "case": "microscopy-archive-reopen",
+          "considered": [
+            {
+              "advisory_inventory": null,
+              "ambiguous_worlds": 128,
+              "case": "microscopy-archive-reopen",
+              "search": {
+                "cpu_ns": 72113089,
+                "discarded_by_bound": [],
+                "exact_search_states": 385,
+                "option_count": 21,
+                "qualification_assignments": 5376,
+                "screen_calls": 0,
+                "verification_calls": 21,
+                "wall_ns": 73198447,
+                "winner": [
+                  "geometry-certificate-review",
+                  "quarantine-register-read"
+                ]
+              },
+              "worlds": 256
+            }
+          ],
+          "graph_sha256": "6c468b826fb7a87eb4f6695cc0215e08db711e1ef0d45e690f879b8c74f2d897",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 128,
+            "evidence_units": 512,
+            "max_path_units": 4,
+            "program_nodes": 5,
+            "resolved": 224,
+            "resolved_ambiguous_worlds": 96,
+            "worlds": 256
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 117706000,
+              "invocations": 1,
+              "wall_ns": 134882100
+            },
+            "namespace": {
+              "cpu_ns": 3807000,
+              "invocations": 1,
+              "wall_ns": 47094827
+            },
+            "worker": {
+              "cpu_ns": 4449000,
+              "invocations": 1,
+              "wall_ns": 519765893
+            }
+          },
+          "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 91025000,
+                "invocations": 1,
+                "wall_ns": 109922915
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": true,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "needs-evidence"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 82974000,
+                "invocations": 1,
+                "wall_ns": 84524447
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": false,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        },
+        "inherited": {
+          "candidate_sha256": "ff89b420aed2e0031b761ca2e6d03eada46951994128efebde40c6593162a740",
+          "case": "microscopy-archive-reopen",
+          "considered": [
+            {
+              "advisory_inventory": null,
+              "ambiguous_worlds": 128,
+              "case": "microscopy-archive-reopen",
+              "search": {
+                "cpu_ns": 33658466,
+                "discarded_by_bound": [
+                  "calibration-register-lookup",
+                  "calibration-register-lookup/native-reader-smoke-test",
+                  "native-reader-smoke-test"
+                ],
+                "exact_search_states": 340,
+                "option_count": 21,
+                "qualification_assignments": 4608,
+                "screen_calls": 21,
+                "verification_calls": 18,
+                "wall_ns": 36485753,
+                "winner": [
+                  "geometry-certificate-review",
+                  "quarantine-register-read"
+                ]
+              },
+              "worlds": 256
+            }
+          ],
+          "graph_sha256": "0302cf2976a7d0fcb1d3d4f7a001f2dff6caedba60e33be48e59936a9a899e27",
+          "isolation": {
+            "flywheel_read_only": true,
+            "host_home_absent": true,
+            "independent_network_namespace": true,
+            "loopback_only": true,
+            "pinned_intake_read_only": true,
+            "pinned_inventory_read_only": true,
+            "review_receipts_read_only": true,
+            "reviewer_source_read_only": true
+          },
+          "metric": {
+            "ambiguous_worlds": 128,
+            "evidence_units": 512,
+            "max_path_units": 4,
+            "program_nodes": 5,
+            "resolved": 224,
+            "resolved_ambiguous_worlds": 96,
+            "worlds": 256
+          },
+          "phase_costs": {
+            "independent_review": {
+              "cpu_ns": 77177000,
+              "invocations": 1,
+              "wall_ns": 80542748
+            },
+            "namespace": {
+              "cpu_ns": 3136000,
+              "invocations": 1,
+              "wall_ns": 64412097
+            },
+            "worker": {
+              "cpu_ns": 3781000,
+              "invocations": 1,
+              "wall_ns": 250013706
+            }
+          },
+          "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+          "witness_execution": [
+            {
+              "cost": {
+                "cpu_ns": 79751000,
+                "invocations": 1,
+                "wall_ns": 82615397
+              },
+              "model_verdict": "supported",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": true,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "needs-evidence"
+              }
+            },
+            {
+              "cost": {
+                "cpu_ns": 81331000,
+                "invocations": 1,
+                "wall_ns": 100857067
+              },
+              "model_verdict": "refuted",
+              "result": {
+                "approval_authority": false,
+                "evidence_units": 4,
+                "observations": {
+                  "digest-ledger-lookup": true,
+                  "geometry-certificate-review": false,
+                  "quarantine-register-read": false
+                },
+                "production_authority": false,
+                "review_receipt": "3f33961cef3480725e9f4af67d8ffeec16cede43b565fc7cfa8e8463afee70a9",
+                "verdict": "refuted"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "schema": "cryptogenesis.ascension-composition-evidence.v1",
+  "successor_graph": {
+    "edges": [
+      {
+        "from": "question",
+        "to": "goal",
+        "type": "conditions"
+      },
+      {
+        "from": "gate",
+        "to": "claim",
+        "type": "tests"
+      },
+      {
+        "from": "claim",
+        "to": "question",
+        "type": "addresses"
+      },
+      {
+        "from": "tool",
+        "to": "scope",
+        "type": "requires"
+      },
+      {
+        "from": "route:0",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:1",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:2",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:3",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:4",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:5",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "gate",
+        "to": "source:0",
+        "type": "depends_on"
+      },
+      {
+        "from": "artifact:diagnostic-program",
+        "to": "tool",
+        "type": "constructed_by"
+      },
+      {
+        "from": "gate",
+        "to": "artifact:diagnostic-program",
+        "type": "tests"
+      },
+      {
+        "from": "observation:microscopy-archive-reopen",
+        "to": "claim",
+        "type": "supports"
+      },
+      {
+        "from": "goal",
+        "to": "parent",
+        "type": "can_inherit"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "goal",
+        "kind": "goal",
+        "title": "Identify an unresolved continuity judgment and construct jointly informative observations"
+      },
+      {
+        "id": "question",
+        "kind": "uncertainty",
+        "title": "Can distinct admitted checks jointly identify a latent continuity fault?"
+      },
+      {
+        "id": "claim",
+        "kind": "claim",
+        "title": "The constructed instrument meets the declared scope and checks."
+      },
+      {
+        "id": "gate",
+        "kind": "gate",
+        "title": "awaiting-independent-review"
+      },
+      {
+        "id": "scope",
+        "kind": "permission",
+        "title": "Construct a declarative instrument"
+      },
+      {
+        "id": "tool",
+        "kind": "tool",
+        "title": "construct_instrument"
+      },
+      {
+        "id": "route:0",
+        "kind": "alternative",
+        "title": "native-reader-smoke-test"
+      },
+      {
+        "id": "route:1",
+        "kind": "alternative",
+        "title": "format-replay-audit"
+      },
+      {
+        "id": "route:2",
+        "kind": "alternative",
+        "title": "coordinate-map-audit"
+      },
+      {
+        "id": "route:3",
+        "kind": "alternative",
+        "title": "calibration-register-lookup"
+      },
+      {
+        "id": "route:4",
+        "kind": "alternative",
+        "title": "geometry-certificate-review"
+      },
+      {
+        "id": "route:5",
+        "kind": "alternative",
+        "title": "quarantine-register-read"
+      },
+      {
+        "id": "source:0",
+        "kind": "source",
+        "title": "Pinned mandate and advisory public evidence inventory"
+      },
+      {
+        "id": "artifact:diagnostic-program",
+        "kind": "artifact",
+        "title": "diagnostic-program | ff89b420aed2"
+      },
+      {
+        "id": "observation:microscopy-archive-reopen",
+        "kind": "observation",
+        "title": "microscopy-archive-reopen"
+      },
+      {
+        "id": "parent",
+        "kind": "capability",
+        "title": "16f0c0ceb2592611eb422ce8854807ee6895c38d3b8d77be7735b1dfb050a0c4"
+      }
+    ]
+  },
+  "successor_program": {
+    "added_probes": [
+      "geometry-certificate-review",
+      "quarantine-register-read"
+    ],
+    "approval_authority": false,
+    "case": "microscopy-archive-reopen",
+    "intake_sha256": "446e65ae2f25ed56c7f1820c3621cbb4049a10d18763fc6676ac1b21ce17fd58",
+    "inventory_sha256": "2bfde6bb745a5ff7d966c54c538b0903a1657a408ad8c2565a353788a8fa8da2",
+    "production_authority": false,
+    "program": {
+      "nodes": [
+        {
+          "verdict": "refuted"
+        },
+        {
+          "verdict": "needs-evidence"
+        },
+        {
+          "check": "geometry-certificate-review",
+          "false": 0,
+          "true": 1
+        },
+        {
+          "check": "quarantine-register-read",
+          "false": 2,
+          "true": 0
+        },
+        {
+          "check": "digest-ledger-lookup",
+          "false": 0,
+          "true": 3
+        }
+      ],
+      "root": 4,
+      "schema": "cryptogenesis.continuity-program.v1",
+      "task_sha256": "041c8bd2d6aa2a43c502e6faab56e29bc76aa32ade627f79549f6f7937493bde"
+    },
+    "schema": "cryptogenesis.composed-diagnostic.v1",
+    "witness": [
+      {
+        "calibration-linked": false,
+        "digest-verified": true,
+        "migration-pixels-match": true,
+        "native-reader-ready": false,
+        "quarantine-flagged": false,
+        "reference-slide-matched": true,
+        "stage-map-complete": false,
+        "stage-map-rebuilt": true
+      },
+      {
+        "calibration-linked": false,
+        "digest-verified": true,
+        "migration-pixels-match": false,
+        "native-reader-ready": false,
+        "quarantine-flagged": false,
+        "reference-slide-matched": false,
+        "stage-map-complete": false,
+        "stage-map-rebuilt": false
+      }
+    ]
+  }
+}

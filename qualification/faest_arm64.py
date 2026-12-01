@@ -8,7 +8,9 @@ import shutil
 import subprocess
 import tempfile
 
-from cryptogenesis.sovereign_pq import LabError, Sandbox, digest, export_network_filter, extract_pinned_archive, lab_output
+from cryptogenesis.sovereign_pq import (
+    LabError, Sandbox, digest, elf64_machine, export_network_filter, extract_pinned_archive, lab_output,
+)
 
 from . import faest_bridge
 from .detached_bridge import DetachedSignatureBridge
@@ -20,6 +22,36 @@ ELF_AARCH64 = 183
 BRIDGE = faest_bridge.SANDBOX_BINARY
 OPTIMIZED_SOURCE = "nist_submission_round3/Additional_Implementations/aarch64/faest_128f"
 OPTIMIZED_BUILD_SECONDS = 360
+
+
+def _build_arm64(builder, source_directory, optimized, *, env=(), gcc="gcc", gxx="g++", linker_flags=()):
+    arch = "-march=armv8-a+crypto"
+    if optimized:
+        # Retain the submitted Arm code within the bounded build budget.
+        builder.run(source_directory, [
+            *env, "make", "--silent", "-j2", f"CC={gcc}", f"CFLAGS=-O1 -std=gnu11 {arch}",
+            f"CXX={gxx}", f"CXXFLAGS=-O1 -std=c++23 {arch}",
+            "CPPFLAGS=-I. -Isha3 -D_GNU_SOURCE -DNDEBUG", "libfaest.a",
+        ], timeout=OPTIMIZED_BUILD_SECONDS)
+        builder.run(source_directory, [
+            *env, gcc, "-std=gnu11", "-O1", arch, "-I.", "-c", "/lab/faest_bridge.c", "-o", "bridge.o",
+        ])
+        builder.run(source_directory, [
+            *env, gxx, *linker_flags, "-static", "bridge.o", "libfaest.a", "-o", "faest_bridge",
+        ])
+    else:
+        builder.run(source_directory, [
+            *env, "make", "--silent", "-j2", f"CC={gcc}", f"CFLAGS=-O3 -std=gnu11 {arch}",
+            "CPPFLAGS=-I. -Isha3 -D_GNU_SOURCE -DNDEBUG", "libfaest.a",
+        ])
+        builder.run(source_directory, [
+            *env, gcc, "-std=gnu11", "-O3", "-static", arch, "-I.", "/lab/faest_bridge.c",
+            "libfaest.a", "-o", "faest_bridge",
+        ])
+    binary = lab_output(builder.workspace, Path(source_directory) / "faest_bridge")
+    if elf64_machine(binary) != ELF_AARCH64:
+        raise LabError("FAEST Arm64 binary has an unexpected ELF machine")
+    return binary
 
 
 @contextmanager
@@ -44,34 +76,8 @@ def _arm_bridge(archive, toolchain, emulator, implementation="reference"):
         compiler = builder.run(".", [*env, gcc, "--version"], timeout=15).splitlines()[0]
         vector = extract_pinned_archive(archive, {**candidate, "optimized": source_directory}, build)
         shutil.copyfile(faest_bridge.HARNESS, build / "faest_bridge.c")
-        arch = "-march=armv8-a+crypto"
-        if optimized:
-            # Reduce optimizer work while retaining the submitted Arm code.
-            builder.run(source_directory, [
-                *env, "make", "--silent", "-j2", f"CC={gcc}", f"CFLAGS=-O1 -std=gnu11 {arch}",
-                f"CXX={gxx}", f"CXXFLAGS=-O1 -std=c++23 {arch}",
-                "CPPFLAGS=-I. -Isha3 -D_GNU_SOURCE -DNDEBUG", "libfaest.a",
-            ], timeout=OPTIMIZED_BUILD_SECONDS)
-            builder.run(source_directory, [
-                *env, gcc, "-std=gnu11", "-O1", arch, "-I.", "-c", "/lab/faest_bridge.c", "-o", "bridge.o",
-            ])
-            builder.run(source_directory, [
-                *env, gxx, f"--sysroot={TOOLCHAIN_PATH}", "-static", "bridge.o", "libfaest.a", "-o", "faest_bridge",
-            ])
-        else:
-            builder.run(source_directory, [
-                *env, "make", "--silent", "-j2", f"CC={gcc}", f"CFLAGS=-O3 -std=gnu11 {arch}",
-                "CPPFLAGS=-I. -Isha3 -D_GNU_SOURCE -DNDEBUG", "libfaest.a",
-            ])
-            builder.run(source_directory, [
-                *env, gcc, "-std=gnu11", "-O3", "-static", arch, "-I.", "/lab/faest_bridge.c",
-                "libfaest.a", "-o", "faest_bridge",
-            ])
-        binary = lab_output(build, Path(source_directory) / "faest_bridge")
-        with binary.open("rb") as file:
-            header = file.read(20)
-        if header[:6] != b"\x7fELF\x02\x01" or int.from_bytes(header[18:20], "little") != ELF_AARCH64:
-            raise LabError("FAEST Arm64 binary has an unexpected ELF machine")
+        binary = _build_arm64(builder, source_directory, optimized, env=env, gcc=gcc, gxx=gxx,
+                              linker_flags=(f"--sysroot={TOOLCHAIN_PATH}",))
 
         runtime = Path(resources.enter_context(tempfile.TemporaryDirectory(prefix="faest-arm64-run-"))).resolve()
         runtime_policy = resources.enter_context(tempfile.TemporaryFile())
@@ -109,7 +115,7 @@ def _verify_vectors(bridge, path):
                 or len(signed_message) != int(fields["smlen"])):
             raise LabError("published FAEST transcript fields disagree")
         if not bridge.verify(bytes.fromhex(fields["pk"]), message, signed_message[size:]):
-            raise LabError("emulated FAEST verifier rejected a published signature")
+            raise LabError("FAEST verifier rejected a published signature")
         count += 1
     if count != 100:
         raise LabError("unexpected number of pinned FAEST records")

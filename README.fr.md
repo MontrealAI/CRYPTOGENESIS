@@ -22,6 +22,8 @@ La qualification suivante exerce deux retraits avec inscription d’une réserve
 
 **UNIFICATION** exerce les retraits sur un même registre d’essai par les pairs natifs. Deux noyaux vérifient les énoncés locaux. Le service de recherche construit aussi des diagnostics soumis à une vérification distincte. [Qualification et reproduction](docs/CONTINUUM-UNIFICATION.md#français)
 
+**ASCENSION** ajoute TLS avec authentification des deux pairs, l’admission de transferts signés et la restauration de points de contrôle sous quorum indépendant. [Qualification et exigences d’exploitation](docs/CONTINUUM-ASCENSION.md#français)
+
 ## Exécuter l'expérience
 
 Prérequis : **Python 3.12+**, **OpenSSL 3.5+**, avec les implémentations Ed25519,

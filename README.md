@@ -20,6 +20,8 @@ The next CONTINUUM qualification stages a replacement through two family exits, 
 
 **UNIFICATION** runs the staged retirements through native validator peers on the same valueless ledger. It adds independent dual-kernel proof checks and a research worker that constructs independently reviewed diagnostics. [Qualification and reproduction](docs/CONTINUUM-UNIFICATION.md)
 
+**ASCENSION** adds pinned mutual TLS, live admission of owner-signed transfers, and independently authorized checkpoint recovery. [Qualification and operator requirements](docs/CONTINUUM-ASCENSION.md)
+
 ## Run the experiment
 
 Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's
