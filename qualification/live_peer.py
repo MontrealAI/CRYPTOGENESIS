@@ -1,7 +1,7 @@
 """Launch one independently configured valueless native peer."""
 
 from argparse import ArgumentParser
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from ipaddress import ip_address
 import json
 import os
@@ -21,6 +21,15 @@ from .live_admission import LiveNode, submit_file
 from .sqisign_bridge import open_bridge as open_sqisign
 from .unified_network import CachedCrypto
 from .unified_rules import UnifiedLedger
+
+
+@contextmanager
+def _listener(address, port):
+    family = socket.AF_INET6 if address.version == 6 else socket.AF_INET
+    with socket.socket(family) as listener:
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        listener.bind((str(address), port))
+        yield listener
 
 
 def run(args):
@@ -56,9 +65,7 @@ def run(args):
         def fetch(name, path):
             return client.fetch(topology.endpoints[name], path)
 
-        family = socket.AF_INET6 if address.version == 6 else socket.AF_INET
-        reservation = stack.enter_context(socket.socket(family))
-        reservation.bind((str(address), topology.endpoints[identity].port))
+        reservation = stack.enter_context(_listener(address, topology.endpoints[identity].port))
         server = PeerTLSServer(reservation, _Handler, credentials, topology.allowed_clients())
         stack.callback(server.server_close)
         server.wire, server.sealed = b"[]", {}

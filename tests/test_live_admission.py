@@ -1,4 +1,6 @@
+from ipaddress import ip_address
 from pathlib import Path
+import socket
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -9,6 +11,7 @@ from cryptogenesis.wallet import read_json, write_json
 from qualification.live_admission import (
     MAX_PENDING, SUBMISSION_RECEIPT, SUBMISSION_REQUEST, LiveNode, TransferQueue,
 )
+from qualification.live_peer import _listener
 
 
 class IntakeLedger:
@@ -29,6 +32,25 @@ class IntakeLedger:
 def envelope(actor="alice", nonce=0, amount=1, kind="transfer"):
     return {"body": {"kind": kind, "actor": actor, "nonce": nonce, "payload": {"amount": amount, "to": "bob"}},
             "signatures": {"fixture": "credential"}, "approvals": {}, "proof": {}}
+
+
+class OperatorListenerTests(unittest.TestCase):
+    def test_restart_reclaims_the_pinned_port_without_a_second_listener(self):
+        address = ip_address("127.0.0.1")
+        with _listener(address, 0) as listener:
+            listener.listen()
+            endpoint = listener.getsockname()
+            with self.assertRaises(OSError):
+                with _listener(address, endpoint[1]):
+                    self.fail("a second operator bound an active listener")
+            with socket.create_connection(endpoint, timeout=2) as peer:
+                connection, _ = listener.accept()
+                with connection:
+                    connection.shutdown(socket.SHUT_WR)
+                    self.assertEqual(peer.recv(1), b"")
+        with _listener(address, endpoint[1]) as restarted:
+            restarted.listen()
+            self.assertEqual(restarted.getsockname(), endpoint)
 
 
 class TransferAdmissionTests(unittest.TestCase):
