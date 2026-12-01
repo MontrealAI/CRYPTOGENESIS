@@ -1,6 +1,6 @@
 """Entrypoint. Load trusted dependencies before locking down system calls."""
 
-from ctypes import CDLL, c_char_p, c_int, c_uint32, c_ulong, c_void_p
+from ctypes import CDLL, POINTER, Structure, c_char_p, c_int, c_uint, c_uint32, c_uint64, c_ulong, c_void_p
 import os
 from pathlib import Path
 from resource import RLIMIT_AS, RLIMIT_CORE, RLIMIT_CPU, RLIMIT_FSIZE, setrlimit
@@ -26,6 +26,12 @@ SYSCALLS = (
 )
 ADDRESS_SPACE = 512 * 1024 * 1024
 FILTER_ATTRIBUTE_THREAD_SYNC = 4
+COMPARE_EQUAL = 4
+PRIVATE_SYNC_CORE_COMMANDS = (32, 64)
+
+
+class SyscallArgument(Structure):
+    _fields_ = (("index", c_uint), ("operator", c_uint), ("value", c_uint64), ("mask_value", c_uint64))
 
 
 def sandbox():
@@ -38,6 +44,7 @@ def sandbox():
     sec.seccomp_init.restype = c_void_p
     sec.seccomp_syscall_resolve_name.argtypes = [c_char_p]
     sec.seccomp_rule_add.argtypes = [c_void_p, c_uint32, c_int, c_uint32]
+    sec.seccomp_rule_add_array.argtypes = [c_void_p, c_uint32, c_int, c_uint32, POINTER(SyscallArgument)]
     sec.seccomp_attr_set.argtypes = [c_void_p, c_int, c_uint32]
     sec.seccomp_load.argtypes = [c_void_p]
     sec.seccomp_release.argtypes = [c_void_p]
@@ -53,6 +60,15 @@ def sandbox():
             ident = sec.seccomp_syscall_resolve_name(name.encode("ascii"))
             if ident < 0 or sec.seccomp_rule_add(ctx, allow, ident, 0) != 0:
                 raise RuntimeError("kernel syscall policy differs from the worker profile")
+        if os.uname().machine == "aarch64":
+            # Wasmtime's Arm64 JIT synchronizes instruction caches when publishing code.
+            # Only the two process-local sync-core operations may run, with zero flags.
+            ident = sec.seccomp_syscall_resolve_name(b"membarrier")
+            for command in PRIVATE_SYNC_CORE_COMMANDS:
+                args = (SyscallArgument * 2)(SyscallArgument(0, COMPARE_EQUAL, command, 0),
+                                             SyscallArgument(1, COMPARE_EQUAL, 0, 0))
+                if ident < 0 or sec.seccomp_rule_add_array(ctx, allow, ident, len(args), args) != 0:
+                    raise RuntimeError("kernel cannot restrict Arm64 instruction synchronization")
         if sec.seccomp_load(ctx) != 0:
             raise RuntimeError("kernel refused the worker syscall filter")
     finally:

@@ -26,8 +26,10 @@ def _request(value):
             response = output.read(MAX_BYTES + 1)
     except (OSError, TimeoutExpired) as error:
         raise WorkerUnavailable("isolated Compute worker unavailable") from error
-    if completed.returncode != 0 or len(response) > MAX_BYTES:
-        raise WorkerUnavailable("isolated Compute worker exited without a valid result")
+    if completed.returncode != 0:
+        raise WorkerUnavailable(f"isolated Compute worker exited with status {completed.returncode}")
+    if len(response) > MAX_BYTES:
+        raise WorkerUnavailable("isolated Compute worker exceeded its output limit")
     try:
         result = loads(response)
         return _object(result, label="isolated Compute result")

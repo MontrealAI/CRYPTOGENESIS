@@ -52,6 +52,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(cat campaign/source.txt)" = "$GITHUB_SHA"
           python -m pip install -r sovereign_compute/requirements.txt
+          python -m unittest tests.test_economic_genesis -k isolated_worker_denials -v
           python -m sovereign_compute.native_campaign replay campaign
   wallet-wheel:
     runs-on: ubuntu-24.04
