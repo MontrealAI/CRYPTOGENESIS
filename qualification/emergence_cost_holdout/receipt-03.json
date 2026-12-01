@@ -1,0 +1,60 @@
+{
+  "schema": "cryptogenesis.cost-coverage.v1",
+  "arms": {
+    "candidate": {
+      "components": {
+        "timeline-draft": [
+          13,
+          16
+        ],
+        "language-review": [
+          9,
+          13
+        ],
+        "layout-capture": [
+          0,
+          4
+        ],
+        "waiting-overhead": [
+          2,
+          null
+        ]
+      },
+      "meters": [
+        {
+          "items": [
+            "timeline-draft",
+            "language-review"
+          ],
+          "range": [
+            25,
+            26
+          ]
+        },
+        {
+          "items": [
+            "language-review",
+            "layout-capture"
+          ],
+          "range": [
+            10,
+            13
+          ]
+        }
+      ]
+    },
+    "reference": {
+      "components": {
+        "caption-render": [
+          18,
+          20
+        ],
+        "audio-review": [
+          4,
+          6
+        ]
+      },
+      "meters": []
+    }
+  }
+}

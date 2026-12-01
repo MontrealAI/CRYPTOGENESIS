@@ -1,0 +1,118 @@
+{
+  "arms": [
+    "compiled_first",
+    "compiled_repeat"
+  ],
+  "passive_check_combined_measurement": {
+    "process_cpu_ns": 336689433,
+    "scope": "literal reference once per case, then passive comparison and verifier controls",
+    "wall_ns": 340941314
+  },
+  "permuted_inputs_equal": true,
+  "protocol_sha256": "f0d2665decde36bf96dc9d7354f0464713b2a4e076a9dacab2f0b45448b04b94",
+  "reference_cases": {
+    "case-01.json": {
+      "input_sha256": "04ec288bf9ba68e74c98d8e7f1fdd375d3ccd8f98d89b8eb2efe7b4c8ce6c775",
+      "minimal_outage_count": 8,
+      "outage_worlds": 299,
+      "repair_cost": 11,
+      "repair_option_count": 5,
+      "result_sha256": {
+        "compiled_first": "83eec1bc7b247166f05bd7c8962db784323c03bcc7776f8c385efc251ccf9750",
+        "compiled_repeat": "83eec1bc7b247166f05bd7c8962db784323c03bcc7776f8c385efc251ccf9750"
+      }
+    },
+    "case-02.json": {
+      "input_sha256": "cd3d25292efcb9af28572133dcadc2644c8b81e02827dc200bfca8870ca0ad11",
+      "minimal_outage_count": 2,
+      "outage_worlds": 37,
+      "repair_cost": 4,
+      "repair_option_count": 2,
+      "result_sha256": {
+        "compiled_first": "eee977029b656cac9646e38ebabde10205c59ea7be7bcf4a44d8605034cb4c93",
+        "compiled_repeat": "eee977029b656cac9646e38ebabde10205c59ea7be7bcf4a44d8605034cb4c93"
+      }
+    },
+    "case-03.json": {
+      "input_sha256": "d2186e44f8337d176fa9c48d7de57bc8b1b04350a5292f65361289c59ead8c8e",
+      "minimal_outage_count": 1,
+      "outage_worlds": 6,
+      "repair_cost": 2,
+      "repair_option_count": 1,
+      "result_sha256": {
+        "compiled_first": "6ffa044d03821dae0791549ee19556d54b39841d7fe0f16ed91d0444eedfb14e",
+        "compiled_repeat": "6ffa044d03821dae0791549ee19556d54b39841d7fe0f16ed91d0444eedfb14e"
+      }
+    },
+    "case-04.json": {
+      "input_sha256": "cc07369f6a14727d30b7ac398b602e1413697df3d14a4cc7cf06dbe8ad914435",
+      "minimal_outage_count": 2,
+      "outage_worlds": 16,
+      "repair_cost": null,
+      "repair_option_count": null,
+      "result_sha256": {
+        "compiled_first": "51989f828f55d6f95b03c209934ce0fc5d4cf2a8da966c2676fde4b4f64a17df",
+        "compiled_repeat": "51989f828f55d6f95b03c209934ce0fc5d4cf2a8da966c2676fde4b4f64a17df"
+      }
+    },
+    "case-05.json": {
+      "input_sha256": "470a46d052f7694acd9aa2bfbf6302e1c6bf921ff6060c15fd3c13ea72ecc4b9",
+      "minimal_outage_count": 1,
+      "outage_worlds": 4,
+      "repair_cost": null,
+      "repair_option_count": null,
+      "result_sha256": {
+        "compiled_first": "9b74e5e4b2409bc9bd29751327941bdec0036402ecd91d1a6bb2478d0ed03aa6",
+        "compiled_repeat": "9b74e5e4b2409bc9bd29751327941bdec0036402ecd91d1a6bb2478d0ed03aa6"
+      }
+    },
+    "case-06.json": {
+      "input_sha256": "c6abf3c61551265707c36998e30c68d8941743dda1043a707fc2ab60c5f2d8e1",
+      "minimal_outage_count": 0,
+      "outage_worlds": 11,
+      "repair_cost": 0,
+      "repair_option_count": 0,
+      "result_sha256": {
+        "compiled_first": "ad5102d84ccc6394342b1126685611dd80948f627458e65c5ccfb37eb8d1cef4",
+        "compiled_repeat": "ad5102d84ccc6394342b1126685611dd80948f627458e65c5ccfb37eb8d1cef4"
+      }
+    },
+    "case-07.json": {
+      "input_sha256": "9adcc79b31d1db434217ccb4f04976bc54c9c32787d87b31b79d7f6cd58052e5",
+      "minimal_outage_count": 0,
+      "outage_worlds": 1,
+      "repair_cost": 0,
+      "repair_option_count": 0,
+      "result_sha256": {
+        "compiled_first": "ad5102d84ccc6394342b1126685611dd80948f627458e65c5ccfb37eb8d1cef4",
+        "compiled_repeat": "ad5102d84ccc6394342b1126685611dd80948f627458e65c5ccfb37eb8d1cef4"
+      }
+    },
+    "case-08.json": {
+      "input_sha256": "6ee99e1b213b36d734cb313cb137110e9492d8065d19d2e81ab1910f09bd3c45",
+      "minimal_outage_count": 8,
+      "outage_worlds": 299,
+      "repair_cost": 11,
+      "repair_option_count": 5,
+      "result_sha256": {
+        "compiled_first": "83eec1bc7b247166f05bd7c8962db784323c03bcc7776f8c385efc251ccf9750",
+        "compiled_repeat": "83eec1bc7b247166f05bd7c8962db784323c03bcc7776f8c385efc251ccf9750"
+      }
+    }
+  },
+  "result_controls_rejected": [
+    "omitted_minimal_outage",
+    "unordered_minimal_outages",
+    "omitted_failed_service",
+    "invented_outage",
+    "missing_possible_repair",
+    "claimed_impossible_repair",
+    "nonpreferred_option_count",
+    "nonpreferred_lexical_tie",
+    "boolean_cost",
+    "duplicate_result_key",
+    "nonfinite_number",
+    "malformed_json"
+  ],
+  "verified_results": 16
+}

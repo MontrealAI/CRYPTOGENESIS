@@ -10,16 +10,21 @@ import signal
 import socket
 import stat
 from threading import Event, Thread
+from time import time
+from types import SimpleNamespace
 
-from cryptogenesis.ledger import _identifier
+from cryptogenesis.history import _check_no_role_overlap, _observes_history
+from cryptogenesis.ledger import LedgerError, _identifier
 from cryptogenesis.peer_tls import PeerClient, PeerTLSServer, read_topology
+from cryptogenesis.transport_renewal import operator_topology
 from cryptogenesis.wallet import read_json
 
 from .distributed_peer import _Handler
 from .faest_bridge import open_bridge as open_faest
 from .live_admission import LiveNode, submit_file
+from .roster_restart import read_restart
 from .sqisign_bridge import open_bridge as open_sqisign
-from .unified_network import CachedCrypto
+from .unified_network import CachedCrypto, verify_certified
 from .unified_rules import UnifiedLedger
 
 
@@ -32,6 +37,78 @@ def _listener(address, port):
         yield listener
 
 
+class _OperatorPeer(LiveNode):
+    """Replay independence and membership requirements before joining the network."""
+
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, approval_keys, restart, **options):
+        self._observe_transport_independence = _observes_history(approval_keys) if approval_keys else None
+        self.restart = restart
+        self._transport_ready = False
+        if restart is not None:
+            restart.require_persisted_files(root / identity)
+        super().__init__(identity, root, genesis, crypto, server, endpoints,
+                         durable_floors=restart.floors if restart else (), **options)
+        try:
+            if restart is not None:
+                restart.check_roster(self.ledger, endpoints)
+                if self.store.validator != identity:
+                    raise LedgerError("roster restart requires a current durable validator")
+                restart.persist(self.node)
+            self._transport_ready = True
+        except BaseException:
+            self.close()
+            raise
+
+    def _install(self, seal, source, *, durable=False, advanced=None):
+        if advanced is None:
+            advanced = verify_certified(self.ledger, seal)
+        if self._observe_transport_independence is not None:
+            self._observe_transport_independence(advanced, seal["native_block"])
+        if self.restart is not None and advanced.height == self.restart.floors[0][0]:
+            self.restart.check_roster(advanced, self.endpoints)
+        super()._install(seal, source, durable=durable, advanced=advanced)
+        if self.restart is not None and self._transport_ready:
+            # Retain the last certified transition. Joining the next roster
+            # requires an independently pinned topology and restart floor.
+            self.restart.check_roster(advanced, self.endpoints)
+
+
+@contextmanager
+def open_operator(identity, state, initial, possession, crypto, topology, credentials, listener, *,
+                  authority=None, restart=None, governed=False, outages=()):
+    """Validate genesis and durable state, then expose the live peer over mTLS."""
+    if restart is None and not initial.state["validators"].keys() <= topology.endpoints.keys():
+        raise LedgerError("the pinned genesis peers differ from the operator topology")
+    initial.verify_genesis_possession(possession)
+    if authority is not None:
+        _check_no_role_overlap(initial.state, authority.keyset)
+    if restart is not None:
+        restart.check_topology(topology)
+    client = PeerClient(credentials)
+
+    def fetch(name, path):
+        return client.fetch(topology.endpoints[name], path)
+
+    with ExitStack() as stack:
+        pending = SimpleNamespace(wire=b"[]", sealed={})
+        peer = _OperatorPeer(identity, state, initial.genesis, crypto, pending, topology.endpoints,
+                             fetch=fetch, approval_keys=authority.keyset if authority else None,
+                             restart=restart, governed=governed, outages=outages)
+        stack.callback(peer.close)
+        reservation = stack.enter_context(listener)
+        server = PeerTLSServer(reservation, _Handler, credentials, topology.allowed_clients())
+        stack.callback(server.server_close)
+        server.wire, server.sealed = pending.wire, pending.sealed
+        peer.server = server
+        worker = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": 0.05})
+        worker.start()
+        try:
+            yield peer
+        finally:
+            server.shutdown()
+            worker.join(timeout=3)
+
+
 def run(args):
     identity = _identifier(args.identity, "operator peer identity")
     state = args.state.resolve(strict=True)
@@ -39,8 +116,18 @@ def run(args):
     info = role.lstat()
     if not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o077 or info.st_uid != os.geteuid():
         raise ValueError("operator role requires its own private directory")
-    topology = read_topology(args.topology, args.topology_sha256, args.chain_id)
-    credentials = topology.credentials_for(identity, args.ca, args.certificate, args.tls_key)
+    base = read_topology(args.topology, args.topology_sha256, args.chain_id)
+    restart = read_restart(role, args.roster_restart, args.roster_restart_sha256, args.predecessor_topology,
+                           chain_id=args.chain_id, topology_pin=args.topology_sha256, ca=args.ca, topology=base)
+    topology, authority = operator_topology(
+        base, role, chain_id=args.chain_id, topology_pin=args.topology_sha256, ca=args.ca,
+        authority_file=args.transport_authority, authority_pin=args.transport_authority_sha256,
+        expected_head=args.transport_head, at_unix=int(time()),
+    )
+    if restart is not None and authority is not None and restart.ca_pem != authority.ca_pem:
+        raise LedgerError("transport renewal and roster restart must use the same pinned CA")
+    credentials = topology.credentials_for(identity, args.ca, args.certificate, args.tls_key,
+                                           ca_pem=restart.ca_pem if restart else authority.ca_pem if authority else None)
     address = ip_address(args.listen)
     if "%" in args.listen:
         raise ValueError("use a numeric bind address without a zone suffix")
@@ -56,31 +143,16 @@ def run(args):
         faest = stack.enter_context(open_faest(args.faest_archive))
         crypto = CachedCrypto(sqisign, faest)
         initial = UnifiedLedger(genesis, crypto)
-        if initial.chain_id != args.chain_id or not initial.state["validators"].keys() <= topology.endpoints.keys():
-            raise ValueError("the pinned chain or its genesis peers differ from the operator topology")
-        initial.verify_genesis_possession(possession)
-
-        client = PeerClient(credentials)
-
-        def fetch(name, path):
-            return client.fetch(topology.endpoints[name], path)
-
-        reservation = stack.enter_context(_listener(address, topology.endpoints[identity].port))
-        server = PeerTLSServer(reservation, _Handler, credentials, topology.allowed_clients())
-        stack.callback(server.server_close)
-        server.wire, server.sealed = b"[]", {}
-        peer = LiveNode(identity, state, genesis, crypto, server, topology.endpoints, fetch=fetch)
-        stack.callback(peer.close)
+        if initial.chain_id != args.chain_id:
+            raise LedgerError("the supplied genesis differs from the independently pinned chain")
+        listener = _listener(address, topology.endpoints[identity].port)
         for number in (signal.SIGINT, signal.SIGTERM):
             stack.callback(signal.signal, number, signal.signal(number, stop))
-        worker = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": 0.05})
-        worker.start()
-        try:
+        with open_operator(identity, state, initial, possession, crypto, topology, credentials, listener,
+                           authority=authority, restart=restart, governed=args.governed_migration,
+                           outages=args.disable_signing_suite) as peer:
             while not stopping.wait(0.04):
                 peer.poll()
-        finally:
-            server.shutdown()
-            worker.join(timeout=3)
 
 
 def main(argv=None):
@@ -92,17 +164,29 @@ def main(argv=None):
     launch.add_argument("--listen", required=True, help="numeric local bind address")
     launch.add_argument("--chain-id", required=True, help="independently trusted genesis commitment")
     launch.add_argument("--topology-sha256", required=True, help="independently agreed topology digest")
+    launch.add_argument("--transport-authority", type=Path, help="independently authorized transport renewal policy")
+    launch.add_argument("--transport-authority-sha256", help="independently trusted renewal policy digest")
+    launch.add_argument("--transport-head", help="independently retained accepted transport revision digest")
+    launch.add_argument("--roster-restart", type=Path, help="approved active-only transport and checkpoint manifest")
+    launch.add_argument("--roster-restart-sha256", help="independently retained exact restart manifest digest")
+    launch.add_argument("--predecessor-topology", type=Path, help="transport topology pinned by the restart manifest")
+    launch.add_argument("--governed-migration", action="store_true",
+                        help="admit preauthorized migration intents on the pinned valueless chain")
+    launch.add_argument("--disable-signing-suite", action="append", default=[],
+                        help="locally disable a research signing suite for a valueless rehearsal")
     for key in ("topology", "ca", "certificate", "tls-key", "genesis", "genesis-possession",
                 "sqisign-archive", "faest-archive"):
         launch.add_argument(f"--{key}", required=True, type=Path)
     launch.add_argument("--cmake-root", type=Path)
-    local = modes.add_parser("submit", help="offer an owner-signed envelope to the local operator mailbox")
+    local = modes.add_parser("submit", help="offer a signed envelope to the local operator mailbox")
     local.add_argument("--role-directory", required=True, type=Path)
+    local.add_argument("--governed-migration", action="store_true", help="submit a preauthorized migration intent")
     local.add_argument("envelope", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "submit":
-            print(json.dumps(submit_file(args.role_directory, args.envelope), sort_keys=True))
+            print(json.dumps(submit_file(args.role_directory, args.envelope,
+                                         governed=args.governed_migration), sort_keys=True))
         else:
             run(args)
     except (OSError, ValueError) as error:

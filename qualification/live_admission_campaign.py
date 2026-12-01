@@ -25,7 +25,8 @@ from .unified_rules import UnifiedLedger
 SCHEMA = "cryptogenesis.unified-live-admission.v1"
 
 
-def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready, stopped, transport):
+def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready, stopped, transport,
+                  governed=False, outages=()):
     """Start a disposable independent operator process with the selected read transport."""
     with _node_crypto(root / identity, specs) as crypto:
         if transport is None:
@@ -47,7 +48,8 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
         thread.start()
         peer = None
         try:
-            peer = LiveNode(identity, root, genesis, crypto, server, endpoints, fetch=fetch)
+            peer = LiveNode(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
+                            governed=governed, outages=outages)
             ready.value = 1
             while not stopped.value:
                 peer.poll()
@@ -63,8 +65,10 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
 class LiveNetwork(Network):
     """Control lifecycle and collect public observations while peers select blocks."""
 
-    def __init__(self, root, ledger, wallets, *, tls=False):
+    def __init__(self, root, ledger, wallets, *, tls=False, governed=False):
         super().__init__(root, ledger, wallets)
+        self.governed = governed
+        self.outages = ()
         self.transport = None
         self.client = None
         if tls:
@@ -82,17 +86,20 @@ class LiveNetwork(Network):
             return get_peer_value(self.endpoints[identity], path)
         return self.client.fetch(self.transport.endpoints[identity], path)
 
+    def transport_for(self, identity):
+        return self.transport.role(identity) if self.transport else None
+
     def start(self, identities):
         started = []
         for identity in identities:
             if identity in self.members:
                 raise LedgerError("live peer is already running")
             flag = self.context.Value("b", 0, lock=False)
-            transport = self.transport.role(identity) if self.transport else None
+            transport = self.transport_for(identity)
             process = self.context.Process(
                 target=run_live_peer, name=identity,
                 args=(identity, self.sockets[identity], self.endpoints, self.root, self.genesis,
-                      self.specs, flag, self.stopped, transport),
+                      self.specs, flag, self.stopped, transport, self.governed, self.outages),
             )
             process.start()
             self.members[identity] = process

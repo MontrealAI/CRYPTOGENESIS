@@ -1,0 +1,115 @@
+{
+  "exact_control_matches": 6,
+  "isolated_control": {
+    "meter": "Linux wait4 child CPU and RSS; monotonic wall and output collection",
+    "series": [
+      {
+        "cases": {
+          "receipt-01.json": {
+            "CPU_seconds": 0.043983999999999995,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "f3ead7dc466162c0aa444f693c4049f060aba92fbc4639c09c7a7842500e2fcb",
+            "wall_ns": 44450550
+          },
+          "receipt-02.json": {
+            "CPU_seconds": 0.035322,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "bd6127509e5c2b1001b1dd274b42030a51d791c6418396c179a4d5fa19a8a326",
+            "wall_ns": 35623041
+          },
+          "receipt-03.json": {
+            "CPU_seconds": 0.046203999999999995,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "529388200e4f792f474d30228d8021fdb6ce471b38f271807f725dc1d737bf0c",
+            "wall_ns": 46504972
+          },
+          "receipt-04.json": {
+            "CPU_seconds": 0.036277,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "e185cb9f829bed8cc77aee76c63e096fae8cb9217eca150c3ca4bbadfc3ef22e",
+            "wall_ns": 36609145
+          },
+          "receipt-05.json": {
+            "CPU_seconds": 0.035729,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "b577a70af382c27f1e31d3b805ac78382723c5b4e3bfd391b6fec172a92123ef",
+            "wall_ns": 36386067
+          },
+          "receipt-06.json": {
+            "CPU_seconds": 0.049026999999999994,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "ca0acdeea6aca7a895a770697f111667e0a4ba7c8ed1f834a7ed7853cfbbfd7a",
+            "wall_ns": 49405063
+          }
+        },
+        "peak_RSS_KiB": 10624,
+        "total_CPU_seconds": 0.24654299999999998,
+        "total_wall_seconds": 0.250047867
+      },
+      {
+        "cases": {
+          "receipt-01.json": {
+            "CPU_seconds": 0.039996,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "f3ead7dc466162c0aa444f693c4049f060aba92fbc4639c09c7a7842500e2fcb",
+            "wall_ns": 42742845
+          },
+          "receipt-02.json": {
+            "CPU_seconds": 0.040938,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "bd6127509e5c2b1001b1dd274b42030a51d791c6418396c179a4d5fa19a8a326",
+            "wall_ns": 41426379
+          },
+          "receipt-03.json": {
+            "CPU_seconds": 0.039949,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "529388200e4f792f474d30228d8021fdb6ce471b38f271807f725dc1d737bf0c",
+            "wall_ns": 40250758
+          },
+          "receipt-04.json": {
+            "CPU_seconds": 0.03616,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "e185cb9f829bed8cc77aee76c63e096fae8cb9217eca150c3ca4bbadfc3ef22e",
+            "wall_ns": 36519033
+          },
+          "receipt-05.json": {
+            "CPU_seconds": 0.037927,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "b577a70af382c27f1e31d3b805ac78382723c5b4e3bfd391b6fec172a92123ef",
+            "wall_ns": 38298655
+          },
+          "receipt-06.json": {
+            "CPU_seconds": 0.034340999999999997,
+            "max_RSS_KiB": 10624,
+            "result_sha256": "ca0acdeea6aca7a895a770697f111667e0a4ba7c8ed1f834a7ed7853cfbbfd7a",
+            "wall_ns": 34783672
+          }
+        },
+        "peak_RSS_KiB": 10624,
+        "total_CPU_seconds": 0.229311,
+        "total_wall_seconds": 0.235416066
+      }
+    ],
+    "worker_address_space_bytes": 536870912,
+    "worker_network": "private Linux network namespace",
+    "wrong_input_pin_refused_with_empty_stdout": true
+  },
+  "literal_reference_cpu_ns": 1917989,
+  "negative_controls_rejected": [
+    "truncate_maximum",
+    "impute_unmetered_maximum",
+    "ignore_known_minimum",
+    "allow_fractional_solution",
+    "use_tie_as_cheaper",
+    "accept_touch_as_separated",
+    "substitute_float_for_int",
+    "hide_meter_contradiction",
+    "reverse_verdict",
+    "duplicate_key",
+    "nonfinite_constant",
+    "malformed_json"
+  ],
+  "reference_sha256": "78bb4872e244734149e43aac33d51d491d0e2c0f6b94cc0552d2cdf1942d5081",
+  "repeat_bytes_matched": true,
+  "specialist_sha256": "03d77addca575c1196f122658ba009959184312ee885abd64cb2ff5a3b892cdb"
+}

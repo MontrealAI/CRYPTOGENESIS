@@ -1,0 +1,145 @@
+{
+  "candidate_repeat_raw_bytes_equal": true,
+  "cases": {
+    "receipt-01.json": {
+      "exact_result": {
+        "arms": {
+          "candidate": {
+            "maximum": 36,
+            "minimum": 33,
+            "status": "bounded"
+          },
+          "reference": {
+            "maximum": 49,
+            "minimum": 45,
+            "status": "bounded"
+          }
+        },
+        "verdict": "candidate-cheaper"
+      },
+      "frozen_result_sha256": {
+        "results-one": "f3ead7dc466162c0aa444f693c4049f060aba92fbc4639c09c7a7842500e2fcb",
+        "results-two": "f3ead7dc466162c0aa444f693c4049f060aba92fbc4639c09c7a7842500e2fcb"
+      },
+      "input_sha256": "c475327d7f143240c0c135a581cbcd05b1c7e7e9b370bab3ae6a5c800817e218"
+    },
+    "receipt-02.json": {
+      "exact_result": {
+        "arms": {
+          "candidate": {
+            "maximum": null,
+            "minimum": 16,
+            "status": "unbounded"
+          },
+          "reference": {
+            "maximum": 16,
+            "minimum": 16,
+            "status": "bounded"
+          }
+        },
+        "verdict": "insufficient"
+      },
+      "frozen_result_sha256": {
+        "results-one": "bd6127509e5c2b1001b1dd274b42030a51d791c6418396c179a4d5fa19a8a326",
+        "results-two": "bd6127509e5c2b1001b1dd274b42030a51d791c6418396c179a4d5fa19a8a326"
+      },
+      "input_sha256": "519ebc21382b67f5461f50ef9b49748abb7443389ce5f72b3a03957ac5b268d3"
+    },
+    "receipt-03.json": {
+      "exact_result": {
+        "arms": {
+          "candidate": {
+            "maximum": null,
+            "minimum": 27,
+            "status": "unbounded"
+          },
+          "reference": {
+            "maximum": 26,
+            "minimum": 22,
+            "status": "bounded"
+          }
+        },
+        "verdict": "reference-cheaper"
+      },
+      "frozen_result_sha256": {
+        "results-one": "529388200e4f792f474d30228d8021fdb6ce471b38f271807f725dc1d737bf0c",
+        "results-two": "529388200e4f792f474d30228d8021fdb6ce471b38f271807f725dc1d737bf0c"
+      },
+      "input_sha256": "8214329abebcba5db384f14d2b6e789fa85a3995f33baf6061a63f615c83e4ce"
+    },
+    "receipt-04.json": {
+      "exact_result": {
+        "arms": {
+          "candidate": {
+            "maximum": null,
+            "minimum": null,
+            "status": "inconsistent"
+          },
+          "reference": {
+            "maximum": 5,
+            "minimum": 2,
+            "status": "bounded"
+          }
+        },
+        "verdict": "insufficient"
+      },
+      "frozen_result_sha256": {
+        "results-one": "e185cb9f829bed8cc77aee76c63e096fae8cb9217eca150c3ca4bbadfc3ef22e",
+        "results-two": "e185cb9f829bed8cc77aee76c63e096fae8cb9217eca150c3ca4bbadfc3ef22e"
+      },
+      "input_sha256": "a8f5a647753a0b2a397d90c4b549fd3555c85ac640ad11aefe20a21f42ba7614"
+    },
+    "receipt-05.json": {
+      "exact_result": {
+        "arms": {
+          "candidate": {
+            "maximum": 8,
+            "minimum": 8,
+            "status": "bounded"
+          },
+          "reference": {
+            "maximum": 8,
+            "minimum": 8,
+            "status": "bounded"
+          }
+        },
+        "verdict": "tied"
+      },
+      "frozen_result_sha256": {
+        "results-one": "b577a70af382c27f1e31d3b805ac78382723c5b4e3bfd391b6fec172a92123ef",
+        "results-two": "b577a70af382c27f1e31d3b805ac78382723c5b4e3bfd391b6fec172a92123ef"
+      },
+      "input_sha256": "9bc350935474cca626b93195fe13f34115567f9e0031682a975d45c340ebb70b"
+    },
+    "receipt-06.json": {
+      "exact_result": {
+        "arms": {
+          "candidate": {
+            "maximum": 192,
+            "minimum": 190,
+            "status": "bounded"
+          },
+          "reference": {
+            "maximum": 192,
+            "minimum": 192,
+            "status": "bounded"
+          }
+        },
+        "verdict": "insufficient"
+      },
+      "frozen_result_sha256": {
+        "results-one": "ca0acdeea6aca7a895a770697f111667e0a4ba7c8ed1f834a7ed7853cfbbfd7a",
+        "results-two": "ca0acdeea6aca7a895a770697f111667e0a4ba7c8ed1f834a7ed7853cfbbfd7a"
+      },
+      "input_sha256": "fe6fe0b9f93a54126a1e79794b247b56a949a085c1de7c1685dfe26dc6edae6c"
+    }
+  },
+  "contract_sha256": "7630134a2db462c6b91928afc237f6bcb5b731ce5c7dc6218222043d82767060",
+  "passive_verification_process_CPU_ns": 3272329,
+  "passive_verification_wall_ns": 3282507,
+  "reference_sha256": "78bb4872e244734149e43aac33d51d491d0e2c0f6b94cc0552d2cdf1942d5081",
+  "specialist_control_receipt_sha256": "5c2a5806dfdf24c5eec8106faf18f752ebad5dbface6fa60132d161800f27d55",
+  "submitted_results_consumed_as_data": true,
+  "verified_frozen_results": 12,
+  "verified_independent_specialist_results": 12
+}

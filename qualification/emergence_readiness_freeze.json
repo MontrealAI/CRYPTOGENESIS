@@ -1,0 +1,34 @@
+{
+  "schema": "cryptogenesis.correlated-readiness-freeze.v1",
+  "source_baseline": "3229c62d344a847c5137126a2ba4c09ee0967a90",
+  "pilot_sha256": "21053339a950dbfcef0468c0d7e2d94a047809e7f018f33ba69de5dabea1b706",
+  "gap": "The deployment preflight in cryptogenesis/deployment_preflight.py counts surviving roles for one directly declared failed domain at a time. It does not model alternate routes, simultaneous correlated outages, or optimum admitted repair.",
+  "envelope": {
+    "input_schema": "cryptogenesis.correlated-readiness.v1",
+    "input_limit_bytes": 32768,
+    "domains": [1, 12],
+    "roles": [1, 16],
+    "routes_per_role": [1, 4],
+    "services": [1, 6],
+    "route_addition_options": [0, 8],
+    "simultaneous_domain_losses": [0, 3],
+    "heldout_cases": [1, 8],
+    "arm_cpu_seconds": 30,
+    "arm_wall_seconds": 45,
+    "process_address_space_bytes": 536870912
+  },
+  "ranking": ["total cost", "option count", "lexicographically sorted option IDs"],
+  "acceptance": [
+    "Correct inclusion-minimal baseline outages and complete failed requirements at each boundary.",
+    "Minimum-ranked robust affordable repair against every admitted outage, or null when impossible.",
+    "Independent complete bounded replay with exact input pin and no constructor import.",
+    "Record failed and abstaining alternatives. Never treat a modeled route as observed operator availability."
+  ],
+  "controls": [
+    "Existing one-direct-domain-loss preflight scope",
+    "Exact specialist with cost ordering, precomputed role availability, and same monotonicity assumption",
+    "Blinded unaided frontier-model solution supplied as JSON and checked without executing the submitted solver"
+  ],
+  "cost_scope": "Measure isolation, exact construction, separate review, and retention phases. Report model authoring and human effort as unmetered unless independently available. An engine improvement requires matched end-to-end improvement across independent repeated held-out tasks after those costs, quality equality, and no regression. This test alone cannot establish recursive improvement.",
+  "production_authority": false
+}

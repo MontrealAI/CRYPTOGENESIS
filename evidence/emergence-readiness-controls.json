@@ -1,0 +1,170 @@
+{
+  "cases": {
+    "case-01.json": {
+      "direct_sha256": "b35144753c0ea689a3b447154e689e87f9bae722af98f37e55acc736ee70fe66",
+      "specialist_first": {
+        "approved_options": 8,
+        "process_cpu_ns": 4287275,
+        "repair_feasibility_checks": 190,
+        "wall_ns": 3994706,
+        "worlds": 299
+      },
+      "specialist_repeat": {
+        "approved_options": 8,
+        "process_cpu_ns": 3987354,
+        "repair_feasibility_checks": 190,
+        "wall_ns": 3443466,
+        "worlds": 299
+      },
+      "specialist_sha256": "b35144753c0ea689a3b447154e689e87f9bae722af98f37e55acc736ee70fe66"
+    },
+    "case-02.json": {
+      "direct_sha256": "e9bbac0973a13434b3679dc2eec69ecbfcc4cbc400c0ff0e4fb20c4643c6b7ac",
+      "specialist_first": {
+        "approved_options": 5,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 15,
+        "wall_ns": 249420,
+        "worlds": 37
+      },
+      "specialist_repeat": {
+        "approved_options": 5,
+        "process_cpu_ns": 3996490,
+        "repair_feasibility_checks": 15,
+        "wall_ns": 592711,
+        "worlds": 37
+      },
+      "specialist_sha256": "e9bbac0973a13434b3679dc2eec69ecbfcc4cbc400c0ff0e4fb20c4643c6b7ac"
+    },
+    "case-03.json": {
+      "direct_sha256": "b96cc2728a681e4bba4fc52c28a6fa934c003bc2df5c6935d0886a0f5fe36ccc",
+      "specialist_first": {
+        "approved_options": 4,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 4,
+        "wall_ns": 151870,
+        "worlds": 6
+      },
+      "specialist_repeat": {
+        "approved_options": 4,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 4,
+        "wall_ns": 159778,
+        "worlds": 6
+      },
+      "specialist_sha256": "b96cc2728a681e4bba4fc52c28a6fa934c003bc2df5c6935d0886a0f5fe36ccc"
+    },
+    "case-04.json": {
+      "direct_sha256": "65770bf02ed965578c3c6e3a24b5d91cf3dd4a13c0426003835ab59fc7b2df68",
+      "specialist_first": {
+        "approved_options": 3,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 1,
+        "wall_ns": 214155,
+        "worlds": 16
+      },
+      "specialist_repeat": {
+        "approved_options": 3,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 1,
+        "wall_ns": 212097,
+        "worlds": 16
+      },
+      "specialist_sha256": "65770bf02ed965578c3c6e3a24b5d91cf3dd4a13c0426003835ab59fc7b2df68"
+    },
+    "case-05.json": {
+      "direct_sha256": "630fd16d17577712bc71804209697509d45417d34f506fbed0876a0be668bbee",
+      "specialist_first": {
+        "approved_options": 2,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 1,
+        "wall_ns": 108998,
+        "worlds": 4
+      },
+      "specialist_repeat": {
+        "approved_options": 2,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 1,
+        "wall_ns": 108588,
+        "worlds": 4
+      },
+      "specialist_sha256": "630fd16d17577712bc71804209697509d45417d34f506fbed0876a0be668bbee"
+    },
+    "case-06.json": {
+      "direct_sha256": "7462d8128392f6ba6bb84bed69ac2e82ba0819cf486becf4554567b7463a6c86",
+      "specialist_first": {
+        "approved_options": 1,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 0,
+        "wall_ns": 136296,
+        "worlds": 11
+      },
+      "specialist_repeat": {
+        "approved_options": 1,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 0,
+        "wall_ns": 185774,
+        "worlds": 11
+      },
+      "specialist_sha256": "7462d8128392f6ba6bb84bed69ac2e82ba0819cf486becf4554567b7463a6c86"
+    },
+    "case-07.json": {
+      "direct_sha256": "7462d8128392f6ba6bb84bed69ac2e82ba0819cf486becf4554567b7463a6c86",
+      "specialist_first": {
+        "approved_options": 0,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 0,
+        "wall_ns": 118422,
+        "worlds": 1
+      },
+      "specialist_repeat": {
+        "approved_options": 0,
+        "process_cpu_ns": 0,
+        "repair_feasibility_checks": 0,
+        "wall_ns": 85373,
+        "worlds": 1
+      },
+      "specialist_sha256": "7462d8128392f6ba6bb84bed69ac2e82ba0819cf486becf4554567b7463a6c86"
+    },
+    "case-08.json": {
+      "direct_sha256": "b35144753c0ea689a3b447154e689e87f9bae722af98f37e55acc736ee70fe66",
+      "specialist_first": {
+        "approved_options": 8,
+        "process_cpu_ns": 3991672,
+        "repair_feasibility_checks": 190,
+        "wall_ns": 3859573,
+        "worlds": 299
+      },
+      "specialist_repeat": {
+        "approved_options": 8,
+        "process_cpu_ns": 3786808,
+        "repair_feasibility_checks": 190,
+        "wall_ns": 3152462,
+        "worlds": 299
+      },
+      "specialist_sha256": "b35144753c0ea689a3b447154e689e87f9bae722af98f37e55acc736ee70fe66"
+    }
+  },
+  "direct_cases_passed": 8,
+  "direct_solver_sha256": "f3ded4531d5421f313119f2eb224da16ad5c0d2e51406212cb34e9b8d35dc0a8",
+  "raw_verification_without_executing_direct_submission": true,
+  "reference_verifier_sha256": "34fba0357df416984679c353972caa4e24d264f5a897374a1312b5bcaf24fca3",
+  "specialist_cases_passed": 8,
+  "specialist_first": {
+    "cpu_seconds": 0.34742399999999996,
+    "peak_child_rss_linux_kib_observed_so_far": 10624,
+    "scope": "all eight fresh Python process invocations; CPU sums user and system child work.",
+    "wall_seconds": 0.539918737
+  },
+  "specialist_measurement_note": "Second peak RSS is the maximum of all children in both runs. Worker virtual address space capped at 512 MiB.",
+  "specialist_raw_repeat_equal": true,
+  "specialist_repair_feasibility_checks": 401,
+  "specialist_repeat": {
+    "cpu_seconds": 0.339564,
+    "peak_child_rss_linux_kib_observed_so_far": 10624,
+    "scope": "all eight fresh Python process invocations; CPU sums user and system child work.",
+    "wall_seconds": 0.530256659
+  },
+  "specialist_solver_sha256": "c07fb076c72b20775744e9bc877cc1933e2f1a8e642c2efad57826aeece4ab64",
+  "specialist_wrong_pin_refused": true
+}

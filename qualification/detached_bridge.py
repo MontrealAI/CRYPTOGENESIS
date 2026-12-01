@@ -19,14 +19,14 @@ def _message(value):
     return isinstance(value, bytes) and 0 < len(value) <= MAX_MESSAGE_BYTES
 
 
-class DetachedSignatureBridge:
-    """Use a fixed executable and a new private directory for each operation."""
+class DetachedSignatureVerifier:
+    """Verify with a fixed executable and a new directory for each public request."""
 
-    def __init__(self, sandbox, identity, *, program, key_sizes, signature_size, name):
+    def __init__(self, sandbox, identity, *, program, public_size, signature_size, name):
         self._sandbox = sandbox
         self._lock = Lock()
         self._program = program
-        self._public_size, self._secret_size = key_sizes
+        self._public_size = public_size
         self._signature_size = signature_size
         self._name = name
         self.identity = identity
@@ -51,6 +51,24 @@ class DetachedSignatureBridge:
                 artifacts.append(data)
             return reply, tuple(artifacts)
 
+    def verify(self, public, message, signature):
+        if not _sized(public, self._public_size) or not _message(message) or not _sized(signature, self._signature_size):
+            return False
+        supplied = {"key.pub": public, "message.bin": message, "signature.bin": signature}
+        reply, _ = self._operation("verify", supplied, ())
+        if reply not in ("valid", "invalid"):
+            raise LabError(f"{self._name} bridge did not complete a verification decision")
+        return reply == "valid"
+
+
+class DetachedSignatureBridge(DetachedSignatureVerifier):
+    """Extend the disposable verifier transport with explicit signing operations."""
+
+    def __init__(self, sandbox, identity, *, program, key_sizes, signature_size, name):
+        public_size, self._secret_size = key_sizes
+        super().__init__(sandbox, identity, program=program, public_size=public_size,
+                         signature_size=signature_size, name=name)
+
     def keygen(self):
         _, (public, secret) = self._operation("keygen", {},
                                              (("key.pub", self._public_size), ("key.sec", self._secret_size)))
@@ -62,12 +80,3 @@ class DetachedSignatureBridge:
         _, (signature,) = self._operation("sign", {"key.sec": secret, "message.bin": message},
                                           (("signature.bin", self._signature_size),))
         return signature
-
-    def verify(self, public, message, signature):
-        if not _sized(public, self._public_size) or not _message(message) or not _sized(signature, self._signature_size):
-            return False
-        supplied = {"key.pub": public, "message.bin": message, "signature.bin": signature}
-        reply, _ = self._operation("verify", supplied, ())
-        if reply not in ("valid", "invalid"):
-            raise LabError(f"{self._name} bridge did not complete a verification decision")
-        return reply == "valid"

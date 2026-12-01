@@ -1,0 +1,308 @@
+{
+  "arm": "direct frontier-model authored standalone solver",
+  "identity": "Codex agent based on GPT-6; variant and routing not exposed",
+  "model_inference_tokens": null,
+  "model_cpu_or_accelerator_time": null,
+  "model_price": null,
+  "authorship_wall_seconds": null,
+  "authoring": "Only public grammar, independent evaluator message and acceptance.md were read before freeze. Three author-defined toy checks. Solver, not model, saw case bytes following pin publication.",
+  "meter": "wait4 per cold isolated CPython invocation, elapsed monotonic wall, Linux max RSS KiB, no child processes in solver; seccomp denies sockets, 512 MiB RLIMIT_AS. Launcher and verifier costs excluded from child CPU.",
+  "solver_sha256": "f3ded4531d5421f313119f2eb224da16ad5c0d2e51406212cb34e9b8d35dc0a8",
+  "python": "3.12.14",
+  "measured": {
+    "cases": [
+      {
+        "case": "case-01.json",
+        "claimed_input_sha256": "04ec288bf9ba68e74c98d8e7f1fdd375d3ccd8f98d89b8eb2efe7b4c8ce6c775",
+        "exit_code": 0,
+        "process_cpu_s": 0.051213999999999996,
+        "wall_s": 0.051003311,
+        "max_rss_kib": 10624,
+        "output_sha256": "b35144753c0ea689a3b447154e689e87f9bae722af98f37e55acc736ee70fe66",
+        "work": {
+          "options": 8,
+          "repair_subsets_checked": 190,
+          "solve_cpu_ns": 3800744,
+          "subsets_generated": 256,
+          "within_budget_subsets": 210,
+          "worlds": 299
+        }
+      },
+      {
+        "case": "case-02.json",
+        "claimed_input_sha256": "cd3d25292efcb9af28572133dcadc2644c8b81e02827dc200bfca8870ca0ad11",
+        "exit_code": 0,
+        "process_cpu_s": 0.038687,
+        "wall_s": 0.038629085,
+        "max_rss_kib": 10496,
+        "output_sha256": "e9bbac0973a13434b3679dc2eec69ecbfcc4cbc400c0ff0e4fb20c4643c6b7ac",
+        "work": {
+          "options": 5,
+          "repair_subsets_checked": 15,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 32,
+          "within_budget_subsets": 19,
+          "worlds": 37
+        }
+      },
+      {
+        "case": "case-03.json",
+        "claimed_input_sha256": "d2186e44f8337d176fa9c48d7de57bc8b1b04350a5292f65361289c59ead8c8e",
+        "exit_code": 0,
+        "process_cpu_s": 0.045937,
+        "wall_s": 0.046023962,
+        "max_rss_kib": 10496,
+        "output_sha256": "b96cc2728a681e4bba4fc52c28a6fa934c003bc2df5c6935d0886a0f5fe36ccc",
+        "work": {
+          "options": 4,
+          "repair_subsets_checked": 4,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 16,
+          "within_budget_subsets": 6,
+          "worlds": 6
+        }
+      },
+      {
+        "case": "case-04.json",
+        "claimed_input_sha256": "cc07369f6a14727d30b7ac398b602e1413697df3d14a4cc7cf06dbe8ad914435",
+        "exit_code": 0,
+        "process_cpu_s": 0.038161,
+        "wall_s": 0.038374971,
+        "max_rss_kib": 10496,
+        "output_sha256": "65770bf02ed965578c3c6e3a24b5d91cf3dd4a13c0426003835ab59fc7b2df68",
+        "work": {
+          "options": 3,
+          "repair_subsets_checked": 8,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 8,
+          "within_budget_subsets": 8,
+          "worlds": 16
+        }
+      },
+      {
+        "case": "case-05.json",
+        "claimed_input_sha256": "470a46d052f7694acd9aa2bfbf6302e1c6bf921ff6060c15fd3c13ea72ecc4b9",
+        "exit_code": 0,
+        "process_cpu_s": 0.039648,
+        "wall_s": 0.039844957,
+        "max_rss_kib": 10496,
+        "output_sha256": "630fd16d17577712bc71804209697509d45417d34f506fbed0876a0be668bbee",
+        "work": {
+          "options": 2,
+          "repair_subsets_checked": 2,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 4,
+          "within_budget_subsets": 2,
+          "worlds": 4
+        }
+      },
+      {
+        "case": "case-06.json",
+        "claimed_input_sha256": "c6abf3c61551265707c36998e30c68d8941743dda1043a707fc2ab60c5f2d8e1",
+        "exit_code": 0,
+        "process_cpu_s": 0.042492999999999996,
+        "wall_s": 0.042593459,
+        "max_rss_kib": 10496,
+        "output_sha256": "7462d8128392f6ba6bb84bed69ac2e82ba0819cf486becf4554567b7463a6c86",
+        "work": {
+          "options": 1,
+          "repair_subsets_checked": 1,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 2,
+          "within_budget_subsets": 1,
+          "worlds": 11
+        }
+      },
+      {
+        "case": "case-07.json",
+        "claimed_input_sha256": "9adcc79b31d1db434217ccb4f04976bc54c9c32787d87b31b79d7f6cd58052e5",
+        "exit_code": 0,
+        "process_cpu_s": 0.04292,
+        "wall_s": 0.042984628,
+        "max_rss_kib": 10496,
+        "output_sha256": "7462d8128392f6ba6bb84bed69ac2e82ba0819cf486becf4554567b7463a6c86",
+        "work": {
+          "options": 0,
+          "repair_subsets_checked": 1,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 1,
+          "within_budget_subsets": 1,
+          "worlds": 1
+        }
+      },
+      {
+        "case": "case-08.json",
+        "claimed_input_sha256": "6ee99e1b213b36d734cb313cb137110e9492d8065d19d2e81ab1910f09bd3c45",
+        "exit_code": 0,
+        "process_cpu_s": 0.040961,
+        "wall_s": 0.040967805,
+        "max_rss_kib": 10624,
+        "output_sha256": "b35144753c0ea689a3b447154e689e87f9bae722af98f37e55acc736ee70fe66",
+        "work": {
+          "options": 8,
+          "repair_subsets_checked": 190,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 256,
+          "within_budget_subsets": 210,
+          "worlds": 299
+        }
+      }
+    ],
+    "suite_wall_s": 0.34278111000094214,
+    "process_cpu_s": 0.340021,
+    "max_rss_kib": 10624
+  },
+  "repeat": {
+    "cases": [
+      {
+        "case": "case-01.json",
+        "claimed_input_sha256": "04ec288bf9ba68e74c98d8e7f1fdd375d3ccd8f98d89b8eb2efe7b4c8ce6c775",
+        "exit_code": 0,
+        "process_cpu_s": 0.055513999999999994,
+        "wall_s": 0.055610741,
+        "max_rss_kib": 10624,
+        "output_sha256": "b35144753c0ea689a3b447154e689e87f9bae722af98f37e55acc736ee70fe66",
+        "work": {
+          "options": 8,
+          "repair_subsets_checked": 190,
+          "solve_cpu_ns": 4017687,
+          "subsets_generated": 256,
+          "within_budget_subsets": 210,
+          "worlds": 299
+        }
+      },
+      {
+        "case": "case-02.json",
+        "claimed_input_sha256": "cd3d25292efcb9af28572133dcadc2644c8b81e02827dc200bfca8870ca0ad11",
+        "exit_code": 0,
+        "process_cpu_s": 0.084624,
+        "wall_s": 0.084635822,
+        "max_rss_kib": 10496,
+        "output_sha256": "e9bbac0973a13434b3679dc2eec69ecbfcc4cbc400c0ff0e4fb20c4643c6b7ac",
+        "work": {
+          "options": 5,
+          "repair_subsets_checked": 15,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 32,
+          "within_budget_subsets": 19,
+          "worlds": 37
+        }
+      },
+      {
+        "case": "case-03.json",
+        "claimed_input_sha256": "d2186e44f8337d176fa9c48d7de57bc8b1b04350a5292f65361289c59ead8c8e",
+        "exit_code": 0,
+        "process_cpu_s": 0.043441999999999995,
+        "wall_s": 0.043951889,
+        "max_rss_kib": 10496,
+        "output_sha256": "b96cc2728a681e4bba4fc52c28a6fa934c003bc2df5c6935d0886a0f5fe36ccc",
+        "work": {
+          "options": 4,
+          "repair_subsets_checked": 4,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 16,
+          "within_budget_subsets": 6,
+          "worlds": 6
+        }
+      },
+      {
+        "case": "case-04.json",
+        "claimed_input_sha256": "cc07369f6a14727d30b7ac398b602e1413697df3d14a4cc7cf06dbe8ad914435",
+        "exit_code": 0,
+        "process_cpu_s": 0.040521999999999996,
+        "wall_s": 0.040699565,
+        "max_rss_kib": 10496,
+        "output_sha256": "65770bf02ed965578c3c6e3a24b5d91cf3dd4a13c0426003835ab59fc7b2df68",
+        "work": {
+          "options": 3,
+          "repair_subsets_checked": 8,
+          "solve_cpu_ns": 4000545,
+          "subsets_generated": 8,
+          "within_budget_subsets": 8,
+          "worlds": 16
+        }
+      },
+      {
+        "case": "case-05.json",
+        "claimed_input_sha256": "470a46d052f7694acd9aa2bfbf6302e1c6bf921ff6060c15fd3c13ea72ecc4b9",
+        "exit_code": 0,
+        "process_cpu_s": 0.036299,
+        "wall_s": 0.036479199,
+        "max_rss_kib": 10496,
+        "output_sha256": "630fd16d17577712bc71804209697509d45417d34f506fbed0876a0be668bbee",
+        "work": {
+          "options": 2,
+          "repair_subsets_checked": 2,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 4,
+          "within_budget_subsets": 2,
+          "worlds": 4
+        }
+      },
+      {
+        "case": "case-06.json",
+        "claimed_input_sha256": "c6abf3c61551265707c36998e30c68d8941743dda1043a707fc2ab60c5f2d8e1",
+        "exit_code": 0,
+        "process_cpu_s": 0.111153,
+        "wall_s": 0.111207978,
+        "max_rss_kib": 10496,
+        "output_sha256": "7462d8128392f6ba6bb84bed69ac2e82ba0819cf486becf4554567b7463a6c86",
+        "work": {
+          "options": 1,
+          "repair_subsets_checked": 1,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 2,
+          "within_budget_subsets": 1,
+          "worlds": 11
+        }
+      },
+      {
+        "case": "case-07.json",
+        "claimed_input_sha256": "9adcc79b31d1db434217ccb4f04976bc54c9c32787d87b31b79d7f6cd58052e5",
+        "exit_code": 0,
+        "process_cpu_s": 0.048605999999999996,
+        "wall_s": 0.050116336,
+        "max_rss_kib": 10496,
+        "output_sha256": "7462d8128392f6ba6bb84bed69ac2e82ba0819cf486becf4554567b7463a6c86",
+        "work": {
+          "options": 0,
+          "repair_subsets_checked": 1,
+          "solve_cpu_ns": 0,
+          "subsets_generated": 1,
+          "within_budget_subsets": 1,
+          "worlds": 1
+        }
+      },
+      {
+        "case": "case-08.json",
+        "claimed_input_sha256": "6ee99e1b213b36d734cb313cb137110e9492d8065d19d2e81ab1910f09bd3c45",
+        "exit_code": 0,
+        "process_cpu_s": 0.048792999999999996,
+        "wall_s": 0.048519957,
+        "max_rss_kib": 10624,
+        "output_sha256": "b35144753c0ea689a3b447154e689e87f9bae722af98f37e55acc736ee70fe66",
+        "work": {
+          "options": 8,
+          "repair_subsets_checked": 190,
+          "solve_cpu_ns": 3988927,
+          "subsets_generated": 256,
+          "within_budget_subsets": 210,
+          "worlds": 299
+        }
+      }
+    ],
+    "suite_wall_s": 0.4734410749988456,
+    "process_cpu_s": 0.46895299999999995,
+    "max_rss_kib": 10624
+  },
+  "byte_identical_repeat": true,
+  "wrong_input_pin": {
+    "case": "case-01.json",
+    "claimed_input_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "exit_code": 2,
+    "process_cpu_s": 0.047213,
+    "wall_s": 0.047065419,
+    "max_rss_kib": 10368,
+    "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

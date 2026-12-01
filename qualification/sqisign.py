@@ -141,31 +141,37 @@ def _cmake(workspace, supplied_root):
     return "/lab/cmake-toolchain/bin/cmake"
 
 
-def _wrapper(workspace, source, label, implementation):
+def _wrapper(workspace, source, label, implementation, *, signing=True):
     # Build a local harness against the submission's native NIST API target.
     # The package sources remain byte-identical to the selected archive files.
     directory = workspace / label
     directory.mkdir()
+    signing_definition = "ENABLE_SIGN " if signing else ""
     (directory / "CMakeLists.txt").write_text(
         "cmake_minimum_required(VERSION 3.13)\n"
         "project(SQIsignQualification LANGUAGES C ASM)\n"
         f'add_subdirectory("/lab/{source}" sqisign)\n'
         'add_executable(qualification_harness "/lab/sqisign_harness.c")\n'
-        f"target_compile_definitions(qualification_harness PRIVATE ENABLE_SIGN SQISIGN_BUILD_TYPE_{implementation.upper()})\n"
+        f"target_compile_definitions(qualification_harness PRIVATE {signing_definition}SQISIGN_BUILD_TYPE_{implementation.upper()})\n"
         f"target_link_libraries(qualification_harness PRIVATE sqisign_{TARGET}_nistapi)\n",
         encoding="ascii",
     )
     return label
 
 
-def _build(sandbox, cmake, source, label, implementation, radix):
-    directory = _wrapper(sandbox.workspace, source, label, implementation)
+def _build(sandbox, cmake, source, label, implementation, radix, *, signing=True):
+    directory = _wrapper(sandbox.workspace, source, label, implementation, signing=signing)
+    verifier_flags = () if signing else (
+        "-DENABLE_SIGN=OFF", "-DCMAKE_C_FLAGS=-ffunction-sections -fdata-sections",
+        "-DCMAKE_EXE_LINKER_FLAGS=-Wl,--gc-sections",
+    )
     sandbox.run(directory, [cmake, "-S", ".", "-B", "build", "-G", "Unix Makefiles",
                             "-DCMAKE_C_COMPILER=/usr/bin/gcc", "-DCMAKE_BUILD_TYPE=Release",
                             "-DENABLE_STRICT=OFF", "-DENABLE_TESTS=OFF", "-DBUILD_TESTING=OFF",
-                            f"-DSQISIGN_BUILD_TYPE={implementation}", f"-DGF_RADIX={radix}"])
+                            f"-DSQISIGN_BUILD_TYPE={implementation}", f"-DGF_RADIX={radix}", *verifier_flags])
+    targets = (f"PQCgenKAT_sign_{TARGET}", "qualification_harness") if signing else ("qualification_harness",)
     sandbox.run(directory, [cmake, "--build", "build", "--parallel", "2", "--target",
-                            f"PQCgenKAT_sign_{TARGET}", "qualification_harness"])
+                            *targets])
     return directory
 
 

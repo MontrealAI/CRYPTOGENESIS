@@ -127,10 +127,12 @@ class Peer:
         self.signer = _Signer(db, rules, identity, keys)
         self.inbox = {}
         self.own = {}
+        self.timeout_quorums = {}
         self.finality = None
         self.completed = False
         db.execute("CREATE TABLE IF NOT EXISTS peer_state (name TEXT PRIMARY KEY, record BLOB NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS peer_outbox (name TEXT PRIMARY KEY, record BLOB NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS peer_timeouts (number INTEGER PRIMARY KEY, proof BLOB NOT NULL)")
         tip = db.execute("SELECT record FROM peer_state WHERE name='round'").fetchone()
         self.number = _integer(tip[0], 0, ROUND_LIMIT, "saved peer round") if tip else 0
         self.started = time.monotonic()
@@ -140,6 +142,8 @@ class Peer:
             self.remember_own(loads(record))
         for number, phase, proposal, signatures in db.execute("SELECT * FROM votes"):
             self.remember_own(self.vote_packet(PHASES[phase], number, proposal, loads(signatures)))
+        for number, encoded in db.execute("SELECT number, proof FROM peer_timeouts ORDER BY number"):
+            self._load_timeout(number, loads(encoded))
         final = db.execute("SELECT record FROM peer_state WHERE name='finality'").fetchone()
         if final is not None:
             self.finality = loads(final[0])
@@ -156,6 +160,20 @@ class Peer:
     def index(packet):
         return packet["kind"], packet.get("round"), packet.get("proposal"), packet["validator"]
 
+    def _load_timeout(self, number, proof):
+        _integer(number, 0, self.number - 1, "retained timeout round")
+        if type(proof) is not list or len(proof) != self.majority:
+            raise LedgerError("retained timeout evidence requires a quorum")
+        for packet in proof:
+            if type(packet) is not dict or packet.get("kind") != "timeout" or packet.get("round") != number:
+                raise LedgerError("retained timeout evidence belongs to another round or packet kind")
+            check_packet(self.rules, packet)
+        if len({packet["validator"] for packet in proof}) != self.majority:
+            raise LedgerError("retained timeout evidence requires distinct validators")
+        self.timeout_quorums[number] = proof
+        for packet in proof:
+            self.inbox.setdefault(self.index(packet), packet)
+
     def receive(self, packet):
         if type(packet) is not dict:
             return
@@ -167,6 +185,14 @@ class Peer:
         except (ValueError, KeyError, TypeError):
             return
         self.inbox[identity] = packet
+        number = packet.get("round")
+        if packet["kind"] == "timeout" and number < self.number and number not in self.timeout_quorums:
+            # Legacy journals can backfill once all distinct authenticated votes return.
+            proof = self.quorum("timeout", number)
+            if proof:
+                with self.db:
+                    self.db.execute("INSERT INTO peer_timeouts VALUES (?, ?)", (number, canonical(proof)))
+                self.timeout_quorums[number] = proof
 
     def remember_own(self, packet):
         check_packet(self.rules, packet, self.proposals)
@@ -215,6 +241,8 @@ class Peer:
         ).fetchone()
 
     def quorum(self, phase, number, proposal=None):
+        if phase == "timeout" and proposal is None and number in self.timeout_quorums:
+            return self.timeout_quorums[number]
         members = {v: p for (k, n, c, v), p in self.inbox.items() if (k, n, c) == (phase, number, proposal)}
         return [members[validator] for validator in sorted(members)[:self.majority]] if len(members) >= self.majority else []
 
@@ -235,6 +263,9 @@ class Peer:
         # A returning validator can receive prior-round proof fragments directly
         # from another member. The packet keeps its original signer's identity.
         packets = {self.index(item): item for item in self.own.values()}
+        for proof in self.timeout_quorums.values():
+            for item in proof:
+                packets[self.index(item)] = item
         proof = self.highest_prevote(self.number)
         if proof:
             for item in self.quorum("prevote", proof["round"], proof["proposal"]):
@@ -246,6 +277,16 @@ class Peer:
             for item in self.quorum("application", None, commitment):
                 packets[self.index(item)] = item
         self.server.wire = canonical(list(packets.values()))
+
+    def _advance(self, proof):
+        next_round = self.number + 1
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            self.db.execute("INSERT INTO peer_timeouts VALUES (?, ?)", (self.number, canonical(proof)))
+            self.db.execute("INSERT OR REPLACE INTO peer_state VALUES ('round', ?)", (next_round,))
+        self.timeout_quorums[self.number] = proof
+        self.number = next_round
+        self.started = time.monotonic()
 
     def consensus(self):
         if self.finality is not None:
@@ -265,10 +306,10 @@ class Peer:
             self.finality = proof
             return
 
-        if self.number < ROUND_LIMIT and self.quorum("timeout", self.number):
-            self.number += 1
-            self.db.execute("INSERT OR REPLACE INTO peer_state VALUES ('round', ?)", (self.number,))
-            self.started = time.monotonic()
+        if self.number < ROUND_LIMIT:
+            timeouts = self.quorum("timeout", self.number)
+            if timeouts:
+                self._advance(timeouts)
         next_leader = leader(self.roster, self.number, self.rules.anchor["height"])
         elapsed = time.monotonic() - self.started
         if next_leader == self.identity and elapsed >= LEADER_WAIT and ("proposal", self.number) not in self.own:

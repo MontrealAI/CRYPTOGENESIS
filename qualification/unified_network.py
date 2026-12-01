@@ -15,7 +15,7 @@ import time
 from cryptogenesis import archive
 from cryptogenesis.codec import canonical
 from cryptogenesis.crypto import KeyPair
-from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object, block_id
 from cryptogenesis.sovereign_pq import Sandbox, export_network_filter
 from cryptogenesis.wallet import _read_regular, read_json, write_json
 
@@ -24,21 +24,35 @@ from .detached_bridge import DetachedSignatureBridge
 from .distributed_peer import Peer, _Handler, _Server, check_packet, get_peer_value, leader
 from .peer_tls_fixture import OBSERVER, lab_transport
 from .restored_pq import RestoredCrypto
-from .unified_rules import Routes, UnifiedLedger, UnifiedStore
+from .unified_rules import LIVE_MIGRATION_KINDS, Routes, UnifiedLedger, UnifiedStore
 
 
 WORKER_TIMEOUT = 150
 ROUND_WAIT = 7.0
 INTERRUPTED = 81
+GOVERNED_SEAL_FORMAT = "cryptogenesis.governed-live-seal.v1"
 
 
 def verify_certified(ledger, seal):
     """Replay proposal-bound phase proofs and an independent native certificate."""
     _object(seal, label="unified peer seal")
-    routes = Routes(ledger, seal.get("candidates"))
+    prepared = seal.get("format") == GOVERNED_SEAL_FORMAT
+    candidates = seal.get("candidates")
+    if prepared:
+        if type(candidates) is not list or len(candidates) != 1:
+            raise LedgerError("governed live finality requires the sole certified candidate")
+        txs = _object(candidates[0], label="governed live candidate").get("transactions")
+        if type(txs) is not list or len(txs) != 1:
+            raise LedgerError("governed live finality requires one authenticated intent")
+        body = _object(_object(txs[0], label="governed live intent").get("body"), label="live intent body")
+        if type(body.get("kind")) is not str or body["kind"] not in LIVE_MIGRATION_KINDS:
+            raise LedgerError("intent is outside governed live admission")
+    routes = Routes(ledger, candidates, prepared_timeouts=prepared)
     observations = seal.get("lock_observations")
     if type(observations) is not list or len(observations) not in (0, 2):
         raise LedgerError("invalid unified lock observations")
+    if prepared and observations:
+        raise LedgerError("governed live finality does not use fixture lock observations")
     if observations:
         if len(routes.proposals) != 2 or seal["precommits"]["round"] < 2:
             raise LedgerError("competing locks require a later certified round")
@@ -55,6 +69,8 @@ def verify_certified(ledger, seal):
                     != ("prevote", number, candidate)):
                 raise LedgerError("competing lock does not bind to its candidate and proof")
     base = {key: value for key, value in seal.items() if key not in ("candidates", "lock_observations")}
+    if prepared:
+        base["format"] = SEAL_FORMAT
     return verify_seal(ledger, base, rules=routes)
 
 
@@ -94,7 +110,7 @@ def peer_packets(fetch, identity):
 
 
 class _Node:
-    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch=None):
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch=None, durable_floors=()):
         self.identity = identity
         self.root = root
         self.node = root / identity
@@ -110,6 +126,12 @@ class _Node:
         self.peer = self.db = None
         self.plan = None
         try:
+            if durable_floors and self.store._pinned_validator != identity:
+                raise LedgerError("roster restart requires the preexisting native signer identity")
+            for height, tip in durable_floors:
+                if (self.store.ledger.height < height or
+                        block_id(self.store.block(height)["body"]) != tip):
+                    raise LedgerError("existing native store does not reach the exact trusted roster checkpoint")
             persisted = self.store.ledger.state
             if (identity in genesis["validators"] or identity in persisted["validators"]
                     or identity in persisted["retired_validators"]):

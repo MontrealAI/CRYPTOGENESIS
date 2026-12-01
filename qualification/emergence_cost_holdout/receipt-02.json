@@ -1,0 +1,46 @@
+{
+  "schema": "cryptogenesis.cost-coverage.v1",
+  "arms": {
+    "candidate": {
+      "components": {
+        "tile-render": [
+          6,
+          13
+        ],
+        "contour-index": [
+          5,
+          12
+        ],
+        "handoff-wait": [
+          0,
+          null
+        ]
+      },
+      "meters": [
+        {
+          "items": [
+            "tile-render",
+            "contour-index"
+          ],
+          "range": [
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "reference": {
+      "components": {
+        "raster-sample": [
+          8,
+          8
+        ],
+        "elevation-check": [
+          8,
+          8
+        ]
+      },
+      "meters": []
+    }
+  }
+}

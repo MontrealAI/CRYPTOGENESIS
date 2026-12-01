@@ -1,0 +1,27 @@
+{
+  "schema": "cryptogenesis.cost-coverage.v1",
+  "arms": {
+    "candidate": {
+      "components": {
+        "visible-launcher": [2, 2],
+        "sandbox-isolation": [0, 2],
+        "constructor": [3, 3],
+        "independent-review": [1, 3],
+        "handoff": [0, null]
+      },
+      "meters": [
+        {"items": ["visible-launcher"], "range": [2, 2]},
+        {"items": ["constructor", "independent-review"], "range": [5, 5]},
+        {"items": ["constructor", "independent-review", "sandbox-isolation"], "range": [5, 6]}
+      ]
+    },
+    "reference": {
+      "components": {
+        "tool-startup": [1, 1],
+        "construction": [2, 3],
+        "replay": [2, 2]
+      },
+      "meters": [{"items": ["construction", "replay"], "range": [4, 5]}]
+    }
+  }
+}

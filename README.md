@@ -22,6 +22,8 @@ The next CONTINUUM qualification stages a replacement through two family exits, 
 
 **ASCENSION** adds pinned mutual TLS, live admission of owner-signed transfers, and independently authorized checkpoint recovery. [Qualification and operator requirements](docs/CONTINUUM-ASCENSION.md)
 
+**EMERGENCE** adds governed live migration, rolling TLS renewal, active-roster restart, native witnessed recovery and separately verified public observation. [Operator and evidence entry point](docs/CONTINUUM-EMERGENCE.md)
+
 ## Run the experiment
 
 Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's

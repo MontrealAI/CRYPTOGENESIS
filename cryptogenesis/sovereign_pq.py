@@ -105,10 +105,11 @@ def _capture(command, *, workspace, timeout, label, pass_fds=()):
 
 
 class Sandbox:
-    def __init__(self, workspace, policy, *, toolchain_bindings=()):
+    def __init__(self, workspace, policy, *, toolchain_bindings=(), read_only_workspace=False):
         self.workspace = workspace
         self.policy = policy
         self.toolchain_bindings = toolchain_bindings
+        self.read_only_workspace = read_only_workspace
 
     def run(self, relative_directory, arguments, *, timeout=BUILD_TIMEOUT):
         # Mount no home directory, repository, credentials, or ordinary /etc.
@@ -119,7 +120,7 @@ class Sandbox:
             "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib",
             *library64, "--symlink", "usr/bin", "/bin",
             "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
-            "--bind", str(self.workspace), "/lab",
+            "--ro-bind" if self.read_only_workspace else "--bind", str(self.workspace), "/lab",
             "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "LC_ALL", "C",
             "--setenv", "HOME", "/lab", "--setenv", "TMPDIR", "/tmp",
             "--setenv", "OPENSSL_CONF", "/dev/null",

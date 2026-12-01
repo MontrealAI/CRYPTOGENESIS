@@ -66,11 +66,7 @@ def _validate_plan(plan, expected_plan, expected_chain_id, expected_policy, expe
 
 
 def _failure_domain_results(plan, validator_quorum, witness_quorum):
-    memberships = {}
-    for group in GROUPS:
-        for role, domains in plan[group].items():
-            for label in set(domains.values()):
-                memberships.setdefault(label, set()).add((group, role))
+    memberships = _failure_domain_memberships({group: plan[group] for group in GROUPS})
     required = {"validators": validator_quorum, "witnesses": witness_quorum, "pin_distributors": 1}
     total = {group: len(plan[group]) for group in GROUPS}
     outages = []
@@ -83,6 +79,16 @@ def _failure_domain_results(plan, validator_quorum, witness_quorum):
         outages.append({"domain": domain, "remaining": remaining, "deficits": deficits})
     return {"minimum_available": required, "declared_roles": total, "outages": outages,
             "blocking_domains": [outage["domain"] for outage in outages if outage["deficits"]]}
+
+
+def _failure_domain_memberships(plan):
+    """Index shared loss labels across roles without double-counting each role."""
+    memberships = {}
+    for group, roles in plan.items():
+        for role, domains in roles.items():
+            for label in set(domains.values()):
+                memberships.setdefault(label, set()).add((group, role))
+    return memberships
 
 
 def verify(plan, peers, registrations, archive, policy, checkpoint, *, expected_plan,

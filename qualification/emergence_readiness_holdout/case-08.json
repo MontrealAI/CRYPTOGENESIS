@@ -1,0 +1,322 @@
+{
+  "budget": 11,
+  "options": {
+    "reuse-vault-power": {
+      "cost": 1,
+      "route": [
+        "offline-store",
+        "vault-power"
+      ],
+      "role": "catalog-secondary"
+    },
+    "cache-delta": {
+      "cost": 2,
+      "route": [
+        "field-workbench"
+      ],
+      "role": "field-delta"
+    },
+    "bridge-delta": {
+      "cost": 2,
+      "route": [
+        "archive-vault"
+      ],
+      "role": "field-delta"
+    },
+    "bridge-beta": {
+      "cost": 3,
+      "route": [
+        "offline-store"
+      ],
+      "role": "field-beta"
+    },
+    "bridge-alpha": {
+      "cost": 2,
+      "route": [
+        "weather-radio"
+      ],
+      "role": "field-alpha"
+    },
+    "add-radio-index": {
+      "cost": 3,
+      "route": [
+        "radio-link"
+      ],
+      "role": "catalog-primary"
+    },
+    "add-lake-courier": {
+      "cost": 2,
+      "route": [
+        "lake-relay"
+      ],
+      "role": "catalog-secondary"
+    },
+    "add-field-workbench": {
+      "cost": 2,
+      "route": [
+        "field-workbench"
+      ],
+      "role": "catalog-primary"
+    }
+  },
+  "requirements": {
+    "replay-ticket": {
+      "minimum": 4,
+      "roles": [
+        "catalog-secondary",
+        "catalog-primary",
+        "map-a",
+        "replay-c",
+        "replay-b",
+        "replay-a"
+      ]
+    },
+    "coverage-map": {
+      "minimum": 3,
+      "roles": [
+        "map-d",
+        "map-c",
+        "map-b",
+        "map-a"
+      ]
+    },
+    "receipt-trace": {
+      "minimum": 3,
+      "roles": [
+        "receipt-c",
+        "receipt-b",
+        "receipt-a"
+      ]
+    },
+    "catalog-handoff": {
+      "minimum": 1,
+      "roles": [
+        "catalog-secondary",
+        "catalog-primary"
+      ]
+    },
+    "scale-crosscheck": {
+      "minimum": 2,
+      "roles": [
+        "field-charlie",
+        "field-beta",
+        "field-alpha"
+      ]
+    },
+    "temperature-view": {
+      "minimum": 3,
+      "roles": [
+        "field-delta",
+        "field-charlie",
+        "field-beta",
+        "field-alpha"
+      ]
+    }
+  },
+  "roles": {
+    "replay-c": [
+      [
+        "south-relay"
+      ],
+      [
+        "vault-power"
+      ],
+      [
+        "index-console"
+      ],
+      [
+        "lake-relay"
+      ]
+    ],
+    "replay-b": [
+      [
+        "archive-vault"
+      ],
+      [
+        "offline-store"
+      ],
+      [
+        "north-relay"
+      ],
+      [
+        "radio-link"
+      ]
+    ],
+    "replay-a": [
+      [
+        "fiber-link"
+      ],
+      [
+        "snow-cache"
+      ],
+      [
+        "field-workbench"
+      ],
+      [
+        "weather-radio"
+      ]
+    ],
+    "map-d": [
+      [
+        "index-console"
+      ],
+      [
+        "radio-link"
+      ],
+      [
+        "offline-store"
+      ],
+      [
+        "archive-vault"
+      ]
+    ],
+    "map-c": [
+      [
+        "fiber-link"
+      ],
+      [
+        "snow-cache"
+      ],
+      [
+        "field-workbench"
+      ],
+      [
+        "lake-relay"
+      ]
+    ],
+    "map-b": [
+      [
+        "south-relay"
+      ],
+      [
+        "weather-radio"
+      ],
+      [
+        "offline-store"
+      ],
+      [
+        "field-workbench"
+      ]
+    ],
+    "map-a": [
+      [
+        "weather-radio"
+      ],
+      [
+        "radio-link",
+        "archive-vault"
+      ]
+    ],
+    "receipt-c": [
+      [
+        "south-relay"
+      ],
+      [
+        "vault-power"
+      ],
+      [
+        "archive-vault"
+      ],
+      [
+        "snow-cache"
+      ]
+    ],
+    "receipt-b": [
+      [
+        "lake-relay"
+      ],
+      [
+        "radio-link"
+      ],
+      [
+        "fiber-link"
+      ],
+      [
+        "north-relay"
+      ]
+    ],
+    "receipt-a": [
+      [
+        "index-console"
+      ],
+      [
+        "weather-radio"
+      ],
+      [
+        "offline-store"
+      ],
+      [
+        "field-workbench"
+      ]
+    ],
+    "catalog-secondary": [
+      [
+        "index-console",
+        "vault-power"
+      ]
+    ],
+    "catalog-primary": [
+      [
+        "archive-vault",
+        "vault-power"
+      ]
+    ],
+    "field-delta": [
+      [
+        "lake-relay"
+      ],
+      [
+        "north-relay",
+        "snow-cache"
+      ]
+    ],
+    "field-charlie": [
+      [
+        "offline-store"
+      ],
+      [
+        "weather-radio"
+      ],
+      [
+        "archive-vault"
+      ],
+      [
+        "field-workbench"
+      ]
+    ],
+    "field-beta": [
+      [
+        "fiber-link",
+        "south-relay"
+      ],
+      [
+        "north-relay"
+      ]
+    ],
+    "field-alpha": [
+      [
+        "snow-cache"
+      ],
+      [
+        "radio-link",
+        "north-relay"
+      ]
+    ]
+  },
+  "fault_limit": 3,
+  "domains": [
+    "vault-power",
+    "lake-relay",
+    "field-workbench",
+    "offline-store",
+    "weather-radio",
+    "radio-link",
+    "north-relay",
+    "index-console",
+    "fiber-link",
+    "archive-vault",
+    "south-relay",
+    "snow-cache"
+  ],
+  "schema": "cryptogenesis.correlated-readiness.v1"
+}

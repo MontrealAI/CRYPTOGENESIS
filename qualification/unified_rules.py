@@ -12,6 +12,10 @@ from .round_transcript import DOMAIN, _Rules
 
 
 PROFILE = "unified-pq-research-v1"
+LIVE_MIGRATION_KINDS = frozenset({
+    "transfer", "set_recovery", "clear_recovery", "rotate", "recover",
+    "rotate_validator", "replace_validator", "admit_reserve", "retire_family",
+})
 
 
 class UnifiedLedger(RestoredLedger):
@@ -39,7 +43,7 @@ class Routes(_Rules):
 
     profile = PROFILE
 
-    def __init__(self, ledger, proposals, *, outages=()):
+    def __init__(self, ledger, proposals, *, outages=(), prepared_timeouts=False):
         if not isinstance(ledger, UnifiedLedger):
             raise LedgerError("unified rules require the isolated valueless ledger")
         self._configure(ledger, proposals, ledger.validator_count, (1, 2))
@@ -47,20 +51,36 @@ class Routes(_Rules):
             "validators": self.state["validators"], "retired_families": self.state["retired_families"],
             "admitted_reserves": self.state["admitted_reserves"],
         })
-        self.routes = {}
-        for commitment, proposal in zip(self.proposals, proposals, strict=True):
-            excluded = ledger.finality_retired_families(proposal)
-            pair = ledger.authorization_suites(excluded)
-            if len(pair) != 2 or len({ledger._family(suite) for suite in pair}) != 2:
-                raise LedgerError("a unified signing route needs two distinct surviving families")
-            self.routes[commitment] = pair, excluded
+        self.routes = {commitment: self.route(ledger.finality_retired_families(proposal))
+                       for commitment, proposal in zip(self.proposals, proposals, strict=True)}
+        self.prepared_timeouts = self._prepared_timeout_routes() if prepared_timeouts else ()
         self.outages = frozenset(outages)
         if self.outages - ledger._SIGNATURE_SUITES.keys():
             raise LedgerError("an outage must identify an exact supported suite")
 
+    def route(self, excluded):
+        pair = self.ledger.authorization_suites(excluded)
+        if len(pair) != 2 or len({self.ledger._family(suite) for suite in pair}) != 2:
+            raise LedgerError("a unified signing route needs two distinct surviving families")
+        return pair, excluded
+
+    def _prepared_timeout_routes(self):
+        # Timeouts can advance rounds. A proposal, vote, and native certificate
+        # still need the exact route for their own fully authorized body.
+        routes = [self.route(self.state["retired_families"])]
+        families = {self.ledger._family(suite) for suite in self.ledger.active_algorithms}
+        for family in sorted(families):
+            try:
+                route = self.route(self.ledger.governance_retired_families(family))
+            except LedgerError:
+                continue
+            if all(route[0] != existing[0] for existing in routes):
+                routes.append(route)
+        return tuple(routes)
+
     def _packet_routes(self, packet):
         if packet["kind"] == "timeout":
-            return self.routes.values()
+            return self.prepared_timeouts or self.routes.values()
         proposal = packet["proposal"]
         if type(proposal) is not str or proposal not in self.routes:
             raise LedgerError("the packet must name a locally validated candidate")

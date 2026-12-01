@@ -79,6 +79,16 @@ class TransferAdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(LedgerError, "outdated"):
             queue.admit(self.ledger, item)
 
+    def test_governed_intake_still_calls_the_ledger_and_excludes_registration(self):
+        queue = TransferQueue(self.path, self.ledger, governed=True)
+        self.addCleanup(queue.close)
+        retirement = envelope(actor="governance", kind="retire_family")
+        self.assertTrue(queue.admit(self.ledger, retirement)["accepted"])
+        self.assertEqual(self.ledger.checked, [retirement])
+        with self.assertRaisesRegex(LedgerError, "outside governed live migration"):
+            queue.admit(self.ledger, envelope(kind="register"))
+        self.assertEqual(queue.pending(), [retirement])
+
     def test_capacity_order_and_governance_boundary(self):
         queue = TransferQueue(self.path, self.ledger)
         self.addCleanup(queue.close)

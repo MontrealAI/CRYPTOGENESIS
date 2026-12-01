@@ -1,6 +1,6 @@
 """Disposable certificate ceremony for the native peer qualification."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 import subprocess
 
@@ -34,6 +34,7 @@ class LabTransport:
     credentials: dict
     endpoints: dict
     allowed_clients: tuple
+    replacement_credentials: dict = field(default_factory=dict)
 
     def role(self, identity):
         return RoleTransport(self.credentials[identity], self.endpoints, self.allowed_clients)
@@ -45,10 +46,11 @@ class LabTransport:
         return self.role(identity).server(reservation, handler)
 
 
-def lab_transport(root, endpoints):
+def lab_transport(root, endpoints, *, renew=()):
     """Issue fixture leaves. Return only each role's own key to its peer process."""
     root = Path(root).resolve()
-    if not endpoints or {OBSERVER, UNLISTED}.intersection(endpoints):
+    if (not endpoints or {OBSERVER, UNLISTED}.intersection(endpoints)
+            or len(set(renew)) != len(renew) or set(renew) - endpoints.keys()):
         raise ValueError("invalid TLS fixture identities")
     for name in endpoints:
         _identifier(name, "fixture transport role")
@@ -58,11 +60,16 @@ def lab_transport(root, endpoints):
              "-subj", "/CN=CRYPTOGENESIS disposable peer CA", "-days", "2", "-keyout", str(ca_key),
              "-out", str(ca), "-addext", "basicConstraints=critical,CA:TRUE,pathlen:0",
              "-addext", "keyUsage=critical,keyCertSign,cRLSign")
-    keys, pins, hosts = {}, {}, {}
-    for serial, name in enumerate((*endpoints, OBSERVER, UNLISTED), start=1):
+    keys, pins, hosts, replacements = {}, {}, {}, {}
+    issuing = [(name, root, False) for name in (*endpoints, OBSERVER, UNLISTED)]
+    if renew:
+        replacement_root = root / "replacement"
+        replacement_root.mkdir(mode=0o700)
+        issuing.extend((name, replacement_root, True) for name in renew)
+    for serial, (name, directory, replacement) in enumerate(issuing, start=1):
         hostname = f"{name}.cryptogenesis.test"
-        key, pem = root / f"{name}-key.pem", root / f"{name}.pem"
-        request, extensions = root / f"{name}.csr", root / f"{name}.ext"
+        key, pem = directory / f"{name}-key.pem", directory / f"{name}.pem"
+        request, extensions = directory / f"{name}.csr", directory / f"{name}.ext"
         extensions.write_text(
             "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
             f"extendedKeyUsage=serverAuth,clientAuth\nsubjectAltName=DNS:{hostname}\n", encoding="ascii"
@@ -72,9 +79,13 @@ def lab_transport(root, endpoints):
         key.chmod(0o600)
         _openssl("x509", "-req", "-in", str(request), "-CA", str(ca), "-CAkey", str(ca_key),
                  "-set_serial", str(serial), "-days", "2", "-extfile", str(extensions), "-out", str(pem))
-        keys[name] = Credentials(ca, pem, key)
-        pins[name] = certificate_pin(pem)
-        hosts[name] = hostname
+        credentials = Credentials(ca, pem, key)
+        if replacement:
+            replacements[name] = credentials
+        else:
+            keys[name] = credentials
+            pins[name] = certificate_pin(pem)
+            hosts[name] = hostname
         request.unlink()
         extensions.unlink()
     ca_key.unlink()
@@ -82,7 +93,7 @@ def lab_transport(root, endpoints):
     for name, endpoint in endpoints.items():
         address, port = ("127.0.0.1", endpoint) if type(endpoint) is int else endpoint
         remotes[name] = Endpoint(address, port, hosts[name], pins[name])
-    return LabTransport(keys, remotes, tuple(pins[name] for name in (*endpoints, OBSERVER)))
+    return LabTransport(keys, remotes, tuple(pins[name] for name in (*endpoints, OBSERVER)), replacements)
 
 
 def transport_checks(transport, identity, cleartext_fetch):

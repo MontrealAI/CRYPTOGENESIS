@@ -24,6 +24,8 @@ La qualification suivante exerce deux retraits avec inscription d’une réserve
 
 **ASCENSION** ajoute TLS avec authentification des deux pairs, l’admission de transferts signés et la restauration de points de contrôle sous quorum indépendant. [Qualification et exigences d’exploitation](docs/CONTINUUM-ASCENSION.md#français)
 
+**EMERGENCE** ajoute les migrations signées en exploitation, le renouvellement TLS, le redémarrage selon le registre actif, la restauration attestée et l’observation de l’historique public. [Exploitation et preuves](docs/CONTINUUM-EMERGENCE.md#français)
+
 ## Exécuter l'expérience
 
 Prérequis : **Python 3.12+**, **OpenSSL 3.5+**, avec les implémentations Ed25519,

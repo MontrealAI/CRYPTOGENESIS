@@ -1,0 +1,28 @@
+{
+  "attempt": 1,
+  "harness": "a42c284972ad45142ea942fc42c38284c8824288",
+  "parts": {
+    "machine": {
+      "archive_sha256": "b2d26459504e0167f82a8b29e58bdade6e91d82b893d86bb2741963eb08b8ddb",
+      "artifact_id": 15444387002,
+      "comparator_log_sha256": "568303a3104e500dffd22bb609f7a50efb3006b9b7af9d0f36afe6e9ab9c5304",
+      "job_id": 142336165932,
+      "messages": [
+        "nanoda kernel accepts the solution",
+        "Lean default kernel accepts the solution",
+        "Your solution is okay!"
+      ],
+      "part": "machine",
+      "raw_exports_checked": 2,
+      "selected": 63,
+      "theorems_per_export": 63
+    }
+  },
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "run": 46557498246,
+  "schema": "cryptogenesis.lattice-replay-receipt.v1",
+  "scope": "partial",
+  "source": "487d55985d80f85f6b749248c513ec43eae38336",
+  "verified_axiom_inventory_names": 0,
+  "verified_dual_kernel_statements": 63
+}

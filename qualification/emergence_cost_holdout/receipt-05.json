@@ -1,0 +1,142 @@
+{
+  "schema": "cryptogenesis.cost-coverage.v1",
+  "arms": {
+    "candidate": {
+      "components": {
+        "first-strip": [
+          0,
+          24
+        ],
+        "second-strip": [
+          0,
+          24
+        ],
+        "third-strip": [
+          0,
+          24
+        ],
+        "fourth-strip": [
+          0,
+          24
+        ],
+        "fifth-strip": [
+          0,
+          24
+        ],
+        "sixth-strip": [
+          0,
+          24
+        ],
+        "seventh-strip": [
+          0,
+          24
+        ],
+        "eighth-strip": [
+          0,
+          24
+        ]
+      },
+      "meters": [
+        {
+          "items": [
+            "first-strip",
+            "second-strip"
+          ],
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "items": [
+            "second-strip",
+            "third-strip"
+          ],
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "items": [
+            "third-strip",
+            "fourth-strip"
+          ],
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "items": [
+            "fourth-strip",
+            "fifth-strip"
+          ],
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "items": [
+            "fifth-strip",
+            "sixth-strip"
+          ],
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "items": [
+            "sixth-strip",
+            "seventh-strip"
+          ],
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "items": [
+            "seventh-strip",
+            "eighth-strip"
+          ],
+          "range": [
+            2,
+            2
+          ]
+        },
+        {
+          "items": [
+            "eighth-strip",
+            "first-strip"
+          ],
+          "range": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    "reference": {
+      "components": {
+        "transcript-sequence": [
+          0,
+          null
+        ]
+      },
+      "meters": [
+        {
+          "items": [
+            "transcript-sequence"
+          ],
+          "range": [
+            8,
+            8
+          ]
+        }
+      ]
+    }
+  }
+}

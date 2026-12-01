@@ -1,0 +1,79 @@
+{
+  "schema": "cryptogenesis.correlated-readiness.v1",
+  "domains": [
+    "drawer-key",
+    "service-bench",
+    "cooler-control",
+    "printed-catalog",
+    "north-room"
+  ],
+  "fault_limit": 2,
+  "roles": {
+    "read-station": [
+      [
+        "drawer-key",
+        "cooler-control"
+      ],
+      [
+        "service-bench",
+        "cooler-control"
+      ]
+    ],
+    "copy-station": [
+      [
+        "cooler-control",
+        "printed-catalog"
+      ]
+    ],
+    "inventory-card": [
+      [
+        "printed-catalog"
+      ],
+      [
+        "north-room"
+      ]
+    ]
+  },
+  "requirements": {
+    "read-and-copy": {
+      "roles": [
+        "inventory-card",
+        "read-station",
+        "copy-station"
+      ],
+      "minimum": 2
+    },
+    "drawer-lookup": {
+      "roles": [
+        "inventory-card"
+      ],
+      "minimum": 1
+    }
+  },
+  "options": {
+    "temporary-copy": {
+      "role": "copy-station",
+      "route": [
+        "cooler-control",
+        "north-room"
+      ],
+      "cost": 1
+    },
+    "temporary-key": {
+      "role": "read-station",
+      "route": [
+        "cooler-control",
+        "printed-catalog"
+      ],
+      "cost": 1
+    },
+    "inventory-slip": {
+      "role": "inventory-card",
+      "route": [
+        "service-bench"
+      ],
+      "cost": 1
+    }
+  },
+  "budget": 3
+}

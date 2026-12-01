@@ -1,0 +1,105 @@
+{
+  "schema": "cryptogenesis.cost-coverage.v1",
+  "arms": {
+    "candidate": {
+      "components": {
+        "scan-batch": [
+          5,
+          10
+        ],
+        "alignment-pass": [
+          3,
+          8
+        ],
+        "metadata-ingest": [
+          4,
+          10
+        ],
+        "curator-review": [
+          4,
+          8
+        ],
+        "queue-setup": [
+          0,
+          null
+        ],
+        "lamp-calibration": [
+          2,
+          6
+        ]
+      },
+      "meters": [
+        {
+          "items": [
+            "scan-batch",
+            "alignment-pass",
+            "lamp-calibration"
+          ],
+          "range": [
+            17,
+            17
+          ]
+        },
+        {
+          "items": [
+            "alignment-pass",
+            "metadata-ingest"
+          ],
+          "range": [
+            12,
+            12
+          ]
+        },
+        {
+          "items": [
+            "scan-batch",
+            "metadata-ingest",
+            "queue-setup"
+          ],
+          "range": [
+            18,
+            20
+          ]
+        },
+        {
+          "items": [
+            "lamp-calibration",
+            "queue-setup",
+            "curator-review"
+          ],
+          "range": [
+            14,
+            16
+          ]
+        },
+        {
+          "items": [
+            "curator-review",
+            "alignment-pass"
+          ],
+          "range": [
+            11,
+            12
+          ]
+        }
+      ]
+    },
+    "reference": {
+      "components": {
+        "vault-normalization": [
+          18,
+          20
+        ],
+        "caption-index": [
+          15,
+          16
+        ],
+        "image-review": [
+          12,
+          13
+        ]
+      },
+      "meters": []
+    }
+  }
+}

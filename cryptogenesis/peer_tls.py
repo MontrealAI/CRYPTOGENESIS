@@ -55,11 +55,17 @@ class Endpoint:
     port: int
     name: str
     pin: str
+    alternate_pins: tuple[str, ...] = ()
 
     def __post_init__(self):
         if (_address(self.address) is None or type(self.port) is not int or not 1 <= self.port <= 65535
-                or not _dns(self.name) or not _pinned(self.pin)):
+                or not _dns(self.name) or not _pinned(self.pin) or type(self.alternate_pins) is not tuple
+                or len(self.alternate_pins) > 1
+                or any(not _pinned(pin) or pin == self.pin for pin in self.alternate_pins)):
             raise ValueError("peer endpoint needs a numeric address, port, DNS name and leaf pin")
+
+    def pins(self):
+        return (self.pin, *self.alternate_pins)
 
 
 @dataclass(frozen=True)
@@ -67,6 +73,7 @@ class Credentials:
     ca: Path
     certificate: Path
     key: Path
+    ca_pem: str | None = None
 
     def context(self, *, server):
         key = Path(self.key)
@@ -76,7 +83,10 @@ class Credentials:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if server else ssl.PROTOCOL_TLS_CLIENT)
         context.minimum_version = ssl.TLSVersion.TLSv1_3
         context.verify_mode = ssl.CERT_REQUIRED
-        context.load_verify_locations(cafile=self.ca)
+        if self.ca_pem is None:
+            context.load_verify_locations(cafile=self.ca)
+        else:
+            context.load_verify_locations(cadata=self.ca_pem)
         context.load_cert_chain(self.certificate, keyfile=key)
         if server:
             context.num_tickets = 0
@@ -125,7 +135,7 @@ class _Connection(HTTPConnection):
                                              do_handshake_on_connect=False)
         self.timer = _deadline(self.sock, CONNECTION_BUDGET - (monotonic() - started))
         self.sock.do_handshake()
-        if _remote_pin(self.sock) != self.endpoint.pin:
+        if _remote_pin(self.sock) not in self.endpoint.pins():
             raise ssl.SSLError("server leaf differs from the configured peer pin")
 
     def finish(self):
@@ -168,13 +178,13 @@ class Topology:
     observer_pins: tuple
 
     def allowed_clients(self):
-        return tuple(endpoint.pin for endpoint in self.endpoints.values()) + self.observer_pins
+        return tuple(pin for endpoint in self.endpoints.values() for pin in endpoint.pins()) + self.observer_pins
 
-    def credentials_for(self, identity, ca, certificate, key):
+    def credentials_for(self, identity, ca, certificate, key, *, ca_pem=None):
         endpoint = self.endpoints.get(identity)
-        if endpoint is None or certificate_pin(certificate) != endpoint.pin:
+        if endpoint is None or certificate_pin(certificate) not in endpoint.pins():
             raise ValueError("local TLS certificate does not match its pinned peer identity")
-        return Credentials(ca, certificate, key)
+        return Credentials(ca, certificate, key, ca_pem)
 
 
 def read_topology(path, expected_sha256, chain_id):

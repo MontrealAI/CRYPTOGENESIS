@@ -1,4 +1,4 @@
-"""Admit owner-signed transfers and learn authenticated live round proposals."""
+"""Admit signed valueless intents and learn authenticated live round proposals."""
 
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
@@ -16,34 +16,44 @@ from cryptogenesis.wallet import _read_regular, read_json, write_json
 
 from .chained_peer import SEAL_FORMAT
 from .distributed_peer import FIELDS, ROUND_LIMIT, Peer, check_packet, leader, signed_message
-from .unified_network import ROUND_WAIT, _Node, verify_certified
-from .unified_rules import Routes
+from .prepared_pq import SUITES
+from .restored_pq import REPLACEMENT
+from .unified_network import GOVERNED_SEAL_FORMAT, ROUND_WAIT, _Node, verify_certified
+from .unified_rules import LIVE_MIGRATION_KINDS, Routes
 
 
 MAX_TRANSFER_BYTES = 64 * 1024
+MAX_MIGRATION_BYTES = 192 * 1024
+GOVERNED_ROUND_WAIT = 18.0
 MAX_PENDING = 8
 SUBMISSION_REQUEST = "intake-request.json"
 SUBMISSION_RECEIPT = "intake-receipt.json"
 SUBMISSION_WAIT = 12
 
 
-def _wire_transfer(item):
-    _object(item, {"body", "signatures", "proof", "approvals"}, "live transfer envelope")
-    body = _object(item["body"], label="live transfer body")
-    if body.get("kind") != "transfer" or item["proof"] != {} or item["approvals"] != {}:
+def _wire_intent(item, *, governed):
+    _object(item, {"body", "signatures", "proof", "approvals"}, "live intent envelope")
+    kind = _object(item["body"], label="live intent body").get("kind")
+    if kind == "transfer":
+        if item["proof"] != {} or item["approvals"] != {}:
+            raise LedgerError("live transfers cannot include possession or governance approvals")
+    elif not governed:
         raise LedgerError("ordinary intake accepts owner-signed transfers only")
+    elif type(kind) is not str or kind not in LIVE_MIGRATION_KINDS:
+        raise LedgerError("intent is outside governed live migration")
     wire = canonical(item)
-    if len(wire) > MAX_TRANSFER_BYTES:
-        raise LedgerError("live transfer exceeds the admission size bound")
+    if len(wire) > (MAX_TRANSFER_BYTES if kind == "transfer" else MAX_MIGRATION_BYTES):
+        raise LedgerError("live intent exceeds the admission size bound")
     return wire
 
 
 class TransferQueue:
     """A small, chain-bound journal of already authorized current-nonce transfers."""
 
-    def __init__(self, path, ledger):
+    def __init__(self, path, ledger, *, governed=False):
         self.path = Path(path)
         self.chain_id = ledger.chain_id
+        self.governed = governed
         if self.path.is_symlink():
             raise LedgerError("transfer journal cannot be a symbolic link")
         self.db = sqlite3.connect(self.path)
@@ -69,7 +79,7 @@ class TransferQueue:
     def admit(self, ledger, item):
         if ledger.chain_id != self.chain_id:
             raise LedgerError("transfer journal belongs to another chain")
-        raw = _wire_transfer(item)
+        raw = _wire_intent(item, governed=self.governed)
         identity = digest("unified-live-transfer-v1", item)
         if self.db.execute("SELECT 1 FROM pending WHERE id=?", (identity,)).fetchone():
             return {"accepted": True, "duplicate": True, "id": identity}
@@ -106,7 +116,7 @@ class TransferQueue:
             for identity, actor, nonce, raw in rows:
                 try:
                     item = loads(raw)
-                    _wire_transfer(item)
+                    _wire_intent(item, governed=self.governed)
                     if (digest("unified-live-transfer-v1", item) != identity
                             or item["body"].get("actor") != actor or item["body"].get("nonce") != nonce):
                         raise LedgerError("stored transfer commitment differs from its bytes")
@@ -127,9 +137,9 @@ def _private_directory(directory):
         os.close(descriptor)
 
 
-def submit(directory, item):
+def submit(directory, item, *, governed=False):
     """Submit an already signed envelope to this operator's local durable mailbox."""
-    _wire_transfer(item)
+    _wire_intent(item, governed=governed)
     directory = Path(directory)
     pending, replied = directory / SUBMISSION_REQUEST, directory / SUBMISSION_RECEIPT
     ticket = token_hex(16)
@@ -158,35 +168,41 @@ def submit(directory, item):
     raise TimeoutError("the live intake receipt is pending; retain the submitted envelope")
 
 
-def submit_file(directory, path):
-    return submit(directory, read_json(path))
+def submit_file(directory, path, *, governed=False):
+    return submit(directory, read_json(path), governed=governed)
 
 
 class LiveRoutes(Routes):
-    """Learn ordinary bodies without changing the certified-parent round anchor."""
+    """Learn authorized bodies without changing the certified-parent round anchor."""
 
-    def __init__(self, ledger):
+    def __init__(self, ledger, *, governed=False, outages=()):
         empty = ledger.prepare_block([])
-        super().__init__(ledger, [empty])
+        super().__init__(ledger, [empty], outages=outages, prepared_timeouts=governed)
+        self.governed = governed
         self.ordinary = self.routes[block_id(empty)]
         self.routes.clear()
         self.proposals = ()
 
     def _packet_routes(self, packet):
         if packet["kind"] == "timeout":
-            return (self.ordinary,)
+            return self.prepared_timeouts or (self.ordinary,)
         return super()._packet_routes(packet)
+
+    def _intent(self, proposal):
+        transactions = _object(proposal, label="live proposal").get("transactions")
+        if type(transactions) is not list or len(transactions) != 1:
+            raise LedgerError("live rounds admit exactly one signed intent per block")
+        transaction = transactions[0]
+        _wire_intent(transaction, governed=self.governed)
+        return transaction["body"]
 
     def add(self, proposal):
         commitment = block_id(proposal)
         if commitment not in self.routes:
-            transactions = proposal["transactions"]
-            if type(transactions) is not list or len(transactions) != 1:
-                raise LedgerError("live rounds admit one ordinary transfer per block")
-            _wire_transfer(transactions[0])
-            self.ledger.validate_proposal(proposal)
+            self._intent(proposal)
+            route = self.route(self.ledger.finality_retired_families(proposal))
             self.proposals = (*self.proposals, commitment)
-            self.routes[commitment] = self.ordinary
+            self.routes[commitment] = route
         return commitment
 
     def announcement(self, record):
@@ -198,10 +214,14 @@ class LiveRoutes(Routes):
                 or packet["proposal"] != block_id(record["body"])):
             raise LedgerError("live proposal lacks the scheduled signing identity or commitment")
         _integer(packet["prior"], -1, number - 1, "live proposal proof round")
+        intent = self._intent(record["body"])
         pair, excluded = self.ordinary
+        if intent["kind"] == "retire_family":
+            family = _object(intent.get("payload"), {"family"}, "live retirement payload")["family"]
+            pair, excluded = self.route(self.ledger.governance_retired_families(family))
         signed = _object(packet["signatures"], label="live proposal signatures")
         if signed.keys() != set(pair):
-            raise LedgerError("live proposal must use the current ordinary signing pair")
+            raise LedgerError("live proposal must use the exact signing pair for this intent")
         self.ledger._authorize(self.state["validators"][packet["validator"]], signed,
                                signed_message(self, packet), excluded, exclude_retired=True)
         self.add(record["body"])
@@ -222,7 +242,8 @@ class LivePeer(Peer):
             self.announcements[number] = record
             available[record["packet"]["proposal"]] = record["body"]
         super().__init__(identity, store, db, rules, [available[c] for c in rules.proposals],
-                         store.keys, server, None, install=install, round_wait=ROUND_WAIT)
+                         store.keys, server, None, install=install,
+                         round_wait=GOVERNED_ROUND_WAIT if rules.governed else ROUND_WAIT)
         for record in self.announcements.values():
             self.receive(record["packet"])
         self.publish_announcements()
@@ -268,25 +289,31 @@ class LivePeer(Peer):
         self.publish_announcements()
 
     def choose_proposal(self):
-        pending = self.queue.pending()
-        if pending and self.rules._available(self.keys, self.rules.ordinary[0]):
-            proposal = self.rules.ledger.prepare_block([pending[0]])
+        for intent in self.queue.pending():
+            proposal = self.rules.ledger.prepare_block([intent])
             commitment = self.rules.add(proposal)
             self.proposals[commitment] = proposal
-            return commitment
+            if self.rules.can_sign_proposal(self.keys, commitment):
+                return commitment
 
 
 class LiveNode(_Node):
     """Native valueless peer with local admission and no per-height plan files."""
 
-    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch):
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch, governed=False, outages=(),
+                 durable_floors=()):
+        self.governed = governed
+        self.outages = frozenset(outages)
         self.queue = self.requests = None
-        super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch)
+        super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
+                         durable_floors=durable_floors)
         try:
+            if self.outages and (not governed or self.outages - {*SUITES, REPLACEMENT}):
+                raise LedgerError("a local disabled suite must be supported in governed valueless mode")
             self.requests = ThreadPoolExecutor(max_workers=7, thread_name_prefix="live-peer-read")
             with _private_directory(self.node):
                 pass
-            self.queue = TransferQueue(self.node / "pending.sqlite3", self.ledger)
+            self.queue = TransferQueue(self.node / "pending.sqlite3", self.ledger, governed=governed)
             self.publish_queue()
         except BaseException:
             self.close()
@@ -329,12 +356,13 @@ class LiveNode(_Node):
 
     def _start_round(self, rounds_path):
         self.store._check_signing_keys()
-        self.store.outages = frozenset()
+        self.store.outages = self.outages
         if rounds_path.is_symlink():
             raise LedgerError("live round journal cannot be a symbolic link")
         self.db = sqlite3.connect(rounds_path, isolation_level=None)
         rounds_path.chmod(0o600)
-        self.peer = LivePeer(self.identity, self.store, self.db, LiveRoutes(self.ledger), self.server,
+        rules = LiveRoutes(self.ledger, governed=self.governed, outages=self.outages)
+        self.peer = LivePeer(self.identity, self.store, self.db, rules, self.server,
                              self.queue, self._install_local)
 
     def _after_install(self):
@@ -354,9 +382,10 @@ class LiveNode(_Node):
         earlier = None if proposal["prior"] == -1 else peer.proof("prevote", proposal["prior"], commitment)
         if proposal["prior"] != -1 and earlier is None:
             return False
-        # Only the winning ordinary body is needed to verify the proof and timeout route.
+        # Prepared timeout routes are determined by certified parent state.
         self._install({
-            "format": SEAL_FORMAT, "anchor": peer.rules.anchor, "proposal": proposal, "timeouts": timeouts,
+            "format": GOVERNED_SEAL_FORMAT if self.governed else SEAL_FORMAT,
+            "anchor": peer.rules.anchor, "proposal": proposal, "timeouts": timeouts,
             "prior_prevotes": earlier, "prevotes": prevotes, "precommits": proof, "native_block": native,
             "candidates": [peer.proposals[commitment]], "lock_observations": [],
         }, "local-quorum")
@@ -423,7 +452,7 @@ class LiveNode(_Node):
 
     def _signed_activity(self, records):
         if records:
-            rules = LiveRoutes(self.ledger)
+            rules = LiveRoutes(self.ledger, governed=self.governed, outages=self.outages)
             for record in records:
                 try:
                     rules.announcement(record)
