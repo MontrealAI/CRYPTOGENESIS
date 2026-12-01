@@ -1,0 +1,282 @@
+{
+  "candidate": {
+    "arm": "candidate",
+    "ed25519_point_calls": 32,
+    "libsodium_binary_sha256": "21cc20c28267ed326b3b9c826ecec21aaffbc51e0ab3e947292fdcf692f56ae1",
+    "libsodium_version": "1.0.22",
+    "observation": {
+      "manifest_sha256": "6f22d05cdcfdf519db2ccaa6fe85e1cfd7ee7bbec86df9610dcd6581e0dd6af7",
+      "passed": true,
+      "scope": "pinned public GENESIS and REGENESIS histories on this verifier",
+      "signature_provider": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+      "verification": {
+        "archive_count": 5,
+        "certified_blocks": 39,
+        "fixtures": [
+          {
+            "archive_sha256": "3064adfd80546912737c9e72d5460387ae28530e7020b8e25bd616c7b3898cac",
+            "balances": {
+              "alice": 969,
+              "bob": 31
+            },
+            "chain_id": "65e2053614290cac2442409e760a5f1c6ac496ecddea04a8ad460c852e2e8fc7b42e8f725914a35820cbb2db9ba2fc72:ca561ca0f641241e6226d9a71d7d3d2b0a9edbaecf5102541d01d0b82b43607bcfea5f685be445fd15cfd14ecaa4eca4",
+            "fixture": "genesis-elliptic-curve",
+            "height": 5,
+            "reserve_certificate_heights": [],
+            "reserve_retirement_approval_heights": [],
+            "retirements": [
+              "elliptic-curve"
+            ],
+            "source": "genesis",
+            "terminal_tip": "f470e4293b396058bc14dd99cbbabce47cf1b02dd87e28cb64ff14b049af58bce4881a77718a480c8848306c33f6f961:592b9fcc2c475c5d7298021d22270a996b7045b2d8c3dc24b2e47d9266ab3abde2ce00018b843bd5bcee8a0586d3d01d"
+          },
+          {
+            "archive_sha256": "0cd72825204c92a3ffb407b822ce198d059737b8db5bbd3f7f7acc1eccfcecd8",
+            "balances": {
+              "alice": 969,
+              "bob": 31
+            },
+            "chain_id": "965c79c9005d9e2dede6cabc6b543262528108a8e405819f931df8ad566e36c1ab3688f42444c75d9d0df31c178f79ea:3788b7f4648d44a1a9b37cb86b0642f810f6714ab595899fde8da440fac0dfdb4dfac6da3abbce3a3223764ff384e924",
+            "fixture": "genesis-hash-based",
+            "height": 5,
+            "reserve_certificate_heights": [],
+            "reserve_retirement_approval_heights": [],
+            "retirements": [
+              "hash-based"
+            ],
+            "source": "genesis",
+            "terminal_tip": "66496c16b02d982a77c33d7ca5a29eedca1c1a82593c627ccc5af64e9979fcaae23cea0993d13eb824a9c56465e43791:7b5491e3cd203adfe42ee1e004f9733366b76df190451c711e6aaf7251120d00eedf2285f1a5d9e5f621d98c2c2f6c16"
+          },
+          {
+            "archive_sha256": "9a47f7862c8e4d51cc0a59158f63b0a4374fec5ec657aa6418bdd24fde923745",
+            "balances": {
+              "alice": 969,
+              "bob": 31
+            },
+            "chain_id": "a0f6acc75823a8e11dbf7b5cc82db60bd486f5574af59e56c757fbcbee1e6cbb5c7de7a5afb67e5bfd2aec10e06341ba:e3ad8710501d7a8e21c65b5c744e7539edab2b8da56aaec3f96abf263efc641267d9dffff9d1de9d64f934f97ba4562c",
+            "fixture": "genesis-lattice",
+            "height": 5,
+            "reserve_certificate_heights": [],
+            "reserve_retirement_approval_heights": [],
+            "retirements": [
+              "lattice"
+            ],
+            "source": "genesis",
+            "terminal_tip": "096925eeda3a43e25d7c95ae2b3648b5cb59cf9532238a25cb3313d0fa1ef4fd3791ab3afef367fb7e76c733604983a7:6f9f0b228b9b154f3a1fae607ebc004a0c2d912cc0a4cf31954510b4f3f33df0abd65fe46c5188fc1855c3d293368b1a"
+          },
+          {
+            "archive_sha256": "9ae2b1e978a6523d3a3a04c0d39f61019a31734f0ea17b61a988426508b7bae9",
+            "balances": {
+              "alice": 973,
+              "bob": 27
+            },
+            "chain_id": "f66f9cd03014eb6067b0322fac0bfc542bcc63102a739933ca2366aa9ecb5f5955974048dd8e4dcc29d52d3ef8c93b8c:6c5a6a43ff9a825d92762fcba6d5dd7ba3cc6c2a10d908ce01767760eedb18715f11cfc44f8d50a45f57847a98012803",
+            "fixture": "regenesis-elliptic-curve--hash-based",
+            "height": 12,
+            "reserve_certificate_heights": [
+              10,
+              11,
+              12
+            ],
+            "reserve_retirement_approval_heights": [
+              11
+            ],
+            "retirements": [
+              "elliptic-curve",
+              "hash-based"
+            ],
+            "source": "regenesis",
+            "terminal_tip": "fd8f09dd7de8c4d6ccb215f3bfc5ec20576c7f41136b294a3b05e8e48ace203025299a077a9ad86a90579bf26350eae8:c2d64bcb725e58485b3adfeed424912dd5e5678655c342ef43a21a40f3d97b3166691205296b7c75bab470798c378db5"
+          },
+          {
+            "archive_sha256": "14c6e7f31b94ff1d2caebd66afe41026ab64e10be9b0e56f1d1e39ac6178d18b",
+            "balances": {
+              "alice": 973,
+              "bob": 27
+            },
+            "chain_id": "c04a8ed5425d7d4eee8de9390c09d2040e9855e14119c7397454cd28685544972e073aa784fbb1e9fef67951a1d1041f:98a34ddd9a806e0a95a47f53f39b849f40f2400ef16b213471cf76e752e63677d7908e7d1ce309816e41471ee3347ec1",
+            "fixture": "regenesis-elliptic-curve--lattice",
+            "height": 12,
+            "reserve_certificate_heights": [
+              10,
+              11,
+              12
+            ],
+            "reserve_retirement_approval_heights": [
+              11
+            ],
+            "retirements": [
+              "elliptic-curve",
+              "lattice"
+            ],
+            "source": "regenesis",
+            "terminal_tip": "03591b87038c65eff5403637c07b89ace789e7248fd8221e1bd4e2d3e0cd971022f7159f7355d12bd6f9a814dcfe931b:a8335ed8c548a5148af5ec1af317816fd7a9365caa0005509c13b17dfcffb1cf2ae3ec9c72112814a3ccb4bf7b6f1b80"
+          }
+        ],
+        "origin": {
+          "genesis": {
+            "artifact_id": 15423927756,
+            "artifact_sha256": "ee8df598d907390ec1a8c078ad152949d9bcfd3aa8122078f9a0357cc88a0003",
+            "commit": "914ed08e01526f2f318e4f7eed0fe412a7250034",
+            "workflow_run": 46512991844
+          },
+          "regenesis": {
+            "artifact_id": 15426247312,
+            "artifact_sha256": "2038ad986ad21dfe4d1b87478b7ce79a22c3e607bf0eb2eea07ce93d340bd6b6",
+            "commit": "795be81ea89e6ea37a8a0eba515bff799ac220a0",
+            "workflow_run": 46516310656
+          }
+        },
+        "status": "passed"
+      }
+    },
+    "python_wall_ns": 2565481935
+  },
+  "candidate_source_archive_sha256": "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349",
+  "candidate_source_commit": "77e1ce5d6dee871c49ef211222ba18ef0c486bda",
+  "incumbent": {
+    "arm": "incumbent",
+    "ed25519_point_calls": 32,
+    "libsodium_binary_sha256": "85e2e494494f4f50c4b6d2b4ae90e885da1bfdefd52c4cc5767fd10abff62505",
+    "libsodium_version": "1.0.18",
+    "observation": {
+      "manifest_sha256": "6f22d05cdcfdf519db2ccaa6fe85e1cfd7ee7bbec86df9610dcd6581e0dd6af7",
+      "passed": true,
+      "scope": "pinned public GENESIS and REGENESIS histories on this verifier",
+      "signature_provider": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+      "verification": {
+        "archive_count": 5,
+        "certified_blocks": 39,
+        "fixtures": [
+          {
+            "archive_sha256": "3064adfd80546912737c9e72d5460387ae28530e7020b8e25bd616c7b3898cac",
+            "balances": {
+              "alice": 969,
+              "bob": 31
+            },
+            "chain_id": "65e2053614290cac2442409e760a5f1c6ac496ecddea04a8ad460c852e2e8fc7b42e8f725914a35820cbb2db9ba2fc72:ca561ca0f641241e6226d9a71d7d3d2b0a9edbaecf5102541d01d0b82b43607bcfea5f685be445fd15cfd14ecaa4eca4",
+            "fixture": "genesis-elliptic-curve",
+            "height": 5,
+            "reserve_certificate_heights": [],
+            "reserve_retirement_approval_heights": [],
+            "retirements": [
+              "elliptic-curve"
+            ],
+            "source": "genesis",
+            "terminal_tip": "f470e4293b396058bc14dd99cbbabce47cf1b02dd87e28cb64ff14b049af58bce4881a77718a480c8848306c33f6f961:592b9fcc2c475c5d7298021d22270a996b7045b2d8c3dc24b2e47d9266ab3abde2ce00018b843bd5bcee8a0586d3d01d"
+          },
+          {
+            "archive_sha256": "0cd72825204c92a3ffb407b822ce198d059737b8db5bbd3f7f7acc1eccfcecd8",
+            "balances": {
+              "alice": 969,
+              "bob": 31
+            },
+            "chain_id": "965c79c9005d9e2dede6cabc6b543262528108a8e405819f931df8ad566e36c1ab3688f42444c75d9d0df31c178f79ea:3788b7f4648d44a1a9b37cb86b0642f810f6714ab595899fde8da440fac0dfdb4dfac6da3abbce3a3223764ff384e924",
+            "fixture": "genesis-hash-based",
+            "height": 5,
+            "reserve_certificate_heights": [],
+            "reserve_retirement_approval_heights": [],
+            "retirements": [
+              "hash-based"
+            ],
+            "source": "genesis",
+            "terminal_tip": "66496c16b02d982a77c33d7ca5a29eedca1c1a82593c627ccc5af64e9979fcaae23cea0993d13eb824a9c56465e43791:7b5491e3cd203adfe42ee1e004f9733366b76df190451c711e6aaf7251120d00eedf2285f1a5d9e5f621d98c2c2f6c16"
+          },
+          {
+            "archive_sha256": "9a47f7862c8e4d51cc0a59158f63b0a4374fec5ec657aa6418bdd24fde923745",
+            "balances": {
+              "alice": 969,
+              "bob": 31
+            },
+            "chain_id": "a0f6acc75823a8e11dbf7b5cc82db60bd486f5574af59e56c757fbcbee1e6cbb5c7de7a5afb67e5bfd2aec10e06341ba:e3ad8710501d7a8e21c65b5c744e7539edab2b8da56aaec3f96abf263efc641267d9dffff9d1de9d64f934f97ba4562c",
+            "fixture": "genesis-lattice",
+            "height": 5,
+            "reserve_certificate_heights": [],
+            "reserve_retirement_approval_heights": [],
+            "retirements": [
+              "lattice"
+            ],
+            "source": "genesis",
+            "terminal_tip": "096925eeda3a43e25d7c95ae2b3648b5cb59cf9532238a25cb3313d0fa1ef4fd3791ab3afef367fb7e76c733604983a7:6f9f0b228b9b154f3a1fae607ebc004a0c2d912cc0a4cf31954510b4f3f33df0abd65fe46c5188fc1855c3d293368b1a"
+          },
+          {
+            "archive_sha256": "9ae2b1e978a6523d3a3a04c0d39f61019a31734f0ea17b61a988426508b7bae9",
+            "balances": {
+              "alice": 973,
+              "bob": 27
+            },
+            "chain_id": "f66f9cd03014eb6067b0322fac0bfc542bcc63102a739933ca2366aa9ecb5f5955974048dd8e4dcc29d52d3ef8c93b8c:6c5a6a43ff9a825d92762fcba6d5dd7ba3cc6c2a10d908ce01767760eedb18715f11cfc44f8d50a45f57847a98012803",
+            "fixture": "regenesis-elliptic-curve--hash-based",
+            "height": 12,
+            "reserve_certificate_heights": [
+              10,
+              11,
+              12
+            ],
+            "reserve_retirement_approval_heights": [
+              11
+            ],
+            "retirements": [
+              "elliptic-curve",
+              "hash-based"
+            ],
+            "source": "regenesis",
+            "terminal_tip": "fd8f09dd7de8c4d6ccb215f3bfc5ec20576c7f41136b294a3b05e8e48ace203025299a077a9ad86a90579bf26350eae8:c2d64bcb725e58485b3adfeed424912dd5e5678655c342ef43a21a40f3d97b3166691205296b7c75bab470798c378db5"
+          },
+          {
+            "archive_sha256": "14c6e7f31b94ff1d2caebd66afe41026ab64e10be9b0e56f1d1e39ac6178d18b",
+            "balances": {
+              "alice": 973,
+              "bob": 27
+            },
+            "chain_id": "c04a8ed5425d7d4eee8de9390c09d2040e9855e14119c7397454cd28685544972e073aa784fbb1e9fef67951a1d1041f:98a34ddd9a806e0a95a47f53f39b849f40f2400ef16b213471cf76e752e63677d7908e7d1ce309816e41471ee3347ec1",
+            "fixture": "regenesis-elliptic-curve--lattice",
+            "height": 12,
+            "reserve_certificate_heights": [
+              10,
+              11,
+              12
+            ],
+            "reserve_retirement_approval_heights": [
+              11
+            ],
+            "retirements": [
+              "elliptic-curve",
+              "lattice"
+            ],
+            "source": "regenesis",
+            "terminal_tip": "03591b87038c65eff5403637c07b89ace789e7248fd8221e1bd4e2d3e0cd971022f7159f7355d12bd6f9a814dcfe931b:a8335ed8c548a5148af5ec1af317816fd7a9365caa0005509c13b17dfcffb1cf2ae3ec9c72112814a3ccb4bf7b6f1b80"
+          }
+        ],
+        "origin": {
+          "genesis": {
+            "artifact_id": 15423927756,
+            "artifact_sha256": "ee8df598d907390ec1a8c078ad152949d9bcfd3aa8122078f9a0357cc88a0003",
+            "commit": "914ed08e01526f2f318e4f7eed0fe412a7250034",
+            "workflow_run": 46512991844
+          },
+          "regenesis": {
+            "artifact_id": 15426247312,
+            "artifact_sha256": "2038ad986ad21dfe4d1b87478b7ce79a22c3e607bf0eb2eea07ce93d340bd6b6",
+            "commit": "795be81ea89e6ea37a8a0eba515bff799ac220a0",
+            "workflow_run": 46516310656
+          }
+        },
+        "status": "passed"
+      }
+    },
+    "python_wall_ns": 2685878901
+  },
+  "production_authority": false,
+  "schema": "cryptogenesis.libsodium-compatibility.v1",
+  "scope": "Five historical public archives and observable Ed25519 point-validation calls.",
+  "verdict": "pass",
+  "qualified_source": "b737308e49096578b0c24ba25a4ed308e5a6ed26",
+  "github_run": 46591682621,
+  "github_job": 142450807664,
+  "archive": {
+    "id": 15460065495,
+    "sha256": "0e7e61fad8c1c5665ee16669005c4824fe68997e5a6b16223b7c9316ae4d41ad",
+    "bytes": 15808
+  }
+}

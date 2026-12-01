@@ -1,0 +1,61 @@
+name: Public libsodium compatibility replay
+on:
+  push:
+    branches: [codex/assurance-sodium-compatibility]
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 18
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl curl ca-certificates gcc libc6-dev make time git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Prepare paired public verification providers
+        run: |
+          set -eu
+          work="$RUNNER_TEMP/libsodium-compatibility"
+          mkdir -p "$work/source" "$work/baseline" compatibility-evidence
+          curl -fLsS --retry 3 -o "$work/incumbent.deb" \
+            'https://deb.debian.org/debian/pool/main/libs/libsodium/libsodium23_1.0.18-1+deb13u1_amd64.deb'
+          printf '%s  %s\n' 9ff9d97bb7ce3aee7f6e6ec3a785cdbe237454a7b9fd84728121bc4ef2bebebe "$work/incumbent.deb" | sha256sum -c
+          dpkg-deb -x "$work/incumbent.deb" "$work/baseline"
+          curl -fLsS --retry 3 -o "$work/candidate.tar.gz" \
+            "https://github.com/jedisct1/libsodium/releases/download/1.0.22-RELEASE/libsodium-1.0.22.tar.gz?job=$GITHUB_RUN_ID"
+          printf '%s  %s\n' adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349 "$work/candidate.tar.gz" | sha256sum -c
+          tar -xzf "$work/candidate.tar.gz" -C "$work/source" --strip-components=1
+          report="$PWD/compatibility-evidence"
+          (
+            cd "$work/source"
+            ./configure --prefix="$work/candidate" --enable-shared --disable-static > "$report/configure.log"
+            /usr/bin/time -v -o "$report/build.resources" make -j2 > "$report/build.log"
+            make install > "$report/install.log"
+          )
+          candidate=$(find "$work/candidate/lib" -type f -name 'libsodium.so.*')
+          test -f "$candidate"
+          printf 'SODIUM_CANDIDATE=%s\n' "$candidate" >> "$GITHUB_ENV"
+          printf 'SODIUM_BASELINE=%s\n' "$work/baseline/usr/lib/x86_64-linux-gnu/libsodium.so.23.3.0" >> "$GITHUB_ENV"
+          sha256sum "$(command -v openssl)" > compatibility-evidence/openssl.sha256
+          gcc --version > compatibility-evidence/compiler.txt
+      - name: Compare the same public fixture bytes in fresh processes
+        run: |
+          set -eu
+          env CRYPTOGENESIS_LIBSODIUM="$SODIUM_BASELINE" \
+            /usr/bin/time -v -o compatibility-evidence/incumbent.resources \
+            python3 -m qualification.provider_compatibility --arm incumbent > compatibility-evidence/incumbent.json
+          env CRYPTOGENESIS_LIBSODIUM="$SODIUM_CANDIDATE" \
+            /usr/bin/time -v -o compatibility-evidence/candidate.resources \
+            python3 -m qualification.provider_compatibility --arm candidate > compatibility-evidence/candidate.json
+          python3 -m qualification.provider_compatibility --compare \
+            compatibility-evidence/incumbent.json compatibility-evidence/candidate.json > compatibility-evidence/qualification.json
+          cat compatibility-evidence/qualification.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: libsodium-compatibility-evidence
+          path: compatibility-evidence/
+          if-no-files-found: error
+          retention-days: 90
