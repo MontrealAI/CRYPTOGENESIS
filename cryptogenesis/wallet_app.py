@@ -153,6 +153,8 @@ class WalletApplication:
             "revoke-compute-grant": self.prepare_grant_revoke,
             "omega-asset": self.omega_asset,
             "omega-usage": self.omega_usage,
+            "jobs": self.jobs, "job-proof": self.job_proof, "job-action": self.job_action,
+            "job-commission": self.job_commission,
             "retry": self.retry, "forget": self.forget,
             "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
             "dismiss-inbox": self.dismiss_handoff,
@@ -385,6 +387,20 @@ class WalletApplication:
             raise ValueError("Compute simulation reverted at the verified height")
         review.update(omega_assets.review(ledger, payload))
         details = payload["input"]
+        if payload["action"].startswith("job_") and "job" in details:
+            action = payload["action"]
+            job = ledger.state["compute"]["jobs"].get(details["job"])
+            review.update(application_action=action, work_job=details["job"])
+            terms = details if action == "job_commission" else job
+            if terms:
+                sponsor = account if action == "job_commission" else terms["sponsor"]
+                review.update(work_sponsor=sponsor, work_worker=terms["worker"], work_reviewer=terms["reviewer"],
+                              work_arbiter=terms["arbiter"], work_spec=terms["spec"], work_deadline=str(terms["expires"]))
+                if action == "job_review":
+                    review["work_approve"] = details["approve"]
+                if action in ("job_settle", "job_refund", "job_cancel"):
+                    payment = native_jobs.payable(job) if action == "job_settle" else 0
+                    review.update(work_paid=str(payment), work_refund=str(job["escrow"] - payment))
         if payload["action"] == omega_meter.FUND:
             review.update(usage_cap=str(sum(step["amount"] for step in details["steps"])),
                           usage_rate=str(details["rate"]), usage_windows=str(len(details["steps"])))
@@ -404,6 +420,41 @@ class WalletApplication:
             review.update(grantee=record["agent"], grant_contract=str(record["contract"]),
                           grant_remaining=str(record["remaining"]), grant_expires=str(record["expires"]))
         return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
+
+    def jobs(self, data):
+        from sovereign_compute import job_workspace
+
+        _object(data, {"account", "after", "root"}, "certified Job page")
+        return job_workspace.page(self.history.ledger(), data["account"], after=data["after"], root=data["root"])
+
+    def job_proof(self, data):
+        from sovereign_compute import job_workspace
+
+        _object(data, {"account", "job", "root"}, "certified Job proof")
+        item = job_workspace.proof(self.history.ledger(), data["account"], data["job"], data["root"])
+        return {"document": canonical(item).decode("ascii")}
+
+    def job_action(self, data):
+        from sovereign_compute import job_workspace
+
+        _object(data, {"account", "job", "root", "action", "decision"}, "certified Job intent")
+        ledger = self.history.ledger()
+        draft = job_workspace.prepare(ledger, data["account"], data["job"], data["action"], data["root"], data["decision"])
+        return self._review_compute(ledger, data["account"], draft["proposal"])
+
+    def job_commission(self, data):
+        from sovereign_compute import job_workspace
+
+        _object(data, {"account", "terms"}, "Job commission request")
+        fields = {"job", "worker", "reviewer", "arbiter", "spec", "display_amount", "expires"}
+        terms = _object(data["terms"], fields, "exact wallet commission terms")
+        ledger = self.history.ledger()
+        decimals = ledger.genesis.get("native_asset", {}).get("decimals", 0)
+        contract = {key: terms[key] for key in fields - {"display_amount", "expires"}}
+        contract["amount"] = parse_display_amount(terms["display_amount"], decimals)
+        contract["expires"] = parse_amount(terms["expires"])
+        draft = job_workspace.commission(ledger, data["account"], contract)
+        return self._review_compute(ledger, data["account"], draft["proposal"])
 
     def omega_usage(self, data):
         from sovereign_compute import omega_arrangements, omega_meter

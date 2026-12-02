@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 from cryptogenesis.codec import canonical
+from cryptogenesis.ledger import LedgerError
 from cryptogenesis.wallet import read_json, write_json
 
 from . import omega_arrangements, omega_assets, omega_commerce, omega_graph, proof_bundle
@@ -34,6 +35,8 @@ def main(argv=None):
                                                financial="financial_authority" in ledger.genesis)
     else:
         ledger = proof_bundle.load_history(args.history, pins)
+        if args.action in ("prepare", "prepare-usage") and "root" in incoming and incoming["root"] != ledger.state_commitment():
+            raise LedgerError("the certified action root changed before wallet review")
         if args.action == "prepare":
             result = omega_assets.prepare(ledger, incoming["actor"], incoming["action"], incoming["contract"], incoming["parameters"])
         elif args.action in ("commission", "receipt"):
@@ -47,9 +50,7 @@ def main(argv=None):
         elif args.action == "prepare-usage":
             result = omega_arrangements.prepare_usage(ledger, incoming["actor"], incoming["action"], incoming["job"],
                                                         capability=incoming.get("capability"), decision=incoming.get("decision"),
-                                                        contracts=incoming.get("contracts"), service_after=incoming.get("service_after", ""),
-                                           expected_root=incoming.get("expected_root"),
-                                           expected_catalogue=incoming.get("expected_catalogue"))
+                                                        contracts=incoming.get("contracts"))
         elif args.action == "usage-receipt":
             result = omega_arrangements.usage_receipt(ledger, incoming["job"])
         elif args.action == "verify-usage-receipt":
@@ -62,7 +63,7 @@ def main(argv=None):
                                            expected_catalogue=incoming.get("expected_catalogue"))
         elif args.action == "prepare-management":
             result = omega_graph.prepare_management(ledger, incoming["account"], incoming["job"], incoming["action"],
-                                                    incoming["contracts"], incoming["root"])
+                                                    incoming["contracts"], incoming["root"], decision=incoming.get("decision"))
         elif args.action in ("portfolio-proof", "prepare-purchase"):
             view = omega_graph.enrolled_asset(ledger, incoming["catalogue"], incoming["account"], incoming["contract"])
             if args.action == "portfolio-proof":
@@ -81,7 +82,7 @@ def main(argv=None):
             result = omega_assets.inspect(ledger, incoming["contract"], incoming["description"], account=incoming.get("account"))
         else:
             result = omega_graph.discover(ledger, incoming["catalogue"], incoming["goal"], incoming["account"],
-                                          artifact_root=args.artifacts)
+                                          artifact_root=args.artifacts, contracts=incoming.get("contracts"))
     if args.inbox:
         if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage", "prepare-purchase", "prepare-management"):
             parser.error("inbox delivery requires an unsigned economic intent")

@@ -1,12 +1,15 @@
 from copy import deepcopy
+from contextlib import redirect_stdout
 from importlib.util import find_spec
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import sys
 import unittest
+from unittest.mock import patch
 
-from cryptogenesis import wallet_sdk
+from cryptogenesis import wallet, wallet_sdk
 from cryptogenesis.codec import canonical, digest
 from cryptogenesis.wallet_app import WalletApplication
 from sovereign_compute import native, native_sdk, omega_arrangements, omega_assets, omega_meter
@@ -170,6 +173,14 @@ class OmegaNativeUsageTests(unittest.TestCase):
             self.assertEqual(fresh["licence"]["rights"], ["operate"])
             self.assertEqual(fresh["resolved"], [])
             self.assertIsNone(fresh["quote"])
+            outside = {**self.document, "capabilities": ["unenrolled-instrument"]}
+            self.certify(omega_assets.prepare(self.chain, "member", "register", 2, {"description": outside})["proposal"])
+            mixed = [*catalogue, {"contract": 2, "description": outside}]
+            full = omega_graph.discover(self.chain, mixed, "unenrolled-instrument", "member", artifact_root=root)
+            self.assertEqual(full["asset_records"][0]["contract"], "2")
+            scoped = omega_graph.discover(self.chain, mixed, "unenrolled-instrument", "member", artifact_root=root, contracts=[1])
+            self.assertTrue(scoped["unobserved_goal"])
+            self.assertEqual(scoped["asset_records"], [])
 
     def test_agent_builds_and_recovers_owner_scoped_licence_procurement(self):
         from sovereign_compute import agent, omega_commerce
@@ -224,6 +235,18 @@ class OmegaNativeUsageTests(unittest.TestCase):
                                        service_after=first["next_service"], **anchor)
         self.assertEqual(len(second["services"]), 2)
         self.assertIsNone(second["next_service"])
+        from sovereign_compute import omega_cli
+
+        with TemporaryDirectory() as directory, redirect_stdout(StringIO()) as output:
+            path = Path(directory)
+            identity = first["services"][0]["id"]
+            wallet.write_json(path / "pins.json", {})
+            wallet.write_json(path / "intent.json", {"actor": "worker", "action": "cancel", "job": identity,
+                              "contracts": [1], "root": first["root"]})
+            with patch.object(omega_cli.proof_bundle, "load_history", return_value=self.chain):
+                omega_cli.main(["prepare-usage", "--history", directory, "--pins", str(path / "pins.json"),
+                                "--input", str(path / "intent.json")])
+            self.assertIn('"action":"job_cancel"', output.getvalue())
         self.assertTrue({row["id"] for row in first["services"]}.isdisjoint(row["id"] for row in second["services"]))
         identity = next(row["id"] for row in first["services"] if "cancel" in row["actions"])
         with self.assertRaisesRegex(ValueError, "outside the enrolled"):

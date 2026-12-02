@@ -79,6 +79,27 @@ const fr = {
   walletReady:"Historique attesté vérifié",total:"Débit total",close:"Fermer"
 };
 const en = Object.fromEntries([...document.querySelectorAll("[data-t]")].map(el => [el.dataset.t, el.textContent]));
+Object.assign(en, {workSponsor:"Sponsor",workEvidence:"Submitted evidence",workVerdict:"Review verdict",
+  workChallenge:"Challenge evidence",workPaid:"Payment",workRefund:"Refund",workNoJobs:"This account has no certified Jobs.",
+  workReadHeight:"Certified height",workRole:"Your role",workChooseJob:"Select a decision",
+  job_submit:"Submit delivery evidence",job_review:"Review submitted work",job_dispute:"Dispute the Job",
+  job_accept:"Accept reviewed work",job_settle:"Settle escrow",job_cancel:"Cancel eligible work",
+  job_refund:"Refund eligible escrow",workJobProof:"Export certified Job proof",workShowDetails:"Terms and evidence"});
+Object.assign(fr, {workTitle:"Mandats et séquestre",workUnavailable:"Connectez et vérifiez un réseau Compute natif pour accéder aux mandats certifiés.",
+  workMyJobs:"Mes mandats certifiés",workGuide:"Examinez les obligations, les preuves et le règlement à la hauteur vérifiée par le portefeuille.",
+  workRefresh:"Consulter mes mandats",workNext:"Page suivante",workDecision:"Examiner une décision",
+  workDecisionEvidence:"Engagement de la preuve",workReview:"Examiner dans le portefeuille",
+  workCommissionGuide:"Désignez des participants distincts et engagez les critères d’acceptation avant de financer le séquestre.",
+  workJobID:"Identifiant du mandat",workWorker:"Exécutant",workReviewer:"Vérificateur",workArbiter:"Arbitre",
+  workDeadline:"Échéance du mandat (hauteur de bloc)",workSpec:"Engagement des critères d’acceptation",
+  workFunded:"Montant à financer en unités natives",workReviewFunding:"Examiner le financement",
+  workSponsor:"Commanditaire",workEvidence:"Preuve soumise",workVerdict:"Verdict de vérification",
+  workChallenge:"Preuve de contestation",workPaid:"Paiement",workRefund:"Remboursement",
+  workNoJobs:"Ce compte ne comporte aucun mandat certifié.",workReadHeight:"Hauteur certifiée",workRole:"Votre rôle",
+  workChooseJob:"Choisir une décision",workJobProof:"Exporter la preuve du mandat",workShowDetails:"Critères et preuves",
+  job_commission:"Commander un mandat",job_submit:"Soumettre la preuve de livraison",job_review:"Examiner le travail soumis",
+  job_dispute:"Contester le mandat",job_accept:"Accepter le travail vérifié",job_settle:"Régler le séquestre",
+  job_cancel:"Annuler le mandat admissible",job_refund:"Rembourser le séquestre admissible"});
 en.computeDetails = "Simulated transaction parameters";
 en.reviewQueued = "Review";
 en.dismissQueued = "Dismiss";
@@ -207,6 +228,7 @@ let selected = localStorage.getItem("sovereign-account") || "";
 let latest = null;
 let verifiedOmega = null;
 let verifiedUsage = null;
+let workPage = null, workSelection = null;
 let agentReview = null;
 let card = null;
 let draft = null;
@@ -260,6 +282,7 @@ function applyLocale() {
   for (const item of document.querySelectorAll("[data-aria-t]")) item.setAttribute("aria-label", translate(item.dataset.ariaT));
   updateOverview();
   if (draft) reviewFields();
+  if (workPage) renderWorkJobs();
 }
 function route() {
   const target = location.hash.slice(1);
@@ -303,6 +326,12 @@ function updateOverview() {
   get("sync-network").hidden = !(network?.configured && latest?.managed);
   get("new-account-form").hidden = !latest?.verified;
   get("compute-actions").hidden = !latest?.compute_enabled;
+  get("work-nav").hidden = get("work-content").hidden = !latest?.compute_enabled;
+  get("work-unavailable").hidden = Boolean(latest?.compute_enabled);
+  if (workPage && (workPage.account !== selected || workPage.tip !== latest?.tip || workPage.chain !== latest?.chain_id)) {
+    workPage = null;
+    renderWorkJobs();
+  }
   get("omega-assets").hidden = !latest?.omega_enabled;
   get("omega-usage").hidden = !latest?.omega_usage_enabled;
   if (verifiedUsage && (verifiedUsage.account !== selected || verifiedUsage.tip !== latest?.tip)) clearUsageReceipt();
@@ -415,6 +444,11 @@ function reviewFields() {
     ["omegaRights",r.omega_rights ? nativeRights(r.omega_rights) : null], ["omegaExpiry",r.omega_expiry],
     ["omegaPrice",r.omega_price], ["omegaDeadline",r.omega_deadline],
     ["omegaReason",r.omega_reason],
+    ["workJobID",r.work_job],["workSponsor",r.work_sponsor],["workWorker",r.work_worker],
+    ["workReviewer",r.work_reviewer],["workArbiter",r.work_arbiter],["workSpec",r.work_spec],
+    ["workDeadline",r.work_deadline],["workPaid",r.work_paid === undefined ? null : units(r.work_paid)],
+    ["workRefund",r.work_refund === undefined ? null : units(r.work_refund)],
+    ["usageDecision",typeof r.work_approve === "boolean" ? translate(r.work_approve ? "usageApprove" : "usageReject") : null],
     ["usageJob",r.usage_job],["usageCap",r.usage_cap],["usageRate",r.usage_rate],["usageWindows",r.usage_windows],
     ["usageCount",r.usage_count],["usageEnd",r.usage_end],["usagePay",r.usage_pay],["usageRefund",r.usage_refund],
     ["omegaExclusive",typeof r.omega_exclusive === "boolean" ? yesNo(r.omega_exclusive) : null],
@@ -469,6 +503,8 @@ async function prepare(operation, input) {
 }
 async function switchAccount(name) {
   selected = name;
+  workPage = null;
+  renderWorkJobs();
   localStorage.setItem("sovereign-account", selected);
   get("account-id").value = selected;
   get("receive-account").value = selected;
@@ -869,6 +905,99 @@ register("usage-form", async input => {
 });
 action("usage-download", () => {
   if (verifiedUsage) download("omega-usage-proof.json", verifiedUsage.proof);
+});
+
+function renderWorkJobs() {
+  const list = get("work-list");
+  list.replaceChildren();
+  workSelection = null;
+  get("work-action-form").hidden = true;
+  get("work-next").hidden = !workPage?.next;
+  set("work-status", workPage ? `${translate("workReadHeight")} ${number(workPage.height)} · ${workPage.account}` : "");
+  if (!workPage) return;
+  if (!workPage.jobs.length) {
+    const line = document.createElement("li");
+    line.textContent = translate("workNoJobs");
+    list.append(line);
+  }
+  for (const job of workPage.jobs) {
+    const current = workPage;
+    const row = document.createElement("li"), heading = document.createElement("strong");
+    heading.textContent = `${job.id} · ${translate("usage_" + job.phase)}`;
+    const role = document.createElement("span");
+    const roleLabels = {sponsor:"workSponsor",worker:"workWorker",reviewer:"workReviewer",arbiter:"workArbiter"};
+    role.textContent = `${translate("workRole")} · ${job.roles.map(role=>translate(roleLabels[role])).join(", ")}`;
+    const details = document.createElement("details"), summary = document.createElement("summary");
+    summary.textContent = translate("workShowDetails");
+    details.append(summary);
+    for (const [key,value] of [["workSponsor",job.sponsor],["workWorker",job.worker],["workReviewer",job.reviewer],
+      ["workArbiter",job.arbiter],["workDeadline",number(job.expires)],["usageEscrow",number(job.escrow)],
+      ["workPaid",units(job.paid)],["workRefund",units(job.refunded)],["workSpec",job.spec],
+      ["workEvidence",job.evidence],["workVerdict",job.verdict],["workChallenge",job.challenge]]) {
+      if (value === null) continue;
+      const field = document.createElement("p");
+      field.textContent = `${translate(key)} · ${value}`;
+      details.append(field);
+    }
+    const controls = document.createElement("div");
+    controls.className = "actions";
+    if (job.actions.length) controls.append(smallButton("workChooseJob", () => {
+      if (workPage !== current) return;
+      workSelection = {job,current};
+      set("work-action-job",job.id);
+      get("work-action").replaceChildren(...job.actions.map(item => new Option(translate("job_" + item),item)));
+      updateWorkDecision();
+      get("work-action-form").hidden = false;
+      get("work-action").focus();
+    }));
+    controls.append(smallButton("workJobProof", async () => {
+      const account = needAccount();
+      if (workPage !== current || account !== current.account) return;
+      const result = await rpc("job-proof",{account,job:job.id,root:current.root});
+      if (workPage === current) download("sovereign-certified-job-proof.json",result.document);
+    }));
+    row.append(heading,role,details,controls);
+    list.append(row);
+  }
+}
+async function loadWorkJobs(cursor = null) {
+  const account = needAccount(), tip = latest.tip;
+  const page = await rpc("jobs",{account,after:cursor?.next ?? "",root:cursor?.root ?? null});
+  if (selected !== account || latest.tip !== tip || page.chain !== latest.chain_id || page.account !== account) return;
+  workPage = {...page,tip};
+  renderWorkJobs();
+}
+function updateWorkDecision() {
+  const action = get("work-action").value;
+  const hasCommitment = action === "review" || action === "dispute" ||
+    action === "submit" && workSelection?.job.kind !== "metered";
+  set("work-commitment-label",translate(action === "review" ? "workVerdict" : action === "dispute" ? "workChallenge" : "workDecisionEvidence"));
+  get("work-commitment-field").hidden = !hasCommitment;
+  get("work-commitment").required = hasCommitment;
+  get("work-commitment").value = "";
+  get("work-approval-field").hidden = action !== "review";
+  get("work-approval").value = "false";
+}
+action("work-refresh",()=>loadWorkJobs());
+action("work-next",async()=>{
+  if (workPage?.next) await loadWorkJobs(workPage);
+});
+get("work-action").addEventListener("change",updateWorkDecision);
+register("work-action-form",async input=>{
+  const saved = workSelection, account = needAccount(), action = input.get("action");
+  if (!saved || saved.current !== workPage || workPage.account !== account) throw Error(translate("workNoJobs"));
+  const commitment = input.get("commitment").trim();
+  const decision = action === "review" ? {verdict:commitment,approve:input.get("approve") === "true"}
+    : action === "dispute" ? {challenge:commitment}
+    : action === "submit" && saved.job.kind !== "metered" ? {evidence:commitment} : {};
+  const result = await rpc("job-action",{account,job:saved.job.id,root:saved.current.root,action,decision});
+  if (workSelection === saved) openReview(result.request,result.review);
+});
+register("work-commission-form",async input=>{
+  const account = needAccount();
+  const fields = Object.fromEntries(["job","worker","reviewer","arbiter","expires","spec"].map(key=>[key,input.get(key).trim()]));
+  const result = await rpc("job-commission",{account,terms:{...fields,display_amount:enteredAmount(input.get("amount").trim())}});
+  if (selected === account) openReview(result.request,result.review);
 });
 register("compute-record-form", async input => {
   const output = get("compute-record");

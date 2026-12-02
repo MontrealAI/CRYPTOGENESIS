@@ -22,6 +22,7 @@
         <a href="#send"><span aria-hidden="true">↗︎</span><span data-t="send">Send</span></a>
         <a href="#receive"><span aria-hidden="true">↙︎</span><span data-t="receive">Receive</span></a>
         <a href="#activity"><span aria-hidden="true">≋</span><span data-t="activity">Activity</span></a>
+        <a href="#work" id="work-nav" hidden><span aria-hidden="true">⌘</span><span data-t="workTitle">Jobs &amp; escrow</span></a>
         <a href="#vault"><span aria-hidden="true">⟐</span><span data-t="navVault">Vault</span></a>
         <a href="#settings"><span aria-hidden="true">◎</span><span data-t="settings">Network</span></a>
       </nav>
@@ -74,6 +75,59 @@
             </dl>
             <p data-t="feeGuide">Amounts follow the verified network precision. You review the exact charge before signing.</p>
           </article>
+        </div>
+      </section>
+      <section id="work" class="view" hidden>
+        <div class="page-title"><h1 data-t="workTitle">Jobs &amp; escrow</h1></div>
+        <p id="work-unavailable" data-t="workUnavailable">Connect and verify a native Compute network to use certified Jobs.</p>
+        <div id="work-content" hidden>
+          <article class="card form-card">
+            <h2 data-t="workMyJobs">My certified Jobs</h2>
+            <p data-t="workGuide">Review obligations, evidence, and settlement at the wallet’s verified head.</p>
+            <div class="actions">
+              <button id="work-refresh" type="button" class="quiet" data-t="workRefresh">Read my Jobs</button>
+              <button id="work-next" type="button" class="quiet" data-t="workNext" hidden>Next page</button>
+            </div>
+            <p id="work-status" role="status" aria-live="polite"></p>
+            <ul id="work-list" class="activity-list work-jobs"></ul>
+            <form id="work-action-form" class="form-card" hidden>
+              <h3 data-t="workDecision">Review a Job decision</h3>
+              <p id="work-action-job" class="mono"></p>
+              <label for="work-action" data-t="operation">Operation</label>
+              <select id="work-action" name="action" required></select>
+              <div id="work-commitment-field" hidden>
+                <label id="work-commitment-label" for="work-commitment" data-t="workDecisionEvidence">Evidence commitment</label>
+                <input id="work-commitment" name="commitment" maxlength="193" autocomplete="off" spellcheck="false">
+              </div>
+              <div id="work-approval-field" hidden>
+                <label for="work-approval" data-t="usageDecision">Review decision</label>
+                <select id="work-approval" name="approve">
+                  <option value="false" data-t="usageReject">Reject</option>
+                  <option value="true" data-t="usageApprove">Approve</option>
+                </select>
+              </div>
+              <button type="submit" data-t="workReview">Review in wallet</button>
+            </form>
+          </article>
+          <details class="card work-commission">
+            <summary data-t="job_commission">Commission a Job</summary>
+            <form id="work-commission-form" class="form-card">
+              <p data-t="workCommissionGuide">Name separate participants and commit to the acceptance terms before funding escrow.</p>
+              <label for="work-new-id" data-t="workJobID">Job ID</label>
+              <input id="work-new-id" name="job" required maxlength="64" autocomplete="off" spellcheck="false">
+              <div class="split">
+                <label><span data-t="workWorker">Worker</span><input name="worker" required maxlength="64" autocomplete="off" spellcheck="false"></label>
+                <label><span data-t="workReviewer">Reviewer</span><input name="reviewer" required maxlength="64" autocomplete="off" spellcheck="false"></label>
+                <label><span data-t="workArbiter">Arbiter</span><input name="arbiter" required maxlength="64" autocomplete="off" spellcheck="false"></label>
+                <label><span data-t="workDeadline">Job deadline (block height)</span><input name="expires" required inputmode="numeric" maxlength="19"></label>
+              </div>
+              <label for="work-new-spec" data-t="workSpec">Acceptance specification commitment</label>
+              <input id="work-new-spec" name="spec" maxlength="193" required autocomplete="off" spellcheck="false">
+              <label for="work-new-amount" data-t="workFunded">Amount to fund in native units</label>
+              <input id="work-new-amount" name="amount" required inputmode="decimal" maxlength="38" pattern="[0-9]+([.,][0-9]+)?">
+              <button type="submit" data-t="workReviewFunding">Review funding</button>
+            </form>
+          </details>
         </div>
       </section>
       <section id="send" class="view" hidden>

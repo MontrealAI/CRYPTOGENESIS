@@ -6,7 +6,7 @@ from pathlib import Path
 from cryptogenesis.codec import canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 
-from . import native_jobs, omega_assets, omega_meter
+from . import job_workspace, native_jobs, omega_assets, omega_meter
 
 
 MAX_INDEX = 128
@@ -14,12 +14,23 @@ ASSET_PAGE_BYTES = 40 * 1024
 SERVICE_PAGE_SIZE = 12
 
 
-def _catalogue(ledger, catalogue, account):
+def _scoped_catalogue(catalogue, contracts):
     if type(catalogue) is not list or len(catalogue) > MAX_INDEX:
         raise LedgerError("select a bounded Ω Asset catalogue")
-    views = {}
+    if contracts is not None and (type(contracts) is not list or len(contracts) > MAX_INDEX):
+        raise LedgerError("invalid portfolio contract scope")
+    scope = {_integer(contract, 1, label="enrolled contract") for contract in contracts} if contracts is not None else None
+    selected = []
     for entry in catalogue:
         _object(entry, {"contract", "description"}, "catalogue entry")
+        if scope is None or _integer(entry["contract"], 1, label="catalogue contract") in scope:
+            selected.append(entry)
+    return selected
+
+
+def _catalogue(ledger, catalogue, account):
+    views = {}
+    for entry in catalogue:
         view = omega_assets.inspect(ledger, entry["contract"], entry["description"], account=account)
         if view["id"] in views:
             raise LedgerError("asset catalogue repeats a certified record")
@@ -67,10 +78,10 @@ def _resolve(views, artifact_root):
     return available, provides, statuses
 
 
-def discover(ledger, catalogue, goal, account, *, artifact_root=None):
+def discover(ledger, catalogue, goal, account, *, artifact_root=None, contracts=None):
     """Return verified reachable assets and the blockers of every observed candidate."""
     goal = _identifier(goal, "productive capability objective")
-    views = _catalogue(ledger, catalogue, account)
+    views = _catalogue(ledger, _scoped_catalogue(catalogue, contracts), account)
     available, provides, statuses = _resolve(views, artifact_root)
     blocked = []
     for identity, view in sorted(views.items()):
@@ -93,7 +104,8 @@ def discover(ledger, catalogue, goal, account, *, artifact_root=None):
             reachable.append({"asset": identity, "contract": views[identity]["contract"], "requires": available[identity]})
     result = {"goal": goal, "height": ledger.height, "root": ledger.state_commitment(), "account": account,
             "candidate_assets": provides.get(goal, []), "operating_dependencies": reachable,
-            "blocked": blocked, "unobserved_goal": not (reachable or blocked)}
+            "blocked": blocked, "unobserved_goal": not (reachable or blocked),
+            "financial": "financial_authority" in ledger.genesis}
     if omega_meter.enabled(ledger.genesis["native_compute"]):
         by_contract = {view["contract"]: view for view in views.values()
                        if goal in view["description"].get("capabilities", [])}
@@ -138,18 +150,16 @@ def portfolio(ledger, catalogue, account, *, artifact_root=None, after=0, contra
     if service_after != "":
         _identifier(service_after, "portfolio service cursor")
     root = ledger.state_commitment()
-    enrolment = digest("sovereign-omega-portfolio-scope-v1", [account, catalogue, contracts])
+    selected_catalogue = _scoped_catalogue(catalogue, contracts)
+    enrolment = digest("sovereign-omega-portfolio-scope-v1", [account, selected_catalogue, contracts])
     if ((expected_root is not None and expected_root != root)
             or (expected_catalogue is not None and expected_catalogue != enrolment)
             or service_after and (expected_root is None or expected_catalogue is None)):
         raise LedgerError("portfolio changed during browsing; restart from the certified head")
-    views = _catalogue(ledger, catalogue, account)
+    views = _catalogue(ledger, selected_catalogue, account)
     available, _, status = _resolve(views, artifact_root)
     by_contract = {view["contract"]: view for view in views.values()}
-    if contracts is not None and (type(contracts) is not list or len(contracts) > MAX_INDEX):
-        raise LedgerError("invalid portfolio contract scope")
-    enrolled = {_integer(item, 1, label="enrolled contract") for item in contracts} if contracts is not None else by_contract
-    remaining = sorted(key for key in by_contract if key > after and key in enrolled)
+    remaining = sorted(key for key in by_contract if key > after)
     selected, assets, encoded = {}, [], 0
     for key in remaining[:4]:
         view = by_contract[key]
@@ -169,7 +179,7 @@ def portfolio(ledger, catalogue, account, *, artifact_root=None, after=0, contra
     for service in services:
         job = work[service["id"]]
         service["roles"] = [role for role in ("sponsor", "worker", "reviewer", "arbiter") if job[role] == account]
-        service["actions"] = _management_actions(work, service["id"], account, ledger.height + 1)
+        service["actions"] = job_workspace.available(work, service["id"], account, ledger.height + 1)
         if job["worker"] == account:
             amounts["earned"] += int(service["paid"])
         if job["sponsor"] == account:
@@ -188,28 +198,9 @@ def portfolio(ledger, catalogue, account, *, artifact_root=None, after=0, contra
     }
 
 
-def _management_actions(jobs, identity, account, height):
-    job = jobs[identity]
-    meter = job["meter"]
-    evidence = {"job": identity, "spec": job["spec"], "evidence": meter["root"]}
-    candidates = {
-        "submit": evidence, "accept": {**evidence, "verdict": job["verdict"]},
-        "settle": {"job": identity}, "cancel": {"job": identity}, "refund": {"job": identity},
-    }
-    available = []
-    for action, fields in candidates.items():
-        state = {"compute": {"jobs": {**jobs, identity: dict(job)}}}
-        try:
-            native_jobs.apply(state, account, "job_" + action, fields, height, lambda _account, _amount: None)
-        except LedgerError:
-            continue
-        available.append(action)
-    return available
-
-
 def enrolled_asset(ledger, catalogue, account, contract):
     contract = _integer(contract, 1, label="portfolio contract")
-    for view in _catalogue(ledger, catalogue, account).values():
+    for view in _catalogue(ledger, _scoped_catalogue(catalogue, [contract]), account).values():
         if view["contract"] == contract:
             return view
     raise LedgerError("asset has no enrolled description")
@@ -239,14 +230,14 @@ def _service_rows(ledger, account, catalogue, available, jobs, after):
                "operation_ready": eligible}
 
 
-def prepare_management(ledger, account, identity, action, contracts, expected_root):
+def prepare_management(ledger, account, identity, action, contracts, expected_root, *, decision=None):
     from . import omega_arrangements
 
     if expected_root != ledger.state_commitment():
         raise LedgerError("the certified portfolio root changed before staging an action")
-    if action not in ("submit", "accept", "settle", "cancel", "refund"):
+    if action not in job_workspace.ACTIONS:
         raise LedgerError("the portfolio cannot propose this service action")
-    return omega_arrangements.prepare_usage(ledger, account, action, identity, contracts=contracts)
+    return omega_arrangements.prepare_usage(ledger, account, action, identity, contracts=contracts, decision=decision)
 
 
 def _available(folder, commitment):
