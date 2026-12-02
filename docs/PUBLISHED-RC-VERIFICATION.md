@@ -1,6 +1,8 @@
 # Verify the published valueless RC
 
-The post-release consumer uses the public GitHub release named `sovereign-testnet-v0.1.0-rc.1`. Its verification branch must start at the independently selected immutable release commit on canonical `main` and contain only the verification changes. After the release is published, a push to `verification/sovereign-testnet-v0.1.0-rc.1` starts three fresh GitHub-hosted runners. The jobs have read permissions on contents, attestations and Actions. They retain results as workflow artifacts.
+The RC.2 consumer selects `sovereign-testnet-v0.1.0-rc.2`. Its verification branch must start at the independently selected immutable release commit on canonical `main`. After publication, creating or updating `verification/sovereign-testnet-v0.1.0-rc.2` starts three fresh GitHub-hosted runners with read permissions. The Linux runner also fetches a separate native account head from the exact-source producer and validates the published certificates and snapshot beyond 32,768 accounts.
+
+Après la publication de la RC.2, la branche `verification/sovereign-testnet-v0.1.0-rc.2` part de la révision immuable confirmée. Trois machines GitHub distinctes téléchargent et authentifient les fichiers. Linux vérifie aussi l’historique natif des comptes et son instantané à partir de la tête publiée séparément par le producteur. [Capacité et reprise](NATIVE-ACCOUNT-STATE-FR.md)
 
 Each runner compares the branch's common ancestor with `main` against the published tag, downloads the release files for its platform and authenticates the manifest against the publisher workflow, signed source commit and release branch. A separately pinned public Git commit supplies the Network 001 archive digest, chain ID, height and terminal tip.
 

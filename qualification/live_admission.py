@@ -50,7 +50,8 @@ def _wire_intent(item, *, governed, standard=False):
     elif type(kind) is not str or kind not in LIVE_MIGRATION_KINDS:
         raise LedgerError("intent is outside governed live migration")
     wire = canonical(item)
-    if len(wire) > (MAX_TRANSFER_BYTES if kind == "transfer" else MAX_MIGRATION_BYTES):
+    maximum = {"transfer": MAX_TRANSFER_BYTES, "sponsor_accounts": MAX_NATIVE_BATCH_BYTES}
+    if len(wire) > maximum.get(kind, MAX_MIGRATION_BYTES):
         raise LedgerError("live intent exceeds the admission size bound")
     return wire
 
@@ -116,12 +117,11 @@ class TransferQueue:
         return [loads(raw) for (raw,) in self.db.execute("SELECT envelope FROM pending ORDER BY id")]
 
     def broadcast(self):
-        if self.limit == MAX_PENDING:
-            return canonical(self.pending())
         pending, size = [], 2
+        maximum = MAX_BYTES if self.limit == MAX_PENDING else MAX_BYTES // 2
         for (raw,) in self.db.execute("SELECT envelope FROM pending ORDER BY id"):
             size += len(raw) + 1
-            if size > MAX_BYTES // 2:
+            if size > maximum:
                 break
             pending.append(loads(raw))
         return canonical(pending)
@@ -408,7 +408,7 @@ class LiveNode(_Node):
 
     @property
     def active(self):
-        return self.identity in self.ledger.state["validators"]
+        return self.identity in self.ledger._state["validators"]
 
     def publish_queue(self):
         self.server.sealed["/transfer-intake"] = self.queue.broadcast()
@@ -514,7 +514,7 @@ class LiveNode(_Node):
 
     def poll(self):
         self._admit_local()
-        if self.identity in self.ledger.state["retired_validators"]:
+        if self.identity in self.ledger._state["retired_validators"]:
             return
         height = self.ledger.height + 1
         neighbors = tuple(name for name in sorted(self.endpoints) if name != self.identity)
@@ -532,7 +532,7 @@ class LiveNode(_Node):
             return
 
         announcements = []
-        remote_peers = [name for name in sorted(self.ledger.state["validators"])
+        remote_peers = [name for name in sorted(self.ledger._state["validators"])
                         if name != self.identity and name in self.endpoints]
         for entries in self._fetch_peers(remote_peers, "/transfer-intake"):
             if type(entries) is list and len(entries) <= self.queue.limit:

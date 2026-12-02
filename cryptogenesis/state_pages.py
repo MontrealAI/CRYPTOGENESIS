@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from . import native_accounts
 from .codec import canonical, digest
 
 
@@ -53,7 +54,8 @@ def batches(records, size=PAGE_SIZE):
 
 
 def contents(state):
-    yield from batches(state["accounts"])
+    if native_accounts.reservation(state) is None:
+        yield from batches(state["accounts"])
     yield from _other_contents(state)
 
 
@@ -75,6 +77,11 @@ def page_digest(page):
 
 
 def index(state):
+    if native_accounts.reservation(state) is not None:
+        accounts = native_accounts.indexed(state["accounts"])
+        manifest = _index(state, ())
+        manifest["account_tree"] = accounts.commitment
+        return manifest
     return _index(state, (page_digest(page) for page in batches(state["accounts"])))
 
 
@@ -125,8 +132,18 @@ def root(manifest):
     return digest("ledger-paged-state", manifest)
 
 
+def object_digest(content):
+    return page_digest(content) if type(content) is list else native_accounts.node_digest(content)
+
+
+def snapshot_objects(state, manifest):
+    yield from zip(manifest["pages"], contents(state), strict=True)
+    if "account_tree" in manifest:
+        yield from native_accounts.indexed(state["accounts"]).objects()
+
+
 def layout(manifest):
-    """Return authenticated section sizes in their committed page order."""
+    """Return flat section sizes in page order. The account tree is separate."""
     if type(manifest) is not dict or manifest.get("schema") not in (SCHEMA, COMPUTE_SCHEMA, POOLED_COMPUTE_SCHEMA, EVM_COMPUTE_SCHEMA):
         raise ValueError("invalid authenticated state page schema")
     fields = {"schema", "count", "metadata", "pages"}
@@ -137,15 +154,24 @@ def layout(manifest):
     if pooled:
         fields.add("compute_storage")
     metadata = manifest.get("metadata")
+    try:
+        reservation = native_accounts.reservation(metadata) if type(metadata) is dict else None
+    except (AttributeError, TypeError) as error:
+        raise ValueError("invalid native account state descriptor") from error
+    if reservation is not None:
+        from .custody import _commitment
+        fields.add("account_tree")
+        _commitment(manifest.get("account_tree"), "native account tree commitment")
     reserve = metadata.get("omega_reserve") if type(metadata) is dict else None
     active_pages = type(reserve) is dict and "active_pages" in reserve
     if active_pages:
         fields.add("commission_count")
     if (set(manifest) != fields or type(manifest["count"]) is not int
-            or not 1 <= manifest["count"] <= MAX_ACCOUNTS or type(manifest["metadata"]) is not dict
+            or not 1 <= manifest["count"] <= (MAX_ACCOUNTS if reservation is None else reservation)
+            or type(manifest["metadata"]) is not dict
             or {"accounts", "compute"} & manifest["metadata"].keys() or type(manifest["pages"]) is not list):
         raise ValueError("invalid authenticated state page index")
-    counts = [("accounts", PAGE_SIZE, manifest["count"])]
+    counts = [("accounts", PAGE_SIZE, manifest["count"] if reservation is None else 0)]
     if active_pages:
         from .active_commissions import SIZE, MAX_PAGES
         pages, count = reserve["active_pages"], manifest["commission_count"]
@@ -178,7 +204,10 @@ def restore(manifest, fetch):
     counts = layout(manifest)
     canonical(manifest["metadata"])
     commitments = iter(manifest["pages"])
-    accounts = _restore_section(commitments, counts[0][1], counts[0][2], fetch)
+    if "account_tree" in manifest:
+        accounts = native_accounts.restore(manifest["account_tree"], manifest["count"], fetch)
+    else:
+        accounts = _restore_section(commitments, counts[0][1], counts[0][2], fetch)
     state = {"accounts": accounts, **deepcopy(manifest["metadata"])}
     remaining = iter(counts[1:])
     if "commission_count" in manifest:

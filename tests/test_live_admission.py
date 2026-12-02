@@ -19,7 +19,7 @@ class IntakeLedger:
 
     def __init__(self):
         self.next_nonce = 0
-        self.state = {"validators": {"v1": {}}}
+        self._state = {"validators": {"v1": {}}}
         self.checked = []
 
     def prepare_block(self, transactions):
@@ -127,8 +127,8 @@ class TransferAdmissionTests(unittest.TestCase):
     def test_live_initialization_retains_the_injected_peer_transport(self):
         (self.node / "v1").mkdir(mode=0o700)
         ledger = SimpleNamespace(chain_id="fixture", height=0, tip="fixture",
-                                 state={"validators": {}, "retired_validators": [], "accounts": {},
-                                        "retired_families": [], "epoch": 0})
+                                 _state={"validators": {}, "retired_validators": [], "accounts": {},
+                                         "retired_families": [], "epoch": 0})
         store = SimpleNamespace(ledger=ledger, close=lambda: None)
         server = SimpleNamespace(sealed={}, wire=b"[]")
         with (patch("qualification.unified_network.UnifiedLedger", return_value=ledger),

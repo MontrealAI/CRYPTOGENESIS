@@ -28,6 +28,8 @@ def import_slice(store, package, genesis, pin, fetch, *, max_records=MAX_ROWS):
             or package["head"] != pin or state_pages.root(index) != pin["state_root"]):
         raise ValueError("projection needs the exact pinned valueless native snapshot and genesis")
     supply = sum(_integer(record["balance"], label="genesis balance") for record in genesis["accounts"].values())
+    if "account_tree" in index:
+        raise ValueError("use the native checkpoint follower for an authenticated account tree")
     layout = state_pages.layout(index)
     cursor = store.cursor()
     if cursor is not None and cursor["head"] != pin:

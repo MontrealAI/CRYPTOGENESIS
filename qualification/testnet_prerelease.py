@@ -17,9 +17,9 @@ from zipfile import ZipFile
 from qualification.public_evidence import verify_members
 
 REPO = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.1"
+TAG = "sovereign-testnet-v0.1.0-rc.2"
 BRANCH = "release/" + TAG
-TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.1"
+TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.2"
 from qualification.testnet_release_roster import JOBS
 
 WORKFLOWS = tuple(JOBS)
@@ -162,6 +162,7 @@ def layout(sha, attempts):
             "testnet-public-productive-lifecycle": ("productive-and-commercial-testnet.zip", "source.txt"),
             "testnet-public-universal-evolution": ("universal-evolution-testnet.zip", "source.txt")},
         "omega-assets": {"omega-asset-certified-reference": ("omega-assets-certified-reference.zip", "source.txt")},
+        "stellar-scale": {"sovereign-native-account-campaign": ("native-account-campaign.zip", "source.txt")},
         "host-ceremony": {f"sovereign-cross-host-public-{n}-attempt-{attempts[n]}": (f"cross-host-{n}.zip", None)
                           for n in (4, 7)},
     }
@@ -310,12 +311,14 @@ def verify_directory(output, sha, runs):
     checked({p.name for p in output.iterdir()} == names and all(p.is_file() and not p.is_symlink()
             and 0 < p.stat().st_size <= MAX_ASSET for p in output.iterdir()), "release asset selection differs")
     for row in info["actions_artifacts"]:
-        selection, _ = plan[row["workflow"]][row["name"]]
+        selection, marker = plan[row["workflow"]][row["name"]]
         if isinstance(selection, str):
             file = output / selection
             checked(file.stat().st_size == row["bytes"] and digest_value(file) == row["sha256"],
                     "evidence ZIP differs from its immutable artifact")
             with ZipFile(file) as archive:
+                if marker:
+                    checked(archive.read(marker).decode("ascii").strip() == sha, "evidence ZIP belongs to another source")
                 verify_members(archive, selection)
     verify_software(output, sha)
     expected = "".join(f"{checksum(output / name)}  {name}\n" for name in sorted(names - {"SHA256SUMS"}))

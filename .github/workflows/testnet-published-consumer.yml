@@ -1,7 +1,8 @@
 name: Verify published valueless RC on clean machines
 on:
+  create:
   push:
-    branches: [verification/sovereign-testnet-v0.1.0-rc.1]
+    branches: [verification/sovereign-testnet-v0.1.0-rc.2]
   workflow_dispatch:
     inputs:
       source_commit:
@@ -15,13 +16,16 @@ permissions:
   attestations: read
 jobs:
   consume:
-    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.1'
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.2' &&
+      (github.event_name != 'create' || github.event.ref_type == 'branch')
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:

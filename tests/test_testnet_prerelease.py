@@ -1,4 +1,5 @@
 import copy
+from gzip import compress
 from io import BytesIO
 import os
 from pathlib import Path
@@ -81,6 +82,18 @@ class TestnetPrerelease(unittest.TestCase):
         self.check(files)
         with self.assertRaises(ValueError):
             self.check(dict(files, **{"runner-private/credentials.json": b"{}"}))
+
+    def test_native_account_release_inspects_compressed_certificate_records(self):
+        self.profile = "native-account-campaign.zip"
+        fixed, _, _ = evidence.public_layout(self.profile)
+        files = {name: b"{}" for name in fixed}
+        shard = "seals/00000.jsonl.gz"
+        files[shard] = compress(b"{}\n")
+        files["snapshot/pages/" + "1" * 96 + "-" + "2" * 96 + ".json"] = b"{}"
+        self.check(files)
+        for bad in (b'{"private_key":"fixture"}\n', b"{}", b"{}\n" * 257):
+            with self.subTest(size=len(bad)), self.assertRaisesRegex(ValueError, "certificate shard"):
+                self.check({**files, shard: compress(bad)})
 
     def test_reject_unbound_evidence_or_financial_authority(self):
         runs = {name: {"id": i, "jobs": []} for i, name in enumerate(release.WORKFLOWS, start=1)}

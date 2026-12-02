@@ -189,7 +189,7 @@ class _Node:
                 if (self.store.ledger.height < height or
                         block_id(self.store.block(height)["body"]) != tip):
                     raise LedgerError("existing native store does not reach the exact trusted roster checkpoint")
-            persisted = self.store.ledger.state
+            persisted = self.store.ledger._state
             if (identity in genesis["validators"] or identity in persisted["validators"]
                     or identity in persisted["retired_validators"]):
                 self._activate()
@@ -261,7 +261,7 @@ class _Node:
             return None
 
     def _report(self):
-        state = self.ledger.state
+        state = self.ledger._state
         report = {
             "height": self.ledger.height, "tip": self.ledger.tip, "pid": os.getpid(),
             "store_height": self.store.ledger.height, "initial_height": self.initial_height,
@@ -301,8 +301,8 @@ class _Node:
         if self.store.ledger.height < height:
             if self.store.validator is not None:
                 self.store.commit(native)
-            elif self.identity in advanced.state["validators"]:
-                keys = self._wallet(advanced.state["validators"][self.identity], advanced.state["retired_families"])
+            elif self.identity in advanced._state["validators"]:
+                keys = self._wallet(advanced._state["validators"][self.identity], advanced._state["retired_families"])
                 if self.disk_history:
                     blocks = (self._read_retained(position)["seal"]["native_block"]
                               for position in range(self.base_height + 1, height + 1))
@@ -392,7 +392,7 @@ class _Node:
         return True
 
     def poll(self):
-        if self.identity in self.ledger.state["retired_validators"]:
+        if self.identity in self.ledger._state["retired_validators"]:
             return
         height = self.ledger.height + 1
         plan_file = self.root / "plans" / f"{height}.json"
@@ -414,7 +414,7 @@ class _Node:
             self._install(sealed, "peer-sync", advanced=advanced)
             self._close_round()
             return
-        if self.plan is None or self.identity not in self.ledger.state["validators"]:
+        if self.plan is None or self.identity not in self.ledger._state["validators"]:
             return
         if self.peer is None:
             self._begin(self.plan)
@@ -602,9 +602,9 @@ class Network:
         if type(scenario) is dict:
             if "partition" in scenario:
                 members = [member for group in scenario["partition"] for member in group]
-                if len(members) != len(set(members)) or set(members) != self.ledger.state["validators"].keys():
+                if len(members) != len(set(members)) or set(members) != self.ledger._state["validators"].keys():
                     raise LedgerError("partition must cover each active identity exactly once")
-            elif set(scenario) != {"interrupt"} or scenario["interrupt"] not in self.ledger.state["validators"]:
+            elif set(scenario) != {"interrupt"} or scenario["interrupt"] not in self.ledger._state["validators"]:
                 raise LedgerError("install interruption must select one active identity")
         elif scenario not in (None, "split-lock"):
             raise LedgerError("unknown unified fixture scenario")
@@ -654,7 +654,7 @@ class Network:
         if canonical(seal["candidates"]) != canonical(self.plans[height]["proposals"]):
             raise LedgerError("healed or certified candidates differ from the authorized fixture intents")
         if self.plans[height]["scenario"] == "split-lock":
-            roster = tuple(sorted(self.ledger.state["validators"]))
+            roster = tuple(sorted(self.ledger._state["validators"]))
             seal["lock_observations"] = [
                 read_json(self.root / leader(roster, number, height) / f"lock-{height}-{number}.json")
                 for number in (0, 1)

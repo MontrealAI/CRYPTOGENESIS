@@ -6,6 +6,7 @@ protocol. Conflicting proposals can halt progress because there is no view chang
 
 from __future__ import annotations
 
+from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
@@ -108,7 +109,7 @@ class Store:
                 self.db.execute("INSERT INTO metadata VALUES ('verified_snapshot',?)", (required_base,))
             signer = self.db.execute("SELECT value FROM metadata WHERE key='validator'").fetchone()
             enrolled = self.db.execute("SELECT value FROM metadata WHERE key='membership_bootstrap'").fetchone()
-            initial = set(self.ledger.state["validators"])
+            initial = set(self.ledger._state["validators"])
             if validator is not None:
                 _identifier(validator, "validator")
                 if validator not in initial and (
@@ -149,7 +150,7 @@ class Store:
                 if self.ledger.height != height or self.ledger.tip != identifier:
                     raise NodeError("stored block index or commitment was altered")
                 if bootstrap is not None and bootstrap["height"] == height:
-                    if bootstrap["tip"] != identifier or self._pinned_validator not in self.ledger.state["validators"]:
+                    if bootstrap["tip"] != identifier or self._pinned_validator not in self.ledger._state["validators"]:
                         raise NodeError("installed membership anchor no longer proves this validator")
                     bootstrap = None
             if bootstrap is not None:
@@ -195,7 +196,7 @@ class Store:
     def _retired(self, state=None):
         if not self.membership or self.validator is None:
             return False
-        current = self.ledger.state if state is None else state
+        current = self.ledger._state if state is None else state
         return self.validator in current["retired_validators"]
 
     def install_member(self, validator, archive, expected_tip, keys, *, blocks=None):
@@ -210,8 +211,8 @@ class Store:
                 raise NodeError("genesis validators must keep their original signer stores")
             if self._pinned_validator is not None or self.ledger.height != self.base_height:
                 if (self._pinned_validator == validator and self.ledger.tip == expected_tip
-                        and self.ledger.state["validators"].get(validator) is not None):
-                    policy = self.ledger.state["validators"][validator]
+                        and self.ledger._state["validators"].get(validator) is not None):
+                    policy = self.ledger._state["validators"][validator]
                     if {algorithm: key.public_key for algorithm, key in keys.items()} == policy["keys"]:
                         return {"validator": validator, "height": self.ledger.height, "tip": self.ledger.tip}
                 raise NodeError("refusing to replace a previously installed signer or history")
@@ -233,7 +234,7 @@ class Store:
                         save(installed, block)
                     if installed.tip != expected_tip:
                         raise NodeError("streamed membership history differs from the trusted terminal commitment")
-                current = installed.state["validators"].get(validator)
+                current = installed._state["validators"].get(validator)
                 if current is None or {name: key.public_key for name, key in keys.items()} != current["keys"]:
                     raise NodeError("certified history does not authorize the installed wallet for this validator")
                 anchor = {"validator": validator, "height": installed.height, "tip": installed.tip}
@@ -274,12 +275,12 @@ class Store:
     def _check_signing_keys(self):
         if self.validator is None:
             raise NodeError("this node has no signing role")
-        state = self.ledger.state
+        state = self.ledger._state
         policy = state["validators"].get(self.validator)
         if policy is None:
             raise NodeError("validator is no longer authorized to sign")
         if self.wallet_resolver is not None and self.signing_policy_version != policy["version"]:
-            self.keys = self.wallet_resolver(policy, state["retired_families"])
+            self.keys = self.wallet_resolver(deepcopy(policy), list(state["retired_families"]))
         if type(self.keys) is not dict:
             raise NodeError("this node has no signing role")
         if len(_matching_families(self.keys, policy, state["retired_families"])) < policy["threshold"]:
@@ -299,7 +300,7 @@ class Store:
             height = self.ledger.height + 1
             expected = {"chain_id": self.ledger.chain_id, "height": height, "parent_hash": self.ledger.tip}
             if (type(context) is not dict or type(context.get("height")) is not int
-                    or context != expected or self.validator not in self.ledger.state["validators"]):
+                    or context != expected or self.validator not in self.ledger._state["validators"]):
                 raise NodeError("vote inspection requires this validator's exact current parent")
             saved = self.db.execute("SELECT id, data FROM votes WHERE height=?", (height,)).fetchone()
             return {"record": self._read_vote_lock(self.ledger, height, *saved) if saved else None}
@@ -319,8 +320,7 @@ class Store:
                 if record["proposal"] != body:
                     raise NodeError("persisted proposal differs from requested proposal")
                 return record["vote"]
-            state = self.ledger.state
-            policy = state["validators"][self.validator]
+            policy = deepcopy(self.ledger._state["validators"][self.validator])
             signatures = self._sign_vote(body, policy, retired)
             vote = {"validator": self.validator, "block_id": identifier, "signatures": signatures}
             self.ledger.validate_vote(body, vote)
@@ -544,7 +544,7 @@ def serve_node(directory: str, validator: str, port: int, ready: str | None = No
     crypto = OpenSSLCrypto()
     validated = Ledger(genesis, crypto=crypto)
     _identifier(validator, "validator")
-    if validator not in validated.state["validators"] and "validator_membership" not in genesis:
+    if validator not in validated._state["validators"] and "validator_membership" not in genesis:
         raise NodeError("validator is not registered in genesis")
     control = read_json(root / "control.json")
     if validator not in control["tokens"]:

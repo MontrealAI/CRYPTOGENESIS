@@ -56,7 +56,8 @@ def validate_anchor(genesis, checkpoint, height):
                     ev.application_storage.validate_growth(genesis["native_compute"]["storage"], successor["reservation"])
                 ev._validate_approved_code(name, successor)
         else:
-            if ev.authority(name) != "wasm":
+            role = ev.authority(name)
+            if role not in ("wasm", "storage") or role == name:
                 raise LedgerError("unknown archived capability slot")
-            ev._edge(name, installed["wasm"], successor)
+            ev._edge(name, installed[role], successor)
             ev._validate_approved_code(name, successor)

@@ -16,6 +16,7 @@ on:
       - 'qualification/commission_*'
       - 'qualification/partitioned_*'
       - 'qualification/storage_reservation*'
+      - 'qualification/native_account_expansion.py'
       - 'qualification/workflow_*'
       - 'qualification/mission_composition_gate.py'
       - 'qualification/account_capacity.py'
@@ -39,6 +40,45 @@ on:
       - 'tests/test_stellar_*'
 permissions: {}
 jobs:
+  native-account-writer:
+    name: Native account writer and cold recovery
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 65
+    permissions:
+      contents: read
+    env:
+      EXACT_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+      - name: Certify migration and expansion and verify a fresh witnessed follower
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          trial=(--initial 21 --next-capacity 24 --live)
+          if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then trial=(); fi
+          export PYTHONUNBUFFERED=1
+          python -m qualification.native_account_expansion certify "$RUNNER_TEMP/accounts" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 "${trial[@]}"
+          cp "$RUNNER_TEMP/accounts/head.json" "$RUNNER_TEMP/head.json"
+          python -m qualification.native_account_expansion verify "$RUNNER_TEMP/accounts" --head "$RUNNER_TEMP/head.json" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 --witness-output "$RUNNER_TEMP/witness" > "$RUNNER_TEMP/accounts/cold-replay.json"
+          printf '%s\n' "$EXACT_SOURCE" > "$RUNNER_TEMP/accounts/source.txt"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-native-account-head
+          path: ${{ runner.temp }}/head.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-native-account-campaign
+          path: ${{ runner.temp }}/accounts/
+          if-no-files-found: error
+          compression-level: 0
   campaign:
     name: Valueless successor ${{ matrix.case }}
     runs-on: ubuntu-24.04

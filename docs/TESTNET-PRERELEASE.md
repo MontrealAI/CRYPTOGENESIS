@@ -1,6 +1,8 @@
 # Publishing and verifying the valueless testnet release
 
-The release workflow assembles already tested software for `sovereign-testnet-v0.1.0-rc.1`. A push to `main` runs qualification. An authorized operator separately creates the exact branch `release/sovereign-testnet-v0.1.0-rc.1` at its intended, reviewed commit after successful qualification. The selected commit must be on the canonical history of `main`. Existing branch protections and required PR approvals apply. The publisher also accepts an explicit workflow dispatch on that release branch. If the gate starts early, rerun the workflow on the same commit after the required evidence is ready.
+The release workflow assembles tested software for `sovereign-testnet-v0.1.0-rc.2`. A push to `main` runs qualification. After qualification passes, create `release/sovereign-testnet-v0.1.0-rc.2` at the reviewed commit in canonical `main` history. The publisher also accepts an explicit dispatch on that branch. If the gate starts early, rerun it on the same commit after the required evidence is ready. [RC.1 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1)
+
+Pour préparer `sovereign-testnet-v0.1.0-rc.2`, attendre la qualification sur `main` et créer `release/sovereign-testnet-v0.1.0-rc.2` à la révision examinée. Le flux peut être déclenché explicitement sur cette branche. Vérifier ensuite l’attestation de `SHA256SUMS` et comparer les octets téléchargés à ce manifeste.
 
 The gate discovers GitHub Actions run IDs from the commit’s check records. It reads each original run and verifies its repository, workflow path, push event, main branch, commit and complete enrolled job roster. Every required job must have succeeded. The same discovery path supplies independent checkpoint references to the post-publication consumer.
 
@@ -19,7 +21,7 @@ The release also includes `monetary-arithmetic.json`. A hosted producer obtained
 gh attestation verify SHA256SUMS --bundle SHA256SUMS.sigstore.json \
   --repo MontrealAI/CRYPTOGENESIS \
   --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/testnet-prerelease.yml \
-  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.1
+  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.2
 sha256sum --check SHA256SUMS
 ```
 
@@ -40,6 +42,11 @@ The gate requires a completed, successful `push` on `main` for the exact source 
 | `omega-assets.yml` | Certified assets, commerce, wallet and usage proofs |
 | `assurance-routing.yml` and `assurance-sodium-compatibility.yml` | Current monitoring/routing implementation and public runtime-provider compatibility |
 | `testnet-lifecycle.yml` | CPython 3.12 Prague/portable execution, public research, commercial operations, four native evolution transitions and cold replay |
+| `stellar-scale.yml` | Seven valueless successor campaigns and signed native account expansion with cold recovery |
+
+The native account campaign release asset includes the signed history, content-addressed snapshot and cold-replay receipt. The consumer obtains the head separately from the exact-source producer. [Account campaign](NATIVE-ACCOUNT-STATE.md)
+
+Le paquet des comptes natifs contient l’historique signé, l’instantané adressé par empreinte et le reçu de rejeu à froid. Le vérificateur obtient la tête séparément auprès du producteur de cette révision. [Essai des comptes natifs](NATIVE-ACCOUNT-STATE-FR.md)
 
 The release's `universal-evolution-testnet.zip` holds the public genesis, nine signed logical block records, both checkpoints, four local peer observations and a source-bound report. The producer first verifies the actual JSON and compressed SQLite eras. The offline reader recreates the post-transition native store from the retained signed records. The original database digest is a producer observation. GitHub supplies the producer's checkpoint to a second runner separately from the ZIP. This is one hosted run. Independent observers can retain the terminal pins through a separate channel.
 

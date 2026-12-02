@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from contextlib import ExitStack, closing
+from copy import deepcopy
 import json
 from pathlib import Path
 import sqlite3
@@ -35,7 +36,8 @@ class _Rules:
 
     def _configure(self, ledger, proposals, validator_count, proposal_counts):
         self.ledger = ledger
-        self.state = self.ledger.state
+        self.state = {name: deepcopy(ledger._state[name]) for name in
+                      ("validators", "retired_families", "epoch", "admitted_reserves") if name in ledger._state}
         if (self.ledger.validator_count != validator_count or validator_count not in (4, 7)
                 or self.ledger.genesis.get("launch_profile") != self.profile
                 or type(proposals) is not list or len(proposals) not in proposal_counts):
