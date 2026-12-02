@@ -84,6 +84,10 @@
             <label for="recipient" data-t="recipient">Recipient account ID or address</label><input id="recipient" name="to" required maxlength="280" autocomplete="off" spellcheck="false">
             <div id="qr-import" hidden><label for="qr-file" data-t="uploadQR">Scan a recipient QR image</label><input type="file" id="qr-file" accept="image/png,image/jpeg,image/webp" capture="environment"></div>
             <label for="amount" data-t="amount">Amount in native units</label><input id="amount" name="amount" required inputmode="decimal" maxlength="38" pattern="[0-9]+([.,][0-9]+)?">
+            <div id="transfer-sponsorship" hidden>
+              <label for="fee-sponsor" data-t="optionalFeeSponsor">Fee sponsor account (optional)</label>
+              <input id="fee-sponsor" name="fee_sponsor" maxlength="64" autocomplete="off" spellcheck="false">
+            </div>
             <button type="submit" data-t="reviewTransfer">Review transfer</button>
             <details>
               <summary data-t="importTransfer">Import a transfer proposal</summary>
@@ -231,7 +235,7 @@
     <div class="files"><button id="export-request" class="quiet" type="button" data-t="downloadRequest">Download unsigned request</button></div>
     <form id="sign-form" class="form-card">
       <div class="split creds">
-        <label><span data-t="signRole">Signing role</span><select name="purpose" id="sign-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option></select></label>
+        <label><span data-t="signRole">Signing role</span><select name="purpose" id="sign-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option><option value="sponsor" data-t="signFee">Authorize network fee</option></select></label>
         <label><span data-t="keyVault">Key vault</span><select name="vault" class="vault-choice" required></select></label>
       </div>
       <label for="sign-password" data-t="passphrase">Passphrase</label><input id="sign-password" name="password" type="password" required minlength="16" autocomplete="current-password">

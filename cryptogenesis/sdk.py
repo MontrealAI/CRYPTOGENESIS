@@ -6,6 +6,19 @@ from . import archive, custody
 from .history_renewal import retained_checkpoint
 
 
+def transfer_payload(ledger, recipient, amount, *, fee_sponsor=None):
+    payload = {"to": recipient, "amount": amount}
+    if fee_sponsor is not None:
+        from .ledger import _identifier
+
+        account = ledger.state["accounts"].get(_identifier(fee_sponsor, "fee sponsor"))
+        if account is None:
+            raise ValueError("unknown fee sponsor")
+        payload["fee_sponsor"] = {"account": fee_sponsor, "nonce": account["nonce"],
+                                 "policy_version": account["policy"]["version"]}
+    return payload
+
+
 class WitnessedClient:
     """Use the client's protected local witness state and a portable public archive."""
 
@@ -33,10 +46,11 @@ class WitnessedClient:
             raise ValueError("account is absent from the witnessed head")
         return record["balance"]
 
-    def transfer_request(self, owner, recipient, amount, *, valid_for=20):
+    def transfer_request(self, owner, recipient, amount, *, valid_for=20, fee_sponsor=None):
         """Prepare the exact unsigned object reviewed by the offline custody signer."""
-        return custody.prepare_request(self._current(), "transfer", owner,
-                                      {"to": recipient, "amount": amount}, valid_for=valid_for)
+        ledger = self._current()
+        payload = transfer_payload(ledger, recipient, amount, fee_sponsor=fee_sponsor)
+        return custody.prepare_request(ledger, "transfer", owner, payload, valid_for=valid_for)
 
     def sponsorship_request(self, sponsor, account, policy, amount, *, valid_for=20):
         return custody.prepare_request(self._current(), "sponsor_account", sponsor,

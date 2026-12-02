@@ -134,7 +134,7 @@ class Vault:
         return self._read(name)["encrypted"]
 
     def prove(self, name, passphrase, ledger, request, approved, purpose):
-        if purpose not in ("authorize", "proof"):
+        if purpose not in custody._PURPOSES:
             raise ValueError("unsupported wallet signing role")
         custody._resolve(ledger, request, approved)
         entry = self._read(name)
@@ -222,12 +222,14 @@ def activity(blocks, account, *, before=None, limit=24):
             tx = item["body"]
             payload = tx["payload"]
             to = payload.get("to", payload.get("account"))
-            if account not in (tx["actor"], to):
+            payer = payload.get("fee_sponsor", {}).get("account")
+            if account not in (tx["actor"], to, payer):
                 continue
             if len(entries) == limit:
                 return {"entries": entries, "next": cursor}
             entries.append({"id": transaction_id(item), "height": height, "index": index,
                             "operation": tx["kind"], "from": tx["actor"], "to": to,
+                            **({"fee_sponsor": payer} if payer is not None else {}),
                             "amount": str(payload["amount"]) if "amount" in payload else None,
                             "fee": str(payload["fee"]) if "fee" in payload else None,
                             "block_id": block_id(body)})

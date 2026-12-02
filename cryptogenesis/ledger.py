@@ -26,6 +26,7 @@ NATIVE_ROUND_PROFILE = "standard-dual-pq-rounds-v1"
 SUSTAINED_ROUND_PROFILE = "standard-dual-pq-rounds-v2"
 NATIVE_ROUND_PROFILES = (NATIVE_ROUND_PROFILE, SUSTAINED_ROUND_PROFILE)
 VALIDATOR_REPLACEMENT_PROFILE = "fixed-cardinality-replacement-v1"
+FEE_SPONSORSHIP = "cosigned-transfer-v1"
 QUORUM = 3
 VALIDATORS = 4
 MAX_ACCOUNTS = 1024
@@ -153,6 +154,10 @@ def proof_message(body: dict) -> bytes:
     return b"CRYPTOGENESIS/possession/v1\x00" + canonical(body)
 
 
+def fee_sponsor_message(body: dict) -> bytes:
+    return b"CRYPTOGENESIS/fee-sponsorship/v1\x00" + canonical(body)
+
+
 def block_message(body: dict) -> bytes:
     return b"CRYPTOGENESIS/finality/v1\x00" + canonical(body)
 
@@ -205,7 +210,13 @@ class Ledger:
             _native_asset(genesis["native_asset"])
         if "native_fees" in genesis:
             fields.add("native_fees")
-            fees = _object(genesis["native_fees"], {"collector", "transfer", "registration"}, "native fee policy")
+            fees = _object(genesis["native_fees"], label="native fee policy")
+            fee_fields = {"collector", "transfer", "registration"}
+            if "sponsorship" in fees:
+                if fees["sponsorship"] != FEE_SPONSORSHIP:
+                    raise LedgerError("unknown native transfer sponsorship policy")
+                fee_fields.add("sponsorship")
+            _object(fees, fee_fields, "native fee policy")
             _identifier(fees["collector"], "fee collector")
             for operation in ("transfer", "registration"):
                 _integer(fees[operation], label=f"{operation} fee")
@@ -723,6 +734,20 @@ class Ledger:
             requirements["approval_role"] = "governor"
         return deepcopy(requirements)
 
+    def _fee_sponsor(self, state, actor, sponsorship, fee):
+        _object(sponsorship, {"account", "nonce", "policy_version"}, "fee sponsorship")
+        payer = _identifier(sponsorship["account"], "fee sponsor")
+        if payer == actor or payer not in state["accounts"]:
+            raise LedgerError("fee sponsor must be a distinct registered account")
+        record = state["accounts"][payer]
+        nonce = _integer(sponsorship["nonce"], 0, MAX_INT - 1, "fee sponsor nonce")
+        version = _integer(sponsorship["policy_version"], 1, MAX_INT - 1, "fee sponsor policy version")
+        if nonce != record["nonce"] or version != record["policy"]["version"]:
+            raise LedgerError("stale fee sponsor nonce or policy version")
+        if record["balance"] < fee:
+            raise LedgerError("insufficient fee sponsor balance")
+        return record
+
     def _payment(self, state: dict, kind: str, actor: str, payload: dict) -> tuple[str, int, int, dict | None]:
         fees = self._genesis.get("native_fees")
         retired = state["retired_families"]
@@ -742,6 +767,8 @@ class Ledger:
             amount = _integer(payload["amount"], label="initial funding")
         else:
             fields = {"to", "amount"} if fees is None else {"to", "amount", "fee"}
+            if fees and fees.get("sponsorship") == FEE_SPONSORSHIP and "fee_sponsor" in payload:
+                fields.add("fee_sponsor")
             _object(payload, fields, "transfer payload")
             recipient = _identifier(payload["to"], "recipient")
             if recipient not in state["accounts"]:
@@ -757,7 +784,11 @@ class Ledger:
                 raise LedgerError("signed fee differs from genesis policy")
             if fee and not self._account_ready(state["accounts"][fees["collector"]], set(retired)):
                 raise LedgerError("fee collector has no available spend or recovery threshold")
-        if state["accounts"][actor]["balance"] < amount + fee:
+        debit = amount + fee
+        if "fee_sponsor" in payload:
+            self._fee_sponsor(state, actor, payload["fee_sponsor"], fee)
+            debit = amount
+        if state["accounts"][actor]["balance"] < debit:
             raise LedgerError("insufficient balance")
         return recipient, amount, fee, new_policy
 
@@ -866,13 +897,19 @@ class Ledger:
         self._authorize(authorization, item["signatures"], message, retired)
         if kind in _PAYMENTS:
             recipient, amount, fee, new_policy = self._payment(state, kind, actor, payload)
-            if new_policy is None:
+            payer = account
+            if "fee_sponsor" in payload:
+                payer = state["accounts"][payload["fee_sponsor"]["account"]]
+                self._authorize(payer["policy"], item["proof"], fee_sponsor_message(body), retired)
+                payer["nonce"] += 1
+            elif new_policy is None:
                 if item["proof"]:
                     raise LedgerError("invalid recipient or transfer proof")
             else:
                 self._authorize(new_policy, item["proof"], proof_message(body), retired, all_keys=True)
                 state["accounts"][recipient] = {"balance": 0, "nonce": 0, "policy": deepcopy(new_policy)}
-            account["balance"] -= amount + fee
+            account["balance"] -= amount
+            payer["balance"] -= fee
             state["accounts"][recipient]["balance"] += amount
             if fee:
                 for payee, amount in self.split_fee(state, fee).items():

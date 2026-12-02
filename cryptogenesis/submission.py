@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS envelopes (
     included_height INTEGER, included_block TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS pending_nonce ON envelopes(actor, nonce) WHERE state = 'queued';
+CREATE INDEX IF NOT EXISTS queued_fee_sponsor_nonce ON envelopes
+    (json_extract(CAST(envelope AS TEXT), '$.body.payload.fee_sponsor.account'),
+     json_extract(CAST(envelope AS TEXT), '$.body.payload.fee_sponsor.nonce'))
+    WHERE state = 'queued';
 CREATE TABLE IF NOT EXISTS attempt (
     key INTEGER PRIMARY KEY CHECK (key = 0),
     id TEXT NOT NULL REFERENCES envelopes(id), proposal BLOB NOT NULL
@@ -70,6 +74,28 @@ class StaleView(AdmissionError):
 
 def transaction_id(item):
     return sha256(canonical(item)).hexdigest()
+
+
+def reserved_nonces(body):
+    yield body["actor"], body["nonce"]
+    if body["kind"] == "transfer" and "fee_sponsor" in body["payload"]:
+        sponsor = body["payload"]["fee_sponsor"]
+        yield sponsor["account"], sponsor["nonce"]
+
+
+def nonce_occupant(connection, body, *, public_pool):
+    # Both queries use the same write transaction as admission. CAST handles
+    # canonical JSON bytes on SQLite releases with differing JSON BLOB rules.
+    scope = "envelopes WHERE state='queued' AND" if public_pool else "pending WHERE"
+    for account, nonce in reserved_nonces(body):
+        result = connection.execute(
+            f"SELECT id FROM {scope} (actor=? AND nonce=? OR "
+            "json_extract(CAST(envelope AS TEXT), '$.body.payload.fee_sponsor.account')=? AND "
+            "json_extract(CAST(envelope AS TEXT), '$.body.payload.fee_sponsor.nonce')=?) LIMIT 1",
+            (account, nonce, account, nonce)).fetchone()
+        if result is not None:
+            return result[0]
+    return None
 
 
 def _row(value):
@@ -140,8 +166,7 @@ class TransactionPool:
             height = conn.execute("SELECT height FROM cursor").fetchone()[0]
             if ledger.height < height:
                 raise StaleView("the witnessed intake view is behind the relay")
-            collision = conn.execute("SELECT 1 FROM envelopes WHERE state='queued' AND actor=? AND nonce=?",
-                                     (body["actor"], body["nonce"])).fetchone()
+            collision = nonce_occupant(conn, body, public_pool=True)
             if collision:
                 raise ConflictingNonce("a different signed envelope already occupies this account nonce")
             queued = conn.execute("SELECT count(*) FROM envelopes WHERE state='queued'").fetchone()[0]
@@ -221,6 +246,13 @@ class TransactionPool:
             selected = []
             for candidate in candidates:
                 item = loads(candidate["envelope"])
+                body = item["body"]
+                sponsor = body["payload"].get("fee_sponsor") if body["kind"] == "transfer" else None
+                if sponsor is not None:
+                    payer = accounts[sponsor["account"]]
+                    if sponsor["nonce"] < payer["nonce"] or sponsor["policy_version"] != payer["policy"]["version"]:
+                        conn.execute("UPDATE envelopes SET state='superseded' WHERE id=?", (candidate["id"],))
+                        continue
                 record = accounts.get(candidate["actor"])
                 if (record is None or candidate["nonce"] < record["nonce"]
                         or item["body"]["policy_version"] != record["policy"]["version"]):
@@ -233,7 +265,7 @@ class TransactionPool:
                 except LedgerError as error:
                     # Provider and policy failures are not stable rejection receipts.
                     # Try another account. The original signed envelope remains available.
-                    if str(error) in {"insufficient balance", "invalid recipient or transfer proof",
+                    if str(error) in {"insufficient balance", "insufficient fee sponsor balance", "invalid recipient or transfer proof",
                                       "sponsored registration requires a fresh account within capacity",
                                       "recipient has no available spend or recovery threshold"}:
                         continue

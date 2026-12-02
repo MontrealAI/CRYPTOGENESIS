@@ -19,7 +19,8 @@ from . import custody, wallet
 from ._wallet_qrcode import QrCode
 from .codec import MAX_BYTES, canonical, digest, loads
 from .history_renewal import retained_checkpoint
-from .ledger import _identifier, _object
+from .ledger import FEE_SPONSORSHIP, _identifier, _object
+from .sdk import transfer_payload
 from .submission import transaction_id
 from .wallet_local import LocalWalletState
 from .wallet_network import WalletNetwork
@@ -49,11 +50,13 @@ def _password(value):
 def _review(checked):
     body = checked["transaction"]
     payload = body["payload"]
+    sponsor = payload.get("fee_sponsor", {}).get("account")
     return {"approval": checked["request_id"], "operation": body["kind"], "actor": body["actor"],
             "recipient": payload.get("to", payload.get("account")), "amount": (
                 str(payload["amount"]) if "amount" in payload else None),
             "fee": str(payload["fee"]) if "fee" in payload else "0",
-            "total": str(payload["amount"] + payload.get("fee", 0)) if "amount" in payload else None,
+            "fee_sponsor": sponsor,
+            "total": str(payload["amount"] + (0 if sponsor else payload.get("fee", 0))) if "amount" in payload else None,
             "expires": str(body["valid_until"]), "height": str(checked["anchor"]["height"]),
             "tip": checked["anchor"]["tip"], "chain_id": body["chain_id"],
             "new_keys": digest("wallet-reviewed-policy", payload["policy"]) if "policy" in payload else None,
@@ -187,6 +190,7 @@ class WalletApplication:
         fees = metadata.get("native_fees")
         return {**result, "account": account, "tip": ledger.tip, "height": str(ledger.height),
                 "decimals": metadata.get("native_asset", {}).get("decimals", 0),
+                "transfer_sponsorship": bool(fees and fees.get("sponsorship") == FEE_SPONSORSHIP),
                 "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
 
     def track(self, data):
@@ -256,14 +260,19 @@ class WalletApplication:
         operation, actor, values = data["operation"], data["actor"], data["input"]
         if operation in ("transfer", "sponsor_account"):
             amount_key = "display_amount" if type(values) is dict and "display_amount" in values else "amount"
-            _object(values, {("to" if operation == "transfer" else "card"), amount_key}, "payment fields")
+            fields = {("to" if operation == "transfer" else "card"), amount_key}
+            if operation == "transfer" and type(values) is dict and "fee_sponsor" in values:
+                fields.add("fee_sponsor")
+                _identifier(values["fee_sponsor"], "fee sponsor")
+            _object(values, fields, "payment fields")
             if amount_key == "display_amount":
                 decimals = ledger.genesis.get("native_asset", {}).get("decimals", 0)
                 amount = parse_display_amount(values[amount_key], decimals)
             else:
                 amount = parse_amount(values[amount_key])
         if operation == "transfer":
-            payload = {"to": recipient(values["to"], ledger.chain_id), "amount": amount}
+            payload = transfer_payload(ledger, recipient(values["to"], ledger.chain_id), amount,
+                                       fee_sponsor=values.get("fee_sponsor"))
         elif operation == "sponsor_account":
             card = inspect_receive(loads(values["card"]), ledger, fresh=True)
             payload = {"account": card["account"], "policy": card["policy"], "amount": amount}

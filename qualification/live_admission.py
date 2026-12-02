@@ -14,6 +14,7 @@ from cryptogenesis.ledger import (
     MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
     _integer, _object, block_id,
 )
+from cryptogenesis.submission import nonce_occupant
 from cryptogenesis.wallet import _read_regular, read_json, write_json
 
 from .chained_peer import SEAL_FORMAT
@@ -37,7 +38,9 @@ def _wire_intent(item, *, governed, standard=False):
     _object(item, {"body", "signatures", "proof", "approvals"}, "live intent envelope")
     kind = _object(item["body"], label="live intent body").get("kind")
     if kind == "transfer":
-        if item["proof"] != {} or item["approvals"] != {}:
+        payload = item["body"].get("payload")
+        sponsored = type(payload) is dict and "fee_sponsor" in payload
+        if (not sponsored and item["proof"] != {}) or item["approvals"] != {}:
             raise LedgerError("live transfers cannot include possession or governance approvals")
     elif standard:
         if type(kind) is not str or kind not in STANDARD_LIVE_KINDS:
@@ -96,10 +99,9 @@ class TransferQueue:
         try:
             with self.db:
                 self.db.execute("BEGIN IMMEDIATE")
-                seen = self.db.execute("SELECT id FROM pending WHERE actor=? AND nonce=?",
-                                       (body["actor"], body["nonce"])).fetchone()
+                seen = nonce_occupant(self.db, body, public_pool=False)
                 if seen:
-                    if seen[0] == identity:
+                    if seen == identity:
                         return {"accepted": True, "duplicate": True, "id": identity}
                     raise LedgerError("another transfer already occupies this account nonce")
                 if self.db.execute("SELECT count(*) FROM pending").fetchone()[0] >= self.limit:

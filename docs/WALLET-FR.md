@@ -11,6 +11,8 @@ Le portefeuille de bureau ouvre une session dans votre navigateur local. Les cl�
 
 Votre distributeur ou opérateur fournit le profil public. Vous pouvez changer de relais en conservant la même empreinte de confiance. La synchronisation vérifie les points de contrôle et les blocs. Seule une preuve de consensus confirme une inclusion.
 
+Si le réseau permet le parrainage des frais de transfert, indiquez le compte du parrain dans **Envoyer**. La fenêtre de vérification présente le payeur, les frais natifs exacts et le débit de l’expéditeur. Exportez la demande non signée pour que le parrain puisse la vérifier dans son portefeuille, sélectionner **Autoriser les frais du réseau** et renvoyer les fragments signés. L’expéditeur autorise le transfert séparément. Les deux autorisations expirent à la hauteur affichée. Un changement de nonce ou de clés exige une nouvelle vérification.
+
 ## Ouvrir ou suivre un compte
 
 - Dans **Coffre → Ouvrir un compte**, choisissez un identifiant et une phrase secrète d’au moins 16 caractères. Téléchargez la fiche de réception et remettez-la à un titulaire de compte actif pour qu’il parraine l’inscription. Relisez la demande commune et signez chacun avec vos propres clés. Le compte devient actif une fois l’inscription certifiée.

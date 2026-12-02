@@ -124,6 +124,10 @@ if (/^[A-Za-z0-9_-]{43}$/.test(fragment)) {
   history.replaceState(null, "", location.pathname + "#overview");
 }
 
+Object.assign(en, {feePayer:"Network fee payer",senderDebit:"Sender debit",sponsoredFee:"Sponsored network fee"});
+Object.assign(fr, {feePayer:"Payeur des frais du réseau",senderDebit:"Débit de l’expéditeur",
+  optionalFeeSponsor:"Compte qui parraine les frais (facultatif)",signFee:"Autoriser les frais du réseau",
+  sponsoredFee:"Frais de réseau parrainés"});
 const translate = key => (language === "fr" ? fr[key] : en[key]) || en[key] || key;
 const set = (id, value) => { get(id).textContent = value; };
 function notice(content, error = false, target = dialog.open ? "dialog-notice" : "notice") {
@@ -204,6 +208,8 @@ function updateOverview() {
   set("status-origin", network?.origin || "—");
   set("status-height", number(latest?.height));
   set("status-pin", network?.pin || "—");
+  get("transfer-sponsorship").hidden = !latest?.transfer_sponsorship;
+  get("fee-sponsor").disabled = !latest?.transfer_sponsorship;
   const account = latest?.account;
   set("balance", units(account?.balance));
   get("balance").classList.toggle("long-value", Boolean(account?.balance && account.balance.length >= 13));
@@ -286,7 +292,7 @@ function reviewFields() {
   const r = draft.review;
   const rows = [["operation",translate(r.operation)],["account",r.actor],["recipient",r.recipient],
     ["amount",r.amount === null ? null : units(r.amount)],["fee",units(r.fee)],
-    ["total",r.total === null ? null : units(r.total)],
+    ["feePayer",r.fee_sponsor], [r.fee_sponsor ? "senderDebit" : "total",r.total === null ? null : units(r.total)],
     ["expiry",number(r.expires)],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
     ["anchor",r.tip],["approval",r.approval]];
   const facts = get("review-facts");
@@ -313,6 +319,7 @@ function openReview(request, review) {
   get("assemble").disabled = true;
   get("sign-role").value = "authorize";
   get("sign-role").querySelector('[value="proof"]').disabled = !review.proof_required;
+  get("sign-role").querySelector('[value="sponsor"]').disabled = !review.fee_sponsor;
   notice("", false, "dialog-notice");
   reviewFields();
   dialog.showModal();
@@ -371,6 +378,12 @@ async function loadActivity(older = false) {
     title.textContent = item.amount === null ? translate(item.operation) :
       translate(isIncoming ? "received" : "sent") + " " + units(item.amount);
     detail.textContent = [isIncoming ? item.from : item.to, translate("height") + " " + number(item.height)].filter(Boolean).join(" · ");
+    if (item.fee_sponsor) {
+      if (item.fee_sponsor === selected && !isIncoming) {
+        title.textContent = translate("sponsoredFee") + " " + units(item.fee);
+      }
+      detail.textContent += " · " + translate("feePayer") + " " + item.fee_sponsor + " (" + units(item.fee) + ")";
+    }
     text.append(title, detail);
     row.append(text, smallButton("verifyId", () => {
       get("transaction-id").value = item.id;
@@ -464,7 +477,12 @@ register("gateway-form", async input => {
   notice(translate("gatewaySaved"));
 });
 action("sync-network", () => syncNetwork());
-register("send-form", input => prepare("transfer", {to:input.get("to"),display_amount:enteredAmount(input.get("amount"))}));
+register("send-form", input => {
+  const payment = {to:input.get("to"),display_amount:enteredAmount(input.get("amount"))};
+  const sponsor = input.get("fee_sponsor")?.trim();
+  if (sponsor) payment.fee_sponsor = sponsor;
+  return prepare("transfer", payment);
+});
 action("review-handoff", async () => {
   const input = get("transfer-handoff");
   const proposal = await readFile(input.files[0], 2048);

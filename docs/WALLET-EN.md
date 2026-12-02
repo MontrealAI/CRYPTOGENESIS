@@ -11,6 +11,8 @@ The desktop wallet opens a local browser session. It keeps your private keys in 
 
 Your distributor or operator provides the public network profile. Changing the gateway leaves the independent trust fingerprint in place. Sync checks each checkpoint and block before updating the verified height. A gateway's claim of inclusion has no effect on finality.
 
+On networks with transfer sponsorship enabled, enter an optional fee sponsor in **Send**. The review identifies the sponsor, the exact native fee and the sender’s debit. Export the unsigned request so the sponsor can inspect it in their own wallet, choose **Authorize network fee** and return their signed fragments. The sender authorizes the transfer separately. Both approvals expire at the displayed height. A change to either signer’s nonce or keys requires a new review.
+
 ## Open an account or watch one
 
 - To open a new account, choose **Vault → Open a new account**. Pick an account ID and a passphrase of at least 16 characters. Download the receive card and give it to an existing account holder who will sponsor your registration. Use the shared transaction review to authorize the sponsorship and prove the new vault's keys. The account becomes active when the wallet verifies inclusion.
