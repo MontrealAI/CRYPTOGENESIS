@@ -18,6 +18,12 @@ These successor experiments use public fixtures and require no financial network
 
 The [separate source commits](STELLAR-SOURCE-REPLAY.md), [seven-campaign qualification](STELLAR-QUALIFICATION.md), [durable commission history](COMMISSION-ARCHIVE-INDEX.md) and [pre-funded procurement](COMMISSION-POOL.md) can be independently replayed. Two native reviewer messages for a one-unit test payout consumed 220,006 test units in the tested Prague fee policy. SQLite matched all 17 signed decisions.
 
+### Native payment execution
+
+The sustained writer isolates payment records before changing balances or nonces. It reuses account-page commitments only when the complete ordered page refers to the same records. A registration can shift the page boundaries. Checkpoint recovery owns a detached copy of the fetched records before they enter the cache. The signed state root and published proof formats follow the existing canonical encoding.
+
+The current native writer still enumerates accounts for page ordering and whole-supply reconciliation. Its admission ceiling is 32,768 accounts. A governed partitioned writer and a certified campaign beyond that ceiling are required for SS-05 closure.
+
 ## Using the successor tools
 
 Run the commands from a source checkout with the testnet Compute dependencies installed. Select genesis, height, block tip and state root from a trusted publication or witness. Checkpoints reproduced by two programs in the same organization establish technical reproducibility. Organizational trust requires a separate operator.

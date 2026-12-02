@@ -32,6 +32,23 @@ class PartitionedStateTests(unittest.TestCase):
     def load(self, store, n=128):
         return import_slice(store, self.package, self.genesis, self.pins, self.pages.__getitem__, max_records=n)
 
+    def test_account_page_cache_preserves_order_and_restored_rows_are_detached(self):
+        index, cache = state_pages.index_with_account_cache({"accounts": self.accounts}, [])
+        restored = state_pages.restore(index, self.pages.__getitem__)
+        self.assertEqual(restored["accounts"], self.accounts)
+
+        records = dict(self.accounts)
+        records["new-first"] = {"balance": 0, "nonce": 0}
+        records["owner-32"] = {**records["owner-32"], "nonce": 1}
+        next_state = {"accounts": records}
+        updated, _ = state_pages.index_with_account_cache(next_state, cache)
+        self.assertEqual(updated, state_pages.index(next_state))
+        self.assertNotEqual(updated["pages"], index["pages"])
+
+        # A fetched page can be returned again or modified by its caller.
+        self.pages[index["pages"][0]][0][1]["balance"] = 999
+        self.assertEqual(restored["accounts"]["owner-00"]["balance"], 5)
+
     def test_interrupted_import_portable_proofs_and_resharding(self):
         roots = []
         for bits in (0, 4):

@@ -437,6 +437,7 @@ class Ledger:
             state["frontier_institution"] = {}
         self._genesis = deepcopy(genesis)
         self._state = state
+        self._account_page_cache = []
         self._height = 0
         self._chain_id = digest("genesis", genesis)
         self._tip = self._chain_id
@@ -462,10 +463,19 @@ class Ledger:
         return state_pages.MAX_ACCOUNTS if self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE else MAX_ACCOUNTS
 
     def state_commitment(self, state=None) -> str:
-        selected = self._state if state is None else state
+        if state is None:
+            return self._owned_state_commitment(self._state)
         if self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE:
-            return state_pages.root(state_pages.index(selected))
-        return digest("state", selected)
+            return state_pages.root(state_pages.index(state))
+        return digest("state", state)
+
+    def _owned_state_commitment(self, state):
+        if self._genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE:
+            return digest("state", state)
+        manifest, cache = state_pages.index_with_account_cache(state, self._account_page_cache)
+        root = state_pages.root(manifest)
+        self._account_page_cache = cache
+        return root
 
     @property
     def native_batch_limit(self) -> int:
@@ -575,6 +585,7 @@ class Ledger:
         result.crypto = self.crypto
         result._genesis = deepcopy(self._genesis)
         result._state = deepcopy(self._state)
+        result._account_page_cache = []
         result._height = self._height
         result._chain_id = self._chain_id
         result._tip = self._tip
@@ -1206,27 +1217,36 @@ class Ledger:
             omega_reserve.reward(self, state, item, height)
         elif kind in _PAYMENTS:
             recipient, amount, fee, new_policy = self._payment(state, kind, actor, payload)
-            payer = account
-            if "fee_sponsor" in payload:
-                payer = state["accounts"][payload["fee_sponsor"]["account"]]
-                self._authorize(payer["policy"], item["proof"], fee_sponsor_message(body), retired)
-                payer["nonce"] += 1
+            accounts = state["accounts"]
+            sponsor = payload.get("fee_sponsor")
+            payer_name = sponsor["account"] if sponsor is not None else actor
+            if sponsor is not None:
+                self._authorize(accounts[payer_name]["policy"], item["proof"], fee_sponsor_message(body), retired)
             elif new_policy is None:
                 if item["proof"]:
                     raise LedgerError("invalid recipient or transfer proof")
             else:
                 self._authorize(new_policy, item["proof"], proof_message(body), retired, all_keys=True)
-                state["accounts"][recipient] = {"balance": 0, "nonce": 0, "policy": deepcopy(new_policy)}
+            credits = self.split_fee(state, fee) if fee else {}
+            # A draft may share untouched rows with its predecessor. Clone each
+            # touched row once, including when payer, payee or recipient overlap.
+            for name in {actor, payer_name, recipient, *credits}:
+                if name in accounts:
+                    accounts[name] = accounts[name].copy()
+            account, payer = accounts[actor], accounts[payer_name]
+            if sponsor is not None:
+                payer["nonce"] += 1
+            if new_policy is not None:
+                accounts[recipient] = {"balance": 0, "nonce": 0, "policy": deepcopy(new_policy)}
                 if "compute" in state:
-                    state["accounts"][recipient]["compute_id"] = len(state["accounts"])
+                    accounts[recipient]["compute_id"] = len(accounts)
             account["balance"] -= amount
             payer["balance"] -= fee
-            state["accounts"][recipient]["balance"] += amount
-            if fee:
-                for payee, amount in self.split_fee(state, fee).items():
-                    if amount and not self._account_ready(state["accounts"][payee], set(retired)):
-                        raise LedgerError("fee payout would strand funds in an inactive policy")
-                    state["accounts"][payee]["balance"] += amount
+            accounts[recipient]["balance"] += amount
+            for payee, credit in credits.items():
+                if credit and not self._account_ready(accounts[payee], set(retired)):
+                    raise LedgerError("fee payout would strand funds in an inactive policy")
+                accounts[payee]["balance"] += credit
         elif kind == "compute":
             from sovereign_compute import native
 
@@ -1243,7 +1263,7 @@ class Ledger:
             monetary_constitution.preserve_credentials(self._genesis, state, actor, previous_credentials)
         account["nonce"] += 1
 
-    def _execute(self, transactions: list, height: int) -> dict:
+    def _execute(self, transactions: list, height: int, *, share_payment_rows=False) -> dict:
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
             raise LedgerError("invalid transaction list")
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
@@ -1266,7 +1286,13 @@ class Ledger:
                                          and item["body"].get("kind") in ("replace_validator", "set_validator_payee")
                                          for item in transactions):
             raise LedgerError("validator replacement must be certified in its own block")
-        candidate = deepcopy(self._state)
+        if share_payment_rows and self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE and all(
+                type(item) is dict and type(item.get("body")) is dict
+                and item["body"].get("kind") in ("transfer", "sponsor_account") for item in transactions):
+            candidate = deepcopy({key: value for key, value in self._state.items() if key != "accounts"})
+            candidate["accounts"] = self._state["accounts"].copy()
+        else:
+            candidate = deepcopy(self._state)
         civil = "monetary_constitution" in self._genesis
         if civil:
             from . import monetary_constitution
@@ -1306,10 +1332,10 @@ class Ledger:
         """Validate transactions and return an unsigned next-block proposal."""
         _wire(transactions)
         _integer(self.height + 1, 1, label="height")
-        candidate = self._execute(transactions, self.height + 1)
+        candidate = self._execute(transactions, self.height + 1, share_payment_rows=True)
         body = {"protocol": PROTOCOL, "chain_id": self.chain_id, "height": self.height + 1,
                 "parent_hash": self.tip, "epoch": self._state["epoch"],
-                "transactions": deepcopy(transactions), "state_root": self.state_commitment(candidate)}
+                "transactions": deepcopy(transactions), "state_root": self._owned_state_commitment(candidate)}
         _wire(body)
         if len(canonical(body)) > MAX_BLOCK_BODY_BYTES:
             raise LedgerError("block proposal leaves no room for its certificate")
@@ -1329,8 +1355,8 @@ class Ledger:
             raise LedgerError("block does not extend the current head")
         if body["epoch"] != self._state["epoch"]:
             raise LedgerError("stale block epoch")
-        candidate = self._execute(body["transactions"], body["height"])
-        root = self.state_commitment(candidate)
+        candidate = self._execute(body["transactions"], body["height"], share_payment_rows=True)
+        root = self._owned_state_commitment(candidate)
         if body["state_root"] != root:
             raise LedgerError("state commitment mismatch")
         receipt = {"height": body["height"], "block_hash": block_id(body), "state_root": root,

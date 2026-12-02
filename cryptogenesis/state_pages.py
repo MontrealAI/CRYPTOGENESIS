@@ -1,5 +1,7 @@
 """Canonical state pages committed by the sustained native genesis profile."""
 
+from copy import deepcopy
+
 from .codec import canonical, digest
 
 
@@ -52,6 +54,10 @@ def batches(records, size=PAGE_SIZE):
 
 def contents(state):
     yield from batches(state["accounts"])
+    yield from _other_contents(state)
+
+
+def _other_contents(state):
     if "active_pages" in state.get("omega_reserve", {}):
         from .active_commissions import SIZE, check_row
         for page in batches(state["omega_reserve"]["commissions"], SIZE):
@@ -69,9 +75,32 @@ def page_digest(page):
 
 
 def index(state):
+    return _index(state, (page_digest(page) for page in batches(state["accounts"])))
+
+
+def index_with_account_cache(state, previous):
+    """Reuse commitments to account rows owned by the ledger and replaced on write.
+
+    Compare the whole page in canonical order. A registration may move record
+    identities between pages even if none of the displaced records changed.
+    """
+    cached = []
+    for position, page in enumerate(batches(state["accounts"])):
+        prior, commitment = previous[position] if position < len(previous) else ((), "")
+        if len(page) != len(prior) or any(
+                name != old_name or row is not old_row
+                for (name, row), (old_name, old_row) in zip(page, prior)):
+            commitment = page_digest(page)
+        cached.append((page, commitment))
+    return _index(state, (commitment for _, commitment in cached)), cached
+
+
+def _index(state, account_digests):
+    pages = list(account_digests)
+    pages.extend(page_digest(page) for page in _other_contents(state))
     manifest = {"schema": SCHEMA, "count": len(state["accounts"]),
                 "metadata": {key: value for key, value in state.items() if key not in {"accounts", "compute"}},
-                "pages": [page_digest(page) for page in contents(state)]}
+                "pages": pages}
     reserve = state.get("omega_reserve", {})
     if "active_pages" in reserve:
         from .active_commissions import SIZE
@@ -150,7 +179,7 @@ def restore(manifest, fetch):
     canonical(manifest["metadata"])
     commitments = iter(manifest["pages"])
     accounts = _restore_section(commitments, counts[0][1], counts[0][2], fetch)
-    state = {"accounts": accounts, **manifest["metadata"]}
+    state = {"accounts": accounts, **deepcopy(manifest["metadata"])}
     remaining = iter(counts[1:])
     if "commission_count" in manifest:
         _, size, count = next(remaining)
@@ -179,5 +208,5 @@ def _restore_section(commitments, size, count, fetch):
             if type(entry) is not list or len(entry) != 2 or type(entry[0]) is not str or entry[0] <= previous:
                 raise ValueError("state records must be unique and in canonical order")
             previous, record = entry
-            records[previous] = record
+            records[previous] = deepcopy(record)
     return records

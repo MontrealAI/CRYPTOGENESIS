@@ -53,13 +53,13 @@ class PreparedLedger(Ledger):
             raise LedgerError("the prepared reserve is dormant until incumbent-family retirement")
         super()._authorize(policy, signatures, message, retired, all_keys=all_keys, exclude_retired=exclude_retired)
 
-    def _execute(self, transactions, height):
+    def _execute(self, transactions, height, *, share_payment_rows=False):
         if type(transactions) is list and len(transactions) > 1 and any(
             type(item) is dict and type(item.get("body")) is dict and item["body"].get("kind") == "retire_family"
             for item in transactions
         ):
             raise LedgerError("prepared retirement must be certified in its own block")
-        return super()._execute(transactions, height)
+        return super()._execute(transactions, height, share_payment_rows=share_payment_rows)
 
     def verify_genesis_possession(self, bundle):
         if type(bundle) is not dict or set(bundle) != {"chain_id", "accounts", "validators"}:
