@@ -1,0 +1,1434 @@
+{
+ "cost_scope": {
+  "metered": [
+   "cold candidate CPU",
+   "peak RSS",
+   "process and passive review elapsed"
+  ],
+  "overlap": "Launcher-visible CPU and child CPU may overlap. Report separately.",
+  "partially_observed": [
+   "qualification",
+   "construction",
+   "failed attempts",
+   "retention"
+  ],
+  "stronger_complete_cost_claim": false,
+  "unmetered": {
+   "author_model_inference": null,
+   "complete_lifecycle_cpu": null,
+   "future_maintenance": null,
+   "human_intervention": null
+  }
+ },
+ "freeze": {
+  "base_commit": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+  "cases": 6,
+  "cases_sha256": "9fa6bc26050242b57b6cfba70effb77aa96fce24a0c5a3829c4725a4b2cf897d",
+  "decisions": 32,
+  "literal_expected_sha256": "e905051ddaeda546ef93788dd47d57c8e988b07d52ca518bdf6e877874a1a39c",
+  "source_sha256": {
+   "evidence/emergence-governed-timeout-retention.json": "95b77da8a32d953b32291a3c5f91258140f2ca79c1f5107486a8b310b96b380f",
+   "evidence/emergence-native-checkpoint.json": "e8449fd650b3738c354769bde64151d71f5f68e811b177c2d5ff125da0afd54e",
+   "evidence/emergence-readiness-independent.json": "b277fda24f1b99422d003f752f687951a72f8294bced47b68884a0a48a67e265",
+   "evidence/emergence-reserve-public-verifier.json": "a4d95f68bd6d8ad79fccfd9f8f62e1ff934420ffa1e141ecdc4f05c9eee4cea8"
+  }
+ },
+ "isolation": {
+  "host_home_absent": true,
+  "independent_netns": true,
+  "input_read_only": true,
+  "loopback_only": true
+ },
+ "isolation_cost": {
+  "elapsed_ns": 65547864,
+  "launcher_visible_cpu_ns": 4279000,
+  "payload_cpu_ns": 29497000,
+  "payload_max_rss_kib": 8192
+ },
+ "methods": [
+  "constructed",
+  "candidate_exact",
+  "relation_ablation",
+  "separate_specialist",
+  "blind_frontier"
+ ],
+ "provenance": {
+  "base_commit": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+  "candidate_sha256": "4f7751abc4af7675d5ff7608142247461c3ffad003a411d86aa5b213123d7035",
+  "direct_solver_sha256": "59a7d1a42b02f4eb89ae7495a7378bbab8f9f6fc1694e3f61ed35b652620a4ab",
+  "exact_specialist_sha256": "15920dcb9e4c5a32691d3e813fb123ea20b6519a1eb0235a4a8bda134721f5eb",
+  "reviewer_sha256": "95a875723c271f31a2858c18b1b189c07a667d98d0c2ec1cc3fb61da741dbb97",
+  "source_sha256": {
+   "evidence/emergence-governed-timeout-retention.json": "95b77da8a32d953b32291a3c5f91258140f2ca79c1f5107486a8b310b96b380f",
+   "evidence/emergence-native-checkpoint.json": "e8449fd650b3738c354769bde64151d71f5f68e811b177c2d5ff125da0afd54e",
+   "evidence/emergence-readiness-independent.json": "b277fda24f1b99422d003f752f687951a72f8294bced47b68884a0a48a67e265",
+   "evidence/emergence-reserve-public-verifier.json": "a4d95f68bd6d8ad79fccfd9f8f62e1ff934420ffa1e141ecdc4f05c9eee4cea8"
+  }
+ },
+ "rejected_result_substitutions": 42,
+ "rounds": [
+  {
+   "blind_frontier": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "consistent",
+      "inconsistent"
+     ],
+     "elapsed_including_review_ns": 91877676,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 91823606,
+      "launcher_visible_cpu_ns": 5336000,
+      "payload_cpu_ns": 53505000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 553126
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 81757806,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 81737334,
+      "launcher_visible_cpu_ns": 5698000,
+      "payload_cpu_ns": 43194000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 888563
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 96326433,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 96298116,
+      "launcher_visible_cpu_ns": 6520000,
+      "payload_cpu_ns": 50927000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 562353
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 86767174,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 86737040,
+      "launcher_visible_cpu_ns": 4744000,
+      "payload_cpu_ns": 42338000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 1025787
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 78620688,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 78591625,
+      "launcher_visible_cpu_ns": 5714000,
+      "payload_cpu_ns": 40997000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 652246
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 135043184,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 135013237,
+      "launcher_visible_cpu_ns": 4101000,
+      "payload_cpu_ns": 54927000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 806498
+    }
+   ],
+   "candidate_exact": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "consistent",
+      "inconsistent"
+     ],
+     "elapsed_including_review_ns": 91427721,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 91388982,
+      "launcher_visible_cpu_ns": 3993000,
+      "payload_cpu_ns": 53945000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 465258
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 89275890,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 89241044,
+      "launcher_visible_cpu_ns": 4301000,
+      "payload_cpu_ns": 52210000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 624733
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 139732790,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 139456035,
+      "launcher_visible_cpu_ns": 4131000,
+      "payload_cpu_ns": 69710000,
+      "payload_max_rss_kib": 13044
+     },
+     "reviewer_cpu_ns": 4832550
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 92327002,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 92302711,
+      "launcher_visible_cpu_ns": 5384000,
+      "payload_cpu_ns": 55005000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 468631
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 107100401,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 107074012,
+      "launcher_visible_cpu_ns": 5393000,
+      "payload_cpu_ns": 57987000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 462809
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 124776933,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 124749201,
+      "launcher_visible_cpu_ns": 4855000,
+      "payload_cpu_ns": 61095000,
+      "payload_max_rss_kib": 13176
+     },
+     "reviewer_cpu_ns": 477405
+    }
+   ],
+   "constructed": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "consistent",
+      "inconsistent"
+     ],
+     "elapsed_including_review_ns": 110254712,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 110223877,
+      "launcher_visible_cpu_ns": 4210000,
+      "payload_cpu_ns": 61862000,
+      "payload_max_rss_kib": 13168
+     },
+     "reviewer_cpu_ns": 742385
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 123562853,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 123539849,
+      "launcher_visible_cpu_ns": 10695000,
+      "payload_cpu_ns": 49185000,
+      "payload_max_rss_kib": 13056
+     },
+     "reviewer_cpu_ns": 683477
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 115721540,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 115693689,
+      "launcher_visible_cpu_ns": 5221000,
+      "payload_cpu_ns": 50856000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 554502
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 182596703,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 182571381,
+      "launcher_visible_cpu_ns": 4525000,
+      "payload_cpu_ns": 135012000,
+      "payload_max_rss_kib": 13292
+     },
+     "reviewer_cpu_ns": 491437
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 109204435,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 109176560,
+      "launcher_visible_cpu_ns": 5325000,
+      "payload_cpu_ns": 63165000,
+      "payload_max_rss_kib": 13184
+     },
+     "reviewer_cpu_ns": 597124
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 107440678,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 107410468,
+      "launcher_visible_cpu_ns": 4381000,
+      "payload_cpu_ns": 52272000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 574539
+    }
+   ],
+   "relation_ablation": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 91562241,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": false,
+     "meters": {
+      "elapsed_ns": 91535030,
+      "launcher_visible_cpu_ns": 4559000,
+      "payload_cpu_ns": 49327000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 470975
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 89442891,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": false,
+     "meters": {
+      "elapsed_ns": 89417055,
+      "launcher_visible_cpu_ns": 4088000,
+      "payload_cpu_ns": 53021000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 486028
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 114581763,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 114557355,
+      "launcher_visible_cpu_ns": 4354000,
+      "payload_cpu_ns": 58348000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 538596
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 102672812,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": false,
+     "meters": {
+      "elapsed_ns": 102645612,
+      "launcher_visible_cpu_ns": 5431000,
+      "payload_cpu_ns": 55009000,
+      "payload_max_rss_kib": 13168
+     },
+     "reviewer_cpu_ns": 525665
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 111916424,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 111869148,
+      "launcher_visible_cpu_ns": 4178000,
+      "payload_cpu_ns": 67848000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 624444
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 115229781,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 115130582,
+      "launcher_visible_cpu_ns": 5306000,
+      "payload_cpu_ns": 54397000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 854070
+    }
+   ],
+   "separate_specialist": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "consistent",
+      "inconsistent"
+     ],
+     "elapsed_including_review_ns": 70100019,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 70073850,
+      "launcher_visible_cpu_ns": 4115000,
+      "payload_cpu_ns": 40623000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 484082
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 69400210,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 69374961,
+      "launcher_visible_cpu_ns": 4555000,
+      "payload_cpu_ns": 34294000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 485275
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 121909422,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 121881116,
+      "launcher_visible_cpu_ns": 5047000,
+      "payload_cpu_ns": 55966000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 618046
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 184367437,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 184309490,
+      "launcher_visible_cpu_ns": 7564000,
+      "payload_cpu_ns": 75263000,
+      "payload_max_rss_kib": 11776
+     },
+     "reviewer_cpu_ns": 1943736
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 97563335,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 97444418,
+      "launcher_visible_cpu_ns": 4518000,
+      "payload_cpu_ns": 41351000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 687564
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 117288245,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 117261219,
+      "launcher_visible_cpu_ns": 5069000,
+      "payload_cpu_ns": 53377000,
+      "payload_max_rss_kib": 11776
+     },
+     "reviewer_cpu_ns": 522334
+    }
+   ]
+  },
+  {
+   "blind_frontier": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "consistent",
+      "inconsistent"
+     ],
+     "elapsed_including_review_ns": 86972447,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 86942176,
+      "launcher_visible_cpu_ns": 4283000,
+      "payload_cpu_ns": 42792000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 587505
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 103537588,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 103502259,
+      "launcher_visible_cpu_ns": 5770000,
+      "payload_cpu_ns": 48959000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 728486
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 83859171,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 83830631,
+      "launcher_visible_cpu_ns": 3508000,
+      "payload_cpu_ns": 39486000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 493889
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 100687148,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 100654061,
+      "launcher_visible_cpu_ns": 5154000,
+      "payload_cpu_ns": 54168000,
+      "payload_max_rss_kib": 12032
+     },
+     "reviewer_cpu_ns": 543920
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 133004759,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 132951594,
+      "launcher_visible_cpu_ns": 5310000,
+      "payload_cpu_ns": 57649000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 746779
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 148583609,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 148544546,
+      "launcher_visible_cpu_ns": 5268000,
+      "payload_cpu_ns": 60460000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 1003360
+    }
+   ],
+   "candidate_exact": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "consistent",
+      "inconsistent"
+     ],
+     "elapsed_including_review_ns": 104894399,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 104862399,
+      "launcher_visible_cpu_ns": 5781000,
+      "payload_cpu_ns": 50560000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 647503
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 137220098,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 137157590,
+      "launcher_visible_cpu_ns": 4709000,
+      "payload_cpu_ns": 79267000,
+      "payload_max_rss_kib": 13184
+     },
+     "reviewer_cpu_ns": 900439
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 134217920,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 134184242,
+      "launcher_visible_cpu_ns": 5194000,
+      "payload_cpu_ns": 68252000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 807514
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 115927871,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 115900006,
+      "launcher_visible_cpu_ns": 4812000,
+      "payload_cpu_ns": 62958000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 519988
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 124925165,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 124898219,
+      "launcher_visible_cpu_ns": 4899000,
+      "payload_cpu_ns": 47263000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 472777
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 123677622,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 123639490,
+      "launcher_visible_cpu_ns": 5708000,
+      "payload_cpu_ns": 60677000,
+      "payload_max_rss_kib": 13184
+     },
+     "reviewer_cpu_ns": 660500
+    }
+   ],
+   "constructed": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "consistent",
+      "inconsistent"
+     ],
+     "elapsed_including_review_ns": 187192535,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 187136344,
+      "launcher_visible_cpu_ns": 5736000,
+      "payload_cpu_ns": 81392000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 1207771
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 126421517,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 126386643,
+      "launcher_visible_cpu_ns": 5457000,
+      "payload_cpu_ns": 65426000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 821911
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 151452267,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 151422370,
+      "launcher_visible_cpu_ns": 4929000,
+      "payload_cpu_ns": 69777000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 670524
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 142780616,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 142749033,
+      "launcher_visible_cpu_ns": 4424000,
+      "payload_cpu_ns": 58426000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 584848
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 140009386,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 139974599,
+      "launcher_visible_cpu_ns": 6043000,
+      "payload_cpu_ns": 70707000,
+      "payload_max_rss_kib": 13056
+     },
+     "reviewer_cpu_ns": 541216
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 111950305,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 111915957,
+      "launcher_visible_cpu_ns": 5655000,
+      "payload_cpu_ns": 61581000,
+      "payload_max_rss_kib": 13296
+     },
+     "reviewer_cpu_ns": 791598
+    }
+   ],
+   "relation_ablation": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 146493195,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": false,
+     "meters": {
+      "elapsed_ns": 146461191,
+      "launcher_visible_cpu_ns": 3345000,
+      "payload_cpu_ns": 69422000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 1055650
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 113037839,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": false,
+     "meters": {
+      "elapsed_ns": 113004853,
+      "launcher_visible_cpu_ns": 5068000,
+      "payload_cpu_ns": 69873000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 626572
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 110142814,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 110110058,
+      "launcher_visible_cpu_ns": 4924000,
+      "payload_cpu_ns": 65746000,
+      "payload_max_rss_kib": 13184
+     },
+     "reviewer_cpu_ns": 498334
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 121452869,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": false,
+     "meters": {
+      "elapsed_ns": 121426356,
+      "launcher_visible_cpu_ns": 6156000,
+      "payload_cpu_ns": 55150000,
+      "payload_max_rss_kib": 13304
+     },
+     "reviewer_cpu_ns": 490649
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 120120212,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 120087748,
+      "launcher_visible_cpu_ns": 4475000,
+      "payload_cpu_ns": 48194000,
+      "payload_max_rss_kib": 13292
+     },
+     "reviewer_cpu_ns": 461790
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 125537959,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 125509285,
+      "launcher_visible_cpu_ns": 4636000,
+      "payload_cpu_ns": 66435000,
+      "payload_max_rss_kib": 13300
+     },
+     "reviewer_cpu_ns": 598560
+    }
+   ],
+   "separate_specialist": [
+    {
+     "case": "checkpoint-policy-bindings",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "consistent",
+      "inconsistent"
+     ],
+     "elapsed_including_review_ns": 99074496,
+     "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 99046065,
+      "launcher_visible_cpu_ns": 4697000,
+      "payload_cpu_ns": 45304000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 484373
+    },
+    {
+     "case": "reproducible-investigation-output",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 125688661,
+     "input_sha256": "2c7a837fb27f064af0a914e3e619f32bbdb7e5d6a115afdf6e1824cfd0f83177",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 125655072,
+      "launcher_visible_cpu_ns": 5442000,
+      "payload_cpu_ns": 55380000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 624959
+    },
+    {
+     "case": "reserve-qualification-boundary",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "undetermined",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 154088362,
+     "input_sha256": "28bcd02a1141307927c02568ea3f6a2be0d9c9320cdefb5810984868f112ea0c",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 154053798,
+      "launcher_visible_cpu_ns": 3761000,
+      "payload_cpu_ns": 81426000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 542846
+    },
+    {
+     "case": "restart-certificate-counts",
+     "decisions": [
+      "consistent",
+      "inconsistent",
+      "inconsistent",
+      "consistent",
+      "inconsistent",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 148871694,
+     "input_sha256": "3e019a2f334d9a70e4a234cba2f76dd6cf04fd39bd9d3e88dd3ac111f6c68c66",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 148843465,
+      "launcher_visible_cpu_ns": 4099000,
+      "payload_cpu_ns": 74857000,
+      "payload_max_rss_kib": 11776
+     },
+     "reviewer_cpu_ns": 647740
+    },
+    {
+     "case": "contradictory-lab-observations",
+     "decisions": [
+      "undetermined",
+      "undetermined",
+      "undetermined",
+      "undetermined"
+     ],
+     "elapsed_including_review_ns": 120873257,
+     "input_sha256": "9c369886ecfe1814769793a735f994f7414afe489a5a7cb48d22a594794221c8",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 120845366,
+      "launcher_visible_cpu_ns": 4624000,
+      "payload_cpu_ns": 50864000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 489443
+    },
+    {
+     "case": "uninformative-positive-observation",
+     "decisions": [
+      "consistent",
+      "undetermined",
+      "undetermined",
+      "consistent"
+     ],
+     "elapsed_including_review_ns": 106602013,
+     "input_sha256": "2a07d5b9c6e0d8465c890e855cbb0e700c5e39dfa4ca0136489677f42ff858b6",
+     "matched": true,
+     "meters": {
+      "elapsed_ns": 106570000,
+      "launcher_visible_cpu_ns": 5559000,
+      "payload_cpu_ns": 50981000,
+      "payload_max_rss_kib": 11904
+     },
+     "reviewer_cpu_ns": 657296
+    }
+   ]
+  }
+ ],
+ "schema": "cryptogenesis.evolution-binding-independent.v1",
+ "scope_control": {
+  "enrolled_pairs": 2,
+  "live_or_cryptographic_qualification": false,
+  "published_enrollment_pair_match": false,
+  "training_consistency": "consistent"
+ },
+ "summary": [
+  {
+   "blind_frontier": {
+    "accepted_cases": 6,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 570392961,
+    "errors": {},
+    "launcher_visible_cpu_ns": 32113000,
+    "payload_cpu_ns": 285888000,
+    "peak_payload_rss_kib": 12032
+   },
+   "candidate_exact": {
+    "accepted_cases": 6,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 644640737,
+    "errors": {},
+    "launcher_visible_cpu_ns": 28057000,
+    "payload_cpu_ns": 349952000,
+    "peak_payload_rss_kib": 13300
+   },
+   "constructed": {
+    "accepted_cases": 6,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 748780921,
+    "errors": {},
+    "launcher_visible_cpu_ns": 34357000,
+    "payload_cpu_ns": 412352000,
+    "peak_payload_rss_kib": 13296
+   },
+   "relation_ablation": {
+    "accepted_cases": 3,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 625405912,
+    "errors": {
+     "consistent_reported_undetermined": 9,
+     "inconsistent_reported_undetermined": 9
+    },
+    "launcher_visible_cpu_ns": 27916000,
+    "payload_cpu_ns": 337950000,
+    "peak_payload_rss_kib": 13300
+   },
+   "separate_specialist": {
+    "accepted_cases": 6,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 660628668,
+    "errors": {},
+    "launcher_visible_cpu_ns": 30868000,
+    "payload_cpu_ns": 300874000,
+    "peak_payload_rss_kib": 11904
+   }
+  },
+  {
+   "blind_frontier": {
+    "accepted_cases": 6,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 656644722,
+    "errors": {},
+    "launcher_visible_cpu_ns": 29293000,
+    "payload_cpu_ns": 303514000,
+    "peak_payload_rss_kib": 12032
+   },
+   "candidate_exact": {
+    "accepted_cases": 6,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 740863075,
+    "errors": {},
+    "launcher_visible_cpu_ns": 31103000,
+    "payload_cpu_ns": 368977000,
+    "peak_payload_rss_kib": 13300
+   },
+   "constructed": {
+    "accepted_cases": 6,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 859806626,
+    "errors": {},
+    "launcher_visible_cpu_ns": 32244000,
+    "payload_cpu_ns": 407309000,
+    "peak_payload_rss_kib": 13300
+   },
+   "relation_ablation": {
+    "accepted_cases": 3,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 736784888,
+    "errors": {
+     "consistent_reported_undetermined": 9,
+     "inconsistent_reported_undetermined": 9
+    },
+    "launcher_visible_cpu_ns": 28604000,
+    "payload_cpu_ns": 374820000,
+    "peak_payload_rss_kib": 13304
+   },
+   "separate_specialist": {
+    "accepted_cases": 6,
+    "cases": 6,
+    "decisions": 32,
+    "elapsed_including_review_ns": 755198483,
+    "errors": {},
+    "launcher_visible_cpu_ns": 28182000,
+    "payload_cpu_ns": 358812000,
+    "peak_payload_rss_kib": 11904
+   }
+  }
+ ]
+}

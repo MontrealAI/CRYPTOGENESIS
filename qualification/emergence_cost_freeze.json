@@ -1,0 +1,16 @@
+{
+  "schema": "cryptogenesis.cost-method-freeze.v1",
+  "gap": "Sandbox ancestor CPU missed inner benchmark phases. Naive addition can instead double-charge overlap. A CPU improvement claim needs whole-cost bounds independently justified by meter coverage.",
+  "prior_source": "evidence/emergence-readiness.json",
+  "prior_source_sha256": "0741e8cb76523be5b6587433ad1e8cb61b8ffeaa5465874b42894605f9cd78da",
+  "source_baseline": "94ff2ec31a16cc9af5d733616aac167d6a5d1f5b",
+  "pilot_sha256": "1bfe05f4f7e871db521729aca6ae50847d41eb6c87979fd49d8d73e991b987a7",
+  "input_schema": "cryptogenesis.cost-coverage.v1",
+  "case_limit": 6,
+  "limits": {"cpu_seconds_per_arm": 30, "wall_seconds_per_arm": 45, "virtual_address_space_bytes": 536870912},
+  "compiled": "Sum disjoint child feasible intervals, intersect with each inclusive meter, and fall back to exact integer search for scopes that cross.",
+  "conventional": "Exact interval propagation and dichotomous optimization. Separately authored controls replay literal finite accounting.",
+  "acceptance": "Both total bounds are exact for the declared exclusive components and meters. Compare strictly across separated intervals. Contradictions, missing evidence that leaves overlapping totals, and uncertain ties cannot qualify a gain.",
+  "measurement": "Compare two repeated clean isolated cycles. Charge visible launcher, measured inner resource usage, separate review, and retention. Assess semantic exactness before performance. Report external authoring and human cost as unmetered.",
+  "production_authority": false
+}

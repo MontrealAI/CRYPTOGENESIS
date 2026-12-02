@@ -1,0 +1,139 @@
+"""Proposal-bound round authorization for the disposable restored-reserve ledger."""
+
+from types import MappingProxyType
+
+from cryptogenesis.codec import canonical, digest
+from cryptogenesis.ledger import LedgerError, _object, block_message
+from cryptogenesis.node import NodeError, Store
+
+from .prepared_pq import SUITES
+from .restored_pq import RestoredLedger
+from .round_transcript import DOMAIN, _Rules
+
+
+PROFILE = "unified-pq-research-v1"
+LIVE_MIGRATION_KINDS = frozenset({
+    "transfer", "set_recovery", "clear_recovery", "rotate", "recover",
+    "rotate_validator", "replace_validator", "admit_reserve", "retire_family",
+})
+
+
+class UnifiedLedger(RestoredLedger):
+    _PROFILE = PROFILE
+    _LAUNCH_PROFILES = MappingProxyType({PROFILE: SUITES})
+    _ALLOW_VALIDATOR_REPLACEMENT = True
+
+    def validate_vote(self, body, vote):
+        super().validate_vote(body, vote)
+        pair = self.authorization_suites(self.finality_retired_families(body))
+        if set(vote["signatures"]) != set(pair):
+            raise LedgerError("unified native vote must use the exact two-family route")
+
+    def commit(self, block):
+        _object(block, {"body", "certificate"}, "unified certified block")
+        pair = self.authorization_suites(self.finality_retired_families(block["body"]))
+        approvals = _object(block["certificate"], label="unified native certificate")
+        if any(type(bundle) is not dict or set(bundle) != set(pair) for bundle in approvals.values()):
+            raise LedgerError("unified native certificate must use the exact two-family route")
+        return super().commit(block)
+
+
+class Routes(_Rules):
+    """Keep one round journal per parent while deriving each exact pair from its candidate."""
+
+    profile = PROFILE
+
+    def __init__(self, ledger, proposals, *, outages=(), prepared_timeouts=False):
+        if not isinstance(ledger, UnifiedLedger):
+            raise LedgerError("unified rules require the isolated valueless ledger")
+        self._configure(ledger, proposals, ledger.validator_count, (1, 2))
+        self.anchor["roster"] = digest("unified-round-roster-v1", {
+            "validators": self.state["validators"], "retired_families": self.state["retired_families"],
+            "admitted_reserves": self.state["admitted_reserves"],
+        })
+        self.routes = {commitment: self.route(ledger.finality_retired_families(proposal))
+                       for commitment, proposal in zip(self.proposals, proposals, strict=True)}
+        self.prepared_timeouts = self._prepared_timeout_routes() if prepared_timeouts else ()
+        self.outages = frozenset(outages)
+        if self.outages - ledger._SIGNATURE_SUITES.keys():
+            raise LedgerError("an outage must identify an exact supported suite")
+
+    def route(self, excluded):
+        pair = self.ledger.authorization_suites(excluded)
+        if len(pair) != 2 or len({self.ledger._family(suite) for suite in pair}) != 2:
+            raise LedgerError("a unified signing route needs two distinct surviving families")
+        return pair, excluded
+
+    def _prepared_timeout_routes(self):
+        # Timeouts can advance rounds. A proposal, vote, and native certificate
+        # still need the exact route for their own fully authorized body.
+        routes = [self.route(self.state["retired_families"])]
+        families = {self.ledger._family(suite) for suite in self.ledger.active_algorithms}
+        for family in sorted(families):
+            try:
+                route = self.route(self.ledger.governance_retired_families(family))
+            except LedgerError:
+                continue
+            if all(route[0] != existing[0] for existing in routes):
+                routes.append(route)
+        return tuple(routes)
+
+    def _packet_routes(self, packet):
+        if packet["kind"] == "timeout":
+            return self.prepared_timeouts or self.routes.values()
+        proposal = packet["proposal"]
+        if type(proposal) is not str or proposal not in self.routes:
+            raise LedgerError("the packet must name a locally validated candidate")
+        return (self.routes[proposal],)
+
+    def authorize_packet(self, packet, message):
+        signatures = _object(packet["signatures"], label="unified round signatures")
+        policy = self.state["validators"][packet["validator"]]
+        for pair, excluded in self._packet_routes(packet):
+            if signatures.keys() == set(pair):
+                self.ledger._authorize(policy, signatures, message, excluded, exclude_retired=True)
+                return
+        raise LedgerError("unified round requires the exact pair for the certified parent and candidate")
+
+    def _available(self, keys, pair):
+        return all(suite in keys and suite not in self.outages for suite in pair)
+
+    def can_sign_proposal(self, keys, proposal):
+        return self._available(keys, self.routes[proposal][0])
+
+    def sign_packet(self, keys, packet, message):
+        for pair, _ in self._packet_routes(packet):
+            if self._available(keys, pair):
+                return {suite: self.ledger.crypto.sign(keys[suite], message) for suite in pair}
+        return None
+
+    def verify(self, proof):
+        _object(proof, {"round", "phase", "proposal", "signatures"}, "unified round proof")
+        body = self.body(proof["round"], proof["phase"], proof["proposal"])
+        approvals = _object(proof["signatures"], label="unified round approvals")
+        pair, excluded = self.routes[proof["proposal"]]
+        if any(type(bundle) is not dict or bundle.keys() != set(pair) for bundle in approvals.values()):
+            raise LedgerError("round approvals must use the candidate's two-family route")
+        self.ledger._quorum(self.state, approvals, DOMAIN + canonical(body), retirement=excluded)
+
+
+class UnifiedStore(Store):
+    """Reuse the normal durable vote and archive transactions with experimental keys."""
+
+    _ledger_type = UnifiedLedger
+
+    def _check_signing_keys(self):
+        policy = self.ledger.state["validators"].get(self.validator)
+        if policy is None:
+            raise NodeError("unified validator does not have a current signing policy")
+        if self.signing_policy_version != policy["version"]:
+            self.keys = self.wallet_resolver(policy, self.ledger.state["retired_families"])
+            self.signing_policy_version = policy["version"]
+
+    def _sign_vote(self, body, policy, retired):
+        pair = self.ledger.authorization_suites(retired)
+        if (len(pair) != 2 or any(suite not in self.keys or suite in self.outages
+                                  or self.keys[suite].public_key != policy["keys"].get(suite) for suite in pair)):
+            raise NodeError("unified native finality route is unavailable")
+        message = block_message(body)
+        return {suite: self.crypto.sign(self.keys[suite], message) for suite in pair}

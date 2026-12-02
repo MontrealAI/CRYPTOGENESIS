@@ -1,0 +1,580 @@
+{
+  "complete_study_wall_ns": 133673143,
+  "confirmation": {
+    "historical-formal-proof": {
+      "median_cpu_ns": {
+        "reference": 3398659,
+        "retained": 3597024
+      },
+      "parent_vault_bytes": 158513920,
+      "runs": {
+        "reference": [
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 3398659,
+            "wall_ns": 3397061
+          },
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 2947148,
+            "wall_ns": 2945632
+          },
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 3354839,
+            "wall_ns": 3377683
+          },
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 3434614,
+            "wall_ns": 3432778
+          },
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 4118354,
+            "wall_ns": 4116667
+          }
+        ],
+        "retained": [
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 3646029,
+            "wall_ns": 4302946
+          },
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 3858352,
+            "wall_ns": 3856759
+          },
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 3348633,
+            "wall_ns": 3347279
+          },
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 3231405,
+            "wall_ns": 3229652
+          },
+          {
+            "archive_sha256": "8beae266c515a3e574ac5517ba79aec8ae9b3887ed09fffa58855170f15ba8a7",
+            "artifact_ids": [
+              15444387002,
+              15448452344,
+              15450429108,
+              15451345849
+            ],
+            "bytes": 252373,
+            "cpu_ns": 3597024,
+            "wall_ns": 3595199
+          }
+        ]
+      }
+    },
+    "historical-provider-transfer": {
+      "median_cpu_ns": {
+        "reference": 1005455,
+        "retained": 966658
+      },
+      "parent_vault_bytes": 1198593,
+      "runs": {
+        "reference": [
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 939038,
+            "wall_ns": 938048
+          },
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 1019034,
+            "wall_ns": 1018029
+          },
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 1005455,
+            "wall_ns": 1026871
+          },
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 986545,
+            "wall_ns": 985748
+          },
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 1154764,
+            "wall_ns": 1153281
+          }
+        ],
+        "retained": [
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 1196515,
+            "wall_ns": 1195175
+          },
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 952715,
+            "wall_ns": 951801
+          },
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 966658,
+            "wall_ns": 965571
+          },
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 1043757,
+            "wall_ns": 1042544
+          },
+          {
+            "archive_sha256": "26cee8bc377e0ade37008bdb4077a3e9810805cffa80e0283b78ca765403b16d",
+            "artifact_ids": [
+              15460065495
+            ],
+            "bytes": 16699,
+            "cpu_ns": 963899,
+            "wall_ns": 962952
+          }
+        ]
+      }
+    },
+    "native-hardware-receipts": {
+      "median_cpu_ns": {
+        "reference": 1616865,
+        "retained": 1827482
+      },
+      "parent_vault_bytes": 158513920,
+      "runs": {
+        "reference": [
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 1846365,
+            "wall_ns": 1844787
+          },
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 1490305,
+            "wall_ns": 1489032
+          },
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 1532118,
+            "wall_ns": 1530985
+          },
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 1616865,
+            "wall_ns": 1615328
+          },
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 2439949,
+            "wall_ns": 2438317
+          }
+        ],
+        "retained": [
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 1827482,
+            "wall_ns": 1826836
+          },
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 1629778,
+            "wall_ns": 1628385
+          },
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 1742392,
+            "wall_ns": 1797806
+          },
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 2233793,
+            "wall_ns": 2232270
+          },
+          {
+            "archive_sha256": "8e2b1bba1eb50daca84455f39c29c80f893d5c73d3dbe67d94d793985857b255",
+            "artifact_ids": [
+              15445129028,
+              15446150867
+            ],
+            "bytes": 4978,
+            "cpu_ns": 2164693,
+            "wall_ns": 2163114
+          }
+        ]
+      }
+    }
+  },
+  "contract_sha256": "d79756e3d497b2b94e7ee822637c54cd5bbefd9f9abc3f47a70cd6d81222042b",
+  "decision": "conventional-streaming-remains-default",
+  "graph": {
+    "edges": [
+      {
+        "from": "question",
+        "to": "goal",
+        "type": "conditions"
+      },
+      {
+        "from": "gate",
+        "to": "claim",
+        "type": "tests"
+      },
+      {
+        "from": "claim",
+        "to": "question",
+        "type": "addresses"
+      },
+      {
+        "from": "tool",
+        "to": "scope",
+        "type": "requires"
+      },
+      {
+        "from": "route:0",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:1",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "gate",
+        "to": "source:0",
+        "type": "depends_on"
+      },
+      {
+        "from": "gate",
+        "to": "source:1",
+        "type": "depends_on"
+      },
+      {
+        "from": "artifact:instrument",
+        "to": "tool",
+        "type": "constructed_by"
+      },
+      {
+        "from": "gate",
+        "to": "artifact:instrument",
+        "type": "tests"
+      },
+      {
+        "from": "artifact:retained-record",
+        "to": "tool",
+        "type": "constructed_by"
+      },
+      {
+        "from": "gate",
+        "to": "artifact:retained-record",
+        "type": "tests"
+      },
+      {
+        "from": "observation:historical-formal-proof",
+        "to": "claim",
+        "type": "supports"
+      },
+      {
+        "from": "observation:native-hardware-receipts",
+        "to": "claim",
+        "type": "supports"
+      },
+      {
+        "from": "observation:historical-provider-transfer",
+        "to": "claim",
+        "type": "supports"
+      },
+      {
+        "from": "goal",
+        "to": "parent",
+        "type": "can_inherit"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "goal",
+        "kind": "goal",
+        "title": "Preserve offline access to exact original public assurance artifacts"
+      },
+      {
+        "id": "question",
+        "kind": "uncertainty",
+        "title": "Does the retained recipe apply to unrelated evidence scopes?"
+      },
+      {
+        "id": "claim",
+        "kind": "claim",
+        "title": "The constructed instrument meets the declared scope and checks."
+      },
+      {
+        "id": "gate",
+        "kind": "gate",
+        "title": "admitted"
+      },
+      {
+        "id": "scope",
+        "kind": "permission",
+        "title": "Construct a declarative instrument"
+      },
+      {
+        "id": "tool",
+        "kind": "tool",
+        "title": "construct_instrument"
+      },
+      {
+        "id": "route:0",
+        "kind": "alternative",
+        "title": "Exact reviewed checklists"
+      },
+      {
+        "id": "route:1",
+        "kind": "alternative",
+        "title": "Retained scope selection"
+      },
+      {
+        "id": "source:0",
+        "kind": "source",
+        "title": "evolution"
+      },
+      {
+        "id": "source:1",
+        "kind": "source",
+        "title": "emergence"
+      },
+      {
+        "id": "artifact:instrument",
+        "kind": "artifact",
+        "title": "instrument \u00b7 b3a104be18e4"
+      },
+      {
+        "id": "artifact:retained-record",
+        "kind": "artifact",
+        "title": "retained-record \u00b7 6e8dfb0cf429"
+      },
+      {
+        "id": "observation:historical-formal-proof",
+        "kind": "observation",
+        "title": "historical-formal-proof"
+      },
+      {
+        "id": "observation:native-hardware-receipts",
+        "kind": "observation",
+        "title": "native-hardware-receipts"
+      },
+      {
+        "id": "observation:historical-provider-transfer",
+        "kind": "observation",
+        "title": "historical-provider-transfer"
+      },
+      {
+        "id": "parent",
+        "kind": "capability",
+        "title": "de2f550185d286366d1f292caa9c961d1abcc2c2d4522ad6a0b260c022c06aa5"
+      }
+    ]
+  },
+  "peak_process_rss_kib": 27252,
+  "production_authority": false,
+  "promotion_threshold_crossed": false,
+  "provenance": {
+    "flywheel": "flywheel.retention.store/retrieve",
+    "graph": "bridge.workshop._graph",
+    "harness": "bridge.genesis_next.EvidenceIndex",
+    "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+    "sha256": {
+      "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+      "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+      "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+      "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+      "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+    },
+    "successor": "bridge.genesis_next.select_experiments"
+  },
+  "retained_method": "stream",
+  "retained_record": "6e8dfb0cf429aa8ee32955f5703928e5ab3766c83800df5b6e27ff24773ccb66",
+  "schema": "cryptogenesis.offline-evidence-study.v1",
+  "scope": "Externally authored grammar. No model inference or autonomous improvement of the inventor measured.",
+  "seed_receipt": "de2f550185d286366d1f292caa9c961d1abcc2c2d4522ad6a0b260c022c06aa5",
+  "training": [
+    {
+      "accepted": true,
+      "measurement": {
+        "archive_sha256": "da7f6ec58f066ccb13ed5ac833f8529031a2605bb68b8d30f8c4ec9a3dbba097",
+        "artifact_ids": [
+          15458394768,
+          15458777079,
+          15463619293,
+          15465235562,
+          15467080528
+        ],
+        "bytes": 1163885,
+        "cpu_ns": 11700020,
+        "wall_ns": 12810893
+      },
+      "method": "stage"
+    },
+    {
+      "accepted": true,
+      "measurement": {
+        "archive_sha256": "da7f6ec58f066ccb13ed5ac833f8529031a2605bb68b8d30f8c4ec9a3dbba097",
+        "artifact_ids": [
+          15458394768,
+          15458777079,
+          15463619293,
+          15465235562,
+          15467080528
+        ],
+        "bytes": 1163885,
+        "cpu_ns": 8230821,
+        "wall_ns": 8229601
+      },
+      "method": "stream"
+    }
+  ]
+}

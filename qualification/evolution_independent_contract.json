@@ -1,0 +1,32 @@
+{
+  "schema": "cryptogenesis.evolution-independent-confirmation.v1",
+  "baseline_commit": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+  "purpose": "Evaluate a read-only defensive research instrument on repository evidence. A frozen passing test is independent project evidence, not external human security approval.",
+  "blinding": "The detached evaluator commits a case inventory and expected-result commitment before candidate freeze. The constructor receives only the input interface, public acceptance criteria and hash of the sealed cases. Original records, variant recipes and expected answers become public after the candidate freezes.",
+  "inputs": {
+    "real_material": "At least two distinct objects of public research evidence sourced from the pinned repository or its pinned published receipts. Every materialized input cites reproducible source bytes and their digest.",
+    "valid_controls": "Original conforming evidence remains acceptable under the agreed interface.",
+    "negative_controls": "Each declared evidence violation must be detected under its advertised scope. Missing, inconsistent or malformed evidence can never count as qualification.",
+    "transfer": "A materially different evidence family is required. Reordering, repetition, or a change of dataset identifier alone does not establish a successor."
+  },
+  "arms": [
+    "constructed frozen instrument",
+    "unchanged engine or existing verifier at baseline",
+    "independently implemented exact conventional specialist",
+    "blind direct frontier-model implementation where independently available",
+    "improved method with proposed mechanism disabled"
+  ],
+  "scoring": {
+    "primary": "Exact agreement with the detached reviewer on every supported case. Report false acceptance and false rejection separately; include unsupported inputs and exceptions. No credit from narrative assurance or self-reported status.",
+    "invent": "Separate the method implemented by an agent from a capability demonstrably constructed by the research engine. Both require replayable inputs and accepted executable outputs.",
+    "compound": "Accept a scoped successor benefit only with a materially different family and observed quality, newly attainable outcome or cost benefit against the strongest complete reusable alternative.",
+    "self_improve": "A method proposed and constructed by the engine must pass fresh frozen problems against the unchanged engine, direct model and conventional alternative plus matching ablation at measured equivalent resources. Unknown whole costs or incomparable quality block the superiority claim.",
+    "recurse": "A distinct engine-constructed update to the method that produces updates must pass another fresh frozen comparison. Engineering the evaluator or hand-coding a new routing rule does not meet this condition."
+  },
+  "costs": {
+    "per_arm": ["construction", "failed attempts", "verification", "retention", "computer CPU", "elapsed time", "peak memory", "model inference", "human effort", "maintenance"],
+    "recording": "Record measured units and scope. Unknown costs stay null, never zero. Cold and retained costs are separate. Use one assessment rule for all arms. A published implementation can serve as a conventional specialist comparator but cannot substitute for an independent human study."
+  },
+  "adverse_evidence": "Preserve failures, unsupported arms, historical conventional wins, unknown model or human costs, unavailable independent resources, and all output or criterion changes after unsealing.",
+  "authority": "Read-only data in a disconnected disposable research environment. No keys, production authority or editable acceptance criteria."
+}

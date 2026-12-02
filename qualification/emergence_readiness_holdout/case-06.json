@@ -1,0 +1,47 @@
+{
+  "schema": "cryptogenesis.correlated-readiness.v1",
+  "domains": [
+    "printed-guide",
+    "entry-display",
+    "reading-case",
+    "backup-tablet"
+  ],
+  "fault_limit": 2,
+  "roles": {
+    "hall-copy": [
+      [
+        "entry-display"
+      ]
+    ],
+    "catalog-card": [
+      [
+        "printed-guide"
+      ]
+    ],
+    "case-copy": [
+      [
+        "reading-case"
+      ]
+    ]
+  },
+  "requirements": {
+    "exhibit-description": {
+      "roles": [
+        "case-copy",
+        "hall-copy",
+        "catalog-card"
+      ],
+      "minimum": 1
+    }
+  },
+  "options": {
+    "tablet-copy": {
+      "role": "hall-copy",
+      "route": [
+        "backup-tablet"
+      ],
+      "cost": 1
+    }
+  },
+  "budget": 0
+}

@@ -1,0 +1,151 @@
+"""Prepare and attest an explicit native-asset genesis before starting any node."""
+
+import argparse
+import os
+from pathlib import Path
+import tempfile
+
+from . import codec, multihost, wallet
+from .ledger import Ledger, make_genesis
+
+DOMAIN = b"CRYPTOGENESIS/genesis-consent/v1\x00"
+
+
+def prepare(spec, registrations):
+    required = {"network", "native_asset", "accounts", "profile"}
+    if type(spec) is not dict or set(spec) not in (required, required | {"validator_replacement"}):
+        raise ValueError("provide network, native_asset, explicit accounts and profile")
+    replacement = spec.get("validator_replacement", False)
+    if type(replacement) is not bool:
+        raise ValueError("validator_replacement must be a boolean")
+    if spec["profile"] not in {"pq-only", "hybrid-survivors"}:
+        raise ValueError("unknown ceremony profile")
+    validators = {}
+    ports = {}
+    for location in registrations:
+        record = multihost._registration(location)
+        role = record["validator"]
+        if role in validators or record["port"] in ports.values():
+            raise ValueError("duplicate validator identity or RPC port")
+        validators[role] = record["policy"]
+        ports[role] = record["port"]
+    genesis = make_genesis(spec["accounts"], validators, name=spec["network"], native_asset=spec["native_asset"],
+                           pq_only=spec["profile"] == "pq-only", survivor_only_retirement=True, validator_replacement=replacement)
+    ledger = Ledger(genesis)
+    return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
+            "ports": ports}
+
+
+def inspect(candidate, expected_chain_id):
+    if set(candidate) != {"schema", "genesis", "chain_id", "ports"} or candidate["schema"] != "cryptogenesis.genesis-candidate.v1":
+        raise ValueError("invalid ceremony candidate")
+    ledger = Ledger(candidate["genesis"])
+    if ledger.chain_id != expected_chain_id or candidate["chain_id"] != expected_chain_id:
+        raise ValueError("genesis differs from the independently agreed commitment")
+    ports = candidate["ports"]
+    if set(ports) != set(ledger.state["validators"]) or len(set(ports.values())) != len(ports):
+        raise ValueError("invalid genesis participant ports")
+    for port in ports.values():
+        multihost._validate_port(port)
+    return ledger
+
+
+def policy(ledger, role, name):
+    if role == "owner" and name in ledger.state["accounts"]:
+        return ledger.state["accounts"][name]["policy"]
+    if role == "validator" and name in ledger.state["validators"]:
+        return ledger.state["validators"][name]
+    raise ValueError("unknown genesis consent role or identity")
+
+
+def statement(ledger, candidate, role, name):
+    return {"schema": "cryptogenesis.genesis-consent.v1", "chain_id": ledger.chain_id,
+            "ports_digest": codec.digest("genesis-ceremony-ports", candidate["ports"]), "role": role, "id": name}
+
+
+def approve(candidate, expected, role, name, keys):
+    ledger = inspect(candidate, expected)
+    request = statement(ledger, candidate, role, name)
+    signatures = wallet.sign_message(ledger.crypto, keys, DOMAIN + codec.canonical(request),
+                                     retired=ledger.state["retired_families"], policy=policy(ledger, role, name))
+    if not signatures:
+        raise ValueError("wallet has no applicable genesis credentials for this role")
+    return {"statement": request, "signatures": signatures}
+
+
+def seal(candidate, expected, fragments, destination):
+    ledger = inspect(candidate, expected)
+    collected = {}
+    for fragment in fragments:
+        if set(fragment) != {"statement", "signatures"}:
+            raise ValueError("invalid approval")
+        s = fragment["statement"]
+        name, role = s["id"], s["role"]
+        policy(ledger, role, name)
+        if s != statement(ledger, candidate, role, name):
+            raise ValueError("approval does not match the candidate and role")
+        signatures = fragment["signatures"]
+        current = collected.setdefault((role, name), {})
+        if not isinstance(signatures, dict) or not signatures or current.keys() & signatures.keys():
+            raise ValueError("empty or duplicate genesis approval")
+        current.update(signatures)
+    required = {("validator", v) for v in ledger.state["validators"]}
+    required.update(("owner", a) for a, r in ledger.state["accounts"].items() if r["balance"] > 0)
+    if not required <= collected.keys():
+        raise ValueError("every validator and initially funded owner must attest this ceremony")
+    consents = []
+    for (role, name), signatures in sorted(collected.items()):
+        s = statement(ledger, candidate, role, name)
+        ledger._authorize(policy(ledger, role, name), signatures, DOMAIN + codec.canonical(s),
+                          ledger.state["retired_families"])
+        consents.append({"statement": s, "signatures": signatures})
+    destination = Path(destination)
+    if destination.exists() or destination.is_symlink():
+        raise ValueError("choose a new output directory")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as scratch:
+        ready = Path(scratch) / "sealed"
+        wallet.write_json(ready / "genesis.json", ledger.genesis)
+        wallet.write_json(ready / "ceremony.json", {"chain_id": expected, "ports": candidate["ports"],
+                                                    "scope": "valueless testnet"})
+        wallet.write_json(ready / "consents.json", {"chain_id": expected, "approvals": consents})
+        os.rename(ready, destination)
+    return {"chain_id": expected, "approved_roles": len(consents),
+            "supply_base_units": str(sum(a["balance"] for a in ledger.state["accounts"].values()))}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    cmds = parser.add_subparsers(dest="action", required=True)
+    issue = cmds.add_parser("prepare")
+    issue.add_argument("--spec", type=Path, required=True)
+    issue.add_argument("--registration", type=Path, action="append", required=True)
+    signer = cmds.add_parser("approve")
+    signer.add_argument("--role", choices=("owner", "validator"), required=True)
+    signer.add_argument("--id", required=True)
+    signer.add_argument("--wallet", type=Path, required=True)
+    final = cmds.add_parser("seal")
+    final.add_argument("--approval", type=Path, action="append", required=True)
+    for p in (issue, signer, final):
+        p.add_argument("--output", type=Path, required=True)
+    for p in (signer, final):
+        p.add_argument("--candidate", type=Path, required=True)
+        p.add_argument("--chain-id", required=True)
+    args = parser.parse_args()
+    if args.action == "prepare":
+        result = prepare(wallet.read_json(args.spec), args.registration)
+        wallet.write_json(args.output, result)
+        print(result["chain_id"])
+        return
+    candidate = wallet.read_json(args.candidate)
+    if args.action == "approve":
+        ledger = inspect(candidate, args.chain_id)
+        result = approve(candidate, args.chain_id, args.role, args.id, wallet.load_wallet(args.wallet, ledger.crypto))
+        wallet.write_json(args.output, result)
+    else:
+        result = seal(candidate, args.chain_id, [wallet.read_json(p) for p in args.approval], args.output)
+        print(codec.canonical(result).decode())
+
+
+if __name__ == "__main__":
+    main()

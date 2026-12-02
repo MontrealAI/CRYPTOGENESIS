@@ -120,7 +120,10 @@ ledger height, not a potentially inconsistent wall clock.
 |---|---|---|
 | `transfer` | `to`, positive integer `amount` | Current owner threshold; moves existing units and increments nonce. |
 | `register` | `policy` | All new keys sign the transaction; creates an unused identifier with zero balance, policy version 1 and next nonce 1. |
-| `rotate` | `policy` | Current owner threshold plus possession proofs from every new key; policy version increases by exactly one and nonce increments. |
+| `rotate` | `policy` | Current owner threshold plus possession proofs from every new key. Increments the policy version and nonce, and clears prepared recovery. |
+| `set_recovery` | `policy` | Current owner threshold and possession proofs from distinct recovery keys. Keeps the spending version and increments the nonce. |
+| `recover` | `policy` | The prepared threshold and possession proofs from replacement keys. Advances the spending version and nonce and consumes prepared recovery. |
+| `clear_recovery` | Empty | Current owner threshold. Clears prepared recovery and increments the nonce. |
 | `retire_family` | `family` | Governance quorum; disables counting that family globally and increments governance nonce and epoch. |
 | `rotate_validator` | `validator`, `policy` | Governance quorum plus possession proofs from every new validator key; increments its policy version and the governance nonce and epoch. |
 
@@ -132,8 +135,7 @@ by registration or rotation.
 Governance transactions use the actor `governance`, the next governance nonce,
 and the current governance epoch in `policy_version`. Three distinct current
 validators must independently meet their own family thresholds when approving
-the transaction. Governance can retire families and rotate validator keys; it
-has no operation to rewrite account balances or replace an owner's policy.
+the transaction. New local genesis configurations select `retirement_rule: survivors-v1`. For these chains, governance approvals for retirement must satisfy the previous validator key policies using the prospective surviving families. A retirement leaving fewer than two registered families is rejected. Governance authority covers family retirement and validator rotation. An owner's policy remains under the account's applicable authorization.
 
 ## 5. Blocks and certificates
 
@@ -152,10 +154,7 @@ failure rejects the entire block without advancing state, height or parent.
 A certified block has `body` and `certificate`, where the certificate maps
 validator identifiers to their per-algorithm signatures over the finality
 transcript. At least three of the four distinct validators are required. The
-**pre-block validator policies and retirement set** determine whether this
-certificate is valid, even when transactions in the block change those policies.
-The changed policies govern subsequent blocks and subsequent transaction
-execution within the block.
+**Pre-block validator identities and keys** validate the certificate. Under `survivors-v1`, the certificate for a retirement block also excludes every family retired by that block. Legacy genesis configurations verify historical certificates under the pre-block retirement set. The resulting policies govern subsequent blocks and subsequent transaction execution within the block. Older software requires an upgrade before it can verify extended genesis configurations or recovery transactions.
 
 Two three-of-four signer sets intersect in at least two validators. Under an
 assumption of at most one Byzantine validator, and provided an honest validator
@@ -185,9 +184,7 @@ possession and retiring obsolete account key material.
 This restores the requirement to forge **two currently counted families** to
 steal. It does not invent a third independent family. The tradeoff is explicit:
 the remaining two-of-two policy has no tolerance for losing either usable key.
-Retiring more families without sufficient replacements can deliberately halt
-authorization. A safety-preserving halt is preferable to silently lowering a
-threshold, but it is not successful continuity.
+With `survivors-v1`, a second retirement is rejected because only one family would remain. Under an older genesis profile, the same change can halt authorization once the threshold becomes unavailable.
 
 A custom three-of-three policy is an even stricter availability choice: it
 cannot authorize after any one of its families is retired. Retiring a family

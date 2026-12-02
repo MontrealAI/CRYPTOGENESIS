@@ -1,0 +1,13 @@
+{
+  "base_commit": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+  "cases": 6,
+  "cases_sha256": "9fa6bc26050242b57b6cfba70effb77aa96fce24a0c5a3829c4725a4b2cf897d",
+  "decisions": 32,
+  "literal_expected_sha256": "e905051ddaeda546ef93788dd47d57c8e988b07d52ca518bdf6e877874a1a39c",
+  "source_sha256": {
+    "evidence/emergence-governed-timeout-retention.json": "95b77da8a32d953b32291a3c5f91258140f2ca79c1f5107486a8b310b96b380f",
+    "evidence/emergence-native-checkpoint.json": "e8449fd650b3738c354769bde64151d71f5f68e811b177c2d5ff125da0afd54e",
+    "evidence/emergence-readiness-independent.json": "b277fda24f1b99422d003f752f687951a72f8294bced47b68884a0a48a67e265",
+    "evidence/emergence-reserve-public-verifier.json": "a4d95f68bd6d8ad79fccfd9f8f62e1ff934420ffa1e141ecdc4f05c9eee4cea8"
+  }
+}

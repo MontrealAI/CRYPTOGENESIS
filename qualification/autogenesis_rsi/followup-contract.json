@@ -1,0 +1,14 @@
+{
+  "schema": "cryptogenesis.autogenesis-rsi.transfer-contract.v1",
+  "question": "Does model-authored selection of an evidence inference and acquisition policy improve on the retained G2 procedure when a scoped claim can use different corroborating evidence paths?",
+  "arms": {
+    "retained-G2": "Use the same previously qualified G2 selection and the successor's observation nominations.",
+    "successor": "Interpret the successor's machine-readable assumption, discovery and acquisition choices. All programs use the same isolated evaluator and resource cap.",
+    "direct-frontier": "Use the direct model's machine-readable policy and nominations on the identical development inputs.",
+    "exact-monotone": "Optimize observation choices over all permitted passive producers. A verdict requires agreement across all monotone completions of development facts.",
+    "conjunctive-specialist": "Optimize observation choices under every conjunctive interpretation consistent with development labels. Abstain if there is no such interpretation."
+  },
+  "scoring": "Four acquisition units, complete correct cells, false definitive dispositions, abstentions, attempts and cost. An incomplete or incorrect family earns no complete-outcome credit.",
+  "authority": "Protected controller, external labels, read-only worker code, no network, no signing and no deployment. A model can propose passive policy data only.",
+  "comparison": "The two new families are rooted in the earlier native-checkpoint and unattended reports. The disposable review statements have alternative evidence paths. That acceptance contract does not make a live recovery or ownership decision."
+}

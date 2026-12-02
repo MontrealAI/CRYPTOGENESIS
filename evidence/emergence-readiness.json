@@ -1,0 +1,571 @@
+{
+  "adverse_results": {
+    "comparison": "Fewer predicates in one matched comparison did not reproduce a full cost advantage. Independent specialist and blind direct solver matched all outcomes.",
+    "external_costs": "Model inference, authoring and human intervention are not fully metered.",
+    "problem": "Ancestor RUSAGE_CHILDREN did not include the sandbox payload CPU.",
+    "recorded_before_meter_correction": [
+      "73a2597933eb87bc158bd2560ca915224d0ccfc3845d754df19cee06f5e48617",
+      "658fc901c026a2b24db0527a6178ab5a1f9ce2cf558e2d3777c7676ae88c8f1a"
+    ],
+    "resolution": "Added an inner wait4 meter and repeated both arms. Candidate and review algorithms remained unchanged, and both corrected result sets were byte-identical to both initial runs."
+  },
+  "construction_evaluation_freeze": "df3c9bd47d9d3796a45fac15b196205cfae5e877",
+  "frozen_source_tree": "405f16bbe9d261d4270f731c7130f38234e74d32",
+  "harvested_pilot": {
+    "compiled": {
+      "baseline_minimal_outages": [
+        {
+          "failed": [
+            "site-east",
+            "site-north"
+          ],
+          "failed_requirements": [
+            "block-finality",
+            "witness-quorum"
+          ]
+        },
+        {
+          "failed": [
+            "site-east",
+            "site-south"
+          ],
+          "failed_requirements": [
+            "block-finality"
+          ]
+        },
+        {
+          "failed": [
+            "site-east",
+            "site-west"
+          ],
+          "failed_requirements": [
+            "block-finality",
+            "checkpoint-publication",
+            "witness-quorum"
+          ]
+        },
+        {
+          "failed": [
+            "site-north",
+            "site-south"
+          ],
+          "failed_requirements": [
+            "block-finality"
+          ]
+        },
+        {
+          "failed": [
+            "site-north",
+            "site-west"
+          ],
+          "failed_requirements": [
+            "block-finality",
+            "witness-quorum"
+          ]
+        },
+        {
+          "failed": [
+            "site-south",
+            "site-west"
+          ],
+          "failed_requirements": [
+            "block-finality"
+          ]
+        }
+      ],
+      "repair": {
+        "cost": 22,
+        "options": [
+          "alternate-validator-east",
+          "alternate-validator-north",
+          "alternate-validator-west",
+          "alternate-witness-east",
+          "alternate-witness-west",
+          "same-site-pin-west"
+        ]
+      }
+    },
+    "flywheel_capability": "7790732587a8db7a5f1e9259d7c24549a486cb3eb8ec67d0cfe3d6a344d0f3f2",
+    "graph_sha256": "d9d0a84d16bc5b33356a03a08db2c7a5dbcaea1c64e37983f94874ba80d3584b",
+    "independent_review": "897f938afcf860fbdccced6a3a86a96ce548eab83decf23f9197a2626c901ccf",
+    "legacy": {
+      "baseline_minimal_outages": [],
+      "repair": {
+        "cost": 0,
+        "options": []
+      }
+    },
+    "scope": {
+      "contract": "1988b7bfc0166e433573522ec612338146ca15b3795a52d4a7d6212e9c491825",
+      "frontier": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9",
+      "instrument": "ae1d9eb7dfcc380d09fdca3a088170b8c0be90dcccb90bd234db2762c33497d1",
+      "reviewer": "8f0b8759452c23bd2401dce1301d2cb2cbf0f31b92e837661bbdb50343c8429b"
+    },
+    "upstream": {
+      "flywheel": "flywheel.retention.store/retrieve",
+      "graph": "bridge.workshop._graph",
+      "harness": "bridge.genesis_next.EvidenceIndex",
+      "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+      "sha256": {
+        "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+        "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+        "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+        "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+        "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+      },
+      "successor": "bridge.genesis_next.select_experiments"
+    }
+  },
+  "heldout": {
+    "case-01.json": {
+      "admitted_outages": 299,
+      "affordable_repair_sets": 210,
+      "candidate_sha256": "25b25942880284ae9ad41ce61acc63d025eb5d02c4bb991589a12243aa1634c1",
+      "input_sha256": "04ec288bf9ba68e74c98d8e7f1fdd375d3ccd8f98d89b8eb2efe7b4c8ce6c775",
+      "payload_rss_kib": 29408,
+      "repair_predicates": {
+        "compiled": 402,
+        "cost_first_exact": 3115
+      },
+      "result": {
+        "baseline_minimal_outages": [
+          {
+            "failed": [
+              "vault-power"
+            ],
+            "failed_requirements": [
+              "catalog-handoff"
+            ]
+          },
+          {
+            "failed": [
+              "archive-vault",
+              "index-console"
+            ],
+            "failed_requirements": [
+              "catalog-handoff"
+            ]
+          },
+          {
+            "failed": [
+              "fiber-link",
+              "lake-relay",
+              "north-relay"
+            ],
+            "failed_requirements": [
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "fiber-link",
+              "north-relay",
+              "snow-cache"
+            ],
+            "failed_requirements": [
+              "scale-crosscheck",
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "lake-relay",
+              "north-relay",
+              "snow-cache"
+            ],
+            "failed_requirements": [
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "lake-relay",
+              "north-relay",
+              "south-relay"
+            ],
+            "failed_requirements": [
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "lake-relay",
+              "radio-link",
+              "snow-cache"
+            ],
+            "failed_requirements": [
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "north-relay",
+              "snow-cache",
+              "south-relay"
+            ],
+            "failed_requirements": [
+              "scale-crosscheck",
+              "temperature-view"
+            ]
+          }
+        ],
+        "repair": {
+          "cost": 11,
+          "options": [
+            "add-field-workbench",
+            "add-lake-courier",
+            "add-radio-index",
+            "bridge-alpha",
+            "bridge-delta"
+          ]
+        }
+      }
+    },
+    "case-02.json": {
+      "admitted_outages": 37,
+      "affordable_repair_sets": 19,
+      "candidate_sha256": "0c4335bccfd2fa6333baf6beebcae226fdb047f0c603ba7e986828b80840121f",
+      "input_sha256": "cd3d25292efcb9af28572133dcadc2644c8b81e02827dc200bfca8870ca0ad11",
+      "payload_rss_kib": 29400,
+      "repair_predicates": {
+        "compiled": 29,
+        "cost_first_exact": 89
+      },
+      "result": {
+        "baseline_minimal_outages": [
+          {
+            "failed": [
+              "heating-loop"
+            ],
+            "failed_requirements": [
+              "calibration-note",
+              "public-log"
+            ]
+          },
+          {
+            "failed": [
+              "morning-disk",
+              "night-disk"
+            ],
+            "failed_requirements": [
+              "calibration-note"
+            ]
+          }
+        ],
+        "repair": {
+          "cost": 4,
+          "options": [
+            "route-maintenance",
+            "route-upper-cache"
+          ]
+        }
+      }
+    },
+    "case-03.json": {
+      "admitted_outages": 6,
+      "affordable_repair_sets": 6,
+      "candidate_sha256": "825f04f69bae4bfcac9703fc8ac3a3e212cdd154048c80f8536b53f6a1d9fd19",
+      "input_sha256": "d2186e44f8337d176fa9c48d7de57bc8b1b04350a5292f65361289c59ead8c8e",
+      "payload_rss_kib": 29404,
+      "repair_predicates": {
+        "compiled": 6,
+        "cost_first_exact": 6
+      },
+      "result": {
+        "baseline_minimal_outages": [
+          {
+            "failed": [
+              "control-power"
+            ],
+            "failed_requirements": [
+              "east-labels",
+              "west-labels"
+            ]
+          }
+        ],
+        "repair": {
+          "cost": 2,
+          "options": [
+            "zonal-cart"
+          ]
+        }
+      }
+    },
+    "case-04.json": {
+      "admitted_outages": 16,
+      "affordable_repair_sets": 8,
+      "candidate_sha256": "6ed0036fe49ab59a4c17f13385ba17276d3625f0ecef5f87a5ccd00d129bf769",
+      "input_sha256": "cc07369f6a14727d30b7ac398b602e1413697df3d14a4cc7cf06dbe8ad914435",
+      "payload_rss_kib": 29396,
+      "repair_predicates": {
+        "compiled": 8,
+        "cost_first_exact": 8
+      },
+      "result": {
+        "baseline_minimal_outages": [
+          {
+            "failed": [
+              "cooler-control"
+            ],
+            "failed_requirements": [
+              "read-and-copy"
+            ]
+          },
+          {
+            "failed": [
+              "north-room",
+              "printed-catalog"
+            ],
+            "failed_requirements": [
+              "drawer-lookup",
+              "read-and-copy"
+            ]
+          }
+        ],
+        "repair": null
+      }
+    },
+    "case-05.json": {
+      "admitted_outages": 4,
+      "affordable_repair_sets": 2,
+      "candidate_sha256": "4f66a79ef34e42c32f488ca241a87da7afd62acb82435cdf02fb456f68a9935f",
+      "input_sha256": "470a46d052f7694acd9aa2bfbf6302e1c6bf921ff6060c15fd3c13ea72ecc4b9",
+      "payload_rss_kib": 29400,
+      "repair_predicates": {
+        "compiled": 2,
+        "cost_first_exact": 2
+      },
+      "result": {
+        "baseline_minimal_outages": [
+          {
+            "failed": [
+              "photo-index"
+            ],
+            "failed_requirements": [
+              "photo-card-retrieval"
+            ]
+          }
+        ],
+        "repair": null
+      }
+    },
+    "case-06.json": {
+      "admitted_outages": 11,
+      "affordable_repair_sets": 1,
+      "candidate_sha256": "1085fc4feafd4c11b0b1ad67a78323e2e893f92980b05871ee2a3ddcd2a97d25",
+      "input_sha256": "c6abf3c61551265707c36998e30c68d8941743dda1043a707fc2ab60c5f2d8e1",
+      "payload_rss_kib": 29400,
+      "repair_predicates": {
+        "compiled": 0,
+        "cost_first_exact": 0
+      },
+      "result": {
+        "baseline_minimal_outages": [],
+        "repair": {
+          "cost": 0,
+          "options": []
+        }
+      }
+    },
+    "case-07.json": {
+      "admitted_outages": 1,
+      "affordable_repair_sets": 1,
+      "candidate_sha256": "1085fc4feafd4c11b0b1ad67a78323e2e893f92980b05871ee2a3ddcd2a97d25",
+      "input_sha256": "9adcc79b31d1db434217ccb4f04976bc54c9c32787d87b31b79d7f6cd58052e5",
+      "payload_rss_kib": 29404,
+      "repair_predicates": {
+        "compiled": 0,
+        "cost_first_exact": 0
+      },
+      "result": {
+        "baseline_minimal_outages": [],
+        "repair": {
+          "cost": 0,
+          "options": []
+        }
+      }
+    },
+    "case-08.json": {
+      "admitted_outages": 299,
+      "affordable_repair_sets": 210,
+      "candidate_sha256": "25b25942880284ae9ad41ce61acc63d025eb5d02c4bb991589a12243aa1634c1",
+      "input_sha256": "6ee99e1b213b36d734cb313cb137110e9492d8065d19d2e81ab1910f09bd3c45",
+      "payload_rss_kib": 29412,
+      "repair_predicates": {
+        "compiled": 402,
+        "cost_first_exact": 3115
+      },
+      "result": {
+        "baseline_minimal_outages": [
+          {
+            "failed": [
+              "vault-power"
+            ],
+            "failed_requirements": [
+              "catalog-handoff"
+            ]
+          },
+          {
+            "failed": [
+              "archive-vault",
+              "index-console"
+            ],
+            "failed_requirements": [
+              "catalog-handoff"
+            ]
+          },
+          {
+            "failed": [
+              "fiber-link",
+              "lake-relay",
+              "north-relay"
+            ],
+            "failed_requirements": [
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "fiber-link",
+              "north-relay",
+              "snow-cache"
+            ],
+            "failed_requirements": [
+              "scale-crosscheck",
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "lake-relay",
+              "north-relay",
+              "snow-cache"
+            ],
+            "failed_requirements": [
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "lake-relay",
+              "north-relay",
+              "south-relay"
+            ],
+            "failed_requirements": [
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "lake-relay",
+              "radio-link",
+              "snow-cache"
+            ],
+            "failed_requirements": [
+              "temperature-view"
+            ]
+          },
+          {
+            "failed": [
+              "north-relay",
+              "snow-cache",
+              "south-relay"
+            ],
+            "failed_requirements": [
+              "scale-crosscheck",
+              "temperature-view"
+            ]
+          }
+        ],
+        "repair": {
+          "cost": 11,
+          "options": [
+            "add-field-workbench",
+            "add-lake-courier",
+            "add-radio-index",
+            "bridge-alpha",
+            "bridge-delta"
+          ]
+        }
+      }
+    }
+  },
+  "independent_acceptance_receipts": {
+    "passive": "b277fda24f1b99422d003f752f687951a72f8294bced47b68884a0a48a67e265",
+    "specialist_and_blinded_model": "ed2da0529ad37f11ebc72880440e7e6fa4336dd5037920569c0274004940fc53"
+  },
+  "independent_release_sha256": "a7ff930f2f8e8b3887cf2a83d950af17f3fdbd74296b7647bdb242e23033be46",
+  "measurement": {
+    "bound": {
+      "address_space_bytes": 536870912,
+      "cpu_seconds_per_arm": 30,
+      "maximum_heldout_cases": 8,
+      "wall_seconds_per_arm": 45
+    },
+    "first_full_qualification_elapsed_ns": 8458362586,
+    "first_full_qualification_host_cpu_ns": 97614000,
+    "first_raw_sha256": "8ee5d85ca7ecc18e2c6e9fa4495f8894242968bdf8a59d0008e50138ed35bc7a",
+    "interpretation": "Inner wait4 measures constructor, review, and isolation Python processes. Launcher-visible CPU and Flywheel CPU are charged separately. Their conservative sum can include overlap. External authoring and human intervention unmetered.",
+    "one": {
+      "constructed": {
+        "conservative_total_cpu_ns": 3189260000,
+        "elapsed_ns": 4062600889,
+        "launcher_visible_cpu_ns": 128944000,
+        "model_calls": 0,
+        "payload_cpu_ns": 3059333000,
+        "peak_payload_rss_kib": 29336,
+        "phases": 28,
+        "retention_host_cpu_ns": 983000
+      },
+      "exact": {
+        "conservative_total_cpu_ns": 3446277000,
+        "elapsed_ns": 4331685129,
+        "launcher_visible_cpu_ns": 123147000,
+        "model_calls": 0,
+        "payload_cpu_ns": 3323130000,
+        "peak_payload_rss_kib": 29412,
+        "phases": 27,
+        "retention_host_cpu_ns": 0
+      }
+    },
+    "repeat_full_qualification_elapsed_ns": 8223613252,
+    "repeat_full_qualification_host_cpu_ns": 94632000,
+    "repeat_raw_sha256": "0a89b5f435f61b702d59bbc05aba4b0bd46f616a44cd3a068e4394c420dd2639",
+    "two": {
+      "constructed": {
+        "conservative_total_cpu_ns": 3226514000,
+        "elapsed_ns": 4252675095,
+        "launcher_visible_cpu_ns": 120919000,
+        "model_calls": 0,
+        "payload_cpu_ns": 3104722000,
+        "peak_payload_rss_kib": 29380,
+        "phases": 28,
+        "retention_host_cpu_ns": 873000
+      },
+      "exact": {
+        "conservative_total_cpu_ns": 3053841000,
+        "elapsed_ns": 3913384114,
+        "launcher_visible_cpu_ns": 128423000,
+        "model_calls": 0,
+        "payload_cpu_ns": 2925418000,
+        "peak_payload_rss_kib": 29412,
+        "phases": 27,
+        "retention_host_cpu_ns": 0
+      }
+    }
+  },
+  "post_freeze_meter_correction": "b85a082006eaf967b7a72fd938269bffe60905db",
+  "qualification_contract_sha256": "1988b7bfc0166e433573522ec612338146ca15b3795a52d4a7d6212e9c491825",
+  "schema": "cryptogenesis.emergence-readiness-evidence.v1",
+  "source_baseline": "3229c62d344a847c5137126a2ba4c09ee0967a90",
+  "verdict": {
+    "bounded_construction": "VERIFIED on admitted synthetic inputs",
+    "physical_provider_independence_and_release_approval": "NOT VERIFIED",
+    "recursive_inventive_improvement": "NOT VERIFIED"
+  },
+  "wrong_input": {
+    "exit_code": 1,
+    "stderr": "correlated readiness: readiness input disagrees with the independently supplied SHA-256",
+    "stdout_is_empty": true
+  }
+}

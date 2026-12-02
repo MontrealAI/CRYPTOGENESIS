@@ -1,0 +1,26 @@
+{
+  "checked_interfaces": {
+    "fixed_mission_dispatch": {
+      "admitted": false,
+      "registered": {
+        "independent-third-pq-family": "portfolio-bounds",
+        "independent-witness-operation": "witness-bounds",
+        "recover-after-pq-family-loss": "portfolio-bounds",
+        "verification-provider-continuity": "historical-replay"
+      }
+    },
+    "qualification.correlated_readiness": {
+      "admitted": false,
+      "diagnostic": "correlated readiness: invalid readiness case fields",
+      "exit_status": 1
+    },
+    "qualification.cost_method": {
+      "admitted": false,
+      "diagnostic": "cost method: invalid accounting case fields",
+      "exit_status": 1
+    }
+  },
+  "input_sha256": "8844d392e556aee63271d861a304ff3f554aa6719f3aba0a82d43d7e1cdc2a5f",
+  "scope": "Exact, existing fixed-mission dispatch and both advisory command interfaces. Domain-specific certificate and source verifiers remain the complete conventional paths.",
+  "source": "bd17c8cc1ae60bee29af686e71feec09ddf78d02"
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "cryptogenesis.observation-frontier.disclosure-contract.v1",
+  "hypothesis": "Complete and empty intervals can be verified while disclosing no adjacent unrequested row values.",
+  "admission": "The reviewer obtains a source-and-schema-bound root independently. Every selected value is checked against its commitment and every boundary value is withheld. Adjacent ordered boundary keys and value commitments may be visible.",
+  "matched_comparison": ["ordinary authenticated paths on the same typed commitments", "shared authenticated paths on the same typed commitments", "verified compressed complete table where whole-table disclosure is allowed"],
+  "controls": ["raw value disclosed outside the request", "requested value suppressed", "boundary value commitment changed", "matching record omitted", "incomplete authentic smaller interval"],
+  "limits": "Names, neighboring key order, row count and low-entropy facts inferred from exposed commitments are outside the disclosure guarantee. This is not zero knowledge."
+}

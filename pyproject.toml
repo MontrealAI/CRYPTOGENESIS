@@ -23,4 +23,4 @@ cryptogenesis = "cryptogenesis.cli:main"
 include = ["cryptogenesis*"]
 
 [tool.setuptools.package-data]
-cryptogenesis = ["dashboard.html", "dashboard.css", "dashboard.js"]
+cryptogenesis = ["dashboard.html", "dashboard.css", "dashboard.js", "operator_web/*.html", "operator_web/*.css", "operator_web/*.js"]

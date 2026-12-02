@@ -1,0 +1,35 @@
+# EVOLUTION · Research release / Version de recherche
+
+[Independent proof checker requalification · Requalification du vérificateur indépendant](EVOLUTION-REQUALIFICATION.md)
+
+[Open the offline participant instructions](AUTOGENESIS.md) · [Ouvrir les instructions hors ligne](AUTOGENESIS.md#reproduction-hors-ligne)
+
+Open `START-AUTOGENESIS.html` to review the retained original proof archives and replay the five signed public histories. The entry point also links to the recorded native explorer and valueless local wallet. The governed migration’s original public certificates are a separate input for a full replay.
+
+Ouvrez `START-AUTOGENESIS.html` pour vérifier les archives originales des preuves et rejouer les cinq historiques publics signés. La page donne aussi accès à l’explorateur natif et au portefeuille local sans valeur. Un rejeu complet de la migration nécessite les certificats publics originaux de ce scénario.
+
+## Qualification and independent review
+
+| Gate | Verdict and reproduction |
+| --- | --- |
+| Cross-round finality | **VERIFIED within the formal model.** Lean and nanoda checked agreement for precommit decisions and compatible certified histories. Five exported theorems depend on 1,783 checked declarations. Two deliberate changes to the kernel check were refused. The real persistent signer agreed with 240 finite cases. Full implementation refinement, mobile faults above the per-parent budget, physical rollback and unconditional liveness remain open. [Theorems, assumptions and commands](EVOLUTION-CONSENSUS.md) |
+| Historical committee handover | **VERIFIED in the local valueless ceremony.** Old and new witness and custodian quorums signed an exact activation block and four pinned policies. Check the authenticated incoming head, incumbent retirement, old client floor and interruption at installation. Loss of either standardized approval family can prevent a committee handover. [25 negative controls per cohort](../evidence/evolution-committee-rehearsal.json) · [Ceremony and prerequisites](EVOLUTION-COMMITTEE.md) |
+| Unattended finality and recovery | **VERIFIED for bounded single-host operation.** The four- and seven-seat trials ran 64 and 48 blocks, recovered proposer loss and full process outage and preserved the accepted transfer sequence. The independent observer has a durable, verifiable public prefix and preserves evidence of certified conflicts. The evidence archive identifies each distinct history, its durations, rejected inputs and repeated views. [Independent replay](../evidence/evolution-unattended-replay.json) · [Run and replay](EVOLUTION-UNATTENDED.md) |
+| Frontier monitoring | **VERIFIED for a bounded source-to-experiment cycle and restart.** Two live polls retrieved ten of twelve sources each. Six changed byte sequences kept the same ordered words. The offline worker constructed six source-binding checks and replayed 39 historical blocks. Two IETF URLs were unavailable in those polls. A source change requires interpretation before any security decision. [Live receipts](../evidence/evolution-live-frontier.json) · [Isolated portable pass](EVOLUTION-PORTABLE-RESEARCH.md) · [Research services](CONTINUUM-SERVICE.md) |
+| Invention and inheritance | **VERIFIED within the supplied program grammar** for a generated, advisory cross-report check. **PARTIALLY VERIFIED** for useful transfer. A blind direct model and the exact specialist also matched 32 out of 32 held-out judgments twice. A direct balance comparison caught a one-unit discrepancy that the learned instrument could not resolve. The release adopts the exact specialist for that use. [Independent experiment](EVOLUTION-INDEPENDENT-RESEARCH.md) |
+| Improving the inventor and its improvement procedure | **NOT VERIFIED** at either generation. On 28 fresh judgments, the simple question strategy matched both constructed methods, including two unsupported portability approvals. Model inference and human costs remain unmetered. [Comparison and limitations](EVOLUTION-RESEARCH.md) |
+| Reserve and production safety | **PARTIALLY VERIFIED** for the functional reserve laboratory. ML-DSA and SLH-DSA remain the standardized incumbents. SQIsign and FAEST stay in valueless profiles. Independent cryptographic assessment, physical leakage/fault trials and device custody remain open. [Reserve assurance](EMERGENCE-RESERVE.md) |
+| Sovereign operation and financial launch | **BLOCKED** on independent hosts, operators, custody devices, trusted publication and external acceptance. Production authorization stays with the owner. The single-host test cannot establish independent administration or provider-loss continuity. [Topology and assignments](CONTINUUM-EMERGENCE.md) · [External review scope](SOVEREIGN-EXTERNAL-REVIEW.md) |
+| Historic proof and release evidence | **VERIFIED.** All 93 original hosted ZIPs were retrieved and checked against GitHub's digests. Four complete proof archives also ship in Git. Checking the archived logs against the pinned upstream source reproduced all 385 statement identities. [Verify the immutable inventory](EVOLUTION-ARCHIVE.md) |
+
+## What to check first as an external reviewer
+
+1. Obtain the expected revision, genesis and any checkpoint commitments from a trusted party through a separate channel. The source archive and the example chain provide a reproducible rehearsal. The hashes of downloaded files cannot identify an independent operator.
+2. Run the detached package verifier, then the mathematical and signer checks. Inspect both signer decisions and their persistence over restart. Check that the assumed bound covers the union of all roles whose votes may be impersonated across routes at the same parent.
+3. Exercise committee rollover with two independent groups. Save the incumbent floor before interruption, retry after both sides have signed, and inspect recovery beyond the activation height. Confirm that a separately initialized incoming client cannot pass as a retry.
+4. Bootstrap an offline observer from a published prefix. Validate the prefix against a separately received tip. Compare its exported finality, balances and conflict status after restarting the observer. Record its time source, storage and physical recovery dependence.
+5. Record the repository revision, binary and device identities, concrete scope, observations, limitations and independent decision in the audit submission. The release maintains all external sign-off gates.
+
+## Résultats et limites
+
+Lean et nanoda ont vérifié l’accord entre tours de consensus dans le modèle publié. Le renouvellement des comités exige les quorums sortants et entrants des témoins et des gardiens. Les essais locaux ont maintenu l’historique et la propriété après interruption. Le laboratoire a produit un nouvel instrument de comparaison des preuves. Le spécialiste conventionnel a égalé ses résultats sur les cas réservés et détecté un écart supplémentaire. L’amélioration récursive de l’inventeur reste à démontrer. L’exploitation souveraine dépend d’hôtes et d’administrateurs indépendants, de dispositifs de garde qualifiés et d’un examen externe.

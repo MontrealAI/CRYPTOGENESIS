@@ -1,0 +1,15 @@
+{
+  "protocol_sha256": "f0d2665decde36bf96dc9d7354f0464713b2a4e076a9dacab2f0b45448b04b94",
+  "sealed_archive_sha256": "d1a52adf70a30123dc1e5c5a1b9dd539d1f2b1a748e469c01268dce03fd10608",
+  "plaintext_bundle_sha256": "6eb32e0288b6e7b29c54b4f0c6f47ddc9c4d55877269656b1c923e780ce8504f",
+  "fixture_sha256": {
+    "case-01.json": "04ec288bf9ba68e74c98d8e7f1fdd375d3ccd8f98d89b8eb2efe7b4c8ce6c775",
+    "case-02.json": "cd3d25292efcb9af28572133dcadc2644c8b81e02827dc200bfca8870ca0ad11",
+    "case-03.json": "d2186e44f8337d176fa9c48d7de57bc8b1b04350a5292f65361289c59ead8c8e",
+    "case-04.json": "cc07369f6a14727d30b7ac398b602e1413697df3d14a4cc7cf06dbe8ad914435",
+    "case-05.json": "470a46d052f7694acd9aa2bfbf6302e1c6bf921ff6060c15fd3c13ea72ecc4b9",
+    "case-06.json": "c6abf3c61551265707c36998e30c68d8941743dda1043a707fc2ab60c5f2d8e1",
+    "case-07.json": "9adcc79b31d1db434217ccb4f04976bc54c9c32787d87b31b79d7f6cd58052e5",
+    "case-08.json": "6ee99e1b213b36d734cb313cb137110e9492d8065d19d2e81ab1910f09bd3c45"
+  }
+}

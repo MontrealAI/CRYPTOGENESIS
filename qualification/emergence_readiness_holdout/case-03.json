@@ -1,0 +1,76 @@
+{
+  "schema": "cryptogenesis.correlated-readiness.v1",
+  "domains": [
+    "display-relay",
+    "battery-cart",
+    "offline-terminal",
+    "control-power",
+    "portable-pack"
+  ],
+  "fault_limit": 1,
+  "roles": {
+    "east-workbench": [
+      [
+        "control-power"
+      ]
+    ],
+    "west-workbench": [
+      [
+        "control-power"
+      ]
+    ],
+    "shared-workbench": [
+      [
+        "control-power",
+        "display-relay"
+      ]
+    ]
+  },
+  "requirements": {
+    "west-labels": {
+      "roles": [
+        "west-workbench",
+        "shared-workbench"
+      ],
+      "minimum": 1
+    },
+    "east-labels": {
+      "roles": [
+        "shared-workbench",
+        "east-workbench"
+      ],
+      "minimum": 1
+    }
+  },
+  "options": {
+    "alpha-east": {
+      "role": "east-workbench",
+      "route": [
+        "offline-terminal"
+      ],
+      "cost": 1
+    },
+    "alpha-west": {
+      "role": "west-workbench",
+      "route": [
+        "offline-terminal"
+      ],
+      "cost": 1
+    },
+    "zonal-cart": {
+      "role": "shared-workbench",
+      "route": [
+        "battery-cart"
+      ],
+      "cost": 2
+    },
+    "zonal-pack": {
+      "role": "shared-workbench",
+      "route": [
+        "portable-pack"
+      ],
+      "cost": 2
+    }
+  },
+  "budget": 2
+}

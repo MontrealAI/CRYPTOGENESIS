@@ -1,0 +1,221 @@
+{
+  "campaigns": {
+    "continuous-four": {
+      "cold_restart": [
+        {
+          "cold_restart_after_receipt": true,
+          "height": 32,
+          "ingress": "v4",
+          "inter_certificate_ms": 26046,
+          "missing_proposer": null,
+          "receipt": "937b0ab57831487c55821f415b6dc59eef15e4a645a3c793909d11b4dd86ee5d150b7a830b4e6a0d97066fdde0313b5f:912b5d9b24ea80867c62a01d54660adc788e682538d895535857c762d20460da8b6184e022208e5c2b8be09ed8043920"
+        }
+      ],
+      "controller_milliseconds": 321947,
+      "missing_proposer": [
+        {
+          "cold_restart_after_receipt": false,
+          "height": 16,
+          "ingress": "v1",
+          "inter_certificate_ms": 13441,
+          "missing_proposer": "v4",
+          "receipt": "3d4f7637d49cb5035768d8f22e4d3ab627b19106447c824e97b224171d544685b910e1180bf07fac053dacf573bfb582:1bfdec1a147ba4d0393519ea482b1f665f06664bccda8bf3a37bc4afcd1c9c8a5b8fe6dbe50619768f5b44f39dce3743"
+        }
+      ],
+      "pins": {
+        "archive_sha256": "d73bec5e000f31457b4eba35de7dae1dce926f95f5217d5304ad5dd758704ec7",
+        "balances": {
+          "alice": 936,
+          "bob": 64
+        },
+        "chain_id": "79e5ce58c46597420fd604ce802c71649dc0f91b58b35d1ea554019e9491dcf8509ceef3b2ee55febf315b7d18f2042f:9495884212d87bf43161f582d4d5d8de5d09d1fb00334e09b72febace27a268d62da471fe5217bc2f839ba0899cf1505",
+        "height": 64,
+        "tip": "1d0afd85751bd75dc42b5ce22e0db9f13b4ff28b42e963e864e1d9e82bba472535e7b3fd54525d902e9b3e145de1a3d3:00b9d987c67cdd313658d15883b411f427b2f5f62a0e1784f2548425af6e05e628732529d7049fcb8f7f300835cc5fe9"
+      },
+      "proposer_outage_round": 1,
+      "quorum": 3,
+      "validators": 4
+    },
+    "continuous-seven": {
+      "cold_restart": [
+        {
+          "cold_restart_after_receipt": true,
+          "height": 24,
+          "ingress": "v3",
+          "inter_certificate_ms": 30222,
+          "missing_proposer": null,
+          "receipt": "26c1936cb2f8a07d21b364fd4428c7ee309d54f4157b5407a2a274348d8a90652c61c8099ed5bdf5c8341c9ef1579f23:2ed51ec9fb582675113c2d88235b82b3b3b95e70eb94c2a9482c03507a92244a03a23d5503556baf5ad756b9b75dd611"
+        }
+      ],
+      "controller_milliseconds": 344812,
+      "missing_proposer": [
+        {
+          "cold_restart_after_receipt": false,
+          "height": 12,
+          "ingress": "v7",
+          "inter_certificate_ms": 26771,
+          "missing_proposer": "v5",
+          "receipt": "1ec83821af2ef069193829d7b31fd7615349b50815a8682d1469c966b53625082538596d01456df76ea67979f3dd1478:3a96ff367bffdfb8a97f6107f09e32677c0f13ab8022e4355bcdf937f93f38d356f855fbc43d41ff5bc99f620830b4e2"
+        }
+      ],
+      "pins": {
+        "archive_sha256": "39bc830bc98238f33430994e0cf01adb331979b0df9b8f899f0e89fcf8695814",
+        "balances": {
+          "alice": 952,
+          "bob": 48
+        },
+        "chain_id": "2e4482d8f66fd8f07dd8b563d39bb0b80a28adfc8ba00a9a344517aa8a69a2a7902eb867fb46140eb93005a895c5a333:e570e1eeca8d0ac277168ca49bcdab4d740e05dc61ef1288cd32ea061b4fc3621270bddd72e9021fe4fb9d8e8b09c249",
+        "height": 48,
+        "tip": "2717a93263ab7380a22d434469f74a1e17bbc30c010878299099b22b2e2ebe6d9c772ee70b78d63f1b587cf908887328:b1801598547b962c6047a8e55de480f1e44732b7b35d01f274507891ba09ef514309191998233af7162533fd43b5ecb0"
+      },
+      "proposer_outage_round": 1,
+      "quorum": 5,
+      "validators": 7
+    },
+    "service-four": {
+      "cold_restart": [
+        {
+          "cold_restart_after_receipt": true,
+          "height": 8,
+          "ingress": "v4",
+          "inter_certificate_ms": 7734,
+          "missing_proposer": null,
+          "receipt": "ba8faf78bfd32a91e11bdefd11c22ba56a63beb64706eb99f39b49c0b5fc6d48f4b8e7ca3c3a97eff8091547896deb11:346b02734a5d04119bbf65257d8e1e601d34101ed2c80c53d1ba788ae3aa6a30b3b9c897e1f90db0c43cf9aff150bdc9"
+        }
+      ],
+      "controller_milliseconds": 89558,
+      "missing_proposer": [
+        {
+          "cold_restart_after_receipt": false,
+          "height": 4,
+          "ingress": "v1",
+          "inter_certificate_ms": 11526,
+          "missing_proposer": "v4",
+          "receipt": "799358ca008dedac637255b86b2f176af27be82dccc37d6eef0dc8b8a421fb20a8a962e29408a27cd779b5d98da2c76f:6f8968fb40e6a67afc9f66ad00e787c11322d67e30bc047e88cfa2c9331422a0e39eef03006ff60301851a8bcdd8d082"
+        }
+      ],
+      "pins": {
+        "archive_sha256": "aa9ebf62ae0db6a6610de989ff61b9b21a4925adc9bc1bfa71e4f241129a2a06",
+        "balances": {
+          "alice": 984,
+          "bob": 16
+        },
+        "chain_id": "41214e0b1bc0788b655641b6681533270661230650fec283b5902a9183f8ee028c48628215447d412a3387ad3ee0ca31:e22e791b5f3802715d70592f65a48a4bcdf2964e1d67640cd1eafef66e02b98bbbb69331023d96affdba9945183a9213",
+        "height": 16,
+        "tip": "f5af032d67a51d9dd24e4b8843ce1c2a0baefb157fa639e81cbf096e8338114fe13a7e7a6ff6491c6369951b600bd514:a8b7fa1099b69e2c2b7df49a3cac70a0df0433c8a1864e4e556b6f43fdc06785a6a0799cb094fccb4df1afce5d80843b"
+      },
+      "proposer_outage_round": 1,
+      "quorum": 3,
+      "validators": 4
+    },
+    "service-four/observer-export": {
+      "pins": {
+        "archive_sha256": "aa9ebf62ae0db6a6610de989ff61b9b21a4925adc9bc1bfa71e4f241129a2a06",
+        "balances": {
+          "alice": 984,
+          "bob": 16
+        },
+        "chain_id": "41214e0b1bc0788b655641b6681533270661230650fec283b5902a9183f8ee028c48628215447d412a3387ad3ee0ca31:e22e791b5f3802715d70592f65a48a4bcdf2964e1d67640cd1eafef66e02b98bbbb69331023d96affdba9945183a9213",
+        "height": 16,
+        "tip": "f5af032d67a51d9dd24e4b8843ce1c2a0baefb157fa639e81cbf096e8338114fe13a7e7a6ff6491c6369951b600bd514:a8b7fa1099b69e2c2b7df49a3cac70a0df0433c8a1864e4e556b6f43fdc06785a6a0799cb094fccb4df1afce5d80843b"
+      },
+      "quorum": 3,
+      "validators": 4
+    },
+    "unattended-baseline": {
+      "controller_milliseconds": 191766,
+      "pins": {
+        "archive_sha256": "753c75ddea4409a0868fa90804c3a5b2a011b53a29db57f9286fbfc9a5011810",
+        "balances": {
+          "alice": 276,
+          "bob": 724
+        },
+        "chain_id": "0c86be047d65b58b1d4e7bd58b89a8b69010ffd8faaefb128e2dd142b5c061c8ad67e2604a16ec547885351c38fe12c6:c6f637f16eef084896271c118b17a2356bbef3f44fec82d767f45bcf6989d601a3c5793343d3d4e3e50c1e9c842903bd",
+        "height": 32,
+        "tip": "5d06fd082a36233f7cb66e084b350e2fcef09734fc72bd08e55472a3497d5e1db6d3b9961b638d1d295f849d3c8c4330:3fccc9f6b095d5c94741a0a7350f4825b8d481002849a7720f46688fd90bc44f1daa47d65313ae72bad9d406defd50a4"
+      },
+      "quorum": 3,
+      "validators": 4
+    }
+  },
+  "distinct_certified_blocks": 160,
+  "duration_ms": 56819,
+  "negative_controls": [
+    {
+      "error": "archive does not match the trusted final checkpoint",
+      "name": "wrong terminal pin"
+    },
+    {
+      "error": "history differs from the required validator count",
+      "name": "wrong expected roster"
+    },
+    {
+      "error": "history differs from the required unattended workload",
+      "name": "wrong expected payment count"
+    },
+    {
+      "error": "terminal ownership differs from the unattended workload",
+      "name": "different signed payment schedule"
+    }
+  ],
+  "public_verifiers": [
+    {
+      "architecture": "x86_64",
+      "archive_sha256": "c2136c49a103f94b69e1a79b3385ad087184b0daee08954ad6807e860edf2261",
+      "binary_sha256": "8748c3df284103f0ad955a5522a0165bbdd1cee354a3a67c739c61b9c6bd31bb",
+      "build_inspection": {
+        "dynamic_libraries": [
+          "libc.so.6"
+        ],
+        "elf_machine": 62,
+        "inspected_symbols": 114,
+        "signing_and_entropy_symbol_matches": [],
+        "verification_entry": "sqisign_p324_3_ref_crypto_sign_verify"
+      },
+      "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+      "production_qualification": false,
+      "profile": "SQIsign 3.0 p324_3 portable-64",
+      "published_vector_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+      "runtime_checks": {
+        "keygen_rejected": true,
+        "read_only_request_directory": true,
+        "sign_rejected": true,
+        "socket_probe_passed": true
+      },
+      "signing_build_option": "ENABLE_SIGN=OFF",
+      "system": "Linux"
+    },
+    {
+      "architecture": "x86_64",
+      "archive_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "binary_sha256": "ff9dab103c08bcc903e65ac6d0b6f84ffb821cf0c80cdf584c664124d34462fc",
+      "build_inspection": {
+        "dynamic_libraries": [
+          "libc.so.6"
+        ],
+        "elf_machine": 62,
+        "inspected_symbols": 271,
+        "signing_and_entropy_symbol_matches": [],
+        "verification_entry": "faest_128f_verify"
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+      "hash_implementation": "bundled Keccak",
+      "production_qualification": false,
+      "profile": "FAEST-128f v3.0",
+      "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+      "runtime_checks": {
+        "keygen_rejected": true,
+        "read_only_request_directory": true,
+        "sign_rejected": true,
+        "socket_probe_passed": true
+      },
+      "signing_build_option": "garbage-collect unused function and data sections",
+      "system": "Linux"
+    }
+  ],
+  "source_commit": "27a6e4cd2c8dfdce67db8f244be3a7356ddc1afa",
+  "source_tree": "1d8b010081e430e8a12b67db9ebd5366c5f0280a"
+}

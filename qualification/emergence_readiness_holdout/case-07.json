@@ -1,0 +1,24 @@
+{
+  "schema": "cryptogenesis.correlated-readiness.v1",
+  "domains": [
+    "printed-timetable"
+  ],
+  "fault_limit": 0,
+  "roles": {
+    "published-schedule": [
+      [
+        "printed-timetable"
+      ]
+    ]
+  },
+  "requirements": {
+    "heritage-locator": {
+      "roles": [
+        "published-schedule"
+      ],
+      "minimum": 1
+    }
+  },
+  "options": {},
+  "budget": 0
+}

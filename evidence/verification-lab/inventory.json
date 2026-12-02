@@ -1,0 +1,131 @@
+{
+  "ambiguity_code": {
+    "git_tree": "9d855206bc814b05ef305362460d6d665b8116b1",
+    "local_commit": "1f1a59e5c93c43856669eda48f132654e855ce5f"
+  },
+  "base_public_artifact_sha256": "cdb6f0d5ebd0907b816c943b7d9231f9697940bc8a4ddf95fa57db4f3e03146a",
+  "base_test_artifact_sha256": "e1fa5569b7902d753a4fef2ca626739f47be4693db1739ba3774f98c0774a049",
+  "baseline_hosted_runs": [
+    46661168871,
+    46661169284,
+    46661168859,
+    46661168823
+  ],
+  "baseline_original_benchmark_sha256": "60401601f021751bf75d7dc450477b2f8a7f106048d374030fe716c304f94e36",
+  "files": {
+    "ambiguity-a.json.gz": {
+      "bytes": 1676,
+      "sha256": "7c706088f00ffb19bcb64b122d2891a4e7f2102b4a6a5a4a86e11d1bc8380be8"
+    },
+    "ambiguity-b.json.gz": {
+      "bytes": 1609,
+      "sha256": "33c4e2d1628f5a4d4f1567b7f7b12fd5c41021e43a3cfbeffbe10d7fb53dbbfb"
+    },
+    "receiver-operator-replay.json": {
+      "bytes": 9103,
+      "sha256": "ae8890fb63ff21fd07aacc177f7ae1cdeebc3ced801ce51db6215dcbbb3e6846"
+    },
+    "series-a/history/anchor.json": {
+      "bytes": 967,
+      "sha256": "3b3b30afe56da8d6a64ce5117eb7795b8522a02d73858288d32e018cd5cde1bf"
+    },
+    "series-a/history/packet.json": {
+      "bytes": 1669,
+      "sha256": "eb920c134761f0ae70308e039d1810198eeff3c3c8cfa01fd569c015fa9ca404"
+    },
+    "series-a/history/request.json": {
+      "bytes": 8,
+      "sha256": "a8ee37a9163229f8dc0f23960e694c7689a2d3ae5de9c9fcb4d576f46a64aa82"
+    },
+    "series-a/jobs/anchor.json": {
+      "bytes": 967,
+      "sha256": "3b3b30afe56da8d6a64ce5117eb7795b8522a02d73858288d32e018cd5cde1bf"
+    },
+    "series-a/jobs/job-docket.json": {
+      "bytes": 2911,
+      "sha256": "e203f0a6fd84e1e04e777e8a1062f66f186305bea80ca7d56a2a496dcb552570"
+    },
+    "series-a/jobs/review-policy.json": {
+      "bytes": 331,
+      "sha256": "029073131c597dc384323ba951a08e44024e81835ec99a321787108e50b8c46b"
+    },
+    "series-a/jobs/trust-digests.json": {
+      "bytes": 238,
+      "sha256": "d468974aad1d4f35bb1b97c38dabae459ed2ba414939c6f72a3ceaa7cf49eae8"
+    },
+    "series-a/proof/anchor.json": {
+      "bytes": 964,
+      "sha256": "f5b561cf239b02172d06c4efd1739540bce23aa06040b00b172f152a9c0bc1cd"
+    },
+    "series-a/proof/packet.json": {
+      "bytes": 2116,
+      "sha256": "29a8aa9bd4063c2329b852ca6f90a1a13b2d1baa930c70f36c414db97d63f6f3"
+    },
+    "series-a/proof/request.json": {
+      "bytes": 9,
+      "sha256": "0234beb90dfc89e59297559f83c439903cc03f03a23cbb528ab2a155f306cc17"
+    },
+    "series-a/qualification.json.gz": {
+      "bytes": 22633,
+      "sha256": "a4d903f3ca83a14caf00057adebe97e3d60cbdce2a573c41234baa62ededb543"
+    },
+    "series-a/retention/1aa0b3292aaece42d028bc8d402afe7007aaf451216926975255e820d79a02f2.json": {
+      "bytes": 1520,
+      "sha256": "1aa0b3292aaece42d028bc8d402afe7007aaf451216926975255e820d79a02f2"
+    },
+    "series-b/history/anchor.json": {
+      "bytes": 967,
+      "sha256": "e86bf0702bc6ef698ed04b94c6547fdce8c93bafb907cd3c5d0f8fc99499c8bb"
+    },
+    "series-b/history/packet.json": {
+      "bytes": 1669,
+      "sha256": "98dfff54bee5df3ac55a6a08ec633b1bf49c7e514625161f9836c1ab31d93924"
+    },
+    "series-b/history/request.json": {
+      "bytes": 8,
+      "sha256": "a8ee37a9163229f8dc0f23960e694c7689a2d3ae5de9c9fcb4d576f46a64aa82"
+    },
+    "series-b/jobs/anchor.json": {
+      "bytes": 967,
+      "sha256": "e86bf0702bc6ef698ed04b94c6547fdce8c93bafb907cd3c5d0f8fc99499c8bb"
+    },
+    "series-b/jobs/job-docket.json": {
+      "bytes": 2911,
+      "sha256": "bf682061701e1b5bba28f15cc05d3afe5d238e5912a2e14f6aeeb7e0eb82454b"
+    },
+    "series-b/jobs/review-policy.json": {
+      "bytes": 331,
+      "sha256": "e637af561f418bad30b8e59b69349e5bf26e95e494224ca60a004520c1a0450b"
+    },
+    "series-b/jobs/trust-digests.json": {
+      "bytes": 238,
+      "sha256": "18c0877cc4fc04a2b780a8278e830766589f04480f4197d15cf9f861c854df6c"
+    },
+    "series-b/proof/anchor.json": {
+      "bytes": 964,
+      "sha256": "0e84b3eb42351e55e01788044261d3cbac4885ddb95fda8b6172c9098f836cee"
+    },
+    "series-b/proof/packet.json": {
+      "bytes": 2116,
+      "sha256": "adea0287285c81b118f0208a09c72adc15187e8b2db309ce734c107e331b17dc"
+    },
+    "series-b/proof/request.json": {
+      "bytes": 9,
+      "sha256": "0234beb90dfc89e59297559f83c439903cc03f03a23cbb528ab2a155f306cc17"
+    },
+    "series-b/qualification.json.gz": {
+      "bytes": 22664,
+      "sha256": "9813f78102cad6c4d6a00082db0311a7e88f339604af8d1ade4c1f6103b254d4"
+    },
+    "series-b/retention/b790b982cc48689a5ffd73972808788260fc307fb828ca7395db1e79006db4cc.json": {
+      "bytes": 1520,
+      "sha256": "b790b982cc48689a5ffd73972808788260fc307fb828ca7395db1e79006db4cc"
+    }
+  },
+  "parent": "82bad6372a187b1a4f8f958a3c5e51ad85a22bad",
+  "primary_code": {
+    "git_tree": "32bbb870aadc87f80dcfab80effd04f941d62d63",
+    "local_commit": "ca05b8cba75fb0b30bb9b29be12f1373d39756fb"
+  },
+  "schema": "cryptogenesis.verification-lab.evidence-inventory.v1"
+}

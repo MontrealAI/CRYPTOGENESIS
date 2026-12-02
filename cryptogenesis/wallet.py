@@ -9,7 +9,7 @@ import stat
 import tempfile
 
 from .codec import canonical, loads
-from .crypto import ALGORITHMS, DEFAULT_ALGORITHMS, KeyPair, OpenSSLCrypto
+from .crypto import SUPPORTED_ALGORITHMS, DEFAULT_ALGORITHMS, KeyPair, OpenSSLCrypto
 
 
 class WalletError(ValueError):
@@ -76,24 +76,34 @@ def new_keys(crypto: OpenSSLCrypto, algorithms=DEFAULT_ALGORITHMS) -> dict[str, 
     return {algorithm: crypto.generate(algorithm) for algorithm in algorithms}
 
 
-def save_wallet(path: Path, keys: dict[str, KeyPair], *, replace: bool = False) -> None:
-    write_json(path, {"schema": 1, "keys": {
+def wallet_document(keys: dict[str, KeyPair]) -> dict:
+    """Encode a private wallet without writing it to a filesystem."""
+    return {"schema": 1, "keys": {
         algorithm: {"public_key": key.public_key, "private_pem": key.private_pem.decode("ascii")}
         for algorithm, key in keys.items()
-    }}, replace=replace)
+    }}
 
 
-def load_wallet(path: Path, crypto: OpenSSLCrypto) -> dict[str, KeyPair]:
-    path = Path(path)
-    data = _read_regular(path, private=True)
+def save_wallet(path: Path, keys: dict[str, KeyPair], *, replace: bool = False) -> None:
+    write_json(path, wallet_document(keys), replace=replace)
+
+
+def load_wallet(path: Path, crypto: OpenSSLCrypto, *, only_algorithm: str | None = None) -> dict[str, KeyPair]:
+    return validate_wallet(_read_regular(Path(path), private=True), crypto, only_algorithm=only_algorithm)
+
+
+def validate_wallet(data: object, crypto: OpenSSLCrypto, *, only_algorithm: str | None = None) -> dict[str, KeyPair]:
+    """Validate stored wallet material and prove its public/private association."""
     if type(data) is not dict or set(data) != {"schema", "keys"} or type(data["schema"]) is not int or data["schema"] != 1:
         raise WalletError("invalid wallet schema")
     raw = data["keys"]
-    if type(raw) is not dict or not 1 <= len(raw) <= len(ALGORITHMS):
+    if type(raw) is not dict or not 1 <= len(raw) <= len(SUPPORTED_ALGORITHMS):
         raise WalletError("invalid wallet keys")
+    if only_algorithm is not None and set(raw) != {only_algorithm}:
+        raise WalletError("signing wallet must contain only the selected family key")
     result = {}
     for algorithm, item in raw.items():
-        if algorithm not in ALGORITHMS or type(item) is not dict or set(item) != {"public_key", "private_pem"}:
+        if algorithm not in SUPPORTED_ALGORITHMS or type(item) is not dict or set(item) != {"public_key", "private_pem"}:
             raise WalletError("invalid wallet key record")
         if type(item["private_pem"]) is not str or not item["private_pem"].isascii() or len(item["private_pem"]) > 32768:
             raise WalletError("invalid private key encoding")
@@ -115,6 +125,6 @@ def sign_message(crypto: OpenSSLCrypto, keys: dict[str, KeyPair], message: bytes
     return {
         algorithm: crypto.sign(key, message)
         for algorithm, key in keys.items()
-        if ALGORITHMS[algorithm].family not in retired
+        if SUPPORTED_ALGORITHMS[algorithm].family not in retired
         and (policy is None or policy["keys"].get(algorithm) == key.public_key)
     }

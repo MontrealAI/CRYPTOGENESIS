@@ -1,0 +1,60 @@
+{
+  "directions": {
+    "arm64-to-x86-64": {
+      "expected_rejections": 12,
+      "valid_signatures": 3,
+      "wall_clock_median_ns": {
+        "keygen": 82878446,
+        "sign": 167595433,
+        "verify": 34702023
+      }
+    },
+    "x86-64-to-arm64": {
+      "expected_rejections": 12,
+      "valid_signatures": 3,
+      "wall_clock_median_ns": {
+        "keygen": 10776996,
+        "sign": 66762841,
+        "verify": 116726291
+      }
+    }
+  },
+  "implementations": {
+    "optimized-arm64-emulated": {
+      "binary_sha256": "969ae9edf643a5d171490cdf5e5fa50491151ee1a40b5ab5d1c2992bad47b093",
+      "compiler": "aarch64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+      "emulator_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+      "emulator_version": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+      "harness_sha256": "51f454eef715f72d5a98f29f7dfa9e5c1c194591114b2e1b55ea878585ca8cc9",
+      "implementation": "optimized",
+      "optimization": "-O1",
+      "production_qualification": false,
+      "profile": "FAEST-128f v3.0",
+      "source_directory": "nist_submission_round3/Additional_Implementations/aarch64/faest_128f",
+      "submission_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "target": "AArch64 Linux static, Armv8-A with crypto extensions"
+    },
+    "reference-x86-64": {
+      "binary_sha256": "33dbbb4c6ddc14c88bcd8336089d49a34217f1e1a57a816da6d01b909954d361",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "distribution": "NIST Round 3 submission",
+      "distribution_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "distribution_url": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip",
+      "harness_sha256": "51f454eef715f72d5a98f29f7dfa9e5c1c194591114b2e1b55ea878585ca8cc9",
+      "implementation": "reference",
+      "production_qualification": false,
+      "profile": "FAEST-128f v3.0 NIST Round 3",
+      "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+      "rng": "Linux getrandom with complete-read and fail-closed policy",
+      "source_directory": "nist_submission_round3/Reference_Implementation/faest_128f"
+    }
+  },
+  "known_answers": {
+    "published_signatures_verified": 100,
+    "source_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e"
+  },
+  "native_arm64": false,
+  "production_qualification": false,
+  "schema": "cryptogenesis.faest-arm64-qualification.v1",
+  "scope": "bidirectional detached signatures, one x86-64 host with Arm64 emulation"
+}

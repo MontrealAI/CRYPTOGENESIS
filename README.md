@@ -1,5 +1,7 @@
 # 🌌♾️ CRYPTOGENESIS Ω
 
+**Research edition.** Open `START-AUTOGENESIS.html` to review the original proof receipts offline or replay five signed public histories. The bilingual entry point also links to the recorded native explorer and the local valueless wallet. [Offline guide](docs/AUTOGENESIS.md) · [EVOLUTION qualification](docs/EVOLUTION.md) · [AUTOGENESIS Ω experiments](docs/AUTOGENESIS-OMEGA.md) · [RSI experiments](docs/AUTOGENESIS-RSI.md) · [Source-backed observations](docs/AUTOGENESIS-OBSERVATIONS.md) · [Verification instruments and local Jobs](docs/AUTOGENESIS-VERIFICATION.md)
+
 **Beyond Quantum Resistance. Toward Superintelligent Cryptographic Resilience.**
 
 The cryptographic survival infrastructure for the age of superintelligence.
@@ -8,30 +10,31 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **Anticipate the breakthrough. Out-evolve the threat. Secure the future.**
 
-## From vision to an executable reference
+**SOVEREIGN is the valueless Layer 1 release candidate.** Its opt-in genesis requires both ML-DSA-65 and SLH-DSA-SHA2-128f for spending, governance, recovery and block finality. A lost family can halt signing while the last certified owners and balances remain independently verifiable. The published tests cover the original hybrid chains and the new profile. A third post-quantum reserve, full Byzantine liveness and external production qualification remain open.
 
-CRYPTOGENESIS explores how a ledger can preserve legitimate ownership when a
-cryptographic assumption fails, migrate away from the affected family, and
-continue under explicit remaining assumptions. The design combines distinct
-signature families, authenticated policy changes, independently checked block
-certificates, and a research workflow that preserves adverse evidence.
+[Release decisions and remaining gates](docs/SOVEREIGN-GATES.md) · [Start with the SOVEREIGN release and launch commands](docs/SOVEREIGN.md) · [Independent review packet](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Classical regeneration results](docs/REGENESIS.md)
 
-**v0.1.0 is an experimental reference implementation for local research.** It
-includes real cryptographic signatures and a four-process local validator
-network. It has not received an independent security audit and is not a public
-mainnet or a system for protecting real assets. “Superintelligent cryptographic
-resilience” remains the research ambition; autonomous superintelligence and
-resilience against arbitrary future breakthroughs are not demonstrated.
+**TRANSCENDENCE** adds an archive-backed Threat Graph, a Policy Foundry that compares signing policies under shared failures, and a bounded consensus handover qualification. The witnessed explorer presents ownership and signing bounds in English and French. [Results and reproduction](docs/TRANSCENDENCE.md)
+
+**CONTINUUM** rehearses an authenticated post-quantum family exit with a dormant reserve in an isolated valueless genesis. It adds distributed round tests, deployment preflight and a persistent defensive research worker. [Qualification and reproduction](docs/CONTINUUM.md)
+
+The next CONTINUUM qualification stages a replacement through two family exits, exercises chained validator reconfiguration and builds defensive continuity programs under separate review. [Results and remaining gates](docs/CONTINUUM-MISSION.md)
+
+**UNIFICATION** runs the staged retirements through native validator peers on the same valueless ledger. It adds independent dual-kernel proof checks and a research worker that constructs independently reviewed diagnostics. [Qualification and reproduction](docs/CONTINUUM-UNIFICATION.md)
+
+**ASCENSION** adds pinned mutual TLS, live admission of owner-signed transfers, and independently authorized checkpoint recovery. [Qualification and operator requirements](docs/CONTINUUM-ASCENSION.md)
+
+**EMERGENCE** adds governed live migration, rolling TLS renewal, active-roster restart, native witnessed recovery and separately verified public observation. [Operator and evidence entry point](docs/CONTINUUM-EMERGENCE.md)
 
 ## Run the experiment
 
 Requirements: **Python 3.12+**, **OpenSSL 3.5+** with the default provider's
-Ed25519, ML-DSA-65, and SLH-DSA-SHA2-128f implementations, and **Linux or macOS**.
+Ed25519, ML-DSA-65, and SLH-DSA-SHA2-128f implementations, **libsodium**, and **Linux or macOS**.
 There are no third-party Python runtime dependencies. Make the required OpenSSL
-executable available on `PATH`; `doctor` checks the installed backend.
+executable available on `PATH`. The `doctor` command checks the installed backend. On Debian trixie, install `openssl` and `libsodium23`. With Homebrew, install `openssl@3.5` and `libsodium`. If needed, point `CRYPTOGENESIS_LIBSODIUM` to the installed shared library. The Make workflows also require Git and Make.
 
 ```bash
-git clone https://github.com/MontrealAI/CRYPTOGENESIS.git
+git clone --branch codex/genesis-testnet https://github.com/MontrealAI/CRYPTOGENESIS.git
 cd CRYPTOGENESIS
 python -m cryptogenesis doctor
 python -m cryptogenesis demo --directory runs/genesis
@@ -79,15 +82,40 @@ transaction and `resume --pending` for an interrupted proposal or certificate.
 Retain the exact recovery material; a missing acknowledgement is not evidence
 that nothing was signed or committed.
 
-## What is implemented
+## Use the bilingual local operator console
+
+```sh
+make bootstrap
+make testnet
+```
+
+Open [the operator console](http://127.0.0.1:8788). Register a disposable wallet, claim 100 test units from the designated local funding account, and send a transfer to `bob`. Prepare and exercise recovery, inspect certified blocks, and run the survival experiment in an isolated network. The console can attach to an existing loopback network and the archival dashboard remains available for read-only verification.
+
+The console holds local test credentials and is for a single operator. Restrict OS access to the research directory and keep its wallet and control files private. Do not forward the port or expose it to another host. Set `TESTNET_DIR` and `PORT` when you need a separate network or port.
+
+```sh
+make test
+make catastrophe
+make verify
+make benchmark
+make research
+make integration
+make release
+```
+
+The retirement suite uses three fresh four-validator networks and retains their public archives. Set `RUN_DIR` to a fresh path to rerun it. The benchmark uses matched signed inputs. The advisory research cycle measures compression of the same public archive with the verification policy held constant. The integration command tests a Git release approval against actual commit objects and current ledger policy. The release command packages a clean source commit and publishes checksums, a CycloneDX SBOM of the direct tools, and an exact runtime version record.
+
+See the [qualification scope and operator runbook](docs/GENESIS-QUALIFICATION.md).
+
+## GENESIS baseline behavior
 
 | Component | Reference behavior |
 | --- | --- |
 | Real signature backend | Ed25519, ML-DSA-65, and SLH-DSA-SHA2-128f through OpenSSL; strict algorithm/key binding and bounded inputs. |
 | Account authorization | Versioned policies requiring at least two distinct active signature families; the default is 2-of-3. |
-| Deterministic ledger | Transfers, account registration, account-key rotation, validator-key rotation, and governed family retirement. |
+| Deterministic ledger | Transfers, account registration, prepared account recovery, account-key rotation, validator-key rotation, and governed family retirement. |
 | Authenticated migration | Old-policy authorization and proof of possession of replacement keys; signed transcripts bind the complete change. |
-| Quorum certificates | Three of four validators independently validate a proposal and supply hybrid signatures before a block is accepted. |
+| Quorum certificates | Three of four or five of seven validators independently validate a proposal and supply hybrid signatures before a block is accepted. |
 | Durable local validators | Separate processes, pinned genesis, persisted certified blocks, and a single-vote-per-height lock retained across restart. |
 | Independent replay | Recheck signatures, certificates, transitions, commitments, balances, and the mandatory archive footer; optionally check a trusted historical checkpoint or exact terminal tip. |
 | Interrupted delivery | Retain exact proposals and certificates before delivery; resume them without replacing signatures or clearing vote locks. |
@@ -129,8 +157,7 @@ retroactively protect every old certificate. Continuing honest nodes rely on
 intact stored heads and voting locks; bootstrap and recovery need an independently
 trusted recent checkpoint. This release can check a supplied checkpoint at an
 included historical height while allowing later blocks, or check the archive's
-exact final tip. It does not discover checkpoints, assess their freshness, or
-provide a decentralized checkpoint-distribution protocol. A height-zero
+exact final tip. The SOVEREIGN witness client enforces signed expiry and retained continuity. Operators must obtain the initial pin independently. A height-zero
 checkpoint only anchors genesis.
 
 ## Check the bounded security model
@@ -169,9 +196,7 @@ itself reproduce a benchmark or prove that the submitted claims are true.
 
 ## Verify and contribute
 
-The recorded local qualification passed **150 tests**, **13 four-process
-integration checks**, and **18 isolated forgery-laboratory cases**.
-[Inspect the reports, source manifest, and explicit limitations](evidence/README.md).
+For a release decision, open the [PR qualification runs](https://github.com/MontrealAI/CRYPTOGENESIS/pull/2/checks). Match the artifact’s `commit.txt` to the exact PR head. The [original evidence archive](evidence/README.md) retains historical measurements.
 
 ```bash
 python -m unittest discover -v

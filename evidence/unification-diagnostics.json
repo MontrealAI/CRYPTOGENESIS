@@ -1,0 +1,1804 @@
+{
+  "focused_tests_passed": 23,
+  "fresh_intake_independently_supplied_after_freeze": true,
+  "frozen_worker_commit": "692c4b31225410b320d9a0b52970bf6cf1e379dc",
+  "observed_clean_runs": [
+    {
+      "authority": "advisory",
+      "cost_scope": "Wall time covers each full phase. The namespace wrapper and the inner Python worker CPU are reported separately. Kernel namespace overhead, model and human effort remain unmetered.",
+      "pilot": {
+        "candidate": {
+          "approval_authority": false,
+          "case": "validator-rotation-resume",
+          "intake_sha256": "fdf9fc8460fff5ceefc1891cbcdf4c7f95888113ede51a4679ae09e649913f90",
+          "probe": "joint-recovery-proof",
+          "production_authority": false,
+          "program": {
+            "nodes": [
+              {
+                "verdict": "refuted"
+              },
+              {
+                "verdict": "supported"
+              },
+              {
+                "check": "joint-recovery-proof",
+                "false": 0,
+                "true": 1
+              },
+              {
+                "check": "ownership-proof",
+                "false": 0,
+                "true": 2
+              },
+              {
+                "check": "published-epoch",
+                "false": 0,
+                "true": 3
+              }
+            ],
+            "root": 4,
+            "schema": "cryptogenesis.continuity-program.v1",
+            "task_sha256": "dbb7a2cd8b56373ea41352009f8358628ea00ce8d5c8bbd90e578c09c01e8893"
+          },
+          "schema": "cryptogenesis.diagnostic-candidate.v1",
+          "witness": [
+            {
+              "durable-journal": true,
+              "epoch-quorum": true,
+              "lease-current": true,
+              "public-tip": false,
+              "reachable": false,
+              "staged-key": true
+            },
+            {
+              "durable-journal": false,
+              "epoch-quorum": true,
+              "lease-current": true,
+              "public-tip": false,
+              "reachable": false,
+              "staged-key": false
+            }
+          ]
+        },
+        "discovery": {
+          "approval_authority": false,
+          "candidate_receipt": "1a706b7c7550da0cb331da7db1a46b5654dce1ddbfe00800db98dcff1c23d46e",
+          "end_to_end": {
+            "cpu_ns": 4599999,
+            "wall_ns": 4604528
+          },
+          "examined": [
+            {
+              "ambiguous_worlds": 16,
+              "case": "control-plane-unattested",
+              "experiments": {
+                "cpu_ns": 39006,
+                "exact_search_states": 0,
+                "potential": {
+                  "dual-status": 0
+                },
+                "qualification_assignments": 0,
+                "results": {},
+                "skipped_zero_potential": [
+                  "dual-status"
+                ],
+                "verification_calls": 0,
+                "wall_ns": 40083,
+                "winner": null
+              },
+              "worlds": 16
+            },
+            {
+              "ambiguous_worlds": 16,
+              "case": "validator-rotation-resume",
+              "experiments": {
+                "cpu_ns": 2577780,
+                "exact_search_states": 492,
+                "potential": {
+                  "joint-recovery-proof": 16,
+                  "journal-recovery": 8,
+                  "published-epoch-copy": 0,
+                  "staged-key-check": 8,
+                  "transport-health": 0
+                },
+                "qualification_assignments": 192,
+                "results": {
+                  "joint-recovery-proof": {
+                    "accepted": true,
+                    "exact_search_states": 164,
+                    "metrics": {
+                      "ambiguous_worlds": 16,
+                      "evidence_units": 128,
+                      "program_nodes": 5,
+                      "resolved": 64,
+                      "resolved_ambiguous_worlds": 16,
+                      "worlds": 64
+                    }
+                  },
+                  "journal-recovery": {
+                    "accepted": true,
+                    "exact_search_states": 164,
+                    "metrics": {
+                      "ambiguous_worlds": 16,
+                      "evidence_units": 128,
+                      "program_nodes": 5,
+                      "resolved": 56,
+                      "resolved_ambiguous_worlds": 8,
+                      "worlds": 64
+                    }
+                  },
+                  "staged-key-check": {
+                    "accepted": true,
+                    "exact_search_states": 164,
+                    "metrics": {
+                      "ambiguous_worlds": 16,
+                      "evidence_units": 128,
+                      "program_nodes": 5,
+                      "resolved": 56,
+                      "resolved_ambiguous_worlds": 8,
+                      "worlds": 64
+                    }
+                  }
+                },
+                "skipped_zero_potential": [
+                  "published-epoch-copy",
+                  "transport-health"
+                ],
+                "verification_calls": 3,
+                "wall_ns": 2576032,
+                "winner": "joint-recovery-proof"
+              },
+              "worlds": 64
+            }
+          ],
+          "existing_exact": {
+            "cpu_ns": 706646,
+            "exact_search_states": 72,
+            "metrics": {
+              "ambiguous_worlds": 16,
+              "evidence_units": 96,
+              "program_nodes": 4,
+              "resolved": 48,
+              "resolved_ambiguous_worlds": 0,
+              "worlds": 64
+            },
+            "wall_ns": 708219
+          },
+          "frontier": {
+            "flywheel": "flywheel.retention.store/retrieve",
+            "graph": "bridge.workshop._graph",
+            "harness": "bridge.genesis_next.EvidenceIndex",
+            "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+            "sha256": {
+              "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+              "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+              "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+              "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+              "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+            },
+            "successor": "bridge.genesis_next.select_experiments"
+          },
+          "graph_receipt": "6a7135b6d36ab3841fb1c94e5ef14e53f33afbf35477d70513e4b68dbfceff27",
+          "inherited": null,
+          "intake_sha256": "fdf9fc8460fff5ceefc1891cbcdf4c7f95888113ede51a4679ae09e649913f90",
+          "matched_exact_specialist": {
+            "cpu_ns": 4148351,
+            "exact_search_states": 692,
+            "potential": {
+              "joint-recovery-proof": 16,
+              "journal-recovery": 8,
+              "published-epoch-copy": 0,
+              "staged-key-check": 8,
+              "transport-health": 0
+            },
+            "qualification_assignments": 320,
+            "results": {
+              "joint-recovery-proof": {
+                "accepted": true,
+                "exact_search_states": 164,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 128,
+                  "program_nodes": 5,
+                  "resolved": 64,
+                  "resolved_ambiguous_worlds": 16,
+                  "worlds": 64
+                }
+              },
+              "journal-recovery": {
+                "accepted": true,
+                "exact_search_states": 164,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 128,
+                  "program_nodes": 5,
+                  "resolved": 56,
+                  "resolved_ambiguous_worlds": 8,
+                  "worlds": 64
+                }
+              },
+              "published-epoch-copy": {
+                "accepted": false,
+                "exact_search_states": 72,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 96,
+                  "program_nodes": 4,
+                  "resolved": 48,
+                  "resolved_ambiguous_worlds": 0,
+                  "worlds": 64
+                }
+              },
+              "staged-key-check": {
+                "accepted": true,
+                "exact_search_states": 164,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 128,
+                  "program_nodes": 5,
+                  "resolved": 56,
+                  "resolved_ambiguous_worlds": 8,
+                  "worlds": 64
+                }
+              },
+              "transport-health": {
+                "accepted": false,
+                "exact_search_states": 128,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 96,
+                  "program_nodes": 4,
+                  "resolved": 48,
+                  "resolved_ambiguous_worlds": 0,
+                  "worlds": 64
+                }
+              }
+            },
+            "skipped_zero_potential": [],
+            "verification_calls": 5,
+            "wall_ns": 4146192,
+            "winner": "joint-recovery-proof"
+          },
+          "matches_exact_specialist": true,
+          "metrics": {
+            "ambiguous_worlds": 16,
+            "evidence_units": 128,
+            "program_nodes": 5,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 16,
+            "worlds": 64
+          },
+          "production_authority": false,
+          "schema": "cryptogenesis.diagnostic-discovery.v1",
+          "scope": {
+            "instrument": "a2a262e0074534979102eaf8fd360c62a594b2121996f4ca791324d4d56f615b",
+            "method": "df5b6f7c981b42b37e4f33065264d88fb1ed3fcd6a049d48f121d0c2e18cfff9",
+            "source": "875ae7a49a50c3d666e177a3fbe94023ce3e9e7e82362c694779f501793071f9",
+            "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+          },
+          "selected_case": "validator-rotation-resume",
+          "selected_probe": "joint-recovery-proof",
+          "status": "quarantined"
+        },
+        "graph": {
+          "edges": [
+            {
+              "from": "question",
+              "to": "goal",
+              "type": "conditions"
+            },
+            {
+              "from": "gate",
+              "to": "claim",
+              "type": "tests"
+            },
+            {
+              "from": "claim",
+              "to": "question",
+              "type": "addresses"
+            },
+            {
+              "from": "tool",
+              "to": "scope",
+              "type": "requires"
+            },
+            {
+              "from": "route:0",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:1",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:2",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:3",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:4",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "gate",
+              "to": "source:0",
+              "type": "depends_on"
+            },
+            {
+              "from": "artifact:diagnostic-program",
+              "to": "tool",
+              "type": "constructed_by"
+            },
+            {
+              "from": "gate",
+              "to": "artifact:diagnostic-program",
+              "type": "tests"
+            },
+            {
+              "from": "observation:validator-rotation-resume",
+              "to": "claim",
+              "type": "supports"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "title": "Resolve a continuity judgment with read-only diagnostics"
+            },
+            {
+              "id": "question",
+              "kind": "uncertainty",
+              "title": "Can the existing evidence distinguish states with opposite judgments?"
+            },
+            {
+              "id": "claim",
+              "kind": "claim",
+              "title": "The constructed instrument meets the declared scope and checks."
+            },
+            {
+              "id": "gate",
+              "kind": "gate",
+              "title": "awaiting-independent-review"
+            },
+            {
+              "id": "scope",
+              "kind": "permission",
+              "title": "Construct a declarative instrument"
+            },
+            {
+              "id": "tool",
+              "kind": "tool",
+              "title": "construct_instrument"
+            },
+            {
+              "id": "route:0",
+              "kind": "alternative",
+              "title": "joint-recovery-proof"
+            },
+            {
+              "id": "route:1",
+              "kind": "alternative",
+              "title": "journal-recovery"
+            },
+            {
+              "id": "route:2",
+              "kind": "alternative",
+              "title": "published-epoch-copy"
+            },
+            {
+              "id": "route:3",
+              "kind": "alternative",
+              "title": "staged-key-check"
+            },
+            {
+              "id": "route:4",
+              "kind": "alternative",
+              "title": "transport-health"
+            },
+            {
+              "id": "source:0",
+              "kind": "source",
+              "title": "Independently pinned defensive scenario portfolio"
+            },
+            {
+              "id": "artifact:diagnostic-program",
+              "kind": "artifact",
+              "title": "diagnostic-program | 1a706b7c7550"
+            },
+            {
+              "id": "observation:validator-rotation-resume",
+              "kind": "observation",
+              "title": "validator-rotation-resume"
+            }
+          ]
+        },
+        "isolation": {
+          "host_home_absent": true,
+          "loopback_only": true,
+          "review_intake_read_only": true,
+          "review_receipts_read_only": true,
+          "reviewer_source_read_only": true,
+          "separate_network_namespace": true
+        },
+        "phase_cost": {
+          "independent_review": {
+            "cpu_ns": 71664000,
+            "invocations": 1,
+            "wall_ns": 72042666
+          },
+          "namespace_check": {
+            "cpu_ns": 4487000,
+            "invocations": 1,
+            "wall_ns": 50427046
+          },
+          "worker_and_controls": {
+            "cpu_ns": 3094000,
+            "invocations": 1,
+            "python_worker_cpu_ns": 212255339,
+            "wall_ns": 266839945
+          }
+        },
+        "review": {
+          "approval_authority": false,
+          "candidate_receipt": "1a706b7c7550da0cb331da7db1a46b5654dce1ddbfe00800db98dcff1c23d46e",
+          "case": "validator-rotation-resume",
+          "intake_sha256": "fdf9fc8460fff5ceefc1891cbcdf4c7f95888113ede51a4679ae09e649913f90",
+          "metrics": {
+            "ambiguous_worlds": 16,
+            "evidence_units": 128,
+            "program_nodes": 5,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 16,
+            "worlds": 64
+          },
+          "probe": "joint-recovery-proof",
+          "production_authority": false,
+          "review_receipt": "89d59f9d345b07508d6b5fccb4e27e893e638d3af4357c180bddfd79c739f882",
+          "schema": "cryptogenesis.diagnostic-review.v1",
+          "verifier": {
+            "codec.py": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+            "continuity_program.py": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+            "continuity_research.py": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+            "diagnostic_review.py": "53ebe62f2e0326faabee3966c6338a23afa268068701b3ebc0f4c5b73aaa25e3"
+          }
+        }
+      },
+      "report_receipt": "fbf8125a7ecf03800d1fa89b0567ab0349861b8a5b9fd6dc89893adc4bfd47d7",
+      "retained_capability": {
+        "approval_authority": false,
+        "capability_receipt": "9d27885a8be0c8b1e0d9a02066b32290bba4a8b91c06d3eb890d5fb2a27367e3",
+        "id": "54c9b9954f5b968a1e6f7b08fd5cf13b99922c2b3c79cd15f18663cd98e33b5b",
+        "production_authority": false,
+        "review": "89d59f9d345b07508d6b5fccb4e27e893e638d3af4357c180bddfd79c739f882",
+        "scope": {
+          "instrument": "a2a262e0074534979102eaf8fd360c62a594b2121996f4ca791324d4d56f615b",
+          "method": "df5b6f7c981b42b37e4f33065264d88fb1ed3fcd6a049d48f121d0c2e18cfff9",
+          "source": "875ae7a49a50c3d666e177a3fbe94023ce3e9e7e82362c694779f501793071f9",
+          "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+        },
+        "workloads": [
+          "9bbd862023fd6dadfebcc17f124b9ac18e7290dd21b76edd8b07f78522174890",
+          "b26f57d1ffba16105d1ac8c4f707a981206769944490581effb44349b0e3958e",
+          "c87d3119e6ac3cef2523c745c9a200d83bfe744f99866f8b74cc6e8b2b99c68c"
+        ]
+      },
+      "retention_cost": {
+        "cpu_ns": 465181000,
+        "invocations": 1,
+        "wall_ns": 466088762
+      },
+      "schema": "cryptogenesis.diagnostic-qualification.v1",
+      "source": "4c39a3eb2d38f8feac46883e9e2944ac1a316ce8",
+      "successor": {
+        "candidate": {
+          "approval_authority": false,
+          "case": "mirror-science-record-restore",
+          "intake_sha256": "112edddead6d6e4b36f483f9d1f81601e786812fc4f0a2cd218e8c4a3de67477",
+          "probe": "record-equivalence-proof",
+          "production_authority": false,
+          "program": {
+            "nodes": [
+              {
+                "verdict": "refuted"
+              },
+              {
+                "verdict": "supported"
+              },
+              {
+                "check": "record-equivalence-proof",
+                "false": 0,
+                "true": 1
+              },
+              {
+                "check": "redaction-stamp-proof",
+                "false": 0,
+                "true": 2
+              },
+              {
+                "check": "license-cache-proof",
+                "false": 0,
+                "true": 3
+              },
+              {
+                "check": "origin-registry-proof",
+                "false": 0,
+                "true": 4
+              }
+            ],
+            "root": 5,
+            "schema": "cryptogenesis.continuity-program.v1",
+            "task_sha256": "294b48e2a003f979eeb035dfae7e42b248bac2dc6f3bd57e0dae7832f527dca6"
+          },
+          "schema": "cryptogenesis.diagnostic-candidate.v1",
+          "witness": [
+            {
+              "decoder-agrees": false,
+              "license-current": true,
+              "manifest-valid": true,
+              "mirror-reachable": false,
+              "redaction-current": true,
+              "reference-replay-agrees": true
+            },
+            {
+              "decoder-agrees": false,
+              "license-current": true,
+              "manifest-valid": true,
+              "mirror-reachable": false,
+              "redaction-current": true,
+              "reference-replay-agrees": false
+            }
+          ]
+        },
+        "discovery": {
+          "approval_authority": false,
+          "candidate_receipt": "199d9d75e2b72feef0fbd73ba4f8d10a86e6d53ab66721d860970a79a6f9e83d",
+          "end_to_end": {
+            "cpu_ns": 7858061,
+            "wall_ns": 7875946
+          },
+          "examined": [
+            {
+              "ambiguous_worlds": 4,
+              "case": "mirror-science-record-restore",
+              "experiments": {
+                "cpu_ns": 4853110,
+                "exact_search_states": 563,
+                "potential": {
+                  "record-equivalence-proof": 4,
+                  "reference-fixture-check": 4,
+                  "signed-mirror-listing": 0
+                },
+                "qualification_assignments": 128,
+                "results": {
+                  "record-equivalence-proof": {
+                    "accepted": true,
+                    "exact_search_states": 262,
+                    "metrics": {
+                      "ambiguous_worlds": 4,
+                      "evidence_units": 128,
+                      "program_nodes": 6,
+                      "resolved": 64,
+                      "resolved_ambiguous_worlds": 4,
+                      "worlds": 64
+                    }
+                  },
+                  "reference-fixture-check": {
+                    "accepted": true,
+                    "exact_search_states": 301,
+                    "metrics": {
+                      "ambiguous_worlds": 4,
+                      "evidence_units": 184,
+                      "program_nodes": 8,
+                      "resolved": 56,
+                      "resolved_ambiguous_worlds": 4,
+                      "worlds": 64
+                    }
+                  }
+                },
+                "skipped_zero_potential": [
+                  "signed-mirror-listing"
+                ],
+                "verification_calls": 2,
+                "wall_ns": 4864752,
+                "winner": "record-equivalence-proof"
+              },
+              "worlds": 64
+            }
+          ],
+          "existing_exact": {
+            "cpu_ns": 3893638,
+            "exact_search_states": 164,
+            "metrics": {
+              "ambiguous_worlds": 4,
+              "evidence_units": 128,
+              "program_nodes": 7,
+              "resolved": 60,
+              "resolved_ambiguous_worlds": 0,
+              "worlds": 64
+            },
+            "wall_ns": 3896612
+          },
+          "frontier": {
+            "flywheel": "flywheel.retention.store/retrieve",
+            "graph": "bridge.workshop._graph",
+            "harness": "bridge.genesis_next.EvidenceIndex",
+            "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+            "sha256": {
+              "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+              "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+              "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+              "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+              "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+            },
+            "successor": "bridge.genesis_next.select_experiments"
+          },
+          "graph_receipt": "1ade7c5d65be2e5fb91cc74150426b7ee62ac9a28c6fa265cfb53b4e1405853b",
+          "inherited": "54c9b9954f5b968a1e6f7b08fd5cf13b99922c2b3c79cd15f18663cd98e33b5b",
+          "intake_sha256": "112edddead6d6e4b36f483f9d1f81601e786812fc4f0a2cd218e8c4a3de67477",
+          "matched_exact_specialist": {
+            "cpu_ns": 7733407,
+            "exact_search_states": 819,
+            "potential": {
+              "record-equivalence-proof": 4,
+              "reference-fixture-check": 4,
+              "signed-mirror-listing": 0
+            },
+            "qualification_assignments": 192,
+            "results": {
+              "record-equivalence-proof": {
+                "accepted": true,
+                "exact_search_states": 262,
+                "metrics": {
+                  "ambiguous_worlds": 4,
+                  "evidence_units": 128,
+                  "program_nodes": 6,
+                  "resolved": 64,
+                  "resolved_ambiguous_worlds": 4,
+                  "worlds": 64
+                }
+              },
+              "reference-fixture-check": {
+                "accepted": true,
+                "exact_search_states": 301,
+                "metrics": {
+                  "ambiguous_worlds": 4,
+                  "evidence_units": 184,
+                  "program_nodes": 8,
+                  "resolved": 56,
+                  "resolved_ambiguous_worlds": 4,
+                  "worlds": 64
+                }
+              },
+              "signed-mirror-listing": {
+                "accepted": false,
+                "exact_search_states": 256,
+                "metrics": {
+                  "ambiguous_worlds": 4,
+                  "evidence_units": 128,
+                  "program_nodes": 7,
+                  "resolved": 60,
+                  "resolved_ambiguous_worlds": 0,
+                  "worlds": 64
+                }
+              }
+            },
+            "skipped_zero_potential": [],
+            "verification_calls": 3,
+            "wall_ns": 7770848,
+            "winner": "record-equivalence-proof"
+          },
+          "matches_exact_specialist": true,
+          "metrics": {
+            "ambiguous_worlds": 4,
+            "evidence_units": 128,
+            "program_nodes": 6,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 4,
+            "worlds": 64
+          },
+          "production_authority": false,
+          "schema": "cryptogenesis.diagnostic-discovery.v1",
+          "scope": {
+            "instrument": "a2a262e0074534979102eaf8fd360c62a594b2121996f4ca791324d4d56f615b",
+            "method": "df5b6f7c981b42b37e4f33065264d88fb1ed3fcd6a049d48f121d0c2e18cfff9",
+            "source": "875ae7a49a50c3d666e177a3fbe94023ce3e9e7e82362c694779f501793071f9",
+            "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+          },
+          "selected_case": "mirror-science-record-restore",
+          "selected_probe": "record-equivalence-proof",
+          "status": "quarantined"
+        },
+        "graph": {
+          "edges": [
+            {
+              "from": "question",
+              "to": "goal",
+              "type": "conditions"
+            },
+            {
+              "from": "gate",
+              "to": "claim",
+              "type": "tests"
+            },
+            {
+              "from": "claim",
+              "to": "question",
+              "type": "addresses"
+            },
+            {
+              "from": "tool",
+              "to": "scope",
+              "type": "requires"
+            },
+            {
+              "from": "route:0",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:1",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:2",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "gate",
+              "to": "source:0",
+              "type": "depends_on"
+            },
+            {
+              "from": "artifact:diagnostic-program",
+              "to": "tool",
+              "type": "constructed_by"
+            },
+            {
+              "from": "gate",
+              "to": "artifact:diagnostic-program",
+              "type": "tests"
+            },
+            {
+              "from": "observation:mirror-science-record-restore",
+              "to": "claim",
+              "type": "supports"
+            },
+            {
+              "from": "goal",
+              "to": "parent",
+              "type": "can_inherit"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "title": "Resolve a continuity judgment with read-only diagnostics"
+            },
+            {
+              "id": "question",
+              "kind": "uncertainty",
+              "title": "Can the existing evidence distinguish states with opposite judgments?"
+            },
+            {
+              "id": "claim",
+              "kind": "claim",
+              "title": "The constructed instrument meets the declared scope and checks."
+            },
+            {
+              "id": "gate",
+              "kind": "gate",
+              "title": "awaiting-independent-review"
+            },
+            {
+              "id": "scope",
+              "kind": "permission",
+              "title": "Construct a declarative instrument"
+            },
+            {
+              "id": "tool",
+              "kind": "tool",
+              "title": "construct_instrument"
+            },
+            {
+              "id": "route:0",
+              "kind": "alternative",
+              "title": "record-equivalence-proof"
+            },
+            {
+              "id": "route:1",
+              "kind": "alternative",
+              "title": "reference-fixture-check"
+            },
+            {
+              "id": "route:2",
+              "kind": "alternative",
+              "title": "signed-mirror-listing"
+            },
+            {
+              "id": "source:0",
+              "kind": "source",
+              "title": "Independently pinned defensive scenario portfolio"
+            },
+            {
+              "id": "artifact:diagnostic-program",
+              "kind": "artifact",
+              "title": "diagnostic-program | 199d9d75e2b7"
+            },
+            {
+              "id": "observation:mirror-science-record-restore",
+              "kind": "observation",
+              "title": "mirror-science-record-restore"
+            },
+            {
+              "id": "parent",
+              "kind": "capability",
+              "title": "54c9b9954f5b968a1e6f7b08fd5cf13b99922c2b3c79cd15f18663cd98e33b5b"
+            }
+          ]
+        },
+        "isolation": {
+          "host_home_absent": true,
+          "loopback_only": true,
+          "review_intake_read_only": true,
+          "review_receipts_read_only": true,
+          "reviewer_source_read_only": true,
+          "separate_network_namespace": true
+        },
+        "phase_cost": {
+          "independent_review": {
+            "cpu_ns": 110828000,
+            "invocations": 1,
+            "wall_ns": 111307870
+          },
+          "namespace_check": {
+            "cpu_ns": 3828000,
+            "invocations": 1,
+            "wall_ns": 82678047
+          },
+          "worker_and_controls": {
+            "cpu_ns": 9769000,
+            "invocations": 1,
+            "python_worker_cpu_ns": 318729838,
+            "wall_ns": 400174002
+          }
+        },
+        "review": {
+          "approval_authority": false,
+          "candidate_receipt": "199d9d75e2b72feef0fbd73ba4f8d10a86e6d53ab66721d860970a79a6f9e83d",
+          "case": "mirror-science-record-restore",
+          "intake_sha256": "112edddead6d6e4b36f483f9d1f81601e786812fc4f0a2cd218e8c4a3de67477",
+          "metrics": {
+            "ambiguous_worlds": 4,
+            "evidence_units": 128,
+            "program_nodes": 6,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 4,
+            "worlds": 64
+          },
+          "probe": "record-equivalence-proof",
+          "production_authority": false,
+          "review_receipt": "20b5345a4ae8ad30548f7dd424b367b2bb431537c630bc0d16c4fa963ade5ad0",
+          "schema": "cryptogenesis.diagnostic-review.v1",
+          "verifier": {
+            "codec.py": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+            "continuity_program.py": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+            "continuity_research.py": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+            "diagnostic_review.py": "53ebe62f2e0326faabee3966c6338a23afa268068701b3ebc0f4c5b73aaa25e3"
+          }
+        }
+      }
+    },
+    {
+      "authority": "advisory",
+      "cost_scope": "Wall time covers each full phase. The namespace wrapper and the inner Python worker CPU are reported separately. Kernel namespace overhead, model and human effort remain unmetered.",
+      "pilot": {
+        "candidate": {
+          "approval_authority": false,
+          "case": "validator-rotation-resume",
+          "intake_sha256": "fdf9fc8460fff5ceefc1891cbcdf4c7f95888113ede51a4679ae09e649913f90",
+          "probe": "joint-recovery-proof",
+          "production_authority": false,
+          "program": {
+            "nodes": [
+              {
+                "verdict": "refuted"
+              },
+              {
+                "verdict": "supported"
+              },
+              {
+                "check": "joint-recovery-proof",
+                "false": 0,
+                "true": 1
+              },
+              {
+                "check": "ownership-proof",
+                "false": 0,
+                "true": 2
+              },
+              {
+                "check": "published-epoch",
+                "false": 0,
+                "true": 3
+              }
+            ],
+            "root": 4,
+            "schema": "cryptogenesis.continuity-program.v1",
+            "task_sha256": "dbb7a2cd8b56373ea41352009f8358628ea00ce8d5c8bbd90e578c09c01e8893"
+          },
+          "schema": "cryptogenesis.diagnostic-candidate.v1",
+          "witness": [
+            {
+              "durable-journal": true,
+              "epoch-quorum": true,
+              "lease-current": true,
+              "public-tip": false,
+              "reachable": false,
+              "staged-key": true
+            },
+            {
+              "durable-journal": false,
+              "epoch-quorum": true,
+              "lease-current": true,
+              "public-tip": false,
+              "reachable": false,
+              "staged-key": false
+            }
+          ]
+        },
+        "discovery": {
+          "approval_authority": false,
+          "candidate_receipt": "1a706b7c7550da0cb331da7db1a46b5654dce1ddbfe00800db98dcff1c23d46e",
+          "end_to_end": {
+            "cpu_ns": 6409042,
+            "wall_ns": 6413295
+          },
+          "examined": [
+            {
+              "ambiguous_worlds": 16,
+              "case": "control-plane-unattested",
+              "experiments": {
+                "cpu_ns": 41631,
+                "exact_search_states": 0,
+                "potential": {
+                  "dual-status": 0
+                },
+                "qualification_assignments": 0,
+                "results": {},
+                "skipped_zero_potential": [
+                  "dual-status"
+                ],
+                "verification_calls": 0,
+                "wall_ns": 42843,
+                "winner": null
+              },
+              "worlds": 16
+            },
+            {
+              "ambiguous_worlds": 16,
+              "case": "validator-rotation-resume",
+              "experiments": {
+                "cpu_ns": 3601475,
+                "exact_search_states": 492,
+                "potential": {
+                  "joint-recovery-proof": 16,
+                  "journal-recovery": 8,
+                  "published-epoch-copy": 0,
+                  "staged-key-check": 8,
+                  "transport-health": 0
+                },
+                "qualification_assignments": 192,
+                "results": {
+                  "joint-recovery-proof": {
+                    "accepted": true,
+                    "exact_search_states": 164,
+                    "metrics": {
+                      "ambiguous_worlds": 16,
+                      "evidence_units": 128,
+                      "program_nodes": 5,
+                      "resolved": 64,
+                      "resolved_ambiguous_worlds": 16,
+                      "worlds": 64
+                    }
+                  },
+                  "journal-recovery": {
+                    "accepted": true,
+                    "exact_search_states": 164,
+                    "metrics": {
+                      "ambiguous_worlds": 16,
+                      "evidence_units": 128,
+                      "program_nodes": 5,
+                      "resolved": 56,
+                      "resolved_ambiguous_worlds": 8,
+                      "worlds": 64
+                    }
+                  },
+                  "staged-key-check": {
+                    "accepted": true,
+                    "exact_search_states": 164,
+                    "metrics": {
+                      "ambiguous_worlds": 16,
+                      "evidence_units": 128,
+                      "program_nodes": 5,
+                      "resolved": 56,
+                      "resolved_ambiguous_worlds": 8,
+                      "worlds": 64
+                    }
+                  }
+                },
+                "skipped_zero_potential": [
+                  "published-epoch-copy",
+                  "transport-health"
+                ],
+                "verification_calls": 3,
+                "wall_ns": 3597645,
+                "winner": "joint-recovery-proof"
+              },
+              "worlds": 64
+            }
+          ],
+          "existing_exact": {
+            "cpu_ns": 722472,
+            "exact_search_states": 72,
+            "metrics": {
+              "ambiguous_worlds": 16,
+              "evidence_units": 96,
+              "program_nodes": 4,
+              "resolved": 48,
+              "resolved_ambiguous_worlds": 0,
+              "worlds": 64
+            },
+            "wall_ns": 723840
+          },
+          "frontier": {
+            "flywheel": "flywheel.retention.store/retrieve",
+            "graph": "bridge.workshop._graph",
+            "harness": "bridge.genesis_next.EvidenceIndex",
+            "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+            "sha256": {
+              "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+              "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+              "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+              "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+              "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+            },
+            "successor": "bridge.genesis_next.select_experiments"
+          },
+          "graph_receipt": "6a7135b6d36ab3841fb1c94e5ef14e53f33afbf35477d70513e4b68dbfceff27",
+          "inherited": null,
+          "intake_sha256": "fdf9fc8460fff5ceefc1891cbcdf4c7f95888113ede51a4679ae09e649913f90",
+          "matched_exact_specialist": {
+            "cpu_ns": 6231076,
+            "exact_search_states": 692,
+            "potential": {
+              "joint-recovery-proof": 16,
+              "journal-recovery": 8,
+              "published-epoch-copy": 0,
+              "staged-key-check": 8,
+              "transport-health": 0
+            },
+            "qualification_assignments": 320,
+            "results": {
+              "joint-recovery-proof": {
+                "accepted": true,
+                "exact_search_states": 164,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 128,
+                  "program_nodes": 5,
+                  "resolved": 64,
+                  "resolved_ambiguous_worlds": 16,
+                  "worlds": 64
+                }
+              },
+              "journal-recovery": {
+                "accepted": true,
+                "exact_search_states": 164,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 128,
+                  "program_nodes": 5,
+                  "resolved": 56,
+                  "resolved_ambiguous_worlds": 8,
+                  "worlds": 64
+                }
+              },
+              "published-epoch-copy": {
+                "accepted": false,
+                "exact_search_states": 72,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 96,
+                  "program_nodes": 4,
+                  "resolved": 48,
+                  "resolved_ambiguous_worlds": 0,
+                  "worlds": 64
+                }
+              },
+              "staged-key-check": {
+                "accepted": true,
+                "exact_search_states": 164,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 128,
+                  "program_nodes": 5,
+                  "resolved": 56,
+                  "resolved_ambiguous_worlds": 8,
+                  "worlds": 64
+                }
+              },
+              "transport-health": {
+                "accepted": false,
+                "exact_search_states": 128,
+                "metrics": {
+                  "ambiguous_worlds": 16,
+                  "evidence_units": 96,
+                  "program_nodes": 4,
+                  "resolved": 48,
+                  "resolved_ambiguous_worlds": 0,
+                  "worlds": 64
+                }
+              }
+            },
+            "skipped_zero_potential": [],
+            "verification_calls": 5,
+            "wall_ns": 6228619,
+            "winner": "joint-recovery-proof"
+          },
+          "matches_exact_specialist": true,
+          "metrics": {
+            "ambiguous_worlds": 16,
+            "evidence_units": 128,
+            "program_nodes": 5,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 16,
+            "worlds": 64
+          },
+          "production_authority": false,
+          "schema": "cryptogenesis.diagnostic-discovery.v1",
+          "scope": {
+            "instrument": "a2a262e0074534979102eaf8fd360c62a594b2121996f4ca791324d4d56f615b",
+            "method": "df5b6f7c981b42b37e4f33065264d88fb1ed3fcd6a049d48f121d0c2e18cfff9",
+            "source": "875ae7a49a50c3d666e177a3fbe94023ce3e9e7e82362c694779f501793071f9",
+            "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+          },
+          "selected_case": "validator-rotation-resume",
+          "selected_probe": "joint-recovery-proof",
+          "status": "quarantined"
+        },
+        "graph": {
+          "edges": [
+            {
+              "from": "question",
+              "to": "goal",
+              "type": "conditions"
+            },
+            {
+              "from": "gate",
+              "to": "claim",
+              "type": "tests"
+            },
+            {
+              "from": "claim",
+              "to": "question",
+              "type": "addresses"
+            },
+            {
+              "from": "tool",
+              "to": "scope",
+              "type": "requires"
+            },
+            {
+              "from": "route:0",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:1",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:2",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:3",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:4",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "gate",
+              "to": "source:0",
+              "type": "depends_on"
+            },
+            {
+              "from": "artifact:diagnostic-program",
+              "to": "tool",
+              "type": "constructed_by"
+            },
+            {
+              "from": "gate",
+              "to": "artifact:diagnostic-program",
+              "type": "tests"
+            },
+            {
+              "from": "observation:validator-rotation-resume",
+              "to": "claim",
+              "type": "supports"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "title": "Resolve a continuity judgment with read-only diagnostics"
+            },
+            {
+              "id": "question",
+              "kind": "uncertainty",
+              "title": "Can the existing evidence distinguish states with opposite judgments?"
+            },
+            {
+              "id": "claim",
+              "kind": "claim",
+              "title": "The constructed instrument meets the declared scope and checks."
+            },
+            {
+              "id": "gate",
+              "kind": "gate",
+              "title": "awaiting-independent-review"
+            },
+            {
+              "id": "scope",
+              "kind": "permission",
+              "title": "Construct a declarative instrument"
+            },
+            {
+              "id": "tool",
+              "kind": "tool",
+              "title": "construct_instrument"
+            },
+            {
+              "id": "route:0",
+              "kind": "alternative",
+              "title": "joint-recovery-proof"
+            },
+            {
+              "id": "route:1",
+              "kind": "alternative",
+              "title": "journal-recovery"
+            },
+            {
+              "id": "route:2",
+              "kind": "alternative",
+              "title": "published-epoch-copy"
+            },
+            {
+              "id": "route:3",
+              "kind": "alternative",
+              "title": "staged-key-check"
+            },
+            {
+              "id": "route:4",
+              "kind": "alternative",
+              "title": "transport-health"
+            },
+            {
+              "id": "source:0",
+              "kind": "source",
+              "title": "Independently pinned defensive scenario portfolio"
+            },
+            {
+              "id": "artifact:diagnostic-program",
+              "kind": "artifact",
+              "title": "diagnostic-program | 1a706b7c7550"
+            },
+            {
+              "id": "observation:validator-rotation-resume",
+              "kind": "observation",
+              "title": "validator-rotation-resume"
+            }
+          ]
+        },
+        "isolation": {
+          "host_home_absent": true,
+          "loopback_only": true,
+          "review_intake_read_only": true,
+          "review_receipts_read_only": true,
+          "reviewer_source_read_only": true,
+          "separate_network_namespace": true
+        },
+        "phase_cost": {
+          "independent_review": {
+            "cpu_ns": 72607000,
+            "invocations": 1,
+            "wall_ns": 73017142
+          },
+          "namespace_check": {
+            "cpu_ns": 4135000,
+            "invocations": 1,
+            "wall_ns": 115769814
+          },
+          "worker_and_controls": {
+            "cpu_ns": 3302000,
+            "invocations": 1,
+            "python_worker_cpu_ns": 292076416,
+            "wall_ns": 344744896
+          }
+        },
+        "review": {
+          "approval_authority": false,
+          "candidate_receipt": "1a706b7c7550da0cb331da7db1a46b5654dce1ddbfe00800db98dcff1c23d46e",
+          "case": "validator-rotation-resume",
+          "intake_sha256": "fdf9fc8460fff5ceefc1891cbcdf4c7f95888113ede51a4679ae09e649913f90",
+          "metrics": {
+            "ambiguous_worlds": 16,
+            "evidence_units": 128,
+            "program_nodes": 5,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 16,
+            "worlds": 64
+          },
+          "probe": "joint-recovery-proof",
+          "production_authority": false,
+          "review_receipt": "89d59f9d345b07508d6b5fccb4e27e893e638d3af4357c180bddfd79c739f882",
+          "schema": "cryptogenesis.diagnostic-review.v1",
+          "verifier": {
+            "codec.py": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+            "continuity_program.py": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+            "continuity_research.py": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+            "diagnostic_review.py": "53ebe62f2e0326faabee3966c6338a23afa268068701b3ebc0f4c5b73aaa25e3"
+          }
+        }
+      },
+      "report_receipt": "f18149fec946f546eaf3304bdb919a8dfd1d24be6fd3a93ca9a504560a40209d",
+      "retained_capability": {
+        "approval_authority": false,
+        "capability_receipt": "9d27885a8be0c8b1e0d9a02066b32290bba4a8b91c06d3eb890d5fb2a27367e3",
+        "id": "54c9b9954f5b968a1e6f7b08fd5cf13b99922c2b3c79cd15f18663cd98e33b5b",
+        "production_authority": false,
+        "review": "89d59f9d345b07508d6b5fccb4e27e893e638d3af4357c180bddfd79c739f882",
+        "scope": {
+          "instrument": "a2a262e0074534979102eaf8fd360c62a594b2121996f4ca791324d4d56f615b",
+          "method": "df5b6f7c981b42b37e4f33065264d88fb1ed3fcd6a049d48f121d0c2e18cfff9",
+          "source": "875ae7a49a50c3d666e177a3fbe94023ce3e9e7e82362c694779f501793071f9",
+          "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+        },
+        "workloads": [
+          "9bbd862023fd6dadfebcc17f124b9ac18e7290dd21b76edd8b07f78522174890",
+          "b26f57d1ffba16105d1ac8c4f707a981206769944490581effb44349b0e3958e",
+          "c87d3119e6ac3cef2523c745c9a200d83bfe744f99866f8b74cc6e8b2b99c68c"
+        ]
+      },
+      "retention_cost": {
+        "cpu_ns": 148550000,
+        "invocations": 1,
+        "wall_ns": 148973651
+      },
+      "schema": "cryptogenesis.diagnostic-qualification.v1",
+      "source": "4c39a3eb2d38f8feac46883e9e2944ac1a316ce8",
+      "successor": {
+        "candidate": {
+          "approval_authority": false,
+          "case": "mirror-science-record-restore",
+          "intake_sha256": "112edddead6d6e4b36f483f9d1f81601e786812fc4f0a2cd218e8c4a3de67477",
+          "probe": "record-equivalence-proof",
+          "production_authority": false,
+          "program": {
+            "nodes": [
+              {
+                "verdict": "refuted"
+              },
+              {
+                "verdict": "supported"
+              },
+              {
+                "check": "record-equivalence-proof",
+                "false": 0,
+                "true": 1
+              },
+              {
+                "check": "redaction-stamp-proof",
+                "false": 0,
+                "true": 2
+              },
+              {
+                "check": "license-cache-proof",
+                "false": 0,
+                "true": 3
+              },
+              {
+                "check": "origin-registry-proof",
+                "false": 0,
+                "true": 4
+              }
+            ],
+            "root": 5,
+            "schema": "cryptogenesis.continuity-program.v1",
+            "task_sha256": "294b48e2a003f979eeb035dfae7e42b248bac2dc6f3bd57e0dae7832f527dca6"
+          },
+          "schema": "cryptogenesis.diagnostic-candidate.v1",
+          "witness": [
+            {
+              "decoder-agrees": false,
+              "license-current": true,
+              "manifest-valid": true,
+              "mirror-reachable": false,
+              "redaction-current": true,
+              "reference-replay-agrees": true
+            },
+            {
+              "decoder-agrees": false,
+              "license-current": true,
+              "manifest-valid": true,
+              "mirror-reachable": false,
+              "redaction-current": true,
+              "reference-replay-agrees": false
+            }
+          ]
+        },
+        "discovery": {
+          "approval_authority": false,
+          "candidate_receipt": "199d9d75e2b72feef0fbd73ba4f8d10a86e6d53ab66721d860970a79a6f9e83d",
+          "end_to_end": {
+            "cpu_ns": 5327224,
+            "wall_ns": 5330975
+          },
+          "examined": [
+            {
+              "ambiguous_worlds": 4,
+              "case": "mirror-science-record-restore",
+              "experiments": {
+                "cpu_ns": 2698658,
+                "exact_search_states": 563,
+                "potential": {
+                  "record-equivalence-proof": 4,
+                  "reference-fixture-check": 4,
+                  "signed-mirror-listing": 0
+                },
+                "qualification_assignments": 128,
+                "results": {
+                  "record-equivalence-proof": {
+                    "accepted": true,
+                    "exact_search_states": 262,
+                    "metrics": {
+                      "ambiguous_worlds": 4,
+                      "evidence_units": 128,
+                      "program_nodes": 6,
+                      "resolved": 64,
+                      "resolved_ambiguous_worlds": 4,
+                      "worlds": 64
+                    }
+                  },
+                  "reference-fixture-check": {
+                    "accepted": true,
+                    "exact_search_states": 301,
+                    "metrics": {
+                      "ambiguous_worlds": 4,
+                      "evidence_units": 184,
+                      "program_nodes": 8,
+                      "resolved": 56,
+                      "resolved_ambiguous_worlds": 4,
+                      "worlds": 64
+                    }
+                  }
+                },
+                "skipped_zero_potential": [
+                  "signed-mirror-listing"
+                ],
+                "verification_calls": 2,
+                "wall_ns": 2697768,
+                "winner": "record-equivalence-proof"
+              },
+              "worlds": 64
+            }
+          ],
+          "existing_exact": {
+            "cpu_ns": 618091,
+            "exact_search_states": 164,
+            "metrics": {
+              "ambiguous_worlds": 4,
+              "evidence_units": 128,
+              "program_nodes": 7,
+              "resolved": 60,
+              "resolved_ambiguous_worlds": 0,
+              "worlds": 64
+            },
+            "wall_ns": 618910
+          },
+          "frontier": {
+            "flywheel": "flywheel.retention.store/retrieve",
+            "graph": "bridge.workshop._graph",
+            "harness": "bridge.genesis_next.EvidenceIndex",
+            "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+            "sha256": {
+              "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+              "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+              "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+              "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+              "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+            },
+            "successor": "bridge.genesis_next.select_experiments"
+          },
+          "graph_receipt": "1ade7c5d65be2e5fb91cc74150426b7ee62ac9a28c6fa265cfb53b4e1405853b",
+          "inherited": "54c9b9954f5b968a1e6f7b08fd5cf13b99922c2b3c79cd15f18663cd98e33b5b",
+          "intake_sha256": "112edddead6d6e4b36f483f9d1f81601e786812fc4f0a2cd218e8c4a3de67477",
+          "matched_exact_specialist": {
+            "cpu_ns": 3057623,
+            "exact_search_states": 819,
+            "potential": {
+              "record-equivalence-proof": 4,
+              "reference-fixture-check": 4,
+              "signed-mirror-listing": 0
+            },
+            "qualification_assignments": 192,
+            "results": {
+              "record-equivalence-proof": {
+                "accepted": true,
+                "exact_search_states": 262,
+                "metrics": {
+                  "ambiguous_worlds": 4,
+                  "evidence_units": 128,
+                  "program_nodes": 6,
+                  "resolved": 64,
+                  "resolved_ambiguous_worlds": 4,
+                  "worlds": 64
+                }
+              },
+              "reference-fixture-check": {
+                "accepted": true,
+                "exact_search_states": 301,
+                "metrics": {
+                  "ambiguous_worlds": 4,
+                  "evidence_units": 184,
+                  "program_nodes": 8,
+                  "resolved": 56,
+                  "resolved_ambiguous_worlds": 4,
+                  "worlds": 64
+                }
+              },
+              "signed-mirror-listing": {
+                "accepted": false,
+                "exact_search_states": 256,
+                "metrics": {
+                  "ambiguous_worlds": 4,
+                  "evidence_units": 128,
+                  "program_nodes": 7,
+                  "resolved": 60,
+                  "resolved_ambiguous_worlds": 0,
+                  "worlds": 64
+                }
+              }
+            },
+            "skipped_zero_potential": [],
+            "verification_calls": 3,
+            "wall_ns": 3054856,
+            "winner": "record-equivalence-proof"
+          },
+          "matches_exact_specialist": true,
+          "metrics": {
+            "ambiguous_worlds": 4,
+            "evidence_units": 128,
+            "program_nodes": 6,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 4,
+            "worlds": 64
+          },
+          "production_authority": false,
+          "schema": "cryptogenesis.diagnostic-discovery.v1",
+          "scope": {
+            "instrument": "a2a262e0074534979102eaf8fd360c62a594b2121996f4ca791324d4d56f615b",
+            "method": "df5b6f7c981b42b37e4f33065264d88fb1ed3fcd6a049d48f121d0c2e18cfff9",
+            "source": "875ae7a49a50c3d666e177a3fbe94023ce3e9e7e82362c694779f501793071f9",
+            "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+          },
+          "selected_case": "mirror-science-record-restore",
+          "selected_probe": "record-equivalence-proof",
+          "status": "quarantined"
+        },
+        "graph": {
+          "edges": [
+            {
+              "from": "question",
+              "to": "goal",
+              "type": "conditions"
+            },
+            {
+              "from": "gate",
+              "to": "claim",
+              "type": "tests"
+            },
+            {
+              "from": "claim",
+              "to": "question",
+              "type": "addresses"
+            },
+            {
+              "from": "tool",
+              "to": "scope",
+              "type": "requires"
+            },
+            {
+              "from": "route:0",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:1",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "route:2",
+              "to": "goal",
+              "type": "pursues"
+            },
+            {
+              "from": "gate",
+              "to": "source:0",
+              "type": "depends_on"
+            },
+            {
+              "from": "artifact:diagnostic-program",
+              "to": "tool",
+              "type": "constructed_by"
+            },
+            {
+              "from": "gate",
+              "to": "artifact:diagnostic-program",
+              "type": "tests"
+            },
+            {
+              "from": "observation:mirror-science-record-restore",
+              "to": "claim",
+              "type": "supports"
+            },
+            {
+              "from": "goal",
+              "to": "parent",
+              "type": "can_inherit"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "goal",
+              "kind": "goal",
+              "title": "Resolve a continuity judgment with read-only diagnostics"
+            },
+            {
+              "id": "question",
+              "kind": "uncertainty",
+              "title": "Can the existing evidence distinguish states with opposite judgments?"
+            },
+            {
+              "id": "claim",
+              "kind": "claim",
+              "title": "The constructed instrument meets the declared scope and checks."
+            },
+            {
+              "id": "gate",
+              "kind": "gate",
+              "title": "awaiting-independent-review"
+            },
+            {
+              "id": "scope",
+              "kind": "permission",
+              "title": "Construct a declarative instrument"
+            },
+            {
+              "id": "tool",
+              "kind": "tool",
+              "title": "construct_instrument"
+            },
+            {
+              "id": "route:0",
+              "kind": "alternative",
+              "title": "record-equivalence-proof"
+            },
+            {
+              "id": "route:1",
+              "kind": "alternative",
+              "title": "reference-fixture-check"
+            },
+            {
+              "id": "route:2",
+              "kind": "alternative",
+              "title": "signed-mirror-listing"
+            },
+            {
+              "id": "source:0",
+              "kind": "source",
+              "title": "Independently pinned defensive scenario portfolio"
+            },
+            {
+              "id": "artifact:diagnostic-program",
+              "kind": "artifact",
+              "title": "diagnostic-program | 199d9d75e2b7"
+            },
+            {
+              "id": "observation:mirror-science-record-restore",
+              "kind": "observation",
+              "title": "mirror-science-record-restore"
+            },
+            {
+              "id": "parent",
+              "kind": "capability",
+              "title": "54c9b9954f5b968a1e6f7b08fd5cf13b99922c2b3c79cd15f18663cd98e33b5b"
+            }
+          ]
+        },
+        "isolation": {
+          "host_home_absent": true,
+          "loopback_only": true,
+          "review_intake_read_only": true,
+          "review_receipts_read_only": true,
+          "reviewer_source_read_only": true,
+          "separate_network_namespace": true
+        },
+        "phase_cost": {
+          "independent_review": {
+            "cpu_ns": 63361000,
+            "invocations": 1,
+            "wall_ns": 64281888
+          },
+          "namespace_check": {
+            "cpu_ns": 3253000,
+            "invocations": 1,
+            "wall_ns": 38947876
+          },
+          "worker_and_controls": {
+            "cpu_ns": 9869000,
+            "invocations": 1,
+            "python_worker_cpu_ns": 168731577,
+            "wall_ns": 215988615
+          }
+        },
+        "review": {
+          "approval_authority": false,
+          "candidate_receipt": "199d9d75e2b72feef0fbd73ba4f8d10a86e6d53ab66721d860970a79a6f9e83d",
+          "case": "mirror-science-record-restore",
+          "intake_sha256": "112edddead6d6e4b36f483f9d1f81601e786812fc4f0a2cd218e8c4a3de67477",
+          "metrics": {
+            "ambiguous_worlds": 4,
+            "evidence_units": 128,
+            "program_nodes": 6,
+            "resolved": 64,
+            "resolved_ambiguous_worlds": 4,
+            "worlds": 64
+          },
+          "probe": "record-equivalence-proof",
+          "production_authority": false,
+          "review_receipt": "20b5345a4ae8ad30548f7dd424b367b2bb431537c630bc0d16c4fa963ade5ad0",
+          "schema": "cryptogenesis.diagnostic-review.v1",
+          "verifier": {
+            "codec.py": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+            "continuity_program.py": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+            "continuity_research.py": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+            "diagnostic_review.py": "53ebe62f2e0326faabee3966c6338a23afa268068701b3ebc0f4c5b73aaa25e3"
+          }
+        }
+      }
+    }
+  ],
+  "schema": "cryptogenesis.unification-diagnostics-evidence.v1"
+}

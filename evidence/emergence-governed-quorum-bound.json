@@ -1,0 +1,88 @@
+{
+  "assumptions": [
+    "The exact parent and roster are verified before any packet contributes to a quorum.",
+    "A seat in the union of route capture sets can supply a conflicting signature on at least one route.",
+    "Every other seat has one durable non-equivocating signer and retains its locks across rounds.",
+    "This check does not model cryptography, delivery schedules, cross-round unlocking or operator deployment."
+  ],
+  "cases": [
+    {
+      "adjacent_rosters_one_replacement_minimum_intersection": 1,
+      "evidence": {
+        "all_roster_phase_and_native_approvals_upper_bound_bytes": 1440578,
+        "largest_pair_raw_signature_bytes": {
+          "faest-128f-v3-research": 5170,
+          "slh-dsa-sha2-128f": 17088
+        },
+        "local_minimum_headroom_bytes": 505113,
+        "local_upper_bounds_bytes": {
+          "announcement_batch": 1592039,
+          "durable_seal": 1321411,
+          "pending_queue": 1572889
+        },
+        "max_round": 6,
+        "retained_timeout_relay_upper_bound": {
+          "bytes": 1533673,
+          "packets": 51
+        },
+        "wire_limit_bytes": 2097152
+      },
+      "independent_per_route_checks_miss_union_bound": 12,
+      "max_route_union_capture_for_honest_overlap": 1,
+      "max_timeout_union_capture_for_one_honest_seat": 2,
+      "mixed_timeout_witness": {
+        "distinct_timeout_seats": 3,
+        "eligible_seats_per_route": [
+          2,
+          1
+        ],
+        "phase_quorum_follows": false
+      },
+      "n": 4,
+      "q": 3,
+      "quorum_pairs_checked": 16,
+      "route_capture_pairs_checked": 256,
+      "same_parent_minimum_intersection": 2
+    },
+    {
+      "adjacent_rosters_one_replacement_minimum_intersection": 2,
+      "evidence": {
+        "all_roster_phase_and_native_approvals_upper_bound_bytes": 2156426,
+        "largest_pair_raw_signature_bytes": {
+          "faest-128f-v3-research": 5170,
+          "slh-dsa-sha2-128f": 17088
+        },
+        "local_minimum_headroom_bytes": 179093,
+        "local_upper_bounds_bytes": {
+          "announcement_batch": 1592039,
+          "durable_seal": 1918059,
+          "pending_queue": 1572889
+        },
+        "max_round": 6,
+        "retained_timeout_relay_upper_bound": {
+          "bytes": 2044897,
+          "packets": 68
+        },
+        "wire_limit_bytes": 2097152
+      },
+      "independent_per_route_checks_miss_union_bound": 630,
+      "max_route_union_capture_for_honest_overlap": 2,
+      "max_timeout_union_capture_for_one_honest_seat": 4,
+      "mixed_timeout_witness": {
+        "distinct_timeout_seats": 5,
+        "eligible_seats_per_route": [
+          3,
+          2
+        ],
+        "phase_quorum_follows": false
+      },
+      "n": 7,
+      "q": 5,
+      "quorum_pairs_checked": 441,
+      "route_capture_pairs_checked": 16384,
+      "same_parent_minimum_intersection": 3
+    }
+  ],
+  "schema": "cryptogenesis.governed-quorum-bound.v1",
+  "scope": "finite honest-intersection necessary condition and conservative local JSON size bounds"
+}

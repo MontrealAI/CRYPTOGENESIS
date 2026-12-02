@@ -1,0 +1,220 @@
+{
+  "candidate": {
+    "generator_sha256": "297d1de6f115b51fad924e30f79fd2bf95fa6cb6e57c940b54d2be5751df91b9",
+    "kind": "continuity-program",
+    "payload": {
+      "nodes": [
+        {
+          "verdict": "refuted"
+        },
+        {
+          "verdict": "needs-evidence"
+        },
+        {
+          "check": "evidence-revoked",
+          "false": 1,
+          "true": 1
+        },
+        {
+          "check": "compatible-locks",
+          "false": 0,
+          "true": 2
+        },
+        {
+          "verdict": "supported"
+        },
+        {
+          "check": "evidence-revoked",
+          "false": 4,
+          "true": 1
+        },
+        {
+          "check": "live-quorum",
+          "false": 0,
+          "true": 5
+        },
+        {
+          "check": "prior-round-proof",
+          "false": 3,
+          "true": 6
+        },
+        {
+          "check": "reliable-transport",
+          "false": 0,
+          "true": 7
+        },
+        {
+          "check": "same-durable-parent",
+          "false": 0,
+          "true": 8
+        }
+      ],
+      "root": 9,
+      "schema": "cryptogenesis.continuity-program.v1",
+      "task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b"
+    },
+    "policy_sha256": "87b4f7a8c96e0c0a60b3c38d9e43564cccb79c978465a734e105691d90681eb3",
+    "schema": "cryptogenesis.research-candidate.v1"
+  },
+  "candidate_review": {
+    "approval_authority": false,
+    "candidate_receipt": "43ec1fc8390894759374208aa8376932b85172d6a8fd3b621c141f1f564cb621",
+    "decision": "eligible-for-research-review",
+    "generator_origin_authenticated": false,
+    "generator_sha256": "297d1de6f115b51fad924e30f79fd2bf95fa6cb6e57c940b54d2be5751df91b9",
+    "kind": "continuity-program",
+    "parent_cycle": "99011b0b79443c00aaa12301f0e73ad3b349eb4855a93b2853fb7506a7e41c6c",
+    "policy_sha256": "87b4f7a8c96e0c0a60b3c38d9e43564cccb79c978465a734e105691d90681eb3",
+    "production_authority": false,
+    "reason": "independent-checks-agree",
+    "result": {
+      "metrics": {
+        "assignments": 64,
+        "evidence_units": 312,
+        "nodes": 10,
+        "resolved": 58,
+        "verified_terminal_paths": 8
+      },
+      "qualification_limits": {
+        "maximum_evidence_units": 640,
+        "minimum_resolved": 32
+      }
+    },
+    "review_receipt": "73a66c75ce679cc6754f0f3bd552e87231ea3c90feda9407672ed93514c2f6c2",
+    "schema": "cryptogenesis.research-candidate-review.v1",
+    "scope": "pinned-finite-continuity-program",
+    "stage_receipt": "f2b050b4229ccf185a5b3a46e4df8779464d57022012e1ef24719469a52e979a",
+    "task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b",
+    "verifier_sources": {
+      "codec.py": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+      "continuity_program.py": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+      "continuity_research.py": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+      "research_quarantine.py": "923f9b50ca0a81ac396c9a6737713749d025b3bc6e2d6ec4bb38eb433b5fbc96"
+    }
+  },
+  "certified_blocks": 39,
+  "checks": {
+    "candidate_and_review_have_no_authority": true,
+    "construction_task_read_only": true,
+    "host_home_absent": true,
+    "independent_review_checked_all_64_assignments": true,
+    "loopback_only": true,
+    "network_namespace_isolated": true,
+    "observer_cursor_unchanged": true,
+    "observer_read_only": true,
+    "offline_worker_constructed_quarantined_program": true,
+    "outage_and_all_observations_consumed": true,
+    "research_only": true,
+    "review_receipt_replays_and_binds_exported_data": true,
+    "reviewer_policy_absent_from_builder": true,
+    "separate_process_resumes_without_duplicate": true,
+    "three_fixed_missions_passed": true
+  },
+  "construction": {
+    "approval_authority": false,
+    "candidate_receipt": "43ec1fc8390894759374208aa8376932b85172d6a8fd3b621c141f1f564cb621",
+    "construction_task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b",
+    "explored_states": 88,
+    "parent_cycle": "99011b0b79443c00aaa12301f0e73ad3b349eb4855a93b2853fb7506a7e41c6c",
+    "production_authority": false,
+    "program_nodes": 10,
+    "schema": "cryptogenesis.research-candidate-stage.v1",
+    "stage_receipt": "f2b050b4229ccf185a5b3a46e4df8779464d57022012e1ef24719469a52e979a",
+    "state": "quarantined",
+    "task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b"
+  },
+  "cycle_receipt": "99011b0b79443c00aaa12301f0e73ad3b349eb4855a93b2853fb7506a7e41c6c",
+  "evaluator_sources": {
+    "continuum_missions.py": "389ce000a38ac4f5714f3bf1bf0fb5e0262c193aed0ce10323a85324c6e8dca9",
+    "historical_compat.py": "e3d06a4f91eaf28d46b54e8aed0555a82ee1ee6db48b0f70503ffe1c8ac70649",
+    "regenesis_model.py": "0d3d16f06744e6db64bbb47642244cc1f9a0ddfdfe5298d0024bcdb7c6642f4b",
+    "sovereign_portfolio.py": "6b968af139a21d3e847dbe716321d92a2802e72af8924e3ad51e040490aef96d"
+  },
+  "final_observation": "f418bd80746744ad2cb3e09c5ee0ea8d1b3c90c362809f665d00d783a47d2dea",
+  "first_observation": "bf6f461737bbf2f7ac350035a617fdd62ba6f21e18b0d080979d73e7ccce72f7",
+  "missions": {
+    "historical-replay": "passed",
+    "portfolio-bounds": "passed",
+    "witness-bounds": "passed"
+  },
+  "outage_observation": "20c6f9cdac5e9efba4221f28e3555b8e871c5601f9f732b0f3a9c0fe717a9023",
+  "passed": true,
+  "review_policy": {
+    "approved_generators": [
+      "297d1de6f115b51fad924e30f79fd2bf95fa6cb6e57c940b54d2be5751df91b9"
+    ],
+    "facts": {},
+    "kind": "continuity-program",
+    "qualification_limits": {
+      "maximum_evidence_units": 640,
+      "minimum_resolved": 32
+    },
+    "schema": "cryptogenesis.research-candidate-policy.v1",
+    "scope": "pinned-finite-continuity-program",
+    "task": {
+      "budget": 13,
+      "checks": [
+        {
+          "id": "compatible-locks",
+          "units": 4
+        },
+        {
+          "id": "same-durable-parent",
+          "units": 2
+        },
+        {
+          "id": "live-quorum",
+          "units": 5
+        },
+        {
+          "id": "prior-round-proof",
+          "units": 2
+        },
+        {
+          "id": "evidence-revoked",
+          "units": 2
+        },
+        {
+          "id": "reliable-transport",
+          "units": 2
+        }
+      ],
+      "id": "fresh-r27-round-restoration",
+      "requirements": [
+        {
+          "id": "round-selection",
+          "routes": [
+            [
+              "compatible-locks"
+            ],
+            [
+              "prior-round-proof",
+              "!evidence-revoked"
+            ]
+          ]
+        },
+        {
+          "id": "progress",
+          "routes": [
+            [
+              "same-durable-parent",
+              "live-quorum",
+              "reliable-transport"
+            ]
+          ]
+        }
+      ],
+      "schema": "cryptogenesis.continuity-question.v1"
+    },
+    "verifier_sources": {
+      "codec.py": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+      "continuity_program.py": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+      "continuity_research.py": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+      "research_quarantine.py": "923f9b50ca0a81ac396c9a6737713749d025b3bc6e2d6ec4bb38eb433b5fbc96"
+    }
+  },
+  "schema": "cryptogenesis.research.continuum-service-gate.v1",
+  "scope": "controlled observations, isolated worker, signed history and independently checked typed construction",
+  "signature_provider": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "signed_archives": 5
+}

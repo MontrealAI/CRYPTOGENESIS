@@ -1,0 +1,34 @@
+{
+  "certified_blocks": 39,
+  "checks": {
+    "host_home_absent": true,
+    "loopback_only": true,
+    "network_namespace_isolated": true,
+    "observer_cursor_unchanged": true,
+    "observer_read_only": true,
+    "outage_and_all_observations_consumed": true,
+    "research_only": true,
+    "separate_process_resumes_without_duplicate": true,
+    "three_fixed_missions_passed": true
+  },
+  "cycle_receipt": "faae4fd1ca72c89c5d54a372bbae5af91887b4ecd8aa34988a43f3324e21ed26",
+  "evaluator_sources": {
+    "continuum_missions.py": "389ce000a38ac4f5714f3bf1bf0fb5e0262c193aed0ce10323a85324c6e8dca9",
+    "historical_compat.py": "e3d06a4f91eaf28d46b54e8aed0555a82ee1ee6db48b0f70503ffe1c8ac70649",
+    "regenesis_model.py": "0d3d16f06744e6db64bbb47642244cc1f9a0ddfdfe5298d0024bcdb7c6642f4b",
+    "sovereign_portfolio.py": "6b968af139a21d3e847dbe716321d92a2802e72af8924e3ad51e040490aef96d"
+  },
+  "final_observation": "309cf756d169c3bafee785cd34bf7abc665c4ce42e5eadba466c502ac9917b10",
+  "first_observation": "8edd88d0705c793813b231e70746aa140afb580d348081bf571edf4c767ce082",
+  "missions": {
+    "historical-replay": "passed",
+    "portfolio-bounds": "passed",
+    "witness-bounds": "passed"
+  },
+  "outage_observation": "d75a96a638977d16715f96af33cdbb93d30d537228202367f6453c1fc9921c9e",
+  "passed": true,
+  "schema": "cryptogenesis.research.continuum-service-gate.v1",
+  "scope": "controlled observations, staged package, isolated worker, historical public signatures",
+  "signature_provider": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "signed_archives": 5
+}

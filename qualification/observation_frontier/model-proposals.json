@@ -1,0 +1,17 @@
+{
+  "model": "GPT-6.2 Astra Ultra",
+  "observed_complete_by_seconds": {"direct": 307, "structured": 307},
+  "direct": {
+    "history": "Index runs of equal values and identify departure and first return heights. Verification requires historical replay and coverage of the interval.",
+    "proof": "Use inclusion and exclusion to count statements with both recorded axiom dependencies, corroborated by direct intersection.",
+    "incumbents": ["Exact one-pass history replay", "Exact inverted index on the reconciled register"]
+  },
+  "structured": {
+    "history": "Count adjacent changes beyond the minimum implied by endpoints. Locate a compact positive witness, with complete coverage required for the exact total.",
+    "proof": "Count pairs of statements whose recorded dependency profiles merge when one axiom is erased. Group by remaining profile and count the cross-product of the two original classes.",
+    "incumbents": ["Exact one-pass field replay", "Full source and original qualification verification followed by exact group counting"],
+    "unimplemented_proposal": "A transparent computation proof of exact original qualification. The detached design instead requires an independently enrolled root and preserves full-source replay as a separate operation."
+  },
+  "method_shared_by_both": "Identify raw evidence compatible with the same existing summary but yielding a different derived observation.",
+  "authorship": "Astra proposed measurements. Observation adapters, authenticated transport, reviewer and engines were externally authored. No provider usage counters or local model inference available."
+}

@@ -1,0 +1,450 @@
+{
+  "archives": [
+    {
+      "archive": "genesis-elliptic-curve.jsonl.gz",
+      "archive_bytes": 734979,
+      "archive_member": "runs/ci/elliptic-curve/public/ledger.jsonl",
+      "archive_sha256": "3064adfd80546912737c9e72d5460387ae28530e7020b8e25bd616c7b3898cac",
+      "balances": {
+        "alice": 969,
+        "bob": 31
+      },
+      "chain_id": "65e2053614290cac2442409e760a5f1c6ac496ecddea04a8ad460c852e2e8fc7b42e8f725914a35820cbb2db9ba2fc72:ca561ca0f641241e6226d9a71d7d3d2b0a9edbaecf5102541d01d0b82b43607bcfea5f685be445fd15cfd14ecaa4eca4",
+      "events": [
+        {
+          "actor": "alice",
+          "amount": 25,
+          "height": 1,
+          "kind": "transfer",
+          "to": "bob"
+        },
+        {
+          "actor": "governance",
+          "family": "elliptic-curve",
+          "height": 2,
+          "kind": "retire_family"
+        },
+        {
+          "actor": "alice",
+          "height": 3,
+          "kind": "rotate"
+        },
+        {
+          "actor": "alice",
+          "amount": 5,
+          "height": 4,
+          "kind": "transfer",
+          "to": "bob"
+        },
+        {
+          "actor": "alice",
+          "amount": 1,
+          "height": 5,
+          "kind": "transfer",
+          "to": "bob"
+        }
+      ],
+      "final_certificate_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ],
+      "final_state_root": "6ca36293a3ade1b8351dc7e1c5120460ea7f1ad4639755b806c850619f7b7f56b4b3f288ef83e76f9eef4e9b20119ffd:f81ac87db8fa29ae3592e3ceebffc05a235e8f92adf73cf290a9cb01d7c4a8766f3e9b8e327be8a981e37e223b0093e2",
+      "genesis_fields": [
+        "accounts",
+        "name",
+        "protocol",
+        "retirement_rule",
+        "validators"
+      ],
+      "gzip_bytes": 554670,
+      "gzip_sha256": "e7685cb87b9b7b37c5bff5fe93ed41bbab35d0196c101186dbc712463661f15e",
+      "height": 5,
+      "name": "genesis-elliptic-curve",
+      "release": "genesis",
+      "report": "genesis-elliptic-curve.origin.json",
+      "report_member": "runs/ci/elliptic-curve/public/report.json",
+      "report_sha256": "890ce9d886561654d3d48c7383250ce9e1ecfc67e14214caeabadfc5c3677aa7",
+      "retirements": [
+        "elliptic-curve"
+      ],
+      "tip": "f470e4293b396058bc14dd99cbbabce47cf1b02dd87e28cb64ff14b049af58bce4881a77718a480c8848306c33f6f961:592b9fcc2c475c5d7298021d22270a996b7045b2d8c3dc24b2e47d9266ab3abde2ce00018b843bd5bcee8a0586d3d01d"
+    },
+    {
+      "archive": "genesis-hash-based.jsonl.gz",
+      "archive_bytes": 258131,
+      "archive_member": "runs/ci/hash-based/public/ledger.jsonl",
+      "archive_sha256": "0cd72825204c92a3ffb407b822ce198d059737b8db5bbd3f7f7acc1eccfcecd8",
+      "balances": {
+        "alice": 969,
+        "bob": 31
+      },
+      "chain_id": "965c79c9005d9e2dede6cabc6b543262528108a8e405819f931df8ad566e36c1ab3688f42444c75d9d0df31c178f79ea:3788b7f4648d44a1a9b37cb86b0642f810f6714ab595899fde8da440fac0dfdb4dfac6da3abbce3a3223764ff384e924",
+      "events": [
+        {
+          "actor": "alice",
+          "amount": 25,
+          "height": 1,
+          "kind": "transfer",
+          "to": "bob"
+        },
+        {
+          "actor": "governance",
+          "family": "hash-based",
+          "height": 2,
+          "kind": "retire_family"
+        },
+        {
+          "actor": "alice",
+          "height": 3,
+          "kind": "rotate"
+        },
+        {
+          "actor": "alice",
+          "amount": 5,
+          "height": 4,
+          "kind": "transfer",
+          "to": "bob"
+        },
+        {
+          "actor": "alice",
+          "amount": 1,
+          "height": 5,
+          "kind": "transfer",
+          "to": "bob"
+        }
+      ],
+      "final_certificate_algorithms": [
+        "ed25519",
+        "ml-dsa-65"
+      ],
+      "final_state_root": "d2183e37338d83889693c30549875d9f53a99191fa8bac3f4a919e94a2ead579bb3613b417529fbee232af778704ca5e:7fea697fec8e57ea662d4a794ee3e91ef224fa01286ae58171bd90b336a1c1dadbc16a8137d45b4aa8732a4cc327292f",
+      "genesis_fields": [
+        "accounts",
+        "name",
+        "protocol",
+        "retirement_rule",
+        "validators"
+      ],
+      "gzip_bytes": 192099,
+      "gzip_sha256": "61edafc5a11129c29129b47b651a7665de941e3b439d8d6df59a6586b3970256",
+      "height": 5,
+      "name": "genesis-hash-based",
+      "release": "genesis",
+      "report": "genesis-hash-based.origin.json",
+      "report_member": "runs/ci/hash-based/public/report.json",
+      "report_sha256": "7430165bb9765b9ff7c17b6ba329c501484a6a50cbeb958dc4a34240df7144da",
+      "retirements": [
+        "hash-based"
+      ],
+      "tip": "66496c16b02d982a77c33d7ca5a29eedca1c1a82593c627ccc5af64e9979fcaae23cea0993d13eb824a9c56465e43791:7b5491e3cd203adfe42ee1e004f9733366b76df190451c711e6aaf7251120d00eedf2285f1a5d9e5f621d98c2c2f6c16"
+    },
+    {
+      "archive": "genesis-lattice.jsonl.gz",
+      "archive_bytes": 641552,
+      "archive_member": "runs/ci/lattice/public/ledger.jsonl",
+      "archive_sha256": "9a47f7862c8e4d51cc0a59158f63b0a4374fec5ec657aa6418bdd24fde923745",
+      "balances": {
+        "alice": 969,
+        "bob": 31
+      },
+      "chain_id": "a0f6acc75823a8e11dbf7b5cc82db60bd486f5574af59e56c757fbcbee1e6cbb5c7de7a5afb67e5bfd2aec10e06341ba:e3ad8710501d7a8e21c65b5c744e7539edab2b8da56aaec3f96abf263efc641267d9dffff9d1de9d64f934f97ba4562c",
+      "events": [
+        {
+          "actor": "alice",
+          "amount": 25,
+          "height": 1,
+          "kind": "transfer",
+          "to": "bob"
+        },
+        {
+          "actor": "governance",
+          "family": "lattice",
+          "height": 2,
+          "kind": "retire_family"
+        },
+        {
+          "actor": "alice",
+          "height": 3,
+          "kind": "rotate"
+        },
+        {
+          "actor": "alice",
+          "amount": 5,
+          "height": 4,
+          "kind": "transfer",
+          "to": "bob"
+        },
+        {
+          "actor": "alice",
+          "amount": 1,
+          "height": 5,
+          "kind": "transfer",
+          "to": "bob"
+        }
+      ],
+      "final_certificate_algorithms": [
+        "ed25519",
+        "slh-dsa-sha2-128f"
+      ],
+      "final_state_root": "4e9539187582c72376d7deeaf9133d08fd2959e7735d6c2e8a67243a5b2753fed59d31d3ddb5412805e6ace4b475c784:fa9143873093fdc31d625730ac5b31ee7fa9705c3bfa95d9eb0d0f4e26d98c3838c626838195d1490fe44d72d8b8018a",
+      "genesis_fields": [
+        "accounts",
+        "name",
+        "protocol",
+        "retirement_rule",
+        "validators"
+      ],
+      "gzip_bytes": 484144,
+      "gzip_sha256": "39f2b85793e7b27cce113ff7c0c8d1376856838730fc9863e6b3f734d27d9326",
+      "height": 5,
+      "name": "genesis-lattice",
+      "release": "genesis",
+      "report": "genesis-lattice.origin.json",
+      "report_member": "runs/ci/lattice/public/report.json",
+      "report_sha256": "c7a47bc81fd465b09d0d8041169b06c7e8109079123bdef3d774814919c74268",
+      "retirements": [
+        "lattice"
+      ],
+      "tip": "096925eeda3a43e25d7c95ae2b3648b5cb59cf9532238a25cb3313d0fa1ef4fd3791ab3afef367fb7e76c733604983a7:6f9f0b228b9b154f3a1fae607ebc004a0c2d912cc0a4cf31954510b4f3f33df0abd65fe46c5188fc1855c3d293368b1a"
+    },
+    {
+      "archive": "regenesis-elliptic-curve--hash-based.jsonl.gz",
+      "archive_bytes": 2145623,
+      "archive_member": "runs/ci-regeneration/elliptic-curve--hash-based/public/ledger.jsonl",
+      "archive_sha256": "9ae2b1e978a6523d3a3a04c0d39f61019a31734f0ea17b61a988426508b7bae9",
+      "balances": {
+        "alice": 973,
+        "bob": 27
+      },
+      "chain_id": "f66f9cd03014eb6067b0322fac0bfc542bcc63102a739933ca2366aa9ecb5f5955974048dd8e4dcc29d52d3ef8c93b8c:6c5a6a43ff9a825d92762fcba6d5dd7ba3cc6c2a10d908ce01767760eedb18715f11cfc44f8d50a45f57847a98012803",
+      "events": [
+        {
+          "actor": "alice",
+          "amount": 23,
+          "height": 1,
+          "kind": "transfer",
+          "to": "bob"
+        },
+        {
+          "actor": "governance",
+          "family": "elliptic-curve",
+          "height": 2,
+          "kind": "retire_family"
+        },
+        {
+          "actor": "governance",
+          "algorithm": "rsa-pss-3072-sha384",
+          "height": 3,
+          "kind": "admit_reserve"
+        },
+        {
+          "actor": "alice",
+          "height": 4,
+          "kind": "rotate"
+        },
+        {
+          "actor": "bob",
+          "height": 5,
+          "kind": "rotate"
+        },
+        {
+          "actor": "governance",
+          "height": 6,
+          "kind": "rotate_validator",
+          "validator": "validator-1"
+        },
+        {
+          "actor": "governance",
+          "height": 7,
+          "kind": "rotate_validator",
+          "validator": "validator-2"
+        },
+        {
+          "actor": "governance",
+          "height": 8,
+          "kind": "rotate_validator",
+          "validator": "validator-3"
+        },
+        {
+          "actor": "governance",
+          "height": 9,
+          "kind": "rotate_validator",
+          "validator": "validator-4"
+        },
+        {
+          "actor": "bob",
+          "amount": 3,
+          "height": 10,
+          "kind": "transfer",
+          "to": "alice"
+        },
+        {
+          "actor": "governance",
+          "family": "hash-based",
+          "height": 11,
+          "kind": "retire_family"
+        },
+        {
+          "actor": "alice",
+          "amount": 7,
+          "height": 12,
+          "kind": "transfer",
+          "to": "bob"
+        }
+      ],
+      "final_certificate_algorithms": [
+        "ml-dsa-65",
+        "rsa-pss-3072-sha384"
+      ],
+      "final_state_root": "695347190718ff0f8522a4beee8f321a724ad7c9b51619ddecf8a4eaa0014d99ac6c0db984aa21d16dd627c120bf58a7:33b129410933b9a96dc6f2577032e602b70a04dd0c59196aa46048b7cc77659f51760b06184fd54731089e1ac62cf86b",
+      "genesis_fields": [
+        "accounts",
+        "name",
+        "protocol",
+        "research_reserve",
+        "retirement_rule",
+        "validators"
+      ],
+      "gzip_bytes": 1619963,
+      "gzip_sha256": "2f081ba4df8b58a27e9297180836c15f7b6f92056f47b26ae426f6f4e07d1cc9",
+      "height": 12,
+      "name": "regenesis-elliptic-curve--hash-based",
+      "release": "regenesis",
+      "report": "regenesis-elliptic-curve--hash-based.origin.json",
+      "report_member": "runs/ci-regeneration/elliptic-curve--hash-based/public/report.json",
+      "report_sha256": "7b21def83cda39dce5d5248ed969d50a352501eafcad1eeb747211ab9c7d4ce9",
+      "retirements": [
+        "elliptic-curve",
+        "hash-based"
+      ],
+      "tip": "fd8f09dd7de8c4d6ccb215f3bfc5ec20576c7f41136b294a3b05e8e48ace203025299a077a9ad86a90579bf26350eae8:c2d64bcb725e58485b3adfeed424912dd5e5678655c342ef43a21a40f3d97b3166691205296b7c75bab470798c378db5"
+    },
+    {
+      "archive": "regenesis-elliptic-curve--lattice.jsonl.gz",
+      "archive_bytes": 2384560,
+      "archive_member": "runs/ci-regeneration/elliptic-curve--lattice/public/ledger.jsonl",
+      "archive_sha256": "14c6e7f31b94ff1d2caebd66afe41026ab64e10be9b0e56f1d1e39ac6178d18b",
+      "balances": {
+        "alice": 973,
+        "bob": 27
+      },
+      "chain_id": "c04a8ed5425d7d4eee8de9390c09d2040e9855e14119c7397454cd28685544972e073aa784fbb1e9fef67951a1d1041f:98a34ddd9a806e0a95a47f53f39b849f40f2400ef16b213471cf76e752e63677d7908e7d1ce309816e41471ee3347ec1",
+      "events": [
+        {
+          "actor": "alice",
+          "amount": 23,
+          "height": 1,
+          "kind": "transfer",
+          "to": "bob"
+        },
+        {
+          "actor": "governance",
+          "family": "elliptic-curve",
+          "height": 2,
+          "kind": "retire_family"
+        },
+        {
+          "actor": "governance",
+          "algorithm": "rsa-pss-3072-sha384",
+          "height": 3,
+          "kind": "admit_reserve"
+        },
+        {
+          "actor": "alice",
+          "height": 4,
+          "kind": "rotate"
+        },
+        {
+          "actor": "bob",
+          "height": 5,
+          "kind": "rotate"
+        },
+        {
+          "actor": "governance",
+          "height": 6,
+          "kind": "rotate_validator",
+          "validator": "validator-1"
+        },
+        {
+          "actor": "governance",
+          "height": 7,
+          "kind": "rotate_validator",
+          "validator": "validator-2"
+        },
+        {
+          "actor": "governance",
+          "height": 8,
+          "kind": "rotate_validator",
+          "validator": "validator-3"
+        },
+        {
+          "actor": "governance",
+          "height": 9,
+          "kind": "rotate_validator",
+          "validator": "validator-4"
+        },
+        {
+          "actor": "bob",
+          "amount": 3,
+          "height": 10,
+          "kind": "transfer",
+          "to": "alice"
+        },
+        {
+          "actor": "governance",
+          "family": "lattice",
+          "height": 11,
+          "kind": "retire_family"
+        },
+        {
+          "actor": "alice",
+          "amount": 7,
+          "height": 12,
+          "kind": "transfer",
+          "to": "bob"
+        }
+      ],
+      "final_certificate_algorithms": [
+        "rsa-pss-3072-sha384",
+        "slh-dsa-sha2-128f"
+      ],
+      "final_state_root": "6d2bb021e389e262355cf731388f012428a16d1c894a262a1301b730088be4454515d3a2101f107c3d10d9097a2a522c:1bd3d7e3c5a0f0594436c296e7818ab86163f5a6acbdbd569b4fe30b5e1a601878bb6200971265f928bfbcfe420b7f0a",
+      "genesis_fields": [
+        "accounts",
+        "name",
+        "protocol",
+        "research_reserve",
+        "retirement_rule",
+        "validators"
+      ],
+      "gzip_bytes": 1801832,
+      "gzip_sha256": "c95888b0325747cbc52d3437f0c56ae79e3102f6fd79a5e1a7b0d552d06b7536",
+      "height": 12,
+      "name": "regenesis-elliptic-curve--lattice",
+      "release": "regenesis",
+      "report": "regenesis-elliptic-curve--lattice.origin.json",
+      "report_member": "runs/ci-regeneration/elliptic-curve--lattice/public/report.json",
+      "report_sha256": "0cb1368a17d871ffd776b7817d8d1e728c005d1715bcbe85c4215550203837f8",
+      "retirements": [
+        "elliptic-curve",
+        "lattice"
+      ],
+      "tip": "03591b87038c65eff5403637c07b89ace789e7248fd8221e1bd4e2d3e0cd971022f7159f7355d12bd6f9a814dcfe931b:a8335ed8c548a5148af5ec1af317816fd7a9365caa0005509c13b17dfcffb1cf2ae3ec9c72112814a3ccb4bf7b6f1b80"
+    }
+  ],
+  "schema": "cryptogenesis.historical-compat-fixtures.v1",
+  "sources": {
+    "genesis": {
+      "artifact_id": 15423927756,
+      "artifact_sha256": "ee8df598d907390ec1a8c078ad152949d9bcfd3aa8122078f9a0357cc88a0003",
+      "commit": "914ed08e01526f2f318e4f7eed0fe412a7250034",
+      "workflow_run": 46512991844
+    },
+    "regenesis": {
+      "artifact_id": 15426247312,
+      "artifact_sha256": "2038ad986ad21dfe4d1b87478b7ce79a22c3e607bf0eb2eea07ce93d340bd6b6",
+      "commit": "795be81ea89e6ea37a8a0eba515bff799ac220a0",
+      "workflow_run": 46516310656
+    }
+  }
+}

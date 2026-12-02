@@ -1,0 +1,408 @@
+{
+  "schema": "cryptogenesis.sovereign-pq-evidence.v1",
+  "scope": "disposable synthetic transcripts and public NIST submission vectors",
+  "isolation": "bubblewrap private mount, user and PID namespaces; seccomp-denied sockets",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "candidate_selection": [
+    "FAEST-128f",
+    "SDitH-CAT1-SHORT"
+  ],
+  "live_registry_enabled": false,
+  "qualified_for_production": false,
+  "samples_per_build": 15,
+  "results": [
+    {
+      "id": "faest",
+      "parameter_set": "FAEST-128f v3.0",
+      "submission": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/FAEST_round3.zip",
+      "archive_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "source_packaging": "NIST Round 3 submission",
+      "verdict": "reproduced-research-only",
+      "implementations": {
+        "reference": {
+          "kat_records": 100,
+          "kat_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+          "public_key_bytes": 32,
+          "signature_bytes": 5170,
+          "transcript_bytes": 384,
+          "samples_ns": [
+            {
+              "keygen": 9682,
+              "sign": 28160430,
+              "verify": 15174000
+            },
+            {
+              "keygen": 14609,
+              "sign": 25869990,
+              "verify": 15431330
+            },
+            {
+              "keygen": 15968,
+              "sign": 26081483,
+              "verify": 16580780
+            },
+            {
+              "keygen": 14675,
+              "sign": 27309172,
+              "verify": 14072416
+            },
+            {
+              "keygen": 14230,
+              "sign": 26182497,
+              "verify": 15671503
+            },
+            {
+              "keygen": 13314,
+              "sign": 25894949,
+              "verify": 15210185
+            },
+            {
+              "keygen": 14293,
+              "sign": 29596072,
+              "verify": 16609707
+            },
+            {
+              "keygen": 13053,
+              "sign": 26933003,
+              "verify": 17377319
+            },
+            {
+              "keygen": 16815,
+              "sign": 29107738,
+              "verify": 16230912
+            },
+            {
+              "keygen": 13008,
+              "sign": 27329760,
+              "verify": 16222321
+            },
+            {
+              "keygen": 16031,
+              "sign": 27974413,
+              "verify": 13712917
+            },
+            {
+              "keygen": 12672,
+              "sign": 26180591,
+              "verify": 17082758
+            },
+            {
+              "keygen": 13330,
+              "sign": 29115961,
+              "verify": 15813503
+            },
+            {
+              "keygen": 15585,
+              "sign": 27445009,
+              "verify": 16856508
+            },
+            {
+              "keygen": 14104,
+              "sign": 26302342,
+              "verify": 15850912
+            }
+          ],
+          "median_ns": {
+            "keygen": 14230,
+            "sign": 27309172,
+            "verify": 15850912
+          }
+        },
+        "optimized": {
+          "kat_records": 100,
+          "kat_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+          "public_key_bytes": 32,
+          "signature_bytes": 5170,
+          "transcript_bytes": 384,
+          "samples_ns": [
+            {
+              "keygen": 11307,
+              "sign": 1009026,
+              "verify": 1888148
+            },
+            {
+              "keygen": 15517,
+              "sign": 745761,
+              "verify": 532864
+            },
+            {
+              "keygen": 11314,
+              "sign": 786153,
+              "verify": 541798
+            },
+            {
+              "keygen": 10216,
+              "sign": 828037,
+              "verify": 372696
+            },
+            {
+              "keygen": 11348,
+              "sign": 664207,
+              "verify": 370031
+            },
+            {
+              "keygen": 7018,
+              "sign": 1356302,
+              "verify": 353607
+            },
+            {
+              "keygen": 12785,
+              "sign": 715395,
+              "verify": 323427
+            },
+            {
+              "keygen": 9385,
+              "sign": 439101,
+              "verify": 365082
+            },
+            {
+              "keygen": 9819,
+              "sign": 483963,
+              "verify": 376270
+            },
+            {
+              "keygen": 4781,
+              "sign": 593295,
+              "verify": 535696
+            },
+            {
+              "keygen": 14115,
+              "sign": 755835,
+              "verify": 495046
+            },
+            {
+              "keygen": 13419,
+              "sign": 1608158,
+              "verify": 715547
+            },
+            {
+              "keygen": 17098,
+              "sign": 863974,
+              "verify": 557167
+            },
+            {
+              "keygen": 15361,
+              "sign": 908936,
+              "verify": 526793
+            },
+            {
+              "keygen": 13424,
+              "sign": 849076,
+              "verify": 512308
+            }
+          ],
+          "median_ns": {
+            "keygen": 11348,
+            "sign": 786153,
+            "verify": 512308
+          }
+        }
+      },
+      "defensive_checks": {
+        "reference_signature_verified_by_optimized": true,
+        "optimized_signature_verified_by_reference": true,
+        "synthetic_signature_wrong_key_rejected_by_both": true,
+        "synthetic_signature_changed_message_rejected_by_both": true,
+        "synthetic_signature_changed_signature_rejected_by_both": true
+      }
+    },
+    {
+      "id": "sdith",
+      "parameter_set": "SDitH-CAT1-SHORT round 3",
+      "submission": "https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/sdith3_submission_package.zip",
+      "archive_sha256": "3eedaba7c968096634754e9013ce5c50cbeacda33a43355f8a20985b06d34dc5",
+      "source_packaging": "NIST Round 3 submission",
+      "verdict": "reproduced-research-only",
+      "implementations": {
+        "reference": {
+          "kat_records": 100,
+          "kat_sha256": "8bd4178ef1bef87d08287ee3b4e0a91b283751f85c321c7899434092e5b7cf5c",
+          "public_key_bytes": 70,
+          "signature_bytes": 3721,
+          "transcript_bytes": 384,
+          "samples_ns": [
+            {
+              "keygen": 126381,
+              "sign": 63459857,
+              "verify": 48838319
+            },
+            {
+              "keygen": 49769,
+              "sign": 55818248,
+              "verify": 51778798
+            },
+            {
+              "keygen": 56406,
+              "sign": 57866024,
+              "verify": 57178394
+            },
+            {
+              "keygen": 51475,
+              "sign": 53217384,
+              "verify": 53712703
+            },
+            {
+              "keygen": 72985,
+              "sign": 71698901,
+              "verify": 66202375
+            },
+            {
+              "keygen": 75878,
+              "sign": 52034758,
+              "verify": 53379495
+            },
+            {
+              "keygen": 52561,
+              "sign": 62428083,
+              "verify": 55661088
+            },
+            {
+              "keygen": 59704,
+              "sign": 50417929,
+              "verify": 52745090
+            },
+            {
+              "keygen": 58640,
+              "sign": 53533096,
+              "verify": 49813479
+            },
+            {
+              "keygen": 59812,
+              "sign": 52164388,
+              "verify": 46505354
+            },
+            {
+              "keygen": 55820,
+              "sign": 55342650,
+              "verify": 48632342
+            },
+            {
+              "keygen": 56513,
+              "sign": 54340796,
+              "verify": 58424607
+            },
+            {
+              "keygen": 105210,
+              "sign": 61319766,
+              "verify": 47561051
+            },
+            {
+              "keygen": 55437,
+              "sign": 60013179,
+              "verify": 54573737
+            },
+            {
+              "keygen": 58613,
+              "sign": 61833742,
+              "verify": 62752916
+            }
+          ],
+          "median_ns": {
+            "keygen": 58613,
+            "sign": 55818248,
+            "verify": 53379495
+          }
+        },
+        "optimized": {
+          "kat_records": 100,
+          "kat_sha256": "8bd4178ef1bef87d08287ee3b4e0a91b283751f85c321c7899434092e5b7cf5c",
+          "public_key_bytes": 70,
+          "signature_bytes": 3721,
+          "transcript_bytes": 384,
+          "samples_ns": [
+            {
+              "keygen": 57470,
+              "sign": 3936901,
+              "verify": 2985972
+            },
+            {
+              "keygen": 34435,
+              "sign": 3161668,
+              "verify": 2731317
+            },
+            {
+              "keygen": 34991,
+              "sign": 4664998,
+              "verify": 3203996
+            },
+            {
+              "keygen": 36564,
+              "sign": 3337086,
+              "verify": 3094581
+            },
+            {
+              "keygen": 43389,
+              "sign": 5061738,
+              "verify": 2812718
+            },
+            {
+              "keygen": 43281,
+              "sign": 3295731,
+              "verify": 2632040
+            },
+            {
+              "keygen": 29785,
+              "sign": 3801091,
+              "verify": 6598601
+            },
+            {
+              "keygen": 40527,
+              "sign": 4428112,
+              "verify": 2850724
+            },
+            {
+              "keygen": 35903,
+              "sign": 3131179,
+              "verify": 3809250
+            },
+            {
+              "keygen": 47893,
+              "sign": 4777739,
+              "verify": 3386988
+            },
+            {
+              "keygen": 38766,
+              "sign": 3327838,
+              "verify": 2828384
+            },
+            {
+              "keygen": 32014,
+              "sign": 3364900,
+              "verify": 2628062
+            },
+            {
+              "keygen": 66192,
+              "sign": 5585777,
+              "verify": 3795527
+            },
+            {
+              "keygen": 41382,
+              "sign": 4807397,
+              "verify": 2731459
+            },
+            {
+              "keygen": 37418,
+              "sign": 2988254,
+              "verify": 2563526
+            }
+          ],
+          "median_ns": {
+            "keygen": 38766,
+            "sign": 3801091,
+            "verify": 2850724
+          }
+        }
+      },
+      "defensive_checks": {
+        "reference_signature_verified_by_optimized": true,
+        "optimized_signature_verified_by_reference": true,
+        "synthetic_signature_wrong_key_rejected_by_both": true,
+        "synthetic_signature_changed_message_rejected_by_both": true,
+        "synthetic_signature_changed_signature_rejected_by_both": true
+      }
+    }
+  ],
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+}

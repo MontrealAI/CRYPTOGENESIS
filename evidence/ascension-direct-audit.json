@@ -1,0 +1,253 @@
+{
+  "worlds": 256,
+  "positive_worlds": 24,
+  "installed_ambiguity_worlds": 128,
+  "resolved_installed_ambiguity_worlds": 96,
+  "total_resolved": 224,
+  "evidence_units": 512,
+  "max_path_units": 4,
+  "verdict_counts": {
+    "supported": 0,
+    "refuted": 224,
+    "needs-evidence": 32
+  },
+  "probe_sets_compared": 22,
+  "subset_scores": [
+    {
+      "probes": [],
+      "score": [
+        0,
+        128,
+        -256
+      ]
+    },
+    {
+      "probes": [
+        "native-reader-smoke-test"
+      ],
+      "score": [
+        0,
+        128,
+        -256
+      ]
+    },
+    {
+      "probes": [
+        "format-replay-audit"
+      ],
+      "score": [
+        32,
+        160,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "coordinate-map-audit"
+      ],
+      "score": [
+        48,
+        176,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "calibration-register-lookup"
+      ],
+      "score": [
+        0,
+        128,
+        -256
+      ]
+    },
+    {
+      "probes": [
+        "geometry-certificate-review"
+      ],
+      "score": [
+        64,
+        192,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "quarantine-register-read"
+      ],
+      "score": [
+        64,
+        192,
+        -384
+      ]
+    },
+    {
+      "probes": [
+        "native-reader-smoke-test",
+        "format-replay-audit"
+      ],
+      "score": [
+        32,
+        160,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "native-reader-smoke-test",
+        "coordinate-map-audit"
+      ],
+      "score": [
+        48,
+        176,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "native-reader-smoke-test",
+        "calibration-register-lookup"
+      ],
+      "score": [
+        0,
+        128,
+        -256
+      ]
+    },
+    {
+      "probes": [
+        "native-reader-smoke-test",
+        "geometry-certificate-review"
+      ],
+      "score": [
+        64,
+        192,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "native-reader-smoke-test",
+        "quarantine-register-read"
+      ],
+      "score": [
+        64,
+        192,
+        -384
+      ]
+    },
+    {
+      "probes": [
+        "format-replay-audit",
+        "coordinate-map-audit"
+      ],
+      "score": [
+        68,
+        196,
+        -672
+      ]
+    },
+    {
+      "probes": [
+        "format-replay-audit",
+        "calibration-register-lookup"
+      ],
+      "score": [
+        32,
+        160,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "format-replay-audit",
+        "geometry-certificate-review"
+      ],
+      "score": [
+        80,
+        208,
+        -640
+      ]
+    },
+    {
+      "probes": [
+        "format-replay-audit",
+        "quarantine-register-read"
+      ],
+      "score": [
+        80,
+        208,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "coordinate-map-audit",
+        "calibration-register-lookup"
+      ],
+      "score": [
+        48,
+        176,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "coordinate-map-audit",
+        "geometry-certificate-review"
+      ],
+      "score": [
+        64,
+        192,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "coordinate-map-audit",
+        "quarantine-register-read"
+      ],
+      "score": [
+        88,
+        216,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "calibration-register-lookup",
+        "geometry-certificate-review"
+      ],
+      "score": [
+        64,
+        192,
+        -512
+      ]
+    },
+    {
+      "probes": [
+        "calibration-register-lookup",
+        "quarantine-register-read"
+      ],
+      "score": [
+        64,
+        192,
+        -384
+      ]
+    },
+    {
+      "probes": [
+        "geometry-certificate-review",
+        "quarantine-register-read"
+      ],
+      "score": [
+        96,
+        224,
+        -512
+      ]
+    }
+  ],
+  "distinct_dp_states": 383,
+  "dp_cache_hits": 125,
+  "solver_process_cpu_seconds": 0.007713107000000004
+}

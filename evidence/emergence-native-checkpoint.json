@@ -1,0 +1,432 @@
+{
+  "campaigns": [
+    {
+      "campaign": "four",
+      "report": {
+        "archive_sha256": "6eb5d81ce77bf9c2cf659d97e2073c102f1998df1a1e201c8e46793aa1df1c12",
+        "elapsed_milliseconds": 11204,
+        "head": {
+          "anchor": {
+            "block_id": "f29bbeb5c4156209439bfb1e57ab7665c5510ab6a381708be075c518a7b097a27151777dd12347deb01688f4df78a708:94113cd7c0da927f0bfd9a70c61646dcd955d05a6e9767c7ee0898fac50ea63af2d728eb5527712cb2e67e54c3984723",
+            "chain_id": "03662b0259c201ebd4de19422b5495b7575b7ec54bfb46dc0a84dd8f6723c0e437ceeb1ddc9f3f8a75cc4a84278574f9:a5da6c5e7c6a280bf190880426b19b4020dcb8f4414bdb704bb1a99bd74b716b40d0ee0e8c954ae3d53f36b41b57d757",
+            "height": 19,
+            "issued_at": 1796091168,
+            "policy_digest": "0f98698f4c72ad0a1d777e5e42644fba775e4070617b5dccbb0fd79ccbbc3e9aef62a6c68139174daa04857359f1442a:93b58deb99b4335a5a5cfabf0e3cd04953b0d2bc1a897b9ab98ca6f62ddc1edfaf6fb85e38e34d67ea9066b4efac7987",
+            "policy_version": 1,
+            "schema": "cryptogenesis.retained-anchor.v1",
+            "state_root": "ff3ca19fb2b6c10c8830cdb6f39b7bfd92ff5fe578f9c9a19195347ed9c838c0933a5372d0245b0f3beb70d6de8e2682:bd0949100f731f8f53441f671001d042d3db2a6b780bae7a67fa7c9d56659ee4343dd3cce028c38598a45aa26049bd29"
+          },
+          "balances": {
+            "alice": 963,
+            "bob": 37
+          },
+          "challenge_digest": "095a63a8f59af4abdcaef47ba2eb8bb109975d3b72c1bc08408640a12618782ebf5712f05824b4017efda1f65e351bb6:81fa4251ad4c7d0e3a4b7785723f3a98f2e562b8f5cef21bdd24bfaf900376db568dc61f8434ef06287743292ecdd3d3",
+          "pin_policy_digest": "813eaa96af5c19dc6ffe8d6b01692d72f4f320e43fc9bb6aa20aa64c34d0b031b6808da73fac7242c514a83eabd174e0:d80e0e5c497a7c366f06b6fbd4d8c11de5acba3525c224ea5fbb85f38940978125c12f1a39110440f77b01cf3ed02da4",
+          "previous_anchor": {
+            "block_id": "a55f1769997dbdce83aea6b388bd99e00c527a74e8d4b3a9bfa8815703ffea465a27987890749f17bcbb8214a1d03a3a:ce9b3e63a8389b0aab1232b9180194567b5247f50565928f227879207f7796f7fe606bfb2dc0aba20c3b5faca9778ad1",
+            "chain_id": "03662b0259c201ebd4de19422b5495b7575b7ec54bfb46dc0a84dd8f6723c0e437ceeb1ddc9f3f8a75cc4a84278574f9:a5da6c5e7c6a280bf190880426b19b4020dcb8f4414bdb704bb1a99bd74b716b40d0ee0e8c954ae3d53f36b41b57d757",
+            "height": 1,
+            "issued_at": 1796091166,
+            "policy_digest": "0f98698f4c72ad0a1d777e5e42644fba775e4070617b5dccbb0fd79ccbbc3e9aef62a6c68139174daa04857359f1442a:93b58deb99b4335a5a5cfabf0e3cd04953b0d2bc1a897b9ab98ca6f62ddc1edfaf6fb85e38e34d67ea9066b4efac7987",
+            "policy_version": 1,
+            "schema": "cryptogenesis.retained-anchor.v1",
+            "state_root": "8f038725c1e9dd33a8c40278a63836db5cafc279c94eac649460f2c9fc22e43538953bc12d61f200b88bc6adea230bda:8ff33776a08a70ed1bebcfa78b6f50b2417e5fe76ca0eb26789e2225fb7e8f2c778f64aa5e4d2aa20354768b5602e0c8"
+          },
+          "production_qualification": false,
+          "retained_by": [
+            "custodian-0",
+            "custodian-1",
+            "custodian-2"
+          ],
+          "schema": "cryptogenesis.unified-checkpoint-recovery.v1",
+          "valid_until": 1796091476,
+          "validator_count": 4,
+          "verified": true,
+          "verified_at": 1796091176
+        },
+        "historical_audit": true,
+        "incumbent_provider": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+        "passed": true,
+        "pin_policy_digest": "813eaa96af5c19dc6ffe8d6b01692d72f4f320e43fc9bb6aa20aa64c34d0b031b6808da73fac7242c514a83eabd174e0:d80e0e5c497a7c366f06b6fbd4d8c11de5acba3525c224ea5fbb85f38940978125c12f1a39110440f77b01cf3ed02da4",
+        "prefix": {
+          "anchor": {
+            "block_id": "a55f1769997dbdce83aea6b388bd99e00c527a74e8d4b3a9bfa8815703ffea465a27987890749f17bcbb8214a1d03a3a:ce9b3e63a8389b0aab1232b9180194567b5247f50565928f227879207f7796f7fe606bfb2dc0aba20c3b5faca9778ad1",
+            "chain_id": "03662b0259c201ebd4de19422b5495b7575b7ec54bfb46dc0a84dd8f6723c0e437ceeb1ddc9f3f8a75cc4a84278574f9:a5da6c5e7c6a280bf190880426b19b4020dcb8f4414bdb704bb1a99bd74b716b40d0ee0e8c954ae3d53f36b41b57d757",
+            "height": 1,
+            "issued_at": 1796091166,
+            "policy_digest": "0f98698f4c72ad0a1d777e5e42644fba775e4070617b5dccbb0fd79ccbbc3e9aef62a6c68139174daa04857359f1442a:93b58deb99b4335a5a5cfabf0e3cd04953b0d2bc1a897b9ab98ca6f62ddc1edfaf6fb85e38e34d67ea9066b4efac7987",
+            "policy_version": 1,
+            "schema": "cryptogenesis.retained-anchor.v1",
+            "state_root": "8f038725c1e9dd33a8c40278a63836db5cafc279c94eac649460f2c9fc22e43538953bc12d61f200b88bc6adea230bda:8ff33776a08a70ed1bebcfa78b6f50b2417e5fe76ca0eb26789e2225fb7e8f2c778f64aa5e4d2aa20354768b5602e0c8"
+          },
+          "balances": {
+            "alice": 983,
+            "bob": 17
+          },
+          "challenge_digest": "568d453955bba3ab6926c78082f735d460e6ffd925ceb4aa2cfb7623b31648aa2fb9d0025abb0e13d5c5a9026e1b4aee:7b46fb769eac3b4514fbaf33bceb1a55e2b91b95a47e3a239975251672b9232f0b8773f075a217a67b19a6f0846fe57a",
+          "pin_policy_digest": "813eaa96af5c19dc6ffe8d6b01692d72f4f320e43fc9bb6aa20aa64c34d0b031b6808da73fac7242c514a83eabd174e0:d80e0e5c497a7c366f06b6fbd4d8c11de5acba3525c224ea5fbb85f38940978125c12f1a39110440f77b01cf3ed02da4",
+          "previous_anchor": null,
+          "production_qualification": false,
+          "retained_by": [
+            "custodian-0",
+            "custodian-1",
+            "custodian-2"
+          ],
+          "schema": "cryptogenesis.unified-checkpoint-recovery.v1",
+          "valid_until": 1796091467,
+          "validator_count": 4,
+          "verified": true,
+          "verified_at": 1796091168
+        },
+        "prefix_sha256": "bccf773ae12674f9efe8ae8f9951583f8365964f647365294f24922bd890b4ad",
+        "production_qualification": false,
+        "protected_state_sha256": "4c5544505444ea6072cbefa0625138fbb3773935698e7cbdea1c4edba4e7d375",
+        "provider_identities": [
+          {
+            "architecture": "x86_64",
+            "archive_sha256": "c2136c49a103f94b69e1a79b3385ad087184b0daee08954ad6807e860edf2261",
+            "binary_sha256": "8748c3df284103f0ad955a5522a0165bbdd1cee354a3a67c739c61b9c6bd31bb",
+            "build_inspection": {
+              "dynamic_libraries": [
+                "libc.so.6"
+              ],
+              "elf_machine": 62,
+              "inspected_symbols": 114,
+              "signing_and_entropy_symbol_matches": [],
+              "verification_entry": "sqisign_p324_3_ref_crypto_sign_verify"
+            },
+            "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+            "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+            "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+            "production_qualification": false,
+            "profile": "SQIsign 3.0 p324_3 portable-64",
+            "published_vector_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+            "runtime_checks": {
+              "keygen_rejected": true,
+              "read_only_request_directory": true,
+              "sign_rejected": true,
+              "socket_probe_passed": true
+            },
+            "signing_build_option": "ENABLE_SIGN=OFF",
+            "system": "Linux"
+          },
+          {
+            "architecture": "x86_64",
+            "archive_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+            "binary_sha256": "ff9dab103c08bcc903e65ac6d0b6f84ffb821cf0c80cdf584c664124d34462fc",
+            "build_inspection": {
+              "dynamic_libraries": [
+                "libc.so.6"
+              ],
+              "elf_machine": 62,
+              "inspected_symbols": 271,
+              "signing_and_entropy_symbol_matches": [],
+              "verification_entry": "faest_128f_verify"
+            },
+            "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+            "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+            "hash_implementation": "bundled Keccak",
+            "production_qualification": false,
+            "profile": "FAEST-128f v3.0",
+            "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+            "runtime_checks": {
+              "keygen_rejected": true,
+              "read_only_request_directory": true,
+              "sign_rejected": true,
+              "socket_probe_passed": true
+            },
+            "signing_build_option": "garbage-collect unused function and data sections",
+            "system": "Linux"
+          }
+        ],
+        "rejected": {
+          "archive_prefix_substitution": "archive does not match the trusted final checkpoint",
+          "custodian_readmitting_a_prior_height": "checkpoint rolls back the locally retained height or issuance time",
+          "custodian_without_retained_checkpoint": "custodian has no protected native checkpoint",
+          "duplicate_custodian_authority": "pin response names an unknown or duplicate custodian",
+          "expired_custodian_challenge": "pin challenge is expired, future-dated, or too long",
+          "independent_tip_substitution": "witnessed block does not match the independently trusted native tip",
+          "insufficient_custodian_quorum": "pin floor requires a fresh independent custodian quorum",
+          "missing_genesis_possession": "invalid prepared genesis possession bundle",
+          "missing_witness_quorum": "checkpoint did not reach the independent witness quorum",
+          "operator_floor_missing_after_enrollment": "operator lacks its protected native floor or first-enrollment authorization",
+          "previous_checkpoint_rollback": "checkpoint rolls back the locally retained height or issuance time",
+          "replayed_challenge_responses": "pin response did not sign the current challenge",
+          "stale_client_after_local_state_loss": "a quorum has yet to independently retain the exact proposed checkpoint",
+          "witness_readmitting_a_prior_height": "checkpoint rolls back the locally retained height or issuance time"
+        },
+        "restored_after_client_loss": {
+          "anchor": {
+            "block_id": "f29bbeb5c4156209439bfb1e57ab7665c5510ab6a381708be075c518a7b097a27151777dd12347deb01688f4df78a708:94113cd7c0da927f0bfd9a70c61646dcd955d05a6e9767c7ee0898fac50ea63af2d728eb5527712cb2e67e54c3984723",
+            "chain_id": "03662b0259c201ebd4de19422b5495b7575b7ec54bfb46dc0a84dd8f6723c0e437ceeb1ddc9f3f8a75cc4a84278574f9:a5da6c5e7c6a280bf190880426b19b4020dcb8f4414bdb704bb1a99bd74b716b40d0ee0e8c954ae3d53f36b41b57d757",
+            "height": 19,
+            "issued_at": 1796091168,
+            "policy_digest": "0f98698f4c72ad0a1d777e5e42644fba775e4070617b5dccbb0fd79ccbbc3e9aef62a6c68139174daa04857359f1442a:93b58deb99b4335a5a5cfabf0e3cd04953b0d2bc1a897b9ab98ca6f62ddc1edfaf6fb85e38e34d67ea9066b4efac7987",
+            "policy_version": 1,
+            "schema": "cryptogenesis.retained-anchor.v1",
+            "state_root": "ff3ca19fb2b6c10c8830cdb6f39b7bfd92ff5fe578f9c9a19195347ed9c838c0933a5372d0245b0f3beb70d6de8e2682:bd0949100f731f8f53441f671001d042d3db2a6b780bae7a67fa7c9d56659ee4343dd3cce028c38598a45aa26049bd29"
+          },
+          "balances": {
+            "alice": 963,
+            "bob": 37
+          },
+          "challenge_digest": "095a63a8f59af4abdcaef47ba2eb8bb109975d3b72c1bc08408640a12618782ebf5712f05824b4017efda1f65e351bb6:81fa4251ad4c7d0e3a4b7785723f3a98f2e562b8f5cef21bdd24bfaf900376db568dc61f8434ef06287743292ecdd3d3",
+          "pin_policy_digest": "813eaa96af5c19dc6ffe8d6b01692d72f4f320e43fc9bb6aa20aa64c34d0b031b6808da73fac7242c514a83eabd174e0:d80e0e5c497a7c366f06b6fbd4d8c11de5acba3525c224ea5fbb85f38940978125c12f1a39110440f77b01cf3ed02da4",
+          "previous_anchor": null,
+          "production_qualification": false,
+          "retained_by": [
+            "custodian-0",
+            "custodian-1",
+            "custodian-2"
+          ],
+          "schema": "cryptogenesis.unified-checkpoint-recovery.v1",
+          "valid_until": 1796091476,
+          "validator_count": 4,
+          "verified": true,
+          "verified_at": 1796091177
+        },
+        "schema": "cryptogenesis.unified-checkpoint-rehearsal.v1",
+        "scope": "single-host valueless rehearsal with disjoint credentials and separate local state",
+        "witness_policy_digest": "0f98698f4c72ad0a1d777e5e42644fba775e4070617b5dccbb0fd79ccbbc3e9aef62a6c68139174daa04857359f1442a:93b58deb99b4335a5a5cfabf0e3cd04953b0d2bc1a897b9ab98ca6f62ddc1edfaf6fb85e38e34d67ea9066b4efac7987"
+      },
+      "separate_cli_historical_audit": true,
+      "separate_cli_live_recovery": true,
+      "source_files_sha256": {
+        "audit.json": "8bc6a561009aa5d209f7e7c7e606bd80fd690eae6332a8b616d8a5340dbbf9a0",
+        "cli-live-recovery.json": "0d6c84e35166c3e6d1e9b66eef10db18401984916ea5640a767587be5e1b4534",
+        "genesis-possession.json": "005231ffbb63b27a971121ef8846c1bc6413aca3ea49de5d72a09e45d3478200",
+        "head-proof.json": "48229c2f647df34a69839aab0639055f652a0461106986b40e83eeedc3d09be7",
+        "ledger.jsonl": "6eb5d81ce77bf9c2cf659d97e2073c102f1998df1a1e201c8e46793aa1df1c12",
+        "legacy-refusal.log": "3b859de27ba69189e5ce9da237bda840d211548e10441b440327068a0a665b99",
+        "pin-policy.json": "06bcdfffff85d61beb737ed9746ac956d08ce0faf5c947ce8c307b5022378a46",
+        "prefix-proof.json": "ce187f58fb9f64fabb80e6ab71e8ec969639832c0c9547e69db5933a3d79210a",
+        "prefix.jsonl": "bccf773ae12674f9efe8ae8f9951583f8365964f647365294f24922bd890b4ad",
+        "prior-anchor.json": "06f0f1933a1531c49f7ec779a4745bb849264e3fd76bf4ade327f9b12067d994",
+        "report.json": "99e98cf46a7ef17c9521e2a63b7ddaf2c4809a0299831573fc9c07ad10787f71",
+        "witness-policy.json": "3a7b2d732f330a68ef8a20f2ca36a15dd5005188e13210637558f85c6461d11a"
+      }
+    },
+    {
+      "campaign": "seven",
+      "report": {
+        "archive_sha256": "c12c7b407ee4090aa213ff4c1f90e673c92ce8919017f4dd67034c3d4077a1eb",
+        "elapsed_milliseconds": 14409,
+        "head": {
+          "anchor": {
+            "block_id": "b6949f449c68f5cc2dc001cb87c7d2ab384ef956e018a6f2626b3cc8375aef6cb6fa67e9ec22f14d2d90f29246f447e2:8fd34618ff97426e323848ae4b6806e3020cc1b5568e07bedd388851c05a0d3a977703b773e70966fc5b6a88dd401c45",
+            "chain_id": "19866fbfdfc7085702916ddeb40185b06e7c7c9074aa766833e436996c0aef29f2e47a1ca69767d77b892ac97f5b2ca8:472b64f8800e399fbb86f4918a0c01a25e55a0d107978e2fa1825b64dc8aa426545ce5351c57242993aa34212e2ba534",
+            "height": 22,
+            "issued_at": 1796091167,
+            "policy_digest": "f2f944f3d62bacf8095c32d37340a82f058a2fdacf31a77402550acf409893da125a2441a88c2166bae6a869804833e6:db93b65890c869892934d319f0d78c4217eabaee94a127b8560bac23f31a1ed18e6b6cfb07a24001eb2bd9ec828dc270",
+            "policy_version": 1,
+            "schema": "cryptogenesis.retained-anchor.v1",
+            "state_root": "f4d14ad3147f557fdc966a755155cc4b7c19437e122007f9101c23bbf3ff0de4796bb01dde1b6142504ef05d7ba11c25:5bee5f36f09a40d249f6b04b8a17c19aeda9ff767c2bac19dd0c0bf5dbb8207bc29bbf13e22cce3f87e43700b9c17a10"
+          },
+          "balances": {
+            "alice": 963,
+            "bob": 37
+          },
+          "challenge_digest": "27f0f5d13790b6b77ce3f7e40fb761cf6b125a655c9daa557aaa2d32746523f9ecc8618af6e5f5aad35bff6c1afebdbd:220f3478fe3b2dd8ff66a4f9deb6712651d933f5f43118d53cb7b2d29761723b114d8544bdb50c656c61777fbac18f4d",
+          "pin_policy_digest": "8e8c8e28e7353c53ed2948ae8be704ab41ba4a10260463f7b854ab89f095517176424951f17654fa03fcef382cb241d7:0fdbd3ebf85bfa2d5deb9044dfdd1733a16eb0d776acd62709e6f6c39f3d380fc82b23f197edbb4a9124bd35fca47a0c",
+          "previous_anchor": {
+            "block_id": "bf561b3f5c7c3ff319c6cc7661c0c22f818ee1dd5a537e8b74f731db1d25a0189ddd44635339822fdb78fab92047394e:c124f71ec4f26ffa80bd41ceb1be587d911f0eb5aa8cfa91580e41fb239602332e2dae7539cb8b034e164a56e80aeae7",
+            "chain_id": "19866fbfdfc7085702916ddeb40185b06e7c7c9074aa766833e436996c0aef29f2e47a1ca69767d77b892ac97f5b2ca8:472b64f8800e399fbb86f4918a0c01a25e55a0d107978e2fa1825b64dc8aa426545ce5351c57242993aa34212e2ba534",
+            "height": 1,
+            "issued_at": 1796091165,
+            "policy_digest": "f2f944f3d62bacf8095c32d37340a82f058a2fdacf31a77402550acf409893da125a2441a88c2166bae6a869804833e6:db93b65890c869892934d319f0d78c4217eabaee94a127b8560bac23f31a1ed18e6b6cfb07a24001eb2bd9ec828dc270",
+            "policy_version": 1,
+            "schema": "cryptogenesis.retained-anchor.v1",
+            "state_root": "1351c71532082e2c5d0e0f88d8665d49fb3eea893e3ebafb91ec3fe2cba72aa9888566e6746f7b4553f631cb2468aaac:70cae6b7951609023569a99ac709602e4c275eb2a6ad08d6e00a646781c4e34768555b427161b5a6470a85eca644d148"
+          },
+          "production_qualification": false,
+          "retained_by": [
+            "custodian-0",
+            "custodian-1",
+            "custodian-2"
+          ],
+          "schema": "cryptogenesis.unified-checkpoint-recovery.v1",
+          "valid_until": 1796091478,
+          "validator_count": 7,
+          "verified": true,
+          "verified_at": 1796091178
+        },
+        "historical_audit": true,
+        "incumbent_provider": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+        "passed": true,
+        "pin_policy_digest": "8e8c8e28e7353c53ed2948ae8be704ab41ba4a10260463f7b854ab89f095517176424951f17654fa03fcef382cb241d7:0fdbd3ebf85bfa2d5deb9044dfdd1733a16eb0d776acd62709e6f6c39f3d380fc82b23f197edbb4a9124bd35fca47a0c",
+        "prefix": {
+          "anchor": {
+            "block_id": "bf561b3f5c7c3ff319c6cc7661c0c22f818ee1dd5a537e8b74f731db1d25a0189ddd44635339822fdb78fab92047394e:c124f71ec4f26ffa80bd41ceb1be587d911f0eb5aa8cfa91580e41fb239602332e2dae7539cb8b034e164a56e80aeae7",
+            "chain_id": "19866fbfdfc7085702916ddeb40185b06e7c7c9074aa766833e436996c0aef29f2e47a1ca69767d77b892ac97f5b2ca8:472b64f8800e399fbb86f4918a0c01a25e55a0d107978e2fa1825b64dc8aa426545ce5351c57242993aa34212e2ba534",
+            "height": 1,
+            "issued_at": 1796091165,
+            "policy_digest": "f2f944f3d62bacf8095c32d37340a82f058a2fdacf31a77402550acf409893da125a2441a88c2166bae6a869804833e6:db93b65890c869892934d319f0d78c4217eabaee94a127b8560bac23f31a1ed18e6b6cfb07a24001eb2bd9ec828dc270",
+            "policy_version": 1,
+            "schema": "cryptogenesis.retained-anchor.v1",
+            "state_root": "1351c71532082e2c5d0e0f88d8665d49fb3eea893e3ebafb91ec3fe2cba72aa9888566e6746f7b4553f631cb2468aaac:70cae6b7951609023569a99ac709602e4c275eb2a6ad08d6e00a646781c4e34768555b427161b5a6470a85eca644d148"
+          },
+          "balances": {
+            "alice": 983,
+            "bob": 17
+          },
+          "challenge_digest": "01109a57b974f50192900fcf563bb5feb9c767a8facbf8ec7be1c9e8d6309c52bdf371a487f00ea8b8bebd60bfef999c:fffac3487c5b6b25e24e17e27d8ee6609af693ebca2c6970f4e549bd44dc309168d59d2f42a4534d9990a501267d6617",
+          "pin_policy_digest": "8e8c8e28e7353c53ed2948ae8be704ab41ba4a10260463f7b854ab89f095517176424951f17654fa03fcef382cb241d7:0fdbd3ebf85bfa2d5deb9044dfdd1733a16eb0d776acd62709e6f6c39f3d380fc82b23f197edbb4a9124bd35fca47a0c",
+          "previous_anchor": null,
+          "production_qualification": false,
+          "retained_by": [
+            "custodian-0",
+            "custodian-1",
+            "custodian-2"
+          ],
+          "schema": "cryptogenesis.unified-checkpoint-recovery.v1",
+          "valid_until": 1796091466,
+          "validator_count": 7,
+          "verified": true,
+          "verified_at": 1796091167
+        },
+        "prefix_sha256": "e400b9b136fca7b02608a659070b1cf27b7bf0464a6cbda0577e8a9effdc67c9",
+        "production_qualification": false,
+        "protected_state_sha256": "e31d717347e273accf625b52f670ee7575f38cc4bd6d7aafe495829e53061295",
+        "provider_identities": [
+          {
+            "architecture": "x86_64",
+            "archive_sha256": "c2136c49a103f94b69e1a79b3385ad087184b0daee08954ad6807e860edf2261",
+            "binary_sha256": "8748c3df284103f0ad955a5522a0165bbdd1cee354a3a67c739c61b9c6bd31bb",
+            "build_inspection": {
+              "dynamic_libraries": [
+                "libc.so.6"
+              ],
+              "elf_machine": 62,
+              "inspected_symbols": 114,
+              "signing_and_entropy_symbol_matches": [],
+              "verification_entry": "sqisign_p324_3_ref_crypto_sign_verify"
+            },
+            "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+            "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+            "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+            "production_qualification": false,
+            "profile": "SQIsign 3.0 p324_3 portable-64",
+            "published_vector_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+            "runtime_checks": {
+              "keygen_rejected": true,
+              "read_only_request_directory": true,
+              "sign_rejected": true,
+              "socket_probe_passed": true
+            },
+            "signing_build_option": "ENABLE_SIGN=OFF",
+            "system": "Linux"
+          },
+          {
+            "architecture": "x86_64",
+            "archive_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+            "binary_sha256": "ff9dab103c08bcc903e65ac6d0b6f84ffb821cf0c80cdf584c664124d34462fc",
+            "build_inspection": {
+              "dynamic_libraries": [
+                "libc.so.6"
+              ],
+              "elf_machine": 62,
+              "inspected_symbols": 271,
+              "signing_and_entropy_symbol_matches": [],
+              "verification_entry": "faest_128f_verify"
+            },
+            "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+            "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+            "hash_implementation": "bundled Keccak",
+            "production_qualification": false,
+            "profile": "FAEST-128f v3.0",
+            "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+            "runtime_checks": {
+              "keygen_rejected": true,
+              "read_only_request_directory": true,
+              "sign_rejected": true,
+              "socket_probe_passed": true
+            },
+            "signing_build_option": "garbage-collect unused function and data sections",
+            "system": "Linux"
+          }
+        ],
+        "rejected": {
+          "archive_prefix_substitution": "archive does not match the trusted final checkpoint",
+          "custodian_readmitting_a_prior_height": "checkpoint rolls back the locally retained height or issuance time",
+          "custodian_without_retained_checkpoint": "custodian has no protected native checkpoint",
+          "duplicate_custodian_authority": "pin response names an unknown or duplicate custodian",
+          "expired_custodian_challenge": "pin challenge is expired, future-dated, or too long",
+          "independent_tip_substitution": "witnessed block does not match the independently trusted native tip",
+          "insufficient_custodian_quorum": "pin floor requires a fresh independent custodian quorum",
+          "missing_genesis_possession": "invalid prepared genesis possession bundle",
+          "missing_witness_quorum": "checkpoint did not reach the independent witness quorum",
+          "operator_floor_missing_after_enrollment": "operator lacks its protected native floor or first-enrollment authorization",
+          "previous_checkpoint_rollback": "checkpoint rolls back the locally retained height or issuance time",
+          "replayed_challenge_responses": "pin response did not sign the current challenge",
+          "stale_client_after_local_state_loss": "a quorum has yet to independently retain the exact proposed checkpoint",
+          "witness_readmitting_a_prior_height": "checkpoint rolls back the locally retained height or issuance time"
+        },
+        "restored_after_client_loss": {
+          "anchor": {
+            "block_id": "b6949f449c68f5cc2dc001cb87c7d2ab384ef956e018a6f2626b3cc8375aef6cb6fa67e9ec22f14d2d90f29246f447e2:8fd34618ff97426e323848ae4b6806e3020cc1b5568e07bedd388851c05a0d3a977703b773e70966fc5b6a88dd401c45",
+            "chain_id": "19866fbfdfc7085702916ddeb40185b06e7c7c9074aa766833e436996c0aef29f2e47a1ca69767d77b892ac97f5b2ca8:472b64f8800e399fbb86f4918a0c01a25e55a0d107978e2fa1825b64dc8aa426545ce5351c57242993aa34212e2ba534",
+            "height": 22,
+            "issued_at": 1796091167,
+            "policy_digest": "f2f944f3d62bacf8095c32d37340a82f058a2fdacf31a77402550acf409893da125a2441a88c2166bae6a869804833e6:db93b65890c869892934d319f0d78c4217eabaee94a127b8560bac23f31a1ed18e6b6cfb07a24001eb2bd9ec828dc270",
+            "policy_version": 1,
+            "schema": "cryptogenesis.retained-anchor.v1",
+            "state_root": "f4d14ad3147f557fdc966a755155cc4b7c19437e122007f9101c23bbf3ff0de4796bb01dde1b6142504ef05d7ba11c25:5bee5f36f09a40d249f6b04b8a17c19aeda9ff767c2bac19dd0c0bf5dbb8207bc29bbf13e22cce3f87e43700b9c17a10"
+          },
+          "balances": {
+            "alice": 963,
+            "bob": 37
+          },
+          "challenge_digest": "27f0f5d13790b6b77ce3f7e40fb761cf6b125a655c9daa557aaa2d32746523f9ecc8618af6e5f5aad35bff6c1afebdbd:220f3478fe3b2dd8ff66a4f9deb6712651d933f5f43118d53cb7b2d29761723b114d8544bdb50c656c61777fbac18f4d",
+          "pin_policy_digest": "8e8c8e28e7353c53ed2948ae8be704ab41ba4a10260463f7b854ab89f095517176424951f17654fa03fcef382cb241d7:0fdbd3ebf85bfa2d5deb9044dfdd1733a16eb0d776acd62709e6f6c39f3d380fc82b23f197edbb4a9124bd35fca47a0c",
+          "previous_anchor": null,
+          "production_qualification": false,
+          "retained_by": [
+            "custodian-0",
+            "custodian-1",
+            "custodian-2"
+          ],
+          "schema": "cryptogenesis.unified-checkpoint-recovery.v1",
+          "valid_until": 1796091478,
+          "validator_count": 7,
+          "verified": true,
+          "verified_at": 1796091178
+        },
+        "schema": "cryptogenesis.unified-checkpoint-rehearsal.v1",
+        "scope": "single-host valueless rehearsal with disjoint credentials and separate local state",
+        "witness_policy_digest": "f2f944f3d62bacf8095c32d37340a82f058a2fdacf31a77402550acf409893da125a2441a88c2166bae6a869804833e6:db93b65890c869892934d319f0d78c4217eabaee94a127b8560bac23f31a1ed18e6b6cfb07a24001eb2bd9ec828dc270"
+      },
+      "separate_cli_historical_audit": true,
+      "separate_cli_live_recovery": false,
+      "source_files_sha256": {
+        "audit.json": "d997d5f7cff78e33b6d96785118c597fcd19dd73079895f3eff77e5ca26f1ba0",
+        "genesis-possession.json": "fd3aaebc2de578f8183c8ba641d4a2c3bf7fbc8b10378a06931351b9088786ce",
+        "head-proof.json": "f36d2a24e055f330d2e149968c3dd123f7418350be5b5a510944551bfad5f5c0",
+        "ledger.jsonl": "c12c7b407ee4090aa213ff4c1f90e673c92ce8919017f4dd67034c3d4077a1eb",
+        "pin-policy.json": "d59ff3d6a8b4899b9164bffe735cf767e0b7b8e7c7525e7cb03bac76feaf2433",
+        "prefix-proof.json": "d0fcd826d8e2bd0bd543709e2a2c6f7dd73cb29a7c3492d853b3d2f1582f81a9",
+        "prefix.jsonl": "e400b9b136fca7b02608a659070b1cf27b7bf0464a6cbda0577e8a9effdc67c9",
+        "prior-anchor.json": "aa0de1f5402e9a605e16910297d66c9891151294a779e2f7366d610ee233bdd8",
+        "report.json": "0dba0df347abaea3439576c539e00aa2ad1ce068ad7ef78d8f51e8a880792859",
+        "witness-policy.json": "c03962e0c0ed514c200b7b3e8566722d2b37018c67753390af751cda1e0ff7aa"
+      }
+    }
+  ],
+  "history_source_revision": "3229c62d344a847c5137126a2ba4c09ee0967a90",
+  "live_independent_custodians": false,
+  "production_qualification": false,
+  "public_evidence_archive": {
+    "bytes": 4052932,
+    "filename": "emergence-native-checkpoint-signed-evidence.tar.gz",
+    "sha256": "43f8dc29424aac075b542ce46eec2f6ecfd0b1571e08f9b3c6f192cbd9735e9a"
+  },
+  "qualification_revision": "d9b9e154707ac5537055aa88b003cc29f2798fc0",
+  "schema": "cryptogenesis.emergence-native-checkpoint-evidence.v1",
+  "scope": "single-host valueless rehearsal, disjoint keys and distinct protected state",
+  "standard_ledger_regression": {
+    "command": "python -m unittest tests.test_history tests.test_history_renewal tests.test_pin_floor tests.test_reserve_verifier -v",
+    "native_profile_separation": "invalid PQ-only valueless genesis profile",
+    "passed": 23,
+    "wall_seconds": 58.148
+  },
+  "trusted_source_manifest": "evidence/emergence-reserve-public-verifier.json"
+}

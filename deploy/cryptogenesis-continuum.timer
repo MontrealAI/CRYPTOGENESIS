@@ -1,0 +1,11 @@
+[Unit]
+Description=Advance CRYPTOGENESIS defensive research once per hour
+
+[Timer]
+OnCalendar=*-*-* *:15:00 UTC
+Persistent=true
+RandomizedDelaySec=2min
+Unit=cryptogenesis-continuum.service
+
+[Install]
+WantedBy=timers.target

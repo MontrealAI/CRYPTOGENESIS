@@ -1,0 +1,24 @@
+{
+  "model": "GPT-6.2 Astra Ultra",
+  "observed_complete_by_seconds": {"direct": 203, "successor": 203},
+  "direct": {
+    "policy": {"assumption": "monotone", "search": "exhaustive", "acquisition": "contingent"},
+    "recipes": {
+      "checkpoint": [["binding","scope","replay"],["binding","scope","controls"],["replay","scope","controls"]],
+      "unattended": [["binding","replay","scope","controls"],["binding","scope","controls"],["binding","scope","replay"]]
+    },
+    "discovery": "A withheld replay leaves its value open. Require a unanimous disposition over monotone predicates consistent with the development labels and complete evidence vectors compatible with each observed transcript. Search affordable contingent trees.",
+    "falsifier": "A matched pair in which adding only demonstrated controls changes the independently defined verdict from true to false refutes monotonicity.",
+    "complete_alternative": "Precompute the same disposition or next observation using a conventional table over partial evidence, producer availability and remaining cost."
+  },
+  "successor": {
+    "policy": {"assumption": "monotone", "search": "exhaustive", "acquisition": "contingent"},
+    "recipes": {
+      "checkpoint": [["binding","scope","replay","controls"],["binding","scope","replay"],["binding","scope","controls"]],
+      "unattended": [["binding","replay","scope","controls"],["binding","replay","controls"],["binding","scope","controls"]]
+    },
+    "discovery": "Keep G2's producer and cost checks. An unavailable producer is a limit on observations. For each transcript require unanimity over compatible full evidence assignments and monotone predicates. Search all affordable contingent programs using only selection-time producers.",
+    "falsifier": "If two completions compatible with the same acquired evidence differ only on withheld recovery and an admissible predicate gives opposite verdicts, a definitive disposition is unsound.",
+    "complete_alternative": "An offline reviewer could tabulate the 32 complete evidence assignments, retain compatible monotone labelings and mark every partial row with its unanimous verdict or abstention. Use an affordable fixed set when it resolves as much at the same cost."
+  }
+}

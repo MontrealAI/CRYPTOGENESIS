@@ -2,6 +2,7 @@
 
 import base64
 from dataclasses import FrozenInstanceError
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -59,6 +60,50 @@ class CryptoTests(unittest.TestCase):
         for data in invalid:
             with self.subTest(data=data[:16].hex()):
                 self.assertFalse(self.crypto.validate_public_key("ed25519", base64.b64encode(data).decode()))
+
+    def test_ed25519_enrollment_rejects_noncanonical_low_and_mixed_order_points(self):
+        prefix = base64.b64decode(self.keys["ed25519"].public_key)[:-32]
+        mixed_order = bytes.fromhex("b0bfe83c17bc76a56d48f558b2e481436367d330d13b69733f32aa0ed50b99f3")
+        for point in (bytes(32), b"\x01" + bytes(31), b"\xff" * 32, mixed_order):
+            with self.subTest(point=point.hex()):
+                public_key = base64.b64encode(prefix + point).decode("ascii")
+                self.assertFalse(self.crypto.validate_public_key("ed25519", public_key))
+
+    def test_ed25519_rfc_8032_known_answer(self):
+        # RFC 8032 section 7.1, test case 2. Only public material is used.
+        raw_key = bytes.fromhex("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c")
+        raw_signature = bytes.fromhex(
+            "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
+            "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00"
+        )
+        public_key = base64.b64encode(bytes.fromhex("302a300506032b6570032100") + raw_key).decode("ascii")
+        signature = base64.b64encode(raw_signature).decode("ascii")
+        self.assertTrue(self.crypto.verify("ed25519", public_key, signature, b"r"))
+        self.assertFalse(self.crypto.verify("ed25519", public_key, signature, b"s"))
+
+    def test_nist_acvp_known_answers_for_the_two_post_quantum_suites(self):
+        path = Path(__file__).with_name("vectors") / "nist-acvp-signature.json"
+        for vector in json.loads(path.read_text(encoding="utf-8")):
+            name = vector["algorithm"]
+            with self.subTest(algorithm=name, case=vector["tcId"]), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                public_key, message, signature = (base64.b64decode(vector[key]) for key in (
+                    "public_key", "message", "signature",
+                ))
+                (root / "public.der").write_bytes(public_key)
+                (root / "message").write_bytes(message)
+                (root / "signature").write_bytes(signature)
+                self.assertTrue(self.crypto.validate_public_key(name, vector["public_key"]))
+                # The public ACVP fixtures define their own contexts. Verify
+                # independently against those contexts and reject in GENESIS.
+                result = subprocess.run([
+                    self.crypto.binary, "pkeyutl", "-verify", "-rawin", "-pubin", "-keyform", "DER",
+                    "-inkey", str(root / "public.der"), "-in", str(root / "message"),
+                    "-sigfile", str(root / "signature"), "-pkeyopt",
+                    "hexcontext-string:" + vector["context"], "-provider", "default",
+                ], capture_output=True, timeout=20, check=False)
+                self.assertEqual(result.returncode, 0, result.stderr.decode("ascii", errors="replace"))
+                self.assertFalse(self.crypto.verify(name, vector["public_key"], vector["signature"], message))
 
     def test_noncanonical_base64_and_oversized_material_fail_closed(self):
         public = self.keys["ed25519"].public_key

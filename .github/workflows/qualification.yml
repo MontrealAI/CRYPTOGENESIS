@@ -1,4 +1,4 @@
-name: GENESIS qualification
+name: SOVEREIGN qualification
 on:
   push:
     branches: [main, feat/genesis-reference]
@@ -10,22 +10,38 @@ concurrency:
   group: genesis-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  qualify:
+  comet:
+    uses: ./.github/workflows/comet-qualification.yml
+    with:
+      source-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  tests:
     runs-on: ubuntu-24.04
-    container: python:3.14-slim-trixie
-    timeout-minutes: 20
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Install system cryptography
+      - name: Install system cryptography and Git
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends openssl
-      - name: Exercise real signature algorithms
+          apt-get install -y --no-install-recommends openssl libsodium23 libsofthsm2 git make gcc libc6-dev openssh-client openssh-server
+          install -d -m 0755 /run/sshd
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Record exact qualification commit
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p qualification-output
-          python -m cryptogenesis doctor > qualification-output/doctor.json
-          cat qualification-output/doctor.json
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git rev-parse HEAD > qualification-output/commit.txt
+      - name: Obtain and validate the pinned FRONTIER research sources
+        run: python -m qualification.frontier_checkout runs/frontier-upstream
       - name: Run adversarial and recovery tests
+        env:
+          FRONTIER_TEST_SOURCE: runs/frontier-upstream
         run: |
           if python -m unittest discover -v > qualification-output/unit-tests.log 2>&1; then
             cat qualification-output/unit-tests.log
@@ -33,18 +49,291 @@ jobs:
             cat qualification-output/unit-tests.log
             exit 1
           fi
+      - name: Require direct transport tests for four and seven validators
+        run: make consensus-qualification > qualification-output/continuation.log 2>&1 || { cat qualification-output/continuation.log; exit 1; }
+      - name: Preserve exact-source test and strict transport results
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cryptogenesis-test-evidence
+          path: qualification-output/
+          if-no-files-found: error
+
+  qualify:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 45
+    steps:
+      - name: Install system cryptography and Git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openssl libsodium23 libsofthsm2 git make gcc libc6-dev openssh-client openssh-server
+          install -d -m 0755 /run/sshd
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Record exact qualification commit
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p qualification-output
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git rev-parse HEAD > qualification-output/commit.txt
+      - name: Exercise real signature algorithms
+        run: |
+          mkdir -p qualification-output
+          python -m cryptogenesis doctor > qualification-output/doctor.json
+          cat qualification-output/doctor.json
+      - name: Obtain and validate the pinned FRONTIER research sources
+        run: python -m qualification.frontier_checkout runs/frontier-upstream
+      - name: Replay the five original signed GENESIS and REGENESIS archives
+        run: python -m cryptogenesis.historical_compat --output qualification-output/historical-replay.json
+      - name: Obtain the original REGENESIS implementation for mixed-version operation
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 795be81ea89e6ea37a8a0eba515bff799ac220a0
+          path: runs/regenesis-previous
+          persist-credentials: false
+      - name: Verify original histories and rehearse mixed-version finality
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/runs/regenesis-previous"
+          python -m qualification.mixed_versions --previous-checkout "$GITHUB_WORKSPACE/runs/regenesis-previous" --output qualification-output/mixed-versions.json
       - name: Exhaustive bounded model check
-        run: python -m cryptogenesis modelcheck > qualification-output/modelcheck.json
-      - name: Four-process migration and failure experiment
-        run: python -m cryptogenesis demo --directory runs/ci
-      - name: Independently replay public archive
-        run: python -m cryptogenesis verify runs/ci/public/ledger.jsonl --checkpoint runs/ci/public/checkpoint.json > qualification-output/archive-replay.json
+        run: |
+          python -m cryptogenesis modelcheck > qualification-output/modelcheck.json
+          python -m cryptogenesis.regenesis_model > qualification-output/regenesis-model.json
+      - name: Test each retirement on a separate four-validator network
+        run: |
+          make catastrophe RUN_DIR=runs/ci
+          make verify RUN_DIR=runs/ci > qualification-output/retirement-replay.log
+      - name: Qualify reserve admission and two sequential retirement scenarios
+        run: make regeneration REGEN_DIR=runs/ci-regeneration > qualification-output/regeneration.log
+      - name: Qualify pinned-witness history and its external snapshot consumer
+        run: |
+          make history-demo REGEN_DIR=runs/ci-regeneration HISTORY_DIR=runs/ci-history
+          policy_digest="$(cat runs/ci-history/demo-policy-digest.txt)"
+          make verify-history REGEN_DIR=runs/ci-regeneration HISTORY_DIR=runs/ci-history POLICY_DIGEST="$policy_digest" MINIMUM_HEIGHT=12 > qualification-output/history-replay.log
+      - name: Measure signatures and exercise the Git reference
+        run: |
+          python -m cryptogenesis.benchmark --samples 5 > qualification-output/benchmark.json
+          python -m cryptogenesis.git_approval --output qualification-output/git-approval.json
+      - name: Run archive research and qualify connected evidence reuse
+        run: |
+          make research RUN_DIR=runs/ci FRONTIER_SOURCE=runs/frontier-upstream FRONTIER_STATE=runs/ci-frontier > qualification-output/research.log
+      - name: Certify both fixed-size validator handovers
+        run: python -m cryptogenesis.membership_qualification --directory runs/ci-membership > qualification-output/membership.log
+      - name: Qualify the correlated classical failure and two operational halt branches
+        run: make quantum-catastrophe pq-only > qualification-output/quantum.log
+      - name: Qualify the threat graph, policy synthesis and proposed round handover
+        run: make adaptive-resilience TRANSCENDENCE_OUTPUT=qualification-output/transcendence
+      - name: Replay Frontier Event 001, its successor and the signed round transcript
+        run: |
+          make frontier-event FRONTIER_EVENT_OUTPUT=qualification-output/frontier-event-001
+          make round-transcript ROUND_TRANSCRIPT_OUTPUT=qualification-output/round-transcript.json
+      - name: Exercise and replay four- and seven-process native round qualification
+        run: |
+          make distributed-round CONTINUUM_ROUNDS_DIR=qualification-output/continuum-rounds
+          for transcript in qualification-output/continuum-rounds/*/rounds.json; do
+            python -m qualification.distributed_round --verify "$transcript"
+          done
+      - name: Certify twelve heights with membership, rotation and peer recovery
+        run: |
+          python -m qualification.chained_round --soak --output qualification-output/chained-rounds
+          python -m qualification.chained_round --soak --verify qualification-output/chained-rounds/4
+          python -m qualification.chained_round --soak --verify qualification-output/chained-rounds/7
+      - name: Replay the frozen method on independently selected tasks
+        run: |
+          mkdir -p qualification-output/continuum-research
+          python -m qualification.continuum_research --phase develop \
+            --suite qualification/continuum_research_development.json --state runs/continuum-study \
+            --frontier-source runs/frontier-upstream > qualification-output/continuum-research/development.json
+          method_receipt="$(python -c 'import json; print(json.load(open("qualification-output/continuum-research/development.json"))["report"]["retained_method_receipt"])')"
+          python -m qualification.continuum_research --phase evaluate \
+            --suite qualification/continuum_research_reviewed.json --state runs/continuum-study \
+            --expected-suite-sha256 b01a32018c05bd93217cc4c7d51a1dd8648a7bec6fe2e10333ee294bdb4799af \
+            --method-receipt "$method_receipt" --frontier-source runs/frontier-upstream \
+            > qualification-output/continuum-research/heldout.json
+      - name: Qualify constructed defensive programs on the frozen workloads
+        run: |
+          python -c 'import json; source=json.load(open("qualification/continuum_research_development.json")); json.dump([row["task"] for row in source["cases"]], open("runs/synthesis-training.json", "w"))'
+          python -m qualification.continuity_synthesis train --suite runs/synthesis-training.json \
+            --state runs/synthesis-study --frontier-source runs/frontier-upstream \
+            > qualification-output/continuum-research/synthesis-training.json
+          constructor_receipt="$(python -c 'import json; print(json.load(open("qualification-output/continuum-research/synthesis-training.json"))["method_receipt"])')"
+          python -m qualification.continuity_synthesis evaluate \
+            --suite qualification/continuity_synthesis_holdout.json \
+            --expected-suite-sha256 3d793b4734cfd8ed5f14928998b904681148b1fb3142e822da34946a0dc80038 \
+            --state runs/synthesis-study --frontier-source runs/frontier-upstream \
+            --method-receipt "$constructor_receipt" > qualification-output/continuum-research/synthesis-holdout.json
+      - name: Replay the frozen constructor-selection experiment
+        run: |
+          python -m qualification.continuity_selection train \
+            --suite qualification/continuity_synthesis_holdout.json \
+            --state runs/selection-study --frontier-source runs/frontier-upstream \
+            > qualification-output/continuum-research/selection-training.json
+          freeze_receipt="$(python -c 'import json; print(json.load(open("qualification-output/continuum-research/selection-training.json"))["freeze_receipt"])')"
+          python -m qualification.continuity_selection evaluate \
+            --suite qualification/continuity_selection_holdout.json \
+            --expected-suite-sha256 c59971a49409edc886c6f171c2aa6fa7db3f8936a1ff48f8a5da35f5a5bf46ed \
+            --state runs/selection-study --frontier-source runs/frontier-upstream \
+            --freeze-receipt "$freeze_receipt" > qualification-output/continuum-research/selection-holdout.json
+      - name: Verify witness handover and export the bilingual static explorer
+        run: |
+          make witness-renewal public-explorer REGEN_DIR=runs/ci-regeneration > qualification-output/witness-renewal.log
+          init_pin="$(python -c "from cryptogenesis.history import policy_digest; from cryptogenesis.wallet import read_json; print(policy_digest(read_json('runs/sovereign-trust/policy-1.json')))")"
+          python -m cryptogenesis.history_renewal audit runs/ci-regeneration/elliptic-curve--lattice/public/ledger.jsonl --state runs/sovereign-trust/protected --initial-policy-digest "$init_pin" > qualification-output/witness-audit.json
+      - name: Package the witnessed English and French public explorer
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-witnessed-explorer
+          path: runs/public-explorer/
+          if-no-files-found: error
+      - name: Exercise offline custody recovery and OCI authorization
+        run: make custody-qualification > qualification-output/custody.log
+      - name: Observe authoritative public sources on the hosted network
+        run: |
+          python -m cryptogenesis.source_monitor --state runs/sovereign-observer > qualification-output/monitor-first.json
+          python -m cryptogenesis.source_monitor --state runs/sovereign-observer > qualification-output/monitor-second.json
+      - name: Package the exact source commit
+        run: |
+          make release
+          (cd dist && sha256sum -c -- *.sha256)
+      - name: Build two identical native Linux validator executables
+        run: |
+          mkdir -p dist
+          make validator-binary NODE_OUTPUT=dist/sovereign-validator
+          second="$(mktemp -d)"
+          make validator-binary NODE_OUTPUT="$second/sovereign-validator"
+          cmp dist/sovereign-validator "$second/sovereign-validator"
+          dist/sovereign-validator doctor > qualification-output/elf-doctor.json
+          dist/sovereign-validator verify runs/ci-regeneration/elliptic-curve--lattice/public/ledger.jsonl > qualification-output/elf-replay.json
+          python -m qualification.native_gate --validator dist/sovereign-validator > qualification-output/elf-network.json
+          (cd dist && sha256sum sovereign-validator > validator.sha256 && sha256sum -c validator.sha256)
+      - name: Build and compare two wheels under the pinned build tools
+        run: |
+          python -m pip install --disable-pip-version-check setuptools==84.2.1
+          launch_epoch="$(git log -1 --format=%ct)"
+          second_wheel="$(mktemp -d)"
+          SOURCE_DATE_EPOCH="$launch_epoch" python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
+          SOURCE_DATE_EPOCH="$launch_epoch" python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$second_wheel" .
+          (cd dist && sha256sum -- *.whl > wheel.sha256 && sha256sum -c wheel.sha256)
+          cmp dist/*.whl "$second_wheel"/*.whl
+          python -m pip install --no-deps dist/*.whl
+          (cd /tmp && python -m cryptogenesis doctor)
       - name: Preserve public evidence only
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
-          name: genesis-public-evidence
+          name: cryptogenesis-public-evidence
           path: |
-            runs/ci/public/
+            runs/ci/*/public/
+            runs/ci/public-summary.json
+            runs/ci-regeneration/*/public/
+            runs/ci-regeneration/public-summary.json
+            runs/ci-history/
+            runs/ci-frontier/receipts/
+            runs/ci-frontier/observations/
+            runs/ci-frontier/reports/
+            runs/ci-frontier/research-journal.jsonl
+            runs/research/*.json
+            runs/research/*.jsonl
+            runs/research/logs/
+            runs/ci-membership/public-summary.json
+            runs/ci-membership/*/ledger.jsonl
+            runs/ci-membership/*/report.json
+            runs/pq-only/public/
+            runs/quantum-catastrophe-dependencies.json
+            runs/quantum-catastrophe-portfolio.json
+            runs/quantum-catastrophe/public-summary.json
+            runs/quantum-catastrophe/*/ledger.jsonl
+            runs/quantum-catastrophe/*/report.json
+            runs/quantum-catastrophe/*/progress.json
+            runs/custody-qualification/
+            runs/sovereign-trust/renewal.json
+            runs/sovereign-trust/report.json
+            runs/sovereign-trust/policy-*.json
+            runs/sovereign-trust/checkpoint-*.json
+            runs/sovereign-trust/predecessor-archive.jsonl
+            runs/sovereign-trust/protected/evidence/
+            runs/public-explorer/
+            runs/sovereign-observer/source-observations/
+            runs/sovereign-research/reports/
+            runs/sovereign-research/graphs/
+            runs/sovereign-research/proposals/
+            runs/sovereign-research/source-observations/
             qualification-output/
+            dist/
           if-no-files-found: ignore
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build and exercise the container from an immutable base
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          docker pull python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+          base_ref="$(docker image inspect --format '{{index .RepoDigests 0}}' python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604)"
+          mkdir -p image-output
+          printf '%s\n' "$base_ref" > image-output/base-image.txt
+          printf '%s\n' "$HEAD_SHA" > image-output/commit.txt
+          docker build --build-arg PYTHON_IMAGE="$base_ref" --label "org.opencontainers.image.revision=$HEAD_SHA" -t cryptogenesis:sovereign-operator .
+          docker run --rm --network none cryptogenesis:sovereign-operator doctor > image-output/container-doctor.json
+          docker image inspect --format '{{.Id}}' cryptogenesis:sovereign-operator > image-output/image-id.txt
+          docker image save -o image-output/cryptogenesis-operator-image.tar cryptogenesis:sovereign-operator
+          gzip -n image-output/cryptogenesis-operator-image.tar
+          (cd image-output && sha256sum -- *.tar.gz > image.sha256 && sha256sum -c image.sha256)
+      - name: Rebuild the Linux amd64 validator OCI archive twice
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y skopeo
+          docker buildx create --use --driver docker-container
+          make validator-image IMAGE_OUTPUT=image-output/validator.oci.tar.gz
+          second="$(mktemp -d)"
+          make validator-image IMAGE_OUTPUT="$second/validator.oci.tar.gz"
+          cmp image-output/validator.oci.tar.gz "$second/validator.oci.tar.gz"
+          gzip -dc image-output/validator.oci.tar.gz > "$second/validator.tar"
+          skopeo copy "oci-archive:$second/validator.tar" docker-daemon:sovereign-validator:verified
+          validator_id="$(docker image inspect --format '{{.Id}}' sovereign-validator:verified)"
+          /usr/bin/python3 -m qualification.image_inventory --image "$validator_id" --revision "$(git rev-parse HEAD)" \
+            --archive image-output/validator.oci.tar.gz --output image-output/validator-image.cdx.json
+          docker run --rm --network none --read-only --tmpfs /tmp sovereign-validator:verified doctor > image-output/reproduced-doctor.json
+          (cd image-output && sha256sum validator.oci.tar.gz validator-image.cdx.json > validator.sha256 && sha256sum -c validator.sha256)
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cryptogenesis-validator-image
+          path: image-output/
+          if-no-files-found: error
+
+
+  pq-research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build the pinned research toolchain outside the checkout
+        run: |
+          mkdir -p qualification-output
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD > qualification-output/commit.txt
+          sh qualification/build-pq-toolchain.sh qualification-output/pq-toolchain.iid
+      - name: Cross-check three pinned public submissions in an isolated build
+        run: |
+          make pq-reserve PYTHON=/usr/bin/python3 PQ_OUTPUT=qualification-output/pq-round3.json SQISIGN_OUTPUT=qualification-output/sqisign.json \
+            PQ_DOCKER_IMAGE="$(cat qualification-output/pq-toolchain.iid)"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: sovereign-reserve-laboratory
+          path: qualification-output/

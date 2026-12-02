@@ -1,0 +1,533 @@
+{
+  "total_count": 4,
+  "jobs": [
+    {
+      "id": 142336165610,
+      "run_id": 46557498246,
+      "workflow_name": "Independent lattice proof replay",
+      "head_branch": "codex/emergence-proof",
+      "run_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/46557498246",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWB5jos8AAAAhI-WG6g",
+      "head_sha": "a42c284972ad45142ea942fc42c38284c8824288",
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/jobs/142336165610",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46557498246/job/142336165610",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T01:58:25Z",
+      "started_at": "2026-12-01T01:58:28Z",
+      "completed_at": "2026-12-01T04:02:07Z",
+      "name": "replay (paper1)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-01T01:58:29Z",
+          "completed_at": "2026-12-01T01:58:30Z"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-01T01:58:30Z",
+          "completed_at": "2026-12-01T01:58:32Z"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-01T01:58:32Z",
+          "completed_at": "2026-12-01T01:58:35Z"
+        },
+        {
+          "name": "Record immutable inputs and disposable runner headroom",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-01T01:58:35Z",
+          "completed_at": "2026-12-01T01:58:35Z"
+        },
+        {
+          "name": "Install authenticated elan and the pinned Lean runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-01T01:58:35Z",
+          "completed_at": "2026-12-01T01:58:50Z"
+        },
+        {
+          "name": "Fetch pinned dependencies and build the selected Lean modules",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-01T01:58:50Z",
+          "completed_at": "2026-12-01T03:32:06Z"
+        },
+        {
+          "name": "Record each compared theorem's axiom dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-01T03:32:06Z",
+          "completed_at": "2026-12-01T03:32:06Z"
+        },
+        {
+          "name": "Run pinned Comparator with Lean and nanoda",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-01T03:32:06Z",
+          "completed_at": "2026-12-01T04:02:02Z"
+        },
+        {
+          "name": "Capture exit state and file hashes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-01T04:02:02Z",
+          "completed_at": "2026-12-01T04:02:02Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-01T04:02:02Z",
+          "completed_at": "2026-12-01T04:02:04Z"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-01T04:02:04Z",
+          "completed_at": "2026-12-01T04:02:04Z"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-01T04:02:04Z",
+          "completed_at": "2026-12-01T04:02:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-01T04:02:05Z",
+          "completed_at": "2026-12-01T04:02:05Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/check-runs/142336165610",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000317596,
+      "runner_name": "GitHub Actions 1000317596",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 142336165720,
+      "run_id": 46557498246,
+      "workflow_name": "Independent lattice proof replay",
+      "head_branch": "codex/emergence-proof",
+      "run_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/46557498246",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWB5jos8AAAAhI-WHWA",
+      "head_sha": "a42c284972ad45142ea942fc42c38284c8824288",
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/jobs/142336165720",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46557498246/job/142336165720",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T01:58:26Z",
+      "started_at": "2026-12-01T01:58:28Z",
+      "completed_at": "2026-12-01T03:56:19Z",
+      "name": "replay (build)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-01T01:58:29Z",
+          "completed_at": "2026-12-01T01:58:30Z"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-01T01:58:30Z",
+          "completed_at": "2026-12-01T01:58:31Z"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-01T01:58:31Z",
+          "completed_at": "2026-12-01T01:58:33Z"
+        },
+        {
+          "name": "Record immutable inputs and disposable runner headroom",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-01T01:58:33Z",
+          "completed_at": "2026-12-01T01:58:33Z"
+        },
+        {
+          "name": "Install authenticated elan and the pinned Lean runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-01T01:58:33Z",
+          "completed_at": "2026-12-01T01:58:49Z"
+        },
+        {
+          "name": "Fetch pinned dependencies and build the selected Lean modules",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-01T01:58:49Z",
+          "completed_at": "2026-12-01T03:56:09Z"
+        },
+        {
+          "name": "Record each compared theorem's axiom dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-01T03:56:09Z",
+          "completed_at": "2026-12-01T03:56:16Z"
+        },
+        {
+          "name": "Run pinned Comparator with Lean and nanoda",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-01T03:56:16Z",
+          "completed_at": "2026-12-01T03:56:16Z"
+        },
+        {
+          "name": "Capture exit state and file hashes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-01T03:56:16Z",
+          "completed_at": "2026-12-01T03:56:16Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-01T03:56:16Z",
+          "completed_at": "2026-12-01T03:56:17Z"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-01T03:56:17Z",
+          "completed_at": "2026-12-01T03:56:17Z"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-01T03:56:17Z",
+          "completed_at": "2026-12-01T03:56:17Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-01T03:56:17Z",
+          "completed_at": "2026-12-01T03:56:17Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/check-runs/142336165720",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000317594,
+      "runner_name": "GitHub Actions 1000317594",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 142336165929,
+      "run_id": 46557498246,
+      "workflow_name": "Independent lattice proof replay",
+      "head_branch": "codex/emergence-proof",
+      "run_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/46557498246",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWB5jos8AAAAhI-WIKQ",
+      "head_sha": "a42c284972ad45142ea942fc42c38284c8824288",
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/jobs/142336165929",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46557498246/job/142336165929",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T01:58:26Z",
+      "started_at": "2026-12-01T01:58:28Z",
+      "completed_at": "2026-12-01T03:19:12Z",
+      "name": "replay (papers2to4)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-01T01:58:29Z",
+          "completed_at": "2026-12-01T01:58:29Z"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-01T01:58:29Z",
+          "completed_at": "2026-12-01T01:58:31Z"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-01T01:58:31Z",
+          "completed_at": "2026-12-01T01:58:33Z"
+        },
+        {
+          "name": "Record immutable inputs and disposable runner headroom",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-01T01:58:33Z",
+          "completed_at": "2026-12-01T01:58:33Z"
+        },
+        {
+          "name": "Install authenticated elan and the pinned Lean runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-01T01:58:33Z",
+          "completed_at": "2026-12-01T01:58:47Z"
+        },
+        {
+          "name": "Fetch pinned dependencies and build the selected Lean modules",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-01T01:58:47Z",
+          "completed_at": "2026-12-01T03:00:45Z"
+        },
+        {
+          "name": "Record each compared theorem's axiom dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-01T03:00:45Z",
+          "completed_at": "2026-12-01T03:00:45Z"
+        },
+        {
+          "name": "Run pinned Comparator with Lean and nanoda",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-01T03:00:45Z",
+          "completed_at": "2026-12-01T03:19:08Z"
+        },
+        {
+          "name": "Capture exit state and file hashes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-01T03:19:08Z",
+          "completed_at": "2026-12-01T03:19:09Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-01T03:19:09Z",
+          "completed_at": "2026-12-01T03:19:10Z"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-01T03:19:10Z",
+          "completed_at": "2026-12-01T03:19:10Z"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-01T03:19:10Z",
+          "completed_at": "2026-12-01T03:19:10Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-01T03:19:10Z",
+          "completed_at": "2026-12-01T03:19:10Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/check-runs/142336165929",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000317595,
+      "runner_name": "GitHub Actions 1000317595",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 142336165932,
+      "run_id": 46557498246,
+      "workflow_name": "Independent lattice proof replay",
+      "head_branch": "codex/emergence-proof",
+      "run_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/46557498246",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWB5jos8AAAAhI-WILA",
+      "head_sha": "a42c284972ad45142ea942fc42c38284c8824288",
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/jobs/142336165932",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46557498246/job/142336165932",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T01:58:26Z",
+      "started_at": "2026-12-01T01:58:29Z",
+      "completed_at": "2026-12-01T02:08:29Z",
+      "name": "replay (machine)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-01T01:58:29Z",
+          "completed_at": "2026-12-01T01:58:30Z"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-01T01:58:30Z",
+          "completed_at": "2026-12-01T01:58:31Z"
+        },
+        {
+          "name": "Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-01T01:58:31Z",
+          "completed_at": "2026-12-01T01:58:33Z"
+        },
+        {
+          "name": "Record immutable inputs and disposable runner headroom",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-01T01:58:33Z",
+          "completed_at": "2026-12-01T01:58:33Z"
+        },
+        {
+          "name": "Install authenticated elan and the pinned Lean runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-01T01:58:33Z",
+          "completed_at": "2026-12-01T01:58:45Z"
+        },
+        {
+          "name": "Fetch pinned dependencies and build the selected Lean modules",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-01T01:58:45Z",
+          "completed_at": "2026-12-01T02:05:13Z"
+        },
+        {
+          "name": "Record each compared theorem's axiom dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-01T02:05:13Z",
+          "completed_at": "2026-12-01T02:05:13Z"
+        },
+        {
+          "name": "Run pinned Comparator with Lean and nanoda",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-01T02:05:13Z",
+          "completed_at": "2026-12-01T02:08:27Z"
+        },
+        {
+          "name": "Capture exit state and file hashes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-01T02:08:27Z",
+          "completed_at": "2026-12-01T02:08:27Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-01T02:08:27Z",
+          "completed_at": "2026-12-01T02:08:28Z"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-01T02:08:28Z",
+          "completed_at": "2026-12-01T02:08:28Z"
+        },
+        {
+          "name": "Post Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-01T02:08:28Z",
+          "completed_at": "2026-12-01T02:08:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-01T02:08:28Z",
+          "completed_at": "2026-12-01T02:08:28Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/check-runs/142336165932",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000317597,
+      "runner_name": "GitHub Actions 1000317597",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

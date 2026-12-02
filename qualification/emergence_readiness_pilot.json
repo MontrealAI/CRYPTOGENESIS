@@ -1,0 +1,148 @@
+{
+  "budget": 27,
+  "domains": [
+    "site-east",
+    "site-west",
+    "site-north",
+    "site-south",
+    "standby",
+    "key-control"
+  ],
+  "fault_limit": 2,
+  "options": {
+    "alternate-pin-east": {
+      "cost": 2,
+      "role": "pin-east",
+      "route": [
+        "standby"
+      ]
+    },
+    "alternate-validator-east": {
+      "cost": 4,
+      "role": "validator-east",
+      "route": [
+        "standby",
+        "key-control"
+      ]
+    },
+    "alternate-validator-north": {
+      "cost": 6,
+      "role": "validator-north",
+      "route": [
+        "standby",
+        "key-control"
+      ]
+    },
+    "alternate-validator-south": {
+      "cost": 8,
+      "role": "validator-south",
+      "route": [
+        "standby",
+        "key-control"
+      ]
+    },
+    "alternate-validator-west": {
+      "cost": 5,
+      "role": "validator-west",
+      "route": [
+        "standby",
+        "key-control"
+      ]
+    },
+    "alternate-witness-east": {
+      "cost": 3,
+      "role": "witness-east",
+      "route": [
+        "standby"
+      ]
+    },
+    "alternate-witness-west": {
+      "cost": 3,
+      "role": "witness-west",
+      "route": [
+        "standby"
+      ]
+    },
+    "same-site-pin-west": {
+      "cost": 1,
+      "role": "pin-west",
+      "route": [
+        "site-north"
+      ]
+    }
+  },
+  "requirements": {
+    "block-finality": {
+      "minimum": 3,
+      "roles": [
+        "validator-east",
+        "validator-west",
+        "validator-north",
+        "validator-south"
+      ]
+    },
+    "checkpoint-publication": {
+      "minimum": 1,
+      "roles": [
+        "pin-east",
+        "pin-west"
+      ]
+    },
+    "witness-quorum": {
+      "minimum": 2,
+      "roles": [
+        "witness-east",
+        "witness-west",
+        "witness-north"
+      ]
+    }
+  },
+  "roles": {
+    "pin-east": [
+      [
+        "site-east"
+      ]
+    ],
+    "pin-west": [
+      [
+        "site-west"
+      ]
+    ],
+    "validator-east": [
+      [
+        "site-east"
+      ]
+    ],
+    "validator-north": [
+      [
+        "site-north"
+      ]
+    ],
+    "validator-south": [
+      [
+        "site-south"
+      ]
+    ],
+    "validator-west": [
+      [
+        "site-west"
+      ]
+    ],
+    "witness-east": [
+      [
+        "site-east"
+      ]
+    ],
+    "witness-north": [
+      [
+        "site-north"
+      ]
+    ],
+    "witness-west": [
+      [
+        "site-west"
+      ]
+    ]
+  },
+  "schema": "cryptogenesis.correlated-readiness.v1"
+}

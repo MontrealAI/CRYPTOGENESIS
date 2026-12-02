@@ -1,0 +1,17 @@
+{
+  "schema": "cryptogenesis.binding-freeze.v1",
+  "base": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+  "task": "cryptogenesis.evidence-binding-task.v1",
+  "data": "1..128 positive rows; 0..128 negatives and queries each; 1..32 training columns; at most 32 per row. String, integer or boolean literals. Missing cannot satisfy any atom; comparison is exact in type.",
+  "grammar": "Conjunction (including empty) of any positive-field presence, typed literal equality, and pairwise typed equality predicates. Select only conjunctions accepting every positive and rejecting every negative.",
+  "decisions": "All possible fitting conjunctions accept: consistent. All reject: inconsistent. Otherwise, including no fitting hypothesis: undetermined.",
+  "acceptance": "Every query matches the literal independent evaluator for equivalent quality. Report observed inconclusive results and missing comparisons. No inference from geometric or wall-clock improvements to complete-cost or recursive superiority.",
+  "candidate": "python -m cryptogenesis.evidence_binding --input FILE --expected-sha256 PIN --arm compressed",
+  "ablations": ["--arm literals", "--arm presence"],
+  "matched_conventional": "--arm exact, plus separately authored exact and direct frontier controls when available",
+  "development_selection": "Maximize resolvable training counterexamples over shape-only inspection. Choose the smallest passing generated program, tie by method name.",
+  "primary_outcome": "Accepted correct or appropriately abstaining classifications, including material changes, under the stated grammar and sealed cases. Strong external content/signature and proof verifiers retain authority.",
+  "resource_accounting": "Requested equivalent isolated CPU/address-space/time caps; separately report process CPU, wall time, verification, retention, failed output, model and human costs. Unknown costs remain unknown.",
+  "review_contract_sha256": "da4ff6a6bb558f48644145558569526c43822b74f99be1514115b7c3dfa86bae",
+  "scope": "Existing upstream HARNESS/Graph/SUCCESSOR/Flywheel used. Method language, challenge generator and projections externally authored. Program and case choice are bounded autonomous construction."
+}

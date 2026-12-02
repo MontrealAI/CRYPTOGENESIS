@@ -1,0 +1,382 @@
+{
+  "frozen_contract_sha256": "e85e0294a7e9b21d0b6cce2ddbf9ef0790ddab4630ce6a1a8ceadd63944f70fd",
+  "frozen_git": "338cdf9584075d741c1b0d6f5429b1a90f263fd8",
+  "frozen_tree": "ac7aee02a627aa5fcd91b775c4f0f8d49b242cd9",
+  "held_out": {
+    "receipt-01.json": {
+      "input_sha256": "c475327d7f143240c0c135a581cbcd05b1c7e7e9b370bab3ae6a5c800817e218",
+      "isolation": {
+        "host_home_absent": true,
+        "independent_netns": true,
+        "input_read_only": true,
+        "loopback_only": true
+      },
+      "result": {
+        "arms": {
+          "candidate": {
+            "maximum": 36,
+            "minimum": 33,
+            "status": "bounded"
+          },
+          "reference": {
+            "maximum": 49,
+            "minimum": 45,
+            "status": "bounded"
+          }
+        },
+        "verdict": "candidate-cheaper"
+      },
+      "review": {
+        "approval_authority": false,
+        "counters": {
+          "candidate": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 100
+          },
+          "reference": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 2
+          }
+        },
+        "elapsed_ns": 1166896,
+        "process_cpu_ns": 0,
+        "result_sha256": "a7fcfc12087494904c3acb7bec1b2b7a0b0ee546d008e712fba86f4a07c6e92d",
+        "scope": "exclusive component and inclusive meter constraints as supplied",
+        "verified": true
+      }
+    },
+    "receipt-02.json": {
+      "input_sha256": "519ebc21382b67f5461f50ef9b49748abb7443389ce5f72b3a03957ac5b268d3",
+      "isolation": {
+        "host_home_absent": true,
+        "independent_netns": true,
+        "input_read_only": true,
+        "loopback_only": true
+      },
+      "result": {
+        "arms": {
+          "candidate": {
+            "maximum": null,
+            "minimum": 16,
+            "status": "unbounded"
+          },
+          "reference": {
+            "maximum": 16,
+            "minimum": 16,
+            "status": "bounded"
+          }
+        },
+        "verdict": "insufficient"
+      },
+      "review": {
+        "approval_authority": false,
+        "counters": {
+          "candidate": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 15
+          },
+          "reference": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 2
+          }
+        },
+        "elapsed_ns": 350448,
+        "process_cpu_ns": 3993924,
+        "result_sha256": "aee1177c3b366ec47e30ded3ddab077fb5d924a284503116f4d61a7a2aed95c4",
+        "scope": "exclusive component and inclusive meter constraints as supplied",
+        "verified": true
+      }
+    },
+    "receipt-03.json": {
+      "input_sha256": "8214329abebcba5db384f14d2b6e789fa85a3995f33baf6061a63f615c83e4ce",
+      "isolation": {
+        "host_home_absent": true,
+        "independent_netns": true,
+        "input_read_only": true,
+        "loopback_only": true
+      },
+      "result": {
+        "arms": {
+          "candidate": {
+            "maximum": null,
+            "minimum": 27,
+            "status": "unbounded"
+          },
+          "reference": {
+            "maximum": 26,
+            "minimum": 22,
+            "status": "bounded"
+          }
+        },
+        "verdict": "reference-cheaper"
+      },
+      "review": {
+        "approval_authority": false,
+        "counters": {
+          "candidate": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 7
+          },
+          "reference": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 2
+          }
+        },
+        "elapsed_ns": 343812,
+        "process_cpu_ns": 0,
+        "result_sha256": "8c0cf5745e5fd963ffb42ff6b256561c9f03c108ec40d80e3a6acf8b9438d5e2",
+        "scope": "exclusive component and inclusive meter constraints as supplied",
+        "verified": true
+      }
+    },
+    "receipt-04.json": {
+      "input_sha256": "a8f5a647753a0b2a397d90c4b549fd3555c85ac640ad11aefe20a21f42ba7614",
+      "isolation": {
+        "host_home_absent": true,
+        "independent_netns": true,
+        "input_read_only": true,
+        "loopback_only": true
+      },
+      "result": {
+        "arms": {
+          "candidate": {
+            "maximum": null,
+            "minimum": null,
+            "status": "inconsistent"
+          },
+          "reference": {
+            "maximum": 5,
+            "minimum": 2,
+            "status": "bounded"
+          }
+        },
+        "verdict": "insufficient"
+      },
+      "review": {
+        "approval_authority": false,
+        "counters": {
+          "candidate": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 3
+          },
+          "reference": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 2
+          }
+        },
+        "elapsed_ns": 246056,
+        "process_cpu_ns": 0,
+        "result_sha256": "ca313c6315ac2a240e6db2dc9b1f793bc8f6218cdb161d1597a838f4eee4e010",
+        "scope": "exclusive component and inclusive meter constraints as supplied",
+        "verified": true
+      }
+    },
+    "receipt-05.json": {
+      "input_sha256": "9bc350935474cca626b93195fe13f34115567f9e0031682a975d45c340ebb70b",
+      "isolation": {
+        "host_home_absent": true,
+        "independent_netns": true,
+        "input_read_only": true,
+        "loopback_only": true
+      },
+      "result": {
+        "arms": {
+          "candidate": {
+            "maximum": 8,
+            "minimum": 8,
+            "status": "bounded"
+          },
+          "reference": {
+            "maximum": 8,
+            "minimum": 8,
+            "status": "bounded"
+          }
+        },
+        "verdict": "tied"
+      },
+      "review": {
+        "approval_authority": false,
+        "counters": {
+          "candidate": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 10
+          },
+          "reference": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 2
+          }
+        },
+        "elapsed_ns": 447613,
+        "process_cpu_ns": 529818,
+        "result_sha256": "a193301441208ebe1fb578347e49cbd1e3fa7bf08fdea550dd2c35e069eaa194",
+        "scope": "exclusive component and inclusive meter constraints as supplied",
+        "verified": true
+      }
+    },
+    "receipt-06.json": {
+      "input_sha256": "fe6fe0b9f93a54126a1e79794b247b56a949a085c1de7c1685dfe26dc6edae6c",
+      "isolation": {
+        "host_home_absent": true,
+        "independent_netns": true,
+        "input_read_only": true,
+        "loopback_only": true
+      },
+      "result": {
+        "arms": {
+          "candidate": {
+            "maximum": 192,
+            "minimum": 190,
+            "status": "bounded"
+          },
+          "reference": {
+            "maximum": 192,
+            "minimum": 192,
+            "status": "bounded"
+          }
+        },
+        "verdict": "insufficient"
+      },
+      "review": {
+        "approval_authority": false,
+        "counters": {
+          "candidate": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 72
+          },
+          "reference": {
+            "method": "interval-branch-and-bound",
+            "visited_boxes": 2
+          }
+        },
+        "elapsed_ns": 2867870,
+        "process_cpu_ns": 3828591,
+        "result_sha256": "8886322bb3403f468160870ff87a4ca0bd69311e18ad8daeffe90fa9df94d64b",
+        "scope": "exclusive component and inclusive meter constraints as supplied",
+        "verified": true
+      }
+    }
+  },
+  "holdout_release_sha256": "dacc32c5de050e588193f28286c447979482957958af6b66c7bf26d6467dfbc8",
+  "independent_control_sha256": "5c2a5806dfdf24c5eec8106faf18f752ebad5dbface6fa60132d161800f27d55",
+  "independent_qualification_sha256": "e7ec83497a18f6994dda1c587623f0295d18a4487b9f38b2b2388187726acf3d",
+  "pilot": {
+    "graph_sha256": "024065bfe10f40bbca359fece30803ecdea20c311a92ee907de61c1da761d2cf",
+    "result": {
+      "arms": {
+        "candidate": {
+          "maximum": null,
+          "minimum": 7,
+          "status": "unbounded"
+        },
+        "reference": {
+          "maximum": 6,
+          "minimum": 5,
+          "status": "bounded"
+        }
+      },
+      "verdict": "reference-cheaper"
+    },
+    "retained_method": "e78dbdb26ee9f08a3ca66cb8831713ea56da473aa7b3945589c335a55959c318",
+    "source": {
+      "builder": "c8622567332a54fb190e3d8f019d86e04c6cfad1ba34603599f6d4fcf89acb19",
+      "contract": "e85e0294a7e9b21d0b6cce2ddbf9ef0790ddab4630ce6a1a8ceadd63944f70fd",
+      "past_evidence": "0741e8cb76523be5b6587433ad1e8cb61b8ffeaa5465874b42894605f9cd78da",
+      "reviewer": "e2956a8489f95120f965bec7152056f6356559ca5b3c493e136c7468dabc3e14",
+      "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+    }
+  },
+  "prior_adverse_evidence_sha256": "0741e8cb76523be5b6587433ad1e8cb61b8ffeaa5465874b42894605f9cd78da",
+  "reports": [
+    {
+      "arm_totals": {
+        "compiled": {
+          "conservative_total_cpu_ns": 1607868734,
+          "elapsed_ns": 2460921250,
+          "launcher_visible_cpu_ns": 132511000,
+          "model_calls": 0,
+          "payload_cpu_ns": 1474439000,
+          "peak_payload_rss_kib": 15104,
+          "phases": 22,
+          "retention_host_cpu_ns": 918734
+        },
+        "exact": {
+          "conservative_total_cpu_ns": 1677918000,
+          "elapsed_ns": 2580925512,
+          "launcher_visible_cpu_ns": 103186000,
+          "model_calls": 0,
+          "payload_cpu_ns": 1574732000,
+          "peak_payload_rss_kib": 15104,
+          "phases": 21,
+          "retention_host_cpu_ns": 0
+        }
+      },
+      "held_out_solver_only": {
+        "compiled": {
+          "compiled_scopes": 35,
+          "exact_boxes": 120,
+          "exact_fallbacks": 4,
+          "worker_cpu_ns": 5221845
+        },
+        "exact": {
+          "compiled_scopes": 0,
+          "exact_boxes": 219,
+          "exact_fallbacks": 0,
+          "worker_cpu_ns": 3535039
+        }
+      },
+      "raw_sha256": "b5712be8a4dbd5ec1c7a2a1d67de2dc64ae5ae10f7e3bdc6b5b93206fe6bec70"
+    },
+    {
+      "arm_totals": {
+        "compiled": {
+          "conservative_total_cpu_ns": 1577956543,
+          "elapsed_ns": 2528015803,
+          "launcher_visible_cpu_ns": 107145000,
+          "model_calls": 0,
+          "payload_cpu_ns": 1469777000,
+          "peak_payload_rss_kib": 15104,
+          "phases": 22,
+          "retention_host_cpu_ns": 1034543
+        },
+        "exact": {
+          "conservative_total_cpu_ns": 1860026000,
+          "elapsed_ns": 3016426481,
+          "launcher_visible_cpu_ns": 134472000,
+          "model_calls": 0,
+          "payload_cpu_ns": 1725554000,
+          "peak_payload_rss_kib": 15104,
+          "phases": 21,
+          "retention_host_cpu_ns": 0
+        }
+      },
+      "held_out_solver_only": {
+        "compiled": {
+          "compiled_scopes": 35,
+          "exact_boxes": 120,
+          "exact_fallbacks": 4,
+          "worker_cpu_ns": 5994508
+        },
+        "exact": {
+          "compiled_scopes": 0,
+          "exact_boxes": 219,
+          "exact_fallbacks": 0,
+          "worker_cpu_ns": 1710940
+        }
+      },
+      "raw_sha256": "3b95c9b6f2e53e2e27dfb80b5a67fd02f1e0216160139c2f1b70d4f2e4c01e17"
+    }
+  ],
+  "schema": "cryptogenesis.emergence-cost-method-evidence.v1",
+  "verdict": {
+    "cost_alternative": "Lower exact branch visits but slower solver-only CPU in both repeats. Whole paired system phase times favored the compiled instrument in both runs. The result is sensitive to process overhead and does not establish complete savings.",
+    "portable_accounting_auditor": "VERIFIED in the declared finite synthetic model",
+    "recursive_inventive_improvement": "NOT VERIFIED",
+    "remaining_unverified": "Accuracy of external meter coverage; matched model and human effort; independent production authority."
+  },
+  "wrong_input_pin": {
+    "exit": 1,
+    "rejected": true,
+    "stderr": "cost method: accounting input disagrees with the independently supplied SHA-256",
+    "stdout_empty": true
+  }
+}

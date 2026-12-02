@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "legacy_after_second_restart_packets": 3,
+      "legacy_before_relay_packets": 0,
+      "parent": {
+        "chain_id": "d74c05e2b55cffb45634b9794fcda484a09f658f63b4a752d99dbe2a0ee0c2948dd00693b469af4aefead5ba436d0998:fec13560b970ebd93b2946b24fafd8840201d0c6bfe854143ca98e7f9eae084c1e7c621927f3d78ddbed850ed00ff6fc",
+        "epoch": 0,
+        "height": 1,
+        "parent": "d74c05e2b55cffb45634b9794fcda484a09f658f63b4a752d99dbe2a0ee0c2948dd00693b469af4aefead5ba436d0998:fec13560b970ebd93b2946b24fafd8840201d0c6bfe854143ca98e7f9eae084c1e7c621927f3d78ddbed850ed00ff6fc",
+        "roster": "0c8e53e1b4011d1120320868e904f7db22b0bb096f03dc96dc0d2e851ff142d4bb63086052b764929a0527578f50df82:f4d99d33e6c59781bb3a45351887a6abc64699757083169cbc8c9c7fa2e0f3ec641ddb97f35ce158b9251c7e0c3a722b"
+      },
+      "proof_commitment": "5cf16fb62ac64f5a5216315dee83061a15f426b4fe7299382db7c47824773bf996039740100c7085543ab6a15c245978:2a9a2d298e0a554da5a0e39f5fe5b5a7c40e58f6685c82fcadc868b51935aeaf54492e949b7fad66194cdf6ccd040292",
+      "quorum": 3,
+      "restarted_round": 1,
+      "route_by_packet": [
+        [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        [
+          "slh-dsa-sha2-128f",
+          "sqisign-p324-3-research"
+        ]
+      ],
+      "validators": 4,
+      "verified_relay_packets": 3,
+      "wire_bytes": 77756
+    },
+    {
+      "legacy_after_second_restart_packets": 5,
+      "legacy_before_relay_packets": 0,
+      "parent": {
+        "chain_id": "155844f70e513ca62e78e0dc8f841609df09c4ed0a5ad11e862828e20c838b74c72773a3d037ff6a89f4530a45dd39dd:491a3800bace41b2a99f9d91e6c3b9c07ee29403c3c85db1559b4da08097556a56194317f583d0455b575d7162872c46",
+        "epoch": 0,
+        "height": 1,
+        "parent": "155844f70e513ca62e78e0dc8f841609df09c4ed0a5ad11e862828e20c838b74c72773a3d037ff6a89f4530a45dd39dd:491a3800bace41b2a99f9d91e6c3b9c07ee29403c3c85db1559b4da08097556a56194317f583d0455b575d7162872c46",
+        "roster": "0b6753e7f1b6c677e99f52c4875f0fe662409ce8da543c63ba68e25888ad5e5ad93fd536de8e044ea997c6adee4c9bcc:376acc9184223c682d31ca5d2943d7f6ef6034dbc4c244ab87b4a24501e4895db41568bc59058929de5672c8662a24a8"
+      },
+      "proof_commitment": "5081bceff4c68dbd50b398de6cb9bce74b028cbfab52e752f5880f9b825ea46609c26d5a95943bd281b1dd8afe5995e7:4851e52fad6124998a433d79521364c6e983c387432b6daa2eb0d9dd5d914e5e668a925098f4c1a96c69ab5412b68582",
+      "quorum": 5,
+      "restarted_round": 1,
+      "route_by_packet": [
+        [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        [
+          "slh-dsa-sha2-128f",
+          "sqisign-p324-3-research"
+        ]
+      ],
+      "validators": 7,
+      "verified_relay_packets": 5,
+      "wire_bytes": 132346
+    }
+  ],
+  "providers": {
+    "incumbents": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "sqisign": {
+      "binary_sha256": "eaf9f04e3c35cf00904d84077e102b2e1b410cc574ff0655faee812900d6aa6a",
+      "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "distribution": "NIST Round 3 submission",
+      "distribution_sha256": "c2136c49a103f94b69e1a79b3385ad087184b0daee08954ad6807e860edf2261",
+      "harness_sha256": "42424f84edbbb094d32308ba4485c97a67ee9a3585976bc4ef65ba6c208decbf",
+      "production_qualification": false,
+      "profile": "SQIsign 3.0 NIST Level I p324_3 portable-64"
+    }
+  },
+  "schema": "cryptogenesis.governed-timeout-retention.v1",
+  "scope": "offline journal and relay with real disposable ML-DSA, SLH-DSA, and SQIsign signatures"
+}

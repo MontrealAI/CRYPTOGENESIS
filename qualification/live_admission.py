@@ -1,0 +1,471 @@
+"""Admit signed valueless intents and learn authenticated live round proposals."""
+
+from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
+import fcntl
+import os
+from pathlib import Path
+from secrets import token_hex
+import sqlite3
+import stat
+from time import monotonic, sleep
+
+from cryptogenesis.codec import canonical, digest, loads
+from cryptogenesis.ledger import LedgerError, _integer, _object, block_id
+from cryptogenesis.wallet import _read_regular, read_json, write_json
+
+from .chained_peer import SEAL_FORMAT
+from .distributed_peer import FIELDS, ROUND_LIMIT, Peer, check_packet, leader, signed_message
+from .prepared_pq import SUITES
+from .restored_pq import REPLACEMENT
+from .unified_network import GOVERNED_SEAL_FORMAT, ROUND_WAIT, _Node, verify_certified
+from .unified_rules import LIVE_MIGRATION_KINDS, Routes
+
+
+MAX_TRANSFER_BYTES = 64 * 1024
+MAX_MIGRATION_BYTES = 192 * 1024
+GOVERNED_ROUND_WAIT = 18.0
+MAX_PENDING = 8
+SUBMISSION_REQUEST = "intake-request.json"
+SUBMISSION_RECEIPT = "intake-receipt.json"
+SUBMISSION_WAIT = 12
+
+
+def _wire_intent(item, *, governed):
+    _object(item, {"body", "signatures", "proof", "approvals"}, "live intent envelope")
+    kind = _object(item["body"], label="live intent body").get("kind")
+    if kind == "transfer":
+        if item["proof"] != {} or item["approvals"] != {}:
+            raise LedgerError("live transfers cannot include possession or governance approvals")
+    elif not governed:
+        raise LedgerError("ordinary intake accepts owner-signed transfers only")
+    elif type(kind) is not str or kind not in LIVE_MIGRATION_KINDS:
+        raise LedgerError("intent is outside governed live migration")
+    wire = canonical(item)
+    if len(wire) > (MAX_TRANSFER_BYTES if kind == "transfer" else MAX_MIGRATION_BYTES):
+        raise LedgerError("live intent exceeds the admission size bound")
+    return wire
+
+
+class TransferQueue:
+    """A small, chain-bound journal of already authorized current-nonce transfers."""
+
+    def __init__(self, path, ledger, *, governed=False):
+        self.path = Path(path)
+        self.chain_id = ledger.chain_id
+        self.governed = governed
+        if self.path.is_symlink():
+            raise LedgerError("transfer journal cannot be a symbolic link")
+        self.db = sqlite3.connect(self.path)
+        try:
+            self.path.chmod(0o600)
+            self.db.execute("PRAGMA synchronous=FULL")
+            with self.db:
+                self.db.execute("CREATE TABLE IF NOT EXISTS chain (slot INTEGER PRIMARY KEY, id TEXT NOT NULL)")
+                self.db.execute("INSERT OR IGNORE INTO chain VALUES (1, ?)", (ledger.chain_id,))
+                if self.db.execute("SELECT id FROM chain WHERE slot=1").fetchone() != (ledger.chain_id,):
+                    raise LedgerError("transfer journal belongs to another chain")
+                self.db.execute("""CREATE TABLE IF NOT EXISTS pending (
+                    id TEXT PRIMARY KEY, actor TEXT NOT NULL, nonce INTEGER NOT NULL, envelope BLOB NOT NULL,
+                    UNIQUE (actor, nonce))""")
+            self.prune(ledger)
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        self.db.close()
+
+    def admit(self, ledger, item):
+        if ledger.chain_id != self.chain_id:
+            raise LedgerError("transfer journal belongs to another chain")
+        raw = _wire_intent(item, governed=self.governed)
+        identity = digest("unified-live-transfer-v1", item)
+        if self.db.execute("SELECT 1 FROM pending WHERE id=?", (identity,)).fetchone():
+            return {"accepted": True, "duplicate": True, "id": identity}
+        body = item["body"]
+        # This runs the ledger's real current policy, signatures, balance, and nonce checks.
+        ledger.prepare_block([item])
+        try:
+            with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                seen = self.db.execute("SELECT id FROM pending WHERE actor=? AND nonce=?",
+                                       (body["actor"], body["nonce"])).fetchone()
+                if seen:
+                    if seen[0] == identity:
+                        return {"accepted": True, "duplicate": True, "id": identity}
+                    raise LedgerError("another transfer already occupies this account nonce")
+                if self.db.execute("SELECT count(*) FROM pending").fetchone()[0] >= MAX_PENDING:
+                    raise LedgerError("live transfer queue is full")
+                self.db.execute("INSERT INTO pending VALUES (?, ?, ?, ?)",
+                                (identity, body["actor"], body["nonce"], raw))
+        except sqlite3.IntegrityError as error:
+            raise LedgerError("live transfer journal uniqueness check failed") from error
+        return {"accepted": True, "duplicate": False, "id": identity}
+
+    def pending(self):
+        return [loads(raw) for (raw,) in self.db.execute("SELECT envelope FROM pending ORDER BY id")]
+
+    def prune(self, ledger):
+        if ledger.chain_id != self.chain_id:
+            raise LedgerError("transfer journal belongs to another chain")
+        rows = self.db.execute("SELECT id, actor, nonce, envelope FROM pending LIMIT ?", (MAX_PENDING + 1,)).fetchall()
+        if len(rows) > MAX_PENDING:
+            raise LedgerError("stored transfer journal exceeds its capacity")
+        with self.db:
+            for identity, actor, nonce, raw in rows:
+                try:
+                    item = loads(raw)
+                    _wire_intent(item, governed=self.governed)
+                    if (digest("unified-live-transfer-v1", item) != identity
+                            or item["body"].get("actor") != actor or item["body"].get("nonce") != nonce):
+                        raise LedgerError("stored transfer commitment differs from its bytes")
+                    ledger.prepare_block([item])
+                except ValueError:
+                    self.db.execute("DELETE FROM pending WHERE id=?", (identity,))
+
+
+@contextmanager
+def _private_directory(directory):
+    descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(descriptor)
+        if info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise LedgerError("live admission requires a private operator-owned state directory")
+        yield descriptor
+    finally:
+        os.close(descriptor)
+
+
+def submit(directory, item, *, governed=False):
+    """Submit an already signed envelope to this operator's local durable mailbox."""
+    _wire_intent(item, governed=governed)
+    directory = Path(directory)
+    pending, replied = directory / SUBMISSION_REQUEST, directory / SUBMISSION_RECEIPT
+    ticket = token_hex(16)
+    deadline = monotonic() + SUBMISSION_WAIT
+    with _private_directory(directory) as directory_fd:
+        lock = os.open("intake-submit.lock", os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK,
+                       0o600, dir_fd=directory_fd)
+        try:
+            info = os.fstat(lock)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                raise LedgerError("live admission producer lock must be private")
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            while pending.exists():
+                if monotonic() >= deadline:
+                    raise TimeoutError("the live intake request is still pending")
+                sleep(0.04)
+            write_json(pending, {"request": ticket, "envelope": item})
+            while monotonic() < deadline:
+                if replied.exists():
+                    record = _read_regular(replied, private=True)
+                    if record["request"] == ticket:
+                        return record["receipt"]
+                sleep(0.04)
+        finally:
+            os.close(lock)
+    raise TimeoutError("the live intake receipt is pending; retain the submitted envelope")
+
+
+def submit_file(directory, path, *, governed=False):
+    return submit(directory, read_json(path), governed=governed)
+
+
+class LiveRoutes(Routes):
+    """Learn authorized bodies without changing the certified-parent round anchor."""
+
+    def __init__(self, ledger, *, governed=False, outages=()):
+        empty = ledger.prepare_block([])
+        super().__init__(ledger, [empty], outages=outages, prepared_timeouts=governed)
+        self.governed = governed
+        self.ordinary = self.routes[block_id(empty)]
+        self.routes.clear()
+        self.proposals = ()
+
+    def _packet_routes(self, packet):
+        if packet["kind"] == "timeout":
+            return self.prepared_timeouts or (self.ordinary,)
+        return super()._packet_routes(packet)
+
+    def _intent(self, proposal):
+        transactions = _object(proposal, label="live proposal").get("transactions")
+        if type(transactions) is not list or len(transactions) != 1:
+            raise LedgerError("live rounds admit exactly one signed intent per block")
+        transaction = transactions[0]
+        _wire_intent(transaction, governed=self.governed)
+        return transaction["body"]
+
+    def add(self, proposal):
+        commitment = block_id(proposal)
+        if commitment not in self.routes:
+            self._intent(proposal)
+            route = self.route(self.ledger.finality_retired_families(proposal))
+            self.proposals = (*self.proposals, commitment)
+            self.routes[commitment] = route
+        return commitment
+
+    def announcement(self, record):
+        _object(record, {"body", "packet"}, "live round announcement")
+        packet = _object(record["packet"], FIELDS["proposal"], "live proposal packet")
+        number = _integer(packet["round"], 0, ROUND_LIMIT, "live proposal round")
+        roster = tuple(sorted(self.state["validators"]))
+        if (packet["kind"] != "proposal" or packet["validator"] != leader(roster, number, self.anchor["height"])
+                or packet["proposal"] != block_id(record["body"])):
+            raise LedgerError("live proposal lacks the scheduled signing identity or commitment")
+        _integer(packet["prior"], -1, number - 1, "live proposal proof round")
+        intent = self._intent(record["body"])
+        pair, excluded = self.ordinary
+        if intent["kind"] == "retire_family":
+            family = _object(intent.get("payload"), {"family"}, "live retirement payload")["family"]
+            pair, excluded = self.route(self.ledger.governance_retired_families(family))
+        signed = _object(packet["signatures"], label="live proposal signatures")
+        if signed.keys() != set(pair):
+            raise LedgerError("live proposal must use the exact signing pair for this intent")
+        self.ledger._authorize(self.state["validators"][packet["validator"]], signed,
+                               signed_message(self, packet), excluded, exclude_retired=True)
+        self.add(record["body"])
+
+
+class LivePeer(Peer):
+    def __init__(self, identity, store, db, rules, server, queue, install):
+        self.queue = queue
+        self.announcements = {}
+        available = {}
+        db.execute("PRAGMA synchronous=FULL")
+        db.execute("CREATE TABLE IF NOT EXISTS candidates (round INTEGER PRIMARY KEY, record BLOB NOT NULL)")
+        for number, raw in db.execute("SELECT round, record FROM candidates ORDER BY round"):
+            record = loads(raw)
+            rules.announcement(record)
+            if number != record["packet"]["round"]:
+                raise LedgerError("stored live candidate round differs from the signed message")
+            self.announcements[number] = record
+            available[record["packet"]["proposal"]] = record["body"]
+        super().__init__(identity, store, db, rules, [available[c] for c in rules.proposals],
+                         store.keys, server, None, install=install,
+                         round_wait=GOVERNED_ROUND_WAIT if rules.governed else ROUND_WAIT)
+        for record in self.announcements.values():
+            self.receive(record["packet"])
+        self.publish_announcements()
+
+    def publish_announcements(self):
+        self.server.sealed["/live-proposals"] = canonical(
+            [self.announcements[index] for index in sorted(self.announcements)]
+        )
+
+    def record_outbox(self, packet):
+        if packet["kind"] != "proposal":
+            return super().record_outbox(packet)
+        number = packet["round"]
+        record = {"body": self.proposals[packet["proposal"]], "packet": packet}
+        existing = self.announcements.get(number)
+        if existing is not None and existing != record:
+            raise LedgerError("live proposer cannot replace its authenticated candidate in this round")
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            if existing is None:
+                self.db.execute("INSERT INTO candidates VALUES (?, ?)", (number, canonical(record)))
+            super().record_outbox(packet)
+            self.db.execute("COMMIT")
+        except BaseException:
+            self.db.execute("ROLLBACK")
+            raise
+        self.announcements[number] = record
+        self.publish_announcements()
+
+    def receive_announcement(self, record):
+        try:
+            number = _integer(record["packet"]["round"], 0, ROUND_LIMIT, "announced round")
+            if number in self.announcements:
+                return
+            self.rules.announcement(record)
+        except (ValueError, KeyError, TypeError):
+            return
+        self.db.execute("INSERT INTO candidates VALUES (?, ?)", (number, canonical(record)))
+        self.announcements[number] = record
+        packet = record["packet"]
+        self.proposals[packet["proposal"]] = record["body"]
+        self.receive(packet)
+        self.publish_announcements()
+
+    def choose_proposal(self):
+        for intent in self.queue.pending():
+            proposal = self.rules.ledger.prepare_block([intent])
+            commitment = self.rules.add(proposal)
+            self.proposals[commitment] = proposal
+            if self.rules.can_sign_proposal(self.keys, commitment):
+                return commitment
+
+
+class LiveNode(_Node):
+    """Native valueless peer with local admission and no per-height plan files."""
+
+    def __init__(self, identity, root, genesis, crypto, server, endpoints, *, fetch, governed=False, outages=(),
+                 durable_floors=()):
+        self.governed = governed
+        self.outages = frozenset(outages)
+        self.queue = self.requests = None
+        super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
+                         durable_floors=durable_floors)
+        try:
+            if self.outages and (not governed or self.outages - {*SUITES, REPLACEMENT}):
+                raise LedgerError("a local disabled suite must be supported in governed valueless mode")
+            self.requests = ThreadPoolExecutor(max_workers=7, thread_name_prefix="live-peer-read")
+            with _private_directory(self.node):
+                pass
+            self.queue = TransferQueue(self.node / "pending.sqlite3", self.ledger, governed=governed)
+            self.publish_queue()
+        except BaseException:
+            self.close()
+            raise
+
+    @property
+    def active(self):
+        return self.identity in self.ledger.state["validators"]
+
+    def publish_queue(self):
+        self.server.sealed["/transfer-intake"] = canonical(self.queue.pending())
+
+    def _admit_local(self):
+        pending = self.node / SUBMISSION_REQUEST
+        replied = self.node / SUBMISSION_RECEIPT
+        if not pending.exists():
+            return
+        ticket = None
+        try:
+            record = _object(_read_regular(pending, private=True), {"request", "envelope"}, "local intake request")
+            ticket = record["request"]
+            if (type(ticket) is not str or len(ticket) != 32
+                    or any(digit not in "0123456789abcdef" for digit in ticket)):
+                ticket = None
+                raise LedgerError("invalid live admission request identity")
+            # A crash can leave the request behind after the durable receipt was installed.
+            prior = _read_regular(replied, private=True) if replied.exists() else {}
+            if prior.get("request") != ticket:
+                if not self.active:
+                    raise LedgerError("local peer currently has no validator role")
+                receipt = self.queue.admit(self.ledger, record["envelope"])
+                self.publish_queue()
+                write_json(replied, {"request": ticket, "receipt": receipt}, replace=True)
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            reason = str(error).encode("ascii", "replace").decode("ascii")[:256]
+            write_json(replied, {"request": ticket, "receipt": {"accepted": False, "reason": reason}}, replace=True)
+        with _private_directory(self.node) as directory_fd:
+            os.unlink(SUBMISSION_REQUEST, dir_fd=directory_fd)
+            os.fsync(directory_fd)
+
+    def _start_round(self, rounds_path):
+        self.store._check_signing_keys()
+        self.store.outages = self.outages
+        if rounds_path.is_symlink():
+            raise LedgerError("live round journal cannot be a symbolic link")
+        self.db = sqlite3.connect(rounds_path, isolation_level=None)
+        rounds_path.chmod(0o600)
+        rules = LiveRoutes(self.ledger, governed=self.governed, outages=self.outages)
+        self.peer = LivePeer(self.identity, self.store, self.db, rules, self.server,
+                             self.queue, self._install_local)
+
+    def _after_install(self):
+        self._close_round()
+        self.queue.prune(self.ledger)
+        self.publish_queue()
+
+    def _install_local(self, peer, native):
+        proof = peer.finality
+        number, commitment = proof["round"], proof["proposal"]
+        proposal = peer.inbox.get(("proposal", number, commitment,
+                                   leader(peer.roster, number, peer.rules.anchor["height"])))
+        prevotes = peer.proof("prevote", number, commitment)
+        timeouts = [peer.quorum("timeout", round_number) for round_number in range(number)]
+        if not proposal or not prevotes or not all(timeouts):
+            return False
+        earlier = None if proposal["prior"] == -1 else peer.proof("prevote", proposal["prior"], commitment)
+        if proposal["prior"] != -1 and earlier is None:
+            return False
+        # Prepared timeout routes are determined by certified parent state.
+        self._install({
+            "format": GOVERNED_SEAL_FORMAT if self.governed else SEAL_FORMAT,
+            "anchor": peer.rules.anchor, "proposal": proposal, "timeouts": timeouts,
+            "prior_prevotes": earlier, "prevotes": prevotes, "precommits": proof, "native_block": native,
+            "candidates": [peer.proposals[commitment]], "lock_observations": [],
+        }, "local-quorum")
+        return True
+
+    def _close_round(self):
+        self.server.sealed.pop("/live-proposals", None)
+        super()._close_round()
+
+    def _fetch_peers(self, identities, path):
+        return self.requests.map(lambda name: self.fetch(name, path), identities)
+
+    def poll(self):
+        self._admit_local()
+        if self.identity in self.ledger.state["retired_validators"]:
+            return
+        height = self.ledger.height + 1
+        neighbors = tuple(name for name in sorted(self.endpoints) if name != self.identity)
+        for seal in self._fetch_peers(neighbors, f"/certified/{height}"):
+            if seal is None:
+                continue
+            try:
+                advanced = verify_certified(self.ledger, seal)
+            except (ValueError, TypeError, KeyError):
+                continue
+            self._install(seal, "peer-sync", advanced=advanced)
+            self._after_install()
+            return
+        if not self.active:
+            return
+
+        announcements = []
+        remote_peers = [name for name in sorted(self.ledger.state["validators"])
+                        if name != self.identity and name in self.endpoints]
+        for entries in self._fetch_peers(remote_peers, "/transfer-intake"):
+            if type(entries) is list and len(entries) <= MAX_PENDING:
+                for item in entries:
+                    try:
+                        self.queue.admit(self.ledger, item)
+                    except (ValueError, TypeError, KeyError):
+                        continue
+        for updates in self._fetch_peers(remote_peers, "/live-proposals"):
+            if type(updates) is list and len(updates) <= ROUND_LIMIT + 1:
+                announcements.extend(updates)
+        self.publish_queue()
+        if self.peer is None:
+            rounds_path = self.node / f"round-{height}.sqlite3"
+            if not self.queue.pending() and not rounds_path.exists() and not self._signed_activity(announcements):
+                return
+            self._start_round(rounds_path)
+        peer = self.peer
+        for record in announcements:
+            peer.receive_announcement(record)
+        for messages in self._fetch_peers(remote_peers, "/messages"):
+            if type(messages) is list and len(messages) <= 100:
+                for packet in messages:
+                    peer.receive(packet)
+        peer.consensus()
+        peer.apply()
+        if peer.completed:
+            self._after_install()
+        else:
+            peer.publish()
+
+    def _signed_activity(self, records):
+        if records:
+            rules = LiveRoutes(self.ledger, governed=self.governed, outages=self.outages)
+            for record in records:
+                try:
+                    rules.announcement(record)
+                except (ValueError, TypeError, KeyError):
+                    continue
+                return True
+        return False
+
+    def close(self):
+        if self.requests is not None:
+            self.requests.shutdown(cancel_futures=True)
+            self.requests = None
+        if self.queue is not None:
+            self.queue.close()
+            self.queue = None
+        super().close()

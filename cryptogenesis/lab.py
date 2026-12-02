@@ -35,8 +35,9 @@ def forged_signatures(families):
 def certify(ledger, transaction, validators, crypto):
     body = ledger.prepare_block([transaction])
     state = ledger.state
+    retired = ledger.finality_retired_families(body)
     certificate = {name: sign_message(crypto, keys, block_message(body),
-                                      retired=state["retired_families"], policy=state["validators"][name])
+                                      retired=retired, policy=state["validators"][name])
                    for name, keys in list(validators.items())[:3]}
     block = {"body": body, "certificate": certificate}
     ledger.commit(block)

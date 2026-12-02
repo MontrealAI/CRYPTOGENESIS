@@ -1,0 +1,52 @@
+{
+  "schema": "cryptogenesis.diagnostic-intake.v1",
+  "cases": [
+    {
+      "id": "control-plane-unattested",
+      "domains": ["key-store", "write-fence", "service-up", "bucket-live"],
+      "requirements": [{"id": "ownership-continuity", "routes": [["key-store", "write-fence"]]}],
+      "budget": 4,
+      "installed": [
+        {"id": "api-replies", "units": 1, "routes": [["service-up"]]},
+        {"id": "state-visible", "units": 1, "routes": [["bucket-live"]]}
+      ],
+      "available": [
+        {"id": "dual-status", "units": 1, "routes": [["service-up", "bucket-live"]]},
+        {"id": "hardware-attestation", "units": 5, "routes": [["key-store", "write-fence"]]}
+      ]
+    },
+    {
+      "id": "validator-rotation-resume",
+      "domains": ["epoch-quorum", "lease-current", "staged-key", "durable-journal", "public-tip", "reachable"],
+      "requirements": [
+        {"id": "certified-epoch", "routes": [["epoch-quorum", "lease-current"]]},
+        {"id": "safe-resume", "routes": [["staged-key", "durable-journal"]]}
+      ],
+      "budget": 5,
+      "installed": [
+        {"id": "published-epoch", "units": 1, "routes": [["epoch-quorum"]]},
+        {"id": "ownership-proof", "units": 1, "routes": [["lease-current"]]},
+        {"id": "archive-present", "units": 1, "routes": [["public-tip"]]},
+        {"id": "peer-liveness", "units": 1, "routes": [["reachable"]]}
+      ],
+      "available": [
+        {"id": "joint-recovery-proof", "units": 2, "routes": [["staged-key", "durable-journal"]]},
+        {"id": "journal-recovery", "units": 2, "routes": [["durable-journal"]]},
+        {"id": "published-epoch-copy", "units": 1, "routes": [["epoch-quorum"]]},
+        {"id": "staged-key-check", "units": 2, "routes": [["staged-key"]]},
+        {"id": "transport-health", "units": 1, "routes": [["reachable", "public-tip"]]}
+      ]
+    },
+    {
+      "id": "witness-rollover",
+      "domains": ["fresh-quorum", "trusted-pin", "endpoint-up"],
+      "requirements": [{"id": "safe-import", "routes": [["fresh-quorum", "trusted-pin"]]}],
+      "budget": 5,
+      "installed": [
+        {"id": "pinned-custodian-quorum", "units": 1, "routes": [["fresh-quorum"]]},
+        {"id": "pinned-root", "units": 1, "routes": [["trusted-pin"]]}
+      ],
+      "available": [{"id": "fresh-endpoint", "units": 1, "routes": [["endpoint-up"]]}]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "cryptogenesis.correlated-readiness.v1",
+  "domains": [
+    "photo-index",
+    "paper-catalog",
+    "reader-battery"
+  ],
+  "fault_limit": 1,
+  "roles": {
+    "reading-station": [
+      [
+        "photo-index"
+      ]
+    ]
+  },
+  "requirements": {
+    "photo-card-retrieval": {
+      "roles": [
+        "reading-station"
+      ],
+      "minimum": 1
+    }
+  },
+  "options": {
+    "catalog-with-index": {
+      "role": "reading-station",
+      "route": [
+        "photo-index",
+        "paper-catalog"
+      ],
+      "cost": 1
+    },
+    "mobile-reader": {
+      "role": "reading-station",
+      "route": [
+        "reader-battery"
+      ],
+      "cost": 2
+    }
+  },
+  "budget": 1
+}

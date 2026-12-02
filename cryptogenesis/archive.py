@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import stat
 import tempfile
 
 from .codec import MAX_BYTES, canonical, loads
@@ -11,10 +12,10 @@ from .ledger import Ledger
 from .node import NodeError
 
 
-def write_archive(path: Path, genesis: dict, blocks: list[dict]):
+def write_archive(path: Path, genesis: dict, blocks: list[dict], *, crypto=None, ledger_type=Ledger):
     if type(blocks) is not list or len(blocks) > 10000:
         raise NodeError("invalid archive block list")
-    ledger = Ledger(genesis)
+    ledger = ledger_type(genesis, crypto=crypto)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if path.exists() or path.is_symlink():
@@ -49,18 +50,23 @@ def write_archive(path: Path, genesis: dict, blocks: list[dict]):
         os.unlink(temporary)
 
 
-def verify_archive(path: Path, *, expected_chain_id=None, expected_tip=None, checkpoint=None, crypto=None):
-    path = Path(path)
-    if path.is_symlink() or not path.is_file():
-        raise NodeError("archive must be a regular file")
-    with path.open("rb") as stream:
+def verify_archive(path: Path, *, expected_chain_id=None, expected_tip=None, checkpoint=None,
+                   crypto=None, observe_state=None, ledger_type=Ledger):
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    try:
+        descriptor = os.open(path, flags)
+    except OSError as exc:
+        raise NodeError("archive must be a regular file") from exc
+    with os.fdopen(descriptor, "rb") as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise NodeError("archive must be a regular file")
         first = stream.readline(MAX_BYTES + 2)
         if not first.endswith(b"\n"):
             raise NodeError("incomplete archive header")
         header = loads(first[:-1])
         if type(header) is not dict or set(header) != {"format", "genesis"} or header["format"] != "cryptogenesis.archive.v1":
             raise NodeError("invalid archive header")
-        ledger = Ledger(header["genesis"], crypto=crypto)
+        ledger = ledger_type(header["genesis"], crypto=crypto)
         if checkpoint is not None:
             if (type(checkpoint) is not dict or set(checkpoint) != {"schema", "chain_id", "height", "block_id"}
                     or type(checkpoint["schema"]) is not int or checkpoint["schema"] != 1
@@ -72,6 +78,8 @@ def verify_archive(path: Path, *, expected_chain_id=None, expected_tip=None, che
                 raise NodeError("genesis checkpoint does not match")
         if expected_chain_id is not None and ledger.chain_id != expected_chain_id:
             raise NodeError("archive does not match the trusted genesis commitment")
+        if observe_state is not None:
+            observe_state(ledger, None)
         size = len(first)
         complete = False
         for index in range(10001):
@@ -98,6 +106,8 @@ def verify_archive(path: Path, *, expected_chain_id=None, expected_tip=None, che
             ledger.commit(item)
             if checkpoint is not None and ledger.height == checkpoint["height"] and ledger.tip != checkpoint["block_id"]:
                 raise NodeError("archive diverges from the trusted recent checkpoint")
+            if observe_state is not None:
+                observe_state(ledger, item)
         if not complete:
             raise NodeError("archive is incomplete: completion record is missing")
     if checkpoint is not None and ledger.height < checkpoint["height"]:

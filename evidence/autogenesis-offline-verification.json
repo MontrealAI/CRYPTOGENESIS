@@ -1,0 +1,255 @@
+{
+  "emergence": {
+    "attempt": 1,
+    "harness": "a42c284972ad45142ea942fc42c38284c8824288",
+    "parts": {
+      "build": {
+        "archive_sha256": "70ae5339b18e62daf2c79c619a5f3144e86e1f13988de65c6a54405e95b357aa",
+        "artifact_id": 15450429108,
+        "axiom_inventory_names": 385,
+        "job_id": 142336165720,
+        "raw_axioms_sha256": "bc8e9dd385f793637797394ce627284e03a444757c9a059632df89ad926712bc"
+      },
+      "machine": {
+        "archive_sha256": "b2d26459504e0167f82a8b29e58bdade6e91d82b893d86bb2741963eb08b8ddb",
+        "artifact_id": 15444387002,
+        "comparator_log_sha256": "568303a3104e500dffd22bb609f7a50efb3006b9b7af9d0f36afe6e9ab9c5304",
+        "job_id": 142336165932,
+        "messages": [
+          "nanoda kernel accepts the solution",
+          "Lean default kernel accepts the solution",
+          "Your solution is okay!"
+        ],
+        "part": "machine",
+        "raw_exports_checked": 2,
+        "selected": 63,
+        "theorems_per_export": 63
+      },
+      "paper1": {
+        "archive_sha256": "14171727d124640808016301ca2b5e16ef706d13e14429f5bb81c2fc3c37b33e",
+        "artifact_id": 15451345849,
+        "comparator_log_sha256": "7d439f866913338fe007e1560b465f72382dc59b2a1a6429f1f20a0e247bb53e",
+        "job_id": 142336165610,
+        "messages": [
+          "nanoda kernel accepts the solution",
+          "Lean default kernel accepts the solution",
+          "Your solution is okay!"
+        ],
+        "part": "paper1",
+        "raw_exports_checked": 2,
+        "selected": 185,
+        "theorems_per_export": 185
+      },
+      "papers2to4": {
+        "archive_sha256": "7e491f6083d360afbb6c12370b5e4ffcd39a31bff0bbd7ba836b5377db313314",
+        "artifact_id": 15448452344,
+        "comparator_log_sha256": "73ab8156816bd00dd517ab1621e86ffe990ab7d6bbd286373f707ff71f9ade4e",
+        "job_id": 142336165929,
+        "messages": [
+          "nanoda kernel accepts the solution",
+          "Lean default kernel accepts the solution",
+          "Your solution is okay!"
+        ],
+        "part": "papers2to4",
+        "raw_exports_checked": 2,
+        "selected": 137,
+        "theorems_per_export": 137
+      }
+    },
+    "repository": "MontrealAI/CRYPTOGENESIS",
+    "run": 46557498246,
+    "schema": "cryptogenesis.lattice-replay-receipt.v1",
+    "scope": "complete",
+    "source": "487d55985d80f85f6b749248c513ec43eae38336",
+    "verified_axiom_inventory_names": 385,
+    "verified_dual_kernel_statements": 385
+  },
+  "evolution": {
+    "production_authority": false,
+    "qualification": {
+      "attempt": 1,
+      "baseline": "0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929",
+      "candidate": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+      "consensus_generation": {
+        "attempt": 1,
+        "harness": "d2ad0bc620bca08a9fa41362c5bd20bd9d4754d9",
+        "run": 46589723670
+      },
+      "consensus_theorems": 5,
+      "harness": "c5c8d90a67774b671f604191fdbf6baa0fcba644",
+      "lattice_statements": 385,
+      "lean_binary_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+      "parts": {
+        "build": {
+          "manifest_sha256": "9e52fa519c753a38d9217f0680a29915042a99d9e62bc77a0b9b5460aceab5f4"
+        },
+        "consensus": {
+          "binary_sha256": {
+            "nanoda-baseline": "eed76f43402ffef4dbc2d775ce114bb511e130d47ade8d717be7a9b8f20a0442",
+            "nanoda-candidate": "1f34b6452bf5ef387e5dda3e80f953d67856f714bd0667132e3abfe6d79545cd"
+          },
+          "manifest_sha256": "77b1067c2c25c269d1ca70a2ee2eb8bacbc522e4fe9ec83f8085729f2ded8534",
+          "receipt_sha256": "5164904b00d21d16b14da975c89867a97fdf6bd45ffdf62f57c38d8554354117"
+        },
+        "machine": {
+          "binary_sha256": {
+            "nanoda-baseline": "eed76f43402ffef4dbc2d775ce114bb511e130d47ade8d717be7a9b8f20a0442",
+            "nanoda-candidate": "1f34b6452bf5ef387e5dda3e80f953d67856f714bd0667132e3abfe6d79545cd"
+          },
+          "manifest_sha256": "162519f371dea4ad29aafe892190135f2990f9f82c99a2f33a809353dd682a90",
+          "receipt_sha256": "6f793d5b0c46402a96c2faa87f217a198c5fa68ead1121667aacc0236b701f67"
+        },
+        "paper1": {
+          "binary_sha256": {
+            "nanoda-baseline": "eed76f43402ffef4dbc2d775ce114bb511e130d47ade8d717be7a9b8f20a0442",
+            "nanoda-candidate": "1f34b6452bf5ef387e5dda3e80f953d67856f714bd0667132e3abfe6d79545cd"
+          },
+          "manifest_sha256": "6dace032abf2157610cfe978775c3673e3b4abd25732a0f9785c3e8c29db834b",
+          "receipt_sha256": "85bdaf937a6329a7c8f5d3bef0d34a7e5b3f812aab105ea07444820d67c9f7c9"
+        },
+        "papers2to4": {
+          "binary_sha256": {
+            "nanoda-baseline": "eed76f43402ffef4dbc2d775ce114bb511e130d47ade8d717be7a9b8f20a0442",
+            "nanoda-candidate": "1f34b6452bf5ef387e5dda3e80f953d67856f714bd0667132e3abfe6d79545cd"
+          },
+          "manifest_sha256": "5c6dac1de491a50ad8295e883943adb5a8ef351437da7d037d3e44da51510643",
+          "receipt_sha256": "b71a999bfaf84798d86c99e2c9a1223cf9e26b44344e87f67fe6b43f22823734"
+        }
+      },
+      "production_authority": false,
+      "publisher": "487d55985d80f85f6b749248c513ec43eae38336",
+      "run": 46589205682,
+      "schema": "cryptogenesis.nanoda-requalification.v1",
+      "verdict": "pass"
+    },
+    "transport": {
+      "archive_sha256": "da7f6ec58f066ccb13ed5ac833f8529031a2605bb68b8d30f8c4ec9a3dbba097",
+      "artifact_bytes": 1161400,
+      "artifacts": 5,
+      "inventory_sha256": "23729e7b2b9256e9b5d0a40caa87af34c5f55038fd2caf5df201db379d0f7edd"
+    }
+  },
+  "production_authority": false,
+  "public-ledger": {
+    "archive_count": 5,
+    "certified_blocks": 39,
+    "fixtures": [
+      {
+        "archive_sha256": "3064adfd80546912737c9e72d5460387ae28530e7020b8e25bd616c7b3898cac",
+        "balances": {
+          "alice": 969,
+          "bob": 31
+        },
+        "chain_id": "65e2053614290cac2442409e760a5f1c6ac496ecddea04a8ad460c852e2e8fc7b42e8f725914a35820cbb2db9ba2fc72:ca561ca0f641241e6226d9a71d7d3d2b0a9edbaecf5102541d01d0b82b43607bcfea5f685be445fd15cfd14ecaa4eca4",
+        "fixture": "genesis-elliptic-curve",
+        "height": 5,
+        "reserve_certificate_heights": [],
+        "reserve_retirement_approval_heights": [],
+        "retirements": [
+          "elliptic-curve"
+        ],
+        "source": "genesis",
+        "terminal_tip": "f470e4293b396058bc14dd99cbbabce47cf1b02dd87e28cb64ff14b049af58bce4881a77718a480c8848306c33f6f961:592b9fcc2c475c5d7298021d22270a996b7045b2d8c3dc24b2e47d9266ab3abde2ce00018b843bd5bcee8a0586d3d01d"
+      },
+      {
+        "archive_sha256": "0cd72825204c92a3ffb407b822ce198d059737b8db5bbd3f7f7acc1eccfcecd8",
+        "balances": {
+          "alice": 969,
+          "bob": 31
+        },
+        "chain_id": "965c79c9005d9e2dede6cabc6b543262528108a8e405819f931df8ad566e36c1ab3688f42444c75d9d0df31c178f79ea:3788b7f4648d44a1a9b37cb86b0642f810f6714ab595899fde8da440fac0dfdb4dfac6da3abbce3a3223764ff384e924",
+        "fixture": "genesis-hash-based",
+        "height": 5,
+        "reserve_certificate_heights": [],
+        "reserve_retirement_approval_heights": [],
+        "retirements": [
+          "hash-based"
+        ],
+        "source": "genesis",
+        "terminal_tip": "66496c16b02d982a77c33d7ca5a29eedca1c1a82593c627ccc5af64e9979fcaae23cea0993d13eb824a9c56465e43791:7b5491e3cd203adfe42ee1e004f9733366b76df190451c711e6aaf7251120d00eedf2285f1a5d9e5f621d98c2c2f6c16"
+      },
+      {
+        "archive_sha256": "9a47f7862c8e4d51cc0a59158f63b0a4374fec5ec657aa6418bdd24fde923745",
+        "balances": {
+          "alice": 969,
+          "bob": 31
+        },
+        "chain_id": "a0f6acc75823a8e11dbf7b5cc82db60bd486f5574af59e56c757fbcbee1e6cbb5c7de7a5afb67e5bfd2aec10e06341ba:e3ad8710501d7a8e21c65b5c744e7539edab2b8da56aaec3f96abf263efc641267d9dffff9d1de9d64f934f97ba4562c",
+        "fixture": "genesis-lattice",
+        "height": 5,
+        "reserve_certificate_heights": [],
+        "reserve_retirement_approval_heights": [],
+        "retirements": [
+          "lattice"
+        ],
+        "source": "genesis",
+        "terminal_tip": "096925eeda3a43e25d7c95ae2b3648b5cb59cf9532238a25cb3313d0fa1ef4fd3791ab3afef367fb7e76c733604983a7:6f9f0b228b9b154f3a1fae607ebc004a0c2d912cc0a4cf31954510b4f3f33df0abd65fe46c5188fc1855c3d293368b1a"
+      },
+      {
+        "archive_sha256": "9ae2b1e978a6523d3a3a04c0d39f61019a31734f0ea17b61a988426508b7bae9",
+        "balances": {
+          "alice": 973,
+          "bob": 27
+        },
+        "chain_id": "f66f9cd03014eb6067b0322fac0bfc542bcc63102a739933ca2366aa9ecb5f5955974048dd8e4dcc29d52d3ef8c93b8c:6c5a6a43ff9a825d92762fcba6d5dd7ba3cc6c2a10d908ce01767760eedb18715f11cfc44f8d50a45f57847a98012803",
+        "fixture": "regenesis-elliptic-curve--hash-based",
+        "height": 12,
+        "reserve_certificate_heights": [
+          10,
+          11,
+          12
+        ],
+        "reserve_retirement_approval_heights": [
+          11
+        ],
+        "retirements": [
+          "elliptic-curve",
+          "hash-based"
+        ],
+        "source": "regenesis",
+        "terminal_tip": "fd8f09dd7de8c4d6ccb215f3bfc5ec20576c7f41136b294a3b05e8e48ace203025299a077a9ad86a90579bf26350eae8:c2d64bcb725e58485b3adfeed424912dd5e5678655c342ef43a21a40f3d97b3166691205296b7c75bab470798c378db5"
+      },
+      {
+        "archive_sha256": "14c6e7f31b94ff1d2caebd66afe41026ab64e10be9b0e56f1d1e39ac6178d18b",
+        "balances": {
+          "alice": 973,
+          "bob": 27
+        },
+        "chain_id": "c04a8ed5425d7d4eee8de9390c09d2040e9855e14119c7397454cd28685544972e073aa784fbb1e9fef67951a1d1041f:98a34ddd9a806e0a95a47f53f39b849f40f2400ef16b213471cf76e752e63677d7908e7d1ce309816e41471ee3347ec1",
+        "fixture": "regenesis-elliptic-curve--lattice",
+        "height": 12,
+        "reserve_certificate_heights": [
+          10,
+          11,
+          12
+        ],
+        "reserve_retirement_approval_heights": [
+          11
+        ],
+        "retirements": [
+          "elliptic-curve",
+          "lattice"
+        ],
+        "source": "regenesis",
+        "terminal_tip": "03591b87038c65eff5403637c07b89ace789e7248fd8221e1bd4e2d3e0cd971022f7159f7355d12bd6f9a814dcfe931b:a8335ed8c548a5148af5ec1af317816fd7a9365caa0005509c13b17dfcffb1cf2ae3ec9c72112814a3ccb4bf7b6f1b80"
+      }
+    ],
+    "origin": {
+      "genesis": {
+        "artifact_id": 15423927756,
+        "artifact_sha256": "ee8df598d907390ec1a8c078ad152949d9bcfd3aa8122078f9a0357cc88a0003",
+        "commit": "914ed08e01526f2f318e4f7eed0fe412a7250034",
+        "workflow_run": 46512991844
+      },
+      "regenesis": {
+        "artifact_id": 15426247312,
+        "artifact_sha256": "2038ad986ad21dfe4d1b87478b7ce79a22c3e607bf0eb2eea07ce93d340bd6b6",
+        "commit": "795be81ea89e6ea37a8a0eba515bff799ac220a0",
+        "workflow_run": 46516310656
+      }
+    },
+    "status": "passed"
+  },
+  "schema": "cryptogenesis.autogenesis.offline-review.v1",
+  "scope": "Review of original proof receipts and signed public history in a separate network namespace."
+}

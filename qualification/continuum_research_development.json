@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "task": {
+        "schema": "cryptogenesis.continuity-question.v1",
+        "id": "prepared-custody",
+        "checks": [
+          {"id": "alternate-handoff", "units": 2},
+          {"id": "recovery-key-current", "units": 1},
+          {"id": "custodian-approved", "units": 1},
+          {"id": "witness-pin-authentic", "units": 1}
+        ],
+        "requirements": [
+          {"id": "legitimate-recovery", "routes": [["recovery-key-current", "custodian-approved"], ["alternate-handoff"]]},
+          {"id": "ownership-continuity", "routes": [["witness-pin-authentic"]]}
+        ],
+        "budget": 3
+      },
+      "facts": {
+        "alternate-handoff": false,
+        "recovery-key-current": true,
+        "custodian-approved": true,
+        "witness-pin-authentic": true
+      }
+    },
+    {
+      "task": {
+        "schema": "cryptogenesis.continuity-question.v1",
+        "id": "quorum-restoration",
+        "checks": [
+          {"id": "certificate-replayed", "units": 2},
+          {"id": "agreement-reachable", "units": 2},
+          {"id": "durable-state-agrees", "units": 1},
+          {"id": "membership-confirmed", "units": 1}
+        ],
+        "requirements": [
+          {"id": "restart-safe", "routes": [["durable-state-agrees", "membership-confirmed"]]},
+          {"id": "restart-progress", "routes": [["agreement-reachable", "certificate-replayed"]]}
+        ],
+        "budget": 4
+      },
+      "facts": {
+        "certificate-replayed": true,
+        "agreement-reachable": true,
+        "durable-state-agrees": false,
+        "membership-confirmed": true
+      }
+    },
+    {
+      "task": {
+        "schema": "cryptogenesis.continuity-question.v1",
+        "id": "successor-anchor",
+        "checks": [
+          {"id": "checkpoint-recent", "units": 2},
+          {"id": "witness-available", "units": 1},
+          {"id": "superseded-policy", "units": 1}
+        ],
+        "requirements": [
+          {"id": "anchor-independently-supported", "routes": [["checkpoint-recent"], ["witness-available", "!superseded-policy"]]}
+        ],
+        "budget": 2
+      },
+      "facts": {
+        "checkpoint-recent": false,
+        "witness-available": true,
+        "superseded-policy": false
+      }
+    }
+  ]
+}

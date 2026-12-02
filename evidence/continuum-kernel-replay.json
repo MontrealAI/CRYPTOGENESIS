@@ -1,0 +1,102 @@
+{
+  "base_qualification_commit": "54fa5e7b389246b7ace932dc1b4f18932e21b068",
+  "controls": {
+    "mismatched_nanoda_binary_pin_rejected_before_proof_execution": true,
+    "repeated_proof_exports_and_tool_identities_match": true
+  },
+  "isolation": {
+    "cpu_seconds_per_command": 30,
+    "file_output_limit_bytes": 8388608,
+    "socket_probe": "denied IPv4, IPv6 and Unix sockets",
+    "virtual_memory_limit_bytes": 6442450944,
+    "wall_seconds_per_command": 60
+  },
+  "lean4export_source": {
+    "commit": "076e8e57707e813375e8f9da8bf989799ace9680",
+    "file_sha256": {
+      "Export.lean": "6e9f24262253678960b05b8392a1774a3cbf36b21ed2fc1b834906659b8ca95a",
+      "Main.lean": "bd8e350903f1382b25fe767f9086dd9882000f01085f7046ea06545e7848842a"
+    }
+  },
+  "lean_binary_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+  "local_scope_proof_sha256": "52f23c0dc00e298d5249ff596dedda67cd4c80502fd2534a046d0e0fe1a55f59",
+  "local_scope_replay": "VERIFIED",
+  "nanoda": {
+    "binary_sha256": "20c621dfb37f4962ef5be9be4a6c12068ccd3b21e9d50c097c035b4398cfc5cb",
+    "cargo_lock_sha256": "c8e351355cd2d02d7be2f7b231998e7313e5224d1f0b216704d72ee2f12d3e1f",
+    "offline_locked_build_wall_seconds": 30.81,
+    "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+    "source_commit": "0da9f98feadd3a0a2ef4b3dbcf52a298a6fef929"
+  },
+  "preceding_scope_certificate_sha256": "16dacbcf6bc9776ca568be08bc1d260c06c63fe28dd376dc353e3cf395430f3a",
+  "published_proof_replay": "NOT RUN",
+  "replay_source_sha256": "6195eca2a2cc19278d37eaebe8da56abfa54da410810e9bed435aff53e97db64",
+  "schema": "cryptogenesis.frontier-kernel-replay.v1",
+  "source": {
+    "lattices_tree": "99e0a309c52d080a579c0915974a52f658759209",
+    "upstream": "487d55985d80f85f6b749248c513ec43eae38336"
+  },
+  "verification": {
+    "Control": {
+      "bytes": 54240,
+      "export_metadata": {
+        "exporter": {
+          "name": "lean4export",
+          "version": "3.1.0"
+        },
+        "format": {
+          "version": "3.1.0"
+        },
+        "lean": {
+          "githash": "5045d0056413266e57c625dcd7c365b10e377c52",
+          "version": "4.34.1"
+        }
+      },
+      "export_sha256": "a1c0757344d3e11efea0f27f1163bc05dee56729b4b82e37a72078d3723d9b3e",
+      "fabricated_axiom_rejected": "fabricatedDegreePremise",
+      "targets": [
+        "unsoundControl"
+      ]
+    },
+    "Scope": {
+      "bytes": 219844,
+      "declarations_checked": 152,
+      "export_metadata": {
+        "exporter": {
+          "name": "lean4export",
+          "version": "3.1.0"
+        },
+        "format": {
+          "version": "3.1.0"
+        },
+        "lean": {
+          "githash": "5045d0056413266e57c625dcd7c365b10e377c52",
+          "version": "4.34.1"
+        }
+      },
+      "export_sha256": "dd10e375e34898dd0014128bf5720359f30e18d551c58c6105d1d30e65b28e94",
+      "targets": [
+        "FrontierMathScope.deployedDegreeOutsidePremise",
+        "FrontierMathScope.largeDegreePremiseDoesNotImplyDeployedClaim"
+      ],
+      "wrong_proof_term_control": {
+        "export_sha256": "b495dcb82c0dfafedd352f5fdebf4a12a30c40a0e7e1b9f0ea4242d76110d835",
+        "rejected_by": "nanoda definitional equality"
+      }
+    }
+  },
+  "worker": {
+    "architecture": "x86_64",
+    "available_memory_bytes": 4726099968,
+    "cpu_affinity_count": 9,
+    "free_bytes_before_runtime_staging": 2965319680,
+    "free_bytes_in_workspace": 1269563392,
+    "memory_bytes": 10451423232,
+    "publisher_estimates": {
+      "comparator_peak_memory_bytes": 14000000000,
+      "lake_memory_bytes": 12000000000,
+      "workspace_bytes": 21000000000
+    },
+    "swap_bytes": 0
+  }
+}

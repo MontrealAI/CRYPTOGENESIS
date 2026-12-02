@@ -1,0 +1,20 @@
+{
+  "schema": "cryptogenesis.qualification-inventory.v1",
+  "observations": [
+    {
+      "case": "physical-custody-readiness",
+      "status": "open",
+      "source_sha256": "545f2ff8fcd39a67028c43a0b4015b6521adc211a3f2059a9408db4b1bf2e55c"
+    },
+    {
+      "case": "post-restore-witness-agreement",
+      "status": "open",
+      "source_sha256": "09e1eddb676f02592d1f1a3841276ac17e88f8e015b4cea7c7b9ada4a95c84ae"
+    },
+    {
+      "case": "ledger-replay-corroboration",
+      "status": "qualified",
+      "source_sha256": "22b5cdae062e52ce80b88350996ddc2f02a7f09369f08455229842f943fe5b54"
+    }
+  ]
+}

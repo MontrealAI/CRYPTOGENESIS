@@ -1,0 +1,603 @@
+{
+  "cost": {
+    "children_cpu_seconds": 6.62565,
+    "children_largest_rss_kib": 36984,
+    "own_cpu_seconds": 4.16039,
+    "own_peak_rss_kib": 36984,
+    "wall_ns": 41500806450
+  },
+  "incumbent": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "production_authority": false,
+  "providers": [
+    {
+      "architecture": "x86_64",
+      "archive_sha256": "95308dd39f618e19ff8c9334989426f958a56e3dd64b829906e35c089865d07f",
+      "binary_sha256": "8748c3df284103f0ad955a5522a0165bbdd1cee354a3a67c739c61b9c6bd31bb",
+      "build_inspection": {
+        "dynamic_libraries": [
+          "libc.so.6"
+        ],
+        "elf_machine": 62,
+        "inspected_symbols": 114,
+        "signing_and_entropy_symbol_matches": [],
+        "verification_entry": "sqisign_p324_3_ref_crypto_sign_verify"
+      },
+      "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+      "production_qualification": false,
+      "profile": "SQIsign 3.0 p324_3 portable-64",
+      "published_vector_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+      "runtime_checks": {
+        "keygen_rejected": true,
+        "read_only_request_directory": true,
+        "sign_rejected": true,
+        "socket_probe_passed": true
+      },
+      "signing_build_option": "ENABLE_SIGN=OFF",
+      "system": "Linux"
+    },
+    {
+      "architecture": "x86_64",
+      "archive_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "binary_sha256": "ff9dab103c08bcc903e65ac6d0b6f84ffb821cf0c80cdf584c664124d34462fc",
+      "build_inspection": {
+        "dynamic_libraries": [
+          "libc.so.6"
+        ],
+        "elf_machine": 62,
+        "inspected_symbols": 271,
+        "signing_and_entropy_symbol_matches": [],
+        "verification_entry": "faest_128f_verify"
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+      "hash_implementation": "bundled Keccak",
+      "production_qualification": false,
+      "profile": "FAEST-128f v3.0",
+      "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+      "runtime_checks": {
+        "keygen_rejected": true,
+        "read_only_request_directory": true,
+        "sign_rejected": true,
+        "socket_probe_passed": true
+      },
+      "signing_build_option": "garbage-collect unused function and data sections",
+      "system": "Linux"
+    }
+  ],
+  "records": [
+    {
+      "balances": {
+        "alice": 963,
+        "bob": 37
+      },
+      "chain_id": "ea500e846ad6625bf8b1511b28af3de3f9c4fceddf949e9a0b00cfb418709c3a88ec59141e1856f5f4de603a023fb9b4:44a5ba0dac354c37aea7b288713ef80e1ed60efd4283b9eead008c5bf550a815beee62665500ef181683ca67887794ed",
+      "events": [
+        {
+          "height": 1,
+          "kind": "transfer",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 2,
+          "kind": "set_recovery",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 3,
+          "kind": "retire_family",
+          "native_members": [
+            "v1",
+            "v2",
+            "v4"
+          ],
+          "new_retirements": [
+            "lattice"
+          ],
+          "round": 1
+        },
+        {
+          "height": 4,
+          "kind": "recover",
+          "native_members": [
+            "v1",
+            "v2",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 5,
+          "kind": "rotate_validator",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 6,
+          "kind": "transfer",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 7,
+          "kind": "replace_validator",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 8,
+          "kind": "admit_reserve",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 9,
+          "kind": "rotate",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 10,
+          "kind": "rotate",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 11,
+          "kind": "set_recovery",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 12,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 13,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 14,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v3"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 15,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 16,
+          "kind": "retire_family",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [
+            "hash-based"
+          ],
+          "round": 1
+        },
+        {
+          "height": 17,
+          "kind": "recover",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 18,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 19,
+          "kind": "transfer",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v3"
+          ],
+          "new_retirements": [],
+          "round": 0
+        }
+      ],
+      "height": 19,
+      "ledger_sha256": "68a0b26e30ef10ace6fd3536bb074d0246a7491f388265616213a7a287977014",
+      "passed": true,
+      "schema": "cryptogenesis.governed-live-migration.v1",
+      "tip": "88435b2ba5030923f5713102af934a7b60c6fc8f8ee10f7dd85d567ac16c61044c961c95cb716fa93d4610be4b7331ea:13727affb2edf97f7c36058929d847b796bd4c2b4234e53e5d95a6ff295528d70b20d272d2d9a67a1dd30798b72cbdcb"
+    },
+    {
+      "balances": {
+        "alice": 963,
+        "bob": 37
+      },
+      "chain_id": "99210da8a39b0ebb5d353c694d06e4542bd516b583e93ddc43ef13c5c352a424695932f0f3205e928371cb603adf8ad1:b15eab2366b11018bbe915ab741b5a14d970b74808593e7021f9e0101ac173136abe6d07c0e49aeeab5ced92f4f3f601",
+      "events": [
+        {
+          "height": 1,
+          "kind": "transfer",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3",
+            "v4",
+            "v5"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 2,
+          "kind": "set_recovery",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3",
+            "v4",
+            "v5"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 3,
+          "kind": "retire_family",
+          "native_members": [
+            "v1",
+            "v2",
+            "v4",
+            "v5",
+            "v6"
+          ],
+          "new_retirements": [
+            "hash-based"
+          ],
+          "round": 1
+        },
+        {
+          "height": 4,
+          "kind": "recover",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3",
+            "v4",
+            "v5"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 5,
+          "kind": "rotate_validator",
+          "native_members": [
+            "v1",
+            "v2",
+            "v4",
+            "v6",
+            "v7"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 6,
+          "kind": "transfer",
+          "native_members": [
+            "v1",
+            "v3",
+            "v4",
+            "v5",
+            "v6"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 7,
+          "kind": "replace_validator",
+          "native_members": [
+            "v1",
+            "v2",
+            "v3",
+            "v4",
+            "v5"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 8,
+          "kind": "admit_reserve",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 9,
+          "kind": "rotate",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v4",
+            "v5"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 10,
+          "kind": "rotate",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 11,
+          "kind": "set_recovery",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 12,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 13,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 14,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 15,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v6"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 16,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v6"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 17,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 18,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 19,
+          "kind": "retire_family",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v5"
+          ],
+          "new_retirements": [
+            "isogeny-research"
+          ],
+          "round": 1
+        },
+        {
+          "height": 20,
+          "kind": "recover",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 21,
+          "kind": "rotate_validator",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "new_retirements": [],
+          "round": 0
+        },
+        {
+          "height": 22,
+          "kind": "transfer",
+          "native_members": [
+            "reserve-member",
+            "v1",
+            "v3",
+            "v5",
+            "v6"
+          ],
+          "new_retirements": [],
+          "round": 0
+        }
+      ],
+      "height": 22,
+      "ledger_sha256": "1b5ca97dd6de75a13bce3f3fdc3819e7c235f6e22b909f319eed1a96a3e08497",
+      "passed": true,
+      "schema": "cryptogenesis.governed-live-migration.v1",
+      "tip": "9423ad49b8b11376c20d088660df7b4992656113bc33425ce65551b6da1295deb11cab5522b4400505d60bd74d2b46a8:844345fcc432bf914cb2038358dc1af91712f9554ec0d8ad8f887eb26ac1438ef04b8f16b04794ca74f2394786ecd76c"
+    }
+  ],
+  "schema": "cryptogenesis.autogenesis-omega.native-replay.v1"
+}

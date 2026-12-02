@@ -1,0 +1,49 @@
+name: Native Arm64 reserve qualification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reserve-arm64-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: [sqisign, faest]
+    env:
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      RESERVE_CANDIDATE: ${{ matrix.candidate }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Verify the source and build a native research toolchain
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(uname -m)" = aarch64
+          mkdir -p qualification-output
+          git rev-parse HEAD > qualification-output/commit.txt
+          sh qualification/build-pq-toolchain.sh qualification-output/pq-toolchain.iid
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$(cat qualification-output/pq-toolchain.iid)")" = linux/arm64
+      - name: Verify official vectors and fresh signatures offline
+        run: |
+          case "$RESERVE_CANDIDATE" in
+            sqisign) runner=qualification.sqisign ;;
+            faest) runner=qualification.faest_native_arm ;;
+            *) exit 2 ;;
+          esac
+          python3 -m "$runner" --fetch --archive "runs/pq-sources/$RESERVE_CANDIDATE.zip" \
+            --docker-image "$(cat qualification-output/pq-toolchain.iid)" \
+            --samples 3 --output "qualification-output/$RESERVE_CANDIDATE.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: native-arm64-reserve-${{ matrix.candidate }}
+          path: qualification-output/
+          if-no-files-found: error

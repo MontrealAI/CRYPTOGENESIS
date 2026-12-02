@@ -1,0 +1,112 @@
+{
+  "production_qualification": false,
+  "providers": {
+    "faest": {
+      "architecture": "x86_64",
+      "archive_sha256": "cd3d2228db4244a825e8931daf90c1ca6f795184339358f1b32c4f14fd64bc48",
+      "binary_sha256": "ff9dab103c08bcc903e65ac6d0b6f84ffb821cf0c80cdf584c664124d34462fc",
+      "build_inspection": {
+        "dynamic_libraries": [
+          "libc.so.6"
+        ],
+        "elf_machine": 62,
+        "inspected_symbols": 271,
+        "signing_and_entropy_symbol_matches": [],
+        "verification_entry": "faest_128f_verify"
+      },
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+      "hash_implementation": "bundled Keccak",
+      "production_qualification": false,
+      "profile": "FAEST-128f v3.0",
+      "published_vector_sha256": "e1e5750bf66583eb81c0ca10d5c9535dca91277375da85ae46e7d11380da135e",
+      "runtime_checks": {
+        "keygen_rejected": true,
+        "read_only_request_directory": true,
+        "sign_rejected": true,
+        "socket_probe_passed": true
+      },
+      "signing_build_option": "garbage-collect unused function and data sections",
+      "system": "Linux"
+    },
+    "incumbents": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "sqisign": {
+      "architecture": "x86_64",
+      "archive_sha256": "c2136c49a103f94b69e1a79b3385ad087184b0daee08954ad6807e860edf2261",
+      "binary_sha256": "8748c3df284103f0ad955a5522a0165bbdd1cee354a3a67c739c61b9c6bd31bb",
+      "build_inspection": {
+        "dynamic_libraries": [
+          "libc.so.6"
+        ],
+        "elf_machine": 62,
+        "inspected_symbols": 114,
+        "signing_and_entropy_symbol_matches": [],
+        "verification_entry": "sqisign_p324_3_ref_crypto_sign_verify"
+      },
+      "build_tree_sha256": "5404c825a9bfea3f6ffc4bfddec88a4777414bb3f1f58c0a0ce9c16705511096",
+      "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+      "harness_sha256": "8ab39621a5d83dfbf2f6d218946863150ef33e420d09fcff5d27cd111d456857",
+      "production_qualification": false,
+      "profile": "SQIsign 3.0 p324_3 portable-64",
+      "published_vector_sha256": "b632c926c72692f850a71b7f7bb338fb1aeee0d9f3362aa35a8ac6255ca3155b",
+      "runtime_checks": {
+        "keygen_rejected": true,
+        "read_only_request_directory": true,
+        "sign_rejected": true,
+        "socket_probe_passed": true
+      },
+      "signing_build_option": "ENABLE_SIGN=OFF",
+      "system": "Linux"
+    }
+  },
+  "replay_cases": [
+    {
+      "balances": {
+        "alice": 963,
+        "bob": 37
+      },
+      "chain_id": "03662b0259c201ebd4de19422b5495b7575b7ec54bfb46dc0a84dd8f6723c0e437ceeb1ddc9f3f8a75cc4a84278574f9:a5da6c5e7c6a280bf190880426b19b4020dcb8f4414bdb704bb1a99bd74b716b40d0ee0e8c954ae3d53f36b41b57d757",
+      "height": 19,
+      "ledger_sha256": "6eb5d81ce77bf9c2cf659d97e2073c102f1998df1a1e201c8e46793aa1df1c12",
+      "quorum": 3,
+      "receipt": "f056c3546c98923a3680ae3463b639a37cdb04f185b16e25fda372e6dac78d59cf1552e9b762132e8198cadb1394a50a:f75ba3385f909ddd2c3b6842937907783f51ac768fba5b4eaaeae243185598ee15e9f0fd647e287cb23fbb1bed07184d",
+      "retirements": [
+        {
+          "family": "lattice",
+          "height": 3
+        },
+        {
+          "family": "hash-based",
+          "height": 16
+        }
+      ],
+      "tip": "f29bbeb5c4156209439bfb1e57ab7665c5510ab6a381708be075c518a7b097a27151777dd12347deb01688f4df78a708:94113cd7c0da927f0bfd9a70c61646dcd955d05a6e9767c7ee0898fac50ea63af2d728eb5527712cb2e67e54c3984723",
+      "validators": 4
+    },
+    {
+      "balances": {
+        "alice": 963,
+        "bob": 37
+      },
+      "chain_id": "19866fbfdfc7085702916ddeb40185b06e7c7c9074aa766833e436996c0aef29f2e47a1ca69767d77b892ac97f5b2ca8:472b64f8800e399fbb86f4918a0c01a25e55a0d107978e2fa1825b64dc8aa426545ce5351c57242993aa34212e2ba534",
+      "height": 22,
+      "ledger_sha256": "c12c7b407ee4090aa213ff4c1f90e673c92ce8919017f4dd67034c3d4077a1eb",
+      "quorum": 5,
+      "receipt": "508d507a077511b3ef62947b773ec82c7cc7d6514d15e304ad2f55b4d63ddcec43dfe3368ce0d17ae5e920301e40b0a0:6ff563e58482cff2ab3735bbd594687e71331596292912c234560671a64953a53a0a6395ad9623ba32c0a4e62a324ab5",
+      "retirements": [
+        {
+          "family": "hash-based",
+          "height": 3
+        },
+        {
+          "family": "isogeny-research",
+          "height": 19
+        }
+      ],
+      "tip": "b6949f449c68f5cc2dc001cb87c7d2ab384ef956e018a6f2626b3cc8375aef6cb6fa67e9ec22f14d2d90f29246f447e2:8fd34618ff97426e323848ae4b6806e3020cc1b5568e07bedd388851c05a0d3a977703b773e70966fc5b6a88dd401c45",
+      "validators": 7
+    }
+  ],
+  "schema": "cryptogenesis.reserve-public-verifier.v1",
+  "scope": "public archive verification and inspected trust boundaries of pinned reference binaries"
+}

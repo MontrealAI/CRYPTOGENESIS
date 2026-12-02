@@ -20,11 +20,11 @@ from .wallet import load_wallet, read_json, sign_message, write_json
 
 def source_manifest():
     root = Path(__file__).parent
-    return {path.name: sha256(path.read_bytes()).hexdigest()
-            for path in sorted(root.iterdir()) if path.suffix in (".py", ".html", ".css", ".js")}
+    return {path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
+            for path in sorted(root.rglob("*")) if path.is_file() and path.suffix in (".py", ".html", ".css", ".js")}
 
 
-def run_demo(directory: Path):
+def run_demo(directory: Path, *, retired_family="elliptic-curve"):
     root = Path(directory)
     started = time.monotonic_ns()
     chain_id = initialize(root)
@@ -34,6 +34,13 @@ def run_demo(directory: Path):
                for identity in ("alice", "bob", *VALIDATORS)}
     lab = run_forgery_lab(genesis, wallets, crypto)
     checks = []
+    operation_ns = {}
+
+    def observe(name, action, *args):
+        start = time.monotonic_ns()
+        result = action(*args)
+        operation_ns[name] = time.monotonic_ns() - start
+        return result
 
     def check(name, condition):
         checks.append({"name": name, "passed": bool(condition)})
@@ -43,14 +50,14 @@ def run_demo(directory: Path):
     check("all_isolated_forgery_controls_matched", lab["all_passed"])
     with LocalNetwork(root) as network:
         coordinator = Coordinator(root)
-        first = transfer(root, "alice", "bob", 25)
+        first = observe("transfer_before_retirement", transfer, root, "alice", "bob", 25)
         check("real_transfer_committed_by_four_processes", len(first["committed_nodes"]) == 4)
         network.stop_validator("validator-4")
-        retirement = retire(root, "elliptic-curve")
+        retirement = observe("retire_one_follower_offline", retire, root, retired_family)
         check("family_retirement_with_one_validator_offline", len(retirement["committed_nodes"]) == 3)
-        migration = rotate(root, "alice")
+        migration = observe("owner_rotation", rotate, root, "alice")
         check("owner_migration_committed_with_surviving_families", len(migration["committed_nodes"]) == 3)
-        transferred = transfer(root, "alice", "bob", 5)
+        transferred = observe("transfer_after_retirement", transfer, root, "alice", "bob", 5)
         check("post_migration_transfer_committed", len(transferred["committed_nodes"]) == 3)
 
         ledger, blocks = coordinator.snapshot()
@@ -69,10 +76,10 @@ def run_demo(directory: Path):
         check("insufficient_quorum_keeps_committed_height_unchanged", stopped.height == ledger.height)
         network.start_validator("validator-3")
         network.start_validator("validator-4")
-        resumed = coordinator.submit(pending_transaction)
+        resumed = observe("resume_and_certify", coordinator.submit, pending_transaction)
         check("exact_proposal_retry_reuses_durable_votes", len(resumed["committed_nodes"]) == 4)
         ledger, blocks = coordinator.snapshot()
-        synced = coordinator.synchronize(ledger, blocks)
+        synced = observe("reconcile_rejoined_validators", coordinator.synchronize, ledger, blocks)
         check("restarted_validator_catches_up_to_identical_tip", len(synced) == 4 and all(
             state["height"] == ledger.height and state["tip"] == ledger.tip for state in synced.values()))
         check("balances_preserved_through_retirement_and_migration",
@@ -105,6 +112,17 @@ def run_demo(directory: Path):
         "network": {"validator_processes": 4, "certificate_quorum": 3, "final_height": ledger.height,
                     "chain_id": chain_id, "final_tip": ledger.tip, "retired_families": ledger.state["retired_families"],
                     "balances": {name: item["balance"] for name, item in ledger.state["accounts"].items()}},
+        "observations": {
+            "scope": "serial local operator operations, including signing, validation and durable delivery",
+            "operation_ns": operation_ns,
+            "transfer_samples": 2,
+            "observed_milli_transfers_per_second": 2_000_000_000_000 // (
+                operation_ns["transfer_before_retirement"] + operation_ns["transfer_after_retirement"]
+            ),
+            "public_archive_bytes": (public / "ledger.jsonl").stat().st_size,
+            "durable_sqlite_bytes": {path.parent.name: path.stat().st_size
+                                     for path in sorted(root.rglob("ledger.sqlite3"))},
+        },
         "checks": checks, "forgery_lab": lab, "source_files_sha256": manifest,
         "source_manifest_sha256": sha256(canonical(manifest)).hexdigest(),
         "limits": ["Experimental local network; no independent audit or real assets.",

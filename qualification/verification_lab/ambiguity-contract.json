@@ -1,0 +1,23 @@
+{
+  "schema": "cryptogenesis.verification-lab.ambiguity-followup.v1",
+  "predecessor_experiment_code": "ca05b8cba75fb0b30bb9b29be12f1373d39756fb",
+  "question": "When sparse authorized examples make different programs agree, can the constructor identify a specific additional observation that resolves the disagreement?",
+  "source_tasks": [
+    "Gross Alice movement from signed histories, initialized with examples where the balance does not change",
+    "Count of recorded papers 2 through 4 statements, initialized with examples from the paper 1 partition"
+  ],
+  "budgets": {
+    "eligible_training_examples": 6,
+    "maximum_construction_candidates": 96,
+    "additional_oracle_observations": 2,
+    "maximum_probe_rows": 32,
+    "withheld_fraction": "one third"
+  },
+  "comparisons": [
+    "Original constructor returning the first training-consistent program",
+    "Same bounded version space with observations in declared source position order",
+    "Complete bounded minimax selection of an authorized probe, plus independently replayed exact source"
+  ],
+  "acceptance": "A selected probe must distinguish two concrete programs before any new oracle observation; it must be in the approved probe set and unavailable to the held-out evaluator partition. Every compiled program is subsequently checked against fresh full held-out cases. Keep uncertainty when the bounded candidates still disagree.",
+  "interpretation": "The exact source acts as a development observation oracle. No held-out outcomes enter constructor inputs. This is an engineered experimental change to the procedure, with actual public-source tasks and separately implemented evaluation. A successful result does not establish autonomous RSI."
+}

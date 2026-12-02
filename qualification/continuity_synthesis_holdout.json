@@ -1,0 +1,322 @@
+[
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "restored-reserve-authorization",
+    "budget": 14,
+    "checks": [
+      {
+        "id": "survivor-possession",
+        "units": 3
+      },
+      {
+        "id": "replacement-possession",
+        "units": 3
+      },
+      {
+        "id": "eligible-owner",
+        "units": 4
+      },
+      {
+        "id": "authenticated-recovery",
+        "units": 5
+      },
+      {
+        "id": "current-validator-quorum",
+        "units": 4
+      },
+      {
+        "id": "shared-provider",
+        "units": 2
+      },
+      {
+        "id": "supply-replayed",
+        "units": 2
+      },
+      {
+        "id": "fresh-checkpoint",
+        "units": 3
+      }
+    ],
+    "requirements": [
+      {
+        "id": "continuity",
+        "routes": [
+          [
+            "eligible-owner",
+            "supply-replayed"
+          ],
+          [
+            "authenticated-recovery",
+            "supply-replayed",
+            "fresh-checkpoint"
+          ]
+        ]
+      },
+      {
+        "id": "conditional-finality",
+        "routes": [
+          [
+            "survivor-possession",
+            "replacement-possession",
+            "current-validator-quorum",
+            "!shared-provider"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "rotated-committee-catchup",
+    "budget": 13,
+    "checks": [
+      {
+        "id": "pinned-old-roster",
+        "units": 1
+      },
+      {
+        "id": "old-quorum-proof",
+        "units": 5
+      },
+      {
+        "id": "contiguous-replay",
+        "units": 4
+      },
+      {
+        "id": "updated-key-proof",
+        "units": 3
+      },
+      {
+        "id": "entrant-verified",
+        "units": 4
+      },
+      {
+        "id": "fresh-anchor",
+        "units": 2
+      },
+      {
+        "id": "outgoing-key-retired",
+        "units": 3
+      }
+    ],
+    "requirements": [
+      {
+        "id": "history",
+        "routes": [
+          [
+            "pinned-old-roster",
+            "old-quorum-proof",
+            "contiguous-replay"
+          ],
+          [
+            "fresh-anchor",
+            "contiguous-replay"
+          ]
+        ]
+      },
+      {
+        "id": "seat-authority",
+        "routes": [
+          [
+            "updated-key-proof",
+            "entrant-verified",
+            "outgoing-key-retired"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "restored-client-floor",
+    "budget": 17,
+    "checks": [
+      {
+        "id": "fresh-challenge",
+        "units": 1
+      },
+      {
+        "id": "floor-custodian-quorum",
+        "units": 4
+      },
+      {
+        "id": "unchanged-head-root",
+        "units": 2
+      },
+      {
+        "id": "epoch-bound",
+        "units": 3
+      },
+      {
+        "id": "older-pin-retained",
+        "units": 5
+      },
+      {
+        "id": "new-ancestry-proof",
+        "units": 4
+      },
+      {
+        "id": "witness-freshness",
+        "units": 2
+      },
+      {
+        "id": "rollback-observed",
+        "units": 2
+      }
+    ],
+    "requirements": [
+      {
+        "id": "live-floor",
+        "routes": [
+          [
+            "fresh-challenge",
+            "floor-custodian-quorum",
+            "!rollback-observed"
+          ]
+        ]
+      },
+      {
+        "id": "acceptable-history",
+        "routes": [
+          [
+            "unchanged-head-root",
+            "epoch-bound",
+            "witness-freshness"
+          ],
+          [
+            "older-pin-retained",
+            "new-ancestry-proof",
+            "witness-freshness"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "bounded-constructor-review",
+    "budget": 12,
+    "checks": [
+      {
+        "id": "task-pin",
+        "units": 1
+      },
+      {
+        "id": "source-scope-pin",
+        "units": 2
+      },
+      {
+        "id": "reviewer-policy-current",
+        "units": 3
+      },
+      {
+        "id": "exhaustive-check",
+        "units": 6
+      },
+      {
+        "id": "equivalence-proof",
+        "units": 4
+      },
+      {
+        "id": "unreviewed-instructions",
+        "units": 2
+      },
+      {
+        "id": "advisory-only",
+        "units": 1
+      },
+      {
+        "id": "budget-invariant",
+        "units": 2
+      }
+    ],
+    "requirements": [
+      {
+        "id": "independent-acceptance",
+        "routes": [
+          [
+            "exhaustive-check",
+            "reviewer-policy-current"
+          ],
+          [
+            "equivalence-proof",
+            "reviewer-policy-current",
+            "task-pin"
+          ]
+        ]
+      },
+      {
+        "id": "boundary",
+        "routes": [
+          [
+            "source-scope-pin",
+            "!unreviewed-instructions",
+            "advisory-only",
+            "budget-invariant"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "cryptogenesis.continuity-question.v1",
+    "id": "isolated-math-proof-intake",
+    "budget": 14,
+    "checks": [
+      {
+        "id": "toolchain-pin",
+        "units": 2
+      },
+      {
+        "id": "complete-kernel-run",
+        "units": 8
+      },
+      {
+        "id": "limited-lemma-run",
+        "units": 4
+      },
+      {
+        "id": "full-scope-requested",
+        "units": 1
+      },
+      {
+        "id": "formal-parameter-match",
+        "units": 3
+      },
+      {
+        "id": "artifact-authentic",
+        "units": 3
+      },
+      {
+        "id": "execution-contained",
+        "units": 2
+      }
+    ],
+    "requirements": [
+      {
+        "id": "proof-scope",
+        "routes": [
+          [
+            "complete-kernel-run",
+            "formal-parameter-match"
+          ],
+          [
+            "limited-lemma-run",
+            "formal-parameter-match",
+            "!full-scope-requested"
+          ]
+        ]
+      },
+      {
+        "id": "auditable-execution",
+        "routes": [
+          [
+            "toolchain-pin",
+            "artifact-authentic",
+            "execution-contained"
+          ]
+        ]
+      }
+    ]
+  }
+]

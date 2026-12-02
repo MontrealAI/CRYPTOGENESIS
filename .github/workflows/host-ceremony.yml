@@ -1,0 +1,22 @@
+name: SOVEREIGN cross-host ceremony
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sovereign-guests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  four:
+    name: Four validators and three witnesses
+    uses: ./.github/workflows/host-ceremony-profile.yml
+    with:
+      validators: 4
+  seven:
+    name: Seven validators and three witnesses
+    needs: four
+    uses: ./.github/workflows/host-ceremony-profile.yml
+    with:
+      validators: 7

@@ -1,0 +1,113 @@
+{
+  "schema": "cryptogenesis.cost-coverage.v1",
+  "arms": {
+    "candidate": {
+      "components": {
+        "cut-folio": [
+          0,
+          24
+        ],
+        "compress-folio": [
+          0,
+          24
+        ],
+        "order-folio": [
+          0,
+          24
+        ],
+        "place-folio": [
+          0,
+          24
+        ],
+        "profile-folio": [
+          0,
+          24
+        ],
+        "submit-folio": [
+          0,
+          24
+        ],
+        "tag-folio": [
+          0,
+          24
+        ],
+        "validate-folio": [
+          0,
+          24
+        ]
+      },
+      "meters": [
+        {
+          "items": [
+            "cut-folio",
+            "compress-folio",
+            "order-folio",
+            "place-folio",
+            "profile-folio",
+            "submit-folio",
+            "tag-folio",
+            "validate-folio"
+          ],
+          "range": [
+            190,
+            192
+          ]
+        }
+      ]
+    },
+    "reference": {
+      "components": {
+        "align-sheet": [
+          24,
+          24
+        ],
+        "bind-sheet": [
+          24,
+          24
+        ],
+        "count-sheet": [
+          24,
+          24
+        ],
+        "expose-sheet": [
+          24,
+          24
+        ],
+        "index-sheet": [
+          24,
+          24
+        ],
+        "laminate-sheet": [
+          24,
+          24
+        ],
+        "read-sheet": [
+          24,
+          24
+        ],
+        "stage-sheet": [
+          24,
+          24
+        ]
+      },
+      "meters": [
+        {
+          "items": [
+            "count-sheet",
+            "align-sheet",
+            "bind-sheet",
+            "expose-sheet",
+            "index-sheet",
+            "laminate-sheet",
+            "read-sheet",
+            "stage-sheet"
+          ],
+          "range": [
+            0,
+            192
+          ]
+        }
+      ]
+    }
+  }
+}

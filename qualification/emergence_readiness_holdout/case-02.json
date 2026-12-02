@@ -1,0 +1,104 @@
+{
+  "schema": "cryptogenesis.correlated-readiness.v1",
+  "domains": [
+    "morning-disk",
+    "night-disk",
+    "shore-relay",
+    "upper-cache",
+    "slope-relay",
+    "heating-loop",
+    "service-panel",
+    "bench-link"
+  ],
+  "fault_limit": 2,
+  "roles": {
+    "primary-log": [
+      [
+        "morning-disk",
+        "heating-loop"
+      ],
+      [
+        "night-disk",
+        "heating-loop"
+      ]
+    ],
+    "backfill-log": [
+      [
+        "shore-relay",
+        "heating-loop"
+      ],
+      [
+        "slope-relay",
+        "heating-loop"
+      ]
+    ],
+    "field-supplement": [
+      [
+        "service-panel"
+      ],
+      [
+        "upper-cache"
+      ],
+      [
+        "bench-link"
+      ]
+    ]
+  },
+  "requirements": {
+    "public-log": {
+      "roles": [
+        "primary-log",
+        "backfill-log",
+        "field-supplement"
+      ],
+      "minimum": 2
+    },
+    "calibration-note": {
+      "roles": [
+        "field-supplement",
+        "primary-log"
+      ],
+      "minimum": 2
+    }
+  },
+  "options": {
+    "route-upper-cache": {
+      "role": "primary-log",
+      "route": [
+        "upper-cache"
+      ],
+      "cost": 2
+    },
+    "route-service-panel": {
+      "role": "primary-log",
+      "route": [
+        "service-panel"
+      ],
+      "cost": 2
+    },
+    "route-bench-link": {
+      "role": "backfill-log",
+      "route": [
+        "bench-link"
+      ],
+      "cost": 1
+    },
+    "route-shore-copy": {
+      "role": "primary-log",
+      "route": [
+        "shore-relay",
+        "heating-loop"
+      ],
+      "cost": 1
+    },
+    "route-maintenance": {
+      "role": "primary-log",
+      "route": [
+        "bench-link",
+        "service-panel"
+      ],
+      "cost": 2
+    }
+  },
+  "budget": 4
+}

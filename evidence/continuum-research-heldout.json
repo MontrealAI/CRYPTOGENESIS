@@ -1,0 +1,733 @@
+{
+  "record_persistence_ns": 1745030,
+  "report": {
+    "adaptive_vs_specialist": "ahead",
+    "all_judgments_checked": true,
+    "best_measured_arms": [
+      "adaptive"
+    ],
+    "cases": {
+      "fresh-c48-vetted-replacement": {
+        "ablated": {
+          "certificate": {
+            "observations": {
+              "first-native-interoperability": true,
+              "first-signer-review": false
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "aa4c76321047a008ecfac4d692bd6fb1c8953a9a61352ef360e7cbafba8282f8",
+            "units": 12,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 369456,
+          "process_cpu_ns": 369615,
+          "selected_checks": [
+            "first-native-interoperability",
+            "first-signer-review"
+          ]
+        },
+        "adaptive": {
+          "certificate": {
+            "observations": {
+              "common-dependency-rejected": true,
+              "first-native-interoperability": true,
+              "replacement-source-pin": true,
+              "valueless-genesis": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "aa4c76321047a008ecfac4d692bd6fb1c8953a9a61352ef360e7cbafba8282f8",
+            "units": 9,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 700275,
+          "process_cpu_ns": 700569,
+          "selected_checks": [
+            "replacement-source-pin",
+            "valueless-genesis",
+            "common-dependency-rejected",
+            "first-native-interoperability"
+          ]
+        },
+        "direct": {
+          "certificate": {
+            "observations": {
+              "common-dependency-rejected": true,
+              "first-native-interoperability": true,
+              "replacement-source-pin": true,
+              "valueless-genesis": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "aa4c76321047a008ecfac4d692bd6fb1c8953a9a61352ef360e7cbafba8282f8",
+            "units": 9,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 109418,
+          "process_cpu_ns": 109417,
+          "selected_checks": [
+            "replacement-source-pin",
+            "valueless-genesis",
+            "common-dependency-rejected",
+            "first-native-interoperability"
+          ]
+        },
+        "specialist": {
+          "certificate": {
+            "observations": {
+              "common-dependency-rejected": true,
+              "replacement-source-pin": true,
+              "valueless-genesis": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "aa4c76321047a008ecfac4d692bd6fb1c8953a9a61352ef360e7cbafba8282f8",
+            "units": 5,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 491304,
+          "process_cpu_ns": 491348,
+          "selected_checks": [
+            "replacement-source-pin",
+            "valueless-genesis",
+            "common-dependency-rejected"
+          ]
+        },
+        "unchanged": {
+          "certificate": {
+            "observations": {
+              "first-native-interoperability": true,
+              "first-signer-review": false
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "aa4c76321047a008ecfac4d692bd6fb1c8953a9a61352ef360e7cbafba8282f8",
+            "units": 12,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 425521,
+          "process_cpu_ns": 425765,
+          "selected_checks": [
+            "first-native-interoperability",
+            "first-signer-review"
+          ]
+        }
+      },
+      "fresh-h83-host-separation": {
+        "ablated": {
+          "certificate": {
+            "observations": {
+              "admin-path": true,
+              "sufficient-quorum": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "c206d9fbe656d2c25186e4b5ad18cb07d063a95c90dc65f113c77ea042342a4f",
+            "units": 10,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 345785,
+          "process_cpu_ns": 346229,
+          "selected_checks": [
+            "admin-path",
+            "sufficient-quorum"
+          ]
+        },
+        "adaptive": {
+          "certificate": {
+            "observations": {
+              "custody-isolation": true,
+              "same-hsm-control": false,
+              "sufficient-quorum": true,
+              "witness-standalone": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "c206d9fbe656d2c25186e4b5ad18cb07d063a95c90dc65f113c77ea042342a4f",
+            "units": 11,
+            "verdict": "supported"
+          },
+          "elapsed_ns": 551145,
+          "process_cpu_ns": 551240,
+          "selected_checks": [
+            "witness-standalone",
+            "custody-isolation",
+            "sufficient-quorum",
+            "same-hsm-control"
+          ]
+        },
+        "direct": {
+          "certificate": {
+            "observations": {
+              "custody-isolation": true,
+              "provider-isolation": false,
+              "sufficient-quorum": true,
+              "witness-standalone": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "c206d9fbe656d2c25186e4b5ad18cb07d063a95c90dc65f113c77ea042342a4f",
+            "units": 11,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 78966,
+          "process_cpu_ns": 79054,
+          "selected_checks": [
+            "custody-isolation",
+            "witness-standalone",
+            "sufficient-quorum",
+            "provider-isolation"
+          ]
+        },
+        "specialist": {
+          "certificate": {
+            "observations": {
+              "custody-isolation": true,
+              "same-hsm-control": false,
+              "sufficient-quorum": true,
+              "witness-standalone": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "c206d9fbe656d2c25186e4b5ad18cb07d063a95c90dc65f113c77ea042342a4f",
+            "units": 11,
+            "verdict": "supported"
+          },
+          "elapsed_ns": 568197,
+          "process_cpu_ns": 568585,
+          "selected_checks": [
+            "witness-standalone",
+            "sufficient-quorum",
+            "custody-isolation",
+            "same-hsm-control"
+          ]
+        },
+        "unchanged": {
+          "certificate": {
+            "observations": {
+              "admin-path": true,
+              "sufficient-quorum": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "c206d9fbe656d2c25186e4b5ad18cb07d063a95c90dc65f113c77ea042342a4f",
+            "units": 10,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 379442,
+          "process_cpu_ns": 379680,
+          "selected_checks": [
+            "admin-path",
+            "sufficient-quorum"
+          ]
+        }
+      },
+      "fresh-m62-controller-loss": {
+        "ablated": {
+          "certificate": {
+            "observations": {
+              "direct-owner": false,
+              "new-policy-possession": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "72112dd06383852d0babda04ad8c9c19dbd5c508206e41c5fbd059347adb7b30",
+            "units": 9,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 309864,
+          "process_cpu_ns": 309925,
+          "selected_checks": [
+            "new-policy-possession",
+            "direct-owner"
+          ]
+        },
+        "adaptive": {
+          "certificate": {
+            "observations": {
+              "recovery-policy-current": false,
+              "separate-governance": true,
+              "supply-agrees": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "72112dd06383852d0babda04ad8c9c19dbd5c508206e41c5fbd059347adb7b30",
+            "units": 7,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 491438,
+          "process_cpu_ns": 491619,
+          "selected_checks": [
+            "separate-governance",
+            "recovery-policy-current",
+            "supply-agrees"
+          ]
+        },
+        "direct": {
+          "certificate": {
+            "observations": {
+              "recovery-policy-current": false,
+              "separate-governance": true,
+              "supply-agrees": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "72112dd06383852d0babda04ad8c9c19dbd5c508206e41c5fbd059347adb7b30",
+            "units": 7,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 69393,
+          "process_cpu_ns": 69381,
+          "selected_checks": [
+            "recovery-policy-current",
+            "separate-governance",
+            "supply-agrees"
+          ]
+        },
+        "specialist": {
+          "certificate": {
+            "observations": {
+              "new-policy-possession": true,
+              "separate-governance": true,
+              "supply-agrees": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "72112dd06383852d0babda04ad8c9c19dbd5c508206e41c5fbd059347adb7b30",
+            "units": 9,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 296146,
+          "process_cpu_ns": 296193,
+          "selected_checks": [
+            "separate-governance",
+            "supply-agrees",
+            "new-policy-possession"
+          ]
+        },
+        "unchanged": {
+          "certificate": {
+            "observations": {
+              "direct-owner": false,
+              "new-policy-possession": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "72112dd06383852d0babda04ad8c9c19dbd5c508206e41c5fbd059347adb7b30",
+            "units": 9,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 398521,
+          "process_cpu_ns": 399060,
+          "selected_checks": [
+            "new-policy-possession",
+            "direct-owner"
+          ]
+        }
+      },
+      "fresh-r27-round-restoration": {
+        "ablated": {
+          "certificate": {
+            "observations": {
+              "compatible-locks": false,
+              "live-quorum": true,
+              "prior-round-proof": true,
+              "same-durable-parent": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b",
+            "units": 13,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 604734,
+          "process_cpu_ns": 605134,
+          "selected_checks": [
+            "compatible-locks",
+            "same-durable-parent",
+            "live-quorum",
+            "prior-round-proof"
+          ]
+        },
+        "adaptive": {
+          "certificate": {
+            "observations": {
+              "evidence-revoked": false,
+              "live-quorum": true,
+              "prior-round-proof": true,
+              "reliable-transport": true,
+              "same-durable-parent": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b",
+            "units": 13,
+            "verdict": "supported"
+          },
+          "elapsed_ns": 805255,
+          "process_cpu_ns": 806027,
+          "selected_checks": [
+            "same-durable-parent",
+            "reliable-transport",
+            "prior-round-proof",
+            "evidence-revoked",
+            "live-quorum"
+          ]
+        },
+        "direct": {
+          "certificate": {
+            "observations": {
+              "compatible-locks": false,
+              "evidence-revoked": false,
+              "prior-round-proof": true,
+              "reliable-transport": true,
+              "same-durable-parent": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b",
+            "units": 12,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 155546,
+          "process_cpu_ns": 156178,
+          "selected_checks": [
+            "same-durable-parent",
+            "prior-round-proof",
+            "evidence-revoked",
+            "reliable-transport",
+            "compatible-locks"
+          ]
+        },
+        "specialist": {
+          "certificate": {
+            "observations": {
+              "compatible-locks": false,
+              "evidence-revoked": false,
+              "prior-round-proof": true,
+              "reliable-transport": true,
+              "same-durable-parent": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b",
+            "units": 12,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 880259,
+          "process_cpu_ns": 880544,
+          "selected_checks": [
+            "same-durable-parent",
+            "reliable-transport",
+            "compatible-locks",
+            "prior-round-proof",
+            "evidence-revoked"
+          ]
+        },
+        "unchanged": {
+          "certificate": {
+            "observations": {
+              "compatible-locks": false,
+              "live-quorum": true,
+              "prior-round-proof": true,
+              "same-durable-parent": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "8379e62ad4818825a2f1df357c224584ab8c9db2fd66e2ae4291dd2c39a5e84b",
+            "units": 13,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 549549,
+          "process_cpu_ns": 549655,
+          "selected_checks": [
+            "compatible-locks",
+            "same-durable-parent",
+            "live-quorum",
+            "prior-round-proof"
+          ]
+        }
+      },
+      "fresh-s51-evidence-revision": {
+        "ablated": {
+          "certificate": {
+            "observations": {
+              "first-source-valid": true,
+              "publisher-confirms-change": true,
+              "retained-record-current": true,
+              "scope-dependency-changed": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "4ec8e7e3af2a2d86e2c461b105d68bd68ff445c3d286f07b8a8f6ed49d8597a3",
+            "units": 10,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 520587,
+          "process_cpu_ns": 520841,
+          "selected_checks": [
+            "scope-dependency-changed",
+            "publisher-confirms-change",
+            "first-source-valid",
+            "retained-record-current"
+          ]
+        },
+        "adaptive": {
+          "certificate": {
+            "observations": {
+              "evaluator-id-current": false,
+              "retained-record-current": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "4ec8e7e3af2a2d86e2c461b105d68bd68ff445c3d286f07b8a8f6ed49d8597a3",
+            "units": 3,
+            "verdict": "refuted"
+          },
+          "elapsed_ns": 360909,
+          "process_cpu_ns": 360975,
+          "selected_checks": [
+            "retained-record-current",
+            "evaluator-id-current"
+          ]
+        },
+        "direct": {
+          "certificate": {
+            "observations": {
+              "evaluator-id-current": false,
+              "first-source-valid": true,
+              "retained-record-current": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "4ec8e7e3af2a2d86e2c461b105d68bd68ff445c3d286f07b8a8f6ed49d8597a3",
+            "units": 5,
+            "verdict": "refuted"
+          },
+          "elapsed_ns": 66136,
+          "process_cpu_ns": 66184,
+          "selected_checks": [
+            "retained-record-current",
+            "first-source-valid",
+            "evaluator-id-current"
+          ]
+        },
+        "specialist": {
+          "certificate": {
+            "observations": {
+              "evaluator-id-current": false,
+              "retained-record-current": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "4ec8e7e3af2a2d86e2c461b105d68bd68ff445c3d286f07b8a8f6ed49d8597a3",
+            "units": 3,
+            "verdict": "refuted"
+          },
+          "elapsed_ns": 751019,
+          "process_cpu_ns": 751310,
+          "selected_checks": [
+            "retained-record-current",
+            "evaluator-id-current"
+          ]
+        },
+        "unchanged": {
+          "certificate": {
+            "observations": {
+              "first-source-valid": true,
+              "publisher-confirms-change": true,
+              "retained-record-current": true,
+              "scope-dependency-changed": true
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "4ec8e7e3af2a2d86e2c461b105d68bd68ff445c3d286f07b8a8f6ed49d8597a3",
+            "units": 10,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 637588,
+          "process_cpu_ns": 638130,
+          "selected_checks": [
+            "scope-dependency-changed",
+            "publisher-confirms-change",
+            "first-source-valid",
+            "retained-record-current"
+          ]
+        }
+      },
+      "fresh-w14-checkpoint-renewal": {
+        "ablated": {
+          "certificate": {
+            "observations": {
+              "checkpoint-age": true,
+              "old-witness-quorum": false,
+              "presented-tip": true,
+              "quorum-revoked": false
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "86818ceeb3853f3ba8ffb1f6937747dd01c4547a8c0e67ac8f46ed422bee9a63",
+            "units": 11,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 507923,
+          "process_cpu_ns": 508171,
+          "selected_checks": [
+            "presented-tip",
+            "old-witness-quorum",
+            "checkpoint-age",
+            "quorum-revoked"
+          ]
+        },
+        "adaptive": {
+          "certificate": {
+            "observations": {
+              "checkpoint-age": true,
+              "handover-proof": true,
+              "presented-tip": true,
+              "quorum-revoked": false
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "86818ceeb3853f3ba8ffb1f6937747dd01c4547a8c0e67ac8f46ed422bee9a63",
+            "units": 9,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 717752,
+          "process_cpu_ns": 718506,
+          "selected_checks": [
+            "checkpoint-age",
+            "quorum-revoked",
+            "presented-tip",
+            "handover-proof"
+          ]
+        },
+        "direct": {
+          "certificate": {
+            "observations": {
+              "checkpoint-age": true,
+              "handover-proof": true,
+              "presented-tip": true,
+              "quorum-revoked": false
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "86818ceeb3853f3ba8ffb1f6937747dd01c4547a8c0e67ac8f46ed422bee9a63",
+            "units": 9,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 205071,
+          "process_cpu_ns": 202953,
+          "selected_checks": [
+            "checkpoint-age",
+            "quorum-revoked",
+            "presented-tip",
+            "handover-proof"
+          ]
+        },
+        "specialist": {
+          "certificate": {
+            "observations": {
+              "checkpoint-age": true,
+              "old-witness-quorum": false,
+              "presented-tip": true,
+              "quorum-revoked": false
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "86818ceeb3853f3ba8ffb1f6937747dd01c4547a8c0e67ac8f46ed422bee9a63",
+            "units": 11,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 630700,
+          "process_cpu_ns": 631287,
+          "selected_checks": [
+            "checkpoint-age",
+            "quorum-revoked",
+            "presented-tip",
+            "old-witness-quorum"
+          ]
+        },
+        "unchanged": {
+          "certificate": {
+            "observations": {
+              "checkpoint-age": true,
+              "old-witness-quorum": false,
+              "presented-tip": true,
+              "quorum-revoked": false
+            },
+            "schema": "cryptogenesis.continuity-judgment.v1",
+            "task_sha256": "86818ceeb3853f3ba8ffb1f6937747dd01c4547a8c0e67ac8f46ed422bee9a63",
+            "units": 11,
+            "verdict": "needs-evidence"
+          },
+          "elapsed_ns": 609975,
+          "process_cpu_ns": 610213,
+          "selected_checks": [
+            "presented-tip",
+            "old-witness-quorum",
+            "checkpoint-age",
+            "quorum-revoked"
+          ]
+        }
+      }
+    },
+    "common_setup_ns": 55938963,
+    "development_receipt": "a41b96a0daa490a5adf6ba9edd69fce9ef3bddb29c87cb949e6aa8581adf31fc",
+    "graph_sha256": "9f0741457f6f245adbacf6e1b98be781d1068a9c37799f4bcc1cddafe440ace0",
+    "inherited_method_receipt": "b86ac53d5caf3da9211e013946c5d08fbbcf98d396e7a574d3cd559d0e89f27e",
+    "methods": {
+      "ablated": "The candidate's stopping rule with fixed task priorities instead of adaptive ranking.",
+      "adaptive": "Conditional outcome-pair elimination per evidence unit with a verified stopping rule.",
+      "direct": "Static requirement-frequency engineering checklist ranked by evidence cost.",
+      "specialist": "Exact conventional budgeted decision tree, optimizing solved assignments and evidence units.",
+      "unchanged": "Pinned fixed-priority selector and exact evidence index, consuming the available check budget."
+    },
+    "metrics": {
+      "ablated": {
+        "checks": 18,
+        "cpu_ns": 2659915,
+        "execution_ns": 2658349,
+        "qualification_ns": 248592,
+        "qualification_reads": 18,
+        "resolved": 0,
+        "units": 65
+      },
+      "adaptive": {
+        "checks": 22,
+        "cpu_ns": 3628936,
+        "execution_ns": 3626774,
+        "qualification_ns": 175064,
+        "qualification_reads": 22,
+        "resolved": 3,
+        "units": 52
+      },
+      "direct": {
+        "checks": 23,
+        "cpu_ns": 683167,
+        "execution_ns": 684530,
+        "qualification_ns": 159462,
+        "qualification_reads": 23,
+        "resolved": 1,
+        "units": 53
+      },
+      "specialist": {
+        "checks": 21,
+        "cpu_ns": 3619267,
+        "execution_ns": 3617625,
+        "qualification_ns": 199922,
+        "qualification_reads": 21,
+        "resolved": 2,
+        "units": 51
+      },
+      "unchanged": {
+        "checks": 18,
+        "cpu_ns": 3002503,
+        "execution_ns": 3000596,
+        "qualification_ns": 257251,
+        "qualification_reads": 18,
+        "resolved": 0,
+        "units": 65
+      }
+    },
+    "phase": "evaluate",
+    "policy": {
+      "comparison": "Maximize resolved cases, then minimize declared evidence units spent across the suite.",
+      "guardrail": "Every opinion must agree with the independent enumeration and the sealed fixture observations.",
+      "objective": "Reach an evidence-supported defensive decision under the declared budget.",
+      "scope": "Finite read-only Boolean evidence tasks with complete declared alternatives."
+    },
+    "production_authority": false,
+    "schema": "cryptogenesis.continuum-research.v1",
+    "source_identity": {
+      "benchmark": "15704e13f6101e87e5dd748937d81facc4e6d611d1845b37ddf741cb9cb7f6f4",
+      "contract": "cryptogenesis.continuity-question.v1",
+      "frontier_revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+      "instrument": "d0678020312cf1f359b02e1c86ad64922e21a9159ba3b52f4062bb3624bb24e5",
+      "policy": "74ab39bdf92bd9d5e0ba386bb35359ce9060aeb99d36442b065575c7a113f06b"
+    },
+    "suite_sha256": "b01a32018c05bd93217cc4c7d51a1dd8648a7bec6fe2e10333ee294bdb4799af",
+    "wall_before_retention_ns": 70921516,
+    "workload_identities": [
+      "b6bc2ce3565ea41baa9bda609760c8f7c8779d95f895bc5d19d19cf2de22dd9c",
+      "fef0c4a803da11274620d7b014f3bb2f1cd5a4ea90c5366092dceca4b59fdbda",
+      "e49a1fcd7c39c74208d9eb5c495c191e86d8dd805c60d3457f14530d25e76d93",
+      "c3c924e1bc795a954d12eab7a3d3523711b1b2eb2dc5c8e18025985044a44398",
+      "1e58d9e82d8b5684ad482dba1dfaa86f78b51cf283385d548a2dab60cb73127f",
+      "7262c0562593a0a1eeb53e5ccd5dfd12cc75100ad5b9426be731e5fdde0471c3"
+    ]
+  },
+  "study_receipt": "497d98649ecf7f80aaa5562b3635f0a139e4e1d08b719b00379f057594cd193f"
+}

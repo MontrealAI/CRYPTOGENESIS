@@ -1,0 +1,231 @@
+{
+  "schema": "cryptogenesis.diagnostic-intake.v1",
+  "cases": [
+    {
+      "id": "physical-custody-readiness",
+      "domains": [
+        "device-present",
+        "archive-intact",
+        "node-reachable"
+      ],
+      "requirements": [
+        {
+          "id": "verified-device",
+          "routes": [
+            [
+              "device-present"
+            ]
+          ]
+        }
+      ],
+      "budget": 3,
+      "installed": [
+        {
+          "id": "archive-check",
+          "units": 1,
+          "routes": [
+            [
+              "archive-intact"
+            ]
+          ]
+        }
+      ],
+      "available": [
+        {
+          "id": "peer-response",
+          "units": 1,
+          "routes": [
+            [
+              "node-reachable"
+            ]
+          ]
+        },
+        {
+          "id": "archive-status",
+          "units": 1,
+          "routes": [
+            [
+              "archive-intact"
+            ]
+          ]
+        },
+        {
+          "id": "physical-attestation",
+          "units": 4,
+          "routes": [
+            [
+              "device-present"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "post-restore-witness-agreement",
+      "domains": [
+        "archive-intact",
+        "restore-marker",
+        "witness-marker",
+        "peer-reachable",
+        "route-reachable",
+        "backup-fresh"
+      ],
+      "requirements": [
+        {
+          "id": "valid-archive",
+          "routes": [
+            [
+              "archive-intact"
+            ]
+          ]
+        },
+        {
+          "id": "checkpoint-agreement",
+          "routes": [
+            [
+              "restore-marker",
+              "witness-marker"
+            ],
+            [
+              "!restore-marker",
+              "!witness-marker"
+            ]
+          ]
+        }
+      ],
+      "budget": 5,
+      "installed": [
+        {
+          "id": "archive-integrity-replay",
+          "units": 1,
+          "routes": [
+            [
+              "archive-intact"
+            ]
+          ]
+        },
+        {
+          "id": "peer-reference",
+          "units": 1,
+          "routes": [
+            [
+              "peer-reachable"
+            ]
+          ]
+        }
+      ],
+      "available": [
+        {
+          "id": "restore-marker-observation",
+          "units": 2,
+          "routes": [
+            [
+              "restore-marker"
+            ]
+          ]
+        },
+        {
+          "id": "witness-marker-observation",
+          "units": 2,
+          "routes": [
+            [
+              "witness-marker"
+            ]
+          ]
+        },
+        {
+          "id": "peer-extra-heartbeat",
+          "units": 1,
+          "routes": [
+            [
+              "peer-reachable"
+            ]
+          ]
+        },
+        {
+          "id": "route-probe",
+          "units": 1,
+          "routes": [
+            [
+              "route-reachable"
+            ]
+          ]
+        },
+        {
+          "id": "backup-age-observation",
+          "units": 1,
+          "routes": [
+            [
+              "backup-fresh"
+            ]
+          ]
+        },
+        {
+          "id": "whole-fleet-crosscheck",
+          "units": 6,
+          "routes": [
+            [
+              "restore-marker",
+              "witness-marker"
+            ],
+            [
+              "!restore-marker",
+              "!witness-marker"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ledger-replay-corroboration",
+      "domains": [
+        "archive-intact",
+        "independent-review",
+        "provider-up"
+      ],
+      "requirements": [
+        {
+          "id": "scope-proof",
+          "routes": [
+            [
+              "archive-intact",
+              "independent-review"
+            ]
+          ]
+        }
+      ],
+      "budget": 3,
+      "installed": [
+        {
+          "id": "local-replay",
+          "units": 1,
+          "routes": [
+            [
+              "archive-intact"
+            ]
+          ]
+        }
+      ],
+      "available": [
+        {
+          "id": "separate-review",
+          "units": 1,
+          "routes": [
+            [
+              "independent-review"
+            ]
+          ]
+        },
+        {
+          "id": "connectivity",
+          "units": 1,
+          "routes": [
+            [
+              "provider-up"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

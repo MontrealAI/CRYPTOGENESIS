@@ -1,0 +1,322 @@
+{
+  "constructor_receipt": "b59fed69e1ae7e706bb1a95c9ec804922ccb4d8d77db4e5accff4a9654cc09cc",
+  "controls": {
+    "changed_decision": "incorrect, duplicate or unsupported decision class",
+    "incorrect_commitment": "incorrect certificate scope, commitments or rules",
+    "omitted_class": "certificate omits or adds decision classes",
+    "outside_comparison_grammar": "lock decision exceeds the supported comparison and phase grammar"
+  },
+  "conventional": {
+    "advisory_count": 1,
+    "decoded_classes": [],
+    "historical_receipt_sha256": "dd2fc7f51cac371676911f714a261b884435c75c7713c23aa3337cd6bb67813d",
+    "input_sha256": [
+      "4ad040cbd09b604f8cd91083947045b515323b5489382a1d5b45754914baf4be",
+      "e9674501f3d761e1d18d073d219acb2a85ad76259a38391ae96cd30637edb745"
+    ],
+    "observed": [
+      "first_observation",
+      "same_bytes",
+      "unavailable",
+      "same_bytes",
+      "unavailable",
+      "review_source_change",
+      "same_bytes"
+    ],
+    "production_authority": false,
+    "scope": "disposable projections of public qualification versions, no publisher contact"
+  },
+  "cost": {
+    "construction": {
+      "cpu_ns": 3418759,
+      "wall_ns": 3417471
+    },
+    "direct_transfer": {
+      "cpu_ns": 4721891,
+      "wall_ns": 4720292
+    },
+    "load": {
+      "cpu_ns": 59615672,
+      "wall_ns": 59615332
+    },
+    "negative_controls": {
+      "cpu_ns": 25752333,
+      "wall_ns": 25983131
+    },
+    "peak_rss_kib": 26192,
+    "retention": {
+      "cpu_ns": 141060,
+      "wall_ns": 141161
+    },
+    "retrieval": {
+      "cpu_ns": 409948,
+      "wall_ns": 409443
+    },
+    "transfer": {
+      "cpu_ns": 7333233,
+      "wall_ns": 7821559
+    },
+    "verification": {
+      "cpu_ns": 12514966,
+      "wall_ns": 12513839
+    },
+    "wall_ns": 116226954
+  },
+  "expanded_outcome_over_complete_alternative": false,
+  "flywheel_record": "0898b037ef9b725510cdec0e1108b0a186e397a9e394243861082ee7639b0bc4",
+  "graph": {
+    "edges": [
+      {
+        "from": "question",
+        "to": "goal",
+        "type": "conditions"
+      },
+      {
+        "from": "gate",
+        "to": "claim",
+        "type": "tests"
+      },
+      {
+        "from": "claim",
+        "to": "question",
+        "type": "addresses"
+      },
+      {
+        "from": "tool",
+        "to": "scope",
+        "type": "requires"
+      },
+      {
+        "from": "route:0",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "route:1",
+        "to": "goal",
+        "type": "pursues"
+      },
+      {
+        "from": "gate",
+        "to": "source:0",
+        "type": "depends_on"
+      },
+      {
+        "from": "gate",
+        "to": "source:1",
+        "type": "depends_on"
+      },
+      {
+        "from": "gate",
+        "to": "source:2",
+        "type": "depends_on"
+      },
+      {
+        "from": "gate",
+        "to": "source:3",
+        "type": "depends_on"
+      },
+      {
+        "from": "artifact:lock-certificate",
+        "to": "tool",
+        "type": "constructed_by"
+      },
+      {
+        "from": "gate",
+        "to": "artifact:lock-certificate",
+        "type": "tests"
+      },
+      {
+        "from": "artifact:instrument",
+        "to": "tool",
+        "type": "constructed_by"
+      },
+      {
+        "from": "gate",
+        "to": "artifact:instrument",
+        "type": "tests"
+      },
+      {
+        "from": "observation:LOCK",
+        "to": "claim",
+        "type": "supports"
+      },
+      {
+        "from": "observation:SOURCE-OBSERVATION",
+        "to": "claim",
+        "type": "supports"
+      },
+      {
+        "from": "goal",
+        "to": "parent",
+        "type": "can_inherit"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "goal",
+        "kind": "goal",
+        "title": "Check source correspondence on decoded inputs"
+      },
+      {
+        "id": "question",
+        "kind": "uncertainty",
+        "title": "Does the decoded decision cover every declared class?"
+      },
+      {
+        "id": "claim",
+        "kind": "claim",
+        "title": "The constructed instrument meets the declared scope and checks."
+      },
+      {
+        "id": "gate",
+        "kind": "gate",
+        "title": "verified-in-research-scope"
+      },
+      {
+        "id": "scope",
+        "kind": "permission",
+        "title": "Construct a declarative instrument"
+      },
+      {
+        "id": "tool",
+        "kind": "tool",
+        "title": "construct_instrument"
+      },
+      {
+        "id": "route:0",
+        "kind": "alternative",
+        "title": "Direct source proof"
+      },
+      {
+        "id": "route:1",
+        "kind": "alternative",
+        "title": "Source-bound decision certificate"
+      },
+      {
+        "id": "source:0",
+        "kind": "source",
+        "title": "qualification/round_transcript.py"
+      },
+      {
+        "id": "source:1",
+        "kind": "source",
+        "title": "qualification/formal/SignerCases.lean"
+      },
+      {
+        "id": "source:2",
+        "kind": "source",
+        "title": "qualification/formal/NativeCrossRound.lean"
+      },
+      {
+        "id": "source:3",
+        "kind": "source",
+        "title": "qualification/formal/signer-cases.txt"
+      },
+      {
+        "id": "artifact:lock-certificate",
+        "kind": "artifact",
+        "title": "lock-certificate \u00b7 b59fed69e1ae"
+      },
+      {
+        "id": "artifact:instrument",
+        "kind": "artifact",
+        "title": "instrument \u00b7 216691eebd20"
+      },
+      {
+        "id": "observation:LOCK",
+        "kind": "observation",
+        "title": "LOCK"
+      },
+      {
+        "id": "observation:SOURCE-OBSERVATION",
+        "kind": "observation",
+        "title": "SOURCE-OBSERVATION"
+      },
+      {
+        "id": "parent",
+        "kind": "capability",
+        "title": "68a4d555cc0b0bef9c44442dce696489af295fc6676887fbbe596d462c920aa3"
+      }
+    ]
+  },
+  "production_authority": false,
+  "provenance": {
+    "flywheel": "flywheel.retention.store/retrieve",
+    "graph": "bridge.workshop._graph",
+    "harness": "bridge.genesis_next.EvidenceIndex",
+    "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+    "sha256": {
+      "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+      "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+      "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+      "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+      "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+    },
+    "successor": "bridge.genesis_next.select_experiments"
+  },
+  "recursive_improvement": false,
+  "review": {
+    "accepted": true,
+    "classes": 246,
+    "fresh_permissions": 68,
+    "fresh_vectors": 160,
+    "production_authority": false,
+    "scope": "pinned lock subdecision on decoded inputs",
+    "source_evaluations": 1224
+  },
+  "schema": "cryptogenesis.autogenesis-omega.study.v1",
+  "transfer": {
+    "advisory_count": 1,
+    "decoded_classes": [
+      {
+        "expected": "unavailable",
+        "last_seen": false,
+        "matches": false,
+        "observed": false
+      },
+      {
+        "expected": "unavailable",
+        "last_seen": true,
+        "matches": false,
+        "observed": false
+      },
+      {
+        "expected": "first_observation",
+        "last_seen": false,
+        "matches": false,
+        "observed": true
+      },
+      {
+        "expected": "review_source_change",
+        "last_seen": true,
+        "matches": false,
+        "observed": true
+      },
+      {
+        "expected": "same_bytes",
+        "last_seen": true,
+        "matches": true,
+        "observed": true
+      }
+    ],
+    "historical_receipt_sha256": "dd2fc7f51cac371676911f714a261b884435c75c7713c23aa3337cd6bb67813d",
+    "input_sha256": [
+      "4ad040cbd09b604f8cd91083947045b515323b5489382a1d5b45754914baf4be",
+      "e9674501f3d761e1d18d073d219acb2a85ad76259a38391ae96cd30637edb745"
+    ],
+    "observed": [
+      "first_observation",
+      "same_bytes",
+      "unavailable",
+      "same_bytes",
+      "unavailable",
+      "review_source_change",
+      "same_bytes"
+    ],
+    "production_authority": false,
+    "scope": "disposable projections of public qualification versions, no publisher contact"
+  },
+  "verification_calls": 1,
+  "verification_receipt": "68a4d555cc0b0bef9c44442dce696489af295fc6676887fbbe596d462c920aa3"
+}

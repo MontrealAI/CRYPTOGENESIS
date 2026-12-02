@@ -1,0 +1,11 @@
+{
+  "schema": "cryptogenesis.autogenesis-omega.lock-contract.v1",
+  "source": "qualification/round_transcript.py",
+  "specification": "qualification/formal/SignerCases.lean",
+  "sources_pinned_from": "5cddafe463a7094c4269144d7cd82db2e951b8df",
+  "scope": "Fresh-vote lock subdecision after durable position and existing-vote checks. Authenticated proof summaries, legal phases, integer rounds, and already-decoded string values. SQLite row extraction, signing, authentication, and production protocol refinement are outside this claim.",
+  "pass": "Verify the source-normalization argument. Complete every realizable order, equality, phase and presence class. Verify certificates with a separate enumeration and compare the decoded rule with the committed Lean vectors where a fresh vote reaches this branch. Require a positive permission case.",
+  "negative_controls": ["unsupported round-sensitive refusal on a disposable copy", "omitted class", "changed decision", "incorrect source pin"],
+  "comparison": ["unchanged finite Lean vector run", "direct exact source proof using integer order", "separate direct frontier comparison on the same subdecision"],
+  "transfer": "Require actual source-monitor routing predicates and independently fixed expectations before qualification."
+}

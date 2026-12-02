@@ -1,0 +1,85 @@
+{
+  "total_count": 4,
+  "artifacts": [
+    {
+      "id": 15451345849,
+      "node_id": "MDg6QXJ0aWZhY3QxNTQ1MTM0NTg0OQ==",
+      "name": "lattice-replay-paper1-46557498246-1",
+      "size_in_bytes": 79275,
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15451345849",
+      "archive_download_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15451345849/zip",
+      "expired": false,
+      "digest": "sha256:14171727d124640808016301ca2b5e16ef706d13e14429f5bb81c2fc3c37b33e",
+      "created_at": "2026-12-01T04:02:04Z",
+      "updated_at": "2026-12-01T04:02:04Z",
+      "expires_at": "2026-12-08T04:02:03Z",
+      "workflow_run": {
+        "id": 46557498246,
+        "repository_id": 1478386594,
+        "head_repository_id": 1478386594,
+        "head_branch": "codex/emergence-proof",
+        "head_sha": "a42c284972ad45142ea942fc42c38284c8824288"
+      }
+    },
+    {
+      "id": 15450429108,
+      "node_id": "MDg6QXJ0aWZhY3QxNTQ1MDQyOTEwOA==",
+      "name": "lattice-replay-build-46557498246-1",
+      "size_in_bytes": 85329,
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15450429108",
+      "archive_download_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15450429108/zip",
+      "expired": false,
+      "digest": "sha256:70ae5339b18e62daf2c79c619a5f3144e86e1f13988de65c6a54405e95b357aa",
+      "created_at": "2026-12-01T03:56:17Z",
+      "updated_at": "2026-12-01T03:56:17Z",
+      "expires_at": "2026-12-08T03:56:16Z",
+      "workflow_run": {
+        "id": 46557498246,
+        "repository_id": 1478386594,
+        "head_repository_id": 1478386594,
+        "head_branch": "codex/emergence-proof",
+        "head_sha": "a42c284972ad45142ea942fc42c38284c8824288"
+      }
+    },
+    {
+      "id": 15448452344,
+      "node_id": "MDg6QXJ0aWZhY3QxNTQ0ODQ1MjM0NA==",
+      "name": "lattice-replay-papers2to4-46557498246-1",
+      "size_in_bytes": 64207,
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15448452344",
+      "archive_download_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15448452344/zip",
+      "expired": false,
+      "digest": "sha256:7e491f6083d360afbb6c12370b5e4ffcd39a31bff0bbd7ba836b5377db313314",
+      "created_at": "2026-12-01T03:19:10Z",
+      "updated_at": "2026-12-01T03:19:10Z",
+      "expires_at": "2026-12-08T03:19:09Z",
+      "workflow_run": {
+        "id": 46557498246,
+        "repository_id": 1478386594,
+        "head_repository_id": 1478386594,
+        "head_branch": "codex/emergence-proof",
+        "head_sha": "a42c284972ad45142ea942fc42c38284c8824288"
+      }
+    },
+    {
+      "id": 15444387002,
+      "node_id": "MDg6QXJ0aWZhY3QxNTQ0NDM4NzAwMg==",
+      "name": "lattice-replay-machine-46557498246-1",
+      "size_in_bytes": 21643,
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15444387002",
+      "archive_download_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15444387002/zip",
+      "expired": false,
+      "digest": "sha256:b2d26459504e0167f82a8b29e58bdade6e91d82b893d86bb2741963eb08b8ddb",
+      "created_at": "2026-12-01T02:08:28Z",
+      "updated_at": "2026-12-01T02:08:28Z",
+      "expires_at": "2026-12-08T02:08:27Z",
+      "workflow_run": {
+        "id": 46557498246,
+        "repository_id": 1478386594,
+        "head_repository_id": 1478386594,
+        "head_branch": "codex/emergence-proof",
+        "head_sha": "a42c284972ad45142ea942fc42c38284c8824288"
+      }
+    }
+  ]
+}

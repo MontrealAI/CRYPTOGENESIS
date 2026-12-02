@@ -1,0 +1,33 @@
+[Unit]
+Description=CRYPTOGENESIS valueless native peer %i
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=cryptogenesis-%i
+Group=cryptogenesis-%i
+WorkingDirectory=/opt/cryptogenesis-native
+EnvironmentFile=/etc/cryptogenesis-native/%i.conf
+UnsetEnvironment=PYTHONPATH PYTHONHOME LD_PRELOAD LD_LIBRARY_PATH OPENSSL_MODULES OPENSSL_ENGINES OPENSSL_CONF CRYPTOGENESIS_LIBSODIUM
+ExecStart=/usr/bin/python3 -s -B -m qualification.live_peer run --identity %i --state /var/lib/cryptogenesis-native --listen ${LISTEN} --chain-id ${CHAIN_ID} --topology-sha256 ${TOPOLOGY_SHA256} --topology /etc/cryptogenesis-native/topology.json --ca /etc/cryptogenesis-native/ca.pem --certificate /etc/cryptogenesis-native/%i.pem --tls-key /var/lib/cryptogenesis-native/%i/peer-key.pem --genesis /etc/cryptogenesis-native/genesis.json --genesis-possession /etc/cryptogenesis-native/genesis-possession.json --sqisign-archive /var/lib/cryptogenesis-native-inputs/sqisign.zip --faest-archive /var/lib/cryptogenesis-native-inputs/faest.zip $PEER_OPTIONS
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/cryptogenesis-native/%i
+
+[Install]
+WantedBy=multi-user.target

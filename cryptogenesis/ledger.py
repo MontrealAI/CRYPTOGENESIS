@@ -9,25 +9,33 @@ from __future__ import annotations
 from copy import deepcopy
 import re
 from collections.abc import Iterable, Mapping
+from types import MappingProxyType
 from typing import Any
 
 from .codec import CodecError, MAX_BYTES, MAX_INT, canonical, digest
-from .crypto import ALGORITHMS, KeyPair, OpenSSLCrypto
+from .crypto import DEFAULT_ALGORITHMS, SUPPORTED_ALGORITHMS, KeyPair, OpenSSLCrypto
 
 PROTOCOL = 1
+SURVIVORS_RULE = "survivors-v1"
+RESEARCH_RESERVE_ALGORITHM = "rsa-pss-3072-sha384"
+RESEARCH_RESERVE_PROFILE = "rsa-pss-3072-sha384-v1"
+PQ_ONLY_LAUNCH_PROFILE = "pq-only-valueless-v1"
+PQ_ONLY_ALGORITHMS = ("ml-dsa-65", "slh-dsa-sha2-128f")
+VALIDATOR_REPLACEMENT_PROFILE = "fixed-cardinality-replacement-v1"
 QUORUM = 3
 VALIDATORS = 4
 MAX_ACCOUNTS = 1024
 MAX_TRANSACTIONS = 64
-# Leave enough room for four maximum-sized registered signature bundles and
+# Leave enough room for seven maximum-sized registered signature bundles and
 # framing. Otherwise validators could lock a near-limit proposal for which no
 # serialized certificate can fit in the accepted block envelope.
 MAX_BLOCK_BODY_BYTES = MAX_BYTES - 192 * 1024
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}\Z")
+_ASSET_SYMBOL = re.compile(r"[A-Z][A-Z0-9]{0,11}\Z")
 _TX_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"}
 _BLOCK_FIELDS = {"protocol", "chain_id", "height", "parent_hash", "epoch", "transactions", "state_root"}
-_GOVERNANCE = {"retire_family", "rotate_validator"}
-_KINDS = {"transfer", "register", "rotate"} | _GOVERNANCE
+_GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_validator"}
+_KINDS = {"transfer", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
 
 
 class LedgerError(ValueError):
@@ -61,6 +69,13 @@ def _wire(value: Any) -> None:
         raise LedgerError(str(exc)) from None
 
 
+def _native_asset(value: dict) -> None:
+    asset = _object(value, {"symbol", "decimals"}, "native asset metadata")
+    if type(asset["symbol"]) is not str or not _ASSET_SYMBOL.fullmatch(asset["symbol"]):
+        raise LedgerError("native asset symbol must contain 1–12 uppercase ASCII letters or digits, starting with a letter")
+    _integer(asset["decimals"], 0, 18, "native asset decimals")
+
+
 def make_policy(keys: Mapping[str, str] | Iterable[KeyPair], version: int = 1, threshold: int = 2) -> dict:
     """Construct a policy. Ledger validation supplies the security checks."""
     if isinstance(keys, Mapping):
@@ -74,8 +89,27 @@ def make_policy(keys: Mapping[str, str] | Iterable[KeyPair], version: int = 1, t
     return {"version": version, "threshold": threshold, "keys": public}
 
 
-def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS research") -> dict:
-    return deepcopy({"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators})
+def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS research", *,
+                 survivor_only_retirement: bool = False, research_reserve: bool = False,
+                 pq_only: bool = False, native_asset: dict | None = None,
+                 validator_replacement: bool = False) -> dict:
+    if type(validator_replacement) is not bool:
+        raise LedgerError("validator_replacement must be boolean")
+    genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
+    if pq_only and research_reserve:
+        raise LedgerError("PQ-only genesis cannot enable the classical research reserve")
+    if survivor_only_retirement or research_reserve or pq_only or validator_replacement:
+        genesis["retirement_rule"] = SURVIVORS_RULE
+    if research_reserve:
+        genesis["research_reserve"] = RESEARCH_RESERVE_PROFILE
+    if validator_replacement:
+        genesis["validator_membership"] = VALIDATOR_REPLACEMENT_PROFILE
+    if pq_only:
+        genesis["launch_profile"] = PQ_ONLY_LAUNCH_PROFILE
+    if native_asset is not None:
+        _native_asset(native_asset)
+        genesis["native_asset"] = native_asset
+    return deepcopy(genesis)
 
 
 def envelope(body: dict, signatures: dict | None = None, proof: dict | None = None, approvals: dict | None = None) -> dict:
@@ -108,10 +142,41 @@ class Ledger:
     No private keys are accepted or stored by this class.
     """
 
+    _LAUNCH_PROFILES = MappingProxyType({PQ_ONLY_LAUNCH_PROFILE: PQ_ONLY_ALGORITHMS})
+    _SIGNATURE_SUITES = SUPPORTED_ALGORITHMS
+
     def __init__(self, genesis: dict, crypto: OpenSSLCrypto | None = None):
         self.crypto = crypto if crypto is not None else OpenSSLCrypto()
         _wire(genesis)
-        _object(genesis, {"protocol", "name", "accounts", "validators"}, "genesis")
+        _object(genesis, label="genesis")
+        fields = {"protocol", "name", "accounts", "validators"}
+        if "retirement_rule" in genesis:
+            fields.add("retirement_rule")
+            if genesis["retirement_rule"] != SURVIVORS_RULE:
+                raise LedgerError("unknown genesis retirement rule")
+        if "research_reserve" in genesis:
+            fields.add("research_reserve")
+            if (genesis["research_reserve"] != RESEARCH_RESERVE_PROFILE
+                    or genesis.get("retirement_rule") != SURVIVORS_RULE):
+                raise LedgerError("invalid genesis research reserve profile")
+        membership = "validator_membership" in genesis
+        if membership:
+            fields.add("validator_membership")
+            if (genesis["validator_membership"] != VALIDATOR_REPLACEMENT_PROFILE
+                    or genesis.get("retirement_rule") != SURVIVORS_RULE):
+                raise LedgerError("invalid genesis validator membership profile")
+        pq_only = "launch_profile" in genesis
+        if pq_only:
+            fields.add("launch_profile")
+            profile = genesis["launch_profile"]
+            if (type(profile) is not str or profile not in self._LAUNCH_PROFILES
+                    or genesis.get("retirement_rule") != SURVIVORS_RULE
+                    or "research_reserve" in genesis):
+                raise LedgerError("invalid PQ-only valueless genesis profile")
+        if "native_asset" in genesis:
+            fields.add("native_asset")
+            _native_asset(genesis["native_asset"])
+        _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
         if type(genesis["name"]) is not str or not 1 <= len(genesis["name"]) <= 128:
             raise LedgerError("invalid genesis name")
@@ -119,9 +184,18 @@ class Ledger:
         validators = _object(genesis["validators"], label="genesis validators")
         if not 1 <= len(accounts) <= MAX_ACCOUNTS:
             raise LedgerError("invalid genesis account count")
-        if len(validators) != VALIDATORS:
-            raise LedgerError("genesis requires exactly four validators")
-        state = {"accounts": {}, "validators": {}, "retired_families": [], "governance_nonce": 0, "epoch": 0}
+        if len(validators) not in (VALIDATORS, 7):
+            raise LedgerError("genesis requires four or seven validators")
+        retired = ["elliptic-curve"] if pq_only else []
+        admitted = self._LAUNCH_PROFILES[profile] if pq_only else DEFAULT_ALGORITHMS
+        state = {"accounts": {}, "validators": {}, "retired_families": retired, "governance_nonce": 0, "epoch": 0}
+        if "research_reserve" in genesis:
+            state["admitted_reserves"] = []
+        if membership:
+            if set(accounts) & set(validators) or "governance" in validators:
+                raise LedgerError("membership profile requires disjoint account and validator identifiers")
+            state["retired_validators"] = []
+            state["revoked_validator_keys"] = []
         total = 0
         seen_keys: set[str] = set()
         for name, account in accounts.items():
@@ -133,12 +207,12 @@ class Ledger:
             total += balance
             if total > MAX_INT:
                 raise LedgerError("genesis supply exceeds protocol limit")
-            self._policy(account["policy"], [], expected_version=1)
+            self._policy(account["policy"], retired, expected_version=1, admitted=admitted)
             self._unique_genesis_keys(account["policy"], seen_keys)
             state["accounts"][name] = {"balance": balance, "nonce": 0, "policy": deepcopy(account["policy"])}
         for name, policy in validators.items():
             _identifier(name, "validator")
-            self._policy(policy, [], expected_version=1)
+            self._policy(policy, retired, expected_version=1, admitted=admitted)
             self._unique_genesis_keys(policy, seen_keys)
             state["validators"][name] = deepcopy(policy)
         self._genesis = deepcopy(genesis)
@@ -175,6 +249,31 @@ class Ledger:
     def chain_id(self) -> str:
         return self._chain_id
 
+    @property
+    def validator_count(self) -> int:
+        return len(self._state["validators"])
+
+    @property
+    def quorum(self) -> int:
+        return (2 * self.validator_count) // 3 + 1
+
+    def _admitted_algorithms(self, state: dict) -> tuple[str, ...]:
+        if "launch_profile" in self._genesis:
+            return self._LAUNCH_PROFILES[self._genesis["launch_profile"]]
+        return (*DEFAULT_ALGORITHMS, *state.get("admitted_reserves", ()))
+
+    @classmethod
+    def _family(cls, algorithm: str) -> str:
+        return cls._SIGNATURE_SUITES[algorithm].family
+
+    def _active_algorithms(self, state: dict) -> tuple[str, ...]:
+        retired = set(state["retired_families"])
+        return tuple(name for name in self._admitted_algorithms(state) if self._family(name) not in retired)
+
+    @property
+    def active_algorithms(self) -> tuple[str, ...]:
+        return self._active_algorithms(self._state)
+
     def fork(self) -> Ledger:
         """Return an independent state copy sharing only the crypto backend."""
         result = object.__new__(type(self))
@@ -187,19 +286,20 @@ class Ledger:
         result._supply = self._supply
         return result
 
-    def _policy(self, policy: dict, retired: list[str], expected_version: int | None = None) -> None:
+    def _policy(self, policy: dict, retired: list[str], expected_version: int | None = None, *,
+                admitted: tuple[str, ...] = DEFAULT_ALGORITHMS) -> None:
         _object(policy, {"version", "threshold", "keys"}, "policy")
         version = _integer(policy["version"], 1, label="policy version")
         if expected_version is not None and version != expected_version:
             raise LedgerError("unexpected policy version")
         keys = _object(policy["keys"], label="policy keys")
-        if not 2 <= len(keys) <= len(ALGORITHMS):
+        if not 2 <= len(keys) <= len(admitted):
             raise LedgerError("policy requires at least two supported keys")
         families: set[str] = set()
         for algorithm, public in keys.items():
-            if algorithm not in ALGORITHMS:
-                raise LedgerError("unsupported algorithm")
-            family = ALGORITHMS[algorithm].family
+            if algorithm not in admitted:
+                raise LedgerError("algorithm is not admitted on this chain")
+            family = self._family(algorithm)
             if family in families:
                 raise LedgerError("duplicate cryptographic family")
             if family in retired:
@@ -209,7 +309,8 @@ class Ledger:
             families.add(family)
         _integer(policy["threshold"], 2, len(families), "family threshold")
 
-    def _authorize(self, policy: dict, signatures: dict, message: bytes, retired: list[str], *, all_keys: bool = False) -> None:
+    def _authorize(self, policy: dict, signatures: dict, message: bytes, retired: list[str], *,
+                   all_keys: bool = False, exclude_retired: bool = False) -> None:
         _object(signatures, label="signatures")
         keys = policy["keys"]
         if set(signatures) - set(keys):
@@ -218,13 +319,15 @@ class Ledger:
             raise LedgerError("proof of possession requires every new key")
         good: set[str] = set()
         for algorithm, signature in signatures.items():
-            maximum_encoded = 4 * ((ALGORITHMS[algorithm].signature_bytes + 2) // 3)
+            maximum_encoded = 4 * ((self._SIGNATURE_SUITES[algorithm].signature_bytes + 2) // 3)
             if type(signature) is not str or len(signature) > maximum_encoded:
                 raise LedgerError("invalid signature representation")
-            family = ALGORITHMS[algorithm].family
+            family = self._family(algorithm)
             if family in retired:
                 if all_keys:
                     raise LedgerError("retired key cannot prove possession")
+                if exclude_retired:
+                    raise LedgerError("retirement requires only surviving signature families")
                 continue
             if not self.crypto.verify(algorithm, keys[algorithm], signature, message):
                 raise LedgerError("invalid cryptographic signature")
@@ -233,24 +336,101 @@ class Ledger:
         if len(good) < required:
             raise LedgerError("insufficient distinct active signature families")
 
-    def _quorum(self, state: dict, approvals: dict, message: bytes) -> None:
+    def _quorum(self, state: dict, approvals: dict, message: bytes, *,
+                retirement: list[str] | None = None) -> None:
         _object(approvals, label="validator approvals")
-        if not QUORUM <= len(approvals) <= VALIDATORS:
-            raise LedgerError("three distinct validator approvals are required")
+        if not self.quorum <= len(approvals) <= self.validator_count:
+            raise LedgerError(f"{self.quorum} distinct validator approvals are required")
         for validator, signatures in approvals.items():
             if validator not in state["validators"]:
                 raise LedgerError("unknown validator")
-            self._authorize(state["validators"][validator], signatures, message, state["retired_families"])
+            self._authorize(state["validators"][validator], signatures, message,
+                            state["retired_families"] if retirement is None else retirement,
+                            exclude_retired=retirement is not None)
+
+    def _policy_ready(self, policy: dict, retired: set[str]) -> bool:
+        active = {self._family(name) for name in policy["keys"]} - retired
+        return len(active) >= policy["threshold"]
+
+    def _account_ready(self, account: dict, retired: set[str]) -> bool:
+        recovery = account.get("recovery")
+        return self._policy_ready(account["policy"], retired) or (
+            recovery is not None and self._policy_ready(recovery, retired)
+        )
+
+    def _retirement(self, family: str, state: dict) -> list[str]:
+        families = {self._family(name) for name in self._admitted_algorithms(state)}
+        retired = state["retired_families"]
+        if type(family) is not str:
+            raise LedgerError("unknown cryptographic family")
+        if family in retired:
+            raise LedgerError("invalid or repeated retirement")
+        if family not in families:
+            raise LedgerError("unknown cryptographic family")
+        next_retired = sorted([*retired, family])
+        if "retirement_rule" in self._genesis and len(families.difference(next_retired)) < 2:
+            raise LedgerError("retirement must leave at least two signature families")
+        if "research_reserve" in self._genesis:
+            excluded = set(next_retired)
+            for policy in state["validators"].values():
+                if not self._policy_ready(policy, excluded):
+                    raise LedgerError("every validator policy must retain its threshold after retirement")
+            for account in state["accounts"].values():
+                if account["balance"] > 0 and not self._account_ready(account, excluded):
+                    raise LedgerError("a funded account would lose both spend and recovery thresholds")
+        return next_retired
+
+    def governance_retired_families(self, family: str) -> list[str]:
+        """Return the signature exclusions for an operator's retirement approval."""
+        retired = self._state["retired_families"]
+        next_retired = self._retirement(family, self._state)
+        return next_retired if "retirement_rule" in self._genesis else list(retired)
 
     @staticmethod
-    def _ensure_distinct_keys(state: dict, policy: dict, *, account: str | None = None, validator: str | None = None) -> None:
+    def _ensure_distinct_keys(state: dict, policy: dict, *, account: str | None = None,
+                              validator: str | None = None, recovery: bool = False) -> None:
         proposed = set(policy["keys"].values())
+        if "revoked_validator_keys" in state:
+            if {digest("revoked-validator-key", key) for key in proposed}.intersection(state["revoked_validator_keys"]):
+                raise LedgerError("former validator credentials cannot be enrolled again")
         for identity, record in state["accounts"].items():
-            if identity != account and proposed & set(record["policy"]["keys"].values()):
-                raise LedgerError("key belongs to another account")
+            if (identity != account or recovery) and proposed & set(record["policy"]["keys"].values()):
+                raise LedgerError("key belongs to an independent spending policy")
+            prepared = record.get("recovery")
+            if prepared and (identity != account or not recovery) and proposed & set(prepared["keys"].values()):
+                raise LedgerError("key belongs to an independent recovery policy")
         for identity, current in state["validators"].items():
             if identity != validator and proposed & set(current["keys"].values()):
                 raise LedgerError("key belongs to another validator")
+
+    def authorize_account_statement(self, account: str, signatures: dict, message: bytes) -> None:
+        """Validate an external domain-separated statement against a trusted ledger head."""
+        _identifier(account, "account")
+        record = self._state["accounts"].get(account)
+        if record is None:
+            raise LedgerError("unknown account")
+        self._authorize(record["policy"], signatures, message, self._state["retired_families"])
+
+    def _replace_account_policy(self, state: dict, account: dict, body: dict, proof: dict) -> None:
+        retired = state["retired_families"]
+        payload = _object(body["payload"], {"policy"}, "credential update payload")
+        policy = payload["policy"]
+        prepare = body["kind"] == "set_recovery"
+        expected = account["policy"]["version"] if prepare else account["policy"]["version"] + 1
+        self._policy(policy, retired, expected_version=expected, admitted=self._admitted_algorithms(state))
+        if policy["threshold"] < account["policy"]["threshold"]:
+            raise LedgerError("authorization threshold downgrade")
+        if prepare:
+            active = {self._family(name) for name in self._active_algorithms(state)}
+            if {self._family(name) for name in policy["keys"]} != active:
+                raise LedgerError("recovery policy requires every active family")
+        self._ensure_distinct_keys(state, policy, account=body["actor"], recovery=prepare)
+        self._authorize(policy, proof, proof_message(body), retired, all_keys=True)
+        if prepare:
+            account["recovery"] = deepcopy(policy)
+        else:
+            account["policy"] = deepcopy(policy)
+            account.pop("recovery", None)
 
     def transaction(self, kind: str, actor: str, payload: dict, valid_for: int = 100) -> dict:
         """Build an unsigned body from the current head; signing is external."""
@@ -273,6 +453,69 @@ class Ledger:
         return deepcopy({"protocol": PROTOCOL, "chain_id": self.chain_id, "kind": kind, "actor": actor,
                          "nonce": nonce, "policy_version": version, "valid_until": self.height + valid_for,
                          "payload": payload})
+
+    def _governance_policy(self, state: dict, kind: str, payload: dict) -> tuple[list[str] | None, dict | None]:
+        retired = state["retired_families"]
+        if kind == "retire_family":
+            _object(payload, {"family"}, "retirement payload")
+            next_retired = self._retirement(payload["family"], state)
+            return (next_retired if "retirement_rule" in self._genesis else None), None
+        if kind == "admit_reserve":
+            _object(payload, {"algorithm"}, "reserve admission payload")
+            if ("research_reserve" not in self._genesis or state["admitted_reserves"]
+                    or payload["algorithm"] != RESEARCH_RESERVE_ALGORITHM):
+                raise LedgerError("reserve admission is unavailable for this chain state")
+            # A scalable Shor capability couples Ed25519 and RSA.
+            if retired != ["elliptic-curve"]:
+                raise LedgerError("research RSA reserve requires prior elliptic-curve retirement")
+            return retired, None
+        if kind == "replace_validator":
+            if "validator_membership" not in self._genesis:
+                raise LedgerError("validator replacement is unavailable under this genesis")
+            _object(payload, {"outgoing", "incoming", "policy"}, "validator replacement payload")
+            outgoing = _identifier(payload["outgoing"], "outgoing validator")
+            incoming = _identifier(payload["incoming"], "incoming validator")
+            if outgoing not in state["validators"]:
+                raise LedgerError("outgoing validator is not in the active set")
+            if (incoming in state["validators"] or incoming in state["accounts"]
+                    or incoming in state["retired_validators"] or incoming == "governance"):
+                raise LedgerError("incoming validator requires a fresh identity")
+            new = payload["policy"]
+            old = state["validators"][outgoing]
+            self._policy(new, retired, expected_version=1, admitted=self._admitted_algorithms(state))
+            active_old = {name for name in old["keys"] if self._family(name) not in retired}
+            if set(new["keys"]) != active_old or new["threshold"] != old["threshold"]:
+                raise LedgerError("membership handover must preserve the eligible suites and threshold of its seat")
+            self._ensure_distinct_keys(state, new)
+            return None, new
+        _object(payload, {"validator", "policy"}, "validator rotation payload")
+        validator = _identifier(payload["validator"], "validator")
+        if validator not in state["validators"]:
+            raise LedgerError("unknown validator")
+        old, new = state["validators"][validator], payload["policy"]
+        self._policy(new, retired, expected_version=old["version"] + 1,
+                     admitted=self._admitted_algorithms(state))
+        if new["threshold"] < old["threshold"]:
+            raise LedgerError("authorization threshold downgrade")
+        self._ensure_distinct_keys(state, new, validator=validator)
+        return None, new
+
+    def governance_requirements(self, body: dict) -> dict:
+        """Check unsigned governance intent against the pinned current head."""
+        _object(body, _TX_FIELDS, "governance transaction body")
+        kind = body["kind"]
+        if type(kind) is not str or kind not in _GOVERNANCE or body["actor"] != "governance":
+            raise LedgerError("invalid governance operation")
+        expiry = _integer(body["valid_until"], label="expiry height")
+        expected = self.transaction(kind, "governance", body["payload"], valid_for=expiry - self.height)
+        if canonical(body) != canonical(expected):
+            raise LedgerError("governance body does not match the certified state")
+        retired, replacement = self._governance_policy(self._state, kind, body["payload"])
+        return deepcopy({
+            "excluded_families": self._state["retired_families"] if retired is None else retired,
+            "validators": self._state["validators"], "quorum": self.quorum,
+            "possession_policy": replacement,
+        })
 
     def _apply(self, state: dict, item: dict, height: int) -> None:
         _object(item, {"body", "signatures", "proof", "approvals"}, "transaction envelope")
@@ -299,28 +542,30 @@ class Ledger:
                 raise LedgerError("invalid governance envelope")
             if nonce != state["governance_nonce"] or version != state["epoch"]:
                 raise LedgerError("stale governance nonce or epoch")
-            self._quorum(state, item["approvals"], message)
+            exclusions, replacement = self._governance_policy(state, kind, payload)
+            self._quorum(state, item["approvals"], message, retirement=exclusions)
             if kind == "retire_family":
-                _object(payload, {"family"}, "retirement payload")
-                family = payload["family"]
-                if type(family) is not str or family not in {value.family for value in ALGORITHMS.values()}:
-                    raise LedgerError("unknown cryptographic family")
-                if family in retired or item["proof"]:
-                    raise LedgerError("invalid or repeated retirement")
-                state["retired_families"] = sorted([*retired, family])
+                if item["proof"]:
+                    raise LedgerError("retirement takes no proof")
+                state["retired_families"] = sorted([*retired, payload["family"]])
+            elif kind == "admit_reserve":
+                if item["proof"]:
+                    raise LedgerError("reserve admission takes no proof")
+                state["admitted_reserves"] = [payload["algorithm"]]
             else:
-                _object(payload, {"validator", "policy"}, "validator rotation payload")
-                validator = _identifier(payload["validator"], "validator")
-                if validator not in state["validators"]:
-                    raise LedgerError("unknown validator")
-                old = state["validators"][validator]
-                new = payload["policy"]
-                self._policy(new, retired, expected_version=old["version"] + 1)
-                if new["threshold"] < old["threshold"]:
-                    raise LedgerError("authorization threshold downgrade")
-                self._ensure_distinct_keys(state, new, validator=validator)
-                self._authorize(new, item["proof"], proof_message(body), retired, all_keys=True)
-                state["validators"][validator] = deepcopy(new)
+                self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
+                if kind == "replace_validator":
+                    old = state["validators"].pop(payload["outgoing"])
+                    state["retired_validators"] = sorted([*state["retired_validators"], payload["outgoing"]])
+                    incoming = payload["incoming"]
+                else:
+                    incoming = payload["validator"]
+                    old = state["validators"][incoming]
+                if "revoked_validator_keys" in state:
+                    removed = set(old["keys"].values()) - set(replacement["keys"].values())
+                    revoked = {digest("revoked-validator-key", key) for key in removed}
+                    state["revoked_validator_keys"] = sorted(revoked.union(state["revoked_validator_keys"]))
+                state["validators"][incoming] = deepcopy(replacement)
             state["governance_nonce"] += 1
             state["epoch"] += 1
             return
@@ -328,13 +573,15 @@ class Ledger:
         if actor == "governance" or item["approvals"]:
             raise LedgerError("invalid account transaction envelope")
         if kind == "register":
+            if "retired_validators" in state and (actor in state["validators"] or actor in state["retired_validators"]):
+                raise LedgerError("account cannot reuse a current or former validator identity")
             _object(payload, {"policy"}, "registration payload")
             if actor in state["accounts"] or len(state["accounts"]) >= MAX_ACCOUNTS:
                 raise LedgerError("account already exists or capacity reached")
             if nonce != 0 or version != 1 or item["proof"]:
                 raise LedgerError("invalid registration version or proof")
             policy = payload["policy"]
-            self._policy(policy, retired, expected_version=1)
+            self._policy(policy, retired, expected_version=1, admitted=self._admitted_algorithms(state))
             self._ensure_distinct_keys(state, policy)
             self._authorize(policy, item["signatures"], message, retired, all_keys=True)
             state["accounts"][actor] = {"balance": 0, "nonce": 1, "policy": deepcopy(policy)}
@@ -345,7 +592,10 @@ class Ledger:
         account = state["accounts"][actor]
         if nonce != account["nonce"] or version != account["policy"]["version"]:
             raise LedgerError("stale account nonce or policy version")
-        self._authorize(account["policy"], item["signatures"], message, retired)
+        authorization = account.get("recovery") if kind == "recover" else account["policy"]
+        if authorization is None:
+            raise LedgerError("account has no prepared recovery policy")
+        self._authorize(authorization, item["signatures"], message, retired)
         if kind == "transfer":
             _object(payload, {"to", "amount"}, "transfer payload")
             recipient = _identifier(payload["to"], "recipient")
@@ -354,22 +604,30 @@ class Ledger:
                 raise LedgerError("invalid recipient or transfer proof")
             if account["balance"] < amount:
                 raise LedgerError("insufficient balance")
+            if "research_reserve" in self._genesis:
+                target = state["accounts"][recipient]
+                if not self._account_ready(target, set(retired)):
+                    raise LedgerError("recipient has no available spend or recovery threshold")
             account["balance"] -= amount
             state["accounts"][recipient]["balance"] += amount
+        elif kind == "clear_recovery":
+            _object(payload, set(), "recovery revocation payload")
+            if item["proof"]:
+                raise LedgerError("recovery revocation takes no proof")
+            account.pop("recovery", None)
         else:
-            _object(payload, {"policy"}, "policy rotation payload")
-            policy = payload["policy"]
-            self._policy(policy, retired, expected_version=account["policy"]["version"] + 1)
-            if policy["threshold"] < account["policy"]["threshold"]:
-                raise LedgerError("authorization threshold downgrade")
-            self._ensure_distinct_keys(state, policy, account=actor)
-            self._authorize(policy, item["proof"], proof_message(body), retired, all_keys=True)
-            account["policy"] = deepcopy(policy)
+            self._replace_account_policy(state, account, body, item["proof"])
         account["nonce"] += 1
 
     def _execute(self, transactions: list, height: int) -> dict:
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
             raise LedgerError("invalid transaction list")
+        if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
+                                         and item["body"].get("kind") == "admit_reserve" for item in transactions):
+            raise LedgerError("reserve admission must be certified in its own block")
+        if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
+                                         and item["body"].get("kind") == "replace_validator" for item in transactions):
+            raise LedgerError("validator replacement must be certified in its own block")
         candidate = deepcopy(self._state)
         for item in transactions:
             self._apply(candidate, item, height)
@@ -418,6 +676,18 @@ class Ledger:
         _, receipt = self._preview(body)
         return receipt
 
+    def _certificate_retirement(self, candidate: dict) -> list[str] | None:
+        retired = candidate["retired_families"]
+        if "retirement_rule" in self._genesis and retired != self._state["retired_families"]:
+            return retired
+        return None
+
+    def finality_retired_families(self, body: dict) -> list[str]:
+        """Validate the proposal and return the families its signers must exclude."""
+        candidate, _ = self._preview(body)
+        retirement = self._certificate_retirement(candidate)
+        return list(self._state["retired_families"] if retirement is None else retirement)
+
     def validate_vote(self, body: dict, vote: dict) -> None:
         """Validate one vote against this proposal's required PRE-block state.
 
@@ -426,25 +696,27 @@ class Ledger:
         """
         _wire(vote)
         _object(vote, {"validator", "block_id", "signatures"}, "validator vote")
-        self.validate_proposal(body)
+        candidate, _ = self._preview(body)
         validator = _identifier(vote["validator"], "validator")
         if validator not in self._state["validators"]:
             raise LedgerError("unknown validator")
         if vote["block_id"] != block_id(body):
             raise LedgerError("vote commitment does not match proposal")
-        self._authorize(self._state["validators"][validator], vote["signatures"],
-                        block_message(body), self._state["retired_families"])
+        retirement = self._certificate_retirement(candidate)
+        self._authorize(self._state["validators"][validator], vote["signatures"], block_message(body),
+                        self._state["retired_families"] if retirement is None else retirement,
+                        exclude_retired=retirement is not None)
 
     def commit(self, block: dict) -> dict:
         """Accept a fully certified block atomically, or leave state unchanged."""
         _wire(block)
         _object(block, {"body", "certificate"}, "certified block")
         body = block["body"]
-        # The PRE-block validator set governs finality, even when this block
-        # retires a family or rotates validator keys.
-        _object(body, _BLOCK_FIELDS, "block body")
-        self._quorum(self._state, block["certificate"], block_message(body))
+        # Finality is governed by pre-block validator identities and keys. The
+        # survivor rule also excludes any families this block retires.
         candidate, receipt = self._preview(body)
+        self._quorum(self._state, block["certificate"], block_message(body),
+                     retirement=self._certificate_retirement(candidate))
         self._state = candidate
         self._height = body["height"]
         self._tip = receipt["block_hash"]

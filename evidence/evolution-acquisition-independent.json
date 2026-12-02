@@ -1,0 +1,213 @@
+{
+  "authority": "passive research decisions over public record projections",
+  "cost_scope": {
+    "measured": [
+      "evaluator-bounded selector and classifier CPU",
+      "elapsed",
+      "RSS",
+      "oracle calls"
+    ],
+    "unmetered": {
+      "construction": null,
+      "failed_development_attempt_cost": null,
+      "human_oracle_cost": null,
+      "maintenance": null,
+      "model_inference": null,
+      "retention": null
+    }
+  },
+  "direct_method_sha256": "9e1b828f6ab4246581751781fc47a0e60489a23f5a4cb439fdef3579ff56ee75",
+  "engine_sha256": "a726692d5017eadb206e3b4778cfc7c00dc03baf15673ce69a2ad905be697285",
+  "exact_query_control_sha256": "6c033fa7b487be850450a6a357887562c16988003158ca77ffda9f47bc8c8bc1",
+  "freeze": {
+    "all_task_truth_sha256": "2a2e5df9ab84c8f8ec903bd748afc994f33d7417b1e3dc872d6d3443891da668",
+    "base": "bd17c8cc1ae60bee29af686e71feec09ddf78d02",
+    "case_count": 6,
+    "max_budget": 2,
+    "methods": [
+      "no-query",
+      "first",
+      "one-step",
+      "two-step",
+      "exact-conventional"
+    ],
+    "metrics": [
+      "correct decisive",
+      "wrong decisive",
+      "undetermined",
+      "questions asked"
+    ],
+    "queries": 28,
+    "schema": "cryptogenesis.evolution-acquisition-holdout.v1",
+    "scope": "Reviewer-supplied finite oracles over public receipt projections. An explicit domain rule is a known-schema ceiling with extra knowledge, not an information-matched acquisition arm.",
+    "source_sha256": {
+      "evidence/continuum-faest-roundtrip.json": "33c81f5518b873b5d52f4ef91d9aad12ef88cb7bf98362f80498db602a7530d1",
+      "evidence/emergence-governed-quorum-bound.json": "90735ba24606cbcd12f8ce72ce7a9007a5fdfe3203c029ac1123e335b4f3bf60",
+      "evidence/sovereign-pq-only-launch.json": "99043161759090efb82ccc53c38c37026df9ade3153aa67b8701c41e98f4e030",
+      "evidence/sovereign-signature-interop.json": "4187bca698cc3531131c333a284b7176559c709c7bc072e4ee257e1f9a49ca5b",
+      "evidence/sovereign-sqisign-rust-interop.json": "bf1cbbe935658ddad32fbccd30d4881a28bb64ab9efb9d8ae90cfd5e28b61de3",
+      "evidence/unification-faest-arm64-optimized.json": "e93941f3fe50b3d707720c6ead9c6273b124d681d03da2b072b404ac7d13f5c5"
+    }
+  },
+  "oracle": "Same reviewer-labeled finite examples and two-question limit for all active arms. The known-schema oracle has direct access to the enrolled domain rules and the acquisition arms do not.",
+  "reviewer_sha256": "561e644c9d486e6fb9b73a56af04ec35f5eb321d04d0b9abe4af3fd88b851545",
+  "runs": [
+    {
+      "aggregate": {
+        "blind-frontier": {
+          "abstained": 6,
+          "correct": 19,
+          "elapsed_ns": 2284562776,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 98429000,
+          "payload_cpu_ns": 1073254000,
+          "peak_rss_kib": 13304,
+          "questions": 11,
+          "wrong": 3
+        },
+        "exact-conventional": {
+          "abstained": 3,
+          "correct": 22,
+          "elapsed_ns": 2100095943,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 89018000,
+          "payload_cpu_ns": 1053197000,
+          "peak_rss_kib": 13304,
+          "questions": 11,
+          "wrong": 3
+        },
+        "first": {
+          "abstained": 3,
+          "correct": 22,
+          "elapsed_ns": 2169656475,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 90476000,
+          "payload_cpu_ns": 1137643000,
+          "peak_rss_kib": 13312,
+          "questions": 11,
+          "wrong": 3
+        },
+        "no-query": {
+          "abstained": 15,
+          "correct": 12,
+          "elapsed_ns": 684934592,
+          "false_consistent": 0,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 32046000,
+          "payload_cpu_ns": 393269000,
+          "peak_rss_kib": 13304,
+          "questions": 0,
+          "wrong": 1
+        },
+        "one-step": {
+          "abstained": 3,
+          "correct": 22,
+          "elapsed_ns": 2081411503,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 83914000,
+          "payload_cpu_ns": 1144554000,
+          "peak_rss_kib": 13312,
+          "questions": 11,
+          "wrong": 3
+        },
+        "two-step": {
+          "abstained": 3,
+          "correct": 22,
+          "elapsed_ns": 2089557423,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 100081000,
+          "payload_cpu_ns": 1092282000,
+          "peak_rss_kib": 13312,
+          "questions": 11,
+          "wrong": 3
+        }
+      },
+      "file": "evolution-acquisition-trial-1.json",
+      "sha256": "e088e36e8d29d61c299f88626890bff64cf1e31a277001a3fecf43b35db0b543"
+    },
+    {
+      "aggregate": {
+        "blind-frontier": {
+          "abstained": 6,
+          "correct": 19,
+          "elapsed_ns": 1879356654,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 89982000,
+          "payload_cpu_ns": 935522000,
+          "peak_rss_kib": 13304,
+          "questions": 11,
+          "wrong": 3
+        },
+        "exact-conventional": {
+          "abstained": 3,
+          "correct": 22,
+          "elapsed_ns": 2173815298,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 87825000,
+          "payload_cpu_ns": 1067666000,
+          "peak_rss_kib": 13304,
+          "questions": 11,
+          "wrong": 3
+        },
+        "first": {
+          "abstained": 3,
+          "correct": 22,
+          "elapsed_ns": 2201714696,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 95622000,
+          "payload_cpu_ns": 1111433000,
+          "peak_rss_kib": 13312,
+          "questions": 11,
+          "wrong": 3
+        },
+        "no-query": {
+          "abstained": 15,
+          "correct": 12,
+          "elapsed_ns": 627446748,
+          "false_consistent": 0,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 33119000,
+          "payload_cpu_ns": 331014000,
+          "peak_rss_kib": 13304,
+          "questions": 0,
+          "wrong": 1
+        },
+        "one-step": {
+          "abstained": 3,
+          "correct": 22,
+          "elapsed_ns": 2149810104,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 92566000,
+          "payload_cpu_ns": 1143126000,
+          "peak_rss_kib": 13312,
+          "questions": 11,
+          "wrong": 3
+        },
+        "two-step": {
+          "abstained": 3,
+          "correct": 22,
+          "elapsed_ns": 2135891389,
+          "false_consistent": 2,
+          "false_inconsistent": 1,
+          "launcher_visible_cpu_ns": 100082000,
+          "payload_cpu_ns": 1119794000,
+          "peak_rss_kib": 13312,
+          "questions": 11,
+          "wrong": 3
+        }
+      },
+      "file": "evolution-acquisition-trial-2.json",
+      "sha256": "5f37c6fef15c9265aea62a5bcd4230384b9d384ef6a68e9013f9b05767f5dceb"
+    }
+  ],
+  "schema": "cryptogenesis.evolution-acquisition-independent.v1"
+}

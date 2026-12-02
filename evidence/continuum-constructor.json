@@ -1,0 +1,467 @@
+{
+  "development": {
+    "candidates_qualified": 27,
+    "construction_states": 455,
+    "elapsed_ns_before_output": 66204719,
+    "flywheel_receipt": "ea94ca74eff53895693a7f02b747915fa3b72612ae46aa971611fba8c1e6dbde",
+    "method_receipt": "b22b69d2f12fd52454857eacbca828e3c9bafae03d319aa40408da03e7959c93",
+    "qualified_assignments": 360,
+    "selected_catalog": [
+      "direct-3"
+    ],
+    "suite_sha256": "3aea70067984a7450319599487eca32ae88152e16e774b118f5d2364bd007d0e"
+  },
+  "executable_example": {
+    "program": {
+      "nodes": [
+        {
+          "verdict": "refuted"
+        },
+        {
+          "verdict": "needs-evidence"
+        },
+        {
+          "check": "new-ancestry-proof",
+          "false": 0,
+          "true": 1
+        },
+        {
+          "verdict": "supported"
+        },
+        {
+          "check": "epoch-bound",
+          "false": 1,
+          "true": 3
+        },
+        {
+          "check": "unchanged-head-root",
+          "false": 2,
+          "true": 4
+        },
+        {
+          "check": "floor-custodian-quorum",
+          "false": 0,
+          "true": 5
+        },
+        {
+          "check": "rollback-observed",
+          "false": 6,
+          "true": 0
+        },
+        {
+          "check": "witness-freshness",
+          "false": 0,
+          "true": 7
+        },
+        {
+          "check": "fresh-challenge",
+          "false": 0,
+          "true": 8
+        }
+      ],
+      "root": 9,
+      "schema": "cryptogenesis.continuity-program.v1",
+      "task_sha256": "e61a551c71b3181dc61a53ec920b15392435169442cd3222ccd8d5192a84993d"
+    },
+    "receipt": "dd62e1af388b8c117f3153e2829ccccd12dd64d86c8a89fd2364b69810e1f4e2",
+    "separate_cli_results": {
+      "refuted": {
+        "authority": "advisory",
+        "observations": {
+          "fresh-challenge": true,
+          "rollback-observed": true,
+          "witness-freshness": true
+        },
+        "process_elapsed_ns_before_output": 2514032,
+        "units": 5,
+        "verdict": "refuted"
+      },
+      "supported": {
+        "authority": "advisory",
+        "observations": {
+          "epoch-bound": true,
+          "floor-custodian-quorum": true,
+          "fresh-challenge": true,
+          "rollback-observed": false,
+          "unchanged-head-root": true,
+          "witness-freshness": true
+        },
+        "process_elapsed_ns_before_output": 3245357,
+        "units": 14,
+        "verdict": "supported"
+      }
+    },
+    "task": "restored-client-floor"
+  },
+  "frozen_commit": "60bb0991f8421cdd69ab5e99437891fc46cd3d53",
+  "inference": {
+    "bounded_autonomous_program_construction": true,
+    "expanded_improves_on_initial_declared_program_outcomes": true,
+    "outperforms_exact_conventional_specialist_on_acceptance_metric": false,
+    "production_authority": false,
+    "retained_search_matches_expanded_evidence_units": false
+  },
+  "review": {
+    "benchmark_receipt": "a3da85217a55b39d18f8fa642ecf4862658e9ec6101440894e1343811b9a7207",
+    "differences": {
+      "expanded_vs_initial": {
+        "evidence_units": -472,
+        "qualified_assignments": 6144,
+        "resolved": 4
+      },
+      "shortlist_vs_expanded": {
+        "evidence_units": 48,
+        "qualified_assignments": -8192,
+        "resolved": 0
+      }
+    },
+    "elapsed_ns_before_output": 536740140,
+    "graph_receipt": "f2888b9867fd0051a921eaf89abf1e901eae2b2aa34f94b0c295084e32b518cd",
+    "per_task": {
+      "bounded-constructor-review": {
+        "ablation": {
+          "assignments": 256,
+          "evidence_units": 1536,
+          "program_receipt": "42184f31049eabc55e31a26ef3a482462238ed1627d6819fb30f7f708b89306d",
+          "resolved": 208,
+          "winner": "unchanged-1"
+        },
+        "direct": {
+          "assignments": 256,
+          "evidence_units": 1120,
+          "program_receipt": "d681d1c085b02643da5ec694bfcb8a0396b99512cc5a681353a83e4c79c27d80",
+          "resolved": 248,
+          "winner": "direct-1"
+        },
+        "expanded-constructor": {
+          "assignments": 256,
+          "evidence_units": 760,
+          "program_receipt": "bb7aac0f5711f88f0ba022d4fc9ea58010abb113ad3a48a33ed83c784f077c54",
+          "resolved": 248,
+          "winner": "adaptive-2"
+        },
+        "initial-constructor": {
+          "assignments": 256,
+          "evidence_units": 880,
+          "program_receipt": "720f90ee3330c0c08717438cd94c1402a292f395b0700334574dd6de70a79f3c",
+          "resolved": 248,
+          "winner": "adaptive-1"
+        },
+        "meta-shortlist": {
+          "assignments": 256,
+          "evidence_units": 760,
+          "program_receipt": "bb7aac0f5711f88f0ba022d4fc9ea58010abb113ad3a48a33ed83c784f077c54",
+          "resolved": 248,
+          "winner": "direct-3"
+        },
+        "specialist": {
+          "assignments": 256,
+          "evidence_units": 752,
+          "program_receipt": "1b35d2f0b9df225de01ac0afe899c9a22bf91109593780b1c2e06400dae1c468",
+          "resolved": 248,
+          "winner": "specialist"
+        },
+        "unchanged": {
+          "assignments": 256,
+          "evidence_units": 880,
+          "program_receipt": "720f90ee3330c0c08717438cd94c1402a292f395b0700334574dd6de70a79f3c",
+          "resolved": 248,
+          "winner": "adaptive-1"
+        }
+      },
+      "isolated-math-proof-intake": {
+        "ablation": {
+          "assignments": 128,
+          "evidence_units": 1024,
+          "program_receipt": "79c4faf73fbbdab0bd09c28c9965b03c7a1f3766a698f47bb7f69ba07765cccb",
+          "resolved": 80,
+          "winner": "unchanged-1"
+        },
+        "direct": {
+          "assignments": 128,
+          "evidence_units": 752,
+          "program_receipt": "1c296cc0c94620c562c4128c9828bf0237fb6f7403144108ff53dc511c14dd84",
+          "resolved": 120,
+          "winner": "direct-1"
+        },
+        "expanded-constructor": {
+          "assignments": 128,
+          "evidence_units": 536,
+          "program_receipt": "738d2eb5ed20c207b0bbf419170cf7ceeaae52e9c5ccead17a321e43b4fc3f43",
+          "resolved": 120,
+          "winner": "adaptive-2"
+        },
+        "initial-constructor": {
+          "assignments": 128,
+          "evidence_units": 656,
+          "program_receipt": "2c846133a8ba405646a7ad1adc0e82eb16c4908e0714ede9c8cdd5fb97199cf3",
+          "resolved": 120,
+          "winner": "adaptive-1"
+        },
+        "meta-shortlist": {
+          "assignments": 128,
+          "evidence_units": 536,
+          "program_receipt": "738d2eb5ed20c207b0bbf419170cf7ceeaae52e9c5ccead17a321e43b4fc3f43",
+          "resolved": 120,
+          "winner": "direct-3"
+        },
+        "specialist": {
+          "assignments": 128,
+          "evidence_units": 528,
+          "program_receipt": "e9ee95a1d042ec344aaf1bf75e0ee7073410382e32ad10c52f6aa042cc362a95",
+          "resolved": 120,
+          "winner": "specialist"
+        },
+        "unchanged": {
+          "assignments": 128,
+          "evidence_units": 656,
+          "program_receipt": "2c846133a8ba405646a7ad1adc0e82eb16c4908e0714ede9c8cdd5fb97199cf3",
+          "resolved": 120,
+          "winner": "adaptive-1"
+        }
+      },
+      "restored-client-floor": {
+        "ablation": {
+          "assignments": 256,
+          "evidence_units": 1488,
+          "program_receipt": "9557b1ceb8428017534303663fdf831324ff088e7e169484c21e601372369d96",
+          "resolved": 236,
+          "winner": "unchanged-1"
+        },
+        "direct": {
+          "assignments": 256,
+          "evidence_units": 992,
+          "program_receipt": "2be212fcfb1881940491dcb274fee3e02abe3e20add6a4f7139323fdba54994f",
+          "resolved": 244,
+          "winner": "direct-1"
+        },
+        "expanded-constructor": {
+          "assignments": 256,
+          "evidence_units": 856,
+          "program_receipt": "dd62e1af388b8c117f3153e2829ccccd12dd64d86c8a89fd2364b69810e1f4e2",
+          "resolved": 248,
+          "winner": "direct-3"
+        },
+        "initial-constructor": {
+          "assignments": 256,
+          "evidence_units": 928,
+          "program_receipt": "b4c50caba9c9fa7748625d155eb8780eed5a6e41e3ff0afb3bf47d631476c0c5",
+          "resolved": 244,
+          "winner": "adaptive-1"
+        },
+        "meta-shortlist": {
+          "assignments": 256,
+          "evidence_units": 856,
+          "program_receipt": "dd62e1af388b8c117f3153e2829ccccd12dd64d86c8a89fd2364b69810e1f4e2",
+          "resolved": 248,
+          "winner": "direct-3"
+        },
+        "specialist": {
+          "assignments": 256,
+          "evidence_units": 856,
+          "program_receipt": "dd62e1af388b8c117f3153e2829ccccd12dd64d86c8a89fd2364b69810e1f4e2",
+          "resolved": 248,
+          "winner": "specialist"
+        },
+        "unchanged": {
+          "assignments": 256,
+          "evidence_units": 928,
+          "program_receipt": "b4c50caba9c9fa7748625d155eb8780eed5a6e41e3ff0afb3bf47d631476c0c5",
+          "resolved": 244,
+          "winner": "adaptive-1"
+        }
+      },
+      "restored-reserve-authorization": {
+        "ablation": {
+          "assignments": 256,
+          "evidence_units": 1664,
+          "program_receipt": "a00ec840d2d67f084c495a99d86f8dd945be41dae1c7d75d17facdf89d147c39",
+          "resolved": 224,
+          "winner": "unchanged-1"
+        },
+        "direct": {
+          "assignments": 256,
+          "evidence_units": 1104,
+          "program_receipt": "73791cae92182a45a140286268c290cf9c494b36a360577df6a186a8f56d4300",
+          "resolved": 240,
+          "winner": "direct-1"
+        },
+        "expanded-constructor": {
+          "assignments": 256,
+          "evidence_units": 1120,
+          "program_receipt": "1a206df3143bf8c43b6cfc47e7e83c1c25be58372e1b042de065a5986c644397",
+          "resolved": 248,
+          "winner": "adaptive-1"
+        },
+        "initial-constructor": {
+          "assignments": 256,
+          "evidence_units": 1120,
+          "program_receipt": "1a206df3143bf8c43b6cfc47e7e83c1c25be58372e1b042de065a5986c644397",
+          "resolved": 248,
+          "winner": "adaptive-1"
+        },
+        "meta-shortlist": {
+          "assignments": 256,
+          "evidence_units": 1120,
+          "program_receipt": "651dfb7090538f4f7050cb67061b81421fe7dc867f709d1160e50263b24e4456",
+          "resolved": 248,
+          "winner": "direct-3"
+        },
+        "specialist": {
+          "assignments": 256,
+          "evidence_units": 1120,
+          "program_receipt": "1a206df3143bf8c43b6cfc47e7e83c1c25be58372e1b042de065a5986c644397",
+          "resolved": 248,
+          "winner": "specialist"
+        },
+        "unchanged": {
+          "assignments": 256,
+          "evidence_units": 1120,
+          "program_receipt": "1a206df3143bf8c43b6cfc47e7e83c1c25be58372e1b042de065a5986c644397",
+          "resolved": 248,
+          "winner": "adaptive-1"
+        }
+      },
+      "rotated-committee-catchup": {
+        "ablation": {
+          "assignments": 128,
+          "evidence_units": 1472,
+          "program_receipt": "ac383489925023f758f2f069b7b51637c26dded0a954df46d153f0081b9b658d",
+          "resolved": 96,
+          "winner": "unchanged-1"
+        },
+        "direct": {
+          "assignments": 128,
+          "evidence_units": 984,
+          "program_receipt": "5cb27009b4665d9e52fc7a8cbb514e27dc7ceaac54c144ef967e24ad0f7aa48c",
+          "resolved": 116,
+          "winner": "direct-1"
+        },
+        "expanded-constructor": {
+          "assignments": 128,
+          "evidence_units": 752,
+          "program_receipt": "6270f923a1f1294019de3c5033ac635ab5fe5b9aa0c9929d6530c5fdda06d121",
+          "resolved": 116,
+          "winner": "adaptive-3"
+        },
+        "initial-constructor": {
+          "assignments": 128,
+          "evidence_units": 912,
+          "program_receipt": "8dac48f5fb4cb8a769f8b935402686054e65bade766e622716495212b047385a",
+          "resolved": 116,
+          "winner": "adaptive-1"
+        },
+        "meta-shortlist": {
+          "assignments": 128,
+          "evidence_units": 800,
+          "program_receipt": "de962876d7ce6c115647ffb651c137a0e3c20d675ed0dda2005e5bf263c0eeb4",
+          "resolved": 116,
+          "winner": "direct-3"
+        },
+        "specialist": {
+          "assignments": 128,
+          "evidence_units": 736,
+          "program_receipt": "dbd2548a034c96c54dfc730a06ea762bddefcae86e47c9b3564753f5b0fa7d23",
+          "resolved": 116,
+          "winner": "specialist"
+        },
+        "unchanged": {
+          "assignments": 128,
+          "evidence_units": 912,
+          "program_receipt": "8dac48f5fb4cb8a769f8b935402686054e65bade766e622716495212b047385a",
+          "resolved": 116,
+          "winner": "adaptive-1"
+        }
+      }
+    },
+    "reviewer_tasks_sha256": "3d793b4734cfd8ed5f14928998b904681148b1fb3142e822da34946a0dc80038",
+    "selected_after_freeze": true,
+    "selected_programs_rechecked": 35,
+    "totals": {
+      "ablation": {
+        "assignments": 1024,
+        "candidates_qualified": 5,
+        "construction_states": 87,
+        "cpu_ns": 11059260,
+        "evidence_units": 7184,
+        "qualified_assignments": 1024,
+        "resolved": 844,
+        "wall_ns": 32982519
+      },
+      "direct": {
+        "assignments": 1024,
+        "candidates_qualified": 5,
+        "construction_states": 99,
+        "cpu_ns": 12706378,
+        "evidence_units": 4952,
+        "qualified_assignments": 1024,
+        "resolved": 968,
+        "wall_ns": 51748421
+      },
+      "expanded-constructor": {
+        "assignments": 1024,
+        "candidates_qualified": 45,
+        "construction_states": 6142,
+        "cpu_ns": 105116551,
+        "evidence_units": 4024,
+        "qualified_assignments": 9216,
+        "resolved": 980,
+        "wall_ns": 129795203
+      },
+      "initial-constructor": {
+        "assignments": 1024,
+        "candidates_qualified": 15,
+        "construction_states": 283,
+        "cpu_ns": 30657706,
+        "evidence_units": 4496,
+        "qualified_assignments": 3072,
+        "resolved": 976,
+        "wall_ns": 73549037
+      },
+      "meta-shortlist": {
+        "assignments": 1024,
+        "candidates_qualified": 5,
+        "construction_states": 1400,
+        "cpu_ns": 18791653,
+        "evidence_units": 4072,
+        "qualified_assignments": 1024,
+        "resolved": 980,
+        "training_included": {
+          "candidates_qualified": 32,
+          "construction_states": 1855,
+          "cpu_ns": 28882395,
+          "qualified_assignments": 1384,
+          "wall_ns": 56280159
+        },
+        "wall_ns": 38384856
+      },
+      "specialist": {
+        "assignments": 1024,
+        "candidates_qualified": 5,
+        "construction_states": 5886,
+        "cpu_ns": 21323949,
+        "evidence_units": 3992,
+        "qualified_assignments": 1024,
+        "resolved": 980,
+        "wall_ns": 46998010
+      },
+      "unchanged": {
+        "assignments": 1024,
+        "candidates_qualified": 5,
+        "construction_states": 97,
+        "cpu_ns": 14142944,
+        "evidence_units": 4496,
+        "qualified_assignments": 1024,
+        "resolved": 976,
+        "wall_ns": 53357609
+      }
+    }
+  },
+  "schema": "cryptogenesis.continuity-constructor-observed.v1",
+  "sources": {
+    "contract": "b2d01ef44eba1b258fe451b6d452ab1390daa55a2589970fa2007d1a61fb2588",
+    "instrument": "99fe9b4d8793c20ba9a959449377e72740e1886f063c8d6c3e7e5bf30517fb50",
+    "source": "2e046a0faf41068fe67b8b29730209eb5e8c7ce674e52a231ed60c8fc7435c5f",
+    "upstream": "439076b3e87b63b57806e92685029eacedd47ba81fa1dc540cf13189bdc27cb9"
+  }
+}

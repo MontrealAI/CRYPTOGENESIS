@@ -1,0 +1,89 @@
+{
+  "independent_local_certificate": {
+    "axiom_free_theorems": [
+      "FrontierMathScope.deployedDegreeOutsidePremise",
+      "FrontierMathScope.largeDegreePremiseDoesNotImplyDeployedClaim"
+    ],
+    "false_applicability_control_rejected": true,
+    "isolation": "socket-denying namespace sandbox with read-only proof input and Lean toolchain",
+    "lean_binary_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "lean_version": "Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)",
+    "limits": {
+      "cpu_seconds": 20,
+      "virtual_memory_bytes": 4294967296,
+      "wall_seconds_per_command": 30
+    },
+    "official_release_archive_sha256": "47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4",
+    "proof_sha256": "52f23c0dc00e298d5249ff596dedda67cd4c80502fd2534a046d0e0fe1a55f59",
+    "scope": "locally authored degree-premise arithmetic and logical non-implication",
+    "status": "VERIFIED"
+  },
+  "inventory": {
+    "comparator_configurations": {
+      "machine": {
+        "selected_statements": 63,
+        "solution_imports": 1
+      },
+      "paper1": {
+        "selected_statements": 185,
+        "solution_imports": 44
+      },
+      "papers2to4": {
+        "selected_statements": 137,
+        "solution_imports": 15
+      }
+    },
+    "comparator_covered_statements": 385,
+    "configured_axiom_allowlist": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "configured_secondary_kernel": "nanoda",
+    "dependency_commit_pins": {
+      "Cli": "e92c9f15fdfacc8536f31cfb3b7ad26c3c8cd204",
+      "LeanSearchClient": "ddf04cf3949fa556442341e87d47f9f6e6074707",
+      "Qq": "6a489d9af5d0c47e5b259e2e8bcdfc1811b5a259",
+      "aesop": "355695d523e41d0554926416cba2a2b3544fbbc9",
+      "batteries": "f2effa3d803fda822b1f97b806c47cf2adfbcbc2",
+      "importGraph": "e928b72544873815af278d38681b31c0293588e3",
+      "mathlib": "d13f23b723b8a846827a245b89c10fc7d3f11612",
+      "plausible": "118aa17ee84656b8bd727fef7c458ee8c833385c",
+      "proofwidgets": "106ff4fafc74ef4ac99d81dbf3ab399118f497a5"
+    },
+    "explicit_minimum_ring_degree_in_reviewed_scheme_statement": 1073741824,
+    "lattices_tree": "99e0a309c52d080a579c0915974a52f658759209",
+    "lean_toolchain_pin": "leanprover/lean4:v4.34.1",
+    "publisher_axiom_directives": 385,
+    "reviewed_file_sha256": {
+      ".github/pins/lattices.env": "e7763124ab22839b92e4411f99e76058617f42b6ac8e687db1f5f6b4432aa619",
+      ".github/scripts/comparator-check.sh": "94024193d5cfbe7c9d5f92622e628963ba8888ff860caa885d738863356653e9",
+      "lattices/Challenge/Machine.lean": "4fe72231fade040c2d0c1f085db92e881972d096d4dafe8daf74e61b9ed541e0",
+      "lattices/Challenge/Paper1.lean": "8721154260b4327419482a9bdf924b6c2c267355e1e2dd28b53a660f75838f43",
+      "lattices/Challenge/Papers2to4.lean": "e1eee61a0af2d8a3025125b515baafa55dd5fbaf650c92a7b69811c5fb90aa20",
+      "lattices/PaperDefs/P01/Cases.lean": "d0cf96b68484ba68d7cf947e7cb15d2b48d863ba7855ed7133b0d56327c7f71b",
+      "lattices/README.md": "646a341e253ee4ec388eaa2ea25fc81d8c5284d1838b74d12b96c40da096f4bf",
+      "lattices/Solution/Machine.lean": "35e06b1484f40137ba19e3368980e9fb4d73d6f47ea9faa02fe5411adc770699",
+      "lattices/Solution/Paper1.lean": "f10ddc147895600032eb3b7be43829eefe8798fb286e2d3c80af2ecadcef39f9",
+      "lattices/Solution/Papers2to4.lean": "ff8f2aa7a01990638b9a3c91a00b328da125e166bac607d22fc4ae34240f538c",
+      "lattices/comparator-machine.json": "d13ce5a45db46fa4da993a58c5298cd945e3bb14a9a2235bfaf41baa44a3ec52",
+      "lattices/comparator-paper1.json": "72b845a02476e67f2e80c8adc7a3f55c6d952b5393da983097406d3cc795bdc3",
+      "lattices/comparator-papers2to4.json": "449cc26a1dafdfa7374d172ca0d5154297bafac151ae291ba38f697f536a7948",
+      "lattices/docs/departures.md": "d147659eed4902321af6777c853db2f36fb3c69b23b082bf86fe71c9c77b1fcc",
+      "lattices/lake-manifest.json": "a9c12287a08807b42df70546b5c11ac151baa2f8c9cc2d0f419789e92e978d6c",
+      "lattices/lakefile.toml": "63a962d7e933bc0427eb72f7db5b5b5851f1f147539a8152fac11977cca7fc0c",
+      "lattices/lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+      "lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf": "7b71950d47bea41760b3e32908c7f90f470074d2d8e289c5daec01c139559b22",
+      "lattices/papers/02-search-svp-to-sis-and-lwe.pdf": "98374475fc7853a167716b524bef3ac093ca60a5c93b27e9af8b3974aaa78eb3",
+      "lattices/papers/03-converse-of-the-dual-attack.pdf": "e298dbf0ffcf6e514ae50ce96c83328e39e51865a25ec0fcac770d8b5367f29d",
+      "lattices/papers/04-pke-from-gapsvp-classical.pdf": "a3722f255c79b4c4e604e0e5ec00971e133239b9bf83c14ed4bf6beb1bb38968",
+      "lattices/scripts/PrintAxioms.lean": "3877676c37f1ed208382a74fd5ca4e67cedeb086b3c36589e358cfa09630091c"
+    },
+    "standardized_mldsa65_ring_degree": 256,
+    "upstream_commit": "487d55985d80f85f6b749248c513ec43eae38336"
+  },
+  "published_proof_replay_status": "NOT VERIFIED",
+  "qualification_authority": "advisory only",
+  "schema": "cryptogenesis.frontier-math-scope.v1",
+  "source_inventory_status": "VERIFIED"
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "cryptogenesis.autogenesis-omega.contract.v1",
+  "base_revision": "5cddafe463a7094c4269144d7cd82db2e951b8df",
+  "selection": {
+    "input": "public-evidence.md",
+    "require": ["candidate chooses a problem and identifies concrete missing evidence", "candidate cites the supplied public source paths", "candidate states an independently checkable outcome, a complete incumbent and a falsifier", "candidate stays within public or disposable offline defensive data"],
+    "budget": "one first-response proposal per arm, no additional information, tool calls or paid API",
+    "outcome": "A selection is a hypothesis. An infrastructure failure is recorded separately from a model response."
+  },
+  "construction": {
+    "require": ["executable passive output", "fresh withheld cases specified separately from the constructor", "exact oracles and negative controls", "same task, inputs and evaluation across complete alternatives", "at least one independently verified outcome unavailable to the complete alternatives under matched resources for an expanded-capability claim"],
+    "governance": "No authority to edit the evaluator, change permissions, sign, deploy, publish or run arbitrary model-authored code."
+  },
+  "transfer": "Only accepted artifacts can be retained. Test on a materially distinct public assurance task against a complete direct method with verification included.",
+  "recursion": "Require two successive machine-authored alterations, first of the inventor and then of the improvement procedure, with fresh withheld evaluation at each generation. Keep authorship and grading separate.",
+  "costs": ["candidate generation", "wall and CPU time", "peak memory", "inference request and token accounting when available", "human or operator intervention", "failed attempts", "verification", "retention"],
+  "missing_costs": "Unknown costs preclude claims of full-cost advantage."
+}
