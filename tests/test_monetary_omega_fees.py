@@ -4,13 +4,49 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cryptogenesis import archive, economics, ledger, wallet
+from cryptogenesis import archive, economics, ledger, sdk, state_pages, wallet
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
 from sovereign_compute.batch_campaign import material
 
 
 class MonetaryFeeTests(unittest.TestCase):
+    def test_sponsored_payment_draft_isolates_overlapping_roles_and_failed_batch(self):
+        backend, seats, keys, genesis = material()
+        genesis["native_fees"]["sponsorship"] = ledger.FEE_SPONSORSHIP
+        genesis["native_batch"] = {"max_transfers": 2, "collect_ms": 100}
+        genesis["validator_economics"] = {
+            "share_bps": 5_000,
+            "payees": dict(zip(seats, (f"reviewer-{i}" for i in range(len(seats))), strict=True)),
+        }
+        chain = StandardNativeLedger(genesis, backend)
+        original = chain.state
+        root = chain.state_commitment()
+        fork = chain.fork()
+
+        actor, payer = "reviewer-0", "sponsor-0"
+        payload = sdk.transfer_payload(chain, payer, 7, fee_sponsor=payer)
+        body = chain.transaction("transfer", actor, payload)
+        packet = ledger.envelope(body, wallet.sign_message(backend, keys[actor], ledger.tx_message(body)),
+            proof=wallet.sign_message(backend, keys[payer], ledger.fee_sponsor_message(body)))
+        other = chain.transaction("transfer", "worker-0", {"to": "collector", "amount": 1})
+        bad = ledger.envelope(other, wallet.sign_message(backend, keys[actor], ledger.tx_message(other)))
+        with self.assertRaises(ledger.LedgerError):
+            chain.prepare_block([packet, bad])
+        self.assertEqual(chain.state, original)
+        self.assertEqual(chain.state_commitment(), root)
+
+        fixture = SealingFixture(chain, seats, keys)
+        fixture.include(packet)
+        settled = fixture.ledger
+        accounts = settled.state["accounts"]
+        self.assertEqual((accounts[actor]["balance"], accounts[actor]["nonce"]), (19_994, 1))
+        self.assertEqual((accounts[payer]["balance"], accounts[payer]["nonce"]), (20_005, 1))
+        self.assertEqual(accounts["collector"]["balance"], 1)
+        self.assertEqual(settled.state_commitment(), state_pages.root(state_pages.index(settled.state)))
+        self.assertEqual(fork.state, original)
+        self.assertEqual(fork.state_commitment(), root)
+
     def test_sealed_interval_matches_archive_and_separate_account_deltas(self):
         backend, seats, keys, genesis = material()
         payees = [f"reviewer-{index}" for index in range(len(seats))]

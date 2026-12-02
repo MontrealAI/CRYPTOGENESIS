@@ -18,6 +18,12 @@ Les expériences du successeur utilisent des jeux de données publics. Elles ont
 
 Consultez les [révisions sources](STELLAR-SOURCE-REPLAY.md), les [sept campagnes de qualification](STELLAR-QUALIFICATION.md), l’[historique durable des mandats](COMMISSION-ARCHIVE-INDEX.md) et le [financement préalable des mandats](COMMISSION-POOL.md). Deux messages natifs de réviseurs pour régler une unité d’essai ont coûté 220 006 unités selon le barème Prague testé. SQLite a reproduit les 17 décisions signées.
 
+### Exécution des paiements natifs
+
+Le registre à finalité soutenue isole les fiches de compte avant de modifier les soldes ou les nonces. Il réutilise l’empreinte d’une page seulement si la page entière contient les mêmes fiches dans le même ordre. Une inscription peut déplacer les limites de page. Lors d’une restauration, le registre copie les fiches reçues avant de les placer dans le cache. La racine d’état signée et les preuves publiées suivent le format canonique existant.
+
+Le registre natif parcourt encore les comptes pour ordonner les pages et réconcilier l’offre totale. Le profil actuel admet jusqu’à 32 768 comptes. La clôture de SS-05 exige un registre partitionné sous gouvernance et une campagne certifiée au-delà de cette capacité.
+
 ## Utiliser les outils
 
 Installez les dépendances Compute du réseau d’essai. Obtenez par une publication ou un témoin de confiance la genèse, la hauteur, l’empreinte du bloc et la racine d’état. Deux reproductions sous la même administration démontrent la reproductibilité technique. Une vérification institutionnellement indépendante exige un autre opérateur.
