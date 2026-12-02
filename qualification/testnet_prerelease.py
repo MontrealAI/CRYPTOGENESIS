@@ -20,11 +20,9 @@ REPO = "MontrealAI/CRYPTOGENESIS"
 TAG = "sovereign-testnet-v0.1.0-rc.1"
 BRANCH = "release/" + TAG
 TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.1"
-WORKFLOWS = (
-    "qualification", "host-ceremony", "native-arm-reserves", "wallet-macos", "wallet-windows",
-    "sovereign-compute-research", "sovereign-native-compute", "sovereign-omega", "sovereign-economic-genesis",
-    "omega-assets", "assurance-routing", "assurance-sodium-compatibility", "testnet-lifecycle",
-)
+from qualification.testnet_release_roster import JOBS
+
+WORKFLOWS = tuple(JOBS)
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
 MAX_ASSET = 2 * 1024**3 - 1
 
@@ -88,21 +86,43 @@ def canonical_source():
 
 
 def gate(sha):
+    # Commit checks name original run IDs even when the workflow listing's
+    # head_sha search index has not yet indexed a successful main push.
+    prefix = f"https://github.com/{REPO}/actions/runs/"
+    location = re.compile(re.escape(prefix) + r"([1-9][0-9]*)/job/([1-9][0-9]*)")
+    pages = api(f"commits/{sha}/check-runs?filter=all&per_page=100", pages=True)
+    run_ids = set()
+    for page in pages:
+        for check in page["check_runs"]:
+            match = location.fullmatch(check.get("details_url") or "")
+            if check.get("head_sha") == sha and (check.get("app") or {}).get("slug") == "github-actions" and match:
+                run_ids.add(int(match[1]))
+    accepted = {}
+    for rid in sorted(run_ids):
+        record = api(f"actions/runs/{rid}")
+        workflow = record["path"].removeprefix(".github/workflows/").removesuffix(".yml")
+        if workflow not in JOBS or record["path"] != f".github/workflows/{workflow}.yml":
+            continue
+        if (record["head_sha"], record["head_branch"], record["event"]) != (sha, "main", "push"):
+            continue
+        checked(record["id"] == rid and record["html_url"] == prefix + str(rid) and
+                all((record.get(field) or {}).get("full_name") == REPO for field in ("head_repository", "repository")),
+                f"qualification run belongs to a different object or repository: {workflow}")
+        accepted[workflow] = record
     runs = {}
     for name in WORKFLOWS:
-        file = name + ".yml"
-        data = api(f"actions/workflows/{file}/runs?head_sha={sha}&branch=main&event=push&per_page=100", pages=True)
-        relevant = [run for page in data for run in page["workflow_runs"]
-                    if run["head_sha"] == sha and run["head_branch"] == "main" and run["event"] == "push"
-                    and run["head_repository"]["full_name"] == REPO and run["path"] == ".github/workflows/" + file]
-        checked(relevant, f"missing exact main-push qualification for {file}")
-        run = max(relevant, key=lambda row: row["id"])
-        checked(run["status"] == "completed" and run["conclusion"] == "success", f"qualification pending or failed: {file}")
+        checked(name in accepted, f"missing exact main-push qualification for {name}.yml")
+        run = accepted[name]
+        checked(run["status"] == "completed" and run["conclusion"] == "success", f"qualification pending or failed: {name}")
         rid = run["id"]
         pages = api(f"actions/runs/{rid}/jobs?filter=latest&per_page=100", pages=True)
         jobs = [job for page in pages for job in page["jobs"]]
-        checked(jobs and all(job["status"] == "completed" and job["conclusion"] == "success" for job in jobs),
-                f"an exact-head qualification job was skipped, cancelled or failed: {file}")
+        checked(sorted(job["name"] for job in jobs) == sorted(JOBS[name]) and
+                len({job["id"] for job in jobs}) == len(jobs), f"qualification job roster differs: {name}")
+        checked(all(job["head_sha"] == sha and job["run_id"] == rid and
+                    job["html_url"] == f"{prefix}{rid}/job/{job['id']}" and
+                    job["status"] == "completed" and job["conclusion"] == "success" for job in jobs),
+                f"wrong source or unsuccessful required job: {name}")
         runs[name] = {"id": rid, "attempt": run["run_attempt"], "url": run["html_url"],
                       "jobs": sorted([{"id": j["id"], "name": j["name"], "url": j["html_url"],
                                        "attempt": j["run_attempt"]} for j in jobs],

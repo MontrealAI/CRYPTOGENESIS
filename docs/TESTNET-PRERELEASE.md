@@ -2,6 +2,10 @@
 
 The release workflow assembles already tested software for `sovereign-testnet-v0.1.0-rc.1`. A push to `main` runs qualification. An authorized operator separately creates the exact branch `release/sovereign-testnet-v0.1.0-rc.1` at its intended, reviewed commit after successful qualification. The selected commit must be on the canonical history of `main`. Existing branch protections and required PR approvals apply. The publisher also accepts an explicit workflow dispatch on that release branch. If the gate starts early, rerun the workflow on the same commit after the required evidence is ready.
 
+The gate discovers GitHub Actions run IDs from the commit’s check records. It reads each original run and verifies its repository, workflow path, push event, main branch, commit and complete enrolled job roster. Every required job must have succeeded. The same discovery path supplies independent checkpoint references to the post-publication consumer.
+
+Le contrôle retrouve les exécutions GitHub Actions dans les vérifications associées au commit. Il confirme le dépôt, le flux de travail, la branche principale, l’événement de poussée, le commit et tous les travaux attendus. Chaque travail requis doit avoir réussi. Le vérificateur après publication utilise la même méthode pour retrouver les points de contrôle.
+
 The source includes the bilingual changelog, operator instructions and the archived public Network 001 explorer. The documentation ZIP contains these materials separately. Independent endpoints, disaster recovery operators, real-value settlement, externally reviewed reserves and owner authorizations have separate requirements. Downloading, building or publishing the software performs no network commissioning.
 
 The release also includes `monetary-arithmetic.json`. A hosted producer obtained 14 expected results using the Z3 executable. The replay job checks the exact two models through the shared library before publication. Repeat the comparison from the tagged source with `python -m qualification.monetary_proofs verify monetary-arithmetic.json`. [Arithmetic scope and controls](MONETARY-ARITHMETIC.md)

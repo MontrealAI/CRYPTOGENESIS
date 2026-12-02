@@ -22,7 +22,9 @@ L’explorateur montre l’historique de Network 001. Sa hauteur est celle de l�
 
 ## Télécharger, authentifier et installer
 
-Utilisez la version RC complète. Ouvrez la publication portant son étiquette exacte. Obtenez la **révision approuvée de 40 caractères** par un canal de confiance indépendant et affectez-la avec `export REVIEWED_SHA=...`. Il faut une version récente de GitHub CLI avec vérification des attestations, Python 3.12 ou ultérieur et un outil SHA-256. Ces commandes téléchargent tous les fichiers dans un nouveau répertoire et vérifient le manifeste signé. Arrêtez l’installation en cas de divergence. Si cette RC n’est pas publiée, la version Foundation possède son propre guide et ses propres preuves. [Publications](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Publication et vérification](TESTNET-PRERELEASE.md)
+Choisissez une version publiée dans le [catalogue des téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases). Les [paquets Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) et le [guide du portefeuille Foundation](https://github.com/MontrealAI/CRYPTOGENESIS/blob/sovereign-foundation-v0.1.0-alpha.1/docs/WALLET-FR.md) accompagnent la première version du logiciel sans valeur financière. La RC complète ajoute la trousse d’exploitation et les historiques qualifiés supplémentaires. Exécutez les commandes ci-dessous lorsque le catalogue affiche `sovereign-testnet-v0.1.0-rc.1`.
+
+Obtenez la **révision approuvée de 40 caractères** par un canal de confiance indépendant et affectez-la avec `export REVIEWED_SHA=...`. Utilisez GitHub CLI avec la vérification des attestations, Python 3.12 ou ultérieur et un outil SHA-256. Arrêtez l’installation si la vérification de l’identité, de la signature ou d’une empreinte échoue. [Publication et vérification](TESTNET-PRERELEASE.md)
 
 ```sh
 TAG=sovereign-testnet-v0.1.0-rc.1
