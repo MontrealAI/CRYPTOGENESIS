@@ -9,12 +9,12 @@ from tempfile import TemporaryDirectory
 from time import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from cryptogenesis import custody, extensions, history, ledger, ledger_adapter, wallet, wallet_update
 from cryptogenesis.codec import canonical, loads
 from cryptogenesis.submission import transaction_id
-from cryptogenesis.wallet_app import CheckpointWalletHistory, WalletApplication
+from cryptogenesis.wallet_app import CheckpointWalletHistory, WalletApplication, WalletHandler
 from cryptogenesis.wallet_network import PROFILE, inspect_profile, profile_pin
 from cryptogenesis.wallet_sdk import (TRANSFER_HANDOFF, Gateway, Vault, address, parse_display_amount,
                                       prepare_transfer_handoff, recipient, sign_with_device)
@@ -38,6 +38,20 @@ class FinalWalletControls(unittest.TestCase):
         for value in ("0.0001", "1e2", "02.0", "1,0", "9223372036854775808"):
             with self.assertRaises(ValueError):
                 parse_display_amount(value, 3)
+
+    def test_wallet_disconnected_browser_closes_response_without_writing_again(self):
+        for during, error in (("headers", BrokenPipeError), ("body", ConnectionResetError)):
+            with self.subTest(during=during):
+                response = SimpleNamespace(send_response=Mock(), send_header=Mock(), end_headers=Mock(),
+                                           wfile=SimpleNamespace(write=Mock()))
+                broken = response.end_headers if during == "headers" else response.wfile.write
+                broken.side_effect = error
+                WalletHandler._send(response, 200, b"{}", "application/json")
+                self.assertTrue(response.close_connection)
+                response.send_response.assert_called_once_with(200)
+                broken.assert_called_once()
+                if during == "headers":
+                    response.wfile.write.assert_not_called()
 
     def test_wrong_fee_substituted_recipient_stale_request_and_invalid_signature(self):
         chain = self.fixture.chain()

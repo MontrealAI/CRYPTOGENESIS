@@ -789,8 +789,12 @@ class WalletHandler(BaseHTTPRequestHandler):
                             ("Referrer-Policy", "no-referrer"), ("Cache-Control", "no-store"),
                             ("Cross-Origin-Resource-Policy", "same-origin"), ("X-Frame-Options", "DENY")):
             self.send_header(name, value)
-        self.end_headers()
-        self.wfile.write(content)
+        try:
+            self.end_headers()
+            self.wfile.write(content)
+        except (BrokenPipeError, ConnectionResetError):
+            # A closed browser cannot receive a response. The client can recover the certified result.
+            return
 
     def _json(self, code, record):
         self._send(code, canonical(record), "application/json")
