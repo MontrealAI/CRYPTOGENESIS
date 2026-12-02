@@ -179,6 +179,38 @@
             <dl id="omega-facts" class="facts" aria-live="polite" hidden></dl>
             <button type="button" id="omega-download" class="quiet" data-t="omegaProof" hidden>Download portable proof</button>
           </section>
+          <section id="omega-usage" hidden aria-labelledby="usage-title">
+            <h3 id="usage-title" data-t="usageTitle">Metered services</h3>
+            <form id="usage-form">
+              <label for="usage-action" data-t="operation">Operation</label>
+              <select id="usage-action" name="action">
+                <option value="inspect" data-t="usage_inspect">Verify a service period</option>
+                <option value="fund" data-t="usage_fund">Fund a schedule</option>
+                <option value="operate" data-t="usage_operate">Authorize and meter one operation</option>
+                <option value="submit" data-t="usage_submit">Submit certified usage</option>
+                <option value="review" data-t="usage_review">Review a usage claim</option>
+                <option value="accept" data-t="usage_accept">Accept reviewed usage</option>
+                <option value="dispute" data-t="usage_dispute">Dispute a usage claim</option>
+                <option value="settle" data-t="usage_settle">Settle and refund the remainder</option>
+                <option value="cancel" data-t="usage_cancel">Cancel an unused period</option>
+                <option value="refund" data-t="usage_refund">Claim an eligible refund</option>
+              </select>
+              <div id="usage-job-field"><label for="usage-job" data-t="usageJob">Certified Job ID</label>
+                <input id="usage-job" name="job" required maxlength="64" autocomplete="off"></div>
+              <div id="usage-file-field" hidden><label for="usage-file" data-t="usageFile">Service schedule (.json)</label>
+                <input id="usage-file" name="document" type="file" accept=".json,application/json"></div>
+              <div id="usage-capability-field" hidden><label for="usage-capability" data-t="omegaCapability">Capability code</label>
+                <input id="usage-capability" name="capability" inputmode="numeric" pattern="[0-9]+" maxlength="19"></div>
+              <div id="usage-evidence-field" hidden><label for="usage-evidence" data-t="usageEvidence">Decision or challenge commitment</label>
+                <input id="usage-evidence" name="evidence" maxlength="193" pattern="[a-f0-9]{96}:[a-f0-9]{96}" autocomplete="off"></div>
+              <div id="usage-decision-field" hidden><label for="usage-decision" data-t="usageDecision">Review decision</label>
+                <select id="usage-decision" name="decision"><option value=""></option>
+                  <option value="approve" data-t="usageApprove">Approve</option><option value="reject" data-t="usageReject">Reject</option></select></div>
+              <button type="submit" id="usage-continue" class="quiet" data-t="assetSubmit">Continue</button>
+            </form>
+            <dl id="usage-facts" class="facts" aria-live="polite" hidden></dl>
+            <button type="button" id="usage-download" class="quiet" data-t="omegaProof" hidden>Download portable proof</button>
+          </section>
           <section id="proposal-inbox" hidden>
             <h3 data-t="proposalInbox">Companion proposals</h3>
             <button type="button" id="refresh-handoffs" class="quiet" data-t="refreshHandoffs">Check for proposals</button>

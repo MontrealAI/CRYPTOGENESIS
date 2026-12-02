@@ -95,3 +95,19 @@ Le relecteur ou l’arbitre attesté peut invalider la qualification en signant 
 ### Calendriers financés
 
 `fund-schedule` prépare un mandat natif à échéances définies. Le portefeuille autorise le plafond et les frais. Un abonnement comporte une tranche vérifiée par période. Une tranche mesurée exige des reçus d’exploitation distincts, certifiés dans la période prévue, pour l’actif et l’opérateur désignés. Le relecteur doit aussi vérifier la prestation réelle. Tout renouvellement exige une nouvelle autorisation.
+
+## Agreement-bound metering and partial settlement
+
+A new strict valueless genesis may enable `omega_usage: "omega-assets-usage-v1"` alongside the existing sealed asset and commerce flags. Existing histories and generic Jobs keep their original rules. New commercial schedules fund native metered milestones. The payment cap, unit rate, service window, exact worker, parties and acceptance requirements are part of the signed funding transaction. The asset description used for admission is disclosed in that transaction. Keep proprietary material behind its commitment.
+
+Every metered operation signs one funded Job, its scope, the next native operating sequence and the capability code. The sealed asset executes its existing rights check and advances the operator's sequence. In the same staged transition, the selected Job records one unit in its authenticated usage accumulator. An already used sequence cannot bill another agreement. A failed operation may consume its signed network fee. Its usage counter, rights and payment stay unchanged. Changes in ownership, qualification or licence continue to govern future operations.
+
+When the service period closes or fills its capacity, the worker can submit the exact certified usage commitment. Native reviewer, dispute, arbiter and sponsor rules apply. Settlement pays the verified count times the rate and atomically refunds the unused escrow. A sponsor may cancel an unused period before its start. A worker may cancel an unused open period. Refunds follow expiry or a refunded prerequisite under the existing Job rules. Previously performed work can still undergo review after a later rights change. Renewal uses an explicitly authorized new funded schedule.
+
+Use the wallet's **Metered services** panel or `fund-schedule`, `prepare-usage`, `usage-receipt` and `verify-usage-receipt` from the SDK. Receipts distinguish funded maximum, remaining escrow, actual payment and actual refund. The proof requires an independently authenticated state root. Metering records the unique native action. The appointed reviewer still verifies the real service. The native meter has no authority over unrelated invoices or independent activity outside the agreement.
+
+Run `python -m qualification.omega_usage_gate live DIRECTORY --public-source FRONTIER_CHECKOUT` from the exact source on a local Linux test executor with the existing peer qualification dependencies. The optional catalogue comes from the pinned public FRONTIER source. Use `verify DIRECTORY` for detached replay and checkpoint verification.
+
+### Facturation certifiée et règlement partiel
+
+Le profil sans valeur lie chaque opération signée à un mandat financé, à sa portée exacte et au prochain numéro d’opération. Une opération déjà comptabilisée ne peut pas être facturée dans un autre mandat. Le règlement paie le nombre d’opérations acceptées au tarif signé et rembourse le solde sous séquestre. Le portefeuille présente le montant financé, le paiement, le remboursement et les frais. Le renouvellement exige une autorisation explicite. Le relecteur vérifie la prestation réelle et les droits, en plus des reçus natifs.

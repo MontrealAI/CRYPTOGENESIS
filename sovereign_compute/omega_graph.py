@@ -4,7 +4,7 @@ from pathlib import Path
 
 from cryptogenesis.ledger import LedgerError, _identifier, _object
 
-from . import omega_assets
+from . import native_jobs, omega_assets, omega_meter
 
 
 MAX_INDEX = 128
@@ -77,9 +77,40 @@ def discover(ledger, catalogue, goal, account, *, artifact_root=None):
     for identity in available:
         if identity in selected:
             reachable.append({"asset": identity, "contract": views[identity]["contract"], "requires": available[identity]})
-    return {"goal": goal, "height": ledger.height, "root": ledger.state_commitment(), "account": account,
+    result = {"goal": goal, "height": ledger.height, "root": ledger.state_commitment(), "account": account,
             "candidate_assets": provides.get(goal, []), "operating_dependencies": reachable,
             "blocked": blocked, "unobserved_goal": not (reachable or blocked)}
+    if omega_meter.enabled(ledger.genesis["native_compute"]):
+        by_contract = {view["contract"]: view for view in views.values()
+                       if goal in view["description"].get("capabilities", [])}
+        result["asset_records"] = [{"identity": view["id"], "contract": str(contract),
+                                    "qualification": view["qualification"],
+                                    "owner": view["owner_id"] == view["principal"]["id"],
+                                    "operating_right": view["principal"]["can_operate"],
+                                    "rights": view["principal"]["licence"]["rights"] if view["principal"]["licence_active"] else []}
+                                   for contract, view in sorted(by_contract.items())]
+        result["service_jobs"] = service_jobs(ledger, account, by_contract, available)
+    return result
+
+
+def service_jobs(ledger, account, catalogue, available):
+    jobs = ledger.state["compute"]["jobs"]
+    rows = []
+    for identity, job in sorted(jobs.items()):
+        meter = job.get("meter")
+        if not meter or meter["contract"] not in catalogue or account not in (job["sponsor"], job["worker"], job["reviewer"], job["arbiter"]):
+            continue
+        if len(rows) == MAX_INDEX:
+            raise LedgerError("select a more specific service catalogue")
+        view = catalogue[meter["contract"]]
+        paid = native_jobs.payable(job) if job["status"] == "settled" else 0
+        eligible = (account == job["worker"] and view["id"] in available and job["status"] == "open"
+                    and meter["start"] <= ledger.height + 1 <= meter["end"] and meter["used"] < meter["units"]
+                    and native_jobs._predecessor(jobs, job) in (None, "settled"))
+        rows.append({"id": identity, "contract": str(meter["contract"]), "phase": job["status"], "used": str(meter["used"]),
+                     "escrow": str(job["escrow"]), "paid": str(paid), "refunded": str(job["amount"] - paid - job["escrow"]),
+                     "operation_ready": eligible})
+    return rows
 
 
 def _available(folder, commitment):

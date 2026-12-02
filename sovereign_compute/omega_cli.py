@@ -13,7 +13,8 @@ from .handoff import Inbox
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "inspect", "prove", "verify", "discover", "commission", "receipt",
-                                           "purchase-receipt", "verify-purchase", "fund-schedule", "verify-usage"))
+                                           "purchase-receipt", "verify-purchase", "fund-schedule", "verify-usage",
+                                           "prepare-usage", "usage-receipt", "verify-usage-receipt"))
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)
@@ -41,6 +42,14 @@ def main(argv=None):
         elif args.action == "verify-usage":
             result = omega_arrangements.native_usage(ledger, incoming["schedule"], incoming["asset"],
                                                       incoming["period"], incoming["operation_receipts"])
+        elif args.action == "prepare-usage":
+            result = omega_arrangements.prepare_usage(ledger, incoming["actor"], incoming["action"], incoming["job"],
+                                                        capability=incoming.get("capability"), decision=incoming.get("decision"),
+                                                        contracts=incoming.get("contracts"))
+        elif args.action == "usage-receipt":
+            result = omega_arrangements.usage_receipt(ledger, incoming["job"])
+        elif args.action == "verify-usage-receipt":
+            result = omega_arrangements.verify_usage_receipt(incoming["proof"], ledger.state_commitment(), incoming["job"])
         elif args.action == "prove":
             result = omega_assets.prove(ledger, incoming["contract"], incoming["description"])
         elif args.action == "purchase-receipt":
@@ -51,7 +60,7 @@ def main(argv=None):
             result = omega_graph.discover(ledger, incoming["catalogue"], incoming["goal"], incoming["account"],
                                           artifact_root=args.artifacts)
     if args.inbox:
-        if args.action not in ("prepare", "commission", "fund-schedule"):
+        if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage"):
             parser.error("inbox delivery requires an unsigned economic intent")
         with Inbox(args.inbox) as inbox:
             result = {"inbox": inbox.deliver(result)}

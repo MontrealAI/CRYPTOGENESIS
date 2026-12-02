@@ -1,0 +1,140 @@
+from copy import deepcopy
+from importlib.util import find_spec
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import sys
+import unittest
+
+from cryptogenesis import wallet_sdk
+from cryptogenesis.codec import canonical, digest
+from cryptogenesis.wallet_app import WalletApplication
+from sovereign_compute import native, native_sdk, omega_arrangements, omega_assets, omega_meter
+from tests import test_omega_commerce
+
+
+@unittest.skipUnless(sys.platform == "linux" and find_spec("wasmtime"), "strict Linux worker is required")
+class OmegaNativeUsageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        test_omega_commerce.OmegaCommerceTest.setUpClass.__func__(cls)
+        cls.genesis["native_compute"]["omega_usage"] = omega_meter.PROFILE
+
+    setUp = test_omega_commerce.OmegaCommerceTest.setUp
+    certify = test_omega_commerce.OmegaCommerceTest.certify
+    sign = test_omega_commerce.OmegaCommerceTest.sign
+    send = test_omega_commerce.OmegaCommerceTest.send
+    register = test_omega_commerce.OmegaCommerceTest.register
+    balance = test_omega_commerce.OmegaCommerceTest.balance
+
+    def post(self, actor, action, data):
+        self.certify(native_sdk.proposal(self.chain, actor, action, data))
+
+    def usage(self, actor, action, identity, **params):
+        self.certify(omega_arrangements.prepare_usage(self.chain, actor, action, identity, **params)["proposal"])
+
+    def seed(self):
+        spec = digest("native-usage", "pinned acceptance")
+        claim = {"job": "service-qualification", "spec": spec, "evidence": digest("native-usage", "original delivery")}
+        self.post("member", "job_commission", {**{k:claim[k] for k in ("job", "spec")},
+                  "worker": "worker", "reviewer": "reviewer", "arbiter": "arbiter", "amount": 3, "expires": 40})
+        self.post("worker", "job_submit", claim)
+        verdict = {**claim, "verdict":digest("native-usage", "approved original")}
+        self.post("reviewer", "job_review", {**verdict, "approve":True})
+        self.post("member", "job_accept", verdict)
+        self.post("worker", "job_settle", {"job":claim["job"]})
+        self.document["qualification"] = claim
+        self.register()
+        self.asset = {"contract":1, "description":self.document}
+
+    def schedule(self, agreement, *, sponsor="worker", start, end, units=3, price=7):
+        view = omega_assets.inspect(self.chain, 1, self.document, account="member")
+        acceptance = digest("native-usage", "actual reviewed work")
+        return {"schema":omega_arrangements.SCHEDULE,"id":agreement,"kind":"metered-operation",
+                "asset":view["id"],"description":view["commitment"],"sponsor":sponsor,
+                "worker":"member","reviewer":"reviewer","arbiter":"arbiter","price":price,"cap":2*price*units,
+                "periods":[{"start":start,"end":end,"expires":end+12,"units":units,"acceptance":acceptance},
+                           {"start":end+1,"end":end+3,"expires":end+16,"units":units,"acceptance":acceptance}]}
+
+    def fund(self, schedule):
+        prepared = omega_arrangements.fund_schedule(self.chain, schedule, self.asset)
+        self.certify(prepared["proposal"])
+        return prepared["proposal"]["payload"]["input"]["steps"]
+
+    def clock(self, height, *, owner="member"):
+        while self.chain.height < height:
+            self.send(owner, "offer-transfer", recipient=None)
+
+    def test_overlapping_agreements_cannot_rebill_operation_and_partial_settlement_conserves_supply(self):
+        self.seed()
+        height = self.chain.height
+        one = self.fund(self.schedule("a", start=height+3, end=height+5))[0]["job"]
+        two = self.fund(self.schedule("b", start=height+3, end=height+5))[0]["job"]
+        self.usage("member","operate",one,capability=1)
+        self.assertEqual(self.chain.state["compute"]["jobs"][one]["meter"]["used"],1)
+        # A newly signed transaction targeting a different agreement still cannot repeat sequence 1.
+        jobs = self.chain.state["compute"]["jobs"]
+        self.post("member",omega_meter.OPERATE,{"job":two,"spec":jobs[two]["spec"],"sequence":1,"capability":1})
+        self.assertEqual(self.chain.state["compute"]["jobs"][two]["meter"]["used"],0)
+        self.assertTrue(any(r["height"]==self.chain.height and r["status"]=="reverted"
+                            for r in self.chain.state["compute"]["receipts"].values()))
+        with self.assertRaisesRegex(ValueError, "certified usage"):
+            self.post("member","job_submit",{"job":two,"spec":jobs[two]["spec"],"evidence":jobs[one]["meter"]["root"]})
+        with self.assertRaisesRegex(ValueError, "window"):
+            self.usage("member","submit",one)
+        self.clock(height+5)
+        self.usage("member","submit",one)
+        self.usage("reviewer","review",one,decision={"approve":True,"verdict":digest("test","verified")})
+        self.usage("worker","accept",one)
+        sponsor, operator = self.balance("worker"), self.balance("member")
+        with TemporaryDirectory() as directory:
+            app = WalletApplication(SimpleNamespace(ledger=lambda:self.chain), wallet_sdk.Vault(Path(directory)/"private"))
+            quote = app.omega_usage({"account":"worker","action":"settle","job":one,"parameters":{}})["review"]
+            self.assertEqual((quote["usage_pay"],quote["usage_refund"]),("7","14"))
+        self.usage("worker","settle",one)
+        self.assertEqual(self.balance("member"),operator+7)
+        self.assertEqual(self.balance("worker"),sponsor+14-self.genesis["native_compute"]["base_fee"])
+        proof = omega_arrangements.usage_receipt(self.chain,one)
+        self.assertEqual((proof["reviewed_test_units"],proof["refunded_test_units"]),(7,14))
+        native.validate_snapshot(self.chain,self.chain.state,self.chain.height)
+        with self.assertRaisesRegex(ValueError, "already resolved"):
+            self.usage("worker","settle",one)
+
+    def test_unused_cancellation_and_expiry_restore_escrow(self):
+        self.seed()
+        height = self.chain.height
+        first, second = self.fund(self.schedule("unused",start=height+3,end=height+5))
+        self.usage("worker","cancel",first["job"])
+        self.usage("worker","refund",second["job"])
+        for step in (first,second):
+            receipt = omega_arrangements.usage_receipt(self.chain,step["job"])
+            self.assertEqual((receipt["reviewed_test_units"],receipt["refunded_test_units"]),(0,21))
+        native.validate_snapshot(self.chain,self.chain.state,self.chain.height)
+        self.assertEqual(self.chain.state["compute"]["jobs"][first["job"]]["reason"],"sponsor-cancelled-before-service")
+
+    def test_transfer_and_invalidation_do_not_erase_but_stop_new_unauthorized_usage(self):
+        self.seed()
+        height = self.chain.height
+        first = self.fund(self.schedule("continuity",start=height+2,end=height+10))[0]
+        identity = first["job"]
+        self.usage("member","operate",identity,capability=1)
+        self.send("member","offer-transfer",recipient="reviewer")
+        self.send("reviewer","acquire")
+        with self.assertRaisesRegex(ValueError,"declines"):
+            self.usage("member","operate",identity,capability=1)
+        self.send("reviewer","invalidate-qualification",description=self.document,reason=digest("test","new adverse evidence"))
+        with self.assertRaisesRegex(ValueError,"invalidated"):
+            self.usage("member","operate",identity,capability=1)
+        self.assertEqual(self.chain.state["compute"]["jobs"][identity]["meter"]["used"],1)
+        self.clock(height+10, owner="reviewer")
+        self.usage("member","submit",identity)
+        self.usage("reviewer","review",identity,decision={"approve":False,"verdict":digest("test","operator disputed review")})
+        self.usage("member","dispute",identity,decision={"challenge":digest("test","recorded work prior to transfer")})
+        self.usage("arbiter","review",identity,decision={"approve":True,"verdict":digest("test","valid historic work")})
+        self.usage("worker","accept",identity)
+        self.usage("member","settle",identity)
+        self.assertEqual(omega_arrangements.usage_receipt(self.chain,identity)["reviewed_test_units"],7)
+        changed = deepcopy(self.chain.state)
+        changed["compute"]["jobs"][identity]["meter"]["used"]=0
+        with self.assertRaisesRegex(ValueError,"authenticated usage"):
+            native.validate_snapshot(self.chain,changed,self.chain.height)

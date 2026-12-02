@@ -149,6 +149,7 @@ class WalletApplication:
             "inspect-compute": self.inspect_compute, "prepare-asset": self.prepare_asset, "inspect-asset": self.inspect_asset,
             "revoke-compute-grant": self.prepare_grant_revoke,
             "omega-asset": self.omega_asset,
+            "omega-usage": self.omega_usage,
             "retry": self.retry, "forget": self.forget,
             "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
             "dismiss-inbox": self.dismiss_handoff,
@@ -216,6 +217,7 @@ class WalletApplication:
                 "compute_enabled": "native_compute" in metadata,
                 "omega_enabled": "omega_assets" in metadata.get("native_compute", {}),
                 "omega_commerce_enabled": "omega_commerce" in metadata.get("native_compute", {}),
+                "omega_usage_enabled": "omega_usage" in metadata.get("native_compute", {}),
                 "proposal_inbox": self.proposal_inbox is not None and "native_compute" in metadata,
                 "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
 
@@ -364,7 +366,7 @@ class WalletApplication:
 
     @staticmethod
     def _review_compute(ledger, account, value):
-        from sovereign_compute import omega_assets
+        from sovereign_compute import native_jobs, omega_assets, omega_meter
         from sovereign_compute.native_sdk import read_proposal, simulate
 
         payload = read_proposal(ledger, account, value)
@@ -375,11 +377,60 @@ class WalletApplication:
         if review["compute_status"] != "committed":
             raise ValueError("Compute simulation reverted at the verified height")
         review.update(omega_assets.review(ledger, payload))
+        details = payload["input"]
+        if payload["action"] == omega_meter.FUND:
+            review.update(usage_cap=str(sum(step["amount"] for step in details["steps"])),
+                          usage_rate=str(details["rate"]), usage_windows=str(len(details["steps"])))
+        elif "job" in details:
+            job = ledger.state["compute"]["jobs"].get(details["job"])
+            if job and "meter" in job:
+                meter = job["meter"]
+                review.update(usage_job=details["job"], usage_cap=str(job["amount"]), usage_rate=str(meter["rate"]),
+                              usage_count=str(meter["used"]), usage_end=str(meter["end"]))
+                if payload["action"] == "job_settle":
+                    amount = native_jobs.payable(job)
+                    review.update(usage_pay=str(amount), usage_refund=str(job["escrow"] - amount))
+                elif payload["action"] in ("job_cancel", "job_refund"):
+                    review.update(usage_pay="0", usage_refund=str(job["escrow"]))
         if payload["action"] == "revoke":
             record = ledger.state["compute"]["grants"][payload["input"]["grant"]]
             review.update(grantee=record["agent"], grant_contract=str(record["contract"]),
                           grant_remaining=str(record["remaining"]), grant_expires=str(record["expires"]))
         return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
+
+    def omega_usage(self, data):
+        from sovereign_compute import omega_arrangements, omega_meter
+
+        _object(data, {"account", "action", "job", "parameters"}, "metered wallet intent")
+        account = _identifier(data["account"], "selected native principal")
+        action = _identifier(data["action"], "usage action")
+        ledger = self.history.ledger()
+        if not omega_meter.enabled(ledger.genesis.get("native_compute", {})):
+            raise ValueError("the pinned chain did not enable agreement-bound usage")
+        params = _object(data["parameters"], label="usage parameters")
+        if action == "fund":
+            _object(params, {"document"}, "schedule file")
+            raw = params["document"]
+            if data["job"] or type(raw) is not str or not 1 <= len(raw.encode("utf-8")) <= 32 * 1024:
+                raise ValueError("choose one bounded service schedule file")
+            document = _object(loads(raw), {"schedule", "asset"}, "funded usage schedule")
+            if _object(document["schedule"], label="service schedule").get("sponsor") != account:
+                raise ValueError("the selected wallet account must sponsor the service schedule")
+            proposal = omega_arrangements.fund_schedule(ledger, document["schedule"], document["asset"])
+        else:
+            job = _identifier(data["job"], "metered Job ID")
+            shape = {"operate": {"capability"}, "review": {"approve", "verdict"}, "dispute": {"challenge"}}
+            _object(params, shape.get(action, set()), "exact usage action parameters")
+            if action == "inspect":
+                receipt = omega_arrangements.usage_receipt(ledger, job)
+                state = receipt["job"]
+                return {"identity": job, "status": state["status"], "sponsor": state["sponsor"], "worker": state["worker"],
+                        "cap": str(state["amount"]), "escrow": str(state["escrow"]),
+                        "paid": str(receipt["reviewed_test_units"]), "refunded": str(receipt["refunded_test_units"]),
+                        "proof": canonical({"root": receipt["root"], "proof": receipt["proof"], "job": job}).decode("ascii")}
+            capability = parse_amount(params["capability"]) if action == "operate" else None
+            proposal = omega_arrangements.prepare_usage(ledger, account, action, job, capability=capability, decision=params)
+        return self._review_compute(ledger, account, proposal["proposal"])
 
     def omega_asset(self, data):
         from sovereign_compute import omega_assets

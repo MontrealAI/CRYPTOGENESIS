@@ -91,6 +91,11 @@ def _predecessor(jobs, job):
     return None
 
 
+def payable(job):
+    meter = job.get("meter")
+    return meter["used"] * meter["rate"] if meter else job["amount"]
+
+
 def apply(state, actor, action, data, height, credit):
     identity = _identifier(data.get("job"), "Job ID")
     if action == "job_commission":
@@ -102,6 +107,7 @@ def apply(state, actor, action, data, height, credit):
     phase = job["status"]
     predecessor = _predecessor(state["compute"]["jobs"], job)
     sponsor, worker, reviewer = job["sponsor"], job["worker"], job["reviewer"]
+    meter = job.get("meter")
     if phase in {"settled", "refunded"}:
         raise LedgerError("Job escrow already resolved")
     if action == "job_submit":
@@ -109,6 +115,9 @@ def apply(state, actor, action, data, height, credit):
         if (actor != worker or phase != "open" or predecessor not in (None, "settled")
                 or height > job["expires"] or data["spec"] != job["spec"]):
             raise LedgerError("evidence requires the commissioned worker and frozen acceptance specification")
+        if meter and (not meter["used"] or data["evidence"] != meter["root"]
+                      or height <= meter["end"] and meter["used"] < meter["units"]):
+            raise LedgerError("bill the exact certified usage after the window closes or its capacity is used")
         job.update(evidence=_pin(data["evidence"], "submitted evidence"), status="submitted")
     elif action == "job_review":
         _object(data, {"job", "spec", "evidence", "verdict", "approve"}, "Job verdict")
@@ -135,11 +144,19 @@ def apply(state, actor, action, data, height, credit):
     else:
         _object(data, {"job"}, "Job escrow resolution")
         if action == "job_settle" and actor in {worker, sponsor} and phase == "accepted":
-            credit(worker, job["escrow"])
+            amount = payable(job)
+            credit(worker, amount)
+            if amount < job["escrow"]:
+                credit(sponsor, job["escrow"] - amount)
             job.update(escrow=0, status="settled", reason="accepted")
         elif action == "job_cancel" and actor == worker and phase == "open":
+            if meter and meter["used"]:
+                raise LedgerError("an operating period with usage requires normal review or an expiry refund")
             credit(sponsor, job["escrow"])
             job.update(escrow=0, status="refunded", reason="worker-cancelled")
+        elif action == "job_cancel" and meter and actor == sponsor and phase == "open" and height < meter["start"]:
+            credit(sponsor, job["escrow"])
+            job.update(escrow=0, status="refunded", reason="sponsor-cancelled-before-service")
         elif (action == "job_refund" and actor in {worker, sponsor}
               and (height > job["expires"] or predecessor == "refunded") and phase in {
                 "open", "submitted", "approved", "rejected", "disputed"}):
@@ -150,7 +167,7 @@ def apply(state, actor, action, data, height, credit):
             raise LedgerError("Job escrow is not eligible for this resolution")
 
 
-def validate_snapshot(jobs, accounts, *, milestones=False):
+def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None):
     groups = {}
     for identity, job in jobs.items():
         _identifier(identity, "Job ID")
@@ -158,6 +175,8 @@ def validate_snapshot(jobs, accounts, *, milestones=False):
                   "escrow", "expires", "evidence", "verdict", "challenge", "reason"}
         if milestones and "milestone" in job:
             fields.add("milestone")
+        if usage_contracts is not None and "meter" in job:
+            fields.add("meter")
         _object(job, fields, "authenticated Job")
         if "milestone" in job:
             record = _object(job["milestone"], MILESTONE, "milestone placement")
@@ -181,6 +200,13 @@ def validate_snapshot(jobs, accounts, *, milestones=False):
         valid_reasons = {"settled": {"accepted"}, "refunded": {"expired", "worker-cancelled"}}
         if "milestone" in job:
             valid_reasons["refunded"].add("prerequisite-refunded")
+        if "meter" in job:
+            from . import omega_meter
+
+            if "milestone" not in job:
+                raise LedgerError("native usage requires a certified milestone")
+            omega_meter.validate_snapshot(job["meter"], job, usage_contracts)
+            valid_reasons["refunded"].add("sponsor-cancelled-before-service")
         if job["reason"] not in valid_reasons.get(phase, {None}):
             raise LedgerError("Job escrow resolution reason differs from its phase")
         if phase in {"approved", "rejected", "accepted", "settled"} and not job["verdict"]:

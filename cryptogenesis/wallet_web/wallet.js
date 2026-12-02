@@ -94,6 +94,30 @@ Object.assign(fr, {omegaOwner:"Titulaire du registre",omegaIssuer:"Émetteur",om
   omegaRights:"Droits numériques",omegaQualified:"Preuves de qualification",omegaGranted:"Autorisation d’utilisation",omegaOffer:"Licence proposée",
   omegaSettled:"Mandat exact réglé",omegaUnestablished:"Preuve à établir",omegaYes:"Oui",omegaNo:"Non",omegaPrior:"Titulaire actuel",
   omegaSequence:"Séquence de l’opération",omegaReadOffer:"Consultez l’actif et son offre à la hauteur actuelle avant d’accepter."});
+Object.assign(en, {usageTitle:"Metered services",usage_inspect:"Verify a service period",usage_fund:"Fund a schedule",
+  usage_operate:"Authorize and meter one operation",usage_submit:"Submit certified usage",usage_review:"Review a usage claim",
+  usage_accept:"Accept reviewed usage",usage_dispute:"Dispute a usage claim",usage_settle:"Settle and refund the remainder",
+  usage_cancel:"Cancel an unused period",usage_refund:"Claim an eligible refund",usageJob:"Certified Job ID",usageFile:"Service schedule (.json)",
+  usageEvidence:"Decision or challenge commitment",usageDecision:"Review decision",usageApprove:"Approve",usageReject:"Reject",
+  usageCap:"Funded amount in base units",usageRate:"Rate per operation in base units",usageWindows:"Number of service periods",
+  usageCount:"Certified operations",usageEnd:"Last service block",usagePay:"Payment in base units",usageRefund:"Refund in base units",
+  usageEscrow:"Escrow remaining in base units",usageStatus:"Certified status",usageSponsor:"Sponsor",usageWorker:"Operator",
+  usage_open:"Open",usage_submitted:"Submitted",usage_approved:"Approved",usage_rejected:"Rejected",usage_disputed:"Disputed",
+  usage_accepted:"Accepted",usage_settled:"Settled",usage_refunded:"Refunded"});
+Object.assign(fr, {usageTitle:"Services facturés à l’usage",usage_inspect:"Vérifier une période de service",usage_fund:"Financer un calendrier",
+  usage_operate:"Autoriser et comptabiliser une opération",usage_submit:"Soumettre l’usage certifié",usage_review:"Examiner une demande",
+  usage_accept:"Accepter l’usage vérifié",usage_dispute:"Contester la demande",usage_settle:"Régler et rembourser le solde",
+  usage_cancel:"Annuler une période inutilisée",usage_refund:"Demander un remboursement admissible",usageJob:"Identifiant du mandat certifié",
+  usageFile:"Calendrier de service (.json)",usageEvidence:"Engagement de la décision ou de la contestation",usageDecision:"Décision de vérification",
+  usageApprove:"Approuver",usageReject:"Rejeter",usageCap:"Montant financé en unités de base",usageRate:"Tarif par opération en unités de base",
+  usageWindows:"Nombre de périodes de service",usageCount:"Opérations certifiées",usageEnd:"Dernier bloc de service",
+  usagePay:"Paiement en unités de base",usageRefund:"Remboursement en unités de base",usageEscrow:"Solde sous séquestre en unités de base",
+  usageStatus:"État certifié",usageSponsor:"Commanditaire",usageWorker:"Opérateur",usage_open:"Ouvert",usage_submitted:"Soumis",
+  usage_approved:"Approuvé",usage_rejected:"Rejeté",usage_disputed:"Contesté",usage_accepted:"Accepté",usage_settled:"Réglé",usage_refunded:"Remboursé"});
+for (const catalogue of [en,fr]) {
+  catalogue.compute_omega_fund_usage=catalogue.usage_fund;
+  catalogue.compute_omega_meter_operate=catalogue.usage_operate;
+}
 
 en.assetCap = "Issuance cap";
 en.assetLive = "Units in circulation";
@@ -165,6 +189,7 @@ let language = localStorage.getItem("sovereign-language") === "fr" ? "fr" : "en"
 let selected = localStorage.getItem("sovereign-account") || "";
 let latest = null;
 let verifiedOmega = null;
+let verifiedUsage = null;
 let card = null;
 let draft = null;
 let signed = null;
@@ -261,6 +286,8 @@ function updateOverview() {
   get("new-account-form").hidden = !latest?.verified;
   get("compute-actions").hidden = !latest?.compute_enabled;
   get("omega-assets").hidden = !latest?.omega_enabled;
+  get("omega-usage").hidden = !latest?.omega_usage_enabled;
+  if (verifiedUsage && (verifiedUsage.account !== selected || verifiedUsage.tip !== latest?.tip)) clearUsageReceipt();
   for (const option of document.querySelectorAll("[data-omega-commerce]")) {
     option.hidden = option.disabled = !latest?.omega_commerce_enabled;
     if (option.disabled && option.selected) {
@@ -367,6 +394,8 @@ function reviewFields() {
     ["omegaRights",r.omega_rights ? nativeRights(r.omega_rights) : null], ["omegaExpiry",r.omega_expiry],
     ["omegaPrice",r.omega_price], ["omegaDeadline",r.omega_deadline],
     ["omegaReason",r.omega_reason],
+    ["usageJob",r.usage_job],["usageCap",r.usage_cap],["usageRate",r.usage_rate],["usageWindows",r.usage_windows],
+    ["usageCount",r.usage_count],["usageEnd",r.usage_end],["usagePay",r.usage_pay],["usageRefund",r.usage_refund],
     ["omegaExclusive",typeof r.omega_exclusive === "boolean" ? yesNo(r.omega_exclusive) : null],
     ["omegaRevocable",typeof r.omega_revocable === "boolean" ? yesNo(r.omega_revocable) : null],
     ["omegaCapability",r.omega_capability],["omegaSequence",r.omega_sequence],
@@ -713,6 +742,46 @@ function paintOmega() {
 }
 action("omega-download", () => {
   if (verifiedOmega) download("omega-asset-proof.json", verifiedOmega.proof);
+});
+function clearUsageReceipt() {
+  verifiedUsage = null;
+  get("usage-facts").hidden = get("usage-download").hidden = true;
+}
+get("usage-action").addEventListener("change", () => {
+  const selectedAction = get("usage-action").value;
+  for (const [name, visible] of Object.entries({job:selectedAction !== "fund", file:selectedAction === "fund",
+    capability:selectedAction === "operate", evidence:["review", "dispute"].includes(selectedAction), decision:selectedAction === "review"})) {
+    get(`usage-${name}-field`).hidden = !visible;
+    get(`usage-${name}`).required = visible;
+  }
+  clearUsageReceipt();
+});
+get("usage-job").addEventListener("input", clearUsageReceipt);
+register("usage-form", async input => {
+  const account = needAccount(), selectedAction = input.get("action"), job = input.get("job").trim();
+  const tip = latest?.tip;
+  let parameters = {};
+  if (selectedAction === "fund") parameters = {document:await readFile(input.get("document"), 32 * 1024)};
+  if (selectedAction === "operate") parameters = {capability:input.get("capability").trim()};
+  if (selectedAction === "review") parameters = {approve:input.get("decision") === "approve", verdict:input.get("evidence").trim()};
+  if (selectedAction === "dispute") parameters = {challenge:input.get("evidence").trim()};
+  const result = await rpc("omega-usage", {account, action:selectedAction, job:selectedAction === "fund" ? "" : job, parameters});
+  if (needAccount() !== account || latest?.tip !== tip) return;
+  if (!result.proof) return openReview(result.request, result.review);
+  verifiedUsage = {account, tip, proof:result.proof};
+  const facts = get("usage-facts");
+  facts.replaceChildren();
+  for (const [key, value] of [["usageJob",result.identity],["usageStatus",translate(`usage_${result.status}`)],
+    ["usageSponsor",result.sponsor],["usageWorker",result.worker],["usageCap",result.cap],["usageEscrow",result.escrow],
+    ["usagePay",result.paid],["usageRefund",result.refunded]]) {
+    const row = document.createElement("div"), label = document.createElement("dt"), detail = document.createElement("dd");
+    label.textContent = translate(key); detail.textContent = value;
+    row.append(label, detail); facts.append(row);
+  }
+  facts.hidden = get("usage-download").hidden = false;
+});
+action("usage-download", () => {
+  if (verifiedUsage) download("omega-usage-proof.json", verifiedUsage.proof);
 });
 register("compute-record-form", async input => {
   const output = get("compute-record");

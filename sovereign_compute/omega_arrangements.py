@@ -3,7 +3,7 @@
 from cryptogenesis.codec import digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 
-from . import native, native_sdk, omega_assets
+from . import native, native_jobs, native_sdk, omega_assets, omega_meter
 from .workflow import Workbench
 
 
@@ -49,7 +49,7 @@ def receipt(ledger, document, asset):
                                        ("sponsor", "worker", "reviewer", "arbiter", "amount", "expires")):
         raise LedgerError("certified Job differs from the exact agreement")
     return {"height": ledger.height, "root": root, "job": job,
-            "settled_test_units": job["amount"] if job["status"] == "settled" else 0, "proof": proof}
+            "settled_test_units": native_jobs.payable(job) if job["status"] == "settled" else 0, "proof": proof}
 
 
 SCHEDULE = "sovereign.omega-funded-schedule.v1"
@@ -58,8 +58,6 @@ MAX_UNITS = 32
 
 def terms(ledger, document, asset):
     """Derive an exact capped native Job plan from an explicit periodic agreement."""
-    from . import native_jobs
-
     _object(document, {"schema", "id", "kind", "asset", "description", "sponsor", "worker", "reviewer",
                        "arbiter", "price", "cap", "periods"}, "funded service schedule")
     if document["schema"] != SCHEDULE or document["kind"] not in ("subscription", "metered-operation"):
@@ -95,8 +93,6 @@ def terms(ledger, document, asset):
 
 
 def fund_schedule(ledger, document, asset):
-    from . import native_jobs
-
     view, commitment, steps, total = terms(ledger, document, asset)
     principal = view["principal"]
     if not principal["can_operate"] or view["qualification"] != "exact-settled-job":
@@ -106,14 +102,22 @@ def fund_schedule(ledger, document, asset):
             raise LedgerError("the operating licence must cover all review deadlines")
     if document["periods"][0]["start"] <= ledger.height + 1:
         raise LedgerError("fund the native schedule before the first service window")
-    result = Workbench._prepare(ledger, document["sponsor"], native_jobs.BUNDLE_ACTION, {"steps": steps})
+    if omega_meter.enabled(ledger.genesis["native_compute"]):
+        windows = [{key: period[key] for key in omega_meter.WINDOW_FIELDS} for period in document["periods"]]
+        for step, window in zip(steps, windows, strict=True):
+            step["spec"] = omega_meter.specification(asset["contract"], view["commitment"], document["sponsor"],
+                                                     step, document["price"], window)
+        result = Workbench._prepare(ledger, document["sponsor"], omega_meter.FUND, {
+            "contract": asset["contract"], "description": asset["description"], "rate": document["price"],
+            "steps": steps, "windows": windows,
+        })
+    else:
+        result = Workbench._prepare(ledger, document["sponsor"], native_jobs.BUNDLE_ACTION, {"steps": steps})
     return {**result, "schedule": commitment, "funded_test_units": total}
 
 
 def native_usage(ledger, document, asset, index, operation_ids):
     """Check native operating receipts for a funded metered Job before independent review."""
-    from . import native_jobs
-
     view, commitment, steps, _ = terms(ledger, document, asset)
     if document["kind"] != "metered-operation" or view["qualification"] != "exact-settled-job":
         raise LedgerError("native usage requires a currently qualified metered schedule")
@@ -140,3 +144,51 @@ def native_usage(ledger, document, asset, index, operation_ids):
     evidence = digest("sovereign-omega-metered-evidence-v1", {"schedule": commitment, "period": index,
                                                                 "receipts": operation_ids, "units": period["units"]})
     return {"job": step["job"], "spec": step["spec"], "evidence": evidence}
+
+
+def prepare_usage(ledger, actor, action, identity, *, capability=None, decision=None, contracts=None):
+    """Build a one-use unsigned intent from an authenticated metered Job."""
+    identity = _identifier(identity, "metered Job ID")
+    state = ledger.state
+    job = state.get("compute", {}).get("jobs", {}).get(identity)
+    if not job or "meter" not in job:
+        raise LedgerError("choose an authenticated metered Job")
+    if contracts is not None and (type(contracts) is not list or job["meter"]["contract"] not in contracts):
+        raise LedgerError("the metered Job is outside the enrolled contract scope")
+    fields = {"job": identity}
+    if action == "operate":
+        record = state["compute"]["contracts"][str(job["meter"]["contract"])]
+        principal = omega_assets._actor(ledger, actor)
+        sequence = omega_assets._view(record, ledger.height, principal)["principal"]["operation_sequence"] + 1
+        fields.update(spec=job["spec"], sequence=sequence, capability=capability)
+        action = omega_meter.OPERATE
+    elif action in {"submit", "accept", "review"}:
+        fields.update(spec=job["spec"], evidence=job["meter"]["root"])
+        if action == "accept":
+            fields["verdict"] = job["verdict"]
+        if action == "review":
+            fields.update(_object(decision, {"approve", "verdict"}, "metered review decision"))
+        action = "job_" + action
+    elif action in {"cancel", "settle", "refund", "dispute"}:
+        if action == "dispute":
+            fields.update(_object(decision, {"challenge"}, "metered challenge"))
+        action = "job_" + action
+    else:
+        raise LedgerError("unknown metered Job action")
+    return Workbench._prepare(ledger, actor, action, fields)
+
+
+def usage_receipt(ledger, identity):
+    identity = _identifier(identity, "metered Job ID")
+    root = ledger.state_commitment()
+    proof = native_sdk.record_proof(ledger, "jobs", identity)
+    return {"root": root, "proof": proof, **verify_usage_receipt(proof, root, identity)}
+
+
+def verify_usage_receipt(proof, root, identity):
+    job = native_sdk.verify_record_proof(proof, root, "jobs", identity)
+    if "meter" not in job:
+        raise LedgerError("the certified Job does not carry native usage")
+    paid = native_jobs.payable(job) if job["status"] == "settled" else 0
+    return {"identity": identity, "job": job, "reviewed_test_units": paid,
+            "refunded_test_units": job["amount"] - paid - job["escrow"]}

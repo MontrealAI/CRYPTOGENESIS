@@ -10,7 +10,7 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
                                   _identifier, _integer, _object)
 
-from . import isolated_vm, native_jobs, omega_commerce, omega_protocol
+from . import isolated_vm, native_jobs, omega_commerce, omega_meter, omega_protocol
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
@@ -19,7 +19,7 @@ ECONOMY_PROFILE = "sovereign-native-compute-valueless-v3"
 STRICT_PROFILE = "sovereign-native-compute-valueless-v4"
 ISOLATED_PROFILES = (ECONOMY_PROFILE, STRICT_PROFILE)
 POOLED_PROFILES = (BATCH_PROFILE, *ISOLATED_PROFILES)
-EXCLUSIVE_ACTIONS = {"deploy", "upgrade", native_jobs.BUNDLE_ACTION}
+EXCLUSIVE_ACTIONS = {"deploy", "upgrade", native_jobs.BUNDLE_ACTION, omega_meter.FUND}
 MAX_RECEIPTS = 32
 MAX_GRANTS = 256
 MAX_FUEL = 250_000
@@ -54,6 +54,10 @@ def initialize(state, config):
             if not omega_commerce.enabled(config) or config.get("omega_assets") != omega_protocol.PROFILE:
                 raise LedgerError("atomic commerce requires the sealed Ω Asset profile")
             fields.add("omega_commerce")
+        if "omega_usage" in config:
+            if not omega_meter.enabled(config) or not omega_commerce.enabled(config):
+                raise LedgerError("native usage requires the strict Ω Asset commerce profile")
+            fields.add("omega_usage")
     _object(config, fields, "Compute configuration")
     if config["profile"] not in (PROFILE, *POOLED_PROFILES):
         raise LedgerError("unknown native Compute profile")
@@ -109,6 +113,14 @@ def required_fee(config, payload):
         if config["profile"] not in ISOLATED_PROFILES or "batch" in fields:
             raise LedgerError("milestone commission requires an isolated profile and its own block")
         return _integer(config["base_fee"] * len(native_jobs.bundle_steps(data)), 1, label="milestone fee")
+    if action in omega_meter.ACTIONS:
+        if not omega_meter.enabled(config):
+            raise LedgerError("agreement-bound usage is disabled at this genesis")
+        if action == omega_meter.FUND:
+            if "batch" in fields:
+                raise LedgerError("metered funding requires its own block")
+            return _integer(config["base_fee"] * len(omega_meter.funding_steps(data)), 1, label="metered funding fee")
+        return config["base_fee"] + declared_fuel(payload) * config["fuel_price"]
     if action in omega_commerce.ACTIONS:
         if not omega_commerce.enabled(config):
             raise LedgerError("atomic Ω Asset commerce is disabled at this genesis")
@@ -132,6 +144,8 @@ def declared_fuel(payload):
     action, data = payload["action"], payload["input"]
     if action == omega_commerce.BUY:
         return omega_commerce.FUEL
+    if action == omega_meter.OPERATE:
+        return omega_meter.FUEL
     if action in {"invoke", "agent_invoke"}:
         return invocation(data.get("call"))[2]
     if action == "upgrade" and data.get("migration") is not None:
@@ -337,12 +351,16 @@ def apply(ledger, state, item, height, *, charge=True):
     accounts[actor]["balance"] -= fee
 
     status, result, used, events = "committed", 0, 0, []
-    if action in VM_ACTIONS | omega_commerce.ACTIONS:
+    if action in VM_ACTIONS | omega_commerce.ACTIONS | omega_meter.ACTIONS:
         from .runtime import ExecutionFailure
 
         staged = deepcopy(state)
         try:
-            transition = omega_commerce.apply if action in omega_commerce.ACTIONS else _run
+            transition = _run
+            if action in omega_commerce.ACTIONS:
+                transition = omega_commerce.apply
+            elif action in omega_meter.ACTIONS:
+                transition = omega_meter.apply
             result, used, events = transition(ledger, staged, actor, action, data, height)
         except ExecutionFailure:
             status, result, used = "reverted", -1, None
@@ -414,7 +432,8 @@ def validate_snapshot(ledger, state, height):
                 raise LedgerError("zero storage words are omitted from canonical state")
         if omega_commerce.enabled(config) and omega_protocol.descriptor(contract["module"]):
             omega_commerce.validate_snapshot(contract, numbers, height)
-    native_jobs.validate_snapshot(compute["jobs"], accounts, milestones=config["profile"] in ISOLATED_PROFILES)
+    native_jobs.validate_snapshot(compute["jobs"], accounts, milestones=config["profile"] in ISOLATED_PROFILES,
+                                  usage_contracts=compute["contracts"] if omega_meter.enabled(config) else None)
     for identity, grant in compute["grants"].items():
         _identifier(identity, "grant ID")
         _object(grant, {"agent", "contract", "code", "epoch", "operation", "args", "per_use", "limit",
