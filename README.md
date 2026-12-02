@@ -1,4 +1,6 @@
-# 🌌♾️ CRYPTOGENESIS Ω
+# 🌌♾️ SOVEREIGN Ω — The Blockchain for an Age of Intelligence.
+
+One civilization. Many forms of intelligence. One sovereign economy.
 
 **Public testnet release candidate · `sovereign-testnet-v0.1.0-rc.1`.** Download the source, replay the signed Network 001 archive, or install the local wallet for valueless testing. Financial SOV activation and production custody require independent review and owner authorization.
 

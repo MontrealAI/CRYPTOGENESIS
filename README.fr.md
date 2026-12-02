@@ -1,4 +1,6 @@
-# 🌌♾️ CRYPTOGENESIS Ω
+# 🌌♾️ SOVEREIGN Ω — La blockchain pour l’ère de l’intelligence.
+
+Une civilisation. De multiples formes d’intelligence. Une économie souveraine.
 
 **Version candidate du réseau d’essai public · `sovereign-testnet-v0.1.0-rc.1`.** Téléchargez le code source, rejouez l’archive signée du réseau 001 ou installez le portefeuille local pour des essais sans valeur. L’activation financière de SOV et la garde en production exigent une révision indépendante et l’autorisation du propriétaire.
 

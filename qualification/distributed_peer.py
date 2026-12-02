@@ -80,17 +80,22 @@ def verify_timeout(rules, number, proof):
         raise LedgerError("timeout proof must have distinct validators")
 
 
+def published_read(server, path):
+    """Read one previously published peer value through either authenticated transport."""
+    if path == "/messages":
+        return server.wire
+    wire = getattr(server, "sealed", {}).get(path)
+    if wire is None and hasattr(server, "read_seal"):
+        return server.read_seal(path)
+    return wire
+
+
 class _Handler(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 
     def do_GET(self):
-        if self.path == "/messages":
-            wire = self.server.wire
-        else:
-            wire = getattr(self.server, "sealed", {}).get(self.path)
-            if wire is None and hasattr(self.server, "read_seal"):
-                wire = self.server.read_seal(self.path)
+        wire = published_read(self.server, self.path)
         with suppress(BrokenPipeError, ConnectionResetError, TimeoutError):
             self.send_response(404 if wire is None else 200)
             self.send_header("Content-Type", "application/json")

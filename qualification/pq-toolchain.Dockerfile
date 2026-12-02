@@ -45,7 +45,7 @@ RUN --mount=type=bind,from=openssl-source,source=/,target=/upstream,ro \
     tar -xzf /upstream/openssl.tar.gz -C "$source_dir" --strip-components=1; \
     cd "$source_dir"; \
     ./Configure no-tests shared --prefix=/usr/local --openssldir=/etc/ssl --libdir=lib -Wl,-rpath,/usr/local/lib; \
-    make -j4 build_sw; make install_sw; ldconfig; \
+    make -j4 build_sw; make install_sw install_ssldirs; ldconfig; \
     test "$(openssl version | cut -d ' ' -f 2)" = 3.5.10; \
     python3 -c 'import ssl; assert ssl.OPENSSL_VERSION_INFO[:3] == (3, 5, 10)'; \
     sha256sum /upstream/openssl.tar.gz | cut -d ' ' -f 1 > /opt/sovereign-pq/openssl-source.sha256

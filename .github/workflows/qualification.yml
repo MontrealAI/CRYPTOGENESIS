@@ -246,6 +246,13 @@ jobs:
           second="$(mktemp -d)"
           make validator-binary NODE_OUTPUT="$second/sovereign-validator"
           cmp dist/sovereign-validator "$second/sovereign-validator"
+          dist/sovereign-validator --help > qualification-output/elf-help.txt
+          dist/sovereign-validator -h | cmp - qualification-output/elf-help.txt
+          grep -Fq 'usage: sovereign-validator' qualification-output/elf-help.txt
+          if dist/sovereign-validator unknown-command > /dev/null 2> qualification-output/elf-usage-error.txt; then
+            exit 1
+          fi
+          cmp qualification-output/elf-help.txt qualification-output/elf-usage-error.txt
           dist/sovereign-validator doctor > qualification-output/elf-doctor.json
           dist/sovereign-validator verify runs/ci-regeneration/elliptic-curve--lattice/public/ledger.jsonl > qualification-output/elf-replay.json
           python -m qualification.native_gate --validator dist/sovereign-validator > qualification-output/elf-network.json

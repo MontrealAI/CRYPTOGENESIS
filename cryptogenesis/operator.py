@@ -372,6 +372,8 @@ def server_for(operator, port, *, evolution=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, help="existing valueless operator network directory")
+    parser.add_argument("--evolution-upstream-state", type=Path, help="directory of content-addressed public observations")
+    parser.add_argument("--evolution-upstream-receipt", help="independently selected upstream SHA-256 receipt")
     parser.add_argument("--evolution-source", type=Path, help="Git checkout for the local command center")
     parser.add_argument("--evolution-state", type=Path, help="private local observation directory")
     parser.add_argument("--evolution-history", type=Path, help="native genesis and seals to replay")
@@ -401,11 +403,17 @@ def main(argv=None):
                     parser.error("supply the frontier campaign with both exact release and review digests")
                 campaign = partial(frontier_campaign, args.evolution_frontier, args.evolution_release_sha256,
                                    args.evolution_review_sha256)
-            evolution = EvolutionConsole(args.evolution_source, args.evolution_state, registry=reader, campaign=campaign)
+            upstream = None
+            if args.evolution_upstream_state or args.evolution_upstream_receipt:
+                if not (args.evolution_upstream_state and args.evolution_upstream_receipt):
+                    parser.error("select both the upstream source store and its exact receipt")
+                from qualification.upstream_discovery import console_record
+                upstream = partial(console_record,args.evolution_upstream_state,args.evolution_upstream_receipt)
+            evolution = EvolutionConsole(args.evolution_source, args.evolution_state, registry=reader, campaign=campaign, upstream=upstream)
             if args.measure_revision:
                 evolution.capture(args.measure_revision)
             evolution.capture()
-        elif any((args.measure_revision, args.evolution_history, args.evolution_frontier, args.evolution_release_sha256, args.evolution_review_sha256)):
+        elif any((args.evolution_upstream_state, args.evolution_upstream_receipt, args.measure_revision, args.evolution_history, args.evolution_frontier, args.evolution_release_sha256, args.evolution_review_sha256)):
             parser.error("research measurement requires a configured evolution source")
         if args.directory is None and (evolution is None or args.start_network or args.faucet_account):
             parser.error("supply a network directory or open the read-only command center")

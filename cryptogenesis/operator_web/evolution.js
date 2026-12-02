@@ -37,6 +37,8 @@ Object.assign(en,{yesterdayMeasurement:"Compared with yesterday’s final local 
 Object.assign(fr,{yesterdayMeasurement:"Comparaison avec la dernière mesure locale d’hier en UTC, datée du"});
 Object.assign(en,{guideLink:"Open native developer guides",nativeGuides:"Native developer guides",computeGuide:"Native Compute guide",walletGuide:"Wallet SDK reference (English)",walletFrench:"Wallet guide (French)"});
 Object.assign(fr,{guideLink:"Consulter les guides de développement natif",nativeGuides:"Guides de développement natif",computeGuide:"Guide du Compute natif",walletGuide:"Référence SDK du portefeuille (anglais)",walletFrench:"Guide du portefeuille (français)"});
+Object.assign(en,{publisher:"Repository",declarationsAdded:"Declaration names added",declarationsRemoved:"Declaration names removed",fileChanged:"File bytes changed",observationPin:"Observation SHA-256",observed:"Observed",publicPath:"Source path",revisions:"Commit pair",sourceHashes:"Source SHA-256 pair"});
+Object.assign(fr,{upstreamRecord:"Observation amont vérifiée",publisher:"Dépôt",declarationsAdded:"Noms de déclaration ajoutés",declarationsRemoved:"Noms de déclaration supprimés",fileChanged:"Octets du fichier modifiés",observationPin:"Empreinte SHA-256 de l’observation",observed:"Date d’observation",publicPath:"Fichier source",revisions:"Paire de révisions",sourceHashes:"Empreintes SHA-256 des sources"});
 let lang=localStorage.getItem("evolution-language")==="fr"?"fr":"en";
 const t=k=>(lang==="fr"?fr:en)[k]||k;
 const text=(id,s)=>{$(id).textContent=s;};
@@ -74,6 +76,15 @@ function render(){
   text("metric-changed",previous?components.filter(g=>g.changed?.length).length:"—");
   text("metric-height",network?network.pins.height:"—");
   replace("component-list",...components.map(g=>details(t(g.id==="recovery"?"recoveryComponent":g.id),g.changed?.length?g.changed.length+" "+t("modified"):g.members.filter(m=>m.blob).length+" "+t("files"),facts([["imports",g.imports.map(k=>t(k==="recovery"?"recoveryComponent":k)).join(", ")||"—"],...g.members.map(m=>[m.path,m.blob||t("missing")])]))));
+  const upstream=state.upstream;
+  $("upstream-panel").hidden=!upstream;
+  if(upstream){
+    const changes=upstream.projection;
+    replace("upstream-content",facts([["publisher",upstream.repository],["publicPath",upstream.path],
+      ["observed",date(upstream.observed_utc)],["fileChanged",changes.source_changed],["revisions",upstream.commits.join(" → ")],
+      ["declarationsAdded",changes.added.join(", ")||"—"],["declarationsRemoved",changes.removed.join(", ")||"—"],
+      ["sourceHashes",upstream.source_digests.join(" → ")],["observationPin",upstream.receipt]]));
+  }
   const campaign=state.campaign;
   $("campaign-panel").hidden=!campaign;
   $("capability").hidden=!campaign;

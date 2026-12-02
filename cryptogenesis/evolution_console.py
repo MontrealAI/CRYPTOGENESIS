@@ -155,11 +155,12 @@ def campaign_preview(network, campaign):
 
 
 class EvolutionConsole:
-    def __init__(self, source, state, *, registry=None, campaign=None):
+    def __init__(self, source, state, *, registry=None, campaign=None, upstream=None):
         self.source = Path(source).resolve()
         self.state = private_directory(state, "the observation directory must be private to this operator")
         self.registry = registry
         self.campaign = campaign
+        self.upstream = upstream
         self.token = secrets.token_urlsafe(32)
         self.index = self.state / "observations.json"
 
@@ -232,7 +233,8 @@ class EvolutionConsole:
                 evidence[name] = {"path": path, "blob": blob, "sha256": sha256(raw).hexdigest(), "bytes": len(raw)}
         return {"revision": revision, "entries": entries, "evidence": evidence, "imports": self._imports(entries),
                 "network": self.registry(previous=prior_pins) if self.registry else None,
-                "campaign": self.campaign() if self.campaign else None}
+                "campaign": self.campaign() if self.campaign else None,
+                "upstream": self.upstream() if self.upstream else None}
 
     def capture(self, ref="HEAD"):
         with private_lock(self.state / "observe.lock"):
@@ -244,7 +246,8 @@ class EvolutionConsole:
             pins = network["pins"] if network else None
             measured_at = _timestamp()
             if (previous and previous["revision"] == observation["revision"] and prior_pins == pins
-                    and previous.get("campaign") == observation["campaign"] and previous["measured_at"][:10] == measured_at[:10]):
+                    and previous.get("campaign") == observation["campaign"] and previous.get("upstream") == observation["upstream"]
+                    and previous["measured_at"][:10] == measured_at[:10]):
                 if any(previous[k] != observation[k] for k in ("entries", "evidence", "imports")):
                     raise ValueError("existing source observation conflicts with the immutable commit")
                 return old
@@ -359,7 +362,7 @@ class EvolutionConsole:
                                     if (before["active"] or {}).get(name) != (after["active"] or {}).get(name)]}
         return {"schema": "sovereign.evolution.command.v1", "current": header(current), "previous": header(previous),
                 "baseline": header(baseline), "daily_comparison": bool(yesterday), "head": self._oid("HEAD"), "guides": self._native_guides(current["revision"]), "components": groups, "evidence": evidence,
-                "network": after, "network_delta": delta, "campaign": current.get("campaign"),
+                "network": after, "network_delta": delta, "campaign": current.get("campaign"), "upstream": current.get("upstream"),
                 "campaign_changed": baseline is not None and baseline.get("campaign") != current.get("campaign")}
 
     def action(self, request):

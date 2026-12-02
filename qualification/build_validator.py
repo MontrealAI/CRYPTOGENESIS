@@ -11,12 +11,17 @@ import zipfile
 
 
 MAIN = """import sys
+usage = "usage: sovereign-validator {doctor|serve --directory DIR|node --directory DIR --validator ID --port N|verify ARCHIVE [OPTIONS]}"
+if sys.argv[1:] in (["--help"], ["-h"]):
+    print(usage)
+    sys.exit(0)
 if sys.argv[1:2] == ["serve"]:
     from cryptogenesis.multihost import main
 elif sys.argv[1:2] in (["doctor"], ["verify"], ["node"]):
     from cryptogenesis.cli import main
 else:
-    sys.exit("usage: sovereign-validator {doctor|serve --directory DIR|node --directory DIR --validator ID --port N|verify ARCHIVE [OPTIONS]}")
+    print(usage, file=sys.stderr)
+    sys.exit(2)
 raise SystemExit(main())
 """
 

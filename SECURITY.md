@@ -1,11 +1,19 @@
 # Security scope and reporting
 
+## Current public testnet
+
+The public release covers software for valueless use. The signed package manifest, pinned source and build inventory identify the components a verifier must check. The release includes the native wallet, funded Jobs and optional execution, witness and protocol-transition profiles. The native profile supports authenticated peer transport and enrolled custody adapters. Each operator is responsible for its own provider, recovery records and custody configuration. [Native custody](docs/SOVEREIGN-CUSTODY.md) · [PKCS #11 qualification](docs/PKCS11-CUSTODY.md) · [Transport renewal](docs/EMERGENCE-TRANSPORT-RENEWAL.md)
+
+Four- and seven-validator test campaigns exercise the documented fault assumptions. The optional rotating-proposer direct-quorum profile can stall when its scheduled proposer is unavailable. Protocol and economic reviewers, operating witnesses, physical custody validation and owner authorization are separate obligations for any valuable deployment. [Consensus evidence](docs/EVOLUTION-CONSENSUS.md) · [Protocol transition and recovery](docs/NATIVE-PROTOCOL-CONTINUITY.md) · [Release decisions](docs/PUBLIC-TESTNET-MATRIX.md)
+
+## Original loopback research profile
+
 CRYPTOGENESIS v0.1.0 is an experimental reference implementation for local
 research with generated test keys and balances. It has not received an
 independent security audit. Do not use it to custody real assets or expose its
 reference HTTP services to an untrusted network.
 
-## Intended properties
+### Intended properties
 
 The implementation aims to enforce explicit signature-family thresholds,
 domain-separated authorization, authenticated migration, governed retirement,
@@ -14,7 +22,7 @@ prevention of conflicting votes at the same height. Tests and the failure
 laboratory examine these properties under declared assumptions; they are not
 a proof against every attack.
 
-## Security boundaries
+### Security boundaries of the original profile
 
 - **Cryptography:** Ed25519, ML-DSA-65, and SLH-DSA-SHA2-128f use the installed
   OpenSSL default provider. The selected executable and host are trusted.
