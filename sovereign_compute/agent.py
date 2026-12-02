@@ -51,9 +51,10 @@ def _exposure(action, inputs):
 def validate(ledger, statement):
     _object(statement, {"schema", "chain", "owner", "principal", "policy_version", "objective", "expires",
                         "funds", "fees", "steps"}, "agent authorization")
+    config = ledger.genesis.get("native_compute")
     if (statement["schema"] not in (SCHEMA, PLAN_SCHEMA, SERVICE_SCHEMA) or statement["chain"] != ledger.chain_id
-            or "native_compute" not in ledger.genesis or "financial_authority" in ledger.genesis):
-        raise LedgerError("agent workflow requires its enrolled valueless Compute chain")
+            or config is None or ("financial_authority" in ledger.genesis and config["profile"] != native.COMMERCE_PROFILE)):
+        raise LedgerError("agent workflow requires an enrolled application chain")
     owner, principal = (_identifier(statement[key], f"agent {key}") for key in ("owner", "principal"))
     accounts = ledger.state["accounts"]
     if owner == principal or owner not in accounts or principal not in accounts:
@@ -69,7 +70,7 @@ def validate(ledger, statement):
         raise LedgerError("agent workflow requires a bounded ordered plan")
     previous, requested, reserved = set(), 0, 0
     planned_funding, orders = {}, set()
-    config = ledger.genesis["native_compute"]
+    deliveries, submissions = {}, set()
     for step in steps:
         _object(step, {"id", "after", "kind", "parameters"}, "workflow step")
         name = _identifier(step["id"], "step ID")
@@ -97,11 +98,20 @@ def validate(ledger, statement):
             if offer["job"] in orders:
                 raise LedgerError("one authorized service per native Job")
             orders.add(offer["job"])
+            deliveries[name] = offer
             funded = planned_funding.get(offer["job"])
             if funded is None:
                 requested += offer["amount"]
             elif funded != (offer["provider"], offer["spec"], offer["amount"]):
                 raise LedgerError("planned escrow differs from the signed supplier offer")
+        elif kind == "submit-delivery" and statement["schema"] == SERVICE_SCHEMA:
+            _object(parameters, {"service"}, "verified delivery submission")
+            source = _identifier(parameters["service"], "delivery source step")
+            offer = deliveries.get(source)
+            if source not in dependencies or offer is None or source in submissions or offer["provider"] != principal:
+                raise LedgerError("delivery submission requires its named supplier and original authorization")
+            submissions.add(source)
+            reserved += native.required_fee(config, {"action": "job_submit", "input": {}})
         elif kind == "verify":
             _object(parameters, {"section", "key", "value_commitment"}, "authenticated read step")
             _identifier(parameters["section"], "proof section")
@@ -168,6 +178,8 @@ class Journal:
                 CREATE TABLE IF NOT EXISTS binding (slot INTEGER PRIMARY KEY, chain TEXT, height INTEGER, tip TEXT);
                 CREATE TABLE IF NOT EXISTS missions (id TEXT PRIMARY KEY, mandate BLOB NOT NULL, revoked INTEGER DEFAULT 0);
                 CREATE TABLE IF NOT EXISTS endorsements (mission TEXT PRIMARY KEY, auth BLOB NOT NULL);
+                CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, owner TEXT NOT NULL, statement BLOB NOT NULL);
+                CREATE TABLE IF NOT EXISTS planned (id TEXT PRIMARY KEY, owner TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS progress (mission TEXT, step TEXT, status TEXT, data BLOB NOT NULL,
                                                      PRIMARY KEY (mission, step));
             """)
@@ -210,9 +222,52 @@ class Journal:
         with self.db:
             self._begin(ledger)
             self.db.execute("INSERT OR IGNORE INTO missions(id,mandate) VALUES(?,?)", (identity, canonical(statement)))
+            self.db.execute("INSERT OR IGNORE INTO planned SELECT id,owner FROM drafts WHERE id=? AND owner=?",
+                            (identity, statement["owner"]))
+            self.db.execute("DELETE FROM drafts WHERE id=? AND owner=?", (identity, statement["owner"]))
             if service_steps:
                 self.db.execute("INSERT OR IGNORE INTO endorsements VALUES(?,?)", (identity, canonical(approvals)))
         return identity
+
+    def stage_draft(self, ledger, statement):
+        validate(ledger, statement)
+        identity = digest("sovereign-agent-workflow-v1", statement)
+        owner = statement["owner"]
+        with self.db:
+            self._begin(ledger)
+            rows = self.db.execute("SELECT id,statement FROM drafts WHERE owner=?", (owner,)).fetchall()
+            for key, payload in rows:
+                if loads(payload)["expires"] <= ledger.height:
+                    self.db.execute("DELETE FROM drafts WHERE id=?", (key,))
+            count = self.db.execute("SELECT COUNT(*) FROM drafts WHERE owner=? AND id<>?", (owner, identity)).fetchone()[0]
+            if count >= LIMIT:
+                raise LedgerError("the wallet draft queue is full")
+            if self.db.execute("SELECT 1 FROM missions WHERE id=?", (identity,)).fetchone() is None:
+                self.db.execute("INSERT OR IGNORE INTO drafts VALUES (?,?,?)", (identity, owner, canonical(statement)))
+        return identity
+
+    def drafts(self, ledger, owner):
+        _identifier(owner, "wallet draft owner")
+        policy = ledger.state["accounts"].get(owner)
+        if policy is None:
+            raise LedgerError("the wallet draft owner is absent")
+        with self.db:
+            self._begin(ledger)
+            rows = self.db.execute("SELECT id,statement FROM drafts WHERE owner=? ORDER BY id", (owner,)).fetchall()
+        return [{"id": key, "statement": value} for key, value in ((key, loads(payload)) for key, payload in rows)
+                if value["expires"] > ledger.height and value["policy_version"] == policy["policy"]["version"]]
+
+    def planned(self, ledger, owner):
+        _identifier(owner, "planned mission owner")
+        with self.db:
+            self._begin(ledger)
+            return [key for key, in self.db.execute(
+                "SELECT planned.id FROM planned JOIN missions USING(id) WHERE owner=? ORDER BY planned.rowid DESC LIMIT ?",
+                (owner, LIMIT))]
+
+    def is_planned(self, owner, identity):
+        return self.db.execute("SELECT 1 FROM planned WHERE id=? AND owner=?",
+                               (native.commitment(identity), owner)).fetchone() is not None
 
     def revoke(self, ledger, identity, signatures):
         with self.db:
@@ -284,8 +339,14 @@ class Journal:
                     return {"step": key, "status": "awaiting-certified-outcome" if status == "pending" else status}
                 if any(state.get(dep, (None,))[0] != "complete" for dep in step["after"]):
                     return {"step": key, "status": "waiting-for-prerequisite"}
-                if kind == "wallet":
-                    actor, action, inputs = parameters["actor"], parameters["action"], parameters["input"]
+                if kind in ("wallet", "submit-delivery"):
+                    if kind == "wallet":
+                        actor, action, inputs = parameters["actor"], parameters["action"], parameters["input"]
+                    else:
+                        delivery = state[parameters["service"]][1]
+                        actor, action = statement["principal"], "job_submit"
+                        job = ledger.state["compute"]["jobs"][delivery["job"]]
+                        inputs = {"job": delivery["job"], "spec": job["spec"], "evidence": delivery["evidence"]}
                     value = Workbench._prepare(ledger, actor, action, inputs)
                     body = ledger.transaction("compute", actor, value["proposal"]["payload"], valid_for=1)
                     saved, status = {"body": body, "handoff": value}, "pending"
@@ -364,21 +425,37 @@ class Journal:
                             (canonical(result), identity, step))
             return result
 
-    def advance(self, ledger, identity, *, workbench=None, supplier=None):
+    def advance(self, ledger, identity, *, workbench=None, supplier=None, history=None):
         """Advance signed reads and enrolled supplier work. Stop before another signature."""
         observations = []
-        for _ in range(LIMIT + 1):
+        for _ in range(2 * LIMIT + 1):
             outcome = self.next(ledger, identity, workbench=workbench)
             if outcome["status"] == "external-ready" and supplier is not None:
                 request, step = outcome["order"], outcome["step"]
                 provider = request["quote"]["offer"]["provider"]
                 result = self.deliver(ledger, identity, step, supplier(provider, request))
                 observations.append({"step": step, "evidence": result["evidence"], "job": result["job"]})
+            elif outcome["status"] == "awaiting-certified-outcome" and history is not None:
+                step = outcome["step"]
+                observations.append({"step": step, **self._resolve_pending(history, identity, step)})
             elif "observation" in outcome:
                 observations.append({"step": outcome["step"], **outcome["observation"]})
             else:
                 return {**outcome, "observations": observations}
         raise LedgerError("agent journal exceeded the signed plan length")
+
+    def _resolve_pending(self, history, identity, step):
+        ledger = history.ledger
+        row = self.db.execute("SELECT data FROM progress WHERE mission=? AND step=? AND status='pending'",
+                              (identity, step)).fetchone()
+        if row is None or len(history.blocks) != ledger.height:
+            raise LedgerError("agent recovery requires a complete certified archive and pending intent")
+        body = loads(row[0])["body"]
+        block = history.blocks[body["valid_until"] - 1]["body"]
+        packet = next((packet for packet in block["transactions"] if packet["body"] == body), None)
+        if packet is None:
+            return self.recover_absence(history, identity, step)
+        return self.confirm(ledger, identity, step, packet, history=history)
 
     def confirm(self, ledger, identity, step, packet, *, history=None):
         """Resolve an exact pending intent only from consensus-certified application state."""

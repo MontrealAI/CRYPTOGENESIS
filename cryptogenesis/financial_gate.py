@@ -25,12 +25,23 @@ class ReviewedCompute:
 
 
 @dataclass(frozen=True)
+class ReviewedCommerce:
+    chain_id: str
+    release_sha: str
+    topology_sha256: str
+    core_evidence_id: str
+    evidence_id: str
+    reviewer_keys: frozenset
+
+
+@dataclass(frozen=True)
 class AuthorizedActivation:
     chain_id: str
     release_sha: str
     topology_sha256: str
     approval_id: str
     compute_review: str | None = None
+    commerce_review: str | None = None
 
 
 def policy_pin(policy):
@@ -41,7 +52,8 @@ def message(statement):
     return DOMAIN + canonical(statement)
 
 
-def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, other_keys=(), compute_review=None):
+def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, other_keys=(), compute_review=None,
+           commerce_review=None):
     pinned = ledger.genesis.get("financial_authority")
     _object(policy, {"schema", "authorities"}, "financial activation policy")
     if pinned is None or policy["schema"] != POLICY or not compare_digest(policy_pin(policy), pinned):
@@ -69,8 +81,11 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
             or statement["schema"] != APPROVAL or statement["chain_id"] != ledger.chain_id
             or statement["release"] != release_sha or statement["topology_sha256"] != topology_sha256):
         raise LedgerError("activation does not cover the exact chain, source and operator topology")
-    evidence = _object(statement["review_evidence"], {"security", "operators", "hardware", "recovery", "economics"},
-                       "review evidence commitments")
+    expected = {"security", "operators", "hardware", "recovery", "economics"}
+    commerce = "commerce_admission" in ledger.genesis
+    if commerce:
+        expected.add("commerce")
+    evidence = _object(statement["review_evidence"], expected, "review evidence commitments")
     if any(type(value) is not str or not _DIGEST.fullmatch(value) for value in evidence.values()):
         raise LedgerError("activation requires all exact external qualification commitments")
     if "compute_admission" in ledger.genesis:
@@ -82,6 +97,15 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
             raise LedgerError("financial Compute needs separate exact authorities and owner approval of its reviewed evidence")
     elif compute_review is not None:
         raise LedgerError("unexpected Compute review for a foundation-only activation")
+    if commerce:
+        if (not isinstance(commerce_review, ReviewedCommerce)
+                or (commerce_review.chain_id, commerce_review.release_sha, commerce_review.topology_sha256,
+                    commerce_review.core_evidence_id) != (ledger.chain_id, release_sha, topology_sha256, compute_review.evidence_id)
+                or evidence["commerce"] != commerce_review.evidence_id
+                or set(commerce_review.reviewer_keys) & (all_keys | set(compute_review.reviewer_keys))):
+            raise LedgerError("financial commerce needs disjoint application reviewers and explicit owner approval")
+    elif commerce_review is not None:
+        raise LedgerError("unexpected commerce review for this activation profile")
     issued = _integer(statement["issued_at"], label="authorization issuance")
     expires = _integer(statement["valid_until"], issued + 1, label="authorization expiration")
     now = _integer(at_unix, label="activation verification time")
@@ -94,4 +118,5 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
         ledger._authorize(authorities[name], signatures, message(statement), state["retired_families"],
                           exclude_retired=True)
     return AuthorizedActivation(ledger.chain_id, release_sha, topology_sha256, digest("financial-activation", statement),
-                                compute_review.evidence_id if compute_review else None)
+                                compute_review.evidence_id if compute_review else None,
+                                commerce_review.evidence_id if commerce_review else None)

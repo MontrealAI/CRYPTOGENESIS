@@ -1,6 +1,7 @@
 """Wallet and new-profile policy controls exercised with disposable production algorithms."""
 
 from base64 import b64decode, b64encode
+from contextlib import nullcontext
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -266,5 +267,12 @@ class FinalWalletControls(unittest.TestCase):
         fragment = sign_with_device(chain, request, approved, sender.algorithm, "authorize", adapter)
         self.assertEqual(approval_stages, ["signature", "receipt"])
         self.assertEqual(fragment["request_id"], approved)
+        with TemporaryDirectory() as root:
+            application = WalletApplication(SimpleNamespace(ledger=lambda: chain), Vault(Path(root)/"vault"),
+                                            device=lambda: nullcontext(adapter))
+            result = application.sign_device({"request":canonical(request).decode("ascii"),"approval":approved,
+                                              "algorithm":sender.algorithm,"purpose":"authorize"})
+            self.assertEqual(loads(result["fragments"])[0]["request_id"], approved)
+            self.assertEqual(approval_stages, ["signature", "receipt", "signature", "receipt"])
         with self.assertRaisesRegex(ValueError, "refused"):
             ledger_adapter.LedgerTranscriptAdapter(lambda _: b"\x69\x85")

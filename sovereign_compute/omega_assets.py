@@ -92,9 +92,10 @@ def asset_id(chain, contract):
 
 def _chain_profile(genesis, chain):
     config = genesis.get("native_compute", {})
-    if (config.get("profile") != native.STRICT_PROFILE or config.get("omega_assets") != omega_protocol.PROFILE
-            or "financial_authority" in genesis or digest("genesis", genesis) != chain):
-        raise LedgerError("the pinned chain did not enable immutable valueless Ω Assets")
+    if (config.get("profile") not in (native.STRICT_PROFILE, native.COMMERCE_PROFILE)
+            or ("financial_authority" in genesis) != (config["profile"] == native.COMMERCE_PROFILE)
+            or config.get("omega_assets") != omega_protocol.PROFILE or digest("genesis", genesis) != chain):
+        raise LedgerError("the pinned chain did not enable immutable Ω Assets")
 
 
 def _target(ledger, contract):

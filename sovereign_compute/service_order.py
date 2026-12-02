@@ -34,8 +34,9 @@ def validate_offer(ledger, package, buyer):
     offer = _object(package["offer"], {"schema", "chain", "buyer", "provider", "job", "service",
                                     "spec", "amount", "expires", "input_commitment"}, "purchasing offer")
     if (offer["schema"] != OFFER or offer["chain"] != ledger.chain_id or offer["buyer"] != buyer
-            or offer["provider"] == buyer or "financial_authority" in ledger.genesis):
-        raise LedgerError("service offer differs from its enrolled valueless buyer or network")
+            or offer["provider"] == buyer or ("financial_authority" in ledger.genesis
+            and ledger.genesis.get("native_compute", {}).get("profile") != native.COMMERCE_PROFILE)):
+        raise LedgerError("service offer differs from its enrolled application network or buyer")
     for field in ("buyer", "provider", "job", "service"):
         _identifier(offer[field], "service " + field)
     _integer(offer["expires"], 1, label="service offer expiry")
@@ -137,7 +138,7 @@ class Supplier:
     def __exit__(self, *_):
         self.db.close()
 
-    def fulfill(self, ledger, request, provider, operate, sign):
+    def fulfill(self, ledger, request, provider, operate, sign, *, ordered_effect=False):
         offer, inputs = validate_order(ledger, request, provider)
         identity = request["id"]
         offer_id = digest("sovereign-service-offer-v1", offer)
@@ -148,7 +149,7 @@ class Supplier:
                 if found[0] != offer_id:
                     raise LedgerError("another offer already occupied this funded order")
                 return loads(found[1])
-            result = operate(offer["service"], inputs)
+            result = operate(identity, offer["service"], inputs) if ordered_effect else operate(offer["service"], inputs)
             statement = {"schema": DELIVERY, "order": identity, "offer": offer_id,
                          "chain": ledger.chain_id, "provider": provider, "artifact": digest("sovereign-service-output-v1", result)}
             receipt = {"statement": statement, "result": result, "signatures": sign(message("delivery-v1", statement))}
@@ -162,32 +163,43 @@ class _NoRedirect(HTTPRedirectHandler):
         raise LedgerError("supplier endpoint attempted to redirect a signed order")
 
 
+def _endpoint(route):
+    if type(route) is not str:
+        raise LedgerError("supplier needs an exact HTTPS endpoint")
+    url = urlsplit(route)
+    if (url.scheme != "https" or not url.hostname or url.username is not None or url.password is not None
+            or url.fragment or url.query or not url.path or any(ord(c) <= 32 for c in route)):
+        raise LedgerError("supplier needs an exact HTTPS endpoint")
+    return route
+
+
+def https_post(route, document, identity, *, context=None):
+    body = canonical(document)
+    if len(body) > LIMIT:
+        raise LedgerError("signed order exceeds the supplier envelope")
+    client = build_opener(ProxyHandler({}), _NoRedirect(), HTTPSHandler(context=context))
+    outgoing = Request(_endpoint(route), data=body, headers={"Content-Type": "application/json",
+                      "Idempotency-Key": native.commitment(identity).split(":")[0]}, method="POST")
+    with client.open(outgoing, timeout=12) as response:
+        if response.headers.get_content_type() != "application/json":
+            raise LedgerError("supplier response is outside the JSON response contract")
+        contents = response.read(LIMIT + 1)
+    if len(contents) > LIMIT:
+        raise LedgerError("service response exceeds the supplier envelope")
+    return loads(contents)
+
+
 def transport(bindings, *, context=None):
     """Build a TLS-only transport from privately enrolled provider routes."""
     _object(bindings, label="operator supplier registry")
     for identity, route in bindings.items():
         _identifier(identity, "enrolled supplier")
-        if type(route) is not str:
-            raise LedgerError("supplier needs an exact HTTPS endpoint")
-        url = urlsplit(route)
-        if (url.scheme != "https" or not url.hostname or url.username is not None or url.password is not None
-                or url.fragment or url.query or not url.path or any(ord(c) <= 32 for c in route)):
-            raise LedgerError("supplier needs an exact HTTPS endpoint")
+        _endpoint(route)
     paths = dict(bindings)
-    client = build_opener(ProxyHandler({}), _NoRedirect(), HTTPSHandler(context=context))
 
     def send(provider, request):
         if provider not in paths:
             raise LedgerError("supplier has no operator-enrolled route")
-        body = canonical(request)
-        if len(body) > LIMIT:
-            raise LedgerError("signed order exceeds the supplier envelope")
-        outgoing = Request(paths[provider], data=body, headers={"Content-Type": "application/json",
-                         "Idempotency-Key": request["id"].split(":")[0]}, method="POST")
-        with client.open(outgoing, timeout=15) as response:
-            contents = response.read(LIMIT + 1)
-        if len(contents) > LIMIT:
-            raise LedgerError("service delivery exceeds the supplier envelope")
-        return loads(contents)
+        return https_post(paths[provider], request, request["id"], context=context)
 
     return send

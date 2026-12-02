@@ -183,7 +183,8 @@ def portfolio(ledger, catalogue, account, *, artifact_root=None, after=0, contra
         "next_after": str(next(reversed(selected))) if len(remaining) > len(selected) else None,
         "service_after": service_after, "next_service": next_service,
         "assets": assets, "services": services,
-        "page_test_units": {key: str(value) for key, value in amounts.items()},
+        ("page_base_units" if "financial_authority" in ledger.genesis else "page_test_units"):
+            {key: str(value) for key, value in amounts.items()},
     }
 
 

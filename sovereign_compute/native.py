@@ -18,7 +18,9 @@ BATCH_PROFILE = "sovereign-native-compute-valueless-v2"
 ECONOMY_PROFILE = "sovereign-native-compute-valueless-v3"
 STRICT_PROFILE = "sovereign-native-compute-valueless-v4"
 FINANCIAL_PROFILE = "sovereign-native-compute-financial-v1"
-STRICT_PROFILES = (STRICT_PROFILE, FINANCIAL_PROFILE)
+COMMERCE_PROFILE = "sovereign-native-compute-financial-commerce-v1"
+FINANCIAL_PROFILES = (FINANCIAL_PROFILE, COMMERCE_PROFILE)
+STRICT_PROFILES = (STRICT_PROFILE, *FINANCIAL_PROFILES)
 ISOLATED_PROFILES = (ECONOMY_PROFILE, *STRICT_PROFILES)
 POOLED_PROFILES = (BATCH_PROFILE, *ISOLATED_PROFILES)
 EXCLUSIVE_ACTIONS = {"deploy", "upgrade", native_jobs.BUNDLE_ACTION, omega_meter.FUND}
@@ -48,18 +50,21 @@ def initialize(state, config):
         fields.update({"batch", "storage"})
     if batch and config["profile"] in STRICT_PROFILES:
         fields.add("compile_byte_fee")
-        if config["profile"] == STRICT_PROFILE and "omega_assets" in config:
+        extensions = config["profile"] in (STRICT_PROFILE, COMMERCE_PROFILE)
+        if extensions and "omega_assets" in config:
             if config["omega_assets"] != omega_protocol.PROFILE:
                 raise LedgerError("unknown sealed asset policy")
             fields.add("omega_assets")
-        if config["profile"] == STRICT_PROFILE and "omega_commerce" in config:
+        if extensions and "omega_commerce" in config:
             if not omega_commerce.enabled(config) or config.get("omega_assets") != omega_protocol.PROFILE:
                 raise LedgerError("atomic commerce requires the sealed Ω Asset profile")
             fields.add("omega_commerce")
-        if config["profile"] == STRICT_PROFILE and "omega_usage" in config:
+        if extensions and "omega_usage" in config:
             if not omega_meter.enabled(config) or not omega_commerce.enabled(config):
                 raise LedgerError("native usage requires the strict Ω Asset commerce profile")
             fields.add("omega_usage")
+        if config["profile"] == COMMERCE_PROFILE and not {"omega_assets", "omega_commerce", "omega_usage"} <= fields:
+            raise LedgerError("financial commerce requires the complete sealed asset and usage profile")
     _object(config, fields, "Compute configuration")
     if config["profile"] not in (PROFILE, *POOLED_PROFILES):
         raise LedgerError("unknown native Compute profile")

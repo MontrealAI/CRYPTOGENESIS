@@ -217,12 +217,27 @@
             <ul id="handoff-list" class="activity-list" aria-live="polite"></ul>
           </section>
           <h3 data-t="computeProposal">Review a Compute proposal</h3>
-          <p data-t="computeGuide">The wallet checks the selected research network and simulates the proposal. Review the procedure, fees and recipients before authorizing.</p>
+          <p data-t="computeGuide">The wallet checks the selected network and simulates the proposal. Review the procedure, fees and recipients before authorizing.</p>
           <label for="compute-handoff" data-t="computeFile">Compute proposal (.json)</label>
           <input type="file" id="compute-handoff" accept=".json,application/json">
           <button type="button" class="quiet" id="review-compute" data-t="reviewCompute">Review proposal</button>
           <section aria-labelledby="agent-mandate-title">
             <h3 id="agent-mandate-title" data-t="agentMandate">Agent mandate</h3>
+            <div id="agent-draft-panel" hidden>
+              <button type="button" id="agent-drafts" class="quiet" data-t="agentDrafts">Check companion drafts</button>
+              <ul id="agent-draft-list"></ul>
+              <form id="agent-revoke-review-form" class="form-card">
+                <label for="agent-revoke-id" data-t="agentMissionID">Mission ID</label>
+                <input id="agent-revoke-id" name="mission" required autocomplete="off" maxlength="193" spellcheck="false">
+                <button type="submit" class="quiet" data-t="agentRevokeReview">Review mission revocation</button>
+              </form>
+              <form id="agent-revoke-form" class="form-card" hidden>
+                <p id="agent-revoke-exact"></p>
+                <label><span data-t="keyVault">Key vault</span><select class="vault-choice" name="vault" required></select></label>
+                <label><span data-t="passphrase">Passphrase</span><input name="password" type="password" required autocomplete="current-password"></label>
+                <button type="submit" data-t="agentRevokeSign">Revoke local mission authority</button>
+              </form>
+            </div>
             <label for="agent-file" data-t="agentMandateFile">Prepared mandate (.json)</label>
             <input type="file" id="agent-file" accept=".json,application/json">
             <button type="button" id="agent-review" class="quiet" data-t="agentMandateReview">Review mandate</button>
@@ -397,6 +412,11 @@
       </div>
       <label for="sign-password" data-t="passphrase">Passphrase</label><input id="sign-password" name="password" type="password" required minlength="16" autocomplete="current-password">
       <button type="submit" data-t="approveSign">Approve and sign</button>
+    </form>
+    <form id="device-sign-form" class="form-card" hidden>
+      <label><span data-t="signRole">Signing role</span><select name="purpose" id="device-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option></select></label>
+      <label><span data-t="deviceSuite">Device key</span><select name="algorithm"><option value="ml-dsa-65">ML-DSA-65</option><option value="slh-dsa-sha2-128f">SLH-DSA-SHA2-128f</option></select></label>
+      <button type="submit" data-t="deviceApprove">Review and sign on Ledger</button>
     </form>
     <div class="files">
       <label for="fragment-file" data-t="fragmentFile">Import signed fragments (.json)</label><input id="fragment-file" type="file" accept=".json,application/json" multiple>

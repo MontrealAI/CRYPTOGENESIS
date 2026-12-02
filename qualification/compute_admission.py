@@ -1,16 +1,13 @@
 """Join independently qualified strict Compute evidence to an exact financial destination."""
 
 from argparse import ArgumentParser
-from hashlib import sha384, sha3_384
-from os import fdopen
 from pathlib import Path
 
-from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
+from cryptogenesis.codec import canonical, digest
 from cryptogenesis.financial_gate import ReviewedCompute
 from cryptogenesis.history import _check_no_role_overlap
 from cryptogenesis.ledger import LedgerError, _object
 from cryptogenesis.wallet import read_json
-from cryptogenesis.wallet_storage import regular_fd
 from sovereign_compute import native
 from sovereign_compute.proof_bundle import load_history
 
@@ -20,7 +17,7 @@ from . import compute_commissioning, production_profile
 def verify(target, request, *, release, topology, at_unix, protected_keys=()):
     _object(request, {"history", "pins", "manifest", "policy", "dossier", "files"}, "financial Compute review package")
     proposed = target.genesis
-    if (proposed.get("native_compute", {}).get("profile") != native.FINANCIAL_PROFILE
+    if (proposed.get("native_compute", {}).get("profile") not in native.FINANCIAL_PROFILES
             or "financial_authority" not in proposed or "compute_admission" not in proposed):
         raise LedgerError("financial Compute review needs a prepared financial core profile")
     policy = request["policy"]
@@ -32,7 +29,8 @@ def verify(target, request, *, release, topology, at_unix, protected_keys=()):
         raise LedgerError("review package has another financial destination")
     source = Path(request["history"])
     shadow = load_history(source, request["pins"])
-    expected = {**proposed["native_compute"], "profile": native.STRICT_PROFILE}
+    expected = {key: value for key, value in proposed["native_compute"].items() if not key.startswith("omega_")}
+    expected["profile"] = native.STRICT_PROFILE
     if "financial_authority" in shadow.genesis or shadow.genesis.get("native_compute") != expected:
         raise LedgerError("finite resource and fees differ from the reviewed valueless strict profile")
     result = compute_commissioning.verify(shadow, manifest, policy, proposed["compute_admission"], request["dossier"],
@@ -42,12 +40,7 @@ def verify(target, request, *, release, topology, at_unix, protected_keys=()):
     _check_no_role_overlap(target.state, reviewer_keys)
     resources = compute_commissioning.resource_audit(source, request["pins"])
     def signed_file(name):
-        with fdopen(regular_fd(Path(request["files"][name])), "rb") as report:
-            raw = report.read(MAX_BYTES + 1)
-        fingerprint = sha384(raw).hexdigest() + ":" + sha3_384(raw).hexdigest()
-        if fingerprint != request["dossier"]["statement"]["evidence"][name]:
-            raise LedgerError("reviewed evidence bytes changed")
-        return loads(raw)
+        return compute_commissioning.signed_artifact(request["files"][name], request["dossier"]["statement"]["evidence"][name])
 
     if signed_file("metering") != resources:
         raise LedgerError("signed metering evidence does not reproduce the strict resource audit")

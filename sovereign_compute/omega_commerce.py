@@ -175,10 +175,10 @@ def purchase_receipt(ledger, packet):
     transaction = transaction_id(packet)
     result = {"packet": packet, "record": native_sdk.record_proof(ledger, "receipts", transaction)}
     return {"root": ledger.state_commitment(), "proof": result,
-            "settlement": verify_purchase(result, ledger.state_commitment())}
+            "settlement": verify_purchase(result, ledger.state_commitment(), financial="financial_authority" in ledger.genesis)}
 
 
-def verify_purchase(proof, trusted_root):
+def verify_purchase(proof, trusted_root, *, financial=False):
     """Verify settlement under a root already authenticated by native finality."""
     from cryptogenesis.submission import transaction_id
     from . import native_sdk
@@ -204,6 +204,7 @@ def verify_purchase(proof, trusted_root):
         proceeds = 0
     else:
         raise LedgerError("unknown purchase outcome")
+    amount_field = "paid_base_units" if financial else "paid_test_units"
     return {"transaction": transaction, "height": record["height"], "status": record["status"],
             "chain_id": body["chain_id"], "contract": details["contract"], "buyer": body["actor"], "seller_id": details["seller"],
-            "price": details["amount"], "terms": details["terms"], "paid_test_units": proceeds, "fee": record["fee"]}
+            "price": details["amount"], "terms": details["terms"], amount_field: proceeds, "fee": record["fee"]}

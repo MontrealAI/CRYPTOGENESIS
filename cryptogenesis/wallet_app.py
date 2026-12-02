@@ -25,8 +25,8 @@ from .wallet_local import LocalWalletState
 from .wallet_network import WalletNetwork
 from .wallet_storage import AlreadyLocked as WalletAlreadyOpen, private_directory, private_lock
 from .wallet_sdk import (
-    Gateway, Vault, activity, address, assemble, certify, inspect_agent, inspect_receive, parse_amount, parse_display_amount,
-    prepare, prepare_transfer_handoff, receive_card, recipient,
+    Gateway, Vault, activity, address, agent_revocation_review, assemble, certify, inspect_agent, inspect_receive, parse_amount, parse_display_amount,
+    prepare, prepare_transfer_handoff, receive_card, recipient, sign_with_device,
 )
 
 
@@ -134,11 +134,13 @@ class CheckpointWalletHistory:
 
 
 class WalletApplication:
-    def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None, agent_store=None):
+    def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None, agent_store=None, device=None):
         self.history, self.vault, self.fixed_gateway = history, vault, gateway
         self.network = network
         self.proposal_inbox = proposal_inbox
         self.agent_store = agent_store
+        self.device = device
+        self.device_lock = Lock()
         self.local = LocalWalletState(vault.root / "local-state")
         self.routes = {
             "overview": self.overview, "create": self.create, "restore": self.restore, "backup": self.backup,
@@ -155,6 +157,8 @@ class WalletApplication:
             "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
             "dismiss-inbox": self.dismiss_handoff,
             "review-agent": self.review_agent, "authorize-agent": self.authorize_agent,
+            "agent-drafts": self.agent_drafts, "sign-device": self.sign_device,
+            "review-agent-revocation": self.review_agent_revocation, "revoke-agent": self.revoke_agent,
         }
 
     @property
@@ -196,7 +200,8 @@ class WalletApplication:
         result = {"account": None, "chain_id": network["chain_id"], "tip": None, "height": None, "fees": None,
                   "vaults": [entry["name"] for entry in self.vault.list()], "gateway": self.gateway is not None,
                   "network": network, "managed": self.network is not None, "verified": ledger is not None,
-                  "accounts": [], "pending": [], "decimals": 0, "compute_enabled": False}
+                  "accounts": [], "pending": [], "decimals": 0, "compute_enabled": False,
+                  "device_signing": self.device is not None, "agent_drafts": self.agent_store is not None}
         if network["chain_id"]:
             tracked = self.local.accounts(network["chain_id"])
             result["accounts"] = [{"name": name, "watch_only": vault is None} for name, vault in tracked.items()]
@@ -536,6 +541,46 @@ class WalletApplication:
         statement = self._agent_statement(data)
         return {**inspect_agent(ledger, statement), "statement": canonical(statement).decode("ascii")}
 
+    def agent_drafts(self, data):
+        _object(data, {"account"}, "wallet agent drafts")
+        if self.agent_store is None:
+            raise ValueError("the wallet has no selected agent journal")
+        from sovereign_compute.agent import Journal
+
+        ledger = self.history.ledger()
+        with Journal(self.agent_store, ledger.chain_id) as journal:
+            return {"drafts": [{"id": row["id"], "statement": canonical(row["statement"]).decode("ascii")}
+                               for row in journal.drafts(ledger, data["account"])]}
+
+    def review_agent_revocation(self, data):
+        _object(data, {"mission", "account"}, "agent revocation review")
+        if self.agent_store is None:
+            raise ValueError("the wallet has no selected agent journal")
+        from sovereign_compute.agent import Journal
+
+        ledger = self.history.ledger()
+        with Journal(self.agent_store, ledger.chain_id) as journal:
+            mission = journal.status(ledger, data["mission"])
+        if mission["owner"] != data["account"] or mission["revoked"]:
+            raise ValueError("select an active mandate belonging to the wallet account")
+        return agent_revocation_review(ledger, data["mission"], data["account"])
+
+    def revoke_agent(self, data):
+        _object(data, {"mission", "account", "approval", "vault", "password"}, "agent revocation authorization")
+        if self.agent_store is None:
+            raise ValueError("the wallet has no selected agent journal")
+        from sovereign_compute.agent import Journal
+
+        ledger = self.history.ledger()
+        with Journal(self.agent_store, ledger.chain_id) as journal:
+            mission = journal.status(ledger, data["mission"])
+            if mission["owner"] != data["account"] or mission["revoked"]:
+                raise ValueError("select an active mandate belonging to the wallet account")
+            signatures = self.vault.revoke_agent(data["vault"], _password(data["password"]), ledger,
+                                                 data["mission"], data["account"], data["approval"])
+            journal.revoke(ledger, data["mission"], signatures)
+        return {"mission": data["mission"], "revoked": True}
+
     def authorize_agent(self, data):
         _object(data, {"account", "mandate", "approval", "vault", "password"}, "wallet agent authorization")
         ledger = self.history.ledger()
@@ -567,6 +612,19 @@ class WalletApplication:
             fragments.extend(self.vault.prove(entry["vault"], _password(entry["password"]), ledger, request,
                                               data["approval"], purpose))
         return {"fragments": canonical(fragments).decode("ascii")}
+
+    def sign_device(self, data):
+        _object(data, {"request", "approval", "algorithm", "purpose"}, "device signing request")
+        if self.device is None or not self.device_lock.acquire(blocking=False):
+            raise ValueError("the selected custody device is unavailable")
+        try:
+            ledger = self.history.ledger()
+            with self.device() as device:
+                fragment = sign_with_device(ledger, loads(data["request"]), data["approval"],
+                                            data["algorithm"], data["purpose"], device)
+            return {"fragments": canonical([fragment]).decode("ascii")}
+        finally:
+            self.device_lock.release()
 
     def assemble(self, data):
         _object(data, {"request", "approval", "fragments"}, "wallet signature collection")
@@ -753,6 +811,7 @@ def main(argv=None):
     parser.add_argument("--vault", type=Path)
     parser.add_argument("--proposal-inbox", type=Path, help="private local folder for unsigned companion handoffs")
     parser.add_argument("--agent-store", type=Path, help="optional private journal for reviewed signed mandates")
+    parser.add_argument("--ledger-hid-path", help="exact local Ledger HID path approved by the wallet operator")
     parser.add_argument("--data-dir", type=Path, default=default_storage())
     parser.add_argument("--launch", action="store_true", help="open the local wallet window in your browser")
     parser.add_argument("--port", type=int, default=0)
@@ -787,8 +846,14 @@ def main(argv=None):
                 gateway = Gateway(args.gateway, allow_loopback=args.valueless_loopback_gateway
                                   and "financial_authority" not in genesis)
             vault = Vault(args.vault, chain.ledger().crypto)
+        device = None
+        if args.ledger_hid_path:
+            from functools import partial
+            from .ledger_adapter import open_ledger
+
+            device = partial(open_ledger, args.ledger_hid_path)
         application = WalletApplication(chain, vault, gateway, network=network, proposal_inbox=args.proposal_inbox,
-                                        agent_store=args.agent_store)
+                                        agent_store=args.agent_store, device=device)
         guard = desktop_instance(vault.root) if network is not None else nullcontext()
         marker = application.local.root / "launch-session.json"
         try:

@@ -1,6 +1,10 @@
 "use strict";
 
 const fr = {
+  agentDrafts:"Consulter les brouillons du compagnon",agentDraftEmpty:"Aucun brouillon actif pour ce compte.",
+  agentMissionID:"Identifiant de mission",agentRevokeReview:"Examiner la révocation de la mission",
+  agentRevokeSign:"Révoquer l’autorisation locale de la mission",agentRevoked:"Autorisation locale de la mission révoquée.",
+  deviceApprove:"Vérifier et signer sur Ledger",deviceSuite:"Clé de l’appareil",
   proposalInbox:"Propositions du compagnon",refreshHandoffs:"Vérifier les propositions",
   reviewQueued:"Examiner",dismissQueued:"Retirer",milestoneCount:"Nombre de jalons",
   noHandoffs:"Aucune proposition pour ce compte à la hauteur vérifiée.",
@@ -30,7 +34,7 @@ const fr = {
   assetSubmit:"Continuer",assetCap:"Plafond d’émission",assetLive:"Unités en circulation",assetIssued:"Unités émises",
 
   compute:"Applications Compute",computeProposal:"Examiner une proposition Compute",
-  computeGuide:"Le portefeuille vérifie le réseau de recherche choisi et simule la proposition. Relisez l’opération, les frais et les destinataires avant d’autoriser.",
+  computeGuide:"Le portefeuille vérifie le réseau choisi et simule la proposition. Relisez l’opération, les frais et les destinataires avant d’autoriser.",
   computeFile:"Proposition Compute (.json)",reviewCompute:"Examiner la proposition",
   computeExplorer:"Explorer l’état certifié des applications",computeSection:"Type de fiche",
   computeContracts:"Contrats",computeJobs:"Mandats et fonds sous séquestre",computeGrants:"Autorisations des agents",
@@ -157,6 +161,10 @@ Object.assign(fr, {
   newKeys:"Empreinte des nouvelles clés",chainCommitment:"Réseau signé",verifyId:"Vérifier",savedAccount:"Fiche créée. Téléchargez-la pour demander un parrainage."
 });
 Object.assign(en, {
+  agentDrafts:"Check companion drafts",agentDraftEmpty:"No active draft for this account.",
+  agentMissionID:"Mission ID",agentRevokeReview:"Review mission revocation",
+  agentRevokeSign:"Revoke local mission authority",agentRevoked:"Local mission authority revoked.",
+  deviceApprove:"Review and sign on Ledger",deviceSuite:"Device key",
   active:"Active",pending:"Sponsorship required",configured:"Prepared",unset:"Prepare a policy",chooseVault:"Choose a vault",
   sessionRequired:"Open the session link printed by the local wallet application.",
   historyFailed:"Witnessed history is unavailable.",failure:"The wallet refused this operation. Check the inputs and network state.",
@@ -348,6 +356,8 @@ async function refresh() {
   const overview = await rpc("overview", {account});
   if (account !== selected) return;
   latest = overview;
+  get("agent-draft-panel").hidden = !overview.agent_drafts;
+  get("agent-draft-list").replaceChildren();
   get("receive-account").value ||= selected;
   get("address-account").value ||= selected;
   if (latest?.network?.origin && !get("gateway-origin").value) get("gateway-origin").value = latest.network.origin;
@@ -446,6 +456,9 @@ function openReview(request, review) {
   get("assemble").disabled = true;
   get("sign-role").value = "authorize";
   get("sign-role").querySelector('[value="proof"]').disabled = !review.proof_required;
+  get("device-role").value = "authorize";
+  get("device-role").querySelector('[value="proof"]').disabled = !review.proof_required;
+  get("device-sign-form").hidden = !latest?.device_signing;
   notice("", false, "dialog-notice");
   reviewFields();
   dialog.showModal();
@@ -689,16 +702,50 @@ function clearAgentMandate() {
   get("agent-summary").textContent = "";
 }
 get("agent-file").addEventListener("change",clearAgentMandate);
-action("agent-review",async()=>{
+async function inspectMandate(mandate, account, tip) {
   clearAgentMandate();
-  const account = needAccount(), tip = latest.tip;
-  const mandate = await readFile(get("agent-file").files[0],64 * 1024);
   const reviewed = await rpc("review-agent",{account,mandate});
   if (needAccount() !== account || latest.tip !== tip) return;
   agentReview = {account,tip,reviewed};
   get("agent-summary").textContent = `${reviewed.owner} → ${reviewed.principal} · ${translate("agentMandateBudget")} ${reviewed.budget.maximum_funds} / ${reviewed.budget.maximum_fees} · ${translate("agentMandateExpiry")} ${reviewed.expires}`;
   get("agent-statement").textContent = reviewed.statement;
   get("agent-exact").hidden = get("agent-authorize-form").hidden = false;
+}
+action("agent-review",async()=>{
+  const account = needAccount(), tip = latest.tip;
+  await inspectMandate(await readFile(get("agent-file").files[0],64 * 1024),account,tip);
+});
+action("agent-drafts",async()=>{
+  const account = needAccount(), tip = latest.tip;
+  const {drafts} = await rpc("agent-drafts",{account});
+  if (needAccount() !== account || latest.tip !== tip) return;
+  const list = get("agent-draft-list");
+  list.replaceChildren();
+  for (const draft of drafts) {
+    const row = document.createElement("li"), button = smallButton("agentMandateReview",
+      () => inspectMandate(draft.statement,account,tip));
+    row.append(document.createTextNode(draft.id.slice(0,12) + " "),button);
+    list.append(row);
+  }
+  if (!drafts.length) list.textContent = translate("agentDraftEmpty");
+});
+let revocation = null;
+register("agent-revoke-review-form",async fields=>{
+  const account = needAccount(), tip = latest.tip;
+  const approved = await rpc("review-agent-revocation",{account,mission:fields.get("mission").trim()});
+  if (needAccount() !== account || latest.tip !== tip) return;
+  revocation = {approved,tip};
+  get("agent-revoke-exact").textContent = approved.mission;
+  get("agent-revoke-form").hidden = false;
+});
+register("agent-revoke-form",async fields=>{
+  if (!revocation || revocation.approved.account !== needAccount() || revocation.tip !== latest.tip) {
+    throw Error(translate("agentMandateStale"));
+  }
+  await rpc("revoke-agent",{...revocation.approved,vault:fields.get("vault"),password:encoded(fields.get("password"))});
+  revocation = null;
+  get("agent-revoke-form").hidden = true;
+  notice(translate("agentRevoked"));
 });
 register("agent-authorize-form",async fields=>{
   const account = needAccount(), current = agentReview;
@@ -931,15 +978,23 @@ register("import-form", async () => {
   const request = await readFile(get("request-file").files[0]);
   openReview(request, await rpc("inspect", {request}));
 });
-register("sign-form", async input => {
-  const purpose = input.get("purpose");
-  const data = await rpc("sign", {request:draft.request,approval:draft.review.approval,
-    credentials:[{purpose,vault:input.get("vault"),password:encoded(input.get("password"))}]});
-  localFragments.set(purpose, data.fragments);
+function recordFragments(key,data) {
+  localFragments.set(key, data.fragments);
   get("approved-result").hidden = true;
   get("export-fragments").disabled = false;
   get("assemble").disabled = false;
   notice(translate("signedFragments"));
+}
+register("sign-form", async input => {
+  const purpose = input.get("purpose"), current = draft;
+  const data = await rpc("sign", {request:current.request,approval:current.review.approval,
+    credentials:[{purpose,vault:input.get("vault"),password:encoded(input.get("password"))}]});
+  if (draft === current) recordFragments(purpose,data);
+});
+register("device-sign-form", async input => {
+  const purpose = input.get("purpose"), algorithm = input.get("algorithm"), current = draft;
+  const data = await rpc("sign-device", {request:current.request,approval:current.review.approval,purpose,algorithm});
+  if (draft === current) recordFragments(`device:${purpose}:${algorithm}`,data);
 });
 get("fragment-file").addEventListener("change", event => {
   get("assemble").disabled = !event.target.files.length && !localFragments.size;

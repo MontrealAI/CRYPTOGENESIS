@@ -169,6 +169,16 @@ class Vault:
                 for step in statement["steps"] if step["kind"] == "service"}
         return result
 
+    def revoke_agent(self, name, passphrase, ledger, mission, account, approval):
+        from sovereign_compute import agent
+
+        if approval != agent_revocation_review(ledger, mission, account)["approval"]:
+            raise ValueError("agent revocation differs from the reviewed mission or certified head")
+        state = ledger.state
+        return wallet.sign_message(ledger.crypto, self._unlock(name, passphrase),
+                                   agent.revoke_message(ledger.chain_id, mission),
+                                   retired=state["retired_families"], policy=state["accounts"][account]["policy"])
+
     def policy(self, name, version=1):
         return make_policy(self._read(name)["keys"], version=version)
 
@@ -183,6 +193,17 @@ def inspect_agent(ledger, statement):
             "height": str(ledger.height), "expires": str(statement["expires"]),
             "objective": statement["objective"], "budget": {key: str(value) for key, value in budget.items()},
             "steps": [{"id": row["id"], "kind": row["kind"]} for row in statement["steps"]]}
+
+
+def agent_revocation_review(ledger, mission, account):
+    from sovereign_compute import native
+
+    native.commitment(mission)
+    _identifier(account, "agent mission owner")
+    if account not in ledger.state["accounts"]:
+        raise ValueError("agent mission owner is absent")
+    return {"mission": mission, "account": account,
+            "approval": digest("sovereign-wallet-agent-revoke-review-v1", [ledger.chain_id, ledger.tip, account, mission])}
 
 
 def prepare(ledger, operation, actor, payload, *, valid_for=20):

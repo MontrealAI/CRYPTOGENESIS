@@ -29,6 +29,7 @@ sovereign-proof = "sovereign_compute.proof_cli:main"
 sovereign-handoff = "sovereign_compute.handoff:main"
 sovereign-economy = "sovereign_compute.workflow_cli:main"
 sovereign-agent = "sovereign_compute.agent_cli:main"
+sovereign-supplier = "sovereign_compute.supplier_cli:main"
 sovereign-omega-asset = "sovereign_compute.omega_cli:main"
 
 [tool.setuptools.packages.find]

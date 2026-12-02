@@ -30,7 +30,8 @@ def main(argv=None):
                                      principal=incoming.get("principal"))
     elif args.action == "verify-purchase":
         ledger = proof_bundle.load_history(args.history, pins)
-        result = omega_commerce.verify_purchase(incoming["proof"], ledger.state_commitment())
+        result = omega_commerce.verify_purchase(incoming["proof"], ledger.state_commitment(),
+                                               financial="financial_authority" in ledger.genesis)
     else:
         ledger = proof_bundle.load_history(args.history, pins)
         if args.action == "prepare":

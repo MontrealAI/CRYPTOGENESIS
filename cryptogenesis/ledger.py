@@ -106,7 +106,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  governors: dict | None = None, native_rounds: bool = False,
                  sustained_rounds: bool = False, validator_economics: dict | None = None,
                  financial_authority: str | None = None, native_batch: dict | None = None,
-                 native_compute: dict | None = None, compute_admission: str | None = None) -> dict:
+                 native_compute: dict | None = None, compute_admission: str | None = None,
+                 commerce_admission: str | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -141,6 +142,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["native_compute"] = native_compute
     if compute_admission is not None:
         genesis["compute_admission"] = compute_admission
+    if commerce_admission is not None:
+        genesis["commerce_admission"] = commerce_admission
     return deepcopy(genesis)
 
 
@@ -250,11 +253,16 @@ class Ledger:
                 raise LedgerError("native Compute requires the sustained dual-PQ fee profile")
             compute = _object(genesis["native_compute"], label="native Compute configuration")
             if "financial_authority" in genesis:
-                if compute.get("profile") != native.FINANCIAL_PROFILE or "compute_admission" not in genesis:
+                if compute.get("profile") not in native.FINANCIAL_PROFILES or "compute_admission" not in genesis:
                     raise LedgerError("the valueless sustained native Compute profiles cannot use a financial genesis")
                 native.commitment(genesis["compute_admission"])
                 fields.add("compute_admission")
-            elif compute.get("profile") == native.FINANCIAL_PROFILE:
+                if compute["profile"] == native.COMMERCE_PROFILE:
+                    application = native.commitment(genesis.get("commerce_admission"))
+                    if application in (pin, genesis["compute_admission"]):
+                        raise LedgerError("financial commerce needs its own admission policy")
+                    fields.add("commerce_admission")
+            elif compute.get("profile") in native.FINANCIAL_PROFILES:
                 raise LedgerError("financial native Compute requires both distinct launch authorities")
         _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
