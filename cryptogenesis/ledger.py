@@ -12,7 +12,7 @@ from collections.abc import Iterable, Mapping
 from types import MappingProxyType
 from typing import Any
 
-from . import state_pages
+from . import native_accounts, state_pages
 from .codec import CodecError, MAX_BYTES, MAX_INT, canonical, digest
 from .crypto import DEFAULT_ALGORITHMS, SUPPORTED_ALGORITHMS, KeyPair, OpenSSLCrypto
 
@@ -48,7 +48,8 @@ _GOVERNANCE.update({"treasury_disbursement", "budget_disbursement"})
 _GOVERNANCE.update({"set_validator_payee", "advance_profile", "admit_capability"})
 _GOVERNANCE.update(("commission_contribution", "grow_commission_pages", "commission_instrument", "cancel_instrument"))
 _PAYMENTS = {"transfer", "sponsor_account"}
-_KINDS = _PAYMENTS | {"fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
+_CAPACITY_BATCH = "sponsor_accounts"
+_KINDS = _PAYMENTS | {_CAPACITY_BATCH, "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
 
 
 class LedgerError(ValueError):
@@ -456,10 +457,16 @@ class Ledger:
 
     @property
     def state(self) -> dict:
-        return deepcopy(self._state)
+        visible = deepcopy(self._state)
+        if isinstance(visible["accounts"], native_accounts.Accounts):
+            visible["accounts"] = visible["accounts"].detached()
+        return visible
 
     @property
     def account_capacity(self) -> int:
+        reserved = native_accounts.reservation(self._state)
+        if reserved is not None:
+            return reserved
         return state_pages.MAX_ACCOUNTS if self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE else MAX_ACCOUNTS
 
     def state_commitment(self, state=None) -> str:
@@ -472,6 +479,8 @@ class Ledger:
     def _owned_state_commitment(self, state):
         if self._genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE:
             return digest("state", state)
+        if native_accounts.reservation(state) is not None:
+            return state_pages.root(state_pages.index(state))
         manifest, cache = state_pages.index_with_account_cache(state, self._account_page_cache)
         root = state_pages.root(manifest)
         self._account_page_cache = cache
@@ -727,12 +736,20 @@ class Ledger:
         for identity, current in state.get("governors", {}).items():
             if identity != governor and proposed & set(current["keys"].values()):
                 raise LedgerError("key belongs to an independent governance policy")
-        for identity, record in state["accounts"].items():
-            if (identity != account or recovery) and proposed & set(record["policy"]["keys"].values()):
-                raise LedgerError("key belongs to an independent spending policy")
-            prepared = record.get("recovery")
-            if prepared and (identity != account or not recovery) and proposed & set(prepared["keys"].values()):
-                raise LedgerError("key belongs to an independent recovery policy")
+        accounts = state["accounts"]
+        if isinstance(accounts, (native_accounts.Accounts, native_accounts.Draft)):
+            for key in proposed:
+                owner = accounts.credential(key)
+                if owner is not None and owner != (account, recovery):
+                    role = "recovery" if owner[1] else "spending"
+                    raise LedgerError(f"key belongs to an independent {role} policy")
+        else:
+            for identity, record in accounts.items():
+                if (identity != account or recovery) and proposed & set(record["policy"]["keys"].values()):
+                    raise LedgerError("key belongs to an independent spending policy")
+                prepared = record.get("recovery")
+                if prepared and (identity != account or not recovery) and proposed & set(prepared["keys"].values()):
+                    raise LedgerError("key belongs to an independent recovery policy")
         for identity, current in state["validators"].items():
             if identity != validator and proposed & set(current["keys"].values()):
                 raise LedgerError("key belongs to another validator")
@@ -789,6 +806,11 @@ class Ledger:
             operation = "transfer" if kind == "transfer" else "registration"
             payload = dict(_object(payload, label="payment payload"))
             payload.setdefault("fee", fees[operation])
+        if kind == _CAPACITY_BATCH:
+            if fees is None or native_accounts.reservation(self._state) is None:
+                raise LedgerError("sponsored account batches require governed native account state and fees")
+            payload = dict(_object(payload, label="sponsored account batch"))
+            payload.setdefault("fee", fees["registration"])
         governed_spend = "monetary_constitution" in self._genesis and kind in (
             "treasury_disbursement", "commission_contribution", "grow_commission_pages", "fund_contributions",
             "commission_instrument", "cancel_instrument")
@@ -1215,6 +1237,10 @@ class Ledger:
             from . import omega_reserve
 
             omega_reserve.reward(self, state, item, height)
+        elif kind == _CAPACITY_BATCH:
+            from . import native_enrollment
+
+            native_enrollment.apply(self, state, item)
         elif kind in _PAYMENTS:
             recipient, amount, fee, new_policy = self._payment(state, kind, actor, payload)
             accounts = state["accounts"]
@@ -1267,8 +1293,8 @@ class Ledger:
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
             raise LedgerError("invalid transaction list")
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
-                                         and item["body"].get("kind") in ("advance_profile", "admit_capability") for item in transactions):
-            raise LedgerError("profile admission must be certified in its own block")
+                                         and item["body"].get("kind") in ("advance_profile", "admit_capability", _CAPACITY_BATCH) for item in transactions):
+            raise LedgerError("profile or batch admission must be certified in its own block")
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
                                          and item["body"].get("kind") in ("attest_monetary_time", "commission_contribution", "reward_contribution",
                                                                           "commission_instrument", "cancel_instrument")
@@ -1286,7 +1312,10 @@ class Ledger:
                                          and item["body"].get("kind") in ("replace_validator", "set_validator_payee")
                                          for item in transactions):
             raise LedgerError("validator replacement must be certified in its own block")
-        if share_payment_rows and self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE and all(
+        if isinstance(self._state["accounts"], native_accounts.Accounts):
+            candidate = deepcopy(self._state)
+            candidate["accounts"] = self._state["accounts"].draft()
+        elif share_payment_rows and self._genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE and all(
                 type(item) is dict and type(item.get("body")) is dict
                 and item["body"].get("kind") in ("transfer", "sponsor_account") for item in transactions):
             candidate = deepcopy({key: value for key, value in self._state.items() if key != "accounts"})
@@ -1317,7 +1346,13 @@ class Ledger:
                       if body["kind"] in (monetary_treasury.KIND, monetary_treasury.BUDGET) else None)
             for name, balance in previous.items():
                 monetary_treasury.enforce(name, balance, candidate, body, spending=name == source)
-        supply = sum(account["balance"] for account in candidate["accounts"].values())
+        accounts = candidate["accounts"]
+        if isinstance(accounts, native_accounts.Draft):
+            accounts = candidate["accounts"] = accounts.freeze()
+        elif native_accounts.reservation(candidate) is not None:
+            accounts = candidate["accounts"] = native_accounts.Accounts.from_records(accounts)
+        supply = (accounts.supply if isinstance(accounts, native_accounts.Accounts)
+                  else sum(account["balance"] for account in accounts.values()))
         if "compute" in candidate:
             from sovereign_compute import native
 

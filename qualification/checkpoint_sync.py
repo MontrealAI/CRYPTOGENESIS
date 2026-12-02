@@ -37,9 +37,9 @@ def publish(ledger, folder):
         raise LedgerError("snapshot requires a certified head with paged native state")
     target = Path(folder)
     target.mkdir(mode=0o700)
-    state = ledger.state
+    state = ledger._state
     manifest = state_pages.index(state)
-    for page, commitment in zip(state_pages.contents(state), manifest["pages"], strict=True):
+    for commitment, page in state_pages.snapshot_objects(state, manifest):
         wallet.write_json(target / "pages" / page_name(commitment), page)
     package = {"schema": SCHEMA, "head": state_head(ledger), "index": manifest}
     wallet.write_json(target / "manifest.json", package)
@@ -66,6 +66,8 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
     history._check_no_role_overlap(ledger.state, witness_keys)
     history._check_no_role_overlap(state, witness_keys)
     _validate_state(ledger, state, head["height"])
+    if ledger.state_commitment(state) != head["state_root"]:
+        raise LedgerError("restored state differs from the witnessed commitment")
     ledger._state, ledger._height, ledger._tip = state, head["height"], head["block_id"]
     return ledger, witness_keys
 
@@ -141,7 +143,8 @@ def _validate_state(ledger, state, height):
 class Follower:
     """Replay an authenticated suffix. A checkpoint never creates a signing identity."""
 
-    def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0, read_snapshot=False):
+    def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0, read_snapshot=False,
+                 backend=None):
         try:
             self.root = private_directory(directory, "native follower requires a private operator-owned directory")
         except ValueError as error:
@@ -153,6 +156,7 @@ class Follower:
         self.genesis, self.chain_id, self.policy, self.policy_pin = genesis, chain_id, policy, policy_pin
         self.minimum_height = minimum_height
         self.read_snapshot = read_snapshot
+        self.backend = backend
         try:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA synchronous=FULL")
@@ -206,9 +210,10 @@ class Follower:
             self.ledger, self.witness_keys = restore_ledger(
                 self.genesis, self.chain_id, self.policy, self.policy_pin, document["bundle"],
                 document["manifest"], self._page, at_unix=checked, minimum_height=self.minimum_height,
+                backend=self.backend,
             )
         else:
-            self.ledger = StandardNativeLedger(self.genesis, StandardCrypto())
+            self.ledger = StandardNativeLedger(self.genesis, self.backend if self.backend is not None else StandardCrypto())
             if self.ledger.chain_id != self.chain_id:
                 raise LedgerError("follower genesis differs from its trusted chain ID")
         self.base_height = self.ledger.height
@@ -322,18 +327,21 @@ class Follower:
         with self._write():
             self._reload()
             base = self.ledger.height
+            requested = set()
+
             def page(commitment):
+                requested.add(commitment)
                 known = self.db.execute("SELECT content FROM pages WHERE commitment=?", (commitment,)).fetchone()
                 if known is not None:
                     return loads(known[0])
                 content = fetch(commitment)
-                if state_pages.page_digest(content) != commitment:
+                if state_pages.object_digest(content) != commitment:
                     raise LedgerError("remote page differs from its committed digest")
                 self.db.execute("INSERT INTO pages VALUES (?,?)", (commitment, canonical(content)))
                 return content
             ledger, witness_keys = restore_ledger(
                 self.genesis, self.chain_id, self.policy, self.policy_pin, bundle, manifest, page,
-                at_unix=now, minimum_height=max(base, self.minimum_height),
+                at_unix=now, minimum_height=max(base, self.minimum_height), backend=self.backend,
             )
             if base and state_head(self.ledger) != state_head(ledger):
                 raise LedgerError("replay the certified suffix before advancing the local checkpoint")
@@ -345,7 +353,7 @@ class Follower:
             self.db.execute("CREATE TEMP TABLE IF NOT EXISTS keep_pages (commitment TEXT PRIMARY KEY)")
             self.db.execute("DELETE FROM keep_pages")
             self.db.executemany("INSERT OR IGNORE INTO keep_pages VALUES (?)",
-                                ((name,) for name in manifest["index"]["pages"]))
+                                ((name,) for name in requested))
             self.db.execute("DELETE FROM pages WHERE commitment NOT IN (SELECT commitment FROM keep_pages)")
         self.ledger, self.witness_keys, self.base_height, self.base_tip = ledger, witness_keys, ledger.height, ledger.tip
         self.valid_until = bundle["statement"]["valid_until"]

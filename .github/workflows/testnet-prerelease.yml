@@ -2,7 +2,7 @@ name: Publish qualified valueless testnet software
 on:
   create:
   push:
-    branches: [release/sovereign-testnet-v0.1.0-rc.1]
+    branches: [release/sovereign-testnet-v0.1.0-rc.2]
   workflow_dispatch:
     inputs:
       release_id:
@@ -11,13 +11,13 @@ on:
         required: false
 permissions: {}
 concurrency:
-  group: sovereign-testnet-v0.1.0-rc.1
+  group: sovereign-testnet-v0.1.0-rc.2
   cancel-in-progress: false
 jobs:
   assemble:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.ref == 'refs/heads/release/sovereign-testnet-v0.1.0-rc.1' &&
+      github.ref == 'refs/heads/release/sovereign-testnet-v0.1.0-rc.2' &&
       (github.event_name != 'create' || github.event.ref_type == 'branch')
     runs-on: ubuntu-24.04
     timeout-minutes: 45

@@ -32,6 +32,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 **TRANSCENDENCE** adds an archive-backed Threat Graph, a Policy Foundry that compares signing policies under shared failures, and a bounded consensus handover qualification. The witnessed explorer presents ownership and signing bounds in English and French. [Results and reproduction](docs/TRANSCENDENCE.md)
 
+The governed native writer can migrate its account representation and increase signed reservations on the same valueless history. [Account enrollment, capacity and recovery](docs/NATIVE-ACCOUNT-STATE.md)
+
 **CONTINUUM** rehearses an authenticated post-quantum family exit with a dormant reserve in an isolated valueless genesis. It adds distributed round tests, deployment preflight and a persistent defensive research worker. [Qualification and reproduction](docs/CONTINUUM.md)
 
 The next CONTINUUM qualification stages a replacement through two family exits, exercises chained validator reconfiguration and builds defensive continuity programs under separate review. [Results and remaining gates](docs/CONTINUUM-MISSION.md)

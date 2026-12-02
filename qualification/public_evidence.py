@@ -1,10 +1,12 @@
 """File-level public export rules for release evidence produced by the named CI jobs."""
+import gzip
 import hashlib
 from pathlib import Path, PurePosixPath
 import re
 import stat
 
 from cryptogenesis.frontier_adapter import PINS
+from cryptogenesis.codec import MAX_BYTES
 
 
 EVOLUTION_FILES = {"genesis.json", "pins.json", "prior-pins.json", "report.json", "peer-observations.json",
@@ -51,6 +53,9 @@ def public_layout(name):
         return fixed, series, {"usage/public-opportunity.json"}
     if name == "universal-evolution-testnet.zip":
         return EVOLUTION_FILES, [], set()
+    if name == "native-account-campaign.zip":
+        fixed = {"source.txt", "snapshot/manifest.json"} | json_names("", "genesis head balance-proof certification cold-replay")
+        return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page], set()
     if name == "productive-and-commercial-testnet.zip":
         fixed = {"source.txt"} | json_names("", "research commerce research-pins commerce-pins")
         fixed |= json_names("research/", "duplicate-sale-refusal genesis operations pins purchase review")
@@ -69,6 +74,17 @@ PRIVATE_MATERIAL = re.compile(
     rb'"(?:private_pem|private_key|secret_key|mnemonic|seed_phrase|recovery_phrase)"\s*:',
     re.IGNORECASE,
 )
+
+
+def _check_native_shard(archive, member):
+    with archive.open(member) as compressed, gzip.GzipFile(fileobj=compressed) as stream:
+        count = 0
+        while line := stream.readline(MAX_BYTES + 2):
+            count += 1
+            if count > 256 or len(line) > MAX_BYTES + 1 or not line.endswith(b"\n") or PRIVATE_MATERIAL.search(line):
+                raise ValueError("invalid record or private material in public native certificate shard")
+        if not count:
+            raise ValueError("empty native certificate shard")
 
 
 def verify_members(archive, name):
@@ -96,6 +112,9 @@ def verify_members(archive, name):
         mode = stat.S_IFMT(member.external_attr >> 16)
         if mode not in (0, stat.S_IFREG):
             raise ValueError("public evidence member must be a regular file")
+        if name == "native-account-campaign.zip" and path.startswith("seals/"):
+            _check_native_shard(archive, member)
+            continue
         raw = archive.read(member)
         if PRIVATE_MATERIAL.search(raw):
             raise ValueError(f"credential material in public evidence member: {path}")

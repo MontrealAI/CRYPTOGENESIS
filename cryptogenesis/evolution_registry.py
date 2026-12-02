@@ -4,7 +4,7 @@ from copy import deepcopy
 import re
 
 from . import evolution_constitution as constitution
-from . import application_storage, evolution_archive as archive, finality_construction, peer_wire
+from . import application_storage, evolution_archive as archive, finality_construction, native_accounts, peer_wire
 from .codec import digest
 from .ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object
 
@@ -35,9 +35,10 @@ def descriptor(implementation, source, dependencies, specification, evidence, in
         _decode_base64(interpreter, MAX_MODULE_BYTES)
         result["interpreter"] = interpreter
     if reservation is not None:
-        if (interpreter is not None or implementation != application_storage.GOVERNED
-                or specification != application_storage.specification(reservation)):
-            raise LedgerError("invalid resource descriptor for qualified application storage")
+        specs = {application_storage.GOVERNED: application_storage.specification,
+                 native_accounts.IMPLEMENTATION: native_accounts.specification}
+        if interpreter is not None or implementation not in specs or specification != specs[implementation](reservation):
+            raise LedgerError("invalid resource descriptor for qualified storage")
         result["reservation"] = deepcopy(reservation)
     return result
 
@@ -59,10 +60,14 @@ def active(state, component):
 def authority(component):
     from sovereign_compute.portable_runtime import PREFIX
 
+    if component == native_accounts.COMPONENT:
+        return "storage"
     return "wasm" if component.startswith(PREFIX) else component
 
 
 def predecessor(installed, component):
+    if component == native_accounts.COMPONENT:
+        return installed.get(component) or installed.get("storage")
     if authority(component) != component and component in installed:
         raise LedgerError("guest runtime versions are immutable; enroll a new versioned slot")
     return installed.get(authority(component))
@@ -104,6 +109,9 @@ def configure(ledger, genesis, state, seen_keys, admitted):
 def _edge(component, previous, successor):
     if component == application_storage.COMPONENT:
         application_storage.validate_edge(previous, successor)
+        return
+    if component == native_accounts.COMPONENT:
+        native_accounts.validate_edge(previous, successor)
         return
     if "reservation" in successor:
         raise LedgerError("only the application storage domain may change physical reservations")
@@ -162,11 +170,13 @@ def requirements(ledger, state, payload):
     _edge(component, previous, validate_descriptor(payload["successor"]))
     if component == application_storage.COMPONENT:
         application_storage.validate_growth(state.get("compute", {}).get("storage"), payload["successor"]["reservation"])
+    if component == native_accounts.COMPONENT and payload["successor"]["reservation"]["accounts"] < len(state["accounts"]):
+        raise LedgerError("the native account reservation cannot exclude existing accounts")
     return ledger._genesis[FIELD]["reviewers"][role]
 
 
 def _validate_approved_code(component, successor):
-    if authority(component) != component:
+    if component != native_accounts.COMPONENT and authority(component) != component:
         from sovereign_compute.portable_runtime import validate_code
         validate_code(successor)
 

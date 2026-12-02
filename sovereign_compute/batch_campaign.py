@@ -26,8 +26,8 @@ SPEC = digest("batch-campaign-acceptance-v1", "Verify one frozen certificate rou
 PLAN = Path(__file__).with_name("batch-plan.json")
 
 
-def material():
-    crypto = StandardCrypto()
+def material(crypto=None):
+    crypto = StandardCrypto() if crypto is None else crypto
     validators = tuple(f"validator-{i}" for i in range(COUNT))
     governors = tuple(f"governor-{i}" for i in range(COUNT))
     commission_roles = [f"{role}-{index}" for role in ("sponsor", "worker", "reviewer") for index in range(COUNT)]

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from . import archive, custody, state_proof
+from . import archive, custody, native_accounts, state_proof
 from .ledger import SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object
 from .history_renewal import retained_checkpoint
 
@@ -36,8 +36,10 @@ def verify_balance_proof(proof, *, chain_id, height, tip, state_root, account):
 
 def native_supply(ledger):
     """Reconcile native balances at a verified head against its genesis allocation."""
-    state = ledger.state
-    accounts = sum(owner["balance"] for owner in state["accounts"].values())
+    state = ledger._state
+    owners = state["accounts"]
+    accounts = owners.supply if isinstance(owners, native_accounts.Accounts) else sum(
+        record["balance"] for record in owners.values())
     compute = state.get("compute", {})
     contracts = sum(item["balance"] for item in compute.get("contracts", {}).values())
     escrow = sum(item["escrow"] for item in compute.get("jobs", {}).values())
@@ -68,7 +70,7 @@ def monetary_inspection(ledger):
     roles = monetary_accounts(genesis)
     if not roles:
         return None
-    state = ledger.state
+    state = ledger._state
     balances = state["accounts"]
     designated = {role: str(balances[name]["balance"]) for role, name in roles.items()}
     ordinary = sum(entry["balance"] for name, entry in balances.items() if name not in roles.values())
@@ -107,7 +109,7 @@ def monetary_inspection(ledger):
 
 
 def fee_sponsor_reference(ledger, payer):
-    account = ledger.state["accounts"].get(_identifier(payer, "fee sponsor"))
+    account = ledger._state["accounts"].get(_identifier(payer, "fee sponsor"))
     if account is None:
         raise ValueError("unknown fee sponsor")
     return {"account": payer, "nonce": account["nonce"], "policy_version": account["policy"]["version"]}
@@ -150,7 +152,7 @@ class WitnessedClient:
         return balance_proof(self._current(), account)
 
     def balance(self, account):
-        record = self._current().state["accounts"].get(account)
+        record = self._current()._state["accounts"].get(account)
         if record is None:
             raise ValueError("account is absent from the witnessed head")
         return record["balance"]

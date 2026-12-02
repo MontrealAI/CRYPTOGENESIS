@@ -67,6 +67,12 @@ JOBS = {
         "replay (ubuntu-24.04)",
         "replay (ubuntu-24.04-arm)",
     ),
+    "stellar-scale": (
+        "Native account writer and cold recovery",
+        "Valueless successor SS-01", "Valueless successor SS-02", "Valueless successor SS-03",
+        "Valueless successor SS-04", "Valueless successor SS-05", "Valueless successor SS-06",
+        "Valueless successor SS-07", "register", "attest",
+    ),
     "testnet-lifecycle": (
         "evolution",
         "qualify",

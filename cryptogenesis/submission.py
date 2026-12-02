@@ -24,7 +24,7 @@ MAX_PENDING = 1024
 MAX_ACTIVE = 8
 REQUEST_SECONDS = 8
 ACCOUNT_OPERATIONS = {
-    "compute", "transfer", "sponsor_account", "rotate", "recover", "set_recovery", "clear_recovery",
+    "compute", "transfer", "sponsor_account", "sponsor_accounts", "rotate", "recover", "set_recovery", "clear_recovery",
 }
 COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 TXID = re.compile(r"[0-9a-f]{64}")
@@ -240,7 +240,7 @@ class TransactionPool:
                     return [(attempt["id"], proposal)]
                 conn.execute("DELETE FROM attempt")
             conn.execute("UPDATE envelopes SET state='expired' WHERE state='queued' AND expiry<=?", (ledger.height,))
-            accounts = ledger.state["accounts"]
+            accounts = ledger._state["accounts"]
             candidates = conn.execute("""SELECT envelopes.* FROM envelopes LEFT JOIN offers USING(id)
                                          WHERE state='queued' ORDER BY coalesce(offers.count, 0), serial""").fetchall()
             selected = []
@@ -267,6 +267,7 @@ class TransactionPool:
                     # Try another account. The original signed envelope remains available.
                     if str(error) in {"insufficient balance", "insufficient fee sponsor balance", "invalid recipient or transfer proof",
                                       "sponsored registration requires a fresh account within capacity",
+                                      "sponsored account batch exceeds the active reservation",
                                       "recipient has no available spend or recovery threshold"}:
                         continue
                     raise
@@ -488,7 +489,7 @@ class AdmissionHandler(BaseHTTPRequestHandler):
             ledger = self.server.view.current()
             head = {"chain_id": ledger.chain_id, "height": ledger.height, "tip": ledger.tip}
             if account:
-                record = ledger.state["accounts"].get(account[1])
+                record = ledger._state["accounts"].get(account[1])
                 if record is None:
                     return self._json(404, {"error": "account not found"})
                 head.update(account=account[1], balance=str(record["balance"]), nonce=str(record["nonce"]))

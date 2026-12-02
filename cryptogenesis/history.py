@@ -179,10 +179,16 @@ def verify_approvals(policy, approvals, message, backend):
 def _check_no_role_overlap(state, witness_keys):
     policies = list(state["validators"].values())
     policies.extend(state.get("governors", {}).values())
-    for account in state["accounts"].values():
-        policies.append(account["policy"])
-        if "recovery" in account:
-            policies.append(account["recovery"])
+    from .native_accounts import Accounts
+    accounts = state["accounts"]
+    if isinstance(accounts, Accounts):
+        if any(accounts.credential(key) is not None for key in witness_keys):
+            raise HistoryError("a checkpoint witness key is reused by a ledger role")
+    else:
+        for account in accounts.values():
+            policies.append(account["policy"])
+            if "recovery" in account:
+                policies.append(account["recovery"])
     if any(witness_keys.intersection(policy["keys"].values()) for policy in policies):
         raise HistoryError("a checkpoint witness key is reused by a ledger role")
 
@@ -191,12 +197,15 @@ def _observes_history(witness_keys, *anchors):
     positions = {anchor["height"]: anchor for anchor in anchors if anchor is not None}
 
     def observe(ledger, block):
-        state = ledger.state
+        state = ledger._state
         _check_no_role_overlap(state, witness_keys)
         if block is not None:
             for transaction in block["body"]["transactions"]:
-                new_policy = transaction["body"]["payload"].get("policy")
-                if new_policy and witness_keys.intersection(new_policy["keys"].values()):
+                body = transaction["body"]
+                payload = body["payload"]
+                policies = ([row["policy"] for row in payload["accounts"]]
+                            if body["kind"] == "sponsor_accounts" else [payload.get("policy")])
+                if any(policy and witness_keys.intersection(policy["keys"].values()) for policy in policies):
                     raise HistoryError("a checkpoint witness key entered a ledger policy within a block")
         expected = positions.get(ledger.height)
         if expected is not None and (ledger.tip != expected["block_id"]

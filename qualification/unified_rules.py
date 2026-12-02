@@ -1,6 +1,7 @@
 """Proposal-bound round authorization for the disposable restored-reserve ledger."""
 
 from types import MappingProxyType
+from copy import deepcopy
 
 from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import Ledger, LedgerError, NATIVE_ROUND_PROFILES, PQ_ONLY_ALGORITHMS, SUSTAINED_ROUND_PROFILE, _object, block_message
@@ -19,7 +20,7 @@ LIVE_MIGRATION_KINDS = frozenset({
 })
 STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
     "commission_instrument", "cancel_instrument", "grow_commission_pages", "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "commission_contribution", "reward_contribution", "budget_disbursement", "treasury_disbursement",
-    "admit_capability", "advance_profile", "compute", "sponsor_account", "rotate_governor", "replace_governor", "set_validator_payee",
+    "admit_capability", "advance_profile", "compute", "sponsor_account", "sponsor_accounts", "rotate_governor", "replace_governor", "set_validator_payee",
 }
 
 
@@ -167,11 +168,12 @@ class UnifiedStore(Store):
     _ledger_type = UnifiedLedger
 
     def _check_signing_keys(self):
-        policy = self.ledger.state["validators"].get(self.validator)
+        state = self.ledger._state
+        policy = state["validators"].get(self.validator)
         if policy is None:
             raise NodeError("unified validator does not have a current signing policy")
         if self.signing_policy_version != policy["version"]:
-            self.keys = self.wallet_resolver(policy, self.ledger.state["retired_families"])
+            self.keys = self.wallet_resolver(deepcopy(policy), list(state["retired_families"]))
             self.signing_policy_version = policy["version"]
 
     def _sign_vote(self, body, policy, retired):
@@ -194,7 +196,7 @@ class StandardNativeStore(UnifiedStore):
         if decision is None:
             raise NodeError("a sustained-round device requires the certified native decision")
         from cryptogenesis.finality_construction import COMPONENT, PREHASHED
-        crypto = self.ledger.state.get("evolution_registry", {}).get("active", {}).get(COMPONENT, {})
+        crypto = self.ledger._state.get("evolution_registry", {}).get("active", {}).get(COMPONENT, {})
         if crypto.get("implementation") == PREHASHED:
             raise NodeError("the reviewed financial device has no prehashed finality qualification")
         message = block_message(body)
