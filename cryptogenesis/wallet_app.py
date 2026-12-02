@@ -1,0 +1,561 @@
+"""Serve the self-custodial SOVEREIGN wallet to the operator's local browser."""
+
+from argparse import ArgumentParser
+from base64 import b64decode
+from contextlib import nullcontext
+from hmac import compare_digest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.resources import files
+import os
+from pathlib import Path
+import re
+import secrets
+import sys
+from threading import BoundedSemaphore, Lock
+from time import time
+import webbrowser
+
+from . import custody, wallet
+from ._wallet_qrcode import QrCode
+from .codec import MAX_BYTES, canonical, digest, loads
+from .history_renewal import retained_checkpoint
+from .ledger import FEE_SPONSORSHIP, _identifier, _object
+from .sdk import transfer_payload
+from .submission import transaction_id
+from .wallet_local import LocalWalletState
+from .wallet_network import WalletNetwork
+from .wallet_storage import AlreadyLocked as WalletAlreadyOpen, private_directory, private_lock
+from .wallet_sdk import (
+    Gateway, Vault, activity, address, assemble, certify, inspect_receive, parse_amount, parse_display_amount,
+    prepare, prepare_transfer_handoff, receive_card, recipient,
+)
+
+
+ASSETS = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/wallet.css": ("wallet.css", "text/css; charset=utf-8"),
+          "/wallet.js": ("wallet.js", "text/javascript; charset=utf-8"),
+          "/scan-qr.js": ("scan-qr.js", "text/javascript; charset=utf-8")}
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+       "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+_DECIMAL_LENGTH = re.compile(r"[0-9]{1,7}")
+_SESSION_URL = re.compile(r"http://127\.0\.0\.1:([1-9][0-9]{0,4})/#[A-Za-z0-9_-]{43}")
+
+
+def _password(value):
+    if type(value) is not str or not 1 <= len(value) <= 5464:
+        raise ValueError("invalid local passphrase encoding")
+    return b64decode(value, validate=True).decode("utf-8")
+
+
+def _review(checked):
+    body = checked["transaction"]
+    payload = body["payload"]
+    sponsor = payload.get("fee_sponsor", {}).get("account")
+    return {"approval": checked["request_id"], "operation": body["kind"], "actor": body["actor"],
+            "recipient": payload.get("to", payload.get("account")), "amount": (
+                str(payload["amount"]) if "amount" in payload else None),
+            "fee": str(payload["fee"]) if "fee" in payload else "0",
+            "fee_sponsor": sponsor,
+            "total": str(payload["amount"] + (0 if sponsor else payload.get("fee", 0))) if "amount" in payload else None,
+            "expires": str(body["valid_until"]), "height": str(checked["anchor"]["height"]),
+            "tip": checked["anchor"]["tip"], "chain_id": body["chain_id"],
+            "new_keys": digest("wallet-reviewed-policy", payload["policy"]) if "policy" in payload else None,
+            "proof_required": checked["possession_policy"] is not None}
+
+
+class WalletHistory:
+    def __init__(self, genesis, seals, trust, chain_id):
+        from qualification.native_history import NativeHistory, seal_reader
+        self.trust, self.chain_id = Path(trust), chain_id
+        self.history = NativeHistory(genesis, chain_id, seal_reader(seals), retain_blocks=False)
+        self.ledger()
+
+    def ledger(self):
+        pin = retained_checkpoint(self.trust)
+        if pin["chain_id"] != self.chain_id:
+            raise ValueError("wallet history belongs to a different pinned chain")
+        if self.history.ledger.height != pin["height"] or self.history.ledger.tip != pin["block_id"]:
+            self.history.advance(pin["height"], pin["block_id"], checkpoint=pin)
+        return self.history.ledger
+
+    def receipt(self, identity):
+        self.ledger()
+        return certify(self.history.blocks, identity)
+
+    def activity(self, account, before):
+        self.ledger()
+        return {**activity(reversed(self.history.blocks), account, before=before), "retained_from": 1}
+
+
+class CheckpointWalletHistory:
+    def __init__(self, genesis=None, chain_id=None, storage=None, policy=None, policy_pin=None,
+                 minimum_height=1, *, network=None):
+        self.genesis, self.chain_id, self.storage = genesis, chain_id, storage
+        self.policy, self.policy_pin, self.minimum_height = policy, policy_pin, minimum_height
+        self.network = network
+
+    def _load(self, *, fresh=True):
+        from qualification.checkpoint_sync import Follower
+        follower = self.network.follower(read_snapshot=True) if self.network else Follower(
+            self.storage, self.genesis, self.chain_id, self.policy, self.policy_pin,
+            minimum_height=self.minimum_height, read_snapshot=True)
+        if not follower.base_height or (fresh and int(time()) >= follower.valid_until):
+            follower.close()
+            raise ValueError("refresh the independently authenticated wallet checkpoint")
+        return follower
+
+    def ledger(self):
+        with self._load() as follower:
+            return follower.ledger
+
+    def receipt(self, identity):
+        with self._load(fresh=False) as follower, follower.certified_blocks(newest=True, include_archive=True) as blocks:
+            return certify(blocks, identity)
+
+    def activity(self, account, before):
+        with self._load(fresh=False) as follower, follower.certified_blocks(newest=True, include_archive=True) as blocks:
+            return {**activity(blocks, account, before=before), "retained_from": follower.archive_status()[0] + 1}
+
+
+class WalletApplication:
+    def __init__(self, history, vault, gateway=None, *, network=None):
+        self.history, self.vault, self.fixed_gateway = history, vault, gateway
+        self.network = network
+        self.local = LocalWalletState(vault.root / "local-state")
+        self.routes = {
+            "overview": self.overview, "create": self.create, "restore": self.restore, "backup": self.backup,
+            "receive": self.receive, "prepare": self.prepare, "inspect": self.inspect, "sign": self.sign,
+            "assemble": self.assemble, "submit": self.submit, "verify": self.verify,
+            "activity": self.activity, "track": self.track, "address": self.address, "open-account": self.open_account,
+            "connect": self.connect, "sync": self.sync, "sync-archive": self.sync_archive, "gateway": self.select_gateway,
+            "prepare-handoff": self.prepare_handoff, "retry": self.retry, "forget": self.forget,
+        }
+
+    @property
+    def gateway(self):
+        return self.network.gateway if self.network else self.fixed_gateway
+
+    def _network(self):
+        if self.network is None:
+            raise ValueError("this wallet uses a network profile selected at launch")
+        return self.network
+
+    def connect(self, data):
+        _object(data, {"profile", "pin", "origin"}, "network selection")
+        return self._network().configure(data["profile"], data["pin"], data["origin"])
+
+    def select_gateway(self, data):
+        _object(data, {"origin"}, "gateway selection")
+        return self._network().select_gateway(data["origin"])
+
+    def sync(self, data):
+        _object(data, set(), "network refresh")
+        return self._network().sync()
+
+    def sync_archive(self, data):
+        _object(data, set(), "older history synchronization")
+        return self._network().sync_archive()
+
+    def overview(self, data):
+        _object(data, {"account"}, "wallet selection")
+        try:
+            ledger = self.history.ledger()
+        except (ValueError, OSError):
+            if self.network is None:
+                raise
+            ledger = None
+        network = self.network.describe() if self.network else {
+            "configured": True, "scope": "financial" if "financial_authority" in ledger.genesis else "research",
+            "chain_id": ledger.chain_id, "origin": self.gateway.origin if self.gateway else None}
+        result = {"account": None, "chain_id": network["chain_id"], "tip": None, "height": None, "fees": None,
+                  "vaults": [entry["name"] for entry in self.vault.list()], "gateway": self.gateway is not None,
+                  "network": network, "managed": self.network is not None, "verified": ledger is not None,
+                  "accounts": [], "pending": [], "decimals": 0}
+        if network["chain_id"]:
+            tracked = self.local.accounts(network["chain_id"])
+            result["accounts"] = [{"name": name, "watch_only": vault is None} for name, vault in tracked.items()]
+            result["pending"] = self.local.pending(network["chain_id"])
+        if ledger is None:
+            return result
+        state = ledger.state
+        account = None
+        if data["account"]:
+            name = _identifier(data["account"], "account")
+            owner = state["accounts"].get(name)
+            account = {"id": name, "active": owner is not None}
+            if owner is not None:
+                account.update(balance=str(owner["balance"]), nonce=str(owner["nonce"]),
+                               recovery="recovery" in owner, policy_version=owner["policy"]["version"])
+        metadata = ledger.genesis
+        fees = metadata.get("native_fees")
+        return {**result, "account": account, "tip": ledger.tip, "height": str(ledger.height),
+                "decimals": metadata.get("native_asset", {}).get("decimals", 0),
+                "transfer_sponsorship": bool(fees and fees.get("sponsorship") == FEE_SPONSORSHIP),
+                "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
+
+    def track(self, data):
+        _object(data, {"account"}, "watch-only account")
+        ledger = self.history.ledger()
+        name = _identifier(data["account"], "watch-only account")
+        if name not in ledger.state["accounts"]:
+            raise ValueError("the account is absent from the certified head")
+        present = self.local.accounts(ledger.chain_id)
+        if name not in present:
+            self.local.track(ledger.chain_id, name)
+        return {"name": name}
+
+    def address(self, data):
+        _object(data, {"account"}, "receiving address")
+        ledger = self.history.ledger()
+        name = _identifier(data["account"], "receiving account")
+        if name not in ledger.state["accounts"]:
+            raise ValueError("account still requires certified sponsorship")
+        uri = address(ledger.chain_id, name)
+        qr = QrCode.encode_text(uri, QrCode.Ecc.MEDIUM)
+        matrix = ["".join("1" if qr.get_module(x, y) else "0" for x in range(qr.get_size()))
+                  for y in range(qr.get_size())]
+        return {"address": uri, "account": name, "qr": matrix}
+
+    def activity(self, data):
+        _object(data, {"account", "before"}, "wallet activity")
+        return self.history.activity(data["account"], data["before"])
+
+    def open_account(self, data):
+        _object(data, {"name", "password"}, "new sponsored account")
+        ledger = self.history.ledger()
+        name = _identifier(data["name"], "new account")
+        if name in ledger.state["accounts"]:
+            raise ValueError("the account is already registered; add it as watch-only or restore its vault")
+        self.vault.create(name, _password(data["password"]))
+        card = receive_card(ledger.chain_id, name, self.vault.policy(name))
+        self.local.track(ledger.chain_id, name, name)
+        return {"name": name, "card": card}
+
+    def create(self, data):
+        _object(data, {"name", "password"}, "wallet creation")
+        result = self.vault.create(data["name"], _password(data["password"]))
+        return {"name": result["name"]}
+
+    def restore(self, data):
+        _object(data, {"name", "backup", "password"}, "wallet restoration")
+        result = self.vault.restore(data["name"], loads(data["backup"]), _password(data["password"]))
+        return {"name": result["name"]}
+
+    def backup(self, data):
+        _object(data, {"name"}, "wallet backup")
+        return self.vault.extract(data["name"])
+
+    def receive(self, data):
+        _object(data, {"account", "vault"}, "receiving identity")
+        ledger = self.history.ledger()
+        name = _identifier(data["account"], "receive account")
+        entry = ledger.state["accounts"].get(name)
+        policy = self.vault.policy(data["vault"], version=entry["policy"]["version"] if entry else 1)
+        card = receive_card(ledger.chain_id, name, policy)
+        return {"card": inspect_receive(card, ledger, fresh=entry is None), "active": entry is not None}
+
+    def prepare(self, data):
+        _object(data, {"operation", "actor", "input"}, "wallet intent")
+        ledger = self.history.ledger()
+        operation, actor, values = data["operation"], data["actor"], data["input"]
+        if operation in ("transfer", "sponsor_account"):
+            amount_key = "display_amount" if type(values) is dict and "display_amount" in values else "amount"
+            fields = {("to" if operation == "transfer" else "card"), amount_key}
+            if operation == "transfer" and type(values) is dict and "fee_sponsor" in values:
+                fields.add("fee_sponsor")
+                _identifier(values["fee_sponsor"], "fee sponsor")
+            _object(values, fields, "payment fields")
+            if amount_key == "display_amount":
+                decimals = ledger.genesis.get("native_asset", {}).get("decimals", 0)
+                amount = parse_display_amount(values[amount_key], decimals)
+            else:
+                amount = parse_amount(values[amount_key])
+        if operation == "transfer":
+            payload = transfer_payload(ledger, recipient(values["to"], ledger.chain_id), amount,
+                                       fee_sponsor=values.get("fee_sponsor"))
+        elif operation == "sponsor_account":
+            card = inspect_receive(loads(values["card"]), ledger, fresh=True)
+            payload = {"account": card["account"], "policy": card["policy"], "amount": amount}
+        elif operation in {"rotate", "recover", "set_recovery"}:
+            _object(values, {"vault"}, "replacement key fields")
+            owner = ledger.state["accounts"].get(actor)
+            if owner is None:
+                raise ValueError("account is absent from the certified ledger")
+            version = owner["policy"]["version"] + (operation != "set_recovery")
+            payload = {"policy": self.vault.policy(values["vault"], version=version)}
+        else:
+            _object(values, set(), "wallet operation fields")
+            payload = {}
+        planned = prepare(ledger, operation, actor, payload)
+        return {"request": canonical(planned["request"]).decode("ascii"), "review": _review(planned["review"])}
+
+    def prepare_handoff(self, data):
+        _object(data, {"account", "proposal"}, "local transfer handoff review")
+        if type(data["proposal"]) is not str or len(data["proposal"]) > 2048:
+            raise ValueError("choose a bounded transfer proposal file")
+        planned = prepare_transfer_handoff(self.history.ledger(), loads(data["proposal"]), data["account"])
+        return {"request": canonical(planned["request"]).decode("ascii"), "review": _review(planned["review"])}
+
+    def inspect(self, data):
+        _object(data, {"request"}, "wallet review")
+        return _review(custody.inspect_request(self.history.ledger(), loads(data["request"])))
+
+    def sign(self, data):
+        _object(data, {"request", "approval", "credentials"}, "wallet authorization")
+        items = data["credentials"]
+        if type(items) is not list or not 1 <= len(items) <= 2:
+            raise ValueError("select one or two signing roles")
+        ledger = self.history.ledger()
+        request = loads(data["request"])
+        fragments, roles = [], set()
+        for entry in items:
+            _object(entry, {"vault", "password", "purpose"}, "wallet signing credential")
+            purpose = entry["purpose"]
+            if purpose in roles:
+                raise ValueError("each signing role may be supplied once")
+            roles.add(purpose)
+            fragments.extend(self.vault.prove(entry["vault"], _password(entry["password"]), ledger, request,
+                                              data["approval"], purpose))
+        return {"fragments": canonical(fragments).decode("ascii")}
+
+    def assemble(self, data):
+        _object(data, {"request", "approval", "fragments"}, "wallet signature collection")
+        batches = data["fragments"]
+        if type(batches) is not list or not 1 <= len(batches) <= 4:
+            raise ValueError("provide one to four bounded signing fragment bundles")
+        fragments = []
+        for bundle in batches:
+            value = loads(bundle)
+            if type(value) is not list:
+                raise ValueError("invalid signing fragment bundle")
+            fragments.extend(value)
+        result = assemble(self.history.ledger(), loads(data["request"]), data["approval"], fragments)
+        return {"id": result["id"], "envelope": canonical(result["envelope"]).decode("ascii")}
+
+    def submit(self, data):
+        _object(data, {"envelope"}, "wallet publication")
+        if self.gateway is None:
+            raise ValueError("set the wallet's authorized transaction gateway")
+        envelope = loads(data["envelope"])
+        ledger = self.history.ledger()
+        identity = transaction_id(envelope)
+        if identity in self.local.pending(ledger.chain_id) and self.history.receipt(identity) is not None:
+            return {"id": identity, "delivery": "verified"}
+        ledger.prepare_block([envelope])
+        self.local.stage(ledger.chain_id, envelope)
+        try:
+            report = self.gateway.submit(envelope)
+        except (ValueError, OSError):
+            return {"id": identity, "delivery": "unknown"}
+        return {"id": identity, "delivery": "reported", "gateway_report": report["state"]}
+
+    def retry(self, data):
+        _object(data, {"id"}, "retained transaction retry")
+        ledger = self.history.ledger()
+        envelope = self.local.pending(ledger.chain_id, data["id"])
+        return self.submit({"envelope": canonical(envelope).decode("ascii")})
+
+    def forget(self, data):
+        _object(data, {"id"}, "local outbox removal")
+        ledger = self.history.ledger()
+        self.local.discard(ledger.chain_id, data["id"])
+        return {"id": data["id"]}
+
+    def verify(self, data):
+        _object(data, {"id"}, "transaction receipt lookup")
+        verified = self.history.receipt(data["id"])
+        reported = None
+        if verified is None and self.gateway:
+            try:
+                reported = self.gateway.receipt(data["id"])["state"]
+            except (KeyError, ValueError):
+                pass
+        return {"certificate": verified, "gateway_report": reported}
+
+
+class WalletServer(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 8
+
+    def __init__(self, application, port=0):
+        self.wallet = application
+        self.token = secrets.token_urlsafe(32)
+        self.clients = BoundedSemaphore(8)
+        self.operation = Lock()
+        super().__init__(("127.0.0.1", port), WalletHandler)
+        self.authority = "127.0.0.1:" + str(self.server_port)
+        self.origin = "http://" + self.authority
+
+    def process_request(self, request, address):
+        if not self.clients.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, address)
+        except BaseException:
+            self.clients.release()
+            raise
+
+    def process_request_thread(self, request, address):
+        try:
+            request.settimeout(5)
+            super().process_request_thread(request, address)
+        finally:
+            self.clients.release()
+
+
+class WalletHandler(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def _send(self, code, content, kind):
+        self.close_connection = True
+        self.send_response(code)
+        for name, value in (("Content-Type", kind), ("Content-Length", str(len(content))), ("Connection", "close"),
+                            ("Content-Security-Policy", CSP), ("X-Content-Type-Options", "nosniff"),
+                            ("Referrer-Policy", "no-referrer"), ("Cache-Control", "no-store"),
+                            ("Cross-Origin-Resource-Policy", "same-origin"), ("X-Frame-Options", "DENY")):
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(content)
+
+    def _json(self, code, record):
+        self._send(code, canonical(record), "application/json")
+
+    def _trusted(self):
+        return (self.headers.get_all("Host", []) == [self.server.authority]
+                and self.headers.get_all("Origin", []) in ([], [self.server.origin])
+                and self.headers.get_all("Sec-Fetch-Site", []) in ([], ["same-origin"], ["none"]))
+
+    def do_GET(self):
+        if not self._trusted():
+            return self._json(403, {"error": "local wallet origin required"})
+        asset = ASSETS.get(self.path)
+        if asset is None:
+            return self._json(404, {"error": "wallet route not found"})
+        name, content_type = asset
+        self._send(200, files("cryptogenesis").joinpath("wallet_web", name).read_bytes(), content_type)
+
+    def do_POST(self):
+        header = self.headers.get_all("Authorization", [])
+        if (not self._trusted() or len(header) != 1 or not header[0].isascii()
+                or not compare_digest(header[0], "Bearer " + self.server.token)):
+            return self._json(403, {"error": "local wallet session required"})
+        route = self.server.wallet.routes.get(self.path[5:]) if self.path.startswith("/api/") else None
+        if route is None:
+            return self._json(404, {"error": "wallet route not found"})
+        sizes = self.headers.get_all("Content-Length", [])
+        if (self.headers.get_all("Content-Type", []) != ["application/json"]
+                or self.headers.get_all("Transfer-Encoding", []) or len(sizes) != 1
+                or not _DECIMAL_LENGTH.fullmatch(sizes[0]) or not 1 <= int(sizes[0]) <= MAX_BYTES):
+            return self._json(400, {"error": "bounded JSON request required"})
+        try:
+            raw = self.rfile.read(int(sizes[0]))
+            if len(raw) != int(sizes[0]):
+                raise ValueError("incomplete wallet request")
+            data = loads(raw)
+            # A second local window can arrive during sync or vault work.
+            # Keep admission bounded while allowing it to wait for the active operation.
+            if not self.server.operation.acquire(timeout=8):
+                return self._json(503, {"error": "wallet is processing another operation"})
+            try:
+                result = route(data)
+            finally:
+                self.server.operation.release()
+            self._json(200, result)
+        except (ValueError, OSError, KeyError, TypeError) as error:
+            self._json(400, {"error": str(error).encode("ascii", "replace").decode("ascii")[:256]})
+
+
+def default_storage():
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "SovereignWallet"
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "SovereignWallet"
+    share = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    return share / "sovereign-wallet"
+
+
+def desktop_instance(directory):
+    return private_lock(directory / "instance.lock")
+
+
+def open_wallet_window(url):
+    match = _SESSION_URL.fullmatch(url)
+    if match is None or int(match[1]) > 65535 or not webbrowser.open(url, new=1):
+        raise ValueError("could not open the active local wallet window")
+
+
+def main(argv=None):
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--genesis", type=Path)
+    parser.add_argument("--seals", type=Path)
+    parser.add_argument("--trust-state", type=Path)
+    parser.add_argument("--follower", type=Path)
+    parser.add_argument("--witness-policy", type=Path)
+    parser.add_argument("--witness-pin")
+    parser.add_argument("--minimum-height", type=int, default=1)
+    parser.add_argument("--chain-id")
+    parser.add_argument("--vault", type=Path)
+    parser.add_argument("--data-dir", type=Path, default=default_storage())
+    parser.add_argument("--launch", action="store_true", help="open the local wallet window in your browser")
+    parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--gateway")
+    parser.add_argument("--valueless-loopback-gateway", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        network, gateway = None, None
+        if args.genesis is None:
+            if any((args.chain_id, args.seals, args.trust_state, args.follower, args.witness_policy, args.witness_pin,
+                    args.gateway, args.vault)):
+                parser.error("choose either managed wallet storage or an explicit operator network")
+            if os.name == "nt":
+                private_directory(args.data_dir, "wallet data root must be private")
+            network = WalletNetwork(args.data_dir / "network", allow_valueless_loopback=args.valueless_loopback_gateway)
+            chain = CheckpointWalletHistory(network=network)
+            vault = Vault(args.data_dir / "vault")
+        else:
+            if not (args.chain_id and args.vault):
+                parser.error("explicit operator mode requires a chain commitment and vault directory")
+            genesis = wallet.read_json(args.genesis)
+            if args.follower:
+                if args.seals or args.trust_state or not (args.witness_policy and args.witness_pin):
+                    parser.error("checkpoint wallet requires its independent witness policy and pin")
+                chain = CheckpointWalletHistory(genesis, args.chain_id, args.follower, wallet.read_json(args.witness_policy),
+                                                args.witness_pin, args.minimum_height)
+            else:
+                if not (args.seals and args.trust_state):
+                    parser.error("provide certified seals and protected witness trust or a checkpoint follower")
+                chain = WalletHistory(genesis, args.seals, args.trust_state, args.chain_id)
+            if args.gateway:
+                gateway = Gateway(args.gateway, allow_loopback=args.valueless_loopback_gateway
+                                  and "financial_authority" not in genesis)
+            vault = Vault(args.vault, chain.ledger().crypto)
+        application = WalletApplication(chain, vault, gateway, network=network)
+        guard = desktop_instance(vault.root) if network is not None else nullcontext()
+        marker = application.local.root / "launch-session.json"
+        try:
+            with guard, WalletServer(application, args.port) as server:
+                url = server.origin + "/#" + server.token
+                if network is not None:
+                    wallet.write_json(marker, {"url": url}, replace=True)
+                try:
+                    if args.launch:
+                        open_wallet_window(url)
+                    else:
+                        print(url, flush=True)
+                    server.serve_forever()
+                finally:
+                    if network is not None:
+                        marker.unlink(missing_ok=True)
+        except WalletAlreadyOpen:
+            if not (network is not None and args.launch):
+                raise
+            existing = _object(wallet._read_regular(marker, private=True), {"url"}, "active local wallet")
+            open_wallet_window(existing["url"])
+    except (ValueError, OSError, KeyError, TypeError) as error:
+        parser.exit(2, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

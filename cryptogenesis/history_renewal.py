@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
-import fcntl
 import os
 from pathlib import Path
 import stat
@@ -36,6 +35,8 @@ def _load_private(path):
 
 @contextmanager
 def _state_lock(directory):
+    import fcntl
+
     directory = Path(directory)
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     if not _private(directory.lstat(), stat.S_ISDIR):

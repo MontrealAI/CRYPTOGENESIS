@@ -112,8 +112,8 @@ def _init_ledger(directory, count):
         wallet.save_wallet(directory / "wallets" / f"{actor}.wallet.json", keys)
 
 
-def _transaction(chain, keys, amount, *, selected=None, future_nonce=None):
-    body = chain.transaction("transfer", "alice", {"to": "bob", "amount": amount})
+def _transaction(chain, keys, amount, *, selected=None, future_nonce=None, valid_for=100):
+    body = chain.transaction("transfer", "alice", {"to": "bob", "amount": amount}, valid_for=valid_for)
     if future_nonce is not None:
         body["nonce"] = future_nonce
     entries = keys if selected is None else {algorithm: keys[algorithm] for algorithm in selected}
@@ -144,7 +144,9 @@ def _build_receipt(go, binary):
             "cli_reports_version": subprocess.check_output((str(binary), "version"), text=True, timeout=8).strip()}
 
 
-def run(binary, helper, root, *, count, go):
+def run(binary, helper, root, *, count, go, sustained_transfers=0):
+    if type(sustained_transfers) is not int or not 0 <= sustained_transfers <= 128:
+        raise ValueError("sustained transfers must be between 0 and 128")
     provenance = _build_receipt(go, binary)
     root.mkdir(mode=0o700, parents=True, exist_ok=False)
     native, standby, replay = root / "native", root / "standby", root / "fresh-replay"
@@ -163,7 +165,7 @@ def run(binary, helper, root, *, count, go):
         orderer = Orderer(binary, helper, root / "orderer", stack, count)
         orderer.wait_height(0, 1)
         _init_ledger(native, count)
-        stack.enter_context(LocalNetwork(native))
+        network = stack.enter_context(LocalNetwork(native))
         coordinator = Coordinator(native)
         initial, _ = coordinator.snapshot()
         keys = wallet.load_wallet(native / "wallets" / "alice.wallet.json", initial.crypto)
@@ -173,11 +175,13 @@ def run(binary, helper, root, *, count, go):
         weak = _transaction(initial, keys, 31, selected=ledger.PQ_ONLY_ALGORITHMS[:1], future_nonce=2)
         following = _transaction(initial, keys, 5, future_nonce=2)
         unadmitted = _transaction(initial, keys, 97, future_nonce=2)
+        extension = [_transaction(initial, keys, 1, future_nonce=nonce, valid_for=max(100, sustained_transfers + 3))
+                     for nonce in range(3, 3 + sustained_transfers)]
         admission = public / "admission.json"
         admission_document = {"schema": comet_orderer.ADMISSION, "native_chain_id": initial.chain_id,
                               "envelopes_sha256": [
                                   sha256(wallet.canonical(tx)).hexdigest()
-                                  for tx in (first, next_tx, weak, following)
+                                  for tx in (first, next_tx, weak, following, *extension)
                               ]}
         wallet.write_json(admission, admission_document)
         admission_args = {"admission": admission,
@@ -256,11 +260,40 @@ def run(binary, helper, root, *, count, go):
               and full_replay["rejections"] == completion["rejections"]
               and full_replay["cursor"] == completion["cursor"]
               and coordinator.snapshot()[0].height == 3)
+        extended = None
+        if extension:
+            offline = list(network.processes)[-1]
+            network.stop_validator(offline)
+            last_height = next_height
+            for item in extension:
+                item_hash = comet_orderer.broadcast(orderer.origins[survivor], item)
+                last_height = orderer.observe_transaction(survivor, item_hash)
+            _collect(orderer, survivor, next_height + 1, last_height, proofs)
+            extended = comet_orderer.reconcile(standby, *run_args, through=last_height, **admission_args)
+            check("Sustained ordered transfers retain a native quorum with one signer offline",
+                  len(extended["native_receipts"]) == sustained_transfers and not extended["rejections"]
+                  and all(offline not in item["native_certificate_validators"]
+                          and len(item["native_certificate_validators"]) >= coordinator.quorum
+                          for item in extended["native_receipts"]))
+            network.start_validator(offline)
+            finished, blocks = coordinator.snapshot()
+            check("Returning native signer catches up to the exact certified head",
+                  offline in coordinator.synchronize(finished, blocks)
+                  and finished.height == 3 + sustained_transfers
+                  and finished.state["accounts"]["bob"]["balance"] == 45 + sustained_transfers
+                  and finished.state["accounts"]["alice"]["balance"] == 455 - sustained_transfers)
+            _new_relay(root / "extended-replay", native)
+            replayed = comet_orderer.reconcile(root / "extended-replay", *run_args,
+                                               through=last_height, **admission_args)
+            check("A fresh relay replays the complete extended stream and rejection history",
+                  replayed["native_receipts"] == full_replay["native_receipts"] + extended["native_receipts"]
+                  and replayed["rejections"] == full_replay["rejections"] and replayed["cursor"] == extended["cursor"])
         write_archive(public / "ledger.jsonl", finished.genesis, blocks)
         archived = verify_archive(public / "ledger.jsonl", expected_chain_id=initial.chain_id,
                                   expected_tip=finished.tip)
-        check("Offline replay independently authenticates all three native certificates",
-              archived.state == finished.state and archived.height == 3)
+        replay_name = ("Offline replay independently authenticates all native certificates" if extension
+                       else "Offline replay independently authenticates all three native certificates")
+        check(replay_name, archived.state == finished.state and archived.height == 3 + sustained_transfers)
         wallet.write_json(public / "rejections.json", {"rejections": completion["rejections"]})
         rounds = [
             {"height": height, "round": json.loads((proofs / f"{height:08d}.json").read_text())
@@ -285,6 +318,9 @@ def run(binary, helper, root, *, count, go):
                   "admission_sha256": admission_args["admission_sha256"],
                   "native_tip": archived.tip, "native_height": archived.height,
                   "checks": checks}
+        if extended is not None:
+            result["sustained_transfer_count"] = sustained_transfers
+            result["sustained_orderer_tip"] = extended["cursor"]["height"]
         wallet.write_json(public / "report.json", result)
     return result
 
@@ -296,9 +332,11 @@ def main(argv=None):
     args.add_argument("--go", type=Path, required=True, help="Go toolchain executable for binary provenance")
     args.add_argument("--directory", type=Path, required=True)
     args.add_argument("--validators", type=int, choices=(4, 7), default=4)
+    args.add_argument("--sustained-transfers", type=int, default=0)
     values = args.parse_args(argv)
     print(json.dumps(run(values.cometbft.resolve(strict=True), values.helper.resolve(strict=True),
-                         values.directory, count=values.validators, go=values.go.resolve(strict=True)), indent=2))
+                         values.directory, count=values.validators, go=values.go.resolve(strict=True),
+                         sustained_transfers=values.sustained_transfers), indent=2))
 
 
 if __name__ == "__main__":

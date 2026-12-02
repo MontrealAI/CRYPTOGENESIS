@@ -60,13 +60,24 @@ def check_packet(rules, packet, proposals=None):
             "validator": validator, "block_id": commitment, "signatures": packet["signatures"],
         })
         return
-    number = _integer(packet["round"], 0, ROUND_LIMIT, "peer round")
+    number = _integer(packet["round"], 0, getattr(rules, "round_limit", ROUND_LIMIT), "peer round")
     if kind == "proposal":
         if (validator != leader(tuple(sorted(rules.state["validators"])), number, rules.anchor["height"])
                 or packet["proposal"] not in rules.proposals):
             raise LedgerError("proposal signer or commitment is outside its round")
         _integer(packet["prior"], -1, number - 1, "proposal proof round")
     rules.authorize_packet(packet, signed_message(rules, packet))
+
+
+def verify_timeout(rules, number, proof):
+    if type(proof) is not list or len(proof) != rules.ledger.quorum:
+        raise LedgerError("timeout progression lacks a quorum")
+    for packet in proof:
+        check_packet(rules, packet)
+        if packet["kind"] != "timeout" or packet["round"] != number:
+            raise LedgerError("timeout proof is out of sequence")
+    if len({packet["validator"] for packet in proof}) != rules.ledger.quorum:
+        raise LedgerError("timeout proof must have distinct validators")
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -78,6 +89,8 @@ class _Handler(BaseHTTPRequestHandler):
             wire = self.server.wire
         else:
             wire = getattr(self.server, "sealed", {}).get(self.path)
+            if wire is None and hasattr(self.server, "read_seal"):
+                wire = self.server.read_seal(self.path)
         with suppress(BrokenPipeError, ConnectionResetError, TimeoutError):
             self.send_response(404 if wire is None else 200)
             self.send_header("Content-Type", "application/json")
@@ -114,6 +127,8 @@ def pull(port):
 
 
 class Peer:
+    round_limit = ROUND_LIMIT
+
     def __init__(self, identity, store, db, rules, proposals, keys, server, result, *,
                  install=None, round_wait=ROUND_WAIT):
         self.identity, self.store, self.db = identity, store, db
@@ -134,7 +149,8 @@ class Peer:
         db.execute("CREATE TABLE IF NOT EXISTS peer_outbox (name TEXT PRIMARY KEY, record BLOB NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS peer_timeouts (number INTEGER PRIMARY KEY, proof BLOB NOT NULL)")
         tip = db.execute("SELECT record FROM peer_state WHERE name='round'").fetchone()
-        self.number = _integer(tip[0], 0, ROUND_LIMIT, "saved peer round") if tip else 0
+        self.round_limit = getattr(rules, "round_limit", ROUND_LIMIT)
+        self.number = _integer(tip[0], 0, self.round_limit, "saved peer round") if tip else 0
         self.started = time.monotonic()
         self.initial_round = self.number
         self.reopened_lock = self.lock()
@@ -288,28 +304,39 @@ class Peer:
         self.number = next_round
         self.started = time.monotonic()
 
+    def _decision_positions(self):
+        return ((number, commitment) for number in range(self.round_limit + 1)
+                for commitment in self.rules.proposals)
+
+    def _remember_finality(self, proof):
+        self.rules.verify(proof)
+        self.db.execute("INSERT INTO peer_state VALUES ('finality', ?)", (canonical(proof),))
+        self.finality = proof
+
+    def _pace(self):
+        if self.number < self.round_limit:
+            timeouts = self.quorum("timeout", self.number)
+            if timeouts:
+                self._advance(timeouts)
+
+    def _deadline(self):
+        return self.round_wait
+
     def consensus(self):
         if self.finality is not None:
             return
         decisions = {}
-        for number in range(ROUND_LIMIT + 1):
-            for commitment in self.rules.proposals:
-                proof = self.proof("precommit", number, commitment)
-                if proof:
-                    decisions[commitment] = proof
+        for number, commitment in self._decision_positions():
+            proof = self.proof("precommit", number, commitment)
+            if proof:
+                decisions[commitment] = proof
         if len(decisions) > 1:
             raise LedgerError("conflicting research finality proofs require a halt")
         if decisions:
-            proof = next(iter(decisions.values()))
-            self.rules.verify(proof)
-            self.db.execute("INSERT INTO peer_state VALUES ('finality', ?)", (canonical(proof),))
-            self.finality = proof
+            self._remember_finality(next(iter(decisions.values())))
             return
 
-        if self.number < ROUND_LIMIT:
-            timeouts = self.quorum("timeout", self.number)
-            if timeouts:
-                self._advance(timeouts)
+        self._pace()
         next_leader = leader(self.roster, self.number, self.rules.anchor["height"])
         elapsed = time.monotonic() - self.started
         if next_leader == self.identity and elapsed >= LEADER_WAIT and ("proposal", self.number) not in self.own:
@@ -337,7 +364,7 @@ class Peer:
             if proof:
                 self.cast("precommit", commitment, proof)
             break
-        if elapsed >= self.round_wait:
+        if elapsed >= self._deadline():
             self.send("timeout", round=self.number)
 
     def apply(self):

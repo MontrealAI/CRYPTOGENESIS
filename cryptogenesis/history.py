@@ -178,6 +178,7 @@ def verify_approvals(policy, approvals, message, backend):
 
 def _check_no_role_overlap(state, witness_keys):
     policies = list(state["validators"].values())
+    policies.extend(state.get("governors", {}).values())
     for account in state["accounts"].values():
         policies.append(account["policy"])
         if "recovery" in account:
@@ -199,7 +200,7 @@ def _observes_history(witness_keys, *anchors):
                     raise HistoryError("a checkpoint witness key entered a ledger policy within a block")
         expected = positions.get(ledger.height)
         if expected is not None and (ledger.tip != expected["block_id"]
-                                     or codec.digest("state", state) != expected["state_root"]):
+                                     or ledger.state_commitment(state) != expected["state_root"]):
             raise HistoryError("replayed history does not match the independently witnessed commitment")
     return observe
 
@@ -253,7 +254,7 @@ def create_statement(path, policy, expected_digest, *, expected_tip, issued_at, 
     )
     result = {"schema": STATEMENT, "chain_id": ledger.chain_id, "policy_digest": expected_digest,
               "policy_version": policy["version"], "height": ledger.height, "block_id": ledger.tip,
-              "state_root": codec.digest("state", ledger.state), "issued_at": issued_at,
+              "state_root": ledger.state_commitment(), "issued_at": issued_at,
               "valid_until": valid_until}
     validate_statement(result, policy, expected_digest, at_unix=issued_at, minimum_height=0)
     return result

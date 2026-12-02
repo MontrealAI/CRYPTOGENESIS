@@ -1,0 +1,27 @@
+[Unit]
+Description=SOVEREIGN keyless public admission
+After=network-online.target
+
+[Service]
+User=sovereign-relay
+Group=sovereign-relay
+WorkingDirectory=/opt/sovereign
+StateDirectory=sovereign-public
+StateDirectoryMode=0700
+EnvironmentFile=/etc/sovereign/public.env
+ExecStart=/opt/sovereign/venv/bin/python -IB -m cryptogenesis.submission serve --archive ${WITNESSED_ARCHIVE} --trust-state ${WITNESS_TRUST} --chain-id ${CHAIN_ID} --pool /var/lib/sovereign-public/pool --port 8794 $PUBLIC_SYNC_OPTIONS
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/sovereign-public
+
+[Install]
+WantedBy=multi-user.target

@@ -10,6 +10,7 @@ import tempfile
 
 from .codec import canonical, loads
 from .crypto import SUPPORTED_ALGORITHMS, DEFAULT_ALGORITHMS, KeyPair, OpenSSLCrypto
+from .wallet_storage import regular_fd, sync_directory
 
 
 class WalletError(ValueError):
@@ -28,15 +29,15 @@ def write_json(path: Path, data: object, *, replace: bool = False) -> None:
             stream.write(canonical(data) + b"\n")
             stream.flush()
             os.fsync(stream.fileno())
-        if replace:
+        if os.name == "nt":
+            from . import _winfile
+
+            _winfile.publish(temporary, _winfile.local_path(path), replace=replace)
+        elif replace:
             os.replace(temporary, path)
         else:
             os.link(temporary, path)
-        directory = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(directory)
-        finally:
-            os.close(directory)
+        sync_directory(path.parent)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
@@ -46,16 +47,15 @@ def _read_regular(path: Path, *, private: bool = False) -> object:
     path = Path(path)
     # O_NONBLOCK allows a FIFO to be rejected before a blocking read. fstat
     # checks the opened object, avoiding a stat/open type or mode race.
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
-        descriptor = os.open(path, flags)
+        descriptor = regular_fd(path, private=private)
     except OSError as exc:
         raise WalletError("cannot open a regular local JSON file") from exc
     try:
         info = os.fstat(descriptor)
         if not stat.S_ISREG(info.st_mode):
             raise WalletError("JSON input must be a regular file")
-        if private and info.st_mode & 0o077:
+        if private and os.name != "nt" and info.st_mode & 0o077:
             raise WalletError("wallet must be a private file with mode 0600")
         with os.fdopen(descriptor, "rb") as stream:
             descriptor = None

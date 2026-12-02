@@ -15,7 +15,7 @@ from cryptogenesis.ledger import Ledger, LedgerError, _integer, _object, block_i
 from cryptogenesis.node import Store
 from cryptogenesis.wallet import load_wallet, read_json, write_json
 from qualification.distributed_peer import (
-    ROUND_LIMIT, Peer, _Handler, _Server, check_packet, get_peer_value, leader, pull,
+    ROUND_LIMIT, Peer, _Handler, _Server, check_packet, get_peer_value, leader, pull, verify_timeout,
 )
 from qualification.round_transcript import _Rules
 
@@ -37,10 +37,19 @@ def verify_seal(ledger, seal, candidates=None, *, rules=None):
         rules = _Rules.from_certified_parent(ledger, [block["body"]] if candidates is None else candidates)
     if canonical(seal["anchor"]) != canonical(rules.anchor):
         raise LedgerError("round certificate does not extend the certified parent and roster")
+    selected = block_id(block["body"])
+    verify_phases(rules, selected, seal)
+    staged = ledger.fork()
+    staged.commit(block)
+    if staged.tip != selected:
+        raise LedgerError("native certificate and round finality do not identify the same block")
+    return staged
+
+
+def verify_phases(rules, selected, seal):
     proposal = seal["proposal"]
     check_packet(rules, proposal)
-    number = _integer(proposal.get("round"), 0, ROUND_LIMIT, "proposal round")
-    selected = block_id(block["body"])
+    number = _integer(proposal.get("round"), 0, getattr(rules, "round_limit", ROUND_LIMIT), "proposal round")
     if proposal["kind"] != "proposal" or proposal["proposal"] != selected:
         raise LedgerError("the round proposal differs from the native block")
     earlier = seal["prior_prevotes"]
@@ -59,22 +68,11 @@ def verify_seal(ledger, seal, candidates=None, *, rules=None):
         if (proof["round"], proof["phase"], proof["proposal"]) != (number, phase, selected):
             raise LedgerError("round proof is not for the selected proposal and phase")
     timeouts = seal["timeouts"]
-    if type(timeouts) is not list or len(timeouts) != number:
+    expected_rounds = range(max(0, number - 1), number) if getattr(rules, "sustained", False) else range(number)
+    if type(timeouts) is not list or len(timeouts) != len(expected_rounds):
         raise LedgerError("round certificate lacks the timeout progression")
-    for expected, packets in enumerate(timeouts):
-        if type(packets) is not list or len(packets) != ledger.quorum:
-            raise LedgerError("timeout progression lacks a quorum")
-        for packet in packets:
-            check_packet(rules, packet)
-            if packet["kind"] != "timeout" or packet["round"] != expected:
-                raise LedgerError("timeout proof is out of sequence")
-        if len({packet["validator"] for packet in packets}) != ledger.quorum:
-            raise LedgerError("timeout proof must have distinct validators")
-    staged = ledger.fork()
-    staged.commit(block)
-    if staged.tip != selected:
-        raise LedgerError("native certificate and round finality do not identify the same block")
-    return staged
+    for expected, packets in zip(expected_rounds, timeouts, strict=True):
+        verify_timeout(rules, expected, packets)
 
 
 class ChainPeer:

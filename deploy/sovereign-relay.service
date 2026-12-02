@@ -1,0 +1,28 @@
+[Unit]
+Description=SOVEREIGN signed-envelope relay
+After=sovereign-admission.service
+Requires=sovereign-admission.service
+
+[Service]
+User=sovereign-relay
+Group=sovereign-relay
+SupplementaryGroups=sovereign-intake
+WorkingDirectory=/opt/sovereign
+EnvironmentFile=/etc/sovereign/public.env
+ExecStart=/opt/sovereign/venv/bin/python -IB -m qualification.native_relay --follow --genesis ${PINNED_GENESIS} --chain-id ${CHAIN_ID} --pool /var/lib/sovereign-public/pool --trust-state ${WITNESS_TRUST} --head ${MIRRORED_HEAD} --seals ${MIRRORED_SEALS} --intake-socket ${INTAKE_SOCKET} --intake-uid ${INTAKE_UID}
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+InaccessiblePaths=-/var/lib/cryptogenesis-native
+ReadWritePaths=/var/lib/sovereign-public
+
+[Install]
+WantedBy=multi-user.target
