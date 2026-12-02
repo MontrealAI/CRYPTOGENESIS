@@ -30,3 +30,5 @@ python -m unittest -v tests.test_public_protocol_continuity
 These tests generate fresh keys and valueless inputs, cross a transition-archive boundary, re-open the mixed-format history, check conflicting deferred payments, renew archived evidence and authorize a storage increase with 129 simultaneously funded native Jobs.
 
 The [Universal Evolution operator guide](UNIVERSAL-EVOLUTION.md) includes an eight-block native campaign, public-source observation with independent replay, and a bilingual command-center check.
+
+The [monetary arithmetic qualification](MONETARY-ARITHMETIC.md) runs the two pinned SMT-LIB models and cold-verifies their complete result vectors, including deliberately weakened controls.

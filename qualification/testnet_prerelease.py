@@ -134,7 +134,10 @@ def layout(sha, attempts):
         "wallet-macos": {"sovereign-wallet-macos-public": ({wallet + "-macos.zip": wallet + "-macos.zip"}, "commit.txt")},
         "wallet-windows": {"sovereign-wallet-windows-x64-public": (
             {wallet + "-windows-x64.zip": wallet + "-windows-x64.zip"}, "commit.txt")},
-        "testnet-lifecycle": {"testnet-public-productive-lifecycle": ("productive-and-commercial-testnet.zip", "source.txt")},
+        "testnet-lifecycle": {
+            "testnet-monetary-arithmetic": ({"monetary-arithmetic.json": "monetary-arithmetic.json"}, "source.txt"),
+            "testnet-public-productive-lifecycle": ("productive-and-commercial-testnet.zip", "source.txt"),
+            "testnet-public-universal-evolution": ("universal-evolution-testnet.zip", "source.txt")},
         "omega-assets": {"omega-asset-certified-reference": ("omega-assets-certified-reference.zip", "source.txt")},
         "host-ceremony": {f"sovereign-cross-host-public-{n}-attempt-{attempts[n]}": (f"cross-host-{n}.zip", None)
                           for n in (4, 7)},

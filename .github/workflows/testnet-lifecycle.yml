@@ -1,7 +1,7 @@
 name: Public testnet productive and commercial qualification
 on:
   push:
-    branches: [main]
+    branches: [main, integration/sovereign-monetary-evolution]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -23,13 +23,24 @@ jobs:
         run: |
           set -eu
           apt-get update
-          apt-get install -y --no-install-recommends git gcc libc6-dev libffi-dev libseccomp2 libsodium23 openssl
+          apt-get install -y --no-install-recommends git gcc libc6-dev libffi-dev libseccomp2 libsodium23 openssl z3
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$SOURCE"
           python -m pip install -r sovereign_compute/requirements.txt -r sovereign_compute/prague-requirements.txt -r cryptogenesis/witness-requirements.txt
           python -m pip check
           python -c 'import sovereign_compute.evm_worker; import wasmtime'
           python -m unittest -v tests.test_public_execution tests.test_public_economic_authority tests.test_public_protocol_continuity
+      - name: Prove the public monetary arithmetic and deliberate negative controls
+        run: |
+          set -eu
+          mkdir monetary-models
+          git rev-parse HEAD > monetary-models/source.txt
+          python -m qualification.monetary_proofs prove --backend z3 --output monetary-models/monetary-arithmetic.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: testnet-monetary-arithmetic
+          path: monetary-models/
+          if-no-files-found: error
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.3
@@ -74,8 +85,41 @@ jobs:
           name: testnet-public-productive-lifecycle
           path: public-results/
           if-no-files-found: error
+  evolution:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 25
+    outputs:
+      checkpoint: ${{ steps.campaign.outputs.checkpoint }}
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates openssl libsodium23 libseccomp2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - id: campaign
+        name: Run four native validators through crypto, quorum, storage and framed TLS transitions
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/requirements.txt -r cryptogenesis/witness-requirements.txt
+          TMPDIR="$(mktemp -d /tmp/se.XXXXXX)"
+          export TMPDIR
+          trap 'rm -rf -- "$TMPDIR"' EXIT
+          python -m qualification.evolution_campaign generate "$TMPDIR/native" --framed-network > "$TMPDIR/certified.json"
+          python -m qualification.evolution_receipt export "$TMPDIR/native" "$RUNNER_TEMP/evolution-public" --source "$SOURCE" > "$TMPDIR/exported.json"
+          cmp "$TMPDIR/certified.json" "$TMPDIR/exported.json"
+          printf 'checkpoint=%s\n' "$(sha256sum "$TMPDIR/native/pins.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: testnet-public-universal-evolution
+          path: ${{ runner.temp }}/evolution-public/
+          if-no-files-found: error
   replay:
-    needs: qualify
+    needs: [qualify, evolution]
     runs-on: ubuntu-24.04
     container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
     timeout-minutes: 25
@@ -89,8 +133,23 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
+          name: testnet-monetary-arithmetic
+          path: monetary-models
+      - name: Re-execute the signed-release monetary models through the solver library
+        run: |
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends libz3-4
+          test "$(cat monetary-models/source.txt)" = "$SOURCE"
+          python -m qualification.monetary_proofs verify monetary-models/monetary-arithmetic.json --backend libz3
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
           name: testnet-public-productive-lifecycle
           path: receipts
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: testnet-public-universal-evolution
+          path: evolution-public
       - name: Replay with public receipts on a separate runner
         run: |
           set -eu
@@ -100,3 +159,15 @@ jobs:
           test "$(cat receipts/source.txt)" = "$SOURCE"
           python -m qualification.productive_native verify receipts/research --harness receipts/harness --pins receipts/research-pins.json
           python -m qualification.public_commerce verify receipts/commerce --pins receipts/commerce-pins.json
+      - name: Replay signed evolution records against the producer's separate checkpoint
+        env:
+          EXPECTED_CHECKPOINT: ${{ needs.evolution.outputs.checkpoint }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          TMPDIR="$(mktemp -d /tmp/se.XXXXXX)"
+          export TMPDIR
+          trap 'rm -rf -- "$TMPDIR"' EXIT
+          printf '%s  %s\n' "$EXPECTED_CHECKPOINT" evolution-public/pins.json | sha256sum -c -
+          python -m qualification.evolution_receipt verify evolution-public --pins evolution-public/pins.json --source "$SOURCE"

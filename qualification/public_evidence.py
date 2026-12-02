@@ -7,6 +7,10 @@ import stat
 from cryptogenesis.frontier_adapter import PINS
 
 
+EVOLUTION_FILES = {"genesis.json", "pins.json", "prior-pins.json", "report.json", "peer-observations.json",
+                   "producer-storage.json", "source.txt"} | {f"seals/{i:08d}.json" for i in range(1, 10)}
+
+
 def json_names(prefix, stems):
     return {prefix + name + ".json" for name in stems.split()}
 
@@ -45,6 +49,8 @@ def public_layout(name):
         series = [prefix + pattern for prefix in ("", "commerce/", "usage/")
                   for pattern in ("seals/" + seal, "pages/" + page)]
         return fixed, series, {"usage/public-opportunity.json"}
+    if name == "universal-evolution-testnet.zip":
+        return EVOLUTION_FILES, [], set()
     if name == "productive-and-commercial-testnet.zip":
         fixed = {"source.txt"} | json_names("", "research commerce research-pins commerce-pins")
         fixed |= json_names("research/", "duplicate-sale-refusal genesis operations pins purchase review")

@@ -64,3 +64,4 @@ cryptogenesis = ["witness-requirements.txt", "dashboard.html", "dashboard.css", 
 
 qualification = ["productive_meter_inputs/*.json", "productive_meter_inputs/*.csv.gz", "productive_meter_inputs/ATTRIBUTION.md", "prague/*.sol", "prague/*.cjs", "prague/*.json", "prague/*.vy", "prague/*.c", "prague/*.wasm", "prague/differential/*.json", "prague/differential/*.mjs", "prague/differential/*.txt", "prague/differential/*.md"]
 sovereign_compute = ["prague-requirements.txt", "contracts/*.wat", "comparators/*.sol", "comparators/*.mjs", "native-comparison-plan.json", "batch-plan.json", "asset-engine-plan.json", "economic-genesis-plan.json", "omega-asset.schema.json"]
+"qualification.monetary" = ["*.smt2"]

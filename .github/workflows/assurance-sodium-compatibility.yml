@@ -1,7 +1,7 @@
 name: Public libsodium compatibility replay
 on:
   push:
-    branches: [main, codex/assurance-sodium-compatibility]
+    branches: [main, integration/sovereign-monetary-evolution, codex/assurance-sodium-compatibility]
 permissions:
   contents: read
 jobs:

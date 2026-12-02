@@ -4,6 +4,8 @@ The release workflow assembles already tested software for `sovereign-testnet-v0
 
 The source includes the bilingual changelog, operator instructions and the archived public Network 001 explorer. The documentation ZIP contains these materials separately. Independent endpoints, disaster recovery operators, real-value settlement, externally reviewed reserves and owner authorizations have separate requirements. Downloading, building or publishing the software performs no network commissioning.
 
+The release also includes `monetary-arithmetic.json`. A hosted producer obtained 14 expected results using the Z3 executable. The replay job checks the exact two models through the shared library before publication. Repeat the comparison from the tagged source with `python -m qualification.monetary_proofs verify monetary-arithmetic.json`. [Arithmetic scope and controls](MONETARY-ARITHMETIC.md)
+
 ## Contents and verification
 
 1. Obtain `SHA256SUMS`, `SHA256SUMS.sigstore.json` and the desired assets from the release. Obtain the independent expected commit through the approved source review. Check that the Git tag and `provenance.json` match that commit.
@@ -33,7 +35,15 @@ The gate requires a completed, successful `push` on `main` for the exact source 
 | `sovereign-omega.yml` and `sovereign-economic-genesis.yml` | Integrated valueless economic and isolated execution histories |
 | `omega-assets.yml` | Certified assets, commerce, wallet and usage proofs |
 | `assurance-routing.yml` and `assurance-sodium-compatibility.yml` | Current monitoring/routing implementation and public runtime-provider compatibility |
-| `testnet-lifecycle.yml` | CPython 3.12 Prague/portable execution, qualified public research, commercial operations and cold replay |
+| `testnet-lifecycle.yml` | CPython 3.12 Prague/portable execution, public research, commercial operations, four native evolution transitions and cold replay |
+
+The release's `universal-evolution-testnet.zip` holds the public genesis, nine signed logical block records, both checkpoints, four local peer observations and a source-bound report. The producer first verifies the actual JSON and compressed SQLite eras. The offline reader recreates the post-transition native store from the retained signed records. The original database digest is a producer observation. GitHub supplies the producer's checkpoint to a second runner separately from the ZIP. This is one hosted run. Independent observers can retain the terminal pins through a separate channel.
+
+To verify from the matching source checkout after unpacking the archive, run:
+
+```sh
+python -m qualification.evolution_receipt verify PATH_TO_UNPACKED_ARCHIVE --pins TRUSTED_PINS.json --source EXACT_GIT_COMMIT
+```
 
 The pinned external EMERGENCE and NanoDA proof studies retain their historical branches and specialist proof-replay procedures. They describe their own upstream research revisions. Their historical success is separate from the current release decisions.
 

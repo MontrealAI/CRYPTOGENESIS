@@ -1,7 +1,7 @@
 name: SOVEREIGN qualification
 on:
   push:
-    branches: [main, feat/genesis-reference]
+    branches: [main, integration/sovereign-monetary-evolution, feat/genesis-reference]
   pull_request:
   workflow_dispatch:
 permissions:

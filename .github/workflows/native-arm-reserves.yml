@@ -1,7 +1,7 @@
 name: Native Arm64 reserve qualification
 on:
   push:
-    branches: [main]
+    branches: [main, integration/sovereign-monetary-evolution]
   pull_request:
   workflow_dispatch:
 permissions:

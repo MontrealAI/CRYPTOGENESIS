@@ -1,7 +1,7 @@
 name: SOVEREIGN wallet on macOS
 on:
   push:
-    branches: [main, 'research/sovereign-economic-genesis', 'research/sovereign-completion', 'research/omega-assets']
+    branches: [main, integration/sovereign-monetary-evolution, 'research/sovereign-economic-genesis', 'research/sovereign-completion', 'research/omega-assets']
   pull_request:
   workflow_dispatch:
 permissions:

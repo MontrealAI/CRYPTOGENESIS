@@ -58,6 +58,17 @@ class TestnetPrerelease(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reviewed digest"):
             self.check({"harness/" + first: b"unreviewed source"})
 
+    def test_evolution_export_contains_only_the_nine_public_records(self):
+        self.profile = "universal-evolution-testnet.zip"
+        files = {name: b"{}" for name in evidence.EVOLUTION_FILES}
+        self.check(files)
+        for absent in ("seals/00000009.json", "prior-pins.json", "source.txt"):
+            with self.subTest(absent=absent), self.assertRaises(ValueError):
+                self.check({name: data for name, data in files.items() if name != absent})
+        for extra in ("seals/certified-v2.sqlite3", "operator/validator-0.json", "seals/00000010.json"):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                self.check(dict(files, **{extra: b"unreviewed bytes"}))
+
     def test_cross_host_cannot_include_operator_credentials(self):
         self.profile = "cross-host-4.zip"
         fixed, _, _ = evidence.public_layout(self.profile)

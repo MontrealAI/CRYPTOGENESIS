@@ -12,6 +12,17 @@ Measure the intended load with the [matched valueless harness](../qualification/
 
 Serve `/v1/sync/body/<height>` from a public archival seal directory for wallet history that precedes the signed state checkpoint. The wallet validates each body against its authenticated descendant and checks the genesis pointer before marking the history complete. Archival retrieval updates a separate local table. The previously verified state remains available if an archival page is missing or inconsistent. Independent operator recovery requires complete native seals and detached replay.
 
+### Account registration above 1,024
+
+Start with a fresh output directory. Retain the terminal head separately and give the verifier an authenticated copy of it.
+
+```sh
+python -m qualification.account_capacity certify account-history --head retained-head.json
+python -m qualification.account_capacity verify account-history --head retained-head.json
+```
+
+The fixture opens 704 disposable accounts and certifies 323 sponsored registrations, each with the new owner's proof of possession. The last owner spends from account 1,027. A fresh verifier replays all 324 three-of-four dual-signature certificates, checks fees and supply, restores the account pages and verifies the wallet balance on page 65 against the retained head. It also rejects a modified balance. This single-host run exercises account growth and accounting. The configured 32,768-account limit, sustained network throughput and independent validator operation require separate measurements.
+
 ## Exact installation package
 
 ```sh

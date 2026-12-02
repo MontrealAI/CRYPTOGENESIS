@@ -1,7 +1,7 @@
 name: Assurance dependency routing
 on:
   push:
-    branches: [main, codex/assurance-routing-qualification]
+    branches: [main, integration/sovereign-monetary-evolution, codex/assurance-routing-qualification]
   pull_request:
     paths:
       - 'cryptogenesis/assurance_requalification.py'
