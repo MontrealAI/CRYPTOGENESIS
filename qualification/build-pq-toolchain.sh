@@ -17,4 +17,5 @@ trap 'rm -rf -- "$context"' EXIT
 trap 'exit 1' HUP INT TERM
 cp "$root/qualification/pq-toolchain.Dockerfile" "$context/Dockerfile"
 cp "$root/cryptogenesis/sovereign_pq_process.py" "$context/entry.py"
+cp "$root/qualification/verify_toolchain_openssl.py" "$context/verify_toolchain_openssl.py"
 docker buildx build --load --platform="$platform" --iidfile "$1" "$context"

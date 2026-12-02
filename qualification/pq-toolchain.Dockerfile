@@ -38,6 +38,7 @@ RUN set -eu; \
     test -s /opt/sovereign-pq/system-packages.tsv; \
     chmod 0444 /opt/sovereign-pq/debian-snapshot.sha256 /opt/sovereign-pq/system-packages.tsv
 # The SHA-bound upstream release supplies both the CLI and libraries for new research builds.
+COPY --chmod=0444 verify_toolchain_openssl.py /opt/sovereign-pq/verify_toolchain_openssl.py
 RUN --mount=type=bind,from=openssl-source,source=/,target=/upstream,ro \
     set -eu; \
     source_dir="$(mktemp -d)"; \
@@ -45,9 +46,9 @@ RUN --mount=type=bind,from=openssl-source,source=/,target=/upstream,ro \
     tar -xzf /upstream/openssl.tar.gz -C "$source_dir" --strip-components=1; \
     cd "$source_dir"; \
     ./Configure no-tests shared --prefix=/usr/local --openssldir=/etc/ssl --libdir=lib -Wl,-rpath,/usr/local/lib; \
-    make -j4 build_sw; make install_sw install_ssldirs; ldconfig; \
-    test "$(openssl version | cut -d ' ' -f 2)" = 3.5.10; \
-    python3 -c 'import ssl; assert ssl.OPENSSL_VERSION_INFO[:3] == (3, 5, 10)'; \
+    make -j4 build_sw; make install_sw install_ssldirs; \
+    printf '%s\n' /usr/local/lib > /etc/ld.so.conf.d/00-sovereign-openssl.conf; ldconfig; \
+    env -i PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/python3 -I /opt/sovereign-pq/verify_toolchain_openssl.py /usr/local; \
     sha256sum /upstream/openssl.tar.gz | cut -d ' ' -f 1 > /opt/sovereign-pq/openssl-source.sha256
 COPY --chmod=0444 entry.py /opt/sovereign-pq/entry.py
 USER 65532:65532
