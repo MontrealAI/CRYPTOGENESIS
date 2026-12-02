@@ -19,15 +19,15 @@ from . import custody, wallet
 from ._wallet_qrcode import QrCode
 from .codec import MAX_BYTES, canonical, digest, loads
 from .history_renewal import retained_checkpoint
-from .ledger import FEE_SPONSORSHIP, _identifier, _object
-from .sdk import transfer_payload
+from .ledger import FEE_SPONSORSHIP, SUSTAINED_ROUND_PROFILE, _identifier, _object
+from .sdk import balance_proof, transfer_payload
 from .submission import transaction_id
 from .wallet_local import LocalWalletState
 from .wallet_network import WalletNetwork
 from .wallet_storage import AlreadyLocked as WalletAlreadyOpen, private_directory, private_lock
 from .wallet_sdk import (
-    Gateway, Vault, activity, address, assemble, certify, inspect_receive, parse_amount, parse_display_amount,
-    prepare, prepare_transfer_handoff, receive_card, recipient,
+    Gateway, Vault, activity, address, agent_revocation_review, assemble, certify, inspect_agent, inspect_receive, parse_amount, parse_display_amount,
+    prepare, prepare_transfer_handoff, receive_card, recipient, sign_with_device,
 )
 
 
@@ -51,16 +51,36 @@ def _review(checked):
     body = checked["transaction"]
     payload = body["payload"]
     sponsor = payload.get("fee_sponsor", {}).get("account")
-    return {"approval": checked["request_id"], "operation": body["kind"], "actor": body["actor"],
+    owner_fee = 0 if sponsor else payload.get("fee", 0)
+    result = {"approval": checked["request_id"], "operation": body["kind"], "actor": body["actor"],
             "recipient": payload.get("to", payload.get("account")), "amount": (
                 str(payload["amount"]) if "amount" in payload else None),
             "fee": str(payload["fee"]) if "fee" in payload else "0",
             "fee_sponsor": sponsor,
-            "total": str(payload["amount"] + (0 if sponsor else payload.get("fee", 0))) if "amount" in payload else None,
+            "total": str(payload["amount"] + owner_fee) if "amount" in payload else None,
             "expires": str(body["valid_until"]), "height": str(checked["anchor"]["height"]),
             "tip": checked["anchor"]["tip"], "chain_id": body["chain_id"],
             "new_keys": digest("wallet-reviewed-policy", payload["policy"]) if "policy" in payload else None,
             "proof_required": checked["possession_policy"] is not None}
+    if body["kind"] == "compute":
+        from sovereign_compute.native_jobs import BUNDLE_ACTION
+        from sovereign_compute.native_sdk import review_data
+
+        result["compute"] = canonical(review_data(payload)).decode("ascii")
+        action, details = payload["action"], payload["input"]
+        if payload["action"] == BUNDLE_ACTION:
+            steps = details["steps"]
+            amount = sum(step["amount"] for step in steps)
+            result.update(milestones=str(len(steps)), amount=str(amount), total=str(amount + owner_fee))
+        if action == "job_commission":
+            result.update(amount=str(details["amount"]), total=str(details["amount"] + owner_fee))
+        if action in ("grant", "revoke", "agent_invoke"):
+            result.update(application_action="compute_" + action, grant=details["grant"])
+        if action == "grant":
+            result.update(grantee=details["agent"], grant_contract=str(details["contract"]),
+                          grant_limit=str(details["limit"]), grant_per_use=str(details["per_use"]),
+                          grant_expires=str(details["expires"]))
+    return result
 
 
 class WalletHistory:
@@ -118,17 +138,33 @@ class CheckpointWalletHistory:
 
 
 class WalletApplication:
-    def __init__(self, history, vault, gateway=None, *, network=None):
+    def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None, agent_store=None, device=None):
         self.history, self.vault, self.fixed_gateway = history, vault, gateway
         self.network = network
+        self.proposal_inbox = proposal_inbox
+        self.agent_store = agent_store
+        self.device = device
+        self.device_lock = Lock()
         self.local = LocalWalletState(vault.root / "local-state")
         self.routes = {
             "overview": self.overview, "create": self.create, "restore": self.restore, "backup": self.backup,
             "receive": self.receive, "prepare": self.prepare, "inspect": self.inspect, "sign": self.sign,
             "assemble": self.assemble, "submit": self.submit, "verify": self.verify,
-            "activity": self.activity, "track": self.track, "address": self.address, "open-account": self.open_account,
+            "activity": self.activity, "balance-proof": self.balance_proof, "track": self.track, "address": self.address, "open-account": self.open_account,
             "connect": self.connect, "sync": self.sync, "sync-archive": self.sync_archive, "gateway": self.select_gateway,
-            "prepare-handoff": self.prepare_handoff, "retry": self.retry, "forget": self.forget,
+            "prepare-handoff": self.prepare_handoff, "prepare-compute": self.prepare_compute,
+            "inspect-compute": self.inspect_compute, "prepare-asset": self.prepare_asset, "inspect-asset": self.inspect_asset,
+            "revoke-compute-grant": self.prepare_grant_revoke,
+            "omega-asset": self.omega_asset,
+            "omega-usage": self.omega_usage,
+            "jobs": self.jobs, "job-proof": self.job_proof, "job-action": self.job_action,
+            "job-commission": self.job_commission,
+            "retry": self.retry, "forget": self.forget,
+            "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
+            "dismiss-inbox": self.dismiss_handoff,
+            "review-agent": self.review_agent, "authorize-agent": self.authorize_agent,
+            "agent-drafts": self.agent_drafts, "review-agent-draft": self.review_agent_draft, "sign-device": self.sign_device,
+            "review-agent-revocation": self.review_agent_revocation, "revoke-agent": self.revoke_agent,
         }
 
     @property
@@ -170,7 +206,8 @@ class WalletApplication:
         result = {"account": None, "chain_id": network["chain_id"], "tip": None, "height": None, "fees": None,
                   "vaults": [entry["name"] for entry in self.vault.list()], "gateway": self.gateway is not None,
                   "network": network, "managed": self.network is not None, "verified": ledger is not None,
-                  "accounts": [], "pending": [], "decimals": 0}
+                  "accounts": [], "pending": [], "decimals": 0, "compute_enabled": False,
+                  "device_signing": self.device is not None, "agent_drafts": self.agent_store is not None}
         if network["chain_id"]:
             tracked = self.local.accounts(network["chain_id"])
             result["accounts"] = [{"name": name, "watch_only": vault is None} for name, vault in tracked.items()]
@@ -187,11 +224,34 @@ class WalletApplication:
                 account.update(balance=str(owner["balance"]), nonce=str(owner["nonce"]),
                                recovery="recovery" in owner, policy_version=owner["policy"]["version"])
         metadata = ledger.genesis
+        config = ledger.compute_config() or {}
+        commerce = config.get("omega_commerce")
+        lot_settlement = False
+        if commerce:
+            from sovereign_compute import omega_commerce
+
+            lot_settlement = commerce == omega_commerce.LOT_PROFILE
         fees = metadata.get("native_fees")
         return {**result, "account": account, "tip": ledger.tip, "height": str(ledger.height),
                 "decimals": metadata.get("native_asset", {}).get("decimals", 0),
+                "native_symbol": metadata.get("native_asset", {}).get("symbol"),
+                "balance_proofs": metadata.get("round_protocol") == SUSTAINED_ROUND_PROFILE,
+                "compute_enabled": bool(config),
+                "omega_enabled": "omega_assets" in config,
+                "omega_commerce_enabled": "omega_commerce" in config,
+                "omega_lot_enabled": lot_settlement,
+                "compute_fee_sponsorship": "fee_sponsorship" in metadata.get("native_compute", {}),
+                "omega_usage_enabled": "omega_usage" in config,
+                "proposal_inbox": self.proposal_inbox is not None and bool(config),
                 "transfer_sponsorship": bool(fees and fees.get("sponsorship") == FEE_SPONSORSHIP),
                 "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
+
+    def balance_proof(self, data):
+        _object(data, {"account", "tip"}, "balance proof selection")
+        ledger = self.history.ledger()
+        if data["tip"] != ledger.tip:
+            raise ValueError("the certified head changed; refresh before exporting its balance proof")
+        return {"document": canonical(balance_proof(ledger, data["account"])).decode("ascii")}
 
     def track(self, data):
         _object(data, {"account"}, "watch-only account")
@@ -296,9 +356,350 @@ class WalletApplication:
         planned = prepare_transfer_handoff(self.history.ledger(), loads(data["proposal"]), data["account"])
         return {"request": canonical(planned["request"]).decode("ascii"), "review": _review(planned["review"])}
 
+    def _handoff_inbox(self):
+        if self.proposal_inbox is None:
+            raise ValueError("no local proposal inbox is configured")
+        from sovereign_compute.handoff import Inbox
+
+        return Inbox(self.proposal_inbox)
+
+    def list_handoffs(self, data):
+        _object(data, {"account"}, "local proposal listing")
+        ledger = self.history.ledger()
+        with self._handoff_inbox() as inbox:
+            return {"proposals": inbox.list_current(ledger, data["account"])}
+
+    def review_handoff(self, data):
+        _object(data, {"account", "id"}, "local inbox review")
+        ledger = self.history.ledger()
+        with self._handoff_inbox() as inbox:
+            proposal = inbox.proposal(ledger, data["account"], data["id"])
+        return self._review_compute(ledger, data["account"], proposal)
+
+    def dismiss_handoff(self, data):
+        _object(data, {"account", "id"}, "local proposal dismissal")
+        ledger = self.history.ledger()
+        with self._handoff_inbox() as inbox:
+            inbox.dismiss(ledger, data["account"], data["id"])
+        return {"dismissed": data["id"]}
+
+    def prepare_compute(self, data):
+        from sovereign_compute.native_sdk import MAX_HANDOFF
+
+        _object(data, {"account", "proposal"}, "local Compute proposal review")
+        if type(data["proposal"]) is not str or len(data["proposal"]) > MAX_HANDOFF:
+            raise ValueError("choose a bounded Compute proposal")
+        return self._review_compute(self.history.ledger(), data["account"], loads(data["proposal"]))
+
+    def prepare_grant_revoke(self, data):
+        from sovereign_compute.native_sdk import proposal
+
+        _object(data, {"account", "grant"}, "agent grant revocation")
+        ledger = self.history.ledger()
+        account = _identifier(data["account"], "selected owner account")
+        grant = _identifier(data["grant"], "agent grant ID")
+        value = proposal(ledger, account, "revoke", {"grant": grant})
+        return self._review_compute(ledger, account, value)
+
+    @staticmethod
+    def _review_compute(ledger, account, value):
+        from sovereign_compute import native_jobs, omega_assets, omega_meter, open_collections
+        from sovereign_compute.native_sdk import read_proposal, simulate
+
+        payload = read_proposal(ledger, account, value)
+        planned = prepare(ledger, "compute", account, payload, valid_for=1)
+        preview = simulate(ledger, planned["review"]["transaction"])
+        review = _review(planned["review"])
+        review["compute_status"] = preview["execution"]["status"]
+        if review["compute_status"] != "committed":
+            raise ValueError("Compute simulation reverted at the verified height")
+        review.update(omega_assets.review(ledger, payload))
+        review.update(open_collections.signing_review(ledger, payload))
+        details = payload["input"]
+        if payload["action"].startswith("job_") and "job" in details:
+            action = payload["action"]
+            job = ledger.state["compute"]["jobs"].get(details["job"])
+            review.update(application_action=action, work_job=details["job"])
+            terms = details if action == "job_commission" else job
+            if terms:
+                sponsor = account if action == "job_commission" else terms["sponsor"]
+                review.update(work_sponsor=sponsor, work_worker=terms["worker"], work_reviewer=terms["reviewer"],
+                              work_arbiter=terms["arbiter"], work_spec=terms["spec"], work_deadline=str(terms["expires"]))
+                if action == "job_review":
+                    review["work_approve"] = details["approve"]
+                if action in ("job_settle", "job_refund", "job_cancel"):
+                    payment = native_jobs.payable(job) if action == "job_settle" else 0
+                    review.update(work_paid=str(payment), work_refund=str(job["escrow"] - payment))
+        if payload["action"] == omega_meter.FUND:
+            review.update(usage_cap=str(sum(step["amount"] for step in details["steps"])),
+                          usage_rate=str(details["rate"]), usage_windows=str(len(details["steps"])))
+        elif "job" in details:
+            job = ledger.state["compute"]["jobs"].get(details["job"])
+            if job and "meter" in job:
+                meter = job["meter"]
+                review.update(usage_job=details["job"], usage_cap=str(job["amount"]), usage_rate=str(meter["rate"]),
+                              usage_count=str(meter["used"]), usage_end=str(meter["end"]))
+                if payload["action"] == "job_settle":
+                    amount = native_jobs.payable(job)
+                    review.update(usage_pay=str(amount), usage_refund=str(job["escrow"] - amount))
+                elif payload["action"] in ("job_cancel", "job_refund"):
+                    review.update(usage_pay="0", usage_refund=str(job["escrow"]))
+        if payload["action"] == "revoke":
+            record = ledger.state["compute"]["grants"][payload["input"]["grant"]]
+            review.update(grantee=record["agent"], grant_contract=str(record["contract"]),
+                          grant_remaining=str(record["remaining"]), grant_expires=str(record["expires"]))
+        return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
+
+    def jobs(self, data):
+        from sovereign_compute import job_workspace
+
+        _object(data, {"account", "after", "root"}, "certified Job page")
+        return job_workspace.page(self.history.ledger(), data["account"], after=data["after"], root=data["root"])
+
+    def job_proof(self, data):
+        from sovereign_compute import job_workspace
+
+        _object(data, {"account", "job", "root"}, "certified Job proof")
+        item = job_workspace.proof(self.history.ledger(), data["account"], data["job"], data["root"])
+        return {"document": canonical(item).decode("ascii")}
+
+    def job_action(self, data):
+        from sovereign_compute import job_workspace
+
+        _object(data, {"account", "job", "root", "action", "decision"}, "certified Job intent")
+        ledger = self.history.ledger()
+        draft = job_workspace.prepare(ledger, data["account"], data["job"], data["action"], data["root"], data["decision"])
+        return self._review_compute(ledger, data["account"], draft["proposal"])
+
+    def job_commission(self, data):
+        from sovereign_compute import job_workspace
+
+        _object(data, {"account", "terms"}, "Job commission request")
+        fields = {"job", "worker", "reviewer", "arbiter", "spec", "display_amount", "expires"}
+        terms = _object(data["terms"], fields, "exact wallet commission terms")
+        ledger = self.history.ledger()
+        decimals = ledger.genesis.get("native_asset", {}).get("decimals", 0)
+        contract = {key: terms[key] for key in fields - {"display_amount", "expires"}}
+        contract["amount"] = parse_display_amount(terms["display_amount"], decimals)
+        contract["expires"] = parse_amount(terms["expires"])
+        draft = job_workspace.commission(ledger, data["account"], contract)
+        return self._review_compute(ledger, data["account"], draft["proposal"])
+
+    def omega_usage(self, data):
+        from sovereign_compute import omega_arrangements, omega_meter
+
+        _object(data, {"account", "action", "job", "parameters"}, "metered wallet intent")
+        account = _identifier(data["account"], "selected native principal")
+        action = _identifier(data["action"], "usage action")
+        ledger = self.history.ledger()
+        if not omega_meter.enabled((ledger.compute_config() or {})):
+            raise ValueError("the pinned chain did not enable agreement-bound usage")
+        params = _object(data["parameters"], label="usage parameters")
+        if action == "fund":
+            _object(params, {"document"}, "schedule file")
+            raw = params["document"]
+            if data["job"] or type(raw) is not str or not 1 <= len(raw.encode("utf-8")) <= 32 * 1024:
+                raise ValueError("choose one bounded service schedule file")
+            document = _object(loads(raw), {"schedule", "asset"}, "funded usage schedule")
+            if _object(document["schedule"], label="service schedule").get("sponsor") != account:
+                raise ValueError("the selected wallet account must sponsor the service schedule")
+            proposal = omega_arrangements.fund_schedule(ledger, document["schedule"], document["asset"])
+        else:
+            job = _identifier(data["job"], "metered Job ID")
+            shape = {"operate": {"capability"}, "review": {"approve", "verdict"}, "dispute": {"challenge"}}
+            _object(params, shape.get(action, set()), "exact usage action parameters")
+            if action == "inspect":
+                receipt = omega_arrangements.usage_receipt(ledger, job)
+                state = receipt["job"]
+                return {"identity": job, "status": state["status"], "sponsor": state["sponsor"], "worker": state["worker"],
+                        "cap": str(state["amount"]), "escrow": str(state["escrow"]),
+                        "paid": str(receipt["reviewed_test_units"]), "refunded": str(receipt["refunded_test_units"]),
+                        "proof": canonical({"root": receipt["root"], "proof": receipt["proof"], "job": job}).decode("ascii")}
+            capability = parse_amount(params["capability"]) if action == "operate" else None
+            proposal = omega_arrangements.prepare_usage(ledger, account, action, job, capability=capability, decision=params)
+        return self._review_compute(ledger, account, proposal["proposal"])
+
+    def omega_asset(self, data):
+        from sovereign_compute import omega_assets
+
+        fields = {"account", "action", "contract", "parameters"}
+        if type(data) is dict and data.get("action") != "inspect" and "fee_sponsor" in data:
+            fields.add("fee_sponsor")
+            _identifier(data["fee_sponsor"], "fee sponsor")
+        _object(data, fields, "Ω Asset wallet intent")
+        action = _identifier(data["action"], "Ω Asset action")
+        contract = parse_amount(data["contract"])
+        account = _identifier(data["account"], "account")
+        parameters = dict(_object(data["parameters"], label="Ω Asset parameters"))
+        ledger = self.history.ledger()
+        if action in ("register", "inspect"):
+            _object(parameters, {"description"}, "Ω Asset description file")
+            value = parameters["description"]
+            if type(value) is not str or len(value.encode("utf-8")) > omega_assets.METADATA_BYTES:
+                raise ValueError("select one bounded Ω Asset description file")
+            parameters = {"description": loads(value)}
+        if action == "inspect":
+            doc = parameters["description"]
+            view = omega_assets.inspect(ledger, contract, doc, account=account)
+            principal = view["principal"]
+            if principal["offer"]:
+                principal["offer_terms"] = str(principal["offer_terms"])
+                principal["offer"]["expires"] = str(principal["offer"]["expires"])
+            principal["licence"]["expires"] = str(principal["licence"]["expires"])
+            principal["operation_sequence"] = str(principal["operation_sequence"])
+            ids = {data["compute_id"]: name for name, data in ledger.state["accounts"].items()}
+            if principal.get("paid_quote"):
+                quote = principal["paid_quote"]
+                view["quote_seller"] = ids[quote["seller"]]
+                view["quote_rights"] = omega_assets.decode_terms(quote["terms"])
+                view["quote_rights"]["expires"] = str(view["quote_rights"]["expires"])
+                principal["paid_quote"] = {key: str(value) for key, value in quote.items()}
+            view.update(owner=ids[view["owner_id"]], issuer=ids[view["issuer_id"]], height=str(view["height"]))
+            return {"asset": view, "proof": canonical(omega_assets.prove(ledger, contract, doc)).decode("ascii")}
+        for field in ("until", "exact_terms", "capability", "price", "deadline", "payment_contract", "payment_lot"):
+            if field in parameters:
+                parameters[field] = parse_amount(parameters[field])
+        if action == "buy-licence":
+            parameters["quote"] = {key: parse_amount(value) for key, value in
+                                   _object(parameters.get("quote"), label="exact reviewed licence quote").items()}
+        prepared = omega_assets.prepare(ledger, account, action, contract, parameters, fee_sponsor=data.get("fee_sponsor"))
+        return self._review_compute(ledger, account, prepared["proposal"])
+
+    def prepare_asset(self, data):
+        from sovereign_compute import assets
+
+        _object(data, {"account", "action", "contract", "asset", "other", "amount"}, "wallet asset intent")
+        ledger = self.history.ledger()
+        action = _identifier(data["action"], "wallet asset action")
+        contract = parse_amount(data["contract"])
+        if action == "deploy":
+            if any(data[key] != "" for key in ("asset", "other", "amount")):
+                raise ValueError("clear other fields before installing a collection")
+            value = assets.prepare(ledger, data["account"], action, contract)
+        else:
+            asset = parse_amount(data["asset"])
+            amount = parse_amount(data["amount"])
+            other = parse_amount(data["other"]) if action == "define" else recipient(data["other"], ledger.chain_id)
+            value = assets.prepare(ledger, data["account"], action, contract, asset=asset, other=other, amount=amount)
+        planned = prepare(ledger, "compute", data["account"], value["payload"], valid_for=1)
+        review = _review(planned["review"])
+        review.update(asset_action="asset_" + action, asset_contract=str(contract))
+        if action != "deploy":
+            review.update(asset_identity=str(asset), asset_quantity=str(amount),
+                          asset_recipient=str(other) if action != "define" else None,
+                          asset_kind=assets.KINDS[other] if action == "define" else None)
+        return {"request": canonical(planned["request"]).decode("ascii"), "review": review}
+
+    def inspect_asset(self, data):
+        from sovereign_compute import assets
+
+        _object(data, {"account", "contract", "asset"}, "wallet asset lookup")
+        return assets.inspect(self.history.ledger(), parse_amount(data["contract"]),
+                              parse_amount(data["asset"]), data["account"])
+
+    def inspect_compute(self, data):
+        from sovereign_compute.native_sdk import inspect_application
+
+        _object(data, {"section", "key"}, "application inspection")
+        if data["section"] not in ("contracts", "jobs", "grants", "receipts"):
+            raise ValueError("choose a current authenticated application section")
+        result = inspect_application(self.history.ledger(), data["section"], data["key"])
+        return {"document": canonical(result).decode("ascii")}
+
     def inspect(self, data):
         _object(data, {"request"}, "wallet review")
-        return _review(custody.inspect_request(self.history.ledger(), loads(data["request"])))
+        ledger = self.history.ledger()
+        checked = custody.inspect_request(ledger, loads(data["request"]))
+        review = _review(checked)
+        if checked["transaction"]["kind"] == "compute":
+            from sovereign_compute import omega_assets, open_collections
+            payload = checked["transaction"]["payload"]
+            review.update(omega_assets.review(ledger, payload))
+            review.update(open_collections.signing_review(ledger, payload))
+        return review
+
+    @staticmethod
+    def _agent_statement(data):
+        document = _object(loads(data["mandate"]), label="agent mandate")
+        if set(document) == {"authority", "statement", "budget"} and document["authority"] == "unsigned-only":
+            document = _object(document["statement"], label="agent mandate")
+        if document.get("owner") != data["account"]:
+            raise ValueError("the mandate belongs to another wallet account")
+        return document
+
+    def review_agent(self, data):
+        _object(data, {"account", "mandate"}, "wallet agent review")
+        ledger = self.history.ledger()
+        statement = self._agent_statement(data)
+        return {**inspect_agent(ledger, statement), "statement": canonical(statement).decode("ascii")}
+
+    def agent_drafts(self, data):
+        _object(data, {"account"}, "wallet agent drafts")
+        if self.agent_store is None:
+            raise ValueError("the wallet has no selected agent journal")
+        from sovereign_compute.agent import Journal
+
+        ledger = self.history.ledger()
+        with Journal(self.agent_store, ledger.chain_id) as journal:
+            return {"drafts": [{"id": row["id"], "objective": row["statement"]["objective"]}
+                               for row in journal.drafts(ledger, data["account"])]}
+
+    def review_agent_draft(self, data):
+        _object(data, {"account", "draft"}, "wallet draft review")
+        if self.agent_store is None:
+            raise ValueError("the wallet has no selected agent journal")
+        from sovereign_compute.agent import Journal
+
+        ledger = self.history.ledger()
+        with Journal(self.agent_store, ledger.chain_id) as journal:
+            statement = next((row["statement"] for row in journal.drafts(ledger, data["account"])
+                              if row["id"] == data["draft"]), None)
+        if statement is None:
+            raise ValueError("select an active draft belonging to the wallet account")
+        return {**inspect_agent(ledger, statement), "statement": canonical(statement).decode("ascii")}
+
+    def review_agent_revocation(self, data):
+        _object(data, {"mission", "account"}, "agent revocation review")
+        if self.agent_store is None:
+            raise ValueError("the wallet has no selected agent journal")
+        from sovereign_compute.agent import Journal
+
+        ledger = self.history.ledger()
+        with Journal(self.agent_store, ledger.chain_id) as journal:
+            mission = journal.status(ledger, data["mission"])
+        if mission["owner"] != data["account"] or mission["revoked"]:
+            raise ValueError("select an active mandate belonging to the wallet account")
+        return agent_revocation_review(ledger, data["mission"], data["account"])
+
+    def revoke_agent(self, data):
+        _object(data, {"mission", "account", "approval", "vault", "password"}, "agent revocation authorization")
+        if self.agent_store is None:
+            raise ValueError("the wallet has no selected agent journal")
+        from sovereign_compute.agent import Journal
+
+        ledger = self.history.ledger()
+        with Journal(self.agent_store, ledger.chain_id) as journal:
+            mission = journal.status(ledger, data["mission"])
+            if mission["owner"] != data["account"] or mission["revoked"]:
+                raise ValueError("select an active mandate belonging to the wallet account")
+            signatures = self.vault.revoke_agent(data["vault"], _password(data["password"]), ledger,
+                                                 data["mission"], data["account"], data["approval"])
+            journal.revoke(ledger, data["mission"], signatures)
+        return {"mission": data["mission"], "revoked": True}
+
+    def authorize_agent(self, data):
+        _object(data, {"account", "mandate", "approval", "vault", "password"}, "wallet agent authorization")
+        ledger = self.history.ledger()
+        statement = self._agent_statement(data)
+        packet = self.vault.authorize_agent(data["vault"], _password(data["password"]), ledger, statement, data["approval"])
+        result = {"document": canonical(packet).decode("ascii"), "mission": None}
+        if self.agent_store is not None:
+            from sovereign_compute.agent import Journal
+
+            with Journal(self.agent_store, ledger.chain_id) as journal:
+                result["mission"] = journal.enroll(ledger, packet["statement"], packet["signatures"],
+                                                   service_approvals=packet.get("service_approvals"))
+        return result
 
     def sign(self, data):
         _object(data, {"request", "approval", "credentials"}, "wallet authorization")
@@ -317,6 +718,19 @@ class WalletApplication:
             fragments.extend(self.vault.prove(entry["vault"], _password(entry["password"]), ledger, request,
                                               data["approval"], purpose))
         return {"fragments": canonical(fragments).decode("ascii")}
+
+    def sign_device(self, data):
+        _object(data, {"request", "approval", "algorithm", "purpose"}, "device signing request")
+        if self.device is None or not self.device_lock.acquire(blocking=False):
+            raise ValueError("the selected custody device is unavailable")
+        try:
+            ledger = self.history.ledger()
+            with self.device() as device:
+                fragment = sign_with_device(ledger, loads(data["request"]), data["approval"],
+                                            data["algorithm"], data["purpose"], device)
+            return {"fragments": canonical([fragment]).decode("ascii")}
+        finally:
+            self.device_lock.release()
 
     def assemble(self, data):
         _object(data, {"request", "approval", "fragments"}, "wallet signature collection")
@@ -416,8 +830,12 @@ class WalletHandler(BaseHTTPRequestHandler):
                             ("Referrer-Policy", "no-referrer"), ("Cache-Control", "no-store"),
                             ("Cross-Origin-Resource-Policy", "same-origin"), ("X-Frame-Options", "DENY")):
             self.send_header(name, value)
-        self.end_headers()
-        self.wfile.write(content)
+        try:
+            self.end_headers()
+            self.wfile.write(content)
+        except (BrokenPipeError, ConnectionResetError):
+            # A closed browser cannot receive a response. The client can recover the certified result.
+            return
 
     def _json(self, code, record):
         self._send(code, canonical(record), "application/json")
@@ -437,6 +855,8 @@ class WalletHandler(BaseHTTPRequestHandler):
         self._send(200, files("cryptogenesis").joinpath("wallet_web", name).read_bytes(), content_type)
 
     def do_POST(self):
+        from sovereign_compute.isolated_vm import WorkerUnavailable
+
         header = self.headers.get_all("Authorization", [])
         if (not self._trusted() or len(header) != 1 or not header[0].isascii()
                 or not compare_digest(header[0], "Bearer " + self.server.token)):
@@ -463,6 +883,8 @@ class WalletHandler(BaseHTTPRequestHandler):
             finally:
                 self.server.operation.release()
             self._json(200, result)
+        except WorkerUnavailable:
+            return self._json(503, {"error": "isolated Compute is unavailable on this host"})
         except (ValueError, OSError, KeyError, TypeError) as error:
             self._json(400, {"error": str(error).encode("ascii", "replace").decode("ascii")[:256]})
 
@@ -497,6 +919,9 @@ def main(argv=None):
     parser.add_argument("--minimum-height", type=int, default=1)
     parser.add_argument("--chain-id")
     parser.add_argument("--vault", type=Path)
+    parser.add_argument("--proposal-inbox", type=Path, help="private local folder for unsigned companion handoffs")
+    parser.add_argument("--agent-store", type=Path, help="optional private journal for reviewed signed mandates")
+    parser.add_argument("--ledger-hid-path", help="exact local Ledger HID path approved by the wallet operator")
     parser.add_argument("--data-dir", type=Path, default=default_storage())
     parser.add_argument("--launch", action="store_true", help="open the local wallet window in your browser")
     parser.add_argument("--port", type=int, default=0)
@@ -531,7 +956,14 @@ def main(argv=None):
                 gateway = Gateway(args.gateway, allow_loopback=args.valueless_loopback_gateway
                                   and "financial_authority" not in genesis)
             vault = Vault(args.vault, chain.ledger().crypto)
-        application = WalletApplication(chain, vault, gateway, network=network)
+        device = None
+        if args.ledger_hid_path:
+            from functools import partial
+            from .ledger_adapter import open_ledger
+
+            device = partial(open_ledger, args.ledger_hid_path)
+        application = WalletApplication(chain, vault, gateway, network=network, proposal_inbox=args.proposal_inbox,
+                                        agent_store=args.agent_store, device=device)
         guard = desktop_instance(vault.root) if network is not None else nullcontext()
         marker = application.local.root / "launch-session.json"
         try:

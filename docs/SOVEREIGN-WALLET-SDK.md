@@ -30,3 +30,17 @@ The root policy `cryptogenesis.wallet.release-policy.v1` defines a minimum seque
 - [Ledger protocol](../wallet-adapters/ledger/) ships a tested host-side APDU encoder, chunk reader and interoperability vectors in the wallet tests. A qualifying device application needs the native signing schemes, independent secure-element review, correct on-device clear signing, and vendor approval. The native vault is available without this integration.
 
 The local app uses Project Nayuki QR Code generator v1.8.0 and jsQR 1.4.0 with their upstream licenses, retained with the source. The embedded QR code reader and encoder run locally. The app loads no vendor scripts or wallet bridges from the network. [Wallet source license](WALLET-LICENCE.md)
+
+## Portable native account proof
+
+```python
+from cryptogenesis.sdk import verify_balance_proof
+from cryptogenesis.codec import loads
+
+exported = loads(proof_file.read_bytes())
+head = locally_verified_ledger
+base_units = verify_balance_proof(exported, account="alice", chain_id=head.chain_id,
+                                  height=head.height, tip=head.tip, state_root=head.state_commitment())
+```
+
+`base_units` is a decimal string. A tip or state root copied from the downloaded proof has no independent authority. The proof covers one account at one certified height. An archive client can call `WitnessedClient.supply()` to reconcile native custody against the fixed genesis allocation.

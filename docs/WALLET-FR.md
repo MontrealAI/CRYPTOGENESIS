@@ -50,3 +50,15 @@ Pour Windows x64, vérifiez le fichier ZIP exact, extrayez-le puis ouvrez **Inst
 Les essais Chromium à une taille d’écran de téléphone couvrent l’interface bilingue. iOS et Android nécessitent chacun un paquet, des essais sur appareil et une intégration de la garde des clés. [Guide anglais](WALLET-EN.md) · [SDK et appareils](SOVEREIGN-WALLET-SDK.md)
 
 Sous Linux, indiquez le chemin absolu de l’interpréteur dans `SOVEREIGN_PYTHON` pour utiliser votre environnement Python administré. Conservez cet environnement tant que le lanceur en dépend.
+
+Pour Compute strict, installez la version de Wasmtime fixée dans `sovereign_compute/requirements.txt` dans cet environnement et les dépendances système d’isolation. Dans le dossier vérifié, exécutez `SOVEREIGN_REQUIRE_COMPUTE=1 SOVEREIGN_PYTHON=/chemin/absolu/venv/bin/python ./install-wallet`. Le programme contrôle le processus isolé avant de publier le lanceur. En cas d’échec, le lanceur précédent reste accessible.
+
+## Offre historique et preuves de solde
+
+Dans la **Vue d’ensemble**, sélectionnez un compte inscrit, puis choisissez **Exporter la preuve de solde** sur un réseau vérifié utilisant le protocole de tours soutenus. La page exportée contient aussi les données publiques de comptes voisins. Un vérificateur peut reconstruire le solde exact en unités de base avec le SDK et les identifiants de chaîne et de bloc, la hauteur et la racine d’état obtenus indépendamment.
+
+La commande ci-dessous génère l’explorateur historique. L’opérateur doit déjà disposer d’une politique de témoins locale et à jour. L’exportation vérifie les certificats de tours natifs depuis la genèse jusqu’au point de contrôle attesté. Elle répartit les unités entre soldes des comptes, soldes des contrats et séquestre des mandats. L’inventaire des applications présente séparément les quantités de jetons.
+
+```sh
+python -m cryptogenesis.public_explorer genesis.json --seals seals --trust-state witness-state --output explorer
+```

@@ -58,3 +58,15 @@ For Windows x64, verify the exact ZIP, extract it and run **Install-Wallet.cmd**
 The mobile-size Chromium tests cover the English and French browser layout. iOS and Android have separate installer, on-device testing and platform custody work. [SDK and devices](SOVEREIGN-WALLET-SDK.md) · [French guide](WALLET-FR.md)
 
 On Linux, set `SOVEREIGN_PYTHON` to the absolute interpreter path to keep the wallet in an operator-managed Python environment. Keep that environment installed for the lifetime of its launcher.
+
+For strict Compute, provision the pinned Wasmtime version from `sovereign_compute/requirements.txt` in that environment and install the OS isolation dependencies. From the verified installer directory, run `SOVEREIGN_REQUIRE_COMPUTE=1 SOVEREIGN_PYTHON=/absolute/venv/bin/python ./install-wallet`. The installer runs the isolated worker with the selected runtime before publishing the launcher. A failed check leaves the previous launcher available.
+
+## Historical supply and balance proofs
+
+Under **Overview**, select a registered account and choose **Export balance proof** on a verified sustained-round network. The exported page contains the public records of neighboring accounts. A verifier can reconstruct the exact account balance in base units with the SDK and a separately verified chain ID, block height, block ID and state root.
+
+An operator can generate the historical explorer with the command below. The operator must already have a locally enrolled and current witness policy. The export checks the native round seals from genesis through the protected witness checkpoint. Its supply breakdown includes account balances, contract-held units and funded Job escrow. Token supplies have separate entries in the application inventory.
+
+```sh
+python -m cryptogenesis.public_explorer genesis.json --seals seals --trust-state witness-state --output explorer
+```

@@ -1,0 +1,9 @@
+{
+  "schema": "sovereign.compute.comparator.v1",
+  "task": "Apply the same bounded debit and credit transition or return insufficient funds",
+  "cases": [[1000, 20, 77], [77, 20, 77], [76, 20, 77], [9007199254740993, 4, 7]],
+  "repetitions_per_case": 120,
+  "warmups_per_case": 12,
+  "comparison": ["Wasmtime 51.0.0", "Py-EVM 0.12.1b1 Cancun", "Python direct rule"],
+  "measure": "Warm in-process invocation latency including serialization at each engine boundary. No signing or network, and no wall-clock claims from engine counters."
+}

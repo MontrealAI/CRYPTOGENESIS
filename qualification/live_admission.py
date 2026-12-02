@@ -63,7 +63,7 @@ class TransferQueue:
         self.chain_id = ledger.chain_id
         self.governed = governed
         self.standard = isinstance(ledger, StandardNativeLedger)
-        self.limit = MAX_TRANSACTIONS if self.standard and ledger.native_batch_limit > 1 else MAX_PENDING
+        self.limit = MAX_TRANSACTIONS if self.standard and ledger.live_batch_limit > 1 else MAX_PENDING
         if self.path.is_symlink():
             raise LedgerError("transfer journal cannot be a symbolic link")
         self.db = sqlite3.connect(self.path)
@@ -317,6 +317,40 @@ class LivePeer(Peer):
     def choose_proposal(self):
         ledger = self.rules.ledger
         pending = self.queue.pending()
+        compute = ledger.compute_batch_policy
+        if compute and pending and pending[0]["body"]["kind"] == "compute":
+            from sovereign_compute.native import batchable, declared_fuel
+
+            if batchable(pending[0]):
+                selected, size, fuel = [], 2, 0
+                for item in pending:
+                    if not batchable(item):
+                        continue
+                    item_size = len(canonical(item)) + bool(selected)
+                    item_fuel = declared_fuel(item["body"]["payload"])
+                    if size + item_size > compute["bytes"] or fuel + item_fuel > compute["fuel"]:
+                        if not selected:
+                            break
+                        continue
+                    selected.append(item)
+                    size += item_size
+                    fuel += item_fuel
+                    if len(selected) == compute["actions"]:
+                        break
+                if selected and len(selected) < compute["actions"] and monotonic() - self.started < compute["collect_ms"] / 1000:
+                    return None
+                while len(selected) > 1:
+                    try:
+                        proposal = ledger.prepare_block(selected)
+                    except ValueError:
+                        # Individually admitted intents may conflict when ordered.
+                        selected = selected[:len(selected) // 2]
+                        continue
+                    commitment = self.rules.add(proposal)
+                    self.proposals[commitment] = proposal
+                    if self.rules.can_sign_proposal(self.keys, commitment):
+                        return commitment
+                    break
         if ledger.native_batch_limit > 1 and pending and pending[0]["body"]["kind"] == "transfer":
             transfers, size = [], 2
             for item in pending:
