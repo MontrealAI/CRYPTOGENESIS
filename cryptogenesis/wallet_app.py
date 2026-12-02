@@ -157,7 +157,7 @@ class WalletApplication:
             "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
             "dismiss-inbox": self.dismiss_handoff,
             "review-agent": self.review_agent, "authorize-agent": self.authorize_agent,
-            "agent-drafts": self.agent_drafts, "sign-device": self.sign_device,
+            "agent-drafts": self.agent_drafts, "review-agent-draft": self.review_agent_draft, "sign-device": self.sign_device,
             "review-agent-revocation": self.review_agent_revocation, "revoke-agent": self.revoke_agent,
         }
 
@@ -549,8 +549,22 @@ class WalletApplication:
 
         ledger = self.history.ledger()
         with Journal(self.agent_store, ledger.chain_id) as journal:
-            return {"drafts": [{"id": row["id"], "statement": canonical(row["statement"]).decode("ascii")}
+            return {"drafts": [{"id": row["id"], "objective": row["statement"]["objective"]}
                                for row in journal.drafts(ledger, data["account"])]}
+
+    def review_agent_draft(self, data):
+        _object(data, {"account", "draft"}, "wallet draft review")
+        if self.agent_store is None:
+            raise ValueError("the wallet has no selected agent journal")
+        from sovereign_compute.agent import Journal
+
+        ledger = self.history.ledger()
+        with Journal(self.agent_store, ledger.chain_id) as journal:
+            statement = next((row["statement"] for row in journal.drafts(ledger, data["account"])
+                              if row["id"] == data["draft"]), None)
+        if statement is None:
+            raise ValueError("select an active draft belonging to the wallet account")
+        return {**inspect_agent(ledger, statement), "statement": canonical(statement).decode("ascii")}
 
     def review_agent_revocation(self, data):
         _object(data, {"mission", "account"}, "agent revocation review")

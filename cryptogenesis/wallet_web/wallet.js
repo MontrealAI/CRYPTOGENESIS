@@ -702,9 +702,9 @@ function clearAgentMandate() {
   get("agent-summary").textContent = "";
 }
 get("agent-file").addEventListener("change",clearAgentMandate);
-async function inspectMandate(mandate, account, tip) {
+async function inspectMandate(input, account, tip) {
   clearAgentMandate();
-  const reviewed = await rpc("review-agent",{account,mandate});
+  const reviewed = await rpc(input.draft ? "review-agent-draft" : "review-agent",{account,...input});
   if (needAccount() !== account || latest.tip !== tip) return;
   agentReview = {account,tip,reviewed};
   get("agent-summary").textContent = `${reviewed.owner} → ${reviewed.principal} · ${translate("agentMandateBudget")} ${reviewed.budget.maximum_funds} / ${reviewed.budget.maximum_fees} · ${translate("agentMandateExpiry")} ${reviewed.expires}`;
@@ -713,7 +713,8 @@ async function inspectMandate(mandate, account, tip) {
 }
 action("agent-review",async()=>{
   const account = needAccount(), tip = latest.tip;
-  await inspectMandate(await readFile(get("agent-file").files[0],64 * 1024),account,tip);
+  const mandate = await readFile(get("agent-file").files[0],64 * 1024);
+  await inspectMandate({mandate},account,tip);
 });
 action("agent-drafts",async()=>{
   const account = needAccount(), tip = latest.tip;
@@ -723,7 +724,7 @@ action("agent-drafts",async()=>{
   list.replaceChildren();
   for (const draft of drafts) {
     const row = document.createElement("li"), button = smallButton("agentMandateReview",
-      () => inspectMandate(draft.statement,account,tip));
+      () => inspectMandate({draft:draft.id},account,tip));
     row.append(document.createTextNode(draft.id.slice(0,12) + " "),button);
     list.append(row);
   }
