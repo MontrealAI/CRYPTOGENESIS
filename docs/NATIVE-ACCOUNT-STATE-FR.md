@@ -20,9 +20,10 @@ La réservation régit l’admission. Les exploitants dimensionnent la mémoire,
 
 ## Reproduire
 
-Utiliser une copie Git propre, Python 3.12+, OpenSSL 3.5+ et libsodium. L’essai suivant emploie quatre pairs mTLS et certifie la migration, les inscriptions, les augmentations et un règlement. Il redémarre un validateur et exerce la reprise d’un point de contrôle sans clé avec des témoins jetables aux clés distinctes.
+Utiliser une copie Git propre, Python 3.12+, OpenSSL 3.5+ et libsodium. Installer les dépendances épinglées de Compute. L’essai suivant emploie quatre pairs mTLS et certifie la migration, les inscriptions, les augmentations et un règlement. Il redémarre un validateur et exerce la reprise d’un point de contrôle sans clé avec des témoins jetables aux clés distinctes.
 
 ```sh
+python -m pip install -r sovereign_compute/requirements.txt
 python -m qualification.native_account_expansion certify runs/account-peer --initial 21 --next-capacity 24 --live
 python -m qualification.native_account_expansion verify runs/account-peer --head /chemin/vers/tete-pair-conservee.json --witness-output runs/account-witness-rehearsal
 ```

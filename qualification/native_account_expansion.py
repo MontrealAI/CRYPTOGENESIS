@@ -294,9 +294,9 @@ def verify(directory, pinned, *, backend=None, witness_output=None):
         wallet.write_json(witness_output / "policy.json", policy)
         wallet.write_json(witness_output / "checkpoint.json", bundle)
         destination = witness_output / "follower"
-        with Follower(destination, genesis, chain.chain_id, policy, policy_pin) as follower:
+        with Follower(destination, genesis, chain.chain_id, policy, policy_pin, backend=backend) as follower:
             follower.bootstrap(bundle, snapshot, fetch, at_unix=issued)
-        with Follower(destination, genesis, chain.chain_id, policy, policy_pin) as reopened:
+        with Follower(destination, genesis, chain.chain_id, policy, policy_pin, backend=backend) as reopened:
             if state_head(reopened.ledger) != pinned:
                 raise ValueError("keyless follower restart changed the witnessed account head")
         result["witness_policy_pin"] = policy_pin

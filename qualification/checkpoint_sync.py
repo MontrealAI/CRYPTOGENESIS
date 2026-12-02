@@ -143,7 +143,8 @@ def _validate_state(ledger, state, height):
 class Follower:
     """Replay an authenticated suffix. A checkpoint never creates a signing identity."""
 
-    def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0, read_snapshot=False):
+    def __init__(self, directory, genesis, chain_id, policy, policy_pin, *, minimum_height=0, read_snapshot=False,
+                 backend=None):
         try:
             self.root = private_directory(directory, "native follower requires a private operator-owned directory")
         except ValueError as error:
@@ -155,6 +156,7 @@ class Follower:
         self.genesis, self.chain_id, self.policy, self.policy_pin = genesis, chain_id, policy, policy_pin
         self.minimum_height = minimum_height
         self.read_snapshot = read_snapshot
+        self.backend = backend
         try:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA synchronous=FULL")
@@ -208,9 +210,10 @@ class Follower:
             self.ledger, self.witness_keys = restore_ledger(
                 self.genesis, self.chain_id, self.policy, self.policy_pin, document["bundle"],
                 document["manifest"], self._page, at_unix=checked, minimum_height=self.minimum_height,
+                backend=self.backend,
             )
         else:
-            self.ledger = StandardNativeLedger(self.genesis, StandardCrypto())
+            self.ledger = StandardNativeLedger(self.genesis, self.backend if self.backend is not None else StandardCrypto())
             if self.ledger.chain_id != self.chain_id:
                 raise LedgerError("follower genesis differs from its trusted chain ID")
         self.base_height = self.ledger.height
@@ -338,7 +341,7 @@ class Follower:
                 return content
             ledger, witness_keys = restore_ledger(
                 self.genesis, self.chain_id, self.policy, self.policy_pin, bundle, manifest, page,
-                at_unix=now, minimum_height=max(base, self.minimum_height),
+                at_unix=now, minimum_height=max(base, self.minimum_height), backend=self.backend,
             )
             if base and state_head(self.ledger) != state_head(ledger):
                 raise LedgerError("replay the certified suffix before advancing the local checkpoint")

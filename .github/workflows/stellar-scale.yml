@@ -50,7 +50,7 @@ jobs:
     env:
       EXACT_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates openssl libsodium23
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates openssl libsodium23 libseccomp2
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ env.EXACT_SOURCE }}
@@ -61,6 +61,8 @@ jobs:
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          python -m pip install -r sovereign_compute/requirements.txt
+          python -m pip check
           trial=(--initial 21 --next-capacity 24 --live)
           if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then trial=(); fi
           export PYTHONUNBUFFERED=1

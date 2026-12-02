@@ -20,9 +20,10 @@ Reservations govern admission. Operators size memory, disk, transport and recove
 
 ## Reproduce
 
-Use a clean Git checkout, Python 3.12+, OpenSSL 3.5+ and libsodium. The following four-peer mTLS campaign certifies migration, registrations, expansions and a settlement. It restarts a validator and exercises keyless checkpoint recovery with disjoint disposable witness keys.
+Use a clean Git checkout, Python 3.12+, OpenSSL 3.5+ and libsodium. Install the pinned Compute requirements. The following four-peer mTLS campaign certifies migration, registrations, expansions and a settlement. It restarts a validator and exercises keyless checkpoint recovery with disjoint disposable witness keys.
 
 ```sh
+python -m pip install -r sovereign_compute/requirements.txt
 python -m qualification.native_account_expansion certify runs/account-peer --initial 21 --next-capacity 24 --live
 python -m qualification.native_account_expansion verify runs/account-peer --head /path/to/retained-peer-head.json --witness-output runs/account-witness-rehearsal
 ```
