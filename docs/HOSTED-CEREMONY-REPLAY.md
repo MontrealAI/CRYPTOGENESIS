@@ -18,3 +18,9 @@ A successful verification independently reconstructs the registered genesis and 
 Télécharger l’archive publique du groupe de quatre ou sept validateurs. Extraire `exchange/` et les trois fichiers publics `ledger.jsonl`, `policy.json` et `summary.json` sous `runner-private/`. Obtenir séparément l’identifiant de la chaîne et l’empreinte de la politique des témoins, puis lancer la commande ci-dessus. Aucune clé privée n’est requise.
 
 Par défaut, le vérificateur contrôle la validité du point de contrôle à l’heure actuelle. Pour un audit rétrospectif, ajouter `--at-unix "$TRUSTED_HISTORICAL_UNIX_TIME"` avec un instant historique établi indépendamment. Le résultat authentifie les trois témoins, les certificats de blocs, les reçus signés de chaque participant et les soldes. Une relecture historique ne rend pas l’ancien point de contrôle valable pour un nouveau client aujourd’hui.
+
+## Hosted scheduling
+
+The hosted registration relay allows up to 15 minutes for the x86 and Arm guests to publish their registration archives. Under the 25-minute job limit, the remaining ten minutes form the intended budget for the signed rounds and evidence collection. Setup also consumes job time. Subsequent relay phases retain their ten-minute individual deadlines. Every required role and the exact attempt still have to match. If a cohort expires, preserve its failed attempt and repeat the full workflow when authorized.
+
+Le relais hébergé accorde jusqu’à quinze minutes pour recevoir les inscriptions des machines x86 et Arm. La limite du travail reste de vingt-cinq minutes, démarrage compris. Chaque rôle requis doit fournir son message pour la même tentative. Un essai local du délai ne qualifie pas la cérémonie hébergée.
