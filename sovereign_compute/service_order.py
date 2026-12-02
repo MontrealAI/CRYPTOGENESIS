@@ -35,7 +35,7 @@ def validate_offer(ledger, package, buyer):
                                     "spec", "amount", "expires", "input_commitment"}, "purchasing offer")
     if (offer["schema"] != OFFER or offer["chain"] != ledger.chain_id or offer["buyer"] != buyer
             or offer["provider"] == buyer or ("financial_authority" in ledger.genesis
-            and ledger.genesis.get("native_compute", {}).get("profile") != native.COMMERCE_PROFILE)):
+            and (ledger.compute_config() or {}).get("profile") != native.COMMERCE_PROFILE)):
         raise LedgerError("service offer differs from its enrolled application network or buyer")
     for field in ("buyer", "provider", "job", "service"):
         _identifier(offer[field], "service " + field)

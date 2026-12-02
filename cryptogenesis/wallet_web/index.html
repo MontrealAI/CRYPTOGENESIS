@@ -46,7 +46,8 @@
           <div class="card balance-card">
             <div class="card-label"><span data-t="balance">Verified balance</span><span class="lock-icon" aria-hidden="true">◇</span></div>
             <div class="balance-value" id="balance">—</div>
-            <div class="balance-unit" data-t="units">native units</div>
+            <div class="balance-unit"><span id="native-symbol"></span> <span data-t="units">native units</span></div>
+            <button id="balance-proof" type="button" class="quiet" hidden data-t="balanceProof">Export balance proof</button>
             <div class="balance-footer"><span id="active-account">—</span><span id="account-status" class="pill" data-t="selectAccount">Select an account</span></div>
           </div>
           <form id="account-form" class="card account-card">
@@ -138,6 +139,10 @@
             <label for="recipient" data-t="recipient">Recipient account ID or address</label><input id="recipient" name="to" required maxlength="280" autocomplete="off" spellcheck="false">
             <div id="qr-import" hidden><label for="qr-file" data-t="uploadQR">Scan a recipient QR image</label><input type="file" id="qr-file" accept="image/png,image/jpeg,image/webp" capture="environment"></div>
             <label for="amount" data-t="amount">Amount in native units</label><input id="amount" name="amount" required inputmode="decimal" maxlength="38" pattern="[0-9]+([.,][0-9]+)?">
+            <div id="transfer-sponsorship" hidden>
+              <label for="fee-sponsor" data-t="optionalFeeSponsor">Fee sponsor account (optional)</label>
+              <input id="fee-sponsor" name="fee_sponsor" maxlength="64" autocomplete="off" spellcheck="false">
+            </div>
             <button type="submit" data-t="reviewTransfer">Review transfer</button>
             <details>
               <summary data-t="importTransfer">Import a transfer proposal</summary>
@@ -221,13 +226,30 @@
                 <label><input type="checkbox" name="revocable"> <span data-t="omegaRevocable">Revocable</span></label>
               </div>
               <div id="omega-commercial-fields" class="form-card" hidden>
-                <label for="omega-price" data-t="omegaPrice">Licence price in base units</label>
+                <div id="omega-payment-selector" hidden>
+                  <label for="omega-payment" data-t="omegaPayment">Payment asset</label>
+                  <select id="omega-payment" name="payment">
+                    <option value="native" data-t="omegaNative">Native currency</option>
+                    <option value="lot" data-t="omegaLot">Fungible lot</option>
+                  </select>
+                  <div id="omega-lot-fields" hidden>
+                    <label for="omega-pay-contract" data-t="omegaPayContract">Payment collection ID</label>
+                    <input id="omega-pay-contract" name="payment_contract" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="19">
+                    <label for="omega-pay-lot" data-t="omegaPayLot">Payment lot ID</label>
+                    <input id="omega-pay-lot" name="payment_lot" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="4">
+                  </div>
+                </div>
+                <label for="omega-price" data-t="omegaPrice">Licence price (smallest payment units)</label>
                 <input id="omega-price" name="price" inputmode="numeric" pattern="[0-9]+" maxlength="19">
                 <label for="omega-deadline" data-t="omegaDeadline">Last block to buy</label>
                 <input id="omega-deadline" name="deadline" inputmode="numeric" pattern="[0-9]+" maxlength="19">
               </div>
               <div id="omega-use-field" hidden><label for="omega-capability" data-t="omegaCapability">Capability code</label>
                 <input id="omega-capability" name="capability" inputmode="numeric" pattern="[0-9]+" maxlength="19"></div>
+              <div id="omega-fee-sponsorship" hidden>
+                <label for="omega-fee-sponsor" data-t="optionalFeeSponsor">Fee sponsor account (optional)</label>
+                <input id="omega-fee-sponsor" name="fee_sponsor" maxlength="64" autocomplete="off" spellcheck="false">
+              </div>
               <button type="submit" id="omega-continue" class="quiet" data-t="assetSubmit">Continue</button>
             </form>
             <dl id="omega-facts" class="facts" aria-live="polite" hidden></dl>
@@ -461,7 +483,7 @@
     <div class="files"><button id="export-request" class="quiet" type="button" data-t="downloadRequest">Download unsigned request</button></div>
     <form id="sign-form" class="form-card">
       <div class="split creds">
-        <label><span data-t="signRole">Signing role</span><select name="purpose" id="sign-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option></select></label>
+        <label><span data-t="signRole">Signing role</span><select name="purpose" id="sign-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option><option value="sponsor" data-t="signFee">Authorize network fee</option></select></label>
         <label><span data-t="keyVault">Key vault</span><select name="vault" class="vault-choice" required></select></label>
       </div>
       <label for="sign-password" data-t="passphrase">Passphrase</label><input id="sign-password" name="password" type="password" required minlength="16" autocomplete="current-password">

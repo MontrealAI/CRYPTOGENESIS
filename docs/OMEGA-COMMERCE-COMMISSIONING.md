@@ -28,3 +28,44 @@ Avant la mise en service réelle, les opérateurs et témoins indépendants doiv
 Each platform's reported workload account count must fit the population in the independently replayed ledger. The measured finality percentile must fit both the prospective limit and the recorded elapsed time. The same checks apply to core execution and commerce dossiers.
 
 Pour chaque plateforme, le nombre de comptes déclaré doit être compatible avec la population du registre reconstitué. Le délai de finalité déclaré doit respecter le seuil fixé et la durée observée. Ces contrôles s’appliquent aux deux dossiers.
+
+## Test-network payment in a fungible lot
+
+A new strict **valueless** genesis can select `omega-assets-commerce-fungible-lots-v1` for `native_compute.omega_commerce`, alongside sealed Ω Assets. Omitting the payment coordinates keeps native licence settlement. This extension is refused in the financial commerce profile. Existing histories retain their signed policies.
+
+In the wallet, choose a paid licence offer. Under **Payment asset**, select **Fungible lot** and enter its collection ID, lot ID, and price in the smallest whole units of that lot. Inspect the quote from the intended buyer's account. The signing screen distinguishes the productive asset and operating rights, payment collection, lot, quantity and native fee. A collection is eligible only when it runs the original pinned multi-asset reference bytecode at epoch one and the lot is a defined transferable fungible lot. An upgrade makes old offers unpayable. The seller can cancel or replace them. Each chain authenticates its collection IDs through its own genesis.
+
+SDK offers and purchases use the existing `omega_assets.prepare` route. A seller adds both `payment_contract` and `payment_lot` to the ordinary offer. The buyer submits exactly the certified quote. The existing staged transition executes sealed licence acceptance and the pinned Wasm transfer under the buyer's native authorization. Both effects commit together. A guest decline leaves the quote, rights and lot balances intact and charges the native execution fee. Native and application supplies remain separately accounted. The receipt exports `paid_application_units`, both coordinates, the code commitment, epoch, and native fee. Funded Jobs and metered services retain their qualified native escrow denomination.
+
+Run and replay the four-validator local mTLS exercise with the project's pinned Compute dependency and OpenSSL PQ provider. The output contains public genesis, certified history, checkpoint pages and portable receipts. This fixture uses four commonly administered processes.
+
+```sh
+python -m qualification.omega_commerce_gate live settlement-evidence --lot
+python -m qualification.omega_commerce_gate verify settlement-evidence
+python -m unittest -v tests.test_lot_settlement
+```
+
+## Paiement d’une licence en lot fongible sur le réseau d’essai
+
+Un nouveau réseau strict sans valeur peut sélectionner `omega-assets-commerce-fungible-lots-v1` pour `native_compute.omega_commerce`. Dans le portefeuille, le vendeur propose une licence payante et choisit **Actif de paiement → Lot fongible**. Il précise les identifiants de collection et de lot ainsi que le prix en unités minimales du lot. L’acheteur inspecte l’offre certifiée, puis vérifie le droit acquis, le prix, le lot et les frais natifs avant de signer. L’absence des deux identifiants conserve le règlement en monnaie native.
+
+Le protocole accepte les lots transférables de la collection de référence à sa première version. Une mise à niveau empêche l’achat aux conditions précédentes. Le vendeur peut encore annuler l’offre. Le transfert du lot et l’octroi de la licence sont atomiques. Un refus du contrat laisse les droits et les soldes de lots intacts. Les frais d’exécution sont perçus en unités natives. Les mandats financés et les services mesurés conservent leur séquestre natif. Les commandes ci-dessus produisent et vérifient l’historique local avec quatre validateurs. L’admission financière de ce mode de paiement nécessite une qualification indépendante distincte.
+
+For owner-authorized licence procurement in lot units, use an agent planning request with `asset_limits`. Each entry contains `payment_contract`, `payment_lot`, and `maximum`. List distinct assets in ascending collection and lot order. The v4 mandate signs the full quote in each step, including its buyer, seller, sequence, price and deadline. The budget review shows the cumulative planned quantity and ceiling for each lot separately, alongside native funds and native fees. The wallet presents the exact transaction again before signing. Earlier mandate formats cannot authorize a lot-denominated purchase. V4 refuses arbitrary contract calls whose effects on application balances it cannot bound.
+
+Pour déléguer la préparation d’un achat en lots, indiquez `asset_limits` dans le plan. Chaque entrée fixe la collection, le lot et la dépense maximale. La révision affiche le total prévu pour chaque lot ainsi que les plafonds natifs distincts. Le portefeuille demande une signature distincte pour l’opération exacte. Les anciens mandats ne peuvent pas préparer cet achat.
+
+### Supplier recovery rehearsal / Répétition de la reprise du fournisseur
+
+The following valueless exercise uses the original `inputs/jobs` from the Economic Genesis qualification archive. It starts four local mTLS validators, the supplier’s production HTTP handler, its enrolled mTLS adapter and a local idempotent provider. The provider commits its reconciliation, then loses the first reply. The owner agent reopens its journal, retries the exact signed order and receives the original result. Separate worker, reviewer and sponsor signatures establish a certified settlement. The output separates the local provider’s request/effect log from the publicly replayable signed delivery and Job records.
+
+Cet essai utilise les mandats certifiés de l’archive Economic Genesis. Après une confirmation perdue, le journal rouvre la même commande. Le fournisseur renvoie le résultat déjà enregistré. Des signatures distinctes approuvent le dépôt, son examen, l’acceptation et le règlement. Le fournisseur et les quatre validateurs sont administrés localement.
+
+```sh
+python -m qualification.supplier_recovery qualify supplier-evidence --jobs /path/to/inputs/jobs
+python -m qualification.supplier_recovery replay supplier-evidence --jobs /path/to/inputs/jobs
+```
+
+A strict valueless genesis with both qualified fee sponsorship and lot settlement lets a buyer acquire a licence while holding zero native units. Select the optional fee sponsor in the Ω Asset form. Review the lot price and native network fee. Both the buyer and sponsor sign their own authorization for the same exact transaction. Run the four-validator campaign with `--lot --sponsored` to reconcile the purchase, operation and revert fees against the sponsor's balance.
+
+Un acheteur détenant uniquement des lots peut acquérir une licence sur un réseau d’essai ayant activé le parrainage des frais et le règlement en lots. Dans le formulaire d’actif Ω, indiquez le compte qui parraine les frais. L’acheteur et le parrain signent séparément la même opération. Le reçu distingue le lot versé, ses unités et le payeur des frais natifs.

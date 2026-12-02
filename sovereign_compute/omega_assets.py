@@ -90,8 +90,8 @@ def asset_id(chain, contract):
     return digest("sovereign-omega-native-id-v1", [native.commitment(chain), _integer(contract, 1, label="contract ID")])
 
 
-def _chain_profile(genesis, chain):
-    config = genesis.get("native_compute", {})
+def _chain_profile(genesis, chain, config):
+    config = config or {}
     if (config.get("profile") not in (native.STRICT_PROFILE, native.COMMERCE_PROFILE)
             or ("financial_authority" in genesis) != (config["profile"] == native.COMMERCE_PROFILE)
             or config.get("omega_assets") != omega_protocol.PROFILE or digest("genesis", genesis) != chain):
@@ -99,7 +99,7 @@ def _chain_profile(genesis, chain):
 
 
 def _target(ledger, contract):
-    _chain_profile(ledger.genesis, ledger.chain_id)
+    _chain_profile(ledger.genesis, ledger.chain_id, ledger.compute_config())
     compute = ledger.state["compute"]
     key = str(_integer(contract, 1, native.storage_contract_limit(compute), "asset contract"))
     record = compute["contracts"].get(key)
@@ -157,36 +157,42 @@ def _view(record, height, principal=None):
     return result
 
 
-def prepare(ledger, actor, action, contract, values):
-    _chain_profile(ledger.genesis, ledger.chain_id)
+def prepare(ledger, actor, action, contract, values, *, fee_sponsor=None):
+    _chain_profile(ledger.genesis, ledger.chain_id, ledger.compute_config())
     principal = _actor(ledger, actor)
     compute = ledger.state["compute"]
     _integer(contract, 1, native.storage_contract_limit(compute), "asset contract")
+    def propose(action_name, inputs):
+        return native_sdk.proposal(ledger, actor, action_name, inputs, fee_sponsor=fee_sponsor)
+
     if action == "register":
         document = _object(values, {"description"}, "asset registration")["description"]
         module = omega_protocol.make_module(metadata_commitment(document))
-        proposal = native_sdk.proposal(ledger, actor, "deploy", {"contract": contract, "module": module})
+        proposal = propose("deploy", {"contract": contract, "module": module})
     elif action == "invalidate-qualification":
         asset = _target(ledger, contract)
         _object(values, {"description", "reason"}, "qualification invalidation evidence")
-        proposal = native_sdk.proposal(ledger, actor, omega_commerce.INVALIDATE,
+        proposal = propose(omega_commerce.INVALIDATE,
                                        {"contract": contract, "code": asset["code"], "epoch": asset["epoch"], **values})
     elif action in COMMERCIAL:
         asset = _target(ledger, contract)
         target = {"contract": contract, "code": asset["code"], "epoch": asset["epoch"]}
         if action == "quote-licence":
-            _object(values, {"recipient", "rights", "until", "exclusive", "revocable", "price", "deadline"}, "commercial licence offer")
+            payment = omega_commerce.payment_fields(values)
+            _object(values, {"recipient", "rights", "until", "exclusive", "revocable", "price", "deadline"} | payment,
+                    "commercial licence offer")
+            target.update({key: values[key] for key in payment})
             target.update(buyer=_actor(ledger, values["recipient"]), amount=values["price"], deadline=values["deadline"],
                           terms=terms(values["rights"], values["until"], exclusive=values["exclusive"], revocable=values["revocable"]))
         elif action == "buy-licence":
             _object(values, {"quote"}, "commercial licence purchase")
-            exact = _object(values["quote"], set(omega_commerce.FIELDS), "exact reviewed quote")
+            exact = _object(values["quote"], set(omega_commerce.FIELDS) | omega_commerce.payment_fields(values["quote"]), "exact reviewed quote")
             target.update(buyer=principal, **exact)
         else:
             _object(values, {"recipient"}, "commercial licence cancellation")
             buyer = _actor(ledger, values["recipient"])
             target.update(buyer=buyer, sequence=omega_commerce.quote(asset, buyer)["sequence"])
-        proposal = native_sdk.proposal(ledger, actor, COMMERCIAL[action], target)
+        proposal = propose(COMMERCIAL[action], target)
     else:
         if action not in OPS:
             raise LedgerError("unknown Ω Asset action")
@@ -216,7 +222,7 @@ def prepare(ledger, actor, action, contract, values):
         else:
             _object(values, set(), "asset retirement")
             a, b = revision, 0
-        proposal = native_sdk.proposal(ledger, actor, "invoke", {"contract": contract, "code": asset["code"],
+        proposal = propose("invoke", {"contract": contract, "code": asset["code"],
             "epoch": 1, "value": 0, "dependencies": {}, "call": {"operation": OPS[action], "args": [a, b, 0], "fuel": FUEL}})
     body = ledger.transaction("compute", actor, proposal["payload"], valid_for=1)
     preview = native_sdk.simulate(ledger, body)
@@ -240,7 +246,6 @@ def prove(ledger, contract, document):
 def verify(proof, *, genesis, pins, principal=None):
     _object(proof, {"schema", "contract", "description", "selection", "bundle"}, "Ω Asset proof")
     _object(pins, {"chain_id", "height", "tip", "root"}, "independent certified pins")
-    _chain_profile(genesis, pins["chain_id"])
     native.commitment(pins["tip"])
     height = _integer(pins["height"], 1, label="verified asset height")
     contract = _integer(proof["contract"], 1, label="asset contract")
@@ -255,6 +260,10 @@ def verify(proof, *, genesis, pins, principal=None):
     if selection != base_selection and (not claim or selection != base_selection + [["jobs", claim["job"]]]):
         raise LedgerError("proof does not select the exact asset and optional evidence")
     entries = proof_bundle.verify(proof["bundle"], pins["root"], selection)
+    from cryptogenesis.profile_progression import active_config
+
+    config = active_config(genesis, proof["bundle"]["manifest"]["metadata"])
+    _chain_profile(genesis, pins["chain_id"], config)
     record = entries[0]["value"]
     if (record["epoch"] != 1 or omega_protocol.descriptor(record["module"]) != commitment
             or record["code"] != digest("sovereign-compute-module-v1", record["module"])):
@@ -266,7 +275,7 @@ def verify(proof, *, genesis, pins, principal=None):
             qualification = "exact-settled-job"
     principal = _integer(principal, 1, label="native principal ID") if principal is not None else None
     view = _view(record, height, principal)
-    if omega_commerce.enabled(genesis["native_compute"]):
+    if omega_commerce.enabled(config):
         invalidated = record["words"].get(omega_commerce.INVALIDATED_WORD)
         if invalidated:
             qualification = "invalidated"
@@ -288,7 +297,7 @@ def inspect(ledger, contract, document, *, account=None):
 
 def review(ledger, payload):
     """Translate the exact signed fields for the consent screen."""
-    if ledger.genesis.get("native_compute", {}).get("omega_assets") != omega_protocol.PROFILE:
+    if (ledger.compute_config() or {}).get("omega_assets") != omega_protocol.PROFILE:
         return {}
     action, details = payload["action"], payload["input"]
     if action == omega_commerce.INVALIDATE:
@@ -300,7 +309,9 @@ def review(ledger, payload):
         name = next(name for name, native_action in COMMERCIAL.items() if native_action == action)
         quoted = details if action != omega_commerce.CANCEL else omega_commerce.quote(contract, details["buyer"])
         licence = decode_terms(quoted["terms"])
-        return {"omega_action": name, "omega_identity": asset_id(ledger.chain_id, details["contract"]),
+        payment = {key: str(quoted[key]) for key in omega_commerce.payment_fields(quoted)}
+        return {**payment, "omega_payment_asset": "lot" if payment else "native",
+                "omega_action": name, "omega_identity": asset_id(ledger.chain_id, details["contract"]),
                 "omega_commitment": omega_protocol.descriptor(contract["module"]), "recipient": accounts[details["buyer"]],
                 "omega_from": accounts[quoted.get("seller", _view(contract, ledger.height)["owner_id"])],
                 "omega_price": str(quoted["amount"]), "omega_deadline": str(quoted["deadline"]),

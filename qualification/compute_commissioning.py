@@ -36,7 +36,9 @@ def campaign_context(ledger, manifest, *, release, operations=OPERATIONS):
     if "financial_destination" in manifest:
         fields.add("financial_destination")
     _object(manifest, fields, "Compute commissioning manifest")
-    profile = ledger.genesis.get("native_compute", {})
+    if "financial_destination" in manifest and "valueless_profile_progression" in ledger.genesis:
+        raise LedgerError("financial admission requires its separately qualified fresh-genesis reference history")
+    profile = ledger.compute_config() or {}
     if manifest["schema"] != MANIFEST or profile.get("profile") != native.STRICT_PROFILE:
         raise LedgerError("review requires the strict opt-in candidate")
     native.commitment(manifest["topology"])

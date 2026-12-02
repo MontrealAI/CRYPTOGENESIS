@@ -19,6 +19,7 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
     fees = {"transfer": 0, "sponsor_account": 0}
     counts = {"transfer": 0, "sponsor_account": 0}
     credits = {}
+    compute_fees = {}
     prior = None
 
     def observe(ledger, block):
@@ -28,11 +29,16 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
             if policy is None:
                 raise ValueError("fee reconciliation requires a genesis fee policy")
             collector = policy["collector"]
+        if "compute" not in fees and ledger.compute_config() is not None:
+            fees["compute"] = counts["compute"] = 0
         if starting_height is not None and block is not None:
             for transaction in block["body"]["transactions"]:
                 body = transaction["body"]
                 if body["kind"] in fees:
                     charge = body["payload"]["fee"]
+                    if body["kind"] == "compute":
+                        action = body["payload"]["action"]
+                        compute_fees[action] = compute_fees.get(action, 0) + charge
                     fees[body["kind"]] += charge
                     counts[body["kind"]] += 1
                     for payee, amount in ledger.split_fee(prior, charge).items():
@@ -59,6 +65,8 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
                       "end_base_units": str(end_balance),
                       "net_non_fee_flows_base_units": str(end_balance - starting_balance - credits.get(collector, 0))},
     }
+    if "compute" in fees:
+        record["compute_fees_by_action_base_units"] = {k: str(v) for k, v in sorted(compute_fees.items())}
     distribution = "validator_economics" in result.genesis
     if distribution:
         record["fee_credits_base_units"] = {account: str(amount) for account, amount in credits.items()}

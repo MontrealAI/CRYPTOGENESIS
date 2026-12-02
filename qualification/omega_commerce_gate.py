@@ -11,7 +11,7 @@ from qualification.live_admission import submit
 from qualification.live_admission_campaign import LiveNetwork
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
-from sovereign_compute import native_sdk, omega_assets, omega_campaign, omega_commerce, proof_bundle
+from sovereign_compute import assets, native, native_sdk, omega_assets, omega_campaign, omega_commerce, proof_bundle
 from sovereign_compute.batch_campaign import material
 
 SELLER, BUYER = "sponsor-0", "worker-0"
@@ -44,11 +44,17 @@ def committee(crypto, seats, keys, genesis, live):
             yield lambda: network.ledger, include
 
 
-def certify(path, *, live=False):
+def certify(path, *, live=False, lot=False, sponsored=False):
     (path / "seals").mkdir(mode=0o700, parents=True)
     wallet.write_json(path / "plan.json", PLAN)
     crypto, seats, keys, genesis = material()
-    omega_campaign.policies(genesis)["native_compute"]["omega_commerce"] = omega_commerce.PROFILE
+    omega_campaign.policies(genesis)["native_compute"]["omega_commerce"] = (
+        omega_commerce.LOT_PROFILE if lot else omega_commerce.PROFILE)
+    if sponsored:
+        if not lot:
+            raise ValueError("the zero-native-balance qualification purchases a fungible-lot licence")
+        genesis["native_compute"]["fee_sponsorship"] = native.FEE_SPONSORSHIP
+        genesis["accounts"][BUYER]["balance"] = 0
     wallet.write_json(path / "genesis.json", genesis)
     implementation = Path(omega_commerce.__file__)
     doc = {"schema": omega_assets.SCHEMA, "type": "software-instrument", "version": "commerce-v1",
@@ -63,18 +69,26 @@ def certify(path, *, live=False):
         def certify_proposal(proposal):
             actor = proposal["actor"]
             body = chain().transaction("compute", actor, proposal["payload"], valid_for=1)
-            packet = ledger.envelope(body, wallet.sign_message(crypto, keys[actor], ledger.tx_message(body)))
+            payer = body["payload"].get("fee_sponsor", {}).get("account")
+            proof = wallet.sign_message(crypto, keys[payer], ledger.fee_sponsor_message(body)) if payer else {}
+            packet = ledger.envelope(body, wallet.sign_message(crypto, keys[actor], ledger.tx_message(body)), proof=proof)
             height = chain().height + 1
             seal = include(packet)
             wallet.write_json(path / "seals" / f"{height:08d}.json", seal)
             return packet
 
         def prepare(actor, action, **values):
-            return omega_assets.prepare(chain(), actor, action, 1, values)["proposal"]
+            payer = "sponsor-1" if sponsored and actor == BUYER else None
+            return omega_assets.prepare(chain(), actor, action, 1, values, fee_sponsor=payer)["proposal"]
 
         certify_proposal(prepare(SELLER, "register", description=doc))
         options = {"recipient": BUYER, "rights": ["operate"], "until": 30, "exclusive": False, "revocable": True,
                    "price": PRICE, "deadline": 20}
+        if lot:
+            options.update(payment_contract=2, payment_lot=7)
+            for action, params in [("deploy", {}), ("define", {"asset": 7, "other": 1, "amount": PRICE}),
+                                   ("mint", {"asset": 7, "other": BUYER, "amount": PRICE})]:
+                certify_proposal(assets.prepare(chain(), SELLER, action, 2, **params))
         certify_proposal(prepare(SELLER, "quote-licence", **options))
         exact = omega_assets.inspect(chain(), 1, doc, account=BUYER)["principal"]["paid_quote"]
         try:
@@ -91,7 +105,7 @@ def certify(path, *, live=False):
         record = chain().state["compute"]["contracts"]["1"]
         trap = native_sdk.proposal(chain(), BUYER, omega_commerce.BUY,
             {"contract": 1, "code": record["code"], "epoch": 1,
-             "buyer": chain().state["accounts"][BUYER]["compute_id"], **newer})
+             "buyer": chain().state["accounts"][BUYER]["compute_id"], **newer}, fee_sponsor="sponsor-1" if sponsored else None)
         reverted = certify_proposal(trap)
         pins = {"chain_id": chain().chain_id, "height": chain().height, "tip": chain().tip,
                 "root": chain().state_commitment()}
@@ -115,7 +129,9 @@ def verify(path, pins):
     reverted = omega_commerce.verify_purchase(wallet.read_json(path / "reverted-proof.json"), root)
     view = omega_assets.verify(wallet.read_json(path / "asset-proof.json"), genesis=chain.genesis, pins=pins,
                                principal=chain.state["accounts"][BUYER]["compute_id"])
-    if (paid["paid_test_units"], reverted["paid_test_units"], reverted["status"]) != (PRICE, 0, "reverted"):
+    lot = chain.genesis["native_compute"]["omega_commerce"] == omega_commerce.LOT_PROFILE
+    quantity = "paid_application_units" if lot else "paid_test_units"
+    if (paid[quantity], reverted[quantity], reverted["status"]) != (PRICE, 0, "reverted"):
         raise ValueError("signed receipt does not match exact settlement and rollback")
     if not view["principal"]["can_operate"] or view["principal"]["operation_sequence"] != 1:
         raise ValueError("certified purchase did not authorize the recorded operation")
@@ -123,8 +139,24 @@ def verify(path, pins):
     restored = state_pages.restore(manifest, lambda key: wallet.read_json(path / "pages" / (key.replace(":", "-") + ".json")))
     if state_pages.root(manifest) != root or restored != chain.state:
         raise ValueError("authenticated checkpoint and historical replay disagree")
-    return {"height": chain.height, "root": root, "paid_test_units": paid["paid_test_units"],
-            "reverted_test_units": reverted["paid_test_units"], "restored_checkpoint": True,
+    payment = {quantity: paid[quantity], "reverted_application_units" if lot else "reverted_test_units": reverted[quantity]}
+    if lot:
+        balances = {who: assets.inspect(chain, 2, 7, who)["balance"] for who in (BUYER, SELLER)}
+        if balances != {BUYER: "0", SELLER: str(PRICE)} or (paid["payment_contract"], paid["payment_lot"]) != (2, 7):
+            raise ValueError("application balances or receipt denomination differ")
+        supply = sum(item["balance"] for item in chain.state["accounts"].values()) + native.locked_supply(chain.state)
+        if supply != sum(item["balance"] for item in chain.genesis["accounts"].values()):
+            raise ValueError("native base-unit reconciliation failed")
+        payment.update(collection=2, lot=7, native_supply=supply, application_balances=balances, fee_asset="native")
+    if chain.genesis["native_compute"].get("fee_sponsorship") == native.FEE_SPONSORSHIP:
+        receipts = [r for r in chain.state["compute"]["receipts"].values() if r.get("fee_sponsor") == "sponsor-1"]
+        sponsor_fee = sum(r["fee"] for r in receipts)
+        if (len(receipts) != 3 or paid.get("fee_sponsor") != "sponsor-1" or reverted.get("fee_sponsor") != "sponsor-1"
+                or chain.state["accounts"][BUYER]["balance"] != 0
+                or chain.genesis["accounts"]["sponsor-1"]["balance"] - chain.state["accounts"]["sponsor-1"]["balance"] != sponsor_fee):
+            raise ValueError("sponsored receipts and native fee reconciliation disagree")
+        payment.update(buyer_native_balance=0, sponsor="sponsor-1", sponsored_fees=sponsor_fee)
+    return {"height": chain.height, "root": root, **payment, "restored_checkpoint": True,
             "reverted_fee": reverted["fee"], "real_base_units": 0}
 
 
@@ -132,9 +164,11 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("certify", "live", "verify"))
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--lot", action="store_true", help="certify the separately admitted valueless fungible-lot scope")
+    parser.add_argument("--sponsored", action="store_true", help="exercise a zero-balance buyer and an exact native fee cosigner")
     args = parser.parse_args()
     result = (verify(args.directory, wallet.read_json(args.directory / "pins.json")) if args.action == "verify"
-              else certify(args.directory, live=args.action == "live"))
+              else certify(args.directory, live=args.action == "live", lot=args.lot, sponsored=args.sponsored))
     print(canonical(result).decode("ascii"))
 
 

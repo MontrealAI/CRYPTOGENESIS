@@ -43,3 +43,11 @@ The valueless installed user-journey harness lives at `python -m qualification.w
 | Financial activation | Financial startup still checks the exact chain, source, topology and external evidence commitments against its separately pinned authorizers. | Independent audit and acceptance of the exact release, approved private ceremony inputs and explicit owner authorization. |
 
 No extension receives the power to sign owner transactions, change native policy or determine consensus. The core and wallet operate without external intelligence, external financial settlement or commercial wallet providers.
+
+### Native transfer fee sponsorship / Parrainage des frais de transfert
+
+A genesis can opt in by setting `native_fees.sponsorship` to `cosigned-transfer-v1`.
+The watch-only SDK accepts `client.transfer_request(owner, recipient, amount, fee_sponsor=payer)`.
+Both parties inspect the same chain, destination, amount, exact fee, expiry, policy versions and nonces. The owner provides `authorize` fragments. The fee payer provides `sponsor` fragments under a separate signature domain. Combine both sets against the same reviewed request ID and submit through the ordinary admission route. Each party must satisfy its current spending policy. Either party can invalidate its outstanding request by consuming its account nonce before inclusion. A certified transfer debits the payer for the network fee and the owner for the principal, and consumes both nonces atomically. Retry the original signed envelope to retrieve its receipt. Keep fee sponsorship disabled in a historical genesis.
+
+Un réseau de test peut activer le parrainage à la genèse en définissant `native_fees.sponsorship` à `cosigned-transfer-v1`. Le SDK accepte `fee_sponsor=payer` lors de la préparation d’un transfert. L’expéditeur et le payeur vérifient la chaîne, le destinataire, le montant, les frais exacts, l’expiration, les versions des politiques et les compteurs. L’expéditeur signe avec le rôle `authorize` et le payeur avec le rôle `sponsor`. Une fois le transfert certifié, le protocole débite le principal et les frais des comptes respectifs et incrémente leurs deux compteurs. Pour vérifier un envoi interrompu, soumettez de nouveau la même enveloppe signée.

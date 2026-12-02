@@ -13,7 +13,7 @@ from threading import Event, Lock, Thread
 from time import monotonic, sleep, time
 from types import SimpleNamespace
 
-from cryptogenesis import archive, backup, history, history_renewal, ledger, submission, wallet
+from cryptogenesis import archive, backup, economics, history, history_renewal, ledger, submission, wallet
 from cryptogenesis.codec import canonical
 from cryptogenesis.wallet_network import PROFILE, profile_pin
 from cryptogenesis.wallet_sdk import TRANSFER_HANDOFF
@@ -73,13 +73,15 @@ class SealingFixture:
 
 
 class JourneyNetwork:
-    def __init__(self, root, resources, *, in_process=False):
+    def __init__(self, root, resources, *, in_process=False, fee_sponsorship=False):
         self.root, self.resources = root, resources
         self.in_process = in_process
         self.roles = tuple(f"validator-{n}" for n in range(4))
         self.governors = tuple(f"governor-{n}" for n in range(4))
         self.crypto = StandardCrypto()
-        identities = ("sponsor", "recipient", "treasury", *self.roles, *self.governors)
+        payees = {role: f"payee-{role}" for role in self.roles} if fee_sponsorship else {}
+        accounts = ("sponsor", "recipient", "treasury", *payees.values())
+        identities = (*accounts, *self.roles, *self.governors)
         self.keys = {name: wallet.new_keys(self.crypto, ledger.PQ_ONLY_ALGORITHMS) for name in identities}
 
         def policy(name):
@@ -87,11 +89,13 @@ class JourneyNetwork:
 
         genesis = ledger.make_genesis(
             {name: {"balance": START_FUNDS + 100_000 if name == "sponsor" else 0, "policy": policy(name)}
-             for name in ("sponsor", "recipient", "treasury")},
+             for name in accounts},
             {name: policy(name) for name in self.roles}, name="SOVEREIGN valueless wallet acceptance",
             pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
             governors={name: policy(name) for name in self.governors},
-            native_fees={"collector": "treasury", "transfer": 9, "registration": 14},
+            native_fees={"collector": "treasury", "transfer": 9, "registration": 14,
+                         **({"sponsorship": ledger.FEE_SPONSORSHIP} if fee_sponsorship else {})},
+            validator_economics={"share_bps": 5_000, "payees": payees} if fee_sponsorship else None,
             native_batch={"max_transfers": 4, "collect_ms": 1300},
         )
         self.initial = StandardNativeLedger(genesis, self.crypto)
@@ -289,6 +293,32 @@ def restore_vault(page, name, source):
     click_request(page, "restore", '#restore-form button[type="submit"]')
 
 
+def exercise_fee_sponsorship(page, fixture, root):
+    before = fixture.ledger.state["accounts"]
+    amount = before["recipient"]["balance"]
+    backup_path = root / "recipient-backup.json"
+    wallet.write_json(backup_path, fixture.backup("recipient"))
+    restore_vault(page, "recipient", backup_path)
+    select_account(page, "recipient")
+    go(page, "send")
+    page.locator("#recipient").fill("new-owner")
+    page.locator("#amount").fill(str(amount))
+    page.locator("#fee-sponsor").fill("sponsor")
+    review = click_request(page, "prepare", '#send-form button[type="submit"]')["review"]
+    assert review["fee_sponsor"] == "sponsor" and review["total"] == str(amount)
+    assert review["fee"] == str(fixture.ledger.genesis["native_fees"]["transfer"])
+    assembled = authorise(page, (("authorize", "recipient"), ("sponsor", "sponsor")))
+    certified = commit(page, fixture, assembled["id"])
+    assert fixture.pool.submit(json.loads(assembled["envelope"]), fixture.ledger) == certified
+    after = fixture.ledger.state["accounts"]
+    assert after["recipient"]["balance"] == 0
+    assert after["new-owner"]["balance"] == before["new-owner"]["balance"] + amount
+    assert after["sponsor"]["balance"] == before["sponsor"]["balance"] - int(review["fee"])
+    assert all(after[name]["nonce"] == before[name]["nonce"] + 1 for name in ("sponsor", "recipient"))
+    return {"receipt": certified, "amount_base_units": str(amount), "fee_base_units": review["fee"],
+            "payer": "sponsor", "owner": "recipient", "exact_retry": True}
+
+
 def migration(page, kind, replacement, authorize, fixture):
     go(page, "vault")
     page.locator("#migration-action").select_option(kind)
@@ -409,6 +439,8 @@ def main(argv=None):
     parser.add_argument("--wallet-launcher", type=Path, required=True)
     parser.add_argument("--wallet-entry", type=Path, help="entry script for a packaged Python launcher")
     parser.add_argument("--certificate-fixture", action="store_true", help="local exact native certificates without POSIX peers")
+    parser.add_argument("--fee-sponsorship", action="store_true",
+                        help="exercise co-signed native transfers and reconcile validator compensation")
     parser.add_argument("--chromium", type=Path, help="override the pinned Playwright Chromium executable")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -419,7 +451,7 @@ def main(argv=None):
     args.output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="sovereign-wallet-journey-") as temporary, ExitStack() as resources:
         root = Path(temporary)
-        fixture = JourneyNetwork(root, resources, in_process=args.certificate_fixture)
+        fixture = JourneyNetwork(root, resources, in_process=args.certificate_fixture, fee_sponsorship=args.fee_sponsorship)
         store = root / "installed-wallet"
         command = (*launcher, "--data-dir", store, "--valueless-loopback-gateway")
         with Popen(command,
@@ -479,6 +511,9 @@ def main(argv=None):
                     expect(mobile.locator("#activity-list")).to_contain_text("Reçu 31")
                     verify_receipt(mobile, result["transferred"], fixture.wait_receipt(result["transferred"]))
                     result["french_mobile_qr_and_finality"] = True
+                    if args.fee_sponsorship:
+                        result["sponsored_transfer"] = exercise_fee_sponsorship(desktop, fixture, root)
+                        result["height"] = fixture.ledger.height
                     browser.close()
             finally:
                 process.terminate()
@@ -500,6 +535,16 @@ def main(argv=None):
             wallet.write_json(public / "seals" / f"{height:08d}.json", seal)
         archive.write_archive(public / "ledger.jsonl", fixture.initial.genesis,
                               [seal["native_block"] for seal in fixture.peers.seals])
+        if args.fee_sponsorship:
+            initial = sum(record["balance"] for record in fixture.initial.state["accounts"].values())
+            reconciled = sum(record["balance"] for record in fixture.ledger.state["accounts"].values())
+            assert initial == reconciled
+            report = economics.report(public / "ledger.jsonl", chain_id=fixture.initial.chain_id,
+                                      start_tip=fixture.initial.tip, end_tip=fixture.ledger.tip)
+            for name, value in report["fee_credits_base_units"].items():
+                assert fixture.ledger.state["accounts"][name]["balance"] == int(value)
+            result["accounted_supply_base_units"] = str(reconciled)
+            result["fee_reconciliation"] = report
         (args.output / "wallet-journey.json").write_text(json.dumps(result, indent=2) + "\n")
         print(json.dumps(result, indent=2))
 

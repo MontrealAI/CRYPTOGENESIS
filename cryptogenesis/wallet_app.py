@@ -19,7 +19,8 @@ from . import custody, wallet
 from ._wallet_qrcode import QrCode
 from .codec import MAX_BYTES, canonical, digest, loads
 from .history_renewal import retained_checkpoint
-from .ledger import _identifier, _object
+from .ledger import FEE_SPONSORSHIP, SUSTAINED_ROUND_PROFILE, _identifier, _object
+from .sdk import balance_proof, transfer_payload
 from .submission import transaction_id
 from .wallet_local import LocalWalletState
 from .wallet_network import WalletNetwork
@@ -49,11 +50,14 @@ def _password(value):
 def _review(checked):
     body = checked["transaction"]
     payload = body["payload"]
+    sponsor = payload.get("fee_sponsor", {}).get("account")
+    owner_fee = 0 if sponsor else payload.get("fee", 0)
     result = {"approval": checked["request_id"], "operation": body["kind"], "actor": body["actor"],
             "recipient": payload.get("to", payload.get("account")), "amount": (
                 str(payload["amount"]) if "amount" in payload else None),
             "fee": str(payload["fee"]) if "fee" in payload else "0",
-            "total": str(payload["amount"] + payload.get("fee", 0)) if "amount" in payload else None,
+            "fee_sponsor": sponsor,
+            "total": str(payload["amount"] + owner_fee) if "amount" in payload else None,
             "expires": str(body["valid_until"]), "height": str(checked["anchor"]["height"]),
             "tip": checked["anchor"]["tip"], "chain_id": body["chain_id"],
             "new_keys": digest("wallet-reviewed-policy", payload["policy"]) if "policy" in payload else None,
@@ -67,9 +71,9 @@ def _review(checked):
         if payload["action"] == BUNDLE_ACTION:
             steps = details["steps"]
             amount = sum(step["amount"] for step in steps)
-            result.update(milestones=str(len(steps)), amount=str(amount), total=str(amount + payload["fee"]))
+            result.update(milestones=str(len(steps)), amount=str(amount), total=str(amount + owner_fee))
         if action == "job_commission":
-            result.update(amount=str(details["amount"]), total=str(details["amount"] + payload["fee"]))
+            result.update(amount=str(details["amount"]), total=str(details["amount"] + owner_fee))
         if action in ("grant", "revoke", "agent_invoke"):
             result.update(application_action="compute_" + action, grant=details["grant"])
         if action == "grant":
@@ -146,7 +150,7 @@ class WalletApplication:
             "overview": self.overview, "create": self.create, "restore": self.restore, "backup": self.backup,
             "receive": self.receive, "prepare": self.prepare, "inspect": self.inspect, "sign": self.sign,
             "assemble": self.assemble, "submit": self.submit, "verify": self.verify,
-            "activity": self.activity, "track": self.track, "address": self.address, "open-account": self.open_account,
+            "activity": self.activity, "balance-proof": self.balance_proof, "track": self.track, "address": self.address, "open-account": self.open_account,
             "connect": self.connect, "sync": self.sync, "sync-archive": self.sync_archive, "gateway": self.select_gateway,
             "prepare-handoff": self.prepare_handoff, "prepare-compute": self.prepare_compute,
             "inspect-compute": self.inspect_compute, "prepare-asset": self.prepare_asset, "inspect-asset": self.inspect_asset,
@@ -220,15 +224,34 @@ class WalletApplication:
                 account.update(balance=str(owner["balance"]), nonce=str(owner["nonce"]),
                                recovery="recovery" in owner, policy_version=owner["policy"]["version"])
         metadata = ledger.genesis
+        config = ledger.compute_config() or {}
+        commerce = config.get("omega_commerce")
+        lot_settlement = False
+        if commerce:
+            from sovereign_compute import omega_commerce
+
+            lot_settlement = commerce == omega_commerce.LOT_PROFILE
         fees = metadata.get("native_fees")
         return {**result, "account": account, "tip": ledger.tip, "height": str(ledger.height),
                 "decimals": metadata.get("native_asset", {}).get("decimals", 0),
-                "compute_enabled": "native_compute" in metadata,
-                "omega_enabled": "omega_assets" in metadata.get("native_compute", {}),
-                "omega_commerce_enabled": "omega_commerce" in metadata.get("native_compute", {}),
-                "omega_usage_enabled": "omega_usage" in metadata.get("native_compute", {}),
-                "proposal_inbox": self.proposal_inbox is not None and "native_compute" in metadata,
+                "native_symbol": metadata.get("native_asset", {}).get("symbol"),
+                "balance_proofs": metadata.get("round_protocol") == SUSTAINED_ROUND_PROFILE,
+                "compute_enabled": bool(config),
+                "omega_enabled": "omega_assets" in config,
+                "omega_commerce_enabled": "omega_commerce" in config,
+                "omega_lot_enabled": lot_settlement,
+                "compute_fee_sponsorship": "fee_sponsorship" in metadata.get("native_compute", {}),
+                "omega_usage_enabled": "omega_usage" in config,
+                "proposal_inbox": self.proposal_inbox is not None and bool(config),
+                "transfer_sponsorship": bool(fees and fees.get("sponsorship") == FEE_SPONSORSHIP),
                 "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
+
+    def balance_proof(self, data):
+        _object(data, {"account", "tip"}, "balance proof selection")
+        ledger = self.history.ledger()
+        if data["tip"] != ledger.tip:
+            raise ValueError("the certified head changed; refresh before exporting its balance proof")
+        return {"document": canonical(balance_proof(ledger, data["account"])).decode("ascii")}
 
     def track(self, data):
         _object(data, {"account"}, "watch-only account")
@@ -297,14 +320,19 @@ class WalletApplication:
         operation, actor, values = data["operation"], data["actor"], data["input"]
         if operation in ("transfer", "sponsor_account"):
             amount_key = "display_amount" if type(values) is dict and "display_amount" in values else "amount"
-            _object(values, {("to" if operation == "transfer" else "card"), amount_key}, "payment fields")
+            fields = {("to" if operation == "transfer" else "card"), amount_key}
+            if operation == "transfer" and type(values) is dict and "fee_sponsor" in values:
+                fields.add("fee_sponsor")
+                _identifier(values["fee_sponsor"], "fee sponsor")
+            _object(values, fields, "payment fields")
             if amount_key == "display_amount":
                 decimals = ledger.genesis.get("native_asset", {}).get("decimals", 0)
                 amount = parse_display_amount(values[amount_key], decimals)
             else:
                 amount = parse_amount(values[amount_key])
         if operation == "transfer":
-            payload = {"to": recipient(values["to"], ledger.chain_id), "amount": amount}
+            payload = transfer_payload(ledger, recipient(values["to"], ledger.chain_id), amount,
+                                       fee_sponsor=values.get("fee_sponsor"))
         elif operation == "sponsor_account":
             card = inspect_receive(loads(values["card"]), ledger, fresh=True)
             payload = {"account": card["account"], "policy": card["policy"], "amount": amount}
@@ -375,7 +403,7 @@ class WalletApplication:
 
     @staticmethod
     def _review_compute(ledger, account, value):
-        from sovereign_compute import native_jobs, omega_assets, omega_meter
+        from sovereign_compute import native_jobs, omega_assets, omega_meter, open_collections
         from sovereign_compute.native_sdk import read_proposal, simulate
 
         payload = read_proposal(ledger, account, value)
@@ -386,6 +414,7 @@ class WalletApplication:
         if review["compute_status"] != "committed":
             raise ValueError("Compute simulation reverted at the verified height")
         review.update(omega_assets.review(ledger, payload))
+        review.update(open_collections.signing_review(ledger, payload))
         details = payload["input"]
         if payload["action"].startswith("job_") and "job" in details:
             action = payload["action"]
@@ -463,7 +492,7 @@ class WalletApplication:
         account = _identifier(data["account"], "selected native principal")
         action = _identifier(data["action"], "usage action")
         ledger = self.history.ledger()
-        if not omega_meter.enabled(ledger.genesis.get("native_compute", {})):
+        if not omega_meter.enabled((ledger.compute_config() or {})):
             raise ValueError("the pinned chain did not enable agreement-bound usage")
         params = _object(data["parameters"], label="usage parameters")
         if action == "fund":
@@ -493,11 +522,15 @@ class WalletApplication:
     def omega_asset(self, data):
         from sovereign_compute import omega_assets
 
-        _object(data, {"account", "action", "contract", "parameters"}, "Ω Asset wallet intent")
+        fields = {"account", "action", "contract", "parameters"}
+        if type(data) is dict and data.get("action") != "inspect" and "fee_sponsor" in data:
+            fields.add("fee_sponsor")
+            _identifier(data["fee_sponsor"], "fee sponsor")
+        _object(data, fields, "Ω Asset wallet intent")
         action = _identifier(data["action"], "Ω Asset action")
         contract = parse_amount(data["contract"])
         account = _identifier(data["account"], "account")
-        parameters = _object(data["parameters"], label="Ω Asset parameters")
+        parameters = dict(_object(data["parameters"], label="Ω Asset parameters"))
         ledger = self.history.ledger()
         if action in ("register", "inspect"):
             _object(parameters, {"description"}, "Ω Asset description file")
@@ -523,13 +556,13 @@ class WalletApplication:
                 principal["paid_quote"] = {key: str(value) for key, value in quote.items()}
             view.update(owner=ids[view["owner_id"]], issuer=ids[view["issuer_id"]], height=str(view["height"]))
             return {"asset": view, "proof": canonical(omega_assets.prove(ledger, contract, doc)).decode("ascii")}
-        for field in ("until", "exact_terms", "capability", "price", "deadline"):
+        for field in ("until", "exact_terms", "capability", "price", "deadline", "payment_contract", "payment_lot"):
             if field in parameters:
                 parameters[field] = parse_amount(parameters[field])
         if action == "buy-licence":
             parameters["quote"] = {key: parse_amount(value) for key, value in
                                    _object(parameters.get("quote"), label="exact reviewed licence quote").items()}
-        prepared = omega_assets.prepare(ledger, account, action, contract, parameters)
+        prepared = omega_assets.prepare(ledger, account, action, contract, parameters, fee_sponsor=data.get("fee_sponsor"))
         return self._review_compute(ledger, account, prepared["proposal"])
 
     def prepare_asset(self, data):
@@ -575,7 +608,15 @@ class WalletApplication:
 
     def inspect(self, data):
         _object(data, {"request"}, "wallet review")
-        return _review(custody.inspect_request(self.history.ledger(), loads(data["request"])))
+        ledger = self.history.ledger()
+        checked = custody.inspect_request(ledger, loads(data["request"]))
+        review = _review(checked)
+        if checked["transaction"]["kind"] == "compute":
+            from sovereign_compute import omega_assets, open_collections
+            payload = checked["transaction"]["payload"]
+            review.update(omega_assets.review(ledger, payload))
+            review.update(open_collections.signing_review(ledger, payload))
+        return review
 
     @staticmethod
     def _agent_statement(data):

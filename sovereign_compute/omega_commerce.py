@@ -6,6 +6,8 @@ from cryptogenesis.ledger import LedgerError, _integer, _object
 from . import omega_protocol
 
 PROFILE = "omega-assets-commerce-v1"
+LOT_PROFILE = "omega-assets-commerce-fungible-lots-v1"
+PAYMENT = ("payment_contract", "payment_lot")
 OFFER = "omega_quote_licence"
 BUY = "omega_buy_licence"
 CANCEL = "omega_cancel_quote"
@@ -21,7 +23,7 @@ INVALIDATED_WORD = "7"
 
 
 def enabled(config):
-    return config.get("omega_commerce") == PROFILE
+    return config.get("omega_commerce") in (PROFILE, LOT_PROFILE)
 
 
 def _keys(buyer):
@@ -30,13 +32,35 @@ def _keys(buyer):
     return tuple(str(start + i) for i in range(len(FIELDS)))
 
 
+def _payment_keys(buyer):
+    # The sealed guest uses low addresses. V1 quotes occupy the upper half.
+    # Settlement uses two cells per registered account in a disjoint range.
+    start = MIN_ADDRESS // 2 + 2 * buyer
+    return str(start), str(start + 1)
+
+
+def payment_fields(data):
+    """Both payment coordinates must be signed together. Omission means native."""
+    _object(data, label="licence settlement fields")
+    if not any(key in data for key in PAYMENT):
+        return set()
+    for key in PAYMENT:
+        _integer(data.get(key), 1, label=key)
+    return set(PAYMENT)
+
+
 def quote(asset, buyer):
-    return dict(zip(FIELDS, (asset["words"].get(key, 0) for key in _keys(buyer))))
+    words = asset["words"]
+    record = dict(zip(FIELDS, (words.get(key, 0) for key in _keys(buyer))))
+    payment = {name: words[key] for name, key in zip(PAYMENT, _payment_keys(buyer)) if key in words}
+    payment_fields(payment)
+    return {**record, **payment}
 
 
 def _write(asset, buyer, terms, maximum):
     words = asset["words"]
-    for key, value in zip(_keys(buyer), (terms[name] for name in FIELDS)):
+    for key, name in zip((*_keys(buyer), *_payment_keys(buyer)), (*FIELDS, *PAYMENT)):
+        value = terms.get(name, 0)
         if value:
             words[key] = value
         else:
@@ -50,6 +74,8 @@ def set_fields(action, data):
         _object(data, {"contract", "code", "epoch", "description", "reason"}, "qualification invalidation")
         return
     expected = TARGET | (set(FIELDS) if action == BUY else {"sequence"} if action == CANCEL else QUOTED)
+    if action in (OFFER, BUY):
+        expected.update(payment_fields(data))
     _object(data, expected, "atomic licence fields")
     _integer(data["buyer"], 1, label="quote buyer")
     if action != CANCEL:
@@ -104,6 +130,21 @@ def apply(ledger, state, actor, action, data, height):
     recorded = quote(asset, buyer)
     pending = 32 + 4 * buyer
 
+    # The concrete method is fixed by this genesis extension: a first-epoch
+    # reference collection, with an already defined transferable fungible lot.
+    # Upgrading the collection invalidates outstanding purchases; cancellation
+    # still works even when the old payment method has become unavailable.
+    if payment_fields(data):
+        from . import assets
+
+        if ledger._genesis["native_compute"].get("omega_commerce") != LOT_PROFILE:
+            raise LedgerError("application settlement is disabled at this genesis")
+        collection = native._target(compute["contracts"], data["payment_contract"], assets.CODE, 1,
+                                    address_limit=native.storage_contract_limit(compute))
+        lot = _integer(data["payment_lot"], 1, 1024, "payment lot")
+        if collection["words"].get(str(1024 + lot)) != 1:
+            raise LedgerError("licence payment requires a defined fungible lot")
+
     if action == OFFER:
         if signer != owner or buyer == owner or words.get("4") or words.get(INVALIDATED_WORD) or words.get(str(pending)):
             raise LedgerError("licence quotes require active ownership, a distinct buyer and no pending free licence")
@@ -112,7 +153,7 @@ def apply(ledger, state, actor, action, data, height):
             raise LedgerError("quote deadline must precede the exclusive licence expiry")
         sequence = _integer(recorded["sequence"] + 1, 1, label="next quote sequence")
         _write(asset, buyer, {"sequence": sequence, "seller": owner, "revision": revision,
-                             **{key: data[key] for key in QUOTED}}, MAX_WORDS)
+                             **{key: data[key] for key in QUOTED | payment_fields(data)}}, MAX_WORDS)
         return sequence, 0, []
 
     if not recorded["seller"] or data["sequence"] != recorded["sequence"]:
@@ -123,13 +164,13 @@ def apply(ledger, state, actor, action, data, height):
         _write(asset, buyer, {**dict.fromkeys(FIELDS, 0), "sequence": recorded["sequence"]}, MAX_WORDS)
         return recorded["sequence"], 0, []
 
-    if any(data[key] != recorded[key] for key in FIELDS):
+    if payment_fields(data) != payment_fields(recorded) or any(data[key] != recorded[key] for key in recorded):
         raise LedgerError("the signed price or licence terms differ from the certified quote")
     if (signer != buyer or owner != recorded["seller"] or revision != recorded["revision"]
             or height > recorded["deadline"] or words.get("4") or words.get(INVALIDATED_WORD) or words.get(str(pending))):
         raise LedgerError("licence quote is stale or the signer has no purchase authority")
     amount = recorded["amount"]
-    if accounts[actor]["balance"] < amount:
+    if not payment_fields(recorded) and accounts[actor]["balance"] < amount:
         raise LedgerError("insufficient native balance for the exact licence price")
 
     # Require the existing sealed acceptance logic to agree with the certified
@@ -140,12 +181,21 @@ def apply(ledger, state, actor, action, data, height):
         "contract": data["contract"], "code": data["code"], "epoch": data["epoch"], "value": 0,
         "dependencies": {}, "call": {"operation": 4, "args": [recorded["terms"], revision, 0], "fuel": FUEL},
     }, height)
-    accounts[actor]["balance"] -= amount
-    native._payment(ledger, state, ids[owner], amount)
+    if payment_fields(recorded):
+        _, transfer_fuel, transfers = native._run(ledger, state, actor, "invoke", {
+            "contract": data["payment_contract"], "code": assets.CODE, "epoch": 1, "value": 0,
+            "dependencies": {}, "call": {"operation": assets.OPERATIONS["transfer"],
+                                         "args": [data["payment_lot"], owner, amount], "fuel": assets.FUEL},
+        }, height)
+        used += transfer_fuel
+        events.extend(transfers)
+    else:
+        accounts[actor]["balance"] -= amount
+        native._payment(ledger, state, ids[owner], amount)
     return recorded["sequence"], used, events
 
 
-def validate_snapshot(asset, account_ids, height):
+def validate_snapshot(asset, account_ids, height, *, lot_collections=None):
     """Verify active offer slots before accepting an authenticated checkpoint."""
     reserved = {int(k) for k in asset["words"] if int(k) >= MIN_ADDRESS}
     if INVALIDATED_WORD in asset["words"]:
@@ -156,14 +206,29 @@ def validate_snapshot(asset, account_ids, height):
         if buyer not in account_ids or str(key) not in _keys(buyer):
             raise LedgerError("invalid snapshot licence quote address")
         buyers.add(buyer)
+    for cell in map(int, asset["words"]):
+        if MIN_ADDRESS // 2 <= cell < MIN_ADDRESS:
+            buyer = (cell - MIN_ADDRESS // 2) // 2
+            if lot_collections is None or buyer not in account_ids or str(cell) not in _payment_keys(buyer):
+                raise LedgerError("invalid snapshot payment asset address")
+            buyers.add(buyer)
     for buyer in buyers:
         record = quote(asset, buyer)
         _integer(record["sequence"], 1, label="snapshot quote sequence")
+        if payment_fields(record):
+            from . import assets
+
+            collection = lot_collections.get(str(record["payment_contract"]))
+            lot = _integer(record["payment_lot"], 1, 1024, "snapshot payment lot")
+            # An upgraded collection can leave a stale, cancellable quote.
+            if not collection or (collection["epoch"] == 1 and
+                                  (collection["code"] != assets.CODE or collection["words"].get(str(1024 + lot)) != 1)):
+                raise LedgerError("snapshot quote identifies an unknown payment asset")
         if record["seller"]:
             set_fields(BUY, {"contract": 1, "code": asset["code"], "epoch": 1, "buyer": buyer, **record})
             if record["seller"] not in account_ids or record["seller"] == buyer or record["deadline"] >= record["terms"] // 64:
                 raise LedgerError("invalid snapshot licence quote")
-        elif any(record[k] for k in FIELDS if k != "sequence"):
+        elif any(record[k] for k in record if k != "sequence"):
             raise LedgerError("a closed quote retains active terms")
 
 
@@ -199,12 +264,29 @@ def verify_purchase(proof, trusted_root, *, financial=False):
         grant = {"contract": details["contract"], "kind": 4, "values": [details["buyer"], details["terms"]]}
         if record["result"] != details["sequence"] or grant not in record["events"]:
             raise LedgerError("the receipt does not prove the corresponding licence grant")
+        if payment_fields(details):
+            transfer = {"contract": details["payment_contract"], "kind": 3,
+                        "values": [details["payment_lot"], details["seller"]]}
+            if transfer not in record["events"]:
+                raise LedgerError("the receipt does not prove the corresponding fungible transfer")
         proceeds = details["amount"]
     elif record["status"] == "reverted":
         proceeds = 0
     else:
         raise LedgerError("unknown purchase outcome")
     amount_field = "paid_base_units" if financial else "paid_test_units"
-    return {"transaction": transaction, "height": record["height"], "status": record["status"],
+    denomination = {}
+    if payment_fields(details):
+        from . import assets
+
+        amount_field = "paid_application_units"
+        denomination = {"payment_contract": details["payment_contract"], "payment_lot": details["payment_lot"],
+                        "payment_code": assets.CODE, "payment_epoch": 1, "fee_asset": "native"}
+    sponsor = payload.get("fee_sponsor", {}).get("account")
+    if record.get("fee_sponsor") != sponsor:
+        raise LedgerError("the certified fee payer differs from the signed purchase")
+    if sponsor is not None:
+        denomination["fee_sponsor"] = sponsor
+    return {**denomination, "transaction": transaction, "height": record["height"], "status": record["status"],
             "chain_id": body["chain_id"], "contract": details["contract"], "buyer": body["actor"], "seller_id": details["seller"],
             "price": details["amount"], "terms": details["terms"], amount_field: proceeds, "fee": record["fee"]}

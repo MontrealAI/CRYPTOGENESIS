@@ -102,7 +102,7 @@ def fund_schedule(ledger, document, asset):
             raise LedgerError("the operating licence must cover all review deadlines")
     if document["periods"][0]["start"] <= ledger.height + 1:
         raise LedgerError("fund the native schedule before the first service window")
-    if omega_meter.enabled(ledger.genesis["native_compute"]):
+    if omega_meter.enabled(ledger.compute_config() or {}):
         windows = [{key: period[key] for key in omega_meter.WINDOW_FIELDS} for period in document["periods"]]
         for step, window in zip(steps, windows, strict=True):
             step["spec"] = omega_meter.specification(asset["contract"], view["commitment"], document["sponsor"],

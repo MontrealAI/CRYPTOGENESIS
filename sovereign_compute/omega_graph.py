@@ -6,7 +6,7 @@ from pathlib import Path
 from cryptogenesis.codec import canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 
-from . import job_workspace, native_jobs, omega_assets, omega_meter
+from . import job_workspace, native_jobs, omega_assets, omega_commerce, omega_meter
 
 
 MAX_INDEX = 128
@@ -106,7 +106,7 @@ def discover(ledger, catalogue, goal, account, *, artifact_root=None, contracts=
             "candidate_assets": provides.get(goal, []), "operating_dependencies": reachable,
             "blocked": blocked, "unobserved_goal": not (reachable or blocked),
             "financial": "financial_authority" in ledger.genesis}
-    if omega_meter.enabled(ledger.genesis["native_compute"]):
+    if omega_meter.enabled(ledger.compute_config() or {}):
         by_contract = {view["contract"]: view for view in views.values()
                        if goal in view["description"].get("capabilities", [])}
         result["asset_records"] = [{"identity": view["id"], "contract": str(contract),
@@ -136,6 +136,7 @@ def _entry(view, statuses, dependencies):
         "operating_right": principal["can_operate"], "retired": view["retired"],
         "licence": {**principal["licence"], "expires": str(principal["licence"]["expires"])} if active else None,
         "quote": {"amount": str(quote["amount"]), "deadline": str(quote["deadline"]),
+                  **{key: str(quote[key]) for key in omega_commerce.payment_fields(quote)},
                   "commitment": quote_commitment(quote)} if quote else None,
         "capabilities": description.get("capabilities", []), "requirements": description.get("requirements", []),
         "predecessor": description.get("predecessor"), "dependencies": description.get("dependencies", []),

@@ -326,7 +326,7 @@ def main(argv=None):
             command.add_argument("--request", type=Path, required=True)
             command.add_argument("--approved-request", required=True)
             if name == "sign":
-                command.add_argument("--purpose", choices=("authorize", "proof"), default="authorize")
+                command.add_argument("--purpose", choices=custody._PURPOSES, default="authorize")
             else:
                 command.add_argument("--member", required=True)
                 command.add_argument("--purpose", choices=governance.PURPOSES, default="approve")

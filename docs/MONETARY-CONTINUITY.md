@@ -1,0 +1,26 @@
+# One native history through staged application admission
+
+## English
+
+The optional `valueless_profile_progression` genesis field admits two consecutive changes on the existing native ledger. A participant verifies a single genesis ID, one sequence of certified blocks and one fixed supply. The foundation can process native payments while Compute is inactive. It can start without Wasmtime. The authenticated genesis fixes the intended strict runtime, storage, fees and commerce options, plus distinct dual-family public review policies for the Compute and commerce stages.
+
+For each stage an operator prepares an `advance_profile` governance request with `stage`, `parent`, `state_root`, `release` and `evidence`. The last two fields identify the exact source revision and the dual digest of the review record. Review the evidence independently before signing. The existing detached governance tool combines a governor quorum with the stage reviewer's two-family proof. A validator quorum certifies the single-operation block at the reviewed head. A change of head requires fresh endorsements. The Compute admission adds deterministic account IDs and empty application tables. Commerce enables the predetermined sealed asset, licensing and usage rules. It preserves all existing accounts, contracts, grants, Jobs and receipts. The sealed template is reserved until commerce admission. Stage records become part of authenticated state. No operation imports balances or selects an alternate genesis.
+
+Run the four-process campaign with the qualified interpreter and pinned Wasmtime 51.0.0 on Linux. Retain its original genesis, evidence files, five round seals, witness policy, checkpoint and snapshot. The campaign starts with a native transfer, enables Compute, funds a Job, admits commerce with the escrow outstanding, and registers an operating instrument. During commerce admission, one local validator is stopped. The other three certify the stage. The restored process must synchronize to that exact block before the campaign can continue. Replay verifies both state transitions field by field. Independently retain and authenticate the terminal pins and witness-policy digest. A bundle that supplies its own pins is internally reproducible and still requires external trust to identify the canonical history.
+
+```sh
+python -m qualification.profile_progression live /private/new-campaign --release "$REVIEWED_REVISION"
+python -m qualification.profile_progression verify /private/new-campaign --pins /trusted/terminal.json --witness-pin "$TRUSTED_WITNESS_POLICY"
+```
+
+Existing genesis documents keep their original permissions. An existing chain that did not opt in cannot acquire these application stages through this mechanism. Financial foundation, financial Compute and financial commerce retain their separate reviewed startup profiles. A financial progressive release requires an independently reviewed change binding each stage to its existing financial admission dossier, owner approval, custody, and production operators. The valueless stage reviewer attestations confer no financial authority.
+
+## Français
+
+Le champ facultatif `valueless_profile_progression` du bloc de genèse permet deux activations successives sur le même registre sans valeur. La monnaie conserve son identifiant de chaîne, son offre fixe et l'historique de ses propriétaires. La fondation peut traiter les paiements avant le chargement du moteur Wasmtime. La genèse fixe les paramètres d'exécution, de stockage, de frais et de commerce, ainsi que les clés de révision distinctes de chaque étape.
+
+L'opérateur prépare une demande de gouvernance `advance_profile` qui précise l'étape, le bloc parent, la racine d'état, la révision logicielle et l'empreinte du dossier examiné. Un quorum de gouverneurs et le réviseur de l'étape signent la demande. Un quorum de validateurs certifie ensuite le bloc. Si la tête du registre change, les signatures doivent être renouvelées. L'activation de Compute attribue des identifiants déterministes aux comptes. L'activation du commerce conserve les contrats, les engagements, les dépôts en séquestre et les reçus. Chaque étape dispose de son propre enregistrement authentifié.
+
+Les commandes ci-dessus lancent quatre processus validateurs locaux et permettent la relecture à partir des références conservées séparément. La campagne exerce un virement, l'ouverture de Compute, le financement d'un travail, l'ouverture du commerce avec le séquestre en cours et l'enregistrement d'un instrument. Un validateur local est arrêté avant l’activation du commerce. Il doit retrouver le bloc certifié par les trois autres avant la reprise de la campagne. La relecture contrôle l'état de chaque compte et la restauration à partir d'un point de contrôle signé. Les opérateurs doivent faire authentifier séparément les références terminales et l'empreinte de la politique des témoins.
+
+Cette voie concerne exclusivement une genèse sans valeur qui l'a prévue. Les profils financiers conservent leurs dossiers d'admission distincts. Une activation financière progressive exige encore la liaison des dossiers indépendants aux étapes, la qualification physique, l'autorisation du propriétaire et la mise en service par les opérateurs.

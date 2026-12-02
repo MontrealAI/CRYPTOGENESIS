@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 import time
 
-from cryptogenesis import history, state_pages, wallet
+from cryptogenesis import history, profile_progression, state_pages, wallet
 from cryptogenesis.codec import MAX_INT, canonical, loads
 from cryptogenesis.ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
 from cryptogenesis.wallet_sdk import Gateway
@@ -61,6 +61,8 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
             or state_pages.root(manifest["index"]) != head["state_root"]):
         raise LedgerError("snapshot manifest differs from the witness-signed state")
     state = state_pages.restore(manifest["index"], fetch)
+    if profile_progression.review_keys(genesis) & witness_keys:
+        raise LedgerError("a checkpoint witness key is reserved for separate profile review")
     history._check_no_role_overlap(ledger.state, witness_keys)
     history._check_no_role_overlap(state, witness_keys)
     _validate_state(ledger, state, head["height"])
@@ -69,7 +71,11 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
 
 
 def _validate_state(ledger, state, height):
-    if state.keys() != ledger.state.keys():
+    expected = set(ledger.state)
+    profile_progression.validate_snapshot(ledger.genesis, state, height)
+    if profile_progression.FIELD in ledger.genesis and state[profile_progression.HISTORY]:
+        expected.add("compute")
+    if state.keys() != expected:
         raise LedgerError("snapshot state does not match the active native rules")
     if state["retired_families"] != ["elliptic-curve"]:
         raise LedgerError("standard-only snapshot cannot change the active signature families")
@@ -83,7 +89,7 @@ def _validate_state(ledger, state, height):
         payouts = _object(state["validator_payees"], set(state["validators"]), "snapshot payout roster")
         for seat, payee in payouts.items():
             ledger._check_payee(state, seat, payee)
-    names, keys, supply = set(), set(), 0
+    names, keys, supply = set(), profile_progression.review_keys(ledger.genesis), 0
     for field in ("validators", "governors"):
         group = _object(state[field], label=field)
         if len(group) != len(ledger.genesis[field]):

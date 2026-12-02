@@ -13,7 +13,7 @@ import warnings
 from .archive import verify_archive
 from .codec import canonical, digest
 from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
-from .ledger import Ledger, LedgerError, envelope, proof_message, tx_message
+from .ledger import Ledger, LedgerError, envelope, fee_sponsor_message, proof_message, tx_message
 from .wallet import load_wallet, new_keys, read_json, save_wallet, write_json
 
 REQUEST_SCHEMA = "cryptogenesis.offline-transaction.v1"
@@ -21,7 +21,7 @@ FRAGMENT_SCHEMA = "cryptogenesis.offline-fragment.v1"
 _BODY_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"}
 _PROOF_KINDS = ("rotate", "recover", "set_recovery", "sponsor_account")
 _ACCOUNT_KINDS = ("compute", "transfer", "register", "clear_recovery", *_PROOF_KINDS)
-_PURPOSES = ("authorize", "proof")
+_PURPOSES = ("authorize", "proof", "sponsor")
 _COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}\Z")
 
 
@@ -92,11 +92,15 @@ def _policies(ledger: Ledger, body: dict) -> tuple[dict, dict | None]:
             _, _, _, possession = ledger._payment(state, kind, actor, payload)
         except LedgerError as error:
             raise CustodyError(str(error)) from error
+        if "fee_sponsor" in payload:
+            return spending, state["accounts"][payload["fee_sponsor"]["account"]]["policy"]
         return spending, possession
     if kind == "compute":
         from sovereign_compute.native_sdk import simulate
 
         simulate(ledger, body)
+        if "fee_sponsor" in payload:
+            return spending, state["accounts"][payload["fee_sponsor"]["account"]]["policy"]
         return spending, None
     if kind == "clear_recovery":
         _object(payload, set(), "recovery revocation payload")
@@ -137,8 +141,10 @@ def _resolve(ledger: Ledger, request: dict, approved_request: str | None = None)
 
 def inspect_request(ledger: Ledger, request: dict) -> dict:
     body, authorization, proof = _resolve(ledger, request)
+    sponsor = "fee_sponsor" in body["payload"] and body["kind"] in ("transfer", "compute")
     return {"request_id": _request_id(request), "anchor": _anchor(ledger), "transaction": body,
-            "authorization_policy": authorization, "possession_policy": proof,
+            "authorization_policy": authorization, "possession_policy": None if sponsor else proof,
+            **({"fee_sponsor_policy": proof} if sponsor else {}),
             "every_authorization_key_required": body["kind"] == "register"}
 
 
@@ -152,7 +158,15 @@ def _eligible_key(ledger: Ledger, authorization: dict, proof: dict | None, purpo
 
 
 def _transaction_message(body: dict, purpose: str) -> bytes:
-    return tx_message(body) if purpose == "authorize" else proof_message(body)
+    if purpose == "authorize":
+        return tx_message(body)
+    if body["kind"] in ("transfer", "compute") and "fee_sponsor" in body["payload"]:
+        if purpose != "sponsor":
+            raise CustodyError("an explicit fee sponsorship signature is required")
+        return fee_sponsor_message(body)
+    if purpose != "proof":
+        raise CustodyError("this transaction does not accept fee sponsorship")
+    return proof_message(body)
 
 
 def _receipt_message(fragment: dict) -> bytes:
@@ -195,7 +209,7 @@ def combine_fragments(ledger: Ledger, request: dict, approved_request: str, frag
                 or not ledger.crypto.verify(algorithm, public_key, fragment["receipt"], _receipt_message(fragment))):
             raise CustodyError("invalid transaction or request receipt signature")
         bundles[purpose][algorithm] = signature
-    transaction = envelope(body, signatures=bundles["authorize"], proof=bundles["proof"])
+    transaction = envelope(body, signatures=bundles["authorize"], proof=bundles["sponsor"] or bundles["proof"])
     # Use the real state transition for threshold, balance, recovery, proof,
     # and current algorithm admission. The offline helper grants no authority.
     ledger.prepare_block([transaction])

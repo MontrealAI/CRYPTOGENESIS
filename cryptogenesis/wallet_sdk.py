@@ -141,7 +141,7 @@ class Vault:
         return keys
 
     def prove(self, name, passphrase, ledger, request, approved, purpose):
-        if purpose not in ("authorize", "proof"):
+        if purpose not in custody._PURPOSES:
             raise ValueError("unsupported wallet signing role")
         custody._resolve(ledger, request, approved)
         return [_fragment(ledger, request, approved, key, purpose)
@@ -188,10 +188,14 @@ def inspect_agent(ledger, statement):
     from sovereign_compute import agent
 
     budget = agent.validate(ledger, statement)
+    lots = budget.pop("asset_limits", None)
+    displayed = {key: str(value) for key, value in budget.items()}
+    if lots is not None:
+        displayed["asset_limits"] = [{key: str(value) for key, value in lot.items()} for lot in lots]
     approval = digest("sovereign-wallet-agent-review-v1", [ledger.tip, statement])
     return {"approval": approval, "owner": statement["owner"], "principal": statement["principal"],
             "height": str(ledger.height), "expires": str(statement["expires"]),
-            "objective": statement["objective"], "budget": {key: str(value) for key, value in budget.items()},
+            "objective": statement["objective"], "budget": displayed,
             "steps": [{"id": row["id"], "kind": row["kind"]} for row in statement["steps"]]}
 
 
@@ -281,12 +285,14 @@ def activity(blocks, account, *, before=None, limit=24):
             tx = item["body"]
             payload = tx["payload"]
             to = payload.get("to", payload.get("account"))
-            if account not in (tx["actor"], to):
+            payer = payload.get("fee_sponsor", {}).get("account")
+            if account not in (tx["actor"], to, payer):
                 continue
             if len(entries) == limit:
                 return {"entries": entries, "next": cursor}
             entries.append({"id": transaction_id(item), "height": height, "index": index,
                             "operation": tx["kind"], "from": tx["actor"], "to": to,
+                            **({"fee_sponsor": payer} if payer is not None else {}),
                             "amount": str(payload["amount"]) if "amount" in payload else None,
                             "fee": str(payload["fee"]) if "fee" in payload else None,
                             "block_id": block_id(body)})

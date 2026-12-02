@@ -56,7 +56,7 @@ def main(argv=None):
     parser.add_argument("--approved-request", required=True)
     parser.add_argument("--role", choices=("account", "governance"), required=True)
     parser.add_argument("--member", help="governance approver or proof-of-possession role")
-    parser.add_argument("--purpose", choices=("authorize", "approve", "proof"), required=True)
+    parser.add_argument("--purpose", choices=(*custody._PURPOSES, "approve"), required=True)
     parser.add_argument("--algorithm", choices=tuple(SUPPORTED_ALGORITHMS), required=True)
     parser.add_argument("--signature", type=Path, help="device-produced Base64 signature as a JSON string")
     parser.add_argument("--receipt", type=Path, help="device-produced Base64 receipt as a JSON string")

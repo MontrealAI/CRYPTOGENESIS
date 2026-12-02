@@ -14,13 +14,14 @@ from .workflow import Workbench
 SCHEMA = "sovereign.agent-workflow.v1"
 PLAN_SCHEMA = "sovereign.agent-workflow.v2"
 SERVICE_SCHEMA = "sovereign.agent-workflow.v3"
+ASSET_SCHEMA = "sovereign.agent-workflow.v4"
 LIMIT = 32
 WALLET_ACTIONS = native_jobs.ACTIONS | {native_jobs.BUNDLE_ACTION, "invoke", "agent_invoke"}
 PROCUREMENT = {omega_commerce.BUY, omega_meter.FUND}
 
 
 def message(statement):
-    domains = {SCHEMA: b"v1", PLAN_SCHEMA: b"v2", SERVICE_SCHEMA: b"v3"}
+    domains = {SCHEMA: b"v1", PLAN_SCHEMA: b"v2", SERVICE_SCHEMA: b"v3", ASSET_SCHEMA: b"v4"}
     return b"SOVEREIGN/agent-workflow/" + domains[statement["schema"]] + b"\x00" + canonical(statement)
 
 
@@ -48,13 +49,35 @@ def _exposure(action, inputs):
     return 0
 
 
+def _asset_limits(values):
+    if type(values) is not list or not 1 <= len(values) <= LIMIT:
+        raise LedgerError("provide bounded per-asset spending ceilings")
+    limits = {}
+    for value in values:
+        _object(value, {"payment_contract", "payment_lot", "maximum"}, "lot spending ceiling")
+        pair = (_integer(value["payment_contract"], 1, label="payment collection"),
+                _integer(value["payment_lot"], 1, 1024, "payment lot"))
+        if pair in limits:
+            raise LedgerError("duplicate payment asset in mandate")
+        limits[pair] = _integer(value["maximum"], 1, label="lot spending ceiling")
+    if list(limits) != sorted(limits):
+        raise LedgerError("order spending ceilings by collection and lot")
+    return limits
+
+
 def validate(ledger, statement):
-    _object(statement, {"schema", "chain", "owner", "principal", "policy_version", "objective", "expires",
-                        "funds", "fees", "steps"}, "agent authorization")
-    config = ledger.genesis.get("native_compute")
-    if (statement["schema"] not in (SCHEMA, PLAN_SCHEMA, SERVICE_SCHEMA) or statement["chain"] != ledger.chain_id
+    _object(statement, label="agent authorization")
+    multi = statement.get("schema") == ASSET_SCHEMA
+    fields = {"schema", "chain", "owner", "principal", "policy_version", "objective", "expires", "funds", "fees", "steps"}
+    _object(statement, fields | ({"asset_limits"} if multi else set()), "agent authorization")
+    limits = _asset_limits(statement["asset_limits"]) if multi else {}
+    spending = dict.fromkeys(limits, 0)
+    config = ledger.compute_config()
+    if (statement["schema"] not in (SCHEMA, PLAN_SCHEMA, SERVICE_SCHEMA, ASSET_SCHEMA) or statement["chain"] != ledger.chain_id
             or config is None or ("financial_authority" in ledger.genesis and config["profile"] != native.COMMERCE_PROFILE)):
         raise LedgerError("agent workflow requires an enrolled application chain")
+    if multi and config.get("omega_commerce") != omega_commerce.LOT_PROFILE:
+        raise LedgerError("multi-asset mandates require a qualified settlement profile")
     owner, principal = (_identifier(statement[key], f"agent {key}") for key in ("owner", "principal"))
     accounts = ledger.state["accounts"]
     if owner == principal or owner not in accounts or principal not in accounts:
@@ -90,10 +113,20 @@ def validate(ledger, statement):
                 raise LedgerError("agent contract calls require a pinned native grant")
             inputs = _object(parameters["input"], label="planned native input")
             reserved += native.required_fee(config, {"action": action, "input": inputs})
-            requested += _exposure(action, inputs)
+            if multi and action in ("invoke", "agent_invoke"):
+                raise LedgerError("arbitrary contract calls have no certified per-asset spending bound")
+            if action == omega_commerce.BUY and omega_commerce.payment_fields(inputs):
+                pair = (inputs["payment_contract"], inputs["payment_lot"])
+                if pair not in limits:
+                    raise LedgerError("this mandate has no spending ceiling for the selected payment asset")
+                spending[pair] += _integer(inputs["amount"], 1, label="planned application payment")
+                if spending[pair] > limits[pair]:
+                    raise LedgerError("the plan exceeds its payment asset ceiling")
+            else:
+                requested += _exposure(action, inputs)
             if action == "job_commission" and actor == owner and type(inputs.get("job")) is str:
                 planned_funding[inputs["job"]] = (inputs.get("worker"), inputs.get("spec"), inputs.get("amount"))
-        elif kind == "service" and statement["schema"] == SERVICE_SCHEMA:
+        elif kind == "service" and statement["schema"] in (SERVICE_SCHEMA, ASSET_SCHEMA):
             offer = service_order.inspect_step(ledger, owner, parameters)
             if offer["job"] in orders:
                 raise LedgerError("one authorized service per native Job")
@@ -104,7 +137,7 @@ def validate(ledger, statement):
                 requested += offer["amount"]
             elif funded != (offer["provider"], offer["spec"], offer["amount"]):
                 raise LedgerError("planned escrow differs from the signed supplier offer")
-        elif kind == "submit-delivery" and statement["schema"] == SERVICE_SCHEMA:
+        elif kind == "submit-delivery" and statement["schema"] in (SERVICE_SCHEMA, ASSET_SCHEMA):
             _object(parameters, {"service"}, "verified delivery submission")
             source = _identifier(parameters["service"], "delivery source step")
             offer = deliveries.get(source)
@@ -124,12 +157,18 @@ def validate(ledger, statement):
             raise LedgerError("step has no installed typed adapter")
     if requested > funds or reserved > fees:
         raise LedgerError("the immutable plan exceeds its funds or fee budget")
-    return {"maximum_fees": fees, "maximum_funds": funds, "planned_fees": reserved, "planned_funds": requested}
+    summary = {"maximum_fees": fees, "maximum_funds": funds, "planned_fees": reserved, "planned_funds": requested}
+    if multi:
+        summary["asset_limits"] = [{**limit, "planned": spending[(limit["payment_contract"], limit["payment_lot"])]}
+                                   for limit in statement["asset_limits"]]
+    return summary
 
 
 def prepare(ledger, request):
     """Turn a model- or human-authored task graph into an exact unsigned mandate."""
-    _object(request, {"objective", "owner", "principal", "expires", "funds", "fees", "steps"}, "agent planning request")
+    _object(request, label="agent planning request")
+    fields = {"objective", "owner", "principal", "expires", "funds", "fees", "steps"}
+    _object(request, fields | ({"asset_limits"} if "asset_limits" in request else set()), "agent planning request")
     native.commitment(request["objective"])
     steps = request["steps"]
     if type(steps) is not list or not 1 <= len(steps) <= LIMIT:
@@ -159,6 +198,8 @@ def prepare(ledger, request):
     if account is None:
         raise LedgerError("agent planning owner is absent")
     schema = SERVICE_SCHEMA if any(step["kind"] == "service" for step in ordered) else PLAN_SCHEMA
+    if "asset_limits" in request:
+        schema = ASSET_SCHEMA
     statement = {**request, "steps": ordered, "schema": schema, "chain": ledger.chain_id,
                  "policy_version": account["policy"]["version"]}
     return {"authority": "unsigned-only", "statement": statement, "budget": validate(ledger, statement)}
