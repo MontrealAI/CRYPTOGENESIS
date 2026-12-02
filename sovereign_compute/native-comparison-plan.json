@@ -1,0 +1,15 @@
+{
+  "schema": "sovereign.native-engine-comparison-plan.v1",
+  "workloads": [
+    "Fungible issuance, transfer, approval, two delegated spends and a forbidden mint",
+    "Collection issuance, ownership transfer, a forbidden bound transfer, revocation and forbidden reissuance"
+  ],
+  "alternatives": [
+    "Pinned Wasmtime with production host primitives",
+    "Fixed declarative semantics evaluated directly in Python"
+  ],
+  "acceptance": "All per-step statuses and final logical words must match and forbidden effects must be absent.",
+  "repetitions": 80,
+  "observations": ["one cold process", "warm batch elapsed", "native instruction fuel", "logical storage bytes"],
+  "scope": "Execution comparison. The live campaign separately measures consensus and signing. External production and workload targets remain open."
+}

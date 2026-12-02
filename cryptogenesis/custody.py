@@ -20,7 +20,7 @@ REQUEST_SCHEMA = "cryptogenesis.offline-transaction.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-fragment.v1"
 _BODY_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"}
 _PROOF_KINDS = ("rotate", "recover", "set_recovery", "sponsor_account")
-_ACCOUNT_KINDS = ("transfer", "register", "clear_recovery", *_PROOF_KINDS)
+_ACCOUNT_KINDS = ("compute", "transfer", "register", "clear_recovery", *_PROOF_KINDS)
 _PURPOSES = ("authorize", "proof", "sponsor")
 _COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}\Z")
 
@@ -95,6 +95,13 @@ def _policies(ledger: Ledger, body: dict) -> tuple[dict, dict | None]:
         if "fee_sponsor" in payload:
             return spending, state["accounts"][payload["fee_sponsor"]["account"]]["policy"]
         return spending, possession
+    if kind == "compute":
+        from sovereign_compute.native_sdk import simulate
+
+        simulate(ledger, body)
+        if "fee_sponsor" in payload:
+            return spending, state["accounts"][payload["fee_sponsor"]["account"]]["policy"]
+        return spending, None
     if kind == "clear_recovery":
         _object(payload, set(), "recovery revocation payload")
         return spending, None
@@ -134,7 +141,7 @@ def _resolve(ledger: Ledger, request: dict, approved_request: str | None = None)
 
 def inspect_request(ledger: Ledger, request: dict) -> dict:
     body, authorization, proof = _resolve(ledger, request)
-    sponsor = "fee_sponsor" in body["payload"] and body["kind"] == "transfer"
+    sponsor = "fee_sponsor" in body["payload"] and body["kind"] in ("transfer", "compute")
     return {"request_id": _request_id(request), "anchor": _anchor(ledger), "transaction": body,
             "authorization_policy": authorization, "possession_policy": None if sponsor else proof,
             **({"fee_sponsor_policy": proof} if sponsor else {}),
@@ -153,7 +160,7 @@ def _eligible_key(ledger: Ledger, authorization: dict, proof: dict | None, purpo
 def _transaction_message(body: dict, purpose: str) -> bytes:
     if purpose == "authorize":
         return tx_message(body)
-    if body["kind"] == "transfer" and "fee_sponsor" in body["payload"]:
+    if body["kind"] in ("transfer", "compute") and "fee_sponsor" in body["payload"]:
         if purpose != "sponsor":
             raise CustodyError("an explicit fee sponsorship signature is required")
         return fee_sponsor_message(body)

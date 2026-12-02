@@ -44,9 +44,9 @@ _TX_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version"
 _BLOCK_FIELDS = {"protocol", "chain_id", "height", "parent_hash", "epoch", "transactions", "state_root"}
 _GOVERNOR_CHANGES = {"rotate_governor", "replace_governor"}
 _GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_validator"} | _GOVERNOR_CHANGES
-_GOVERNANCE.add("set_validator_payee")
+_GOVERNANCE.update({"set_validator_payee", "advance_profile"})
 _PAYMENTS = {"transfer", "sponsor_account"}
-_KINDS = _PAYMENTS | {"register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
+_KINDS = _PAYMENTS | {"compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
 
 
 class LedgerError(ValueError):
@@ -106,7 +106,9 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  validator_replacement: bool = False, native_fees: dict | None = None,
                  governors: dict | None = None, native_rounds: bool = False,
                  sustained_rounds: bool = False, validator_economics: dict | None = None,
-                 financial_authority: str | None = None, native_batch: dict | None = None) -> dict:
+                 financial_authority: str | None = None, native_batch: dict | None = None,
+                 native_compute: dict | None = None, compute_admission: str | None = None,
+                 commerce_admission: str | None = None, valueless_profile_progression: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -137,6 +139,14 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["financial_authority"] = financial_authority
     if native_batch is not None:
         genesis["native_batch"] = native_batch
+    if native_compute is not None:
+        genesis["native_compute"] = native_compute
+    if compute_admission is not None:
+        genesis["compute_admission"] = compute_admission
+    if commerce_admission is not None:
+        genesis["commerce_admission"] = commerce_admission
+    if valueless_profile_progression is not None:
+        genesis["valueless_profile_progression"] = valueless_profile_progression
     return deepcopy(genesis)
 
 
@@ -248,6 +258,27 @@ class Ledger:
             if (type(pin) is not str or re.fullmatch(r"[0-9a-f]{96}:[0-9a-f]{96}", pin) is None
                     or "validator_economics" not in genesis or "native_asset" not in genesis):
                 raise LedgerError("financial genesis requires a pinned activation authority and explicit allocations")
+        if "native_compute" in genesis:
+            from sovereign_compute import native
+
+            fields.add("native_compute")
+            if genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE or "native_fees" not in genesis:
+                raise LedgerError("native Compute requires the sustained dual-PQ fee profile")
+            compute = _object(genesis["native_compute"], label="native Compute configuration")
+            if "financial_authority" in genesis:
+                if compute.get("profile") not in native.FINANCIAL_PROFILES or "compute_admission" not in genesis:
+                    raise LedgerError("the valueless sustained native Compute profiles cannot use a financial genesis")
+                native.commitment(genesis["compute_admission"])
+                fields.add("compute_admission")
+                if compute["profile"] == native.COMMERCE_PROFILE:
+                    application = native.commitment(genesis.get("commerce_admission"))
+                    if application in (pin, genesis["compute_admission"]):
+                        raise LedgerError("financial commerce needs its own admission policy")
+                    fields.add("commerce_admission")
+            elif compute.get("profile") in native.FINANCIAL_PROFILES:
+                raise LedgerError("financial native Compute requires both distinct launch authorities")
+        if "valueless_profile_progression" in genesis:
+            fields.add("valueless_profile_progression")
         _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
         if type(genesis["name"]) is not str or not 1 <= len(genesis["name"]) <= 128:
@@ -309,6 +340,14 @@ class Ledger:
             if len(set(payees.values())) != len(payees):
                 raise LedgerError("validator payout accounts must be distinct")
             state.update(validator_payees=deepcopy(payees), fee_fraction=0, reward_cursor=0)
+        if "valueless_profile_progression" in genesis:
+            from . import profile_progression
+
+            profile_progression.configure(self, genesis, state, seen_keys, admitted)
+        elif "native_compute" in genesis:
+            from sovereign_compute import native
+
+            native.initialize(state, genesis["native_compute"])
         self._genesis = deepcopy(genesis)
         self._state = state
         self._height = 0
@@ -351,20 +390,49 @@ class Ledger:
         batch = self._genesis.get("native_batch")
         return batch["collect_ms"] / 1000 if batch else 0
 
+    def compute_config(self, state=None):
+        from .profile_progression import active_config
+
+        return deepcopy(active_config(self._genesis, self._state if state is None else state))
+
+    @property
+    def compute_batch_policy(self):
+        return deepcopy((self.compute_config() or {}).get("batch"))
+
+    @property
+    def live_batch_limit(self):
+        compute = self.compute_batch_policy
+        return max(self.native_batch_limit, compute["actions"] if compute else 1)
+
     def validate_native_batch(self, transactions):
-        if not 1 <= len(transactions) <= self.native_batch_limit:
-            raise LedgerError("transaction count exceeds the signed native batch policy")
+        if not 1 <= len(transactions) <= MAX_TRANSACTIONS:
+            raise LedgerError("invalid native transaction count")
         if len(transactions) == 1:
             return
-        if len(canonical(transactions)) > MAX_NATIVE_BATCH_BYTES:
-            raise LedgerError("native transfer batch exceeds the round wire budget")
-        actors = set()
-        for intent in transactions:
-            body = _object(_object(intent, label="batched envelope").get("body"), label="batched body")
-            actor = _identifier(body.get("actor"), "batched sender")
-            if body.get("kind") != "transfer" or actor in actors:
-                raise LedgerError("a batch requires transfers from distinct senders")
-            actors.add(actor)
+        bodies = [_object(_object(intent, label="batched envelope").get("body"), label="batched body")
+                  for intent in transactions]
+        compute = self.compute_batch_policy if bodies[0].get("kind") == "compute" else None
+        kind = "compute" if compute else "transfer"
+        limit = compute["actions"] if compute else self.native_batch_limit
+        if len(transactions) > limit:
+            raise LedgerError("transaction count exceeds the signed native batch policy")
+        if len(canonical(transactions)) > (compute["bytes"] if compute else MAX_NATIVE_BATCH_BYTES):
+            raise LedgerError("native batch exceeds the round wire budget")
+        actors = {_identifier(body.get("actor"), "batched sender") for body in bodies}
+        if len(actors) != len(bodies) or any(body.get("kind") != kind for body in bodies):
+            raise LedgerError("a batch requires one transaction kind and distinct senders")
+        if compute:
+            from sovereign_compute import native
+
+            consumed = 0
+            for body in bodies:
+                payload = _object(body.get("payload"), label="batched Compute payload")
+                native.required_fee(self.compute_config(), payload)
+                if payload.get("batch") is not True:
+                    raise LedgerError("an ordered Compute batch requires explicit signed consent")
+                consumed += native.declared_fuel(payload)
+            if consumed > compute["fuel"]:
+                raise LedgerError("native batch exceeds the signed aggregate fuel budget")
 
     @property
     def height(self) -> int:
@@ -526,11 +594,15 @@ class Ledger:
         next_retired = self._retirement(family, self._state)
         return next_retired if "retirement_rule" in self._genesis else list(retired)
 
-    @staticmethod
-    def _ensure_distinct_keys(state: dict, policy: dict, *, account: str | None = None,
+    def _ensure_distinct_keys(self, state: dict, policy: dict, *, account: str | None = None,
                               validator: str | None = None, governor: str | None = None,
                               recovery: bool = False) -> None:
         proposed = set(policy["keys"].values())
+        if "valueless_profile_progression" in self._genesis:
+            from .profile_progression import review_keys
+
+            if proposed & review_keys(self._genesis):
+                raise LedgerError("key is reserved for separate profile review")
         if "revoked_validator_keys" in state:
             if {digest("revoked-validator-key", key) for key in proposed}.intersection(state["revoked_validator_keys"]):
                 raise LedgerError("former validator credentials cannot be enrolled again")
@@ -602,12 +674,23 @@ class Ledger:
             operation = "transfer" if kind == "transfer" else "registration"
             payload = dict(_object(payload, label="payment payload"))
             payload.setdefault("fee", fees[operation])
+        if kind == "compute":
+            from sovereign_compute import native
+
+            payload = dict(_object(payload, label="Compute payload"))
+            fee = native.required_fee(self.compute_config(), payload)
+            if _integer(payload.setdefault("fee", fee), label="Compute fee") != fee:
+                raise LedgerError("signed Compute fee differs from the genesis schedule")
         return deepcopy({"protocol": PROTOCOL, "chain_id": self.chain_id, "kind": kind, "actor": actor,
                          "nonce": nonce, "policy_version": version, "valid_until": self.height + valid_for,
                          "payload": payload})
 
     def _governance_policy(self, state: dict, kind: str, payload: dict) -> tuple[list[str] | None, dict | None]:
         retired = state["retired_families"]
+        if kind == "advance_profile":
+            from .profile_progression import requirements
+
+            return None, requirements(self, state, payload)
         if kind == "retire_family":
             _object(payload, {"family"}, "retirement payload")
             next_retired = self._retirement(payload["family"], state)
@@ -819,7 +902,12 @@ class Ledger:
                 raise LedgerError("stale governance nonce or epoch")
             exclusions, replacement = self._governance_policy(state, kind, payload)
             self._quorum(state, item["approvals"], message, retirement=exclusions, governance=True)
-            if kind == "retire_family":
+            if kind == "advance_profile":
+                from .profile_progression import activate
+
+                self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
+                activate(self, state, payload, height)
+            elif kind == "retire_family":
                 if item["proof"]:
                     raise LedgerError("retirement takes no proof")
                 state["retired_families"] = sorted([*retired, payload["family"]])
@@ -908,6 +996,8 @@ class Ledger:
             else:
                 self._authorize(new_policy, item["proof"], proof_message(body), retired, all_keys=True)
                 state["accounts"][recipient] = {"balance": 0, "nonce": 0, "policy": deepcopy(new_policy)}
+                if "compute" in state:
+                    state["accounts"][recipient]["compute_id"] = len(state["accounts"])
             account["balance"] -= amount
             payer["balance"] -= fee
             state["accounts"][recipient]["balance"] += amount
@@ -916,6 +1006,11 @@ class Ledger:
                     if amount and not self._account_ready(state["accounts"][payee], set(retired)):
                         raise LedgerError("fee payout would strand funds in an inactive policy")
                     state["accounts"][payee]["balance"] += amount
+        elif kind == "compute":
+            from sovereign_compute import native
+
+            native.apply(self, state, item, height)
+            account = state["accounts"][actor]
         elif kind == "clear_recovery":
             _object(payload, set(), "recovery revocation payload")
             if item["proof"]:
@@ -928,8 +1023,14 @@ class Ledger:
     def _execute(self, transactions: list, height: int) -> dict:
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
             raise LedgerError("invalid transaction list")
-        if "native_batch" in self._genesis and len(transactions) > 1:
-            self.validate_native_batch(transactions)
+        if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
+                                         and item["body"].get("kind") == "advance_profile" for item in transactions):
+            raise LedgerError("profile admission must be certified in its own block")
+        if len(transactions) > 1:
+            has_compute = any(type(item) is dict and type(item.get("body")) is dict
+                              and item["body"].get("kind") == "compute" for item in transactions)
+            if "native_batch" in self._genesis or has_compute:
+                self.validate_native_batch(transactions)
         if len(transactions) > 1 and any(type(item) is dict and type(item.get("body")) is dict
                                          and item["body"].get("kind") == "admit_reserve" for item in transactions):
             raise LedgerError("reserve admission must be certified in its own block")
@@ -940,7 +1041,12 @@ class Ledger:
         candidate = deepcopy(self._state)
         for item in transactions:
             self._apply(candidate, item, height)
-        if sum(account["balance"] for account in candidate["accounts"].values()) != self._supply:
+        supply = sum(account["balance"] for account in candidate["accounts"].values())
+        if "compute" in candidate:
+            from sovereign_compute import native
+
+            supply += native.locked_supply(candidate)
+        if supply != self._supply:
             raise LedgerError("supply invariant violated")
         if self._genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE:
             _wire(candidate)

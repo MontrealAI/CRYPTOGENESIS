@@ -24,7 +24,7 @@ MAX_PENDING = 1024
 MAX_ACTIVE = 8
 REQUEST_SECONDS = 8
 ACCOUNT_OPERATIONS = {
-    "transfer", "sponsor_account", "rotate", "recover", "set_recovery", "clear_recovery",
+    "compute", "transfer", "sponsor_account", "rotate", "recover", "set_recovery", "clear_recovery",
 }
 COMMITMENT = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 TXID = re.compile(r"[0-9a-f]{64}")
@@ -78,7 +78,7 @@ def transaction_id(item):
 
 def reserved_nonces(body):
     yield body["actor"], body["nonce"]
-    if body["kind"] == "transfer" and "fee_sponsor" in body["payload"]:
+    if body["kind"] in ("transfer", "compute") and "fee_sponsor" in body["payload"]:
         sponsor = body["payload"]["fee_sponsor"]
         yield sponsor["account"], sponsor["nonce"]
 
@@ -247,7 +247,7 @@ class TransactionPool:
             for candidate in candidates:
                 item = loads(candidate["envelope"])
                 body = item["body"]
-                sponsor = body["payload"].get("fee_sponsor") if body["kind"] == "transfer" else None
+                sponsor = body["payload"].get("fee_sponsor") if body["kind"] in ("transfer", "compute") else None
                 if sponsor is not None:
                     payer = accounts[sponsor["account"]]
                     if sponsor["nonce"] < payer["nonce"] or sponsor["policy_version"] != payer["policy"]["version"]:
@@ -316,7 +316,7 @@ class TransactionPool:
         with self._relay_lock():
             pin = retained_checkpoint(witness_state)
             ledger, blocks = snapshot(pin)
-            count = ledger.native_batch_limit if batch else 1
+            count = ledger.live_batch_limit if batch else 1
             planned = self._plans(ledger, blocks, reserve=False, count=count)
             if not planned:
                 return {"state": "idle", "certified_height": ledger.height}

@@ -1,0 +1,172 @@
+(module
+  (import "sovereign" "read" (func $read (param i64) (result i64)))
+  (import "sovereign" "write" (func $write (param i64 i64)))
+  (import "sovereign" "emit" (func $emit (param i64 i64 i64)))
+  (import "sovereign" "owner" (func $owner (result i64)))
+  (import "sovereign" "account" (func $account (param i64) (result i64)))
+
+  (func $asset-valid (param $id i64) (result i32)
+    (i32.and (i64.ge_s (local.get $id) (i64.const 1))
+             (i64.le_s (local.get $id) (i64.const 1024))))
+  (func $balance (param $asset i64) (param $account-id i64) (result i64)
+    (i64.add (i64.add (i64.const 4096) (i64.mul (local.get $asset) (i64.const 65536)))
+             (local.get $account-id)))
+  (func $kind (param $asset i64) (result i64)
+    (i64.add (local.get $asset) (i64.const 1024)))
+  (func $live (param $asset i64) (result i64)
+    (i64.add (local.get $asset) (i64.const 2048)))
+  (func $issued (param $asset i64) (result i64)
+    (i64.add (local.get $asset) (i64.const 3072)))
+
+  ;; Account IDs fit in 16 bits. These ranges are separate from balance and cap words.
+  (func $allowance (param $asset i64) (param $holder i64) (param $spender i64) (result i64)
+    (i64.add (i64.const 1099511627776)
+      (i64.or (i64.shl (local.get $asset) (i64.const 32))
+        (i64.or (i64.shl (local.get $holder) (i64.const 16)) (local.get $spender)))))
+  (func $nft-approval (param $asset i64) (result i64)
+    (i64.add (i64.const 134217728) (local.get $asset)))
+
+  (func (export "execute") (param $actor i64) (param $op i64) (param $asset i64)
+    (param $other i64) (param $amount i64) (result i64)
+    (local $cap i64) (local $kind-value i64) (local $issued-value i64)
+    (local $from-key i64) (local $to-key i64) (local $available i64)
+    (local $key i64) (local $current i64) (local $holder i64)
+    (if (i64.eqz (call $account (local.get $actor))) (then (return (i64.const -1))))
+    (if (i32.or (i32.eqz (call $asset-valid (local.get $asset)))
+                (i64.lt_s (local.get $amount) (i64.const 0)))
+      (then (return (i64.const -1))))
+    (if (i32.and (i64.eqz (local.get $amount)) (i64.ne (local.get $op) (i64.const 7)))
+      (then (return (i64.const -1))))
+    (if (i32.and (i64.eq (local.get $op) (i64.const 7)) (i64.ne (local.get $amount) (i64.const 0)))
+      (then (return (i64.const -1))))
+    (local.set $cap (call $read (local.get $asset)))
+
+    ;; Define a lot (1), unique transferable item (2), or bound credential (3).
+    (if (i64.eq (local.get $op) (i64.const 1)) (then
+      (if (i32.or (i64.ne (local.get $actor) (call $owner)) (i64.ne (local.get $cap) (i64.const 0)))
+        (then (return (i64.const -1))))
+      (if (i32.or (i64.lt_s (local.get $other) (i64.const 1)) (i64.gt_s (local.get $other) (i64.const 3)))
+        (then (return (i64.const -1))))
+      (if (i32.and (i64.ne (local.get $other) (i64.const 1)) (i64.ne (local.get $amount) (i64.const 1)))
+        (then (return (i64.const -1))))
+      (call $write (local.get $asset) (local.get $amount))
+      (call $write (call $kind (local.get $asset)) (local.get $other))
+      (call $emit (i64.const 1) (local.get $asset) (local.get $other))
+      (return (i64.const 1))))
+
+    ;; transfer-from packs holder and recipient in a single ABI argument.
+    (local.set $holder (local.get $actor))
+    (if (i64.eq (local.get $op) (i64.const 8)) (then
+      (local.set $holder (i64.shr_u (local.get $other) (i64.const 16)))
+      (local.set $other (i64.and (local.get $other) (i64.const 65535)))
+      (if (i64.eqz (call $account (local.get $holder))) (then (return (i64.const -1))))))
+    (if (i32.or (i64.eqz (local.get $cap)) (i64.eqz (call $account (local.get $other))))
+      (then (return (i64.const -1))))
+    (local.set $to-key (call $balance (local.get $asset) (local.get $other)))
+    (local.set $kind-value (call $read (call $kind (local.get $asset))))
+
+    (if (i64.eq (local.get $op) (i64.const 2)) (then
+      (local.set $issued-value (call $read (call $issued (local.get $asset))))
+      (if (i32.or (i64.ne (local.get $actor) (call $owner))
+                  (i64.gt_s (local.get $amount) (i64.sub (local.get $cap) (local.get $issued-value))))
+        (then (return (i64.const -1))))
+      (call $write (call $issued (local.get $asset)) (i64.add (local.get $issued-value) (local.get $amount)))
+      (call $write (call $live (local.get $asset))
+                   (i64.add (call $read (call $live (local.get $asset))) (local.get $amount)))
+      (call $write (local.get $to-key) (i64.add (call $read (local.get $to-key)) (local.get $amount)))
+      (call $emit (i64.const 2) (local.get $asset) (local.get $other))
+      (return (i64.const 1))))
+
+    ;; Increase, decrease, and revoke are deltas or an unconditional clear.
+    (if (i32.and (i64.ge_s (local.get $op) (i64.const 5)) (i64.le_s (local.get $op) (i64.const 7))) (then
+      (if (i32.or (i64.eq (local.get $kind-value) (i64.const 3))
+                  (i64.eq (local.get $other) (local.get $actor))) (then (return (i64.const -1))))
+      (if (i64.eq (local.get $kind-value) (i64.const 2))
+        (then
+          (if (i64.ne (call $read (call $balance (local.get $asset) (local.get $actor))) (i64.const 1))
+            (then (return (i64.const -1))))
+          (local.set $key (call $nft-approval (local.get $asset)))
+          (if (i64.eq (local.get $op) (i64.const 5))
+            (then
+              (if (i32.or (i64.ne (local.get $amount) (i64.const 1)) (i64.ne (call $read (local.get $key)) (i64.const 0)))
+                (then (return (i64.const -1))))
+              (call $write (local.get $key) (local.get $other)))
+            (else
+              (if (i64.ne (call $read (local.get $key)) (local.get $other)) (then (return (i64.const -1))))
+              (if (i64.ne (local.get $op) (i64.const 7)) (then (return (i64.const -1))))
+              (call $write (local.get $key) (i64.const 0)))))
+        (else
+          (local.set $key (call $allowance (local.get $asset) (local.get $actor) (local.get $other)))
+          (local.set $current (call $read (local.get $key)))
+          (if (i64.eq (local.get $op) (i64.const 5))
+            (then
+              (if (i64.gt_s (local.get $amount) (i64.sub (local.get $cap) (local.get $current)))
+                (then (return (i64.const -1))))
+              (call $write (local.get $key) (i64.add (local.get $current) (local.get $amount))))
+            (else (if (i64.eq (local.get $op) (i64.const 6))
+              (then
+                (if (i64.lt_s (local.get $current) (local.get $amount)) (then (return (i64.const -1))))
+                (call $write (local.get $key) (i64.sub (local.get $current) (local.get $amount))))
+              (else (call $write (local.get $key) (i64.const 0))))))))
+      (call $emit (local.get $op) (local.get $asset) (local.get $other))
+      (return (i64.const 1))))
+
+    (if (i32.or (i64.eq (local.get $op) (i64.const 3)) (i64.eq (local.get $op) (i64.const 8))) (then
+      (if (i32.or (i64.eq (local.get $kind-value) (i64.const 3))
+                  (i32.or (i64.eq (local.get $holder) (local.get $other))
+                          (i64.eqz (call $account (local.get $actor)))))
+        (then (return (i64.const -1))))
+      (local.set $from-key (call $balance (local.get $asset) (local.get $holder)))
+      (local.set $available (call $read (local.get $from-key)))
+      (if (i64.gt_s (local.get $amount) (local.get $available)) (then (return (i64.const -1))))
+      (if (i64.eq (local.get $op) (i64.const 8)) (then
+        (if (i64.eq (local.get $kind-value) (i64.const 2))
+          (then
+            (if (i64.ne (call $read (call $nft-approval (local.get $asset))) (local.get $actor))
+              (then (return (i64.const -1)))))
+          (else
+            (local.set $key (call $allowance (local.get $asset) (local.get $holder) (local.get $actor)))
+            (local.set $current (call $read (local.get $key)))
+            (if (i64.lt_s (local.get $current) (local.get $amount)) (then (return (i64.const -1))))
+            (call $write (local.get $key) (i64.sub (local.get $current) (local.get $amount)))))))
+      (if (i64.eq (local.get $kind-value) (i64.const 2)) (then (call $write (call $nft-approval (local.get $asset)) (i64.const 0))))
+      (call $write (local.get $from-key) (i64.sub (local.get $available) (local.get $amount)))
+      (call $write (local.get $to-key) (i64.add (call $read (local.get $to-key)) (local.get $amount)))
+      (call $emit (local.get $op) (local.get $asset) (local.get $other))
+      (return (i64.const 1))))
+
+    ;; Holders can burn lots and retire their unique item. Lifetime issuance never decreases.
+    (if (i64.eq (local.get $op) (i64.const 9)) (then
+      (if (i32.or (i64.eq (local.get $kind-value) (i64.const 3))
+                  (i64.ne (local.get $other) (local.get $actor))) (then (return (i64.const -1))))
+      (local.set $available (call $read (local.get $to-key)))
+      (if (i64.gt_s (local.get $amount) (local.get $available)) (then (return (i64.const -1))))
+      (call $write (local.get $to-key) (i64.sub (local.get $available) (local.get $amount)))
+      (call $write (call $live (local.get $asset)) (i64.sub (call $read (call $live (local.get $asset))) (local.get $amount)))
+      (if (i64.eq (local.get $kind-value) (i64.const 2)) (then (call $write (call $nft-approval (local.get $asset)) (i64.const 0))))
+      (call $emit (local.get $op) (local.get $asset) (local.get $actor))
+      (return (i64.const 1))))
+    (if (i64.eq (local.get $op) (i64.const 4)) (then
+      (local.set $available (call $read (local.get $to-key)))
+      (if (i32.or (i64.ne (local.get $actor) (call $owner))
+            (i32.or (i64.ne (local.get $kind-value) (i64.const 3))
+                    (i64.gt_s (local.get $amount) (local.get $available))))
+        (then (return (i64.const -1))))
+      (call $write (local.get $to-key) (i64.sub (local.get $available) (local.get $amount)))
+      (call $write (call $live (local.get $asset))
+                   (i64.sub (call $read (call $live (local.get $asset))) (local.get $amount)))
+      (call $emit (i64.const 4) (local.get $asset) (local.get $other))
+      (return (i64.const 1))))
+    (i64.const -1))
+
+  (func (export "query") (param i64) (param $op i64) (param $asset i64)
+    (param $account-id i64) (param i64) (result i64)
+    (if (i32.eqz (call $asset-valid (local.get $asset))) (then (return (i64.const -1))))
+    (if (i64.eq (local.get $op) (i64.const 1)) (then
+      (if (i64.eqz (call $account (local.get $account-id))) (then (return (i64.const -1))))
+      (return (call $read (call $balance (local.get $asset) (local.get $account-id))))))
+    (if (i64.eq (local.get $op) (i64.const 2)) (then (return (call $read (call $live (local.get $asset))))))
+    (if (i64.eq (local.get $op) (i64.const 3)) (then (return (call $read (local.get $asset)))))
+    (if (i64.eq (local.get $op) (i64.const 4)) (then (return (call $read (call $kind (local.get $asset))))))
+    (if (i64.eq (local.get $op) (i64.const 5)) (then (return (call $read (call $issued (local.get $asset))))))
+    (i64.const -1)))

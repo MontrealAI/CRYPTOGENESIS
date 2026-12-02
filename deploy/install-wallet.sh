@@ -39,6 +39,18 @@ cleanup() { rm -rf -- "$staging"; }
 trap cleanup EXIT HUP INT TERM
 "$python_executable" -I -m pip --disable-pip-version-check install --no-index --no-deps --no-compile \
     --target "$staging/runtime" "./$wheel"
+case ${SOVEREIGN_REQUIRE_COMPUTE:-0} in
+    0) ;;
+    1) "$python_executable" -I -B - "$staging/runtime" <<'PYTHON'
+import sys
+sys.path.insert(0, sys.argv[1])
+from sovereign_compute.isolated_vm import probe
+probe()
+print("Verified the selected Linux Compute worker and its isolation policy.")
+PYTHON
+        ;;
+    *) echo "SOVEREIGN_REQUIRE_COMPUTE must be 0 or 1" >&2; exit 2 ;;
+esac
 cp -- launch.py update.py install.json "$staging"
 "$python_executable" -I -B "$staging/launch.py" --help >/dev/null
 "$python_executable" -I -B - "$staging" "$revision" "$binary_directory" "$data_directory" <<'PY'

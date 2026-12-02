@@ -1,0 +1,8 @@
+{
+  "schema": "sovereign.compute.batch-plan.v1",
+  "workload": "Four concurrent certificate verification Jobs advance through commission, evidence, review, acceptance and payment.",
+  "comparison": "One native Compute action per block against ordered batches of up to four distinct paying principals, with the same native rules, signatures, mTLS and fee schedule.",
+  "acceptance": ["Exactly 20 signed actions per profile", "Four equal settled escrows with identical balances and fees", "At least one certified composite block", "Preserved signed roots and certified ordered replay"],
+  "costs": ["Serialized seals", "Serialized envelopes", "End-to-end elapsed time", "CPU seconds of local validator processes"],
+  "limits": "Run at most four concurrent missions. Use the existing native block wire limit and predecessor reserved application storage envelope. No launch throughput target is asserted."
+}

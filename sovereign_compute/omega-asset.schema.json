@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sovereign:omega-asset:v1",
+  "title": "SOVEREIGN Ω Asset description",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "type", "version", "implementation", "rights"],
+  "$defs": {
+    "commitment": {"type": "string", "pattern": "^[0-9a-f]{96}:[0-9a-f]{96}$"},
+    "name": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"},
+    "commitments": {"type": "array", "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/commitment"}},
+    "names": {"type": "array", "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}}
+  },
+  "properties": {
+    "schema": {"const": "sovereign.omega-asset.v1"},
+    "type": {"$ref": "#/$defs/name"},
+    "version": {"$ref": "#/$defs/name"},
+    "implementation": {"$ref": "#/$defs/commitment"},
+    "rights": {"$ref": "#/$defs/commitment"},
+    "capabilities": {"$ref": "#/$defs/names"},
+    "provenance": {"$ref": "#/$defs/commitments"},
+    "requirements": {"$ref": "#/$defs/names"},
+    "dependencies": {"$ref": "#/$defs/commitments"},
+    "arrangements": {"$ref": "#/$defs/commitments"},
+    "predecessor": {"$ref": "#/$defs/commitment"},
+    "qualification": {
+      "type": "object", "additionalProperties": false, "required": ["job", "spec", "evidence"],
+      "properties": {"job": {"$ref": "#/$defs/name"}, "spec": {"$ref": "#/$defs/commitment"},
+                     "evidence": {"$ref": "#/$defs/commitment"}}
+    },
+    "extensions": {"type": "object", "propertyNames": {"pattern": "^[a-z][a-z0-9-]{0,31}\\.[a-z][a-z0-9_.-]{0,63}$"}}
+  }
+}

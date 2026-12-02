@@ -1,0 +1,8 @@
+{
+  "schema": "sovereign.multi-asset-comparison.v1",
+  "workload": "Define, issue and transfer two independent fungible lots and a unique item. Define, issue and revoke a bound credential. Test unauthorized issuance, wrong recipient, cap excess, credential transfer and reissuance.",
+  "alternatives": ["Pinned Wasmtime module", "Solidity on Py-EVM Cancun", "Fixed direct rules in Python"],
+  "acceptance": "Every action status must agree. Final supply, lifetime issuance and each tested holder balance must match for all assets.",
+  "accounting": "Include local execution and full final-state inspection. Start each repetition with empty state and already built artifacts. Capture preparation and warm latency separately. Gas, Wasm fuel and elapsed time remain separate units.",
+  "repetitions": 30
+}

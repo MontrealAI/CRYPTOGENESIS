@@ -1,0 +1,64 @@
+{
+  "assets": {
+    "acceptance": "The pinned collection and every selected installed-wallet receipt match full certified replay, with exact issuance of 9007199254740993 and recipient balance of 3.",
+    "pins": {
+      "chain_id": "993a6361bf4095a1ff7d9a9f2495e0f428a8b24ff53c2e6ac3bc43c075cc86610dcafa1ab00437a81084e38f599319bc:ea8cb54af502b018dfbccd13fb94cc77b5df9ffb2778e4fbf7a9b2e90cf8bcee4660870674e58a3c5710237468eda951",
+      "height": 10,
+      "root": "19f6d93f27694127877917240f6f90949e85733e2b6dad628098f76dbc340d171cb8f3cfb7db9daeae1f2d2628c9de24:34afe1de04d7ac5f2d95d140686a34b9dc04f071b6b74d03b69e3d257027ee1dcd54e9b0d886c0475b16d6ce23003824",
+      "tip": "e237746773bfa0ae13bf6024601a861199791e98d4c14ab7fef966afed14f1a5ef3d803f1b1c62a0fd0095a80712c92d:2b5fbbb5d27f30582824bae86f02007761f0e25a9fa3cccf145359934f4152f7793e8022ae7bc616ae423bd449cf33ab"
+    },
+    "selection": [
+      [
+        "contracts",
+        "1"
+      ],
+      [
+        "receipts",
+        "859fec09c21b278f6cec0adaf34b56d5084c794c72104218273078b64c764014"
+      ],
+      [
+        "receipts",
+        "8b0fde1b5a5f90240c698d2ed08ca174d2da327fab29e12ce1f6584ed5798ebd"
+      ],
+      [
+        "receipts",
+        "c8d46c9b11ae3f99bfd35d086c1fa37732a214f0736a946a25359ed5876cd50c"
+      ],
+      [
+        "receipts",
+        "cf66c29e4c832ea88cdbfd1a939c60955ea11cf96d332e6784a1705209bbf1b2"
+      ]
+    ]
+  },
+  "jobs": {
+    "acceptance": "All four certified Jobs are settled for fifteen units with no remaining escrow.",
+    "pins": {
+      "chain_id": "433e66054902ff02f386fcf0a0d62ea6c99b86ec6027199fcc9cc79d523c15b9c8a5c40222b0b527f4c5ece0f5a83826:ad1d7e656a0e5bd7e69917c3d58bb27c7f7ac77d2aec7310a60901f62bdc1c4edef303cec83a7c52367fe410068f4be6",
+      "height": 5,
+      "root": "d15962f0d7f2a25f8956b04e1174ce13d9a5454a0ee37317776e87027518b925dcd977de8a44f845c1afeb392f6e7bf7:2a8d72ad9854df6d39ef1218fa87a63da12d9b43cf0889de16b4a30c421fdc615f72e7f3299914623db592ee1af86e2d",
+      "tip": "14c5ca90464913a4cab14dae5859939dbf3afb6d02caaf4c3c8586d29131eb50824e7627a56e2abb1f797cc87847fd7a:91c1d2bbd4044d9169e4ccca60d90230a71f2ed569898af4879a7b3430dbd3bb7184d6c5571facca67a6910755f811d5"
+    },
+    "selection": [
+      [
+        "jobs",
+        "verification-0"
+      ],
+      [
+        "jobs",
+        "verification-1"
+      ],
+      [
+        "jobs",
+        "verification-2"
+      ],
+      [
+        "jobs",
+        "verification-3"
+      ]
+    ]
+  },
+  "opportunity": "signal:proof-preserving-software",
+  "qualification": "Two prior signed dossiers with distinct application domains. Compare compact bundles, self-contained record proofs and full certified replay on identical selections.",
+  "repetitions": 3,
+  "schema": "sovereign.economic-genesis-campaign.v1"
+}
