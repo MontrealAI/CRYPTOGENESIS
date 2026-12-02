@@ -1,0 +1,81 @@
+"""Enrolled main-push job identities for the immutable valueless RC."""
+
+JOBS = {
+    "assurance-routing": (
+        "routing",
+    ),
+    "assurance-sodium-compatibility": (
+        "compatibility",
+    ),
+    "host-ceremony": (
+        "Four validators and three witnesses / 4 validators / v0",
+        "Four validators and three witnesses / 4 validators / v1",
+        "Four validators and three witnesses / 4 validators / v2",
+        "Four validators and three witnesses / 4 validators / v3",
+        "Four validators and three witnesses / 4 validators / w0",
+        "Four validators and three witnesses / 4 validators / w1",
+        "Four validators and three witnesses / 4 validators / w2",
+        "Seven validators and three witnesses / 7 validators / v0",
+        "Seven validators and three witnesses / 7 validators / v1",
+        "Seven validators and three witnesses / 7 validators / v2",
+        "Seven validators and three witnesses / 7 validators / v3",
+        "Seven validators and three witnesses / 7 validators / v4",
+        "Seven validators and three witnesses / 7 validators / v5",
+        "Seven validators and three witnesses / 7 validators / v6",
+        "Seven validators and three witnesses / 7 validators / w0",
+        "Seven validators and three witnesses / 7 validators / w1",
+        "Seven validators and three witnesses / 7 validators / w2",
+    ),
+    "native-arm-reserves": (
+        "native-arm64 (faest)",
+        "native-arm64 (sqisign)",
+    ),
+    "omega-assets": (
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+        "wallet-wheel",
+    ),
+    "qualification": (
+        "Standard native rounds and recovery (4)",
+        "Standard native rounds and recovery (7)",
+        "comet / Native ML-DSA-65 ordering and ledger replay (4)",
+        "comet / Native ML-DSA-65 ordering and ledger replay (7)",
+        "image",
+        "pq-research",
+        "qualify",
+        "tests",
+    ),
+    "sovereign-compute-research": (
+        "produce",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+    ),
+    "sovereign-economic-genesis": (
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+        "wallet-wheel",
+    ),
+    "sovereign-native-compute": (
+        "live",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+    ),
+    "sovereign-omega": (
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+    ),
+    "testnet-lifecycle": (
+        "evolution",
+        "qualify",
+        "replay",
+    ),
+    "wallet-macos": (
+        "macos-wallet",
+    ),
+    "wallet-windows": (
+        "windows-wallet",
+    ),
+}
