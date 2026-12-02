@@ -40,7 +40,7 @@ jobs:
   campaign:
     name: Valueless successor ${{ matrix.case }}
     runs-on: ubuntu-24.04
-    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 # CPython 3.12 slim trixie
     timeout-minutes: 50
     permissions:
       contents: read
