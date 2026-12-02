@@ -22,7 +22,9 @@ The explorer displays recorded Network 001. Its height is historical. No public 
 
 ## Download, authenticate and install
 
-Use the full RC release for these guides. Open the release by its exact tag. Obtain the reviewed **40-character commit** through an independently trusted channel and set it with `export REVIEWED_SHA=...`. Use recent GitHub CLI with attestation support, Python 3.12+ and a SHA-256 checker. These commands download all assets into a new directory and check their signed manifest. A mismatch ends installation. If Releases does not list this exact RC, the separate Foundation release has its own start guide and evidence. [Published releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Publisher and verifier](TESTNET-PRERELEASE.md)
+Choose a published version in the [download catalogue](https://github.com/MontrealAI/CRYPTOGENESIS/releases). [Foundation α1 packages](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) and the [Foundation wallet guide](https://github.com/MontrealAI/CRYPTOGENESIS/blob/sovereign-foundation-v0.1.0-alpha.1/docs/WALLET-EN.md) cover the first valueless software release. The comprehensive RC adds the operator bundle and additional qualified histories. Follow the RC commands below only when the catalogue lists `sovereign-testnet-v0.1.0-rc.1`.
+
+Obtain the reviewed **40-character commit** through an independently trusted channel and set it with `export REVIEWED_SHA=...`. Use GitHub CLI with attestation support, Python 3.12+ and a SHA-256 checker. Stop on a failed identity, signature or checksum check. [Publisher and verifier](TESTNET-PRERELEASE.md)
 
 ```sh
 TAG=sovereign-testnet-v0.1.0-rc.1

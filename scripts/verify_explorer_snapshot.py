@@ -7,8 +7,10 @@ from pathlib import Path
 
 FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
          "docs.html", "docs-fr.html", "docs.css", "docs-search.js", "interface-en.webp", "interface-fr.webp"}
-RELEASE = "sovereign-testnet-v0.1.0-rc.1"
-GUIDES = f"https://github.com/MontrealAI/CRYPTOGENESIS/blob/{RELEASE}/docs/"
+REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
+DOWNLOADS = REPOSITORY + "/releases"
+FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
+GUIDES = REPOSITORY + "/blob/main/docs/"
 TOPICS = {"start", "quick-start", "install", "wallet", "operate", "deploy", "developers", "agents", "assets",
           "money", "evolution", "security", "verify", "troubleshooting", "release"}
 
@@ -18,6 +20,8 @@ class Page(HTMLParser):
         super().__init__()
         self.language = None
         self.links = set()
+        self.primary_links = []
+        self.wordmarks = []
         self.ids = set()
         self.resources = set()
         self.topics = []
@@ -39,6 +43,10 @@ class Page(HTMLParser):
             self.language = attrs.get("lang")
         if tag in {"a", "link"}:
             self.links.add(attrs.get("href", ""))
+        if tag == "a" and "primary" in attrs.get("class", "").split():
+            self.primary_links.append(attrs.get("href", ""))
+        if tag == "a" and "wordmark" in attrs.get("class", "").split():
+            self.wordmarks.append(attrs.get("aria-label", ""))
         if tag in {"script", "img"}:
             self.resources.add(attrs.get("src", ""))
         if "data-topic" in attrs:
@@ -63,6 +71,10 @@ def verify_guides(base, lang, portal, alternate, explorer):
     page.feed((base / portal).read_text(encoding="utf-8"))
     require(page.language == lang and {alternate, explorer, "style.css", "docs.css"} <= page.links,
             f"Missing documentation navigation in {portal}")
+    require(page.primary_links == [DOWNLOADS], f"Primary download must open the published releases catalogue in {portal}")
+    require(page.wordmarks == ["Ω SOVEREIGN"], f"Accessible name must match the visible wordmark in {portal}")
+    foundation_pages = {f"{DOWNLOADS}/tag/{FOUNDATION}", f"{REPOSITORY}/blob/{FOUNDATION}/docs/WALLET-{lang.upper()}.md"}
+    require(foundation_pages <= page.links, f"Missing published Foundation installation path in {portal}")
     require(page.resources == {"docs-search.js", f"interface-{lang}.webp"}, f"Unexpected embedded resource in {portal}")
     require(set(page.topics) == TOPICS and len(page.topics) == len(TOPICS), f"Missing or duplicated topic in {portal}")
     for topic in TOPICS:
@@ -105,6 +117,7 @@ def verify(base):
         require(page.language == lang and {"snapshot.json", "ledger.jsonl", "style.css", alternate, portal} <= page.links,
                 f"Missing language or public file links in {filename}")
         require(page.proofs == expected_proofs, f"Displayed evidence differs from snapshot in {filename}")
+        require(page.wordmarks == ["Ω SOVEREIGN"], f"Accessible name must match the visible wordmark in {filename}")
         require(all(url[1:] in page.ids for url in page.links if url.startswith("#")),
                 f"Broken page anchor in {filename}")
         require("https://github.com/MontrealAI/CRYPTOGENESIS/releases" in page.links,

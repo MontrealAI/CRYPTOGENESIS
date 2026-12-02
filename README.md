@@ -4,7 +4,7 @@
 
 One civilization. Many forms of intelligence. One sovereign economy.
 
-**Public testnet release candidate · `sovereign-testnet-v0.1.0-rc.1`.** Download the source, replay the signed Network 001 archive, or install the local wallet for valueless testing. Financial SOV activation and production custody require independent review and owner authorization.
+**Valueless testnet software.** Start with the [published versions](https://github.com/MontrealAI/CRYPTOGENESIS/releases). [Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) includes the local wallet and certified history. The comprehensive `sovereign-testnet-v0.1.0-rc.1` profile adds desktop packages, operator tools and qualification evidence. Use its installation guide when the version appears in Downloads. Financial SOV and production custody require independent review and owner authorization.
 
 [Downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changes, verification and release decision](CHANGELOG.md#english) · [Open the explorer](https://montrealai.github.io/CRYPTOGENESIS/) · [Install the wallet](docs/WALLET-EN.md) · [Public capability matrix and test commands](docs/PUBLIC-TESTNET-MATRIX.md#english) · [Français](README.fr.md)
 
@@ -50,7 +50,7 @@ There are no third-party Python runtime dependencies. Make the required OpenSSL
 executable available on `PATH`. The `doctor` command checks the installed backend. On Debian trixie, install `openssl` and `libsodium23`. With Homebrew, install `openssl@3.5` and `libsodium`. If needed, point `CRYPTOGENESIS_LIBSODIUM` to the installed shared library. The Make workflows also require Git and Make.
 
 ```bash
-git clone --depth 1 --branch sovereign-testnet-v0.1.0-rc.1 https://github.com/MontrealAI/CRYPTOGENESIS.git
+git clone --depth 1 --branch sovereign-foundation-v0.1.0-alpha.1 https://github.com/MontrealAI/CRYPTOGENESIS.git
 cd CRYPTOGENESIS
 python -m cryptogenesis doctor
 python -m cryptogenesis demo --directory runs/genesis
