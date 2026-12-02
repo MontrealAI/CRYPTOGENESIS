@@ -4,18 +4,26 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const solc = require(path.resolve(process.argv[2], "solc"));
 if (solc.version() !== "0.8.30+commit.73712a01.Emscripten.clang") throw Error("unexpected Solidity toolchain");
-const source = fs.readFileSync(path.join(__dirname, "NativeCommerce.sol"), "utf8");
+const profiles = {
+  commerce: ["NativeCommerce.sol", "contracts.json"],
+  commission: ["CommissionPool.sol", "commission-pool.json"],
+  frames: ["FrameCalibration.sol", "frame-calibration.json"],
+};
+const profile = process.argv[3] || "commerce";
+if (!Object.hasOwn(profiles, profile)) throw Error("unknown example profile");
+const [filename, output] = profiles[profile];
+const source = fs.readFileSync(path.join(__dirname, filename), "utf8");
 const settings = {optimizer: {enabled:true, runs:200}, evmVersion:"prague", metadata:{bytecodeHash:"none"},
                   outputSelection:{"*":{"*":["abi","evm.bytecode.object","evm.deployedBytecode.object","evm.methodIdentifiers"]}}};
-const input = {language:"Solidity", sources:{"NativeCommerce.sol":{content:source}}, settings};
+const input = {language:"Solidity", sources:{[filename]:{content:source}}, settings};
 const result = JSON.parse(solc.compile(JSON.stringify(input)));
 for (const diagnostic of result.errors || []) {
   if (diagnostic.severity === "error") throw Error(diagnostic.formattedMessage);
 }
 const artifacts = {};
-for (const [name, entry] of Object.entries(result.contracts["NativeCommerce.sol"])) {
+for (const [name, entry] of Object.entries(result.contracts[filename])) {
   artifacts[name] = {abi:entry.abi, create:entry.evm.bytecode.object, runtime:entry.evm.deployedBytecode.object,
                      selectors:entry.evm.methodIdentifiers};
 }
 const bundle = {compiler:solc.version(), settings, source_sha256:crypto.createHash("sha256").update(source).digest("hex"), artifacts};
-fs.writeFileSync(path.join(__dirname,"contracts.json"), JSON.stringify(bundle,null,2)+"\n");
+fs.writeFileSync(path.join(__dirname, output), JSON.stringify(bundle,null,2)+"\n");

@@ -1,6 +1,6 @@
 {
   "schema": "sovereign.documentation.agent-interfaces.v1",
-  "scope": "sovereign-testnet-v0.1.0-rc.1",
+  "scope": "sovereign-testnet-v0.1.0-rc.1 and successor source; later additions specify availability",
   "environment": "valueless, independently pinned native history",
   "authority": "documentation has no signing or spending authority",
   "history_pin": {"required": ["chain_id", "height", "tip", "root"]},
@@ -13,7 +13,16 @@
     {"entry_point": "sovereign-omega-asset", "action": "mandate-revoke", "mode": "unsigned proposal, owner authorization required", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["owner", "grant"]},
     {"entry_point": "sovereign-omega-asset", "action": "mandate-status", "mode": "certified recovery view using private local journal", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["grant"]},
     {"entry_point": "sovereign-omega-asset", "action": "mandate-next", "mode": "prepare next stage using private local journal", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["grant", "request"]},
-    {"entry_point": "sovereign-omega-asset", "action": "mandate-stages", "mode": "inspect bounded progress using private local journal", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["grant"], "optional_input_keys": ["after"]}
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-stages", "mode": "inspect bounded progress using private local journal", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["grant"], "optional_input_keys": ["after"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-proof", "availability": "post-RC successor source", "mode": "full native replay and read-only grant membership proof", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["grant"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-resume", "availability": "post-RC successor source", "mode": "bounded read-only projection from separately trusted finality", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["grant", "proof", "max_blocks"], "optional_input_keys": ["after"], "returns": ["status", "phase", "block_reads", "cursor_height", "target_height", "target_tip"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mission-prepare", "availability": "post-RC successor source", "mode": "unsigned charter review", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["owner", "reference", "purpose", "root_node", "limit", "expires"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mission-cancel-review", "availability": "post-RC successor source", "mode": "unsigned local cancellation review", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["owner", "mission"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mission-sign", "availability": "post-RC successor source", "mode": "owner vault signature for a reviewed charter or cancellation", "required_arguments": ["--history", "--pins", "--input", "--vault", "--key-name", "--approval", "--output"], "input_keys": ["approval"], "input": "complete output of mission-prepare or mission-cancel-review"},
+    {"entry_point": "sovereign-omega-asset", "action": "mission-enroll", "availability": "post-RC successor source", "mode": "enroll signed charter in private journal", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["statement", "root_node", "signatures"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mission-observe", "availability": "post-RC successor source", "mode": "join native grant effects at a certified head", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["mission", "node"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mission-next", "availability": "post-RC successor source", "mode": "issue unsigned leaf proposal with cumulative scope checks", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["mission", "leaf", "request"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mission-cancel", "availability": "post-RC successor source", "mode": "apply owner cancellation to local coordinator", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["mission", "signatures"]}
   ],
   "unsupported_permissions": ["unrestricted signing", "unrestricted spending", "unsolicited treasury issuance", "automatic reviewer acceptance", "automatic governance activation"],
   "source_modules": ["sovereign_compute.omega_cli", "sovereign_compute.graph_catalogue", "sovereign_compute.economic_delegation", "sovereign_compute.economic_workflow"],

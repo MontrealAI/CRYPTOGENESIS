@@ -52,6 +52,8 @@ def validate_anchor(genesis, checkpoint, height):
         if name in baseline:
             if successor != baseline[name]:
                 ev._edge(name, baseline[name], successor)
+                if name == ev.application_storage.COMPONENT:
+                    ev.application_storage.validate_growth(genesis["native_compute"]["storage"], successor["reservation"])
                 ev._validate_approved_code(name, successor)
         else:
             if ev.authority(name) != "wasm":

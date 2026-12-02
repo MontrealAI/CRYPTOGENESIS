@@ -138,6 +138,7 @@ def main(argv=None):
     sign=commands.add_parser('sign');sign.add_argument('--identity',required=True);sign.add_argument('--wallet',type=Path,required=True)
     sign.add_argument('--approve-review',required=True);sign.add_argument('--output',type=Path,required=True)
     combine=commands.add_parser('assemble');combine.add_argument('fragments',nargs='+',type=Path);combine.add_argument('--output',type=Path,required=True)
+    combine.add_argument('--archive-index',type=Path,help='durable commission index at the certified archive root')
     args=parser.parse_args(argv)
     history=proof_bundle.verified_history(args.history,wallet.read_json(args.pins));chain=history.ledger
     receipt=productive_frontier.verify(args.packet,args.harness,last=args.stage)[args.stage]
@@ -150,6 +151,10 @@ def main(argv=None):
     if args.action=='sign':
         keys=wallet.load_wallet(args.wallet,chain.crypto)
         result=sign_fragment(chain,view,args.approve_review,args.identity,keys)
+    elif args.archive_index:
+        from cryptogenesis.commission_index import open_index
+        with open_index(args.archive_index) as index, index.staged():
+            result=assemble(chain,view,[wallet.read_json(f) for f in args.fragments],archive_index=index)
     else:
         index=commission_archive.Index()
         for height in range(1,chain.height+1):

@@ -4,14 +4,14 @@ from copy import deepcopy
 import re
 
 from . import evolution_constitution as constitution
-from . import evolution_archive as archive, finality_construction, peer_wire
+from . import application_storage, evolution_archive as archive, finality_construction, peer_wire
 from .codec import digest
 from .ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object
 
 FIELD = "evolution_registry"
 KIND = "admit_capability"
 MAX_TRANSITIONS = 48
-DOMAINS = {"evm": "execution", "wasm": "execution", "consensus": "consensus", "storage": "storage",
+DOMAINS = {application_storage.COMPONENT: "storage", "evm": "execution", "wasm": "execution", "consensus": "consensus", "storage": "storage",
            "verification": "verification", finality_construction.COMPONENT: "cryptography", peer_wire.COMPONENT: "networking"}
 BASE = {"evm": "inactive-v1", "wasm": "strict-wasmtime-v4", "consensus": "sustained-dual-pq-v2",
         "storage": "json-round-seals-v1", "verification": "hosted-original-custody-v1"}
@@ -19,7 +19,7 @@ RUNTIME = {"evm": "eels-prague-native-message-v1", "wasm": "bounded-memory-wasmt
 FIELDS = {"implementation", "source", "dependencies", "specification", "evidence"}
 
 
-def descriptor(implementation, source, dependencies, specification, evidence, interpreter=None):
+def descriptor(implementation, source, dependencies, specification, evidence, interpreter=None, reservation=None):
     from sovereign_compute.native import commitment
     _identifier(implementation, "implementation")
     if type(source) is not str or not re.fullmatch("[0-9a-f]{40}", source):
@@ -34,11 +34,18 @@ def descriptor(implementation, source, dependencies, specification, evidence, in
 
         _decode_base64(interpreter, MAX_MODULE_BYTES)
         result["interpreter"] = interpreter
+    if reservation is not None:
+        if (interpreter is not None or implementation != application_storage.GOVERNED
+                or specification != application_storage.specification(reservation)):
+            raise LedgerError("invalid resource descriptor for qualified application storage")
+        result["reservation"] = deepcopy(reservation)
     return result
 
 
 def validate_descriptor(value):
     fields = FIELDS | {"interpreter"} if type(value) is dict and "interpreter" in value else FIELDS
+    if type(value) is dict and "reservation" in value:
+        fields = fields | {"reservation"}
     checked = descriptor(**_object(value, fields, "capability descriptor"))
     if checked != value:
         raise LedgerError("noncanonical interpreter descriptor")
@@ -76,11 +83,16 @@ def configure(ledger, genesis, state, seen_keys, admitted):
         installed[finality_construction.COMPONENT] = finality_construction.ORIGINAL
     if peer_wire.COMPONENT in config["active"]:
         installed[peer_wire.COMPONENT] = peer_wire.HTTP
+    if application_storage.COMPONENT in config["active"]:
+        enrollment = genesis.get("native_compute", {}).get("storage")
+        if enrollment is None:
+            raise LedgerError("application storage governance needs an enrolled physical reservation")
+        installed[application_storage.COMPONENT] = application_storage.GENESIS
     baseline = _object(config["active"], set(installed), "initial implemented capabilities")
     policies = _object(config["reviewers"], set(installed), "independent capability reviewer policies")
     for component, expected in installed.items():
         value = validate_descriptor(baseline[component])
-        if value["implementation"] != expected or "interpreter" in value:
+        if value["implementation"] != expected or "interpreter" in value or "reservation" in value:
             raise LedgerError("unsupported baseline implementation")
         ledger._policy(policies[component], state["retired_families"], expected_version=1, admitted=admitted)
         ledger._unique_genesis_keys(policies[component], seen_keys)
@@ -90,6 +102,11 @@ def configure(ledger, genesis, state, seen_keys, admitted):
 
 
 def _edge(component, previous, successor):
+    if component == application_storage.COMPONENT:
+        application_storage.validate_edge(previous, successor)
+        return
+    if "reservation" in successor:
+        raise LedgerError("only the application storage domain may change physical reservations")
     if authority(component) != component:
         from sovereign_compute import portable_runtime
         portable_runtime.validate(component, previous, successor)
@@ -143,6 +160,8 @@ def requirements(ledger, state, payload):
     constitution.review(ledger._genesis[FIELD]["constitution"], payload["constitution"],
                         changes=[DOMAINS[role]], action="ordinary")
     _edge(component, previous, validate_descriptor(payload["successor"]))
+    if component == application_storage.COMPONENT:
+        application_storage.validate_growth(state.get("compute", {}).get("storage"), payload["successor"]["reservation"])
     return ledger._genesis[FIELD]["reviewers"][role]
 
 
@@ -156,6 +175,8 @@ def activate(state, payload):
     # The ledger has authenticated the governor quorum and domain reviewer before compilation.
     _validate_approved_code(payload["component"], payload["successor"])
     record = state[FIELD]
+    if payload["component"] == application_storage.COMPONENT:
+        state["compute"]["storage"] = deepcopy(payload["successor"]["reservation"])
     if "archive" in record and len(record["transitions"]) == archive.WINDOW:
         record["archive"] = archive.fold(record["archive"], record["transitions"])
         record["transitions"] = []
@@ -194,6 +215,9 @@ def validate_snapshot(genesis, state, height):
         previous_height = _integer(row["height"], previous_height+1, height, "transition height")
         successor = validate_descriptor(row["successor"])
         _edge(key, prior, successor)
+        if key == application_storage.COMPONENT:
+            before = prior.get("reservation", genesis["native_compute"]["storage"])
+            application_storage.validate_growth(before, successor["reservation"])
         _validate_approved_code(key, successor)
         expected[key] = successor
     if "archive" in record and len(expected) > archive.MAX_ACTIVE_SLOTS:

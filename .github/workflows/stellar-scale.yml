@@ -1,0 +1,140 @@
+name: STELLAR SCALE successor campaigns
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stellar-scale.yml'
+      - 'cryptogenesis/**'
+      - 'sovereign_compute/**'
+      - 'qualification/**'
+      - 'tests/**'
+  pull_request:
+    paths:
+      - '.github/workflows/stellar-scale.yml'
+      - 'qualification/stellar_*'
+      - 'qualification/commission_*'
+      - 'qualification/partitioned_*'
+      - 'qualification/storage_reservation*'
+      - 'qualification/workflow_*'
+      - 'qualification/mission_composition_gate.py'
+      - 'qualification/account_capacity.py'
+      - 'qualification/capability_capacity.py'
+      - 'qualification/prague_frames.py'
+      - 'qualification/prague/FrameCalibration.sol'
+      - 'qualification/prague/frame-calibration.json'
+      - 'qualification/prague/build.cjs'
+      - 'qualification/prague/CommissionPool.sol'
+      - 'qualification/prague/commission-pool.json'
+      - 'cryptogenesis/commission_index.py'
+      - 'cryptogenesis/partitioned_*'
+      - 'cryptogenesis/evolution_receipt.py'
+      - 'cryptogenesis/application_storage.py'
+      - 'sovereign_compute/capability_index.py'
+      - 'sovereign_compute/query_continuation.py'
+      - 'sovereign_compute/economic_workflow.py'
+      - 'sovereign_compute/mission_tree.py'
+      - 'tests/test_stellar_*'
+permissions: {}
+jobs:
+  campaign:
+    name: Valueless successor ${{ matrix.case }}
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 # CPython 3.12 slim trixie
+    timeout-minutes: 50
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case: [SS-01, SS-02, SS-03, SS-04, SS-05, SS-06, SS-07]
+    env:
+      EXACT_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+      ID: ${{ matrix.case }}
+    steps:
+      - name: Install Git before checkout in the minimal Python container
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+      - name: Install the pinned execution dependencies
+        run: |
+          set -eu
+          apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          python -m pip install -r sovereign_compute/requirements.txt
+          case "$ID" in
+            SS-01|SS-07)
+              apt-get install -y --no-install-recommends gcc libc6-dev libffi-dev
+              python -m pip install -r sovereign_compute/prague-requirements.txt
+              python -c 'import sovereign_compute.evm_worker'
+              ;;
+          esac
+          python -m pip check
+      - name: Certify and replay the selected public campaign
+        run: python -m qualification.stellar_release_gate run "$ID" stellar-case-receipt --source "$EXACT_SOURCE"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-scale-${{ matrix.case }}-${{ env.EXACT_SOURCE }}
+          path: stellar-case-receipt/${{ matrix.case }}.json
+          if-no-files-found: error
+  register:
+    needs: campaign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    env:
+      EXACT_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: stellar-scale-SS-*-${{ env.EXACT_SOURCE }}
+          path: ${{ runner.temp }}/receipts
+          merge-multiple: true
+      - name: Validate all seven receipts at the exact source
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          python3 -m qualification.stellar_release_gate register "$RUNNER_TEMP/receipts" "$RUNNER_TEMP/stellar-register.json" --source "$EXACT_SOURCE"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-qualified-register-${{ env.EXACT_SOURCE }}
+          path: ${{ runner.temp }}/stellar-register.json
+          if-no-files-found: error
+  attest:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    needs: register
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: stellar-qualified-register-${{ github.sha }}
+          path: ${{ runner.temp }}/stellar-register
+      - id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/stellar-register/stellar-register.json
+      - name: Retain the detached provenance bundle
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp -- "$BUNDLE" "$RUNNER_TEMP/stellar-register.sigstore.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-qualified-attestation-${{ github.sha }}
+          path: ${{ runner.temp }}/stellar-register.sigstore.json
+          if-no-files-found: error

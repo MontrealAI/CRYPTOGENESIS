@@ -1,0 +1,189 @@
+{
+  "certified": {
+    "chain_id": "3822b46b6d618ce5dadedf7afe390879775d664eea11c3366341168ea744444196bad50b37fc703dfe850d0d0572ea0b:0cdc1e57de519a082804c9c2874dea7bec874a057fac1531c8450c42c8b3f4aa0a864df02d830b6d3bbda69acf1d5f7e",
+    "height": 18,
+    "tip": "6fe13d8103a125eb9d2d374b313a9eda1721234ebe0e7cbc07463b68e429d478671c2538fc72d539ac3be52944b9435b:c33fd27767ee3f58be8f81771e6c0f49129cf5eca9b34538f607aab94e9240d5f09660c1ad3dd2e196d0e2ea5e77c908",
+    "root": "8eeab39d83736f63ffddaf4b57b81f2576f501bc66b5f98d76b02ae01a5b9f1dc5080dfd9e1d9ffaec13b33de564b0be:7e5c1e6df9e8cffb913f9289dd0f89cc5f9514b3947263731dd4b187d0759c5a31f51fd2af37e115cf8eb0aaf732fc99"
+  },
+  "root": "e4d15f2f5a4b1e788897c08efa5d365712a886574a314cfc3cebea330b61bfc7",
+  "funded": 4097,
+  "roster_sha256": "407f7fc7de030fa34c8b6d6b170a47a49efc89f957b005740e9213ba10608b30",
+  "settled": 2,
+  "refunded": 4095,
+  "native_fees": 3258171,
+  "native_gas_used": 1263371,
+  "individually_verified_paths": 4097,
+  "stored_slots": 7,
+  "source": "1d149a91bb147b80a10591b770056d1c7f1ccbb8",
+  "accounts_conserved": true,
+  "endowment_preserved": true,
+  "roles": "distinct signing policies in one controlled runner",
+  "replay_with_cached_deterministic_evm_effects_seconds": 10.983422256998892,
+  "steps": [
+    {
+      "height": 2,
+      "name": "underfunded constructor",
+      "actor": "sponsor-0",
+      "outcome": "reverted",
+      "fee": 804063,
+      "gas_used": 786,
+      "seconds": 1.6363518190009927
+    },
+    {
+      "height": 3,
+      "name": "funded roster",
+      "actor": "sponsor-0",
+      "outcome": "committed",
+      "fee": 804063,
+      "gas_used": 756916,
+      "seconds": 1.3073959549983556
+    },
+    {
+      "height": 4,
+      "name": "unauthorized reviewer",
+      "actor": "worker-0",
+      "outcome": "reverted",
+      "fee": 110003,
+      "gas_used": 12375,
+      "seconds": 1.3176987680017191
+    },
+    {
+      "height": 5,
+      "name": "second before first",
+      "actor": "reviewer-1",
+      "outcome": "reverted",
+      "fee": 110003,
+      "gas_used": 36274,
+      "seconds": 1.4239312579993566
+    },
+    {
+      "height": 6,
+      "name": "altered obligation",
+      "actor": "reviewer-0",
+      "outcome": "reverted",
+      "fee": 110003,
+      "gas_used": 33683,
+      "seconds": 1.483211205999396
+    },
+    {
+      "height": 7,
+      "name": "first attestation",
+      "actor": "reviewer-0",
+      "outcome": "committed",
+      "fee": 110003,
+      "gas_used": 61196,
+      "seconds": 1.3596093870000914
+    },
+    {
+      "height": 8,
+      "name": "mismatched evidence",
+      "actor": "reviewer-1",
+      "outcome": "reverted",
+      "fee": 110003,
+      "gas_used": 36274,
+      "seconds": 1.4072518630018749
+    },
+    {
+      "height": 9,
+      "name": "agreement and payout",
+      "actor": "reviewer-1",
+      "outcome": "committed",
+      "fee": 110003,
+      "gas_used": 74399,
+      "seconds": 1.3612945310014766
+    },
+    {
+      "height": 10,
+      "name": "duplicate compensation",
+      "actor": "reviewer-1",
+      "outcome": "reverted",
+      "fee": 110003,
+      "gas_used": 7395,
+      "seconds": 1.3296318709981279
+    },
+    {
+      "height": 11,
+      "name": "last first attestation",
+      "actor": "reviewer-0",
+      "outcome": "committed",
+      "fee": 110003,
+      "gas_used": 61186,
+      "seconds": 1.4383901849978429
+    },
+    {
+      "height": 12,
+      "name": "last second attestation",
+      "actor": "reviewer-1",
+      "outcome": "committed",
+      "fee": 110003,
+      "gas_used": 74389,
+      "seconds": 1.3609639540009084
+    },
+    {
+      "height": 13,
+      "name": "premature refund",
+      "actor": "sponsor-0",
+      "outcome": "reverted",
+      "fee": 110003,
+      "gas_used": 4521,
+      "seconds": 1.3226860479990137
+    },
+    {
+      "height": 14,
+      "name": "disputed first attestation",
+      "actor": "reviewer-0",
+      "outcome": "committed",
+      "fee": 110003,
+      "gas_used": 61186,
+      "seconds": 1.306374935000349
+    },
+    {
+      "height": 15,
+      "name": "independent rejection",
+      "actor": "reviewer-1",
+      "outcome": "committed",
+      "fee": 110003,
+      "gas_used": 13298,
+      "seconds": 1.4282170469996345
+    },
+    {
+      "height": 16,
+      "name": "expired claim",
+      "actor": "reviewer-0",
+      "outcome": "reverted",
+      "fee": 110003,
+      "gas_used": 5040,
+      "seconds": 1.4501484760003223
+    },
+    {
+      "height": 17,
+      "name": "refund remaining existing units",
+      "actor": "sponsor-0",
+      "outcome": "committed",
+      "fee": 110003,
+      "gas_used": 17801,
+      "seconds": 1.437690686001588
+    },
+    {
+      "height": 18,
+      "name": "second refund",
+      "actor": "sponsor-0",
+      "outcome": "reverted",
+      "fee": 110003,
+      "gas_used": 6652,
+      "seconds": 1.4050494699986302
+    }
+  ],
+  "elapsed_including_signing_and_persistence_seconds": 27.59798785699968,
+  "comparison": {
+    "seconds": 0.27928376799900434,
+    "bytes": 1380352,
+    "rows": 4097,
+    "settled": 2,
+    "refunded": 4095,
+    "same_signed_instructions_verified": 17,
+    "sqlite_version": "3.53.1",
+    "trust": "one durable SQL writer; authenticated instructions, no independent validator quorum or certified history"
+  },
+  "archive_bytes": 6309875
+}

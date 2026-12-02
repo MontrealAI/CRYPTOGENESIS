@@ -1,0 +1,162 @@
+{
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "prague",
+    "metadata": {
+      "bytecodeHash": "none"
+    },
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode.object",
+          "evm.deployedBytecode.object",
+          "evm.methodIdentifiers"
+        ]
+      }
+    }
+  },
+  "source_sha256": "e9ddc5adeedb6766ea9a71a4b11ec8a07791e0a8d357ddc103f4c5aac815f358",
+  "artifacts": {
+    "FrameCalibration": {
+      "abi": [
+        {
+          "inputs": [],
+          "stateMutability": "nonpayable",
+          "type": "constructor"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": false,
+              "internalType": "uint8",
+              "name": "depth",
+              "type": "uint8"
+            },
+            {
+              "indexed": false,
+              "internalType": "bool",
+              "name": "returning",
+              "type": "bool"
+            }
+          ],
+          "name": "Trace",
+          "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "MAX_FRAMES",
+          "outputs": [
+            {
+              "internalType": "uint8",
+              "name": "",
+              "type": "uint8"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "operator",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint8",
+              "name": "frames",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint8",
+              "name": "budget",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "expectedDelta",
+              "type": "uint64"
+            }
+          ],
+          "name": "run",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "runs",
+          "outputs": [
+            {
+              "internalType": "uint32",
+              "name": "",
+              "type": "uint32"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "total",
+          "outputs": [
+            {
+              "internalType": "uint64",
+              "name": "",
+              "type": "uint64"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint8",
+              "name": "depth",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint8",
+              "name": "frames",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint8",
+              "name": "budget",
+              "type": "uint8"
+            }
+          ],
+          "name": "visit",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        }
+      ],
+      "create": "6080604052348015600e575f5ffd5b505f80546001600160a01b031916331790556104d68061002d5f395ff3fe608060405234801561000f575f5ffd5b5060043610610060575f3560e01c80630c57cdc2146100645780632ddbd13a14610079578063570ca735146100b1578063a3ca435a146100db578063b5b24fd4146100ee578063c41d842c14610119575b5f5ffd5b6100776100723660046103a2565b610133565b005b5f5461009390600160a01b900467ffffffffffffffff1681565b60405167ffffffffffffffff90911681526020015b60405180910390f35b5f546100c3906001600160a01b031681565b6040516001600160a01b0390911681526020016100a8565b6100776100e93660046103f2565b610219565b5f5461010490600160e01b900463ffffffff1681565b60405163ffffffff90911681526020016100a8565b610121600c81565b60405160ff90911681526020016100a8565b5f546001600160a01b03163314801561014e57505f8360ff16115b801561015e5750600c60ff841611155b610166575f5ffd5b5f8260ff1611801561017c5750600c60ff831611155b610184575f5ffd5b5f54600160a01b900467ffffffffffffffff166101a360018585610234565b5f5467ffffffffffffffff808416916101c5918491600160a01b900416610446565b67ffffffffffffffff16146101d8575f5ffd5b5f8054600160e01b900463ffffffff1690601c6101f48361046c565b91906101000a81548163ffffffff021916908363ffffffff1602179055505050505050565b333014610224575f5ffd5b61022f838383610234565b505050565b8060ff168360ff161115610246575f5ffd5b6040805160ff851681525f60208201527f6c2802ff61b36d16c6c9ca5d0589791a4f97bc12245faf3fd9c84c4a6b22ee22910160405180910390a18260ff165f60148282829054906101000a900467ffffffffffffffff166102a89190610490565b92506101000a81548167ffffffffffffffff021916908367ffffffffffffffff1602179055508160ff168360ff16101561034c573063a3ca435a6102ed8560016104b0565b6040516001600160e01b031960e084901b16815260ff9182166004820152818616602482015290841660448201526064015f604051808303815f87803b158015610335575f5ffd5b505af1158015610347573d5f5f3e3d5ffd5b505050505b6040805160ff85168152600160208201527f6c2802ff61b36d16c6c9ca5d0589791a4f97bc12245faf3fd9c84c4a6b22ee22910160405180910390a1505050565b803560ff8116811461039d575f5ffd5b919050565b5f5f5f606084860312156103b4575f5ffd5b6103bd8461038d565b92506103cb6020850161038d565b9150604084013567ffffffffffffffff811681146103e7575f5ffd5b809150509250925092565b5f5f5f60608486031215610404575f5ffd5b61040d8461038d565b925061041b6020850161038d565b91506104296040850161038d565b90509250925092565b634e487b7160e01b5f52601160045260245ffd5b67ffffffffffffffff828116828216039081111561046657610466610432565b92915050565b5f63ffffffff821663ffffffff810361048757610487610432565b60010192915050565b67ffffffffffffffff818116838216019081111561046657610466610432565b60ff81811683821601908111156104665761046661043256fea164736f6c634300081e000a",
+      "runtime": "608060405234801561000f575f5ffd5b5060043610610060575f3560e01c80630c57cdc2146100645780632ddbd13a14610079578063570ca735146100b1578063a3ca435a146100db578063b5b24fd4146100ee578063c41d842c14610119575b5f5ffd5b6100776100723660046103a2565b610133565b005b5f5461009390600160a01b900467ffffffffffffffff1681565b60405167ffffffffffffffff90911681526020015b60405180910390f35b5f546100c3906001600160a01b031681565b6040516001600160a01b0390911681526020016100a8565b6100776100e93660046103f2565b610219565b5f5461010490600160e01b900463ffffffff1681565b60405163ffffffff90911681526020016100a8565b610121600c81565b60405160ff90911681526020016100a8565b5f546001600160a01b03163314801561014e57505f8360ff16115b801561015e5750600c60ff841611155b610166575f5ffd5b5f8260ff1611801561017c5750600c60ff831611155b610184575f5ffd5b5f54600160a01b900467ffffffffffffffff166101a360018585610234565b5f5467ffffffffffffffff808416916101c5918491600160a01b900416610446565b67ffffffffffffffff16146101d8575f5ffd5b5f8054600160e01b900463ffffffff1690601c6101f48361046c565b91906101000a81548163ffffffff021916908363ffffffff1602179055505050505050565b333014610224575f5ffd5b61022f838383610234565b505050565b8060ff168360ff161115610246575f5ffd5b6040805160ff851681525f60208201527f6c2802ff61b36d16c6c9ca5d0589791a4f97bc12245faf3fd9c84c4a6b22ee22910160405180910390a18260ff165f60148282829054906101000a900467ffffffffffffffff166102a89190610490565b92506101000a81548167ffffffffffffffff021916908367ffffffffffffffff1602179055508160ff168360ff16101561034c573063a3ca435a6102ed8560016104b0565b6040516001600160e01b031960e084901b16815260ff9182166004820152818616602482015290841660448201526064015f604051808303815f87803b158015610335575f5ffd5b505af1158015610347573d5f5f3e3d5ffd5b505050505b6040805160ff85168152600160208201527f6c2802ff61b36d16c6c9ca5d0589791a4f97bc12245faf3fd9c84c4a6b22ee22910160405180910390a1505050565b803560ff8116811461039d575f5ffd5b919050565b5f5f5f606084860312156103b4575f5ffd5b6103bd8461038d565b92506103cb6020850161038d565b9150604084013567ffffffffffffffff811681146103e7575f5ffd5b809150509250925092565b5f5f5f60608486031215610404575f5ffd5b61040d8461038d565b925061041b6020850161038d565b91506104296040850161038d565b90509250925092565b634e487b7160e01b5f52601160045260245ffd5b67ffffffffffffffff828116828216039081111561046657610466610432565b92915050565b5f63ffffffff821663ffffffff810361048757610487610432565b60010192915050565b67ffffffffffffffff818116838216019081111561046657610466610432565b60ff81811683821601908111156104665761046661043256fea164736f6c634300081e000a",
+      "selectors": {
+        "MAX_FRAMES()": "c41d842c",
+        "operator()": "570ca735",
+        "run(uint8,uint8,uint64)": "0c57cdc2",
+        "runs()": "b5b24fd4",
+        "total()": "2ddbd13a",
+        "visit(uint8,uint8,uint8)": "a3ca435a"
+      }
+    }
+  }
+}

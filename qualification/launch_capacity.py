@@ -16,7 +16,7 @@ from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 
 
-def run(*, validators, senders, waves, batched, sponsorships=0):
+def run(*, validators, senders, waves, batched, sponsorships=0, telemetry=False):
     seats = tuple(f"validator-{n}" for n in range(validators))
     governors = tuple(f"governor-{n}" for n in range(validators))
     accounts = tuple(f"sender-{n}" for n in range(senders))
@@ -31,19 +31,21 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
         return ledger.make_policy(keys[name].values())
 
     def offer(lane):
-        blocked = 0
+        blocked, accepted = 0, []
         for role, item in lane:
             deadline = monotonic() + 60
             while True:
                 receipt = submit(role, item, standard=True)
                 if receipt["accepted"]:
+                    if telemetry:
+                        accepted.append(monotonic_ns())
                     break
                 reason = receipt.get("reason", "unknown refusal")
                 if reason != "live transfer queue is full" or monotonic() >= deadline:
                     raise RuntimeError(f"native intake refused the controlled workload: {reason}")
                 blocked += 1
                 sleep(0.15)
-        return blocked
+        return blocked, accepted
 
     genesis = ledger.make_genesis(
         {name: {"balance": 0 if name in ("receiver", "treasury") else waves * 4, "policy": policy(name)}
@@ -56,6 +58,8 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
     )
     chain = StandardNativeLedger(genesis, backend)
     sizes, latencies, lengths = [], [], []
+    acceptance_ns, finality_ns = [], []
+    signed_bytes = acceptance_duration = max_live_bytes = 0
     duration_ns = backpressure = 0
     minimum_funded_accounts = len(funded)
     transfer_count, sponsor_count = senders * waves, sponsorships * waves
@@ -78,11 +82,20 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
                         proof=wallet.sign_message(backend, keys[account], ledger.proof_message(tx)))
                     pending.append((network.root / seats[(senders + index) % validators], item))
                 expected = {transaction_id(item) for _, item in pending}
+                if telemetry:
+                    signed_bytes += sum(len(canonical(item)) for _, item in pending)
                 start = monotonic_ns()
                 # The operator-local intake journal serializes writers per peer.
                 # Exercise parallel peers without losing a client's pending intent on lock contention.
                 jobs = [intake.submit(offer, pending[index::validators]) for index in range(validators)]
-                backpressure += sum(job.result() for job in jobs)
+                accepted_this_wave = []
+                for job in jobs:
+                    retries, accepted = job.result()
+                    backpressure += retries
+                    accepted_this_wave.extend(t-start for t in accepted)
+                if telemetry:
+                    acceptance_ns.extend(accepted_this_wave)
+                    acceptance_duration += max(accepted_this_wave)
                 while expected:
                     if len(lengths) >= transfer_count + sponsor_count:
                         raise RuntimeError("progress failed to consume the offered load")
@@ -92,10 +105,22 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
                         raise RuntimeError("unexpected certified payment under the configured load")
                     elapsed_ns = monotonic_ns() - start
                     latencies.extend([(elapsed_ns + 999_999) // 1_000_000] * len(matched))
+                    if telemetry:
+                        finality_ns.extend([elapsed_ns]*len(matched))
                     lengths.append(len(matched))
                     sizes.append(len(canonical(sealed)))
                     expected -= matched
                 duration_ns += elapsed_ns
+                if telemetry:
+                    # Peers may rotate temporary files while their stores are sampled.
+                    live_bytes = 0
+                    for entry in network.root.rglob('*'):
+                        try:
+                            if entry.is_file():
+                                live_bytes += entry.stat().st_size
+                        except FileNotFoundError:
+                            continue
+                    max_live_bytes = max(max_live_bytes, live_bytes)
             balances = network.ledger.state["accounts"]
             if balances["receiver"]["balance"] != transfer_count:
                 raise RuntimeError("certified receiver balance differs from the offered load")
@@ -104,7 +129,7 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
             if balances["treasury"]["balance"] != transfer_count * 2 + sponsor_count * 3:
                 raise RuntimeError("certified fee accounting differs from the offered load")
     latencies.sort()
-    return {"profile": "sustained-batched" if batched else "sustained-single-intent",
+    result = {"profile": "sustained-batched" if batched else "sustained-single-intent",
             "validators": validators, "concurrent_senders": senders, "waves": waves,
             "certified_transfers": transfer_count, "certified_sponsorships": sponsor_count, "transactions_per_block": lengths,
             "backpressure_retries": backpressure, "minimum_funded_accounts_at_wave_start": minimum_funded_accounts,
@@ -113,6 +138,20 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
             "observed_transfers_per_minute": round(60_000_000_000 * transfer_count / duration_ns, 2),
             "observed_sponsorships_per_minute": round(60_000_000_000 * sponsor_count / duration_ns, 2),
             "valueless": True, "scope": "One administrator and one host. Actual mTLS peers and signed native finality."}
+
+
+    if telemetry:
+        def latency(values):
+            values.sort()
+            return {f"p{p}_ns": values[(len(values)*p+99)//100-1] for p in (50,95,99)}
+        result["measurement"] = {
+            "admitted": len(acceptance_ns), "finalized": len(finality_ns),
+            "admission_duration_ns": acceptance_duration, "finalization_duration_ns": duration_ns,
+            "admission_latency": latency(acceptance_ns), "finalization_latency": latency(finality_ns),
+            "offered_signed_envelope_bytes": signed_bytes, "certified_seal_bytes": sum(sizes),
+            "peak_end_of_wave_local_store_bytes": max_live_bytes,
+        }
+    return result
 
 
 def assess(requirements, measurement):

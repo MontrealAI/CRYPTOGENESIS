@@ -103,7 +103,7 @@ def settle(net,keys,job,worker,sponsor,spec,evidence,delegated=None):
         include(net,keys,native_sdk.proposal(net.ledger,actor,phase,inputs))
 
 
-def run(directory):
+def run(directory, *, stage_size=STAGE_SIZE):
     """Only public verification material is written; signing keys live in this process."""
     from qualification import institution_fixture as fixture
     directory.mkdir(parents=True,exist_ok=False)
@@ -158,7 +158,7 @@ def run(directory):
     op_fee = omega_assets.prepare(net.ledger,BUYER,"operate",1,{"capability":1})["proposal"]["payload"]["fee"]
     base_fee = net.ledger.compute_config()["base_fee"]
     mission = grant(net,keys,BUYER,PROCUREMENT,"stock-ledger",scope,op_fee,COUNT*op_fee+2*base_fee,300,
-                    max_uses=COUNT,stage_size=STAGE_SIZE,stage_limit=STAGE_SIZE*op_fee,description=DOCUMENT)
+                    max_uses=COUNT,stage_size=stage_size,stage_limit=stage_size*op_fee,description=DOCUMENT)
     with TemporaryDirectory() as tmp:
         for step in steps:
             history.advance(net.ledger.height,net.ledger.tip)
@@ -182,7 +182,7 @@ def run(directory):
     return trusted
 
 
-def verify(directory,trusted):
+def verify(directory,trusted, *, stage_size=STAGE_SIZE):
     inputs,outputs,spec = terms()
     evidence = digest("stock-count-batch",outputs)
     data = wallet.read_json(directory/"comparison.json")
@@ -217,9 +217,14 @@ def verify(directory,trusted):
         if arm == "primary":
             with TemporaryDirectory() as tmp, agent.Journal(tmp,chain.chain_id) as journal:
                 status = economic_workflow.recover(journal,history,data["mission"])
-                stages = economic_workflow.stages(journal,history,data["mission"])
+                stages = []
+                while len(stages) < COUNT:
+                    page = economic_workflow.stages(journal,history,data["mission"],stages[-1]["stage"] if stages else 0)
+                    if not page:
+                        break
+                    stages.extend(page)
             if (status["status"] != "revoked" or status["remaining"] != 0 or
-                    [s["uses"] for s in stages] != [13,26,34] or any(s["tip"] != history.tip_at(s["height"]) for s in stages)):
+                    [s["uses"] for s in stages] != [*range(stage_size, COUNT, stage_size), COUNT] or any(s["tip"] != history.tip_at(s["height"]) for s in stages)):
                 raise ValueError("scheduled work or cumulative budget differs from the authentic stages")
             if observed != [(i+1,inputs[i],outputs[i]) for i in range(COUNT)]:
                 raise ValueError("signed native results differ from independent stock reconciliation")
@@ -253,11 +258,17 @@ def main():
     parser.add_argument("action",choices=("run","verify"))
     parser.add_argument("directory",type=Path)
     parser.add_argument("--pins",type=Path)
+    parser.add_argument("--stage-size", type=int, choices=range(1, agent.LIMIT + 1), default=STAGE_SIZE)
     args = parser.parse_args()
     if args.action == "verify" and not args.pins:
         parser.error("verification requires independently retained terminal pins")
-    trusted = run(args.directory) if args.action == "run" else wallet.read_json(args.pins)
-    print(canonical(verify(args.directory,trusted)).decode())
+    if args.action == "run":
+        trusted = run(args.directory, stage_size=args.stage_size)
+        if args.pins:
+            wallet.write_json(args.pins, trusted)
+    else:
+        trusted = wallet.read_json(args.pins)
+    print(canonical(verify(args.directory, trusted, stage_size=args.stage_size)).decode())
 
 
 if __name__ == "__main__":
