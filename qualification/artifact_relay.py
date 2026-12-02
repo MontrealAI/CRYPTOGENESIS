@@ -16,6 +16,10 @@ from cryptogenesis import codec, wallet
 
 MAX_ZIP = codec.MAX_BYTES + 65536
 REDIRECTS = {301, 302, 303, 307, 308}
+PHASE_TIMEOUT = 10 * 60
+# Hosted participants have a 25-minute job budget. Preserve ten minutes for
+# the signed protocol after rendezvous, including verification and publication.
+REGISTRATION_TIMEOUT = 25 * 60 - PHASE_TIMEOUT
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -84,7 +88,7 @@ def public_message(raw, role, digest, size):
 
 
 def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener=None,
-            clock=time.monotonic, sleep=time.sleep, timeout=600):
+            clock=time.monotonic, sleep=time.sleep, timeout=None):
     """Return only when the named message for every expected role has been verified."""
     if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*", repo)
             or min(run, attempt) < 1):
@@ -92,6 +96,8 @@ def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener
     api = f"https://api.github.com/repos/{repo}/actions"
     expected = {f"sv-{attempt}-{count}-{phase}-{role}": role for role in roles}
     opener = opener or build_opener(NoRedirects())
+    if timeout is None:
+        timeout = REGISTRATION_TIMEOUT if phase == "register" else PHASE_TIMEOUT
     deadline = clock() + timeout
     pins = {}
     received = set()
