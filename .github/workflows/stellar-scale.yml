@@ -53,6 +53,8 @@ jobs:
       EXACT_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
       ID: ${{ matrix.case }}
     steps:
+      - name: Install Git before checkout in the minimal Python container
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ env.EXACT_SOURCE }}
@@ -60,20 +62,24 @@ jobs:
       - name: Install the pinned execution dependencies
         run: |
           set -eu
-          apt-get update
-          apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2 git
+          apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
           python -m pip install -r sovereign_compute/requirements.txt
           case "$ID" in
-            SS-01|SS-07) python -m pip install -r sovereign_compute/prague-requirements.txt ;;
+            SS-01|SS-07)
+              apt-get install -y --no-install-recommends gcc libc6-dev libffi-dev
+              python -m pip install -r sovereign_compute/prague-requirements.txt
+              python -c 'import sovereign_compute.evm_worker'
+              ;;
           esac
+          python -m pip check
       - name: Certify and replay the selected public campaign
-        run: python -m qualification.stellar_release_gate run "$ID" "$RUNNER_TEMP/published" --source "$EXACT_SOURCE"
+        run: python -m qualification.stellar_release_gate run "$ID" stellar-case-receipt --source "$EXACT_SOURCE"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: stellar-scale-${{ matrix.case }}-${{ env.EXACT_SOURCE }}
-          path: ${{ runner.temp }}/published/${{ matrix.case }}.json
+          path: stellar-case-receipt/${{ matrix.case }}.json
           if-no-files-found: error
   register:
     needs: campaign
