@@ -233,7 +233,6 @@ function updateOverview() {
 }
 async function refresh() {
   latest = await rpc("overview", {account:selected});
-  get("account-id").value = selected;
   get("receive-account").value ||= selected;
   get("address-account").value ||= selected;
   if (latest?.network?.origin && !get("gateway-origin").value) get("gateway-origin").value = latest.network.origin;
@@ -324,6 +323,7 @@ async function prepare(operation, input) {
 }
 async function switchAccount(name) {
   selected = name;
+  get("account-id").value = selected;
   localStorage.setItem("sovereign-account", selected);
   get("receive-account").value = selected;
   get("address-account").value = selected;
@@ -617,6 +617,7 @@ get("language").addEventListener("click", () => {
   applyLocale();
 });
 window.addEventListener("hashchange", route);
+get("account-id").value = selected;
 applyLocale();
 route();
 refresh().then(() => {
