@@ -54,7 +54,7 @@ class NativeHistory:
             return self.blocks.tips[height - 1]
         return block_id(self.blocks[height - 1]["body"])
 
-    def advance(self, height, expected_tip, *, checkpoint=None, apply=None):
+    def _replay(self, height, expected_tip, *, checkpoint=None, stage_block=None):
         _integer(height, self.ledger.height, label="native history height")
         _commitment(expected_tip, "terminal block")
         if checkpoint is not None and (checkpoint["chain_id"] != self.ledger.chain_id
@@ -66,7 +66,9 @@ class NativeHistory:
             seal = self.read_seal(index)
             staged = verify_certified(staged, seal)
             range_tips.append(staged.tip)
-            if type(self.blocks) is list or apply is not None:
+            if stage_block is not None:
+                stage_block(seal["native_block"])
+            if type(self.blocks) is list:
                 range_blocks.append(seal["native_block"])
         if staged.tip != expected_tip:
             raise LedgerError("verified native history differs from the required terminal commitment")
@@ -76,15 +78,25 @@ class NativeHistory:
                    else range_tips[floor - self.ledger.height - 1])
             if tip != checkpoint["block_id"]:
                 raise LedgerError("native history does not extend the retained witness checkpoint")
-        if apply is not None:
-            for block in range_blocks:
-                apply(block)
+        return staged, range_blocks, range_tips
+
+    def _adopt(self, replay):
+        staged, range_blocks, range_tips = replay
         self.ledger = staged
         if isinstance(self.blocks, _SealedPrefix):
             self.blocks.tips.extend(range_tips)
         else:
             self.blocks.extend(range_blocks)
         return self.ledger, self.blocks
+
+    def advance(self, height, expected_tip, *, checkpoint=None, apply=None):
+        pending = []
+        replay = self._replay(height, expected_tip, checkpoint=checkpoint,
+                              stage_block=pending.append if apply is not None else None)
+        if apply is not None:
+            for block in pending:
+                apply(block)
+        return self._adopt(replay)
 
 
 def observe_history(genesis_path, seals, pin, observe_state):
@@ -120,7 +132,7 @@ def seal_reader(root, *, sealed_store=False):
 
 
 def restore(history, height, tip, destination):
-    """Verify all seals before publishing an observer. Never load a signer journal."""
+    """Stream verified blocks into a private keyless store before publishing it."""
     destination = Path(destination)
     if destination.exists() or destination.is_symlink():
         raise LedgerError("choose a new observer destination")
@@ -130,8 +142,9 @@ def restore(history, height, tip, destination):
         ready = Path(root) / "observer"
         observer = Store(ready, history.ledger.genesis, crypto=history.ledger.crypto)
         try:
-            history.advance(height, tip, apply=observer.commit)
-            if observer.ledger.tip != tip or observer._pinned_validator is not None:
+            replay = history._replay(height, tip, stage_block=observer.commit)
+            if (observer.ledger.tip != tip or observer._pinned_validator is not None
+                    or observer.ledger.state_commitment() != replay[0].state_commitment()):
                 raise LedgerError("fresh observer did not reach the exact trusted commitment")
         finally:
             observer.close()
@@ -143,6 +156,7 @@ def restore(history, height, tip, destination):
             os.fsync(parent)
         finally:
             os.close(parent)
+    history._adopt(replay)
 
 
 def main(argv=None):
@@ -157,7 +171,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         history = NativeHistory(read_json(args.genesis), args.expected_chain_id,
-                                seal_reader(args.seals, sealed_store=args.node_store_seals))
+                                seal_reader(args.seals, sealed_store=args.node_store_seals), retain_blocks=False)
         if args.restore_observer:
             restore(history, args.expected_height, args.expected_tip, args.restore_observer)
         else:
