@@ -5,7 +5,12 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl"}
+FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
+         "docs.html", "docs-fr.html", "docs.css", "docs-search.js", "interface-en.webp", "interface-fr.webp"}
+RELEASE = "sovereign-testnet-v0.1.0-rc.1"
+GUIDES = f"https://github.com/MontrealAI/CRYPTOGENESIS/blob/{RELEASE}/docs/"
+TOPICS = {"start", "quick-start", "install", "wallet", "operate", "deploy", "developers", "agents", "assets",
+          "money", "evolution", "security", "verify", "troubleshooting", "release"}
 
 
 class Page(HTMLParser):
@@ -14,6 +19,8 @@ class Page(HTMLParser):
         self.language = None
         self.links = set()
         self.ids = set()
+        self.resources = set()
+        self.topics = []
         self.proofs = {}
         self.current_proof = None
 
@@ -32,6 +39,10 @@ class Page(HTMLParser):
             self.language = attrs.get("lang")
         if tag in {"a", "link"}:
             self.links.add(attrs.get("href", ""))
+        if tag in {"script", "img"}:
+            self.resources.add(attrs.get("src", ""))
+        if "data-topic" in attrs:
+            self.topics.append(attrs["data-topic"])
 
     def handle_data(self, data):
         if self.current_proof is not None:
@@ -47,11 +58,29 @@ def require(condition, detail):
         raise SystemExit(detail)
 
 
+def verify_guides(base, lang, portal, alternate, explorer):
+    page = Page()
+    page.feed((base / portal).read_text(encoding="utf-8"))
+    require(page.language == lang and {alternate, explorer, "style.css", "docs.css"} <= page.links,
+            f"Missing documentation navigation in {portal}")
+    require(page.resources == {"docs-search.js", f"interface-{lang}.webp"}, f"Unexpected embedded resource in {portal}")
+    require(set(page.topics) == TOPICS and len(page.topics) == len(TOPICS), f"Missing or duplicated topic in {portal}")
+    for topic in TOPICS:
+        family = "BUILD-AND-AGENTS" if topic in {"developers", "agents"} else "START-HERE"
+        guide = f"{family}-{lang.upper()}.md"
+        require(f"{GUIDES}{guide}#{topic}" in page.links, f"Missing release guide {guide}#{topic}")
+        body = (base.parent / "docs" / guide).read_text(encoding="utf-8")
+        require(f'id="{topic}"' in body, f"Missing destination {guide}#{topic}")
+    require(all(link[1:] in page.ids for link in page.links if link.startswith("#")), f"Broken anchor in {portal}")
+    photo = (base / f"interface-{lang}.webp").read_bytes()
+    require(photo[:4] == b"RIFF" and photo[8:12] == b"WEBP", f"Invalid screenshot in {portal}")
+
+
 def verify(base):
     files = list(base.iterdir())
     require({p.name for p in files} == FILES and all(
         p.is_file() and not p.is_symlink() for p in files
-    ), "Explorer must contain exactly the five expected public regular files.")
+    ), "Explorer and documentation must contain only the explicitly listed public regular files.")
     snapshot = json.loads((base / "snapshot.json").read_bytes())
     require(snapshot.get("schema") == "sovereign-network-001/snapshot/1", "Unexpected snapshot schema")
     require(snapshot.get("valueless") is True and snapshot.get("single_host") is True,
@@ -71,7 +100,9 @@ def verify(base):
         raw = (base / filename).read_text(encoding="utf-8")
         page = Page()
         page.feed(raw)
-        require(page.language == lang and {"snapshot.json", "ledger.jsonl", "style.css", alternate} <= page.links,
+        portal = "docs.html" if lang == "en" else "docs-fr.html"
+        other_portal = "docs-fr.html" if lang == "en" else "docs.html"
+        require(page.language == lang and {"snapshot.json", "ledger.jsonl", "style.css", alternate, portal} <= page.links,
                 f"Missing language or public file links in {filename}")
         require(page.proofs == expected_proofs, f"Displayed evidence differs from snapshot in {filename}")
         require(all(url[1:] in page.ids for url in page.links if url.startswith("#")),
@@ -79,7 +110,8 @@ def verify(base):
         require("https://github.com/MontrealAI/CRYPTOGENESIS/releases" in page.links,
                 f"Missing public release downloads in {filename}")
         require("Network 001" in raw, f"Wrong explorer identity in {filename}")
-    print(f"Verified both language pages and archive {actual} at height {snapshot['height']}.")
+        verify_guides(base, lang, portal, other_portal, filename)
+    print(f"Verified the bilingual explorer, all documentation topics and archive {actual} at height {snapshot['height']}.")
 
 
 if __name__ == "__main__":

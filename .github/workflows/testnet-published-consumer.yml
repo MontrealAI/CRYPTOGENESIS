@@ -1,0 +1,97 @@
+name: Verify published valueless RC on clean machines
+on:
+  push:
+    branches: [verification/sovereign-testnet-v0.1.0-rc.1]
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Independently retained full release commit
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+jobs:
+  consume:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.1'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          path: verifier
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+      - name: Download immutable release assets and authenticate the publisher and history
+        id: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SOURCE: ${{ inputs.source_commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I verifier/qualification/published_rc_download.py download --repo verifier --work consumer --source "$EXPECTED_SOURCE"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        if: runner.os == 'Linux'
+        with:
+          ref: ${{ steps.download.outputs.source }}
+          path: release-source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the full release against Git and separate main-push producer archives
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: python -I verifier/qualification/published_rc_download.py anchors --repo release-source --work consumer
+      - name: Replay rights, payments, evolution and monetary proofs from published bytes
+        if: runner.os == 'Linux'
+        env:
+          EXPECTED_SOURCE: ${{ steps.download.outputs.source }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -e EXPECTED_SOURCE \
+            -v "$PWD/release-source:/release:ro" -v "$PWD/verifier:/verifier:ro" -v "$PWD/consumer:/consumer" \
+            python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 \
+            sh -ec 'apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates gcc libc6-dev libffi-dev openssl libsodium23 libseccomp2 libz3-4
+              git config --global --add safe.directory /release
+              python -m pip install -r /release/sovereign_compute/prague-requirements.txt -r /release/cryptogenesis/witness-requirements.txt
+              python -m pip check
+              python -I /verifier/qualification/published_rc_replay.py --source /release --commit "$EXPECTED_SOURCE" --assets /consumer/assets --anchors /consumer/independent-anchors --output /consumer/portable-verification.json'
+      - name: Install the released Linux wallet and run the downloaded wheel and ELF
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --shm-size=1g \
+            -v "$PWD/verifier:/verifier:ro" -v "$PWD/consumer:/consumer" \
+            python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 \
+            sh -ec 'apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates openssl libsodium23 libseccomp2
+              python -I /verifier/qualification/published_rc_wallet.py --work /consumer'
+      - name: Install the documented macOS wallet prerequisites
+        if: runner.os == 'macOS'
+        run: brew install openssl@3 libsodium python@3.13
+      - name: Install and use the released desktop wallet and replay the archive
+        if: runner.os != 'Linux'
+        run: python -I verifier/qualification/published_rc_wallet.py --work consumer
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: published-rc-consumer-${{ runner.os }}-${{ github.run_attempt }}
+          path: |
+            consumer/downloads.json
+            consumer/historical-checkpoint.json
+            consumer/independent-producers.json
+            consumer/portable-verification.json
+            consumer/wallet-verification.json
+          if-no-files-found: error

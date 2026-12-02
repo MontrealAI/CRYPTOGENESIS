@@ -191,21 +191,33 @@ def collect(sha, runs, output):
     return records
 
 
-def documentation(sha, output):
-    # Use the same Git archive timestamp and ordering as source packaging. All
-    # listed paths come from this reviewed public commit, never a scratch directory.
-    paths = ["README.md", "README.fr.md", "SECURITY.md", "docs"]
-    tracked = set(git("ls-tree", "--name-only", sha).splitlines())
-    paths.extend(name for name in ("CHANGELOG.md", "explorer") if name in tracked)
-    with (output / "operator-documentation.zip").open("xb") as dest:
+def source_zip(sha, destination, paths):
+    with destination.open("xb") as dest:
         # ZIP stores local civil time without a timezone. Freeze UTC so clean
         # consumers in other timezones can reproduce the published bytes.
         subprocess.run(["git", "archive", "--format=zip", "--prefix=SOVEREIGN/", sha, *paths],
                        stdout=dest, check=True, env={**os.environ, "TZ": "UTC"})
 
 
+def documentation(sha, output):
+    paths = ["README.md", "README.fr.md", "SECURITY.md", "docs"]
+    tracked = set(git("ls-tree", "--name-only", sha).splitlines())
+    paths.extend(name for name in ("CHANGELOG.md", "explorer") if name in tracked)
+    source_zip(sha, output / "operator-documentation.zip", paths)
+
+
+def deployment(sha, output):
+    paths = ["deploy/install-ubuntu-testnet.py", "deploy/cryptogenesis-native-peer@.service",
+             "deploy/sovereign-testnet-watch@.service.in", "deploy/sovereign-testnet-backup@.service.in",
+             "deploy/sovereign-testnet-backup@.timer", "qualification/testnet_history_ops.py",
+             "docs/UBUNTU-TESTNET-SERVICES.md", "docs/UBUNTU-TESTNET-SERVICES-FR.md", "docs/CONTINUUM-NATIVE-DEPLOYMENT.md",
+             "docs/SOVEREIGN-RELEASE-OPERATIONS.md", "docs/TESTNET-PRERELEASE.md",
+             "deploy/OPERATOR-START-HERE.md", "SECURITY.md"]
+    source_zip(sha, output / "operator-deployment.zip", paths)
+
+
 def expected_files(sha, attempts):
-    names = {"operator-documentation.zip", "provenance.json", "SHA256SUMS"}
+    names = {"operator-documentation.zip", "operator-deployment.zip", "provenance.json", "SHA256SUMS"}
     for table in layout(sha, attempts).values():
         for selection, _ in table.values():
             names.update(selection.values() if isinstance(selection, dict) else [selection])
@@ -213,6 +225,11 @@ def expected_files(sha, attempts):
 
 
 def verify_software(output, sha):
+    with tempfile.TemporaryDirectory() as directory:
+        rebuilt = Path(directory)
+        for make_zip, name in ((documentation, "operator-documentation.zip"), (deployment, "operator-deployment.zip")):
+            make_zip(sha, rebuilt)
+            checked(checksum(rebuilt / name) == checksum(output / name), f"{name} differs from the tagged source")
     source = "CRYPTOGENESIS-SOVEREIGN-" + sha[:12]
     with gzip.open(output / (source + ".tar.gz"), "rb") as archive:
         observed = hashlib.file_digest(archive, "sha256").hexdigest()
@@ -289,6 +306,7 @@ def assemble(output, sha, runs):
     output.mkdir(parents=True, exist_ok=False)
     assets = collect(sha, runs, output)
     documentation(sha, output)
+    deployment(sha, output)
     write_json(output / "provenance.json", {"schema": SCHEMA, "tag": TAG,
                "source": sha, "source_tree": git("rev-parse", sha + "^{tree}"), "repository": REPO,
                "financial_activation": False, "qualified_main_runs": runs, "actions_artifacts": assets})
@@ -397,10 +415,15 @@ def publish(output, sha, runs, bundle, selected_id=None):
     proof_name = "SHA256SUMS.sigstore.json"
     files[proof_name] = bundle
     names_and_digests = {name: digest_value(path) for name, path in files.items()}
-    notes = (f"Valueless testnet software built from {sha}. Verify SHA256SUMS and provenance.json before installation. "
-             "The Linux amd64 validator, wallet installers, operator documentation and signed qualification archives "
-             "are attached. This release confers no financial or production-network authority.\n\n"
-             f"[English and French release notes](https://github.com/{REPO}/blob/{sha}/CHANGELOG.md)")
+    notes = (f"**SOVEREIGN Ω · Valueless testnet**\n\nSource revision `{sha}`. "
+             "Authenticate SHA256SUMS and check provenance.json before installing. Download the Linux amd64 validator, "
+             "wallet packages, operator deployment kit and certified histories below. "
+             "[Documentation](https://montrealai.github.io/CRYPTOGENESIS/docs.html)\n\n"
+             f"**SOVEREIGN Ω · Réseau d’essai sans valeur financière**\n\nRévision source `{sha}`. "
+             "Authentifiez SHA256SUMS et vérifiez provenance.json avant l’installation. Téléchargez ci-dessous le validateur "
+             "Linux amd64, les portefeuilles, la trousse de déploiement et les historiques certifiés. "
+             "[Documentation française](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html)\n\n"
+             f"[Release notes · Notes de version](https://github.com/{REPO}/blob/{sha}/CHANGELOG.md)")
     tag_ref = "git/ref/tags/" + TAG
     identifier = release_id_to_resume(selected_id)
     entry = None

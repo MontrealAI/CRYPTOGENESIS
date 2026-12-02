@@ -1,0 +1,28 @@
+[Unit]
+Description=Keyless mTLS monitor of standard valueless native certificates for %i
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=sovereign-watch
+Group=sovereign-watch
+EnvironmentFile=/etc/sovereign-testnet/observer-%i.conf
+ExecStart=@@HISTORY@@ monitor --directory /var/lib/sovereign-history-input/%i --pin /etc/sovereign-testnet/checkpoints/%i.json --genesis /etc/cryptogenesis-native/genesis.json --possession /etc/cryptogenesis-native/genesis-possession.json --topology /etc/cryptogenesis-native/topology.json --topology-sha256 ${TOPOLOGY_SHA256} --ca /etc/cryptogenesis-native/ca.pem --certificate /etc/sovereign-testnet/observer/%i.pem --tls-key /etc/sovereign-testnet/observer/%i.key
+StateDirectory=sovereign-history-input
+StateDirectoryMode=0755
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=30
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=-/var/lib/cryptogenesis-native
+LogNamespace=sovereign-testnet
+CPUWeight=50
+IOWeight=50
+UMask=0022
+[Install]
+WantedBy=multi-user.target

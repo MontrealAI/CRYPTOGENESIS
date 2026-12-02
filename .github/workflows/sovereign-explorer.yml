@@ -3,12 +3,16 @@ on:
   pull_request:
     paths:
       - 'explorer/**'
+      - 'docs/START-HERE-*.md'
+      - 'docs/BUILD-AND-AGENTS-*.md'
       - 'scripts/verify_explorer_snapshot.py'
       - '.github/workflows/sovereign-explorer.yml'
   push:
     branches: [main]
     paths:
       - 'explorer/**'
+      - 'docs/START-HERE-*.md'
+      - 'docs/BUILD-AND-AGENTS-*.md'
       - 'scripts/verify_explorer_snapshot.py'
       - '.github/workflows/sovereign-explorer.yml'
   workflow_dispatch:
@@ -24,6 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/verify_explorer_snapshot.py explorer
+      - run: python3 docs/check-release-guides.py
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.event_name != 'pull_request'
         with:

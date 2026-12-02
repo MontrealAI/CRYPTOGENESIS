@@ -1,5 +1,7 @@
 # 🌌♾️ SOVEREIGN Ω — The Blockchain for an Age of Intelligence.
 
+[Documentation portal](https://montrealai.github.io/CRYPTOGENESIS/docs.html) · [Start here and make your first verified transaction](docs/START-HERE-EN.md) · [Developer and agent paths](docs/BUILD-AND-AGENTS-EN.md)
+
 One civilization. Many forms of intelligence. One sovereign economy.
 
 **Public testnet release candidate · `sovereign-testnet-v0.1.0-rc.1`.** Download the source, replay the signed Network 001 archive, or install the local wallet for valueless testing. Financial SOV activation and production custody require independent review and owner authorization.
