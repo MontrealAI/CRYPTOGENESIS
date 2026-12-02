@@ -8,6 +8,7 @@ const profiles = {
   commerce: ["NativeCommerce.sol", "contracts.json"],
   commission: ["CommissionPool.sol", "commission-pool.json"],
   frames: ["FrameCalibration.sol", "frame-calibration.json"],
+  universal: ["UniversalTape.sol", "universal-tape-solidity.json"],
 };
 const profile = process.argv[3] || "commerce";
 if (!Object.hasOwn(profiles, profile)) throw Error("unknown example profile");

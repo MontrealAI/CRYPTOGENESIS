@@ -1,5 +1,9 @@
 # A Civilization of Possibility
 
+The engineering mandate requires general-purpose execution for arbitrary valid programs in admitted runtimes, bounded resources per action and governed evolution that preserves ownership, state and outstanding obligations. UP-01 through UP-12 govern computational universality, programmable value, conformance, tooling and independent commissioning. [Universal programmability](UNIVERSAL-PROGRAMMABILITY.md) · [Acceptance register](../qualification/universal-programmability.json)
+
+Le mandat exige l’exécution de tout programme valide dans les environnements admis, des ressources bornées par action et une évolution gouvernée qui conserve la propriété, l’état et les obligations. Les exigences UP-01 à UP-12 couvrent l’universalité, la valeur programmable, la conformité, les outils et la mise en service indépendante. [Programmabilité universelle](UNIVERSAL-PROGRAMMABILITY-FR.md)
+
 *A civilization whose possibilities grow with its intelligence.*
 
 **FRONTIER Ω** discovers what becomes possible. **Ω ASSETS** owns the means of creating tomorrow’s value. **SOVEREIGN Ω** preserves and exchanges the value we create.

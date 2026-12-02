@@ -56,6 +56,10 @@ def public_layout(name):
     if name == "native-account-campaign.zip":
         fixed = {"source.txt", "snapshot/manifest.json"} | json_names("", "genesis head balance-proof certification cold-replay")
         return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page], set()
+    if name == "universal-programmability.zip":
+        fixed = {"source.txt"} | json_names("", "genesis head report verification tooling storage-report")
+        fixed |= json_names("storage/", "genesis pins contending-payments proof")
+        return fixed, ["seals/" + seal, "storage/seals/" + seal], set()
     if name == "productive-and-commercial-testnet.zip":
         fixed = {"source.txt"} | json_names("", "research commerce research-pins commerce-pins")
         fixed |= json_names("research/", "duplicate-sale-refusal genesis operations pins purchase review")

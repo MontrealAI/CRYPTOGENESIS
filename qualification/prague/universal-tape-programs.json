@@ -1,0 +1,27 @@
+{
+  "schema": "sovereign.tape-programs.v1",
+  "programs": [
+    {
+      "id": "rado-two-state-busy-beaver",
+      "source": "https://www.turbotm.de/~heiner/BB/simTM22_bb-r.html",
+      "rules": [[1, 0, 1, 1, 2], [1, 1, 1, -1, 2], [2, 0, 1, -1, 1], [2, 1, 1, 1, 0]],
+      "seed": [],
+      "first": 1,
+      "slices": [2, 2, 4],
+      "cells": [-3, -2, -1, 0, 1, 2],
+      "steps": 6,
+      "pages": 1
+    },
+    {
+      "id": "sparse-persistent-tape-growth",
+      "source": "Local finite-state program. Write a nonzero symbol and move right on blank input.",
+      "rules": [[1, 0, 1, 1, 1]],
+      "seed": [[-1, 2]],
+      "first": 1,
+      "slices": [7, 13, 31, 17],
+      "cells": [-1, 0, 15, 16, 30, 31, 61, 62, 67, 68],
+      "steps": 68,
+      "pages": 5
+    }
+  ]
+}

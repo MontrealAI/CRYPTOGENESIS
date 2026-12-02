@@ -17,9 +17,9 @@ from zipfile import ZipFile
 from qualification.public_evidence import verify_members
 
 REPO = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.2"
+TAG = "sovereign-testnet-v0.1.0-rc.3"
 BRANCH = "release/" + TAG
-TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.2"
+TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.3"
 from qualification.testnet_release_roster import JOBS
 
 WORKFLOWS = tuple(JOBS)
@@ -163,6 +163,8 @@ def layout(sha, attempts):
             "testnet-public-universal-evolution": ("universal-evolution-testnet.zip", "source.txt")},
         "omega-assets": {"omega-asset-certified-reference": ("omega-assets-certified-reference.zip", "source.txt")},
         "stellar-scale": {"sovereign-native-account-campaign": ("native-account-campaign.zip", "source.txt")},
+        "universal-programmability": {
+            "sovereign-universal-programmability-history": ("universal-programmability.zip", "source.txt")},
         "host-ceremony": {f"sovereign-cross-host-public-{n}-attempt-{attempts[n]}": (f"cross-host-{n}.zip", None)
                           for n in (4, 7)},
     }

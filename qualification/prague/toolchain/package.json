@@ -1,0 +1,8 @@
+{
+  "name": "sovereign-prague-developer-qualification",
+  "private": true,
+  "dependencies": {
+    "ethers": "6.15.0",
+    "solc": "0.8.30"
+  }
+}
