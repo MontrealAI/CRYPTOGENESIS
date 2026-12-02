@@ -138,3 +138,73 @@ class OmegaNativeUsageTests(unittest.TestCase):
         changed["compute"]["jobs"][identity]["meter"]["used"]=0
         with self.assertRaisesRegex(ValueError,"authenticated usage"):
             native.validate_snapshot(self.chain,changed,self.chain.height)
+
+    def test_certified_portfolio_and_scoped_licence_recovery(self):
+        from sovereign_compute import omega_graph
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            implementation = root / "deliverable.txt"
+            implementation.write_bytes(b"qualified production instrument")
+            self.document["implementation"] = omega_assets.artifact_commitment(implementation)
+            implementation.rename(root / (self.document["implementation"].replace(":", "-") + ".artifact"))
+            self.seed()
+            self.send("member", "quote-licence", recipient="worker", rights=["operate"], until=80,
+                      exclusive=False, revocable=True, price=11, deadline=70)
+            catalogue = [self.asset]
+            view = omega_graph.portfolio(self.chain, catalogue, "worker", artifact_root=root, contracts=[1])
+            asset = view["assets"][0]
+            self.assertEqual((asset["contract"], asset["qualification"], asset["quote"]["amount"]),
+                             ("1", "exact-settled-job", "11"))
+            self.assertIsNone(asset["resolved"])
+            self.assertEqual(omega_graph.portfolio(self.chain, catalogue, "worker", contracts=[2])["assets"], [])
+            self.assertEqual(omega_graph.portfolio(self.chain, catalogue, "worker", after=1)["assets"], [])
+            proof = omega_assets.prove(self.chain, 1, self.document)
+            pins = {"chain_id": self.chain.chain_id, "height": self.chain.height,
+                    "tip": self.chain.tip, "root": self.chain.state_commitment()}
+            self.assertEqual(omega_assets.verify(proof, genesis=self.chain.genesis, pins=pins)["id"], asset["identity"])
+            quote = omega_graph.enrolled_asset(self.chain, catalogue, "worker", 1)["principal"]["paid_quote"]
+            self.assertEqual(asset["quote"]["commitment"], omega_graph.quote_commitment(quote))
+            self.send("worker", "buy-licence", quote=quote)
+            fresh = omega_graph.portfolio(self.chain, catalogue, "worker", artifact_root=root)["assets"][0]
+            self.assertEqual(fresh["licence"]["rights"], ["operate"])
+            self.assertEqual(fresh["resolved"], [])
+            self.assertIsNone(fresh["quote"])
+
+    def test_agent_builds_and_recovers_owner_scoped_licence_procurement(self):
+        from sovereign_compute import agent, omega_commerce
+
+        self.seed()
+        self.send("member", "quote-licence", recipient="worker", rights=["operate"], until=80,
+                  exclusive=False, revocable=True, price=11, deadline=70)
+        active = omega_assets.inspect(self.chain, 1, self.document, account="worker")["principal"]["paid_quote"]
+        approved = omega_assets.prepare(self.chain, "worker", "buy-licence", 1, {"quote": active})["proposal"]
+        step = {"actor": "worker", "action": omega_commerce.BUY, "input": approved["payload"]["input"]}
+        terms = {"objective": digest("test-agent", "procure exact route"), "owner": "worker", "principal": "reviewer",
+                 "expires": 80, "funds": 11, "fees": approved["payload"]["fee"], "steps": [
+                     {"id": "purchase", "after": [], "kind": "wallet", "parameters": step},
+                 ]}
+        drafted = agent.prepare(self.chain, terms)
+        self.assertEqual(drafted["budget"]["planned_funds"], 11)
+        for invalid in ({**terms, "funds": 10}, {**terms, "steps": [
+                {"id": "purchase", "after": ["purchase"], "kind": "wallet", "parameters": step}]},
+                {**terms, "steps": [{"id": "purchase", "after": [], "kind": "wallet",
+                                       "parameters": {**step, "actor": "reviewer"}}]}):
+            with self.assertRaises(ValueError):
+                agent.prepare(self.chain, invalid)
+        mandate = drafted["statement"]
+        from cryptogenesis import ledger
+
+        signatures = self.sign("worker", agent.message(mandate))
+        with TemporaryDirectory() as directory, agent.Journal(Path(directory), self.chain.chain_id) as journal:
+            identity = journal.enroll(self.chain, mandate, signatures)
+            result = journal.advance(self.chain, identity)
+            self.assertEqual(result["handoff"]["proposal"], approved)
+            self.assertEqual(journal.advance(self.chain, identity), result)
+            body = self.chain.transaction("compute", "worker", approved["payload"], valid_for=1)
+            packet = ledger.envelope(body, self.sign("worker", ledger.tx_message(body)))
+            block = self.chain.prepare_block([packet])
+            self.chain.commit({"body": block, "certificate": {name: self.sign(name, ledger.block_message(block))
+                                                              for name in self.validators[:3]}})
+            self.assertEqual(journal.confirm(self.chain, identity, "purchase", packet)["status"], "complete")
+            self.assertEqual(journal.advance(self.chain, identity)["status"], "complete")

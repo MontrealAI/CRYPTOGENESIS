@@ -111,3 +111,21 @@ Run `python -m qualification.omega_usage_gate live DIRECTORY --public-source FRO
 ### Facturation certifiée et règlement partiel
 
 Le profil sans valeur lie chaque opération signée à un mandat financé, à sa portée exacte et au prochain numéro d’opération. Une opération déjà comptabilisée ne peut pas être facturée dans un autre mandat. Le règlement paie le nombre d’opérations acceptées au tarif signé et rembourse le solde sous séquestre. Le portefeuille présente le montant financé, le paiement, le remboursement et les frais. Le renouvellement exige une autorisation explicite. Le relecteur vérifie la prestation réelle et les droits, en plus des reçus natifs.
+
+## Certified portfolio and exact procurement
+
+Use `sovereign-omega-asset portfolio` with the verified history and retained pins. The input contains an account, an operator-enrolled catalogue and an optional contract cursor and contract scope. Portfolio amounts are decimal strings and cover the displayed page. Received and paid test units, refunds and escrow are separate. Net returns require off-chain operating costs and cannot be inferred from the native record. Use `portfolio-proof` to export the enrolled asset's exact authenticated state and qualification record, then verify it against independently sourced pins. The export contains committed data. Review it before sharing.
+
+An available paid quote includes a commitment to its exact price, parties, rights, ownership revision, expiry and sequence. `prepare-purchase` checks this same commitment against the current certified quote before staging the unsigned request. SOVEREIGN Wallet supplies a separate signing review.
+
+`sovereign-agent prepare` compiles an unordered typed task graph into a canonical, bounded mandate. The current owner policy authorizes the exact versioned statement. An enrolled agent can run authenticated reads and enrolled capability discovery with `advance`. It stops at the first economic action for wallet review. Native licence purchases and funded service schedules consume the signed funds and fee budgets, and require the owner as actor. Transaction confirmation and retry still require certified evidence. Models may prepare a graph. They receive no signing power, transaction authority or authority to establish the truth of an observed result.
+
+### Portefeuille certifié et acquisition
+
+Le portefeuille affiche les droits, les preuves, les mandats et les montants de la page certifiée. Les unités d'essai reçues, versées, remboursées et sous séquestre sont distinctes. Un calcul des résultats nets exige les coûts d'exploitation hors chaîne. Exportez la preuve de l'actif et vérifiez-la avec des points de confiance obtenus séparément. Relisez les données avant de partager la preuve.
+
+La proposition d'acquisition est liée à l'offre exacte. Le portefeuille exige une autorisation distincte avant toute signature. Le compilateur de missions ordonne les étapes, vérifie le budget et s'arrête devant une décision économique. L'agent ne reçoit ni clés, ni autorité de signature.
+
+## Resource accounting for independent review
+
+Run `python -m qualification.compute_commissioning resource-audit --request review.json` with the exact historical archive and its independent terminal pins. It replays each certified block and reports deterministic action counts, signed fees, declared fuel, observed receipts, state size and reserved storage peaks. Reverted operations with no observed fuel value and receipts that aged out within a block remain observable limits on the totals. The resource audit supplements independent timed workload, process memory and recovery evidence. Financial Compute admission and the separate foundation launch remain separately held.

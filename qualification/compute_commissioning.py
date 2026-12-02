@@ -6,12 +6,15 @@ from os import fdopen, fstat
 from pathlib import Path
 from stat import S_ISREG
 
+from cryptogenesis import state_pages
 from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
-from cryptogenesis.ledger import LedgerError, _integer, _object
+from cryptogenesis.ledger import LedgerError, _integer, _object, block_id
 from cryptogenesis.wallet import read_json
 from cryptogenesis.wallet_storage import regular_fd
 from sovereign_compute import native
 from sovereign_compute.proof_bundle import load_history
+
+from .native_history import NativeHistory, seal_reader
 
 from . import production_profile
 
@@ -91,12 +94,63 @@ def verify(ledger, manifest, reviewer_policy, policy_pin, packet, files, *, rele
             "financial_activation": "held"}
 
 
+def resource_audit(source, pins):
+    """Reconstruct signed resource ceilings and observed checkpoint costs without operator claims."""
+    _object(pins, {"chain_id", "height", "tip", "root"}, "independent certified pins")
+    height = _integer(pins["height"], 1, label="qualification history height")
+    history = NativeHistory(read_json(source / "genesis.json"), pins["chain_id"], seal_reader(source / "seals"),
+                            retain_blocks=False)
+    config = history.ledger.genesis.get("native_compute", {})
+    if config.get("profile") != native.STRICT_PROFILE:
+        raise LedgerError("audited resource schedule requires the strict Compute profile")
+    actions = {}
+    peak = dict.fromkeys(("block_bytes", "application_bytes", "application_pages", "declared_fuel",
+                         "reserved_storage_bytes"), 0)
+    totals = dict.fromkeys(("actions", "fees", "declared_fuel", "receipts_observed",
+                           "receipts_missing", "known_fuel_used", "reverted_observed"), 0)
+    for index in range(1, height + 1):
+        seal = history.read_seal(index)
+        candidate = block_id(seal["native_block"]["body"])
+        chain, _ = history.advance(index, candidate)
+        state = chain.state
+        manifest = state_pages.index(state)
+        rows = [row for row in seal["native_block"]["body"]["transactions"] if row["body"]["kind"] == "compute"]
+        payloads = [row["body"]["payload"] for row in rows]
+        receipts = [row for row in state["compute"]["receipts"].values() if row["height"] == index]
+        reserved_fuel = sum(native.declared_fuel(payload) for payload in payloads)
+        totals["actions"] += len(rows)
+        totals["fees"] += sum(native.required_fee(config, payload) for payload in payloads)
+        totals["declared_fuel"] += reserved_fuel
+        totals["receipts_observed"] += len(receipts)
+        totals["receipts_missing"] += len(rows) - len(receipts)
+        totals["known_fuel_used"] += sum(row["fuel_used"] or 0 for row in receipts)
+        totals["reverted_observed"] += sum(row["status"] == "reverted" for row in receipts)
+        for payload in payloads:
+            name = payload["action"]
+            actions[name] = actions.get(name, 0) + 1
+        app_layout = [row for row in state_pages.layout(manifest) if row[0] in state_pages.RECORD_RESERVES]
+        reserved_bytes = sum(count * state_pages.RECORD_RESERVES[name] for name, _, count in app_layout)
+        app_pages = sum((count + size - 1) // size for _, size, count in app_layout)
+        observed = {"block_bytes": len(canonical(seal)), "application_bytes": len(canonical(state["compute"])),
+                    "application_pages": app_pages, "declared_fuel": reserved_fuel, "reserved_storage_bytes": reserved_bytes}
+        for label, value in observed.items():
+            peak[label] = max(peak[label], value)
+    if chain.tip != native.commitment(pins["tip"]) or chain.state_commitment() != native.commitment(pins["root"]):
+        raise LedgerError("resource measurements do not reproduce the independently supplied history pins")
+    return {"schema": "sovereign.compute-resource-audit.v1", "history": pins, "profile": config, "action_counts": actions,
+            "totals": totals, "peaks": peak, "financial_activation": "held"}
+
+
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("commitment", "verify"))
+    parser.add_argument("action", choices=("commitment", "verify", "resource-audit"))
     parser.add_argument("--request", type=Path, required=True)
     args = parser.parse_args(argv)
     request = read_json(args.request)
+    if args.action == "resource-audit":
+        result = resource_audit(Path(request["history"]), request["pins"])
+        print(canonical(result).decode("ascii"))
+        return
     ledger = load_history(Path(request["history"]), request["pins"])
     manifest, release = request["manifest"], request["release"]
     if args.action == "commitment":

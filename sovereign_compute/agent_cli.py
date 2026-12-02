@@ -7,7 +7,7 @@ from pathlib import Path
 from cryptogenesis.codec import canonical
 from cryptogenesis.wallet import read_json
 
-from .agent import Journal
+from .agent import Journal, prepare
 from .handoff import Inbox
 from .proof_bundle import verified_history
 from .workflow import Workbench
@@ -15,8 +15,8 @@ from .workflow import Workbench
 
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("enroll", "next", "confirm", "revoke", "recover-absence", "match-handoff"))
-    parser.add_argument("--store", type=Path, required=True)
+    parser.add_argument("action", choices=("prepare", "enroll", "next", "advance", "confirm", "revoke", "recover-absence", "match-handoff"))
+    parser.add_argument("--store", type=Path)
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)
@@ -26,6 +26,11 @@ def main(argv=None):
     history = verified_history(args.history, read_json(args.pins))
     ledger = history.ledger
     data = read_json(args.input)
+    if args.action == "prepare":
+        print(canonical(prepare(ledger, data)).decode("ascii"))
+        return
+    if args.store is None:
+        parser.error("agent journal actions require --store")
     with ExitStack() as stack:
         journal = stack.enter_context(Journal(args.store, ledger.chain_id))
         if args.action == "enroll":
@@ -43,7 +48,8 @@ def main(argv=None):
             result = {"inbox": inbox.deliver(value)} if inbox else value
         else:
             workbench = stack.enter_context(Workbench(args.workbench, ledger.chain_id)) if args.workbench else None
-            result = journal.next(ledger, data["mission"], workbench=workbench)
+            move = journal.advance if args.action == "advance" else journal.next
+            result = move(ledger, data["mission"], workbench=workbench)
             if args.inbox and "handoff" in result:
                 inbox = stack.enter_context(Inbox(args.inbox))
                 result["inbox"] = inbox.deliver(result["handoff"])

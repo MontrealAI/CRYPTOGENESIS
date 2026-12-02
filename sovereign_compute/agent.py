@@ -7,17 +7,20 @@ from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.wallet_storage import private_directory
 
-from . import handoff, native, native_jobs, native_sdk
+from . import handoff, native, native_jobs, native_sdk, omega_commerce, omega_meter
 from .workflow import Workbench
 
 
 SCHEMA = "sovereign.agent-workflow.v1"
+PLAN_SCHEMA = "sovereign.agent-workflow.v2"
 LIMIT = 32
 WALLET_ACTIONS = native_jobs.ACTIONS | {native_jobs.BUNDLE_ACTION, "invoke", "agent_invoke"}
+PROCUREMENT = {omega_commerce.BUY, omega_meter.FUND}
 
 
 def message(statement):
-    return b"SOVEREIGN/agent-workflow/v1\x00" + canonical(statement)
+    domain = b"SOVEREIGN/agent-workflow/v2\x00" if statement.get("schema") == PLAN_SCHEMA else b"SOVEREIGN/agent-workflow/v1\x00"
+    return domain + canonical(statement)
 
 
 def revoke_message(chain, identity):
@@ -35,16 +38,18 @@ def _exposure(action, inputs):
         return _integer(inputs.get("value"), label="planned contract deposit")
     if action == "job_commission":
         return _integer(inputs.get("amount"), 1, label="planned escrow")
-    if action == native_jobs.BUNDLE_ACTION:
-        return sum(_integer(step.get("amount"), 1, label="planned milestone escrow")
-                   for step in native_jobs.bundle_steps(inputs))
+    if action == omega_commerce.BUY:
+        return _integer(inputs.get("amount"), 1, label="planned licence price")
+    if action in (native_jobs.BUNDLE_ACTION, omega_meter.FUND):
+        steps = omega_meter.funding_steps(inputs) if action == omega_meter.FUND else native_jobs.bundle_steps(inputs)
+        return sum(_integer(step.get("amount"), 1, label="planned milestone escrow") for step in steps)
     return 0
 
 
 def validate(ledger, statement):
     _object(statement, {"schema", "chain", "owner", "principal", "policy_version", "objective", "expires",
                         "funds", "fees", "steps"}, "agent authorization")
-    if (statement["schema"] != SCHEMA or statement["chain"] != ledger.chain_id
+    if (statement["schema"] not in (SCHEMA, PLAN_SCHEMA) or statement["chain"] != ledger.chain_id
             or "native_compute" not in ledger.genesis or "financial_authority" in ledger.genesis):
         raise LedgerError("agent workflow requires its enrolled valueless Compute chain")
     owner, principal = (_identifier(statement[key], f"agent {key}") for key in ("owner", "principal"))
@@ -74,7 +79,8 @@ def validate(ledger, statement):
         if kind == "wallet":
             _object(parameters, {"actor", "action", "input"}, "economic step")
             actor, action = parameters["actor"], _identifier(parameters["action"], "planned action")
-            if actor not in (owner, principal) or action not in WALLET_ACTIONS:
+            procurement = statement["schema"] == PLAN_SCHEMA and action in PROCUREMENT and actor == owner
+            if actor not in (owner, principal) or not (procurement or action in WALLET_ACTIONS):
                 raise LedgerError("agent cannot delegate authority, change governance or act for another account")
             if actor == principal and action == "invoke":
                 raise LedgerError("agent contract calls require a pinned native grant")
@@ -93,6 +99,43 @@ def validate(ledger, statement):
             raise LedgerError("step has no installed typed adapter")
     if requested > funds or reserved > fees:
         raise LedgerError("the immutable plan exceeds its funds or fee budget")
+    return {"maximum_fees": fees, "maximum_funds": funds, "planned_fees": reserved, "planned_funds": requested}
+
+
+def prepare(ledger, request):
+    """Turn a model- or human-authored task graph into an exact unsigned mandate."""
+    _object(request, {"objective", "owner", "principal", "expires", "funds", "fees", "steps"}, "agent planning request")
+    native.commitment(request["objective"])
+    steps = request["steps"]
+    if type(steps) is not list or not 1 <= len(steps) <= LIMIT:
+        raise LedgerError("agent plan requires a bounded task graph")
+    candidates = {}
+    for step in steps:
+        _object(step, {"id", "after", "kind", "parameters"}, "planning node")
+        step_id = _identifier(step["id"], "step ID")
+        dependencies = step["after"]
+        if step_id in candidates or type(dependencies) is not list or any(type(item) is not str for item in dependencies):
+            raise LedgerError("planning nodes and dependencies must be unique")
+        if len(dependencies) != len(set(dependencies)):
+            raise LedgerError("planning nodes and dependencies must be unique")
+        candidates[step_id] = {**step, "after": sorted(dependencies)}
+    if any(not set(step["after"]) <= candidates.keys() for step in candidates.values()):
+        raise LedgerError("planning dependency is absent")
+    ordered, completed = [], set()
+    while candidates:
+        ready = [name for name, task in candidates.items() if set(task["after"]) <= completed]
+        if not ready:
+            raise LedgerError("planning graph has a cycle")
+        name = min(ready)
+        ordered.append(candidates.pop(name))
+        completed.add(name)
+    owner = _identifier(request["owner"], "planning owner")
+    account = ledger.state["accounts"].get(owner)
+    if account is None:
+        raise LedgerError("agent planning owner is absent")
+    statement = {**request, "steps": ordered, "schema": PLAN_SCHEMA, "chain": ledger.chain_id,
+                 "policy_version": account["policy"]["version"]}
+    return {"authority": "unsigned-only", "statement": statement, "budget": validate(ledger, statement)}
 
 
 class Journal:
@@ -238,6 +281,16 @@ class Journal:
                 self.db.execute("INSERT INTO progress VALUES(?,?,?,?)", (identity, key, status, canonical(saved)))
                 return {"step": key, "status": status, **result}
         return {"status": "complete"}
+
+    def advance(self, ledger, identity, *, workbench=None):
+        """Run eligible observation steps while stopping at the next wallet decision."""
+        observations = []
+        for _ in range(LIMIT + 1):
+            outcome = self.next(ledger, identity, workbench=workbench)
+            if "observation" not in outcome:
+                return {**outcome, "observations": observations}
+            observations.append({"step": outcome["step"], **outcome["observation"]})
+        raise LedgerError("agent journal exceeded the signed plan length")
 
     def confirm(self, ledger, identity, step, packet, *, history=None):
         """Resolve an exact pending intent only from consensus-certified application state."""

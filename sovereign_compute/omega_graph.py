@@ -2,7 +2,8 @@
 
 from pathlib import Path
 
-from cryptogenesis.ledger import LedgerError, _identifier, _object
+from cryptogenesis.codec import digest
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 
 from . import native_jobs, omega_assets, omega_meter
 
@@ -10,9 +11,7 @@ from . import native_jobs, omega_assets, omega_meter
 MAX_INDEX = 128
 
 
-def discover(ledger, catalogue, goal, account, *, artifact_root=None):
-    """Return verified reachable assets and the blockers of every observed candidate."""
-    goal = _identifier(goal, "productive capability objective")
+def _catalogue(ledger, catalogue, account):
     if type(catalogue) is not list or len(catalogue) > MAX_INDEX:
         raise LedgerError("select a bounded Ω Asset catalogue")
     views = {}
@@ -23,6 +22,10 @@ def discover(ledger, catalogue, goal, account, *, artifact_root=None):
             raise LedgerError("asset catalogue repeats a certified record")
         views[view["id"]] = view
 
+    return views
+
+
+def _resolve(views, artifact_root):
     artifacts = {}
     statuses = {}
     for identity, view in views.items():
@@ -58,6 +61,14 @@ def discover(ledger, catalogue, goal, account, *, artifact_root=None):
             for capability in view["description"].get("capabilities", []):
                 provides.setdefault(capability, []).append(identity)
 
+    return available, provides, statuses
+
+
+def discover(ledger, catalogue, goal, account, *, artifact_root=None):
+    """Return verified reachable assets and the blockers of every observed candidate."""
+    goal = _identifier(goal, "productive capability objective")
+    views = _catalogue(ledger, catalogue, account)
+    available, provides, statuses = _resolve(views, artifact_root)
     blocked = []
     for identity, view in sorted(views.items()):
         about = view["description"]
@@ -91,6 +102,70 @@ def discover(ledger, catalogue, goal, account, *, artifact_root=None):
                                    for contract, view in sorted(by_contract.items())]
         result["service_jobs"] = service_jobs(ledger, account, by_contract, available)
     return result
+
+
+def quote_commitment(quote):
+    return digest("sovereign-enrolled-licence-quote-v1", quote)
+
+
+def _entry(view, statuses, dependencies):
+    description, principal = view["description"], view["principal"]
+    active = principal["licence_active"]
+    quote = principal.get("paid_quote")
+    return {
+        "identity": view["id"], "contract": str(view["contract"]), "type": description["type"],
+        "version": description["version"], "implementation": description["implementation"],
+        "rights_commitment": description.get("rights"), "qualification": view["qualification"],
+        "qualification_job": description.get("qualification", {}).get("job"),
+        "ownership_revision": str(view["ownership_revision"]), "owner": view["owner_id"] == principal["id"],
+        "operating_right": principal["can_operate"], "retired": view["retired"],
+        "licence": {**principal["licence"], "expires": str(principal["licence"]["expires"])} if active else None,
+        "quote": {"amount": str(quote["amount"]), "deadline": str(quote["deadline"]),
+                  "commitment": quote_commitment(quote)} if quote else None,
+        "capabilities": description.get("capabilities", []), "requirements": description.get("requirements", []),
+        "predecessor": description.get("predecessor"), "dependencies": description.get("dependencies", []),
+        "resolved": dependencies, "blockers": statuses,
+    }
+
+
+def portfolio(ledger, catalogue, account, *, artifact_root=None, after=0, contracts=None):
+    """Page an operator-enrolled catalogue against one independently pinned native head."""
+    after = _integer(after, label="portfolio contract cursor")
+    views = _catalogue(ledger, catalogue, account)
+    available, _, status = _resolve(views, artifact_root)
+    by_contract = {view["contract"]: view for view in views.values()}
+    if contracts is not None and (type(contracts) is not list or len(contracts) > MAX_INDEX):
+        raise LedgerError("invalid portfolio contract scope")
+    enrolled = {_integer(item, 1, label="enrolled contract") for item in contracts} if contracts is not None else by_contract
+    remaining = sorted(key for key in by_contract if key > after and key in enrolled)
+    selected = {key: by_contract[key] for key in remaining[:4]}
+    services = service_jobs(ledger, account, selected, available)
+    roles, amounts = {}, {"earned": 0, "paid": 0, "refunded": 0, "escrowed": 0}
+    for service in services:
+        job = ledger.state["compute"]["jobs"][service["id"]]
+        roles[service["id"]] = [role for role in ("sponsor", "worker", "reviewer", "arbiter") if job[role] == account]
+        if job["worker"] == account:
+            amounts["earned"] += int(service["paid"])
+        if job["sponsor"] == account:
+            amounts["paid"] += int(service["paid"])
+            amounts["refunded"] += int(service["refunded"])
+            amounts["escrowed"] += int(service["escrow"])
+    return {
+        "schema": "sovereign.omega-portfolio.v1", "chain": ledger.chain_id,
+        "height": str(ledger.height), "root": ledger.state_commitment(), "tip": ledger.tip,
+        "account": account, "page_after": str(after), "next_after": str(remaining[3]) if len(remaining) > 4 else None,
+        "assets": [_entry(view, status[view["id"]], available.get(view["id"])) for view in selected.values()],
+        "services": [{**service, "roles": roles[service["id"]]} for service in services],
+        "page_test_units": {key: str(value) for key, value in amounts.items()},
+    }
+
+
+def enrolled_asset(ledger, catalogue, account, contract):
+    contract = _integer(contract, 1, label="portfolio contract")
+    for view in _catalogue(ledger, catalogue, account).values():
+        if view["contract"] == contract:
+            return view
+    raise LedgerError("asset has no enrolled description")
 
 
 def service_jobs(ledger, account, catalogue, available):

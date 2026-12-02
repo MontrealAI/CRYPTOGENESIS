@@ -14,7 +14,8 @@ def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "inspect", "prove", "verify", "discover", "commission", "receipt",
                                            "purchase-receipt", "verify-purchase", "fund-schedule", "verify-usage",
-                                           "prepare-usage", "usage-receipt", "verify-usage-receipt"))
+                                           "prepare-usage", "usage-receipt", "verify-usage-receipt", "portfolio",
+                                           "portfolio-proof", "prepare-purchase"))
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)
@@ -50,6 +51,20 @@ def main(argv=None):
             result = omega_arrangements.usage_receipt(ledger, incoming["job"])
         elif args.action == "verify-usage-receipt":
             result = omega_arrangements.verify_usage_receipt(incoming["proof"], ledger.state_commitment(), incoming["job"])
+        elif args.action == "portfolio":
+            result = omega_graph.portfolio(ledger, incoming["catalogue"], incoming["account"],
+                                           artifact_root=args.artifacts, after=incoming.get("after", 0),
+                                           contracts=incoming.get("contracts"))
+        elif args.action in ("portfolio-proof", "prepare-purchase"):
+            view = omega_graph.enrolled_asset(ledger, incoming["catalogue"], incoming["account"], incoming["contract"])
+            if args.action == "portfolio-proof":
+                result = omega_assets.prove(ledger, view["contract"], view["description"])
+            else:
+                quote = view["principal"].get("paid_quote")
+                if quote is None or omega_graph.quote_commitment(quote) != incoming["quote"]:
+                    parser.error("the exact reviewed quote is no longer available")
+                result = omega_assets.prepare(ledger, incoming["account"], "buy-licence", view["contract"],
+                                              {"quote": quote})
         elif args.action == "prove":
             result = omega_assets.prove(ledger, incoming["contract"], incoming["description"])
         elif args.action == "purchase-receipt":
@@ -60,7 +75,7 @@ def main(argv=None):
             result = omega_graph.discover(ledger, incoming["catalogue"], incoming["goal"], incoming["account"],
                                           artifact_root=args.artifacts)
     if args.inbox:
-        if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage"):
+        if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage", "prepare-purchase"):
             parser.error("inbox delivery requires an unsigned economic intent")
         with Inbox(args.inbox) as inbox:
             result = {"inbox": inbox.deliver(result)}
