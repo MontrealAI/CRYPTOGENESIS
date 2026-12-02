@@ -4,6 +4,11 @@ on:
   push:
     branches: [release/sovereign-testnet-v0.1.0-rc.1]
   workflow_dispatch:
+    inputs:
+      release_id:
+        description: Optional numeric release ID from an earlier publish step summary
+        type: string
+        required: false
 permissions: {}
 concurrency:
   group: sovereign-testnet-v0.1.0-rc.1
@@ -84,4 +89,8 @@ jobs:
       - name: Recheck all native gates and publish the verified draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -m qualification.testnet_prerelease publish "$RUNNER_TEMP/testnet-release" --bundle "$RUNNER_TEMP/proof/SHA256SUMS.sigstore.json"
+          RESUME_RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          args=()
+          if [[ -n "$RESUME_RELEASE_ID" ]]; then args+=(--release-id "$RESUME_RELEASE_ID"); fi
+          python3 -m qualification.testnet_prerelease publish "$RUNNER_TEMP/testnet-release" --bundle "$RUNNER_TEMP/proof/SHA256SUMS.sigstore.json" "${args[@]}"

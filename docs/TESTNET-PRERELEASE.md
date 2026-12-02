@@ -48,3 +48,11 @@ python -m qualification.evolution_receipt verify PATH_TO_UNPACKED_ARCHIVE --pins
 The pinned external EMERGENCE and NanoDA proof studies retain their historical branches and specialist proof-replay procedures. They describe their own upstream research revisions. Their historical success is separate from the current release decisions.
 
 The detached attestation identifies the authorized GitHub workflow execution. Legal title, an owner's signature, organizationally independent custody and production activation are outside its scope. The workflow never moves its tag. Administrators control GitHub's repository-level release immutability setting.
+
+### Resume an interrupted publication
+
+The publish step records the numeric GitHub release ID in its log and job summary as soon as GitHub creates the draft. To resume a draft missing from GitHub’s tag or list views, run the same publication workflow on its release branch and enter the recorded ID in `release_id`. The publisher reads that exact release with its scoped workflow token, checks its tag, source, notes and title, verifies any prior attachments, and uploads only missing files. An occupied tag with no verified release ID requires investigation. The final read checks the published inventory and immutable status.
+
+### Reprendre une publication interrompue
+
+Dès la création du brouillon, l’étape de publication inscrit son identifiant numérique GitHub dans le journal et le résumé de la tâche. Si les vues par étiquette ou par liste omettent le brouillon, relancez le même flux sur la branche de publication et entrez cet identifiant dans `release_id`. Le vérificateur contrôle l’étiquette, la révision, les notes, le titre et les fichiers déjà joints avant d’ajouter les fichiers manquants. Une étiquette occupée sans identifiant vérifié exige un examen. Une dernière lecture contrôle l’inventaire publié et son état immuable.

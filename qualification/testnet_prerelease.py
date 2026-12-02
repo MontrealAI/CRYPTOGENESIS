@@ -2,6 +2,7 @@
 import argparse
 import gzip
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+from time import sleep
+from urllib.parse import quote
 from zipfile import ZipFile
 
 from qualification.public_evidence import verify_members
@@ -293,12 +296,91 @@ def assemble(output, sha, runs):
     verify_directory(output, sha, runs)
 
 
-def release_record():
-    # The REST tag lookup can omit a draft. An authenticated listing also finds
-    # a previous attempt's draft and permits an idempotent continuation.
-    rows = [r for page in api("releases?per_page=100", pages=True) for r in page if r["tag_name"] == TAG]
-    checked(len(rows) <= 1, "multiple releases already use the reserved tag")
-    return rows[0] if rows else None
+def positive_id(value):
+    checked(type(value) is int and value > 0, "GitHub identifier must be a positive integer")
+    return value
+
+
+def release_id_to_resume(selected_id):
+    # Some authenticated list/tag views omit drafts. A saved creation ID is authoritative
+    # only after a fresh per-ID read has independently verified its metadata.
+    ids = set()
+    direct = api(f"releases/tags/{TAG}", optional=True)
+    if direct is not None:
+        checked(direct["tag_name"] == TAG, "tag lookup returned another release")
+        ids.add(positive_id(direct["id"]))
+    for page in api("releases?per_page=100", pages=True):
+        for row in page:
+            if row["tag_name"] == TAG or row["name"] == TITLE:
+                checked(row["tag_name"] == TAG and row["name"] == TITLE, "conflicting release tag or title")
+                ids.add(positive_id(row["id"]))
+    if selected_id is not None:
+        ids.add(positive_id(selected_id))
+    checked(len(ids) <= 1, "conflicting release IDs for the reserved tag")
+    return next(iter(ids), None)
+
+
+def remember_release(identifier):
+    message = f"GitHub release ID for {TAG}: {positive_id(identifier)}"
+    print(message, flush=True)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with Path(summary).open("a", encoding="utf-8") as stream:
+            stream.write(message + "\n")
+
+
+def check_release(entry, identifier, sha, notes):
+    checked(isinstance(entry, dict) and positive_id(entry["id"]) == identifier and entry["tag_name"] == TAG
+            and entry["target_commitish"] == sha and entry["name"] == TITLE and entry["prerelease"] is True
+            and type(entry["draft"]) is bool and isinstance(entry["body"], str)
+            and entry["body"].replace("\r\n", "\n") == notes,
+            "release ID, tag, source, title, notes or flags differ from this release")
+    checked(entry["draft"] or entry.get("immutable") is True, "published release is mutable")
+    return entry
+
+
+def read_release(identifier, sha, notes):
+    for attempt in range(3):
+        entry = api(f"releases/{identifier}", optional=True)
+        if entry is not None:
+            return check_release(entry, identifier, sha, notes)
+        if attempt < 2:
+            sleep(1)
+    raise ValueError(f"release ID {identifier} is unavailable; resume by this ID after checking access")
+
+
+def assets_by_name(identifier):
+    rows = [row for page in api(f"releases/{identifier}/assets?per_page=100", pages=True) for row in page]
+    ids = {positive_id(row["id"]) for row in rows}
+    inventory = {row["name"]:row for row in rows}
+    checked(len(ids) == len(inventory) == len(rows) and all(row["state"] == "uploaded"
+            and isinstance(row.get("digest"), str) and re.fullmatch(r"sha256:[0-9a-f]{64}", row["digest"])
+            for row in rows), "duplicate, incomplete or undigested remote asset")
+    return inventory
+
+
+def upload_asset(identifier, name, path, expected_digest):
+    # This REST endpoint accepts streamed file bytes and does not use release tag lookup.
+    # The workflow supplies its ephemeral repository token. Never forward it on a redirect.
+    conn = http.client.HTTPSConnection("uploads.github.com", timeout=120)
+    endpoint = f"/repos/{REPO}/releases/{positive_id(identifier)}/assets?name={quote(name, safe='')}"
+    try:
+        with path.open("rb") as stream:
+            conn.request("POST", endpoint, body=stream,
+                         headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                                  "Accept": "application/vnd.github+json", "Content-Type": "application/octet-stream",
+                                  "Content-Length": str(path.stat().st_size), "User-Agent": "Sovereign-testnet-release",
+                                  "X-GitHub-Api-Version": "2022-11-28"})
+            response = conn.getresponse()
+            checked(response.status == 201, f"upload for {name} returned HTTP {response.status}; inspect the recorded release ID")
+            payload = response.read(1_048_577)
+            checked(len(payload) <= 1_048_576, "oversized upload receipt")
+            row = json.loads(payload)
+            checked(positive_id(row["id"]) and row["name"] == name and row["digest"] == expected_digest
+                    and row["state"] == "uploaded" and row["size"] == path.stat().st_size,
+                    "asset upload acknowledgement differs from submitted bytes")
+    finally:
+        conn.close()
 
 
 def check_attestation(output, sha, bundle):
@@ -308,58 +390,71 @@ def check_attestation(output, sha, bundle):
        "--source-ref", "refs/heads/" + BRANCH)
 
 
-def publish(output, sha, runs, bundle):
+def publish(output, sha, runs, bundle, selected_id=None):
     verify_directory(output, sha, runs)
     check_attestation(output, sha, bundle)
     files = {file.name: file for file in output.iterdir()}
-    files["SHA256SUMS.sigstore.json"] = bundle
-    tag_ref = "git/ref/tags/" + TAG
-    tag = api(tag_ref, optional=True)
-    if tag is None:
-        api("git/refs", method="POST", fields=[("ref", "refs/tags/" + TAG), ("sha", sha)])
-        tag = api(tag_ref)
-    checked(tag["object"]["type"] == "commit" and tag["object"]["sha"] == sha, "existing tag differs from the qualified commit")
+    proof_name = "SHA256SUMS.sigstore.json"
+    files[proof_name] = bundle
+    names_and_digests = {name: digest_value(path) for name, path in files.items()}
     notes = (f"Valueless testnet software built from {sha}. Verify SHA256SUMS and provenance.json before installation. "
              "The Linux amd64 validator, wallet installers, operator documentation and signed qualification archives "
              "are attached. This release confers no financial or production-network authority.\n\n"
              f"[English and French release notes](https://github.com/{REPO}/blob/{sha}/CHANGELOG.md)")
-    entry = release_record()
+    tag_ref = "git/ref/tags/" + TAG
+    identifier = release_id_to_resume(selected_id)
+    entry = None
+    if identifier is not None:
+        remember_release(identifier)
+        entry = read_release(identifier, sha, notes)
+    tag = api(tag_ref, optional=True)
+    if tag is not None:
+        checked(tag["object"]["type"] == "commit" and tag["object"]["sha"] == sha, "existing tag differs from the qualified commit")
+        checked(identifier is not None, "reserved tag exists without a discoverable release; supply the recorded release ID before retrying")
     if entry is None:
-        gh("release", "create", TAG, "--repo", REPO, "--verify-tag", "--target", sha, "--draft", "--prerelease",
-           "--latest=false", "--title", TITLE, "--notes", notes)
-        entry = release_record()
-    checked(entry and entry["target_commitish"] == sha and entry["prerelease"] is True
-            and entry["name"] == TITLE and entry["body"].strip() == notes, "an unrelated release already holds the tag")
-    all_files = {name: digest_value(p) for name, p in files.items()}
-    def list_assets():
-        rows = [a for page in api(f"releases/{entry['id']}/assets?per_page=100", pages=True) for a in page]
-        checked(len(rows) == len({a["name"] for a in rows}), "duplicate release asset")
-        checked(all(a["state"] == "uploaded" for a in rows), "remote asset is still uploading")
-        return {a["name"]: a["digest"] for a in rows}
-    present = list_assets()
-    proof_name = "SHA256SUMS.sigstore.json"
-    if proof_name in present and present[proof_name] != all_files[proof_name]:
-        # A retry creates another valid timestamped attestation for identical bytes.
-        # Preserve the first attached proof after checking both its digest and identity.
+        new = api("releases", method="POST", fields=[("tag_name", TAG), ("target_commitish", sha), ("name", TITLE),
+                  ("body", notes), ("draft", "true"), ("prerelease", "true"), ("make_latest", "false")])
+        identifier = positive_id(new["id"])
+        remember_release(identifier)
+        check_release(new, identifier, sha, notes)
+        checked(new["draft"] is True, "GitHub did not create a draft")
+        entry = read_release(identifier, sha, notes)
+        checked(entry["draft"] is True, "created release was published concurrently")
+        release_id_to_resume(identifier)  # Reject a visible competing tag or title, even if the created draft is omitted.
+
+    # Create the tag only after recording a recoverable draft ID. If tag creation
+    # fails, the operator can resume the same release without an orphan tag.
+    if tag is None:
+        checked(entry["draft"], "published release is missing its reserved tag")
+        api("git/refs", method="POST", fields=[("ref", "refs/tags/" + TAG), ("sha", sha)])
+        tag = api(tag_ref)
+        checked(tag["object"]["type"] == "commit" and tag["object"]["sha"] == sha, "created tag differs from the qualified commit")
+
+    inventory = assets_by_name(identifier)
+    present = {name:row["digest"] for name,row in inventory.items()}
+    if proof_name in present and present[proof_name] != names_and_digests[proof_name]:
+        # Retries may produce distinct valid timestamped attestations for identical subjects.
         with tempfile.TemporaryDirectory() as directory:
             prior = Path(directory) / proof_name
-            gh("release", "download", TAG, "--repo", REPO, "--pattern", proof_name, "--dir", directory)
-            checked(digest_value(prior) == present[proof_name], "existing attestation differs from its reported digest")
+            asset_id = inventory[proof_name]["id"]
+            with prior.open("wb") as stream:
+                gh("api", "-H", "Accept: application/octet-stream", f"repos/{REPO}/releases/assets/{asset_id}", stdout=stream)
+            checked(digest_value(prior) == present[proof_name], "prior attestation bytes differ from the recorded asset")
             check_attestation(output, sha, prior)
-        all_files[proof_name] = present[proof_name]
-    checked(present is not None and present.items() <= all_files.items(), "previous release asset differs or upload is incomplete")
-    for name in sorted(all_files.keys() - present.keys()):
-        checked(entry["draft"], "a published release cannot receive replacement content")
-        gh("release", "upload", TAG, str(files[name]), "--repo", REPO)
-    checked(list_assets() == all_files, "remote asset digest verification failed")
-    checked(canonical_source() == sha and api(tag_ref)["object"]["sha"] == sha, "source or immutable tag changed")
-    if entry["draft"]:
-        api(f"releases/{entry['id']}", method="PATCH", fields=[("draft", "false"), ("prerelease", "true"),
-                                                             ("make_latest", "false")])
-    result = api(f"releases/{entry['id']}")
-    checked(result["draft"] is False and result["prerelease"] is True and result.get("immutable") is True
-            and result["tag_name"] == TAG and api(tag_ref)["object"]["sha"] == sha,
-            "immutable prerelease or its qualified tag could not be verified")
+        names_and_digests[proof_name] = present[proof_name]
+    checked(present.items() <= names_and_digests.items(), "unexpected or differing existing release asset")
+    for name in sorted(names_and_digests.keys() - present.keys()):
+        checked(entry["draft"], "published release lacks expected assets")
+        upload_asset(identifier, name, files[name], names_and_digests[name])
+    checked({n:r["digest"] for n,r in assets_by_name(identifier).items()} == names_and_digests, "remote asset digest verification failed")
+    checked(canonical_source() == sha and api(tag_ref)["object"] == tag["object"], "source or immutable tag changed")
+    release_id_to_resume(identifier)
+    if read_release(identifier, sha, notes)["draft"]:
+        api(f"releases/{identifier}", method="PATCH", fields=[("draft", "false"), ("prerelease", "true"), ("make_latest", "false")])
+    result = read_release(identifier, sha, notes)
+    checked(result["draft"] is False and api(tag_ref)["object"] == tag["object"]
+            and {n:r["digest"] for n,r in assets_by_name(identifier).items()} == names_and_digests,
+            "published immutable prerelease, tag or final asset inventory could not be verified")
     print(result["html_url"])
 
 
@@ -368,13 +463,14 @@ def main():
     parser.add_argument("operation", choices=["assemble", "publish"])
     parser.add_argument("output", type=Path)
     parser.add_argument("--bundle", type=Path, help="GitHub build attestation for the SHA256SUMS manifest")
+    parser.add_argument("--release-id", type=int, help="resume the authenticated draft by its recorded numeric release ID")
     args = parser.parse_args()
     sha = canonical_source()
     runs = gate(sha)
     if args.operation == "assemble":
         assemble(args.output, sha, runs)
     else:
-        publish(args.output, sha, runs, args.bundle)
+        publish(args.output, sha, runs, args.bundle, args.release_id)
 
 
 if __name__ == "__main__":
