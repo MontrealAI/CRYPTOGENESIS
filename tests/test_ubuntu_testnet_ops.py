@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 
 @unittest.skipUnless(os.name == "posix", "Linux/POSIX operator tools")
@@ -49,3 +50,54 @@ class UbuntuOperatorTests(unittest.TestCase):
             self.assertEqual(ops.load_pin(target / "checkpoint.json"), pin)
             with self.assertRaisesRegex(LedgerError, "valueless"):
                 ops.native({"financial_authority": {}}, pin, None)
+
+    def test_keyless_restore_streams_and_rejects_a_wrong_terminal_pin(self):
+        from cryptogenesis import ledger, wallet
+        from cryptogenesis.codec import digest
+        from cryptogenesis.node import Store
+        from qualification import native_history
+        from qualification.unified_rules import StandardNativeLedger
+        from qualification.wallet_journey import SealingFixture
+        from sovereign_compute.batch_campaign import material
+
+        backend, roles, keys, genesis = material()
+        original = StandardNativeLedger(genesis, backend)
+        fixture = SealingFixture(original, roles, keys)
+        actor = "sponsor-0"
+        for _ in range(3):
+            body = fixture.ledger.transaction("transfer", actor, {"to": "worker-0", "amount": 1})
+            signature = wallet.sign_message(backend, keys[actor], ledger.tx_message(body))
+            fixture.include(ledger.envelope(body, signature))
+
+        events = []
+
+        def read(height):
+            events.append(("read", height))
+            return fixture.seals[height - 1]
+
+        class RecordingStore(Store):
+            def commit(self, block):
+                events.append(("write", block["body"]["height"]))
+                return super().commit(block)
+
+        observer = native_history.NativeHistory(genesis, original.chain_id, read, retain_blocks=False)
+        with TemporaryDirectory() as folder, patch.object(native_history, "Store", RecordingStore):
+            dest = Path(folder) / "observer"
+            with self.assertRaisesRegex(ledger.LedgerError, "required terminal commitment"):
+                native_history.restore(observer, 3, digest("other-head", 3), dest)
+            self.assertFalse(dest.exists())
+            self.assertEqual(list(Path(folder).iterdir()), [])
+            self.assertEqual((observer.ledger.height, len(observer.blocks)), (0, 0))
+            expected = [(action, height) for height in range(1, 4) for action in ("read", "write")]
+            self.assertEqual(events, expected)
+
+            events.clear()
+            native_history.restore(observer, 3, fixture.ledger.tip, dest)
+            self.assertEqual(events, expected)
+            with_store = Store(dest, genesis, crypto=backend)
+            try:
+                self.assertIsNone(with_store.validator)
+                self.assertEqual(with_store.ledger.state, fixture.ledger.state)
+            finally:
+                with_store.close()
+            self.assertEqual((observer.ledger.tip, len(observer.blocks)), (fixture.ledger.tip, 3))
