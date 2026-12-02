@@ -1,0 +1,21 @@
+{
+  "schema": "sovereign.documentation.agent-interfaces.v1",
+  "scope": "sovereign-testnet-v0.1.0-rc.1",
+  "environment": "valueless, independently pinned native history",
+  "authority": "documentation has no signing or spending authority",
+  "history_pin": {"required": ["chain_id", "height", "tip", "root"]},
+  "interfaces": [
+    {"entry_point": "sovereign-omega-asset", "action": "discover-page", "mode": "read-only", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["descriptions", "goal", "account", "unit"], "optional_input_keys": ["after"], "returns": "sovereign.omega-discovery-page.v1"},
+    {"entry_point": "sovereign-omega-asset", "action": "verify-discovery-page", "mode": "read-only", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["page", "goal", "account", "unit"], "optional_input_keys": ["expected_after"], "returns": ["verified", "next"]},
+    {"entry_point": "sovereign-omega-asset", "action": "inspect", "mode": "read-only", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["contract", "description"], "optional_input_keys": ["account"], "returns": "certified asset state and optional account rights"},
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-grant", "mode": "unsigned proposal, owner authorization required", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["owner", "agent", "reference", "scope", "per_use", "limit", "expires"], "optional_input_keys": ["max_uses", "stage_size", "stage_limit", "description"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-act", "mode": "unsigned proposal, authorized delegate signature required", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["agent", "grant", "request"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-revoke", "mode": "unsigned proposal, owner authorization required", "required_arguments": ["--history", "--pins", "--input"], "input_keys": ["owner", "grant"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-status", "mode": "certified recovery view using private local journal", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["grant"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-next", "mode": "prepare next stage using private local journal", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["grant", "request"]},
+    {"entry_point": "sovereign-omega-asset", "action": "mandate-stages", "mode": "inspect bounded progress using private local journal", "required_arguments": ["--history", "--pins", "--input", "--journal"], "input_keys": ["grant"], "optional_input_keys": ["after"]}
+  ],
+  "unsupported_permissions": ["unrestricted signing", "unrestricted spending", "unsolicited treasury issuance", "automatic reviewer acceptance", "automatic governance activation"],
+  "source_modules": ["sovereign_compute.omega_cli", "sovereign_compute.graph_catalogue", "sovereign_compute.economic_delegation", "sovereign_compute.economic_workflow"],
+  "read_only_example": "example-agent-query.py"
+}

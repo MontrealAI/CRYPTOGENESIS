@@ -1,0 +1,211 @@
+"""Download and authenticate public RC assets on a fresh consumer runner."""
+from argparse import ArgumentParser
+from hashlib import file_digest, sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+from zipfile import ZipFile
+
+
+PROJECT = "MontrealAI/CRYPTOGENESIS"
+TAG = "sovereign-testnet-v0.1.0-rc.1"
+# The Network 001 witness snapshot and archive predate the release and the verifier branch.
+HISTORY_SOURCE = "edc3de996ac05548f058b43182b8819b4395792a"
+WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
+
+
+def check(value, detail):
+    if not value:
+        raise ValueError(detail)
+
+
+def output(*args, cwd=None):
+    return subprocess.check_output(args, cwd=cwd)
+
+
+def api(path):
+    return json.loads(output("gh", "api", f"repos/{PROJECT}/{path}"))
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def record(path, value):
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def source_pin(repo, requested):
+    pin = output("git", "merge-base", "HEAD", "origin/main", cwd=repo).decode().strip()
+    check(re.fullmatch(r"[0-9a-f]{40}", pin) and (not requested or requested == pin),
+          "verification branch must fork from the independently selected release source")
+    ref = api("git/ref/tags/" + TAG)["object"]
+    check(ref.get("sha") == pin and ref.get("type") == "commit", "public release tag differs from verification branch source")
+    return pin
+
+
+def select_rows(data, system, commit):
+    check(data["tag_name"] == TAG and data["prerelease"] is True and data["immutable"] is True
+          and data["draft"] is False and data["target_commitish"] == commit and data["published_at"],
+          "wrong release identity, status or target")
+    rows = {r["name"]: r for r in data["assets"]}
+    check(len(rows) == len(data["assets"]) and all(re.fullmatch(r"[A-Za-z0-9_.-]+", n) and n not in (".", "..")
+          and r["state"] == "uploaded" and re.fullmatch(r"sha256:[0-9a-f]{64}", r.get("digest") or "")
+          for n, r in rows.items()), "invalid release registry metadata")
+    suffix = {"macOS": "-macos.zip", "Windows": "-windows-x64.zip", "Linux": ".tar.gz"}[system]
+    wallet = f"SOVEREIGN-WALLET-{commit[:12]}{suffix}"
+    subset = {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", "operator-documentation.zip", WHEEL, wallet}
+    check(subset <= rows.keys(), "missing platform software or verification input")
+    return rows, sorted(rows if system == "Linux" else subset)
+
+
+def authenticated_inventory(content, rows):
+    expected = {}
+    for line in content.splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9_.-]+)", line)
+        check(match and match[2] not in expected, "invalid or duplicate authenticated manifest entry")
+        expected[match[2]] = match[1]
+    check(set(expected) == set(rows) - {"SHA256SUMS.sigstore.json", "SHA256SUMS"}, "registry and signed asset inventory differ")
+    check(all(rows[n]["digest"] == "sha256:" + value for n, value in expected.items()), "attested digest mismatch")
+    return expected
+
+
+def download(repo, work, system, requested):
+    sha = source_pin(repo, requested)
+    release = api("releases/tags/" + TAG)
+    rows, names = select_rows(release, system, sha)
+    work.mkdir(parents=True, exist_ok=False)
+    assets = work / "assets"
+    assets.mkdir()
+    cmd = ["gh", "release", "download", TAG, "--repo", PROJECT, "--dir", str(assets)]
+    if system != "Linux":
+        for name in names:
+            cmd.extend(["--pattern", name])
+    subprocess.run(cmd, check=True)
+    for name in names:
+        path = assets / name
+        check(path.stat().st_size == rows[name]["size"] and "sha256:" + digest(path) == rows[name]["digest"],
+              "public asset differs from registry metadata: " + name)
+    proof = assets / "SHA256SUMS.sigstore.json"
+    sums = assets / "SHA256SUMS"
+    attested = json.loads(output("gh", "attestation", "verify", sums, "--bundle", proof, "--repo", PROJECT,
+                             "--signer-workflow", PROJECT + "/.github/workflows/testnet-prerelease.yml",
+                             "--source-ref", "refs/heads/release/" + TAG, "--source-digest", sha,
+                             "--deny-self-hosted-runners", "--format", "json"))
+    check(attested, "the published manifest lacks an accepted build attestation")
+    expected = authenticated_inventory(sums.read_text("ascii"), rows)
+    origin = json.loads((assets / "provenance.json").read_bytes())
+    check(origin["source"] == sha and origin["financial_activation"] is False, "unexpected source or authority")
+    snapshot = json.loads(output("git", "show", HISTORY_SOURCE + ":explorer/snapshot.json", cwd=repo))
+    with ZipFile(assets / "operator-documentation.zip") as archive:
+        history = archive.read("SOVEREIGN/explorer/ledger.jsonl")
+    check(history == output("git", "show", HISTORY_SOURCE + ":explorer/ledger.jsonl", cwd=repo)
+          and sha256(history).hexdigest() == snapshot["archive_sha256"], "published portable archive differs from witness")
+    (work / "ledger.jsonl").write_bytes(history)
+    record(work / "historical-checkpoint.json", {k: snapshot[k] for k in ("chain_id", "tip", "height")})
+    report = {"repository": PROJECT, "source_commit": sha, "history_source": HISTORY_SOURCE,
+              "release_id": release["id"], "published_at": release["published_at"], "release_url": release["html_url"],
+              "runner_os": system, "attestation_verified": True, "immutable": True,
+              "downloaded": {n: rows[n]["digest"] for n in names}, "manifest_entries": len(expected)}
+    record(work / "downloads.json", report)
+    return sha
+
+
+def original_anchors(source, work):
+    sys.path.insert(0, str(source))
+    from qualification import image_inventory
+    from qualification import testnet_prerelease as publisher
+
+    sha = json.loads((work / "downloads.json").read_text())["source_commit"]
+    check(output("git", "rev-parse", "HEAD", cwd=source).decode().strip() == sha, "independent checkout differs")
+    os.chdir(source)
+    runs = publisher.gate(sha)
+    assets = work / "assets"
+    with tempfile.TemporaryDirectory(dir=work) as temporary:
+        # The detached manifest attestation is delivered alongside the signed asset set.
+        selected = Path(temporary)
+        for path in assets.iterdir():
+            if path.name != "SHA256SUMS.sigstore.json":
+                os.link(path, selected / path.name)
+        publisher.verify_directory(selected, sha, runs)
+    with tempfile.TemporaryDirectory(dir=work) as temporary:
+        publisher.documentation(sha, Path(temporary))
+        check(digest(Path(temporary) / "operator-documentation.zip") == digest(assets / "operator-documentation.zip"),
+              "operator documentation and historical ledger do not reproduce from the selected Git commit")
+    image_path = assets / "validator-linux-amd64.oci.tar.gz"
+    inventory = json.loads((assets / "validator-image.cdx.json").read_bytes())["metadata"]
+    props = {p["name"]: p["value"] for p in inventory["properties"]}
+    archive_hash, manifest_digest = image_inventory.archive_origin(image_path, inventory["component"]["bom-ref"], sha)
+    check(props["cryptogenesis:oci-manifest-digest"] == manifest_digest
+          and props["cryptogenesis:archive-sha256"] == archive_hash, "OCI archive or manifest differs from the inventory")
+    with tarfile.open(image_path, "r:gz") as layout:
+        index = json.loads(image_inventory.manifest_record(layout, "index.json"))
+        manifest = image_inventory.descriptor_record(layout, index["manifests"][0])
+        for layer in manifest["layers"]:
+            hashed = image_inventory.bare_sha256(layer["digest"])
+            member = layout.getmember("blobs/sha256/" + hashed)
+            check(member.isfile() and member.size == layer["size"], "OCI layer length differs")
+            with layout.extractfile(member) as data:
+                check(file_digest(data, "sha256").hexdigest() == hashed, "OCI layer bytes differ")
+    originals = {
+        ("testnet-lifecycle", "testnet-public-productive-lifecycle"): {
+            "research-pins.json": "research-pins.json", "commerce-pins.json": "commerce-pins.json"},
+        ("testnet-lifecycle", "testnet-public-universal-evolution"): {"pins.json": "evolution-pins.json"},
+        ("testnet-lifecycle", "testnet-monetary-arithmetic"): {"monetary-arithmetic.json": "monetary-arithmetic.json"},
+        ("omega-assets", "omega-asset-certified-reference"): {
+            "pins.json": "asset-pins.json", "commerce/pins.json": "asset-commerce-pins.json",
+            "usage/pins.json": "asset-usage-pins.json"}}
+    anchor_dir = work / "independent-anchors"
+    anchor_dir.mkdir()
+    observations = []
+    for (workflow, name), members in originals.items():
+        run = runs[workflow]["id"]
+        rows = api(f"actions/runs/{run}/artifacts?name={name}&per_page=100")["artifacts"]
+        matches = [r for r in rows if r["name"] == name and not r["expired"]]
+        check(len(matches) == 1, "missing or ambiguous independent main-push producer artifact: " + name)
+        item = matches[0]
+        parent = item.get("workflow_run")
+        check(parent is None or (parent["id"] == run and parent["head_sha"] == sha),
+              "producer artifact metadata disagrees with its exact-source parent run")
+        with tempfile.TemporaryFile() as archive:
+            subprocess.run(["gh", "api", f"repos/{PROJECT}/actions/artifacts/{item['id']}/zip"], stdout=archive, check=True)
+            length = archive.tell()
+            archive.seek(0)
+            check("sha256:" + file_digest(archive, "sha256").hexdigest() == item["digest"] and length == item["size_in_bytes"],
+                  "independent Actions archive digest differs")
+            with ZipFile(archive) as z:
+                for member, target in members.items():
+                    check(z.namelist().count(member) == 1 and z.getinfo(member).file_size <= 2_000_000,
+                          "missing, ambiguous or oversized producer pin: " + member)
+                    (anchor_dir / target).write_bytes(z.read(member))
+        observations.append({"workflow": workflow, "run_id": run, "artifact_id": item["id"],
+                             "name": name, "digest": item["digest"]})
+    record(work / "independent-producers.json", {"source_commit": sha, "producer_artifacts": observations,
+           "oci_manifest_digest": manifest_digest, "verified_oci_layers": len(manifest["layers"]),
+           "reproduced_source_tar_and_operator_zip": True})
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("download", "anchors"))
+    parser.add_argument("--repo", type=Path, required=True)
+    parser.add_argument("--work", type=Path, required=True)
+    parser.add_argument("--source", default="")
+    args = parser.parse_args()
+    if args.action == "anchors":
+        original_anchors(args.repo.resolve(), args.work.resolve())
+    else:
+        sha = download(args.repo.resolve(), args.work.resolve(), os.environ["RUNNER_OS"], args.source)
+        if "GITHUB_OUTPUT" in os.environ:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                print("source=" + sha, file=out)
+
+
+if __name__ == "__main__":
+    main()

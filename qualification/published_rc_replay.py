@@ -1,0 +1,120 @@
+"""Replay published RC evidence from a separately checked out implementation on Linux."""
+from argparse import ArgumentParser
+from hashlib import file_digest
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+ARCHIVES = ('omega-assets-certified-reference.zip','productive-and-commercial-testnet.zip',
+            'universal-evolution-testnet.zip')
+MONEY = 'monetary-arithmetic.json'
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def checksum(path):
+    check(path.is_file() and not path.is_symlink(), f'missing regular file {path.name}')
+    with path.open('rb') as stream:
+        return file_digest(stream,'sha256').hexdigest()
+
+
+def extract(path, directory, commit):
+    from qualification.public_evidence import verify_members
+    with ZipFile(path) as archive:
+        verify_members(archive,path.name)
+        check(archive.read('source.txt').decode().strip() == commit, f'{path.name} belongs to another source')
+        directory.mkdir()
+        for item in archive.infolist():
+            if item.is_dir():
+                continue
+            target = directory/item.filename
+            target.parent.mkdir(parents=True,exist_ok=True)
+            with archive.open(item) as original, target.open('xb') as dest:
+                shutil.copyfileobj(original,dest)
+    return directory
+
+
+def anchored(path, archive_copy):
+    from cryptogenesis.wallet import read_json
+    pins = read_json(path)
+    check(pins == read_json(archive_copy), f'published checkpoint differs from the producer anchor: {path.name}')
+    return pins
+
+
+def replay(source, commit, assets, anchors):
+    check(sys.platform.startswith('linux'),'the certified replay lane requires Linux')
+    check(re.fullmatch('[a-f0-9]{40}',commit),'select the exact target source commit')
+    revision = subprocess.check_output(['git','--no-replace-objects','-C',str(source),'rev-parse','HEAD'],text=True).strip()
+    check(revision == commit, 'separately checked out source differs from the release commit')
+    status = subprocess.check_output(['git','-C',str(source),'status','--porcelain','--untracked-files=normal'],text=True)
+    check(not status, 'use a clean independent source checkout')
+    os.chdir(source)
+    sys.path.insert(0,str(source))
+    from cryptogenesis.wallet import read_json
+    from qualification import (evolution_receipt, monetary_proofs, omega_assets_gate, omega_commerce_gate,
+                               omega_usage_gate, productive_native, public_commerce)
+    results = {}
+    names = ('asset-pins.json','asset-commerce-pins.json','asset-usage-pins.json','research-pins.json',
+             'commerce-pins.json','evolution-pins.json',MONEY)
+    anchor_hashes = {name:checksum(anchors/name) for name in names}
+    asset_hashes = {name:checksum(assets/name) for name in (*ARCHIVES,MONEY)}
+    check(asset_hashes[MONEY] == anchor_hashes[MONEY], 'published SMT receipt differs from independent Actions original')
+    with TemporaryDirectory(prefix='sovrc-data-') as folder, TemporaryDirectory(prefix='sr-',dir='/tmp') as private:
+        tmp = Path(folder)
+        # Native computation may spawn Unix sockets. A short local root avoids path-dependent socket limits.
+        os.environ['TMPDIR'] = str(private)
+        import tempfile
+        tempfile.tempdir = str(private)
+        asset, work, evolution = [extract(assets/name,tmp/str(i),commit) for i,name in enumerate(ARCHIVES)]
+        rights = anchored(anchors/'asset-pins.json',asset/'pins.json')
+        sale = anchored(anchors/'asset-commerce-pins.json',asset/'commerce/pins.json')
+        anchored(anchors/'asset-usage-pins.json',asset/'usage/pins.json')
+        results['asset_ownership_and_revocation'] = omega_assets_gate.verify(asset,rights)
+        results['asset_sale_and_reversion'] = omega_commerce_gate.verify(asset/'commerce',sale)
+        results['licensed_instrument_execution'] = omega_usage_gate.verify(asset/'usage')
+        research = anchored(anchors/'research-pins.json',work/'research/pins.json')
+        market = anchored(anchors/'commerce-pins.json',work/'commerce/pins.json')
+        check(research == read_json(work/'research-pins.json') and market == read_json(work/'commerce-pins.json'),
+              'published productive root and nested checkpoints differ')
+        results['productive'] = productive_native.verify(work/'research',work/'harness',research)
+        results['commercial'] = public_commerce.verify(work/'commerce',market)
+        for label,published in (('productive','research.json'),('commercial','commerce.json')):
+            check(results[label] == read_json(work/published), f'{label} receipts differ from actual cold execution')
+        head = anchored(anchors/'evolution-pins.json',evolution/'pins.json')
+        results['evolution'] = evolution_receipt.verify(evolution,head,commit)
+        results['monetary'] = monetary_proofs.cold_verify(assets/MONEY,'libz3')
+    return {'schema':'sovereign.rc.published-linux-replay.v1','source':commit,'financial_authority':False,
+            'producer_anchor_sha256':anchor_hashes,'release_asset_sha256':asset_hashes,'verified':results}
+
+
+def main():
+    cli = ArgumentParser(description=__doc__)
+    cli.add_argument('--source',type=Path,required=True)
+    cli.add_argument('--commit',required=True)
+    cli.add_argument('--assets',type=Path,required=True)
+    cli.add_argument('--anchors',type=Path,required=True)
+    cli.add_argument('--output',type=Path,required=True)
+    args = cli.parse_args()
+    if not sys.flags.isolated:
+        # The verifier program is distinct from the selected clean public source whose native code it loads.
+        proc = subprocess.run([sys.executable,'-I','-B',str(Path(__file__).resolve()),*sys.argv[1:]])
+        raise SystemExit(proc.returncode)
+    output = args.output.resolve()
+    result = replay(args.source.resolve(),args.commit,args.assets.resolve(),args.anchors.resolve())
+    with output.open('x',encoding='utf-8') as stream:
+        json.dump(result,stream,indent=2,sort_keys=True)
+        stream.write('\n')
+    print(f'Verified published Linux evidence at {args.commit}. Receipt {checksum(output)}')
+
+
+if __name__ == '__main__':
+    main()
