@@ -1,0 +1,30 @@
+{
+  "case": "SS-06",
+  "effects": {
+    "conflicting_spends_finalized": 1,
+    "escrow_preserved": 15,
+    "fully_settled": 1,
+    "opening_contract_capacity": 48,
+    "operating_guards_passed": 10,
+    "replayed_intent_refused": 1,
+    "successor_contract_capacity": 64,
+    "verified_blocks": 71
+  },
+  "native_checkpoint": {
+    "chain_id": "8aa82d383cc835e61382fc19804fd0fa67246e2b76fb25b4c1b22852c8f269e742c4a60843ad3ce2aef3f84f619ab4b2:02abf3ac26f39d749a7d94f888c5590bd0f8950590c1e9685d2986d4e8b49c495c4cbcb83ddd44b0f0eb79496f90517f",
+    "height": 71,
+    "root": "3f9ebb0b2ec7c773d8eb32f5c95bc78ab08053919d239239484997a3162f628c79e0f6dba1f1d9224fea333a0c0e88ef:a2f7cfc172e64a303e975ddf547664031aad0a166c7099fdd0c33128f7c6be09c9ed931ac0baecd10278498e3e2edc58",
+    "tip": "409cbe1b3dfd4a2106ce43bdd8919fbd396420bb154185529d7643143a826b466d82d7a6ad81537271ea705ce3ee9642:d53d2c4ec41002d48ec5f52cecc6cb23d04e8ac6192df006bdad284605891fc57f9431d1cf6911467e0d5e2397392c24"
+  },
+  "observations_sha256": [
+    "7ab40cfa0b2c370b9d4e1a18a905c90c4b04281312476189b2a59a0e92cf68c8",
+    "67e21569e410e7b66baee4d91b4f773b5db6223c26c8817de37754e26bd3bb8d"
+  ],
+  "resources": {
+    "children_cpu_ns": 153165023000,
+    "largest_waited_child_rss_kib": 60892,
+    "wall_ns": 160061702734
+  },
+  "schema": "sovereign.stellar-scale.public-receipt.v1",
+  "source": "269004a16f0e64817557adf7693503d78c243107"
+}

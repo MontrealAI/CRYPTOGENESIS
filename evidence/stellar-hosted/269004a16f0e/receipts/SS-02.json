@@ -1,0 +1,31 @@
+{
+  "case": "SS-02",
+  "effects": {
+    "archived": 64,
+    "changed_packet_refused": 1,
+    "hot": 1,
+    "portable_segment": 4,
+    "signed_review_renewals": 65,
+    "supply_conserved": 1,
+    "verified_through": 64
+  },
+  "native_checkpoint": {
+    "chain_id": "9ec4ca67f3233b5f4d843dd3a366ba7e8adbd295ec796a935c1ebace2f1a922bb82a8f798822aa0c298948c1d33809c8:8b4556f85540d8834ff8d9ace5750d8e81de1d20883643b43f3c57e6b851ea36095772cb17cd7ddf2beab60e3b98eda8",
+    "height": 65,
+    "root": "9cdd2ed4e607989f6558a2c6444f9db038353a29a5902731777cb22e33da6518cf9228f8e11aa8d21d77695016ab1f9e:eb8b6685a222500207de1a8c33e3cc4b76c9f36262ba4ab0b0fa9ed03689b885ab27ca4f94cb033f68da9a06bb641d83",
+    "tip": "c6b8d6b2cfea34cf0ae920286de9a5328ee25b5d26eaa688534aa27ee3eadacf597198fc6f16c0338a27a4ce144c5f26:3217cc9efa2a2413f5e2171f39bd37fc7ee1803f20826c20bfdcf224cbffa51e23b12f1f7102a84adfb6f3310a24d5d9"
+  },
+  "observations_sha256": [
+    "705191dd46ea5fa248e2c18f8c1f4757cfe9061040e6bb9b0162ddecd4b1a0ed",
+    "984cfbedc23e0707394d919fd963aec07acc36557adc1ef280fc3ba22c9a7c36",
+    "5d1ca36ea80d2c7fe5d2b7fc91bd2798d740e3eeb28b49e8de04fa3495b4b02f",
+    "24cefc2bc38a1c71e18591075993695fc72546b32ff6b5baab3d98032ce96fb5"
+  ],
+  "resources": {
+    "children_cpu_ns": 69552280000,
+    "largest_waited_child_rss_kib": 47928,
+    "wall_ns": 68777594290
+  },
+  "schema": "sovereign.stellar-scale.public-receipt.v1",
+  "source": "269004a16f0e64817557adf7693503d78c243107"
+}

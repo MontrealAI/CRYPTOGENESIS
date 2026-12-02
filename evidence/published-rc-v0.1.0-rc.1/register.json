@@ -1,0 +1,44 @@
+{
+  "tag": "sovereign-testnet-v0.1.0-rc.1",
+  "source_commit": "c8598d6683864f4c3359b02fa5f0cf04dd9d434a",
+  "release_id": 466809596,
+  "published_at": "2026-12-02T19:54:30Z",
+  "release_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1",
+  "asset_count": 23,
+  "asset_bytes": 152925934,
+  "publisher_run": 46956217702,
+  "consumer_run": 46957349316,
+  "release_files": {
+    "SHA256SUMS": {
+      "asset_id": 823828602,
+      "sha256": "b430b0a95a55d727be284d38f63ab13d29b2231a8c0efe8e8026d8720f628e4e"
+    },
+    "SHA256SUMS.sigstore.json": {
+      "asset_id": 823828642,
+      "sha256": "9b5e86632b4f1aca886487797f6163b5b5f62bc4b468dff0baa90d6aa986b12b"
+    }
+  },
+  "consumer_artifacts": {
+    "macOS": {
+      "file": "published-rc-consumer-macOS-1.zip",
+      "sha256": "21c54f80af1868684c2f67adecfdef87d3229cd04a1b3ea7a2b9e09af4ad6545",
+      "artifact_id": 15647401105,
+      "job_id": 143735291871,
+      "size": 2032
+    },
+    "Linux": {
+      "file": "published-rc-consumer-Linux-1.zip",
+      "sha256": "d3f545e1d97ceb864c2c76598b24a54048d0b3a8cdac4c4d613c1ba8d94993ee",
+      "artifact_id": 15646928482,
+      "job_id": 143735292517,
+      "size": 9648
+    },
+    "Windows": {
+      "file": "published-rc-consumer-Windows-1.zip",
+      "sha256": "706a638d9af1e8d213c69c56ce03691276e9bd33bdd6a6c4f3ed3d66af0088f6",
+      "artifact_id": 15646802979,
+      "job_id": 143735292564,
+      "size": 2039
+    }
+  }
+}

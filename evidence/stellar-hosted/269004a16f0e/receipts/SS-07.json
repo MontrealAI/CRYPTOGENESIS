@@ -1,0 +1,46 @@
+{
+  "case": "SS-07",
+  "effects": {
+    "canonical_root_preserved": 1,
+    "certified_deployments": 2,
+    "completed_read_only_steps": 40,
+    "measured_fuel": 160,
+    "ninth_frame_refused": 1,
+    "prague_application_cap": 12,
+    "prague_nested_calls": 11,
+    "prague_peak_events": 24,
+    "prague_peak_frames": 12,
+    "prague_rejections_rolled_back": 6,
+    "prague_state_total": 178,
+    "prague_successful_depths": 3,
+    "prague_supply_conserved": 1,
+    "restart_after_step": 16,
+    "synchronous_depth": 8
+  },
+  "native_checkpoint": {
+    "chain_id": "9f9a7c7faa88e72602176e82229e12136723f5bdfa050c26b2704cf0e462fdfd363a4dcd9a2bf64b0df973629e677caa:06ca495444e58a9954d8f22f6e78ea10a7d97526831e311716da3fc6b1b527f8d9f7c91bc5065fd2ebe13d414a75697d",
+    "height": 2,
+    "root": "7f716ec27c82ea1c2b47918412f4fabdd2e8ca759486f7924e205056998ed9b255f5af1e78d51452a8e45476098d9049:148298647a41cb75fbd510c0480d004a156e03c8fa3b7c8495b33e71953be6575e5a6cb369fc14753eb0cb7e02195e0c",
+    "tip": "37e09e09a5886c74537069536380bce7f0113bd66f5cf3f42d3cfcd61504a0901d70a274caf863fa6107faab8bed7a36:00dcf64cd20e0db3e358fa05db93d6693db1ea24bb9feaf2aa58148fe1d053d8a4cc48629ce3155ac0466e9b919c539d"
+  },
+  "observations_sha256": [
+    "f5419a6e41c38944db472fe3f3e54e20f01cf6fe36c1db7c919bbec861b9f737",
+    "a090b57a2c15298246bd9f86c0b1db04dd28c046b651ab21d26d593a919cb127",
+    "ac3e577b34ad82580d3630c8ab62c171cdf4926cfd2f9e4ce9327bfaf93dc5a7",
+    "8eac42f172f71566746e106bf75f8925ff9e66e7a8c24c6742907ba0fca9cf62",
+    "fb184ea57734512b1f088f9181209901b9cd46df3eb7eaa2500ea9e48dde20b5"
+  ],
+  "prague_checkpoint": {
+    "chain_id": "d7b81e301b3cdcc33db7cdb31a1b3dadd61435a0b4d73d4c5e17e439524172b84b44f75d950b604a6137134362dda905:a5a198565c5b09f2666556fa27b4cd9ec2bdc3eb59c658836ce162de621a6220b98d04870ddcc4f7e3a66efa96bf5f76",
+    "height": 11,
+    "root": "9b76e5525e3baf51d80eb2079f4559b7e775182c52f849b382fb97df0e182e718d3777236db49216b46d23a11cee7032:209332baf2df0fd407b28c7c19ed10da239674c82a1724d8a7a8298567fd513500d4ff35449e0dd8e69a2ed632f1c13a",
+    "tip": "2c2fc41b76240d23ff98745c76d8df4cf64c4300afd636bd2d75112514bd6d5b594a7da868327c1681f02da401bae25c:2713380085d0e9d06c25c9d5c86c1f440e4e097410ce72a2dfe49394935a1e09a1a4dec2d525bcb4eac10f1d714dafd1"
+  },
+  "resources": {
+    "children_cpu_ns": 36630183000,
+    "largest_waited_child_rss_kib": 58696,
+    "wall_ns": 37905848467
+  },
+  "schema": "sovereign.stellar-scale.public-receipt.v2",
+  "source": "269004a16f0e64817557adf7693503d78c243107"
+}

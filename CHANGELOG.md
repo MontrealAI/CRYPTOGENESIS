@@ -6,7 +6,11 @@
 
 ### English
 
-This public source candidate is for valueless testnets. The Python distribution is `cryptogenesis-omega` 0.1.0. The release tag identifies this specific candidate. Use the source revision and asset checksums shown on the GitHub release when reproducing a result.
+[Published packages](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) · [Release source `c8598d6683864f4c3359b02fa5f0cf04dd9d434a`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/c8598d6683864f4c3359b02fa5f0cf04dd9d434a) · [Previous Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1)
+
+This published release candidate is for valueless testnets. The Python distribution is `cryptogenesis-omega` 0.1.0. The release tag identifies this specific candidate. Use the source revision and asset checksums shown on the GitHub release when reproducing a result.
+
+The released clients passed installation and replay on Linux, macOS and Windows. The archived receipts include the signed manifest and an offline verifier. [Post-release evidence](evidence/published-rc-v0.1.0-rc.1/README.md)
 
 | Change | What you can verify |
 | --- | --- |
@@ -29,7 +33,11 @@ For an independently anchored replay, obtain the expected genesis and tip from a
 
 ### Français
 
-Cette version candidate du code source public sert aux réseaux d’essai sans valeur. Le paquet Python est `cryptogenesis-omega` 0.1.0. L’étiquette de publication identifie cette version candidate précise. Pour reproduire un résultat, utilisez la révision du code et les empreintes de fichiers indiquées sur la page de publication.
+[Paquets publiés](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) · [Révision publiée `c8598d6683864f4c3359b02fa5f0cf04dd9d434a`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/c8598d6683864f4c3359b02fa5f0cf04dd9d434a) · [Édition précédente Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1)
+
+Cette version candidate publiée sert aux réseaux d’essai sans valeur financière. Le paquet Python est `cryptogenesis-omega` 0.1.0. L’étiquette de publication identifie cette version candidate précise. Pour reproduire un résultat, utilisez la révision du code et les empreintes de fichiers indiquées sur la page de publication.
+
+Les clients publiés ont réussi les essais d’installation et de relecture sous Linux, macOS et Windows. Les reçus archivés comprennent le manifeste signé et un vérificateur hors ligne. [Preuves après publication](evidence/published-rc-v0.1.0-rc.1/README.md#français)
 
 | Changement | Vérification possible |
 | --- | --- |

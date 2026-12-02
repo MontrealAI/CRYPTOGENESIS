@@ -1,0 +1,31 @@
+{
+  "case": "SS-01",
+  "effects": {
+    "cold_blocks": 18,
+    "duplicate_controls_passed": 1,
+    "funded_application_obligations": 4097,
+    "native_concurrent_jobs": 129,
+    "refunded": 4095,
+    "settled": 2,
+    "verified_inclusions": 4097
+  },
+  "native_checkpoint": {
+    "chain_id": "247a369353afde8df04872a5d844fa27d1e508de1998cc14e589ccd487257b0fdf9415d69895225c7c2a96e04de694c4:c1dd38c5f8aa816657db84aa2e63c23acd129dc43a67f5c404529007ccfd1f3ca49cf5e8aaa210e5351f38b4864ec05f",
+    "height": 18,
+    "root": "bbd23e5cf51607d6af46416d6b02b73843f69fe79d5f45f160ebee269059014fbbb659d6e18f109b7e4b80fbbe196dea:66b63212eac92aa00c0d524a41803d764d5391a6ac8de4e50c3d289502867b47c8fa7a3323244459854d9a316db96a16",
+    "tip": "2e55ed17a87853e6f455a89b9c26a6bafd00cd5ac26cb5201617ed1531c3c85eaeb70d32cbd6703e4f572a8112378255:b49d8ffa1b02ee087a80aea562e9d8511b6a9acbf43323323974bebc249091abab407c856b07c88d4ceb42bbb8026b01"
+  },
+  "observations_sha256": [
+    "14b22fede76d94232b1f53418bbbf024c63692d12ac0759e953f5a465f894e5d",
+    "4c191ab2f750406f017f57c85cbfda8e90fd34bf4192a71dcdc648d2e448673c",
+    "03899067c5b783f6cd175ccb13dd740b10a89e5e2f13fba137bc2fdd182c92aa",
+    "d47babc8d368eeec27beab74b2efdd39a7cd210f2fc20bb2f0daba60354ff4c2"
+  ],
+  "resources": {
+    "children_cpu_ns": 108585990000,
+    "largest_waited_child_rss_kib": 70960,
+    "wall_ns": 109888936063
+  },
+  "schema": "sovereign.stellar-scale.public-receipt.v1",
+  "source": "269004a16f0e64817557adf7693503d78c243107"
+}

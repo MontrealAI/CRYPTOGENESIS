@@ -38,12 +38,33 @@ A qualifying push to canonical `main`, or a manual run from that branch, also pr
 ```sh
 gh attestation verify stellar-register.json --bundle stellar-register.sigstore.json \
   --repo MontrealAI/CRYPTOGENESIS --source-digest "$TRUSTED_SOURCE" \
-  --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/stellar-scale.yml
+  --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/stellar-scale.yml \
+  --source-ref refs/heads/main
 python -m qualification.stellar_release_gate register receipts reproduced.json --source "$TRUSTED_SOURCE"
 cmp stellar-register.json reproduced.json
 ```
 
+For durable retention, select the numeric run ID on the trusted canonical revision and use an authenticated GitHub CLI with read access to Actions. The collector checks the outer ZIP digests, verifies the signed run and source, and reconstructs the register before creating the destination. Its transport receipt records each GitHub artifact ID and expiry date. Preserve the directory and a separately trusted Sigstore root to repeat verification after hosted artifacts expire.
+
+```sh
+python -m qualification.stellar_hosted_evidence collect ./stellar-evidence --source "$TRUSTED_SOURCE" --run "$RUN_ID"
+python -m qualification.stellar_hosted_evidence verify ./stellar-evidence --source "$TRUSTED_SOURCE" --run "$RUN_ID" --trusted-root /trusted/trusted_root.jsonl
+```
+
 Only the campaign evidence is qualified by this workflow. Hosted runners share an administrative trust domain. Operators, witnesses, physical custody, commercial evidence and financial activation retain separate authorization.
+
+### Retained canonical run
+
+The seven hosted campaigns passed on source `269004a16f0e64817557adf7693503d78c243107`. GitHub signed the register in attempt 1 of run 46959555157. The snapshot preserves the original nine Actions ZIPs, their transport metadata, the detached signature and the individual case receipts. This successor run qualifies the stated valueless experiments. It uses a later revision than the first testnet release candidate. [Canonical run](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157) · [Retained evidence](../evidence/stellar-hosted/269004a16f0e/)
+
+From a checkout containing the verifier, use a separately trusted source SHA and confirm the numeric run ID before verifying.
+
+```sh
+snapshot=evidence/stellar-hosted/269004a16f0e
+(cd "$snapshot" && sha256sum --check SHA256SUMS)
+python -m qualification.stellar_hosted_evidence verify "$snapshot" \
+  --source "$TRUSTED_SOURCE" --run 46959555157
+```
 
 ## Reproduire les sept campagnes du successeur
 
@@ -62,3 +83,11 @@ Obtenez l’empreinte Git complète de 40 caractères par un canal de confiance.
 Le reçu SS-07 version 2 contient deux points de contrôle natifs. Obtenez-les auprès d’un opérateur de confiance pour vérifier ces historiques précis. Les versions antérieures du code conservent le vérificateur de leur reçu d’origine. [Vérification du profil Prague](PRAGUE-SYNCHRONOUS-FRAMES.md)
 
 Les travaux des demandes de fusion disposent d’un accès au dépôt en lecture seule. Les résultats publiés comprennent les compteurs autorisés, des empreintes de preuves, les ancrages natifs et les mesures de ressources. Une modification du code sur la branche canonique, ou une exécution manuelle depuis cette branche, déclenche aussi l’attestation OIDC du registre. Téléchargez l’attestation et les sept reçus du même travail, vérifiez la révision attendue, reconstruisez puis comparez le registre octet par octet avec les commandes ci-dessus. Pour conserver les historiques signés, employez les commandes détaillées des guides et archivez séparément leurs ancrages. La vérification par un opérateur indépendant, la garde physique et l’activation financière requièrent d’autres autorisations.
+
+Pour conserver durablement les reçus, utilisez les commandes `collect` et `verify` ci-dessus avec le numéro de l’exécution canonique et la révision de confiance. La collecte nécessite un accès en lecture aux artefacts GitHub Actions. Elle vérifie les empreintes des archives, l’identité du flux, la branche `main`, l’exécution signée et le registre reconstruit. Le fichier `transport.json` contient les identifiants et dates d’expiration réellement fournis par GitHub. Une copie locale et une racine Sigstore obtenue séparément permettent ensuite une vérification hors ligne.
+
+### Exécution canonique archivée
+
+Les sept campagnes hébergées ont réussi à la révision `269004a16f0e64817557adf7693503d78c243107`. GitHub a signé le registre lors de la première tentative de l’exécution 46959555157. Les neuf archives ZIP d’origine, leurs métadonnées de transport, la signature détachée et les reçus de chaque campagne sont conservés dans le dépôt. Cette qualification porte sur les expériences sans valeur financière du successeur, à une révision postérieure à la première version candidate du réseau d’essai. [Exécution canonique](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157) · [Preuves archivées](../evidence/stellar-hosted/269004a16f0e/)
+
+Depuis une copie contenant le vérificateur, obtenez la révision de confiance par un canal distinct, confirmez le numéro de l’exécution, puis utilisez les deux commandes de la section anglaise pour contrôler les empreintes et vérifier la signature.
