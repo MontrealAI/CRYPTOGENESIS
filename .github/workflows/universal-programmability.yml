@@ -68,9 +68,9 @@ jobs:
           from sys import argv
           from cryptogenesis.wallet import read_json, write_json
           from qualification.storage_reservation import qualify
-          from qualification.universal_compute import storage_proof
+          from qualification.universal_compute import STORAGE_CONTRACTS, storage_proof
           out = Path(argv[1])
-          result = qualify(out / "storage", initial=48, expanded=96)
+          result = qualify(out / "storage", initial=48, expanded=STORAGE_CONTRACTS)
           write_json(out / "storage-report.json", result)
           pin = read_json(out / "storage/pins.json")
           write_json(out / "storage/proof.json", storage_proof(out / "storage", pin))

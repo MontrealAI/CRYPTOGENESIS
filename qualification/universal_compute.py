@@ -8,7 +8,7 @@ from pathlib import Path
 from subprocess import check_output
 from time import perf_counter_ns
 
-from cryptogenesis import evolution_archive, evolution_constitution, evolution_registry as registry
+from cryptogenesis import application_storage, evolution_archive, evolution_constitution, evolution_registry as registry
 from cryptogenesis import evolution_transitions, ledger, sdk, wallet
 from cryptogenesis.codec import canonical, digest
 from cryptogenesis.submission import transaction_id
@@ -30,7 +30,8 @@ REFUSALS = {"premature_escrow", "foreign_escrow", "duplicate_escrow", "wasm_fore
             "prague_foreign_author", "wasm_insufficient_fuel", "prague_insufficient_gas",
             "wasm_reconfiguration_after_start", "prague_reconfiguration_after_start", "duplicate_create2",
             "splitter_unlisted_recipient", "splitter_duplicate_payment"}
-STORAGE_RECORDS = [["contracts", "1"], ["contracts", "96"], ["jobs", "verification-0"]]
+STORAGE_CONTRACTS = application_storage.MAX_PAGES - 1  # One page is reserved for the existing funded job.
+STORAGE_RECORDS = [["contracts", "1"], ["contracts", str(STORAGE_CONTRACTS)], ["jobs", "verification-0"]]
 SPLIT = ((OTHER, 13), (BENEFICIARY, 26))
 
 
@@ -429,7 +430,8 @@ def verify_storage(directory, head, revision):
     result = replay(directory, head, revision)
     proof = wallet.read_json(directory / "proof.json")
     records = proof_bundle.verify(proof, head["state_root"], STORAGE_RECORDS)
-    if result["contracts"] != 96 or records[-1]["value"]["status"] != "settled" or records[-1]["value"]["escrow"]:
+    if (result["contracts"] != STORAGE_CONTRACTS or records[-1]["value"]["status"] != "settled"
+            or records[-1]["value"]["escrow"]):
         raise ValueError("portable proof differs from filled capacity and final settlement")
     return result | {"portable_records_verified": len(records)}
 

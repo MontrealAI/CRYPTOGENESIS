@@ -43,7 +43,9 @@ La même campagne compile le contrat `PaymentSplitter` d’OpenZeppelin 4.9.6 sa
 | Solidity, C via Zig et Vyper | Compiler les programmes versionnés, comparer les octets, préparer les appels natifs signés et lire les résultats certifiés. Les sélecteurs ABI Solidity et Vyper et les lectures statiques utilisent les exemples fournis. |
 | `native_sdk.proposal` et portefeuille SOVEREIGN | Construire et contrôler les intentions natives de déploiement, d’appel, de mise à niveau et d’exécution Prague. La tête certifiée, le signataire, les frais, le code et les ressources lient l’autorisation. |
 | ethers 6.15.0 | Encodage et décodage ABI, lecture du code, des soldes et du stockage, et appels sur l’interface de la boucle locale. Configurer `batchMaxCount: 1` et fournir un alias natif comme `from`. |
-| Foundry, Hardhat, Yul, Rust et C++ | Examiner ces outils selon les mêmes cibles de compilation et contraintes de transport. Leurs parcours spécifiques restent à qualifier. |
+| Foundry 1.3.1 | L’essai de compatibilité vérifie `cast block-number` et `cast rpc eth_call`. La commande typée `cast call` demande `eth_getTransactionCount`, hors périmètre de l’interface du point de contrôle. |
+| Hardhat 3.0.0 | L’essai utilise un fournisseur HTTP générique et vérifie `eth_blockNumber`, `eth_getCode` et `eth_call`. Les données de blocs Ethereum, les filtres de journaux et l’envoi de transactions brutes retournent une méthode indisponible. |
+| Yul, Rust et C++ | Leurs parcours de compilation et de déploiement restent à qualifier séparément. |
 
 ## Compatibilité exacte des environnements
 
@@ -69,7 +71,9 @@ curl -fsS http://127.0.0.1:8769/ -H 'Content-Type: application/json' -d '{"jsonr
 
 Utiliser une requête JSON-RPC avec identifiant et paramètres positionnels. Le sélecteur est `latest` pour ce point de contrôle ou sa hauteur hexadécimale exacte. Encoder `inspect(uint64,int64)` avec l’ABI du programme puis transmettre l’objet de l’appel et le sélecteur de bloc à `eth_call`. Toute modification de l’état applicatif passe par la revue des frais, de la garde et du code dans le portefeuille SOVEREIGN.
 
-L’essai de stockage augmente la réservation signée de 48 à 96, remplit les 96 positions avec des contrats Wasm certifiés et règle l’obligation Compute originale de 15 unités. La preuve portative lie les premier et dernier contrats ainsi que l’obligation réglée à la racine d’état finale.
+Avec Foundry, envoyer le même objet par `cast rpc --rpc-url http://127.0.0.1:8769/ eth_call "$CALL_OBJECT_JSON" latest`. Avec Hardhat 3.0.0, configurer un réseau `type: "http"`, `chainType: "generic"` et `url: "http://127.0.0.1:8769/"`. Ouvrir `network.connect(name)` puis utiliser `connection.provider.request({ method: "eth_call", params: [callObject, "latest"] })`. Fermer la connexion après la lecture. La campagne hébergée vérifie ethers séparément.
+
+L’essai de stockage augmente la réservation signée de 48 à 159 contrats. Les 160 pages du profil physique contiennent 159 contrats Wasm certifiés et une fiche de tâche. L’obligation Compute originale de 15 unités est conservée pendant la transition puis réglée. La preuve portative lie les premier et dernier contrats ainsi que l’obligation réglée à la racine d’état finale.
 
 Les calculs scientifiques et d’IA peuvent s’exécuter hors chaîne. Les applications peuvent consommer des mesures liées à leurs sources, des reçus autorisés ou des résultats de preuve selon leur politique publique. Les observations du monde réel, l’acceptation indépendante et les revenus exigent leurs propres preuves.
 
