@@ -3,7 +3,7 @@ set -eu
 umask 077
 cd -- "$(dirname -- "$0")"
 python_command=${SOVEREIGN_PYTHON:-python3}
-python_executable=$("$python_command" -I -c 'import os,sys; assert sys.version_info >= (3,12); print(os.path.realpath(sys.executable))')
+python_executable=$("$python_command" -I -c 'import os,sys; assert sys.version_info >= (3,12); print(os.path.abspath(sys.executable))')
 data_directory=${XDG_DATA_HOME:-"$HOME/.local/share"}
 binary_directory=${SOVEREIGN_INSTALL_BIN:-"$HOME/.local/bin"}
 release_home="$data_directory/sovereign-wallet/releases"
