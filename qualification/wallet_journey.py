@@ -469,7 +469,8 @@ def main(argv=None):
                     select_account(mobile, "recipient")
                     assert mobile.evaluate("document.documentElement.scrollWidth === innerWidth")
                     mobile.screenshot(path=args.output / "wallet-mobile-fr.png", full_page=True)
-                    assert mobile.locator("#navigation a").count() == 6
+                    expect(mobile.locator("#navigation a:visible")).to_have_count(6)
+                    expect(mobile.locator("#work-nav")).to_be_hidden()
                     go(mobile, "receive")
                     mobile.locator("#address-account").fill("recipient")
                     mobile_address = click_request(mobile, "address", '#address-form button[type="submit"]')
