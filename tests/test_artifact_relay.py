@@ -83,6 +83,43 @@ class ArtifactRelayTests(unittest.TestCase):
             self.receive(timeout=19)
         self.assertFalse((self.root / "v2.json").exists())
 
+    def test_registration_allows_host_startup_skew_with_bounded_protocol_phases(self):
+        # The seventh-cohort witness upload finished 624 seconds after the earliest receiver began.
+        elapsed = 0
+        role = "w2"
+        data = make_archive(role)
+        phase = "register"
+        arrival = 624
+        def advance(seconds):
+            nonlocal elapsed
+            elapsed += seconds
+
+        class StaggeredWitness:
+            def open(self, request, timeout):
+                if "/runs/" in request.full_url:
+                    entries = [] if elapsed < arrival else [{
+                        "name": f"sv-2-7-{phase}-{role}", "id": 12, "expired": False,
+                        "size_in_bytes": len(data), "digest": sha(data),
+                    }]
+                    return io.BytesIO(json.dumps({"artifacts": entries}).encode())
+                return io.BytesIO(data)
+
+        def receive():
+            artifact_relay.receive("MontrealAI/CRYPTOGENESIS", 123, 2, 7, phase, [role], self.root,
+                                   "unit-test-token", opener=StaggeredWitness(), clock=lambda: elapsed, sleep=advance)
+
+        receive()
+        self.assertEqual((self.root / "w2.json").read_bytes(), b'{"role":"w2"}\n')
+        self.assertEqual(elapsed, arrival)
+        elapsed, phase = 0, "witness"
+        with self.assertRaisesRegex(TimeoutError, "witness-w2"):
+            receive()
+        self.assertEqual(elapsed, 600)
+        elapsed, arrival, phase = 0, 901, "register"
+        with self.assertRaisesRegex(TimeoutError, "register-w2"):
+            receive()
+        self.assertEqual(elapsed, 900)
+
     def test_existing_message_conflict_is_fatal(self):
         (self.root / "v1.json").write_bytes(b'{"unexpected":1}\n')
         with self.assertRaisesRegex(ValueError, "conflicts"):

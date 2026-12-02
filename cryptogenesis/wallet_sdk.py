@@ -133,18 +133,81 @@ class Vault:
         """Portable ciphertext compatible with the standalone recovery command."""
         return self._read(name)["encrypted"]
 
-    def prove(self, name, passphrase, ledger, request, approved, purpose):
-        if purpose not in ("authorize", "proof"):
-            raise ValueError("unsupported wallet signing role")
-        custody._resolve(ledger, request, approved)
+    def _unlock(self, name, passphrase):
         entry = self._read(name)
         keys = wallet.validate_wallet(backup._open(entry["encrypted"], passphrase), self.crypto)
         if {kind: key.public_key for kind, key in keys.items()} != entry["keys"]:
             raise ValueError("vault public metadata differs from the decrypted keys")
-        return [_fragment(ledger, request, approved, key, purpose) for key in keys.values()]
+        return keys
+
+    def prove(self, name, passphrase, ledger, request, approved, purpose):
+        if purpose not in custody._PURPOSES:
+            raise ValueError("unsupported wallet signing role")
+        custody._resolve(ledger, request, approved)
+        return [_fragment(ledger, request, approved, key, purpose)
+                for key in self._unlock(name, passphrase).values()]
+
+    def authorize_agent(self, name, passphrase, ledger, statement, approval):
+        from sovereign_compute import agent, service_order
+
+        reviewed = inspect_agent(ledger, statement)
+        if approval != reviewed["approval"]:
+            raise ValueError("agent authorization differs from the reviewed mandate or certified head")
+        state = ledger.state
+        owner = statement["owner"]
+        policy = state["accounts"][owner]["policy"]
+        keys = self._unlock(name, passphrase)
+        signatures = wallet.sign_message(ledger.crypto, keys, agent.message(statement),
+                                         retired=state["retired_families"], policy=policy)
+        agent._authorize(ledger, owner, signatures, agent.message(statement))
+        result = {"statement": statement, "signatures": signatures}
+        if statement["schema"] == agent.SERVICE_SCHEMA:
+            result["service_approvals"] = {
+                step["id"]: wallet.sign_message(
+                    ledger.crypto, keys, service_order.message("consent-v1", service_order.consent(statement, step)),
+                    retired=state["retired_families"], policy=policy)
+                for step in statement["steps"] if step["kind"] == "service"}
+        return result
+
+    def revoke_agent(self, name, passphrase, ledger, mission, account, approval):
+        from sovereign_compute import agent
+
+        if approval != agent_revocation_review(ledger, mission, account)["approval"]:
+            raise ValueError("agent revocation differs from the reviewed mission or certified head")
+        state = ledger.state
+        return wallet.sign_message(ledger.crypto, self._unlock(name, passphrase),
+                                   agent.revoke_message(ledger.chain_id, mission),
+                                   retired=state["retired_families"], policy=state["accounts"][account]["policy"])
 
     def policy(self, name, version=1):
         return make_policy(self._read(name)["keys"], version=version)
+
+
+def inspect_agent(ledger, statement):
+    """Bind the review to the exact native head and typed owner mandate."""
+    from sovereign_compute import agent
+
+    budget = agent.validate(ledger, statement)
+    lots = budget.pop("asset_limits", None)
+    displayed = {key: str(value) for key, value in budget.items()}
+    if lots is not None:
+        displayed["asset_limits"] = [{key: str(value) for key, value in lot.items()} for lot in lots]
+    approval = digest("sovereign-wallet-agent-review-v1", [ledger.tip, statement])
+    return {"approval": approval, "owner": statement["owner"], "principal": statement["principal"],
+            "height": str(ledger.height), "expires": str(statement["expires"]),
+            "objective": statement["objective"], "budget": displayed,
+            "steps": [{"id": row["id"], "kind": row["kind"]} for row in statement["steps"]]}
+
+
+def agent_revocation_review(ledger, mission, account):
+    from sovereign_compute import native
+
+    native.commitment(mission)
+    _identifier(account, "agent mission owner")
+    if account not in ledger.state["accounts"]:
+        raise ValueError("agent mission owner is absent")
+    return {"mission": mission, "account": account,
+            "approval": digest("sovereign-wallet-agent-revoke-review-v1", [ledger.chain_id, ledger.tip, account, mission])}
 
 
 def prepare(ledger, operation, actor, payload, *, valid_for=20):
@@ -222,12 +285,14 @@ def activity(blocks, account, *, before=None, limit=24):
             tx = item["body"]
             payload = tx["payload"]
             to = payload.get("to", payload.get("account"))
-            if account not in (tx["actor"], to):
+            payer = payload.get("fee_sponsor", {}).get("account")
+            if account not in (tx["actor"], to, payer):
                 continue
             if len(entries) == limit:
                 return {"entries": entries, "next": cursor}
             entries.append({"id": transaction_id(item), "height": height, "index": index,
                             "operation": tx["kind"], "from": tx["actor"], "to": to,
+                            **({"fee_sponsor": payer} if payer is not None else {}),
                             "amount": str(payload["amount"]) if "amount" in payload else None,
                             "fee": str(payload["fee"]) if "fee" in payload else None,
                             "block_id": block_id(body)})

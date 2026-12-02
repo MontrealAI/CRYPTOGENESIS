@@ -22,6 +22,7 @@
         <a href="#send"><span aria-hidden="true">↗︎</span><span data-t="send">Send</span></a>
         <a href="#receive"><span aria-hidden="true">↙︎</span><span data-t="receive">Receive</span></a>
         <a href="#activity"><span aria-hidden="true">≋</span><span data-t="activity">Activity</span></a>
+        <a href="#work" id="work-nav" hidden><span aria-hidden="true">⌘</span><span data-t="workTitle">Jobs &amp; escrow</span></a>
         <a href="#vault"><span aria-hidden="true">⟐</span><span data-t="navVault">Vault</span></a>
         <a href="#settings"><span aria-hidden="true">◎</span><span data-t="settings">Network</span></a>
       </nav>
@@ -45,7 +46,8 @@
           <div class="card balance-card">
             <div class="card-label"><span data-t="balance">Verified balance</span><span class="lock-icon" aria-hidden="true">◇</span></div>
             <div class="balance-value" id="balance">—</div>
-            <div class="balance-unit" data-t="units">native units</div>
+            <div class="balance-unit"><span id="native-symbol"></span> <span data-t="units">native units</span></div>
+            <button id="balance-proof" type="button" class="quiet" hidden data-t="balanceProof">Export balance proof</button>
             <div class="balance-footer"><span id="active-account">—</span><span id="account-status" class="pill" data-t="selectAccount">Select an account</span></div>
           </div>
           <form id="account-form" class="card account-card">
@@ -76,6 +78,59 @@
           </article>
         </div>
       </section>
+      <section id="work" class="view" hidden>
+        <div class="page-title"><h1 data-t="workTitle">Jobs &amp; escrow</h1></div>
+        <p id="work-unavailable" data-t="workUnavailable">Connect and verify a native Compute network to use certified Jobs.</p>
+        <div id="work-content" hidden>
+          <article class="card form-card">
+            <h2 data-t="workMyJobs">My certified Jobs</h2>
+            <p data-t="workGuide">Review obligations, evidence, and settlement at the wallet’s verified head.</p>
+            <div class="actions">
+              <button id="work-refresh" type="button" class="quiet" data-t="workRefresh">Read my Jobs</button>
+              <button id="work-next" type="button" class="quiet" data-t="workNext" hidden>Next page</button>
+            </div>
+            <p id="work-status" role="status" aria-live="polite"></p>
+            <ul id="work-list" class="activity-list work-jobs"></ul>
+            <form id="work-action-form" class="form-card" hidden>
+              <h3 data-t="workDecision">Review a Job decision</h3>
+              <p id="work-action-job" class="mono"></p>
+              <label for="work-action" data-t="operation">Operation</label>
+              <select id="work-action" name="action" required></select>
+              <div id="work-commitment-field" hidden>
+                <label id="work-commitment-label" for="work-commitment" data-t="workDecisionEvidence">Evidence commitment</label>
+                <input id="work-commitment" name="commitment" maxlength="193" autocomplete="off" spellcheck="false">
+              </div>
+              <div id="work-approval-field" hidden>
+                <label for="work-approval" data-t="usageDecision">Review decision</label>
+                <select id="work-approval" name="approve">
+                  <option value="false" data-t="usageReject">Reject</option>
+                  <option value="true" data-t="usageApprove">Approve</option>
+                </select>
+              </div>
+              <button type="submit" data-t="workReview">Review in wallet</button>
+            </form>
+          </article>
+          <details class="card work-commission">
+            <summary data-t="job_commission">Commission a Job</summary>
+            <form id="work-commission-form" class="form-card">
+              <p data-t="workCommissionGuide">Name separate participants and commit to the acceptance terms before funding escrow.</p>
+              <label for="work-new-id" data-t="workJobID">Job ID</label>
+              <input id="work-new-id" name="job" required maxlength="64" autocomplete="off" spellcheck="false">
+              <div class="split">
+                <label><span data-t="workWorker">Worker</span><input name="worker" required maxlength="64" autocomplete="off" spellcheck="false"></label>
+                <label><span data-t="workReviewer">Reviewer</span><input name="reviewer" required maxlength="64" autocomplete="off" spellcheck="false"></label>
+                <label><span data-t="workArbiter">Arbiter</span><input name="arbiter" required maxlength="64" autocomplete="off" spellcheck="false"></label>
+                <label><span data-t="workDeadline">Job deadline (block height)</span><input name="expires" required inputmode="numeric" maxlength="19"></label>
+              </div>
+              <label for="work-new-spec" data-t="workSpec">Acceptance specification commitment</label>
+              <input id="work-new-spec" name="spec" maxlength="193" required autocomplete="off" spellcheck="false">
+              <label for="work-new-amount" data-t="workFunded">Amount to fund in native units</label>
+              <input id="work-new-amount" name="amount" required inputmode="decimal" maxlength="38" pattern="[0-9]+([.,][0-9]+)?">
+              <button type="submit" data-t="workReviewFunding">Review funding</button>
+            </form>
+          </details>
+        </div>
+      </section>
       <section id="send" class="view" hidden>
         <div class="page-title"><h1 data-t="send">Send</h1></div>
         <div class="split">
@@ -84,6 +139,10 @@
             <label for="recipient" data-t="recipient">Recipient account ID or address</label><input id="recipient" name="to" required maxlength="280" autocomplete="off" spellcheck="false">
             <div id="qr-import" hidden><label for="qr-file" data-t="uploadQR">Scan a recipient QR image</label><input type="file" id="qr-file" accept="image/png,image/jpeg,image/webp" capture="environment"></div>
             <label for="amount" data-t="amount">Amount in native units</label><input id="amount" name="amount" required inputmode="decimal" maxlength="38" pattern="[0-9]+([.,][0-9]+)?">
+            <div id="transfer-sponsorship" hidden>
+              <label for="fee-sponsor" data-t="optionalFeeSponsor">Fee sponsor account (optional)</label>
+              <input id="fee-sponsor" name="fee_sponsor" maxlength="64" autocomplete="off" spellcheck="false">
+            </div>
             <button type="submit" data-t="reviewTransfer">Review transfer</button>
             <details>
               <summary data-t="importTransfer">Import a transfer proposal</summary>
@@ -131,16 +190,146 @@
             <button type="submit" class="quiet" data-t="assetSubmit">Continue</button>
             <dl id="asset-result" class="facts" aria-live="polite" hidden></dl>
           </form>
+          <section id="omega-assets" hidden>
+            <form id="omega-asset-form" class="form-card">
+              <h3 data-t="omegaTitle">Ω Assets</h3>
+              <p data-t="omegaGuide">Verify an asset and its operating rights before you sign. Asset descriptions are read as data.</p>
+              <label for="omega-action" data-t="operation">Operation</label>
+              <select id="omega-action" name="action">
+                <option value="inspect" data-t="omega_inspect">Verify and inspect</option>
+                <option value="register" data-t="omega_register">Register an asset</option>
+                <option value="offer-transfer" data-t="omega_offer-transfer">Offer ownership</option>
+                <option value="acquire" data-t="omega_acquire">Accept ownership</option>
+                <option value="offer-licence" data-t="omega_offer-licence">Offer a licence</option>
+                <option value="accept-licence" data-t="omega_accept-licence">Accept verified licence</option>
+                <option value="revoke-licence" data-t="omega_revoke-licence">Revoke a licence</option>
+                <option value="quote-licence" data-t="omega_quote-licence" data-omega-commerce hidden>Quote a paid licence</option>
+                <option value="buy-licence" data-t="omega_buy-licence" data-omega-commerce hidden>Buy the verified licence</option>
+                <option value="cancel-quote" data-t="omega_cancel-quote" data-omega-commerce hidden>Cancel a paid quote</option>
+                <option value="operate" data-t="omega_operate">Authorize operation</option>
+                <option value="retire" data-t="omega_retire">Retire the asset</option>
+              </select>
+              <label for="omega-contract" data-t="omegaContract">Asset contract ID</label>
+              <input id="omega-contract" name="contract" required inputmode="numeric" pattern="[0-9]+" maxlength="19">
+              <div id="omega-file-field"><label for="omega-description" data-t="omegaDescription">Asset description (.json)</label>
+                <input id="omega-description" name="description" type="file" accept=".json,application/json"></div>
+              <div id="omega-recipient-field" hidden><label for="omega-recipient" data-t="recipient">Recipient account ID</label>
+                <input id="omega-recipient" name="recipient" maxlength="64" autocomplete="off"></div>
+              <div id="omega-licence-fields" class="form-card" hidden>
+                <label for="omega-until" data-t="omegaExpiry">Expires before block</label>
+                <input id="omega-until" name="until" inputmode="numeric" pattern="[0-9]+" maxlength="18">
+                <label><input type="checkbox" name="rights" value="operate" checked> <span data-t="omegaRightOperate">Operate</span></label>
+                <label><input type="checkbox" name="rights" value="modify"> <span data-t="omegaRightModify">Modify</span></label>
+                <label><input type="checkbox" name="rights" value="reproduce"> <span data-t="omegaRightReproduce">Reproduce</span></label>
+                <label><input type="checkbox" name="rights" value="distribute"> <span data-t="omegaRightDistribute">Distribute</span></label>
+                <label><input type="checkbox" name="exclusive"> <span data-t="omegaExclusive">Exclusive operation</span></label>
+                <label><input type="checkbox" name="revocable"> <span data-t="omegaRevocable">Revocable</span></label>
+              </div>
+              <div id="omega-commercial-fields" class="form-card" hidden>
+                <div id="omega-payment-selector" hidden>
+                  <label for="omega-payment" data-t="omegaPayment">Payment asset</label>
+                  <select id="omega-payment" name="payment">
+                    <option value="native" data-t="omegaNative">Native currency</option>
+                    <option value="lot" data-t="omegaLot">Fungible lot</option>
+                  </select>
+                  <div id="omega-lot-fields" hidden>
+                    <label for="omega-pay-contract" data-t="omegaPayContract">Payment collection ID</label>
+                    <input id="omega-pay-contract" name="payment_contract" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="19">
+                    <label for="omega-pay-lot" data-t="omegaPayLot">Payment lot ID</label>
+                    <input id="omega-pay-lot" name="payment_lot" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="4">
+                  </div>
+                </div>
+                <label for="omega-price" data-t="omegaPrice">Licence price (smallest payment units)</label>
+                <input id="omega-price" name="price" inputmode="numeric" pattern="[0-9]+" maxlength="19">
+                <label for="omega-deadline" data-t="omegaDeadline">Last block to buy</label>
+                <input id="omega-deadline" name="deadline" inputmode="numeric" pattern="[0-9]+" maxlength="19">
+              </div>
+              <div id="omega-use-field" hidden><label for="omega-capability" data-t="omegaCapability">Capability code</label>
+                <input id="omega-capability" name="capability" inputmode="numeric" pattern="[0-9]+" maxlength="19"></div>
+              <div id="omega-fee-sponsorship" hidden>
+                <label for="omega-fee-sponsor" data-t="optionalFeeSponsor">Fee sponsor account (optional)</label>
+                <input id="omega-fee-sponsor" name="fee_sponsor" maxlength="64" autocomplete="off" spellcheck="false">
+              </div>
+              <button type="submit" id="omega-continue" class="quiet" data-t="assetSubmit">Continue</button>
+            </form>
+            <dl id="omega-facts" class="facts" aria-live="polite" hidden></dl>
+            <button type="button" id="omega-download" class="quiet" data-t="omegaProof" hidden>Download portable proof</button>
+          </section>
+          <section id="omega-usage" hidden aria-labelledby="usage-title">
+            <h3 id="usage-title" data-t="usageTitle">Metered services</h3>
+            <form id="usage-form">
+              <label for="usage-action" data-t="operation">Operation</label>
+              <select id="usage-action" name="action">
+                <option value="inspect" data-t="usage_inspect">Verify a service period</option>
+                <option value="fund" data-t="usage_fund">Fund a schedule</option>
+                <option value="operate" data-t="usage_operate">Authorize and meter one operation</option>
+                <option value="submit" data-t="usage_submit">Submit certified usage</option>
+                <option value="review" data-t="usage_review">Review a usage claim</option>
+                <option value="accept" data-t="usage_accept">Accept reviewed usage</option>
+                <option value="dispute" data-t="usage_dispute">Dispute a usage claim</option>
+                <option value="settle" data-t="usage_settle">Settle and refund the remainder</option>
+                <option value="cancel" data-t="usage_cancel">Cancel an unused period</option>
+                <option value="refund" data-t="usage_refund">Claim an eligible refund</option>
+              </select>
+              <div id="usage-job-field"><label for="usage-job" data-t="usageJob">Certified Job ID</label>
+                <input id="usage-job" name="job" required maxlength="64" autocomplete="off"></div>
+              <div id="usage-file-field" hidden><label for="usage-file" data-t="usageFile">Service schedule (.json)</label>
+                <input id="usage-file" name="document" type="file" accept=".json,application/json"></div>
+              <div id="usage-capability-field" hidden><label for="usage-capability" data-t="omegaCapability">Capability code</label>
+                <input id="usage-capability" name="capability" inputmode="numeric" pattern="[0-9]+" maxlength="19"></div>
+              <div id="usage-evidence-field" hidden><label for="usage-evidence" data-t="usageEvidence">Decision or challenge commitment</label>
+                <input id="usage-evidence" name="evidence" maxlength="193" pattern="[a-f0-9]{96}:[a-f0-9]{96}" autocomplete="off"></div>
+              <div id="usage-decision-field" hidden><label for="usage-decision" data-t="usageDecision">Review decision</label>
+                <select id="usage-decision" name="decision"><option value=""></option>
+                  <option value="approve" data-t="usageApprove">Approve</option><option value="reject" data-t="usageReject">Reject</option></select></div>
+              <button type="submit" id="usage-continue" class="quiet" data-t="assetSubmit">Continue</button>
+            </form>
+            <dl id="usage-facts" class="facts" aria-live="polite" hidden></dl>
+            <button type="button" id="usage-download" class="quiet" data-t="omegaProof" hidden>Download portable proof</button>
+          </section>
           <section id="proposal-inbox" hidden>
             <h3 data-t="proposalInbox">Companion proposals</h3>
             <button type="button" id="refresh-handoffs" class="quiet" data-t="refreshHandoffs">Check for proposals</button>
             <ul id="handoff-list" class="activity-list" aria-live="polite"></ul>
           </section>
           <h3 data-t="computeProposal">Review a Compute proposal</h3>
-          <p data-t="computeGuide">The wallet checks the selected research network and simulates the proposal. Review the procedure, fees and recipients before authorizing.</p>
+          <p data-t="computeGuide">The wallet checks the selected network and simulates the proposal. Review the procedure, fees and recipients before authorizing.</p>
           <label for="compute-handoff" data-t="computeFile">Compute proposal (.json)</label>
           <input type="file" id="compute-handoff" accept=".json,application/json">
           <button type="button" class="quiet" id="review-compute" data-t="reviewCompute">Review proposal</button>
+          <section aria-labelledby="agent-mandate-title">
+            <h3 id="agent-mandate-title" data-t="agentMandate">Agent mandate</h3>
+            <div id="agent-draft-panel" hidden>
+              <button type="button" id="agent-drafts" class="quiet" data-t="agentDrafts">Check companion drafts</button>
+              <ul id="agent-draft-list"></ul>
+              <form id="agent-revoke-review-form" class="form-card">
+                <label for="agent-revoke-id" data-t="agentMissionID">Mission ID</label>
+                <input id="agent-revoke-id" name="mission" required autocomplete="off" maxlength="193" spellcheck="false">
+                <button type="submit" class="quiet" data-t="agentRevokeReview">Review mission revocation</button>
+              </form>
+              <form id="agent-revoke-form" class="form-card" hidden>
+                <p id="agent-revoke-exact"></p>
+                <label><span data-t="keyVault">Key vault</span><select class="vault-choice" name="vault" required></select></label>
+                <label><span data-t="passphrase">Passphrase</span><input name="password" type="password" required autocomplete="current-password"></label>
+                <button type="submit" data-t="agentRevokeSign">Revoke local mission authority</button>
+              </form>
+            </div>
+            <label for="agent-file" data-t="agentMandateFile">Prepared mandate (.json)</label>
+            <input type="file" id="agent-file" accept=".json,application/json">
+            <button type="button" id="agent-review" class="quiet" data-t="agentMandateReview">Review mandate</button>
+            <p id="agent-summary" aria-live="polite"></p>
+            <details id="agent-exact" hidden>
+              <summary data-t="agentMandateExact">Exact approved steps and limits</summary>
+              <pre id="agent-statement" class="compute-record" tabindex="0"></pre>
+            </details>
+            <form id="agent-authorize-form" class="form-card" hidden>
+              <label for="agent-vault" data-t="chooseVault">Choose vault</label>
+              <select id="agent-vault" class="vault-choice" name="vault" required></select>
+              <label for="agent-password" data-t="passphrase">Passphrase</label>
+              <input id="agent-password" type="password" name="password" required autocomplete="current-password">
+              <button type="submit" data-t="agentMandateSign">Authorize reviewed mandate</button>
+            </form>
+          </section>
           <form id="revoke-grant-form" class="form-card">
             <h3 data-t="walletGrantTitle">Agent permissions</h3>
             <p data-t="walletGrantGuide">Review the verified permission before revoking it. Revocation applies after certification.</p>
@@ -294,11 +483,16 @@
     <div class="files"><button id="export-request" class="quiet" type="button" data-t="downloadRequest">Download unsigned request</button></div>
     <form id="sign-form" class="form-card">
       <div class="split creds">
-        <label><span data-t="signRole">Signing role</span><select name="purpose" id="sign-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option></select></label>
+        <label><span data-t="signRole">Signing role</span><select name="purpose" id="sign-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option><option value="sponsor" data-t="signFee">Authorize network fee</option></select></label>
         <label><span data-t="keyVault">Key vault</span><select name="vault" class="vault-choice" required></select></label>
       </div>
       <label for="sign-password" data-t="passphrase">Passphrase</label><input id="sign-password" name="password" type="password" required minlength="16" autocomplete="current-password">
       <button type="submit" data-t="approveSign">Approve and sign</button>
+    </form>
+    <form id="device-sign-form" class="form-card" hidden>
+      <label><span data-t="signRole">Signing role</span><select name="purpose" id="device-role"><option value="authorize" data-t="authorize">Authorize</option><option value="proof" data-t="proof">Prove new keys</option></select></label>
+      <label><span data-t="deviceSuite">Device key</span><select name="algorithm"><option value="ml-dsa-65">ML-DSA-65</option><option value="slh-dsa-sha2-128f">SLH-DSA-SHA2-128f</option></select></label>
+      <button type="submit" data-t="deviceApprove">Review and sign on Ledger</button>
     </form>
     <div class="files">
       <label for="fragment-file" data-t="fragmentFile">Import signed fragments (.json)</label><input id="fragment-file" type="file" accept=".json,application/json" multiple>

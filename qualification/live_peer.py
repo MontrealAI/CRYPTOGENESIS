@@ -179,14 +179,38 @@ def run(args):
                 at_unix=int(time()), minimum_height=args.minimum_checkpoint_height, backend=crypto,
             )
         activation = None
+        if args.compute_admission and "compute_admission" not in genesis:
+            raise LedgerError("unexpected Compute admission dossier for this genesis")
+        if args.commerce_admission and "commerce_admission" not in genesis:
+            raise LedgerError("unexpected commerce admission dossier for this genesis")
         if "financial_authority" in genesis:
             if not (args.activation_policy and args.activation_approval and args.release_sha and args.external_signing):
                 raise LedgerError("financial peer is held pending independent release authorization and external signing")
+            protected = set(checkpoint_keys) | (set(authority.keyset) if authority else set())
+            reviewed_compute = None
+            reviewed_commerce = None
+            candidate = certified_base if certified_base is not None else initial
+            if "compute_admission" in genesis:
+                if args.compute_admission is None:
+                    raise LedgerError("financial Compute requires the separate exact signed review dossier")
+                from .compute_admission import verify as verify_compute
+                reviewed_compute = verify_compute(candidate, read_json(args.compute_admission), release=args.release_sha,
+                                                  topology=args.topology_sha256, at_unix=int(time()),
+                                                  protected_keys=protected)
+            if "commerce_admission" in genesis:
+                if args.commerce_admission is None:
+                    raise LedgerError("financial commerce requires its separate exact signed review dossier")
+                from .commerce_admission import verify as verify_commerce
+                reviewed_commerce = verify_commerce(
+                    candidate, read_json(args.commerce_admission), release=args.release_sha,
+                    topology=args.topology_sha256, at_unix=int(time()), core_review=reviewed_compute,
+                    protected_keys=protected,
+                )
             activation = verify_financial_activation(
-                certified_base if certified_base is not None else initial,
+                candidate,
                 read_json(args.activation_policy), read_json(args.activation_approval),
                 release_sha=args.release_sha, topology_sha256=args.topology_sha256, at_unix=int(time()),
-                other_keys=set(checkpoint_keys) | (set(authority.keyset) if authority else set()),
+                other_keys=protected, compute_review=reviewed_compute, commerce_review=reviewed_commerce,
             )
         listener = _listener(address, topology.endpoints[identity].port)
         for number in (signal.SIGINT, signal.SIGTERM):
@@ -228,6 +252,8 @@ def main(argv=None):
     launch.add_argument("--minimum-checkpoint-height", type=int, default=1)
     launch.add_argument("--activation-policy", type=Path)
     launch.add_argument("--activation-approval", type=Path)
+    launch.add_argument("--compute-admission", type=Path, help="separate signed financial Compute review package")
+    launch.add_argument("--commerce-admission", type=Path, help="separate signed financial Ω Assets review package")
     launch.add_argument("--release-sha")
     for key in ("topology", "ca", "certificate", "tls-key", "genesis", "genesis-possession"):
         launch.add_argument(f"--{key}", required=True, type=Path)

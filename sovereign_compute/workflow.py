@@ -50,7 +50,7 @@ class Workbench:
         self.db.close()
 
     def _observe(self, ledger):
-        if ledger.chain_id != self.chain_id or "native_compute" not in ledger.genesis:
+        if ledger.chain_id != self.chain_id or ledger.compute_config() is None:
             raise LedgerError("workbench requires its verified native Compute chain")
         saved = self.db.execute("SELECT height, tip FROM heads WHERE slot=1").fetchone()
         if saved and (ledger.height < saved[0] or ledger.height == saved[0] and ledger.tip != saved[1]):

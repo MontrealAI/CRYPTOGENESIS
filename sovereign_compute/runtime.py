@@ -13,12 +13,13 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.crypto import _decode_base64
 from cryptogenesis.ledger import _identifier, _integer, _object
 
+from .native import MAX_CODE
+
 
 PROFILE = 'sovereign.compute.wasm.v1'
 ENGINE_VERSION = '51.0.0'
 AUTH_DOMAIN = b'SOVEREIGN/compute/v1\x00'
 MAX_FUEL = 250_000
-MAX_CODE = 24 * 1024
 MAX_CONTRACTS = 48
 MAX_WORDS = 2048
 MAX_EVENTS = 48

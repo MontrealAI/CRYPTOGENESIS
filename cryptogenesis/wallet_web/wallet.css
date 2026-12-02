@@ -104,6 +104,11 @@ dialog::backdrop { background: #0a0712d9; backdrop-filter: blur(3px); }
 .activity-list li strong { font-size: .89rem; }
 .activity-list li button { min-height: 40px; padding: .45rem .8rem; font-size: .79rem; }
 .activity-list .activity-empty { font-size: .83rem; color: var(--muted); }
+.work-commission { margin-top: 1rem; }
+.work-commission > summary { cursor: pointer; color: var(--accent); }
+.work-commission > form { margin-top: 1rem; }
+.activity-list.work-jobs li { display: grid; gap: .45rem; }
+.work-jobs li details p { margin: .35rem 0; }
 .network-facts { margin-top: 0; }
 #qr-import label { display: block; margin-bottom: .35rem; }
 @media (max-width: 880px) {

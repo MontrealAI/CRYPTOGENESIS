@@ -8,21 +8,27 @@ import re
 from cryptogenesis import state_pages
 from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
-                                  _identifier, _integer, _object)
+                                  _identifier, _integer, _object, fee_sponsor_message)
 
-from . import isolated_vm, native_jobs
+from . import isolated_vm, native_jobs, omega_commerce, omega_meter, omega_protocol
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
 BATCH_PROFILE = "sovereign-native-compute-valueless-v2"
 ECONOMY_PROFILE = "sovereign-native-compute-valueless-v3"
 STRICT_PROFILE = "sovereign-native-compute-valueless-v4"
-ISOLATED_PROFILES = (ECONOMY_PROFILE, STRICT_PROFILE)
+FINANCIAL_PROFILE = "sovereign-native-compute-financial-v1"
+COMMERCE_PROFILE = "sovereign-native-compute-financial-commerce-v1"
+FEE_SPONSORSHIP = "cosigned-compute-fee-v1"
+FINANCIAL_PROFILES = (FINANCIAL_PROFILE, COMMERCE_PROFILE)
+STRICT_PROFILES = (STRICT_PROFILE, *FINANCIAL_PROFILES)
+ISOLATED_PROFILES = (ECONOMY_PROFILE, *STRICT_PROFILES)
 POOLED_PROFILES = (BATCH_PROFILE, *ISOLATED_PROFILES)
-EXCLUSIVE_ACTIONS = {"deploy", "upgrade", native_jobs.BUNDLE_ACTION}
+EXCLUSIVE_ACTIONS = {"deploy", "upgrade", native_jobs.BUNDLE_ACTION, omega_meter.FUND}
 MAX_RECEIPTS = 32
 MAX_GRANTS = 256
 MAX_FUEL = 250_000
+MAX_CODE = 24 * 1024
 MAX_CONTRACTS = 48
 MAX_DEPENDENCIES = 8
 VM_ACTIONS = {"deploy", "upgrade", "invoke", "agent_invoke"}
@@ -39,26 +45,43 @@ def engine():
     return Executor(native=True)
 
 
-def initialize(state, config):
+def validate_config(config):
     fields = {"profile", "base_fee", "fuel_price"}
     batch = config.get("profile") in POOLED_PROFILES if type(config) is dict else False
     if batch:
         fields.update({"batch", "storage"})
-    if batch and config["profile"] == STRICT_PROFILE:
+    if batch and config["profile"] in STRICT_PROFILES:
         fields.add("compile_byte_fee")
+        if "fee_sponsorship" in config:
+            if config["profile"] != STRICT_PROFILE or config["fee_sponsorship"] != FEE_SPONSORSHIP:
+                raise LedgerError("Compute fee sponsorship requires the strict valueless profile")
+            fields.add("fee_sponsorship")
+        extensions = config["profile"] in (STRICT_PROFILE, COMMERCE_PROFILE)
+        if extensions and "omega_assets" in config:
+            if config["omega_assets"] != omega_protocol.PROFILE:
+                raise LedgerError("unknown sealed asset policy")
+            fields.add("omega_assets")
+        if extensions and "omega_commerce" in config:
+            if not omega_commerce.enabled(config) or config.get("omega_assets") != omega_protocol.PROFILE:
+                raise LedgerError("atomic commerce requires the sealed Ω Asset profile")
+            if config["omega_commerce"] == omega_commerce.LOT_PROFILE and config["profile"] != STRICT_PROFILE:
+                raise LedgerError("fungible-lot licence settlement requires separate financial admission")
+            fields.add("omega_commerce")
+        if extensions and "omega_usage" in config:
+            if not omega_meter.enabled(config) or not omega_commerce.enabled(config):
+                raise LedgerError("native usage requires the strict Ω Asset commerce profile")
+            fields.add("omega_usage")
+        if config["profile"] == COMMERCE_PROFILE and not {"omega_assets", "omega_commerce", "omega_usage"} <= fields:
+            raise LedgerError("financial commerce requires the complete sealed asset and usage profile")
     _object(config, fields, "Compute configuration")
     if config["profile"] not in (PROFILE, *POOLED_PROFILES):
         raise LedgerError("unknown native Compute profile")
     _integer(config["base_fee"], 1, MAX_INT // 2, "Compute base fee")
     _integer(config["fuel_price"], 1, MAX_INT // (2 * MAX_FUEL), "Compute fuel price")
-    if config["profile"] == STRICT_PROFILE:
-        from .runtime import MAX_CODE
-
+    if config["profile"] in STRICT_PROFILES:
         _integer(config["compile_byte_fee"], 1, MAX_INT // (4 * MAX_CODE), "Wasm compilation byte fee")
         _integer(config["base_fee"] + MAX_FUEL * config["fuel_price"] + MAX_CODE * config["compile_byte_fee"],
                  1, label="maximum strict execution fee")
-    engine()
-    state["compute"] = {"contracts": {}, "jobs": {}, "grants": {}, "receipts": {}}
     if batch:
         limits = _object(config["batch"], {"actions", "bytes", "fuel", "collect_ms"}, "Compute batch policy")
         _integer(limits["actions"], 2, MAX_TRANSACTIONS, "Compute batch actions")
@@ -66,6 +89,13 @@ def initialize(state, config):
         _integer(limits["fuel"], 1, MAX_FUEL, "aggregate Compute batch fuel")
         _integer(limits["collect_ms"], 0, 5_000, "Compute collection milliseconds")
         state_pages.validate_storage(config["storage"])
+
+
+def initialize(state, config):
+    validate_config(config)
+    engine()
+    state["compute"] = {"contracts": {}, "jobs": {}, "grants": {}, "receipts": {}}
+    if "storage" in config:
         state["compute"]["storage"] = deepcopy(config["storage"])
     for identity, name in enumerate(sorted(state["accounts"]), 1):
         state["accounts"][name]["compute_id"] = identity
@@ -93,6 +123,8 @@ def required_fee(config, payload):
     fields = {"action", "input"}
     if "batch" in payload and config["profile"] in POOLED_PROFILES and payload["batch"] is True:
         fields.add("batch")
+    if "fee_sponsor" in payload and config.get("fee_sponsorship") == FEE_SPONSORSHIP:
+        fields.add("fee_sponsor")
     if set(payload) not in (fields, fields | {"fee"}):
         raise LedgerError("invalid Compute payload fields")
     action = _identifier(payload["action"], "Compute action")
@@ -101,14 +133,29 @@ def required_fee(config, payload):
         if config["profile"] not in ISOLATED_PROFILES or "batch" in fields:
             raise LedgerError("milestone commission requires an isolated profile and its own block")
         return _integer(config["base_fee"] * len(native_jobs.bundle_steps(data)), 1, label="milestone fee")
+    if action in omega_meter.ACTIONS:
+        if not omega_meter.enabled(config):
+            raise LedgerError("agreement-bound usage is disabled at this genesis")
+        if action == omega_meter.FUND:
+            if "batch" in fields:
+                raise LedgerError("metered funding requires its own block")
+            return _integer(config["base_fee"] * len(omega_meter.funding_steps(data)), 1, label="metered funding fee")
+        return config["base_fee"] + declared_fuel(payload) * config["fuel_price"]
+    if action in omega_commerce.ACTIONS:
+        if not omega_commerce.enabled(config):
+            raise LedgerError("atomic Ω Asset commerce is disabled at this genesis")
+        omega_commerce.set_fields(action, data)
+        if action in (omega_commerce.OFFER, omega_commerce.BUY) and omega_commerce.payment_fields(data):
+            if config.get("omega_commerce") != omega_commerce.LOT_PROFILE:
+                raise LedgerError("application settlement is disabled at this genesis")
+        return config["base_fee"] + declared_fuel(payload) * config["fuel_price"]
     if action not in VM_ACTIONS | native_jobs.ACTIONS | {"grant", "revoke"}:
         raise LedgerError("unknown Compute action")
     if "batch" in fields and action in EXCLUSIVE_ACTIONS:
         raise LedgerError("module installation must use its own block")
     fuel = declared_fuel(payload)
-    if config["profile"] == STRICT_PROFILE and action in {"deploy", "upgrade"}:
+    if config["profile"] in STRICT_PROFILES and action in {"deploy", "upgrade"}:
         from cryptogenesis.crypto import _decode_base64
-        from .runtime import MAX_CODE
 
         compilation = len(_decode_base64(data.get("module"), MAX_CODE)) * config["compile_byte_fee"]
         return _integer(config["base_fee"] + fuel * config["fuel_price"] + compilation, 1, label="Compute fee")
@@ -117,6 +164,12 @@ def required_fee(config, payload):
 
 def declared_fuel(payload):
     action, data = payload["action"], payload["input"]
+    if action == omega_commerce.BUY:
+        from . import assets
+
+        return omega_commerce.FUEL + (assets.FUEL if omega_commerce.payment_fields(data) else 0)
+    if action == omega_meter.OPERATE:
+        return omega_meter.FUEL
     if action in {"invoke", "agent_invoke"}:
         return invocation(data.get("call"))[2]
     if action == "upgrade" and data.get("migration") is not None:
@@ -175,9 +228,11 @@ def _run(ledger, state, actor, action, data, height):
     from .runtime import ExecutionFailure
 
     executor = engine()
-    profile = ledger._genesis["native_compute"]["profile"]
+    config = ledger.compute_config(state)
+    profile = config["profile"]
+    sealed_assets = config.get("omega_assets") == omega_protocol.PROFILE
     isolated = profile in ISOLATED_PROFILES
-    strict = profile == STRICT_PROFILE
+    strict = profile in STRICT_PROFILES
     validate = partial(isolated_vm.validate, strict=strict) if isolated else None
     compute = state["compute"]
     contracts = compute["contracts"]
@@ -191,6 +246,9 @@ def _run(ledger, state, actor, action, data, height):
     events = []
     charged, result = 0, 0
     with executor._lock:
+        if (action in ("deploy", "upgrade") and len(state.get("profile_reviews", ())) == 1
+                and omega_protocol.descriptor(data.get("module"))):
+            raise LedgerError("the sealed asset template requires commerce admission")
         if action == "deploy":
             _object(data, {"contract", "module"}, "native contract deployment")
             executor._install(vm, caller, identity, "deploy", {"module": data["module"], "previous_code": None},
@@ -200,6 +258,8 @@ def _run(ledger, state, actor, action, data, height):
         if action == "upgrade":
             _object(data, {"contract", "code", "epoch", "module", "migration", "dependencies"}, "native contract upgrade")
             old = _target(contracts, identity, data["code"], data["epoch"], address_limit=address_limit)
+            if sealed_assets and (omega_protocol.descriptor(old["module"]) or omega_protocol.descriptor(data["module"])):
+                raise LedgerError("sealed Ω Asset contracts cannot change bytecode in place")
             if old["epoch"] == MAX_INT:
                 raise LedgerError("contract epoch counter is exhausted")
             executor._install(vm, caller, identity, "upgrade",
@@ -218,6 +278,8 @@ def _run(ledger, state, actor, action, data, height):
             _target(contracts, identity, data["code"], data["epoch"], address_limit=address_limit)
             request = data["call"]
             value = _integer(data["value"], label="contract deposit")
+            if sealed_assets and value and omega_protocol.descriptor(contracts[key]["module"]):
+                raise LedgerError("Ω Asset rights calls do not accept native deposits")
             source = actor
             if action == "agent_invoke":
                 grant = compute["grants"].get(_identifier(data["grant"], "agent grant"))
@@ -250,6 +312,13 @@ def _run(ledger, state, actor, action, data, height):
                 raise LedgerError("nested call requires a signed dependency pin")
 
         operation, args, fuel = invocation(request)
+        if sealed_assets:
+            if any(omega_protocol.descriptor(contracts[dependency]["module"]) for dependency in dependencies):
+                raise LedgerError("Ω Asset rights require a native account call")
+            if omega_protocol.descriptor(contracts[key]["module"]):
+                if args[2] != 0 or dependencies:
+                    raise LedgerError("Ω Asset rights use certified height and no nested dependencies")
+                args = (*args[:2], height)
         if isolated:
             payable = _payable(ledger, state, recipients)
             effects = isolated_vm.execute(contracts, identity, caller, operation, args, fuel, payable, dependencies,
@@ -299,22 +368,36 @@ def _grant(state, actor, action, data, height):
 def apply(ledger, state, item, height, *, charge=True):
     body = item["body"]
     payload = body["payload"]
-    fee = required_fee(ledger._genesis.get("native_compute"), payload)
+    fee = required_fee(ledger.compute_config(state), payload)
     if _integer(payload.get("fee"), label="signed Compute fee") != fee:
         raise LedgerError("signed Compute fee differs from the genesis schedule")
     actor, action, data = body["actor"], payload["action"], payload["input"]
     accounts = state["accounts"]
-    if accounts[actor]["balance"] < fee:
-        raise LedgerError("insufficient native balance for Compute fee")
-    accounts[actor]["balance"] -= fee
+    if "fee_sponsor" in payload:
+        payer = ledger._fee_sponsor(state, actor, payload["fee_sponsor"], fee)
+        if charge:
+            ledger._authorize(payer["policy"], item["proof"], fee_sponsor_message(body), state["retired_families"])
+        payer["nonce"] += 1
+    else:
+        if item["proof"]:
+            raise LedgerError("a Compute action cannot carry possession proof")
+        payer = accounts[actor]
+        if payer["balance"] < fee:
+            raise LedgerError("insufficient native balance for Compute fee")
+    payer["balance"] -= fee
 
     status, result, used, events = "committed", 0, 0, []
-    if action in VM_ACTIONS:
+    if action in VM_ACTIONS | omega_commerce.ACTIONS | omega_meter.ACTIONS:
         from .runtime import ExecutionFailure
 
         staged = deepcopy(state)
         try:
-            result, used, events = _run(ledger, staged, actor, action, data, height)
+            transition = _run
+            if action in omega_commerce.ACTIONS:
+                transition = omega_commerce.apply
+            elif action in omega_meter.ACTIONS:
+                transition = omega_meter.apply
+            result, used, events = transition(ledger, staged, actor, action, data, height)
         except ExecutionFailure:
             status, result, used = "reverted", -1, None
         else:
@@ -332,6 +415,8 @@ def apply(ledger, state, item, height, *, charge=True):
             _payment(ledger, state, payee, amount)
     receipt = {"height": height, "action": action, "status": status, "fee": fee, "result": result,
                "fuel_used": used, "events": events}
+    if "fee_sponsor" in payload:
+        receipt["fee_sponsor"] = payload["fee_sponsor"]["account"]
     if charge:
         receipts = state["compute"]["receipts"]
         if len(receipts) == MAX_RECEIPTS:
@@ -354,7 +439,7 @@ def validate_snapshot(ledger, state, height):
     numbers = {_integer(item["compute_id"], 1, len(accounts), "Compute account ID") for item in accounts.values()}
     if len(numbers) != len(accounts):
         raise LedgerError("snapshot contains duplicate Compute account IDs")
-    config = ledger._genesis["native_compute"]
+    config = ledger.compute_config(state)
     fields = {"contracts", "jobs", "grants", "receipts"}
     if config["profile"] in POOLED_PROFILES:
         fields.add("storage")
@@ -373,7 +458,7 @@ def validate_snapshot(ledger, state, height):
             raise LedgerError("contract code differs from the snapshot commitment")
         with executor._lock:
             if config["profile"] in ISOLATED_PROFILES:
-                isolated_vm.validate(contract["module"], strict=config["profile"] == STRICT_PROFILE)
+                isolated_vm.validate(contract["module"], strict=config["profile"] in STRICT_PROFILES)
             else:
                 executor._code(contract["module"])
         words = _object(contract["words"], label="contract words")
@@ -383,7 +468,11 @@ def validate_snapshot(ledger, state, height):
             _word_key(word, 0)
             if _integer(value, -MAX_INT, label="storage word") == 0:
                 raise LedgerError("zero storage words are omitted from canonical state")
-    native_jobs.validate_snapshot(compute["jobs"], accounts, milestones=config["profile"] in ISOLATED_PROFILES)
+        if omega_commerce.enabled(config) and omega_protocol.descriptor(contract["module"]):
+            collections = compute["contracts"] if config["omega_commerce"] == omega_commerce.LOT_PROFILE else None
+            omega_commerce.validate_snapshot(contract, numbers, height, lot_collections=collections)
+    native_jobs.validate_snapshot(compute["jobs"], accounts, milestones=config["profile"] in ISOLATED_PROFILES,
+                                  usage_contracts=compute["contracts"] if omega_meter.enabled(config) else None)
     for identity, grant in compute["grants"].items():
         _identifier(identity, "grant ID")
         _object(grant, {"agent", "contract", "code", "epoch", "operation", "args", "per_use", "limit",
@@ -402,7 +491,12 @@ def validate_snapshot(ledger, state, height):
         _dependencies(grant["dependencies"], compute["contracts"], active=False, address_limit=address_limit)
         invocation({"operation": grant["operation"], "args": grant["args"], "fuel": 1})
     for txid, receipt in compute["receipts"].items():
-        _object(receipt, {"height", "action", "status", "fee", "result", "fuel_used", "events"}, "Compute receipt")
+        fields = {"height", "action", "status", "fee", "result", "fuel_used", "events"}
+        if config.get("fee_sponsorship") == FEE_SPONSORSHIP and "fee_sponsor" in receipt:
+            fields.add("fee_sponsor")
+            if _identifier(receipt["fee_sponsor"], "receipt fee payer") not in accounts:
+                raise LedgerError("unknown receipt fee payer")
+        _object(receipt, fields, "Compute receipt")
         if TXID.fullmatch(txid) is None or receipt["status"] not in {"committed", "reverted"}:
             raise LedgerError("invalid Compute receipt commitment or status")
         _integer(receipt["height"], 1, height, "receipt height")
@@ -431,14 +525,14 @@ def query(ledger, identity, code, epoch, operation, args, fuel=MAX_FUEL, *, depe
     op, words, limit = invocation({"operation": operation, "args": args, "fuel": fuel})
     vm = {"account_ids": state["accounts"], "contracts": state["compute"]["contracts"]}
     executor = engine()
-    profile = ledger._genesis["native_compute"]["profile"]
+    profile = ledger.compute_config(state)["profile"]
     with executor._lock:
         if profile in ISOLATED_PROFILES:
             dependencies = {} if dependencies is None else dependencies
             _dependencies(dependencies, vm["contracts"], address_limit=storage_contract_limit(compute))
             effects = isolated_vm.execute(vm["contracts"], identity, 0, op, words, limit,
                                           "0" * len(state["accounts"]), dependencies, readonly=True,
-                                          strict=profile == STRICT_PROFILE)
+                                          strict=profile in STRICT_PROFILES)
             result, used = effects["result"], effects["fuel"]
         else:
             if dependencies is not None:

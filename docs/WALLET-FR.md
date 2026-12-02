@@ -11,6 +11,8 @@ Le portefeuille de bureau ouvre une session dans votre navigateur local. Les cl�
 
 Votre distributeur ou opérateur fournit le profil public. Vous pouvez changer de relais en conservant la même empreinte de confiance. La synchronisation vérifie les points de contrôle et les blocs. Seule une preuve de consensus confirme une inclusion.
 
+Si le réseau permet le parrainage des frais de transfert, indiquez le compte du parrain dans **Envoyer**. La fenêtre de vérification présente le payeur, les frais natifs exacts et le débit de l’expéditeur. Exportez la demande non signée pour que le parrain puisse la vérifier dans son portefeuille, sélectionner **Autoriser les frais du réseau** et renvoyer les fragments signés. L’expéditeur autorise le transfert séparément. Les deux autorisations expirent à la hauteur affichée. Un changement de nonce ou de clés exige une nouvelle vérification.
+
 ## Ouvrir ou suivre un compte
 
 - Dans **Coffre → Ouvrir un compte**, choisissez un identifiant et une phrase secrète d’au moins 16 caractères. Téléchargez la fiche de réception et remettez-la à un titulaire de compte actif pour qu’il parraine l’inscription. Relisez la demande commune et signez chacun avec vos propres clés. Le compte devient actif une fois l’inscription certifiée.
@@ -46,3 +48,17 @@ Pour un fichier ZIP macOS, lancez `'<chemin-vers-app>/Contents/MacOS/sovereign-w
 Pour Windows x64, vérifiez le fichier ZIP exact, extrayez-le puis ouvrez **Install-Wallet.cmd**. Lancez **SOVEREIGN Wallet** depuis le menu Démarrer. L’installation se fait pour votre compte avec l’environnement d’exécution inclus. Consultez les résultats d’essais de la révision exacte pour connaître la couverture Windows. Fermez le portefeuille avant d’installer une mise à jour. Exécutez la commande installée `python/python.exe -IB launch.py --verify-update` avec les mêmes paramètres de vérification et un fichier de protection propre à Windows. Installez la mise à jour vérifiée avec **Install-Wallet.cmd**. Les coffres et profils réseau restent dans `%LOCALAPPDATA%\SovereignWallet`, séparément du logiciel installé. La signature d’une version publique pour Windows suit son propre processus d’approbation.
 
 Les essais Chromium à une taille d’écran de téléphone couvrent l’interface bilingue. iOS et Android nécessitent chacun un paquet, des essais sur appareil et une intégration de la garde des clés. [Guide anglais](WALLET-EN.md) · [SDK et appareils](SOVEREIGN-WALLET-SDK.md)
+
+Sous Linux, indiquez le chemin absolu de l’interpréteur dans `SOVEREIGN_PYTHON` pour utiliser votre environnement Python administré. Conservez cet environnement tant que le lanceur en dépend.
+
+Pour Compute strict, installez la version de Wasmtime fixée dans `sovereign_compute/requirements.txt` dans cet environnement et les dépendances système d’isolation. Dans le dossier vérifié, exécutez `SOVEREIGN_REQUIRE_COMPUTE=1 SOVEREIGN_PYTHON=/chemin/absolu/venv/bin/python ./install-wallet`. Le programme contrôle le processus isolé avant de publier le lanceur. En cas d’échec, le lanceur précédent reste accessible.
+
+## Offre historique et preuves de solde
+
+Dans la **Vue d’ensemble**, sélectionnez un compte inscrit, puis choisissez **Exporter la preuve de solde** sur un réseau vérifié utilisant le protocole de tours soutenus. La page exportée contient aussi les données publiques de comptes voisins. Un vérificateur peut reconstruire le solde exact en unités de base avec le SDK et les identifiants de chaîne et de bloc, la hauteur et la racine d’état obtenus indépendamment.
+
+La commande ci-dessous génère l’explorateur historique. L’opérateur doit déjà disposer d’une politique de témoins locale et à jour. L’exportation vérifie les certificats de tours natifs depuis la genèse jusqu’au point de contrôle attesté. Elle répartit les unités entre soldes des comptes, soldes des contrats et séquestre des mandats. L’inventaire des applications présente séparément les quantités de jetons.
+
+```sh
+python -m cryptogenesis.public_explorer genesis.json --seals seals --trust-state witness-state --output explorer
+```

@@ -3,9 +3,10 @@
 from copy import deepcopy
 import re
 
-from cryptogenesis import state_pages
+from cryptogenesis import state_pages, state_proof
+from cryptogenesis.sdk import fee_sponsor_reference
 from cryptogenesis.codec import digest
-from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object, envelope
+from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
 
 from . import native
 
@@ -32,11 +33,17 @@ def review_data(payload):
     data = deepcopy(payload["input"])
     if "module" in data:
         data["module"] = digest("sovereign-compute-module-v1", data["module"])
-    return {"action": payload["action"], "fee": payload["fee"], "input": data}
+    result = {"action": payload["action"], "fee": payload["fee"], "input": data}
+    if "fee_sponsor" in payload:
+        result["fee_sponsor"] = deepcopy(payload["fee_sponsor"])
+    return result
 
 
-def proposal(ledger, actor, action, inputs):
-    payload = ledger.transaction("compute", actor, {"action": action, "input": inputs})["payload"]
+def proposal(ledger, actor, action, inputs, *, fee_sponsor=None):
+    terms = {"action": action, "input": inputs}
+    if fee_sponsor is not None:
+        terms["fee_sponsor"] = fee_sponsor_reference(ledger, fee_sponsor)
+    payload = ledger.transaction("compute", actor, terms)["payload"]
     return {"schema": HANDOFF, "chain_id": ledger.chain_id, "actor": actor, "payload": payload}
 
 
@@ -46,60 +53,24 @@ def read_proposal(ledger, selected_account, value):
     if (value["schema"] != HANDOFF or value["actor"] != selected_account
             or value["chain_id"] != ledger.chain_id):
         raise LedgerError("Compute proposal differs from the selected account or chain")
-    payload = _object(value["payload"], {"action", "input", "fee"}, "Compute wallet payload")
+    payload = _object(value["payload"], label="Compute wallet payload")
+    fields = {"action", "input", "fee"}
+    if "fee_sponsor" in payload:
+        fields.add("fee_sponsor")
+    _object(payload, fields, "Compute wallet payload")
     return deepcopy(payload)
 
 
-def _section(manifest, section):
+def record_proof(ledger, section, key):
     if section == "accounts":
         raise LedgerError("choose an application record section")
-    offset = 0
-    for name, size, count in state_pages.layout(manifest):
-        pages = (count + size - 1) // size
-        if section == name:
-            return size, count, range(offset, offset + pages)
-        offset += pages
-    raise LedgerError("invalid Compute proof section")
-
-
-def record_proof(ledger, section, key):
-    state = ledger.state
-    manifest = state_pages.index(state)
-    _, _, bounds = _section(manifest, section)
-    pages = state_pages.contents(state)
-    for position, page in enumerate(pages):
-        if position in bounds and any(name == key for name, _ in page):
-            return {"schema": PROOF, "manifest": manifest, "section": section, "position": position,
-                    "key": key, "page": page}
-    raise LedgerError("record is absent from the current certified state")
+    return state_proof.record_proof(ledger, section, key, PROOF)
 
 
 def verify_record_proof(proof, trusted_root, section, key):
-    """Verify a record against a root obtained from verified finality or a pinned checkpoint."""
-    _object(proof, {"schema", "manifest", "section", "position", "key", "page"}, "Compute record proof")
-    if proof["schema"] != PROOF or (proof["section"], proof["key"]) != (section, key):
-        raise LedgerError("unexpected application proof format, section, or identity")
-    manifest = _object(proof["manifest"], label="Compute proof manifest")
-    if state_pages.root(manifest) != native.commitment(trusted_root):
-        raise LedgerError("Compute proof does not match the verified state root")
-    size, count, positions = _section(manifest, section)
-    position = _integer(proof["position"], label="Compute proof position")
-    page = proof["page"]
-    if (position not in positions or type(page) is not list
-            or len(page) != min(size, count - (position - positions.start) * size)
-            or state_pages.page_digest(page) != manifest["pages"][position]):
-        raise LedgerError("Compute proof page differs from its authenticated section")
-    previous = ""
-    match = None
-    for entry in page:
-        if type(entry) is not list or len(entry) != 2 or type(entry[0]) is not str or entry[0] <= previous:
-            raise LedgerError("proof records are not in canonical order")
-        previous, value = entry
-        if previous == key:
-            match = value
-    if match is None:
-        raise LedgerError("Compute proof page omits the requested record")
-    return deepcopy(match)
+    if section == "accounts":
+        raise LedgerError("choose an application record section")
+    return state_proof.verify_record_proof(proof, native.commitment(trusted_root), section, key, PROOF)
 
 
 def inspect_application(ledger, section, key):

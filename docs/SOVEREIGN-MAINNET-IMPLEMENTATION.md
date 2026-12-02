@@ -92,3 +92,9 @@ Active-validator checkpoint sync uses a trusted witness floor with retained devi
 ## Français
 
 Le profil natif prolongé poursuit les tours au-delà de l’ancienne limite, vérifie les preuves de progression et conserve les verrous de signature. Le portefeuille en français et en anglais garde les clés sur l’appareil et exige une vérification explicite avant la signature. Le lancement financier reste suspendu à l’examen externe, aux essais avec des opérateurs et du matériel indépendants et à l’autorisation du propriétaire du réseau.
+
+### Replaying a capacity screen / Relire un essai de capacité
+
+The launch screen compares the frozen funded-account requirement with the smallest observed number of accounts holding a positive balance at the start of a measured wave. It uses exact certified counts and elapsed nanoseconds for throughput. Display rates are rounded. Earlier reports remain historical observations and need a new measurement for these two criteria. A screen measures only the workload and operators who took part.
+
+Le contrôle compare la population financée demandée au plus petit nombre de comptes ayant un solde positif au début d’une vague mesurée. Les seuils de débit utilisent les opérations certifiées et les nanosecondes écoulées. Pour évaluer ces deux critères sur un ancien rapport dépourvu de ces mesures, il faut un nouvel essai.

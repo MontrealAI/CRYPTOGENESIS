@@ -1,0 +1,84 @@
+"""Build a reproducible unsigned APK from pinned public build tools on Linux x86-64."""
+
+from argparse import ArgumentParser
+from hashlib import sha256
+from pathlib import Path
+from subprocess import run
+from tempfile import TemporaryDirectory
+from urllib.request import urlopen
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+import os
+import shutil
+
+GOOGLE = "https://dl.google.com/android/maven2"
+CENTRAL = "https://repo.maven.apache.org/maven2"
+ARTIFACTS = {
+    "android.jar": (CENTRAL + "/com/google/android/android/4.1.1.4/android-4.1.1.4.jar",
+                    "84072541cbb711eff89f7277100ff854929a446dba7ceb1b195c340e0b4fd3cb"),
+    "r8.jar": (GOOGLE + "/com/android/tools/r8/8.3.37/r8-8.3.37.jar",
+               "59753e70a74f918389cc87f1b7d66b5c0862932559167425708ded159e3de439"),
+    "aapt2.jar": (GOOGLE + "/com/android/tools/build/aapt2/8.6.1-11315950/aapt2-8.6.1-11315950-linux.jar",
+                  "955f14e61cac2e1d70a4703b1aa539ca4f348469ac64a155dcce47bda3de52c8"),
+    "apksig.jar": (GOOGLE + "/com/android/tools/build/apksig/8.6.1/apksig-8.6.1.jar",
+                   "c070ed1394629d74641aa0906f60b2ffa1ee77e6366a1f93437f59717b1aeb89"),
+    "zxing.jar": (CENTRAL + "/com/google/zxing/core/3.5.3/core-3.5.3.jar",
+                  "8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82")
+}
+
+
+def tools(cache):
+    cache.mkdir(parents=True, exist_ok=True)
+    for name, (url, expected) in ARTIFACTS.items():
+        file = cache / name
+        if not file.exists():
+            from tempfile import NamedTemporaryFile
+            with NamedTemporaryFile(dir=cache) as download:
+                with urlopen(url, timeout=90) as response:
+                    shutil.copyfileobj(response, download)
+                download.flush()
+                if sha256(Path(download.name).read_bytes()).hexdigest() != expected:
+                    raise ValueError("download digest differs for " + name)
+                shutil.copyfile(download.name, file)
+        if sha256(file.read_bytes()).hexdigest() != expected:
+            raise ValueError("cached tool digest differs for " + name)
+
+
+def build(cache, output):
+    if output.exists():
+        raise FileExistsError(output)
+    project = Path(__file__).resolve().parent
+    tools(cache)
+    with TemporaryDirectory() as temporary:
+        cwd = Path(temporary)
+        classes, dex = cwd / "classes", cwd / "dex"
+        classes.mkdir()
+        dex.mkdir()
+        with ZipFile(cache / "aapt2.jar") as source:
+            aapt = Path(source.extract("aapt2", cwd))
+        aapt.chmod(0o700)
+        raw = cwd / "resource.apk"
+        run([aapt, "link", "-I", cache / "android.jar", "--manifest", project / "AndroidManifest.xml",
+             "-o", raw], check=True)
+        run(["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "8", "-target", "8", "-encoding", "UTF-8",
+             "-g:none", "-cp", os.pathsep.join(str(cache / k) for k in ("android.jar","zxing.jar")), "-d", classes,
+             *sorted((project / "src").rglob("*.java"))], check=True)
+        run(["java", "-cp", cache / "r8.jar", "com.android.tools.r8.D8", "--release", "--min-api", "26",
+             "--lib", cache / "android.jar", "--output", dex, cache / "zxing.jar", *sorted(classes.rglob("*.class"))],
+            check=True)
+        with ZipFile(raw) as package, ZipFile(output, "x") as final:
+            items = {name: package.read(name) for name in package.namelist()}
+            items.update({file.name: file.read_bytes() for file in dex.glob("*.dex")})
+            items["assets/licenses/ZXing.txt"] = (b"ZXing Core 3.5.3, The ZXing Authors.\n"
+                                                 + (project / "Zxing-LICENSE.txt").read_bytes())
+            for name, data in sorted(items.items()):
+                entry = ZipInfo(name, (2020, 1, 1, 0, 0, 0))
+                final.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+    print(sha256(output.read_bytes()).hexdigest(), output)
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    build(args.cache.resolve(), args.output.resolve())

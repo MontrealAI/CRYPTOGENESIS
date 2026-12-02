@@ -1,9 +1,26 @@
 "use strict";
 
 const fr = {
+  omegaLotBudget:"Dépense prévue / plafond du lot", omegaPayment:"Actif de paiement", omegaNative:"Monnaie native", omegaLot:"Lot fongible",
+  omegaPayContract:"Identifiant de la collection de paiement", omegaPayLot:"Identifiant du lot de paiement",
+  agentDrafts:"Consulter les brouillons du compagnon",agentDraftEmpty:"Aucun brouillon actif pour ce compte.",
+  agentMissionID:"Identifiant de mission",agentRevokeReview:"Examiner la révocation de la mission",
+  agentRevokeSign:"Révoquer l’autorisation locale de la mission",agentRevoked:"Autorisation locale de la mission révoquée.",
+  deviceApprove:"Vérifier et signer sur Ledger",deviceSuite:"Clé de l’appareil",
   proposalInbox:"Propositions du compagnon",refreshHandoffs:"Vérifier les propositions",
   reviewQueued:"Examiner",dismissQueued:"Retirer",milestoneCount:"Nombre de jalons",
   noHandoffs:"Aucune proposition pour ce compte à la hauteur vérifiée.",
+  omegaTitle:"Actifs Ω",omegaGuide:"Vérifiez l’actif et ses droits d’utilisation avant de signer. La description est traitée comme une donnée.",
+  omega_inspect:"Vérifier et consulter",omega_register:"Enregistrer un actif", "omega_offer-transfer":"Proposer le transfert",
+  omega_acquire:"Accepter le transfert", "omega_offer-licence":"Proposer une licence", "omega_accept-licence":"Accepter la licence vérifiée",
+  "omega_revoke-licence":"Révoquer une licence",omega_operate:"Autoriser l’utilisation",omega_retire:"Retirer l’actif",
+  "omega_quote-licence":"Proposer une licence payante", "omega_buy-licence":"Acheter la licence vérifiée",
+  "omega_cancel-quote":"Annuler une offre payante",omegaPrice:"Prix de la licence (unités minimales de l’actif de paiement)",
+  omegaDeadline:"Dernier bloc pour acheter",omegaReadPaid:"Vérifiez d’abord l’offre payante de cet actif avec ce compte.",
+  "omega_invalidate-qualification":"Invalider la qualification",omegaReason:"Engagement de la justification",omegaInvalidated:"Qualification invalidée",
+  omegaContract:"Identifiant du contrat",omegaDescription:"Description de l’actif (.json)",omegaExpiry:"Expire avant le bloc",
+  omegaRightOperate:"Utiliser",omegaRightModify:"Modifier",omegaRightReproduce:"Reproduire",omegaRightDistribute:"Distribuer",
+  omegaExclusive:"Utilisation exclusive",omegaRevocable:"Révocable",omegaCapability:"Code de capacité",omegaProof:"Télécharger la preuve portable",
   walletGrantTitle:"Autorisations des agents",grantId:"Identifiant de l’autorisation",
   walletGrantGuide:"Relisez l’autorisation vérifiée avant de la révoquer. La révocation prend effet après certification.",
   reviewGrantRevoke:"Examiner la révocation",compute_grant:"Autoriser un agent",compute_revoke:"Révoquer l’autorisation",
@@ -19,7 +36,7 @@ const fr = {
   assetSubmit:"Continuer",assetCap:"Plafond d’émission",assetLive:"Unités en circulation",assetIssued:"Unités émises",
 
   compute:"Applications Compute",computeProposal:"Examiner une proposition Compute",
-  computeGuide:"Le portefeuille vérifie le réseau de recherche choisi et simule la proposition. Relisez l’opération, les frais et les destinataires avant d’autoriser.",
+  computeGuide:"Le portefeuille vérifie le réseau choisi et simule la proposition. Relisez l’opération, les frais et les destinataires avant d’autoriser.",
   computeFile:"Proposition Compute (.json)",reviewCompute:"Examiner la proposition",
   computeExplorer:"Explorer l’état certifié des applications",computeSection:"Type de fiche",
   computeContracts:"Contrats",computeJobs:"Mandats et fonds sous séquestre",computeGrants:"Autorisations des agents",
@@ -27,7 +44,7 @@ const fr = {
   viewCompute:"Vérifier la fiche",computeDetails:"Paramètres de la transaction simulée",
   skip:"Accéder au portefeuille",wallet:"Portefeuille",overview:"Vue d’ensemble",send:"Envoyer",receive:"Recevoir",
   activity:"Vérifier",vault:"Coffre et récupération",navVault:"Coffre",local:"Autogarde locale",connecting:"Lecture de l’historique vérifié",
-  balance:"Solde vérifié",units:"unités natives de base",selectAccount:"Choisir un compte",
+  balance:"Solde vérifié",units:"unités natives",selectAccount:"Choisir un compte",
   account:"Compte",accountGuide:"Choisissez le compte à consulter. Les clés de signature restent dans votre coffre.",
   accountId:"Identifiant du compte",switch:"Afficher le compte",network:"Réseau vérifié",height:"Hauteur de bloc",
   checkpoint:"Point de contrôle attesté",recovery:"Politique de récupération",fees:"Frais du réseau",transfer:"Transfert",
@@ -64,6 +81,27 @@ const fr = {
   walletReady:"Historique attesté vérifié",total:"Débit total",close:"Fermer"
 };
 const en = Object.fromEntries([...document.querySelectorAll("[data-t]")].map(el => [el.dataset.t, el.textContent]));
+Object.assign(en, {workSponsor:"Sponsor",workEvidence:"Submitted evidence",workVerdict:"Review verdict",
+  workChallenge:"Challenge evidence",workPaid:"Payment",workRefund:"Refund",workNoJobs:"This account has no certified Jobs.",
+  workReadHeight:"Certified height",workRole:"Your role",workChooseJob:"Select a decision",
+  job_submit:"Submit delivery evidence",job_review:"Review submitted work",job_dispute:"Dispute the Job",
+  job_accept:"Accept reviewed work",job_settle:"Settle escrow",job_cancel:"Cancel eligible work",
+  job_refund:"Refund eligible escrow",workJobProof:"Export certified Job proof",workShowDetails:"Terms and evidence"});
+Object.assign(fr, {workTitle:"Mandats et séquestre",workUnavailable:"Connectez et vérifiez un réseau Compute natif pour accéder aux mandats certifiés.",
+  workMyJobs:"Mes mandats certifiés",workGuide:"Examinez les obligations, les preuves et le règlement à la hauteur vérifiée par le portefeuille.",
+  workRefresh:"Consulter mes mandats",workNext:"Page suivante",workDecision:"Examiner une décision",
+  workDecisionEvidence:"Engagement de la preuve",workReview:"Examiner dans le portefeuille",
+  workCommissionGuide:"Désignez des participants distincts et engagez les critères d’acceptation avant de financer le séquestre.",
+  workJobID:"Identifiant du mandat",workWorker:"Exécutant",workReviewer:"Vérificateur",workArbiter:"Arbitre",
+  workDeadline:"Échéance du mandat (hauteur de bloc)",workSpec:"Engagement des critères d’acceptation",
+  workFunded:"Montant à financer en unités natives",workReviewFunding:"Examiner le financement",
+  workSponsor:"Commanditaire",workEvidence:"Preuve soumise",workVerdict:"Verdict de vérification",
+  workChallenge:"Preuve de contestation",workPaid:"Paiement",workRefund:"Remboursement",
+  workNoJobs:"Ce compte ne comporte aucun mandat certifié.",workReadHeight:"Hauteur certifiée",workRole:"Votre rôle",
+  workChooseJob:"Choisir une décision",workJobProof:"Exporter la preuve du mandat",workShowDetails:"Critères et preuves",
+  job_commission:"Commander un mandat",job_submit:"Soumettre la preuve de livraison",job_review:"Examiner le travail soumis",
+  job_dispute:"Contester le mandat",job_accept:"Accepter le travail vérifié",job_settle:"Régler le séquestre",
+  job_cancel:"Annuler le mandat admissible",job_refund:"Rembourser le séquestre admissible"});
 en.computeDetails = "Simulated transaction parameters";
 en.reviewQueued = "Review";
 en.dismissQueued = "Dismiss";
@@ -72,6 +110,42 @@ en.noHandoffs = "No proposals for this account at the verified height.";
 Object.assign(en, {compute_grant:"Authorize an agent",compute_revoke:"Revoke agent permission",
   compute_agent_invoke:"Invoke using agent permission",grantAgent:"Authorized agent",grantContract:"Authorized contract",
   grantLimit:"Total budget",grantPerUse:"Per-operation limit",grantRemaining:"Budget remaining",grantExpires:"Permission valid through block"});
+Object.assign(en, {omegaLotBudget:"Planned lot spend / ceiling", omegaPayment:"Payment asset", omegaNative:"Native currency", omegaLot:"Fungible lot",
+  omegaPayContract:"Payment collection ID", omegaPayLot:"Payment lot ID", omegaOwner:"Record owner",omegaIssuer:"Issuer",omegaId:"Asset identity",omegaDigest:"Description commitment",
+  "omega_quote-licence":"Quote a paid licence", "omega_buy-licence":"Buy the verified licence", "omega_cancel-quote":"Cancel a paid quote",
+  omegaPrice:"Licence price (smallest payment units)",omegaDeadline:"Last block to buy",omegaReadPaid:"Inspect the current paid quote for this asset and account first.",
+  "omega_invalidate-qualification":"Invalidate the qualification",omegaReason:"Reason commitment",omegaInvalidated:"Qualification invalidated",
+  omegaRights:"Digital rights",omegaQualified:"Qualification evidence",omegaGranted:"Operating permission",omegaOffer:"Offered licence",
+  omegaSettled:"Exact settled Job",omegaUnestablished:"Evidence unestablished",omegaYes:"Yes",omegaNo:"No",omegaPrior:"Current record owner",
+  omegaSequence:"Operation sequence",omegaReadOffer:"Inspect the current asset and its offer before accepting the licence."});
+Object.assign(fr, {omegaOwner:"Titulaire du registre",omegaIssuer:"Émetteur",omegaId:"Identité de l’actif",omegaDigest:"Engagement de la description",
+  omegaRights:"Droits numériques",omegaQualified:"Preuves de qualification",omegaGranted:"Autorisation d’utilisation",omegaOffer:"Licence proposée",
+  omegaSettled:"Mandat exact réglé",omegaUnestablished:"Preuve à établir",omegaYes:"Oui",omegaNo:"Non",omegaPrior:"Titulaire actuel",
+  omegaSequence:"Séquence de l’opération",omegaReadOffer:"Consultez l’actif et son offre à la hauteur actuelle avant d’accepter."});
+Object.assign(en, {usageTitle:"Metered services",usage_inspect:"Verify a service period",usage_fund:"Fund a schedule",
+  usage_operate:"Authorize and meter one operation",usage_submit:"Submit certified usage",usage_review:"Review a usage claim",
+  usage_accept:"Accept reviewed usage",usage_dispute:"Dispute a usage claim",usage_settle:"Settle and refund the remainder",
+  usage_cancel:"Cancel an unused period",usage_refund:"Claim an eligible refund",usageJob:"Certified Job ID",usageFile:"Service schedule (.json)",
+  usageEvidence:"Decision or challenge commitment",usageDecision:"Review decision",usageApprove:"Approve",usageReject:"Reject",
+  usageCap:"Funded amount in base units",usageRate:"Rate per operation in base units",usageWindows:"Number of service periods",
+  usageCount:"Certified operations",usageEnd:"Last service block",usagePay:"Payment in base units",usageRefund:"Refund in base units",
+  usageEscrow:"Escrow remaining in base units",usageStatus:"Certified status",usageSponsor:"Sponsor",usageWorker:"Operator",
+  usage_open:"Open",usage_submitted:"Submitted",usage_approved:"Approved",usage_rejected:"Rejected",usage_disputed:"Disputed",
+  usage_accepted:"Accepted",usage_settled:"Settled",usage_refunded:"Refunded"});
+Object.assign(fr, {usageTitle:"Services facturés à l’usage",usage_inspect:"Vérifier une période de service",usage_fund:"Financer un calendrier",
+  usage_operate:"Autoriser et comptabiliser une opération",usage_submit:"Soumettre l’usage certifié",usage_review:"Examiner une demande",
+  usage_accept:"Accepter l’usage vérifié",usage_dispute:"Contester la demande",usage_settle:"Régler et rembourser le solde",
+  usage_cancel:"Annuler une période inutilisée",usage_refund:"Demander un remboursement admissible",usageJob:"Identifiant du mandat certifié",
+  usageFile:"Calendrier de service (.json)",usageEvidence:"Engagement de la décision ou de la contestation",usageDecision:"Décision de vérification",
+  usageApprove:"Approuver",usageReject:"Rejeter",usageCap:"Montant financé en unités de base",usageRate:"Tarif par opération en unités de base",
+  usageWindows:"Nombre de périodes de service",usageCount:"Opérations certifiées",usageEnd:"Dernier bloc de service",
+  usagePay:"Paiement en unités de base",usageRefund:"Remboursement en unités de base",usageEscrow:"Solde sous séquestre en unités de base",
+  usageStatus:"État certifié",usageSponsor:"Commanditaire",usageWorker:"Opérateur",usage_open:"Ouvert",usage_submitted:"Soumis",
+  usage_approved:"Approuvé",usage_rejected:"Rejeté",usage_disputed:"Contesté",usage_accepted:"Accepté",usage_settled:"Réglé",usage_refunded:"Remboursé"});
+for (const catalogue of [en,fr]) {
+  catalogue.compute_omega_fund_usage=catalogue.usage_fund;
+  catalogue.compute_omega_meter_operate=catalogue.usage_operate;
+}
 
 en.assetCap = "Issuance cap";
 en.assetLive = "Units in circulation";
@@ -111,6 +185,10 @@ Object.assign(fr, {
   newKeys:"Empreinte des nouvelles clés",chainCommitment:"Réseau signé",verifyId:"Vérifier",savedAccount:"Fiche créée. Téléchargez-la pour demander un parrainage."
 });
 Object.assign(en, {
+  agentDrafts:"Check companion drafts",agentDraftEmpty:"No active draft for this account.",
+  agentMissionID:"Mission ID",agentRevokeReview:"Review mission revocation",
+  agentRevokeSign:"Revoke local mission authority",agentRevoked:"Local mission authority revoked.",
+  deviceApprove:"Review and sign on Ledger",deviceSuite:"Device key",
   active:"Active",pending:"Sponsorship required",configured:"Prepared",unset:"Prepare a policy",chooseVault:"Choose a vault",
   sessionRequired:"Open the session link printed by the local wallet application.",
   historyFailed:"Witnessed history is unavailable.",failure:"The wallet refused this operation. Check the inputs and network state.",
@@ -138,10 +216,23 @@ Object.assign(en, {
   savedAccount:"Receive card created. Download it to request sponsorship."
 });
 
+Object.assign(en, {agentMandate:"Agent mandate",agentMandateFile:"Prepared mandate (.json)",
+  agentMandateReview:"Review mandate",agentMandateExact:"Exact approved steps and limits",agentMandateSign:"Authorize reviewed mandate",
+  agentMandateBudget:"Maximum funds and fees",agentMandateExpiry:"Expires at certified height",
+  agentMandateSaved:"Signed mandate exported",agentMandateRegistered:"Signed mandate enrolled",agentMandateStale:"Review this mandate at the current certified head."});
+Object.assign(fr, {agentMandate:"Mandat d’agent",agentMandateFile:"Mandat préparé (.json)",
+  agentMandateReview:"Relire le mandat",agentMandateExact:"Étapes et plafonds exacts",agentMandateSign:"Autoriser le mandat relu",
+  agentMandateBudget:"Plafonds des fonds et des frais",agentMandateExpiry:"Expire à la hauteur certifiée",
+  agentMandateSaved:"Mandat signé exporté",agentMandateRegistered:"Mandat signé inscrit",agentMandateStale:"Relisez le mandat à la hauteur certifiée actuelle."});
+
 const get = id => document.getElementById(id);
 let language = localStorage.getItem("sovereign-language") === "fr" ? "fr" : "en";
 let selected = localStorage.getItem("sovereign-account") || "";
 let latest = null;
+let verifiedOmega = null;
+let verifiedUsage = null;
+let workPage = null, workSelection = null;
+let agentReview = null;
 let card = null;
 let draft = null;
 let signed = null;
@@ -160,6 +251,17 @@ if (/^[A-Za-z0-9_-]{43}$/.test(fragment)) {
   history.replaceState(null, "", location.pathname + "#overview");
 }
 
+Object.assign(en, {collectionCatalogue:"Certified catalogue", assetHolder:"Asset holder", assetDelegate:"Authorized delegate",
+  asset_increase:"Increase allowance or approve item", asset_decrease:"Reduce allowance", asset_clear:"Revoke delegate",
+  "asset_transfer-from":"Transfer under delegation",asset_burn:"Burn or retire",currencySymbol:"Native fee currency"});
+Object.assign(fr, {collectionCatalogue:"Catalogue certifié",assetHolder:"Titulaire de l’actif",assetDelegate:"Délégué autorisé",
+  asset_increase:"Augmenter l’autorisation ou déléguer l’objet",asset_decrease:"Réduire l’autorisation",asset_clear:"Révoquer le délégué",
+  "asset_transfer-from":"Transférer par délégation",asset_burn:"Détruire ou retirer",currencySymbol:"Monnaie native des frais"});
+Object.assign(en, {feePayer:"Network fee payer",senderDebit:"Sender debit",sponsoredFee:"Sponsored network fee"});
+Object.assign(fr, {feePayer:"Payeur des frais du réseau",senderDebit:"Débit de l’expéditeur",
+  optionalFeeSponsor:"Compte qui parraine les frais (facultatif)",signFee:"Autoriser les frais du réseau",
+  sponsoredFee:"Frais de réseau parrainés"});
+fr.balanceProof = "Exporter la preuve de solde";
 const translate = key => (language === "fr" ? fr[key] : en[key]) || en[key] || key;
 const set = (id, value) => { get(id).textContent = value; };
 function notice(content, error = false, target = dialog.open ? "dialog-notice" : "notice") {
@@ -194,6 +296,7 @@ function applyLocale() {
   for (const item of document.querySelectorAll("[data-aria-t]")) item.setAttribute("aria-label", translate(item.dataset.ariaT));
   updateOverview();
   if (draft) reviewFields();
+  if (workPage) renderWorkJobs();
 }
 function route() {
   const target = location.hash.slice(1);
@@ -237,15 +340,43 @@ function updateOverview() {
   get("sync-network").hidden = !(network?.configured && latest?.managed);
   get("new-account-form").hidden = !latest?.verified;
   get("compute-actions").hidden = !latest?.compute_enabled;
+  get("work-nav").hidden = get("work-content").hidden = !latest?.compute_enabled;
+  get("work-unavailable").hidden = Boolean(latest?.compute_enabled);
+  if (workPage && (workPage.account !== selected || workPage.tip !== latest?.tip || workPage.chain !== latest?.chain_id)) {
+    workPage = null;
+    renderWorkJobs();
+  }
+  get("omega-assets").hidden = !latest?.omega_enabled;
+  get("omega-usage").hidden = !latest?.omega_usage_enabled;
+  get("omega-payment-selector").hidden = !latest?.omega_lot_enabled;
+  if (!latest?.omega_lot_enabled) get("omega-payment").value = "native";
+  updateLicencePayment();
+  if (verifiedUsage && (verifiedUsage.account !== selected || verifiedUsage.tip !== latest?.tip)) clearUsageReceipt();
+  for (const option of document.querySelectorAll("[data-omega-commerce]")) {
+    option.hidden = option.disabled = !latest?.omega_commerce_enabled;
+    if (option.disabled && option.selected) {
+      get("omega-action").value = "inspect";
+      get("omega-action").dispatchEvent(new Event("change"));
+    }
+  }
+  if (verifiedOmega && (verifiedOmega.account !== selected || verifiedOmega.asset.height !== latest?.height)) {
+    verifiedOmega = null;
+    get("omega-facts").hidden = get("omega-download").hidden = true;
+  }
   get("proposal-inbox").hidden = !latest?.proposal_inbox;
   get("handoff-list").replaceChildren();
+  if (agentReview && (agentReview.account !== selected || agentReview.tip !== latest?.tip)) clearAgentMandate();
   set("status-scope", scope ? translate(scope) : "—");
   set("status-origin", network?.origin || "—");
   set("status-height", number(latest?.height));
   set("status-pin", network?.pin || "—");
+  get("transfer-sponsorship").hidden = !latest?.transfer_sponsorship;
+  get("fee-sponsor").disabled = !latest?.transfer_sponsorship;
   const account = latest?.account;
   set("balance", units(account?.balance));
+  set("native-symbol", latest?.native_symbol || "");
   get("balance").classList.toggle("long-value", Boolean(account?.balance && account.balance.length >= 13));
+  get("balance-proof").hidden = !(latest?.verified && latest.balance_proofs && account?.active);
   set("active-account", account?.id || "—");
   set("account-status", translate(account ? account.active ? "active" : "pending" : "selectAccount"));
   set("height", number(latest?.height));
@@ -275,6 +406,8 @@ async function refresh() {
   const overview = await rpc("overview", {account});
   if (account !== selected) return;
   latest = overview;
+  get("agent-draft-panel").hidden = !overview.agent_drafts;
+  get("agent-draft-list").replaceChildren();
   get("receive-account").value ||= selected;
   get("address-account").value ||= selected;
   if (latest?.network?.origin && !get("gateway-origin").value) get("gateway-origin").value = latest.network.origin;
@@ -326,11 +459,29 @@ function action(id, effect) {
 }
 function reviewFields() {
   const r = draft.review;
-  const rows = [["operation",translate(r.asset_action || r.application_action || r.operation)],["account",r.actor],["recipient",r.recipient],
+  const rows = [["operation",translate(r.omega_action ? "omega_" + r.omega_action : r.asset_action || r.application_action || r.operation)],
+    ["account",r.actor],["recipient",r.recipient],
+    ["omegaId",r.omega_identity],["omegaDigest",r.omega_commitment],["omegaPrior",r.omega_from],
+    ["omegaRights",r.omega_rights ? nativeRights(r.omega_rights) : null], ["omegaExpiry",r.omega_expiry],
+    ["omegaPayment", r.omega_payment_asset ? translate(r.omega_payment_asset === "lot" ? "omegaLot" : "omegaNative") : null],
+    ["omegaPayContract",r.payment_contract], ["omegaPayLot",r.payment_lot],
+    ["omegaPrice",r.omega_price], ["omegaDeadline",r.omega_deadline],
+    ["omegaReason",r.omega_reason],
+    ["workJobID",r.work_job],["workSponsor",r.work_sponsor],["workWorker",r.work_worker],
+    ["workReviewer",r.work_reviewer],["workArbiter",r.work_arbiter],["workSpec",r.work_spec],
+    ["workDeadline",r.work_deadline],["workPaid",r.work_paid === undefined ? null : units(r.work_paid)],
+    ["workRefund",r.work_refund === undefined ? null : units(r.work_refund)],
+    ["usageDecision",typeof r.work_approve === "boolean" ? translate(r.work_approve ? "usageApprove" : "usageReject") : null],
+    ["usageJob",r.usage_job],["usageCap",r.usage_cap],["usageRate",r.usage_rate],["usageWindows",r.usage_windows],
+    ["usageCount",r.usage_count],["usageEnd",r.usage_end],["usagePay",r.usage_pay],["usageRefund",r.usage_refund],
+    ["omegaExclusive",typeof r.omega_exclusive === "boolean" ? yesNo(r.omega_exclusive) : null],
+    ["omegaRevocable",typeof r.omega_revocable === "boolean" ? yesNo(r.omega_revocable) : null],
+    ["omegaCapability",r.omega_capability],["omegaSequence",r.omega_sequence],
     ["assetContract",r.asset_contract],["assetIdentity",r.asset_identity],["assetRecipient",r.asset_recipient],
-    ["assetQuantity",r.asset_quantity],["assetKind",r.asset_kind ? translate("asset_" + r.asset_kind) : null],
+    ["assetHolder",r.asset_holder],["assetDelegate",r.asset_delegate],["collectionCatalogue",r.collection_catalogue],
+    ["currencySymbol",latest?.native_symbol],["assetQuantity",r.asset_quantity],["assetKind",r.asset_kind ? translate("asset_" + r.asset_kind) : null],
     ["amount",r.amount === null ? null : units(r.amount)],["fee",units(r.fee)],
-    ["total",r.total === null ? null : units(r.total)],
+    ["feePayer",r.fee_sponsor], [r.fee_sponsor ? "senderDebit" : "total",r.total === null ? null : units(r.total)],
     ["expiry",number(r.expires)],["milestoneCount",r.milestones],["grantId",r.grant],["grantAgent",r.grantee],
     ["grantContract",r.grant_contract],["grantLimit",r.grant_limit === undefined ? null : units(r.grant_limit)],
     ["grantPerUse",r.grant_per_use === undefined ? null : units(r.grant_per_use)],
@@ -363,6 +514,10 @@ function openReview(request, review) {
   get("assemble").disabled = true;
   get("sign-role").value = "authorize";
   get("sign-role").querySelector('[value="proof"]').disabled = !review.proof_required;
+  get("sign-role").querySelector('[value="sponsor"]').disabled = !review.fee_sponsor;
+  get("device-role").value = "authorize";
+  get("device-role").querySelector('[value="proof"]').disabled = !review.proof_required;
+  get("device-sign-form").hidden = !latest?.device_signing;
   notice("", false, "dialog-notice");
   reviewFields();
   dialog.showModal();
@@ -373,6 +528,8 @@ async function prepare(operation, input) {
 }
 async function switchAccount(name) {
   selected = name;
+  workPage = null;
+  renderWorkJobs();
   localStorage.setItem("sovereign-account", selected);
   get("account-id").value = selected;
   get("receive-account").value = selected;
@@ -421,6 +578,12 @@ async function loadActivity(older = false) {
     title.textContent = item.amount === null ? translate(item.operation) :
       translate(isIncoming ? "received" : "sent") + " " + units(item.amount);
     detail.textContent = [isIncoming ? item.from : item.to, translate("height") + " " + number(item.height)].filter(Boolean).join(" · ");
+    if (item.fee_sponsor) {
+      if (item.fee_sponsor === selected && !isIncoming) {
+        title.textContent = translate("sponsoredFee") + " " + units(item.fee);
+      }
+      detail.textContent += " · " + translate("feePayer") + " " + item.fee_sponsor + " (" + units(item.fee) + ")";
+    }
     text.append(title, detail);
     row.append(text, smallButton("verifyId", () => {
       get("transaction-id").value = item.id;
@@ -514,7 +677,12 @@ register("gateway-form", async input => {
   notice(translate("gatewaySaved"));
 });
 action("sync-network", () => syncNetwork());
-register("send-form", input => prepare("transfer", {to:input.get("to"),display_amount:enteredAmount(input.get("amount"))}));
+register("send-form", input => {
+  const payment = {to:input.get("to"),display_amount:enteredAmount(input.get("amount"))};
+  const sponsor = input.get("fee_sponsor")?.trim();
+  if (sponsor) payment.fee_sponsor = sponsor;
+  return prepare("transfer", payment);
+});
 get("asset-action").addEventListener("change", () => {
   const action = get("asset-action").value;
   get("asset-identity-fields").hidden = action === "deploy";
@@ -599,9 +767,302 @@ action("review-compute", async () => {
   input.value = "";
   openReview(result.request, result.review);
 });
+function clearAgentMandate() {
+  agentReview = null;
+  get("agent-authorize-form").hidden = get("agent-exact").hidden = true;
+  get("agent-statement").textContent = "";
+  get("agent-summary").textContent = "";
+}
+get("agent-file").addEventListener("change",clearAgentMandate);
+async function inspectMandate(input, account, tip) {
+  clearAgentMandate();
+  const reviewed = await rpc(input.draft ? "review-agent-draft" : "review-agent",{account,...input});
+  if (needAccount() !== account || latest.tip !== tip) return;
+  agentReview = {account,tip,reviewed};
+  get("agent-summary").textContent = `${reviewed.owner} → ${reviewed.principal} · ${translate("agentMandateBudget")} ${reviewed.budget.maximum_funds} / ${reviewed.budget.maximum_fees} · ${translate("agentMandateExpiry")} ${reviewed.expires}`;
+  for (const limit of reviewed.budget.asset_limits || []) {
+    const detail = document.createElement("div");
+    detail.textContent = `${translate("omegaPayContract")} ${limit.payment_contract} · ${translate("omegaPayLot")} ${limit.payment_lot} · ${translate("omegaLotBudget")} ${limit.planned} / ${limit.maximum}`;
+    get("agent-summary").append(detail);
+  }
+  get("agent-statement").textContent = reviewed.statement;
+  get("agent-exact").hidden = get("agent-authorize-form").hidden = false;
+}
+action("agent-review",async()=>{
+  const account = needAccount(), tip = latest.tip;
+  const mandate = await readFile(get("agent-file").files[0],64 * 1024);
+  await inspectMandate({mandate},account,tip);
+});
+action("agent-drafts",async()=>{
+  const account = needAccount(), tip = latest.tip;
+  const {drafts} = await rpc("agent-drafts",{account});
+  if (needAccount() !== account || latest.tip !== tip) return;
+  const list = get("agent-draft-list");
+  list.replaceChildren();
+  for (const draft of drafts) {
+    const row = document.createElement("li"), button = smallButton("agentMandateReview",
+      () => inspectMandate({draft:draft.id},account,tip));
+    row.append(document.createTextNode(draft.id.slice(0,12) + " "),button);
+    list.append(row);
+  }
+  if (!drafts.length) list.textContent = translate("agentDraftEmpty");
+});
+let revocation = null;
+register("agent-revoke-review-form",async fields=>{
+  const account = needAccount(), tip = latest.tip;
+  const approved = await rpc("review-agent-revocation",{account,mission:fields.get("mission").trim()});
+  if (needAccount() !== account || latest.tip !== tip) return;
+  revocation = {approved,tip};
+  get("agent-revoke-exact").textContent = approved.mission;
+  get("agent-revoke-form").hidden = false;
+});
+register("agent-revoke-form",async fields=>{
+  if (!revocation || revocation.approved.account !== needAccount() || revocation.tip !== latest.tip) {
+    throw Error(translate("agentMandateStale"));
+  }
+  await rpc("revoke-agent",{...revocation.approved,vault:fields.get("vault"),password:encoded(fields.get("password"))});
+  revocation = null;
+  get("agent-revoke-form").hidden = true;
+  notice(translate("agentRevoked"));
+});
+register("agent-authorize-form",async fields=>{
+  const account = needAccount(), current = agentReview;
+  if (!current || current.account !== account || current.tip !== latest.tip) throw Error(translate("agentMandateStale"));
+  const result = await rpc("authorize-agent",{account, mandate:current.reviewed.statement, approval:current.reviewed.approval,
+    vault:fields.get("vault"),password:encoded(fields.get("password"))});
+  clearAgentMandate();
+  download("sovereign-agent-mandate.json",result.document);
+  get("agent-summary").textContent = result.mission
+    ? `${translate("agentMandateRegistered")} · ${result.mission}` : translate("agentMandateSaved");
+});
 register("revoke-grant-form", async input => {
   const result = await rpc("revoke-compute-grant", {account:needAccount(), grant:input.get("grant").trim()});
   openReview(result.request, result.review);
+});
+const nativeRights = list => list.map(right => translate("omegaRight" + right[0].toUpperCase() + right.slice(1))).join(", ");
+const yesNo = value => translate(value ? "omegaYes" : "omegaNo");
+function updateLicencePayment() {
+  const sponsorship = latest?.compute_fee_sponsorship && get("omega-action").value !== "inspect";
+  get("omega-fee-sponsorship").hidden = !sponsorship;
+  get("omega-fee-sponsor").disabled = !sponsorship;
+  const lot = latest?.omega_lot_enabled && get("omega-action").value === "quote-licence" && get("omega-payment").value === "lot";
+  get("omega-lot-fields").hidden = !lot;
+  for (const id of ["omega-pay-contract", "omega-pay-lot"]) {
+    get(id).required = Boolean(lot);
+    get(id).disabled = !lot;
+  }
+}
+get("omega-payment").addEventListener("change", updateLicencePayment);
+get("omega-action").addEventListener("change", () => {
+  updateLicencePayment();
+  const action = get("omega-action").value;
+  const selling = action === "quote-licence", offering = selling || action === "offer-licence";
+  get("omega-file-field").hidden = !["inspect", "register"].includes(action);
+  get("omega-recipient-field").hidden = !["offer-transfer", "offer-licence", "revoke-licence", "quote-licence", "cancel-quote"].includes(action);
+  get("omega-licence-fields").hidden = !offering;
+  get("omega-commercial-fields").hidden = !selling;
+  get("omega-use-field").hidden = action !== "operate";
+  get("omega-until").required = offering;
+  get("omega-price").required = get("omega-deadline").required = selling;
+  get("omega-capability").required = action === "operate";
+});
+register("omega-asset-form", async input => {
+  const account = needAccount(), action = input.get("action"), contract = input.get("contract").trim();
+  let parameters = {};
+  if (["inspect", "register"].includes(action)) parameters = {description:await readFile(input.get("description"), 16 * 1024)};
+  if (["offer-transfer", "revoke-licence", "cancel-quote"].includes(action)) parameters = {recipient:input.get("recipient").trim() || null};
+  if (["offer-licence", "quote-licence"].includes(action)) parameters = {recipient:input.get("recipient").trim(), rights:input.getAll("rights"),
+    until:input.get("until").trim(), exclusive:input.has("exclusive"), revocable:input.has("revocable")};
+  if (action === "quote-licence") Object.assign(parameters, {price:input.get("price").trim(), deadline:input.get("deadline").trim()});
+  if (action === "quote-licence" && latest?.omega_lot_enabled && input.get("payment") === "lot") {
+    Object.assign(parameters, {payment_contract:input.get("payment_contract").trim(), payment_lot:input.get("payment_lot").trim()});
+  }
+  if (action === "operate") parameters = {capability:input.get("capability").trim()};
+  if (action === "accept-licence") {
+    if (verifiedOmega?.account !== account || verifiedOmega?.contract !== contract || !verifiedOmega?.asset.principal.offer) {
+      throw Error(translate("omegaReadOffer"));
+    }
+    parameters = {exact_terms:verifiedOmega.asset.principal.offer_terms};
+  }
+  if (action === "buy-licence") {
+    if (verifiedOmega?.account !== account || verifiedOmega?.contract !== contract || !verifiedOmega?.asset.principal.paid_quote) {
+      throw Error(translate("omegaReadPaid"));
+    }
+    parameters = {quote:verifiedOmega.asset.principal.paid_quote};
+  }
+  const intent = {account, action, contract, parameters};
+  const sponsor = input.get("fee_sponsor")?.trim();
+  if (sponsor) intent.fee_sponsor = sponsor;
+  const response = await rpc("omega-asset", intent);
+  if (needAccount() !== account) return;
+  if (!response.asset) return openReview(response.request, response.review);
+  verifiedOmega = {account, contract, ...response};
+  paintOmega();
+});
+function paintOmega() {
+  if (!verifiedOmega) return;
+  const view = verifiedOmega.asset, facts = get("omega-facts"), offer = view.principal.offer;
+  const rows = [["omegaOwner",view.owner],["omegaIssuer",view.issuer],["omegaId",view.id],["height",view.height],
+    ["omegaQualified",translate({"exact-settled-job":"omegaSettled",invalidated:"omegaInvalidated"}[view.qualification] || "omegaUnestablished")],
+    ["omegaGranted",yesNo(view.principal.can_operate)]];
+  if (view.principal.licence_active) rows.push(["omegaRights",nativeRights(view.principal.licence.rights)],
+    ["omegaExpiry",view.principal.licence.expires]);
+  if (offer) rows.push(["omegaOffer",nativeRights(offer.rights)], ["omegaExpiry",offer.expires],
+    ["omegaExclusive",yesNo(offer.exclusive)],["omegaRevocable",yesNo(offer.revocable)]);
+  if (view.principal.paid_quote) {
+    const quote = view.principal.paid_quote;
+    rows.push(["omegaPayment",translate(quote.payment_lot ? "omegaLot" : "omegaNative")]);
+    if (quote.payment_lot) rows.push(["omegaPayContract",quote.payment_contract], ["omegaPayLot",quote.payment_lot]);
+  }
+  if (view.principal.paid_quote) rows.push(["omegaPrior",view.quote_seller], ["omegaPrice",view.principal.paid_quote.amount],
+    ["omegaDeadline",view.principal.paid_quote.deadline], ["omegaRights",nativeRights(view.quote_rights.rights)],
+    ["omegaExpiry",view.quote_rights.expires], ["omegaExclusive",yesNo(view.quote_rights.exclusive)],
+    ["omegaRevocable",yesNo(view.quote_rights.revocable)]);
+  facts.replaceChildren();
+  for (const [key, value] of rows) {
+    const row = document.createElement("div"), label = document.createElement("dt"), detail = document.createElement("dd");
+    label.textContent = translate(key);
+    detail.textContent = value;
+    row.append(label, detail);
+    facts.append(row);
+  }
+  facts.hidden = get("omega-download").hidden = false;
+}
+action("omega-download", () => {
+  if (verifiedOmega) download("omega-asset-proof.json", verifiedOmega.proof);
+});
+function clearUsageReceipt() {
+  verifiedUsage = null;
+  get("usage-facts").hidden = get("usage-download").hidden = true;
+}
+get("usage-action").addEventListener("change", () => {
+  const selectedAction = get("usage-action").value;
+  for (const [name, visible] of Object.entries({job:selectedAction !== "fund", file:selectedAction === "fund",
+    capability:selectedAction === "operate", evidence:["review", "dispute"].includes(selectedAction), decision:selectedAction === "review"})) {
+    get(`usage-${name}-field`).hidden = !visible;
+    get(`usage-${name}`).required = visible;
+  }
+  clearUsageReceipt();
+});
+get("usage-job").addEventListener("input", clearUsageReceipt);
+register("usage-form", async input => {
+  const account = needAccount(), selectedAction = input.get("action"), job = input.get("job").trim();
+  const tip = latest?.tip;
+  let parameters = {};
+  if (selectedAction === "fund") parameters = {document:await readFile(input.get("document"), 32 * 1024)};
+  if (selectedAction === "operate") parameters = {capability:input.get("capability").trim()};
+  if (selectedAction === "review") parameters = {approve:input.get("decision") === "approve", verdict:input.get("evidence").trim()};
+  if (selectedAction === "dispute") parameters = {challenge:input.get("evidence").trim()};
+  const result = await rpc("omega-usage", {account, action:selectedAction, job:selectedAction === "fund" ? "" : job, parameters});
+  if (needAccount() !== account || latest?.tip !== tip) return;
+  if (!result.proof) return openReview(result.request, result.review);
+  verifiedUsage = {account, tip, proof:result.proof};
+  const facts = get("usage-facts");
+  facts.replaceChildren();
+  for (const [key, value] of [["usageJob",result.identity],["usageStatus",translate(`usage_${result.status}`)],
+    ["usageSponsor",result.sponsor],["usageWorker",result.worker],["usageCap",result.cap],["usageEscrow",result.escrow],
+    ["usagePay",result.paid],["usageRefund",result.refunded]]) {
+    const row = document.createElement("div"), label = document.createElement("dt"), detail = document.createElement("dd");
+    label.textContent = translate(key); detail.textContent = value;
+    row.append(label, detail); facts.append(row);
+  }
+  facts.hidden = get("usage-download").hidden = false;
+});
+action("usage-download", () => {
+  if (verifiedUsage) download("omega-usage-proof.json", verifiedUsage.proof);
+});
+
+function renderWorkJobs() {
+  const list = get("work-list");
+  list.replaceChildren();
+  workSelection = null;
+  get("work-action-form").hidden = true;
+  get("work-next").hidden = !workPage?.next;
+  set("work-status", workPage ? `${translate("workReadHeight")} ${number(workPage.height)} · ${workPage.account}` : "");
+  if (!workPage) return;
+  if (!workPage.jobs.length) {
+    const line = document.createElement("li");
+    line.textContent = translate("workNoJobs");
+    list.append(line);
+  }
+  for (const job of workPage.jobs) {
+    const current = workPage;
+    const row = document.createElement("li"), heading = document.createElement("strong");
+    heading.textContent = `${job.id} · ${translate("usage_" + job.phase)}`;
+    const role = document.createElement("span");
+    const roleLabels = {sponsor:"workSponsor",worker:"workWorker",reviewer:"workReviewer",arbiter:"workArbiter"};
+    role.textContent = `${translate("workRole")} · ${job.roles.map(role=>translate(roleLabels[role])).join(", ")}`;
+    const details = document.createElement("details"), summary = document.createElement("summary");
+    summary.textContent = translate("workShowDetails");
+    details.append(summary);
+    for (const [key,value] of [["workSponsor",job.sponsor],["workWorker",job.worker],["workReviewer",job.reviewer],
+      ["workArbiter",job.arbiter],["workDeadline",number(job.expires)],["usageEscrow",number(job.escrow)],
+      ["workPaid",units(job.paid)],["workRefund",units(job.refunded)],["workSpec",job.spec],
+      ["workEvidence",job.evidence],["workVerdict",job.verdict],["workChallenge",job.challenge]]) {
+      if (value === null) continue;
+      const field = document.createElement("p");
+      field.textContent = `${translate(key)} · ${value}`;
+      details.append(field);
+    }
+    const controls = document.createElement("div");
+    controls.className = "actions";
+    if (job.actions.length) controls.append(smallButton("workChooseJob", () => {
+      if (workPage !== current) return;
+      workSelection = {job,current};
+      set("work-action-job",job.id);
+      get("work-action").replaceChildren(...job.actions.map(item => new Option(translate("job_" + item),item)));
+      updateWorkDecision();
+      get("work-action-form").hidden = false;
+      get("work-action").focus();
+    }));
+    controls.append(smallButton("workJobProof", async () => {
+      const account = needAccount();
+      if (workPage !== current || account !== current.account) return;
+      const result = await rpc("job-proof",{account,job:job.id,root:current.root});
+      if (workPage === current) download("sovereign-certified-job-proof.json",result.document);
+    }));
+    row.append(heading,role,details,controls);
+    list.append(row);
+  }
+}
+async function loadWorkJobs(cursor = null) {
+  const account = needAccount(), tip = latest.tip;
+  const page = await rpc("jobs",{account,after:cursor?.next ?? "",root:cursor?.root ?? null});
+  if (selected !== account || latest.tip !== tip || page.chain !== latest.chain_id || page.account !== account) return;
+  workPage = {...page,tip};
+  renderWorkJobs();
+}
+function updateWorkDecision() {
+  const action = get("work-action").value;
+  const hasCommitment = action === "review" || action === "dispute" ||
+    action === "submit" && workSelection?.job.kind !== "metered";
+  set("work-commitment-label",translate(action === "review" ? "workVerdict" : action === "dispute" ? "workChallenge" : "workDecisionEvidence"));
+  get("work-commitment-field").hidden = !hasCommitment;
+  get("work-commitment").required = hasCommitment;
+  get("work-commitment").value = "";
+  get("work-approval-field").hidden = action !== "review";
+  get("work-approval").value = "false";
+}
+action("work-refresh",()=>loadWorkJobs());
+action("work-next",async()=>{
+  if (workPage?.next) await loadWorkJobs(workPage);
+});
+get("work-action").addEventListener("change",updateWorkDecision);
+register("work-action-form",async input=>{
+  const saved = workSelection, account = needAccount(), action = input.get("action");
+  if (!saved || saved.current !== workPage || workPage.account !== account) throw Error(translate("workNoJobs"));
+  const commitment = input.get("commitment").trim();
+  const decision = action === "review" ? {verdict:commitment,approve:input.get("approve") === "true"}
+    : action === "dispute" ? {challenge:commitment}
+    : action === "submit" && saved.job.kind !== "metered" ? {evidence:commitment} : {};
+  const result = await rpc("job-action",{account,job:saved.job.id,root:saved.current.root,action,decision});
+  if (workSelection === saved) openReview(result.request,result.review);
+});
+register("work-commission-form",async input=>{
+  const account = needAccount();
+  const fields = Object.fromEntries(["job","worker","reviewer","arbiter","expires","spec"].map(key=>[key,input.get(key).trim()]));
+  const result = await rpc("job-commission",{account,terms:{...fields,display_amount:enteredAmount(input.get("amount").trim())}});
+  if (selected === account) openReview(result.request,result.review);
 });
 register("compute-record-form", async input => {
   const output = get("compute-record");
@@ -609,6 +1070,10 @@ register("compute-record-form", async input => {
   const result = await rpc("inspect-compute", {section:input.get("section"), key:input.get("key").trim()});
   output.textContent = result.document;
   output.hidden = false;
+});
+action("balance-proof", async () => {
+  const proof = await rpc("balance-proof", {account:needAccount(),tip:latest.tip});
+  download("native-balance-proof.json", proof.document);
 });
 action("review-handoff", async () => {
   const input = get("transfer-handoff");
@@ -712,15 +1177,23 @@ register("import-form", async () => {
   const request = await readFile(get("request-file").files[0]);
   openReview(request, await rpc("inspect", {request}));
 });
-register("sign-form", async input => {
-  const purpose = input.get("purpose");
-  const data = await rpc("sign", {request:draft.request,approval:draft.review.approval,
-    credentials:[{purpose,vault:input.get("vault"),password:encoded(input.get("password"))}]});
-  localFragments.set(purpose, data.fragments);
+function recordFragments(key,data) {
+  localFragments.set(key, data.fragments);
   get("approved-result").hidden = true;
   get("export-fragments").disabled = false;
   get("assemble").disabled = false;
   notice(translate("signedFragments"));
+}
+register("sign-form", async input => {
+  const purpose = input.get("purpose"), current = draft;
+  const data = await rpc("sign", {request:current.request,approval:current.review.approval,
+    credentials:[{purpose,vault:input.get("vault"),password:encoded(input.get("password"))}]});
+  if (draft === current) recordFragments(purpose,data);
+});
+register("device-sign-form", async input => {
+  const purpose = input.get("purpose"), algorithm = input.get("algorithm"), current = draft;
+  const data = await rpc("sign-device", {request:current.request,approval:current.review.approval,purpose,algorithm});
+  if (draft === current) recordFragments(`device:${purpose}:${algorithm}`,data);
 });
 get("fragment-file").addEventListener("change", event => {
   get("assemble").disabled = !event.target.files.length && !localFragments.size;

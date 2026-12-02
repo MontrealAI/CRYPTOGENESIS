@@ -16,13 +16,16 @@ DOMAIN = b"SOVEREIGN/production-admission-dossier/v1\x00"
 SCHEMA = "sovereign.production-admission-dossier.v1"
 POLICY = "sovereign.external-admission-reviewers.v1"
 REVISION = re.compile("[0-9a-f]{40}")
+TOPOLOGY = re.compile("[0-9a-f]{64}")
 DIGEST = re.compile("[0-9a-f]{96}:[0-9a-f]{96}")
 FILES = {
     "execution": frozenset({"runtime", "metering", "isolation", "determinism", "performance", "economics", "recovery"}),
+    "commerce": frozenset({"rights", "conservation", "disputes", "metering", "performance", "recovery"}),
     "pq-family": frozenset({"provider", "interoperability", "independent-cryptanalysis", "devices", "migration", "recovery"}),
 }
 ROLES = {
     "execution": frozenset({"protocol", "runtime", "operations", "economics"}),
+    "commerce": frozenset({"application-security", "rights", "settlement", "operations"}),
     "pq-family": frozenset({"cryptography", "provider", "custody", "governance"}),
 }
 

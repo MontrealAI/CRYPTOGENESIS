@@ -235,6 +235,15 @@ class SovereignCompletionTests(unittest.TestCase):
                                      files, release=release, now=10)
 
             self.assertEqual(signed_report(report)["financial_activation"], "held")
+            arm = report["platforms"]["linux-arm64"]
+            arm["accounts"] = len(self.chain.state["accounts"]) + 1
+            with self.assertRaisesRegex(ValueError, "observed accounts"):
+                signed_report(report)
+            arm["accounts"] = observed["accounts"]
+            arm["elapsed_ms"] = arm["p95_ms"] - 1
+            with self.assertRaisesRegex(ValueError, "observed finality"):
+                signed_report(report)
+            arm["elapsed_ms"] = observed["elapsed_ms"]
             report["platforms"]["linux-arm64"]["state_root"] = digest("fixture", "substituted root")
             with self.assertRaisesRegex(ValueError, "same certified history"):
                 signed_report(report)

@@ -1,6 +1,7 @@
 """Host-side APDU transport for the explicitly reviewed wallet signing transcripts."""
 
 from base64 import b64encode
+from contextlib import contextmanager
 from hashlib import sha256
 from secrets import randbelow
 from struct import pack, unpack
@@ -19,6 +20,29 @@ MAX_REQUEST = 128 * 1024
 INFO, BEGIN, WRITE, APPROVE, READ = range(0x10, 0x15)
 REPORT_SIZE = 64
 HID_TAG = 0x05
+LEDGER_VENDOR = 0x2C97
+
+
+@contextmanager
+def open_ledger(path):
+    """Open only an operator-selected Ledger HID interface."""
+    try:
+        import hid
+    except ImportError as error:
+        raise ValueError("install the optional Ledger HID support on this wallet host") from error
+    selected = path.encode("utf-8")
+    if not any(item["path"] == selected for item in hid.enumerate(LEDGER_VENDOR)):
+        raise ValueError("the configured Ledger interface is not present")
+    handle = hid.device()
+    handle.open_path(selected)
+    try:
+        def write(report):
+            if handle.write(b"\0" + report) != REPORT_SIZE + 1:
+                raise OSError("the Ledger HID frame was not written in full")
+
+        yield LedgerTranscriptAdapter(LedgerHID(write, lambda timeout: bytes(handle.read(REPORT_SIZE, timeout))))
+    finally:
+        handle.close()
 
 
 class LedgerHID:
