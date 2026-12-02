@@ -17,7 +17,9 @@ PROFILE = "sovereign-native-compute-valueless-v1"
 BATCH_PROFILE = "sovereign-native-compute-valueless-v2"
 ECONOMY_PROFILE = "sovereign-native-compute-valueless-v3"
 STRICT_PROFILE = "sovereign-native-compute-valueless-v4"
-ISOLATED_PROFILES = (ECONOMY_PROFILE, STRICT_PROFILE)
+FINANCIAL_PROFILE = "sovereign-native-compute-financial-v1"
+STRICT_PROFILES = (STRICT_PROFILE, FINANCIAL_PROFILE)
+ISOLATED_PROFILES = (ECONOMY_PROFILE, *STRICT_PROFILES)
 POOLED_PROFILES = (BATCH_PROFILE, *ISOLATED_PROFILES)
 EXCLUSIVE_ACTIONS = {"deploy", "upgrade", native_jobs.BUNDLE_ACTION, omega_meter.FUND}
 MAX_RECEIPTS = 32
@@ -44,17 +46,17 @@ def initialize(state, config):
     batch = config.get("profile") in POOLED_PROFILES if type(config) is dict else False
     if batch:
         fields.update({"batch", "storage"})
-    if batch and config["profile"] == STRICT_PROFILE:
+    if batch and config["profile"] in STRICT_PROFILES:
         fields.add("compile_byte_fee")
-        if "omega_assets" in config:
+        if config["profile"] == STRICT_PROFILE and "omega_assets" in config:
             if config["omega_assets"] != omega_protocol.PROFILE:
                 raise LedgerError("unknown sealed asset policy")
             fields.add("omega_assets")
-        if "omega_commerce" in config:
+        if config["profile"] == STRICT_PROFILE and "omega_commerce" in config:
             if not omega_commerce.enabled(config) or config.get("omega_assets") != omega_protocol.PROFILE:
                 raise LedgerError("atomic commerce requires the sealed Ω Asset profile")
             fields.add("omega_commerce")
-        if "omega_usage" in config:
+        if config["profile"] == STRICT_PROFILE and "omega_usage" in config:
             if not omega_meter.enabled(config) or not omega_commerce.enabled(config):
                 raise LedgerError("native usage requires the strict Ω Asset commerce profile")
             fields.add("omega_usage")
@@ -63,7 +65,7 @@ def initialize(state, config):
         raise LedgerError("unknown native Compute profile")
     _integer(config["base_fee"], 1, MAX_INT // 2, "Compute base fee")
     _integer(config["fuel_price"], 1, MAX_INT // (2 * MAX_FUEL), "Compute fuel price")
-    if config["profile"] == STRICT_PROFILE:
+    if config["profile"] in STRICT_PROFILES:
         from .runtime import MAX_CODE
 
         _integer(config["compile_byte_fee"], 1, MAX_INT // (4 * MAX_CODE), "Wasm compilation byte fee")
@@ -131,7 +133,7 @@ def required_fee(config, payload):
     if "batch" in fields and action in EXCLUSIVE_ACTIONS:
         raise LedgerError("module installation must use its own block")
     fuel = declared_fuel(payload)
-    if config["profile"] == STRICT_PROFILE and action in {"deploy", "upgrade"}:
+    if config["profile"] in STRICT_PROFILES and action in {"deploy", "upgrade"}:
         from cryptogenesis.crypto import _decode_base64
         from .runtime import MAX_CODE
 
@@ -208,7 +210,7 @@ def _run(ledger, state, actor, action, data, height):
     profile = config["profile"]
     sealed_assets = config.get("omega_assets") == omega_protocol.PROFILE
     isolated = profile in ISOLATED_PROFILES
-    strict = profile == STRICT_PROFILE
+    strict = profile in STRICT_PROFILES
     validate = partial(isolated_vm.validate, strict=strict) if isolated else None
     compute = state["compute"]
     contracts = compute["contracts"]
@@ -420,7 +422,7 @@ def validate_snapshot(ledger, state, height):
             raise LedgerError("contract code differs from the snapshot commitment")
         with executor._lock:
             if config["profile"] in ISOLATED_PROFILES:
-                isolated_vm.validate(contract["module"], strict=config["profile"] == STRICT_PROFILE)
+                isolated_vm.validate(contract["module"], strict=config["profile"] in STRICT_PROFILES)
             else:
                 executor._code(contract["module"])
         words = _object(contract["words"], label="contract words")
@@ -488,7 +490,7 @@ def query(ledger, identity, code, epoch, operation, args, fuel=MAX_FUEL, *, depe
             _dependencies(dependencies, vm["contracts"], address_limit=storage_contract_limit(compute))
             effects = isolated_vm.execute(vm["contracts"], identity, 0, op, words, limit,
                                           "0" * len(state["accounts"]), dependencies, readonly=True,
-                                          strict=profile == STRICT_PROFILE)
+                                          strict=profile in STRICT_PROFILES)
             result, used = effects["result"], effects["fuel"]
         else:
             if dependencies is not None:

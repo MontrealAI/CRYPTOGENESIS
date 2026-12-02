@@ -221,6 +221,24 @@
           <label for="compute-handoff" data-t="computeFile">Compute proposal (.json)</label>
           <input type="file" id="compute-handoff" accept=".json,application/json">
           <button type="button" class="quiet" id="review-compute" data-t="reviewCompute">Review proposal</button>
+          <section aria-labelledby="agent-mandate-title">
+            <h3 id="agent-mandate-title" data-t="agentMandate">Agent mandate</h3>
+            <label for="agent-file" data-t="agentMandateFile">Prepared mandate (.json)</label>
+            <input type="file" id="agent-file" accept=".json,application/json">
+            <button type="button" id="agent-review" class="quiet" data-t="agentMandateReview">Review mandate</button>
+            <p id="agent-summary" aria-live="polite"></p>
+            <details id="agent-exact" hidden>
+              <summary data-t="agentMandateExact">Exact approved steps and limits</summary>
+              <pre id="agent-statement" class="compute-record" tabindex="0"></pre>
+            </details>
+            <form id="agent-authorize-form" class="form-card" hidden>
+              <label for="agent-vault" data-t="chooseVault">Choose vault</label>
+              <select id="agent-vault" class="vault-choice" name="vault" required></select>
+              <label for="agent-password" data-t="passphrase">Passphrase</label>
+              <input id="agent-password" type="password" name="password" required autocomplete="current-password">
+              <button type="submit" data-t="agentMandateSign">Authorize reviewed mandate</button>
+            </form>
+          </section>
           <form id="revoke-grant-form" class="form-card">
             <h3 data-t="walletGrantTitle">Agent permissions</h3>
             <p data-t="walletGrantGuide">Review the verified permission before revoking it. Revocation applies after certification.</p>

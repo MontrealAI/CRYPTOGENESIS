@@ -25,7 +25,7 @@ from .wallet_local import LocalWalletState
 from .wallet_network import WalletNetwork
 from .wallet_storage import AlreadyLocked as WalletAlreadyOpen, private_directory, private_lock
 from .wallet_sdk import (
-    Gateway, Vault, activity, address, assemble, certify, inspect_receive, parse_amount, parse_display_amount,
+    Gateway, Vault, activity, address, assemble, certify, inspect_agent, inspect_receive, parse_amount, parse_display_amount,
     prepare, prepare_transfer_handoff, receive_card, recipient,
 )
 
@@ -134,10 +134,11 @@ class CheckpointWalletHistory:
 
 
 class WalletApplication:
-    def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None):
+    def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None, agent_store=None):
         self.history, self.vault, self.fixed_gateway = history, vault, gateway
         self.network = network
         self.proposal_inbox = proposal_inbox
+        self.agent_store = agent_store
         self.local = LocalWalletState(vault.root / "local-state")
         self.routes = {
             "overview": self.overview, "create": self.create, "restore": self.restore, "backup": self.backup,
@@ -153,6 +154,7 @@ class WalletApplication:
             "retry": self.retry, "forget": self.forget,
             "proposal-inbox": self.list_handoffs, "review-inbox": self.review_handoff,
             "dismiss-inbox": self.dismiss_handoff,
+            "review-agent": self.review_agent, "authorize-agent": self.authorize_agent,
         }
 
     @property
@@ -519,6 +521,35 @@ class WalletApplication:
         _object(data, {"request"}, "wallet review")
         return _review(custody.inspect_request(self.history.ledger(), loads(data["request"])))
 
+    @staticmethod
+    def _agent_statement(data):
+        document = _object(loads(data["mandate"]), label="agent mandate")
+        if set(document) == {"authority", "statement", "budget"} and document["authority"] == "unsigned-only":
+            document = _object(document["statement"], label="agent mandate")
+        if document.get("owner") != data["account"]:
+            raise ValueError("the mandate belongs to another wallet account")
+        return document
+
+    def review_agent(self, data):
+        _object(data, {"account", "mandate"}, "wallet agent review")
+        ledger = self.history.ledger()
+        statement = self._agent_statement(data)
+        return {**inspect_agent(ledger, statement), "statement": canonical(statement).decode("ascii")}
+
+    def authorize_agent(self, data):
+        _object(data, {"account", "mandate", "approval", "vault", "password"}, "wallet agent authorization")
+        ledger = self.history.ledger()
+        statement = self._agent_statement(data)
+        packet = self.vault.authorize_agent(data["vault"], _password(data["password"]), ledger, statement, data["approval"])
+        result = {"document": canonical(packet).decode("ascii"), "mission": None}
+        if self.agent_store is not None:
+            from sovereign_compute.agent import Journal
+
+            with Journal(self.agent_store, ledger.chain_id) as journal:
+                result["mission"] = journal.enroll(ledger, packet["statement"], packet["signatures"],
+                                                   service_approvals=packet.get("service_approvals"))
+        return result
+
     def sign(self, data):
         _object(data, {"request", "approval", "credentials"}, "wallet authorization")
         items = data["credentials"]
@@ -721,6 +752,7 @@ def main(argv=None):
     parser.add_argument("--chain-id")
     parser.add_argument("--vault", type=Path)
     parser.add_argument("--proposal-inbox", type=Path, help="private local folder for unsigned companion handoffs")
+    parser.add_argument("--agent-store", type=Path, help="optional private journal for reviewed signed mandates")
     parser.add_argument("--data-dir", type=Path, default=default_storage())
     parser.add_argument("--launch", action="store_true", help="open the local wallet window in your browser")
     parser.add_argument("--port", type=int, default=0)
@@ -755,7 +787,8 @@ def main(argv=None):
                 gateway = Gateway(args.gateway, allow_loopback=args.valueless_loopback_gateway
                                   and "financial_authority" not in genesis)
             vault = Vault(args.vault, chain.ledger().crypto)
-        application = WalletApplication(chain, vault, gateway, network=network, proposal_inbox=args.proposal_inbox)
+        application = WalletApplication(chain, vault, gateway, network=network, proposal_inbox=args.proposal_inbox,
+                                        agent_store=args.agent_store)
         guard = desktop_instance(vault.root) if network is not None else nullcontext()
         marker = application.local.root / "launch-session.json"
         try:

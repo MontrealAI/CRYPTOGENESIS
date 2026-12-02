@@ -133,18 +133,56 @@ class Vault:
         """Portable ciphertext compatible with the standalone recovery command."""
         return self._read(name)["encrypted"]
 
-    def prove(self, name, passphrase, ledger, request, approved, purpose):
-        if purpose not in ("authorize", "proof"):
-            raise ValueError("unsupported wallet signing role")
-        custody._resolve(ledger, request, approved)
+    def _unlock(self, name, passphrase):
         entry = self._read(name)
         keys = wallet.validate_wallet(backup._open(entry["encrypted"], passphrase), self.crypto)
         if {kind: key.public_key for kind, key in keys.items()} != entry["keys"]:
             raise ValueError("vault public metadata differs from the decrypted keys")
-        return [_fragment(ledger, request, approved, key, purpose) for key in keys.values()]
+        return keys
+
+    def prove(self, name, passphrase, ledger, request, approved, purpose):
+        if purpose not in ("authorize", "proof"):
+            raise ValueError("unsupported wallet signing role")
+        custody._resolve(ledger, request, approved)
+        return [_fragment(ledger, request, approved, key, purpose)
+                for key in self._unlock(name, passphrase).values()]
+
+    def authorize_agent(self, name, passphrase, ledger, statement, approval):
+        from sovereign_compute import agent, service_order
+
+        reviewed = inspect_agent(ledger, statement)
+        if approval != reviewed["approval"]:
+            raise ValueError("agent authorization differs from the reviewed mandate or certified head")
+        state = ledger.state
+        owner = statement["owner"]
+        policy = state["accounts"][owner]["policy"]
+        keys = self._unlock(name, passphrase)
+        signatures = wallet.sign_message(ledger.crypto, keys, agent.message(statement),
+                                         retired=state["retired_families"], policy=policy)
+        agent._authorize(ledger, owner, signatures, agent.message(statement))
+        result = {"statement": statement, "signatures": signatures}
+        if statement["schema"] == agent.SERVICE_SCHEMA:
+            result["service_approvals"] = {
+                step["id"]: wallet.sign_message(
+                    ledger.crypto, keys, service_order.message("consent-v1", service_order.consent(statement, step)),
+                    retired=state["retired_families"], policy=policy)
+                for step in statement["steps"] if step["kind"] == "service"}
+        return result
 
     def policy(self, name, version=1):
         return make_policy(self._read(name)["keys"], version=version)
+
+
+def inspect_agent(ledger, statement):
+    """Bind the review to the exact native head and typed owner mandate."""
+    from sovereign_compute import agent
+
+    budget = agent.validate(ledger, statement)
+    approval = digest("sovereign-wallet-agent-review-v1", [ledger.tip, statement])
+    return {"approval": approval, "owner": statement["owner"], "principal": statement["principal"],
+            "height": str(ledger.height), "expires": str(statement["expires"]),
+            "objective": statement["objective"], "budget": {key: str(value) for key, value in budget.items()},
+            "steps": [{"id": row["id"], "kind": row["kind"]} for row in statement["steps"]]}
 
 
 def prepare(ledger, operation, actor, payload, *, valid_for=20):

@@ -7,20 +7,22 @@ from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.wallet_storage import private_directory
 
-from . import handoff, native, native_jobs, native_sdk, omega_commerce, omega_meter
+from . import handoff, native, native_jobs, native_sdk, omega_commerce, omega_meter, service_order
 from .workflow import Workbench
 
 
 SCHEMA = "sovereign.agent-workflow.v1"
 PLAN_SCHEMA = "sovereign.agent-workflow.v2"
+SERVICE_SCHEMA = "sovereign.agent-workflow.v3"
 LIMIT = 32
 WALLET_ACTIONS = native_jobs.ACTIONS | {native_jobs.BUNDLE_ACTION, "invoke", "agent_invoke"}
 PROCUREMENT = {omega_commerce.BUY, omega_meter.FUND}
 
 
 def message(statement):
-    domain = b"SOVEREIGN/agent-workflow/v2\x00" if statement.get("schema") == PLAN_SCHEMA else b"SOVEREIGN/agent-workflow/v1\x00"
-    return domain + canonical(statement)
+    domains = {SCHEMA: b"v1", PLAN_SCHEMA: b"v2", SERVICE_SCHEMA: b"v3"}
+    return b"SOVEREIGN/agent-workflow/" + domains[statement["schema"]] + b"\x00" + canonical(statement)
+
 
 
 def revoke_message(chain, identity):
@@ -49,7 +51,7 @@ def _exposure(action, inputs):
 def validate(ledger, statement):
     _object(statement, {"schema", "chain", "owner", "principal", "policy_version", "objective", "expires",
                         "funds", "fees", "steps"}, "agent authorization")
-    if (statement["schema"] not in (SCHEMA, PLAN_SCHEMA) or statement["chain"] != ledger.chain_id
+    if (statement["schema"] not in (SCHEMA, PLAN_SCHEMA, SERVICE_SCHEMA) or statement["chain"] != ledger.chain_id
             or "native_compute" not in ledger.genesis or "financial_authority" in ledger.genesis):
         raise LedgerError("agent workflow requires its enrolled valueless Compute chain")
     owner, principal = (_identifier(statement[key], f"agent {key}") for key in ("owner", "principal"))
@@ -66,6 +68,7 @@ def validate(ledger, statement):
     if type(steps) is not list or not 1 <= len(steps) <= LIMIT:
         raise LedgerError("agent workflow requires a bounded ordered plan")
     previous, requested, reserved = set(), 0, 0
+    planned_funding, orders = {}, set()
     config = ledger.genesis["native_compute"]
     for step in steps:
         _object(step, {"id", "after", "kind", "parameters"}, "workflow step")
@@ -79,7 +82,7 @@ def validate(ledger, statement):
         if kind == "wallet":
             _object(parameters, {"actor", "action", "input"}, "economic step")
             actor, action = parameters["actor"], _identifier(parameters["action"], "planned action")
-            procurement = statement["schema"] == PLAN_SCHEMA and action in PROCUREMENT and actor == owner
+            procurement = statement["schema"] != SCHEMA and action in PROCUREMENT and actor == owner
             if actor not in (owner, principal) or not (procurement or action in WALLET_ACTIONS):
                 raise LedgerError("agent cannot delegate authority, change governance or act for another account")
             if actor == principal and action == "invoke":
@@ -87,6 +90,18 @@ def validate(ledger, statement):
             inputs = _object(parameters["input"], label="planned native input")
             reserved += native.required_fee(config, {"action": action, "input": inputs})
             requested += _exposure(action, inputs)
+            if action == "job_commission" and actor == owner and type(inputs.get("job")) is str:
+                planned_funding[inputs["job"]] = (inputs.get("worker"), inputs.get("spec"), inputs.get("amount"))
+        elif kind == "service" and statement["schema"] == SERVICE_SCHEMA:
+            offer = service_order.inspect_step(ledger, owner, parameters)
+            if offer["job"] in orders:
+                raise LedgerError("one authorized service per native Job")
+            orders.add(offer["job"])
+            funded = planned_funding.get(offer["job"])
+            if funded is None:
+                requested += offer["amount"]
+            elif funded != (offer["provider"], offer["spec"], offer["amount"]):
+                raise LedgerError("planned escrow differs from the signed supplier offer")
         elif kind == "verify":
             _object(parameters, {"section", "key", "value_commitment"}, "authenticated read step")
             _identifier(parameters["section"], "proof section")
@@ -133,7 +148,8 @@ def prepare(ledger, request):
     account = ledger.state["accounts"].get(owner)
     if account is None:
         raise LedgerError("agent planning owner is absent")
-    statement = {**request, "steps": ordered, "schema": PLAN_SCHEMA, "chain": ledger.chain_id,
+    schema = SERVICE_SCHEMA if any(step["kind"] == "service" for step in ordered) else PLAN_SCHEMA
+    statement = {**request, "steps": ordered, "schema": schema, "chain": ledger.chain_id,
                  "policy_version": account["policy"]["version"]}
     return {"authority": "unsigned-only", "statement": statement, "budget": validate(ledger, statement)}
 
@@ -151,6 +167,7 @@ class Journal:
             self.db.executescript("""
                 CREATE TABLE IF NOT EXISTS binding (slot INTEGER PRIMARY KEY, chain TEXT, height INTEGER, tip TEXT);
                 CREATE TABLE IF NOT EXISTS missions (id TEXT PRIMARY KEY, mandate BLOB NOT NULL, revoked INTEGER DEFAULT 0);
+                CREATE TABLE IF NOT EXISTS endorsements (mission TEXT PRIMARY KEY, auth BLOB NOT NULL);
                 CREATE TABLE IF NOT EXISTS progress (mission TEXT, step TEXT, status TEXT, data BLOB NOT NULL,
                                                      PRIMARY KEY (mission, step));
             """)
@@ -181,13 +198,20 @@ class Journal:
             raise LedgerError("unknown agent authorization")
         return loads(row[0]), row[1]
 
-    def enroll(self, ledger, statement, signatures):
+    def enroll(self, ledger, statement, signatures, *, service_approvals=None):
         validate(ledger, statement)
         _authorize(ledger, statement["owner"], signatures, message(statement))
+        service_steps = [step for step in statement["steps"] if step["kind"] == "service"]
+        approvals = {} if service_approvals is None else service_approvals
+        _object(approvals, {step["id"] for step in service_steps}, "separate supplier consent")
+        for step in service_steps:
+            service_order.authorize_consent(ledger, service_order.consent(statement, step), approvals[step["id"]])
         identity = digest("sovereign-agent-workflow-v1", statement)
         with self.db:
             self._begin(ledger)
             self.db.execute("INSERT OR IGNORE INTO missions(id,mandate) VALUES(?,?)", (identity, canonical(statement)))
+            if service_steps:
+                self.db.execute("INSERT OR IGNORE INTO endorsements VALUES(?,?)", (identity, canonical(approvals)))
         return identity
 
     def revoke(self, ledger, identity, signatures):
@@ -252,6 +276,9 @@ class Journal:
                     status, saved = state[key]
                     if status == "complete":
                         continue
+                    if status == "external-ready":
+                        service_order.validate_order(ledger, saved, parameters["quote"]["offer"]["provider"])
+                        return {"step": key, "status": status, "order": saved}
                     if status == "pending" and saved["body"]["valid_until"] == ledger.height + 1:
                         return {"step": key, "status": status, "handoff": saved["handoff"]}
                     return {"step": key, "status": "awaiting-certified-outcome" if status == "pending" else status}
@@ -263,6 +290,12 @@ class Journal:
                     body = ledger.transaction("compute", actor, value["proposal"]["payload"], valid_for=1)
                     saved, status = {"body": body, "handoff": value}, "pending"
                     result = {"handoff": value}
+                elif kind == "service":
+                    auth = self.db.execute("SELECT auth FROM endorsements WHERE mission=?", (identity,)).fetchone()
+                    if auth is None:
+                        raise LedgerError("the supplier step requires the original owner authorization")
+                    saved = service_order.order(ledger, statement, loads(auth[0])[key], step)
+                    status, result = "external-ready", {"order": saved}
                 elif kind == "verify":
                     section, record = parameters["section"], parameters["key"]
                     proof = native_sdk.record_proof(ledger, section, record)
@@ -282,14 +315,69 @@ class Journal:
                 return {"step": key, "status": status, **result}
         return {"status": "complete"}
 
-    def advance(self, ledger, identity, *, workbench=None):
-        """Run eligible observation steps while stopping at the next wallet decision."""
+    def status(self, ledger, identity):
+        """Read a single enrolled mission and its progress without dispatching effects."""
+        with self.db:
+            self._begin(ledger)
+            statement, revoked = self._mandate(identity)
+            state = dict(self.db.execute("SELECT step,status FROM progress WHERE mission=?", (identity,)))
+            return {"mission": identity, "owner": statement["owner"], "objective": statement["objective"],
+                    "expires": str(statement["expires"]), "revoked": bool(revoked),
+                    "steps": [{"id": step["id"], "kind": step["kind"], "status": state.get(step["id"], "waiting")}
+                              for step in statement["steps"]]}
+
+    def delivery(self, ledger, identity, step):
+        with self.db:
+            self._begin(ledger)
+            statement, _ = self._mandate(identity)
+            if not any(row["id"] == step and row["kind"] == "service" for row in statement["steps"]):
+                raise LedgerError("unknown service step")
+            found = self.db.execute("SELECT data FROM progress WHERE mission=? AND step=? AND status='complete'",
+                                    (identity, step)).fetchone()
+            if found is None:
+                raise LedgerError("the supplier has not returned a verified artifact")
+            return loads(found[0])
+
+    def deliver(self, ledger, identity, step, receipt):
+        """Confirm a supplier effect exactly once, without marking its Job accepted."""
+        with self.db:
+            self._begin(ledger)
+            statement, revoked = self._mandate(identity)
+            if revoked:
+                raise LedgerError("agent mandate was revoked")
+            selected = next((row for row in statement["steps"] if row["id"] == step and row["kind"] == "service"), None)
+            record = self.db.execute("SELECT status,data FROM progress WHERE mission=? AND step=?",
+                                     (identity, step)).fetchone()
+            if selected is None or record is None:
+                raise LedgerError("there is no journaled supplier step")
+            status, saved = record[0], loads(record[1])
+            if status == "complete":
+                if canonical(saved["receipt"]) != canonical(receipt):
+                    raise LedgerError("the certified supplier delivery already differs")
+                return saved
+            if status != "external-ready":
+                raise LedgerError("the supplier step has no pending order")
+            offer, _ = service_order.validate_order(ledger, saved, selected["parameters"]["quote"]["offer"]["provider"])
+            evidence = service_order.verify_delivery(ledger, saved["id"], offer, receipt)
+            result = {"receipt": receipt, "evidence": evidence, "job": offer["job"]}
+            self.db.execute("UPDATE progress SET status='complete',data=? WHERE mission=? AND step=?",
+                            (canonical(result), identity, step))
+            return result
+
+    def advance(self, ledger, identity, *, workbench=None, supplier=None):
+        """Advance signed reads and enrolled supplier work. Stop before another signature."""
         observations = []
         for _ in range(LIMIT + 1):
             outcome = self.next(ledger, identity, workbench=workbench)
-            if "observation" not in outcome:
+            if outcome["status"] == "external-ready" and supplier is not None:
+                request, step = outcome["order"], outcome["step"]
+                provider = request["quote"]["offer"]["provider"]
+                result = self.deliver(ledger, identity, step, supplier(provider, request))
+                observations.append({"step": step, "evidence": result["evidence"], "job": result["job"]})
+            elif "observation" in outcome:
+                observations.append({"step": outcome["step"], **outcome["observation"]})
+            else:
                 return {**outcome, "observations": observations}
-            observations.append({"step": outcome["step"], **outcome["observation"]})
         raise LedgerError("agent journal exceeded the signed plan length")
 
     def confirm(self, ledger, identity, step, packet, *, history=None):

@@ -16,11 +16,21 @@ _DIGEST = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 
 
 @dataclass(frozen=True)
+class ReviewedCompute:
+    chain_id: str
+    release_sha: str
+    topology_sha256: str
+    evidence_id: str
+    reviewer_keys: frozenset
+
+
+@dataclass(frozen=True)
 class AuthorizedActivation:
     chain_id: str
     release_sha: str
     topology_sha256: str
     approval_id: str
+    compute_review: str | None = None
 
 
 def policy_pin(policy):
@@ -31,7 +41,7 @@ def message(statement):
     return DOMAIN + canonical(statement)
 
 
-def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, other_keys=()):
+def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, other_keys=(), compute_review=None):
     pinned = ledger.genesis.get("financial_authority")
     _object(policy, {"schema", "authorities"}, "financial activation policy")
     if pinned is None or policy["schema"] != POLICY or not compare_digest(policy_pin(policy), pinned):
@@ -63,6 +73,15 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
                        "review evidence commitments")
     if any(type(value) is not str or not _DIGEST.fullmatch(value) for value in evidence.values()):
         raise LedgerError("activation requires all exact external qualification commitments")
+    if "compute_admission" in ledger.genesis:
+        if (not isinstance(compute_review, ReviewedCompute)
+                or (compute_review.chain_id, compute_review.release_sha, compute_review.topology_sha256)
+                    != (ledger.chain_id, release_sha, topology_sha256)
+                or evidence["security"] != compute_review.evidence_id
+                or set(compute_review.reviewer_keys) & all_keys):
+            raise LedgerError("financial Compute needs separate exact authorities and owner approval of its reviewed evidence")
+    elif compute_review is not None:
+        raise LedgerError("unexpected Compute review for a foundation-only activation")
     issued = _integer(statement["issued_at"], label="authorization issuance")
     expires = _integer(statement["valid_until"], issued + 1, label="authorization expiration")
     now = _integer(at_unix, label="activation verification time")
@@ -74,4 +93,5 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
     for name, signatures in checked.items():
         ledger._authorize(authorities[name], signatures, message(statement), state["retired_families"],
                           exclude_retired=True)
-    return AuthorizedActivation(ledger.chain_id, release_sha, topology_sha256, digest("financial-activation", statement))
+    return AuthorizedActivation(ledger.chain_id, release_sha, topology_sha256, digest("financial-activation", statement),
+                                compute_review.evidence_id if compute_review else None)

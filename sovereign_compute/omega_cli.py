@@ -15,7 +15,7 @@ def main(argv=None):
     parser.add_argument("action", choices=("prepare", "inspect", "prove", "verify", "discover", "commission", "receipt",
                                            "purchase-receipt", "verify-purchase", "fund-schedule", "verify-usage",
                                            "prepare-usage", "usage-receipt", "verify-usage-receipt", "portfolio",
-                                           "portfolio-proof", "prepare-purchase"))
+                                           "portfolio-proof", "prepare-purchase", "prepare-management"))
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)
@@ -46,7 +46,9 @@ def main(argv=None):
         elif args.action == "prepare-usage":
             result = omega_arrangements.prepare_usage(ledger, incoming["actor"], incoming["action"], incoming["job"],
                                                         capability=incoming.get("capability"), decision=incoming.get("decision"),
-                                                        contracts=incoming.get("contracts"))
+                                                        contracts=incoming.get("contracts"), service_after=incoming.get("service_after", ""),
+                                           expected_root=incoming.get("expected_root"),
+                                           expected_catalogue=incoming.get("expected_catalogue"))
         elif args.action == "usage-receipt":
             result = omega_arrangements.usage_receipt(ledger, incoming["job"])
         elif args.action == "verify-usage-receipt":
@@ -54,7 +56,12 @@ def main(argv=None):
         elif args.action == "portfolio":
             result = omega_graph.portfolio(ledger, incoming["catalogue"], incoming["account"],
                                            artifact_root=args.artifacts, after=incoming.get("after", 0),
-                                           contracts=incoming.get("contracts"))
+                                           contracts=incoming.get("contracts"), service_after=incoming.get("service_after", ""),
+                                           expected_root=incoming.get("expected_root"),
+                                           expected_catalogue=incoming.get("expected_catalogue"))
+        elif args.action == "prepare-management":
+            result = omega_graph.prepare_management(ledger, incoming["account"], incoming["job"], incoming["action"],
+                                                    incoming["contracts"], incoming["root"])
         elif args.action in ("portfolio-proof", "prepare-purchase"):
             view = omega_graph.enrolled_asset(ledger, incoming["catalogue"], incoming["account"], incoming["contract"])
             if args.action == "portfolio-proof":
@@ -75,7 +82,7 @@ def main(argv=None):
             result = omega_graph.discover(ledger, incoming["catalogue"], incoming["goal"], incoming["account"],
                                           artifact_root=args.artifacts)
     if args.inbox:
-        if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage", "prepare-purchase"):
+        if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage", "prepare-purchase", "prepare-management"):
             parser.error("inbox delivery requires an unsigned economic intent")
         with Inbox(args.inbox) as inbox:
             result = {"inbox": inbox.deliver(result)}

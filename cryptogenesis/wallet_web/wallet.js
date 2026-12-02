@@ -184,12 +184,22 @@ Object.assign(en, {
   savedAccount:"Receive card created. Download it to request sponsorship."
 });
 
+Object.assign(en, {agentMandate:"Agent mandate",agentMandateFile:"Prepared mandate (.json)",
+  agentMandateReview:"Review mandate",agentMandateExact:"Exact approved steps and limits",agentMandateSign:"Authorize reviewed mandate",
+  agentMandateBudget:"Maximum funds and fees",agentMandateExpiry:"Expires at certified height",
+  agentMandateSaved:"Signed mandate exported",agentMandateRegistered:"Signed mandate enrolled",agentMandateStale:"Review this mandate at the current certified head."});
+Object.assign(fr, {agentMandate:"Mandat d’agent",agentMandateFile:"Mandat préparé (.json)",
+  agentMandateReview:"Relire le mandat",agentMandateExact:"Étapes et plafonds exacts",agentMandateSign:"Autoriser le mandat relu",
+  agentMandateBudget:"Plafonds des fonds et des frais",agentMandateExpiry:"Expire à la hauteur certifiée",
+  agentMandateSaved:"Mandat signé exporté",agentMandateRegistered:"Mandat signé inscrit",agentMandateStale:"Relisez le mandat à la hauteur certifiée actuelle."});
+
 const get = id => document.getElementById(id);
 let language = localStorage.getItem("sovereign-language") === "fr" ? "fr" : "en";
 let selected = localStorage.getItem("sovereign-account") || "";
 let latest = null;
 let verifiedOmega = null;
 let verifiedUsage = null;
+let agentReview = null;
 let card = null;
 let draft = null;
 let signed = null;
@@ -301,6 +311,7 @@ function updateOverview() {
   }
   get("proposal-inbox").hidden = !latest?.proposal_inbox;
   get("handoff-list").replaceChildren();
+  if (agentReview && (agentReview.account !== selected || agentReview.tip !== latest?.tip)) clearAgentMandate();
   set("status-scope", scope ? translate(scope) : "—");
   set("status-origin", network?.origin || "—");
   set("status-height", number(latest?.height));
@@ -670,6 +681,34 @@ action("review-compute", async () => {
   const result = await rpc("prepare-compute", {account:needAccount(), proposal});
   input.value = "";
   openReview(result.request, result.review);
+});
+function clearAgentMandate() {
+  agentReview = null;
+  get("agent-authorize-form").hidden = get("agent-exact").hidden = true;
+  get("agent-statement").textContent = "";
+  get("agent-summary").textContent = "";
+}
+get("agent-file").addEventListener("change",clearAgentMandate);
+action("agent-review",async()=>{
+  clearAgentMandate();
+  const account = needAccount(), tip = latest.tip;
+  const mandate = await readFile(get("agent-file").files[0],64 * 1024);
+  const reviewed = await rpc("review-agent",{account,mandate});
+  if (needAccount() !== account || latest.tip !== tip) return;
+  agentReview = {account,tip,reviewed};
+  get("agent-summary").textContent = `${reviewed.owner} → ${reviewed.principal} · ${translate("agentMandateBudget")} ${reviewed.budget.maximum_funds} / ${reviewed.budget.maximum_fees} · ${translate("agentMandateExpiry")} ${reviewed.expires}`;
+  get("agent-statement").textContent = reviewed.statement;
+  get("agent-exact").hidden = get("agent-authorize-form").hidden = false;
+});
+register("agent-authorize-form",async fields=>{
+  const account = needAccount(), current = agentReview;
+  if (!current || current.account !== account || current.tip !== latest.tip) throw Error(translate("agentMandateStale"));
+  const result = await rpc("authorize-agent",{account, mandate:current.reviewed.statement, approval:current.reviewed.approval,
+    vault:fields.get("vault"),password:encoded(fields.get("password"))});
+  clearAgentMandate();
+  download("sovereign-agent-mandate.json",result.document);
+  get("agent-summary").textContent = result.mission
+    ? `${translate("agentMandateRegistered")} · ${result.mission}` : translate("agentMandateSaved");
 });
 register("revoke-grant-form", async input => {
   const result = await rpc("revoke-compute-grant", {account:needAccount(), grant:input.get("grant").trim()});

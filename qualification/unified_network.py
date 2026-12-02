@@ -159,6 +159,8 @@ class _Node:
                 not isinstance(activation, AuthorizedActivation) or activation.chain_id != self.ledger.chain_id
                 or not external_signing):
             raise LedgerError("financial peer startup requires exact independent activation and device custody")
+        if "compute_admission" in genesis and not activation.compute_review:
+            raise LedgerError("financial Compute peer startup requires the separate reviewed program profile")
         self.base_height = self.ledger.height
         self.store_path = self.node / "native"
         store_options = {} if certified_base is None else {"certified_base": certified_base}

@@ -10,18 +10,21 @@ from cryptogenesis.wallet import read_json
 from .agent import Journal, prepare
 from .handoff import Inbox
 from .proof_bundle import verified_history
+from .service_order import transport
 from .workflow import Workbench
 
 
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "enroll", "next", "advance", "confirm", "revoke", "recover-absence", "match-handoff"))
+    parser.add_argument("action", choices=("prepare", "enroll", "next", "advance", "status", "deliver", "delivery", "confirm", "revoke", "recover-absence", "match-handoff"))
     parser.add_argument("--store", type=Path)
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--inbox", type=Path)
     parser.add_argument("--workbench", type=Path)
+    parser.add_argument("--owner", help="limit the journal command to an enrolled owner")
+    parser.add_argument("--suppliers", type=Path, help="operator-enrolled HTTPS routes for advance")
     args = parser.parse_args(argv)
     history = verified_history(args.history, read_json(args.pins))
     ledger = history.ledger
@@ -33,11 +36,22 @@ def main(argv=None):
         parser.error("agent journal actions require --store")
     with ExitStack() as stack:
         journal = stack.enter_context(Journal(args.store, ledger.chain_id))
+        if args.owner is not None:
+            owner = data["statement"]["owner"] if args.action == "enroll" else journal.status(ledger, data["mission"])["owner"]
+            if owner != args.owner:
+                parser.error("the mission does not belong to the enrolled owner")
         if args.action == "enroll":
-            result = {"mission": journal.enroll(ledger, data["statement"], data["signatures"])}
+            result = {"mission": journal.enroll(ledger, data["statement"], data["signatures"],
+                                               service_approvals=data.get("service_approvals"))}
         elif args.action == "revoke":
             journal.revoke(ledger, data["mission"], data["signatures"])
             result = {"status": "revoked", "mission": data["mission"]}
+        elif args.action == "status":
+            result = journal.status(ledger, data["mission"])
+        elif args.action == "delivery":
+            result = journal.delivery(ledger, data["mission"], data["step"])
+        elif args.action == "deliver":
+            result = journal.deliver(ledger, data["mission"], data["step"], data["receipt"])
         elif args.action == "confirm":
             result = journal.confirm(ledger, data["mission"], data["step"], data["transaction"], history=history)
         elif args.action == "recover-absence":
@@ -48,8 +62,11 @@ def main(argv=None):
             result = {"inbox": inbox.deliver(value)} if inbox else value
         else:
             workbench = stack.enter_context(Workbench(args.workbench, ledger.chain_id)) if args.workbench else None
-            move = journal.advance if args.action == "advance" else journal.next
-            result = move(ledger, data["mission"], workbench=workbench)
+            if args.action == "advance":
+                supplier = transport(read_json(args.suppliers)) if args.suppliers else None
+                result = journal.advance(ledger, data["mission"], workbench=workbench, supplier=supplier)
+            else:
+                result = journal.next(ledger, data["mission"], workbench=workbench)
             if args.inbox and "handoff" in result:
                 inbox = stack.enter_context(Inbox(args.inbox))
                 result["inbox"] = inbox.deliver(result["handoff"])

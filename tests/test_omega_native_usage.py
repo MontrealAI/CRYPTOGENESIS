@@ -208,3 +208,30 @@ class OmegaNativeUsageTests(unittest.TestCase):
                                                               for name in self.validators[:3]}})
             self.assertEqual(journal.confirm(self.chain, identity, "purchase", packet)["status"], "complete")
             self.assertEqual(journal.advance(self.chain, identity)["status"], "complete")
+
+    def test_paged_service_management_is_bound_to_root_and_enrolled_contracts(self):
+        from sovereign_compute import omega_graph
+
+        self.seed()
+        for index in range(7):
+            self.fund(self.schedule(f"window-{index}", start=50 + 10 * index, end=55 + 10 * index))
+        scope = {"contracts": [1]}
+        first = omega_graph.portfolio(self.chain, [self.asset], "worker", **scope)
+        self.assertEqual(len(first["services"]), 12)
+        self.assertIsNotNone(first["next_service"])
+        anchor = {"expected_root": first["root"], "expected_catalogue": first["catalogue_commitment"]}
+        second = omega_graph.portfolio(self.chain, [self.asset], "worker", **scope,
+                                       service_after=first["next_service"], **anchor)
+        self.assertEqual(len(second["services"]), 2)
+        self.assertIsNone(second["next_service"])
+        self.assertTrue({row["id"] for row in first["services"]}.isdisjoint(row["id"] for row in second["services"]))
+        identity = next(row["id"] for row in first["services"] if "cancel" in row["actions"])
+        with self.assertRaisesRegex(ValueError, "outside the enrolled"):
+            omega_graph.prepare_management(self.chain, "worker", identity, "cancel", [2], first["root"])
+        drafted = omega_graph.prepare_management(self.chain, "worker", identity, "cancel", [1], first["root"])
+        self.certify(drafted["proposal"])
+        with self.assertRaisesRegex(ValueError, "root changed"):
+            omega_graph.prepare_management(self.chain, "worker", identity, "cancel", [1], first["root"])
+        with self.assertRaisesRegex(ValueError, "changed during browsing"):
+            omega_graph.portfolio(self.chain, [self.asset], "worker", **scope,
+                                  service_after=first["next_service"], **anchor)

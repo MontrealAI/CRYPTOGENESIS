@@ -26,11 +26,19 @@ PLATFORMS = {"linux-x86-64", "linux-arm64"}
 
 
 def campaign_context(ledger, manifest, *, release):
-    _object(manifest, {"schema", "topology", "predecessor", "workload"}, "Compute commissioning manifest")
+    fields = {"schema", "topology", "predecessor", "workload"}
+    if "financial_destination" in manifest:
+        fields.add("financial_destination")
+    _object(manifest, fields, "Compute commissioning manifest")
     profile = ledger.genesis.get("native_compute", {})
     if manifest["schema"] != MANIFEST or profile.get("profile") != native.STRICT_PROFILE:
         raise LedgerError("review requires the strict opt-in candidate")
     native.commitment(manifest["topology"])
+    if "financial_destination" in manifest:
+        destination = _object(manifest["financial_destination"], {"chain", "topology_sha256"}, "financial review destination")
+        native.commitment(destination["chain"])
+        if type(destination["topology_sha256"]) is not str or production_profile.TOPOLOGY.fullmatch(destination["topology_sha256"]) is None:
+            raise LedgerError("financial commissioning requires the exact transport topology fingerprint")
     predecessor = manifest["predecessor"]
     if predecessor is not None:
         _object(predecessor, {"chain", "height", "tip", "root"}, "governed predecessor anchor")
@@ -103,7 +111,7 @@ def resource_audit(source, pins):
     config = history.ledger.genesis.get("native_compute", {})
     if config.get("profile") != native.STRICT_PROFILE:
         raise LedgerError("audited resource schedule requires the strict Compute profile")
-    actions = {}
+    actions, committed = {}, {}
     peak = dict.fromkeys(("block_bytes", "application_bytes", "application_pages", "declared_fuel",
                          "reserved_storage_bytes"), 0)
     totals = dict.fromkeys(("actions", "fees", "declared_fuel", "receipts_observed",
@@ -125,6 +133,10 @@ def resource_audit(source, pins):
         totals["receipts_missing"] += len(rows) - len(receipts)
         totals["known_fuel_used"] += sum(row["fuel_used"] or 0 for row in receipts)
         totals["reverted_observed"] += sum(row["status"] == "reverted" for row in receipts)
+        for item in receipts:
+            if item["status"] == "committed":
+                name = item["action"]
+                committed[name] = committed.get(name, 0) + 1
         for payload in payloads:
             name = payload["action"]
             actions[name] = actions.get(name, 0) + 1
@@ -138,7 +150,7 @@ def resource_audit(source, pins):
     if chain.tip != native.commitment(pins["tip"]) or chain.state_commitment() != native.commitment(pins["root"]):
         raise LedgerError("resource measurements do not reproduce the independently supplied history pins")
     return {"schema": "sovereign.compute-resource-audit.v1", "history": pins, "profile": config, "action_counts": actions,
-            "totals": totals, "peaks": peak, "financial_activation": "held"}
+            "committed_actions_observed": committed, "totals": totals, "peaks": peak, "financial_activation": "held"}
 
 
 def main(argv=None):
