@@ -1,0 +1,132 @@
+{
+  "artifacts": [
+    {
+      "digest": "sha256:f5f94eb686b3f5f48c6727a3769b66dce6d99ef1df1977ece8f7680dc743362b",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15649671081,
+      "name": "stellar-scale-SS-01-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 995
+    },
+    {
+      "digest": "sha256:04368f302b4e4dfa8ea995aa6a50259f962909e90201d382eefe36bd387e3fbc",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15648457870,
+      "name": "stellar-scale-SS-02-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 992
+    },
+    {
+      "digest": "sha256:336c6fdd420eb91ada181ab092aed3bef12f9a84e2d3a8bcf57ed456430e3544",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15649745191,
+      "name": "stellar-scale-SS-03-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 1054
+    },
+    {
+      "digest": "sha256:c6cb1b5145935fd6f4f0d6802c115cd0853efb7e96d88a6d8ce00252c27582ea",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15648208385,
+      "name": "stellar-scale-SS-04-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 1018
+    },
+    {
+      "digest": "sha256:8fec1db5d890509f650a3a19ef70c0d6d06cc249cf9a5f565b1b8e7bb5deb064",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15648870976,
+      "name": "stellar-scale-SS-05-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 965
+    },
+    {
+      "digest": "sha256:3ba496a7443234ee3a7aee8a79a194997b64fe4895f700f6d0047bd32219d53a",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15649272084,
+      "name": "stellar-scale-SS-06-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 958
+    },
+    {
+      "digest": "sha256:4eb7f9677cfe337d9c1bcf8c1f5a013f70f00946c26075e36019610758a67c9f",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15649615310,
+      "name": "stellar-scale-SS-07-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 1500
+    },
+    {
+      "digest": "sha256:8eb8bc4b401e2e7dc53da7e5322b33190e52998c07dc09f237c78b4fb3db68c8",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15649277216,
+      "name": "stellar-qualified-register-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 578
+    },
+    {
+      "digest": "sha256:8f9691595a878c05a67cf23ce66cb8c51e1dc881036b75dd0fee2852fff7060a",
+      "expires_at": "2027-03-02T20:06:23Z",
+      "id": 15649307329,
+      "name": "stellar-qualified-attestation-269004a16f0e64817557adf7693503d78c243107",
+      "size_in_bytes": 6809
+    }
+  ],
+  "attested_attempt": 1,
+  "event": "push",
+  "jobs": [
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143743371766",
+      "id": 143743371766,
+      "name": "Valueless successor SS-01",
+      "run_attempt": 1
+    },
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143743371507",
+      "id": 143743371507,
+      "name": "Valueless successor SS-02",
+      "run_attempt": 1
+    },
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143743371672",
+      "id": 143743371672,
+      "name": "Valueless successor SS-03",
+      "run_attempt": 1
+    },
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143743371449",
+      "id": 143743371449,
+      "name": "Valueless successor SS-04",
+      "run_attempt": 1
+    },
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143743370950",
+      "id": 143743370950,
+      "name": "Valueless successor SS-05",
+      "run_attempt": 1
+    },
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143743371350",
+      "id": 143743371350,
+      "name": "Valueless successor SS-06",
+      "run_attempt": 1
+    },
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143743371206",
+      "id": 143743371206,
+      "name": "Valueless successor SS-07",
+      "run_attempt": 1
+    },
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143749398311",
+      "id": 143749398311,
+      "name": "attest",
+      "run_attempt": 1
+    },
+    {
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157/job/143749254136",
+      "id": 143749254136,
+      "name": "register",
+      "run_attempt": 1
+    }
+  ],
+  "receipts": 7,
+  "register_sha256": "a3f530075381dae2f9fee974f4c28bb1ec3bbf92b96715a34f11e471f54d23de",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "run": 46959555157,
+  "run_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46959555157",
+  "source": "269004a16f0e64817557adf7693503d78c243107",
+  "workflow": ".github/workflows/stellar-scale.yml"
+}

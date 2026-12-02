@@ -22,9 +22,9 @@ L’explorateur montre l’historique de Network 001. Sa hauteur est celle de l�
 
 ## Télécharger, authentifier et installer
 
-Choisissez une version publiée dans le [catalogue des téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases). Les [paquets Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) et le [guide du portefeuille Foundation](https://github.com/MontrealAI/CRYPTOGENESIS/blob/sovereign-foundation-v0.1.0-alpha.1/docs/WALLET-FR.md) accompagnent la première version du logiciel sans valeur financière. La RC complète ajoute la trousse d’exploitation et les historiques qualifiés supplémentaires. Exécutez les commandes ci-dessous lorsque le catalogue affiche `sovereign-testnet-v0.1.0-rc.1`.
+[Téléchargez la RC.1 complète](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1), issue de la révision [`c8598d6683864f4c3359b02fa5f0cf04dd9d434a`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/c8598d6683864f4c3359b02fa5f0cf04dd9d434a). Cette version comprend la trousse d’exploitation et des historiques certifiés supplémentaires. Pour l’édition précédente, consultez [Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) et son [guide du portefeuille](https://github.com/MontrealAI/CRYPTOGENESIS/blob/sovereign-foundation-v0.1.0-alpha.1/docs/WALLET-FR.md).
 
-Obtenez la **révision approuvée de 40 caractères** par un canal de confiance indépendant et affectez-la avec `export REVIEWED_SHA=...`. Utilisez GitHub CLI avec la vérification des attestations, Python 3.12 ou ultérieur et un outil SHA-256. Arrêtez l’installation si la vérification de l’identité, de la signature ou d’une empreinte échoue. [Publication et vérification](TESTNET-PRERELEASE.md)
+Confirmez la **révision approuvée de 40 caractères** par un canal de confiance indépendant et affectez-la avec `export REVIEWED_SHA=...`. Utilisez GitHub CLI avec la vérification des attestations, Python 3.12 ou ultérieur et un outil SHA-256. Arrêtez l’installation si la vérification de l’identité, de la signature ou d’une empreinte échoue. [Publication et vérification](TESTNET-PRERELEASE.md)
 
 ```sh
 TAG=sovereign-testnet-v0.1.0-rc.1

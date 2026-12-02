@@ -1,0 +1,13 @@
+{
+  "receipts_sha256": {
+    "SS-01": "e2e936f1fdc586f6204b757aeddc63271d89ad8ee7cc679fab26e58e8874b623",
+    "SS-02": "10cee14a47c7dda7402f261b9f2bcdb1798381e3579aaea08170e763d0a48b00",
+    "SS-03": "1eb24656208661edc9327733f4c2e9e294d8eedd1b623a1f79bcf0550bb4ff83",
+    "SS-04": "a0ec1f505169ecf2f3c8ae1a6e45c4cbcf98a708ad7feb3f65609afb7a0c84b3",
+    "SS-05": "5d5d4c86e783e0bbd8ce80bb3f1473cf8cd8f2b1769cbf4473a19c462cb33a10",
+    "SS-06": "7f47496658e5df8ea01acb2e9ff01111edc26b922fd4f8047ae36205588a0b16",
+    "SS-07": "640c94f13de30ecbd421fc2de87b30109dc55b96f280957277a399f3c927b355"
+  },
+  "schema": "sovereign.stellar-scale.campaign-register.v1",
+  "source": "269004a16f0e64817557adf7693503d78c243107"
+}

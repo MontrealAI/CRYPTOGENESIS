@@ -4,7 +4,7 @@
 
 Une civilisation. De multiples formes d’intelligence. Une économie souveraine.
 
-**Logiciel pour un réseau d’essai sans valeur financière.** Commencez par les [versions publiées](https://github.com/MontrealAI/CRYPTOGENESIS/releases). [Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) comprend le portefeuille local et l’historique certifié. Le profil complet `sovereign-testnet-v0.1.0-rc.1` ajoute des paquets de bureau, des outils d’exploitation et des preuves de qualification. Utilisez son guide d’installation lorsque cette version figure dans les téléchargements. Le SOV financier et la garde en production exigent un examen indépendant et l’autorisation du propriétaire.
+**La [RC.1 complète du réseau d’essai sans valeur financière](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) est publiée.** Les paquets permettent d’installer un portefeuille, d’exploiter un validateur inscrit ou de rejouer les historiques certifiés. La révision publiée est [`c8598d6683864f4c3359b02fa5f0cf04dd9d434a`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/c8598d6683864f4c3359b02fa5f0cf04dd9d434a). [Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) reste disponible. L’activation financière du SOV et la garde en production exigent un examen indépendant et l’autorisation du propriétaire.
 
 [Téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changements, vérification et décision de mise en service](CHANGELOG.md#français) · [Ouvrir l’explorateur](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Installer le portefeuille](docs/WALLET-FR.md) · [Matrice des capacités et commandes d’essai](docs/PUBLIC-TESTNET-MATRIX.md#français) · [English](README.md)
 
@@ -46,8 +46,9 @@ Aucune dépendance Python tierce n'est nécessaire à l'exécution. L'exécutabl
 OpenSSL doit être accessible dans `PATH`. La commande `doctor` vérifie le moteur installé. Sous Debian trixie, installez `openssl` et `libsodium23`. Sous Homebrew, installez `openssl@3.5` et `libsodium`. Au besoin, indiquez la bibliothèque dans `CRYPTOGENESIS_LIBSODIUM`. Les commandes Make requièrent aussi Git et Make.
 
 ```bash
-git clone --depth 1 --branch sovereign-foundation-v0.1.0-alpha.1 https://github.com/MontrealAI/CRYPTOGENESIS.git
+git clone --depth 1 --branch sovereign-testnet-v0.1.0-rc.1 https://github.com/MontrealAI/CRYPTOGENESIS.git
 cd CRYPTOGENESIS
+test "$(git rev-parse HEAD)" = c8598d6683864f4c3359b02fa5f0cf04dd9d434a
 python -m cryptogenesis doctor
 python -m cryptogenesis demo --directory runs/genesis
 python -m cryptogenesis verify runs/genesis/public/ledger.jsonl

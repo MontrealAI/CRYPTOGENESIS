@@ -1,0 +1,30 @@
+{
+  "case": "SS-05",
+  "effects": {
+    "authenticated_pages": 65,
+    "certified_blocks": 324,
+    "modified_balance_refused": 1,
+    "native_accounts": 1027,
+    "projected_accounts": 131073,
+    "projected_contracts": 4097,
+    "signed_registrations": 323
+  },
+  "native_checkpoint": {
+    "chain_id": "764ced22356c13cd1f1b1b45266b50d69d42564282ecd418217670579f8ea8efdaa87bb9af032dce4d6f360c76c70032:826c376b5b6d4e284b97f19c8e86156933904f833f45f9cf7f46a6d75969433166165f4b16199a0fa7a326eeff154a97",
+    "height": 324,
+    "root": "6598b0ccab698e7afb2fe837cc96bc35beeaccd400c25f37e3c9e196711cdba654a4c1982128d3354392449429f5f682:e3558e59ccc2dfff28285943525725a1e36a29419a3a6d8290a4686abdf4c0931c072d30e4dbd35cf3c6a3849364dde7",
+    "tip": "82560d5ecca0f5bb549e96c2eb9d63c52c6c8504792368e8018bb08b7b4c407dc9a266b4e0b549a9096afe42b2ee8176:26df8a8993c7720a1cfa91d4fdd437fb51f026dca28c2936b0464e3302811827c3b3dbbef523bdc40e096e404493341a"
+  },
+  "observations_sha256": [
+    "89036301119799b22d628d992b8a7dc0604b85e8c5abb74ce8d16fc5ace938ec",
+    "a32e5244d9a85ebf66444dfa201f87a3bb757c00c96287a80031673c20cc1685",
+    "c470129b2f1e0427fad69314478970c21117f5d844952811edb8e4097d57a950"
+  ],
+  "resources": {
+    "children_cpu_ns": 211464460000,
+    "largest_waited_child_rss_kib": 51056,
+    "wall_ns": 196081745459
+  },
+  "schema": "sovereign.stellar-scale.public-receipt.v1",
+  "source": "269004a16f0e64817557adf7693503d78c243107"
+}
