@@ -1,0 +1,235 @@
+{
+  "hosted_and_clean_rebuilt_wheel_sha256": "01152428255ad8239030083c5aa4ce7cada19548f9b17a1bc6f57b30dec50039",
+  "hosted_qualified_elf": {
+    "doctor": {
+      "algorithms": [
+        {
+          "algorithm": "ed25519",
+          "family": "elliptic-curve",
+          "ok": true,
+          "public_key_bytes": 44,
+          "signature_bytes": 64
+        },
+        {
+          "algorithm": "ml-dsa-65",
+          "family": "lattice",
+          "ok": true,
+          "public_key_bytes": 1974,
+          "signature_bytes": 3309
+        },
+        {
+          "algorithm": "slh-dsa-sha2-128f",
+          "family": "hash-based",
+          "ok": true,
+          "public_key_bytes": 50,
+          "signature_bytes": 17088
+        }
+      ],
+      "ok": true,
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+    },
+    "network": {
+      "balances": {
+        "alice": 989,
+        "bob": 11
+      },
+      "certificate_signers": [
+        "validator-1",
+        "validator-2",
+        "validator-3",
+        "validator-4"
+      ],
+      "height": 1,
+      "passed": true,
+      "tip": "c9e1ea3fc686257c57d777299114ac8041ca8b361bc2a3d6ccbb1ec760621ed95297c9a60f79c02293543f5094ca13d9:c8f922ffbdda9ea4ebff0662b80900c6fd5fafde0eb371514e351f10f148439791c703ef7cbb8d64e3f4b6fc5e0648e6",
+      "validator_processes": 4
+    },
+    "replay": {
+      "anchor_freshness_verified": false,
+      "chain_id": "2c6a4e8ffdb7119df1f14e819b5234b1a0b89caa313527593972e11a403f7641ef0e27cb2ea1c45bf2d803a014bae31c:a7193fbf36a694344be06448c3bcb8bae4519aace4017cf2ac6064a59986532aed62e3fcc0955496ca1cae4ce7f840a4",
+      "checkpoint_height": null,
+      "height": 12,
+      "history_anchor_checked": false,
+      "supplied_anchor_checked": false,
+      "terminal_tip_checked": false,
+      "tip": "6a2f27d2a0c25c7223b471e746fba23ca226b62d971d8e55f0bd5610d7fb39822840502725e3b0c210280ffaa5e33bcb:7b7cae7df2696352f1787316a81379a9556df2db4f010bab24a1bc364c80d14924825640780885b840a220d60797a5a9",
+      "verified": true
+    }
+  },
+  "hosted_qualified_oci": {
+    "container-doctor": {
+      "algorithms": [
+        {
+          "algorithm": "ed25519",
+          "family": "elliptic-curve",
+          "ok": true,
+          "public_key_bytes": 44,
+          "signature_bytes": 64
+        },
+        {
+          "algorithm": "ml-dsa-65",
+          "family": "lattice",
+          "ok": true,
+          "public_key_bytes": 1974,
+          "signature_bytes": 3309
+        },
+        {
+          "algorithm": "slh-dsa-sha2-128f",
+          "family": "hash-based",
+          "ok": true,
+          "public_key_bytes": 50,
+          "signature_bytes": 17088
+        }
+      ],
+      "ok": true,
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+    },
+    "reproduced-doctor": {
+      "algorithms": [
+        {
+          "algorithm": "ed25519",
+          "family": "elliptic-curve",
+          "ok": true,
+          "public_key_bytes": 44,
+          "signature_bytes": 64
+        },
+        {
+          "algorithm": "ml-dsa-65",
+          "family": "lattice",
+          "ok": true,
+          "public_key_bytes": 1974,
+          "signature_bytes": 3309
+        },
+        {
+          "algorithm": "slh-dsa-sha2-128f",
+          "family": "hash-based",
+          "ok": true,
+          "public_key_bytes": 50,
+          "signature_bytes": 17088
+        }
+      ],
+      "ok": true,
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+    }
+  },
+  "hosted_unit_tests": [
+    "Ran 537 tests in 495.687s",
+    "OK"
+  ],
+  "installed_hosted_wheel": {
+    "certified_replay": {
+      "active_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ],
+      "anchor_freshness_verified": false,
+      "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+      "checkpoint_height": null,
+      "height": 2,
+      "history_anchor_checked": true,
+      "launch_profile": "pq-only-valueless-v1",
+      "supplied_anchor_checked": true,
+      "terminal_tip_checked": true,
+      "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8",
+      "verified": true
+    },
+    "doctor": {
+      "algorithms": [
+        {
+          "algorithm": "ed25519",
+          "family": "elliptic-curve",
+          "ok": true,
+          "public_key_bytes": 44,
+          "signature_bytes": 64
+        },
+        {
+          "algorithm": "ml-dsa-65",
+          "family": "lattice",
+          "ok": true,
+          "public_key_bytes": 1974,
+          "signature_bytes": 3309
+        },
+        {
+          "algorithm": "slh-dsa-sha2-128f",
+          "family": "hash-based",
+          "ok": true,
+          "public_key_bytes": 50,
+          "signature_bytes": 17088
+        }
+      ],
+      "ok": true,
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+    },
+    "no_index": true,
+    "no_python_dependencies": true,
+    "runtime": "CPython 3.12.16",
+    "wallet_cli_help": true
+  },
+  "local_cpython_312_repeated_elf_sha256": "ddd87376be6dd37e8c048de94e066009fde6e25b14cd5c557fa4a46c99b2e5c1",
+  "local_rebuilt_elf_runtime": "CPython 3.12.16, independent local double build, separate from the distributed CPython 3.14.10 executable",
+  "local_replay_with_distributed_elf_and_oci_cpython314": {
+    "active_algorithms": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "anchor_freshness_verified": false,
+    "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+    "checkpoint_height": null,
+    "height": 2,
+    "history_anchor_checked": true,
+    "launch_profile": "pq-only-valueless-v1",
+    "supplied_anchor_checked": true,
+    "terminal_tip_checked": true,
+    "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8",
+    "verified": true
+  },
+  "rebuilt_elf_replay": {
+    "active_algorithms": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "anchor_freshness_verified": false,
+    "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+    "checkpoint_height": null,
+    "height": 2,
+    "history_anchor_checked": true,
+    "launch_profile": "pq-only-valueless-v1",
+    "supplied_anchor_checked": true,
+    "terminal_tip_checked": true,
+    "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8",
+    "verified": true
+  },
+  "rebuilt_public_source_sha256": "fd340b11bdfce1609c518b98986484821975e2bbe86134e7c491b6180497ca6a",
+  "recorded_network_001": {
+    "algorithms": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "archive_sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d",
+    "blocks": [
+      {
+        "height": 1,
+        "id": "726ace4944c9c8f1f9b3f4e63a3361dd0ed1c895f87663b199e296776a821b8663921e6c032aa720b19cbd57303fbc4d:afff1581a03949ab40aeeb5c1f5604273500d42024fe85dca47441256063558dd7d5227f5f9976320607f9d627aafb79"
+      },
+      {
+        "height": 2,
+        "id": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+      }
+    ],
+    "captured_at_utc": "2026-12-01T12:51:26+00:00",
+    "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+    "height": 2,
+    "network": "SOVEREIGN Ω · Network 001",
+    "profile": "pq-only-valueless-v1",
+    "provenance": "Signed archive replayed against the workstation chain ID and tip; a separate trust channel is required for those pins.",
+    "quorum": 3,
+    "schema": "sovereign-network-001/snapshot/1",
+    "single_host": true,
+    "source_revision": "67d05f33406399a1096b592b95e51928c5aec21f",
+    "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8",
+    "validator_count": 4,
+    "valueless": true
+  },
+  "schema": "sovereign.foundation-valueless-qualification.v1",
+  "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b"
+}
