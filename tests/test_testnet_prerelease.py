@@ -1,7 +1,9 @@
 import copy
 from io import BytesIO
+import os
 from pathlib import Path
 import stat
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -113,3 +115,23 @@ class TestnetPrerelease(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.export_artifact(root / "artifact.zip", root, {"package": "received"}, "commit.txt", "e" * 40)
             self.assertFalse((root / "received").exists())
+
+    def test_operator_documentation_reproduces_across_timezones(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo = root / "source"
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "docs").mkdir()
+            for name in ("README.md", "README.fr.md", "SECURITY.md", "docs/operator.md"):
+                (repo / name).write_text(name)
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(repo), "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit", "-qm", "operator guides"], check=True)
+            archives = []
+            for index, zone in enumerate(("America/Toronto", "Asia/Tokyo")):
+                output = root / str(index)
+                output.mkdir()
+                with patch.dict(os.environ, GIT_DIR=str(repo / ".git"), GIT_WORK_TREE=str(repo), TZ=zone):
+                    release.documentation("HEAD", output)
+                archives.append((output / "operator-documentation.zip").read_bytes())
+            self.assertEqual(archives[0], archives[1])

@@ -195,7 +195,10 @@ def documentation(sha, output):
     tracked = set(git("ls-tree", "--name-only", sha).splitlines())
     paths.extend(name for name in ("CHANGELOG.md", "explorer") if name in tracked)
     with (output / "operator-documentation.zip").open("xb") as dest:
-        subprocess.run(["git", "archive", "--format=zip", "--prefix=SOVEREIGN/", sha, *paths], stdout=dest, check=True)
+        # ZIP stores local civil time without a timezone. Freeze UTC so clean
+        # consumers in other timezones can reproduce the published bytes.
+        subprocess.run(["git", "archive", "--format=zip", "--prefix=SOVEREIGN/", sha, *paths],
+                       stdout=dest, check=True, env={**os.environ, "TZ": "UTC"})
 
 
 def expected_files(sha, attempts):
@@ -354,7 +357,9 @@ def publish(output, sha, runs, bundle):
         api(f"releases/{entry['id']}", method="PATCH", fields=[("draft", "false"), ("prerelease", "true"),
                                                              ("make_latest", "false")])
     result = api(f"releases/{entry['id']}")
-    checked(not result["draft"] and result["prerelease"] and result["tag_name"] == TAG, "prerelease publication failed")
+    checked(result["draft"] is False and result["prerelease"] is True and result.get("immutable") is True
+            and result["tag_name"] == TAG and api(tag_ref)["object"]["sha"] == sha,
+            "immutable prerelease or its qualified tag could not be verified")
     print(result["html_url"])
 
 

@@ -220,7 +220,7 @@ déploiement est autorisé. Voir [le processus et les schémas de recherche](doc
 
 ## Vérifier et contribuer
 
-Pour vérifier la version candidate, consultez les [contrôles de la demande d’intégration](https://github.com/MontrealAI/CRYPTOGENESIS/pull/2/checks). Comparez le fichier `commit.txt` de la preuve au commit exact examiné. Les [mesures historiques de GENESIS](evidence/README.md) sont conservées.
+Pour vérifier cette version, téléchargez `SHA256SUMS`, son attestation Sigstore et `provenance.json` depuis la [page de la version](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1). Comparez la révision indiquée dans le relevé de provenance à celle de l’étiquette Git, puis consultez les contrôles de qualification qui y sont référencés. Les [mesures historiques de GENESIS](evidence/README.md) sont conservées.
 
 ```bash
 python -m unittest discover -v

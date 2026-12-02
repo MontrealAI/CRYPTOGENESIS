@@ -210,7 +210,7 @@ itself reproduce a benchmark or prove that the submitted claims are true.
 
 ## Verify and contribute
 
-For a release decision, open the [PR qualification runs](https://github.com/MontrealAI/CRYPTOGENESIS/pull/2/checks). Match the artifact’s `commit.txt` to the exact PR head. The [original evidence archive](evidence/README.md) retains historical measurements.
+For this release, download `SHA256SUMS`, its Sigstore bundle and `provenance.json` from the [tagged release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1). Match the source commit in the provenance to the tag, then follow the linked qualification runs for that commit. The [original evidence archive](evidence/README.md) retains the historical measurements.
 
 ```bash
 python -m unittest discover -v
