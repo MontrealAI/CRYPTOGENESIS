@@ -72,8 +72,23 @@ def _review(checked):
             steps = details["steps"]
             amount = sum(step["amount"] for step in steps)
             result.update(milestones=str(len(steps)), amount=str(amount), total=str(amount + owner_fee))
+        if action in ("economic_grant", "economic_act", "economic_revoke"):
+            result.update(application_action=action, grant=details["grant"], fee_payer=body["actor"])
+        if action == "economic_grant":
+            result.update(grantee=details["agent"], mandate_owner=body["actor"], scope=details["scope"]["kind"],
+                          grant_limit=str(details["limit"]), grant_per_use=str(details["per_use"]),
+                          grant_expires=str(details["expires"]), max_actions=str(details["max_uses"]),
+                          stage_limit=str(details["stage_limit"]), stage_actions=str(details["stage_size"]))
+        if action == "economic_act":
+            principal = details["request"]["quote"]["offer"]["amount"] if details["kind"] == "hire" else 0
+            result.update(scope=details["kind"], sequence=str(details["next_use"]), owner_escrow=str(principal),
+                          delegate_fee=str(owner_fee), combined_exposure=str(principal + owner_fee))
         if action == "job_commission":
             result.update(amount=str(details["amount"]), total=str(details["amount"] + owner_fee))
+        if action == "capital_reinvest":
+            principal = details["successor"]["amount"]
+            refund = details["refund_units"]
+            result.update(amount=str(principal), work_refund=str(refund), total=str(principal + refund + owner_fee))
         if action in ("grant", "revoke", "agent_invoke"):
             result.update(application_action="compute_" + action, grant=details["grant"])
         if action == "grant":
@@ -384,12 +399,11 @@ class WalletApplication:
         return {"dismissed": data["id"]}
 
     def prepare_compute(self, data):
-        from sovereign_compute.native_sdk import MAX_HANDOFF
+        from sovereign_compute.native_sdk import wallet_document
 
         _object(data, {"account", "proposal"}, "local Compute proposal review")
-        if type(data["proposal"]) is not str or len(data["proposal"]) > MAX_HANDOFF:
-            raise ValueError("choose a bounded Compute proposal")
-        return self._review_compute(self.history.ledger(), data["account"], loads(data["proposal"]))
+        value = wallet_document(data["proposal"])
+        return self._review_compute(self.history.ledger(), data["account"], value)
 
     def prepare_grant_revoke(self, data):
         from sovereign_compute.native_sdk import proposal
@@ -398,12 +412,16 @@ class WalletApplication:
         ledger = self.history.ledger()
         account = _identifier(data["account"], "selected owner account")
         grant = _identifier(data["grant"], "agent grant ID")
-        value = proposal(ledger, account, "revoke", {"grant": grant})
+        from sovereign_compute import economic_delegation
+        if ledger.state["compute"]["grants"].get(grant, {}).get("type") == economic_delegation.PROFILE:
+            value = economic_delegation.revoke(ledger, account, grant)
+        else:
+            value = proposal(ledger, account, "revoke", {"grant": grant})
         return self._review_compute(ledger, account, value)
 
     @staticmethod
     def _review_compute(ledger, account, value):
-        from sovereign_compute import native_jobs, omega_assets, omega_meter, open_collections
+        from sovereign_compute import evm_review, native_jobs, omega_assets, omega_meter, open_collections
         from sovereign_compute.native_sdk import read_proposal, simulate
 
         payload = read_proposal(ledger, account, value)
@@ -415,7 +433,19 @@ class WalletApplication:
             raise ValueError("Compute simulation reverted at the verified height")
         review.update(omega_assets.review(ledger, payload))
         review.update(open_collections.signing_review(ledger, payload))
+        review.update(evm_review.signing_review(ledger, payload))
         details = payload["input"]
+        if payload["action"] in ("economic_act", "economic_revoke"):
+            mandate = ledger.state["compute"]["grants"][details["grant"]]
+            review.update(mandate_owner=mandate["owner"], grantee=mandate["agent"], grant_limit=str(mandate["limit"]),
+                          grants_spent_before=str(mandate["spent"]), grant_expires=str(mandate["expires"]),
+                          signed_scope=mandate["scope"], stage_limit=str(mandate["stage_limit"]))
+        if "capital" in preview["input"]:
+            review["capital"] = preview["input"]["capital"]
+            successor = details["successor"]
+            review.update(work_worker=successor["worker"], work_reviewer=successor["reviewer"],
+                          work_arbiter=successor["arbiter"], work_spec=successor["spec"],
+                          work_deadline=str(successor["expires"]))
         if payload["action"].startswith("job_") and "job" in details:
             action = payload["action"]
             job = ledger.state["compute"]["jobs"].get(details["job"])
@@ -601,7 +631,7 @@ class WalletApplication:
         from sovereign_compute.native_sdk import inspect_application
 
         _object(data, {"section", "key"}, "application inspection")
-        if data["section"] not in ("contracts", "jobs", "grants", "receipts"):
+        if data["section"] not in ("contracts", "jobs", "grants", "receipts", "evm"):
             raise ValueError("choose a current authenticated application section")
         result = inspect_application(self.history.ledger(), data["section"], data["key"])
         return {"document": canonical(result).decode("ascii")}
@@ -612,10 +642,11 @@ class WalletApplication:
         checked = custody.inspect_request(ledger, loads(data["request"]))
         review = _review(checked)
         if checked["transaction"]["kind"] == "compute":
-            from sovereign_compute import omega_assets, open_collections
+            from sovereign_compute import evm_review, omega_assets, open_collections
             payload = checked["transaction"]["payload"]
             review.update(omega_assets.review(ledger, payload))
             review.update(open_collections.signing_review(ledger, payload))
+            review.update(evm_review.signing_review(ledger, payload))
         return review
 
     @staticmethod

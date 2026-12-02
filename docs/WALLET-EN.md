@@ -2,6 +2,10 @@
 
 The desktop wallet opens a local browser session. It keeps your private keys in an encrypted vault on your device and uses independently pinned witnesses and native consensus proofs to verify the network.
 
+[Public testnet downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Release scope and source verification](../CHANGELOG.md#english) · [Read-only explorer](https://montrealai.github.io/CRYPTOGENESIS/)
+
+For this testnet candidate, start with the release’s source and listed evaluation packages. It uses valueless units. Follow your platform instructions below after authenticating the download.
+
 ## Install and connect
 
 1. Obtain the exact wallet package and its signed release information from your trusted distributor. Compare the package digest from a separate trusted source. If you already have the wallet's release authority, verify the update as described below.

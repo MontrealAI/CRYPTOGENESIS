@@ -1,5 +1,9 @@
 # 🌌♾️ CRYPTOGENESIS Ω
 
+**Version candidate du réseau d’essai public · `sovereign-testnet-v0.1.0-rc.1`.** Téléchargez le code source, rejouez l’archive signée du réseau 001 ou installez le portefeuille local pour des essais sans valeur. L’activation financière de SOV et la garde en production exigent une révision indépendante et l’autorisation du propriétaire.
+
+[Téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changements, vérification et décision de mise en service](CHANGELOG.md#français) · [Ouvrir l’explorateur](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Installer le portefeuille](docs/WALLET-FR.md) · [Matrice des capacités et commandes d’essai](docs/PUBLIC-TESTNET-MATRIX.md#français) · [English](README.md)
+
 [Ouvrir les instructions de vérification hors ligne](docs/AUTOGENESIS.md#reproduction-hors-ligne) · [Qualification EVOLUTION](docs/EVOLUTION.md) · [Essais AUTOGENESIS Ω](docs/AUTOGENESIS-OMEGA.md#français) · [Essais RSI](docs/AUTOGENESIS-RSI.md#français) · [Observations vérifiables](docs/AUTOGENESIS-OBSERVATIONS.md#français) · [Instruments de vérification et Jobs locaux](docs/AUTOGENESIS-VERIFICATION.md#français)
 
 **Édition de recherche.** Ouvrez `START-AUTOGENESIS.html` dans la distribution décompressée et choisissez Français. Explorez la chaîne native signée hors ligne, préparez un transfert non signé, lancez un portefeuille local jetable ou reproduisez la migration archivée. Aucun compte n’est requis. [Guide de participation](docs/EVOLUTION-PARTICIPATE.md#français)
@@ -38,7 +42,7 @@ Aucune dépendance Python tierce n'est nécessaire à l'exécution. L'exécutabl
 OpenSSL doit être accessible dans `PATH`. La commande `doctor` vérifie le moteur installé. Sous Debian trixie, installez `openssl` et `libsodium23`. Sous Homebrew, installez `openssl@3.5` et `libsodium`. Au besoin, indiquez la bibliothèque dans `CRYPTOGENESIS_LIBSODIUM`. Les commandes Make requièrent aussi Git et Make.
 
 ```bash
-git clone --branch codex/genesis-testnet https://github.com/MontrealAI/CRYPTOGENESIS.git
+git clone --depth 1 --branch sovereign-testnet-v0.1.0-rc.1 https://github.com/MontrealAI/CRYPTOGENESIS.git
 cd CRYPTOGENESIS
 python -m cryptogenesis doctor
 python -m cryptogenesis demo --directory runs/genesis

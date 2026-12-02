@@ -1,0 +1,26 @@
+{
+  "schema": "sovereign.contribution-settlement-rehearsal.v1",
+  "job": "sovereign-contribution-0001",
+  "manager_revision": "d6acab622698e44254f78a5e0b7e1023c223457e",
+  "commission_sha256": "e970ac99d6200604dd3981245467743f317213fac34215f8f35930c98cd6cac6",
+  "rehearsal_review_sha256": "b8a2298356a18fd44f9b21b9137a886cbb1dc2f773ef15b56b82b422b1ad74ae",
+  "network": {
+    "type": "edr-simulated",
+    "chain_id": 31337,
+    "fork": false,
+    "broadcast_transactions": 0
+  },
+  "real_base_units": "0",
+  "mock_base_units": "100000000",
+  "transaction": "0x5c9dc93aa666e46bf5d3efa797833e69f8d330a96ffd702246f37552228e4be5",
+  "checks": [
+    "zero-payout-intake-rejected",
+    "exact-digests-read-back",
+    "premature-finalization-rejected",
+    "approved-after-review-window",
+    "no-locked-funds-remain",
+    "mock-balance-conservation"
+  ],
+  "reviewer_administration": "local-fixture",
+  "contribution_acceptance": "pending-external-review"
+}

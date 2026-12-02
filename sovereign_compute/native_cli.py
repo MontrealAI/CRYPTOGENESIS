@@ -18,7 +18,7 @@ def main():
     compile_command = commands.add_parser("compile", help="compile WAT and record source and module commitments")
     compile_command.add_argument("source", type=Path)
     compile_command.add_argument("output", type=Path)
-    for operation in ("inspect", "proof", "propose"):
+    for operation in ("inspect", "proof", "propose", "query-evm", "omega-position", "omega-escrow-operation"):
         command = commands.add_parser(operation)
         command.add_argument("genesis", type=Path)
         command.add_argument("seals", type=Path)
@@ -29,8 +29,23 @@ def main():
             command.add_argument("--actor", required=True)
             command.add_argument("--action", required=True)
             command.add_argument("--input", type=Path, required=True)
+        elif operation in ("omega-position", "omega-escrow-operation"):
+            command.add_argument("--actor", required=True)
+            command.add_argument("--asset", required=True, type=int)
+            command.add_argument("--description", required=True, type=Path)
+            command.add_argument("--escrow", required=True, help="enrolled Solidity escrow address")
+            if operation == "omega-escrow-operation":
+                command.add_argument("--amount", required=True, type=int, help="charge from existing native escrow in base units")
+                command.add_argument("--capability", type=int, default=1)
+                command.add_argument("--gas", type=int, default=130_000)
+        elif operation == "query-evm":
+            command.add_argument("--actor", required=True)
+            command.add_argument("--address", required=True)
+            command.add_argument("--code", required=True, help="authenticated runtime-code commitment")
+            command.add_argument("--data", required=True, help="unprefixed lowercase hexadecimal ABI calldata")
+            command.add_argument("--gas", type=int, default=100_000)
         else:
-            command.add_argument("--section", choices=("contracts", "jobs", "grants", "receipts"), required=True)
+            command.add_argument("--section", choices=("contracts", "jobs", "grants", "receipts", "evm"), required=True)
             command.add_argument("--key", required=True)
         command.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -46,6 +61,18 @@ def main():
         current, _ = history.advance(args.height, args.tip)
         if args.command == "propose":
             result = proposal(current, args.actor, args.action, read_json(args.input))
+        elif args.command in ("omega-position", "omega-escrow-operation"):
+            from . import omega_evm
+            position = (current, args.actor, args.asset, read_json(args.description), args.escrow)
+            if args.command == "omega-position":
+                result = omega_evm.position(*position)
+            else:
+                result = omega_evm.prepare_operation(*position, args.amount, args.capability, gas=args.gas)
+        elif args.command == "query-evm":
+            from . import evm
+            view = evm.query(current, args.actor, args.address, args.code, args.data, gas=args.gas)
+            result = {"chain_id": current.chain_id, "height": current.height, "tip": current.tip,
+                      "state_root": current.state_commitment(), "address": args.address, "code": args.code, "result": view}
         elif args.command == "proof":
             result = record_proof(current, args.section, args.key)
         else:

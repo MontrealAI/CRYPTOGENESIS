@@ -1,7 +1,7 @@
 name: SOVEREIGN Ω valueless integration
 on:
   push:
-    branches: ['research/sovereign-omega-completion']
+    branches: [main, 'research/sovereign-omega-completion']
   workflow_dispatch:
 permissions:
   contents: read

@@ -6,10 +6,12 @@ from .codec import canonical, digest
 SCHEMA = "cryptogenesis.paged-state.v1"
 COMPUTE_SCHEMA = "cryptogenesis.paged-state.v2"
 POOLED_COMPUTE_SCHEMA = "cryptogenesis.paged-state.v3"
+EVM_COMPUTE_SCHEMA = "cryptogenesis.paged-state.prague.v1"
 # Contract words can use a full page. The smaller records are packed by section.
 JOB_PAGE_SIZE = 16
 COMPUTE_SECTIONS = (("contracts", 1, 48), ("jobs", JOB_PAGE_SIZE, 256), ("grants", 16, 256),
                     ("receipts", 4, 32))
+EVM_SECTIONS = (*COMPUTE_SECTIONS, ("evm", 1, 16))
 PAGE_SIZE = 16
 MAX_ACCOUNTS = 32_768
 MAX_PAGES = MAX_ACCOUNTS // PAGE_SIZE
@@ -23,11 +25,11 @@ APP_BYTE_ENVELOPE = sum(capacity * RECORD_RESERVES[name] for name, _, capacity i
 
 
 def validate_storage(storage):
-    if type(storage) is not dict or set(storage) != {"pages", "reserved_bytes"}:
-        raise ValueError("invalid pooled application storage policy")
-    if (type(storage["pages"]) is not int or not 1 <= storage["pages"] <= APP_PAGE_ENVELOPE
-            or type(storage["reserved_bytes"]) is not int
-            or not 1 <= storage["reserved_bytes"] <= APP_BYTE_ENVELOPE):
+    from . import application_storage
+
+    pages, reserved = application_storage.limits(storage, APP_PAGE_ENVELOPE, APP_BYTE_ENVELOPE, RECORD_RESERVES["contracts"])
+    if (type(storage["pages"]) is not int or not 1 <= storage["pages"] <= pages
+            or type(storage["reserved_bytes"]) is not int or not 1 <= storage["reserved_bytes"] <= reserved):
         raise ValueError("application storage exceeds the qualification envelope")
 
 
@@ -35,6 +37,8 @@ def _usage(counts, storage):
     validate_storage(storage)
     occupied = sum((counts[name] + size - 1) // size for name, size, _ in APP_SECTIONS)
     reserved = sum(counts[name] * RECORD_RESERVES[name] for name, _, _ in APP_SECTIONS)
+    occupied += counts.get("evm", 0)
+    reserved += counts.get("evm", 0) * 65_536
     if occupied > storage["pages"] or reserved > storage["reserved_bytes"]:
         raise ValueError("application storage reservation exceeds signed genesis limits")
 
@@ -48,8 +52,15 @@ def batches(records, size=PAGE_SIZE):
 
 def contents(state):
     yield from batches(state["accounts"])
+    if "active_pages" in state.get("omega_reserve", {}):
+        from .active_commissions import SIZE, check_row
+        for page in batches(state["omega_reserve"]["commissions"], SIZE):
+            for job, order in page:
+                check_row(job, order)
+            yield page
     if "compute" in state:
-        for name, size, _ in COMPUTE_SECTIONS:
+        sections = EVM_SECTIONS if "evm" in state["compute"] else COMPUTE_SECTIONS
+        for name, size, _ in sections:
             yield from batches(state["compute"][name], size)
 
 
@@ -61,13 +72,22 @@ def index(state):
     manifest = {"schema": SCHEMA, "count": len(state["accounts"]),
                 "metadata": {key: value for key, value in state.items() if key not in {"accounts", "compute"}},
                 "pages": [page_digest(page) for page in contents(state)]}
+    reserve = state.get("omega_reserve", {})
+    if "active_pages" in reserve:
+        from .active_commissions import SIZE
+        count = len(reserve["commissions"])
+        if count > reserve["active_pages"] * SIZE:
+            raise ValueError("active commissions exceed the governed page reservation")
+        manifest["commission_count"] = count
+        manifest["metadata"]["omega_reserve"] = {k: v for k, v in reserve.items() if k != "commissions"}
     if "compute" in state:
         manifest["schema"] = COMPUTE_SCHEMA
-        manifest["compute_counts"] = {name: len(state["compute"][name]) for name, _, _ in COMPUTE_SECTIONS}
+        sections = EVM_SECTIONS if "evm" in state["compute"] else COMPUTE_SECTIONS
+        manifest["compute_counts"] = {name: len(state["compute"][name]) for name, _, _ in sections}
         if "storage" in state["compute"]:
             storage = state["compute"]["storage"]
             _usage(manifest["compute_counts"], storage)
-            manifest["schema"] = POOLED_COMPUTE_SCHEMA
+            manifest["schema"] = EVM_COMPUTE_SCHEMA if "evm" in state["compute"] else POOLED_COMPUTE_SCHEMA
             manifest["compute_storage"] = storage
     return manifest
 
@@ -78,27 +98,42 @@ def root(manifest):
 
 def layout(manifest):
     """Return authenticated section sizes in their committed page order."""
-    if type(manifest) is not dict or manifest.get("schema") not in (SCHEMA, COMPUTE_SCHEMA, POOLED_COMPUTE_SCHEMA):
+    if type(manifest) is not dict or manifest.get("schema") not in (SCHEMA, COMPUTE_SCHEMA, POOLED_COMPUTE_SCHEMA, EVM_COMPUTE_SCHEMA):
         raise ValueError("invalid authenticated state page schema")
     fields = {"schema", "count", "metadata", "pages"}
     compute = manifest["schema"] != SCHEMA
-    pooled = manifest["schema"] == POOLED_COMPUTE_SCHEMA
+    pooled = manifest["schema"] in (POOLED_COMPUTE_SCHEMA, EVM_COMPUTE_SCHEMA)
     if compute:
         fields.add("compute_counts")
     if pooled:
         fields.add("compute_storage")
+    metadata = manifest.get("metadata")
+    reserve = metadata.get("omega_reserve") if type(metadata) is dict else None
+    active_pages = type(reserve) is dict and "active_pages" in reserve
+    if active_pages:
+        fields.add("commission_count")
     if (set(manifest) != fields or type(manifest["count"]) is not int
             or not 1 <= manifest["count"] <= MAX_ACCOUNTS or type(manifest["metadata"]) is not dict
             or {"accounts", "compute"} & manifest["metadata"].keys() or type(manifest["pages"]) is not list):
         raise ValueError("invalid authenticated state page index")
     counts = [("accounts", PAGE_SIZE, manifest["count"])]
+    if active_pages:
+        from .active_commissions import SIZE, MAX_PAGES
+        pages, count = reserve["active_pages"], manifest["commission_count"]
+        if (type(pages) is not int or not 1 <= pages <= MAX_PAGES or type(count) is not int
+                or not 0 <= count <= pages * SIZE or "commissions" in reserve):
+            raise ValueError("invalid authenticated active commission storage")
+        counts.append(("commissions", SIZE, count))
     if compute:
         sections = manifest["compute_counts"]
-        if type(sections) is not dict or set(sections) != {name for name, _, _ in COMPUTE_SECTIONS}:
+        layout_sections = EVM_SECTIONS if manifest["schema"] == EVM_COMPUTE_SCHEMA else COMPUTE_SECTIONS
+        if type(sections) is not dict or set(sections) != {name for name, _, _ in layout_sections}:
             raise ValueError("invalid authenticated Compute section index")
-        for name, size, capacity in COMPUTE_SECTIONS:
+        if pooled:
+            validate_storage(manifest["compute_storage"])
+        for name, size, capacity in layout_sections:
             if pooled and name in RECORD_RESERVES:
-                capacity = APP_PAGE_ENVELOPE * size
+                capacity = manifest["compute_storage"]["pages"] * size
             count = sections[name]
             if type(count) is not int or not 0 <= count <= capacity:
                 raise ValueError("invalid authenticated Compute section size")
@@ -116,10 +151,18 @@ def restore(manifest, fetch):
     commitments = iter(manifest["pages"])
     accounts = _restore_section(commitments, counts[0][1], counts[0][2], fetch)
     state = {"accounts": accounts, **manifest["metadata"]}
-    if len(counts) > 1:
+    remaining = iter(counts[1:])
+    if "commission_count" in manifest:
+        _, size, count = next(remaining)
+        rows = _restore_section(commitments, size, count, fetch)
+        from .active_commissions import check_row
+        for job, order in rows.items():
+            check_row(job, order)
+        state["omega_reserve"] = {**state["omega_reserve"], "commissions": rows}
+    if "compute_counts" in manifest:
         state["compute"] = {name: _restore_section(commitments, size, count, fetch)
-                            for name, size, count in counts[1:]}
-        if manifest["schema"] == POOLED_COMPUTE_SCHEMA:
+                            for name, size, count in remaining}
+        if manifest["schema"] in (POOLED_COMPUTE_SCHEMA, EVM_COMPUTE_SCHEMA):
             state["compute"]["storage"] = dict(manifest["compute_storage"])
     return state
 

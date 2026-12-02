@@ -387,6 +387,7 @@ class LiveNode(_Node):
         standard = genesis.get("round_protocol") in NATIVE_ROUND_PROFILES
         self.sustained = genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE
         self.governed = governed or standard
+        self.wire_enrolled = "networking" in genesis.get("evolution_registry", {}).get("active", {})
         self.outages = frozenset(outages)
         self.queue = self.requests = None
         super().__init__(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
@@ -395,6 +396,7 @@ class LiveNode(_Node):
         try:
             if self.outages and (standard or not governed or self.outages - {*SUITES, REPLACEMENT}):
                 raise LedgerError("a local disabled suite must be supported in governed valueless mode")
+            self.store.outages = self.outages
             self.requests = ThreadPoolExecutor(max_workers=7, thread_name_prefix="live-peer-read")
             with _private_directory(self.node):
                 pass
@@ -441,7 +443,6 @@ class LiveNode(_Node):
 
     def _start_round(self, rounds_path):
         self.store._check_signing_keys()
-        self.store.outages = self.outages
         if rounds_path.is_symlink():
             raise LedgerError("live round journal cannot be a symbolic link")
         self.db = sqlite3.connect(rounds_path, isolation_level=None)
@@ -490,9 +491,25 @@ class LiveNode(_Node):
     def _close_round(self):
         self.server.sealed.pop("/live-proposals", None)
         self.server.sealed.pop("/round-sync", None)
+        self.server.sealed.pop("/direct-round", None)
         super()._close_round()
 
+    def enable_framed(self, server, client, endpoints):
+        from cryptogenesis import peer_wire
+        from .distributed_peer import published_read
+        if not self.wire_enrolled:
+            return
+        client.enable_framed()
+        server.enable_framed(lambda: peer_wire.pin(self.ledger._state), lambda path: published_read(server, path))
+        self.framed_fetch = lambda name, path, pin: client.fetch_framed(endpoints[name], path, pin)
+
     def _fetch_peers(self, identities, path):
+        from cryptogenesis import peer_wire
+        pin = peer_wire.pin(self.ledger._state) if self.wire_enrolled else None
+        if pin is not None:
+            if not hasattr(self, "framed_fetch"):
+                raise LedgerError("admitted peer wire requires enrolled TLS support")
+            return self.requests.map(lambda name: self.framed_fetch(name, path, pin), identities)
         return self.requests.map(lambda name: self.fetch(name, path), identities)
 
     def poll(self):
@@ -524,6 +541,15 @@ class LiveNode(_Node):
                         self.queue.admit(self.ledger, item)
                     except (ValueError, TypeError, KeyError):
                         continue
+        if "evolution_registry" in self.ledger._state:
+            from cryptogenesis.evolution_transitions import CONSENSUS_V2, uses
+            from . import direct_round
+
+            if uses(self.ledger._state, "consensus", CONSENSUS_V2):
+                if self.external_signing:
+                    raise LedgerError("direct quorum device custody requires separate qualification")
+                direct_round.poll(self, remote_peers)
+                return
         frames = []
         if self.sustained:
             frames = [frame for frame in self._fetch_peers(remote_peers, "/round-sync") if type(frame) is dict]

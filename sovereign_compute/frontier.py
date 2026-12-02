@@ -42,8 +42,11 @@ def accept_opportunity(ledger, registry, pin, signed, artifact, *, at_unix):
             'objective': brief['objective'], 'authority': 'evidence-only'}
 
 
-def capture_public(source, destination):
+def capture_public(source, destination, *, opportunity=PUBLIC_OPPORTUNITY):
     """Load the frozen public opportunity from FRONTIER's actual catalogue code."""
+    known = {PUBLIC_OPPORTUNITY: 'reviewed-signal', 'construction:economy-flexible-compute': 'proposed-arrangement'}
+    if opportunity not in known:
+        raise ValueError('select a reviewed public catalogue record')
     root = Path(source).resolve(strict=True)
     commit = run(('git', '-C', str(root), 'rev-parse', 'HEAD'), check=True, capture_output=True,
                  text=True, timeout=10).stdout.strip()
@@ -57,12 +60,12 @@ import {join} from 'node:path';
 const module = await import(pathToFileURL(join(process.argv[1], 'products/frontier-mcp/core.mjs')));
 console.log(JSON.stringify(module.getOpportunity({id:process.argv[2],lang:'en'})));
 """
-    data = run(('node', '--input-type=module', '-e', script, str(root), PUBLIC_OPPORTUNITY),
+    data = run(('node', '--input-type=module', '-e', script, str(root), opportunity),
                check=True, capture_output=True, timeout=20, env={'PATH': os.environ.get('PATH', '')}).stdout
     if not 0 < len(data) <= 64 * 1024:
         raise ValueError('FRONTIER returned an invalid public record size')
     record = json.loads(data)
-    if record['id'] != PUBLIC_OPPORTUNITY or record['kind'] != 'reviewed-signal' or not record['strongestAlternative']:
+    if record['id'] != opportunity or record['kind'] != known[opportunity] or not record['strongestAlternative']:
         raise ValueError('public opportunity differs from the frozen campaign')
     Path(destination).write_bytes(data)
     return {'revision': commit, 'id': record['id'], 'upstream_sha256': sha256(data).hexdigest(),

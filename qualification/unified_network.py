@@ -19,6 +19,7 @@ from cryptogenesis.financial_gate import AuthorizedActivation
 from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object, block_id
 from cryptogenesis.wallet import _read_regular, load_wallet, read_json, save_wallet, write_json
 
+from . import versioned_seals
 from .chained_peer import SEAL_FORMAT, verify_seal
 from .distributed_peer import Peer, _Handler, _Server, check_packet, get_peer_value, leader
 from .native_signer import DeviceKey, load_devices
@@ -38,6 +39,16 @@ def verify_certified(ledger, seal, *, witness_keys=()):
     """Replay proposal-bound phase proofs and an independent native certificate."""
     _object(seal, label="unified peer seal")
     standard = isinstance(ledger, StandardNativeLedger)
+    if "evolution_registry" in ledger._state:
+        from cryptogenesis.evolution_transitions import CONSENSUS_V2, uses
+        from . import direct_round
+
+        if uses(ledger._state, "consensus", CONSENSUS_V2):
+            advanced = direct_round.verify(ledger, seal)
+            if witness_keys:
+                from cryptogenesis.history import _observes_history
+                _observes_history(witness_keys)(advanced, seal["native_block"])
+            return advanced
     sustained = standard and ledger.genesis.get("round_protocol") == SUSTAINED_ROUND_PROFILE
     expected = SUSTAINED_SEAL_FORMAT if sustained else GOVERNED_SEAL_FORMAT
     if seal.get("format") == SUSTAINED_SEAL_FORMAT and not sustained:
@@ -183,11 +194,11 @@ class _Node:
                     or identity in persisted["retired_validators"]):
                 self._activate()
             directory = self.node / "seals"
-            retained = sorted(directory.glob("*.json"), key=lambda entry: int(entry.stem))
-            for height, path in enumerate(retained, start=self.base_height + 1):
-                if path != self._seal_path(height):
+            retained = [int(entry.stem) for entry in directory.glob("*.json")]
+            for height, position in enumerate(sorted(retained + versioned_seals.heights(directory)), start=self.base_height + 1):
+                if position != height:
                     raise LedgerError("unified sealed history is not a contiguous prefix")
-                record = read_json(path)
+                record, _ = versioned_seals.read(directory, height, expected_compressed=self._compact_storage())
                 self._install(record["seal"], record["source"], durable=True)
             if self.store.ledger.height > self.ledger.height:
                 raise LedgerError("persisted unified native state lacks its matching round certificates")
@@ -225,6 +236,13 @@ class _Node:
         self.store = self.store_type(self.store_path, self.ledger.genesis, crypto=self.crypto,
                                      validator=self.identity, wallet_resolver=self._wallet, **store_options)
 
+    def _compact_storage(self):
+        from cryptogenesis.evolution_transitions import STORAGE_V2, uses
+        return uses(self.ledger._state, "storage", STORAGE_V2)
+
+    def _read_retained(self, height):
+        return versioned_seals.read(self.node / "seals", height)[0]
+
     def _seal_path(self, height):
         return self.node / "seals" / f"{height:08d}.json"
 
@@ -238,8 +256,8 @@ class _Node:
         if not self.base_height < height <= self.ledger.height:
             return None
         try:
-            return canonical(read_json(self._seal_path(height))["seal"])
-        except (ValueError, OSError, KeyError, TypeError):
+            return canonical(self._read_retained(height)["seal"])
+        except (ValueError, OSError, KeyError, TypeError, sqlite3.DatabaseError):
             return None
 
     def _report(self):
@@ -250,6 +268,9 @@ class _Node:
             "active": self.identity in state["validators"], "epoch": state["epoch"],
             "retired_families": state["retired_families"], "sources": self.sources,
         }
+        wire_pin = getattr(self.server, "wire_pin", None)
+        if wire_pin is not None and wire_pin() is not None:
+            report["framed_reads"] = self.server.framed_reads
         if self.disk_history:
             report["accounts"] = len(state["accounts"])
         else:
@@ -264,7 +285,11 @@ class _Node:
         height = advanced.height
         native = seal["native_block"]
         if not durable:
-            write_json(self._seal_path(height), {"source": source, "seal": seal})
+            record = {"source": source, "seal": seal}
+            if self._compact_storage():
+                versioned_seals.write(self.node / "seals", height, record)
+            else:
+                write_json(self._seal_path(height), record)
             if self.plan and self.plan["scenario"] == {"interrupt": self.identity}:
                 write_json(self.node / "interrupted.json", {
                     "height": height, "tip": advanced.tip, "store_height": self.store.ledger.height,
@@ -279,7 +304,7 @@ class _Node:
             elif self.identity in advanced.state["validators"]:
                 keys = self._wallet(advanced.state["validators"][self.identity], advanced.state["retired_families"])
                 if self.disk_history:
-                    blocks = (read_json(self._seal_path(position))["seal"]["native_block"]
+                    blocks = (self._read_retained(position)["seal"]["native_block"]
                               for position in range(self.base_height + 1, height + 1))
                     self.store.install_member(self.identity, None, advanced.tip, keys, blocks=blocks)
                 else:

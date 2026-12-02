@@ -1,0 +1,125 @@
+{
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "prague",
+    "metadata": {
+      "bytecodeHash": "none"
+    },
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode.object",
+          "evm.deployedBytecode.object",
+          "evm.methodIdentifiers"
+        ]
+      }
+    }
+  },
+  "source_sha256": "3e38d8c7bf129668551fd19a87ebcaf17ee5d082795bf62af85db94544e7d517",
+  "artifacts": {
+    "NativeEscrow": {
+      "abi": [
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "account",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "Deposit",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "account",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "recipient",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "Payment",
+          "type": "event"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "name": "deposits",
+          "outputs": [
+            {
+              "internalType": "uint256",
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "fund",
+          "outputs": [],
+          "stateMutability": "payable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address payable",
+              "name": "recipient",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "withdraw",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        }
+      ],
+      "create": "6080604052348015600e575f5ffd5b506102938061001c5f395ff3fe608060405260043610610033575f3560e01c8063b60d428814610037578063f3fef3a314610041578063fc7e286d14610060575b5f5ffd5b61003f61009d565b005b34801561004c575f5ffd5b5061003f61005b3660046101fa565b610102565b34801561006b575f5ffd5b5061008b61007a366004610224565b5f6020819052908152604090205481565b60405190815260200160405180910390f35b345f036100a8575f5ffd5b335f90815260208190526040812080543492906100c690849061025a565b909155505060405134815233907fe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c9060200160405180910390a2565b6001600160a01b0382161580159061011957508015155b610121575f5ffd5b335f908152602081905260408120805483929061013f908490610273565b90915550506040515f906001600160a01b0384169083908381818185875af1925050503d805f811461018c576040519150601f19603f3d011682016040523d82523d5f602084013e610191565b606091505b505090508061019e575f5ffd5b6040518281526001600160a01b0384169033907f8ed7db30df47fbd87811a5e8a95a94838f0c0241263d9a1865d6a2a3e10516e29060200160405180910390a3505050565b6001600160a01b03811681146101f7575f5ffd5b50565b5f5f6040838503121561020b575f5ffd5b8235610216816101e3565b946020939093013593505050565b5f60208284031215610234575f5ffd5b813561023f816101e3565b9392505050565b634e487b7160e01b5f52601160045260245ffd5b8082018082111561026d5761026d610246565b92915050565b8181038181111561026d5761026d61024656fea164736f6c634300081e000a",
+      "runtime": "608060405260043610610033575f3560e01c8063b60d428814610037578063f3fef3a314610041578063fc7e286d14610060575b5f5ffd5b61003f61009d565b005b34801561004c575f5ffd5b5061003f61005b3660046101fa565b610102565b34801561006b575f5ffd5b5061008b61007a366004610224565b5f6020819052908152604090205481565b60405190815260200160405180910390f35b345f036100a8575f5ffd5b335f90815260208190526040812080543492906100c690849061025a565b909155505060405134815233907fe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c9060200160405180910390a2565b6001600160a01b0382161580159061011957508015155b610121575f5ffd5b335f908152602081905260408120805483929061013f908490610273565b90915550506040515f906001600160a01b0384169083908381818185875af1925050503d805f811461018c576040519150601f19603f3d011682016040523d82523d5f602084013e610191565b606091505b505090508061019e575f5ffd5b6040518281526001600160a01b0384169033907f8ed7db30df47fbd87811a5e8a95a94838f0c0241263d9a1865d6a2a3e10516e29060200160405180910390a3505050565b6001600160a01b03811681146101f7575f5ffd5b50565b5f5f6040838503121561020b575f5ffd5b8235610216816101e3565b946020939093013593505050565b5f60208284031215610234575f5ffd5b813561023f816101e3565b9392505050565b634e487b7160e01b5f52601160045260245ffd5b8082018082111561026d5761026d610246565b92915050565b8181038181111561026d5761026d61024656fea164736f6c634300081e000a",
+      "selectors": {
+        "deposits(address)": "fc7e286d",
+        "fund()": "b60d4288",
+        "withdraw(address,uint256)": "f3fef3a3"
+      }
+    }
+  }
+}

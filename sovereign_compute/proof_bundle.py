@@ -12,7 +12,7 @@ from . import native
 
 
 SCHEMA = "sovereign.application-proof-bundle.v1"
-SECTIONS = {name for name, _, _ in state_pages.COMPUTE_SECTIONS}
+SECTIONS = {name for name, _, _ in state_pages.EVM_SECTIONS}
 
 
 def load_history(source, pins):

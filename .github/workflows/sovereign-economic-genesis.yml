@@ -1,7 +1,7 @@
 name: SOVEREIGN Ω isolated Compute qualification
 on:
   push:
-    branches: ['research/sovereign-economic-genesis', 'research/sovereign-completion']
+    branches: [main, 'research/sovereign-economic-genesis', 'research/sovereign-completion']
   workflow_dispatch:
 permissions:
   contents: read

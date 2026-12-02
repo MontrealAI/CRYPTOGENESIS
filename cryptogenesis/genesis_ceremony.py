@@ -11,11 +11,15 @@ from .ledger import Ledger, make_genesis
 DOMAIN = b"CRYPTOGENESIS/genesis-consent/v1\x00"
 
 
+MONETARY_OPTIONS = ("omega_treasury", "omega_reserve", "monetary_constitution", "commission_archive",
+                    "contribution_pool", "active_commission_pages", "frontier_institution", "economic_delegation", "capital_reinvestment")
+
+
 def prepare(spec, registrations):
     required = {"network", "native_asset", "accounts", "profile"}
     optional = {"validator_replacement", "native_fees", "governors", "native_rounds", "sustained_rounds",
                 "validator_economics", "financial_authority", "native_batch", "native_compute",
-                "compute_admission", "commerce_admission"}
+                "compute_admission", "commerce_admission", "valueless_profile_progression", "evolution_registry", *MONETARY_OPTIONS}
     if type(spec) is not dict or not required <= set(spec) <= required | optional:
         raise ValueError("provide network, native_asset, explicit accounts and profile")
     replacement = spec.get("validator_replacement", False)
@@ -42,7 +46,10 @@ def prepare(spec, registrations):
                            validator_economics=spec.get("validator_economics"),
                            financial_authority=spec.get("financial_authority"), native_batch=spec.get("native_batch"),
                            native_compute=spec.get("native_compute"), compute_admission=spec.get("compute_admission"),
-                           commerce_admission=spec.get("commerce_admission"))
+                           commerce_admission=spec.get("commerce_admission"),
+                           valueless_profile_progression=spec.get("valueless_profile_progression"),
+                           evolution_registry=spec.get("evolution_registry"),
+                           **{key: spec[key] for key in MONETARY_OPTIONS if key in spec})
     ledger = Ledger(genesis)
     return {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": genesis, "chain_id": ledger.chain_id,
             "ports": ports}

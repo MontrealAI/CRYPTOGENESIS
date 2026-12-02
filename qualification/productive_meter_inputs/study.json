@@ -1,0 +1,11 @@
+{
+  "schema": "sovereign.public-meter-study.v1",
+  "upstream_doi": "10.24432/C58K54",
+  "original_archive_sha256": "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff",
+  "training_date": "1/10/2010",
+  "held_out_date": "2/10/2010",
+  "source_columns": ["Date", "Time", "Global_active_power"],
+  "meter": "Reconstruct all 96 exact quarter-hour watt-minute totals and daily watt-minutes from 1,440 consecutive whole-watt samples. Match independent raw-row SQL on the training day.",
+  "peak": "Reuse the retained meter to calculate every quarter-aligned rolling hour on the untouched held-out day. Compare all 93 watt-minute totals and all maximizing starting minutes with SQLite's independent raw-minute window calculation. Incomplete dates are reported and never replaced.",
+  "study_scope": "One historical French household, no installed equipment, economic tariff, external customer or physical power control."
+}

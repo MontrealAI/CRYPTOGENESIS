@@ -1,0 +1,57 @@
+{
+  "abi": [
+    {
+      "inputs": [
+        {
+          "name": "expected",
+          "type": "uint256"
+        },
+        {
+          "name": "observed",
+          "type": "uint256"
+        },
+        {
+          "name": "scale",
+          "type": "uint256"
+        }
+      ],
+      "name": "record",
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "variance",
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "compiler": "0.4.3+commit.bff19ea2",
+  "create": "61007f61000f60003961007f6000f35f3560e01c6368294a0d811861005c5760643610341761007b576004356024351061007b5760243560043580820382811161007b579050905060443580820281158383830414171561007b57905090505f555f5460405260206040f35b63f1d46f378118610077573461007b575f5460405260206040f35b5f5ffd5b5f80fd85582066b7d61eb71e41684862194276fe1ad1e7f692909dcea466053b1dbf15992919187f8000a1657679706572830004030034",
+  "flags": [
+    "-O",
+    "gas",
+    "--evm-version",
+    "prague",
+    "-f",
+    "bytecode,bytecode_runtime,method_identifiers,abi"
+  ],
+  "runtime": "5f3560e01c6368294a0d811861005c5760643610341761007b576004356024351061007b5760243560043580820382811161007b579050905060443580820281158383830414171561007b57905090505f555f5460405260206040f35b63f1d46f378118610077573461007b575f5460405260206040f35b5f5ffd5b5f80fd",
+  "selectors": {
+    "record(uint256,uint256,uint256)": "68294a0d",
+    "variance()": "f1d46f37"
+  },
+  "source_sha256": "3b2d0a6ef8223a94f961f9832dc5664c9f4a2617dcc93b4c9f0f73958c88bf7f"
+}

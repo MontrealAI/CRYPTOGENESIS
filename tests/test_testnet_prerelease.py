@@ -1,0 +1,104 @@
+import copy
+from io import BytesIO
+from pathlib import Path
+import stat
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile, ZipInfo
+
+from qualification import public_evidence as evidence
+from qualification import testnet_prerelease as release
+
+
+class TestnetPrerelease(unittest.TestCase):
+    def setUp(self):
+        self.sha = "a" * 40
+        self.profile = "omega-assets-certified-reference.zip"
+        fixed, _, _ = evidence.public_layout(self.profile)
+        self.files = {name: b"{}" for name in fixed}
+        self.files["source.txt"] = self.sha.encode()
+        self.files["usage/continuity-instrument.py"] = (Path(evidence.__file__).resolve().parents[1] /
+                                                       "sovereign_compute" / "continuity_schedule.py").read_bytes()
+        for prefix in ("", "commerce/", "usage/"):
+            self.files[prefix + "pages/" + "3" * 96 + "-" + "c" * 96 + ".json"] = b"{}"
+            self.files[prefix + "seals/00000001.json"] = b"{}"
+
+    def check(self, files):
+        stream = BytesIO()
+        with ZipFile(stream, "w") as archive:
+            for name, payload in files.items():
+                archive.writestr(name, payload)
+        with ZipFile(stream) as archive:
+            evidence.verify_members(archive, self.profile)
+
+    def test_only_declared_complete_receipts(self):
+        self.check(self.files)
+        for name in ("wallet.json", "../seal.json", ".git/config", "pages/unreviewed.json", "seals/00000001.json/key"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                self.check(dict(self.files, **{name: b"{}"}))
+        for absent in ("genesis.json", "commerce/seals/00000001.json"):
+            with self.subTest(absent=absent), self.assertRaises(ValueError):
+                self.check({name: payload for name, payload in self.files.items() if name != absent})
+
+    def test_credential_or_symlink_in_expected_path(self):
+        for private_bytes in (b'{"Private_Key":"not-a-real-key"}', b'-----BEGIN PRIVATE KEY-----'):
+            with self.subTest(data=private_bytes), self.assertRaises(ValueError):
+                self.check(dict(self.files, **{"genesis.json": private_bytes}))
+        link = ZipInfo("genesis.json")
+        link.external_attr = (stat.S_IFLNK | 0o777) << 16
+        entries = self.files.copy()
+        entries[link] = entries.pop(link.filename)
+        with self.assertRaises(ValueError):
+            self.check(entries)
+
+    def test_productive_source_must_match_reviewed_upstream(self):
+        self.profile = "productive-and-commercial-testnet.zip"
+        first = next(iter(evidence.PINS))
+        with self.assertRaisesRegex(ValueError, "reviewed digest"):
+            self.check({"harness/" + first: b"unreviewed source"})
+
+    def test_cross_host_cannot_include_operator_credentials(self):
+        self.profile = "cross-host-4.zip"
+        fixed, _, _ = evidence.public_layout(self.profile)
+        files = {name: b"{}" for name in fixed}
+        for phase in ("governance", "proposal-initial", "proposal-retirement", "proposal-successor",
+                      "vote-initial", "vote-retirement", "vote-successor"):
+            files[f"exchange/{phase}/v0.json"] = b"{}"
+        self.check(files)
+        with self.assertRaises(ValueError):
+            self.check(dict(files, **{"runner-private/credentials.json": b"{}"}))
+
+    def test_reject_unbound_evidence_or_financial_authority(self):
+        runs = {name: {"id": i, "jobs": []} for i, name in enumerate(release.WORKFLOWS, start=1)}
+        runs["host-ceremony"]["jobs"] = [{"name": label + " / " + unit, "attempt": 1}
+                                        for label, unit in (("Four validators", "v3"), ("Seven validators", "v6"))]
+        rows = []
+        for workflow, choices in release.layout(self.sha, {4: 1, 7: 1}).items():
+            for name in choices:
+                rows.append({"name": name, "workflow": workflow, "run": runs[workflow]["id"], "id": len(rows) + 1,
+                             "sha256": "sha256:" + "0" * 64, "bytes": 200})
+        info = {"schema": release.SCHEMA, "tag": release.TAG, "source": self.sha, "source_tree": "b" * 40,
+                "repository": release.REPO, "financial_activation": False, "qualified_main_runs": runs,
+                "actions_artifacts": rows}
+        with patch.object(release, "git", return_value="b" * 40):
+            release.verify_provenance(info, self.sha, runs)
+            for field, value in (("schema", "other"), ("financial_activation", True), ("financial_activation", 0),
+                                 ("source", "0" * 40), ("unexpected_authority", 1)):
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    release.verify_provenance(dict(info, **{field: value}), self.sha, runs)
+            for field, value in (("sha256", None), ("id", rows[1]["id"]), ("run", -1), ("bytes", True)):
+                bad = copy.deepcopy(info)
+                bad["actions_artifacts"][0][field] = value
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    release.verify_provenance(bad, self.sha, runs)
+
+    def test_source_marker_must_match_before_delivery(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            with ZipFile(root / "artifact.zip", "w") as archive:
+                archive.writestr("commit.txt", self.sha)
+                archive.writestr("package", b"example")
+            with self.assertRaises(ValueError):
+                release.export_artifact(root / "artifact.zip", root, {"package": "received"}, "commit.txt", "e" * 40)
+            self.assertFalse((root / "received").exists())

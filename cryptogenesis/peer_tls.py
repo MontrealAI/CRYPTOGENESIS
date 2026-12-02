@@ -17,6 +17,7 @@ from threading import BoundedSemaphore, Timer
 from time import monotonic
 from types import MappingProxyType
 
+from . import peer_wire
 from .codec import MAX_BYTES, loads
 from .ledger import _identifier
 from .research_storage import read_bounded
@@ -147,6 +148,26 @@ class _Connection(HTTPConnection):
 class PeerClient:
     def __init__(self, credentials):
         self.context = credentials.context(server=False)
+        self._credentials = credentials
+        self.framed_context = None
+
+    def enable_framed(self):
+        if self.framed_context is None:
+            ctx = self._credentials.context(server=False)
+            ctx.set_alpn_protocols([peer_wire.ALPN])
+            self.framed_context = ctx
+
+    def fetch_framed(self, endpoint, path, pin):
+        if self.framed_context is None or type(path) is not str or len(path) > 100 or not READ_PATH.fullmatch(path):
+            raise ValueError("invalid framed peer read")
+        connection = _Connection(endpoint, self.framed_context)
+        try:
+            connection.connect()
+            return peer_wire.client_read(connection.sock, pin, path)
+        except (OSError, ValueError):
+            return None
+        finally:
+            connection.finish()
 
     def fetch(self, endpoint, path):
         if type(path) is not str or len(path) > 100 or not READ_PATH.fullmatch(path):
@@ -229,11 +250,18 @@ class PeerTLSServer(ThreadingHTTPServer):
             raise ValueError("peer server requires explicit allowed client leaves")
         self.context = credentials.context(server=True)
         self.allowed_clients = pins
+        self.wire_pin = None
+        self.framed_reads = 0
         self._slots = BoundedSemaphore(MAX_ACTIVE)
         super().__init__(reservation.getsockname(), handler, bind_and_activate=False)
         self.socket.close()
         self.socket = reservation
         self.server_activate()
+
+    def enable_framed(self, current_pin, lookup):
+        self.context.set_alpn_protocols([peer_wire.ALPN, "http/1.1"])
+        self.wire_lookup = lookup
+        self.wire_pin = current_pin
 
     def process_request(self, request, address):
         if not self._slots.acquire(blocking=False):
@@ -254,7 +282,14 @@ class PeerTLSServer(ThreadingHTTPServer):
             timer = _deadline(connection, CONNECTION_BUDGET)
             connection.do_handshake()
             if _remote_pin(connection) in self.allowed_clients:
-                self.finish_request(connection, address)
+                if connection.selected_alpn_protocol() == peer_wire.ALPN and self.wire_pin is not None:
+                    try:
+                        if peer_wire.serve(connection, self.wire_pin(), self.wire_lookup):
+                            self.framed_reads += 1
+                    except ValueError:
+                        pass
+                else:
+                    self.finish_request(connection, address)
         except OSError:
             pass
         except Exception:

@@ -1,1 +1,65 @@
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#292049,#0a0914 64%);color:#f8f3e6;font:16px/1.6 system-ui}main{max-width:62rem;padding:4rem 1.25rem;margin:auto}h1{font:clamp(3rem,10vw,7rem)/1 Georgia;margin:.24em 0}h2{font:1.7rem Georgia;color:#f9d891}a,strong,.gold{color:#f9d891}.eyebrow{letter-spacing:.21em;text-transform:uppercase;color:#f9d891;font-size:.75em}.panel{background:#181426;border:1px solid #62503b;border-radius:1rem;padding:1.2rem;margin:1.1rem 0}.readout{font-size:1.25rem}.mono,code{font-family:ui-monospace,monospace;overflow-wrap:anywhere;font-size:.85rem}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:.45em;border-bottom:1px solid #413454}nav a{margin-right:1em}footer{opacity:.8}
+:root {
+  color-scheme: dark;
+  --ink: #faf7f1;
+  --muted: #bab6c5;
+  --line: #45404e;
+  --gold: #f5d39c;
+  --paper: #121118;
+  font: 100%/1.55 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+.wrap { max-width: 65rem; padding-inline: clamp(1rem, 5vw, 3.2rem); margin: 0 auto; }
+header, footer, section { border-bottom: 1px solid var(--line); }
+header { background: #1b1922; }
+.topbar, nav, .actions, .section-heading { display: flex; align-items: center; gap: 1.3rem; flex-wrap: wrap; }
+.topbar, .section-heading { justify-content: space-between; }
+.topbar { min-height: 4rem; }
+.wordmark { font-size: .85rem; font-weight: 700; letter-spacing: .16em; color: var(--ink); text-decoration: none; }
+.wordmark span { color: var(--gold); font: 2.0rem/1 Georgia, serif; vertical-align: -.12em; }
+a { color: var(--gold); text-underline-offset: .18em; }
+a:hover, summary:hover { color: white; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: .25rem; }
+.skip { position: absolute; left: 1rem; top: -5rem; background: var(--paper); padding: .5rem; }
+.skip:focus { top: .5rem; }
+section { padding: clamp(1.7rem, 4vw, 3.1rem) 0; }
+.intro { padding-block: clamp(2.5rem, 6vw, 5rem); }
+.eyebrow { color: var(--gold); letter-spacing: .15em; text-transform: uppercase; font-size: .78rem; font-weight: 650; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+h1 { margin: .15em 0; font-size: clamp(3rem, 7.8vw, 6.2rem); line-height: 1.02; letter-spacing: -.055em; }
+h2 { margin: 0 0 .5em; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.16; letter-spacing: -.035em; }
+p { max-width: 78ch; }
+.lead { max-width: 48ch; color: var(--muted); font-size: clamp(1.1rem, 2.8vw, 1.4rem); }
+.actions { margin-top: 1.5rem; gap: .8rem; }
+.button { padding: .6rem 1.05rem; border-radius: .28rem; font-weight: 650; text-decoration: none; }
+.primary { color: var(--paper); background: var(--gold); border: 1px solid var(--gold); }
+.primary:hover { color: var(--paper); background: white; }
+.secondary { color: var(--ink); border: 1px solid #75707e; }
+.secondary:hover { border-color: white; }
+.section-heading > * { margin: 0; }
+.section-heading p, dt, footer { color: var(--muted); }
+.metrics { margin-block: 1.3rem; display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 1rem; }
+.metrics div { border-top: 1px solid var(--line); padding-top: .7rem; }
+.metrics dd { margin: .12rem 0 0; font: 2.5rem/1.25 Georgia, serif; }
+.metrics dd.algorithms { margin-top: .5rem; font: 1rem/1.5 ui-monospace, monospace; }
+details { padding: .85em 1em; background: #22202a; border-radius: .28rem; }
+summary { color: var(--gold); cursor: pointer; }
+code { font: .88rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { padding: 1rem; background: #24212c; border-left: 3px solid var(--gold); white-space: pre-wrap; }
+table { border-collapse: collapse; margin-top: 1rem; width: 100%; text-align: left; }
+td, th { border-top: 1px solid var(--line); padding: .6rem .6rem .6rem 0; vertical-align: top; }
+.hashes dd { margin: .1rem 0 1rem; }
+.links { line-height: 2; }
+footer { padding: 1.5rem 0; font-size: .8rem; letter-spacing: .08em; }
+@media (max-width: 38rem) {
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metrics div:last-child { grid-column: span 2; }
+  .topbar, nav { gap: .65rem; }
+  .section-heading { gap: .25rem; }
+}
+@media print {
+  :root { color-scheme: light; --ink: #111; --muted: #333; --gold: #333; --paper: white; }
+  header, footer, .actions { display: none; }
+  section { padding: 1rem 0; }
+  details, pre { background: white; }
+}

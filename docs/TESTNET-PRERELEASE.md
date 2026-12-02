@@ -1,0 +1,40 @@
+# Publishing and verifying the valueless testnet release
+
+The release workflow assembles already tested software for `sovereign-testnet-v0.1.0-rc.1`. A push to `main` runs qualification. An authorized operator separately creates the exact branch `release/sovereign-testnet-v0.1.0-rc.1` at its intended, reviewed commit after successful qualification. The selected commit must be on the canonical history of `main`. Existing branch protections and required PR approvals apply. The publisher also accepts an explicit workflow dispatch on that release branch. If the gate starts early, rerun the workflow on the same commit after the required evidence is ready.
+
+The source includes the bilingual changelog, operator instructions and the archived public Network 001 explorer. The documentation ZIP contains these materials separately. Independent endpoints, disaster recovery operators, real-value settlement, externally reviewed reserves and owner authorizations have separate requirements. Downloading, building or publishing the software performs no network commissioning.
+
+## Contents and verification
+
+1. Obtain `SHA256SUMS`, `SHA256SUMS.sigstore.json` and the desired assets from the release. Obtain the independent expected commit through the approved source review. Check that the Git tag and `provenance.json` match that commit.
+2. Use a recent GitHub CLI with attestation support. The following command authenticates GitHub's build provenance for the checksum manifest. The checksums authenticate the listed downloads. For a complete local download, run both commands in the release directory.
+
+```sh
+gh attestation verify SHA256SUMS --bundle SHA256SUMS.sigstore.json \
+  --repo MontrealAI/CRYPTOGENESIS \
+  --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/testnet-prerelease.yml \
+  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.1
+sha256sum --check SHA256SUMS
+```
+
+3. Install the Python wheel in a fresh environment or follow the Linux, macOS or Windows wallet instructions for the relevant installer. The native ELF is Linux amd64 and dynamically links CPython and the host libraries. Use its matching Linux runtime, or use the qualified Linux amd64 OCI archive and its installed-image CycloneDX inventory. Set the executable bit on the downloaded ELF before running `./sovereign-validator-linux-amd64 doctor`. The inventory beside the source archive reports the build host runtime. Platform wallet bundles can carry additional runtime dependencies documented for that platform.
+4. `provenance.json` identifies the workflow runs, jobs and immutable upstream artifact IDs used. `native-readiness-4.zip`, `native-readiness-7.zip`, both cross-host cohort ZIPs, the Ω Assets reference ZIP and the productive/commercial lifecycle ZIP carry separate public receipts. Download all assets again for a checksum discrepancy. Where you trust an external observer, compare its independently retained chain/checkpoint pins during replay.
+
+## What the publisher checks
+
+The gate requires a completed, successful `push` on `main` for the exact source in every listed workflow and a success conclusion for its jobs. It checks artifact ID, source head, byte size and SHA-256 before selecting software for publication. Public proof bundles must match their reviewed file lists and source digests. The verifier rejects unexpected paths, signer-key material, changed financial-activation declarations and duplicate artifact IDs. The Linux executable and image, source, wheel and wallet bundles come from the qualification build jobs. The source archive must reproduce the reviewed Git tree. The installed image SBOM must identify the release source and exact OCI archive. Publication never force-updates a tag or replaces uploaded bytes. A rerun can finish an incomplete draft when its source, metadata and existing file digests match.
+
+| Required workflow | Scope |
+| --- | --- |
+| `qualification.yml` | Full baseline suite, standard native 4/7 rounds, recovery, CometBFT, deterministic Linux executable, image, inventory and wheel |
+| `native-arm-reserves.yml` and `host-ceremony.yml` | Arm64 reserve implementations and separate four/seven validator hosted cohorts |
+| `wallet-macos.yml` and `wallet-windows.yml` | Native platform wallet packaging and user journeys |
+| `sovereign-compute-research.yml` and `sovereign-native-compute.yml` | Detached Compute and integrated native execution |
+| `sovereign-omega.yml` and `sovereign-economic-genesis.yml` | Integrated valueless economic and isolated execution histories |
+| `omega-assets.yml` | Certified assets, commerce, wallet and usage proofs |
+| `assurance-routing.yml` and `assurance-sodium-compatibility.yml` | Current monitoring/routing implementation and public runtime-provider compatibility |
+| `testnet-lifecycle.yml` | CPython 3.12 Prague/portable execution, qualified public research, commercial operations and cold replay |
+
+The pinned external EMERGENCE and NanoDA proof studies retain their historical branches and specialist proof-replay procedures. They describe their own upstream research revisions. Their historical success is separate from the current release decisions.
+
+The detached attestation identifies the authorized GitHub workflow execution. Legal title, an owner's signature, organizationally independent custody and production activation are outside its scope. The workflow never moves its tag. Administrators control GitHub's repository-level release immutability setting.

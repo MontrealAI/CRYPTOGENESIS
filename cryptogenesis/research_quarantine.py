@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import json
 import os
 import sqlite3
+import stat
 from pathlib import Path
 
 from . import codec, continuity_program as program, continuity_research as continuity
@@ -48,8 +49,15 @@ def _verify_state(state):
 def _database(root, *, create=False, immutable=False):
     path = root / "research-quarantine.sqlite"
     for name in (path, *(Path(f"{path}{suffix}") for suffix in ("-journal", "-wal", "-shm"))):
-        if name.is_symlink() or (name.exists() and not name.is_file()):
+        # SQLite may unlink a rollback journal as soon as the other writer commits.
+        try:
+            entry = name.lstat()
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISREG(entry.st_mode):
             raise ValueError("candidate journal needs a regular local file")
+        if entry.st_uid != os.getuid():
+            raise ValueError("candidate journal files must be owned by the observer")
     if create:
         # The mode is private before SQLite opens the file, including the
         # interval before the first transaction.

@@ -1,7 +1,7 @@
 name: Public libsodium compatibility replay
 on:
   push:
-    branches: [codex/assurance-sodium-compatibility]
+    branches: [main, codex/assurance-sodium-compatibility]
 permissions:
   contents: read
 jobs:

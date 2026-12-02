@@ -1,0 +1,102 @@
+name: Public testnet productive and commercial qualification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 # CPython 3.12 slim trixie
+    timeout-minutes: 30
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Install the strict public execution and witness profiles
+        run: |
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends git gcc libc6-dev libffi-dev libseccomp2 libsodium23 openssl
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/requirements.txt -r sovereign_compute/prague-requirements.txt -r cryptogenesis/witness-requirements.txt
+          python -m pip check
+          python -c 'import sovereign_compute.evm_worker; import wasmtime'
+          python -m unittest -v tests.test_public_execution tests.test_public_economic_authority tests.test_public_protocol_continuity
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Verify Prague outcomes against independent EthereumJS execution
+        run: |
+          set -eu
+          npm ci --ignore-scripts --no-fund --no-audit --prefix qualification/prague/differential
+          python -m qualification.prague.differential.run qualification/prague/differential > prague-comparison.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: testnet-public-prague-comparison
+          path: prague-comparison.json
+          if-no-files-found: error
+      - name: Qualify the public economic and productive journeys
+        run: |
+          set -eu
+          python -m qualification.frontier_checkout runs/frontier-upstream
+          mkdir -p public-results
+          python -m qualification.productive_native run public-results/research --harness runs/frontier-upstream > public-results/research.json
+          python -m qualification.public_commerce run public-results/commerce > public-results/commerce.json
+          cp public-results/research/pins.json public-results/research-pins.json
+          cp public-results/commerce/pins.json public-results/commerce-pins.json
+          git rev-parse HEAD > public-results/source.txt
+          python - <<'PY'
+          from pathlib import Path
+          from shutil import copyfile
+          from subprocess import check_output
+          from cryptogenesis.frontier_adapter import PINS
+          for name in PINS:
+              target = Path("public-results/harness") / name
+              target.parent.mkdir(exist_ok=True, parents=True)
+              copyfile(Path("runs/frontier-upstream") / name, target)
+          tree = Path("runs/frontier-upstream")
+          for name in ("LICENSE", "NOTICE"):
+              obj = check_output(["git", "-C", str(tree), "ls-tree", "--name-only", "HEAD", name], text=True).strip()
+              if obj:
+                  (Path("public-results/harness") / name).write_bytes(check_output(["git", "-C", str(tree), "show", "HEAD:" + name]))
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: testnet-public-productive-lifecycle
+          path: public-results/
+          if-no-files-found: error
+  replay:
+    needs: qualify
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 25
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: testnet-public-productive-lifecycle
+          path: receipts
+      - name: Replay with public receipts on a separate runner
+        run: |
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2 git
+          python -m pip install -r sovereign_compute/requirements.txt -r cryptogenesis/witness-requirements.txt
+          test "$(cat receipts/source.txt)" = "$SOURCE"
+          python -m qualification.productive_native verify receipts/research --harness receipts/harness --pins receipts/research-pins.json
+          python -m qualification.public_commerce verify receipts/commerce --pins receipts/commerce-pins.json

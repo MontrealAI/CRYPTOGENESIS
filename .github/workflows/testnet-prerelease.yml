@@ -1,0 +1,87 @@
+name: Publish qualified valueless testnet software
+on:
+  create:
+  push:
+    branches: [release/sovereign-testnet-v0.1.0-rc.1]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: sovereign-testnet-v0.1.0-rc.1
+  cancel-in-progress: false
+jobs:
+  assemble:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      github.ref == 'refs/heads/release/sovereign-testnet-v0.1.0-rc.1' &&
+      (github.event_name != 'create' || github.event.ref_type == 'branch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Bind release assets to successful canonical qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m qualification.testnet_prerelease assemble "$RUNNER_TEMP/testnet-release"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: testnet-release-delivery
+          path: ${{ runner.temp }}/testnet-release/
+          if-no-files-found: error
+          compression-level: 0
+  attest:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: testnet-release-delivery
+          path: ${{ runner.temp }}/testnet-release
+      - id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/testnet-release/SHA256SUMS
+      - env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp -- "$BUNDLE" "$RUNNER_TEMP/SHA256SUMS.sigstore.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: testnet-release-attestation
+          path: ${{ runner.temp }}/SHA256SUMS.sigstore.json
+          if-no-files-found: error
+  publish:
+    needs: attest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: testnet-release-delivery
+          path: ${{ runner.temp }}/testnet-release
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: testnet-release-attestation
+          path: ${{ runner.temp }}/proof
+      - name: Recheck all native gates and publish the verified draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m qualification.testnet_prerelease publish "$RUNNER_TEMP/testnet-release" --bundle "$RUNNER_TEMP/proof/SHA256SUMS.sigstore.json"

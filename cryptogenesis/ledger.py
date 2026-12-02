@@ -44,9 +44,11 @@ _TX_FIELDS = {"protocol", "chain_id", "kind", "actor", "nonce", "policy_version"
 _BLOCK_FIELDS = {"protocol", "chain_id", "height", "parent_hash", "epoch", "transactions", "state_root"}
 _GOVERNOR_CHANGES = {"rotate_governor", "replace_governor"}
 _GOVERNANCE = {"retire_family", "rotate_validator", "admit_reserve", "replace_validator"} | _GOVERNOR_CHANGES
-_GOVERNANCE.update({"set_validator_payee", "advance_profile"})
+_GOVERNANCE.update({"treasury_disbursement", "budget_disbursement"})
+_GOVERNANCE.update({"set_validator_payee", "advance_profile", "admit_capability"})
+_GOVERNANCE.update(("commission_contribution", "grow_commission_pages", "commission_instrument", "cancel_instrument"))
 _PAYMENTS = {"transfer", "sponsor_account"}
-_KINDS = _PAYMENTS | {"compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
+_KINDS = _PAYMENTS | {"fund_contributions", "refund_sponsored_work", "attest_monetary_time", "reward_contribution", "compute", "register", "rotate", "set_recovery", "recover", "clear_recovery"} | _GOVERNANCE
 
 
 class LedgerError(ValueError):
@@ -107,8 +109,13 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  governors: dict | None = None, native_rounds: bool = False,
                  sustained_rounds: bool = False, validator_economics: dict | None = None,
                  financial_authority: str | None = None, native_batch: dict | None = None,
+                 omega_treasury: dict | None = None,
                  native_compute: dict | None = None, compute_admission: str | None = None,
-                 commerce_admission: str | None = None, valueless_profile_progression: dict | None = None) -> dict:
+                 commerce_admission: str | None = None, valueless_profile_progression: dict | None = None,
+                 frontier_institution: str | None = None, contribution_pool: dict | None = None, commission_archive: str | None = None,
+                 active_commission_pages: dict | None = None, economic_delegation: str | None = None,
+                 capital_reinvestment: str | None = None, monetary_constitution: dict | None = None, omega_reserve: dict | None = None,
+                 evolution_registry: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -139,12 +146,32 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["financial_authority"] = financial_authority
     if native_batch is not None:
         genesis["native_batch"] = native_batch
+    if omega_treasury is not None:
+        genesis["omega_treasury"] = omega_treasury
     if native_compute is not None:
         genesis["native_compute"] = native_compute
     if compute_admission is not None:
         genesis["compute_admission"] = compute_admission
     if commerce_admission is not None:
         genesis["commerce_admission"] = commerce_admission
+    if capital_reinvestment is not None:
+        genesis["capital_reinvestment"] = capital_reinvestment
+    if frontier_institution is not None:
+        genesis["frontier_institution"] = frontier_institution
+    if contribution_pool is not None:
+        genesis["contribution_pool"] = contribution_pool
+    if active_commission_pages is not None:
+        genesis["active_commission_pages"] = active_commission_pages
+    if commission_archive is not None:
+        genesis["commission_archive"] = commission_archive
+    if economic_delegation is not None:
+        genesis["economic_delegation"] = economic_delegation
+    if monetary_constitution is not None:
+        genesis["monetary_constitution"] = monetary_constitution
+    if omega_reserve is not None:
+        genesis["omega_reserve"] = omega_reserve
+    if evolution_registry is not None:
+        genesis["evolution_registry"] = evolution_registry
     if valueless_profile_progression is not None:
         genesis["valueless_profile_progression"] = valueless_profile_progression
     return deepcopy(genesis)
@@ -215,6 +242,8 @@ class Ledger:
                     or genesis.get("retirement_rule") != SURVIVORS_RULE
                     or "research_reserve" in genesis):
                 raise LedgerError("invalid PQ-only valueless genesis profile")
+        if "omega_treasury" in genesis:
+            fields.add("omega_treasury")
         if "native_asset" in genesis:
             fields.add("native_asset")
             _native_asset(genesis["native_asset"])
@@ -253,6 +282,11 @@ class Ledger:
             _integer(batch["max_transfers"], 2, MAX_TRANSACTIONS, "maximum batch transfers")
             _integer(batch["collect_ms"], 0, 5000, "batch collection milliseconds")
         if "financial_authority" in genesis:
+            research_profiles = {"omega_treasury", "omega_reserve", "monetary_constitution", "contribution_pool",
+                                 "commission_archive", "frontier_institution", "active_commission_pages",
+                                 "economic_delegation", "capital_reinvestment", "evolution_registry"}
+            if research_profiles.intersection(genesis):
+                raise LedgerError("these experimental extensions require a valueless genesis")
             fields.add("financial_authority")
             pin = genesis["financial_authority"]
             if (type(pin) is not str or re.fullmatch(r"[0-9a-f]{96}:[0-9a-f]{96}", pin) is None
@@ -266,6 +300,8 @@ class Ledger:
                 raise LedgerError("native Compute requires the sustained dual-PQ fee profile")
             compute = _object(genesis["native_compute"], label="native Compute configuration")
             if "financial_authority" in genesis:
+                if isinstance(compute.get("storage"), dict) and compute["storage"].get("profile") is not None:
+                    raise LedgerError("the optional extended storage reservation is valueless only")
                 if compute.get("profile") not in native.FINANCIAL_PROFILES or "compute_admission" not in genesis:
                     raise LedgerError("the valueless sustained native Compute profiles cannot use a financial genesis")
                 native.commitment(genesis["compute_admission"])
@@ -277,8 +313,34 @@ class Ledger:
                     fields.add("commerce_admission")
             elif compute.get("profile") in native.FINANCIAL_PROFILES:
                 raise LedgerError("financial native Compute requires both distinct launch authorities")
+        if "capital_reinvestment" in genesis:
+            if (genesis["capital_reinvestment"] != "sov-test-sale-reinvestment-v1" or "financial_authority" in genesis
+                    or "monetary_constitution" not in genesis or not genesis.get("native_compute", {}).get("omega_commerce")):
+                raise LedgerError("capital reinvestment requires the enrolled valueless commercial profile")
+            fields.add("capital_reinvestment")
+        if "economic_delegation" in genesis:
+            from sovereign_compute import economic_delegation
+            economic_delegation.configure(genesis)
+            fields.add(economic_delegation.FIELD)
         if "valueless_profile_progression" in genesis:
             fields.add("valueless_profile_progression")
+        if "frontier_institution" in genesis:
+            fields.add("frontier_institution")
+        if "contribution_pool" in genesis:
+            fields.add("contribution_pool")
+        if "active_commission_pages" in genesis:
+            fields.add("active_commission_pages")
+        if "commission_archive" in genesis:
+            from .commission_archive import PROFILE
+            if "monetary_constitution" not in genesis or genesis["commission_archive"] != PROFILE:
+                raise LedgerError("commission archive requires explicit valueless monetary enrollment")
+            fields.add("commission_archive")
+        if "monetary_constitution" in genesis:
+            fields.add("monetary_constitution")
+        if "omega_reserve" in genesis:
+            fields.add("omega_reserve")
+        if "evolution_registry" in genesis:
+            fields.add("evolution_registry")
         _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
         if type(genesis["name"]) is not str or not 1 <= len(genesis["name"]) <= 128:
@@ -348,6 +410,31 @@ class Ledger:
             from sovereign_compute import native
 
             native.initialize(state, genesis["native_compute"])
+        if "capital_reinvestment" in genesis:
+            state["capital_reinvestment"] = {}
+        if "evolution_registry" in genesis:
+            from .evolution_registry import configure
+            configure(self, genesis, state, seen_keys, admitted)
+        if "omega_treasury" in genesis:
+            from .monetary_treasury import configure as configure_treasury
+            configure_treasury(genesis, state)
+        if "omega_reserve" in genesis:
+            from . import omega_reserve
+
+            omega_reserve.configure(genesis, state, total)
+        if "monetary_constitution" in genesis:
+            from . import monetary_constitution
+            monetary_constitution.configure(genesis, state)
+        if "contribution_pool" in genesis:
+            from . import contribution_pool
+            contribution_pool.configure(genesis, state)
+        if "active_commission_pages" in genesis:
+            from . import active_commissions
+            active_commissions.configure(genesis, state)
+        if "frontier_institution" in genesis:
+            from . import frontier_institution
+            frontier_institution.configure(genesis)
+            state["frontier_institution"] = {}
         self._genesis = deepcopy(genesis)
         self._state = state
         self._height = 0
@@ -393,7 +480,14 @@ class Ledger:
     def compute_config(self, state=None):
         from .profile_progression import active_config
 
-        return deepcopy(active_config(self._genesis, self._state if state is None else state))
+        state = self._state if state is None else state
+        config = deepcopy(active_config(self._genesis, state))
+        if config and "evolution_registry" in self._genesis:
+            from sovereign_compute import evm, native
+
+            if config["profile"] == native.STRICT_PROFILE and evm.admitted(state):
+                config["evm"] = evm.PROFILE
+        return config
 
     @property
     def compute_batch_policy(self):
@@ -427,7 +521,7 @@ class Ledger:
             consumed = 0
             for body in bodies:
                 payload = _object(body.get("payload"), label="batched Compute payload")
-                native.required_fee(self.compute_config(), payload)
+                native.required_fee(self.compute_config(), payload, economic="economic_delegation" in self._genesis)
                 if payload.get("batch") is not True:
                     raise LedgerError("an ordered Compute batch requires explicit signed consent")
                 consumed += native.declared_fuel(payload)
@@ -598,6 +692,12 @@ class Ledger:
                               validator: str | None = None, governor: str | None = None,
                               recovery: bool = False) -> None:
         proposed = set(policy["keys"].values())
+        if "monetary_constitution" in self._genesis:
+            from .monetary_constitution import check_credentials
+            check_credentials(state, proposed, account)
+        if "evolution_registry" in self._genesis and any(proposed.intersection(p["keys"].values())
+                for p in self._genesis["evolution_registry"]["reviewers"].values()):
+            raise LedgerError("key reserved for capability review")
         if "valueless_profile_progression" in self._genesis:
             from .profile_progression import review_keys
 
@@ -674,11 +774,17 @@ class Ledger:
             operation = "transfer" if kind == "transfer" else "registration"
             payload = dict(_object(payload, label="payment payload"))
             payload.setdefault("fee", fees[operation])
+        governed_spend = "monetary_constitution" in self._genesis and kind in (
+            "treasury_disbursement", "commission_contribution", "grow_commission_pages", "fund_contributions",
+            "commission_instrument", "cancel_instrument")
+        if governed_spend or kind in ("reward_contribution", "attest_monetary_time", "budget_disbursement"):
+            payload = dict(_object(payload, label="parent-bound monetary intent"))
+            payload.setdefault("parent", self.tip)
         if kind == "compute":
             from sovereign_compute import native
 
             payload = dict(_object(payload, label="Compute payload"))
-            fee = native.required_fee(self.compute_config(), payload)
+            fee = native.required_fee(self.compute_config(), payload, economic="economic_delegation" in self._genesis)
             if _integer(payload.setdefault("fee", fee), label="Compute fee") != fee:
                 raise LedgerError("signed Compute fee differs from the genesis schedule")
         return deepcopy({"protocol": PROTOCOL, "chain_id": self.chain_id, "kind": kind, "actor": actor,
@@ -687,6 +793,30 @@ class Ledger:
 
     def _governance_policy(self, state: dict, kind: str, payload: dict) -> tuple[list[str] | None, dict | None]:
         retired = state["retired_families"]
+        if kind in ("commission_instrument", "cancel_instrument"):
+            from . import frontier_institution
+            return None, frontier_institution.requirements(self, state, kind, payload)
+        if kind == "grow_commission_pages":
+            from .active_commissions import growth
+            growth(self, state, payload)
+            return None, None
+        if kind == "commission_contribution":
+            if "frontier_institution" in self._genesis:
+                raise LedgerError("the amended institution requires an explicitly typed funded instrument")
+            from . import omega_reserve
+
+            if "monetary_constitution" in self._genesis and payload.get("parent") != self.tip:
+                raise LedgerError("governed contribution commission requires the certified parent")
+            omega_reserve.check_commission(self._genesis, state, payload, self.height + 1)
+            if payload.get("funding") == "sponsored":
+                return None, state["accounts"][self._genesis["contribution_pool"]["account"]]["policy"]
+            return None, None
+        if kind == "admit_capability":
+            from .evolution_registry import requirements
+            return None, requirements(self, state, payload)
+        if kind in ("treasury_disbursement", "budget_disbursement"):
+            from .monetary_treasury import requirements
+            return None, requirements(self, state, payload, kind)
         if kind == "advance_profile":
             from .profile_progression import requirements
 
@@ -709,6 +839,8 @@ class Ledger:
                 raise LedgerError("this genesis has no separate governance committee")
             rotating = kind == "rotate_governor"
             fields = {"governor", "policy"} if rotating else {"outgoing", "incoming", "policy"}
+            if not rotating and "omega_reserve" in self._genesis:
+                fields.add("affiliation")
             _object(payload, fields, "governor change payload")
             name = _identifier(payload["governor" if rotating else "outgoing"], "governor")
             if name not in state["governors"]:
@@ -719,6 +851,10 @@ class Ledger:
                         or incoming in state["accounts"] or incoming in state["retired_governors"]
                         or incoming in state.get("retired_validators", ())):
                     raise LedgerError("incoming governor requires a fresh independent identity")
+                if "omega_reserve" in self._genesis:
+                    from .omega_reserve import check_successor
+
+                    check_successor(self._genesis, state, payload)
             old, new = state["governors"][name], payload["policy"]
             self._policy(new, retired, expected_version=old["version"] + 1 if rotating else 1,
                          admitted=self._admitted_algorithms(state))
@@ -774,6 +910,14 @@ class Ledger:
 
     def _check_payee(self, state, seat, payee):
         name = _identifier(payee, "validator payee")
+        if name == self._genesis.get("omega_reserve", {}).get("account"):
+            raise LedgerError("reserve cannot receive validator compensation")
+        if "monetary_constitution" in self._genesis:
+            from .monetary_constitution import allocated_roles
+            if name in allocated_roles(self._genesis):
+                raise LedgerError("allocated custody cannot receive validator compensation")
+        if name == self._genesis.get("omega_treasury", {}).get("account"):
+            raise LedgerError("treasury cannot be designated as a validator payee")
         if (name not in state["accounts"] or name == self._genesis["native_fees"]["collector"]
                 or any(other != seat and value == name for other, value in state["validator_payees"].items())
                 or not self._account_ready(state["accounts"][name], set(state["retired_families"]))):
@@ -820,6 +964,16 @@ class Ledger:
     def _fee_sponsor(self, state, actor, sponsorship, fee):
         _object(sponsorship, {"account", "nonce", "policy_version"}, "fee sponsorship")
         payer = _identifier(sponsorship["account"], "fee sponsor")
+        if payer == self._genesis.get("contribution_pool", {}).get("account"):
+            raise LedgerError("sponsored contribution pool cannot sponsor native fees")
+        if payer == self._genesis.get("omega_reserve", {}).get("account"):
+            raise LedgerError("reserve cannot sponsor native fees")
+        if "monetary_constitution" in self._genesis:
+            from .monetary_treasury import budgets
+            if payer in budgets(self._genesis).values():
+                raise LedgerError("a governed budget cannot act as a fee sponsor")
+        if payer == self._genesis.get("omega_treasury", {}).get("account"):
+            raise LedgerError("treasury cannot act as a fee sponsor")
         if payer == actor or payer not in state["accounts"]:
             raise LedgerError("fee sponsor must be a distinct registered account")
         record = state["accounts"][payer]
@@ -895,6 +1049,11 @@ class Ledger:
         message = tx_message(body)
         retired = state["retired_families"]
 
+        if (actor == self._genesis.get("contribution_pool", {}).get("account")
+                and kind not in ("rotate", "recover", "set_recovery", "clear_recovery")):
+            raise LedgerError("pool expenditure requires a sponsored governance commission")
+        if actor == self._genesis.get("omega_reserve", {}).get("account"):
+            raise LedgerError("reserve account cannot sign native transactions")
         if kind in _GOVERNANCE:
             if actor != "governance" or item["signatures"]:
                 raise LedgerError("invalid governance envelope")
@@ -902,7 +1061,42 @@ class Ledger:
                 raise LedgerError("stale governance nonce or epoch")
             exclusions, replacement = self._governance_policy(state, kind, payload)
             self._quorum(state, item["approvals"], message, retirement=exclusions, governance=True)
-            if kind == "advance_profile":
+            if kind in ("commission_instrument", "cancel_instrument"):
+                from . import frontier_institution
+                if replacement is not None:
+                    self._authorize(replacement, item["proof"], proof_message(body), retired)
+                elif item["proof"]:
+                    raise LedgerError("original endowment instrument takes governance authorizations only")
+                if kind == "commission_instrument":
+                    frontier_institution.issue(self, state, item, height)
+                else:
+                    frontier_institution.resolve(self, state, item, height, expired=False)
+            elif kind == "grow_commission_pages":
+                if item["proof"]:
+                    raise LedgerError("storage expansion takes governance approvals only")
+                state["omega_reserve"]["active_pages"] = payload["pages"]
+            elif kind == "commission_contribution":
+                from . import omega_reserve
+
+                if payload.get("funding") == "sponsored":
+                    from . import contribution_pool
+                    self._authorize(replacement, item["proof"], proof_message(body), retired)
+                elif item["proof"]:
+                    raise LedgerError("commission takes governance approvals only")
+                omega_reserve.issue(self._genesis, state, payload, item["approvals"], height)
+                if payload.get("funding") == "sponsored":
+                    contribution_pool.escrow(self, state, item, height)
+            elif kind == "admit_capability":
+                from .evolution_registry import activate
+                self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
+                activate(state, payload)
+            elif kind in ("treasury_disbursement", "budget_disbursement"):
+                from .monetary_treasury import source_account
+                self._authorize(replacement, item["proof"], proof_message(body), retired)
+                treasury = source_account(self._genesis, kind, payload)
+                state["accounts"][treasury]["balance"] -= payload["amount"]
+                state["accounts"][payload["recipient"]]["balance"] += payload["amount"]
+            elif kind == "advance_profile":
                 from .profile_progression import activate
 
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
@@ -925,6 +1119,8 @@ class Ledger:
                     old = state["governors"].pop(outgoing)
                     state["retired_governors"] = sorted([*state["retired_governors"], outgoing])
                     incoming = payload["incoming"]
+                    if "omega_reserve" in self._genesis:
+                        state["omega_reserve"]["governor_successors"][incoming] = payload["affiliation"]
                 else:
                     incoming = payload["governor"]
                     old = state["governors"][incoming]
@@ -983,7 +1179,28 @@ class Ledger:
         if authorization is None:
             raise LedgerError("account has no prepared recovery policy")
         self._authorize(authorization, item["signatures"], message, retired)
-        if kind in _PAYMENTS:
+        custodial = "monetary_constitution" in self._genesis and kind in ("rotate", "recover", "set_recovery", "clear_recovery")
+        if custodial:
+            from . import monetary_constitution
+            previous_credentials = monetary_constitution.public_credentials(account)
+        if kind == "fund_contributions":
+            from . import contribution_pool
+            contribution_pool.fund(self, state, item, height)
+        elif kind == "refund_sponsored_work":
+            from . import contribution_pool
+            if "frontier_institution" in self._genesis:
+                from . import frontier_institution
+                frontier_institution.resolve(self, state, item, height, expired=True)
+            else:
+                contribution_pool.refund(self, state, item, height)
+        elif kind == "attest_monetary_time":
+            from . import monetary_constitution
+            monetary_constitution.advance(self, state, item)
+        elif kind == "reward_contribution":
+            from . import omega_reserve
+
+            omega_reserve.reward(self, state, item, height)
+        elif kind in _PAYMENTS:
             recipient, amount, fee, new_policy = self._payment(state, kind, actor, payload)
             payer = account
             if "fee_sponsor" in payload:
@@ -1018,14 +1235,21 @@ class Ledger:
             account.pop("recovery", None)
         else:
             self._replace_account_policy(state, account, body, item["proof"])
+        if custodial:
+            monetary_constitution.preserve_credentials(self._genesis, state, actor, previous_credentials)
         account["nonce"] += 1
 
     def _execute(self, transactions: list, height: int) -> dict:
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
             raise LedgerError("invalid transaction list")
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
-                                         and item["body"].get("kind") == "advance_profile" for item in transactions):
+                                         and item["body"].get("kind") in ("advance_profile", "admit_capability") for item in transactions):
             raise LedgerError("profile admission must be certified in its own block")
+        if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
+                                         and item["body"].get("kind") in ("attest_monetary_time", "commission_contribution", "reward_contribution",
+                                                                          "commission_instrument", "cancel_instrument")
+                                         for item in transactions):
+            raise LedgerError("each reserve authorization must be certified in its own block")
         if len(transactions) > 1:
             has_compute = any(type(item) is dict and type(item.get("body")) is dict
                               and item["body"].get("kind") == "compute" for item in transactions)
@@ -1039,8 +1263,30 @@ class Ledger:
                                          for item in transactions):
             raise LedgerError("validator replacement must be certified in its own block")
         candidate = deepcopy(self._state)
+        civil = "monetary_constitution" in self._genesis
+        if civil:
+            from . import monetary_constitution
+        from . import monetary_treasury
+        treasuries = list(monetary_treasury.budgets(self._genesis).values())
+        if "omega_treasury" in self._genesis:
+            treasuries.append(self._genesis["omega_treasury"]["account"])
         for item in transactions:
+            previous = {name: candidate["accounts"][name]["balance"] for name in treasuries}
             self._apply(candidate, item, height)
+            if "contribution_pool" in self._genesis:
+                from . import contribution_pool
+                contribution_pool.after(self._genesis, candidate, item["body"])
+            if civil:
+                monetary_constitution.apply_bounds(self._genesis, candidate, item["body"], height)
+            if "omega_reserve" in self._genesis:
+                from . import omega_reserve
+
+                omega_reserve.check_balance(self._genesis, candidate)
+            body = item["body"]
+            source = (monetary_treasury.source_account(self._genesis, body["kind"], body["payload"])
+                      if body["kind"] in (monetary_treasury.KIND, monetary_treasury.BUDGET) else None)
+            for name, balance in previous.items():
+                monetary_treasury.enforce(name, balance, candidate, body, spending=name == source)
         supply = sum(account["balance"] for account in candidate["accounts"].values())
         if "compute" in candidate:
             from sovereign_compute import native
@@ -1104,6 +1350,15 @@ class Ledger:
         retirement = self._certificate_retirement(candidate)
         return list(self._state["retired_families"] if retirement is None else retirement)
 
+    def finality_message(self, body):
+        if "evolution_registry" in self._state:
+            from .evolution_transitions import direct_message
+
+            from .finality_construction import transcript
+
+            return transcript(self._state, direct_message(self._state, body))
+        return block_message(body)
+
     def validate_vote(self, body: dict, vote: dict) -> None:
         """Validate one vote against this proposal's required PRE-block state.
 
@@ -1119,7 +1374,7 @@ class Ledger:
         if vote["block_id"] != block_id(body):
             raise LedgerError("vote commitment does not match proposal")
         retirement = self._certificate_retirement(candidate)
-        self._authorize(self._state["validators"][validator], vote["signatures"], block_message(body),
+        self._authorize(self._state["validators"][validator], vote["signatures"], self.finality_message(body),
                         self._state["retired_families"] if retirement is None else retirement,
                         exclude_retired=retirement is not None)
 
@@ -1131,7 +1386,14 @@ class Ledger:
         # Finality is governed by pre-block validator identities and keys. The
         # survivor rule also excludes any families this block retires.
         candidate, receipt = self._preview(body)
-        self._quorum(self._state, block["certificate"], block_message(body),
+        if "evolution_registry" in self._state:
+            from .evolution_transitions import CONSENSUS_V2, proposer, uses
+
+            if uses(self._state, "consensus", CONSENSUS_V2):
+                required = proposer(self._state, body["height"])
+                if required not in _object(block["certificate"], label="direct certificate"):
+                    raise LedgerError("direct quorum finality requires the scheduled proposer's vote")
+        self._quorum(self._state, block["certificate"], self.finality_message(body),
                      retirement=self._certificate_retirement(candidate))
         self._state = candidate
         self._height = body["height"]

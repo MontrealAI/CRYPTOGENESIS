@@ -10,7 +10,7 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
                                   _identifier, _integer, _object, fee_sponsor_message)
 
-from . import isolated_vm, native_jobs, omega_commerce, omega_meter, omega_protocol
+from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, wasm_memory
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
@@ -89,6 +89,8 @@ def validate_config(config):
         _integer(limits["fuel"], 1, MAX_FUEL, "aggregate Compute batch fuel")
         _integer(limits["collect_ms"], 0, 5_000, "Compute collection milliseconds")
         state_pages.validate_storage(config["storage"])
+        if config["profile"] == COMMERCE_PROFILE and "profile" in config["storage"]:
+            raise LedgerError("expanded application storage requires a valueless Compute profile")
 
 
 def initialize(state, config):
@@ -117,7 +119,8 @@ def invocation(arguments):
             _integer(arguments["fuel"], 1, MAX_FUEL, "Compute fuel"))
 
 
-def required_fee(config, payload):
+def required_fee(config, payload, *, economic=False):
+    from . import economic_delegation
     if config is None:
         raise LedgerError("native Compute is disabled at this genesis")
     fields = {"action", "input"}
@@ -129,6 +132,30 @@ def required_fee(config, payload):
         raise LedgerError("invalid Compute payload fields")
     action = _identifier(payload["action"], "Compute action")
     data = _object(payload["input"], label="Compute input")
+    if action == portable_runtime.ACTION:
+        if config.get("profile") != STRICT_PROFILE or "batch" in fields:
+            raise LedgerError("portable runtime calls require the isolated strict profile and their own block")
+        fuel = portable_runtime.inputs(data)[2]
+        return _integer(config["base_fee"] + config["fuel_price"] * fuel, 1, label="portable runtime fee")
+    if action in evm.ACTIONS:
+        if config.get("evm") != evm.PROFILE or "batch" in fields:
+            raise LedgerError("Prague messages require their separately admitted profile and one transaction per block")
+        gas = evm.declared(action, data)
+        compilation = config["compile_byte_fee"] * (len(data["data"]) // 2) if action == "evm_create" else 0
+        return _integer(config["base_fee"] + gas * config["fuel_price"] + compilation, 1, label="Prague fee")
+    if action in economic_delegation.ACTIONS:
+        if not economic or "batch" in fields or "fee_sponsor" in fields:
+            raise LedgerError("economic mandates require their own actor-paid, enrolled valueless block")
+        if action == economic_delegation.REVOKE:
+            return _integer(data.get("revocation_fee"), 1, label="reserved mandate revocation fee")
+        authorizations = 2 if action == economic_delegation.ACT and data.get("kind") == "hire" else 1
+        return _integer(authorizations * config["base_fee"] + declared_fuel(payload) * config["fuel_price"],
+                        1, label="mandate fee")
+    if action == omega_capital.ACTION:
+        if "batch" in fields or not omega_commerce.enabled(config):
+            raise LedgerError("capital requires a separate native commerce block")
+        omega_capital._terms(data)
+        return config["base_fee"]
     if action == native_jobs.BUNDLE_ACTION:
         if config["profile"] not in ISOLATED_PROFILES or "batch" in fields:
             raise LedgerError("milestone commission requires an isolated profile and its own block")
@@ -164,10 +191,17 @@ def required_fee(config, payload):
 
 def declared_fuel(payload):
     action, data = payload["action"], payload["input"]
+    if action == portable_runtime.ACTION:
+        return portable_runtime.inputs(data)[2]
+    if action in evm.ACTIONS:
+        return evm.declared(action, data)
     if action == omega_commerce.BUY:
         from . import assets
 
         return omega_commerce.FUEL + (assets.FUEL if omega_commerce.payment_fields(data) else 0)
+    if action == "economic_act" and data.get("kind") == "operate":
+        from .omega_assets import FUEL
+        return FUEL
     if action == omega_meter.OPERATE:
         return omega_meter.FUEL
     if action in {"invoke", "agent_invoke"}:
@@ -224,6 +258,33 @@ def _payable(ledger, state, recipients):
                    for identity in range(1, len(recipients) + 1))
 
 
+def _runtime_profile(ledger, state, component):
+    if component is None:
+        return None
+    if (component != wasm_memory.COMPONENT or ledger.compute_config(state)["profile"] != STRICT_PROFILE
+            or "evolution_registry" not in state):
+        raise LedgerError("unknown or ineligible Wasm runtime")
+    from cryptogenesis import evolution_registry
+
+    descriptor = evolution_registry.active(state, "wasm")
+    if descriptor is None or descriptor["implementation"] != component:
+        raise LedgerError("Wasm execution requires its active governed implementation")
+    wasm_memory.validate_descriptor(descriptor)
+    return wasm_memory.PROFILE
+
+
+def _runtime_commitment(component, module):
+    if component is None:
+        return digest("sovereign-compute-module-v1", module)
+    return digest("sovereign-versioned-wasm-v1", {"runtime": component, "module": module})
+
+
+def _call_memory_profile(ledger, state, contracts, identity, dependencies):
+    profiles = {_runtime_profile(ledger, state, contracts[key].get("runtime"))
+                for key in {str(identity), *dependencies}}
+    return wasm_memory.PROFILE if wasm_memory.PROFILE in profiles else None
+
+
 def _run(ledger, state, actor, action, data, height):
     from .runtime import ExecutionFailure
 
@@ -233,7 +294,6 @@ def _run(ledger, state, actor, action, data, height):
     sealed_assets = config.get("omega_assets") == omega_protocol.PROFILE
     isolated = profile in ISOLATED_PROFILES
     strict = profile in STRICT_PROFILES
-    validate = partial(isolated_vm.validate, strict=strict) if isolated else None
     compute = state["compute"]
     contracts = compute["contracts"]
     account_ids = {name: item["compute_id"] for name, item in state["accounts"].items()}
@@ -249,11 +309,25 @@ def _run(ledger, state, actor, action, data, height):
         if (action in ("deploy", "upgrade") and len(state.get("profile_reviews", ())) == 1
                 and omega_protocol.descriptor(data.get("module"))):
             raise LedgerError("the sealed asset template requires commerce admission")
+        if action in ("deploy", "upgrade"):
+            existing = contracts.get(key, {})
+            component = data.get("runtime") if action == "deploy" else existing.get("runtime")
+            if "runtime" in data and data["runtime"] != wasm_memory.COMPONENT:
+                raise LedgerError("unknown explicitly requested Wasm runtime")
+            memory_profile = _runtime_profile(ledger, state, component)
+            if component and omega_protocol.descriptor(data.get("module")):
+                raise LedgerError("sealed productive assets use their admitted runtime")
+            validate = partial(isolated_vm.validate, strict=strict, memory_profile=memory_profile) if isolated else None
         if action == "deploy":
-            _object(data, {"contract", "module"}, "native contract deployment")
+            fields = {"contract", "module"}
+            if "runtime" in data:
+                fields.add("runtime")
+            _object(data, fields, "native contract deployment")
             executor._install(vm, caller, identity, "deploy", {"module": data["module"], "previous_code": None},
                               validate=validate)
             contracts[key]["balance"] = 0
+            if component:
+                contracts[key].update(runtime=component, code=_runtime_commitment(component, data["module"]))
             return result, charged, events
         if action == "upgrade":
             _object(data, {"contract", "code", "epoch", "module", "migration", "dependencies"}, "native contract upgrade")
@@ -265,6 +339,8 @@ def _run(ledger, state, actor, action, data, height):
             executor._install(vm, caller, identity, "upgrade",
                               {"module": data["module"], "previous_code": data["code"]}, validate=validate)
             contracts[key]["balance"] = old["balance"]
+            if component:
+                contracts[key].update(runtime=component, code=_runtime_commitment(component, data["module"]))
             if data["migration"] is None:
                 if data["dependencies"] != {}:
                     raise LedgerError("an upgrade without migration has no dependencies")
@@ -283,7 +359,7 @@ def _run(ledger, state, actor, action, data, height):
             source = actor
             if action == "agent_invoke":
                 grant = compute["grants"].get(_identifier(data["grant"], "agent grant"))
-                if (grant is None or grant["agent"] != actor or grant["revoked"] or height > grant["expires"]
+                if (grant is None or "type" in grant or grant["agent"] != actor or grant["revoked"] or height > grant["expires"]
                         or grant["contract"] != identity or grant["code"] != data["code"]
                         or grant["epoch"] != data["epoch"] or grant["operation"] != request["operation"]
                         or grant["args"] != request["args"] or grant["dependencies"] != data["dependencies"]
@@ -321,8 +397,9 @@ def _run(ledger, state, actor, action, data, height):
                 args = (*args[:2], height)
         if isolated:
             payable = _payable(ledger, state, recipients)
+            memory_profile = _call_memory_profile(ledger, state, contracts, identity, dependencies)
             effects = isolated_vm.execute(contracts, identity, caller, operation, args, fuel, payable, dependencies,
-                                          strict=strict)
+                                          strict=strict, memory_profile=memory_profile)
             for contract, words in effects["words"].items():
                 contracts[contract]["words"] = words
             for source, target, volume in effects["payments"]:
@@ -342,7 +419,7 @@ def _grant(state, actor, action, data, height):
     if action == "revoke":
         _object(data, {"grant"}, "grant revocation")
         grant = grants.get(_identifier(data["grant"], "grant ID"))
-        if grant is None or grant["owner"] != actor or grant["revoked"]:
+        if grant is None or "type" in grant or grant["owner"] != actor or grant["revoked"]:
             raise LedgerError("grant revocation requires its active owner")
         grant["revoked"] = True
         return
@@ -368,7 +445,9 @@ def _grant(state, actor, action, data, height):
 def apply(ledger, state, item, height, *, charge=True):
     body = item["body"]
     payload = body["payload"]
-    fee = required_fee(ledger.compute_config(state), payload)
+    from . import economic_delegation
+    enrolled = economic_delegation.FIELD in ledger._genesis
+    fee = required_fee(ledger.compute_config(state), payload, economic=enrolled)
     if _integer(payload.get("fee"), label="signed Compute fee") != fee:
         raise LedgerError("signed Compute fee differs from the genesis schedule")
     actor, action, data = body["actor"], payload["action"], payload["input"]
@@ -387,7 +466,35 @@ def apply(ledger, state, item, height, *, charge=True):
     payer["balance"] -= fee
 
     status, result, used, events = "committed", 0, 0, []
-    if action in VM_ACTIONS | omega_commerce.ACTIONS | omega_meter.ACTIONS:
+    evm_receipt = economic_receipt = None
+    if action == portable_runtime.ACTION:
+        from .runtime import ExecutionFailure
+
+        try:
+            result, used = portable_runtime.evaluate(state, actor, data)
+        except ExecutionFailure:
+            status, result, used = "reverted", -1, None
+    elif action in evm.ACTIONS:
+        from .runtime import ExecutionFailure
+        evm.require_admission(state)
+        staged = deepcopy(state)
+        try:
+            evm_receipt, used, events = evm.apply(ledger, staged, actor, action, data, height)
+            if evm_receipt["outcome"] != "success":
+                raise ExecutionFailure("Prague message reverted")
+            try:
+                state_pages.index(staged)
+            except ValueError as error:
+                # A valid call cannot create state beyond the signed storage reservation.
+                raise ExecutionFailure("Prague effects exceed the application state budget") from error
+        except ExecutionFailure:
+            status, result, used, events = "reverted", -1, None, []
+            if evm_receipt and evm_receipt["outcome"] == "success":
+                evm_receipt = None
+        else:
+            result = 1
+            state.update(staged)
+    elif action in VM_ACTIONS | omega_commerce.ACTIONS | omega_meter.ACTIONS:
         from .runtime import ExecutionFailure
 
         staged = deepcopy(state)
@@ -402,12 +509,27 @@ def apply(ledger, state, item, height, *, charge=True):
             status, result, used = "reverted", -1, None
         else:
             state.update(staged)
+    elif action in economic_delegation.ACTIONS:
+        result, used, events, economic_receipt = economic_delegation.apply(ledger, state, actor, payload, height)
+    elif action == omega_capital.ACTION:
+        omega_capital.apply(ledger, state, actor, payload, height)
     elif action == native_jobs.BUNDLE_ACTION:
         result = native_jobs.commission_bundle(state, actor, data, height)
     elif action in native_jobs.ACTIONS:
+        pool = ledger._genesis.get("contribution_pool", {}).get("account")
+        job_name = _identifier(data.get("job"), "Job ID")
+        from cryptogenesis import frontier_institution as institution
+        if institution.FIELD in state and institution.is_job(job_name):
+            if action not in ("job_submit","job_review","job_dispute"):
+                raise LedgerError("institutional settlement and refunds require their approved native authorization")
+        elif (pool and state["compute"]["jobs"].get(job_name, {}).get("sponsor") == pool
+                and action not in ("job_cancel", "job_refund")):
+            raise LedgerError("sponsored Job releases require the parent-bound contribution acceptance")
         native_jobs.apply(state, actor, action, data, height,
                           lambda recipient, value: _payment(ledger, state, recipient, value))
     else:
+        if enrolled and _identifier(data.get("grant")).startswith(economic_delegation.PREFIX):
+            raise LedgerError("typed economic mandate IDs require holder-authorized economic instructions")
         _grant(state, actor, action, data, height)
 
     for payee, amount in ledger.split_fee(state, fee).items():
@@ -415,8 +537,15 @@ def apply(ledger, state, item, height, *, charge=True):
             _payment(ledger, state, payee, amount)
     receipt = {"height": height, "action": action, "status": status, "fee": fee, "result": result,
                "fuel_used": used, "events": events}
+    if action == portable_runtime.ACTION:
+        receipt["runtime"] = portable_runtime.receipt(data)
+    if economic_receipt is not None:
+        receipt[economic_delegation.FIELD] = economic_receipt
+    if evm_receipt is not None:
+        receipt["evm"] = evm_receipt
     if "fee_sponsor" in payload:
         receipt["fee_sponsor"] = payload["fee_sponsor"]["account"]
+    omega_capital.stamp(ledger, state, body, receipt)
     if charge:
         receipts = state["compute"]["receipts"]
         if len(receipts) == MAX_RECEIPTS:
@@ -429,7 +558,8 @@ def apply(ledger, state, item, height, *, charge=True):
 def locked_supply(state):
     compute = state["compute"]
     return (sum(_integer(item["balance"], label="contract balance") for item in compute["contracts"].values())
-            + sum(_integer(item["escrow"], label="Job escrow") for item in compute["jobs"].values()))
+            + sum(_integer(item["escrow"], label="Job escrow") for item in compute["jobs"].values())
+            + sum(_integer(item["balance"], label="Prague custody") for item in compute.get("evm", {}).values()))
 
 
 def validate_snapshot(ledger, state, height):
@@ -441,6 +571,10 @@ def validate_snapshot(ledger, state, height):
         raise LedgerError("snapshot contains duplicate Compute account IDs")
     config = ledger.compute_config(state)
     fields = {"contracts", "jobs", "grants", "receipts"}
+    registered = config["profile"] == STRICT_PROFILE and "evolution_registry" in ledger.genesis
+    if registered and "evm" in state["compute"]:
+        fields.add("evm")
+        evm.validate_world(state["compute"].get("evm"))
     if config["profile"] in POOLED_PROFILES:
         fields.add("storage")
     compute = _object(state["compute"], fields, "Compute state")
@@ -451,14 +585,22 @@ def validate_snapshot(ledger, state, height):
     executor = engine()
     for identity, contract in compute["contracts"].items():
         _word_key(identity, 1, address_limit)
-        _object(contract, {"owner", "code", "module", "epoch", "words", "balance"}, "snapshot contract")
+        fields = {"owner", "code", "module", "epoch", "words", "balance"}
+        if "runtime" in contract:
+            if contract["runtime"] != wasm_memory.COMPONENT:
+                raise LedgerError("unknown snapshot contract runtime")
+            fields.add("runtime")
+        _object(contract, fields, "snapshot contract")
+        component = contract.get("runtime")
+        memory_profile = _runtime_profile(ledger, state, component)
         _integer(contract["owner"], 1, len(accounts), "contract owner")
         _integer(contract["epoch"], 1, label="contract epoch")
-        if contract["code"] != digest("sovereign-compute-module-v1", contract["module"]):
+        if contract["code"] != _runtime_commitment(component, contract["module"]):
             raise LedgerError("contract code differs from the snapshot commitment")
         with executor._lock:
             if config["profile"] in ISOLATED_PROFILES:
-                isolated_vm.validate(contract["module"], strict=config["profile"] in STRICT_PROFILES)
+                isolated_vm.validate(contract["module"], strict=config["profile"] in STRICT_PROFILES,
+                                     memory_profile=memory_profile)
             else:
                 executor._code(contract["module"])
         words = _object(contract["words"], label="contract words")
@@ -471,9 +613,14 @@ def validate_snapshot(ledger, state, height):
         if omega_commerce.enabled(config) and omega_protocol.descriptor(contract["module"]):
             collections = compute["contracts"] if config["omega_commerce"] == omega_commerce.LOT_PROFILE else None
             omega_commerce.validate_snapshot(contract, numbers, height, lot_collections=collections)
-    native_jobs.validate_snapshot(compute["jobs"], accounts, milestones=config["profile"] in ISOLATED_PROFILES,
+    native_jobs.validate_snapshot(compute["jobs"], accounts, capital=omega_capital.FIELD in state, milestones=config["profile"] in ISOLATED_PROFILES or "frontier_institution" in state,
                                   usage_contracts=compute["contracts"] if omega_meter.enabled(config) else None)
+    from . import economic_delegation
+    enrolled = economic_delegation.FIELD in ledger._genesis
     for identity, grant in compute["grants"].items():
+        if enrolled and identity.startswith(economic_delegation.PREFIX):
+            economic_delegation.check_record(ledger.chain_id, identity, grant, accounts)
+            continue
         _identifier(identity, "grant ID")
         _object(grant, {"agent", "contract", "code", "epoch", "operation", "args", "per_use", "limit",
                         "expires", "owner", "remaining", "revoked", "policy_version", "dependencies"}, "snapshot grant")
@@ -492,6 +639,24 @@ def validate_snapshot(ledger, state, height):
         invocation({"operation": grant["operation"], "args": grant["args"], "fuel": 1})
     for txid, receipt in compute["receipts"].items():
         fields = {"height", "action", "status", "fee", "result", "fuel_used", "events"}
+        if receipt.get("action") in economic_delegation.ACTIONS:
+            if not enrolled:
+                raise LedgerError("economic receipt requires enrollment")
+            if receipt["action"] == economic_delegation.ACT:
+                fields.add(economic_delegation.FIELD)
+                economic_delegation.check_receipt(compute, receipt)
+        if omega_capital.FIELD in state:
+            fields.update(omega_capital.validate_source(state, receipt))
+        if receipt.get("action") == portable_runtime.ACTION:
+            fields.add("runtime")
+            portable_runtime.validate_receipt(state, receipt.get("runtime"))
+        if receipt.get("action") in evm.ACTIONS and (not registered or (receipt.get("status") == "committed" and "evm" not in receipt)):
+            raise LedgerError("Prague receipt lacks an authenticated runtime record or profile")
+        if registered and receipt.get("action") in evm.ACTIONS and "evm" in receipt:
+            fields.add("evm")
+            evm.validate_output(receipt["evm"])
+            if (receipt["status"] == "committed") != (receipt["evm"]["outcome"] == "success"):
+                raise LedgerError("native and EVM receipt outcomes differ")
         if config.get("fee_sponsorship") == FEE_SPONSORSHIP and "fee_sponsor" in receipt:
             fields.add("fee_sponsor")
             if _identifier(receipt["fee_sponsor"], "receipt fee payer") not in accounts:
@@ -506,7 +671,7 @@ def validate_snapshot(ledger, state, height):
                 raise LedgerError("reverted receipt contains effects")
         else:
             _integer(receipt["result"], label="receipt result")
-            _integer(receipt["fuel_used"], 0, MAX_FUEL, "receipt fuel")
+            _integer(receipt["fuel_used"], 0, evm.MAX_GAS + MAX_FUEL if "evm" in receipt else MAX_FUEL, "receipt fuel")
 
 
 def _word_key(value, minimum, maximum=MAX_INT):
@@ -525,14 +690,16 @@ def query(ledger, identity, code, epoch, operation, args, fuel=MAX_FUEL, *, depe
     op, words, limit = invocation({"operation": operation, "args": args, "fuel": fuel})
     vm = {"account_ids": state["accounts"], "contracts": state["compute"]["contracts"]}
     executor = engine()
-    profile = ledger.compute_config(state)["profile"]
+    config = ledger.compute_config(state)
+    profile = config["profile"]
     with executor._lock:
         if profile in ISOLATED_PROFILES:
             dependencies = {} if dependencies is None else dependencies
             _dependencies(dependencies, vm["contracts"], address_limit=storage_contract_limit(compute))
+            memory_profile = _call_memory_profile(ledger, state, vm["contracts"], identity, dependencies)
             effects = isolated_vm.execute(vm["contracts"], identity, 0, op, words, limit,
                                           "0" * len(state["accounts"]), dependencies, readonly=True,
-                                          strict=profile in STRICT_PROFILES)
+                                          strict=profile in STRICT_PROFILES, memory_profile=memory_profile)
             result, used = effects["result"], effects["fuel"]
         else:
             if dependencies is not None:

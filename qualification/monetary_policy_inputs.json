@@ -1,0 +1,23 @@
+{
+  "schema": "sov.public-policy-study-input.v1",
+  "treasury": {
+    "periods": 6,
+    "opening_cash": 29,
+    "operating_cost_per_period": 3,
+    "award": 5,
+    "cases": {
+      "service-funded": {"service_per_period": 6, "gift_per_period": 0, "unavailable_opening": 0, "admit_false_first": false},
+      "no-customers": {"service_per_period": 0, "gift_per_period": 0, "unavailable_opening": 0, "admit_false_first": false},
+      "donor-funded": {"service_per_period": 0, "gift_per_period": 6, "unavailable_opening": 0, "admit_false_first": false},
+      "custody-unavailable": {"service_per_period": 0, "gift_per_period": 0, "unavailable_opening": 21, "admit_false_first": false},
+      "review-capture": {"service_per_period": 6, "gift_per_period": 0, "unavailable_opening": 0, "admit_false_first": true},
+      "combined": {"service_per_period": 0, "gift_per_period": 0, "unavailable_opening": 21, "admit_false_first": true}
+    }
+  },
+  "working_inventory": {
+    "window_days": 10,
+    "completed_external_units": 40,
+    "holding_days": [0, 1, 3],
+    "unrelated_internal_turnover_units": [0, 500]
+  }
+}

@@ -1,0 +1,202 @@
+"""Certified capability admission under predecessor authority on a valueless native chain."""
+
+from copy import deepcopy
+import re
+
+from . import evolution_constitution as constitution
+from . import evolution_archive as archive, finality_construction, peer_wire
+from .codec import digest
+from .ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object
+
+FIELD = "evolution_registry"
+KIND = "admit_capability"
+MAX_TRANSITIONS = 48
+DOMAINS = {"evm": "execution", "wasm": "execution", "consensus": "consensus", "storage": "storage",
+           "verification": "verification", finality_construction.COMPONENT: "cryptography", peer_wire.COMPONENT: "networking"}
+BASE = {"evm": "inactive-v1", "wasm": "strict-wasmtime-v4", "consensus": "sustained-dual-pq-v2",
+        "storage": "json-round-seals-v1", "verification": "hosted-original-custody-v1"}
+RUNTIME = {"evm": "eels-prague-native-message-v1", "wasm": "bounded-memory-wasmtime-v1"}
+FIELDS = {"implementation", "source", "dependencies", "specification", "evidence"}
+
+
+def descriptor(implementation, source, dependencies, specification, evidence, interpreter=None):
+    from sovereign_compute.native import commitment
+    _identifier(implementation, "implementation")
+    if type(source) is not str or not re.fullmatch("[0-9a-f]{40}", source):
+        raise LedgerError("require an exact implementation commit")
+    for value in (dependencies, specification, evidence):
+        commitment(value)
+    result = dict(implementation=implementation, source=source, dependencies=dependencies,
+                  specification=specification, evidence=evidence)
+    if interpreter is not None:
+        from cryptogenesis.crypto import _decode_base64
+        from sovereign_compute.portable_runtime import MAX_MODULE_BYTES
+
+        _decode_base64(interpreter, MAX_MODULE_BYTES)
+        result["interpreter"] = interpreter
+    return result
+
+
+def validate_descriptor(value):
+    fields = FIELDS | {"interpreter"} if type(value) is dict and "interpreter" in value else FIELDS
+    checked = descriptor(**_object(value, fields, "capability descriptor"))
+    if checked != value:
+        raise LedgerError("noncanonical interpreter descriptor")
+    return checked
+
+
+def active(state, component):
+    return deepcopy(state.get(FIELD, {}).get("active", {}).get(component))
+
+
+def authority(component):
+    from sovereign_compute.portable_runtime import PREFIX
+
+    return "wasm" if component.startswith(PREFIX) else component
+
+
+def predecessor(installed, component):
+    if authority(component) != component and component in installed:
+        raise LedgerError("guest runtime versions are immutable; enroll a new versioned slot")
+    return installed.get(authority(component))
+
+
+def configure(ledger, genesis, state, seen_keys, admitted):
+    fields = {"constitution", "reviewers", "active"}
+    if "history" in genesis[FIELD]:
+        fields.add("history")
+        if not archive.enrollment(genesis):
+            raise LedgerError("unsupported authenticated evolution archive")
+    config = _object(genesis[FIELD], fields, "evolution genesis")
+    if ("financial_authority" in genesis or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
+            or config["constitution"] != constitution.pin()):
+        raise LedgerError("evolution requires explicit valueless sustained rounds and the original constitution")
+    installed = dict(BASE)
+    if finality_construction.COMPONENT in _object(config["active"], label="initial implemented capabilities"):
+        installed[finality_construction.COMPONENT] = finality_construction.ORIGINAL
+    if peer_wire.COMPONENT in config["active"]:
+        installed[peer_wire.COMPONENT] = peer_wire.HTTP
+    baseline = _object(config["active"], set(installed), "initial implemented capabilities")
+    policies = _object(config["reviewers"], set(installed), "independent capability reviewer policies")
+    for component, expected in installed.items():
+        value = validate_descriptor(baseline[component])
+        if value["implementation"] != expected or "interpreter" in value:
+            raise LedgerError("unsupported baseline implementation")
+        ledger._policy(policies[component], state["retired_families"], expected_version=1, admitted=admitted)
+        ledger._unique_genesis_keys(policies[component], seen_keys)
+    state[FIELD] = {"active": deepcopy(baseline), "transitions": []}
+    if archive.enrollment(genesis):
+        state[FIELD]["archive"] = archive.origin(baseline, config["constitution"])
+
+
+def _edge(component, previous, successor):
+    if authority(component) != component:
+        from sovereign_compute import portable_runtime
+        portable_runtime.validate(component, previous, successor)
+        return
+    if "interpreter" in successor:
+        raise LedgerError("only a named guest runtime slot may carry an interpreter")
+    if previous == successor:
+        raise LedgerError("successor repeats active descriptor")
+    if component == peer_wire.COMPONENT:
+        peer_wire.validate(previous, successor)
+    if component == finality_construction.COMPONENT:
+        finality_construction.validate(previous, successor)
+    if component in ("consensus", "storage"):
+        from .evolution_transitions import validate_admission
+        validate_admission(component, previous, successor)
+    if component in RUNTIME and (previous["implementation"], successor["implementation"]) != (BASE[component], RUNTIME[component]):
+        raise LedgerError("execution binary does not support the requested edge")
+    if component == "wasm":
+        from sovereign_compute.wasm_memory import validate_descriptor as validate_wasm
+        validate_wasm(successor)
+    if component == "evm":
+        from pathlib import Path
+        from sovereign_compute import evm
+        lock = Path(evm.__file__).with_name("prague-requirements.txt").read_text(encoding="utf-8")
+        if (successor["specification"] != evm.specification()
+                or successor["dependencies"] != digest("sovereign-prague-dependency-list-v1", lock)):
+            raise LedgerError("Prague descriptor differs from the reviewed adapter or dependency lock")
+    # Verification candidates run outside finality. An unfamiliar evaluator has no
+    # production privilege; each relying client independently enrolls exact code.
+
+
+def requirements(ledger, state, payload):
+    record = state.get(FIELD)
+    if record is None:
+        raise LedgerError("capability admission was not opted into at genesis")
+    _object(payload, {"component", "previous", "successor", "constitution", "parent", "state_root", "height"},
+            "capability transition")
+    component = _identifier(payload["component"], "capability slot")
+    role = authority(component)
+    if role not in DOMAINS or role not in record["active"]:
+        raise LedgerError("unknown capability authority domain")
+    _integer(payload["height"], 1, label="activation height")
+    if (payload["height"] != ledger.height + 1 or payload["parent"] != ledger.tip
+            or payload["state_root"] != ledger.state_commitment(state) or ("archive" not in record and len(record["transitions"]) >= MAX_TRANSITIONS)):
+        raise LedgerError("transition requires the exact outgoing checkpoint and available journal capacity")
+    if "archive" in record and component not in record["active"] and len(record["active"]) >= archive.MAX_ACTIVE_SLOTS:
+        raise LedgerError("active capability slot budget is exhausted")
+    previous = predecessor(record["active"], component)
+    if payload["previous"] != digest("evolution-capability-v1", previous):
+        raise LedgerError("predecessor descriptor differs")
+    constitution.review(ledger._genesis[FIELD]["constitution"], payload["constitution"],
+                        changes=[DOMAINS[role]], action="ordinary")
+    _edge(component, previous, validate_descriptor(payload["successor"]))
+    return ledger._genesis[FIELD]["reviewers"][role]
+
+
+def _validate_approved_code(component, successor):
+    if authority(component) != component:
+        from sovereign_compute.portable_runtime import validate_code
+        validate_code(successor)
+
+
+def activate(state, payload):
+    # The ledger has authenticated the governor quorum and domain reviewer before compilation.
+    _validate_approved_code(payload["component"], payload["successor"])
+    record = state[FIELD]
+    if "archive" in record and len(record["transitions"]) == archive.WINDOW:
+        record["archive"] = archive.fold(record["archive"], record["transitions"])
+        record["transitions"] = []
+    record["active"][payload["component"]] = deepcopy(payload["successor"])
+    record["transitions"].append(deepcopy(payload))
+
+
+def validate_snapshot(genesis, state, height):
+    if FIELD not in genesis:
+        if FIELD in state:
+            raise LedgerError("unapproved evolution state")
+        return
+    fields = {"active", "transitions"} | ({"archive"} if archive.enrollment(genesis) else set())
+    record = _object(state.get(FIELD), fields, "capability snapshot")
+    journal = record["transitions"]
+    if type(journal) is not list or len(journal) > (archive.WINDOW if "archive" in record else MAX_TRANSITIONS):
+        raise LedgerError("invalid capability lineage")
+    expected = deepcopy(genesis[FIELD]["active"])
+    previous_height = 0
+    if "archive" in record:
+        checkpoint = record["archive"]
+        archive.validate_anchor(genesis, checkpoint, height)
+        expected = deepcopy(checkpoint["active"])
+        previous_height = checkpoint["height"]
+        if checkpoint["count"] and not journal:
+            raise LedgerError("archived journal requires its successor transition")
+    from sovereign_compute.native import commitment
+    for row in journal:
+        _object(row, {"component", "previous", "successor", "constitution", "parent", "state_root", "height"}, "capability lineage")
+        key = _identifier(row["component"], "capability slot")
+        prior = predecessor(expected, key)
+        if prior is None or row["constitution"] != constitution.pin() or row["previous"] != digest("evolution-capability-v1", prior):
+            raise LedgerError("capability lineage differs from its predecessor")
+        commitment(row["parent"])
+        commitment(row["state_root"])
+        previous_height = _integer(row["height"], previous_height+1, height, "transition height")
+        successor = validate_descriptor(row["successor"])
+        _edge(key, prior, successor)
+        _validate_approved_code(key, successor)
+        expected[key] = successor
+    if "archive" in record and len(expected) > archive.MAX_ACTIVE_SLOTS:
+        raise LedgerError("active capability slot budget is exhausted")
+    if record["active"] != expected:
+        raise LedgerError("active registry differs from its lineage")

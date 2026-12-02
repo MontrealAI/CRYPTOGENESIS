@@ -8,7 +8,7 @@ from .codec import canonical
 from .wallet import read_json
 
 
-def report(path, *, chain_id, start_tip, end_tip, costs=None):
+def report(path, *, chain_id, start_tip, end_tip, costs=None, seals=None, expected_height=None):
     """Use exact checkpoints and preserve whole units throughout reconciliation."""
     custody._commitment(chain_id, "chain ID")
     custody._commitment(start_tip, "start block")
@@ -48,8 +48,16 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
             starting_balance = ledger.state["accounts"][collector]["balance"]
         prior = ledger.state if "validator_economics" in ledger.genesis else {}
 
-    result = archive.verify_archive(Path(path), expected_chain_id=chain_id, expected_tip=end_tip,
-                                    observe_state=observe)
+    if seals is None:
+        if expected_height is not None:
+            raise ValueError("supply the expected height with native round seals")
+        result = archive.verify_archive(Path(path), expected_chain_id=chain_id, expected_tip=end_tip,
+                                        observe_state=observe)
+    else:
+        from qualification.native_history import observe_history
+
+        pin = {"chain_id": chain_id, "height": expected_height, "block_id": end_tip}
+        result = observe_history(path, seals, pin, observe)
     if starting_height is None:
         raise ValueError("start checkpoint is outside the verified history")
     end_balance = result.state["accounts"][collector]["balance"]
@@ -65,6 +73,8 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
                       "end_base_units": str(end_balance),
                       "net_non_fee_flows_base_units": str(end_balance - starting_balance - credits.get(collector, 0))},
     }
+    if seals is not None:
+        record["finality_evidence"] = "native-round-seals"
     if "compute" in fees:
         record["compute_fees_by_action_base_units"] = {k: str(v) for k, v in sorted(compute_fees.items())}
     distribution = "validator_economics" in result.genesis
@@ -76,26 +86,40 @@ def report(path, *, chain_id, start_tip, end_tip, costs=None):
                        type(value) is not int or value < 0 for name, value in costs.items())):
             raise ValueError("provide a bounded map of declared nonnegative costs in the same native base units")
         declared = sum(costs.values())
+        validator_credits = total - credits.get(collector, 0) if distribution else 0
         record["declared_operator_costs"] = {
+            "coverage_basis": "validator fee credits" if distribution else "collector fee receipts",
+            "validator_fee_credits_base_units": str(validator_credits),
+            "validator_fee_credits_minus_declared_costs_base_units": str(validator_credits - declared),
             "individual_base_units": {name: str(value) for name, value in costs.items()},
             "total_base_units": str(declared),
-            "coverage_delta_base_units": str((total - credits.get(collector, 0) if distribution else total) - declared),
+            "coverage_delta_base_units": str((validator_credits if distribution else total) - declared),
         }
     return record
 
 
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--archive", type=Path, help="streaming native-block certificate archive")
+    source.add_argument("--genesis", type=Path, help="genesis for a sealed native-round history")
+    parser.add_argument("--seals", type=Path, help="certified native-round directory")
+    parser.add_argument("--expected-height", type=int, help="independently retained terminal round height")
     parser.add_argument("--expected-chain-id", required=True)
     parser.add_argument("--expected-start-tip", required=True)
     parser.add_argument("--expected-tip", required=True)
     parser.add_argument("--declared-costs", type=Path, help="local JSON map of same-unit operator costs")
     args = parser.parse_args(argv)
+    if args.genesis is not None:
+        if args.seals is None or args.expected_height is None:
+            parser.error("--genesis requires --seals and --expected-height")
+    elif args.seals is not None or args.expected_height is not None:
+        parser.error("--seals and --expected-height require --genesis")
     try:
         costs = read_json(args.declared_costs) if args.declared_costs else None
-        print(canonical(report(args.archive, chain_id=args.expected_chain_id,
-                               start_tip=args.expected_start_tip, end_tip=args.expected_tip, costs=costs)).decode())
+        print(canonical(report(args.genesis or args.archive, chain_id=args.expected_chain_id,
+                               start_tip=args.expected_start_tip, end_tip=args.expected_tip, costs=costs,
+                               seals=args.seals, expected_height=args.expected_height)).decode())
     except (ValueError, OSError) as error:
         parser.exit(2, f"{error}\n")
 

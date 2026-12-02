@@ -1,0 +1,59 @@
+"""Wallet ABI decoding for explicitly enrolled, byte-identical Solidity contracts."""
+
+from functools import lru_cache
+from importlib.resources import files
+import json
+
+from . import evm
+
+
+@lru_cache(maxsize=1)
+def _enrolled():
+    compiled = json.loads(files("qualification").joinpath("prague", "contracts.json").read_text())["artifacts"]
+    return {evm.code_commitment(entry["runtime"]): (name, entry) for name, entry in compiled.items()}
+
+
+def signing_review(ledger, payload):
+    fields = evm.signing_review(payload)
+    if not fields or payload["action"] == "evm_create":
+        return fields
+    if payload["action"] == "evm_wasm_atomic":
+        from . import omega_assets
+        leg = payload["input"]["wasm"]
+        if leg["call"]["operation"] in omega_assets.OPS.values():
+            fields.update(omega_assets.review(ledger, {"action": "invoke", "input": leg}))
+    message = evm.intent(payload["action"], payload["input"])
+    selected = _enrolled().get(message["code"])
+    if not selected:
+        return fields
+    name, module = selected
+    for function in module["abi"]:
+        if function["type"] != "function":
+            continue
+        args = function["inputs"]
+        signature = function["name"] + "(" + ",".join(arg["type"] for arg in args) + ")"
+        if module["selectors"][signature] != message["data"][:8]:
+            continue
+        if len(message["data"]) != 8 + 64 * len(args) or any(arg["type"] not in ("address", "uint256", "bool") for arg in args):
+            return fields
+        owners = {evm.native_address(account["compute_id"]): who for who, account in ledger.state["accounts"].items()}
+        decoded = []
+        for index, arg in enumerate(args):
+            word = message["data"][8 + 64 * index:8 + 64 * (index + 1)]
+            if arg["type"] == "address":
+                if word[:24] != "0" * 24:
+                    return fields
+                address = word[24:]
+                value = "0x" + address + (f" ({owners[address]})" if address in owners else "")
+            elif arg["type"] == "bool":
+                if int(word, 16) > 1:
+                    return fields
+                value = "true" if int(word, 16) else "false"
+            else:
+                value = str(int(word, 16))
+            decoded.append(f'{arg["name"]} = {value}')
+        if name == "NativeEscrow" and signature == "withdraw(address,uint256)":
+            fields["evm_escrow_debit"] = str(int(message["data"][-64:], 16))
+        fields.update(evm_method=f"{name}.{signature}", evm_arguments="\n".join(decoded))
+        return fields
+    return fields

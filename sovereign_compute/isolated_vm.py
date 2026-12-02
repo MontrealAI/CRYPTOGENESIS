@@ -10,6 +10,7 @@ from threading import Lock
 
 from cryptogenesis.codec import MAX_BYTES, MAX_INT, canonical, loads
 from cryptogenesis.ledger import LedgerError, _integer, _object
+from . import wasm_memory
 
 
 class WorkerUnavailable(RuntimeError):
@@ -54,13 +55,18 @@ class _EffectMemo:
 _EFFECTS = _EffectMemo()
 
 
-def _request(encoded):
+def _request(encoded, *, memory_profile=None):
     if sys.platform != "linux":
         raise WorkerUnavailable("isolated Compute requires a Linux worker")
     entry = Path(__file__).with_name("vm_worker.py")
     try:
         with TemporaryFile() as output:
-            completed = run([sys.executable, "-I", "-B", str(entry)], input=encoded, stdout=output,
+            command = [sys.executable, "-I", "-B", str(entry)]
+            if memory_profile is not None:
+                if memory_profile != wasm_memory.PROFILE:
+                    raise LedgerError("unknown isolated Wasm memory policy")
+                command.append("--" + memory_profile)
+            completed = run(command, input=encoded, stdout=output,
                             stderr=DEVNULL, close_fds=True, env={"LANG": "C"}, timeout=12)
             output.seek(0)
             response = output.read(MAX_BYTES + 1)
@@ -78,10 +84,13 @@ def _request(encoded):
 
 
 @lru_cache(maxsize=32)
-def validate(raw, *, strict=False):
+def validate(raw, *, strict=False, memory_profile=None):
     if type(raw) is not str:
         raise LedgerError("expected encoded contract module")
-    result = _request(canonical({"kind": "validate", "module": raw, "strict": strict}))
+    request = {"kind": "validate", "module": raw, "strict": strict}
+    if memory_profile is not None:
+        request["wasm_memory"] = memory_profile
+    result = _request(canonical(request), memory_profile=memory_profile)
     if result == {"status": "invalid"}:
         raise LedgerError("module rejected by the isolated Compute profile")
     if result != {"status": "accepted"}:
@@ -95,16 +104,18 @@ def probe():
     return result
 
 
-def execute(contracts, identity, caller, operation, args, fuel, payable, dependencies, *, readonly=False, strict=False):
+def execute(contracts, identity, caller, operation, args, fuel, payable, dependencies,
+            *, readonly=False, strict=False, memory_profile=None):
     from .runtime import ExecutionFailure, MAX_EVENTS, MAX_WORDS
 
     selected = {str(identity), *dependencies}
     inputs = {key: canonical(contracts[key]).decode("ascii") for key in sorted(selected)}
     request = canonical({"kind": "execute", "contracts": inputs, "identity": identity, "caller": caller,
                          "operation": operation, "args": list(args), "fuel": fuel, "payable": payable,
-                         "dependencies": sorted(dependencies), "readonly": readonly, "strict": strict})
+                         "dependencies": sorted(dependencies), "readonly": readonly, "strict": strict,
+                         **({"wasm_memory": memory_profile} if memory_profile is not None else {})})
     cached = _EFFECTS.get(request)
-    result = _request(request) if cached is None else loads(cached)
+    result = _request(request, memory_profile=memory_profile) if cached is None else loads(cached)
     if result == {"status": "reverted"}:
         raise ExecutionFailure("isolated Compute guest reverted")
     try:

@@ -1,7 +1,7 @@
 name: Assurance dependency routing
 on:
   push:
-    branches: [codex/assurance-routing-qualification]
+    branches: [main, codex/assurance-routing-qualification]
   pull_request:
     paths:
       - 'cryptogenesis/assurance_requalification.py'

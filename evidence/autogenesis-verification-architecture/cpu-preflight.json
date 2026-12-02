@@ -1,0 +1,45 @@
+{
+  "domains": {
+    "reviewer-corroboration": {
+      "exact_heldout": [
+        {
+          "abstained": 6,
+          "correct": 58,
+          "false_refutation": 0,
+          "false_support": 0,
+          "probes": 125
+        },
+        {
+          "abstained": 6,
+          "correct": 58,
+          "false_refutation": 0,
+          "false_support": 0,
+          "probes": 132
+        }
+      ],
+      "exhaustive_controls": 128
+    },
+    "source-restoration": {
+      "exact_heldout": [
+        {
+          "abstained": 1,
+          "correct": 63,
+          "false_refutation": 0,
+          "false_support": 0,
+          "probes": 113
+        },
+        {
+          "abstained": 5,
+          "correct": 59,
+          "false_refutation": 0,
+          "false_support": 0,
+          "probes": 122
+        }
+      ],
+      "exhaustive_controls": 128
+    }
+  },
+  "gpu_inference": false,
+  "probes_per_case": 5,
+  "schema": "autogenesis.verification-architecture.preflight.v1"
+}

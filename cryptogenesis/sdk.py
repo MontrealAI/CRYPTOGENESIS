@@ -41,10 +41,69 @@ def native_supply(ledger):
     compute = state.get("compute", {})
     contracts = sum(item["balance"] for item in compute.get("contracts", {}).values())
     escrow = sum(item["escrow"] for item in compute.get("jobs", {}).values())
-    total = accounts + contracts + escrow
+    evm = sum(item["balance"] for item in compute.get("evm", {}).values())
+    total = accounts + contracts + escrow + evm
     if total != sum(item["balance"] for item in ledger.genesis["accounts"].values()):
         raise ValueError("native custody buckets differ from the genesis allocation")
-    return {"accounts": str(accounts), "contracts": str(contracts), "job_escrow": str(escrow), "total": str(total)}
+    buckets = {"accounts": str(accounts), "contracts": str(contracts), "job_escrow": str(escrow), "total": str(total)}
+    if "evm" in compute:
+        buckets["evm_contracts"] = str(evm)
+    return buckets
+
+
+def monetary_accounts(genesis):
+    """Return only custody roles explicitly designated in the chain's genesis."""
+    roles = {role: genesis[field]["account"] for role, field in
+            (("reserve", "omega_reserve"), ("treasury", "omega_treasury")) if field in genesis}
+    if "monetary_constitution" in genesis:
+        roles.update({f"budget.{label}": name for label, name in genesis["monetary_constitution"]["budgets"].items()})
+        roles.update({f"vesting.{name}": name for name in genesis["monetary_constitution"]["vesting"]})
+    if "contribution_pool" in genesis:
+        roles["sponsored"] = genesis["contribution_pool"]["account"]
+    return roles
+
+
+def monetary_inspection(ledger):
+    genesis = ledger.genesis
+    roles = monetary_accounts(genesis)
+    if not roles:
+        return None
+    state = ledger.state
+    balances = state["accounts"]
+    designated = {role: str(balances[name]["balance"]) for role, name in roles.items()}
+    ordinary = sum(entry["balance"] for name, entry in balances.items() if name not in roles.values())
+    view = {"accounts": roles, "designated_balances": designated, "other_account_balances": str(ordinary),
+            "genesis_allocation_total": str(sum(entry["balance"] for entry in genesis["accounts"].values()))}
+    if "reserve" in roles:
+        from .omega_reserve import committed
+        obligations = committed(state, ledger.height + 1)
+        reserve = int(designated["reserve"])
+        if "active_commission_pages" in genesis:
+            from .active_commissions import SIZE
+            used = len(state["omega_reserve"]["commissions"])
+            pages = state["omega_reserve"]["active_pages"]
+            view["active_commission_storage"] = {"reserved_pages": pages, "occupied_pages": (used + SIZE - 1) // SIZE,
+                                                 "retained_rows": used, "reserved_slots": pages * SIZE}
+        available = reserve - obligations
+        if "frontier_institution" in genesis:
+            from . import frontier_institution as institution
+            obligations = institution.held(genesis, state, institution.ENDOWMENT)
+            available = reserve
+            view["unspent_original_endowment"] = str(reserve + obligations)
+            view["sponsored_job_escrow"] = str(institution.held(genesis, state, "sponsored"))
+        view.update(reserve_paid=str(state["omega_reserve"]["paid"]), reserve_committed=str(obligations),
+                    reserve_available=str(available))
+    if "monetary_constitution" in genesis:
+        from . import monetary_constitution as civil
+        calendar = civil.inspection(genesis, state, ledger.height)
+        view["calendar"] = {key: str(value) for key, value in calendar.items() if key != "vesting"}
+        view["vesting"] = {account: {key: str(value) for key, value in amounts.items()}
+                           for account, amounts in calendar["vesting"].items()}
+    if "sponsored" in roles:
+        pool = state["contribution_pool"]
+        view["sponsored_pool"] = {"funded": dict(pool["funded"]), "paid": pool["paid"],
+                                  "liquid": designated["sponsored"]}
+    return view
 
 
 def fee_sponsor_reference(ledger, payer):

@@ -2,6 +2,10 @@
 
 Le portefeuille de bureau ouvre une session dans votre navigateur local. Les clés privées restent dans un coffre chiffré sur votre appareil. Le portefeuille vérifie les preuves du consensus natif à partir de témoins dont vous avez confirmé l’empreinte.
 
+[Téléchargements du réseau d’essai](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Portée et vérification de la version](../CHANGELOG.md#français) · [Explorateur en lecture seule](https://montrealai.github.io/CRYPTOGENESIS/fr.html)
+
+Pour cette version candidate, partez du code source et des paquets d’évaluation indiqués sur la page de publication. Le réseau utilise des unités d’essai sans valeur. Une fois le téléchargement authentifié, suivez les instructions propres à votre plateforme.
+
 ## Installer et connecter
 
 1. Obtenez le paquet du portefeuille et ses informations de version signées auprès d’un distributeur de confiance. Comparez l’empreinte du paquet avec celle reçue par un canal distinct. Si vous détenez déjà l’empreinte des responsables de version, utilisez la procédure de mise à jour ci-dessous.
