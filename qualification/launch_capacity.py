@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import monotonic, sleep
+from time import monotonic, monotonic_ns, sleep
 
 from cryptogenesis import ledger, wallet
 from cryptogenesis.codec import canonical
@@ -56,12 +56,15 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
     )
     chain = StandardNativeLedger(genesis, backend)
     sizes, latencies, lengths = [], [], []
-    duration = backpressure = 0
+    duration_ns = backpressure = 0
+    minimum_funded_accounts = len(funded)
     transfer_count, sponsor_count = senders * waves, sponsorships * waves
     with TemporaryDirectory(prefix="sov-capacity-") as root, ThreadPoolExecutor(max_workers=validators) as intake:
         with LiveNetwork(Path(root) / "peers", chain, {name: keys[name] for name in seats}, tls=True) as network:
             network.start(seats)
             for wave in range(waves):
+                positive_balances = sum(account["balance"] > 0 for account in network.ledger.state["accounts"].values())
+                minimum_funded_accounts = min(minimum_funded_accounts, positive_balances)
                 pending = []
                 for index, name in enumerate(accounts):
                     tx = network.ledger.transaction("transfer", name, {"to": "receiver", "amount": 1})
@@ -75,7 +78,7 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
                         proof=wallet.sign_message(backend, keys[account], ledger.proof_message(tx)))
                     pending.append((network.root / seats[(senders + index) % validators], item))
                 expected = {transaction_id(item) for _, item in pending}
-                start = monotonic()
+                start = monotonic_ns()
                 # The operator-local intake journal serializes writers per peer.
                 # Exercise parallel peers without losing a client's pending intent on lock contention.
                 jobs = [intake.submit(offer, pending[index::validators]) for index in range(validators)]
@@ -87,12 +90,12 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
                     matched = {transaction_id(item) for item in sealed["native_block"]["body"]["transactions"]}
                     if not matched or not matched <= expected:
                         raise RuntimeError("unexpected certified payment under the configured load")
-                    elapsed = monotonic() - start
-                    latencies.extend([round(elapsed * 1000)] * len(matched))
+                    elapsed_ns = monotonic_ns() - start
+                    latencies.extend([(elapsed_ns + 999_999) // 1_000_000] * len(matched))
                     lengths.append(len(matched))
                     sizes.append(len(canonical(sealed)))
                     expected -= matched
-                duration += elapsed
+                duration_ns += elapsed_ns
             balances = network.ledger.state["accounts"]
             if balances["receiver"]["balance"] != transfer_count:
                 raise RuntimeError("certified receiver balance differs from the offered load")
@@ -104,10 +107,11 @@ def run(*, validators, senders, waves, batched, sponsorships=0):
     return {"profile": "sustained-batched" if batched else "sustained-single-intent",
             "validators": validators, "concurrent_senders": senders, "waves": waves,
             "certified_transfers": transfer_count, "certified_sponsorships": sponsor_count, "transactions_per_block": lengths,
-            "backpressure_retries": backpressure,
+            "backpressure_retries": backpressure, "minimum_funded_accounts_at_wave_start": minimum_funded_accounts,
+            "measured_duration_ns": duration_ns,
             "peak_seal_bytes": max(sizes), "p95_observed_finality_ms": latencies[math.ceil(len(latencies) * .95) - 1],
-            "observed_transfers_per_minute": round(60 * transfer_count / duration, 2),
-            "observed_sponsorships_per_minute": round(60 * sponsor_count / duration, 2),
+            "observed_transfers_per_minute": round(60_000_000_000 * transfer_count / duration_ns, 2),
+            "observed_sponsorships_per_minute": round(60_000_000_000 * sponsor_count / duration_ns, 2),
             "valueless": True, "scope": "One administrator and one host. Actual mTLS peers and signed native finality."}
 
 
@@ -119,14 +123,23 @@ def assess(requirements, measurement):
         ledger._integer(value, 0 if name == "peak_sponsorships_per_minute" else 1, label=name)
     if requirements["validator_count"] not in (4, 7):
         raise ValueError("choose a four- or seven-validator launch")
+    duration = measurement.get("measured_duration_ns")
+    def covers_rate(count_field, requirement):
+        if requirements[requirement] == 0:
+            return True
+        count = measurement.get(count_field)
+        return (type(duration) is int and duration > 0 and type(count) is int and count >= 0
+                and count * 60_000_000_000 >= requirements[requirement] * duration)
+
+    population = measurement.get("minimum_funded_accounts_at_wave_start")
     checks = {
         "within_protocol_account_capacity": requirements["funded_accounts"] <= ledger.state_pages.MAX_ACCOUNTS,
+        "measured_at_requested_funded_population": (type(population) is int and population >= requirements["funded_accounts"]),
         "measured_at_requested_validator_count": requirements["validator_count"] == measurement["validators"],
         "measured_at_requested_sender_concurrency": requirements["concurrent_senders"] <= measurement["concurrent_senders"],
-        "observed_transfer_rate_met": requirements["peak_transfers_per_minute"] <= measurement["observed_transfers_per_minute"],
+        "observed_transfer_rate_met": covers_rate("certified_transfers", "peak_transfers_per_minute"),
         "observed_finality_met": requirements["p95_finality_ms"] >= measurement["p95_observed_finality_ms"],
-        "sponsorship_mix_covered": requirements["peak_sponsorships_per_minute"] <= measurement.get(
-            "observed_sponsorships_per_minute", 0),
+        "sponsorship_mix_covered": covers_rate("certified_sponsorships", "peak_sponsorships_per_minute"),
     }
     return {"requirements": requirements, "checks": checks, "local_screen_met": all(checks.values()),
             "independent_launch_capacity": "requires production topology and a sustained mixed-workload trial"}
