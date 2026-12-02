@@ -24,3 +24,7 @@ Préparez séparément les preuves du noyau Compute et celles de la couche comme
 Dans le portefeuille, ouvrez **Mandat d’agent** pour relire le brouillon du compagnon. Autorisez chaque engagement financier dans le portefeuille. Le fournisseur conserve une identité de commande permanente et doit récupérer la même prestation après interruption. Une révocation locale bloque les demandes ultérieures. Les commandes déjà envoyées suivent la procédure de contestation, d’annulation ou de remboursement applicable.
 
 Avant la mise en service réelle, les opérateurs et témoins indépendants doivent reproduire l’historique, approuver la charge de lancement et réussir la reprise avec des appareils physiques. L’autorisation financière doit ensuite être donnée séparément.
+
+Each platform's reported workload account count must fit the population in the independently replayed ledger. The measured finality percentile must fit both the prospective limit and the recorded elapsed time. The same checks apply to core execution and commerce dossiers.
+
+Pour chaque plateforme, le nombre de comptes déclaré doit être compatible avec la population du registre reconstitué. Le délai de finalité déclaré doit respecter le seuil fixé et la durée observée. Ces contrôles s’appliquent aux deux dossiers.

@@ -94,14 +94,15 @@ def reviewed_performance(ledger, context, commitment, path, fingerprint, operati
         raise LedgerError("performance result differs from the frozen commissioning context")
     results = _object(result["platforms"], PLATFORMS, "qualification platforms")
     requirements = context["workload"]
+    certified_accounts = len(ledger.state["accounts"])
     pins = set()
     for value in results.values():
         _object(value, {"accounts", "blocks", "operations", "elapsed_ms", "p95_ms", "peak_process_bytes",
                         "state_root", "tip", "restart_recovered"}, "measured result")
-        _integer(value["accounts"], requirements["minimum_accounts"], ledger.account_capacity, "observed accounts")
+        _integer(value["accounts"], requirements["minimum_accounts"], certified_accounts, "observed accounts")
         _integer(value["blocks"], requirements["minimum_blocks"], label="observed blocks")
         elapsed = _integer(value["elapsed_ms"], 1, label="measured duration")
-        _integer(value["p95_ms"], 1, requirements["maximum_p95_ms"], "observed finality p95")
+        _integer(value["p95_ms"], 1, min(elapsed, requirements["maximum_p95_ms"]), "observed finality p95")
         _integer(value["peak_process_bytes"], 1, requirements["maximum_peak_process_bytes"], "observed memory peak")
         volumes = _object(value["operations"], operations, "observed operations")
         for name, required in requirements["minimum_ops_per_minute"].items():

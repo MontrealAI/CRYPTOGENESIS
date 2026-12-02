@@ -4,7 +4,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 from cryptogenesis.codec import canonical
-from cryptogenesis.ledger import LedgerError
+from cryptogenesis.ledger import LedgerError, _integer
 from cryptogenesis.wallet import read_json, write_json
 
 from . import omega_arrangements, omega_assets, omega_commerce, omega_graph, proof_bundle
@@ -27,8 +27,23 @@ def main(argv=None):
     pins = read_json(args.pins)
     incoming = read_json(args.input)
     if args.action == "verify":
-        result = omega_assets.verify(incoming["proof"], genesis=read_json(args.history / "genesis.json"), pins=pins,
-                                     principal=incoming.get("principal"))
+        if "account" in incoming:
+            if "principal" in incoming:
+                parser.error("choose a certified account or a separately supplied principal")
+            chain = proof_bundle.load_history(args.history, pins)
+            principal = omega_assets._actor(chain, incoming["account"])
+            result = omega_assets.verify(incoming["proof"], genesis=chain.genesis, pins=pins, principal=principal)
+            claim = result["description"].get("qualification")
+            if (claim and claim["job"] in chain.state["compute"]["jobs"]
+                    and ["jobs", claim["job"]] not in incoming["proof"]["selection"]):
+                raise LedgerError("asset proof omits the available certified qualification Job")
+            result["account"] = incoming["account"]
+        else:
+            result = omega_assets.verify(incoming["proof"], genesis=read_json(args.history / "genesis.json"), pins=pins,
+                                         principal=incoming.get("principal"))
+        if "expected_contract" in incoming and result["contract"] != _integer(
+                incoming["expected_contract"], 1, label="requested asset contract"):
+            raise LedgerError("certified asset differs from the requested contract")
     elif args.action == "verify-purchase":
         ledger = proof_bundle.load_history(args.history, pins)
         result = omega_commerce.verify_purchase(incoming["proof"], ledger.state_commitment(),
