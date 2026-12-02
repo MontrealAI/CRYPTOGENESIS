@@ -82,3 +82,7 @@ Pour les deux commandes d’audit ci-dessus, `HISTORY` désigne le répertoire c
 Reproduisez la comparaison d’inventaire avec `python -m qualification.public_commerce run "$NEW_COMMERCE_HISTORY"` dans un répertoire neuf. La commande `python -m qualification.public_commerce verify "$COMMERCE_HISTORY" --pins "$TRUSTED_PINS"` vérifie les historiques natifs et la facture signée pour la même prestation.
 
 **Le mandat 0001 demeure ouvert.** Le rejeu local a reconstruit cinq historiques signés totalisant 39 blocs et exercé six contrôles défavorables. Le mandat bénévole, dont le budget est nul, attend toujours un réviseur inscrit et administrativement indépendant ainsi que son verdict signé. Le contrôle préliminaire sur CPU a vérifié 256 cas contrôlés à information complète. L’essai à deux GPU reste en attente des équipements spécifiés. [Billet nº 5](https://github.com/MontrealAI/CRYPTOGENESIS/issues/5) · [Mandat signé et dépôt du verdict](SOVEREIGN-CONTRIBUTION-GENESIS.md#français) · [Étude sur CPU et protocole GPU](AUTOGENESIS-VERIFICATION-ARCHITECTURES.md) · [Branches archivées et anciennes publications](PUBLIC-RESEARCH-LINEAGE.md)
+
+## Successor capacity evidence / Capacité du successeur
+
+The successor register documents signed native histories, operating limits and separately measured projections. Le registre du successeur présente les historiques natifs signés, les limites d’exploitation et les projections mesurées séparément. [English](STELLAR-SCALE.md) · [Français](STELLAR-SCALE-FR.md)

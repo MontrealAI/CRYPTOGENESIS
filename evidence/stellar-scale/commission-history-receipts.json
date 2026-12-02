@@ -1,0 +1,196 @@
+{
+  "checkpoint": {
+    "archive_root": "cb034da7e9d555c706cb269d5153ade8624dfdea9da241e256813600d960a868",
+    "block_id": "e4c3784f81f33ea352ee7fdcc9d7849fcfdeab1bc7f47a777cec5ad94035ce275ae6f769b18bef0a7f24f21ccb36061e:cd840c3e02577270a0f7fac7374714979fb94cd44d7e973e8c95b9f2019ca8084bafccca8ae67b7ef5edaa05b2bc7c6a",
+    "chain_id": "543fa4b56a8c2a1e1989e0ea3f9ba8c591b619798a3bd86b73684305be3d513d708b3dc1a0ea7708141ccf8ee8a9c606:fde7c75146bcf8c6ed5f8fde6f9990402d453ab0c2ce81ffc48e5241dea4626cb5a6cfe5dfc9236214d92193e32a9b8d",
+    "height": 11,
+    "state_root": "20d43b0d6a91bfdaa76a3257786566bc72dd1a8b6d32d8ec64ab559da1da676c675aab4031b6c10706ab500ede12b0da:7525e2b947985da682341eaea3bc584680d1851efa2370f687e433a44735014f4a5ac97ee2763cc4c1900d4ef461b236"
+  },
+  "database_bytes": 28672,
+  "profile": "native controlled valueless meter and successor",
+  "rows": [
+    {
+      "identity": "public-study-meter",
+      "kind": "job",
+      "present": true,
+      "proof": {
+        "exists": true,
+        "identity": "public-study-meter",
+        "kind": "job",
+        "path": [
+          [
+            253,
+            "d1432deb4aa3a9109ac3d6a62ab23ca0b626e083a9821812a13dd3f3449e9f43"
+          ],
+          [
+            254,
+            "219818c9acd473a550a67d7e0dd6c035f52c821736237f9d323097fe71afbe87"
+          ],
+          [
+            255,
+            "52efcd3103c5958d14e12290086333efebb4db8fda45d6cbd282f7864aece8ec"
+          ]
+        ],
+        "value": {
+          "amount": 5,
+          "beneficiary": "worker-1",
+          "category": "verification",
+          "criteria": "55fd035c639bf00f70fe960017458fe50f462318c2ece961eb3c6d47ede6de2c",
+          "deadline": 40,
+          "job": "public-study-meter",
+          "milestone": {
+            "agreement": "6bed4a1613202a19a348ce7d8c3ef6b74aa4b23c1032179f42e90fc67d4471e8babc5c32e355860bae44bffca3363d10:00556e1afca504cd12da67bc23e17a412b567b10d333a6dee57e58a38fa40877999e25a0dc8cafd3a362a79b30cee9c2",
+            "form": "research",
+            "position": 0,
+            "previous": null,
+            "terms": "0aea0d5d07ef62ea1e06a24e6bb2d7aeadde35e3e0fa4e90cd9314d92ed3dc90"
+          },
+          "payee": "worker-0",
+          "work_id": "8d51e535df2dbde1d74441f7902e4ab6c18575a5423773eddee663bfadecc85b"
+        }
+      }
+    },
+    {
+      "identity": "public-study-meter",
+      "kind": "receipt",
+      "present": true,
+      "proof": {
+        "exists": true,
+        "identity": "public-study-meter",
+        "kind": "receipt",
+        "path": [
+          [
+            253,
+            "ac984f328d1f2d9b36750cbbccfb70bea34d0eda1b87fd636fe1e09228e75543"
+          ],
+          [
+            254,
+            "678a4bac651db5d1978bfb2db34bcbe5a41600200d037b64e9b13a63f84f05e0"
+          ],
+          [
+            255,
+            "52efcd3103c5958d14e12290086333efebb4db8fda45d6cbd282f7864aece8ec"
+          ]
+        ],
+        "value": {
+          "amount": 5,
+          "artifact": "4789d7d13426f5fdf151f9e2e0a29f535927da320ef0b688d2386ea81a55f051",
+          "beneficiary": "worker-1",
+          "category": "verification",
+          "commission_height": 1,
+          "commissioners": [
+            "governor-0",
+            "governor-1",
+            "governor-2"
+          ],
+          "criteria": "55fd035c639bf00f70fe960017458fe50f462318c2ece961eb3c6d47ede6de2c",
+          "deadline": 40,
+          "evidence": "7b2b901a976097108c383d88a50bae1b00d3e5e366a162d5eabd0fc56042ceec",
+          "milestone": {
+            "agreement": "6bed4a1613202a19a348ce7d8c3ef6b74aa4b23c1032179f42e90fc67d4471e8babc5c32e355860bae44bffca3363d10:00556e1afca504cd12da67bc23e17a412b567b10d333a6dee57e58a38fa40877999e25a0dc8cafd3a362a79b30cee9c2",
+            "form": "research",
+            "position": 0,
+            "previous": null,
+            "terms": "0aea0d5d07ef62ea1e06a24e6bb2d7aeadde35e3e0fa4e90cd9314d92ed3dc90"
+          },
+          "payee": "worker-0",
+          "reviewers": [
+            "reviewer-0",
+            "reviewer-1"
+          ],
+          "reward_height": 2,
+          "work_id": "8d51e535df2dbde1d74441f7902e4ab6c18575a5423773eddee663bfadecc85b"
+        }
+      }
+    },
+    {
+      "identity": "public-study-peak",
+      "kind": "receipt",
+      "present": true,
+      "proof": {
+        "exists": true,
+        "identity": "public-study-peak",
+        "kind": "receipt",
+        "path": [
+          [
+            249,
+            "0a3538fee37762ac5cd8fc1899b613efed4508677880e3d48e77995a30064eb2"
+          ],
+          [
+            252,
+            "936489ebaf51dfe7a12af68b0b85f75af14999abdf57a3d41dced76e729132e9"
+          ],
+          [
+            253,
+            "8ee21274f267be69d40a09cd3968f7a557600fc00bf97ee5d89c5c58e9e2bde0"
+          ],
+          [
+            254,
+            "219818c9acd473a550a67d7e0dd6c035f52c821736237f9d323097fe71afbe87"
+          ],
+          [
+            255,
+            "52efcd3103c5958d14e12290086333efebb4db8fda45d6cbd282f7864aece8ec"
+          ]
+        ],
+        "value": {
+          "amount": 7,
+          "artifact": "90e8c8e5e6f695f0481bfb790675b99819bcc1f31412cd2495a37d811789c79d",
+          "beneficiary": "worker-1",
+          "category": "improvement",
+          "commission_height": 8,
+          "commissioners": [
+            "governor-0",
+            "governor-1",
+            "governor-2"
+          ],
+          "criteria": "a4f8b9533940965a8395579774d74462346a62e99fe8e4297cbe6197c0f07a74",
+          "deadline": 40,
+          "evidence": "8ea2d034b9a22f85700a5594d2e8efe2aabd96a4d15ae9587e1a99630fd82344",
+          "funding": "sponsored",
+          "milestone": {
+            "agreement": "51ed123bee8525e61357ac648d8bad9b42382bfb9612ff8d824436a6552a227f2ba67176e37325db38954eced7c2521c:1b54ecfcfbb592cd15223c93755e2e42e215fb1c065f7866fff70d2597688e6363bb674ab40e9cc6bbdc9f5540f1d187",
+            "form": "prize",
+            "position": 0,
+            "previous": null,
+            "terms": "4645631d06a2ca0fc8af64224495f423571a035323780e0b74c3e1198ddd04ee"
+          },
+          "payee": "worker-0",
+          "reviewers": [
+            "reviewer-0",
+            "reviewer-1"
+          ],
+          "reward_height": 9,
+          "work_id": "07e5f513609fe1c7ea865d03a6669999dc2ae9889b39d45a78005a81b4654739"
+        }
+      }
+    },
+    {
+      "identity": "unregistered-study",
+      "kind": "receipt",
+      "present": false,
+      "proof": {
+        "exists": false,
+        "identity": "unregistered-study",
+        "kind": "receipt",
+        "path": [
+          [
+            249,
+            "b35c4e15a63e5170ccb3cc7bd6a732d4006e7e006a8e74b3658f4f00c54162a6"
+          ],
+          [
+            253,
+            "2d449b63602f5999634f5c036cb7f80e3d286bf9bf2e4702d698279ab6d2b846"
+          ],
+          [
+            255,
+            "da13f87717164fa811b573e2f0bf1937af454ba2189e8681d113be5eefe74194"
+          ]
+        ],
+        "value": null
+      }
+    }
+  ],
+  "scope": "two previously signed awards and one independently tested absence",
+  "source_base": "e4af4d74e88779fa002c3f2aa2f8713f885f2142"
+}

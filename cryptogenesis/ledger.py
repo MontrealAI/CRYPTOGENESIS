@@ -484,7 +484,11 @@ class Ledger:
         config = deepcopy(active_config(self._genesis, state))
         if config and "evolution_registry" in self._genesis:
             from sovereign_compute import evm, native
+            from . import application_storage
 
+            storage = state.get("evolution_registry", {}).get("active", {}).get(application_storage.COMPONENT, {})
+            if "reservation" in storage:
+                config["storage"] = deepcopy(storage["reservation"])
             if config["profile"] == native.STRICT_PROFILE and evm.admitted(state):
                 config["evm"] = evm.PROFILE
         return config

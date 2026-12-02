@@ -1,0 +1,1359 @@
+{
+  "archived_input_reproduction": {
+    "entry_hashes_verified": 334,
+    "exact_evolution_endpoint_bytes": true,
+    "exact_evolution_segment_bytes": true,
+    "exact_native_catalogue_root": true,
+    "read_only_steps": 40,
+    "scope": "Archive extracted to a new directory and replayed on the same administrator-controlled host",
+    "source": "20d71b4250ea843688c04c0eb50a5f6336c4efd4"
+  },
+  "base": "2561a94f3bb44ad74d80501cf5ca27ef6b79c256",
+  "capacity_acceptance": [
+    {
+      "evidence": [
+        "qualification.txt",
+        "cryptogenesis/commission_archive.py",
+        "cryptogenesis/active_commissions.py"
+      ],
+      "id": "SS-01",
+      "negative_controls": "Original eight-page reservation refused excess work; unsigned growth and exhaustion of the annual authority refused.",
+      "observed": "129 research work orders open concurrently, 129 units of synthetic funded escrow, final row proved. Finite annual release remained enforced. Separately governed renewable funding is distinct from constitutional issuance.",
+      "remaining_and_next": "More than 4,096 simultaneously funded native commissions require admission of a successor partitioned writer. The authenticated archive can retain further lifetime work.",
+      "test_identifiers": [
+        "CertifiedContinuityTest.test_governed_growth_at_129_concurrent_funded_jobs"
+      ],
+      "tested_source": "20d71b4250ea843688c04c0eb50a5f6336c4efd4"
+    },
+    {
+      "evidence": [
+        "evolution-segment.json",
+        "evolution-endpoints.json",
+        "evolution-pins.json",
+        "runtime_outputs.governed_review_archive"
+      ],
+      "id": "SS-02",
+      "negative_controls": "Wrong segment ordinal, reordered rows, omitted rows, changed outgoing state and a substituted row refuse. All 65 original certificates were replayed.",
+      "observed": "65 signed structural verification reviews; 64 archived; one hot. Four actual technology replacements exist in a separate campaign.",
+      "remaining_and_next": "Qualify fresh independent reviewer custody, distributed retention of public archives, witness renewal and each new execution or consensus edge.",
+      "test_identifiers": [
+        "EvolutionSegments.test_external_endpoints_bind_complete_order_and_chain"
+      ],
+      "tested_source": "20d71b4250ea843688c04c0eb50a5f6336c4efd4"
+    },
+    {
+      "evidence": [
+        "catalogue-checkpoint.json",
+        "runtime_outputs.native_catalogue",
+        "runtime_outputs.catalogue",
+        "runtime_outputs.catalogue_partitions"
+      ],
+      "id": "SS-03",
+      "negative_controls": "Stale state, omitted dependency, revoked licence, changed or corrupt path, partial results, omitted matching row, wrong range and wrong checkpoint refuse.",
+      "observed": "129 native registrations; 129th contract operated; all 129 proved across nine partitions, cold rebuild same checkpoint. 16,384 structural rows measured separately. Ordinary SQLite matched exact results.",
+      "remaining_and_next": "Production index replication, untrusted service routing availability, semantic dependency selection and canonical consensus storage expansion require more qualification.",
+      "test_identifiers": [
+        "IndexedDiscoveryTests",
+        "IndexedOperatingRights.test_revoked_dependency_and_incomplete_or_old_native_proofs"
+      ],
+      "tested_source": "20d71b4250ea843688c04c0eb50a5f6336c4efd4"
+    },
+    {
+      "evidence": [
+        "runtime_outputs.read_only_composition",
+        "sovereign_compute/economic_workflow.py"
+      ],
+      "id": "SS-04",
+      "negative_controls": "Substitution at a checkpoint, stale root, excessive page size, changed link and inadequate total budget refuse. Stale join requests, mixed native heads and revoked authority were refused.",
+      "observed": "Separate workflow campaign reconstituted 34 real one-operation stages and 1,025 unsigned structural stages. This source independently evaluated 40 read-only steps at a fixed certified head. A distinct nested owner charter used two signing delegates, two real native procurement grants and one 160-unit cumulative bound.",
+      "remaining_and_next": "Distributed multi-agent authorization, recovery across organizational failure and larger real paid missions require their own qualification.",
+      "test_identifiers": [
+        "qualification.stellar_composition",
+        "tests.test_stellar_evidence.ReadonlyMissionTests"
+      ],
+      "tested_source": "a6eb49db5d84caf7e18309e0f6234fa413456f0f"
+    },
+    {
+      "evidence": [
+        "cryptogenesis/state_pages.py",
+        "qualification/account_capacity.py"
+      ],
+      "id": "SS-05",
+      "negative_controls": "A valid membership proof and the matching canonical monetary supply are required. Observer projections cannot admit a conflicting spend.",
+      "observed": "1,027 canonical accounts backed by 323 signed registrations and 324 certificates. Observer projections reached 131,073 synthetic account records.",
+      "remaining_and_next": "Replace the globally materialized canonical writer under governed state migration, preserve real outstanding commitments and prove cross-domain contention and recovery before raising the accepted population.",
+      "test_identifiers": [
+        "qualification.account_capacity"
+      ],
+      "tested_source": "6658d9bf0856430c0cb841f2d90e15ca9300faa6"
+    },
+    {
+      "evidence": [
+        "runtime_outputs.native_catalogue",
+        "qualification/capability_capacity.py"
+      ],
+      "id": "SS-06",
+      "negative_controls": "Missing source records, duplicated pages and a changed pinned discovery scope refuse. Insufficient quorum, wrong reviewer, replay, shrink and one over the reserved resource capacity were refused in the storage campaign.",
+      "observed": "129 registered native contracts and an operation at #129. Separate observer projected 4,097 synthetic contract records. Separately, 71 native blocks reproduced 48 to 64 contract reservations, held and settled 15 publicly valueless units in escrow, and conserved supply.",
+      "remaining_and_next": "Evidence for signed reservation expansion and separate domain review is tracked by the native application-storage campaign. Exceeding the 160-page physical native profile needs independent review.",
+      "test_identifiers": [
+        "qualification.capability_capacity"
+      ],
+      "tested_source": "6658d9bf0856430c0cb841f2d90e15ca9300faa6"
+    },
+    {
+      "evidence": [
+        "runtime_outputs.read_only_composition"
+      ],
+      "id": "SS-07",
+      "negative_controls": "A stale native head, unexpected next link, unmatched checkpoint, oversize page or insufficient allowance refuse. Incomplete pages have no native effects.",
+      "observed": "Two certified deployments; eight synchronous frames succeed, nine revert, 40 read-only steps in five pages with a native replay after step 16. State root stays exact.",
+      "remaining_and_next": "A synchronous or staged write profile needs separate atomicity, recovery, isolation, economics and governance qualification before authority is granted.",
+      "test_identifiers": [
+        "ReadonlyMissionTests.test_refuses_changed_plan_checkpoint_and_resource_budgets",
+        "qualification.stellar_composition"
+      ],
+      "tested_source": "20d71b4250ea843688c04c0eb50a5f6336c4efd4"
+    }
+  ],
+  "evidence_files": [
+    {
+      "file": "catalogue-checkpoint.json",
+      "sha256": "33a8fb9315ee226a92710ccc7e181f2194106b4da6d2fdba36e1c6c09e2bad71"
+    },
+    {
+      "file": "evolution-endpoints.json",
+      "sha256": "bbc4c38d943732b92a47eab65cb6136f1c4e28a5060a31bd1fb575de65e5d4e1"
+    },
+    {
+      "file": "evolution-pins.json",
+      "sha256": "7873f454e809cb51fb4c969202a28cce06cab7c6f4ddcca7ec48b0a8ac6a4c29"
+    },
+    {
+      "file": "evolution-segment.json",
+      "sha256": "1da8435e866d1c578763289608088776b22dabdd661351cf5d321bd3b6d2c076"
+    },
+    {
+      "file": "qualification.txt",
+      "sha256": "e22a92b99ad49d90235bb498cf518d6f65784c35b131d1c56ac944ecad436227"
+    },
+    {
+      "file": "source-coverage.json",
+      "sha256": "35b300124a0f68fe54fc078b7d47216f547ebacee695f047dfa87e5db9b6f6ec"
+    },
+    {
+      "file": "source-limits.csv",
+      "sha256": "01cfe0cc447f0060d682ecca81daf6b2d1b15caf273014d9218345e0d8e66953"
+    }
+  ],
+  "execution_environment": {
+    "arch": "x86_64",
+    "currency_exchange_rate": null,
+    "os": "Linux 6.18.64",
+    "power_meter": null,
+    "processor": "AMD EPYC 9V74 80-Core Processor as exposed to the guest",
+    "python": "3.12.16",
+    "reported_memtotal_kib": 10206448,
+    "separately_operated_hosts": 0,
+    "visible_logical_processors": 9,
+    "wasmtime": "51.0.0"
+  },
+  "failed": 0,
+  "known_measurement_exclusions": {
+    "aggregate_peak_memory": "Only peak RSS of the process or maximum waited child was available, without coincident four-peer sample.",
+    "customer_receipts": 0,
+    "external_operator_funding": "No independent receipt in these local experiments",
+    "independent_operators": 0,
+    "joules": "No calibrated power counter exposed",
+    "total_wire_bytes": "Only signed serialized envelopes and sealed certificates were counted. No attributable packet-level TLS counter was available."
+  },
+  "partition_output_producer": "29e507a6db18da65e4a65429aecd0effc7d33fd6",
+  "public_inputs": {
+    "certified_history_bundle_bytes": 55017594,
+    "certified_history_bundle_sha256": "97bc5204f2cf0ae8ca5ca7854b1adc868fe6d58824509458cfc70385a7905ee6",
+    "included_types": [
+      "genesis",
+      "seals",
+      "pins",
+      "descriptions",
+      "segment",
+      "endpoints"
+    ],
+    "public_input_files": 334
+  },
+  "qualification_tests": 16,
+  "runtime_output_producer": "c9b0ce8b3d526b3a8718219ba02b3e634e87fe1b",
+  "runtime_outputs": {
+    "catalogue": {
+      "certified_native": {
+        "bytes_on_disk": 118784,
+        "packet_bytes_max": 3967,
+        "routes": {
+          "conventional_sqlite": {
+            "cpu": {
+              "count": 45,
+              "median_ns": 28623,
+              "p95_ns": 69092,
+              "p99_ns": 140398
+            },
+            "wall": {
+              "count": 45,
+              "median_ns": 28423,
+              "p95_ns": 68664,
+              "p99_ns": 139711
+            }
+          },
+          "generate_and_verify": {
+            "cpu": {
+              "count": 45,
+              "median_ns": 474745,
+              "p95_ns": 794078,
+              "p99_ns": 844843
+            },
+            "wall": {
+              "count": 45,
+              "median_ns": 473746,
+              "p95_ns": 793138,
+              "p99_ns": 1433074
+            }
+          },
+          "portable_verify": {
+            "cpu": {
+              "count": 45,
+              "median_ns": 185435,
+              "p95_ns": 328728,
+              "p99_ns": 368157
+            },
+            "wall": {
+              "count": 45,
+              "median_ns": 185310,
+              "p95_ns": 327715,
+              "p99_ns": 1305571
+            }
+          }
+        },
+        "rows": 129
+      },
+      "external_receipts": 0,
+      "measured_joules": null,
+      "peak_resident_kib_linux": 22032,
+      "scope": "one Linux process, warm filesystem, exact ASCII token; SQL is a local trusted-index alternative",
+      "settlements": 0,
+      "structural_projections": [
+        {
+          "build_cpu_ns": 6086063,
+          "build_wall_ns": 6103955,
+          "bytes_on_disk": 118784,
+          "packet_bytes_max": 8524,
+          "routes": {
+            "conventional_sqlite": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 34281,
+                "p95_ns": 56504,
+                "p99_ns": 268840
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 34101,
+                "p95_ns": 56195,
+                "p99_ns": 268025
+              }
+            },
+            "generate_and_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 719538,
+                "p95_ns": 1081155,
+                "p99_ns": 1197087
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 718875,
+                "p95_ns": 1080542,
+                "p99_ns": 1196787
+              }
+            },
+            "portable_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 389168,
+                "p95_ns": 648252,
+                "p99_ns": 659479
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 388887,
+                "p95_ns": 647267,
+                "p99_ns": 658243
+              }
+            }
+          },
+          "rows": 128
+        },
+        {
+          "build_cpu_ns": 50071116,
+          "build_wall_ns": 50146641,
+          "bytes_on_disk": 819200,
+          "packet_bytes_max": 11475,
+          "routes": {
+            "conventional_sqlite": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 27561,
+                "p95_ns": 53310,
+                "p99_ns": 80129
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 27482,
+                "p95_ns": 53080,
+                "p99_ns": 79740
+              }
+            },
+            "generate_and_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 811795,
+                "p95_ns": 1087965,
+                "p99_ns": 1115770
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 810944,
+                "p95_ns": 1087011,
+                "p99_ns": 1112735
+              }
+            },
+            "portable_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 510698,
+                "p95_ns": 652828,
+                "p99_ns": 772427
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 512254,
+                "p95_ns": 651313,
+                "p99_ns": 770644
+              }
+            }
+          },
+          "rows": 1024
+        },
+        {
+          "build_cpu_ns": 132661978,
+          "build_wall_ns": 132817712,
+          "bytes_on_disk": 3190784,
+          "packet_bytes_max": 13435,
+          "routes": {
+            "conventional_sqlite": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 31737,
+                "p95_ns": 66589,
+                "p99_ns": 84285
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 31638,
+                "p95_ns": 66341,
+                "p99_ns": 83846
+              }
+            },
+            "generate_and_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 946795,
+                "p95_ns": 1580545,
+                "p99_ns": 1815004
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 954070,
+                "p95_ns": 1579876,
+                "p99_ns": 1814830
+              }
+            },
+            "portable_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 587001,
+                "p95_ns": 1004000,
+                "p99_ns": 1047044
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 586856,
+                "p95_ns": 1002894,
+                "p99_ns": 1046000
+              }
+            }
+          },
+          "rows": 4096
+        },
+        {
+          "build_cpu_ns": 641894802,
+          "build_wall_ns": 644173499,
+          "bytes_on_disk": 12713984,
+          "packet_bytes_max": 15406,
+          "routes": {
+            "conventional_sqlite": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 36635,
+                "p95_ns": 53479,
+                "p99_ns": 69734
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 36446,
+                "p95_ns": 53221,
+                "p99_ns": 69315
+              }
+            },
+            "generate_and_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 1079022,
+                "p95_ns": 1847612,
+                "p99_ns": 2048040
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 1078298,
+                "p95_ns": 1861811,
+                "p99_ns": 2047892
+              }
+            },
+            "portable_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 678728,
+                "p95_ns": 1173211,
+                "p99_ns": 1243316
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 678565,
+                "p95_ns": 1172491,
+                "p99_ns": 1242455
+              }
+            }
+          },
+          "rows": 16384
+        }
+      ]
+    },
+    "catalogue_partitions": {
+      "build_ns": 34237422,
+      "checkpoint": {
+        "count": 129,
+        "pins": {
+          "chain_id": "5fdf6835cdcaf03a14d69610f171f8a1c61ef2c515bece70fe4565a5dd3c92cea5eda462471080e3a0325ac2eb5ad200:c283ee6380deb58fee0678370e299e41bed13186f5eb23a114e0606f53149f76fe1b88a500f4c17c14438c1e7c96a5d3",
+          "height": 130,
+          "root": "b7972e66babccb4fe16d7e720feada0959a83b8f753b1c906eca7e791ddaaac3f686907775489cc646c84ef05ea02056:bd285bea9c15d1faec02a8bbedaea8f3a99d3e59a0b8e7c101d47f6d6eb1028a7bb2159d2b2b9e85c529e315b6fcc7d0",
+          "tip": "b51fed6342b3438c6efc85365aefb005ccf15c4fb33a878dc6f1ff6d273d30f8373513eec0b20dbdc6da1f5370109594:a97d2ba2cc1e1eac31bbaf38a84ee4a940879d28114b13b31a8eacab062d8f6a17f76c1fd4c8d01d6a66c4ad2f3f410c"
+        },
+        "root": "72a8003346ba470b8ba4c3e331c14899487ed2bdcad7c80597f64ebde779f4ac89c72927e8ac635b2d2e43d906b83adb:89392590edcebfbeee831b048dbb7621f87afc97fd2bae0ca12345f351e0af195823f45228fbb071b3892145f7ed296a",
+        "schema": "sovereign.capability-index.v1"
+      },
+      "partitions": 9,
+      "total_bytes": 380928,
+      "verified_all_ns": 111590976,
+      "verified_native_rows": 129
+    },
+    "concurrent_native_and_sqlite": {
+      "2": {
+        "batched": {
+          "native": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 2,
+            "concurrent_senders": 2,
+            "measured_duration_ns": 2051918225,
+            "measurement": {
+              "admission_duration_ns": 85608764,
+              "admission_latency": {
+                "p50_ns": 85451816,
+                "p95_ns": 85608764,
+                "p99_ns": 85608764
+              },
+              "admitted": 2,
+              "admitted_per_second": "23.362094",
+              "certified_seal_bytes": 386031,
+              "finalization_duration_ns": 2051918225,
+              "finalization_latency": {
+                "p50_ns": 2051918225,
+                "p95_ns": 2051918225,
+                "p99_ns": 2051918225
+              },
+              "finalized": 2,
+              "finalized_per_second": "0.974698",
+              "offered_signed_envelope_bytes": 55272,
+              "peak_end_of_wave_local_store_bytes": 6197400
+            },
+            "minimum_funded_accounts_at_wave_start": 2,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "58.48",
+            "p95_observed_finality_ms": 2052,
+            "peak_seal_bytes": 386031,
+            "profile": "sustained-batched",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              2
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "peak_single_waited_child_kib_through_here": 40092,
+          "sqlite": {
+            "live_database_and_wal_bytes": 61616,
+            "scope": "trusted single writer, no network, no independently verified signatures",
+            "supply_conserved": true,
+            "transactions": 2,
+            "wall_ns": 500075
+          },
+          "total_user_system_cpu_ns": 6999357000,
+          "total_wall_ns_including_provisioning": 3385019889
+        },
+        "single": {
+          "native": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 2,
+            "concurrent_senders": 2,
+            "measured_duration_ns": 3626868769,
+            "measurement": {
+              "admission_duration_ns": 84355103,
+              "admission_latency": {
+                "p50_ns": 84154801,
+                "p95_ns": 84355103,
+                "p99_ns": 84355103
+              },
+              "admitted": 2,
+              "admitted_per_second": "23.709295",
+              "certified_seal_bytes": 661514,
+              "finalization_duration_ns": 3626868769,
+              "finalization_latency": {
+                "p50_ns": 1903219629,
+                "p95_ns": 3626868769,
+                "p99_ns": 3626868769
+              },
+              "finalized": 2,
+              "finalized_per_second": "0.551440",
+              "offered_signed_envelope_bytes": 55272,
+              "peak_end_of_wave_local_store_bytes": 10120856
+            },
+            "minimum_funded_accounts_at_wave_start": 2,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "33.09",
+            "p95_observed_finality_ms": 3627,
+            "peak_seal_bytes": 330757,
+            "profile": "sustained-single-intent",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              1,
+              1
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "peak_single_waited_child_kib_through_here": 40092,
+          "sqlite": {
+            "live_database_and_wal_bytes": 65736,
+            "scope": "trusted single writer, no network, no independently verified signatures",
+            "supply_conserved": true,
+            "transactions": 2,
+            "wall_ns": 4170066
+          },
+          "total_user_system_cpu_ns": 10550961000,
+          "total_wall_ns_including_provisioning": 6042747502
+        }
+      },
+      "4": {
+        "batched": {
+          "native": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 4,
+            "concurrent_senders": 4,
+            "measured_duration_ns": 2290235088,
+            "measurement": {
+              "admission_duration_ns": 129186436,
+              "admission_latency": {
+                "p50_ns": 49963186,
+                "p95_ns": 129186436,
+                "p99_ns": 129186436
+              },
+              "admitted": 4,
+              "admitted_per_second": "30.963003",
+              "certified_seal_bytes": 496579,
+              "finalization_duration_ns": 2290235088,
+              "finalization_latency": {
+                "p50_ns": 2290235088,
+                "p95_ns": 2290235088,
+                "p99_ns": 2290235088
+              },
+              "finalized": 4,
+              "finalized_per_second": "1.746546",
+              "offered_signed_envelope_bytes": 110544,
+              "peak_end_of_wave_local_store_bytes": 7969884
+            },
+            "minimum_funded_accounts_at_wave_start": 4,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "104.79",
+            "p95_observed_finality_ms": 2291,
+            "peak_seal_bytes": 496579,
+            "profile": "sustained-batched",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              4
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "peak_single_waited_child_kib_through_here": 44924,
+          "sqlite": {
+            "live_database_and_wal_bytes": 61616,
+            "scope": "trusted single writer, no network, no independently verified signatures",
+            "supply_conserved": true,
+            "transactions": 4,
+            "wall_ns": 658004
+          },
+          "total_user_system_cpu_ns": 7636948000,
+          "total_wall_ns_including_provisioning": 3919823038
+        },
+        "single": {
+          "native": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 4,
+            "concurrent_senders": 4,
+            "measured_duration_ns": 7025057252,
+            "measurement": {
+              "admission_duration_ns": 96293776,
+              "admission_latency": {
+                "p50_ns": 54720000,
+                "p95_ns": 96293776,
+                "p99_ns": 96293776
+              },
+              "admitted": 4,
+              "admitted_per_second": "41.539549",
+              "certified_seal_bytes": 1323028,
+              "finalization_duration_ns": 7025057252,
+              "finalization_latency": {
+                "p50_ns": 3716297361,
+                "p95_ns": 7025057252,
+                "p99_ns": 7025057252
+              },
+              "finalized": 4,
+              "finalized_per_second": "0.569390",
+              "offered_signed_envelope_bytes": 110544,
+              "peak_end_of_wave_local_store_bytes": 19739956
+            },
+            "minimum_funded_accounts_at_wave_start": 4,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "34.16",
+            "p95_observed_finality_ms": 7026,
+            "peak_seal_bytes": 330757,
+            "profile": "sustained-single-intent",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "peak_single_waited_child_kib_through_here": 44924,
+          "sqlite": {
+            "live_database_and_wal_bytes": 73976,
+            "scope": "trusted single writer, no network, no independently verified signatures",
+            "supply_conserved": true,
+            "transactions": 4,
+            "wall_ns": 5891949
+          },
+          "total_user_system_cpu_ns": 18546123000,
+          "total_wall_ns_including_provisioning": 9757330671
+        }
+      },
+      "8": {
+        "batched": {
+          "native": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 8,
+            "concurrent_senders": 8,
+            "measured_duration_ns": 2632770437,
+            "measurement": {
+              "admission_duration_ns": 438465957,
+              "admission_latency": {
+                "p50_ns": 91756556,
+                "p95_ns": 438465957,
+                "p99_ns": 438465957
+              },
+              "admitted": 8,
+              "admitted_per_second": "18.245430",
+              "certified_seal_bytes": 717675,
+              "finalization_duration_ns": 2632770437,
+              "finalization_latency": {
+                "p50_ns": 2632770437,
+                "p95_ns": 2632770437,
+                "p99_ns": 2632770437
+              },
+              "finalized": 8,
+              "finalized_per_second": "3.038624",
+              "offered_signed_envelope_bytes": 221088,
+              "peak_end_of_wave_local_store_bytes": 11579204
+            },
+            "minimum_funded_accounts_at_wave_start": 8,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "182.32",
+            "p95_observed_finality_ms": 2633,
+            "peak_seal_bytes": 717675,
+            "profile": "sustained-batched",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              8
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "peak_single_waited_child_kib_through_here": 50808,
+          "sqlite": {
+            "live_database_and_wal_bytes": 61616,
+            "scope": "trusted single writer, no network, no independently verified signatures",
+            "supply_conserved": true,
+            "transactions": 8,
+            "wall_ns": 680277
+          },
+          "total_user_system_cpu_ns": 10073682000,
+          "total_wall_ns_including_provisioning": 5116300381
+        },
+        "single": {
+          "native": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 8,
+            "concurrent_senders": 8,
+            "measured_duration_ns": 14815244928,
+            "measurement": {
+              "admission_duration_ns": 302743602,
+              "admission_latency": {
+                "p50_ns": 93106211,
+                "p95_ns": 302743602,
+                "p99_ns": 302743602
+              },
+              "admitted": 8,
+              "admitted_per_second": "26.425001",
+              "certified_seal_bytes": 2646056,
+              "finalization_duration_ns": 14815244928,
+              "finalization_latency": {
+                "p50_ns": 7679130193,
+                "p95_ns": 14815244928,
+                "p99_ns": 14815244928
+              },
+              "finalized": 8,
+              "finalized_per_second": "0.539984",
+              "offered_signed_envelope_bytes": 221088,
+              "peak_end_of_wave_local_store_bytes": 38993376
+            },
+            "minimum_funded_accounts_at_wave_start": 8,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "32.4",
+            "p95_observed_finality_ms": 14816,
+            "peak_seal_bytes": 330757,
+            "profile": "sustained-single-intent",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "peak_single_waited_child_kib_through_here": 49752,
+          "sqlite": {
+            "live_database_and_wal_bytes": 90456,
+            "scope": "trusted single writer, no network, no independently verified signatures",
+            "supply_conserved": true,
+            "transactions": 8,
+            "wall_ns": 7686254
+          },
+          "total_user_system_cpu_ns": 35123350000,
+          "total_wall_ns_including_provisioning": 16985003960
+        }
+      }
+    },
+    "fresh_independent_index_bytes_equal": true,
+    "governed_review_archive": {
+      "archive_count": 64,
+      "certification_median_ns": 823166360,
+      "cold_replay_ns": 13221194393,
+      "external_receipts": 0,
+      "hot_rows": 1,
+      "implemented_technology_replacements_in_this_study": 0,
+      "opening_supply_conserved": true,
+      "pins": {
+        "chain_id": "e2d0ddfe2536c17d13c1125706dccc9b10127e628e0a10ced85c8040c9be305d2f40e89ea5db437df1e48ffe59ea23bd:45a74de35a7e63221dadde6647a03477f29e68dbcf4ea1990eaae5918c7749ad5666f9f58f017015ff4dc6d7c99ed4e7",
+        "height": 65,
+        "root": "edeb8da9a12681cd5dd00fafe9cd53acc2a6b82477f0054a8f8613c4131728f516949464f96854830809973e9f7398f6:46578f8d8cc59a5f90b79863202c40fd2b08934040f4e0d5a62ed25bac866c680f56c61a31d09280fa782fb2a1463d66",
+        "tip": "7f989e942f098fa96c2eac14e68c4ec7dece53fd7859cf279bc0263363ea264a680022fdc56968484762932148ad1145:6ed18b2365aff960f751f9a699613cd6bf0627b669fe6353606b4849bcbddd58efba5612580f1d532822c7265beeffb5"
+      },
+      "portable_segment_verify_ns": 635269,
+      "public_archive_bytes": 32333077,
+      "schema": "sovereign.stellar-evolution-campaign.v1",
+      "segment_bytes": 30022,
+      "synthetic_review_renewals": 65
+    },
+    "native_catalogue": {
+      "asset_records": 129,
+      "match": {
+        "asset": "f323c87437acbf76a1a0aef80628eee51aacd1a3f436de2f9b32dfffc7888874ba68fd7495d0e5261628913961bccbad:55762856006548d8a17976097444794648c25c5a7a8ae566e8437e54e33e2adc6eac8d0099a3d8a5615c1f40b61e7f5c",
+        "contract": 129,
+        "ordinal": 129,
+        "page": 9
+      },
+      "max_page_bytes": 20583,
+      "named_capabilities": 129,
+      "omitted_result_refused": true,
+      "operated_contract": 129,
+      "operation_sequence": 1,
+      "other_refusals": {
+        "duplicate_row": true,
+        "missing_description": true,
+        "omitted_first_page": true,
+        "repeated_page": true
+      },
+      "page_verify_samples": [
+        {
+          "cpu_ns": 12571906,
+          "wall_ns": 17798177
+        },
+        {
+          "cpu_ns": 10162624,
+          "wall_ns": 12457883
+        },
+        {
+          "cpu_ns": 9991790,
+          "wall_ns": 9989956
+        },
+        {
+          "cpu_ns": 19709150,
+          "wall_ns": 25729925
+        },
+        {
+          "cpu_ns": 22445186,
+          "wall_ns": 26134516
+        },
+        {
+          "cpu_ns": 14774589,
+          "wall_ns": 15098461
+        },
+        {
+          "cpu_ns": 17464604,
+          "wall_ns": 18421719
+        },
+        {
+          "cpu_ns": 17049307,
+          "wall_ns": 20519837
+        },
+        {
+          "cpu_ns": 12932635,
+          "wall_ns": 12903605
+        }
+      ],
+      "pages": 9,
+      "replay": {
+        "cpu_ns": 4432982014,
+        "wall_ns": 46256811222
+      },
+      "trusted": {
+        "chain_id": "5fdf6835cdcaf03a14d69610f171f8a1c61ef2c515bece70fe4565a5dd3c92cea5eda462471080e3a0325ac2eb5ad200:c283ee6380deb58fee0678370e299e41bed13186f5eb23a114e0606f53149f76fe1b88a500f4c17c14438c1e7c96a5d3",
+        "height": 130,
+        "root": "b7972e66babccb4fe16d7e720feada0959a83b8f753b1c906eca7e791ddaaac3f686907775489cc646c84ef05ea02056:bd285bea9c15d1faec02a8bbedaea8f3a99d3e59a0b8e7c101d47f6d6eb1028a7bb2159d2b2b9e85c529e315b6fcc7d0",
+        "tip": "b51fed6342b3438c6efc85365aefb005ccf15c4fb33a878dc6f1ff6d273d30f8373513eec0b20dbdc6da1f5370109594:a97d2ba2cc1e1eac31bbaf38a84ee4a940879d28114b13b31a8eacab062d8f6a17f76c1fd4c8d01d6a66c4ad2f3f410c"
+      }
+    },
+    "prior_rehearsals": {
+      "catalogue_costs_preliminary": {
+        "certified_native": {
+          "bytes_on_disk": 118784,
+          "packet_bytes_max": 3967,
+          "routes": {
+            "conventional_sqlite": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 21161,
+                "p95_ns": 40140
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 21042,
+                "p95_ns": 63866
+              }
+            },
+            "generate_and_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 401225,
+                "p95_ns": 501154
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 405142,
+                "p95_ns": 737213
+              }
+            },
+            "portable_verify": {
+              "cpu": {
+                "count": 45,
+                "median_ns": 172436,
+                "p95_ns": 214418
+              },
+              "wall": {
+                "count": 45,
+                "median_ns": 172020,
+                "p95_ns": 360154
+              }
+            }
+          },
+          "rows": 129
+        },
+        "external_receipts": 0,
+        "measured_joules": null,
+        "peak_resident_kib_linux": 21860,
+        "scope": "one Linux process, warm filesystem, exact ASCII token; SQL is a local trusted-index alternative",
+        "settlements": 0,
+        "structural_projections": [
+          {
+            "build_cpu_ns": 4211470,
+            "build_wall_ns": 4238198,
+            "bytes_on_disk": 118784,
+            "packet_bytes_max": 8524,
+            "routes": {
+              "conventional_sqlite": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 36514,
+                  "p95_ns": 51517
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 36695,
+                  "p95_ns": 51168
+                }
+              },
+              "generate_and_verify": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 676624,
+                  "p95_ns": 1277035
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 675971,
+                  "p95_ns": 2063135
+                }
+              },
+              "portable_verify": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 371110,
+                  "p95_ns": 679519
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 380875,
+                  "p95_ns": 1333163
+                }
+              }
+            },
+            "rows": 128
+          },
+          {
+            "build_cpu_ns": 47291181,
+            "build_wall_ns": 48927295,
+            "bytes_on_disk": 819200,
+            "packet_bytes_max": 11475,
+            "routes": {
+              "conventional_sqlite": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 44276,
+                  "p95_ns": 81851
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 43987,
+                  "p95_ns": 152240
+                }
+              },
+              "generate_and_verify": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 1320399,
+                  "p95_ns": 1550852
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 1329667,
+                  "p95_ns": 3186580
+                }
+              },
+              "portable_verify": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 825134,
+                  "p95_ns": 944272
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 823874,
+                  "p95_ns": 1369477
+                }
+              }
+            },
+            "rows": 1024
+          },
+          {
+            "build_cpu_ns": 124613431,
+            "build_wall_ns": 136715577,
+            "bytes_on_disk": 3190784,
+            "packet_bytes_max": 13435,
+            "routes": {
+              "conventional_sqlite": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 30476,
+                  "p95_ns": 66058
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 30356,
+                  "p95_ns": 69786
+                }
+              },
+              "generate_and_verify": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 949369,
+                  "p95_ns": 1164770
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 948632,
+                  "p95_ns": 1470790
+                }
+              },
+              "portable_verify": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 583897,
+                  "p95_ns": 621853
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 583591,
+                  "p95_ns": 629931
+                }
+              }
+            },
+            "rows": 4096
+          },
+          {
+            "build_cpu_ns": 542638730,
+            "build_wall_ns": 575130526,
+            "bytes_on_disk": 12713984,
+            "packet_bytes_max": 15406,
+            "routes": {
+              "conventional_sqlite": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 42833,
+                  "p95_ns": 76133
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 42724,
+                  "p95_ns": 80041
+                }
+              },
+              "generate_and_verify": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 1179000,
+                  "p95_ns": 1813482
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 1423679,
+                  "p95_ns": 1864966
+                }
+              },
+              "portable_verify": {
+                "cpu": {
+                  "count": 45,
+                  "median_ns": 703113,
+                  "p95_ns": 1191649
+                },
+                "wall": {
+                  "count": 45,
+                  "median_ns": 702771,
+                  "p95_ns": 1190697
+                }
+              }
+            },
+            "rows": 16384
+          }
+        ]
+      },
+      "first_payment_waves": {
+        "2": {
+          "batched": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 2,
+            "concurrent_senders": 2,
+            "measured_duration_ns": 2698340342,
+            "minimum_funded_accounts_at_wave_start": 2,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "44.47",
+            "p95_observed_finality_ms": 2699,
+            "peak_seal_bytes": 386031,
+            "profile": "sustained-batched",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              2
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "launch_screen": "Awaiting the intended launch workload. Measurements are controls.",
+          "single": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 2,
+            "concurrent_senders": 2,
+            "measured_duration_ns": 5053875070,
+            "minimum_funded_accounts_at_wave_start": 2,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "23.74",
+            "p95_observed_finality_ms": 5054,
+            "peak_seal_bytes": 330757,
+            "profile": "sustained-single-intent",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              1,
+              1
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          }
+        },
+        "4": {
+          "batched": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 4,
+            "concurrent_senders": 4,
+            "measured_duration_ns": 3320808654,
+            "minimum_funded_accounts_at_wave_start": 4,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "72.27",
+            "p95_observed_finality_ms": 3321,
+            "peak_seal_bytes": 496579,
+            "profile": "sustained-batched",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              4
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "launch_screen": "Awaiting the intended launch workload. Measurements are controls.",
+          "single": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 4,
+            "concurrent_senders": 4,
+            "measured_duration_ns": 10176594423,
+            "minimum_funded_accounts_at_wave_start": 4,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "23.58",
+            "p95_observed_finality_ms": 10177,
+            "peak_seal_bytes": 330757,
+            "profile": "sustained-single-intent",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          }
+        },
+        "8": {
+          "batched": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 8,
+            "concurrent_senders": 8,
+            "measured_duration_ns": 3267720061,
+            "minimum_funded_accounts_at_wave_start": 8,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "146.89",
+            "p95_observed_finality_ms": 3268,
+            "peak_seal_bytes": 717675,
+            "profile": "sustained-batched",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              8
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          },
+          "launch_screen": "Awaiting the intended launch workload. Measurements are controls.",
+          "single": {
+            "backpressure_retries": 0,
+            "certified_sponsorships": 0,
+            "certified_transfers": 8,
+            "concurrent_senders": 8,
+            "measured_duration_ns": 17797440643,
+            "minimum_funded_accounts_at_wave_start": 8,
+            "observed_sponsorships_per_minute": "0.0",
+            "observed_transfers_per_minute": "26.97",
+            "p95_observed_finality_ms": 17798,
+            "peak_seal_bytes": 330757,
+            "profile": "sustained-single-intent",
+            "scope": "One administrator and one host. Actual mTLS peers and signed native finality.",
+            "transactions_per_block": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "validators": 4,
+            "valueless": true,
+            "waves": 1
+          }
+        }
+      }
+    },
+    "read_only_composition": {
+      "accumulated": 40,
+      "certified_deployments": 2,
+      "charged_native_fees_for_read_only_steps": 0,
+      "cold_replay_ns": 1166628693,
+      "metered_fuel": 160,
+      "native_pins": {
+        "chain_id": "e061df48367fea9bd7a5a1f201f4751b508e22f86c0f6be15bf5b5575baaecd51c6d656ec370753e6ccc63956e855355:509390373a0a8e48190494b70e89b20312455d9a7b1aff337eeda7a805d96907489af9291e4011360902ba13881c1d96",
+        "height": 2,
+        "root": "95b29d685c02195f5c33356fade16166c2c689275bf7b705734bb3694de14f915f52d12ff2d585137eb277a30d9cac73:1f955c47e312d5276efdac394a37426fa6d603c1bc74c896be5d0484f6d1d6892e099c97881bcd24461b674db99c9374",
+        "tip": "edad6429ad8fe8a23c21bb7a14d527eff58df6a0fd03b4b4d2d35f3141917f0cf9be99cba908d3bff44ba591cb20f6f9:777bf70f74d28086f6f69619ba54d9b17ba00fbd0d11ff944585ee04fb4d66fd26058a3d214212aa856117ef085956cc"
+      },
+      "native_state_preserved": true,
+      "pages": [
+        {
+          "completed": 8,
+          "parent_cpu_ns": 19884513,
+          "wall_ns": 1463900336
+        },
+        {
+          "completed": 16,
+          "parent_cpu_ns": 15446555,
+          "wall_ns": 1091986411
+        },
+        {
+          "completed": 24,
+          "parent_cpu_ns": 15670409,
+          "wall_ns": 1340182143
+        },
+        {
+          "completed": 32,
+          "parent_cpu_ns": 16029522,
+          "wall_ns": 1404861012
+        },
+        {
+          "completed": 40,
+          "parent_cpu_ns": 16369353,
+          "wall_ns": 1391658213
+        }
+      ],
+      "read_only_steps": 40,
+      "received_external_payments": 0,
+      "schema": "sovereign.stellar-composition-campaign.v1",
+      "source_reloaded_after_step": 16,
+      "synchronous_frames_accepted": 8,
+      "synchronous_nine_refused": true
+    }
+  },
+  "schema": "sovereign.stellar-local-qualification.v1",
+  "skipped": 0,
+  "source": "20d71b4250ea843688c04c0eb50a5f6336c4efd4",
+  "source_files_sha256": {
+    "cryptogenesis/evolution_receipt.py": "7b5d88c9ad571a4e016121093cb016958f602f2c5e20c7ae71adec115300b6c7",
+    "qualification/launch_capacity.py": "5a4d15002535e82ddec86ac569d0bfb4b479577f266317e35ccc5ae5acdb1998",
+    "qualification/stellar_composition.py": "bcad34c688fc4605b33e07d7f0e348db513df6c172ceda836e6f953c7394504c",
+    "qualification/stellar_discovery.py": "d01b02ac6894ba2bdaacb962a7d98163d5920078d6a99e79beb1a1fb62270014",
+    "qualification/stellar_evolution.py": "0294a31fac3ad64b3f432ca1c673f62eeae3a7ac50c364c33f8b6a1805bc3ad7",
+    "qualification/stellar_limits.py": "8655fc3241e79d6f6ee5fcbdf46a33904f5a440afa26d9b8c85509a9e8a58f83",
+    "qualification/stellar_payments.py": "e33af065c839e16c21bfb8f9cee2bf69b37a5799395c6afdaf24ffaf271ed63b",
+    "sovereign_compute/capability_index.py": "de0f6db3eea1ced918669901c5749ceac9f21112144e6a6f85d9018a708467c2",
+    "sovereign_compute/query_continuation.py": "9391738136b8ebf975b77500717f5458727fdbbf2032a3dfd13ca7de62bc0880",
+    "tests/test_stellar_evidence.py": "555cf270e6b2a360f59b59acac47947cf75f5242237582c84a8087aa1fbe656d"
+  },
+  "source_measurements_built_at": "c9b0ce8b3d526b3a8718219ba02b3e634e87fe1b",
+  "source_provenance": "This is successor evidence. The qualification source contains 2561a94 as an ancestor. GitHub pull request, canonical revision and hosted checks are supplied by the integrating revision.",
+  "static_inventory_scope": {
+    "counts": {
+      "JSON structure and named resource fields": 83,
+      "Python AST": 528,
+      "binary Wasm sections": 1,
+      "excluded: bundled external QR implementation": 2,
+      "excluded: documentation, media, archives or dependency pins": 172,
+      "excluded: historical or generated evidence": 163,
+      "pinned external dependency manifest": 7,
+      "source or configuration lines": 106
+    },
+    "observations": {
+      "deployment capacity": 104,
+      "legacy compatibility": 4,
+      "operation or local resource budget": 24,
+      "physical resource observation": 0,
+      "relative shape invariant": 121,
+      "technology replacement dependency": 326,
+      "test assertion or fixture": 9,
+      "unresolved; human review": 1492
+    },
+    "source": "20d71b4250ea843688c04c0eb50a5f6336c4efd4"
+  },
+  "test_and_inventory_revision": "20d71b4250ea843688c04c0eb50a5f6336c4efd4"
+}

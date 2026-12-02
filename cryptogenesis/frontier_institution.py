@@ -1,7 +1,5 @@
 """Opt-in rules for funded Frontier Reserve instruments, annual limits and native milestones."""
 
-from collections import ChainMap
-from copy import copy
 from . import commission_archive as archive, contribution_pool as pool, omega_reserve as reserve
 from .codec import digest
 from .ledger import LedgerError, _identifier, _integer, _object
@@ -63,13 +61,12 @@ def _meta(form, terms, steps):
 def prepare(chain, index, form, terms_sha256, steps):
     """Prepare sequential archive nonmembership paths without changing the caller's index."""
     _, metadata = _meta(form, terms_sha256, steps)
-    staged = copy(index)
-    staged.nodes = ChainMap({}, index.nodes)
     enrolled = []
-    for step, placement in zip(steps, metadata, strict=True):
-        row = {**step, "milestone": placement, "parent": chain.tip}
-        row["archive_paths"] = staged._write(archive.opening_records(row))
-        enrolled.append(row)
+    with index.staged() as staged:
+        for step, placement in zip(steps, metadata, strict=True):
+            row = {**step, "milestone": placement, "parent": chain.tip}
+            row["archive_paths"] = staged._write(archive.opening_records(row))
+            enrolled.append(row)
     return {"parent": chain.tip, "form": form, "terms": terms_sha256, "steps": enrolled}
 
 

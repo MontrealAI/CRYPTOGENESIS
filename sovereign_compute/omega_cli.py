@@ -20,7 +20,9 @@ def main(argv=None):
                                            "market-offers", "market-purchase", "capital-prepare", "capital-inspect",
                                            "service-order", "service-delivery", "service-review", "discover-page", "verify-discovery-page",
                                            "mandate-grant", "mandate-negotiate", "mandate-act", "mandate-revoke",
-                                           "mandate-status", "mandate-next", "mandate-stages"))
+                                           "mandate-status", "mandate-next", "mandate-stages", "mandate-proof", "mandate-resume",
+                                           "mission-prepare", "mission-cancel-review", "mission-sign", "mission-enroll",
+                                           "mission-observe", "mission-next", "mission-cancel"))
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)
@@ -28,6 +30,9 @@ def main(argv=None):
     parser.add_argument("--output", type=Path)
     parser.add_argument("--inbox", type=Path)
     parser.add_argument("--journal", type=Path)
+    parser.add_argument("--vault", type=Path, help="owner-controlled local vault for mission-sign")
+    parser.add_argument("--key-name", help="enrolled owner key label for mission-sign")
+    parser.add_argument("--approval", help="exact owner-reviewed commitment for mission-sign")
     args = parser.parse_args(argv)
     pins = read_json(args.pins)
     incoming = read_json(args.input)
@@ -49,11 +54,56 @@ def main(argv=None):
         if "expected_contract" in incoming and result["contract"] != _integer(
                 incoming["expected_contract"], 1, label="requested asset contract"):
             raise LedgerError("certified asset differs from the requested contract")
+    elif args.action.startswith("mission-"):
+        from . import agent, mission_tree
+        history = proof_bundle.verified_history(args.history, pins)
+        ledger = history.ledger
+        if args.action == "mission-prepare":
+            statement = mission_tree.prepare(ledger, **incoming)
+            result = mission_tree.review(ledger, statement, incoming["root_node"])
+        elif args.action == "mission-cancel-review":
+            result = mission_tree.cancel_review(ledger, **incoming)
+        elif args.action == "mission-sign":
+            if (not args.vault or not args.key_name or args.inbox or not args.output
+                    or not args.approval or args.approval != incoming.get("approval")):
+                parser.error("mission-sign requires the reviewed approval, owner vault, key name and detached output path")
+            from getpass import getpass
+            from cryptogenesis.wallet_sdk import Vault
+            result = {"signatures": Vault(args.vault, ledger.crypto).sign_mission_tree(
+                args.key_name, getpass("Owner vault passphrase: "), ledger, incoming)}
+        else:
+            if not args.journal:
+                parser.error("mission coordination requires a private journal")
+            with agent.Journal(args.journal, ledger.chain_id) as journal:
+                if args.action == "mission-next":
+                    result = {"proposal": mission_tree.advance(journal, history, incoming["mission"],
+                                                               incoming["leaf"], incoming["request"])}
+                elif args.action == "mission-enroll":
+                    result = mission_tree.enroll(journal, history, incoming["statement"], incoming["signatures"],
+                                                 incoming["root_node"])
+                elif args.action == "mission-observe":
+                    result = mission_tree.observe(journal, history, incoming["mission"], incoming["node"])
+                else:
+                    result = mission_tree.cancel(journal, history, incoming["mission"], incoming["signatures"])
+    elif args.action == "mandate-resume":
+        from cryptogenesis.codec import digest
+        from qualification.native_history import seal_reader
+        from . import agent, mandate_resume
+        if not args.journal or args.inbox:
+            parser.error("mandate-resume requires a private journal and provides a read-only result")
+        if digest("genesis", read_json(args.history / "genesis.json")) != pins["chain_id"]:
+            raise LedgerError("source genesis differs from the independently trusted chain")
+        with agent.Journal(args.journal, pins["chain_id"]) as journal:
+            result = mandate_resume.resume(journal, seal_reader(args.history / "seals"), pins, incoming["grant"],
+                                           incoming["proof"], max_blocks=incoming["max_blocks"],
+                                           after=incoming.get("after", 0))
     elif args.action.startswith("mandate-"):
         from . import agent, economic_delegation as mandates, economic_workflow
         history = proof_bundle.verified_history(args.history, pins)
         ledger = history.ledger
-        if args.action in ("mandate-status", "mandate-next", "mandate-stages"):
+        if args.action == "mandate-proof":
+            result = proof_bundle.create(ledger, [["grants", incoming["grant"]]])
+        elif args.action in ("mandate-status", "mandate-next", "mandate-stages"):
             if not args.journal:
                 parser.error("a private journal directory is required for stage recovery")
             with agent.Journal(args.journal, ledger.chain_id) as journal:
@@ -150,9 +200,9 @@ def main(argv=None):
                                           artifact_root=args.artifacts, contracts=incoming.get("contracts"))
     if args.inbox:
         if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage", "prepare-purchase", "prepare-management", "market-purchase", "capital-prepare", "service-order",
-                               "mandate-grant", "mandate-negotiate", "mandate-act", "mandate-revoke", "mandate-next"):
+                               "mandate-grant", "mandate-negotiate", "mandate-act", "mandate-revoke", "mandate-next", "mission-next"):
             parser.error("inbox delivery requires an unsigned economic intent")
-        if args.action in ("service-order", "capital-prepare") or args.action.startswith("mandate-"):
+        if args.action in ("service-order", "capital-prepare", "mission-next") or args.action.startswith("mandate-"):
             from . import native_sdk
             proposal = result if args.action == "capital-prepare" else result["proposal"]
             tx = ledger.transaction("compute", proposal["actor"], proposal["payload"])

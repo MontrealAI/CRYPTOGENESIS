@@ -10,7 +10,7 @@ def _advance_cursor(cursor, record, identity, chain_id, block, tip):
     body = block["body"]
     if body["parent_hash"] != cursor["tip"] or block_id(body) != tip:
         raise LedgerError("certified workflow ancestry changed")
-    closed = None
+    closed = []
     for tx in body["transactions"]:
         message = tx["body"]
         payload, actor = message["payload"], message["actor"]
@@ -42,38 +42,70 @@ def _advance_cursor(cursor, record, identity, chain_id, block, tip):
             cursor["trail"] = digest("sov-economic-grant-step-v1",
                 [cursor["trail"], data, actor, record["owner"], payload["fee"], principal])
             if cursor["uses"] % record["stage_size"] == 0 or cursor["uses"] == record["max_uses"]:
-                closed = {k: cursor[k] for k in ("stage", "uses", "spent", "stage_spent", "trail", "work_cursor")}
-                closed.update(height=body["height"], tip=tip)
-                cursor["last_stage"] = closed
+                stage = {k: cursor[k] for k in ("stage", "uses", "spent", "stage_spent", "trail", "work_cursor")}
+                stage.update(height=body["height"], tip=tip)
+                closed.append(stage)
+                cursor["last_stage"] = stage
     cursor.update(height=body["height"], tip=tip)
     return closed
 
 
+def _initial(chain_id):
+    return {"height": 0, "tip": chain_id, "uses": 0, "spent": 0, "trail": None,
+            "work_cursor": None, "revoked": False, "stage": 0, "stage_spent": 0, "last_stage": None}
+
+
+def _tables(db):
+    # Preserve the old journal as a rollback floor. Rebuild stage rows from original evidence.
+    db.execute("CREATE TABLE IF NOT EXISTS economic_checkpoints (grant_id TEXT PRIMARY KEY, data BLOB NOT NULL)")
+    db.execute("CREATE TABLE IF NOT EXISTS mandate_progress (grant_id TEXT PRIMARY KEY, data BLOB NOT NULL)")
+    db.execute("CREATE TABLE IF NOT EXISTS mandate_stages (grant_id TEXT, stage INTEGER, data BLOB NOT NULL,"
+               "PRIMARY KEY (grant_id,stage))")
+
+
+def _get(db, identity, table):
+    row = db.execute(f"SELECT data FROM {table} WHERE grant_id=?", (identity,)).fetchone()
+    return loads(row[0]) if row else None
+
+
+def _save(db, identity, cursor):
+    db.execute("INSERT OR REPLACE INTO mandate_progress VALUES (?,?)", (identity, canonical(cursor)))
+
+
+def _consume(db, cursor, record, identity, chain_id, block, tip):
+    if block["body"]["chain_id"] != chain_id or block["body"]["height"] != cursor["height"] + 1:
+        raise LedgerError("workflow block must follow the certified chain in height order")
+    for stage in _advance_cursor(cursor, record, identity, chain_id, block, tip):
+        db.execute("INSERT INTO mandate_stages VALUES (?,?,?)", (identity, stage["stage"], canonical(stage)))
+
+
+def _reconcile(cursor, record):
+    if any(cursor[k] != record[k] for k in ("uses", "spent", "revoked", "trail", "stage_spent", "work_cursor")):
+        raise LedgerError("local workflow accounting disagrees with authenticated native state")
+
+
 def recover(journal, history, identity):
-    """Recover certified effects in durable bounded transactions, including commits missed during a crash."""
+    """Catch up to a fully verified history using bounded, durable SQL transactions."""
     chain = history.ledger
     record = chain.state["compute"]["grants"].get(identity, {})
     if record.get("type") != mandates.PROFILE or journal.chain != chain.chain_id:
         raise LedgerError("workflow requires its enrolled mandate and chain")
     db = journal.db
-    db.execute("CREATE TABLE IF NOT EXISTS economic_checkpoints (grant_id TEXT PRIMARY KEY, data BLOB NOT NULL)")
-    db.execute("CREATE TABLE IF NOT EXISTS economic_stages (grant_id TEXT, stage INTEGER, data BLOB NOT NULL, PRIMARY KEY(grant_id, stage))")
+    _tables(db)
     while True:
         with db:
             db.execute("BEGIN IMMEDIATE")
-            saved = db.execute("SELECT data FROM economic_checkpoints WHERE grant_id=?", (identity,)).fetchone()
-            cursor = loads(saved[0]) if saved else {"height": 0, "tip": chain.chain_id, "uses": 0, "spent": 0,
-                    "trail": None, "work_cursor": None, "revoked": False, "stage": 0, "stage_spent": 0, "last_stage": None}
-            if cursor["height"] > chain.height or history.tip_at(cursor["height"]) != cursor["tip"]:
-                raise LedgerError("verified history does not extend the durable workflow checkpoint")
+            floor = _get(db, identity, "economic_checkpoints")
+            cursor = _get(db, identity, "mandate_progress") or _initial(chain.chain_id)
+            for pin in (floor, cursor):
+                if pin and (pin["height"] > chain.height or history.tip_at(pin["height"]) != pin["tip"]):
+                    raise LedgerError("verified history does not extend the durable workflow checkpoint")
             for pos in range(cursor["height"], min(cursor["height"] + LIMIT, chain.height)):
-                stage = _advance_cursor(cursor, record, identity, chain.chain_id, history.blocks[pos], history.tip_at(pos+1))
-                if stage:
-                    db.execute("INSERT INTO economic_stages VALUES (?,?,?)", (identity, stage["stage"], canonical(stage)))
+                _consume(db, cursor, record, identity, chain.chain_id, history.blocks[pos], history.tip_at(pos+1))
             done = cursor["height"] == chain.height
-            if done and any(cursor[k] != record[k] for k in ("uses", "spent", "revoked", "trail", "stage_spent", "work_cursor")):
-                raise LedgerError("local workflow accounting disagrees with authenticated native state")
-            db.execute("INSERT OR REPLACE INTO economic_checkpoints VALUES (?,?)", (identity, canonical(cursor)))
+            if done:
+                _reconcile(cursor, record)
+            _save(db, identity, cursor)
         if done:
             break
     if cursor["revoked"]:
@@ -92,7 +124,11 @@ def recover(journal, history, identity):
 
 def stages(journal, history, identity, after=0):
     recover(journal, history, identity)
-    rows = journal.db.execute("SELECT data FROM economic_stages WHERE grant_id=? AND stage>? ORDER BY stage LIMIT ?",
+    return stage_page(journal, identity, after)
+
+
+def stage_page(journal, identity, after):
+    rows = journal.db.execute("SELECT data FROM mandate_stages WHERE grant_id=? AND stage>? ORDER BY stage LIMIT ?",
                               (identity, _integer(after), LIMIT))
     return [loads(row[0]) for row in rows]
 

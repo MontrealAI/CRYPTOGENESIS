@@ -1,7 +1,9 @@
 """Write-once sparse Merkle archive for opt-in valueless commission histories."""
 
 from hashlib import sha256
-from copy import deepcopy
+from collections import ChainMap
+from contextlib import contextmanager
+from copy import copy, deepcopy
 from pathlib import Path
 import re
 
@@ -105,7 +107,36 @@ def verify_receipt(job, record, path, root):
     return deepcopy(record)
 
 
-class Index:
+class Materializer:
+    """Shared native-envelope projection for memory and durable archive indexes."""
+
+    def commission_payload(self, payload):
+        return {**payload, "archive_paths": self._write(opening_records(payload), preview=True)}
+
+    def reward_proof(self, body, order, reviewers, height):
+        claim = body["payload"]
+        closed = closed_record(order, claim, reviewers, height)
+        return self._write(closed_records(claim["job"], closed), preview=True)
+
+    def record(self, envelope, height):
+        body = envelope["body"]
+        payload = body["payload"]
+        if body["kind"] == "commission_instrument":
+            for step in payload["steps"]:
+                self.record({"body":{"kind":"commission_contribution","payload":step}, "approvals":envelope["approvals"]}, height)
+        if body["kind"] == "commission_contribution":
+            self._write(opening_records(payload))
+            order = opening(payload)
+            job = order.pop("job")
+            self.orders[job] = {**order, "commission_height": height, "commissioners": sorted(envelope["approvals"])}
+        if body["kind"] == "reward_contribution":
+            job = payload["job"]
+            closed = closed_record(self.orders[job], payload, envelope["proof"]["reviewers"], height)
+            self._write(closed_records(job, closed))
+            self.orders[job] = closed
+
+
+class Index(Materializer):
     """Public materializer. Validators check all paths without retaining this optional index."""
 
     def __init__(self):
@@ -124,6 +155,12 @@ class Index:
             if sibling != EMPTY[level]:
                 path.append([level, sibling.hex()])
         return path
+
+    @contextmanager
+    def staged(self):
+        staged = copy(self)
+        staged.nodes = ChainMap({}, self.nodes)
+        yield staged
 
     def _write(self, records, preview=False):
         paths, old = [], {}
@@ -155,31 +192,6 @@ class Index:
                     else:
                         self.nodes[place] = value
         return paths
-
-    def commission_payload(self, payload):
-        return {**payload, "archive_paths": self._write(opening_records(payload), preview=True)}
-
-    def reward_proof(self, body, order, reviewers, height):
-        claim = body["payload"]
-        closed = closed_record(order, claim, reviewers, height)
-        return self._write(closed_records(claim["job"], closed), preview=True)
-
-    def record(self, envelope, height):
-        body = envelope["body"]
-        payload = body["payload"]
-        if body["kind"] == "commission_instrument":
-            for step in payload["steps"]:
-                self.record({"body":{"kind":"commission_contribution","payload":step}, "approvals":envelope["approvals"]}, height)
-        if body["kind"] == "commission_contribution":
-            self._write(opening_records(payload))
-            order = opening(payload)
-            job = order.pop("job")
-            self.orders[job] = {**order, "commission_height": height, "commissioners": sorted(envelope["approvals"])}
-        if body["kind"] == "reward_contribution":
-            job = payload["job"]
-            closed = closed_record(self.orders[job], payload, envelope["proof"]["reviewers"], height)
-            self._write(closed_records(job, closed))
-            self.orders[job] = closed
 
     def receipt(self, job):
         record = self.orders.get(job)
@@ -218,7 +230,44 @@ def main():
     verify.add_argument("--root", required=True, help="archive root obtained from the verified monetary checkpoint")
     for command in (export, verify):
         command.add_argument("--job", required=True)
+    from . import commission_index
+    derive = commands.add_parser("checkpoints", help="replay finality and export bounded archive checkpoints")
+    derive.add_argument("history", type=Path)
+    derive.add_argument("--pins", required=True, type=Path)
+    derive.add_argument("--output", required=True, type=Path)
+    sync = commands.add_parser("sync", help="advance a durable index to a trusted archive checkpoint")
+    sync.add_argument("history", type=Path)
+    sync.add_argument("--database", type=Path, required=True)
+    sync.add_argument("--checkpoint", type=Path, required=True)
+    lookup = commands.add_parser("lookup", help="export authenticated inclusion or absence from the durable index")
+    lookup.add_argument("--database", type=Path, required=True)
+    check = commands.add_parser("verify-lookup", help="independently verify an archive lookup")
+    check.add_argument("packet", type=Path)
+    for command in (lookup, check):
+        command.add_argument("--kind", choices=commission_index.KINDS, required=True)
+        command.add_argument("--identity", required=True)
+        command.add_argument("--root", required=True)
     args = parser.parse_args()
+    if args.action == "checkpoints":
+        commission_index.checkpoints(args.history, wallet.read_json(args.pins), args.output)
+        return
+    if args.action == "sync":
+        target = wallet.read_json(args.checkpoint)
+        read = seal_reader(args.history / "seals")
+        with commission_index.open_index(args.database) as stored:
+            stored.extend(target, lambda height: read(height)["native_block"])
+        print(json.dumps(target, sort_keys=True))
+        return
+    if args.action == "lookup":
+        with commission_index.open_index(args.database) as stored:
+            packet = stored.prove(args.kind, args.identity, args.root)
+        print(json.dumps(packet, sort_keys=True))
+        return
+    if args.action == "verify-lookup":
+        packet = wallet.read_json(args.packet)
+        commission_index.verify(packet, args.kind, args.identity, args.root)
+        print(json.dumps({"verified": True, "exists": packet["exists"], "root": args.root}, sort_keys=True))
+        return
     if args.action == "verify":
         packet = wallet.read_json(args.packet)
         row = verify_receipt(args.job, packet["record"], packet["path"], args.root)

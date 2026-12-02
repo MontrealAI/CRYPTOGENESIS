@@ -1,0 +1,12 @@
+{
+  "canonical_prerequisite": "e4af4d74e88779fa002c3f2aa2f8713f885f2142",
+  "public_qualification_refs": {
+    "refs/heads/research/stellar-partitioned-state": "780b42adbe661df8e55e893d825c9dfcc141d92a",
+    "refs/heads/research/stellar-prague-commissions": "ffc2e18d9a81b7cb40991a4ddcb3f1354170a7c8",
+    "refs/heads/research/stellar-workflow": "a6eb49db5d84caf7e18309e0f6234fa413456f0f",
+    "refs/heads/docs/stellar-capacity-audit": "fe300250efa376da4c304d17a3bfb3d16499a7c9",
+    "refs/heads/stellar/commission-proof-index": "4e168b20df30073c6443598ac3fb44455ab9bd0f"
+  },
+  "sha256": "ee51ea28e94b92011a959eefe016ed90169fd2ad6b6ae6e990ac82b8874ebbc4",
+  "bytes": 251236
+}

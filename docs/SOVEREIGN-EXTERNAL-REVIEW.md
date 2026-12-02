@@ -4,12 +4,13 @@
 
 ## Establish the review object
 
-Record the PR head independently. Fetch that exact object, record its full SHA and compare it with the release artifact's source commit, the CI workflow checkout and the source SBOM. Record CI run IDs and artifact digests. Download the public archives, checkpoints, source lock, image and qualification logs. Obtain witness-policy and checkpoint pins from an independent custodian for any external bootstrap claim. A pin packaged with a rehearsal is sufficient to reproduce that rehearsal's recorded values.
+Obtain the exact release commit through a separately trusted source. Fetch the public tag and compare the resolved commit with that pin, the hosted workflow checkout, the release provenance and the source SBOM. Record CI run IDs and artifact digests. Download the public archives, checkpoints, source lock, image and qualification logs. Obtain witness-policy and checkpoint pins from an independent custodian for any external bootstrap claim. A pin packaged with a rehearsal is sufficient to reproduce that rehearsal's recorded values.
 
 ```sh
-git fetch origin refs/pull/2/head
-git checkout --detach FETCH_HEAD
-git rev-parse HEAD
+TAG=sovereign-testnet-v0.1.0-rc.1
+git fetch origin "refs/tags/$TAG:refs/tags/$TAG"
+test "$(git rev-list -n 1 "$TAG")" = "${EXPECTED_SOURCE:?supply the independently retained full commit}"
+git checkout --detach "$EXPECTED_SOURCE"
 make bootstrap
 make test
 make adversarial

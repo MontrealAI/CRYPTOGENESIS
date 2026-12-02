@@ -1,0 +1,21 @@
+test_external_endpoints_bind_complete_order_and_chain (tests.test_stellar_evidence.EvolutionSegments.test_external_endpoints_bind_complete_order_and_chain) ... ok
+test_changed_proof_incomplete_answer_and_wrong_scope_refused (tests.test_stellar_evidence.IndexedDiscoveryTests.test_changed_proof_incomplete_answer_and_wrong_scope_refused) ... ok
+test_corrupt_index_cannot_omit_a_result (tests.test_stellar_evidence.IndexedDiscoveryTests.test_corrupt_index_cannot_omit_a_result) ... ok
+test_nonmembership_and_full_range_across_pages (tests.test_stellar_evidence.IndexedDiscoveryTests.test_nonmembership_and_full_range_across_pages) ... ok
+test_partition_can_serve_a_complete_cross_boundary_page (tests.test_stellar_evidence.IndexedDiscoveryTests.test_partition_can_serve_a_complete_cross_boundary_page) ... ok
+test_revoked_dependency_and_incomplete_or_old_native_proofs (tests.test_stellar_evidence.IndexedOperatingRights.test_revoked_dependency_and_incomplete_or_old_native_proofs) ... ok
+test_refuses_changed_plan_checkpoint_and_resource_budgets (tests.test_stellar_evidence.ReadonlyMissionTests.test_refuses_changed_plan_checkpoint_and_resource_budgets) ... ok
+test_exact_continuation_within_a_single_sealed_description (tests.test_graph_catalogue.GraphCatalogueTest.test_exact_continuation_within_a_single_sealed_description) ... ok
+test_individually_valid_deep_metadata_can_be_verified_in_a_wallet_request (tests.test_graph_catalogue.GraphCatalogueTest.test_individually_valid_deep_metadata_can_be_verified_in_a_wallet_request) ... ok
+test_missing_wrong_extra_and_duplicate_are_detected (tests.test_graph_catalogue.GraphCatalogueTest.test_missing_wrong_extra_and_duplicate_are_detected) ... ok
+test_predecessor_classifier_and_all_protected_domains (tests.test_public_evolution_commands.PublicConstitutionTest.test_predecessor_classifier_and_all_protected_domains) ... ok
+test_read_only_peer_wire_binds_enrolled_descriptor_and_lookup (tests.test_public_evolution_commands.PublicConstitutionTest.test_read_only_peer_wire_binds_enrolled_descriptor_and_lookup) ... ok
+test_api_pairs_selected_commits_with_exact_path_and_file_object (tests.test_public_evolution_commands.PublicObservationTest.test_api_pairs_selected_commits_with_exact_path_and_file_object) ... ok
+test_replay_from_retained_bytes_and_separate_ast (tests.test_public_evolution_commands.PublicObservationTest.test_replay_from_retained_bytes_and_separate_ast) ... ok
+test_population_and_exact_rates_must_cover_frozen_workload (tests.test_launch_capacity.LaunchCapacityTests.test_population_and_exact_rates_must_cover_frozen_workload) ... ok
+test_governed_growth_at_129_concurrent_funded_jobs (tests.test_public_protocol_continuity.CertifiedContinuityTest.test_governed_growth_at_129_concurrent_funded_jobs) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 18.670s
+
+OK

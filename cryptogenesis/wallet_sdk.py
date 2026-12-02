@@ -169,6 +169,24 @@ class Vault:
                 for step in statement["steps"] if step["kind"] == "service"}
         return result
 
+    def sign_mission_tree(self, name, passphrase, ledger, review):
+        from sovereign_compute import agent, mission_tree
+        if "statement" in review:
+            statement = review["statement"]
+            expected = mission_tree.review(ledger, statement, review["root_node"])
+            owner, data = statement["owner"], mission_tree.message(statement)
+        else:
+            expected = mission_tree.cancel_review(ledger, review["owner"], review["mission"])
+            owner = expected["owner"]
+            data = mission_tree.cancel_message(ledger.chain_id, expected["mission"], expected["version"])
+        if canonical(review) != canonical(expected):
+            raise ValueError("mission terms or native head differ from the exact reviewed approval")
+        state = ledger._state
+        signatures = wallet.sign_message(ledger.crypto, self._unlock(name, passphrase), data,
+                                         retired=state["retired_families"], policy=state["accounts"][owner]["policy"])
+        agent._authorize(ledger, owner, signatures, data)
+        return signatures
+
     def revoke_agent(self, name, passphrase, ledger, mission, account, approval):
         from sovereign_compute import agent
 
