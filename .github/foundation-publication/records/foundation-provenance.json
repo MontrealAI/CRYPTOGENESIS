@@ -1,0 +1,271 @@
+{
+  "authorship": "Release-side inventory derived from identified public hosted inputs and independent local reproduction. No detached owner signature or GitHub build attestation for this checksum file.",
+  "canonical_qualification": {
+    "artifacts": [
+      {
+        "bytes": 15322937,
+        "digest": "sha256:a2be3577005f3935393f1df042a00365fe860f09db949891fc5decc3956ec559",
+        "id": 15634567600,
+        "name": "sovereign-native-readiness-7-public",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15634567600"
+      },
+      {
+        "bytes": 17268,
+        "digest": "sha256:030b2d4e1f450beb4e5103e793c487200ceca50a195fb46b5b31671e583a752e",
+        "id": 15634561883,
+        "name": "cryptogenesis-test-evidence",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15634561883"
+      },
+      {
+        "bytes": 4806,
+        "digest": "sha256:746585a0d1f92951821c60376b7c7b789c97917dcdae0fdf890de4af6f1ee13c",
+        "id": 15634445637,
+        "name": "sovereign-reserve-laboratory",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15634445637"
+      },
+      {
+        "bytes": 769769,
+        "digest": "sha256:9f7fe9df0ac8789855f2b99fbd7dac70413ba766444368e5afb2afdbc1b53a9b",
+        "id": 15634290328,
+        "name": "sovereign-comet-orderer-4-public",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15634290328"
+      },
+      {
+        "bytes": 1650712,
+        "digest": "sha256:19f5d493005a41441ac3402616750bc7c865f267004e7be322994109a59453d4",
+        "id": 15633741535,
+        "name": "sovereign-comet-orderer-7-public",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15633741535"
+      },
+      {
+        "bytes": 7531,
+        "digest": "sha256:5a176346d8bb83204c94f12047102607ba118f5f0aa7356b955b77df33d7109e",
+        "id": 15632643036,
+        "name": "sovereign-witnessed-explorer",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15632643036"
+      },
+      {
+        "bytes": 35438057,
+        "digest": "sha256:aa62ee33a6b631621798143bfc1c18c8c9c59e15b6faf5001b3f396e67a20a40",
+        "id": 15632148266,
+        "name": "cryptogenesis-public-evidence",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15632148266"
+      },
+      {
+        "bytes": 121285621,
+        "digest": "sha256:66f8aed20c698e85cb20f949c052da62db19e9df0dd003c01769743f41a1a9fb",
+        "id": 15631972466,
+        "name": "cryptogenesis-validator-image",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15631972466"
+      },
+      {
+        "bytes": 10277354,
+        "digest": "sha256:53dc10d1bc2991849a939f7827afef50034dd81a981c78c47ce6d763f8892d04",
+        "id": 15631744155,
+        "name": "sovereign-native-readiness-4-public",
+        "run": 46929544353,
+        "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/artifacts/15631744155"
+      }
+    ],
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 143633950211,
+        "name": "image",
+        "status": "completed",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/job/143633950211"
+      },
+      {
+        "conclusion": "success",
+        "id": 143633950812,
+        "name": "tests",
+        "status": "completed",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/job/143633950812"
+      },
+      {
+        "conclusion": "success",
+        "id": 143633950897,
+        "name": "qualify",
+        "status": "completed",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/job/143633950897"
+      },
+      {
+        "conclusion": "success",
+        "id": 143633950936,
+        "name": "Standard native rounds and recovery (4)",
+        "status": "completed",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/job/143633950936"
+      },
+      {
+        "conclusion": "success",
+        "id": 143633951017,
+        "name": "Standard native rounds and recovery (7)",
+        "status": "completed",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/job/143633951017"
+      },
+      {
+        "conclusion": "success",
+        "id": 143633951207,
+        "name": "pq-research",
+        "status": "completed",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/job/143633951207"
+      },
+      {
+        "conclusion": "success",
+        "id": 143633951288,
+        "name": "comet / Native ML-DSA-65 ordering and ledger replay (4)",
+        "status": "completed",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/job/143633951288"
+      },
+      {
+        "conclusion": "success",
+        "id": 143633951348,
+        "name": "comet / Native ML-DSA-65 ordering and ledger replay (7)",
+        "status": "completed",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353/job/143633951348"
+      }
+    ],
+    "run": {
+      "conclusion": "success",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+      "id": 46929544353,
+      "name": "SOVEREIGN qualification",
+      "run_attempt": 1,
+      "status": "completed",
+      "updated_at": "2026-12-02T17:07:22Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/46929544353",
+      "workflow_path": ".github/workflows/qualification.yml"
+    }
+  },
+  "custody_and_capital_activation": "unauthorized",
+  "files": {
+    "CRYPTOGENESIS-SOVEREIGN-08562f88484b.bom.json": {
+      "artifact": 15632148266,
+      "bytes": 1554,
+      "origin": "exact-source GitHub Actions artifact member",
+      "path": "dist/CRYPTOGENESIS-SOVEREIGN-08562f88484b.bom.json",
+      "sha256": "e14672c54ff0ba665784f9e002df82ad7d2b50d8d55705ff8c7167fb060e6945"
+    },
+    "CRYPTOGENESIS-SOVEREIGN-08562f88484b.runtime-lock.json": {
+      "artifact": 15632148266,
+      "bytes": 19762,
+      "origin": "exact-source GitHub Actions artifact member",
+      "path": "dist/CRYPTOGENESIS-SOVEREIGN-08562f88484b.runtime-lock.json",
+      "sha256": "5ed123053e3de36a018bfa05e8017dd330e0b27baae38a862af6dd8540abfe24"
+    },
+    "CRYPTOGENESIS-SOVEREIGN-08562f88484b.tar.gz": {
+      "artifact": 15632148266,
+      "bytes": 8436789,
+      "origin": "exact-source GitHub Actions artifact member",
+      "path": "dist/CRYPTOGENESIS-SOVEREIGN-08562f88484b.tar.gz",
+      "sha256": "fd340b11bdfce1609c518b98986484821975e2bbe86134e7c491b6180497ca6a"
+    },
+    "FOUNDATION-START-HERE.md": {
+      "bytes": 5303,
+      "origin": "locally authored release instructions for this immutable source",
+      "sha256": "d8b6557ccd942f0009f9761245e16418e2e05dcf703dfce7622eb543796069b4"
+    },
+    "SOVEREIGN-WALLET-08562f88484b.tar.gz": {
+      "artifact": 15632148266,
+      "bytes": 1124479,
+      "origin": "exact-source GitHub Actions artifact member",
+      "path": "dist/SOVEREIGN-WALLET-08562f88484b.tar.gz",
+      "sha256": "7a2303e1252f95474728acbefadd06d06e16e539654ae4f23af0ce1df2535920"
+    },
+    "cryptogenesis_omega-0.1.0-py3-none-any.whl": {
+      "artifact": 15632148266,
+      "bytes": 1144780,
+      "origin": "exact-source GitHub Actions artifact member",
+      "path": "dist/cryptogenesis_omega-0.1.0-py3-none-any.whl",
+      "sha256": "01152428255ad8239030083c5aa4ce7cada19548f9b17a1bc6f57b30dec50039"
+    },
+    "foundation-operator-and-network-001.zip": {
+      "bytes": 598897,
+      "git_paths": [
+        "README.md",
+        "README.fr.md",
+        "SECURITY.md",
+        "docs",
+        "explorer",
+        "scripts/verify_explorer_snapshot.py",
+        "START-AUTOGENESIS.html",
+        "START-HERE.html"
+      ],
+      "origin": "locally reproduced from exact public Git tree",
+      "sha256": "95ff91f2e869f07f05c35ef9d329d7764ff72836fe935ca740d2aa3469a602ed"
+    },
+    "foundation-verification.json": {
+      "bytes": 8980,
+      "origin": "actual verified hosted and locally reproduced qualification statements",
+      "sha256": "a1b537da56f930140a7e447b9e8ed2f8016f630d9727b28d57ed4e256d43c94e"
+    },
+    "native-readiness-4.zip": {
+      "artifact": 15631744155,
+      "bytes": 10277354,
+      "origin": "unchanged exact-source GitHub Actions public evidence ZIP",
+      "sha256": "53dc10d1bc2991849a939f7827afef50034dd81a981c78c47ce6d763f8892d04"
+    },
+    "native-readiness-7.zip": {
+      "artifact": 15634567600,
+      "bytes": 15322937,
+      "origin": "unchanged exact-source GitHub Actions public evidence ZIP",
+      "sha256": "a2be3577005f3935393f1df042a00365fe860f09db949891fc5decc3956ec559"
+    },
+    "sovereign-validator-linux-amd64": {
+      "artifact": 15632148266,
+      "bytes": 1147870,
+      "origin": "exact-source GitHub Actions artifact member",
+      "path": "dist/sovereign-validator",
+      "sha256": "14922000b39faa8332737bf8c6717da7e30661453f6ddddb52f4ed1822aabb0a"
+    },
+    "validator-image.cdx.json": {
+      "artifact": 15631972466,
+      "bytes": 39018,
+      "origin": "exact-source GitHub Actions artifact member",
+      "path": "validator-image.cdx.json",
+      "sha256": "d4cd433b331bd2264fc12e8e0b730d75d629b52acfe85eb06b24c1c6cf847fcb"
+    },
+    "validator-linux-amd64.oci.tar.gz": {
+      "artifact": 15631972466,
+      "bytes": 43809685,
+      "origin": "exact-source GitHub Actions artifact member",
+      "path": "validator.oci.tar.gz",
+      "sha256": "d60503ae95a8700cb10f2ff7944a4b9dea5945a5714a78b3fd6ef2de2cb67f89"
+    }
+  },
+  "financial_activation": false,
+  "network_operator_independence_review": "pending",
+  "openssl_review": {
+    "most_severe": "Low (upstream rating)",
+    "patch_qualification": "pending",
+    "published": "2026-12-01",
+    "qualified_package": "3.5.9-1~deb13u1",
+    "reference": "https://openssl-library.org/news/openssl-3.5-notes/",
+    "upstream_security_patch": "3.5.10"
+  },
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "schema": "sovereign.valueless-foundation-provenance.v1",
+  "scope": "Isolated, valueless software alpha. Foundation has no dependency on the later optional Prague test profile.",
+  "source": "08562f88484bd1a6dac7dba82e137e10ca53f17b",
+  "tag": "sovereign-foundation-v0.1.0-alpha.1",
+  "tree": "3885b1314e66556f1730532d197070b8286abe44"
+}

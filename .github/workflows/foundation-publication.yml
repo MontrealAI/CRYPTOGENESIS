@@ -1,0 +1,112 @@
+name: Publish sealed valueless foundation prerelease
+
+on:
+  push:
+    branches: [publication/sovereign-foundation-08562f8-v2]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Operation on the unique foundation prerelease
+        type: choice
+        required: true
+        default: attach
+        options:
+          - attach
+          - publish
+      release_id:
+        description: Existing draft ID if available; an empty value requires an exact unique match
+        type: string
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: sovereign-foundation-08562f8-publication
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    if: >-
+      github.repository == 'MontrealAI/CRYPTOGENESIS' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'push' && !github.event.deleted && github.ref == 'refs/heads/publication/sovereign-foundation-08562f8-v2'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.retain.outputs.artifact-id }}
+    steps:
+      - name: Check out the reviewed publisher
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: publisher
+      - name: Validate the single-purpose publication branch ancestry
+        if: github.event_name == 'push'
+        working-directory: publisher
+        run: |
+          set -euo pipefail
+          parent="$(git cat-file commit HEAD | sed -n '/^$/q; s/^parent //p')"
+          test "$parent" = 08562f88484bd1a6dac7dba82e137e10ca53f17b
+      - name: Check out the qualified foundation commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 08562f88484bd1a6dac7dba82e137e10ca53f17b
+          persist-credentials: false
+          path: foundation
+      - name: Retrieve immutable upstream containers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 publisher/.github/foundation-publication/foundation.py fetch "$RUNNER_TEMP/upstream"
+      - name: Reconstruct and check the exact fifteen files
+        run: python3 publisher/.github/foundation-publication/foundation.py assemble foundation "$RUNNER_TEMP/upstream" "$RUNNER_TEMP/foundation"
+      - name: Preserve the sealed files for the second job
+        id: retain
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sealed-foundation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foundation
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  foundation-draft:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the same reviewed publisher
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: publisher
+      - name: Retrieve the same-run artifact by numeric ID
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          artifact-ids: ${{ needs.assemble.outputs.artifact_id }}
+          path: ${{ runner.temp }}/foundation
+          merge-multiple: true
+      - name: Verify again and operate only on the reserved prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_OPERATION: ${{ github.event_name == 'push' && 'publish' || inputs.operation }}
+          SELECTED_DRAFT_ID: ${{ inputs.release_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$REQUESTED_OPERATION" in
+            attach|publish) ;;
+            *) exit 2 ;;
+          esac
+          args=()
+          if [[ -n "$SELECTED_DRAFT_ID" ]]; then
+            [[ "$SELECTED_DRAFT_ID" =~ ^[1-9][0-9]*$ ]] || exit 2
+            args+=(--release-id "$SELECTED_DRAFT_ID")
+          fi
+          python3 publisher/.github/foundation-publication/foundation.py "$REQUESTED_OPERATION" "$RUNNER_TEMP/foundation" "${args[@]}"
