@@ -23,17 +23,20 @@ python -m pip install -r sovereign_compute/prague-requirements.txt
 python -m pip install -r qualification/prague/toolchain/compilers.txt
 npm ci --ignore-scripts --no-audit --no-fund --prefix qualification/prague/toolchain
 node qualification/prague/build.cjs qualification/prague/toolchain/node_modules universal
+node qualification/prague/build.cjs qualification/prague/toolchain/node_modules splitter
 python -m sovereign_compute.wasm_tool --compiler /path/to/zig qualification/prague/universal_tape.c /tmp/universal_tape.wasm
 cmp /tmp/universal_tape.wasm qualification/prague/universal_tape.wasm
 python -m qualification.prague.build_vyper /path/to/vyper /tmp/variance-vyper.json
 cmp /tmp/variance-vyper.json qualification/prague/variance-vyper.json
-git diff --exit-code -- qualification/prague/universal-tape-solidity.json
+git diff --exit-code -- qualification/prague/universal-tape-solidity.json qualification/prague/payment-splitter-solidity.json
 python -m qualification.universal_compute certify runs/universal-compute
 python -m qualification.universal_compute verify runs/universal-compute --head /path/to/retained-head.json > /tmp/universal-verification.json
 python -m qualification.universal_tooling runs/universal-compute --verification /tmp/universal-verification.json
 ```
 
 Retain the producer's `head.json` separately from the history being verified. The verifier replays native certificates, checks supply at every height and independently checks every recorded slice against an unpacked mathematical tape model. The published two-state Busy Beaver program halts after six steps and leaves four marked cells. A second program advances through 68 steps and allocates five persistent words across four invocations. The escrow example binds 29 valueless native units to the first program's completed output and the enrolled beneficiary. Executed failures consume the protocol fee and nonce and roll back staged application state.
+
+The same campaign builds the independently authored OpenZeppelin 4.9.6 `PaymentSplitter` source without modifications. It deploys with two enrolled native aliases and a 1:2 split, funds the contract with 39 valueless native units and verifies credits of 13 and 26 units. The contract rejects an unlisted recipient and a duplicate release. The locked balance reaches zero. The source path, import digests, package lock and MIT licence identify the exact upstream input. [Upstream release](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v4.9.6) · [Licence](../qualification/prague/toolchain/OPENZEPPELIN-LICENSE.txt)
 
 | Tool or interface | Supported workflow |
 | --- | --- |
@@ -46,7 +49,7 @@ Retain the producer's `head.json` separately from the history being verified. Th
 
 | Surface | Qualified scope and profile differences |
 | --- | --- |
-| Prague instructions and precompiles | Engine uses pinned Ethereum Execution Layer Specification packages. Seventeen published comparisons cover six scoped BLS12-381 projections and eleven Solidity and Vyper messages against EthereumJS. The added certified tape path exercises memory and storage, branching, iteration, events, return and revert, and verifies an internal CREATE2 address. Existing frame cases cover deeper calls, delegate and static operations. Upstream full fork conformance remains open. |
+| Prague instructions and precompiles | Engine uses pinned Ethereum Execution Layer Specification packages. The existing 17-case comparison covers six scoped BLS12-381 projections and eleven Solidity and Vyper messages. An additional EthereumJS replay compares certified contract creation, calls, native balance effects, gas, logs, storage and failures from the universal campaign. Six original Ethereum-envelope roots are independently checked in EELS. The certified tape verifies an internal CREATE2 address. Existing frame cases cover deeper calls, delegate and static operations. Upstream full fork conformance remains open. |
 | Contract creation and calls | Certified native messages carry initcode or ABI bytes. Native authorizes the exact target code commitment. Internal CREATE and CREATE2 are interpreted by EELS under the signed gas and world budgets. Ethereum accounts and native public-key accounts use different identity conventions. |
 | Environment and accounting | Prague receives the native height, native parent commitment and a derived chain ID. The adapter uses zero Ethereum gas price, base fee, beneficiary and beacon randomness. Native messages pay the signed maximum resource fee under native custody and conserved balances. |
 | Receipts and state proofs | Native certificates bind code, state, fee, execution status and the retained EVM message receipt, including logs and returned bytes. Inspect a pinned view or replay older certificates for historical results. Ethereum block headers, trie-root compatibility and standard transaction receipts are outside this profile. |

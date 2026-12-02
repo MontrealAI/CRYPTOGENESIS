@@ -23,17 +23,20 @@ python -m pip install -r sovereign_compute/prague-requirements.txt
 python -m pip install -r qualification/prague/toolchain/compilers.txt
 npm ci --ignore-scripts --no-audit --no-fund --prefix qualification/prague/toolchain
 node qualification/prague/build.cjs qualification/prague/toolchain/node_modules universal
+node qualification/prague/build.cjs qualification/prague/toolchain/node_modules splitter
 python -m sovereign_compute.wasm_tool --compiler /path/to/zig qualification/prague/universal_tape.c /tmp/universal_tape.wasm
 cmp /tmp/universal_tape.wasm qualification/prague/universal_tape.wasm
 python -m qualification.prague.build_vyper /path/to/vyper /tmp/variance-vyper.json
 cmp /tmp/variance-vyper.json qualification/prague/variance-vyper.json
-git diff --exit-code -- qualification/prague/universal-tape-solidity.json
+git diff --exit-code -- qualification/prague/universal-tape-solidity.json qualification/prague/payment-splitter-solidity.json
 python -m qualification.universal_compute certify runs/universal-compute
 python -m qualification.universal_compute verify runs/universal-compute --head /path/to/retained-head.json > /tmp/universal-verification.json
 python -m qualification.universal_tooling runs/universal-compute --verification /tmp/universal-verification.json
 ```
 
 Conserver l’empreinte de tête `head.json` séparément de l’historique à vérifier. Le vérificateur rejoue les certificats natifs, contrôle la conservation à chaque hauteur et compare chaque tranche observée à un modèle indépendant de ruban. La machine Busy Beaver publiée à deux états s’arrête après six pas et marque quatre cases. Un second programme avance de 68 pas et alloue cinq mots persistants en quatre appels. Un séquestre de 29 unités natives d’essai est lié au résultat du premier programme et à son bénéficiaire inscrit. Les échecs d’exécution consomment le numéro de séquence et les frais prévus, puis annulent l’état applicatif provisoire.
+
+La même campagne compile le contrat `PaymentSplitter` d’OpenZeppelin 4.9.6 sans modifier le code source indépendant. Le contrat est déployé avec deux alias natifs inscrits et une répartition de 1 pour 2. Le financement de 39 unités natives d’essai donne des crédits vérifiés de 13 et 26 unités. Le contrat refuse un bénéficiaire absent de la liste et un second versement. Le solde verrouillé atteint zéro. Le chemin source, les empreintes des imports, le verrou de dépendances et la licence MIT identifient précisément le code d’origine. [Version d’origine](https://github.com/OpenZeppelin/openzeppelin-contracts/tree/v4.9.6) · [Licence](../qualification/prague/toolchain/OPENZEPPELIN-LICENSE.txt)
 
 | Outil ou interface | Parcours pris en charge |
 | --- | --- |
@@ -46,7 +49,7 @@ Conserver l’empreinte de tête `head.json` séparément de l’historique à v
 
 | Domaine | Périmètre qualifié et particularités |
 | --- | --- |
-| Instructions et précompilés Prague | Paquets des spécifications Ethereum de la couche d’exécution épinglés. Dix-sept comparaisons avec EthereumJS couvrent six projections BLS12-381 et onze messages Solidity et Vyper. Le ruban certifié utilise mémoire, stockage, branchements, itération, événements, retours, annulations et une adresse CREATE2 interne vérifiée. Les cas de cadres antérieurs exercent les appels imbriqués, délégués et statiques. La conformité de la fourche entière reste à qualifier. |
+| Instructions et précompilés Prague | Paquets des spécifications Ethereum de la couche d’exécution épinglés. Dix-sept cas couvrent six projections BLS12-381 et onze messages Solidity et Vyper. Un autre rejeu dans EthereumJS compare la création de contrats, les appels, les soldes natifs, le gaz, les événements, le stockage et les échecs certifiés. EELS vérifie séparément six racines issues de transactions Ethereum complètes. Le ruban qualifie une adresse CREATE2 interne. Les cas antérieurs couvrent les appels imbriqués, délégués et statiques. La conformité de la fourche entière reste à qualifier. |
 | Création et appels | Les messages natifs véhiculent le code d’initialisation ou les octets ABI. Le code destinataire engage l’autorisation native. EELS applique CREATE et CREATE2 dans le budget signé et le monde borné. Les identités Ethereum et les identités de clés publiques natives suivent des conventions distinctes. |
 | Environnement et comptabilité | Prague reçoit la hauteur, un engagement du parent et un identifiant de chaîne dérivé. Le prix du gaz Ethereum, les frais de base, le bénéficiaire Ethereum et l’aléa de balise valent zéro. La facturation maximale signée et la garde conservent les soldes natifs. |
 | Reçus et preuves | Les certificats natifs engagent le code, l’état, les frais, la décision, les événements et le retour. Consulter une vue épinglée ou rejouer des certificats antérieurs pour les résultats historiques. Les en-têtes, racines de trie et reçus de transactions Ethereum restent hors périmètre. |

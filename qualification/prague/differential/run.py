@@ -64,19 +64,32 @@ def exercise_cases(contracts, fixtures, compare):
     call("NativeEscrow", 1, "deposits(address)", (a,), expected_word=10)
 
 
-def run_campaign(contracts, dependencies):
+def check_lock(dependencies):
     if (dependencies / "package-lock.json").read_bytes() != (HERE / "package-lock.json").read_bytes():
         raise ValueError("npm dependencies must use the pinned qualification lock")
+
+
+def reference_message(query, dependencies):
+    other = run(["node", str(HERE / "reference.mjs"), str(dependencies)], input=canonical(query),
+                capture_output=True, check=True, timeout=30)
+    return json.loads(other.stdout)
+
+
+def compare_effects(result, reference):
+    matches = {name: result.get(name) == reference.get(name) for name in ("records", "balances")}
+    for name in ("address", "outcome", "output", "gas_used", "logs"):
+        matches[name] = result["receipt"].get(name) == reference["receipt"].get(name)
+    return matches
+
+
+def run_campaign(contracts, dependencies):
+    check_lock(dependencies)
     fixtures = json.loads((HERE / "published-cases.json").read_bytes())
     cases = []
     def compare(label, query, *, expected_storage=None, expected_status="success", expected_word=None):
         result = evm._worker(query)
-        other = run(["node", str(HERE / "reference.mjs"), str(dependencies)], input=canonical(query),
-                    capture_output=True, check=True)
-        reference = json.loads(other.stdout)
-        matches = {name: result.get(name) == reference.get(name) for name in ("records", "balances")}
-        for name in ("address", "outcome", "output", "gas_used", "logs"):
-            matches[name] = result["receipt"].get(name) == reference["receipt"].get(name)
+        reference = reference_message(query, dependencies)
+        matches = compare_effects(result, reference)
         matches["expected_status"] = result["receipt"]["outcome"] == expected_status
         if expected_word is not None:
             matches["expected_return_word"] = result["receipt"]["output"] == f"{expected_word:064x}"

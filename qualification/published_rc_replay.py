@@ -103,6 +103,8 @@ def replay(source, commit, assets, anchors):
         program_head = anchored(anchors/'universal-head.json',programs/'head.json')
         storage_head = anchored(anchors/'storage-head.json',programs/'storage/pins.json')
         results['universal_programs'] = universal_compute.verify(programs, program_head, backend)
+        check(results['universal_programs'] == read_json(programs/'verification.json'),
+              'published program and payment receipts differ from independent execution')
         results['program_storage'] = universal_compute.verify_storage(programs/'storage', storage_head, commit)
         results['monetary'] = monetary_proofs.cold_verify(assets/MONEY,'libz3')
     return {'schema':'sovereign.rc.published-linux-replay.v1','source':commit,'financial_authority':False,

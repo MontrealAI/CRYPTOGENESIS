@@ -28,8 +28,10 @@ GAS = 390_000
 FUEL = 25_000
 REFUSALS = {"premature_escrow", "foreign_escrow", "duplicate_escrow", "wasm_foreign_author",
             "prague_foreign_author", "wasm_insufficient_fuel", "prague_insufficient_gas",
-            "wasm_reconfiguration_after_start", "prague_reconfiguration_after_start", "duplicate_create2"}
+            "wasm_reconfiguration_after_start", "prague_reconfiguration_after_start", "duplicate_create2",
+            "splitter_unlisted_recipient", "splitter_duplicate_payment"}
 STORAGE_RECORDS = [["contracts", "1"], ["contracts", "96"], ["jobs", "verification-0"]]
+SPLIT = ((OTHER, 13), (BENEFICIARY, 26))
 
 
 def programs():
@@ -74,6 +76,14 @@ def artifacts():
     return compiler["artifacts"], b64encode((HERE / "universal_tape.wasm").read_bytes()).decode("ascii")
 
 
+def payment_splitter():
+    return wallet.read_json(HERE / "payment-splitter-solidity.json")["artifacts"]["PaymentSplitter"]
+
+
+def alias(chain, account):
+    return evm.native_address(chain._state["accounts"][account]["compute_id"])
+
+
 def encode(artifact, function, *arguments):
     return artifact["selectors"][function] + "".join(f"{arg % (1 << 256):064x}" for arg in arguments)
 
@@ -104,7 +114,9 @@ def source():
     paths = ("qualification/universal_compute.py", "sovereign_compute/prague_rpc.py",
              "qualification/prague/UniversalTape.sol",
              "qualification/prague/universal-tape-solidity.json", "qualification/prague/universal_tape.c",
-             "qualification/prague/universal_tape.wasm", "qualification/prague/universal-tape-programs.json")
+             "qualification/prague/universal_tape.wasm", "qualification/prague/universal-tape-programs.json",
+             "qualification/prague/payment-splitter-solidity.json", "qualification/prague/build.cjs",
+             "qualification/prague/toolchain/package-lock.json")
     checks = {}
     for file in paths:
         content = (root / file).read_bytes()
@@ -265,12 +277,37 @@ def certify(output, backend=None):
         raise ValueError("nested CREATE2 did not use the upstream address formula")
     guards["duplicate_create2"] = prague(factory_address, factory, "create(bytes32)", salt, gas=1_150_000,
                                          outcome="reverted")["height"]
+
+    splitter = payment_splitter()
+    recipients = [int(alias(network.ledger, account), 16) for account, _ in SPLIT]
+    # ABI head offsets, then two dynamic arrays: the authorized payout addresses and their shares.
+    constructor = "".join(f"{word:064x}" for word in (64, 160, 2, *recipients, 2, 1, 2))
+    opening = action("evm_create", {"value": 30, "data": splitter["create"] + constructor, "gas": 1_400_000})
+    splitter_address = opening["evm"]["address"]
+    code = evm.code_commitment(splitter["runtime"])
+    deposit = action("evm_call", {"to": splitter_address, "code": code, "value": 9, "data": "", "gas": 100_000})
+    guards["splitter_unlisted_recipient"] = prague(splitter_address, splitter, "release(address)",
+        int(alias(network.ledger, AUTHOR), 16), outcome="reverted")["height"]
+    payments = []
+    for recipient, (account, amount) in zip(recipients, SPLIT, strict=True):
+        balance = network.ledger._state["accounts"][account]["balance"]
+        paid = prague(splitter_address, splitter, "release(address)", recipient)
+        if network.ledger._state["accounts"][account]["balance"] != balance + amount or not paid["evm"]["logs"]:
+            raise ValueError("unmodified payment splitter did not credit the intended native owner")
+        payments.append(paid["height"])
+    guards["splitter_duplicate_payment"] = prague(splitter_address, splitter, "release(address)",
+        recipients[-1], outcome="reverted")["height"]
+    if network.ledger._state["compute"]["evm"][splitter_address]["balance"] != 0:
+        raise ValueError("unmodified payment splitter retained paid obligations")
+
     head = state_head(network.ledger)
     wallet.write_json(output / "head.json", head)
     report = {"schema": "sovereign.universal-compute.v1", "source": revision, "files": checks,
               "head": head, "validated_supply": initial_supply, "runs": runs, "guard_refusals": guards,
               "create2": {"address": child, "factory": factory_address, "salt": salt},
               "programmable_settlement": {"vault": vault, "native_units": 29, "height": released["height"]},
+              "independent_application": {"upstream": "@openzeppelin/contracts@4.9.6", "address": splitter_address,
+                                          "deploy": opening["height"], "deposit": deposit["height"], "payments": payments},
               "scope": "Certified valueless native WASM and Prague message execution"}
     wallet.write_json(output / "report.json", report)
     return report
@@ -300,6 +337,17 @@ def verify(directory, head, backend=None):
     if set(guards) != REFUSALS or len(refusals) != len(REFUSALS):
         raise ValueError("producer receipt omitted required guard checks")
     settlement = report["programmable_settlement"]
+    splitter = report["independent_application"]
+    splitter_address = splitter["address"]
+    splitter_code = payment_splitter()["runtime"]
+    split_first, split_second = splitter["payments"]
+    splitter_points = {splitter["deploy"]: (None, 30), splitter["deposit"]: (30, 39),
+                       split_first: (39, 26), split_second: (26, 0)}
+    split_recipients = dict(zip(splitter["payments"], SPLIT, strict=True))
+    if (splitter["upstream"] != "@openzeppelin/contracts@4.9.6"
+            or not 1 <= splitter["deploy"] < splitter["deposit"] < split_first < split_second <= head["height"]
+            or (refusals | {settlement["height"]}).intersection(splitter_points)):
+        raise ValueError("independent application checkpoints differ from the admitted qualification")
     seen = 0
     for number in range(1, head["height"] + 1):
         before = chain
@@ -307,7 +355,7 @@ def verify(directory, head, backend=None):
         chain = verify_certified(chain, seal)
         if sdk.native_supply(chain)["total"] != opening:
             raise ValueError("replayed execution changed native supply")
-        if number in refusals or number == settlement["height"]:
+        if number in refusals or number == settlement["height"] or number in splitter_points:
             payload, = seal["native_block"]["body"]["transactions"]
             row = chain._state["compute"]["receipts"][transaction_id(payload)]
             principal = payload["body"]["actor"]
@@ -318,6 +366,19 @@ def verify(directory, head, backend=None):
                         or any(before._state["compute"][k] != chain._state["compute"][k] for k in ("contracts", "evm"))):
                     raise ValueError("replayed refusal did not preserve application state and account fee rules")
                 refusals.remove(number)
+            elif number in splitter_points:
+                previous_balance, next_balance = splitter_points[number]
+                previous_record = before._state["compute"]["evm"].get(splitter_address, {})
+                record = chain._state["compute"]["evm"][splitter_address]
+                if (row["status"] != "committed" or not row["evm"]["logs"] or principal != AUTHOR
+                        or previous_record.get("balance") != previous_balance or record["balance"] != next_balance
+                        or record["code"] != splitter_code or new["nonce"] != old["nonce"] + 1):
+                    raise ValueError("replayed payment splitter code, funding or fee authority differed")
+                if number in split_recipients:
+                    recipient, amount = split_recipients[number]
+                    previous = before._state["accounts"][recipient]["balance"]
+                    if chain._state["accounts"][recipient]["balance"] != previous + amount:
+                        raise ValueError("replayed payment splitter changed the credited rights")
             else:
                 original = before._state["compute"]["evm"][settlement["vault"]]
                 remaining = chain._state["compute"]["evm"][settlement["vault"]]
@@ -349,6 +410,7 @@ def verify(directory, head, backend=None):
         raise ValueError("read-only Ethereum ABI view differs from the certified native state")
     return {"head": head, "slices_verified": seen, "supply": opening, "refusals_verified": len(guards),
             "programs": [run["program"] for run in report["runs"]],
+            "payment_splitter_units": dict(SPLIT),
             "rpc": {"from": author, "to": target, "steps": 6, "height": chain.height}}
 
 
