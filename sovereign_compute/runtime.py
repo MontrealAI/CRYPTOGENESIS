@@ -35,8 +35,8 @@ def _number(value):
     return value
 
 
-@lru_cache(maxsize=3)
-def _engine(native=False, isolated=False):
+@lru_cache(maxsize=4)
+def _engine(native=False, isolated=False, fixed_memory=False):
     if version('wasmtime') != ENGINE_VERSION:
         raise ValueError('the execution profile requires its pinned Wasmtime version')
     config = wasmtime.Config()
@@ -52,6 +52,11 @@ def _engine(native=False, isolated=False):
         config.wasm_tail_call = False
         config.wasm_exceptions = False
         config.wasm_extended_const = False
+    if fixed_memory:
+        # Fuel meters instructions. Exclude variable-length memory/table bulk work.
+        config.wasm_function_references = False
+        config.wasm_bulk_memory = False
+        config.wasm_custom_page_sizes = False
     if isolated:
         config.parallel_compilation = False
         config.memory_reservation = 4 * 65536
@@ -65,10 +70,11 @@ class ExecutionFailure(Exception):
 
 
 class Executor:
-    def __init__(self, *, native=False, isolated=False):
+    def __init__(self, *, native=False, isolated=False, fixed_memory=False):
         self.native = native
         self.isolated = isolated
-        self.engine = _engine(native, isolated)
+        self.fixed_memory = fixed_memory
+        self.engine = _engine(native, isolated, fixed_memory)
         self._lock = _ENGINE_LOCK
 
     @lru_cache(maxsize=12)
@@ -126,7 +132,8 @@ class Executor:
         return (_integer(payload['operation'], 0, MAX_INT, 'application operation'), tuple(map(_number, args)),
                 _integer(payload['fuel'], 1, MAX_FUEL, 'application fuel'))
 
-    def _execute(self, state, identity, caller, operation, args, budget, events, *, depth=1, readonly=False, pay=None, call_allowed=None):
+    def _execute(self, state, identity, caller, operation, args, budget, events, *, depth=1,
+                 readonly=False, pay=None, call_allowed=None, engine_for=None):
         if depth > MAX_DEPTH or str(identity) not in state['contracts']:
             raise ExecutionFailure('contract is unavailable or call depth is exhausted')
         target = state['contracts'][str(identity)]
@@ -170,8 +177,10 @@ class Executor:
             if call_allowed is not None:
                 call_allowed(other)
             left = store.get_fuel()
-            value, used = self._execute(state, other, CONTRACT_ROLE + identity, op, tuple(map(_number, (a, b, c))),
-                                        left, events, depth=depth + 1, readonly=readonly, pay=pay, call_allowed=call_allowed)
+            target_engine = engine_for(other) if engine_for is not None else self
+            value, used = target_engine._execute(
+                state, other, CONTRACT_ROLE + identity, op, tuple(map(_number, (a, b, c))), left, events,
+                depth=depth + 1, readonly=readonly, pay=pay, call_allowed=call_allowed, engine_for=engine_for)
             store.set_fuel(left - used)
             if value < 0:
                 raise wasmtime.Trap('nested contract reverted')

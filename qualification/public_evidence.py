@@ -1,0 +1,111 @@
+"""File-level public export rules for release evidence produced by the named CI jobs."""
+import hashlib
+from pathlib import Path, PurePosixPath
+import re
+import stat
+
+from cryptogenesis.frontier_adapter import PINS
+
+
+EVOLUTION_FILES = {"genesis.json", "pins.json", "prior-pins.json", "report.json", "peer-observations.json",
+                   "producer-storage.json", "source.txt"} | {f"seals/{i:08d}.json" for i in range(1, 10)}
+
+
+def json_names(prefix, stems):
+    return {prefix + name + ".json" for name in stems.split()}
+
+
+def public_layout(name):
+    """Return mandatory members, required repeatable series and optional reviewed paths."""
+    seal = r"[0-9]{8}\.json"
+    page = r"[0-9a-f]{96}-[0-9a-f]{96}\.json"
+    if name in {"cross-host-4.zip", "cross-host-7.zip"}:
+        cohort = int(name[-5])
+        fixed = {"runner-private/ledger.jsonl"} | json_names("runner-private/", "policy pins summary")
+        series = []
+        for phase in ("register", "result"):
+            fixed.update(f"exchange/{phase}/v{i}.json" for i in range(cohort))
+            fixed.update(f"exchange/{phase}/w{i}.json" for i in range(3))
+        fixed.update(f"exchange/witness/w{i}.json" for i in range(3))
+        # Qualified governance obtains a supermajority, and the registered proposer
+        # and winning quorum may differ between the independently executed cohorts.
+        for phase in ("governance", "proposal-initial", "proposal-retirement", "proposal-successor",
+                      "vote-initial", "vote-retirement", "vote-successor"):
+            series.append(rf"exchange/{phase}/v[0-{cohort-1}]\.json")
+        return fixed, series, set()
+    if name in {"native-readiness-4.zip", "native-readiness-7.zip"}:
+        fixed = {"commit.txt", "SHA256SUMS"}
+        series = []
+        for prefix in ("", "sustained/"):
+            fixed |= json_names(prefix + "genesis/", "ceremony consents genesis")
+            fixed |= {prefix + "ledger.jsonl", prefix + "report.json"}
+            series.append(prefix + "seals/" + seal)
+        return fixed, series, set()
+    if name == "omega-assets-certified-reference.zip":
+        fixed = {"source.txt", "usage/continuity-instrument.py"} | json_names("", "genesis manifest pins proof")
+        fixed |= json_names("commerce/", "asset-proof description genesis manifest paid-proof pins plan reverted-proof scope")
+        fixed |= json_names("usage/", "asset-proof execution-costs genesis licence-receipt maintenance-plan manifest "
+                                      "overlap-receipt pins plan primary-receipt successor-plan successor-receipt")
+        series = [prefix + pattern for prefix in ("", "commerce/", "usage/")
+                  for pattern in ("seals/" + seal, "pages/" + page)]
+        return fixed, series, {"usage/public-opportunity.json"}
+    if name == "universal-evolution-testnet.zip":
+        return EVOLUTION_FILES, [], set()
+    if name == "productive-and-commercial-testnet.zip":
+        fixed = {"source.txt"} | json_names("", "research commerce research-pins commerce-pins")
+        fixed |= json_names("research/", "duplicate-sale-refusal genesis operations pins purchase review")
+        fixed |= json_names("commerce/", "comparison genesis pins")
+        for parent, artifact in (("meter", "meter"), ("peak", "meter"), ("peak", "peak")):
+            fixed |= json_names(f"research/{parent}/{artifact}-", "evidence graph receipt result")
+        fixed |= {"harness/" + path for path in PINS}
+        series = ["research/seals/" + seal, "commerce/seals/" + seal, "commerce/direct/" + seal,
+                  r"research/meter/flywheel/[0-9a-f]{64}\.json", r"research/peak/flywheel/[0-9a-f]{64}\.json"]
+        return fixed, series, {"harness/LICENSE", "harness/NOTICE"}
+    raise ValueError("unknown public evidence profile")
+
+
+PRIVATE_MATERIAL = re.compile(
+    rb'-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----|'
+    rb'"(?:private_pem|private_key|secret_key|mnemonic|seed_phrase|recovery_phrase)"\s*:',
+    re.IGNORECASE,
+)
+
+
+def verify_members(archive, name):
+    required, series, optional = public_layout(name)
+    patterns = [re.compile(pattern) for pattern in series]
+    approved = required | optional
+    seen = set()
+    matched = set()
+    directories = set()
+    expanded = 0
+    for member in archive.infolist():
+        path = member.filename
+        if member.is_dir():
+            directories.add(path[:-1])
+            continue
+        if path in seen or path not in approved:
+            allowed = [i for i, pattern in enumerate(patterns) if pattern.fullmatch(path)]
+            if path in seen or not allowed:
+                raise ValueError(f"unexpected or duplicate member in public evidence: {path}")
+            matched.update(allowed)
+        seen.add(path)
+        expanded += member.file_size
+        if member.file_size > 64 * 1024**2 or expanded > 2 * 1024**3 or member.flag_bits & 1:
+            raise ValueError("public evidence exceeds supported bounds or is encrypted")
+        mode = stat.S_IFMT(member.external_attr >> 16)
+        if mode not in (0, stat.S_IFREG):
+            raise ValueError("public evidence member must be a regular file")
+        raw = archive.read(member)
+        if PRIVATE_MATERIAL.search(raw):
+            raise ValueError(f"credential material in public evidence member: {path}")
+        if path == "usage/continuity-instrument.py":
+            source = Path(__file__).resolve().parents[1] / "sovereign_compute" / "continuity_schedule.py"
+            if raw != source.read_bytes():
+                raise ValueError("public instrument differs from the qualified source")
+        if path.startswith("harness/") and path[8:] in PINS:
+            if hashlib.sha256(raw).hexdigest() != PINS[path[8:]]:
+                raise ValueError("public third-party source file differs from reviewed digest")
+    parents = {str(parent) for file in seen for parent in PurePosixPath(file).parents}
+    if not required <= seen or len(matched) != len(patterns) or not directories <= parents:
+        raise ValueError("public evidence is incomplete or includes an unreviewed directory")

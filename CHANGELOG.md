@@ -1,0 +1,46 @@
+# Release notes · Notes de version
+
+## sovereign-testnet-v0.1.0-rc.1
+
+[English](#english) · [Français](#français) · [GitHub Releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases)
+
+### English
+
+This public source candidate is for valueless testnets. The Python distribution is `cryptogenesis-omega` 0.1.0. The release tag identifies this specific candidate. Use the source revision and asset checksums shown on the GitHub release when reproducing a result.
+
+| Change | What you can verify |
+| --- | --- |
+| Native ledger and wallet | Replay signed history, inspect a certified balance and export its proof. On an enrolled test network, the sender and a separate fee sponsor can approve the same transfer. The wallet shows the principal, exact fee and each party’s debit before signing. [Wallet guide](docs/WALLET-EN.md) |
+| Programmable work and Ω Assets | On the optional strict Linux Compute profile, verify Jobs, sealed asset identities, time-limited operating rights, paid quotes and metered settlement. A scoped receipt records what the ledger accepted. Checking actual delivery requires the work and its acceptance evidence. [Ω Assets](docs/OMEGA-ASSETS.md) |
+| Staged admission | A test genesis can opt into a progression from native transfers to Compute and commerce. Each step binds the approved source, evidence and certified parent. Earlier accounts, balances and funded Jobs remain on the same history. [Continuity and replay](docs/MONETARY-CONTINUITY.md) |
+| Monetary research and supply | Reproduce funding and custody stress tests, reconcile circulating account units at a certified height and distinguish grants from customer receipts. [Research and audit guide](docs/MONETARY-RESEARCH-EN.md) |
+| Public explorer | Open the English or French Network 001 snapshot, download the signed ledger and replay it locally. Its two archived blocks were produced by four validators sharing one machine. [English explorer](https://montrealai.github.io/CRYPTOGENESIS/) |
+
+**GO for local research with valueless units. NO-GO for financial SOV activation, production custody and commercial operation.** Each requires independent commissioning and owner authorization. Operator costs and external customer demand require separate evidence. [Deployment and financial gates](docs/SOVEREIGN-RELEASE-OPERATIONS.md)
+
+**Install and verify.** Choose this tag on GitHub Releases and download its source. With Python 3.12+, OpenSSL 3.5+ and libsodium, run the following commands in the extracted directory. For a prebuilt wallet, use the package and platform-specific evidence listed on its release. Verify its digest with independently trusted release information before installation. [Downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Wallet installation](docs/WALLET-EN.md) · [Reproduce each capability](docs/PUBLIC-TESTNET-MATRIX.md#english)
+
+```sh
+python -m cryptogenesis doctor
+python -m cryptogenesis verify explorer/ledger.jsonl
+```
+
+For an independently anchored replay, obtain the expected genesis and tip from a trusted separate channel and pass both to the verifier. The snapshot metadata records the values used by its publisher.
+
+### Français
+
+Cette version candidate du code source public sert aux réseaux d’essai sans valeur. Le paquet Python est `cryptogenesis-omega` 0.1.0. L’étiquette de publication identifie cette version candidate précise. Pour reproduire un résultat, utilisez la révision du code et les empreintes de fichiers indiquées sur la page de publication.
+
+| Changement | Vérification possible |
+| --- | --- |
+| Registre et portefeuille natifs | Rejouez l’historique signé, consultez un solde certifié et exportez sa preuve. Sur un réseau d’essai qui l’autorise, l’expéditeur et un parrain distinct peuvent approuver le même virement. Avant signature, le portefeuille affiche le principal, les frais exacts et le débit de chaque partie. [Guide du portefeuille](docs/WALLET-FR.md) |
+| Travaux programmables et actifs Ω | Le profil Compute strict facultatif sous Linux permet de vérifier les mandats, les identités scellées des actifs, les droits d’exploitation temporaires, les offres payantes et le règlement selon l’usage. Le reçu indique ce que le registre a accepté. La prestation réelle se vérifie à partir du résultat livré et des justificatifs d’acceptation. [Actifs Ω](docs/OMEGA-ASSETS.md#français) |
+| Admission par étapes | Une genèse d’essai peut autoriser successivement les virements natifs, Compute et le commerce. Chaque étape engage la révision approuvée, les justificatifs et le bloc parent certifié. Les comptes, soldes et mandats financés conservent leur historique. [Continuité et relecture](docs/MONETARY-CONTINUITY.md#français) |
+| Recherche monétaire et offre | Reproduisez les scénarios de financement et de garde, rapprochez les unités en compte admissibles à la circulation et distinguez dons et recettes commerciales. [Étude et guide d’audit](docs/MONETARY-RESEARCH-FR.md) |
+| Explorateur public | Consultez l’instantané bilingue du réseau 001, téléchargez le registre signé et rejouez-le localement. Quatre validateurs regroupés sur une machine ont produit les deux blocs archivés. [Explorateur français](https://montrealai.github.io/CRYPTOGENESIS/fr.html) |
+
+**GO pour la recherche locale en unités sans valeur. NO-GO pour l’activation financière de SOV, la garde en production et l’exploitation commerciale.** Chaque mise en service exige une qualification indépendante et l’autorisation du propriétaire. Les coûts réels des exploitants et la demande de clients externes doivent être documentés séparément. [Conditions de mise en service](docs/SOVEREIGN-RELEASE-OPERATIONS.md)
+
+**Installation et vérification.** Choisissez cette étiquette dans GitHub Releases et téléchargez le code source. Dans le répertoire décompressé, exécutez les deux commandes ci-dessus avec Python 3.12 ou ultérieur, OpenSSL 3.5 ou ultérieur et libsodium. Pour un portefeuille précompilé, consultez la liste des fichiers et des essais propres à votre plateforme. Avant l’installation, comparez l’empreinte du paquet à celle d’une source de confiance indépendante. [Téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Installation du portefeuille](docs/WALLET-FR.md) · [Reproduire chaque capacité](docs/PUBLIC-TESTNET-MATRIX.md#français)
+
+Pour authentifier l’origine de la chaîne, obtenez les engagements de genèse et de tête par un canal de confiance distinct et transmettez les deux au vérificateur. Les métadonnées de l’instantané contiennent les valeurs utilisées par l’éditeur.

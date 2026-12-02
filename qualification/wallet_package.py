@@ -23,8 +23,8 @@ main()
 '''
 UPDATE = LAUNCH.replace(b"cryptogenesis.wallet_app", b"cryptogenesis.wallet_update")
 WINDOWS_INPUTS = {
-    "python": ("https://www.python.org/ftp/python/3.14.9/python-3.14.9-embed-amd64.zip",
-               "3c01d7cfc666f746a6f064f60fb2156ab0ec464d3d738ab796371a46a9bb24a2"),
+    "python": ("https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip",
+               "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159"),
     "sodium": ("https://download.libsodium.org/libsodium/releases/libsodium-1.0.22-msvc.zip",
                "3e03a726fac4bc09cb61d8f29d658ef7a5eca0811de59082130414f7ca2e4279"),
     "sodium_license": ("https://raw.githubusercontent.com/jedisct1/libsodium/"

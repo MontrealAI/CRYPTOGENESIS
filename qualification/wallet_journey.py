@@ -48,12 +48,23 @@ class SealingFixture:
     def include(self, envelope):
         parent = self.ledger
         body = parent.prepare_block([envelope])
-        rules = LiveRoutes(parent, governed=True)
-        commitment = rules.add(body)
-        seats = self.roles[:3]
+        from cryptogenesis.evolution_transitions import CONSENSUS_V2, proposer, uses
+        from . import direct_round
 
         def signed(name, message):
             return wallet.sign_message(parent.crypto, self.keys[name], message)
+
+        seats = self.roles[:parent.quorum]
+        if uses(parent._state, "consensus", CONSENSUS_V2):
+            leader_name = proposer(parent._state, body["height"])
+            seats = [leader_name, *(name for name in self.roles if name != leader_name)][:parent.quorum]
+            block = {"body": body, "certificate": {name: signed(name, parent.finality_message(body)) for name in seats}}
+            seal = {"format": direct_round.FORMAT, "native_block": block}
+            self.ledger = verify_certified(parent, seal)
+            self.seals.append(seal)
+            return
+        rules = LiveRoutes(parent, governed=True)
+        commitment = rules.add(body)
 
         def votes(kind):
             return {name: signed(name, signed_message(rules, {"kind": kind, "validator": name, "round": 0,
@@ -64,7 +75,7 @@ class SealingFixture:
         proposal = {**announcement, "signatures": signed(announcement["validator"], signed_message(rules, announcement))}
         phases = {phase + "s": {"round": 0, "phase": phase, "proposal": commitment, "signatures": votes(phase)}
                   for phase in ("prevote", "precommit")}
-        block = {"body": body, "certificate": {name: signed(name, ledger.block_message(body)) for name in seats}}
+        block = {"body": body, "certificate": {name: signed(name, parent.finality_message(body)) for name in seats}}
         seal = {"format": SUSTAINED_SEAL_FORMAT, "anchor": rules.anchor, "proposal": proposal, **phases,
                 "timeouts": [], "prior_prevotes": None, "native_block": block,
                 "candidates": [body], "lock_observations": []}

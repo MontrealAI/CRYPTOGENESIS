@@ -10,7 +10,7 @@ import tempfile
 import time
 
 from . import archive, history_renewal
-from .sdk import native_supply
+from .sdk import monetary_inspection, native_supply
 from .submission import transaction_id
 from .threat_graph import INCIDENTS, ThreatGraph
 
@@ -25,6 +25,11 @@ LABELS = {
            "Engagement de genèse", "Dernier bloc certifié", "Données de l’instantané", "English"),
 }
 ACTIONS = {
+    "commission_instrument": ("Fund contribution milestones", "Financer des jalons de contribution"),
+    "cancel_instrument": ("Cancel funded milestone", "Annuler un jalon financé"),
+    "refund_sponsored_work": ("Return milestone escrow", "Restituer les fonds en séquestre"),
+    "grow_commission_pages": ("Expand commission storage", "Augmenter le stockage des mandats"),
+    "reward_contribution": ("Pay accepted contribution", "Rémunérer une contribution acceptée"),
     "transfer": ("Transfer", "Transfert"), "register": ("Registration", "Inscription"),
     "rotate": ("Account key rotation", "Rotation des clés du compte"),
     "rotate_validator": ("Validator key rotation", "Rotation des clés du validateur"),
@@ -68,20 +73,9 @@ def resilience(ledger, accounts):
 
 
 def _sealed_history(genesis_path, seals, pin, record):
-    from qualification.native_history import NativeHistory, seal_reader
-    from qualification.unified_network import verify_certified
-    from .wallet import read_json
+    from qualification.native_history import observe_history
 
-    history = NativeHistory(read_json(genesis_path), pin["chain_id"], seal_reader(seals))
-    ledger = history.ledger
-    record(ledger, None)
-    for height in range(1, pin["height"] + 1):
-        seal = history.read_seal(height)
-        ledger = verify_certified(ledger, seal)
-        record(ledger, seal["native_block"])
-    if ledger.tip != pin["block_id"]:
-        raise ValueError("native seals differ from the retained witness checkpoint")
-    return ledger
+    return observe_history(genesis_path, seals, pin, record)
 
 
 def snapshot(archive_path, state, *, now, seals=None):
@@ -91,8 +85,10 @@ def snapshot(archive_path, state, *, now, seals=None):
     previous = {}
     previous_supply = None
     paid_fees = 0
+    previous_orders = {}
+    previous_jobs = {}
     def record(ledger, block):
-        nonlocal previous, previous_supply, paid_fees
+        nonlocal previous, previous_supply, paid_fees, previous_orders, previous_jobs
         state = ledger.state
         balances = {name: item["balance"] for name, item in state["accounts"].items()}
         supply = native_supply(ledger)["total"]
@@ -116,6 +112,33 @@ def snapshot(archive_path, state, *, now, seals=None):
             for key in ("family", "algorithm", "validator", "to", "amount"):
                 if key in payload:
                     event[key] = str(payload[key]) if key == "amount" else payload[key]
+            if body["kind"] == "commission_instrument":
+                steps = payload["steps"]
+                event.update(form=payload["form"], funding=steps[0].get("funding", "endowment"),
+                             amount=str(sum(step["amount"] for step in steps)),
+                             milestones=[{"job": s["job"], "recipient": s["payee"], "amount": str(s["amount"])} for s in steps])
+            elif body["kind"] == "grow_commission_pages":
+                event["reserved_pages"] = payload["pages"]
+            elif body["kind"] in {"cancel_instrument", "refund_sponsored_work"}:
+                event["job"] = payload["job"]
+                if "frontier_institution" in ledger.genesis:
+                    from . import frontier_institution as institution
+                    jobs = state.get("compute", {}).get("jobs", {})
+                    for source in (institution.ENDOWMENT, "sponsored"):
+                        key = institution.job_id(payload["job"], source)
+                        escrow = previous_jobs.get(key) or jobs.get(key)
+                        if escrow:
+                            event.update(funding=source, recipient=escrow["sponsor"], amount=str(escrow["amount"]))
+                            break
+            elif body["kind"] in {"commission_contribution", "reward_contribution"}:
+                order = (payload if body["kind"] == "commission_contribution" else
+                         state["omega_reserve"]["commissions"].get(payload["job"]) or previous_orders[payload["job"]])
+                if "frontier_institution" in ledger.genesis:
+                    event["funding"] = order.get("funding", "endowment")
+                event.update(job=payload["job"], recipient=order["payee"], amount=str(order["amount"]),
+                             criteria=order["criteria"])
+            elif body["kind"] in ("treasury_disbursement", "budget_disbursement"):
+                event.update(recipient=payload["recipient"], purpose=payload["purpose"])
             events.append(event)
             if body["kind"] == "retire_family":
                 retirements.append({"height": ledger.height, "family": payload["family"],
@@ -123,6 +146,8 @@ def snapshot(archive_path, state, *, now, seals=None):
                                     "unchanged_balances": sum(balances.get(name) == value for name, value in previous.items()),
                                     "supply_before": previous_supply, "supply_after": supply})
         previous, previous_supply = balances, supply
+        previous_orders = state.get("omega_reserve", {}).get("commissions", {})
+        previous_jobs = state.get("compute", {}).get("jobs", {})
 
     if seals is None:
         ledger = archive.verify_archive(archive_path, checkpoint=pin, expected_tip=pin["block_id"], observe_state=record)
@@ -141,6 +166,8 @@ def snapshot(archive_path, state, *, now, seals=None):
             "supply": breakdown["total"], "supply_buckets_base_units": breakdown, "fees_paid_base_units": str(paid_fees),
             "state_root": ledger.state_commitment(), "profile": "financial" if "financial_authority" in ledger.genesis else "valueless",
             "verification": "witnessed-native-round-seals" if seals is not None else "witnessed-block-certificates",
+            **({"monetary_custody": monetary_inspection(ledger)}
+               if "omega_reserve" in ledger.genesis or "omega_treasury" in ledger.genesis else {}),
             "validator_payees": state.get("validator_payees", {}),
             "application": _application(state, ledger.height, ledger.compute_config() or {}),
             "active_algorithms": list(ledger.active_algorithms), "retired_families": ledger.state["retired_families"],
@@ -191,7 +218,13 @@ def _application(state, height, profile):
         contracts.append(row)
     jobs = [{"id": name, "sponsor": job["sponsor"], "worker": job["worker"], "escrow": str(job["escrow"]),
              "amount": str(job["amount"]), "status": job["status"]} for name, job in sorted(compute["jobs"].items())]
-    return {"contracts": contracts, "jobs": jobs}
+    result = {"contracts": contracts, "jobs": jobs}
+    if "evm" in compute:
+        from sovereign_compute import evm
+        result["evm_contracts"] = [{"address": address, "code": evm.code_commitment(item["code"]),
+                                    "native_balance": str(item["balance"]), "storage_slots": str(len(item["storage"]))}
+                                   for address, item in sorted(compute["evm"].items())]
+    return result
 
 
 def render(data, language):
@@ -215,8 +248,50 @@ def render(data, language):
         labels = (("Native units by custody", "Account balances", "Contract balances", "Job escrow", "Network fees paid")
                   if language == "en" else ("Répartition des unités natives", "Soldes des comptes", "Soldes des contrats",
                                             "Séquestre des travaux", "Frais du réseau payés"))
-        monetary_panel = f"<h2>{labels[0]}</h2>" + table(labels[1:], [
-            (buckets["accounts"], buckets["contracts"], buckets["job_escrow"], data["fees_paid_base_units"])])
+        values = [buckets["accounts"], buckets["contracts"], buckets["job_escrow"], data["fees_paid_base_units"]]
+        if "evm_contracts" in buckets:
+            labels += ("Prague contract balances" if language == "en" else "Soldes des contrats Prague",)
+            values.append(buckets["evm_contracts"])
+        monetary_panel = f"<h2>{labels[0]}</h2>" + table(labels[1:], [values])
+    custody = data.get("monetary_custody")
+    if custody:
+        french = language == "fr"
+        rows = []
+        for role, name in custody["accounts"].items():
+            titles = ({"reserve": "Réserve", "treasury": "Trésorerie", "sponsored": "Contributions financées"}
+                      if french else {"reserve": "Reserve", "treasury": "Treasury", "sponsored": "Contribution pool"})
+            title = titles.get(role, role)
+            rows.append((title, name, custody["designated_balances"][role]))
+        rows.append(("Autres soldes de comptes" if french else "Other account balances", "—",
+                     custody["other_account_balances"]))
+        headings = ("Affectation", "Compte", "Unités de base") if french else ("Designation", "Account", "Base units")
+        monetary_panel += ("<h2>Comptes monétaires natifs</h2>" if french else "<h2>Native monetary accounts</h2>")
+        monetary_panel += table(headings, rows)
+        if "reserve" in custody["accounts"]:
+            headings = (("Récompenses versées", "Engagements en cours", "Réserve disponible") if french else
+                        ("Awards paid", "Outstanding commitments", "Reserve available"))
+            monetary_panel += table(headings, [(custody["reserve_paid"], custody["reserve_committed"],
+                                                custody["reserve_available"])])
+        if "unspent_original_endowment" in custody:
+            labels = (("Dotation initiale encore disponible ou en séquestre", "Séquestre des contributions parrainées")
+                      if french else ("Unspent original funds including escrow", "Replenished funds in escrow"))
+            monetary_panel += table(labels, [(custody["unspent_original_endowment"], custody["sponsored_job_escrow"])])
+        if "active_commission_storage" in custody:
+            storage = custody["active_commission_storage"]
+            labels = (("Pages occupées", "Pages autorisées", "Mandats conservés", "Places autorisées") if french else
+                      ("Occupied pages", "Authorized pages", "Retained orders", "Authorized slots"))
+            monetary_panel += table(labels, [tuple(storage[key] for key in
+                                    ("occupied_pages", "reserved_pages", "retained_rows", "reserved_slots"))])
+        calendar = custody.get("calendar")
+        if calendar:
+            labels = (("Exercice", "Versements annuels", "Engagements", "Capacité restante") if french else
+                      ("Policy year", "Yearly expenditure", "Outstanding commitments", "Remaining annual capacity"))
+            monetary_panel += table(labels, [[calendar[key] for key in
+                ("year", "annual_released", "annual_committed", "annual_available")]])
+        if custody.get("vesting"):
+            labels = (("Compte", "Acquis", "Bloqué") if french else ("Account", "Vested", "Locked"))
+            monetary_panel += table(labels, [(account, row["vested"], row["locked"])
+                                            for account, row in custody["vesting"].items()])
     application_panel = ""
     if data.get("application"):
         apps = data["application"]
@@ -228,6 +303,11 @@ def render(data, language):
                   "Asset", "Holder", "Rights", "Expiry height") if language == "en" else (
                   "Éléments des collections", "Collection", "Élément", "Type", "En circulation", "Soldes",
                   "Licences d’exploitation", "Actif", "Titulaire", "Droits", "Hauteur d’expiration"))
+        if apps.get("evm_contracts"):
+            titles = ("Prague contracts", "Address", "Code commitment", "Native balance") if language == "en" else (
+                      "Contrats Prague", "Adresse", "Engagement du code", "Solde natif")
+            application_panel += f"<h2>{titles[0]}</h2>" + table(titles[1:], (
+                (row["address"], row["code"], row["native_balance"]) for row in apps["evm_contracts"]))
         collections = [(r["id"], item["id"], item["kind"], item["outstanding"],
                         ", ".join(f"{name} ({amount})" for name, amount in sorted(item["holders"].items())))
                        for r in apps["contracts"] for item in r.get("items", [])]
@@ -262,6 +342,19 @@ def render(data, language):
         if "to" in tx:
             detail.append(f'→ {tx["to"]} ({tx["amount"]})')
         detail.extend(str(tx[k]) for k in ("validator", "family", "algorithm") if k in tx)
+        if "funding" in tx:
+            if tx["funding"] == "sponsored":
+                detail.append("fonds reconstitués" if language == "fr" else "replenished funds")
+            else:
+                detail.append("dotation initiale" if language == "fr" else "original endowment")
+        if "milestones" in tx:
+            detail.extend(f'{row["job"]} → {row["recipient"]} ({row["amount"]})' for row in tx["milestones"])
+        elif "job" in tx:
+            detail.append(tx["job"])
+            if "recipient" in tx:
+                detail.append(f'→ {tx["recipient"]} ({tx["amount"]})')
+        if "reserved_pages" in tx:
+            detail.append(f'{tx["reserved_pages"]} pages')
         if "action" in tx:
             detail.extend([tx["action"], tx.get("execution", "")])
         if "fee" in tx:

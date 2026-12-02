@@ -337,7 +337,7 @@ class Store:
             return vote
 
     def _sign_vote(self, body, policy, retired):
-        signatures = sign_message(self.crypto, self.keys, block_message(body), retired=retired, policy=policy)
+        signatures = sign_message(self.crypto, self.keys, self.ledger.finality_message(body), retired=retired, policy=policy)
         if len({SUPPORTED_ALGORITHMS[algorithm].family for algorithm in signatures}) < policy["threshold"]:
             raise NodeError("validator lacks enough active authorized signing keys")
         return signatures

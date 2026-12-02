@@ -40,8 +40,8 @@ class _SealedPrefix:
 
 
 class NativeHistory:
-    def __init__(self, genesis, chain_id, read_seal, *, retain_blocks=True):
-        self.ledger = StandardNativeLedger(genesis, StandardCrypto())
+    def __init__(self, genesis, chain_id, read_seal, *, retain_blocks=True, backend=None):
+        self.ledger = StandardNativeLedger(genesis, StandardCrypto() if backend is None else backend)
         if self.ledger.chain_id != _commitment(chain_id, "chain ID"):
             raise LedgerError("native history does not belong to independently trusted genesis")
         self.read_seal = read_seal
@@ -87,11 +87,30 @@ class NativeHistory:
         return self.ledger, self.blocks
 
 
+def observe_history(genesis_path, seals, pin, observe_state):
+    """Verify native round finality and stream each authenticated state to an observer."""
+    height = _integer(pin["height"], label="terminal height")
+    _commitment(pin["block_id"], "terminal block")
+    history = NativeHistory(read_json(genesis_path), pin["chain_id"], seal_reader(seals))
+    ledger = history.ledger
+    observe_state(ledger, None)
+    for index in range(1, height + 1):
+        seal = history.read_seal(index)
+        ledger = verify_certified(ledger, seal)
+        observe_state(ledger, seal["native_block"])
+    if ledger.tip != pin["block_id"]:
+        raise LedgerError("native seals differ from the retained witness checkpoint")
+    return ledger
+
+
 def seal_reader(root, *, sealed_store=False):
     root = Path(root)
 
     def read(height):
-        value = read_json(root / f"{height:08d}.json")
+        from .versioned_seals import read
+        value, compressed = read(root, height)
+        if compressed:
+            return value["seal"]
         if sealed_store:
             _object(value, {"source", "seal"}, "retained native certificate")
             return value["seal"]

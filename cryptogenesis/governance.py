@@ -15,9 +15,9 @@ from .wallet import load_wallet, read_json, write_json
 
 REQUEST_SCHEMA = "cryptogenesis.offline-governance.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-governance-fragment.v1"
-OPERATIONS = ("retire_family", "admit_reserve", "rotate_validator", "replace_validator",
-              "rotate_governor", "replace_governor", "set_validator_payee", "advance_profile")
-_POSSESSION = {"advance_profile": "stage", "rotate_validator": "validator", "replace_validator": "incoming",
+OPERATIONS = ("commission_instrument", "cancel_instrument", "grow_commission_pages", "budget_disbursement", "commission_contribution", "treasury_disbursement", "retire_family", "admit_reserve", "rotate_validator", "replace_validator",
+              "rotate_governor", "replace_governor", "set_validator_payee", "advance_profile", "admit_capability")
+_POSSESSION = {"admit_capability": "component", "advance_profile": "stage", "rotate_validator": "validator", "replace_validator": "incoming",
                "rotate_governor": "governor", "replace_governor": "incoming", "set_validator_payee": "payee"}
 PURPOSES = ("approve", "proof")
 FRAGMENT_FIELDS = {"schema", "request_id", "validator", "algorithm", "purpose", "signature", "receipt"}
@@ -54,6 +54,22 @@ def _eligible_key(ledger, body, requirements, validator, algorithm, purpose):
         if SUPPORTED_ALGORITHMS[algorithm].family in requirements["excluded_families"]:
             raise ValueError("governance approval requires a surviving family")
         policy = requirements["validators"][validator]
+    elif purpose == "proof" and body["kind"] in ("commission_instrument", "cancel_instrument"):
+        from . import frontier_institution as inst
+        expected = (ledger.genesis["contribution_pool"]["account"] if body["kind"] == inst.ISSUE else
+                    inst._lookup(ledger.genesis, ledger.state, body["payload"]["job"])[1]["worker"])
+        if validator != expected or requirements["possession_policy"] is None:
+            raise ValueError("instrument proof requires its designated signatory")
+        policy = requirements["possession_policy"]
+    elif purpose == "proof" and body["kind"] == "commission_contribution" and body["payload"].get("funding") == "sponsored":
+        if validator != ledger.genesis["contribution_pool"]["account"]:
+            raise ValueError("the proof signer must be the enrolled contribution pool custodian")
+        policy = requirements["possession_policy"]
+    elif purpose == "proof" and body["kind"] in ("treasury_disbursement", "budget_disbursement"):
+        from .monetary_treasury import source_account
+        if validator != source_account(ledger.genesis, body["kind"], body["payload"]):
+            raise ValueError("the proof signer must be the enrolled treasury custodian")
+        policy = requirements["possession_policy"]
     elif purpose == "proof" and body["kind"] in _POSSESSION:
         target = _POSSESSION[body["kind"]]
         if body["payload"][target] != validator:

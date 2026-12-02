@@ -1,0 +1,1074 @@
+{
+  "schema": "sov.public-policy-study-output.v1",
+  "scope": "normalized hypothetical inputs only; no financial authority, market observation or recommended parameters",
+  "security_and_contribution_stress": {
+    "concentration": {
+      "seven-wallets-one-controller": {
+        "hhi_unit_interval": "13/25",
+        "largest_control_share": "7/10"
+      },
+      "ten-independent": {
+        "hhi_unit_interval": "1/10",
+        "largest_control_share": "1/10"
+      }
+    },
+    "contribution_award_units": 20,
+    "contribution_units_initially_available": 240,
+    "contributions": {
+      "admitted-genuine": {
+        "false_award_units_paid": 0,
+        "first_unfunded_period": null,
+        "reserve_remaining_units": 0,
+        "verified_work_units_paid": 240,
+        "verified_work_units_unfunded": 0
+      },
+      "false-claims-rejected": {
+        "false_award_units_paid": 0,
+        "first_unfunded_period": null,
+        "reserve_remaining_units": 0,
+        "verified_work_units_paid": 240,
+        "verified_work_units_unfunded": 0
+      },
+      "two-false-per-period-admitted": {
+        "false_award_units_paid": 160,
+        "first_unfunded_period": 5,
+        "reserve_remaining_units": 0,
+        "verified_work_units_paid": 80,
+        "verified_work_units_unfunded": 160
+      }
+    },
+    "periods": 12,
+    "scope": "hypothetical normalized scenarios, no chain authority or observed SOV prices or sales",
+    "security": {
+      "compound-downside": {
+        "inputs": {
+          "contract_receipts": 0,
+          "external_fee_units": 10,
+          "name": "compound-downside",
+          "operating_cost": 180,
+          "purchasing_power": "1/2"
+        },
+        "outcomes": {
+          "capped-progressive-issuance": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 300,
+            "released_security_units": 300,
+            "unfunded_cost_points": "1950"
+          },
+          "fees-and-service-contract": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "2100"
+          },
+          "fees-only": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "2100"
+          },
+          "liquid-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "1950"
+          },
+          "scheduled-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "1950"
+          }
+        }
+      },
+      "contract-lapse-and-low-adoption": {
+        "inputs": {
+          "contract_receipts": 0,
+          "external_fee_units": 10,
+          "name": "contract-lapse-and-low-adoption",
+          "operating_cost": 100,
+          "purchasing_power": "2"
+        },
+        "outcomes": {
+          "capped-progressive-issuance": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 300,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          },
+          "fees-and-service-contract": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "960"
+          },
+          "fees-only": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "960"
+          },
+          "liquid-fixed-reserve": {
+            "first_unfunded_period": 8,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          },
+          "scheduled-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          }
+        }
+      },
+      "low-adoption": {
+        "inputs": {
+          "contract_receipts": 30,
+          "external_fee_units": 10,
+          "name": "low-adoption",
+          "operating_cost": 100,
+          "purchasing_power": "2"
+        },
+        "outcomes": {
+          "capped-progressive-issuance": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 300,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          },
+          "fees-and-service-contract": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "600"
+          },
+          "fees-only": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "960"
+          },
+          "liquid-fixed-reserve": {
+            "first_unfunded_period": 8,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          },
+          "scheduled-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          }
+        }
+      },
+      "no-adoption": {
+        "inputs": {
+          "contract_receipts": 30,
+          "external_fee_units": 0,
+          "name": "no-adoption",
+          "operating_cost": 100,
+          "purchasing_power": "2"
+        },
+        "outcomes": {
+          "capped-progressive-issuance": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 300,
+            "released_security_units": 300,
+            "unfunded_cost_points": "600"
+          },
+          "fees-and-service-contract": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "840"
+          },
+          "fees-only": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "1200"
+          },
+          "liquid-fixed-reserve": {
+            "first_unfunded_period": 7,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "600"
+          },
+          "scheduled-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "600"
+          }
+        }
+      },
+      "operator-cost-shock": {
+        "inputs": {
+          "contract_receipts": 30,
+          "external_fee_units": 50,
+          "name": "operator-cost-shock",
+          "operating_cost": 180,
+          "purchasing_power": "2"
+        },
+        "outcomes": {
+          "capped-progressive-issuance": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 300,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          },
+          "fees-and-service-contract": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "600"
+          },
+          "fees-only": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "960"
+          },
+          "liquid-fixed-reserve": {
+            "first_unfunded_period": 8,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          },
+          "scheduled-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "360"
+          }
+        }
+      },
+      "price-down-75pct": {
+        "inputs": {
+          "contract_receipts": 30,
+          "external_fee_units": 50,
+          "name": "price-down-75pct",
+          "operating_cost": 100,
+          "purchasing_power": "1/2"
+        },
+        "outcomes": {
+          "capped-progressive-issuance": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 300,
+            "released_security_units": 300,
+            "unfunded_cost_points": "750"
+          },
+          "fees-and-service-contract": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "540"
+          },
+          "fees-only": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "900"
+          },
+          "liquid-fixed-reserve": {
+            "first_unfunded_period": 3,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "750"
+          },
+          "scheduled-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 300,
+            "unfunded_cost_points": "750"
+          }
+        }
+      },
+      "reference": {
+        "inputs": {
+          "contract_receipts": 30,
+          "external_fee_units": 50,
+          "name": "reference",
+          "operating_cost": 100,
+          "purchasing_power": "2"
+        },
+        "outcomes": {
+          "capped-progressive-issuance": {
+            "first_unfunded_period": null,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "0"
+          },
+          "fees-and-service-contract": {
+            "first_unfunded_period": null,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "0"
+          },
+          "fees-only": {
+            "first_unfunded_period": null,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "0"
+          },
+          "liquid-fixed-reserve": {
+            "first_unfunded_period": null,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "0"
+          },
+          "scheduled-fixed-reserve": {
+            "first_unfunded_period": null,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "0"
+          }
+        }
+      },
+      "zero-purchasing-power": {
+        "inputs": {
+          "contract_receipts": 30,
+          "external_fee_units": 50,
+          "name": "zero-purchasing-power",
+          "operating_cost": 100,
+          "purchasing_power": "0"
+        },
+        "outcomes": {
+          "capped-progressive-issuance": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "1200"
+          },
+          "fees-and-service-contract": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "840"
+          },
+          "fees-only": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "1200"
+          },
+          "liquid-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "1200"
+          },
+          "scheduled-fixed-reserve": {
+            "first_unfunded_period": 1,
+            "newly_issued_units": 0,
+            "released_security_units": 0,
+            "unfunded_cost_points": "1200"
+          }
+        }
+      }
+    },
+    "security_units_available_to_reserve_or_issuance_policies": 300
+  },
+  "treasury_checkpoints": {
+    "combined": [
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 5,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 1,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 0
+        },
+        "period": 1,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 2,
+        "gifts_received": 0,
+        "operating_arrears": 3,
+        "operating_paid": 3,
+        "paid": {
+          "false": 5,
+          "genuine": 0
+        },
+        "period": 2,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 3,
+        "gifts_received": 0,
+        "operating_arrears": 6,
+        "operating_paid": 3,
+        "paid": {
+          "false": 5,
+          "genuine": 0
+        },
+        "period": 3,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 4,
+        "gifts_received": 0,
+        "operating_arrears": 9,
+        "operating_paid": 3,
+        "paid": {
+          "false": 5,
+          "genuine": 0
+        },
+        "period": 4,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 5,
+        "gifts_received": 0,
+        "operating_arrears": 12,
+        "operating_paid": 3,
+        "paid": {
+          "false": 5,
+          "genuine": 0
+        },
+        "period": 5,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 6,
+        "gifts_received": 0,
+        "operating_arrears": 15,
+        "operating_paid": 3,
+        "paid": {
+          "false": 5,
+          "genuine": 0
+        },
+        "period": 6,
+        "service_received": 0,
+        "unavailable": 21
+      }
+    ],
+    "custody-unavailable": [
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 0
+        },
+        "period": 1,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 1,
+        "gifts_received": 0,
+        "operating_arrears": 3,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 5
+        },
+        "period": 2,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 2,
+        "gifts_received": 0,
+        "operating_arrears": 6,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 5
+        },
+        "period": 3,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 3,
+        "gifts_received": 0,
+        "operating_arrears": 9,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 5
+        },
+        "period": 4,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 4,
+        "gifts_received": 0,
+        "operating_arrears": 12,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 5
+        },
+        "period": 5,
+        "service_received": 0,
+        "unavailable": 21
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 5,
+        "gifts_received": 0,
+        "operating_arrears": 15,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 5
+        },
+        "period": 6,
+        "service_received": 0,
+        "unavailable": 21
+      }
+    ],
+    "donor-funded": [
+      {
+        "cash": 27,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 6,
+        "operating_arrears": 0,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 0
+        },
+        "period": 1,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 25,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 12,
+        "operating_arrears": 0,
+        "operating_paid": 6,
+        "paid": {
+          "false": 0,
+          "genuine": 5
+        },
+        "period": 2,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 23,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 18,
+        "operating_arrears": 0,
+        "operating_paid": 9,
+        "paid": {
+          "false": 0,
+          "genuine": 10
+        },
+        "period": 3,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 21,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 24,
+        "operating_arrears": 0,
+        "operating_paid": 12,
+        "paid": {
+          "false": 0,
+          "genuine": 15
+        },
+        "period": 4,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 19,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 30,
+        "operating_arrears": 0,
+        "operating_paid": 15,
+        "paid": {
+          "false": 0,
+          "genuine": 20
+        },
+        "period": 5,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 17,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 36,
+        "operating_arrears": 0,
+        "operating_paid": 18,
+        "paid": {
+          "false": 0,
+          "genuine": 25
+        },
+        "period": 6,
+        "service_received": 0,
+        "unavailable": 0
+      }
+    ],
+    "no-customers": [
+      {
+        "cash": 21,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 0
+        },
+        "period": 1,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 13,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 6,
+        "paid": {
+          "false": 0,
+          "genuine": 5
+        },
+        "period": 2,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 5,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 9,
+        "paid": {
+          "false": 0,
+          "genuine": 10
+        },
+        "period": 3,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 2,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 1,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 12,
+        "paid": {
+          "false": 0,
+          "genuine": 15
+        },
+        "period": 4,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 2,
+        "gifts_received": 0,
+        "operating_arrears": 1,
+        "operating_paid": 14,
+        "paid": {
+          "false": 0,
+          "genuine": 15
+        },
+        "period": 5,
+        "service_received": 0,
+        "unavailable": 0
+      },
+      {
+        "cash": 0,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 3,
+        "gifts_received": 0,
+        "operating_arrears": 4,
+        "operating_paid": 14,
+        "paid": {
+          "false": 0,
+          "genuine": 15
+        },
+        "period": 6,
+        "service_received": 0,
+        "unavailable": 0
+      }
+    ],
+    "review-capture": [
+      {
+        "cash": 22,
+        "escrow": {
+          "false": 5,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 0
+        },
+        "period": 1,
+        "service_received": 6,
+        "unavailable": 0
+      },
+      {
+        "cash": 15,
+        "escrow": {
+          "false": 5,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 6,
+        "paid": {
+          "false": 5,
+          "genuine": 5
+        },
+        "period": 2,
+        "service_received": 12,
+        "unavailable": 0
+      },
+      {
+        "cash": 8,
+        "escrow": {
+          "false": 5,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 9,
+        "paid": {
+          "false": 10,
+          "genuine": 10
+        },
+        "period": 3,
+        "service_received": 18,
+        "unavailable": 0
+      },
+      {
+        "cash": 1,
+        "escrow": {
+          "false": 5,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 12,
+        "paid": {
+          "false": 15,
+          "genuine": 15
+        },
+        "period": 4,
+        "service_received": 24,
+        "unavailable": 0
+      },
+      {
+        "cash": 4,
+        "escrow": {
+          "false": 0,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 1,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 15,
+        "paid": {
+          "false": 20,
+          "genuine": 20
+        },
+        "period": 5,
+        "service_received": 30,
+        "unavailable": 0
+      },
+      {
+        "cash": 2,
+        "escrow": {
+          "false": 5,
+          "genuine": 0
+        },
+        "genuine_requests_unfunded": 2,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 18,
+        "paid": {
+          "false": 20,
+          "genuine": 20
+        },
+        "period": 6,
+        "service_received": 36,
+        "unavailable": 0
+      }
+    ],
+    "service-funded": [
+      {
+        "cash": 27,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 3,
+        "paid": {
+          "false": 0,
+          "genuine": 0
+        },
+        "period": 1,
+        "service_received": 6,
+        "unavailable": 0
+      },
+      {
+        "cash": 25,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 6,
+        "paid": {
+          "false": 0,
+          "genuine": 5
+        },
+        "period": 2,
+        "service_received": 12,
+        "unavailable": 0
+      },
+      {
+        "cash": 23,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 9,
+        "paid": {
+          "false": 0,
+          "genuine": 10
+        },
+        "period": 3,
+        "service_received": 18,
+        "unavailable": 0
+      },
+      {
+        "cash": 21,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 12,
+        "paid": {
+          "false": 0,
+          "genuine": 15
+        },
+        "period": 4,
+        "service_received": 24,
+        "unavailable": 0
+      },
+      {
+        "cash": 19,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 15,
+        "paid": {
+          "false": 0,
+          "genuine": 20
+        },
+        "period": 5,
+        "service_received": 30,
+        "unavailable": 0
+      },
+      {
+        "cash": 17,
+        "escrow": {
+          "false": 0,
+          "genuine": 5
+        },
+        "genuine_requests_unfunded": 0,
+        "gifts_received": 0,
+        "operating_arrears": 0,
+        "operating_paid": 18,
+        "paid": {
+          "false": 0,
+          "genuine": 25
+        },
+        "period": 6,
+        "service_received": 36,
+        "unavailable": 0
+      }
+    ]
+  },
+  "working_inventory": [
+    {
+      "average_prefunded_principal_units": "0",
+      "completed_external_units": 40,
+      "gross_transfers": 40,
+      "holding_days": 0
+    },
+    {
+      "average_prefunded_principal_units": "0",
+      "completed_external_units": 40,
+      "gross_transfers": 540,
+      "holding_days": 0
+    },
+    {
+      "average_prefunded_principal_units": "4",
+      "completed_external_units": 40,
+      "gross_transfers": 40,
+      "holding_days": 1
+    },
+    {
+      "average_prefunded_principal_units": "4",
+      "completed_external_units": 40,
+      "gross_transfers": 540,
+      "holding_days": 1
+    },
+    {
+      "average_prefunded_principal_units": "12",
+      "completed_external_units": 40,
+      "gross_transfers": 40,
+      "holding_days": 3
+    },
+    {
+      "average_prefunded_principal_units": "12",
+      "completed_external_units": 40,
+      "gross_transfers": 540,
+      "holding_days": 3
+    }
+  ]
+}

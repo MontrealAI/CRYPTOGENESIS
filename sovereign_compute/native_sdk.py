@@ -5,7 +5,7 @@ import re
 
 from cryptogenesis import state_pages, state_proof
 from cryptogenesis.sdk import fee_sponsor_reference
-from cryptogenesis.codec import digest
+from cryptogenesis.codec import digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
 
 from . import native
@@ -14,6 +14,19 @@ from . import native
 HANDOFF = "sovereign.native-compute-proposal.v1"
 PROOF = "sovereign.native-compute-record.v1"
 MAX_HANDOFF = 64 * 1024
+MAX_PRAGUE_DOCUMENT = 128 * 1024
+
+
+def wallet_document(document):
+    from . import evm
+    if type(document) is not str or len(document) > MAX_PRAGUE_DOCUMENT:
+        raise LedgerError("choose a bounded Compute proposal")
+    value = loads(document)
+    if len(document) > MAX_HANDOFF:
+        payload = _object(_object(value, label="wallet handoff").get("payload"), label="wallet payload")
+        if not isinstance(payload.get("action"), str) or payload["action"] not in evm.ACTIONS:
+            raise LedgerError("choose a bounded Compute proposal")
+    return value
 
 
 def simulate(ledger, body):
@@ -25,8 +38,20 @@ def simulate(ledger, body):
     scratch = ledger.state
     receipt = native.apply(ledger, scratch, envelope(body), ledger.height + 1, charge=False)
     state_pages.index(scratch)
+    review = review_data(body["payload"])
+    if receipt["status"] == "committed" and receipt["action"] in ("deploy", "upgrade"):
+        target = scratch["compute"]["contracts"][str(body["payload"]["input"]["contract"])]
+        if "runtime" in target:
+            review["resulting_contract"] = {"code": target["code"], "runtime": target["runtime"], "epoch": target["epoch"]}
+    if receipt["status"] == "committed" and receipt["action"] == "capital_reinvest":
+        from . import omega_capital
+        job = scratch["compute"]["jobs"][omega_capital.job_id(body["payload"]["input"]["purchase"])]
+        basis = job["capital"]
+        review["capital"] = {**omega_capital.accounting(basis, job["amount"]),
+                             "prior_seller_fees": str(basis["sale_fee_units"] + sum(basis["fees"].values())),
+                             "expenses": str(basis["expenses_units"]), "refund_reserve": str(basis["refund_reserve_units"])}
     return {"head": ledger.tip, "height": ledger.height, "chain_id": ledger.chain_id,
-            "input": review_data(body["payload"]), "execution": receipt}
+            "input": review, "execution": receipt}
 
 
 def review_data(payload):

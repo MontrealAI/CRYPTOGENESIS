@@ -115,6 +115,7 @@ def open_operator(identity, state, initial, possession, crypto, topology, creden
         if peer.disk_history:
             server.read_seal = peer.certified_frame
         peer.server = server
+        peer.enable_framed(server, client, topology.endpoints)
         worker = Thread(target=server.serve_forever, daemon=True, kwargs={"poll_interval": 0.05})
         worker.start()
         try:

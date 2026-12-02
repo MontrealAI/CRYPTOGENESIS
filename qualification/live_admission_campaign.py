@@ -26,7 +26,7 @@ SCHEMA = "cryptogenesis.unified-live-admission.v1"
 
 
 def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready, stopped, transport,
-                  governed=False, outages=()):
+                  governed=False, outages=(), peer_type=LiveNode):
     """Start a disposable independent operator process with the selected read transport."""
     with _node_crypto(root / identity, specs) as crypto:
         if transport is None:
@@ -48,8 +48,10 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
         thread.start()
         peer = None
         try:
-            peer = LiveNode(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
+            peer = peer_type(identity, root, genesis, crypto, server, endpoints, fetch=fetch,
                             governed=governed, outages=outages)
+            if transport is not None:
+                peer.enable_framed(server, client, transport.endpoints)
             ready.value = 1
             while not stopped.value:
                 peer.poll()
@@ -64,6 +66,8 @@ def run_live_peer(identity, reservation, endpoints, root, genesis, specs, ready,
 
 class LiveNetwork(Network):
     """Control lifecycle and collect public observations while peers select blocks."""
+
+    peer_type = LiveNode
 
     def __init__(self, root, ledger, wallets, *, tls=False, governed=False):
         super().__init__(root, ledger, wallets)
@@ -99,7 +103,7 @@ class LiveNetwork(Network):
             process = self.context.Process(
                 target=run_live_peer, name=identity,
                 args=(identity, self.sockets[identity], self.endpoints, self.root, self.genesis,
-                      self.specs, flag, self.stopped, transport, self.governed, self.outages),
+                      self.specs, flag, self.stopped, transport, self.governed, self.outages, self.peer_type),
             )
             process.start()
             self.members[identity] = process

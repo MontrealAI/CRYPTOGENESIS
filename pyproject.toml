@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -19,6 +19,29 @@ classifiers = [
 
 [project.optional-dependencies]
 compute = ["wasmtime==51.0.0"]
+witness = ["cffi==2.1.1", "cryptography==51.0.0", "pycparser==3.12"]
+prague = [
+  "annotated-types==0.8.0",
+  "asn1crypto==1.5.1",
+  "cffi==2.1.1",
+  "coincurve==20.0.0",
+  "cytoolz==1.2.0",
+  "eth-hash==0.8.0",
+  "eth-typing==6.0.0",
+  "eth-utils==6.0.0",
+  "ethereum-execution==1.17.0",
+  "ethereum-rlp==0.1.7",
+  "ethereum-types==0.2.5",
+  "py-ecc==8.0.0",
+  "pycparser==3.12",
+  "pycryptodome==3.24.1",
+  "pydantic==2.14.4",
+  "pydantic-core==2.50.5",
+  "toolz==1.2.0",
+  "typing-extensions==4.16.0",
+  "typing-inspection==0.4.5",
+  "wasmtime==51.0.0",
+]
 
 [project.scripts]
 cryptogenesis = "cryptogenesis.cli:main"
@@ -37,6 +60,8 @@ sovereign-omega-asset = "sovereign_compute.omega_cli:main"
 include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*", "sovereign_compute", "sovereign_compute.*"]
 
 [tool.setuptools.package-data]
-cryptogenesis = ["dashboard.html", "dashboard.css", "dashboard.js", "operator_web/*.html", "operator_web/*.css", "operator_web/*.js", "wallet_web/*.html", "wallet_web/*.css", "wallet_web/*.js", "wallet_web/*.txt"]
+cryptogenesis = ["witness-requirements.txt", "dashboard.html", "dashboard.css", "dashboard.js", "operator_web/*.html", "operator_web/*.css", "operator_web/*.js", "wallet_web/*.html", "wallet_web/*.css", "wallet_web/*.js", "wallet_web/*.txt"]
 
-sovereign_compute = ["contracts/*.wat", "comparators/*.sol", "comparators/*.mjs", "native-comparison-plan.json", "batch-plan.json", "asset-engine-plan.json", "economic-genesis-plan.json", "omega-asset.schema.json"]
+qualification = ["productive_meter_inputs/*.json", "productive_meter_inputs/*.csv.gz", "productive_meter_inputs/ATTRIBUTION.md", "prague/*.sol", "prague/*.cjs", "prague/*.json", "prague/*.vy", "prague/*.c", "prague/*.wasm", "prague/differential/*.json", "prague/differential/*.mjs", "prague/differential/*.txt", "prague/differential/*.md"]
+sovereign_compute = ["prague-requirements.txt", "contracts/*.wat", "comparators/*.sol", "comparators/*.mjs", "native-comparison-plan.json", "batch-plan.json", "asset-engine-plan.json", "economic-genesis-plan.json", "omega-asset.schema.json"]
+"qualification.monetary" = ["*.smt2"]

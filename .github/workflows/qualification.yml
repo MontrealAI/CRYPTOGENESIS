@@ -1,7 +1,7 @@
 name: SOVEREIGN qualification
 on:
   push:
-    branches: [main, feat/genesis-reference]
+    branches: [main, integration/sovereign-monetary-evolution, feat/genesis-reference]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -74,10 +74,12 @@ jobs:
       - name: Obtain and validate the pinned FRONTIER research sources
         run: python -m qualification.frontier_checkout runs/frontier-upstream
       - name: Install exact strict Compute runtime
-        run: python -m pip install -r sovereign_compute/requirements.txt
+        run: |
+          python -m pip install -r sovereign_compute/requirements.txt -r cryptogenesis/witness-requirements.txt
       - name: Run adversarial and recovery tests
         env:
           FRONTIER_TEST_SOURCE: runs/frontier-upstream
+          SOV_FRONTIER_SOURCE: runs/frontier-upstream
           CRYPTOGENESIS_REQUIRE_SOFTHSM: '1'
         run: |
           if python -m unittest discover -v > qualification-output/unit-tests.log 2>&1; then
@@ -244,6 +246,13 @@ jobs:
           second="$(mktemp -d)"
           make validator-binary NODE_OUTPUT="$second/sovereign-validator"
           cmp dist/sovereign-validator "$second/sovereign-validator"
+          dist/sovereign-validator --help > qualification-output/elf-help.txt
+          dist/sovereign-validator -h | cmp - qualification-output/elf-help.txt
+          grep -Fq 'usage: sovereign-validator' qualification-output/elf-help.txt
+          if dist/sovereign-validator unknown-command > /dev/null 2> qualification-output/elf-usage-error.txt; then
+            exit 1
+          fi
+          cmp qualification-output/elf-help.txt qualification-output/elf-usage-error.txt
           dist/sovereign-validator doctor > qualification-output/elf-doctor.json
           dist/sovereign-validator verify runs/ci-regeneration/elliptic-curve--lattice/public/ledger.jsonl > qualification-output/elf-replay.json
           python -m qualification.native_gate --validator dist/sovereign-validator > qualification-output/elf-network.json
@@ -263,6 +272,23 @@ jobs:
           (cd dist && sha256sum -c SOVEREIGN-WALLET-*.tar.gz.sha256)
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Isolate the release binaries and public inventory
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          cp qualification-output/commit.txt dist/commit.txt
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: sovereign-qualified-software
+          path: |
+            dist/commit.txt
+            dist/sovereign-validator
+            dist/*.whl
+            dist/CRYPTOGENESIS-SOVEREIGN-*.tar.gz
+            dist/CRYPTOGENESIS-SOVEREIGN-*.runtime-lock.json
+            dist/CRYPTOGENESIS-SOVEREIGN-*.bom.json
+            dist/SOVEREIGN-WALLET-*.tar.gz
+          if-no-files-found: error
       - name: Preserve public evidence only
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5

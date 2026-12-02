@@ -71,7 +71,10 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
 
 
 def _validate_state(ledger, state, height):
+    from cryptogenesis import omega_reserve
     expected = set(ledger.state)
+    from cryptogenesis import evolution_registry
+    evolution_registry.validate_snapshot(ledger.genesis, state, height)
     profile_progression.validate_snapshot(ledger.genesis, state, height)
     if profile_progression.FIELD in ledger.genesis and state[profile_progression.HISTORY]:
         expected.add("compute")
@@ -90,6 +93,8 @@ def _validate_state(ledger, state, height):
         for seat, payee in payouts.items():
             ledger._check_payee(state, seat, payee)
     names, keys, supply = set(), profile_progression.review_keys(ledger.genesis), 0
+    for policy in ledger.genesis.get("evolution_registry", {}).get("reviewers", {}).values():
+        ledger._unique_genesis_keys(policy, keys)
     for field in ("validators", "governors"):
         group = _object(state[field], label=field)
         if len(group) != len(ledger.genesis[field]):
@@ -120,6 +125,15 @@ def _validate_state(ledger, state, height):
 
         native.validate_snapshot(ledger, state, height)
         supply += native.locked_supply(state)
+    from cryptogenesis import monetary_constitution
+    omega_reserve.validate_snapshot(ledger.genesis, state, height)
+    monetary_constitution.validate_snapshot(ledger.genesis, state, height)
+    from cryptogenesis import contribution_pool
+    contribution_pool.validate_snapshot(ledger.genesis, state)
+    from cryptogenesis import frontier_institution
+    frontier_institution.validate_snapshot(ledger.genesis, state)
+    if "capital_reinvestment" in ledger.genesis and state.get("capital_reinvestment") != {}:
+        raise LedgerError("capital reinvestment marker differs from its genesis enrollment")
     if supply != ledger._supply:
         raise LedgerError("snapshot changes the genesis supply")
 

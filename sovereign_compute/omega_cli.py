@@ -16,13 +16,18 @@ def main(argv=None):
     parser.add_argument("action", choices=("prepare", "inspect", "prove", "verify", "discover", "commission", "receipt",
                                            "purchase-receipt", "verify-purchase", "fund-schedule", "verify-usage",
                                            "prepare-usage", "usage-receipt", "verify-usage-receipt", "portfolio",
-                                           "portfolio-proof", "prepare-purchase", "prepare-management"))
+                                           "portfolio-proof", "prepare-purchase", "prepare-management",
+                                           "market-offers", "market-purchase", "capital-prepare", "capital-inspect",
+                                           "service-order", "service-delivery", "service-review", "discover-page", "verify-discovery-page",
+                                           "mandate-grant", "mandate-negotiate", "mandate-act", "mandate-revoke",
+                                           "mandate-status", "mandate-next", "mandate-stages"))
     parser.add_argument("--history", type=Path, required=True)
     parser.add_argument("--pins", type=Path, required=True)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--artifacts", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--inbox", type=Path)
+    parser.add_argument("--journal", type=Path)
     args = parser.parse_args(argv)
     pins = read_json(args.pins)
     incoming = read_json(args.input)
@@ -44,6 +49,28 @@ def main(argv=None):
         if "expected_contract" in incoming and result["contract"] != _integer(
                 incoming["expected_contract"], 1, label="requested asset contract"):
             raise LedgerError("certified asset differs from the requested contract")
+    elif args.action.startswith("mandate-"):
+        from . import agent, economic_delegation as mandates, economic_workflow
+        history = proof_bundle.verified_history(args.history, pins)
+        ledger = history.ledger
+        if args.action in ("mandate-status", "mandate-next", "mandate-stages"):
+            if not args.journal:
+                parser.error("a private journal directory is required for stage recovery")
+            with agent.Journal(args.journal, ledger.chain_id) as journal:
+                if args.action == "mandate-next":
+                    result = {"proposal": economic_workflow.advance(journal, history, incoming["grant"], incoming["request"])}
+                elif args.action == "mandate-stages":
+                    result = economic_workflow.stages(journal, history, incoming["grant"], incoming.get("after",0))
+                else:
+                    result = economic_workflow.recover(journal, history, incoming["grant"])
+        elif args.action == "mandate-negotiate":
+            result = mandates.choose_offer(ledger, incoming["agent"], incoming["grant"], incoming["offers"])
+        elif args.action == "mandate-grant":
+            result = {"proposal": mandates.grant(ledger, **incoming)}
+        elif args.action == "mandate-act":
+            result = {"proposal": mandates.act(ledger, incoming["agent"], incoming["grant"], incoming["request"])}
+        else:
+            result = {"proposal": mandates.revoke(ledger, incoming["owner"], incoming["grant"])}
     elif args.action == "verify-purchase":
         ledger = proof_bundle.load_history(args.history, pins)
         result = omega_commerce.verify_purchase(incoming["proof"], ledger.state_commitment(),
@@ -70,6 +97,29 @@ def main(argv=None):
             result = omega_arrangements.usage_receipt(ledger, incoming["job"])
         elif args.action == "verify-usage-receipt":
             result = omega_arrangements.verify_usage_receipt(incoming["proof"], ledger.state_commitment(), incoming["job"])
+        elif args.action in ("service-order", "service-delivery", "service-review"):
+            from . import service_batch
+            handler = {"service-order": service_batch.open_order, "service-delivery": service_batch.delivery,
+                       "service-review": service_batch.approval}[args.action]
+            result = handler(ledger, **incoming)
+        elif args.action in ("capital-prepare", "capital-inspect"):
+            from . import omega_capital
+            handler = omega_capital.prepare if args.action == "capital-prepare" else omega_capital.inspect
+            result = handler(ledger, **incoming)
+        elif args.action in ("market-offers", "market-purchase"):
+            from . import omega_market
+            handler = omega_market.offers if args.action == "market-offers" else omega_market.purchase
+            result = handler(ledger, **incoming)
+        elif args.action in ("discover-page", "verify-discovery-page"):
+            from . import graph_catalogue
+            query = {key: incoming[key] for key in ("goal", "account", "unit")}
+            if args.action == "discover-page":
+                result = graph_catalogue.page(ledger, graph_catalogue.directory_source(incoming["descriptions"]),
+                                              **query, after=incoming.get("after"))
+            else:
+                next_cursor = graph_catalogue.verify_page(ledger, incoming["page"], **query,
+                                                          expected_after=incoming.get("expected_after"))
+                result = {"next": next_cursor, "verified": True}
         elif args.action == "portfolio":
             result = omega_graph.portfolio(ledger, incoming["catalogue"], incoming["account"],
                                            artifact_root=args.artifacts, after=incoming.get("after", 0),
@@ -99,8 +149,14 @@ def main(argv=None):
             result = omega_graph.discover(ledger, incoming["catalogue"], incoming["goal"], incoming["account"],
                                           artifact_root=args.artifacts, contracts=incoming.get("contracts"))
     if args.inbox:
-        if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage", "prepare-purchase", "prepare-management"):
+        if args.action not in ("prepare", "commission", "fund-schedule", "prepare-usage", "prepare-purchase", "prepare-management", "market-purchase", "capital-prepare", "service-order",
+                               "mandate-grant", "mandate-negotiate", "mandate-act", "mandate-revoke", "mandate-next"):
             parser.error("inbox delivery requires an unsigned economic intent")
+        if args.action in ("service-order", "capital-prepare") or args.action.startswith("mandate-"):
+            from . import native_sdk
+            proposal = result if args.action == "capital-prepare" else result["proposal"]
+            tx = ledger.transaction("compute", proposal["actor"], proposal["payload"])
+            result = {"proposal": proposal, "simulation": native_sdk.simulate(ledger, tx), "authority": "unsigned-only"}
         with Inbox(args.inbox) as inbox:
             result = {"inbox": inbox.deliver(result)}
     if args.output:

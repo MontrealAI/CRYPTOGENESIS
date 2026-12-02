@@ -23,6 +23,9 @@ WEB = Path(__file__).with_name("operator_web")
 FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/dashboard.css": ("dashboard.css", "text/css; charset=utf-8"),
+    "/evolution": ("evolution.html", "text/html; charset=utf-8"),
+    "/evolution.css": ("evolution.css", "text/css; charset=utf-8"),
+    "/evolution.js": ("evolution.js", "text/javascript; charset=utf-8"),
     "/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8"),
 }
 WALLET_ACTIONS = {"wallet", "faucet", "transfer", "prepare-recovery", "recover"}
@@ -255,7 +258,7 @@ class Operator:
         return research_view(self.journal, study)
 
 
-def server_for(operator, port):
+def server_for(operator, port, *, evolution=None):
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
             super().setup()
@@ -282,6 +285,11 @@ def server_for(operator, port):
         def host(self):
             return f"127.0.0.1:{self.server.server_port}"
 
+        def evolution_authorized(self):
+            values = self.headers.get_all("Authorization", [])
+            return (evolution is not None and len(values) == 1 and values[0].isascii()
+                    and secrets.compare_digest(values[0], "Bearer " + evolution.token))
+
         def do_GET(self):
             if self.headers.get_all("Host") != [self.host()]:
                 return self.json(403, {"error": "invalid local Host"})
@@ -291,6 +299,14 @@ def server_for(operator, port):
                 if asset is not None:
                     name, content_type = asset
                     return self.respond(200, (WEB / name).read_bytes(), content_type)
+                if route == "/api/evolution":
+                    if evolution is None:
+                        return self.json(404, {"error": "observation source not configured"})
+                    if not self.evolution_authorized():
+                        return self.json(403, {"error": "use the private launch link"})
+                    return self.json(200, evolution.view())
+                if operator is None:
+                    return self.json(404, {"error": "network controls not configured"})
                 if route == "/api/live":
                     return self.json(200, operator.live())
                 if route == "/api/evidence" and operator.demo_file.exists():
@@ -318,7 +334,10 @@ def server_for(operator, port):
                     or self.headers.get_all("Origin") != [f"http://{self.host()}"]
                     or self.headers.get_all("Content-Type") != ["application/json"]):
                 return self.json(403, {"error": "local same-origin JSON required"})
-            if self.path != "/api/action":
+            if self.path == "/api/evolution":
+                if not self.evolution_authorized():
+                    return self.json(403, {"error": "private observation session required"})
+            elif self.path != "/api/action" or operator is None:
                 return self.json(404, {"error": "not found"})
             try:
                 sizes = self.headers.get_all("Content-Length", [])
@@ -333,7 +352,8 @@ def server_for(operator, port):
                 raw = self.rfile.read(size)
                 if len(raw) != size:
                     raise ValueError("incomplete request body")
-                return self.json(200, operator.action(loads(raw)))
+                action = evolution.action if self.path == "/api/evolution" else operator.action
+                return self.json(200, action(loads(raw)))
             except PendingOperation as error:
                 return self.json(409, {"error": str(error), "error_fr": "Reprenez l’opération en attente avant d’en commencer une autre."})
             except NodeError:
@@ -351,7 +371,17 @@ def server_for(operator, port):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--directory", type=Path, required=True)
+    parser.add_argument("--directory", type=Path, help="existing valueless operator network directory")
+    parser.add_argument("--evolution-upstream-state", type=Path, help="directory of content-addressed public observations")
+    parser.add_argument("--evolution-upstream-receipt", help="independently selected upstream SHA-256 receipt")
+    parser.add_argument("--evolution-source", type=Path, help="Git checkout for the local command center")
+    parser.add_argument("--evolution-state", type=Path, help="private local observation directory")
+    parser.add_argument("--evolution-history", type=Path, help="native genesis and seals to replay")
+    parser.add_argument("--evolution-pins", type=Path, help="independently supplied chain, height, tip and state root")
+    parser.add_argument("--evolution-frontier", type=Path, help="directory containing the four frontier campaign records")
+    parser.add_argument("--evolution-release-sha256", help="independently selected candidate release digest")
+    parser.add_argument("--evolution-review-sha256", help="independently selected research review digest")
+    parser.add_argument("--measure-revision", help="record an exact committed revision before observing HEAD")
     parser.add_argument("--start-network", action="store_true")
     parser.add_argument("--port", type=int, default=8788)
     parser.add_argument("--faucet-account", help="explicitly allow the named valueless local account to fund operator wallets")
@@ -359,10 +389,41 @@ def main(argv=None):
     parser.add_argument("--regeneration-report", type=Path, help="local recorded valueless regeneration summary")
     args = parser.parse_args(argv)
     try:
-        operator = Operator(args.directory, args.faucet_account, args.journal, args.regeneration_report)
+        evolution = None
+        if bool(args.evolution_source) != bool(args.evolution_state) or bool(args.evolution_history) != bool(args.evolution_pins):
+            parser.error("use a source and private state directory, and pair history with independently supplied pins")
+        if args.evolution_source:
+            from functools import partial
+            from .evolution_console import EvolutionConsole, certified_network, frontier_campaign
+
+            reader = partial(certified_network, args.evolution_history, args.evolution_pins) if args.evolution_history else None
+            campaign = None
+            if any((args.evolution_frontier, args.evolution_release_sha256, args.evolution_review_sha256)):
+                if not all((args.evolution_frontier, args.evolution_release_sha256, args.evolution_review_sha256)):
+                    parser.error("supply the frontier campaign with both exact release and review digests")
+                campaign = partial(frontier_campaign, args.evolution_frontier, args.evolution_release_sha256,
+                                   args.evolution_review_sha256)
+            upstream = None
+            if args.evolution_upstream_state or args.evolution_upstream_receipt:
+                if not (args.evolution_upstream_state and args.evolution_upstream_receipt):
+                    parser.error("select both the upstream source store and its exact receipt")
+                from qualification.upstream_discovery import console_record
+                upstream = partial(console_record,args.evolution_upstream_state,args.evolution_upstream_receipt)
+            evolution = EvolutionConsole(args.evolution_source, args.evolution_state, registry=reader, campaign=campaign, upstream=upstream)
+            if args.measure_revision:
+                evolution.capture(args.measure_revision)
+            evolution.capture()
+        elif any((args.evolution_upstream_state, args.evolution_upstream_receipt, args.measure_revision, args.evolution_history, args.evolution_frontier, args.evolution_release_sha256, args.evolution_review_sha256)):
+            parser.error("research measurement requires a configured evolution source")
+        if args.directory is None and (evolution is None or args.start_network or args.faucet_account):
+            parser.error("supply a network directory or open the read-only command center")
+        operator = Operator(args.directory, args.faucet_account, args.journal, args.regeneration_report) if args.directory else None
         network = LocalNetwork(args.directory) if args.start_network else nullcontext()
-        with network, server_for(operator, args.port) as server:
-            print(f"GENESIS local operator: http://127.0.0.1:{server.server_port}", flush=True)
+        with network, server_for(operator, args.port, evolution=evolution) as server:
+            if operator:
+                print(f"GENESIS local operator: http://127.0.0.1:{server.server_port}", flush=True)
+            if evolution:
+                print(f"http://127.0.0.1:{server.server_port}/evolution#{evolution.token}", flush=True)
             server.serve_forever()
     except KeyboardInterrupt:
         return 0

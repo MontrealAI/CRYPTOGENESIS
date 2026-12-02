@@ -1,7 +1,7 @@
 name: SOVEREIGN Ω Assets qualification
 on:
   push:
-    branches: ['research/omega-assets']
+    branches: [main, integration/sovereign-monetary-evolution, 'research/omega-assets']
   workflow_dispatch:
 permissions:
   contents: read

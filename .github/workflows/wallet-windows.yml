@@ -1,7 +1,7 @@
 name: SOVEREIGN wallet on Windows
 on:
   push:
-    branches: ['research/sovereign-economic-genesis', 'research/sovereign-completion', 'research/omega-assets']
+    branches: [main, integration/sovereign-monetary-evolution, 'research/sovereign-economic-genesis', 'research/sovereign-completion', 'research/omega-assets']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          python-version: '3.14.9'
+          python-version: '3.14.10'
           architecture: x64
       - name: Build two identical bundles from the exact source
         shell: pwsh

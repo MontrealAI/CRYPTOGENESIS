@@ -18,7 +18,8 @@ LIVE_MIGRATION_KINDS = frozenset({
     "rotate_validator", "replace_validator", "admit_reserve", "retire_family",
 })
 STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
-    "advance_profile", "compute", "sponsor_account", "rotate_governor", "replace_governor", "set_validator_payee",
+    "commission_instrument", "cancel_instrument", "grow_commission_pages", "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "commission_contribution", "reward_contribution", "budget_disbursement", "treasury_disbursement",
+    "admit_capability", "advance_profile", "compute", "sponsor_account", "rotate_governor", "replace_governor", "set_validator_payee",
 }
 
 
@@ -178,7 +179,7 @@ class UnifiedStore(Store):
         if (len(pair) != 2 or any(suite not in self.keys or suite in self.outages
                                   or self.keys[suite].public_key != policy["keys"].get(suite) for suite in pair)):
             raise NodeError("unified native finality route is unavailable")
-        message = block_message(body)
+        message = self.ledger.finality_message(body)
         return {suite: self.crypto.sign(self.keys[suite], message) for suite in pair}
 
 
@@ -192,6 +193,10 @@ class StandardNativeStore(UnifiedStore):
         decision = getattr(self, "device_decision", None)
         if decision is None:
             raise NodeError("a sustained-round device requires the certified native decision")
+        from cryptogenesis.finality_construction import COMPONENT, PREHASHED
+        crypto = self.ledger.state.get("evolution_registry", {}).get("active", {}).get(COMPONENT, {})
+        if crypto.get("implementation") == PREHASHED:
+            raise NodeError("the reviewed financial device has no prehashed finality qualification")
         message = block_message(body)
         return {suite: self.keys[suite].sign(self.crypto, message, evidence=decision)
                 for suite in self.ledger.authorization_suites(retired)}

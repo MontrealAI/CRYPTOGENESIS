@@ -25,7 +25,18 @@ def _pin(value, label):
     return value
 
 
-def _commission(state, actor, identity, data, height):
+def _commission(state, actor, identity, data, height, *, capital=False, sponsored=False, institutional=False):
+    if "frontier_institution" in state:
+        from cryptogenesis.frontier_institution import is_job
+        if is_job(identity) != institutional:
+            raise LedgerError("institutional native Job IDs require signed instruments")
+    if "contribution_pool" in state:
+        from cryptogenesis.contribution_pool import JOB_PREFIX
+        if identity.startswith(JOB_PREFIX) != sponsored:
+            raise LedgerError("sponsored Job namespace requires a governed pool commission")
+    from . import omega_capital
+    if omega_capital.FIELD in state and identity.startswith(omega_capital.PREFIX) and not capital:
+        raise LedgerError("capital Job identifiers require certified proceeds")
     jobs = state["compute"]["jobs"]
     accounts = state["accounts"]
     _object(data, COMMISSION, "Job commission")
@@ -167,12 +178,19 @@ def apply(state, actor, action, data, height, credit):
             raise LedgerError("Job escrow is not eligible for this resolution")
 
 
-def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None):
+def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None, capital=False):
     groups = {}
     for identity, job in jobs.items():
         _identifier(identity, "Job ID")
         fields = {"sponsor", "worker", "reviewer", "arbiter", "status", "spec", "amount",
                   "escrow", "expires", "evidence", "verdict", "challenge", "reason"}
+        if capital:
+            from . import omega_capital
+            if identity.startswith(omega_capital.PREFIX):
+                fields.add("capital")
+                if "capital" not in job:
+                    raise LedgerError("capital Job requires its certified basis")
+                omega_capital.validate_job(identity, job, accounts)
         if milestones and "milestone" in job:
             fields.add("milestone")
         if usage_contracts is not None and "meter" in job:

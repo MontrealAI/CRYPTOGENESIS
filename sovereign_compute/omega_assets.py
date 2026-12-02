@@ -264,13 +264,19 @@ def verify(proof, *, genesis, pins, principal=None):
 
     config = active_config(genesis, proof["bundle"]["manifest"]["metadata"])
     _chain_profile(genesis, pins["chain_id"], config)
-    record = entries[0]["value"]
+    job = entries[1]["value"] if len(entries) == 2 else None
+    return certified_view(pins["chain_id"], height, config, contract, document, commitment,
+                          entries[0]["value"], job, principal)
+
+
+def certified_view(chain_id, height, config, contract, document, commitment, record, job, principal):
+    """Decode the same sealed record from a verified proof or independently replayed native state."""
+    claim = document.get("qualification")
     if (record["epoch"] != 1 or omega_protocol.descriptor(record["module"]) != commitment
             or record["code"] != digest("sovereign-compute-module-v1", record["module"])):
         raise LedgerError("asset description, template, or epoch differs from the certified record")
     qualification = "unestablished"
-    if len(entries) == 2:
-        job = entries[1]["value"]
+    if job is not None and claim is not None:
         if job["status"] == "settled" and (job["spec"], job["evidence"]) == (claim["spec"], claim["evidence"]):
             qualification = "exact-settled-job"
     principal = _integer(principal, 1, label="native principal ID") if principal is not None else None
@@ -285,7 +291,7 @@ def verify(proof, *, genesis, pins, principal=None):
             active = (not invalidated and not view["retired"] and recorded["seller"] == view["owner_id"]
                       and recorded["revision"] == view["ownership_revision"] and recorded["deadline"] > height)
             view["principal"]["paid_quote"] = recorded if active else None
-    return {"id": asset_id(pins["chain_id"], contract), "contract": contract, "commitment": commitment,
+    return {"id": asset_id(chain_id, contract), "contract": contract, "commitment": commitment,
             "description": document, "qualification": qualification, "height": height, **view}
 
 

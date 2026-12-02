@@ -1,7 +1,7 @@
 name: SOVEREIGN native Compute qualification
 on:
   push:
-    branches: ['research/sovereign-native-unification']
+    branches: [main, integration/sovereign-monetary-evolution, 'research/sovereign-native-unification']
   workflow_dispatch:
 permissions:
   contents: read

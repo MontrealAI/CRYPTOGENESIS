@@ -13,6 +13,7 @@ if __package__ is None or __package__ == "":
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import _decode_base64
 from cryptogenesis.ledger import LedgerError, _integer
+from sovereign_compute import wasm_memory
 from sovereign_compute.runtime import ExecutionFailure, Executor, MAX_CODE, MAX_EVENTS, wasmtime
 
 
@@ -99,11 +100,19 @@ def require_word_storage(module):
         offset += size
 
 
+def check_storage(executor, module, strict):
+    if executor.fixed_memory:
+        if not strict:
+            raise ValueError("fixed memory requires strict isolated execution")
+        wasm_memory.check_declarations(module)
+    elif strict:
+        require_word_storage(module)
+
+
 def compile_module(executor, raw, strict):
     try:
         module = _decode_base64(raw, MAX_CODE)
-        if strict:
-            require_word_storage(module)
+        check_storage(executor, module, strict)
         wasmtime.Module.validate(executor.engine, module)
     except (wasmtime.WasmtimeError, ValueError):
         return {"status": "invalid"}
@@ -122,7 +131,7 @@ def _denial(operation):
     return "allowed"
 
 
-def run_guest(executor, request):
+def run_guest(executor, request, *, baseline=None):
     if request["kind"] == "probe":
         return {"filesystem": _denial(lambda: os.open("/dev/null", os.O_RDONLY)),
                 "network": _denial(socket.socket)}
@@ -131,10 +140,19 @@ def run_guest(executor, request):
     if request["kind"] != "execute":
         raise ValueError("unknown sandbox request")
     contracts = {key: loads(raw) for key, raw in request["contracts"].items()}
-    for contract in contracts.values():
-        if request["strict"]:
-            require_word_storage(_decode_base64(contract["module"], MAX_CODE))
-        executor._code(contract["module"])
+
+    def engine_for(identity):
+        contract = contracts[str(identity)]
+        if "runtime" not in contract:
+            return baseline or executor
+        if contract["runtime"] != wasm_memory.COMPONENT or not executor.fixed_memory:
+            raise ValueError("contract runtime differs from the isolated worker")
+        return executor
+
+    for key, contract in contracts.items():
+        selected = engine_for(key)
+        check_storage(selected, _decode_base64(contract["module"], MAX_CODE), request["strict"])
+        selected._code(contract["module"])
     payable = request["payable"]
     state = {"contracts": contracts, "account_count": len(payable)}
     deps = set(request["dependencies"])
@@ -153,8 +171,10 @@ def run_guest(executor, request):
             raise LedgerError("nested call requires a signed dependency pin")
 
     try:
-        value, spent = executor._execute(state, request["identity"], request["caller"], request["operation"],
-            tuple(request["args"]), request["fuel"], events, readonly=request["readonly"], pay=pay, call_allowed=allow)
+        engine = engine_for(request["identity"])
+        value, spent = engine._execute(
+            state, request["identity"], request["caller"], request["operation"], tuple(request["args"]),
+            request["fuel"], events, readonly=request["readonly"], pay=pay, call_allowed=allow, engine_for=engine_for)
     except ExecutionFailure:
         return {"status": "reverted"}
     if value < 0 and not request["readonly"]:
@@ -168,7 +188,9 @@ def main():
     setrlimit(RLIMIT_AS, (ADDRESS_SPACE, ADDRESS_SPACE))
     setrlimit(RLIMIT_CPU, (8, 8))
     setrlimit(RLIMIT_FSIZE, (MAX_BYTES, MAX_BYTES))
-    executor = Executor(native=True, isolated=True)
+    fixed = sys.argv[1:] == ["--" + wasm_memory.PROFILE]
+    executor = Executor(native=True, isolated=True, fixed_memory=fixed)
+    baseline = Executor(native=True, isolated=True) if fixed else None
     sandbox()
     chunks, remaining = [], MAX_BYTES + 1
     while remaining > 0:
@@ -177,7 +199,10 @@ def main():
             break
         chunks.append(chunk)
         remaining -= len(chunk)
-    value = run_guest(executor, loads(b"".join(chunks)))
+    request = loads(b"".join(chunks))
+    if (request.get("wasm_memory") == wasm_memory.PROFILE) != fixed:
+        raise ValueError("worker profile differs from the requested execution mode")
+    value = run_guest(executor, request, baseline=baseline)
     content = memoryview(canonical(value))
     while content:
         content = content[os.write(1, content):]
