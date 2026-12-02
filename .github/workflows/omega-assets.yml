@@ -20,8 +20,9 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python -m pip install -r sovereign_compute/requirements.txt
-          python -m unittest tests.test_omega_assets tests.test_economic_genesis tests.test_completion_profile -v
+          python -m unittest tests.test_omega_assets tests.test_omega_commerce tests.test_omega_funded_schedules tests.test_economic_genesis tests.test_completion_profile -v
           python -m qualification.omega_assets_gate certify reference
+          python -m qualification.omega_commerce_gate certify reference/commerce
           git rev-parse HEAD > reference/source.txt
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
@@ -52,8 +53,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(cat reference/source.txt)" = "$GITHUB_SHA"
           python -m pip install -r sovereign_compute/requirements.txt
-          python -m unittest tests.test_omega_assets -v
+          python -m unittest tests.test_omega_assets tests.test_omega_commerce tests.test_omega_funded_schedules -v
           python -m qualification.omega_assets_gate verify reference --pins reference/pins.json
+          python -m qualification.omega_commerce_gate verify reference/commerce
   wallet-wheel:
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604

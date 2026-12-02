@@ -8,6 +8,10 @@ const fr = {
   omega_inspect:"Vérifier et consulter",omega_register:"Enregistrer un actif", "omega_offer-transfer":"Proposer le transfert",
   omega_acquire:"Accepter le transfert", "omega_offer-licence":"Proposer une licence", "omega_accept-licence":"Accepter la licence vérifiée",
   "omega_revoke-licence":"Révoquer une licence",omega_operate:"Autoriser l’utilisation",omega_retire:"Retirer l’actif",
+  "omega_quote-licence":"Proposer une licence payante", "omega_buy-licence":"Acheter la licence vérifiée",
+  "omega_cancel-quote":"Annuler une offre payante",omegaPrice:"Prix de la licence en unités de base",
+  omegaDeadline:"Dernier bloc pour acheter",omegaReadPaid:"Vérifiez d’abord l’offre payante de cet actif avec ce compte.",
+  "omega_invalidate-qualification":"Invalider la qualification",omegaReason:"Engagement de la justification",omegaInvalidated:"Qualification invalidée",
   omegaContract:"Identifiant du contrat",omegaDescription:"Description de l’actif (.json)",omegaExpiry:"Expire avant le bloc",
   omegaRightOperate:"Utiliser",omegaRightModify:"Modifier",omegaRightReproduce:"Reproduire",omegaRightDistribute:"Distribuer",
   omegaExclusive:"Utilisation exclusive",omegaRevocable:"Révocable",omegaCapability:"Code de capacité",omegaProof:"Télécharger la preuve portable",
@@ -80,6 +84,9 @@ Object.assign(en, {compute_grant:"Authorize an agent",compute_revoke:"Revoke age
   compute_agent_invoke:"Invoke using agent permission",grantAgent:"Authorized agent",grantContract:"Authorized contract",
   grantLimit:"Total budget",grantPerUse:"Per-operation limit",grantRemaining:"Budget remaining",grantExpires:"Permission valid through block"});
 Object.assign(en, {omegaOwner:"Record owner",omegaIssuer:"Issuer",omegaId:"Asset identity",omegaDigest:"Description commitment",
+  "omega_quote-licence":"Quote a paid licence", "omega_buy-licence":"Buy the verified licence", "omega_cancel-quote":"Cancel a paid quote",
+  omegaPrice:"Licence price in base units",omegaDeadline:"Last block to buy",omegaReadPaid:"Inspect the current paid quote for this asset and account first.",
+  "omega_invalidate-qualification":"Invalidate the qualification",omegaReason:"Reason commitment",omegaInvalidated:"Qualification invalidated",
   omegaRights:"Digital rights",omegaQualified:"Qualification evidence",omegaGranted:"Operating permission",omegaOffer:"Offered licence",
   omegaSettled:"Exact settled Job",omegaUnestablished:"Evidence unestablished",omegaYes:"Yes",omegaNo:"No",omegaPrior:"Current record owner",
   omegaSequence:"Operation sequence",omegaReadOffer:"Inspect the current asset and its offer before accepting the licence."});
@@ -254,6 +261,13 @@ function updateOverview() {
   get("new-account-form").hidden = !latest?.verified;
   get("compute-actions").hidden = !latest?.compute_enabled;
   get("omega-assets").hidden = !latest?.omega_enabled;
+  for (const option of document.querySelectorAll("[data-omega-commerce]")) {
+    option.hidden = option.disabled = !latest?.omega_commerce_enabled;
+    if (option.disabled && option.selected) {
+      get("omega-action").value = "inspect";
+      get("omega-action").dispatchEvent(new Event("change"));
+    }
+  }
   if (verifiedOmega && (verifiedOmega.account !== selected || verifiedOmega.asset.height !== latest?.height)) {
     verifiedOmega = null;
     get("omega-facts").hidden = get("omega-download").hidden = true;
@@ -351,6 +365,8 @@ function reviewFields() {
     ["account",r.actor],["recipient",r.recipient],
     ["omegaId",r.omega_identity],["omegaDigest",r.omega_commitment],["omegaPrior",r.omega_from],
     ["omegaRights",r.omega_rights ? nativeRights(r.omega_rights) : null], ["omegaExpiry",r.omega_expiry],
+    ["omegaPrice",r.omega_price], ["omegaDeadline",r.omega_deadline],
+    ["omegaReason",r.omega_reason],
     ["omegaExclusive",typeof r.omega_exclusive === "boolean" ? yesNo(r.omega_exclusive) : null],
     ["omegaRevocable",typeof r.omega_revocable === "boolean" ? yesNo(r.omega_revocable) : null],
     ["omegaCapability",r.omega_capability],["omegaSequence",r.omega_sequence],
@@ -634,26 +650,36 @@ const nativeRights = list => list.map(right => translate("omegaRight" + right[0]
 const yesNo = value => translate(value ? "omegaYes" : "omegaNo");
 get("omega-action").addEventListener("change", () => {
   const action = get("omega-action").value;
+  const selling = action === "quote-licence", offering = selling || action === "offer-licence";
   get("omega-file-field").hidden = !["inspect", "register"].includes(action);
-  get("omega-recipient-field").hidden = !["offer-transfer", "offer-licence", "revoke-licence"].includes(action);
-  get("omega-licence-fields").hidden = action !== "offer-licence";
+  get("omega-recipient-field").hidden = !["offer-transfer", "offer-licence", "revoke-licence", "quote-licence", "cancel-quote"].includes(action);
+  get("omega-licence-fields").hidden = !offering;
+  get("omega-commercial-fields").hidden = !selling;
   get("omega-use-field").hidden = action !== "operate";
-  get("omega-until").required = action === "offer-licence";
+  get("omega-until").required = offering;
+  get("omega-price").required = get("omega-deadline").required = selling;
   get("omega-capability").required = action === "operate";
 });
 register("omega-asset-form", async input => {
   const account = needAccount(), action = input.get("action"), contract = input.get("contract").trim();
   let parameters = {};
   if (["inspect", "register"].includes(action)) parameters = {description:await readFile(input.get("description"), 16 * 1024)};
-  if (["offer-transfer", "revoke-licence"].includes(action)) parameters = {recipient:input.get("recipient").trim() || null};
-  if (action === "offer-licence") parameters = {recipient:input.get("recipient").trim(), rights:input.getAll("rights"),
+  if (["offer-transfer", "revoke-licence", "cancel-quote"].includes(action)) parameters = {recipient:input.get("recipient").trim() || null};
+  if (["offer-licence", "quote-licence"].includes(action)) parameters = {recipient:input.get("recipient").trim(), rights:input.getAll("rights"),
     until:input.get("until").trim(), exclusive:input.has("exclusive"), revocable:input.has("revocable")};
+  if (action === "quote-licence") Object.assign(parameters, {price:input.get("price").trim(), deadline:input.get("deadline").trim()});
   if (action === "operate") parameters = {capability:input.get("capability").trim()};
   if (action === "accept-licence") {
     if (verifiedOmega?.account !== account || verifiedOmega?.contract !== contract || !verifiedOmega?.asset.principal.offer) {
       throw Error(translate("omegaReadOffer"));
     }
     parameters = {exact_terms:verifiedOmega.asset.principal.offer_terms};
+  }
+  if (action === "buy-licence") {
+    if (verifiedOmega?.account !== account || verifiedOmega?.contract !== contract || !verifiedOmega?.asset.principal.paid_quote) {
+      throw Error(translate("omegaReadPaid"));
+    }
+    parameters = {quote:verifiedOmega.asset.principal.paid_quote};
   }
   const response = await rpc("omega-asset", {account, action, contract, parameters});
   if (needAccount() !== account) return;
@@ -665,12 +691,16 @@ function paintOmega() {
   if (!verifiedOmega) return;
   const view = verifiedOmega.asset, facts = get("omega-facts"), offer = view.principal.offer;
   const rows = [["omegaOwner",view.owner],["omegaIssuer",view.issuer],["omegaId",view.id],["height",view.height],
-    ["omegaQualified",translate(view.qualification === "exact-settled-job" ? "omegaSettled" : "omegaUnestablished")],
+    ["omegaQualified",translate({"exact-settled-job":"omegaSettled",invalidated:"omegaInvalidated"}[view.qualification] || "omegaUnestablished")],
     ["omegaGranted",yesNo(view.principal.can_operate)]];
   if (view.principal.licence_active) rows.push(["omegaRights",nativeRights(view.principal.licence.rights)],
     ["omegaExpiry",view.principal.licence.expires]);
   if (offer) rows.push(["omegaOffer",nativeRights(offer.rights)], ["omegaExpiry",offer.expires],
     ["omegaExclusive",yesNo(offer.exclusive)],["omegaRevocable",yesNo(offer.revocable)]);
+  if (view.principal.paid_quote) rows.push(["omegaPrior",view.quote_seller], ["omegaPrice",view.principal.paid_quote.amount],
+    ["omegaDeadline",view.principal.paid_quote.deadline], ["omegaRights",nativeRights(view.quote_rights.rights)],
+    ["omegaExpiry",view.quote_rights.expires], ["omegaExclusive",yesNo(view.quote_rights.exclusive)],
+    ["omegaRevocable",yesNo(view.quote_rights.revocable)]);
   facts.replaceChildren();
   for (const [key, value] of rows) {
     const row = document.createElement("div"), label = document.createElement("dt"), detail = document.createElement("dd");

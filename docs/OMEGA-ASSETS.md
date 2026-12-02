@@ -67,3 +67,31 @@ Le titulaire propose un transfert ou une licence. Le destinataire accepte les co
 Dans **Envoyer → Applications Compute → Actifs Ω**, sélectionnez le contrat, importez la description pour vérifier l’actif, puis relisez l’opération avant une signature distincte. Téléchargez la preuve et transmettez les engagements certifiés par un canal de confiance. Le compagnon peut acheminer une proposition non signée dans la boîte locale du portefeuille. L’exploitation conserve ses propres limites, preuves et autorisations.
 
 Le laboratoire mesure des résultats avec des unités sans valeur. Le membre réel et HARNESS doivent être autorisés et jumelés. Les opérateurs et relecteurs indépendants, les dispositifs physiques et l’autorisation financière demeurent des étapes séparées.
+
+## Atomic commercial licences
+
+Enable `omega_commerce: "omega-assets-commerce-v1"` in a fresh strict valueless genesis that also enables `omega-assets-v1`. Existing assets, genesis configurations and histories retain their original rules. A commercial quote is certified by the current owner for a particular buyer and sealed contract. It commits to an exact price in native base units, rights, licence expiry, last acceptable purchase block, and ownership revision. Create distinct terms for each buyer. An offer can be cancelled or replaced. A transfer makes the old owner's outstanding quotes stale and leaves accepted licences in force according to their own terms.
+
+Choose **Quote a paid licence** in the wallet. The buyer verifies the description and current quote, then independently chooses **Buy the verified licence**. The purchase signs the exact parties, price, terms, sequence, code, chain and revision. The verifier stages the existing sealed licence acceptance and native payment together. Failed execution can consume the separately disclosed network fee under the existing Compute policy. The seller receives no licence price and the buyer gains no new right on that failure. The reference supports voluntary test-unit payment and confers no production admission.
+
+Use `purchase-receipt` with the exact native transaction packet and the certified history at a root that still contains its receipt. Use `verify-purchase` with the exported proof and independently authenticated history pins. A successful proof binds the signed purchase to the certified accepted-licence event. A reverted proof reports zero proceeds. For old purchases, use the signed historical archive at an eligible height. These native proofs establish settlement in test units. Operating costs, legal terms and economic returns require separate records.
+
+The original reviewer or arbiter can prepare `invalidate-qualification` using the sealed description and a dual commitment to their reason. This deliberately places the exact description in the signed transaction. Keep confidential knowledge and legal documents in off-chain artifacts. A verified invalidation blocks new paid licensing and qualified discovery. Existing operating rights remain inspectable as separate legal and digital commitments. A successor needs its own qualification.
+
+Run `python -m qualification.omega_commerce_gate live DIRECTORY` on a local Linux test executor to exercise the reference on four mTLS validators. Use `verify` against the archived data and retain its pins separately.
+
+### Licences payantes et invalidation
+
+Le profil sans valeur active les achats avec `omega-assets-commerce-v1`. Le titulaire fixe un acheteur, un prix exact, les droits accordés et les échéances. Le portefeuille présente ces conditions et les frais avant la signature. Le règlement et l’acceptation de la licence réussissent ensemble. Une exécution annulée peut entraîner les frais affichés, tandis que le prix demeure chez l’acheteur.
+
+Le relecteur ou l’arbitre attesté peut invalider la qualification en signant la description exacte et l’engagement de sa justification. La description fait partie de la transaction publique. Conservez les documents confidentiels hors chaîne. La preuve de règlement doit être comparée à une racine d’état certifiée obtenue par un canal de confiance.
+
+## Funded service schedules
+
+`fund-schedule` creates an unsigned native milestone proposal for an exact set of nonoverlapping service windows. The schedule names a sponsor, worker, reviewer and arbiter. It sets an exact price, total approved escrow ceiling, a frozen acceptance commitment per window and a finite number of units. A subscription schedules one charge per reviewed period. A metered schedule may schedule multiple exact units per tranche. Funding consumes only the explicit cap and signed fees. Renewal requires a fresh wallet decision. Job review, sponsor acceptance, dispute, cancellation, expiry and refunds reuse native milestone rules.
+
+`verify-usage` checks the native operating receipts required by a metered period. The receipts must be distinct and certified, within the declared window, and issued for the enrolled operator and asset. Their commitment can be submitted as Job evidence. The native protocol does not infer off-chain service delivery from an operating receipt. The appointed reviewer must evaluate the actual delivered work against the exact terms. This adapter covers fully verified tranches and does not automatically pro-rate or charge across agreements. Independently audit any separate agreements that could cover the same service.
+
+### Calendriers financés
+
+`fund-schedule` prépare un mandat natif à échéances définies. Le portefeuille autorise le plafond et les frais. Un abonnement comporte une tranche vérifiée par période. Une tranche mesurée exige des reçus d’exploitation distincts, certifiés dans la période prévue, pour l’actif et l’opérateur désignés. Le relecteur doit aussi vérifier la prestation réelle. Tout renouvellement exige une nouvelle autorisation.

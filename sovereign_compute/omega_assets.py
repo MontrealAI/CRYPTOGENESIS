@@ -10,7 +10,7 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.wallet_storage import regular_fd
 
-from . import native, native_sdk, omega_protocol, proof_bundle
+from . import native, native_sdk, omega_commerce, omega_protocol, proof_bundle
 
 
 SCHEMA = "sovereign.omega-asset.v1"
@@ -20,6 +20,8 @@ METADATA_BYTES = 16 * 1024
 EXTENSION = re.compile(r"[a-z][a-z0-9-]{0,31}\.[a-z][a-z0-9_.-]{0,63}\Z")
 OPS = {"offer-transfer": 1, "acquire": 2, "offer-licence": 3, "accept-licence": 4,
        "revoke-licence": 5, "operate": 6, "retire": 7}
+COMMERCIAL = {"quote-licence": omega_commerce.OFFER, "buy-licence": omega_commerce.BUY,
+              "cancel-quote": omega_commerce.CANCEL}
 RIGHTS = {"operate": 1, "modify": 2, "reproduce": 4, "distribute": 8}
 
 
@@ -163,6 +165,27 @@ def prepare(ledger, actor, action, contract, values):
         document = _object(values, {"description"}, "asset registration")["description"]
         module = omega_protocol.make_module(metadata_commitment(document))
         proposal = native_sdk.proposal(ledger, actor, "deploy", {"contract": contract, "module": module})
+    elif action == "invalidate-qualification":
+        asset = _target(ledger, contract)
+        _object(values, {"description", "reason"}, "qualification invalidation evidence")
+        proposal = native_sdk.proposal(ledger, actor, omega_commerce.INVALIDATE,
+                                       {"contract": contract, "code": asset["code"], "epoch": asset["epoch"], **values})
+    elif action in COMMERCIAL:
+        asset = _target(ledger, contract)
+        target = {"contract": contract, "code": asset["code"], "epoch": asset["epoch"]}
+        if action == "quote-licence":
+            _object(values, {"recipient", "rights", "until", "exclusive", "revocable", "price", "deadline"}, "commercial licence offer")
+            target.update(buyer=_actor(ledger, values["recipient"]), amount=values["price"], deadline=values["deadline"],
+                          terms=terms(values["rights"], values["until"], exclusive=values["exclusive"], revocable=values["revocable"]))
+        elif action == "buy-licence":
+            _object(values, {"quote"}, "commercial licence purchase")
+            exact = _object(values["quote"], set(omega_commerce.FIELDS), "exact reviewed quote")
+            target.update(buyer=principal, **exact)
+        else:
+            _object(values, {"recipient"}, "commercial licence cancellation")
+            buyer = _actor(ledger, values["recipient"])
+            target.update(buyer=buyer, sequence=omega_commerce.quote(asset, buyer)["sequence"])
+        proposal = native_sdk.proposal(ledger, actor, COMMERCIAL[action], target)
     else:
         if action not in OPS:
             raise LedgerError("unknown Ω Asset action")
@@ -241,9 +264,19 @@ def verify(proof, *, genesis, pins, principal=None):
         if job["status"] == "settled" and (job["spec"], job["evidence"]) == (claim["spec"], claim["evidence"]):
             qualification = "exact-settled-job"
     principal = _integer(principal, 1, label="native principal ID") if principal is not None else None
+    view = _view(record, height, principal)
+    if omega_commerce.enabled(genesis["native_compute"]):
+        invalidated = record["words"].get(omega_commerce.INVALIDATED_WORD)
+        if invalidated:
+            qualification = "invalidated"
+            view["qualification_invalidated_at"] = invalidated
+        if principal is not None:
+            recorded = omega_commerce.quote(record, principal)
+            active = (not invalidated and not view["retired"] and recorded["seller"] == view["owner_id"]
+                      and recorded["revision"] == view["ownership_revision"] and recorded["deadline"] > height)
+            view["principal"]["paid_quote"] = recorded if active else None
     return {"id": asset_id(pins["chain_id"], contract), "contract": contract, "commitment": commitment,
-            "description": document, "qualification": qualification, "height": height,
-            **_view(record, height, principal)}
+            "description": document, "qualification": qualification, "height": height, **view}
 
 
 def inspect(ledger, contract, document, *, account=None):
@@ -257,6 +290,22 @@ def review(ledger, payload):
     if ledger.genesis.get("native_compute", {}).get("omega_assets") != omega_protocol.PROFILE:
         return {}
     action, details = payload["action"], payload["input"]
+    if action == omega_commerce.INVALIDATE:
+        return {"omega_action": "invalidate-qualification", "omega_identity": asset_id(ledger.chain_id, details["contract"]),
+                "omega_commitment": metadata_commitment(details["description"]), "omega_reason": details["reason"]}
+    if action in omega_commerce.ACTIONS:
+        contract = _target(ledger, details["contract"])
+        accounts = {data["compute_id"]: who for who, data in ledger.state["accounts"].items()}
+        name = next(name for name, native_action in COMMERCIAL.items() if native_action == action)
+        quoted = details if action != omega_commerce.CANCEL else omega_commerce.quote(contract, details["buyer"])
+        licence = decode_terms(quoted["terms"])
+        return {"omega_action": name, "omega_identity": asset_id(ledger.chain_id, details["contract"]),
+                "omega_commitment": omega_protocol.descriptor(contract["module"]), "recipient": accounts[details["buyer"]],
+                "omega_from": accounts[quoted.get("seller", _view(contract, ledger.height)["owner_id"])],
+                "omega_price": str(quoted["amount"]), "omega_deadline": str(quoted["deadline"]),
+                "omega_sequence": str(quoted["sequence"]) if "sequence" in quoted else None,
+                "omega_rights": licence["rights"], "omega_expiry": str(licence["expires"]),
+                "omega_exclusive": licence["exclusive"], "omega_revocable": licence["revocable"]}
     if action == "deploy":
         commitment = omega_protocol.descriptor(details["module"])
         return {"omega_action": "register", "omega_commitment": commitment} if commitment else {}

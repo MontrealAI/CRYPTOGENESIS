@@ -215,6 +215,7 @@ class WalletApplication:
                 "decimals": metadata.get("native_asset", {}).get("decimals", 0),
                 "compute_enabled": "native_compute" in metadata,
                 "omega_enabled": "omega_assets" in metadata.get("native_compute", {}),
+                "omega_commerce_enabled": "omega_commerce" in metadata.get("native_compute", {}),
                 "proposal_inbox": self.proposal_inbox is not None and "native_compute" in metadata,
                 "fees": {name: str(fees[name]) for name in ("transfer", "registration")} if fees else None}
 
@@ -405,11 +406,20 @@ class WalletApplication:
             principal["licence"]["expires"] = str(principal["licence"]["expires"])
             principal["operation_sequence"] = str(principal["operation_sequence"])
             ids = {data["compute_id"]: name for name, data in ledger.state["accounts"].items()}
+            if principal.get("paid_quote"):
+                quote = principal["paid_quote"]
+                view["quote_seller"] = ids[quote["seller"]]
+                view["quote_rights"] = omega_assets.decode_terms(quote["terms"])
+                view["quote_rights"]["expires"] = str(view["quote_rights"]["expires"])
+                principal["paid_quote"] = {key: str(value) for key, value in quote.items()}
             view.update(owner=ids[view["owner_id"]], issuer=ids[view["issuer_id"]], height=str(view["height"]))
             return {"asset": view, "proof": canonical(omega_assets.prove(ledger, contract, doc)).decode("ascii")}
-        for field in ("until", "exact_terms", "capability"):
+        for field in ("until", "exact_terms", "capability", "price", "deadline"):
             if field in parameters:
                 parameters[field] = parse_amount(parameters[field])
+        if action == "buy-licence":
+            parameters["quote"] = {key: parse_amount(value) for key, value in
+                                   _object(parameters.get("quote"), label="exact reviewed licence quote").items()}
         prepared = omega_assets.prepare(ledger, account, action, contract, parameters)
         return self._review_compute(ledger, account, prepared["proposal"])
 

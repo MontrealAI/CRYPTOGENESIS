@@ -144,6 +144,9 @@
                 <option value="offer-licence" data-t="omega_offer-licence">Offer a licence</option>
                 <option value="accept-licence" data-t="omega_accept-licence">Accept verified licence</option>
                 <option value="revoke-licence" data-t="omega_revoke-licence">Revoke a licence</option>
+                <option value="quote-licence" data-t="omega_quote-licence" data-omega-commerce hidden>Quote a paid licence</option>
+                <option value="buy-licence" data-t="omega_buy-licence" data-omega-commerce hidden>Buy the verified licence</option>
+                <option value="cancel-quote" data-t="omega_cancel-quote" data-omega-commerce hidden>Cancel a paid quote</option>
                 <option value="operate" data-t="omega_operate">Authorize operation</option>
                 <option value="retire" data-t="omega_retire">Retire the asset</option>
               </select>
@@ -162,6 +165,12 @@
                 <label><input type="checkbox" name="rights" value="distribute"> <span data-t="omegaRightDistribute">Distribute</span></label>
                 <label><input type="checkbox" name="exclusive"> <span data-t="omegaExclusive">Exclusive operation</span></label>
                 <label><input type="checkbox" name="revocable"> <span data-t="omegaRevocable">Revocable</span></label>
+              </div>
+              <div id="omega-commercial-fields" class="form-card" hidden>
+                <label for="omega-price" data-t="omegaPrice">Licence price in base units</label>
+                <input id="omega-price" name="price" inputmode="numeric" pattern="[0-9]+" maxlength="19">
+                <label for="omega-deadline" data-t="omegaDeadline">Last block to buy</label>
+                <input id="omega-deadline" name="deadline" inputmode="numeric" pattern="[0-9]+" maxlength="19">
               </div>
               <div id="omega-use-field" hidden><label for="omega-capability" data-t="omegaCapability">Capability code</label>
                 <input id="omega-capability" name="capability" inputmode="numeric" pattern="[0-9]+" maxlength="19"></div>
