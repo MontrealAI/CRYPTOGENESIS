@@ -32,7 +32,7 @@ Le registre natif peut migrer la représentation de ses comptes et augmenter les
 
 SOVEREIGN COMPUTE Ω qualifie les applications programmables dans les profils Wasm isolé et Prague avec calcul persistant et interface de lecture certifiée. [Programmabilité universelle](docs/UNIVERSAL-PROGRAMMABILITY-FR.md)
 
-La preuve de capture de frontière engage les critères d’acceptation avant le début d’une tâche native financée. La campagne d’essai certifie des mesures historiques utiles, des récompenses natives signées et un droit d’exploitation réutilisable. [Guide participant et opérateur](docs/PROOF-OF-FRONTIER-CAPTURE-FR.md)
+La preuve de capture de frontière engage les critères d’acceptation avant le début d’une tâche native financée. La campagne d’essai certifie des mesures historiques utiles, des récompenses natives signées et un droit d’exploitation réutilisable. Le vérificateur certifie aussi la restitution des fonds séquestrés après échéance ou annulation par l’exécutant. [Guide participant et opérateur](docs/PROOF-OF-FRONTIER-CAPTURE-FR.md)
 
 **CONTINUUM** exerce le retrait authentifié d’une famille postquantique avec une réserve dormante, dans une genèse d’essai sans valeur. Il ajoute des essais de rondes distribuées, un contrôle de préparation au déploiement et un service de recherche défensive. [Qualification et reproduction](docs/CONTINUUM.md#français)
 

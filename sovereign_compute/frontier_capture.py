@@ -21,7 +21,9 @@ VERDICT = "sovereign.frontier-capture-verdict.v1"
 POLICY = "sovereign.frontier-capture-policy.v1"
 RIGHTS = "sovereign.frontier-capture-rights.v1"
 CERTIFICATE = "sovereign.frontier-capture-certificate.v1"
+REFUND_CERTIFICATE = "sovereign.frontier-capture-refund-certificate.v1"
 VERIFICATION = "sovereign.frontier-capture-verified.v1"
+REFUND_VERIFICATION = "sovereign.frontier-capture-refund-verified.v1"
 FRONTIER_HANDOFF = "frontier.capture-private-handoff.v1"
 SOURCE = re.compile(r"[a-f0-9]{40}")
 PRINCIPALS = ("sponsor", "worker", "reviewer", "arbiter")
@@ -288,14 +290,27 @@ def certificate(history, agreement, evidence, salt, verdict, transactions, *, ch
     return packet
 
 
+def refund_certificate(history, trusted_head, trusted_source, agreement, transactions):
+    """Build a refund certificate without disclosing the underlying evidence."""
+    packet = {"schema": REFUND_CERTIFICATE, "agreement": agreement, "transactions": transactions,
+              "proof": native_sdk.record_proof(history.ledger, "jobs", job_id(agreement))}
+    verify(history, trusted_head, trusted_source, packet)
+    return packet
+
+
 def verify(history, trusted_head, trusted_source, packet, *, policy=None, rights=None):
-    """Authenticate a settled entitlement against an independently selected head and source."""
+    """Authenticate native settlement or a sponsor refund against independently selected pins."""
     from qualification.native_history import NativeHistory
 
     _object(trusted_head, {"chain_id", "height", "block_id", "state_root"}, "trusted native checkpoint")
     _pins(trusted_head, ("chain_id", "block_id", "state_root"))
     _integer(trusted_head["height"], 1, label="trusted native height")
-    _schema(packet, CERTIFICATE, {"agreement", "evidence", "salt", "verdict", "transactions", "challenge", "proof"})
+    fields = {"agreement", "transactions", "proof"}
+    is_refund = _object(packet, label="Frontier Capture certificate").get("schema") == REFUND_CERTIFICATE
+    if is_refund:
+        _schema(packet, REFUND_CERTIFICATE, fields)
+    else:
+        _schema(packet, CERTIFICATE, fields | {"evidence", "salt", "verdict", "challenge"})
     if (not isinstance(history, NativeHistory) or _head(history.ledger) != trusted_head
             or len(history.blocks) != history.ledger.height):
         raise LedgerError("verify the native history to the independently selected checkpoint first")
@@ -308,6 +323,12 @@ def verify(history, trusted_head, trusted_source, packet, *, policy=None, rights
             or (rights is not None and rights_id(rights) != agreement["rights"])):
         raise LedgerError("disclosed policy or rights differ from the funded terms")
     identity = job_id(agreement)
+    job = native_sdk.verify_record_proof(packet["proof"], trusted_head["state_root"], "jobs", identity)
+    if job != _job(history.ledger, agreement):
+        raise LedgerError("native Job proof differs from the certified agreement record")
+    if is_refund:
+        return _verify_refund(history, trusted_head, packet, identity, job)
+
     evidence = evidence_id(agreement, packet["evidence"], packet["salt"])
     verdict = verdict_id(agreement, evidence, packet["verdict"])
     challenge = packet["challenge"]
@@ -315,10 +336,8 @@ def verify(history, trusted_head, trusted_source, packet, *, policy=None, rights
     expected_reviewer = agreement["reviewer" if challenge is None else "arbiter"]
     if not packet["verdict"]["approve"] or packet["verdict"]["reviewer"] != expected_reviewer:
         raise LedgerError("settlement requires the final authorized affirmative verdict")
-    job = native_sdk.verify_record_proof(packet["proof"], trusted_head["state_root"], "jobs", identity)
-    if job != _job(history.ledger, agreement) or (
-            job["status"], job["escrow"], job["reason"], job["evidence"], job["verdict"], job["challenge"]
-    ) != ("settled", 0, "accepted", evidence, verdict, challenge):
+    if (job["status"], job["escrow"], job["reason"], job["evidence"], job["verdict"], job["challenge"]) != (
+            "settled", 0, "accepted", evidence, verdict, challenge):
         raise LedgerError("native Job record does not verify the settled entitlement")
 
     data = {"job": identity, "spec": job["spec"], "evidence": evidence}
@@ -363,6 +382,33 @@ def verify(history, trusted_head, trusted_source, packet, *, policy=None, rights
             "scope": "certified-native-acceptance-and-settlement"}
 
 
+def _verify_refund(history, head, packet, identity, job):
+    reason = job["reason"]
+    if (job["status"] != "refunded" or job["escrow"] != 0
+            or reason not in ("expired", "worker-cancelled")):
+        raise LedgerError("native Job record does not verify a refund")
+    agreement = packet["agreement"]
+    sponsor, worker = agreement["sponsor"], agreement["worker"]
+    phase, actors = ("refund", {sponsor, worker}) if reason == "expired" else ("cancel", {worker})
+    refs = _object(packet["transactions"], {"commission", "resolution"}, "refund transaction references")
+    commissioned, commission_payer, commission_fee = _transaction(
+        history, refs["commission"], "commission", {sponsor}, _commission(agreement))
+    resolved, resolution_payer, resolution_fee = _transaction(
+        history, refs["resolution"], phase, actors, {"job": identity})
+    if resolved <= commissioned:
+        raise LedgerError("refund must follow the signed native commission")
+    return {"schema": REFUND_VERIFICATION, "agreement": job["spec"], "entitlement": entitlement_id(agreement),
+            "job": identity, "source": agreement["source"], "head": dict(head), "reward_class": agreement["reward_class"],
+            "status": "refunded", "reason": reason, "refund_recipient": sponsor,
+            "evidence_commitment": job["evidence"], "verdict_commitment": job["verdict"],
+            "challenge_commitment": job["challenge"], "resolution": refs["resolution"],
+            "accounting": {"principal": job["amount"], "available": 0, "reserved": 0, "paid": 0,
+                           "authorized_costs": 0, "refunded": job["amount"],
+                           "commission_fee": {"payer": commission_payer, "units": str(commission_fee)},
+                           "resolution_fee": {"payer": resolution_payer, "units": str(resolution_fee)}},
+            "scope": "certified-native-refund"}
+
+
 def _load_history(folder, checkpoint):
     from qualification.native_history import NativeHistory, seal_reader
 
@@ -379,8 +425,9 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="action", required=True)
     build = commands.add_parser("prepare", help="prepare an unsigned native wallet intent")
     bridge = commands.add_parser("prepare-handoff", help="prepare a native submit intent from a private FRONTIER draft")
-    check = commands.add_parser("verify", help="verify a certificate against a pinned, replayed history")
-    for command in (build, bridge, check):
+    check = commands.add_parser("verify", help="verify a settlement or refund certificate")
+    refund = commands.add_parser("certify-refund", help="build a refund certificate from certified transactions")
+    for command in (build, bridge, check, refund):
         command.add_argument("history", type=Path)
         command.add_argument("--head", type=Path, required=True, help="independently retained chain and terminal root")
     build.add_argument("agreement", type=Path)
@@ -395,6 +442,9 @@ def main(argv=None):
     check.add_argument("--source", required=True)
     check.add_argument("--policy", type=Path)
     check.add_argument("--rights", type=Path)
+    refund.add_argument("agreement", type=Path)
+    refund.add_argument("references", type=Path, help="JSON with commission and resolution transaction references")
+    refund.add_argument("--source", required=True)
     args = parser.parse_args(argv)
 
     def document(path):
@@ -409,6 +459,8 @@ def main(argv=None):
                              verdict=document(args.verdict), challenge=args.challenge)
         elif args.action == "prepare-handoff":
             result = prepare_handoff(history.ledger, read_json(args.handoff))
+        elif args.action == "certify-refund":
+            result = refund_certificate(history, head, args.source, read_json(args.agreement), read_json(args.references))
         else:
             result = verify(history, head, args.source, read_json(args.certificate),
                             policy=document(args.policy), rights=document(args.rights))
