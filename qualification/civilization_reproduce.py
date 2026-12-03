@@ -101,11 +101,11 @@ def reproduce(root, commitment, *, rerun_solvers=False, max_blocks=256):
         stages.add("FC-S")
     require(records["stage"] not in {"close", "resolve"} or native_successor,
             "A closed campaign requires the successor evaluation")
-    measured = verify_packet(science, rerun_solvers=rerun_solvers, stages=stages)
-    for result in measured["stages"]:
-        stage = result["stage"]
-        require(result["receipt_sha256"] == file_hash(native / "evaluations" / f"{stage}.json"),
+    for stage in stages:
+        expected = file_hash(native / "evaluations" / f"{stage}.json")
+        require(file_hash(science / "stages" / stage / f"{stage}.json") == expected,
                 "Scientific receipt differs from the evidence admitted by the chain")
+    measured = verify_packet(science, rerun_solvers=rerun_solvers, stages=stages)
     agreement = data(native / "commerce/customer-authorization.json")
     enrollment = data(native / "commerce/customer-enrollment.json")
     statement = verify_buyer(agreement, enrollment, pins["buyer_spki"], pins["customer_terms"])
