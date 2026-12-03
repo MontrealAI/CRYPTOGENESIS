@@ -188,7 +188,7 @@ def export_artifact(path, output, selection, marker, sha):
                 with archive.open(info) as src, (output / target).open("xb") as dest:
                     shutil.copyfileobj(src, dest)
         else:
-            verify_members(archive, selection)
+            verify_members(archive, selection, require_partitioned=True)
             shutil.copyfile(path, output / selection)
 
 
@@ -325,7 +325,7 @@ def verify_directory(output, sha, runs):
             with ZipFile(file) as archive:
                 if marker:
                     checked(archive.read(marker).decode("ascii").strip() == sha, "evidence ZIP belongs to another source")
-                verify_members(archive, selection)
+                verify_members(archive, selection, require_partitioned=True)
     verify_software(output, sha)
     expected = "".join(f"{checksum(output / name)}  {name}\n" for name in sorted(names - {"SHA256SUMS"}))
     checked((output / "SHA256SUMS").read_text() == expected, "release checksum mismatch")
