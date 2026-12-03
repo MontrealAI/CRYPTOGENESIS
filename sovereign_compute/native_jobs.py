@@ -1,8 +1,10 @@
 """Deterministic escrow rules. Reviewers verify the committed evidence off chain."""
 
 import re
+from base64 import b32encode
+from hashlib import sha256
 
-from cryptogenesis.codec import MAX_INT, digest
+from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.state_pages import JOB_PAGE_SIZE
 
@@ -17,6 +19,25 @@ ACTIONS = {
 }
 STATUSES = {"open", "submitted", "approved", "rejected", "disputed", "accepted", "settled", "refunded"}
 HASH = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
+BOUND_FIELD = "sponsor_bound_jobs"
+BOUND_PROFILE = "sponsor-bound-jobs-v1"
+BOUND_PREFIX = "@fc."
+BOUND_ID = re.compile(r"@fc\.[a-z2-7]{51}[aq]")
+SLOT = re.compile(r"[0-9a-f]{64}")
+
+
+def bound_id(sponsor, slot):
+    if type(slot) is not str or SLOT.fullmatch(slot) is None:
+        raise LedgerError("a sponsor-bound Job needs a 256-bit entitlement slot")
+    principal = _identifier(sponsor, "Job sponsor")
+    raw = sha256(canonical(["sovereign-sponsor-bound-job-v1", principal, slot])).digest()
+    return BOUND_PREFIX + b32encode(raw).decode("ascii").rstrip("=").lower()
+
+
+def job_identifier(value, label="Job ID"):
+    if type(value) is str and BOUND_ID.fullmatch(value):
+        return value
+    return _identifier(value, label)
 
 
 def _pin(value, label):
@@ -25,7 +46,8 @@ def _pin(value, label):
     return value
 
 
-def _commission(state, actor, identity, data, height, *, capital=False, sponsored=False, institutional=False):
+def _commission(state, actor, identity, data, height, *, capital=False, sponsored=False, institutional=False,
+                sponsor_bound=False):
     if "frontier_institution" in state:
         from cryptogenesis.frontier_institution import is_job
         if is_job(identity) != institutional:
@@ -39,7 +61,17 @@ def _commission(state, actor, identity, data, height, *, capital=False, sponsore
         raise LedgerError("capital Job identifiers require certified proceeds")
     jobs = state["compute"]["jobs"]
     accounts = state["accounts"]
-    _object(data, COMMISSION, "Job commission")
+    if identity.startswith(BOUND_PREFIX):
+        _object(data, COMMISSION | {"capture_slot"}, "sponsor-bound Job commission")
+        slot = data["capture_slot"]
+        if not sponsor_bound or identity != bound_id(actor, slot):
+            raise LedgerError("sponsor-bound funding requires an enrolled commission from the named sponsor")
+        if jobs.get(slot, {}).get("sponsor") == actor:
+            raise LedgerError("this sponsor has already funded the legacy entitlement slot")
+    else:
+        _object(data, COMMISSION, "Job commission")
+        if SLOT.fullmatch(identity) and bound_id(actor, identity) in jobs:
+            raise LedgerError("this sponsor has already funded the protected entitlement slot")
     worker = _identifier(data["worker"], "Job worker")
     reviewer = _identifier(data["reviewer"], "Job reviewer")
     arbiter = _identifier(data["arbiter"], "Job arbiter")
@@ -53,6 +85,8 @@ def _commission(state, actor, identity, data, height, *, capital=False, sponsore
                       "spec": _pin(data["spec"], "acceptance specification"), "amount": amount,
                       "escrow": amount, "expires": expires, "evidence": None, "verdict": None,
                       "challenge": None, "reason": None}
+    if identity.startswith(BOUND_PREFIX):
+        jobs[identity]["capture_slot"] = slot
 
 
 def bundle_steps(data):
@@ -107,10 +141,10 @@ def payable(job):
     return meter["used"] * meter["rate"] if meter else job["amount"]
 
 
-def apply(state, actor, action, data, height, credit):
-    identity = _identifier(data.get("job"), "Job ID")
+def apply(state, actor, action, data, height, credit, *, sponsor_bound=False):
+    identity = job_identifier(data.get("job"))
     if action == "job_commission":
-        _commission(state, actor, identity, data, height)
+        _commission(state, actor, identity, data, height, sponsor_bound=sponsor_bound)
         return
     job = state["compute"]["jobs"].get(identity)
     if job is None:
@@ -178,12 +212,19 @@ def apply(state, actor, action, data, height, credit):
             raise LedgerError("Job escrow is not eligible for this resolution")
 
 
-def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None, capital=False):
+def validate_snapshot(jobs, accounts, *, milestones=False, usage_contracts=None, capital=False, sponsor_bound=False):
     groups = {}
     for identity, job in jobs.items():
-        _identifier(identity, "Job ID")
+        job_identifier(identity)
         fields = {"sponsor", "worker", "reviewer", "arbiter", "status", "spec", "amount",
                   "escrow", "expires", "evidence", "verdict", "challenge", "reason"}
+        if identity.startswith(BOUND_PREFIX):
+            slot = job.get("capture_slot")
+            if (not sponsor_bound or identity != bound_id(job.get("sponsor"), slot)
+                    or jobs.get(slot, {}).get("sponsor") == job["sponsor"]
+                    or "meter" in job or "milestone" in job):
+                raise LedgerError("snapshot conflicts with the sponsor-bound Job entitlement")
+            fields.add("capture_slot")
         if capital:
             from . import omega_capital
             if identity.startswith(omega_capital.PREFIX):

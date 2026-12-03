@@ -88,6 +88,14 @@ python -m sovereign_compute.frontier_capture verify "$HISTORY" refund-certificat
   --head "$TRUSTED_HEAD" --source "$REVIEWED_SHA"
 ```
 
+## Mandats liés au commanditaire sur un réseau d’essai habilité
+
+Le commanditaire peut choisir `native-jobs-sponsor-bound-v1` dans le contrat sur un réseau strict sans valeur dont la genèse a inscrit `"sponsor_bound_jobs": "sponsor-bound-jobs-v1"` dans `native_compute`. Les commandes `prepare` et `verify` ainsi que la signature au portefeuille s’appliquent. Le commanditaire vérifie le montant, les frais natifs, le prestataire, les évaluateurs et le contrat financé avant de signer. L’identifiant obtenu commence par `@fc.`. Le registre le dérive du compte signataire et de l’identifiant de droit de 256 bits. L’application vérifie le contrat financé et l’enregistrement authentifié avant de produire un reçu de paiement ou de remboursement.
+
+Les révisions d’une même obligation conservent son identifiant de droit. Un mandat v1 financé par ce commanditaire occupe également cet identifiant dans la nouvelle voie, même après règlement ou remboursement. Un autre commanditaire peut financer son propre contrat portant sur le même artefact. Pour des licences distinctes du même commanditaire, convenez de jalons et de droits distincts. L’exclusivité entre fonds et la portée juridique des licences exigent des preuves séparées. Les historiques existants conservent leurs règles de genèse et leurs certificats v1. Une transition sur un réseau en fonctionnement requiert une autorisation distincte et qualifiée.
+
+Depuis la révision exacte de la proposition, exécutez `python -m qualification.frontier_capture_campaign certify NOUVEAU_DOSSIER --harness DOSSIER_FRONTIER_AUTHENTIFIÉ --sponsor-bound`. Conservez séparément le point de contrôle obtenu, puis rejouez la campagne avec `verify` et `--head`. L’atelier FRONTIER publié produit encore des contrats v1.
+
 ## Vérifier une déclaration de réalisation
 
 Liez la révision de l’occasion, les rôles, la politique prospective, la source, les hypothèses de ressources et les preuves à la même entente financée. Un certificat de réalisation relie l’entente, la preuve signée et les transitions ordonnées de la tâche native à un point de contrôle obtenu indépendamment. Conservez les empreintes publiques et les octets autorisés nécessaires à la reproduction. Pour les données protégées, conservez un sel aléatoire secret et communiquez l’ouverture par le canal convenu. Gardez les données restreintes et le sel hors des transactions, des journaux et des archives publics jusqu’à l’autorisation de divulgation. La disponibilité de la preuve dépend des parties qui la conservent.

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="source-sha256" content="c9600bbbef7a992934fbddebaea10ea447f8f198d252bf7b8b7d51536a13ca00"><title>Worldwide deployment center · SOVEREIGN Ω</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="worldwide.css"><script defer src="docs-search.js"></script></head><body><a class="skip" href="#main">Skip to the guide</a><header><div class="wrap topbar"><span class="wordmark"><span aria-hidden="true">Ω</span> SOVEREIGN</span><nav aria-label="Guide and language"><a href="docs.html">Documentation</a><a href="worldwide-operator-field-guide.pdf">Field guide (PDF)</a><a href="worldwide-operator-kit.zip" download>Download the offline kit</a><a href="worldwide-fr.html" lang="fr">Français</a></nav></div></header><main id="main" class="wrap"><section id="start-here" class="chapter"><h1>Worldwide deployment center</h1>
+<p><strong>Published valueless software · RC.5.</strong> Download, verify or operate the software within the profile you are authorized to use. The separate RC.6 candidate and international commissioning record are identified in the support matrix.</p>
+<p><a id="objectives"></a></p>
+<h2>What do you want to do?</h2>
+<div id="search-controls" hidden><label for="topic-search">Filter deployment paths</label><input type="search" id="topic-search" autocomplete="off"></div><p id="search-status" aria-live="polite" data-count="Paths shown" data-empty="No paths match. Clear the search to see all paths."></p><nav class="topic-group" aria-label="Filter deployment paths">
+
+<ul>
+<li data-topic><a href="#explore">Explore the ledger without funds</a></li>
+<li data-topic><a href="#wallet">Install and use a wallet</a></li>
+<li data-topic><a href="#release">Authenticate a published release</a></li>
+<li data-topic><a href="#observer">Run a keyless observer</a></li>
+<li data-topic><a href="#validator">Operate an enrolled validator</a></li>
+<li data-topic><a href="#international">Commission an international validator group</a></li>
+<li data-topic><a href="#history">Verify historical ownership and settlement</a></li>
+<li data-topic><a href="#application">Deploy a programmable application</a></li>
+<li data-topic><a href="#blockchain">Integrate an existing blockchain</a></li>
+<li data-topic><a href="#institution">Qualify a financial institution’s cryptographic migration</a></li>
+<li data-topic><a href="#research">Operate a defensive research node</a></li>
+<li data-topic><a href="#recovery">Recover from a failure</a></li>
+<li data-topic><a href="#financial">Commission a financial profile</a></li>
+</ul>
+</nav>
+
+<p><strong>Understand.</strong> A wallet signs an instruction. Validators check it and certify its position in history. Witnesses sign a checkpoint tying a particular history to a state. A reader obtains a trusted commitment (a <em>pin</em>) separately and checks the evidence. The archive operator retains the public records needed for replay.</p>
+<p><strong>Install and verify.</strong> Start with <a href="#release">the RC.5 manifest and wheel</a>. <strong>Operate and recover.</strong> Choose an <a href="#profiles">authorized operating profile</a>, agree the <a href="#security">trust boundaries</a> and rehearse <a href="#recovery">restoration</a>.</p>
+<p><a id="explore"></a></p>
+<h2>Explore and understand the incentives</h2>
+<p>The <a href="https://montrealai.github.io/CRYPTOGENESIS/">public explorer</a> displays an archived snapshot. For a local first transaction, use a new private directory and two terminals. The guide walks through creating the test accounts, submitting a transfer and verifying its certified receipt. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/START-HERE-EN.md#quick-start">First local transaction</a></p>
+<p>Bitcoin compensates miners who contribute proof of work to block production. Proof of Frontier Capture uses a separate procurement process. A sponsor funds a defined entitlement, a reviewer checks the submitted evidence, and the ledger can certify a payment or refund. For example, an unsuccessful successor trial returned its valueless award. A contribution earns no consensus vote. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/PROOF-OF-FRONTIER-CAPTURE.md">Evidence and reward classes</a></p>
+<p><a id="wallet"></a></p>
+<h2>Use a wallet</h2>
+<p>Authenticate the platform package in the signed RC.5 manifest. Install using the matching platform guide. From the installed wheel, <code>sovereign-wallet --launch</code> opens a local wallet session. Import the enrolled network profile, check its fingerprint through another channel, create an encrypted vault and retain its backup and passphrase separately. Confirm recipient, amount, fee, expiry and chain before signing. Require certified inclusion after submission. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/WALLET-EN.md">Installation and recovery</a> · <a href="#platforms">Platform limits</a></p>
+<p><a id="application"></a></p>
+<h2>Deploy a metered application</h2>
+<p>Use a disposable valueless chain, a separately authorized deployer and the runtime versions named in the release. Select the native, EVM or WebAssembly route that admits the required operations. Compile the example, inspect its resource limits and code identity, deploy, invoke, then replay the receipt and check the resulting state and fees. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/BUILD-AND-AGENTS-EN.md#developers">Worked developer procedure</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/UNIVERSAL-PROGRAMMABILITY.md">Runtime and tooling profiles</a></p>
+<p><a id="blockchain"></a></p>
+<h2>Integrate an existing chain</h2>
+<p>Begin with an authorized public or synthetic inventory and a read-only reconstruction against independently retained commitments. The chain owner chooses the integration point, change authority, rollback conditions and reviewer. Preserving historical authorization precedes any test migration. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/BLOCKCHAIN-INTEGRATION.md">Blockchain integration procedure</a></p>
+<p>The extracted offline kit includes the public samples and minimal Python package under <code>sources/</code>. From that directory run the following read-only check. It returns <code>matched_exports: 1</code> for the published example. Use the linked procedure for a separately obtained restoration export.</p>
+<pre class="bash"><code>python3 -m cryptogenesis.blockchain_integration bitcoin-mainnet examples/blockchain-integration/bitcoin-mainnet.json</code></pre>
+<p><a id="institution"></a></p>
+<h2>Qualify an institutional migration</h2>
+<p>Work in the institution’s own environment. Define the system owner, evidence owner and approval authority. Evaluate signature and certificate dependencies, archival obligations, supplier exposure, migration order, cutover tests and recovery. Retain sensitive inputs locally and share only a reviewed public receipt. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/FINANCIAL-INSTITUTION-INTEGRATION.md">Institutional procedure</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/CRYPTOGENESIS-GLOBAL.md">Portable assessment</a></p>
+<p>From <code>sources/portable/cryptogenesis_assess/</code> in the offline kit, exercise the public specimen below. The report records declared migration priorities and missing evidence. Institutional sign-off and operational performance require the institution’s own evidence.</p>
+<pre class="bash"><code>python3 cryptogenesis_assess.py assess examples/inventory.json --policy examples/policy.json --evidence-dir examples/evidence --as-of 2026-12-03</code></pre>
+</section><section id="worldwide-deployment" class="chapter"><h2>Worldwide deployment</h2>
+<p><a id="international"></a></p>
+<h3>Commission an international group</h3>
+<p>Start with an agreed valueless network, funded operating time and an identified authority for each role. The initial evaluation target has seven validators, five votes to certify and three separate checkpoint witnesses. The alternative has four validators, three votes and three witnesses. In the published ceremonies the checkpoint policy required all three witnesses. Loss of one witness prevents a fresh witnessed checkpoint even when the validator quorum continues certifying blocks.</p>
+<ol type="1">
+<li>Register each organization, accountable operator, region, provider, physical or virtual machine, network and upstream carrier, signer/custodian, backup provider, recovery team, release channel and shared cryptographic dependency. Give shared dependencies the same identifier. Map and exercise loss of each declared dependency.</li>
+<li>Agree exact release, genesis, topology, transport CA and witness policy before key installation. Deliver each trust commitment through a channel independent of its archive. Each operator keeps its own credentials.</li>
+<li>Establish direct mutually authenticated native connections among enrolled identities. Restrict the approved peer port to enrolled sources. Isolate administration and gateways. Compare the common certified tip from independently enrolled observers.</li>
+<li>Begin valueless operation within an approved maintenance window. Measure admission-to-finality latency, peer delays, backlog, memory, disk growth, egress, backup age, restore time and complete monthly cost. Record region pairs, topology, workload, sample duration and quantiles.</li>
+<li>Agree pass limits before the campaign. Exercise a node restart, network/provider loss, missing witness, observer restore, signer fencing and governed replacement. Obtain each operator’s signed findings and unresolved incidents. No measured international service objective has been entered for this candidate. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-DEPLOYMENT-PREFLIGHT.md">Deployment preflight</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/SCALABILITY-AND-PERFORMANCE.md">Performance</a></li>
+</ol>
+<p>Use the <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/worldwide/site-evidence-template.json">blank public site evidence worksheet</a> to record the approved topology and observed results. It is a reporting template; the enrolled network configuration comes from the site authority.</p>
+<p><a id="roles"></a></p>
+<h3>Roles and failure domains</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>Evidence the responsible party must retain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Validator operator</td>
+<td>Enrolled identity, durable vote journal, certified tip and anti-rollback procedure.</td>
+</tr>
+<tr class="even">
+<td>Witness authority</td>
+<td>Independently selected chain and policy, verified history and signed checkpoint fragment.</td>
+</tr>
+<tr class="odd">
+<td>Archive operator</td>
+<td>Public immutable history, digests, independent off-site restore and retention schedule.</td>
+</tr>
+<tr class="even">
+<td>Checkpoint custodian</td>
+<td>Authenticated current commitment and previous accepted anchor distributed separately from the archive.</td>
+</tr>
+<tr class="odd">
+<td>Public gateway</td>
+<td>User-facing TLS and bounded access to verified public data. Keep signer access private.</td>
+</tr>
+<tr class="even">
+<td>Signing authority</td>
+<td>Approved device and role-specific control, key ceremony, backup and rotation.</td>
+</tr>
+<tr class="odd">
+<td>Security reviewer</td>
+<td>Scope, source tree, dependency versions, findings, closure and authenticated verdict.</td>
+</tr>
+<tr class="even">
+<td>Research operator</td>
+<td>Isolated observation, measured resources and reviewed proposals.</td>
+</tr>
+</tbody>
+</table></div>
+<p>On bare metal, document power, out-of-band recovery, disks, recovery media and physical custody. On a cloud VM, document provider, region, control account, recovery administrator, volume and snapshot permissions. A second region under a single administrative account still shares that account’s failure domain. Select jurisdictions through the responsible organizations. A local or hosted layout supplies no independent WAN measurements.</p>
+<p><a id="research"></a></p>
+<h3>Separate research from signing at Montréal or any site</h3>
+<p>The authorized Montréal workstation is <code>montrealaimachinev5</code>. The local operator must check access to the live systemd manager, a separately approved OpenSSL 3.5+ runtime, enrollment material and custody permissions. Capture CPU, memory, disk, network and hardware use locally. The validator and observer run on CPU. Use another account and a bounded service slice for research. Keep signing directories, approved endpoints and secrets outside the research account. Verify both GPUs from that account before reporting GPU results. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/UBUNTU-TESTNET-SERVICES.md">Ubuntu host service controls</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/EVOLUTION-PORTABLE-RESEARCH.md">Isolated defensive worker</a></p>
+</section><section id="validator-operator-guide" class="chapter"><h2>Validator operator guide</h2>
+<p><a id="release"></a></p>
+<h3>Authenticate and install RC.5</h3>
+<p>From an empty working directory on Linux, use a trusted GitHub CLI with attestation support, curl, sha256sum, Python 3.12+ with venv, OpenSSL 3.5+ with the required provider, and libsodium. These commands authenticate a published testnet reference and install only into your working directory. Obtain the release and manifest pins through your organization’s trusted publication channel before operational use. An offline site can import the same files from an approved mirror.</p>
+<pre class="bash"><code>set -eu
+umask 077
+REPO=MontrealAI/CRYPTOGENESIS
+TAG=sovereign-testnet-v0.1.0-rc.5
+RELEASE=2804e9019a705b4ba2ef26cc6242256f7c985040
+MANIFEST_SHA256=630ec3244430cb862f610a1ec60ca1a6395150d21876ae07ba81499eeff69e5f
+WHEEL_NAME=cryptogenesis_omega-0.1.0-py3-none-any.whl
+WHEEL_SHA256=cf22e431b3c72d2ab5b4a88e5521a1dee14dd6264771a76ca4b0414bf44bc36d
+ASSETS=&quot;$PWD/release&quot;
+mkdir -p &quot;$ASSETS&quot;
+for name in SHA256SUMS SHA256SUMS.sigstore.json &quot;$WHEEL_NAME&quot; operator-deployment.zip cross-host-4.zip; do
+  curl -fsSL --retry 2 &quot;https://github.com/$REPO/releases/download/$TAG/$name&quot; -o &quot;$ASSETS/$name&quot;
+done
+gh attestation verify &quot;$ASSETS/SHA256SUMS&quot; --bundle &quot;$ASSETS/SHA256SUMS.sigstore.json&quot; --repo &quot;$REPO&quot; \
+  --signer-workflow &quot;$REPO/.github/workflows/testnet-prerelease.yml&quot; \
+  --source-ref &quot;refs/heads/release/$TAG&quot; --source-digest &quot;$RELEASE&quot; --deny-self-hosted-runners
+printf &#39;%s  %s\n&#39; &quot;$MANIFEST_SHA256&quot; &quot;$ASSETS/SHA256SUMS&quot; | sha256sum --check --strict
+(cd &quot;$ASSETS&quot; &amp;&amp; python3 -I - &lt;&lt;&#39;PYTHON&#39;
+import hashlib
+from pathlib import Path
+pins = {name: digest for digest, name in (line.split() for line in Path(&quot;SHA256SUMS&quot;).read_text().splitlines())}
+for name in (&quot;cryptogenesis_omega-0.1.0-py3-none-any.whl&quot;, &quot;operator-deployment.zip&quot;, &quot;cross-host-4.zip&quot;):
+    with Path(name).open(&quot;rb&quot;) as stream:
+        if hashlib.file_digest(stream, &quot;sha256&quot;).hexdigest() != pins[name]:
+            raise SystemExit(&quot;SHA-256 mismatch: &quot; + name)
+    print(name, &quot;OK&quot;)
+PYTHON
+)
+python3 -m venv &quot;$PWD/sovereign-venv&quot;
+PYTHON=&quot;$PWD/sovereign-venv/bin/python&quot;
+&quot;$PYTHON&quot; -I -m pip install --no-index --no-deps &quot;$ASSETS/$WHEEL_NAME&quot;
+&quot;$PYTHON&quot; -I -m cryptogenesis doctor
+&quot;$PYTHON&quot; -I -m zipfile -e &quot;$ASSETS/operator-deployment.zip&quot; &quot;$PWD/verified-kit&quot;
+KIT=&quot;$PWD/verified-kit/SOVEREIGN&quot;</code></pre>
+<p>Expected output includes the authenticated workflow identity, three files marked OK and a doctor result with <code>ok: true</code> for enabled algorithms. Stop on a failed attestation, digest, missing provider or timezone discrepancy. Obtain the original signed file again through a trusted distribution channel. Qualify the installed runtime on each actual host. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5">Published release</a></p>
+<p><a id="validator"></a></p>
+<h3>Stage an enrolled validator</h3>
+<p>Use Bash. Continue with the variables from the release check. The enrollment authority supplies an absolute public input directory (INPUT) with genesis.json, genesis-possession.json, topology.json, ca.pem and the enrolled role certificate. ROLE is its exact registered name. LISTEN is its authorized numeric bind address. CHAIN_ID, TOPOLOGY_SHA256 and CA_SHA256 are independently confirmed values for the existing network. The live service requires a root-controlled interpreter and parent directories; use a verified administrator-owned installation for activation. The following first pass writes only under a new staging directory.</p>
+<pre class="bash"><code>: &quot;${ROLE:?}&quot; &quot;${LISTEN:?}&quot; &quot;${INPUT:?}&quot; &quot;${CHAIN_ID:?}&quot; &quot;${TOPOLOGY_SHA256:?}&quot; &quot;${CA_SHA256:?}&quot;
+STAGE=$(mktemp -d)
+args=(--role &quot;$ROLE&quot; --listen &quot;$LISTEN&quot; --python &quot;$PYTHON&quot; --release &quot;$RELEASE&quot;
+      --wheel &quot;$ASSETS/$WHEEL_NAME&quot; --wheel-sha256 &quot;$WHEEL_SHA256&quot; --chain-id &quot;$CHAIN_ID&quot;
+      --topology-sha256 &quot;$TOPOLOGY_SHA256&quot; --ca-sha256 &quot;$CA_SHA256&quot; --genesis &quot;$INPUT/genesis.json&quot;
+      --possession &quot;$INPUT/genesis-possession.json&quot; --topology &quot;$INPUT/topology.json&quot;
+      --ca &quot;$INPUT/ca.pem&quot; --certificate &quot;$INPUT/$ROLE.pem&quot;)
+&quot;$PYTHON&quot; -IB &quot;$KIT/deploy/install-ubuntu-testnet.py&quot; --root &quot;$STAGE&quot; &quot;${args[@]}&quot;</code></pre>
+<p>Expected result identifies the role and chain, with <code>service_started: false</code> and <code>financial_authority: false</code>. Repeating identical inputs in the same stage preserves the installed public configuration. A conflicting file stops the operation. Keep and investigate the differing inputs. The operator separately provisions the validator wallet, authorized mTLS keys, independently pinned observer certificate and checkpoint through the enrolled custody procedures. A public certificate never substitutes for a private enrollment.</p>
+<p><a id="operate"></a></p>
+<h3>Start services and confirm operation</h3>
+<p>On the authorized systemd host, follow the detailed Ubuntu runbook for root-owned installation paths, service users, modes and credentials. Root is needed to install units, configure identities and start the system services. First inspect the rendered files in STAGE. The live installer validates its root-owned Python path; do not activate a service using the temporary interpreter above. Allow only the enrolled peers and observer sources on the topology’s agreed port. Retain the out-of-band management path, trusted clock and supervisor contact. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/UBUNTU-TESTNET-SERVICES.md">Host installation and custody checks</a></p>
+<pre class="bash"><code>: &quot;${ROLE:?}&quot;
+PEER=&quot;cryptogenesis-native-peer@$ROLE.service&quot;
+WATCH=&quot;sovereign-testnet-watch@$ROLE.service&quot;
+BACKUP=&quot;sovereign-testnet-backup@$ROLE.service&quot;
+TIMER=&quot;sovereign-testnet-backup@$ROLE.timer&quot;
+sudo systemctl enable --now &quot;$PEER&quot; &quot;$WATCH&quot;
+sudo systemctl start &quot;$BACKUP&quot;
+sudo systemctl enable --now &quot;$TIMER&quot;
+systemctl is-active &quot;$PEER&quot; &quot;$WATCH&quot; &quot;$TIMER&quot;
+sudo cat &quot;/var/lib/sovereign-history-input/$ROLE/health.json&quot;</code></pre>
+<p>Expect active units, a successful backup and a fresh health poll whose chain ID, height and tip match the independently retained checkpoint. Check status after a controlled restart, monitor accepted work until it certifies, and require confirmation from a separately administered observer before claiming network operation. A single host cannot establish an international service envelope.</p>
+</section><section id="witness-and-archive-guide" class="chapter"><h2>Witnesses, observers and public archives</h2>
+<p><a id="observer"></a></p>
+<h3>Run a keyless observer</h3>
+<p>Enroll a dedicated read-only observer certificate with the native peer topology. “Keyless” describes ledger signing: the observer still needs its own mTLS transport credential. Keep validator and witness wallets inaccessible. The systemd watcher reads public seals and writes a health receipt. Get the expected CA, topology, genesis and current head through independent trusted channels. Bootstrap an empty observer at trusted genesis or seed its public seals through an independently verified later checkpoint. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/UBUNTU-TESTNET-SERVICES.md">Installation, permissions and monitoring</a></p>
+<p><a id="history"></a></p>
+<h3>Verify historical ownership and settlement</h3>
+<p>The release verification block downloaded and authenticated the four-validator ZIP. Retain the chain ID, witness policy digest and historical audit time from the separate returning-validator job record. HISTORY_CHAIN, HISTORY_POLICY and HISTORY_TIME are these three exact values. Use the signed ledger and independently verifiable receipt for the specific account, asset, Job or transaction being claimed. A terminal balance alone cannot identify a particular payment. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144045186944">Returning-validator log</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144050112851">Seven-validator counterpart</a></p>
+<pre class="bash"><code>: &quot;${HISTORY_CHAIN:?}&quot; &quot;${HISTORY_POLICY:?}&quot; &quot;${HISTORY_TIME:?}&quot;
+&quot;$PYTHON&quot; -I -m zipfile -e &quot;$ASSETS/cross-host-4.zip&quot; &quot;$PWD/history-4&quot;
+&quot;$PYTHON&quot; -I -m qualification.hosted_replay &quot;$PWD/history-4&quot; \
+  --chain-id &quot;$HISTORY_CHAIN&quot; --policy-digest &quot;$HISTORY_POLICY&quot; --at-unix &quot;$HISTORY_TIME&quot;</code></pre>
+<p>RC.5 historical replay returns verified, height 3, seven signed role receipts and balances 72 and 28. Its equivalent seven-validator archive has ten signed role receipts. The historical time is suitable for retrospective audit. A joining node needs a fresh authorized checkpoint. Copies of an archive and pins under one administrator supply reproducibility but leave common administrative risk. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/HOSTED-CEREMONY-REPLAY.md">Historical verifier</a></p>
+<p><a id="witness"></a></p>
+<h3>Authorize and retain a checkpoint</h3>
+<p>An authorized witness reviews the exact enrolled policy and independently chooses the terminal tip. It replays the archive before signing the agreed statement covering chain, height, tip, state and validity interval. The collector assembles the matching public fragments. Each consumer checks freshness against trusted current time and a previously protected anchor, then retains the new anchor separately. For an enrolled history verifier, ARCHIVE is the public ledger, POLICY its policy file, CHECKPOINT its signed witness bundle, WITNESS_PIN the independently authenticated policy digest, and MIN_HEIGHT the locally required minimum. Run in a fresh working directory. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/HISTORY.md">Witness enrollment and signing ceremony</a></p>
+<pre class="bash"><code>: &quot;${ARCHIVE:?}&quot; &quot;${POLICY:?}&quot; &quot;${CHECKPOINT:?}&quot; &quot;${WITNESS_PIN:?}&quot; &quot;${MIN_HEIGHT:?}&quot;
+&quot;$PYTHON&quot; -I -m cryptogenesis.history verify &quot;$ARCHIVE&quot; --policy &quot;$POLICY&quot; --policy-digest &quot;$WITNESS_PIN&quot; \
+  --checkpoint &quot;$CHECKPOINT&quot; --minimum-height &quot;$MIN_HEIGHT&quot; --anchor-out newly-verified-anchor.json</code></pre>
+<p>On subsequent runs add <code>--previous</code> with the protected previous anchor. Preserve the issued expiry, provider versions and witness approvals. Reject conflicts, missing quorum, a lower trusted floor or expired evidence. Freeze the disputed files and request an authenticated checkpoint from the enrolled authorities.</p>
+</section><section id="disaster-recovery" class="chapter"><h2>Disaster recovery</h2>
+<p><a id="recovery"></a></p>
+<h3>Back up and restore public history</h3>
+<p>Use the authenticated operator kit and its paired wheel. GENESIS is the approved native genesis file, SEALS the directory of public certified rounds, PIN_FILE the separately retained public head with chain ID, height and tip, ARCHIVE_ROOT the chosen public backup location, and RESTORE_PARENT a writable recovery workspace. Native public seal archives and the witnessed JSONL ledger format have distinct verifiers. Confirm this site uses the native seal profile.</p>
+<pre class="bash"><code>: &quot;${GENESIS:?}&quot; &quot;${SEALS:?}&quot; &quot;${PIN_FILE:?}&quot; &quot;${ARCHIVE_ROOT:?}&quot; &quot;${RESTORE_PARENT:?}&quot;
+test -d &quot;$RESTORE_PARENT&quot;
+test ! -e &quot;$RESTORE_PARENT/observer&quot;
+&quot;$PYTHON&quot; -IB &quot;$KIT/qualification/testnet_history_ops.py&quot; health --genesis &quot;$GENESIS&quot; --seals &quot;$SEALS&quot; --pin &quot;$PIN_FILE&quot;
+&quot;$PYTHON&quot; -IB &quot;$KIT/qualification/testnet_history_ops.py&quot; backup --genesis &quot;$GENESIS&quot; --seals &quot;$SEALS&quot; \
+  --pin &quot;$PIN_FILE&quot; --archive-root &quot;$ARCHIVE_ROOT&quot;
+&quot;$PYTHON&quot; -IB &quot;$KIT/qualification/testnet_history_ops.py&quot; recover --archive-root &quot;$ARCHIVE_ROOT&quot; \
+  --pin &quot;$PIN_FILE&quot; --observer &quot;$RESTORE_PARENT/observer&quot;</code></pre>
+<p>Confirm the recovered chain ID, certified height, tip and state root against the retained checkpoint and independent observer. Copy the public backup off-site, then restore it on another authorized system into a new destination; record actual RPO (maximum evidence lost), RTO (elapsed recovery time) and operator cost. A hard link or snapshot on the same disk shares its loss risk. Never restore a signer from the public backup. Keep private recovery material with its enrolled custodian.</p>
+<p><a id="incident"></a></p>
+<h3>Contain, recover and upgrade</h3>
+<ol type="1">
+<li>Preserve the signed inputs, last independently accepted head, observation time, precise command and open financial obligations. Hash the public incident evidence. Send restricted details through enrolled channels.</li>
+<li>If the observer reports conflicting certified successors, stop admission and quarantine the conflicting proofs. If signer continuity is uncertain, fence that signer before starting any replacement. Notify the incident lead and independent witnesses.</li>
+<li>Rebuild a keyless observer from off-site public evidence, compare its retained head, then verify the open obligations and exactly-once outcomes. Require an independent custodian’s confirmation and an authorized decision to resume.</li>
+<li>For an upgrade, verify and stage the separately signed new source in a separate root. Back up the public history, rehearse rollback of software and compatibility with finalized state, and retain a recovery point. Restore software only when it understands current certified state. Where a governed transition has activated, recover forward under its rules. Never rewind a signer or an epoch transition. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/NATIVE-PROTOCOL-CONTINUITY.md">Governed recovery</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/VALIDATOR-REPLACEMENT.md">Validator replacement</a></li>
+</ol>
+</section><section id="troubleshooting" class="chapter"><h2>Troubleshooting and support</h2>
+<p></p>
+<h3>Diagnose by observed symptom</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Check</th>
+<th>Safe action and acceptance signal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Manifest or signature fails</td>
+<td>Signer workflow, source ref, source SHA, trusted time, exact download.</td>
+<td>Keep the received bytes. Obtain the reviewed release separately and require the original digest and valid attestation.</td>
+</tr>
+<tr class="even">
+<td>Doctor lacks ML-DSA or SLH-DSA</td>
+<td>Actual OpenSSL executable, default provider, library binding and service PATH.</td>
+<td>Use an approved side-by-side runtime. Repeat doctor as the service user. Preserve the system runtime.</td>
+</tr>
+<tr class="odd">
+<td>Staging reports conflicting configuration</td>
+<td>Role, chain, topology, CA and existing bytes.</td>
+<td>Review the difference with enrollment authority. Use a fresh stage; leave the active signer alone.</td>
+</tr>
+<tr class="even">
+<td>systemctl reports no manager</td>
+<td>Check the authorized host’s PID 1 and system bus.</td>
+<td>Stage without privilege and pass the validated files to the local system administrator.</td>
+</tr>
+<tr class="odd">
+<td>Peers cannot connect</td>
+<td>Enrolled source address, CA and role certificate, firewall, clock, direct route.</td>
+<td>Correct the enrolled path. Require authenticated peer status and a certified tip before changing admission.</td>
+</tr>
+<tr class="even">
+<td>Poll succeeds while the tip stalls</td>
+<td>Pending accepted work, quorum and independent head.</td>
+<td>Diagnose a quiet network separately from an unavailable quorum; compare healthy peer and observer receipts.</td>
+</tr>
+<tr class="odd">
+<td>Missing witness or stale checkpoint</td>
+<td>Enrolled policy, time, height, last protected anchor.</td>
+<td>Request fresh signed fragments. Preserve any conflicting material and resume on the authorized quorum.</td>
+</tr>
+<tr class="even">
+<td>Disk, inode or backup alarm</td>
+<td>Disk headroom, timer, archive permissions and off-site copy.</td>
+<td>Add approved capacity, restore to a fresh destination and compare terminal commitments.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For routine public issues include release, OS/architecture, provider versions, command, timestamp, expected/actual public result and reproduction. Use the repository security contact for a potentially sensitive finding. Independent operators can submit a signed review in issue #13 that identifies the release actually reviewed. Keep secrets, customer records, detailed private topology and wallet material out of reports. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/SECURITY.md">Security reporting</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/13">Independent operator docket</a></p>
+</section><section id="production-commissioning" class="chapter"><h2>Production commissioning and security</h2>
+<p><a id="security"></a></p>
+<h3>Threat model and cryptographic evolution</h3>
+<p>For the recorded 3-of-4 and 5-of-7 profiles, safety assumes respectively at most one or two Byzantine validators, honest verification of certified parents and durable, non-equivocating voting state. Reachability, proposer changes, availability of each required witness, fresh independent pins, runtime behavior and correlated provider/custody failures have separate assumptions. Test the exact protocol version in use. The optional rotating-proposer direct-quorum profile can stall when its scheduled proposer disappears. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/SECURITY.md">Threat model and scope</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/EVOLUTION-CONSENSUS.md">Consensus scope</a></p>
+<p>For a cryptographic transition, inventory affected signatures, wallets, consensus, witnesses, archives and shared providers. Require ownership and governance authority under the existing policy, verify replacement-key possession, set a certified activation point, rehearse retirement against open obligations and custody state, and renew historical commitments. Record the prospective recovery path and independent acceptance before promotion. Research candidates and provider tests have their own qualification. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/UNIVERSAL-EVOLUTION.md">Governed evolution</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-PQ-ONLY-LAUNCH.md">Qualified profile</a></p>
+<p><a id="financial"></a></p>
+<h3>Authorize a financial production profile</h3>
+<p><strong>Financial NO-GO.</strong> The commissioning package must bind source, environment, topology, genesis, monetary controls, signed manifest, providers and device identities to the exact financial profile. Named external operators, witnesses, custody owners, and cryptography, runtime, security, financial, legal and recovery reviewers sign and authenticate their decisions. The monetary authority reconciles supply, fees and every escrow or liability under the confidential approved constitution. Obtain the owner’s separate authenticated activation decision before exposing funds. Base money, Compute, and Assets/Frontier Capture commerce each require their own disposition. A reviewer’s software-replay signature conveys no spending authority. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-GATES.md">Release gates</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-EXTERNAL-REVIEW.md">External commissioning requirements</a></p>
+</section><section id="release-and-support-matrix" class="chapter"><h2>Release and support matrix</h2>
+<p><a id="profiles"></a></p>
+<h3>Choose an operating profile</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr class="header">
+<th>Profile and authority</th>
+<th>Available evidence and operating boundary</th>
+<th>Admission</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Local developer, individual</td>
+<td>Published RC.5 wheel, local wallet and disposable accounts. Historical four- and seven-validator examples both replay three blocks.</td>
+<td>GO for valueless evaluation.</td>
+</tr>
+<tr class="even">
+<td>One organization, enrolled operator</td>
+<td>CPU validator, keyless observer, backup and isolated recovery procedures. One administrator is one failure domain.</td>
+<td>Staged software; live site requires local enrollment, outage and restore receipts.</td>
+</tr>
+<tr class="odd">
+<td>International valueless, enrolled organizations</td>
+<td>Candidate 5-of-7 validators with a separate witness policy. Direct WAN behavior, provider-loss recovery and cost require site measurements.</td>
+<td>Pending external commissioning.</td>
+</tr>
+<tr class="even">
+<td>Independent observer/archive, custodian</td>
+<td>Public verification and keyless restoration available. Physical and administrative independence plus off-site service objectives remain site-specific.</td>
+<td>GO for historical evaluation; independent service pending.</td>
+</tr>
+<tr class="odd">
+<td>Financial foundation, owner and authorities</td>
+<td>Requires finality, custody, conservation, recovery, security, legal decisions and authorized genesis.</td>
+<td>NO-GO.</td>
+</tr>
+<tr class="even">
+<td>Financial Compute, runtime authority</td>
+<td>Exact VM, metering, isolation, abuse limits and funded operations require separate review.</td>
+<td>NO-GO.</td>
+</tr>
+<tr class="odd">
+<td>Financial Assets and Frontier Capture, commerce authority</td>
+<td>Rights, entitlement uniqueness, independent acceptance, settlement, refund and operating costs require commissioning.</td>
+<td>NO-GO.</td>
+</tr>
+<tr class="even">
+<td>Institutional defense, institution controlling its systems</td>
+<td>Offline defensive assessment against authorized input; local pilot needs institutional sign-off.</td>
+<td>Evaluation only.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="platforms"></a></p>
+<h3>Release identities and measured platform coverage</h3>
+<p>The public release used here is RC.5, source <code>2804e9019a705b4ba2ef26cc6242256f7c985040</code>. Its Linux, macOS and Windows consumer jobs exercised the published packages. The Linux amd64 standalone binary needs its qualified CPython library/standard library environment. The wheel installation is a separately verified path. Use the exact native or container ABI and matching SBOM for its claimed platform. Native iOS, Android, physical custody/HSM and live international service have separate uncommissioned profiles. RC.6 revision <code>41115a5a4383d9f4aab3ba38b0ec492114fb5c22</code> is the candidate inspected for this documentation. Copying its code or these guides does not publish or authorize it. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5">Published RC.5</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/commit/41115a5a4383d9f4aab3ba38b0ec492114fb5c22">Candidate</a></p>
+<p><a id="assurance"></a></p>
+<h3>Read the test boundary</h3>
+<p>The release download, publisher attestation, wheel installation, provider diagnostic, four/seven historical replays, native service staging and public archive restoration were exercised in controlled environments. Local systemd syntax checks do not produce a live service receipt. The operator must supply current enrollment, authenticated pins, approved service paths and custody and must test privileged commands on the authorized host. Obtain actual latency, capacity and cost measurements for each chosen production topology. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/SCALABILITY-AND-PERFORMANCE.md">Operating measurements</a></p>
+</section></main></body></html>

@@ -53,7 +53,8 @@ def protected(chain):
             "validators": chain._state["validators"], "governors": chain._state["governors"]}
 
 
-def extend(initial, seats, keys, reviewers, revision, directory, record, capture):
+def extend(initial, seats, keys, reviewers, revision, directory, record, capture, *, prospective_frontier=False):
+    from qualification import populated_frontier_capture as awards
     witness_policy, signers = history_renewal._fixture_policy(initial.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, initial.crypto)
     policy_pin = history.policy_digest(witness_policy)
     fixture = SealingFixture(initial, seats, keys)
@@ -70,11 +71,11 @@ def extend(initial, seats, keys, reviewers, revision, directory, record, capture
         require(sdk.native_supply(chain)["total"] == supply, "native supply changed during productive continuation")
         return chain
 
-    def govern(component, implementation, specification, reservation=None):
+    def govern(component, implementation, specification, reservation=None, qualification=None):
         chain = fixture.ledger
         prior = registry.predecessor(chain._state[registry.FIELD]["active"], component)
         dependencies = prague.dependencies() if component == "evm" else retained
-        successor = registry.descriptor(implementation, revision, dependencies, specification, retained, reservation=reservation)
+        successor = registry.descriptor(implementation, revision, dependencies, specification, qualification or retained, reservation=reservation)
         body = chain.transaction(registry.KIND, "governance", {"component": component,
             "previous": digest("evolution-capability-v1", prior), "successor": successor, "constitution": evolution_constitution.pin(),
             "parent": chain.tip, "state_root": chain.state_commitment(), "height": chain.height + 1}, valid_for=1)
@@ -99,6 +100,16 @@ def extend(initial, seats, keys, reviewers, revision, directory, record, capture
         if label:
             actions[label] = {"height": after.height, "transaction": tx}
         return row
+
+    def award(agreement, phase, **options):
+        chain = fixture.ledger
+        proposal = frontier_capture.prepare(chain, agreement, phase, **options)
+        actor = proposal["actor"]
+        signed = packet(actor, native_sdk.read_proposal(chain, actor, proposal))
+        after = include(signed)
+        tx = transaction_id(signed)
+        require(after._state["compute"]["receipts"][tx]["status"] == "committed", "Frontier Capture phase failed")
+        return {"height": after.height, "transaction": tx}
 
     def job(phase, index):
         actor, fields = jobs.commands(phase, index, initial.genesis)
@@ -147,13 +158,18 @@ def extend(initial, seats, keys, reviewers, revision, directory, record, capture
         job(phase, 0)
     vault = execute(AUTHOR, "evm_create", {"data": abi["create"], "gas": GAS, "value": 0})["evm"]["address"]
     call("fund()", amount=FUNDS)
+    qualification = None
+    if prospective_frontier:
+        study = awards.new_case(fixture.ledger, revision, retained)
+        awards.commission(study, award)
+        qualification = awards.governance_evidence(study["charter"])
     marks["before"] = state_head(fixture.ledger)
     outgoing = protected(fixture.ledger)
-    active = govern("evm", prague.PROFILE, prague.specification())
+    active = govern("evm", prague.PROFILE, prague.specification(), qualification=qualification)
     marks["active"] = state_head(active)
     reservation = {**active.compute_config()["storage"], "profile": storage.PROFILE}
     reservation["pages"] += 1
-    expanded = govern(storage.COMPONENT, storage.GOVERNED, storage.specification(reservation), reservation)
+    expanded = govern(storage.COMPONENT, storage.GOVERNED, storage.specification(reservation), reservation, qualification)
     marks["recovery"] = state_head(expanded)
     require(protected(active) == protected(expanded) == outgoing, "ownership, rights, escrow or authority changed at activation")
 
@@ -171,6 +187,8 @@ def extend(initial, seats, keys, reviewers, revision, directory, record, capture
                                at_unix=issued, minimum_height=expanded.height, backend=initial.crypto)
     require(state_head(resumed) == marks["recovery"], "recovered writer differs from certified transition head")
     fixture.ledger = resumed
+    if prospective_frontier:
+        awards.recover_proof(resumed, study)
     recipient = int(alias(resumed, BENEFICIARY), 16)
     call("withdraw(address,uint256)", recipient, FUNDS, label="withdrawal")
     call("withdraw(address,uint256)", recipient, FUNDS, label="duplicate_withdrawal", reverted=True)
@@ -179,20 +197,32 @@ def extend(initial, seats, keys, reviewers, revision, directory, record, capture
     refuse_resolution("worker-0", "job_settle", "verification-0")
     refuse_resolution("worker-1", "job_cancel", "verification-1")
     asset(OPERATOR, "operate", {"capability": 1})
-    wallet.write_json(directory / "continuity.json", {"marks": marks, "actions": actions, "vault": vault,
+    metadata = {}
+    if prospective_frontier:
+        awards.resolve(study, award, refuse_resolution)
+        wallet.write_json(directory / awards.ARTIFACT, study)
+        metadata["schema"] = awards.PROFILE
+    wallet.write_json(directory / "continuity.json", {**metadata, "marks": marks, "actions": actions, "vault": vault,
                       "asset": document, "capture": capture, "population": len(initial._state["accounts"])})
     return fixture.ledger
 
 
-def verify(directory, terminal, policy_pin, capture, expected_population, backend):
+def verify(directory, terminal, policy_pin, capture, expected_population, backend, *, candidate_source=None):
+    from qualification import populated_frontier_capture as awards
     plan = wallet.read_json(directory / "continuity.json")
     require(plan["capture"] == capture and plan["population"] == expected_population,
             "the original Frontier Capture certificate or requested population differs")
     marks, actions = plan["marks"], plan["actions"]
     start = marks["before"]["height"]
+    require(plan.get("schema") == (awards.PROFILE if candidate_source else None),
+            "select the matching populated campaign version and trusted candidate source")
+    audit = None
+    if candidate_source:
+        study = wallet.read_json(directory / awards.ARTIFACT)
+        audit = awards.Audit(study, candidate_source, start, digest("populated-retained-capture-v1", capture))
     require([marks[key]["height"] for key in ("before", "active", "recovery")] == list(range(start, start + 3))
             and [actions[key]["height"] for key in ("withdrawal", "duplicate_withdrawal", "settlement", "refund")] == list(range(start + 3, start + 7))
-            and terminal["height"] == start + 7, "productive history omits or reorders a required checkpoint")
+            and terminal["height"] == start + (14 if audit else 7), "productive history omits or reorders a required checkpoint")
     underlying = digest("populated-retained-capture-v1", capture)
     require(plan["asset"]["provenance"] == [underlying], "registered asset differs from the retained certificate")
     original = {}
@@ -220,6 +250,8 @@ def verify(directory, terminal, policy_pin, capture, expected_population, backen
 
     def observed(chain, seal):
         nonlocal recovered
+        if audit:
+            audit.observe(chain, seal)
         if chain.height < start:
             return
         if chain.height > floor:
@@ -245,7 +277,7 @@ def verify(directory, terminal, policy_pin, capture, expected_population, backen
                     and chain.compute_config()["evm"] == prague.PROFILE, "runtime or protected state changed incorrectly")
             if chain.height == floor:
                 require(chain.compute_config()["storage"]["profile"] == storage.PROFILE, "missing governed storage growth")
-        else:
+        elif chain.height <= start + 7:
             item, = seal["native_block"]["body"]["transactions"]
             actor = item["body"]["actor"]
             tx = transaction_id(item)
@@ -279,7 +311,8 @@ def verify(directory, terminal, policy_pin, capture, expected_population, backen
                     and application["jobs"]["verification-1"]["status"] == "refunded"
                     and sdk.native_supply(chain)["job_escrow"] == "0", "terminal productive rights or obligations differ")
 
-    result = accounts.verify(directory, terminal, backend=backend, observe=observed)
+    result = accounts.verify(directory, terminal, backend=backend, observe=observed,
+                             examine_history=audit.finish if audit else None, observe_from=start - 2 if audit else 1)
     require(state_head(recovered) == terminal, "checkpoint restoration did not reach the terminal head")
     return {**result, "opening_custody_at_upgrade": original["supply"], "withdrawn": FUNDS, "settled": jobs.REWARD,
             "refunded": jobs.REWARD, "suffix_fees": charges, "original_capture_source": capture["source"],
@@ -297,19 +330,24 @@ def main():
     parser.add_argument("--libcrypto", type=Path)
     parser.add_argument("--initial", type=int, default=state_pages.MAX_ACCOUNTS)
     parser.add_argument("--next-capacity", type=int, default=state_pages.MAX_ACCOUNTS + 1)
+    parser.add_argument("--prospective-frontier", action="store_true", help="use the sponsor-bound funded v2 campaign")
+    parser.add_argument("--candidate-source", help="independently selected exact v2 producing Git commit")
     parser.add_argument("--head", type=Path)
     parser.add_argument("--recovery-pin", type=Path)
     args = parser.parse_args()
     if args.action == "verify" and (args.head is None or args.recovery_pin is None):
         parser.error("verification requires separately retained --head and --recovery-pin")
+    if bool(args.candidate_source) != (args.action == "verify" and args.prospective_frontier):
+        parser.error("--candidate-source is required only when verifying --prospective-frontier")
     capture = capture_receipt(args.capture_history, wallet.read_json(args.capture_head), args.capture_source)
     backend = StandardCrypto(memory_library=str(args.libcrypto)) if args.libcrypto else StandardCrypto()
     if args.action == "certify":
-        result = accounts.certify(args.directory, initial=args.initial, next_capacity=args.next_capacity, backend=backend, capture=capture)
+        result = accounts.certify(args.directory, initial=args.initial, next_capacity=args.next_capacity, backend=backend, capture=capture,
+                                  prospective_frontier=args.prospective_frontier)
     else:
         from cryptogenesis.native_enrollment import MAX_ENROLLMENTS
         result = verify(args.directory, wallet.read_json(args.head), wallet.read_json(args.recovery_pin), capture,
-                        args.next_capacity + MAX_ENROLLMENTS, backend)
+                        args.next_capacity + MAX_ENROLLMENTS, backend, candidate_source=args.candidate_source)
     print(canonical(result).decode())
 
 

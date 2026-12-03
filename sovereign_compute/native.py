@@ -52,6 +52,10 @@ def validate_config(config):
         fields.update({"batch", "storage"})
     if batch and config["profile"] in STRICT_PROFILES:
         fields.add("compile_byte_fee")
+        if native_jobs.BOUND_FIELD in config:
+            if config["profile"] != STRICT_PROFILE or config[native_jobs.BOUND_FIELD] != native_jobs.BOUND_PROFILE:
+                raise LedgerError("sponsor-bound Jobs require explicit strict valueless enrollment")
+            fields.add(native_jobs.BOUND_FIELD)
         if "fee_sponsorship" in config:
             if config["profile"] != STRICT_PROFILE or config["fee_sponsorship"] != FEE_SPONSORSHIP:
                 raise LedgerError("Compute fee sponsorship requires the strict valueless profile")
@@ -532,7 +536,8 @@ def apply(ledger, state, item, height, *, charge=True):
         result = native_jobs.commission_bundle(state, actor, data, height)
     elif action in native_jobs.ACTIONS:
         pool = ledger._genesis.get("contribution_pool", {}).get("account")
-        job_name = _identifier(data.get("job"), "Job ID")
+        sponsor_bound = config.get(native_jobs.BOUND_FIELD) == native_jobs.BOUND_PROFILE
+        job_name = native_jobs.job_identifier(data.get("job")) if sponsor_bound else _identifier(data.get("job"), "Job ID")
         from cryptogenesis import frontier_institution as institution
         if institution.FIELD in state and institution.is_job(job_name):
             if action not in ("job_submit","job_review","job_dispute"):
@@ -541,7 +546,7 @@ def apply(ledger, state, item, height, *, charge=True):
                 and action not in ("job_cancel", "job_refund")):
             raise LedgerError("sponsored Job releases require the parent-bound contribution acceptance")
         native_jobs.apply(state, actor, action, data, height,
-                          lambda recipient, value: _payment(ledger, state, recipient, value))
+                          lambda recipient, value: _payment(ledger, state, recipient, value), sponsor_bound=sponsor_bound)
     else:
         if enrolled and _identifier(data.get("grant")).startswith(economic_delegation.PREFIX):
             raise LedgerError("typed economic mandate IDs require holder-authorized economic instructions")
@@ -633,7 +638,9 @@ def validate_snapshot(ledger, state, height):
         if omega_commerce.enabled(config) and omega_protocol.descriptor(contract["module"]):
             collections = compute["contracts"] if config["omega_commerce"] == omega_commerce.LOT_PROFILE else None
             omega_commerce.validate_snapshot(contract, numbers, height, lot_collections=collections)
-    native_jobs.validate_snapshot(compute["jobs"], accounts, capital=omega_capital.FIELD in state, milestones=config["profile"] in ISOLATED_PROFILES or "frontier_institution" in state,
+    native_jobs.validate_snapshot(compute["jobs"], accounts, capital=omega_capital.FIELD in state,
+                                  sponsor_bound=config.get(native_jobs.BOUND_FIELD) == native_jobs.BOUND_PROFILE,
+                                  milestones=config["profile"] in ISOLATED_PROFILES or "frontier_institution" in state,
                                   usage_contracts=compute["contracts"] if omega_meter.enabled(config) else None)
     from . import economic_delegation
     enrolled = economic_delegation.FIELD in ledger._genesis

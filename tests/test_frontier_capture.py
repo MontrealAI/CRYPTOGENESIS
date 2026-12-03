@@ -11,7 +11,7 @@ from qualification.checkpoint_sync import state_head
 from qualification.native_history import NativeHistory
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
-from sovereign_compute import batch_campaign, frontier_capture as capture, native, native_sdk
+from sovereign_compute import batch_campaign, frontier_capture as capture, job_workspace, native, native_jobs, native_sdk, omega_campaign, proof_bundle
 
 
 SOURCE = "75fac79ccd18bba49451e3dff907519eced84f32"
@@ -142,6 +142,67 @@ class CaptureNativeSettlement(unittest.TestCase):
                                                                         "sponsor-0": "9", "worker-0": "6"}})
         self.assertEqual(self.history.ledger._state["accounts"]["worker-0"]["balance"], 20000 + 25 - 6)
         self.assertEqual(self.history.ledger._state["accounts"]["sponsor-0"]["balance"], 20000 - 25 - 9)
+
+    def sponsor_bound_network(self):
+        genesis = omega_campaign.policies(deepcopy(self.genesis))
+        genesis["native_compute"][native_jobs.BOUND_FIELD] = native_jobs.BOUND_PROFILE
+        return SealingFixture(StandardNativeLedger(genesis, self.crypto), self.seats, self.keys)
+
+    def test_sponsor_bound_escrow_licenses_and_recovery(self):
+        net = self.sponsor_bound_network()
+        legacy = agreement(net.ledger.chain_id)
+        terms = {**legacy, "route": capture.BOUND_ROUTE}
+        separately_funded = {**terms, "sponsor": "sponsor-1"}
+        self.assertEqual(capture.entitlement_id(terms), capture.entitlement_id(legacy))
+        self.assertEqual(capture.job_id(terms), native_jobs.bound_id(terms["sponsor"], capture.job_id(legacy)))
+        self.assertNotEqual(capture.job_id(terms), capture.job_id(separately_funded))
+        salt = capture.new_salt()
+        evidence = claim(terms)
+        authorized = verdict(terms, evidence, salt, terms["reviewer"])
+        details = {"evidence": evidence, "salt": salt}
+        refs = {"commission": self.include(net, capture.prepare(net.ledger, terms, "commission"))}
+        other = {"commission": self.include(net, capture.prepare(net.ledger, separately_funded, "commission"))}
+        for phase, fields in (("submit", details), ("review", {**details, "verdict": authorized}),
+                              ("accept", {**details, "verdict": authorized}), ("settle", {})):
+            refs[phase] = self.include(net, capture.prepare(net.ledger, terms, phase, **fields))
+        other["resolution"] = self.include(net, capture.prepare(net.ledger, separately_funded, "cancel"))
+        head = state_head(net.ledger)
+        replay = NativeHistory(net.ledger.genesis, head["chain_id"], lambda height: net.seals[height-1],
+                               retain_blocks=False, backend=self.crypto)
+        replay.advance(head["height"], head["block_id"])
+        self.assertEqual(state_head(replay.ledger), head)
+        self.assertEqual(sdk.native_supply(replay.ledger)["total"], self.initial)
+        native.validate_snapshot(replay.ledger, replay.ledger.state, head["height"])
+        proof = job_workspace.proof(replay.ledger, terms["sponsor"], capture.job_id(terms), head["state_root"])
+        self.assertEqual(proof["proof"]["key"], capture.job_id(terms))
+        records = [["jobs", capture.job_id(terms)], ["jobs", capture.job_id(separately_funded)]]
+        bundle = proof_bundle.create(replay.ledger, records)
+        self.assertEqual(len(proof_bundle.verify(bundle, head["state_root"], records)), 2)
+        paid = capture.certificate(replay, terms, evidence, salt, authorized, refs)
+        refund = capture.refund_certificate(replay, head, SOURCE, separately_funded, other)
+        self.assertEqual(capture.verify(replay, head, SOURCE, paid)["accounting"]["paid"], 25)
+        self.assertEqual(capture.verify(replay, head, SOURCE, refund)["accounting"]["refunded"], 25)
+        for repeated in (terms, legacy):
+            with self.assertRaises(ledger.LedgerError):
+                capture.prepare(replay.ledger, repeated, "commission")
+        self.assertEqual(state_head(replay.ledger), head)
+
+    def test_protected_route_requires_enrollment_and_respects_earlier_sponsor_payment(self):
+        historic = {**self.terms, "route": capture.BOUND_ROUTE}
+        with self.assertRaises(ledger.LedgerError):
+            capture.prepare(self.fixture.ledger, historic, "commission")
+        net = self.sponsor_bound_network()
+        legacy = agreement(net.ledger.chain_id)
+        self.include(net, capture.prepare(net.ledger, legacy, "commission"))
+        self.include(net, capture.prepare(net.ledger, legacy, "cancel"))
+        with self.assertRaisesRegex(ledger.LedgerError, "already funded the legacy entitlement"):
+            capture.prepare(net.ledger, {**legacy, "route": capture.BOUND_ROUTE}, "commission")
+        proposed = {**legacy, "sponsor": "sponsor-1", "route": capture.BOUND_ROUTE}
+        request = capture.prepare(net.ledger, proposed, "commission")["payload"]["input"]
+        with self.assertRaisesRegex(ledger.LedgerError, "named sponsor"):
+            capture.Workbench._prepare(net.ledger, "sponsor-0", "job_commission", request)
+        self.include(net, capture.prepare(net.ledger, proposed, "commission"))
+        self.assertEqual(net.ledger.state["compute"]["jobs"][capture.job_id(proposed)]["sponsor"], "sponsor-1")
 
     def test_substituted_head_source_opening_policy_proof_and_native_action_fail(self):
         controls = [

@@ -1,0 +1,30 @@
+{
+  "records": [
+    {
+      "amount_minor": "1000000",
+      "id": "escrow-A",
+      "obligation_state": "open",
+      "owner": "beneficiary-B",
+      "rights": "escrow-terms-A",
+      "unit": "CAD"
+    },
+    {
+      "amount_minor": "90100",
+      "id": "escrow-B",
+      "obligation_state": "open",
+      "owner": "beneficiary-B",
+      "rights": "escrow-terms-B",
+      "unit": "CAD"
+    },
+    {
+      "amount_minor": "-75",
+      "id": "claim-C",
+      "obligation_state": "settled",
+      "owner": "trustee",
+      "rights": "licence-C",
+      "unit": "EUR"
+    }
+  ],
+  "schema": "cryptogenesis.pilot.records.v1",
+  "scope": "synthetic-payment-archive"
+}

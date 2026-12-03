@@ -10,7 +10,7 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.wallet_storage import regular_fd
 
-from . import native, native_sdk, omega_commerce, omega_protocol, proof_bundle
+from . import native, native_jobs, native_sdk, omega_commerce, omega_protocol, proof_bundle
 
 
 SCHEMA = "sovereign.omega-asset.v1"
@@ -47,7 +47,7 @@ def metadata_commitment(document):
         _ordered(document["dependencies"], native.commitment, "dependencies")
     if "qualification" in document:
         claim = _object(document["qualification"], {"job", "spec", "evidence"}, "qualification source")
-        _identifier(claim["job"], "certified Job name")
+        native_jobs.job_identifier(claim["job"], "certified Job name")
         native.commitment(claim["spec"])
         native.commitment(claim["evidence"])
     if "extensions" in document:

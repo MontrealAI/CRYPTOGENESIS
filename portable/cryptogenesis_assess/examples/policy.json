@@ -1,0 +1,39 @@
+{
+  "algorithms": [
+    {
+      "action": "plan-migration",
+      "algorithm": "Ed25519",
+      "purpose": "signature"
+    },
+    {
+      "action": "plan-migration",
+      "algorithm": "X25519",
+      "purpose": "key-establishment"
+    },
+    {
+      "action": "evaluate",
+      "algorithm": "ML-DSA-65",
+      "purpose": "signature"
+    },
+    {
+      "action": "monitor",
+      "algorithm": "SHA-256",
+      "purpose": "hash"
+    },
+    {
+      "action": "monitor",
+      "algorithm": "AES-256",
+      "purpose": "symmetric"
+    }
+  ],
+  "max_age_days": 365,
+  "required_checks": [
+    "compatibility",
+    "custody",
+    "governance",
+    "performance",
+    "recovery"
+  ],
+  "schema": "cryptogenesis.pilot.policy.v1",
+  "scope": "synthetic-payment-archive"
+}

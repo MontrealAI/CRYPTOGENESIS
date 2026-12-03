@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from hashlib import file_digest, sha256
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
@@ -13,10 +13,11 @@ from zipfile import ZipFile
 
 
 PROJECT = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.6"
+TAG = "sovereign-testnet-v0.1.0-rc.7"
 # The Network 001 witness snapshot and archive predate the release and the verifier branch.
 HISTORY_SOURCE = "edc3de996ac05548f058b43182b8819b4395792a"
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
+OPERATOR_KIT = "worldwide-operator-kit.zip"
 
 
 def check(value, detail):
@@ -41,6 +42,30 @@ def record(path, value):
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def verify_operator_kit(kit, documentation, expected):
+    kit_digest = digest(kit)
+    check(kit_digest == sha256(expected).hexdigest(), "worldwide operator kit differs from the selected Git commit")
+    with ZipFile(documentation) as docs:
+        name = "SOVEREIGN/explorer/" + OPERATOR_KIT
+        check(docs.namelist().count(name) == 1 and docs.read(name) == expected,
+              "operator documentation contains a different worldwide kit")
+    with ZipFile(kit) as archive:
+        names = archive.namelist()
+        check(len(set(names)) == len(names) and "SHA256SUMS" in names and all(
+              not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts and
+              str(PurePosixPath(n)) == n and "\\" not in n for n in names), "invalid worldwide kit members")
+        sums = {}
+        for row in archive.read("SHA256SUMS").decode("utf-8").splitlines():
+            match = re.fullmatch(r"([0-9a-f]{64})  (.+)", row)
+            check(match and match[2] not in sums, "invalid or duplicate worldwide kit manifest entry")
+            sums[match[2]] = match[1]
+        check(set(sums) == set(names) - {"SHA256SUMS"} and sums, "worldwide kit manifest is incomplete")
+        for name, wanted in sums.items():
+            with archive.open(name) as stream:
+                check(file_digest(stream, "sha256").hexdigest() == wanted, "worldwide kit member differs: " + name)
+    return {"sha256": kit_digest, "verified_members": len(sums), "git_and_documentation_match": True}
+
+
 def source_pin(repo, requested):
     pin = output("git", "merge-base", "HEAD", "origin/main", cwd=repo).decode().strip()
     check(re.fullmatch(r"[0-9a-f]{40}", pin) and (not requested or requested == pin),
@@ -60,7 +85,8 @@ def select_rows(data, system, commit):
           for n, r in rows.items()), "invalid release registry metadata")
     suffix = {"macOS": "-macos.zip", "Windows": "-windows-x64.zip", "Linux": ".tar.gz"}[system]
     wallet = f"SOVEREIGN-WALLET-{commit[:12]}{suffix}"
-    subset = {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", "operator-documentation.zip", WHEEL, wallet}
+    subset = {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", "operator-documentation.zip",
+              OPERATOR_KIT, WHEEL, wallet}
     check(subset <= rows.keys(), "missing platform software or verification input")
     return rows, sorted(rows if system == "Linux" else subset)
 
@@ -100,6 +126,8 @@ def download(repo, work, system, requested):
                              "--deny-self-hosted-runners", "--format", "json"))
     check(attested, "the published manifest lacks an accepted build attestation")
     expected = authenticated_inventory(sums.read_text("ascii"), rows)
+    kit = verify_operator_kit(assets / OPERATOR_KIT, assets / "operator-documentation.zip",
+                              output("git", "show", sha + ":explorer/" + OPERATOR_KIT, cwd=repo))
     origin = json.loads((assets / "provenance.json").read_bytes())
     check(origin["source"] == sha and origin["financial_activation"] is False, "unexpected source or authority")
     snapshot = json.loads(output("git", "show", HISTORY_SOURCE + ":explorer/snapshot.json", cwd=repo))
@@ -112,7 +140,8 @@ def download(repo, work, system, requested):
     report = {"repository": PROJECT, "source_commit": sha, "history_source": HISTORY_SOURCE,
               "release_id": release["id"], "published_at": release["published_at"], "release_url": release["html_url"],
               "runner_os": system, "attestation_verified": True, "immutable": True,
-              "downloaded": {n: rows[n]["digest"] for n in names}, "manifest_entries": len(expected)}
+              "downloaded": {n: rows[n]["digest"] for n in names}, "manifest_entries": len(expected),
+              "worldwide_operator_kit": kit}
     record(work / "downloads.json", report)
     return sha
 
@@ -153,7 +182,10 @@ def original_anchors(source, work):
             check(member.isfile() and member.size == layer["size"], "OCI layer length differs")
             with layout.extractfile(member) as data:
                 check(file_digest(data, "sha256").hexdigest() == hashed, "OCI layer bytes differ")
+    release_layout = publisher.layout(sha, publisher.artifact_attempts(runs))
+    portable_name, = release_layout["portable-institutional-pilot"]
     originals = {
+        ("portable-institutional-pilot", portable_name): {"qualification.json": "portable-institutional-qualification.json"},
         ("testnet-lifecycle", "testnet-public-productive-lifecycle"): {
             "research-pins.json": "research-pins.json", "commerce-pins.json": "commerce-pins.json"},
         ("testnet-lifecycle", "testnet-public-universal-evolution"): {"pins.json": "evolution-pins.json"},
@@ -161,6 +193,10 @@ def original_anchors(source, work):
         ("stellar-scale", "sovereign-native-account-head"): {"head.json": "account-head.json"},
         ("frontier-capture", "sovereign-frontier-capture-head"): {
             "frontier-capture-head.json": "frontier-capture-head.json"},
+        ("sponsor-bound-frontier-capture", "sponsor-bound-frontier-head"): {
+            "sponsor-bound-frontier-head.json": "sponsor-bound-frontier-head.json"},
+        ("sponsor-bound-frontier-capture", f"populated-frontier-pins-{sha}"): {
+            "head.json": "populated-frontier-head.json", "recovery-pin.json": "populated-frontier-recovery-pin.json"},
         ("universal-programmability", "sovereign-universal-programmability-heads"): {
             "universal-head.json": "universal-head.json", "storage-head.json": "storage-head.json",
             "prague-scale-head.json": "prague-scale-head.json"},
@@ -194,6 +230,12 @@ def original_anchors(source, work):
                     (anchor_dir / target).write_bytes(z.read(member))
         observations.append({"workflow": workflow, "run_id": run, "artifact_id": item["id"],
                              "name": name, "digest": item["digest"]})
+    portable = "portable-institutional-qualification.json"
+    check(digest(anchor_dir / portable) == digest(assets / portable), "portable institutional producer receipt differs")
+    record_data = json.loads((anchor_dir / portable).read_bytes())
+    check(record_data["schema"] == "cryptogenesis.pilot.qualification.v1"
+          and record_data["independent_institutional_acceptance"] is False,
+          "unexpected institutional qualification scope")
     record(work / "independent-producers.json", {"source_commit": sha, "producer_artifacts": observations,
            "oci_manifest_digest": manifest_digest, "verified_oci_layers": len(manifest["layers"]),
            "reproduced_source_tar_and_operator_zip": True})

@@ -1,0 +1,37 @@
+name: Portable institutional evidence assessment
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ['portable/cryptogenesis_assess/**', 'tests/test_portable_cryptogenesis.py', 'docs/CRYPTOGENESIS-GLOBAL*.md', 'docs/FINANCIAL-INSTITUTION-INTEGRATION*.md', '.github/workflows/portable-institutional-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Reproduce the same-input controls and reference comparisons
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m unittest -v tests.test_portable_cryptogenesis
+          mkdir "$RUNNER_TEMP/portable-results"
+          python portable/cryptogenesis_assess/qualify.py > "$RUNNER_TEMP/portable-results/qualification.json"
+          printf '%s\n' "$SOURCE" > "$RUNNER_TEMP/portable-results/source.txt"
+          openssl version -a > "$RUNNER_TEMP/portable-results/openssl.txt"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: cryptogenesis-portable-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/portable-results/
+          if-no-files-found: error

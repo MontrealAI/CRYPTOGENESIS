@@ -56,9 +56,11 @@ def public_layout(name):
     if name == "native-account-campaign.zip":
         fixed = {"source.txt", "snapshot/manifest.json"} | json_names("", "genesis head balance-proof certification cold-replay")
         return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page], {"partitioned-recovery.json"}
-    if name == "populated-continuity.zip":
+    if name in {"populated-continuity.zip", "populated-frontier-capture.zip"}:
         fixed = {"source.txt", "snapshot/manifest.json", "recovery-snapshot/manifest.json", "retained-rc5/frontier-capture.zip"}
         fixed |= json_names("", "genesis head balance-proof certification continuity recovery-checkpoint recovery-pin recovery-policy verification interruption")
+        if name == "populated-frontier-capture.zip":
+            fixed |= json_names("", "prospective-frontier frontier-interruption")
         return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page, "recovery-snapshot/pages/" + page], set()
     if name == "universal-programmability.zip":
         fixed = {"source.txt"} | json_names("", "genesis head report verification tooling storage-report "
@@ -67,8 +69,10 @@ def public_layout(name):
         fixed |= {"prague-scale/source.txt"} | json_names("prague-scale/", "genesis head checkpoints controls "
                                                         "vault-proof last-proof job-proof verification")
         return fixed, ["seals/" + seal, "storage/seals/" + seal, "prague-scale/seals/" + seal], set()
-    if name == "frontier-capture.zip":
-        fixed = {"source.txt"} | json_names("", "genesis head charter claims asset-proof refusals report verification assurance workbench workbench-handoff")
+    if name in {"frontier-capture.zip", "sponsor-bound-frontier-capture.zip"}:
+        fixed = {"source.txt"} | json_names("", "genesis head charter claims asset-proof refusals report verification")
+        if name == "frontier-capture.zip":
+            fixed |= json_names("", "assurance workbench workbench-handoff")
         fixed |= json_names("study/", "FC-D-evidence FC-I-evidence FC-C-evidence FC-S-evidence opportunity policy "
                                       "development transfer graph harness measurement quality-controls receipt "
                                       "successor-comparison transfer-index")
@@ -170,7 +174,7 @@ def verify_members(archive, name, *, require_partitioned=False):
         mode = stat.S_IFMT(member.external_attr >> 16)
         if mode not in (0, stat.S_IFREG):
             raise ValueError("public evidence member must be a regular file")
-        if name in {"native-account-campaign.zip", "populated-continuity.zip"} and path.startswith("seals/"):
+        if name in {"native-account-campaign.zip", "populated-continuity.zip", "populated-frontier-capture.zip"} and path.startswith("seals/"):
             _check_native_shard(archive, member)
             continue
         raw = archive.read(member)

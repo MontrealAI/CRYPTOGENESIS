@@ -5,8 +5,12 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+from verify_worldwide_docs import verify as verify_worldwide
+
 FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
-         "docs.html", "docs-fr.html", "docs.css", "docs-search.js", "interface-en.webp", "interface-fr.webp"}
+         "docs.html", "docs-fr.html", "docs.css", "docs-search.js", "interface-en.webp", "interface-fr.webp",
+         "worldwide.html", "worldwide-fr.html", "worldwide.css", "worldwide-operator-kit.zip",
+         "worldwide-operator-field-guide.pdf"}
 REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
 DOWNLOADS = REPOSITORY + "/releases"
 FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
@@ -71,6 +75,7 @@ def verify_guides(base, lang, portal, alternate, explorer):
     page.feed((base / portal).read_text(encoding="utf-8"))
     require(page.language == lang and {alternate, explorer, "style.css", "docs.css"} <= page.links,
             f"Missing documentation navigation in {portal}")
+    require(("worldwide.html" if lang == "en" else "worldwide-fr.html") in page.links, f"Missing deployment center in {portal}")
     require(page.primary_links == [DOWNLOADS], f"Primary download must open the published releases catalogue in {portal}")
     require(page.wordmarks == ["Ω SOVEREIGN"], f"Accessible name must match the visible wordmark in {portal}")
     foundation_pages = {f"{DOWNLOADS}/tag/{FOUNDATION}", f"{REPOSITORY}/blob/{FOUNDATION}/docs/WALLET-{lang.upper()}.md"}
@@ -124,6 +129,7 @@ def verify(base):
                 f"Missing public release downloads in {filename}")
         require("Network 001" in raw, f"Wrong explorer identity in {filename}")
         verify_guides(base, lang, portal, other_portal, filename)
+    verify_worldwide(base)
     print(f"Verified the bilingual explorer, all documentation topics and archive {actual} at height {snapshot['height']}.")
 
 

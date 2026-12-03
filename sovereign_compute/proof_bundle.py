@@ -8,7 +8,7 @@ from cryptogenesis import state_pages
 from cryptogenesis.codec import canonical
 from cryptogenesis.ledger import LedgerError, MAX_TRANSACTIONS, _identifier, _integer, _object
 
-from . import native
+from . import native, native_jobs
 
 
 SCHEMA = "sovereign.application-proof-bundle.v1"
@@ -40,7 +40,8 @@ def _selection(values):
         section, key = item
         if type(section) is not str or section not in SECTIONS:
             raise LedgerError("unknown application proof section")
-        selected.append((section, _identifier(key, "application record")))
+        identifier = native_jobs.job_identifier if section == "jobs" else _identifier
+        selected.append((section, identifier(key, "application record")))
     if len(set(selected)) != len(selected):
         raise LedgerError("proof selection repeats an application record")
     return sorted(selected)

@@ -1,0 +1,158 @@
+name: Sponsor-bound Frontier Capture release qualification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 18
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Certify four sponsor-bound agreements and the operating licence on fresh valueless genesis
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          python -m qualification.frontier_checkout "$RUNNER_TEMP/frontier-source"
+          python -m qualification.sponsor_capture_release certify "$RUNNER_TEMP/sponsor-capture" \
+            --source "$SOURCE" --harness "$RUNNER_TEMP/frontier-source" \
+            --head "$RUNNER_TEMP/checkpoint/sponsor-bound-frontier-head.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sponsor-bound-frontier-head
+          path: ${{ runner.temp }}/checkpoint/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sponsor-bound-frontier-history
+          path: ${{ runner.temp }}/sponsor-capture/
+          if-no-files-found: error
+  replay:
+    needs: certify
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 20
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git curl ca-certificates libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: sponsor-bound-frontier-head
+          path: ${{ runner.temp }}/checkpoint/
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: sponsor-bound-frontier-history
+          path: ${{ runner.temp }}/sponsor-capture/
+      - name: Replay the sponsor history and both sets of signed receipts with an off-checkout wheel
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt setuptools==84.2.1
+          python -m pip check
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$RUNNER_TEMP/wheel" .
+          url=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.5/frontier-capture.zip
+          curl --fail --location --retry 2 --max-time 180 --max-filesize 30000000 --output "$RUNNER_TEMP/frontier-capture.zip" "$url"
+          python -m qualification.sponsor_capture_release verify "$RUNNER_TEMP/sponsor-capture" \
+            --source "$SOURCE" --head "$RUNNER_TEMP/checkpoint/sponsor-bound-frontier-head.json" \
+            --wheel "$RUNNER_TEMP/wheel/cryptogenesis_omega-0.1.0-py3-none-any.whl" \
+            --rc5-archive "$RUNNER_TEMP/frontier-capture.zip" --work "$RUNNER_TEMP/replay" \
+            --receipt "$RUNNER_TEMP/sponsor-and-archive-receipt.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sponsor-bound-frontier-replay-${{ matrix.runner }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sponsor-and-archive-receipt.json
+          if-no-files-found: error
+  populated:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 75
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git curl ca-certificates gcc libc6-dev libffi-dev openssl libsodium23 libseccomp2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Certify prospective work and both interrupted recoveries on the populated chain
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          url=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.5/frontier-capture.zip
+          curl --fail --location --retry 2 --max-time 180 --max-filesize 30000000 --output "$RUNNER_TEMP/frontier-capture.zip" "$url"
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then args+=(--small); fi
+          python -m qualification.populated_frontier_release certify "$RUNNER_TEMP/populated" \
+            --pins "$RUNNER_TEMP/populated-pins" --work "$RUNNER_TEMP/production" --source "$SOURCE" \
+            --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 --rc5-archive "$RUNNER_TEMP/frontier-capture.zip" "${args[@]}"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: populated-frontier-pins-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/populated-pins/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: populated-frontier-history-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/populated/
+          if-no-files-found: error
+          compression-level: 0
+  replay-populated:
+    needs: populated
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 60
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates gcc libc6-dev libffi-dev openssl libsodium23 libseccomp2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: populated-frontier-pins-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/populated-pins/
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: populated-frontier-history-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/populated/
+      - name: Independently replay the paid and refunded obligations through upgrades and process recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then args+=(--small); fi
+          python -m qualification.populated_frontier_release verify "$RUNNER_TEMP/populated" \
+            --pins "$RUNNER_TEMP/populated-pins" --work "$RUNNER_TEMP/independent" --source "$SOURCE" \
+            --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 --receipt "$RUNNER_TEMP/populated-frontier-receipt.json" "${args[@]}"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: populated-frontier-replay-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/populated-frontier-receipt.json
+          if-no-files-found: error

@@ -14,7 +14,7 @@ from qualification.checkpoint_sync import state_head
 from qualification.native_history import NativeHistory, restore, seal_reader
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
-from sovereign_compute import batch_campaign, frontier_capture, native_sdk, omega_assets, omega_campaign, omega_commerce
+from sovereign_compute import batch_campaign, frontier_capture, native_jobs, native_sdk, omega_assets, omega_campaign, omega_commerce
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +35,7 @@ def source():
     paths = ("qualification/frontier_capture_campaign.py", "qualification/frontier_capture_productive.py",
              "qualification/frontier_capture_certificate.schema.json", "qualification/frontier-capture-acceptance.json",
              "qualification/frontier_capture_inputs/policy.json", "qualification/frontier_capture_inputs/source-pins.json",
-             "sovereign_compute/frontier_capture.py")
+             "sovereign_compute/frontier_capture.py", "sovereign_compute/native_jobs.py", "sovereign_compute/native.py")
     hashes = {}
     for name in paths:
         data = (ROOT / name).read_bytes()
@@ -46,9 +46,11 @@ def source():
 
 
 class Trial:
-    def __init__(self, directory):
+    def __init__(self, directory, *, sponsor_bound=False):
         crypto, roles, keys, genesis = batch_campaign.material()
         omega_campaign.policies(genesis)["native_compute"]["omega_commerce"] = omega_commerce.PROFILE
+        if sponsor_bound:
+            genesis["native_compute"][native_jobs.BOUND_FIELD] = native_jobs.BOUND_PROFILE
         self.committee = SealingFixture(StandardNativeLedger(genesis, crypto), roles, keys)
         self.directory, self.keys = directory, keys
         self.supply = sdk.native_supply(self.chain)["total"]
@@ -179,6 +181,8 @@ def terms(chain, revision, prospective):
               "ownership": commit("ownership", "Native registry control of the commissioned software by the worker"),
               "revenue": commit("revenue", "Fixed test units on the valueless chain with no off-chain consideration")}
     policies, agreements = {}, {}
+    route = (frontier_capture.BOUND_ROUTE if chain.compute_config().get(native_jobs.BOUND_FIELD) == native_jobs.BOUND_PROFILE
+             else frontier_capture.ROUTE)
     for reward in REWARD_CLASSES:
         classes = ["A", "F"] if reward == "FC-S" else ["A", "B"]
         policy = {"schema": frontier_capture.POLICY, "classes": classes,
@@ -189,7 +193,7 @@ def terms(chain, revision, prospective):
                   "disputes": commit("disputes", "Native Job challenge with a separately keyed arbiter"),
                   "limits": {"evidence_bytes": 256 * 1024, "verification_cpu_ms": 300_000}}
         policies[reward] = policy
-        agreements[reward] = {"schema": frontier_capture.AGREEMENT, "route": frontier_capture.ROUTE,
+        agreements[reward] = {"schema": frontier_capture.AGREEMENT, "route": route,
                               "source": revision, "chain_id": chain.chain_id, "opportunity": opportunity,
                               "revision": opportunity_rev, "reward_class": reward, "milestone": "qualification-v1",
                               "sponsor": SPONSOR, "worker": WORKER, "reviewer": REVIEWER, "arbiter": ARBITER,
@@ -266,6 +270,8 @@ def raw_job(chain, agreement, action):
     if action == "job_commission":
         data.update({name: agreement[name] for name in ("worker", "reviewer", "arbiter", "amount", "expires")},
                     spec=frontier_capture.agreement_id(agreement))
+        if agreement["route"] == frontier_capture.BOUND_ROUTE:
+            data["capture_slot"] = frontier_capture.entitlement_id(agreement)[:64]
     return native_sdk.proposal(chain, agreement["sponsor"], action, data)
 
 
@@ -275,12 +281,12 @@ def control(trial, name, agreement, action, error):
     return {"name": name, "height": trial.chain.height, "packet": packet}
 
 
-def certify(output, harness):
+def certify(output, harness, *, sponsor_bound=False):
     from qualification import frontier_capture_productive as productive
 
     commit_sha, checks = source()
     prospective = productive.prospective()
-    trial = Trial(output)
+    trial = Trial(output, sponsor_bound=sponsor_bound)
     charter = terms(trial.chain, commit_sha, prospective)
     agreements = charter["agreements"]
     present = {reward: trial.certify(frontier_capture.prepare(trial.chain, agreement, "commission"))
@@ -498,6 +504,7 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=("certify", "verify", "recover"))
     parser.add_argument("directory", type=Path)
     parser.add_argument("--harness", type=Path)
+    parser.add_argument("--sponsor-bound", action="store_true", help="enroll a fresh strict valueless genesis for sponsor-bound Jobs")
     parser.add_argument("--head", type=Path, help="independently retained public native checkpoint")
     parser.add_argument("--observer", type=Path, help="new keyless observation store")
     args = parser.parse_args()
@@ -505,8 +512,10 @@ if __name__ == "__main__":
         parser.error("--harness selects the exact public FRONTIER sources")
     if args.action != "certify" and args.head is None:
         parser.error("supply an independently held --head")
+    if args.sponsor_bound and args.action != "certify":
+        parser.error("the funding route for replay and recovery comes from the certified genesis")
     if args.action == "certify":
-        result = certify(args.directory, args.harness)
+        result = certify(args.directory, args.harness, sponsor_bound=args.sponsor_bound)
     elif args.action == "verify":
         result = verify(args.directory, args.harness, wallet.read_json(args.head))
     else:

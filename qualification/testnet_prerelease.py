@@ -17,11 +17,12 @@ from urllib.parse import quote
 from zipfile import ZipFile
 
 from qualification.public_evidence import verify_members
+from qualification.published_rc_download import OPERATOR_KIT, verify_operator_kit
 
 REPO = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.6"
+TAG = "sovereign-testnet-v0.1.0-rc.7"
 BRANCH = "release/" + TAG
-TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.6"
+TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.7"
 from qualification.testnet_release_roster import JOBS
 
 WORKFLOWS = tuple(JOBS)
@@ -146,6 +147,10 @@ def artifact_attempts(runs):
         checked(len(jobs) == 1 and jobs[0]["name"] == JOBS[workflow][0] and positive_id(jobs[0]["attempt"]),
                 f"missing or invalid wallet producer attempt: {workflow}")
         attempts[workflow] = jobs[0]["attempt"]
+    portable = runs["portable-institutional-pilot"]["jobs"]
+    checked(len(portable) == 1 and portable[0]["name"] == "qualify" and positive_id(portable[0]["attempt"]),
+            "missing or invalid portable qualification producer attempt")
+    attempts["portable-institutional-pilot"] = portable[0]["attempt"]
     return attempts
 
 
@@ -179,6 +184,12 @@ def layout(sha, attempts):
             "sovereign-frontier-capture-history": ("frontier-capture.zip", "source.txt"),
             "sovereign-frontier-capture-workbench": ({"frontier-capture-workbench.zip": "frontier-capture-workbench.zip"},
                                                       "source.txt")},
+        "sponsor-bound-frontier-capture": {
+            "sponsor-bound-frontier-history": ("sponsor-bound-frontier-capture.zip", "source.txt"),
+            f"populated-frontier-history-{sha}": ("populated-frontier-capture.zip", "source.txt")},
+        "portable-institutional-pilot": {
+            f"cryptogenesis-portable-{sha}-{attempts['portable-institutional-pilot']}": (
+                {"qualification.json": "portable-institutional-qualification.json"}, "source.txt")},
         "universal-programmability": {
             "sovereign-universal-programmability-history": ("universal-programmability.zip", "source.txt"),
             f"populated-continuity-history-{sha}": ("populated-continuity.zip", "source.txt")},
@@ -257,7 +268,7 @@ def deployment(sha, output):
 
 
 def expected_files(sha, attempts):
-    names = {"operator-documentation.zip", "operator-deployment.zip", "provenance.json", "SHA256SUMS"}
+    names = {"operator-documentation.zip", "operator-deployment.zip", OPERATOR_KIT, "provenance.json", "SHA256SUMS"}
     for table in layout(sha, attempts).values():
         for selection, _ in table.values():
             names.update(selection.values() if isinstance(selection, dict) else [selection])
@@ -265,6 +276,8 @@ def expected_files(sha, attempts):
 
 
 def verify_software(output, sha):
+    verify_operator_kit(output / OPERATOR_KIT, output / "operator-documentation.zip",
+                        subprocess.check_output(["git", "show", sha + ":explorer/" + OPERATOR_KIT]))
     with tempfile.TemporaryDirectory() as directory:
         rebuilt = Path(directory)
         for make_zip, name in ((documentation, "operator-documentation.zip"), (deployment, "operator-deployment.zip")):
@@ -365,6 +378,7 @@ def assemble(output, sha, runs):
     assets = collect(sha, runs, output)
     documentation(sha, output)
     deployment(sha, output)
+    (output / OPERATOR_KIT).write_bytes(subprocess.check_output(["git", "show", sha + ":explorer/" + OPERATOR_KIT]))
     write_json(output / "provenance.json", {"schema": SCHEMA, "tag": TAG,
                "source": sha, "source_tree": git("rev-parse", sha + "^{tree}"), "repository": REPO,
                "financial_activation": False, "qualified_main_runs": runs, "actions_artifacts": assets})
@@ -475,11 +489,11 @@ def publish(output, sha, runs, bundle, selected_id=None):
     names_and_digests = {name: digest_value(path) for name, path in files.items()}
     notes = (f"**SOVEREIGN Ω · Valueless testnet**\n\nSource revision `{sha}`. "
              "Authenticate SHA256SUMS and check provenance.json before installing. Download the Linux amd64 validator, "
-             "wallet packages, operator deployment kit and certified histories below. "
+             "wallet packages, worldwide operator kit, portable institutional qualification and certified histories below. "
              "[Documentation](https://montrealai.github.io/CRYPTOGENESIS/docs.html)\n\n"
              f"**SOVEREIGN Ω · Réseau d’essai sans valeur financière**\n\nRévision source `{sha}`. "
              "Authentifiez SHA256SUMS et vérifiez provenance.json avant l’installation. Téléchargez ci-dessous le validateur "
-             "Linux amd64, les portefeuilles, la trousse de déploiement et les historiques certifiés. "
+             "Linux amd64, les portefeuilles, la trousse mondiale, la qualification institutionnelle et les historiques certifiés. "
              "[Documentation française](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html)\n\n"
              f"[Release notes · Notes de version](https://github.com/{REPO}/blob/{sha}/CHANGELOG.md)")
     tag_ref = "git/ref/tags/" + TAG

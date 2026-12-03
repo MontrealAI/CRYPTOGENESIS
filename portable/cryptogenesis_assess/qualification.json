@@ -1,0 +1,146 @@
+{
+  "assessor_sha256": "88b0c76d4f6114f186b66214c74948e64cbcc132ec0b725ffda63e23cdfb3360",
+  "contract_commit": "6ea85f1dafcec388be2aaf78da7dbee2104cec9d",
+  "independent_institutional_acceptance": false,
+  "inventory_sql_reference": {
+    "migration_assets": [
+      "archive-signer",
+      "payment-transport"
+    ],
+    "shared_custodians": {
+      "vault-A": [
+        "archive-signer",
+        "payment-transport"
+      ]
+    },
+    "shared_providers": {
+      "provider-A": [
+        "archive-signer",
+        "payment-transport"
+      ],
+      "provider-B": [
+        "candidate-signer",
+        "statement-verifier"
+      ]
+    },
+    "transitive_dependants": [
+      "records-export",
+      "statement-verifier"
+    ]
+  },
+  "observed_on": "2026-12-03",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "public_signatures": {
+    "algorithms": {
+      "ed25519": {
+        "changed": "rejected",
+        "median_wall_ns": 6095026,
+        "original": "accepted",
+        "public_key_spki_der_bytes": 44,
+        "signature_bytes": 64,
+        "wall_ns": [
+          5466587,
+          7936729,
+          5899540,
+          5569136,
+          6095026,
+          7160731,
+          6808037
+        ]
+      },
+      "ml-dsa-65": {
+        "changed": "rejected",
+        "median_wall_ns": 6561218,
+        "original": "accepted",
+        "public_key_spki_der_bytes": 1974,
+        "signature_bytes": 3309,
+        "wall_ns": [
+          6029714,
+          9008269,
+          6429773,
+          6857632,
+          6561218,
+          5727149,
+          7995079
+        ]
+      },
+      "slh-dsa-sha2-128f": {
+        "changed": "rejected",
+        "median_wall_ns": 8224903,
+        "original": "accepted",
+        "public_key_spki_der_bytes": 50,
+        "signature_bytes": 17088,
+        "wall_ns": [
+          6455543,
+          9496600,
+          7683954,
+          8224903,
+          9163321,
+          6630575,
+          13849078
+        ]
+      }
+    },
+    "fixture_sha256": "8dd3afa609c45637b1c57788567e11baf0d234a36e3b5d5ec94cd73f266ae102",
+    "provider": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "scope": "Existing public signatures, one historic message, direct public-key verification, seven process-inclusive timings per scheme. No key generation, external endpoint, private key, signing or transport measurement.",
+    "transcript_bytes": 28427,
+    "transcript_sha256": "6d12e7223804328e62c76ad1ccd1e4acb58667f450b07c9ae140557a611eb6ce"
+  },
+  "python": "3.12.16",
+  "qualification_script_sha256": "90b0a6410dddd792230eec1ed0a467c0fde61f52932ccca3c8fe5445698e59a3",
+  "record_comparison": {
+    "changed_records": 102,
+    "median_wall_ns": {
+      "portable": 118902822,
+      "sqlite": 158092509
+    },
+    "mismatch_receipt_sha256": "567f80f979ccdd9d5ff79000a99eb8f4daf80c0939e5d3acbe7bd876a1909188",
+    "records_each": 10000,
+    "scope": "Seven paired same-input runs on in-memory decoded JSON. Both build indexes, compute sorted content pins, field-level changes, and exact integer totals. Portable also validates the entire schema. SQLite uses an in-memory primary key and native joins; Python packs its rows and computes the same canonical digests. Excludes collection, JSON input decoding and network.",
+    "wall_ns": {
+      "portable": [
+        118902822,
+        133879380,
+        111071220,
+        125289819,
+        121678912,
+        117562429,
+        107206818
+      ],
+      "sqlite": [
+        195118885,
+        164962442,
+        156877511,
+        158092509,
+        130666616,
+        171458058,
+        147676227
+      ]
+    }
+  },
+  "schema": "cryptogenesis.pilot.qualification.v1",
+  "sqlite": "3.53.1",
+  "synthetic_record_differences": [
+    {
+      "fields": [
+        "obligation_state"
+      ],
+      "id": "claim-C"
+    },
+    {
+      "fields": [
+        "amount_minor",
+        "owner"
+      ],
+      "id": "escrow-A"
+    },
+    {
+      "fields": [
+        "amount_minor"
+      ],
+      "id": "escrow-B"
+    }
+  ],
+  "version": "0.1.0"
+}

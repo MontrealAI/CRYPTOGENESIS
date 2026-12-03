@@ -13,7 +13,8 @@ from zipfile import ZipFile
 
 ARCHIVES = ('omega-assets-certified-reference.zip','productive-and-commercial-testnet.zip',
             'universal-evolution-testnet.zip','native-account-campaign.zip','universal-programmability.zip',
-            'frontier-capture.zip', 'populated-continuity.zip')
+            'frontier-capture.zip', 'populated-continuity.zip', 'sponsor-bound-frontier-capture.zip',
+            'populated-frontier-capture.zip')
 MONEY = 'monetary-arithmetic.json'
 WHEEL = 'cryptogenesis_omega-0.1.0-py3-none-any.whl'
 
@@ -52,7 +53,7 @@ def anchored(path, archive_copy):
     return pins
 
 
-def verify_installed_certificates(wheel, capture, retained_head, campaign, work):
+def verify_installed_certificates(wheel, capture, retained_head, campaign, work, *, reconstruct_rc5=False):
     """Use the released CLI outside the checkout with the qualified runtime libraries."""
     work.mkdir()
     client = work / 'client'
@@ -74,7 +75,19 @@ def verify_installed_certificates(wheel, capture, retained_head, campaign, work)
     for reward, status in campaign['rewards'].items():
         kind = {'settled': 'certificate', 'refunded': 'refund_certificate'}[status]
         certificate, policy = work / 'certificate.json', work / 'policy.json'
-        certificate.write_text(json.dumps(claims[reward][kind]), encoding='utf-8')
+        claim = claims[reward]
+        if reconstruct_rc5 and reward == 'FC-S':
+            check(campaign['source'] == '2804e9019a705b4ba2ef26cc6242256f7c985040' and status == 'refunded'
+                  and kind not in claim, 'unexpected historic RC.5 refund format')
+            agreement, references = work / 'rc5-agreement.json', work / 'rc5-signed-references.json'
+            agreement.write_text(json.dumps(charter['agreements'][reward]), encoding='utf-8')
+            references.write_text(json.dumps({'commission': claim['stages']['commission'],
+                                              'resolution': claim['stages']['refund']}), encoding='utf-8')
+            command = [*python, '-m', 'sovereign_compute.frontier_capture', 'certify-refund', capture,
+                       agreement, references, '--source', campaign['source'], '--head', retained_head]
+            certificate.write_bytes(subprocess.check_output(command, cwd=work, env=env, timeout=120))
+        else:
+            certificate.write_text(json.dumps(claim[kind]), encoding='utf-8')
         policy.write_text(json.dumps(charter['policies'][reward]), encoding='utf-8')
         command = [*python, '-m', 'sovereign_compute.frontier_capture', 'verify', capture, certificate,
                    '--source', campaign['source'], '--head', retained_head, '--policy', policy, '--rights', rights]
@@ -101,13 +114,16 @@ def replay(source, commit, assets, anchors):
     from cryptogenesis.wallet import read_json
     from qualification import (evolution_receipt, frontier_capture_campaign, frontier_capture_handoff, frontier_capture_workbench,
                                monetary_proofs, native_account_expansion, omega_assets_gate, populated_continuity,
+                               populated_frontier_release,
                                omega_commerce_gate, omega_usage_gate, prague_scale, productive_native, public_commerce,
-                               universal_compute)
+                               sponsor_capture_release, universal_compute)
     from qualification.unified_network import StandardCrypto
     results = {}
     names = ('asset-pins.json','asset-commerce-pins.json','asset-usage-pins.json','research-pins.json',
              'commerce-pins.json','evolution-pins.json','account-head.json','universal-head.json','storage-head.json',
-             'frontier-capture-head.json','prague-scale-head.json','populated-head.json','populated-recovery-pin.json',MONEY)
+             'frontier-capture-head.json','sponsor-bound-frontier-head.json','prague-scale-head.json',
+             'populated-head.json','populated-recovery-pin.json','populated-frontier-head.json',
+             'populated-frontier-recovery-pin.json',MONEY)
     anchor_hashes = {name:checksum(anchors/name) for name in names}
     workbench_name = frontier_capture_workbench.ASSET
     asset_hashes = {name:checksum(assets/name) for name in (*ARCHIVES,MONEY,workbench_name)}
@@ -118,7 +134,7 @@ def replay(source, commit, assets, anchors):
         os.environ['TMPDIR'] = str(private)
         import tempfile
         tempfile.tempdir = str(private)
-        asset, work, evolution, accounts, programs, capture, populated = [
+        asset, work, evolution, accounts, programs, capture, populated, sponsor, prospective = [
             extract(assets/name,tmp/str(i),commit) for i,name in enumerate(ARCHIVES)]
         rights = anchored(anchors/'asset-pins.json',asset/'pins.json')
         sale = anchored(anchors/'asset-commerce-pins.json',asset/'commerce/pins.json')
@@ -188,6 +204,15 @@ def replay(source, commit, assets, anchors):
               'published frontier rewards, adverse results and licence differ from independent replay')
         results['installed_frontier_certificates'] = verify_installed_certificates(
             assets/WHEEL, capture, anchors/'frontier-capture-head.json', results['frontier_capture'], tmp/'wheel-check')
+        results['sponsor_bound_and_historical_capture'] = sponsor_capture_release.verify(
+            sponsor, anchors/'sponsor-bound-frontier-head.json', assets/WHEEL,
+            populated/'retained-rc5/frontier-capture.zip', tmp/'sponsor-check', commit)
+        prospective_pins = tmp/'prospective-pins'
+        prospective_pins.mkdir()
+        for name in populated_frontier_release.CHECKPOINTS:
+            shutil.copyfile(anchors/('populated-frontier-' + name), prospective_pins/name)
+        results['populated_frontier_capture'] = populated_frontier_release.verify(
+            prospective, prospective_pins, tmp/'prospective-check', commit, library)
         results['frontier_capture_workbench'] = frontier_capture_workbench.verify(assets/workbench_name)
         check(results['frontier_capture_workbench'] == read_json(capture/'workbench.json'),
               'workbench source or manifest differs from the exact canonical build')

@@ -1,5 +1,7 @@
 # 🌌♾️ SOVEREIGN Ω — La blockchain pour l’ère de l’intelligence.
 
+**[Centre de déploiement international](docs/worldwide/START-HERE-FR.md)**
+
 [Portail documentaire](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html) · [Commencer et vérifier sa première transaction](docs/START-HERE-FR.md) · [Parcours développeurs et agents IA](docs/BUILD-AND-AGENTS-FR.md)
 
 Une civilisation. De multiples formes d’intelligence. Une économie souveraine.

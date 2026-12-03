@@ -23,7 +23,7 @@ def _jobs(ledger, account):
 
 
 def _participant(jobs, identity, account):
-    _identifier(identity, "certified Job ID")
+    native_jobs.job_identifier(identity, "certified Job ID")
     job = jobs.get(identity)
     if job is None or not any(job[role] == account for role in ROLES):
         raise LedgerError("this certified Job does not involve the selected account")
@@ -87,7 +87,7 @@ def page(ledger, account, *, after="", root=None):
     if type(after) is not str:
         raise LedgerError("certified Job cursor must be a record ID")
     if after:
-        _identifier(after, "certified Job cursor")
+        native_jobs.job_identifier(after, "certified Job cursor")
         _participant(jobs, after, account)
         if root is None:
             raise LedgerError("continued Job browsing requires its certified root")

@@ -1,0 +1,95 @@
+{
+  "assets": [
+    {
+      "algorithm": "Ed25519",
+      "criticality": "high",
+      "custodian": "vault-A",
+      "depends_on": [],
+      "evidence": {
+        "recovery": "bf4a463487aaa4067c0b37ccb7cfe8fc29776c31d47ac0cd8c6b48de166f5b62"
+      },
+      "id": "archive-signer",
+      "provider": "provider-A",
+      "purpose": "signature",
+      "retention_until": "2040-12-31",
+      "successor": "ML-DSA-65"
+    },
+    {
+      "algorithm": "X25519",
+      "criticality": "high",
+      "custodian": "vault-A",
+      "depends_on": [],
+      "evidence": {
+        "compatibility": "7b5668b4021f516076bfc542737cd5a4cd8e5d1e08259b4466b73a5668acda89"
+      },
+      "id": "payment-transport",
+      "provider": "provider-A",
+      "purpose": "key-establishment",
+      "retention_until": "2035-12-31",
+      "successor": "X25519MLKEM768"
+    },
+    {
+      "algorithm": "ML-DSA-65",
+      "criticality": "high",
+      "custodian": "vault-B",
+      "depends_on": [],
+      "evidence": {
+        "compatibility": "047764d4028d28bb77df0b0b43ccc94f3f43b354c88c0a5656543d71ff74329f",
+        "custody": "913959fb4140208af20f00d4d006e6cc9b50ed6647a70a06b17df616126bb6a6",
+        "governance": "e450a3b01633ad7605b49edbcc1b6479042580a7dc7689effe1b84d2644bb917",
+        "performance": "89a781f856487038a0dd9e069b237883bd5e17e25774d240a9a64e9a1c68ffdb",
+        "recovery": "a29a5d6e2710bf238036109abe536786ce857543cb01f2e8a9cdb8f0fc6b9c0d"
+      },
+      "id": "candidate-signer",
+      "provider": "provider-B",
+      "purpose": "signature",
+      "retention_until": null,
+      "successor": null
+    },
+    {
+      "algorithm": "SHA-256",
+      "criticality": "medium",
+      "custodian": null,
+      "depends_on": [
+        "archive-signer"
+      ],
+      "evidence": {},
+      "id": "statement-verifier",
+      "provider": "provider-B",
+      "purpose": "hash",
+      "retention_until": null,
+      "successor": null
+    },
+    {
+      "algorithm": "AES-256",
+      "criticality": "medium",
+      "custodian": "vault-C",
+      "depends_on": [
+        "statement-verifier",
+        "payment-transport"
+      ],
+      "evidence": {},
+      "id": "records-export",
+      "provider": "provider-C",
+      "purpose": "symmetric",
+      "retention_until": null,
+      "successor": null
+    },
+    {
+      "algorithm": "UNDECLARED",
+      "criticality": "low",
+      "custodian": null,
+      "depends_on": [
+        "candidate-signer"
+      ],
+      "evidence": {},
+      "id": "vendor-module",
+      "provider": null,
+      "purpose": "other",
+      "retention_until": null,
+      "successor": null
+    }
+  ],
+  "schema": "cryptogenesis.pilot.inventory.v1",
+  "scope": "synthetic-payment-archive"
+}
