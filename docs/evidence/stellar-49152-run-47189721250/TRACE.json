@@ -1,0 +1,192 @@
+{
+  "artifacts": [
+    {
+      "archive_download_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15768926644/zip",
+      "created_at": "2026-12-03T20:16:03Z",
+      "digest": "sha256:c4f46e7e752f65198d1846431111eede6ecca82274b355c8357baa48ee880f5c",
+      "expired": false,
+      "expires_at": "2026-12-10T20:16:02Z",
+      "id": 15768926644,
+      "name": "stellar-49152-cold-47189721250-1",
+      "size_in_bytes": 32929,
+      "updated_at": "2026-12-03T20:16:03Z",
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15768926644",
+      "workflow_run": {
+        "head_branch": "qualification/stellar-full-d3df0d8",
+        "head_repository_id": 1478386594,
+        "head_sha": "10bd8cbb7bf87c378c50fb04249a17857829d410",
+        "id": 47189721250,
+        "repository_id": 1478386594
+      }
+    },
+    {
+      "archive_download_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15768872525/zip",
+      "created_at": "2026-12-03T20:09:25Z",
+      "digest": "sha256:598c6abf763c548ba6c09bf443477811833da9087f74dbb6453d2edf1102416c",
+      "expired": false,
+      "expires_at": "2026-12-10T20:09:23Z",
+      "id": 15768872525,
+      "name": "stellar-49152-producer-47189721250-1",
+      "size_in_bytes": 1761355,
+      "updated_at": "2026-12-03T20:09:25Z",
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15768872525",
+      "workflow_run": {
+        "head_branch": "qualification/stellar-full-d3df0d8",
+        "head_repository_id": 1478386594,
+        "head_sha": "10bd8cbb7bf87c378c50fb04249a17857829d410",
+        "id": 47189721250,
+        "repository_id": 1478386594
+      }
+    },
+    {
+      "archive_download_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15767579127/zip",
+      "created_at": "2026-12-03T20:09:23Z",
+      "digest": "sha256:c5e4ad84739118321c06750e5214c551b9b9e2edef86cfd1c9cb0759390a69c7",
+      "expired": false,
+      "expires_at": "2026-12-10T20:08:59Z",
+      "id": 15767579127,
+      "name": "stellar-49152-history-47189721250-1",
+      "size_in_bytes": 1843448985,
+      "updated_at": "2026-12-03T20:09:23Z",
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15767579127",
+      "workflow_run": {
+        "head_branch": "qualification/stellar-full-d3df0d8",
+        "head_repository_id": 1478386594,
+        "head_sha": "10bd8cbb7bf87c378c50fb04249a17857829d410",
+        "id": 47189721250,
+        "repository_id": 1478386594
+      }
+    },
+    {
+      "archive_download_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15767264354/zip",
+      "created_at": "2026-12-03T20:08:59Z",
+      "digest": "sha256:2234d168b507077701c67d24a207d69d60994aa55f4a0226ee0be56434cd0637",
+      "expired": false,
+      "expires_at": "2026-12-10T20:08:58Z",
+      "id": 15767264354,
+      "name": "stellar-49152-head-47189721250-1",
+      "size_in_bytes": 528,
+      "updated_at": "2026-12-03T20:08:59Z",
+      "url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15767264354",
+      "workflow_run": {
+        "head_branch": "qualification/stellar-full-d3df0d8",
+        "head_repository_id": 1478386594,
+        "head_sha": "10bd8cbb7bf87c378c50fb04249a17857829d410",
+        "id": 47189721250,
+        "repository_id": 1478386594
+      }
+    }
+  ],
+  "head": {
+    "block_id": "f3ed94b22b8d7541780884f2a4f170d17dd8c87c9e7b720c39c4be1f84606164081eb3d677a95b26ac52e7d445b1b17e:bb55c8c768ed33a42a6cc12f39141786be8a2833a96fb400eb91506353fad48e68d22a0bffdd92e9ed0d40b61a891ba0",
+    "chain_id": "df69bc545bb217bdc98cd8c745fa40d38e95431a30e6fa2510bd6832f9741e95be3aa726af2552b255a41ba096d8214e:ff55e8c786eb14e636a26df141a49f703eb79a0d2966582ffb374a0e0500d9264669d2876951dc27eacfdbae85153992",
+    "height": 7032,
+    "state_root": "430b534a9c8a5a54aac3ae1fccc8053833ce024a8baa4b2dca9ca2198908f4e250b0f92504ee6bce676b36a7e30fe518:83a2f2f53b0461ea23d087c18fddf2bb93194667ba0a990b2087e3605ff1a990ea87b6bf29cea7755135dd1bfd3d4494"
+  },
+  "jobs": [
+    {
+      "completed_at": "2026-12-03T20:09:28Z",
+      "conclusion": "success",
+      "head_sha": "10bd8cbb7bf87c378c50fb04249a17857829d410",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47189721250/job/144551528476",
+      "id": 144551528476,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "name": "producer",
+      "run_attempt": 1,
+      "run_id": 47189721250,
+      "started_at": "2026-12-03T19:52:16Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-03T20:16:07Z",
+      "conclusion": "success",
+      "head_sha": "10bd8cbb7bf87c378c50fb04249a17857829d410",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47189721250/job/144562878173",
+      "id": 144562878173,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "name": "separate-cold-replay",
+      "run_attempt": 1,
+      "run_id": 47189721250,
+      "started_at": "2026-12-03T20:09:32Z",
+      "status": "completed"
+    }
+  ],
+  "native_archive": {
+    "bytes": 1843448823,
+    "expanded_bytes": 1878651676,
+    "filename": "stellar-full-history.zip",
+    "members": 9374,
+    "sha256": "55cbe0d10e0862d137f055909f6ef989410e263814f024eae7d1fdb7302d5766"
+  },
+  "native_source": "d3df0d8070f565a576dd78d08032e45286285b24",
+  "native_tree": "f42e7098ebe28f15d99a8bce8c3a47879a76583e",
+  "producer_log": {
+    "job_id": 144551528476,
+    "job_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47189721250/job/144551528476",
+    "lines": [
+      "2026-12-03T20:08:57.9359536Z head_sha256=691f3c617d90ccb239be774195923cb0db84a70983d715b62fcee8ff5f881e54",
+      "2026-12-03T20:08:57.9360403Z archive_sha256=55cbe0d10e0862d137f055909f6ef989410e263814f024eae7d1fdb7302d5766",
+      "2026-12-03T20:08:57.9361249Z wheel_sha256=73e4d00617d4abdc14fcc1b865325e68cd651096d7540e5c36994529f12e818b",
+      "2026-12-03T20:08:57.9361888Z boot_sha256=44351f0be751c0230bfa64a055acb925f17c4b8e9165ee8a530233149073bc99",
+      "2026-12-03T20:08:57.9362442Z producer_attempt=1"
+    ],
+    "record": "exact decoded public producer log lines"
+  },
+  "qualification": {
+    "accounts": 49152,
+    "cold_receipt_sha256": "84566ba9f23e5dfb714b4a4aeedfa3d0bdd3ea9c217df840cd014eb807473cf2",
+    "distinct_from_historical_head_sha256": "3214170f6bbe308f80a7a2ac89031c4036953cace951649ecdac5af3059a6f37",
+    "distinct_new_owner_signing_public_keys": 98276,
+    "financial_authority": false,
+    "funded_job": {
+      "opening_escrow": 15,
+      "status": "settled",
+      "terminal_escrow": 0
+    },
+    "governed_waves": [
+      32776,
+      40960,
+      49152
+    ],
+    "head": {
+      "block_id": "f3ed94b22b8d7541780884f2a4f170d17dd8c87c9e7b720c39c4be1f84606164081eb3d677a95b26ac52e7d445b1b17e:bb55c8c768ed33a42a6cc12f39141786be8a2833a96fb400eb91506353fad48e68d22a0bffdd92e9ed0d40b61a891ba0",
+      "chain_id": "df69bc545bb217bdc98cd8c745fa40d38e95431a30e6fa2510bd6832f9741e95be3aa726af2552b255a41ba096d8214e:ff55e8c786eb14e636a26df141a49f703eb79a0d2966582ffb374a0e0500d9264669d2876951dc27eacfdbae85153992",
+      "height": 7032,
+      "state_root": "430b534a9c8a5a54aac3ae1fccc8053833ce024a8baa4b2dca9ca2198908f4e250b0f92504ee6bce676b36a7e30fe518:83a2f2f53b0461ea23d087c18fddf2bb93194667ba0a990b2087e3605ff1a990ea87b6bf29cea7755135dd1bfd3d4494"
+    },
+    "head_sha256": "691f3c617d90ccb239be774195923cb0db84a70983d715b62fcee8ff5f881e54",
+    "installed_source_members": 544,
+    "new_owners": 49138,
+    "refusal_controls": 8,
+    "schema": "stellar.hosted-full-state.cold.v1",
+    "scope": "Separate GitHub-hosted runners under shared administration",
+    "snapshot_receipt_sha256": "ebc80e63d5d40ee2435549b5eee94e379dfc831cbfae8e455e221e77066cdf8e",
+    "source": "d3df0d8070f565a576dd78d08032e45286285b24",
+    "source_tree": "f42e7098ebe28f15d99a8bce8c3a47879a76583e",
+    "stable_native_receipts_identical": true
+  },
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "repository_id": 1478386594,
+  "run": {
+    "conclusion": "success",
+    "created_at": "2026-12-03T19:52:12Z",
+    "event": "push",
+    "head_branch": "qualification/stellar-full-d3df0d8",
+    "head_sha": "10bd8cbb7bf87c378c50fb04249a17857829d410",
+    "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47189721250",
+    "id": 47189721250,
+    "name": "STELLAR 49,152 accounts on two hosted runners",
+    "path": ".github/workflows/stellar-full-d3df0d8.yml",
+    "run_attempt": 1,
+    "status": "completed",
+    "updated_at": "2026-12-03T20:16:07Z",
+    "workflow_id": 440066672
+  },
+  "schema": "stellar.hosted-state.archive-origin.v1",
+  "tag": "stellar-state-evidence-2026-12-03-run-47189721250",
+  "target": "10bd8cbb7bf87c378c50fb04249a17857829d410"
+}
