@@ -1,0 +1,18 @@
+{
+  "admitted": {
+    "complete_months_since_epoch": 96359,
+    "fingerprints_on_one_identity": 32,
+    "first_utc": "1970-01-01T00:00:00+00:00",
+    "last_utc": "9999-12-31T23:59:59+00:00",
+    "retired_identities": 32
+  },
+  "qualified_scope": "Exact source parsers for generated public input. No validator rotation, physical future clock, transport enrollment or financial activation.",
+  "refusals": {
+    "retired_identity_33": "roster restart requires a bounded nonempty inventory of retired transport roles",
+    "retired_leaf_33": "retired transport leaves must be unique, sorted SHA-256 fingerprints",
+    "second_after_9999": "invalid UTC second",
+    "second_before_epoch": "invalid UTC second"
+  },
+  "schema": "sovereign.stellar-lifetime-boundary.v1",
+  "source": "abdaf14e20653b5c0851b255694d9a6163e724fd"
+}

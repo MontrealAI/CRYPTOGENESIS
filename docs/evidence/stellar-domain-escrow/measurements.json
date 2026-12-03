@@ -1,0 +1,186 @@
+{
+  "emulated": {
+    "clock_offsets_seconds": {
+      "earth": 86400,
+      "relay": -43200
+    },
+    "last_isolation_seconds": 126144000,
+    "queue_limit_messages": 64,
+    "speed_of_light_m_s": 299792458
+  },
+  "external_model": {
+    "receipt": "evidence/stellar-genesis-formal/implementation-conformance.json",
+    "sha256": "3dc5c1742af82a054dddec3d61c5c30d7f5b30fbd5af0385def7c0b6c62c9a6b",
+    "source": "7af4cbaab44ef583836f3eb7d8c7c12a6ee97727"
+  },
+  "observed": {
+    "additional_reader_rejections": 5,
+    "centralized_online_reference": {
+      "database_bytes": 12288,
+      "decisions": {
+        "lot-a": "use",
+        "lot-b": "return",
+        "lot-c": "held"
+      },
+      "elapsed_ns": 347288,
+      "engine": "SQLite 3.53.1",
+      "scope": "Single always-connected online writer; no inter-domain quorum, network or native finality cost."
+    },
+    "controlled_rejections": 18,
+    "domain_journal_bytes": {
+      "earth": 192512,
+      "relay": 163840
+    },
+    "grant_wire_bytes": {
+      "lot-a": 359177,
+      "lot-b": 689930,
+      "lot-c": 1020891
+    },
+    "installed_cold_wall_ns": 1892744187,
+    "native_account_deltas": {
+      "collector": 10,
+      "sponsor-0": -25,
+      "sponsor-1": -15,
+      "worker-0": 17
+    },
+    "producer_wall_ns": 4659702428,
+    "response_wire_bytes": {
+      "da": 27748,
+      "db": 27751
+    },
+    "signal_to_identical_journal_ns": {
+      "destination": 316330280,
+      "source": 371455912
+    },
+    "signed_seal_bytes": 1653777,
+    "source_cold_wall_ns": 1010438140,
+    "spool_database_bytes": 2097152,
+    "spool_logical_bytes_restored": 2759928,
+    "spool_records_restored": 4,
+    "spool_reopen_ns": 3483707,
+    "spool_terminal": {
+      "bytes": 65337024,
+      "count": 64,
+      "pin": "8d85dd8d7dffcf16a85043f73e850509a0dc78baccf551068f44c266e43546fde880a1f581e3a620060e7e56fb2fed7f:781c44ef68ed8a5801237c965cb259b7af2351479f50a25292e7191253a3d08947d29714560825901f6ed9f1a221cf37"
+    },
+    "terminal_exclusive_buckets": {
+      "nonvault_accounts": 259987,
+      "release_fee_reserve": 2,
+      "remote_available": 11,
+      "returned_awaiting_refund": 0,
+      "unassigned": 0,
+      "used_awaiting_payout": 0
+    },
+    "transport_bytes": {
+      "delivered": 3864069,
+      "dropped": 386925,
+      "sent": 69201093
+    },
+    "wheel": {
+      "bytes": 1700497,
+      "filename": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+      "sha256": "605f5f133546f174090eb413dc944e42875a91c0bccfcebc184b9b6c48e4ac66",
+      "stable_output_matches": true
+    }
+  },
+  "producer": "ae5d545bee21252937edf42cbe92ed00aa8cbf03",
+  "prospective_commit": "bdc9641bc3a317ec79b7c5103510e2c1c2e12623",
+  "public_capsule": {
+    "bytes": 1616753,
+    "expanded_bytes": 2387158,
+    "file": "history.zip",
+    "members": {
+      "authority-pin.json": {
+        "bytes": 196,
+        "sha256": "313446d35d55645a4b84c61d5e4a8b92fc6bc6103b03824933dd0b1e7c32be3b"
+      },
+      "authority.json": {
+        "bytes": 6564,
+        "sha256": "ccb609a0089ee14acd06bc664e44497189a5c80cb767b3fb863b7ed3c3b3ed45"
+      },
+      "controls/wrong-origin.json": {
+        "bytes": 28401,
+        "sha256": "fecdc4c0f576f9e3fb88b7c2129c3ce36f4fb95dc946631b3e4efd9e15874200"
+      },
+      "enable-v2.json": {
+        "bytes": 82502,
+        "sha256": "6b713fecd0b1abbd95fe2cd3bacbed3a22bb275c8b1504b11cf8a40a87fb148a"
+      },
+      "genesis.json": {
+        "bytes": 70467,
+        "sha256": "983ece3033752f035ba83edd9b87e69a6b17b26f4bf642fd89ab79df67b0d44d"
+      },
+      "head.json": {
+        "bytes": 636,
+        "sha256": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c"
+      },
+      "messages/lot-a-decision.json": {
+        "bytes": 27738,
+        "sha256": "72658b8d91cd3f438dfa42bf7a0262d72ef2ce25c2d1289ca64efcb369dd392a"
+      },
+      "messages/lot-a-grant.json": {
+        "bytes": 28401,
+        "sha256": "72dba8d9ef67701369abdfba6f29d8b5af32883852d44097e1dc582d303d1881"
+      },
+      "messages/lot-b-decision.json": {
+        "bytes": 27741,
+        "sha256": "df9267f2a9aa3010c222a0e1a13d43329d00da6d159ab5f850f57cbb350044ad"
+      },
+      "messages/lot-b-grant.json": {
+        "bytes": 28400,
+        "sha256": "aff0b7606735d3b18eccfcff3d067030237614ef427ff97ac5dda4854339d1ef"
+      },
+      "messages/lot-c-grant.json": {
+        "bytes": 28605,
+        "sha256": "6bc564bdebc5f4a167682bdac400cb425c27e45539abe213dfb89c24287a340f"
+      },
+      "seals/00000001.json": {
+        "bytes": 330756,
+        "sha256": "b8e43f7fa7f05536ca67f3eed84440fde1ace0768d0e67103b28c82687b72604"
+      },
+      "seals/00000002.json": {
+        "bytes": 330754,
+        "sha256": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217"
+      },
+      "seals/00000003.json": {
+        "bytes": 330756,
+        "sha256": "5044fbd7a9bac52cb55819adfdd988f670f31b31b4edf6a792c53b2df32cf181"
+      },
+      "seals/00000004.json": {
+        "bytes": 330758,
+        "sha256": "63d369e7f8cd1be1c20920f666553ddaa462f17d3bb0369eed41cc6548baec1f"
+      },
+      "seals/00000005.json": {
+        "bytes": 330758,
+        "sha256": "91cfa2c8a2149842238fcfe8076469e795c05c6a6ea250ecfcd2f40ba6e211b7"
+      },
+      "snapshots/earth.sqlite": {
+        "bytes": 192512,
+        "sha256": "715469b441370508f907e261c51f1a9c53c6353c99cf54e9f76c11d11a545cf7"
+      },
+      "snapshots/relay.sqlite": {
+        "bytes": 163840,
+        "sha256": "56d6124b22b23a7d75f02b1660dd16eb2cb9e3761240affd6795cd4ddf7b5070"
+      },
+      "trace-pin.json": {
+        "bytes": 196,
+        "sha256": "09939077230535f361caa810b24248ce73141719cb22e9abc1ea93c698e3d2c7"
+      },
+      "trace.json": {
+        "bytes": 47177,
+        "sha256": "ba290390489799df33a8c28a4bb519b11e131e98355a1fb75f03dce5edb321ff"
+      }
+    },
+    "sha256": "a4de531a9ce7d2fd83cc98abd0ff7e9dd6c5b00109a9e394dd5ccd0b26f77610"
+  },
+  "reader_commit": "08421712b180d1145dc7183f2c7c3c320acd67ad",
+  "schema": "stellar.domain-escrow-public-measurements.v1",
+  "scope": "single local valueless POSIX laboratory, 3 lots, 2 co-administered domains; modeled contacts and clock offsets",
+  "software": {
+    "libcrypto": "OpenSSL 3.5.9 29 Sep 2026",
+    "machine": "x86_64",
+    "packaging_build_backend": "setuptools 84.2.1",
+    "python": "3.12.16",
+    "sqlite": "3.53.1"
+  }
+}

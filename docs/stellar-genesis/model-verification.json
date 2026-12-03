@@ -1,0 +1,21 @@
+{
+  "adverse_inputs_refused": 12,
+  "assumptions_sha256": "ab1d05c8a6ede5ffe12e8cc739b52d255b05fd074116d78bb00bc4a70d199104",
+  "boundary_checks": [
+    "AU light time",
+    "mean lunar light time",
+    "Julian light-year",
+    "economic demand independent of watts",
+    "economic demand scales with actors",
+    "positive backlog at saturation",
+    "overload",
+    "no contacts",
+    "exact catch-up",
+    "no cross traffic"
+  ],
+  "checked_output_fields": 438,
+  "energy_cases": 8,
+  "result_sha256": "c1ba306f3c8d27776dc40f85373a80e241d43e18f3345b4b842eb6e60bd57c78",
+  "scope": "Separate exact-rational and decimal calculations; both read the same declared assumptions. No external reviewer or hardware measurement is attested.",
+  "workloads": 14
+}

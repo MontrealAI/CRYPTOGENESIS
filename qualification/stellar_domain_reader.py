@@ -1,0 +1,555 @@
+"""Recover the frozen two-domain campaign from independently selected public pins and no signing keys."""
+
+from collections import Counter, deque
+from contextlib import ExitStack, closing
+from hashlib import sha256
+from pathlib import Path
+from shutil import copyfile
+from sqlite3 import connect
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+
+from cryptogenesis import ledger, wallet
+from cryptogenesis.codec import canonical, loads
+from cryptogenesis.submission import transaction_id
+from qualification.checkpoint_sync import state_head
+from qualification.native_history import NativeHistory, seal_reader
+from qualification.stellar_domain_campaign import FILES, FROZEN, next_phase, physical, reconcile, reference
+from qualification.stellar_domain_escrow import (
+    C,
+    DEST,
+    QUEUE_LIMIT,
+    SOURCE,
+    TRACE,
+    Journal,
+    audit_copy,
+    check,
+    pin,
+    validate_authority,
+    verify_decision,
+    verify_epoch,
+    verify_grant,
+    verify_funding,
+    verify_intent,
+)
+from qualification.stellar_domain_transport import Wire
+from qualification.unified_network import StandardCrypto
+
+
+# These route fixtures are an independent schedule for the packet contents retained by the producer.
+# (semantic packet, distance in metres, extra queueing seconds, deliberately lost)
+ROUTES = {
+    "ga-lost": ("lot-a-grant", 384400000, 0, True),
+    "ga": ("lot-a-grant", 225000000000, 7, False),
+    "gb": ("lot-b-grant", 384400000, 4, False),
+    "gb-copy": ("lot-b-grant", 384400000, 6, False),
+    "gc-early": ("lot-c-grant", 300000000, 2, False),
+    "da-lost": ("lot-a-decision", 384400000, 0, True),
+    "da": ("lot-a-decision", 225000000000, 3, False),
+    "db": ("lot-b-decision", 384400000, 0, False),
+    "db-copy": ("lot-b-decision", 300000000, 3, False),
+    "gc-retry": ("lot-c-grant", 225000000000, 4, False),
+    "isolation-retry": ("lot-c-grant", C * 4 * 365 * 86400, 0, False),
+}
+CLOCKS = [
+    (0, True),
+    (7200, True),
+    (7200, False),
+    (7201, True),
+    (8060, True),
+    (8060, False),
+    (10000, False),
+    (10000 + 4 * 365 * 86400, True),
+]
+ARRIVALS = ["gc-early", "gb", "gb-copy", "ga", "db", "db-copy", "da", "gc-retry"]
+CONTROLS = {
+    "origin-before-upgrade",
+    "insufficient-governors",
+    "timeout-origin-refund",
+    "destination-before-upgrade",
+    "unauthorized-origin",
+    "substituted-funding",
+    "contradict-use",
+    "contradict-return",
+    "stale-signer-copy",
+    "local-use-before-origin-learns",
+    "wrong-recipient-lot-a",
+    "unilateral-lot-a",
+    "repeated-native-lot-a",
+    "wrong-recipient-lot-b",
+    "unilateral-lot-b",
+    "repeated-native-lot-b",
+    "unreachable-facility-held",
+    "queue-bound",
+}
+
+
+def native_evidence(directory, authority, head, backend):
+    operations = authority["operations"]
+    genesis = wallet.read_json(directory / "genesis.json")
+    check(
+        head["height"] == 5 and head["chain_id"] == authority["chain_id"],
+        "unexpected terminal native profile",
+    )
+    paths = sorted((directory / "seals").iterdir())
+    check(
+        [p.name for p in paths] == [f"{n:08d}.json" for n in range(1, 6)], "unexpected native seal inventory"
+    )
+    seals = [wallet.read_json(p) for p in paths]
+    transactions = {}
+    with closing(
+        NativeHistory(genesis, head["chain_id"], seal_reader(directory / "seals"), backend=backend)
+    ) as history:
+        ledgers = [history.ledger]
+        for h, seal in enumerate(seals, 1):
+            (tx,) = seal["native_block"]["body"]["transactions"]
+            op = operations[h - 1 if h <= 3 else h - 4]
+            if h <= 3:
+                actor, to, amount = op["sponsor"], op["vault"], op["principal"] + op["fee"]
+            else:
+                actor, to, amount = (
+                    op["vault"],
+                    op["beneficiary"] if h == 4 else op["sponsor"],
+                    op["principal"],
+                )
+                verify_intent(authority, op, "use" if h == 4 else "return", tx["body"])
+                check(
+                    tx["body"]["valid_until"] > h + 1,
+                    "repeated closure must remain within its validity window",
+                )
+            check(
+                tx["body"]["actor"] == actor
+                and tx["body"]["kind"] == "transfer"
+                and tx["body"]["payload"] == {"to": to, "amount": amount, "fee": op["fee"]},
+                "native transfer differs from the frozen financial terms",
+            )
+            history.advance(h, ledger.block_id(seal["native_block"]["body"]))
+            transactions[h] = tx
+            ledgers.append(history.ledger)
+        check(state_head(ledgers[-1]) == head, "native history differs from trusted terminal head")
+    return genesis, seals, transactions, ledgers
+
+
+def public_packets(directory, operations, seals):
+    packets, wire_bytes = {}, {}
+    for h, op in enumerate(operations, 1):
+        key = op["id"] + "-grant"
+        packets[key] = wallet.read_json(directory / "messages" / (key + ".json"))
+        wire_bytes[key] = canonical({"packet": packets[key], "seals": seals[:h]})
+        if h <= 2:
+            key = op["id"] + "-decision"
+            packets[key] = wallet.read_json(directory / "messages" / (key + ".json"))
+            wire_bytes[key] = canonical({"packet": packets[key]})
+    check(
+        {p.name for p in (directory / "messages").iterdir()} == {k + ".json" for k in packets},
+        "unexpected public domain message inventory",
+    )
+    return packets, wire_bytes
+
+
+def read_snapshot(path, want, packets):
+    check(
+        0 < path.stat().st_size <= 1024 * 1024,
+        "public domain journal is outside its frozen laboratory envelope",
+    )
+    check(
+        audit_copy(path, want["journal_pin"]) == want,
+        "durable public snapshot differs from reconstructed journal",
+    )
+    with closing(connect(path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        db.execute("PRAGMA trusted_schema=OFF")
+        for op, g, d in db.execute("SELECT id,grant,decision FROM lot"):
+            check(
+                loads(g) == packets[op + "-grant"]
+                and (loads(d) if d else None) == packets.get(op + "-decision"),
+                "SQLite contains different signed packets from the verified public history",
+            )
+
+
+def verify(directory, head, trusted_authority, trusted_trace, source, crypto_path):
+    begin = perf_counter_ns()
+    authority = wallet.read_json(directory / "authority.json")
+    trace = wallet.read_json(directory / "trace.json")
+    check(
+        pin("execution-trace", trace) == trusted_trace
+        and trace["schema"] == TRACE
+        and trace["source"] == source
+        and trace["head"] == head
+        and trace["authority"] == trusted_authority
+        and trace["prospective_commit"] == FROZEN,
+        "public evidence differs from independently selected pins",
+    )
+    base = Path(__file__).resolve().parents[1]
+    check(
+        trace["source_files"] == {n: sha256((base / n).read_bytes()).hexdigest() for n in FILES},
+        "installed producer dependencies differ from the qualified source",
+    )
+    genesis = wallet.read_json(directory / "genesis.json")
+    validate_authority(authority, trusted_authority, genesis, source)
+    backend = StandardCrypto(memory_library=str(crypto_path))
+    genesis, seals, txs, chains = native_evidence(directory, authority, head, backend)
+    ops = authority["operations"]
+    check(trace["operations"] == ops, "trace operations differ from the pinned authority")
+    packets, raw = public_packets(directory, ops, seals)
+    upgrade = wallet.read_json(directory / "enable-v2.json")
+    verify_epoch(backend, genesis, authority, upgrade)
+    bad = wallet.read_json(directory / "controls" / "wrong-origin.json")
+    check(set(trace["controls"]) == CONTROLS, "adverse control inventory differs")
+    account_states = [physical(chain, ops) for chain in chains]
+    phases, seen_refusals, emitted = {}, {}, deque()
+    controls = trace["controls"]
+    clocks, arrivals, granted, origin_decisions = [], [], set(), set()
+    inbox = deque()
+    counts = Counter()
+    h = 0
+    current_tick, isolated = 0, False
+    chronology = []
+    trusted_recoveries = {}
+    queue_sizes = {"sent": 0, "dropped": 0, "delivered": 0}
+    economic_order = []
+    with TemporaryDirectory(prefix="keyless-domain-reader-") as temporary, ExitStack() as stack:
+        private = Path(temporary)
+        journals = {}
+        for role in (SOURCE, DEST):
+            path = private / role
+            path.mkdir()
+            journals[role] = Journal(path, role, authority, genesis, backend, create=True)
+            stack.callback(journals[role].close)
+        src, dst = journals[SOURCE], journals[DEST]
+        simulator = Wire(
+            private / "wire.sqlite", lambda action, **fields: emitted.append({"action": action, **fields})
+        )
+        stack.callback(simulator.close)
+
+        def control(label):
+            early = {"op": "lot-c", "funding": packets["lot-c-grant"]["body"]["funding"], "seals": seals[:3]}
+            closures = {"lot-a": txs[4]["body"], "lot-b": txs[5]["body"]}
+            if label == "origin-before-upgrade":
+                src.execute("issue", early)
+            elif label == "insufficient-governors":
+                two = {"body": upgrade["body"], "approvals": dict(list(upgrade["approvals"].items())[:2])}
+                src.execute("enable", {"certificate": two})
+            elif label == "destination-before-upgrade":
+                name, payload = inbox.popleft()
+                check(name == "gc-early", "unexpected early-version test delivery")
+                dst.execute("receive_grant", payload)
+            elif label == "unauthorized-origin":
+                dst.execute("receive_grant", {"packet": bad, "seals": seals[:1]})
+            elif label == "substituted-funding":
+                dst.execute("receive_grant", {"packet": packets["lot-a-grant"], "seals": seals[:2]})
+            elif label in {
+                "timeout-origin-refund",
+                "local-use-before-origin-learns",
+                "unreachable-facility-held",
+            }:
+                t = ops[2] if label == "unreachable-facility-held" else ops[0]
+                body = chains[h].transaction(
+                    "transfer", t["vault"], {"to": t["sponsor"], "amount": t["principal"]}, valid_for=1
+                )
+                src.execute("cosign", {"op": t["id"], "body": body})
+            elif label in {"contradict-use", "contradict-return"}:
+                op, choice = ("lot-a", "return") if label == "contradict-use" else ("lot-b", "use")
+                dst.execute("choose", {"op": op, "choice": choice})
+            elif label == "stale-signer-copy":
+                audit_copy(private / "old.sqlite", dst.execute("state", {})["journal_pin"])
+            elif label.startswith("wrong-recipient-"):
+                op = label.removeprefix("wrong-recipient-")
+                body = closures[op]
+                wrong_to = ops[0]["sponsor"] if op == "lot-a" else ops[1]["beneficiary"]
+                dst.execute(
+                    "cosign", {"op": op, "body": {**body, "payload": {**body["payload"], "to": wrong_to}}}
+                )
+            elif label.startswith("unilateral-"):
+                op = label.removeprefix("unilateral-")
+                tx = txs[4 if op == "lot-a" else 5]
+                one = ledger.PQ_ONLY_ALGORITHMS[0]
+                chains[h].prepare_block([ledger.envelope(tx["body"], {one: tx["signatures"][one]})])
+            elif label.startswith("repeated-native-"):
+                tx = txs[4 if label.endswith("lot-a") else 5]
+                check(tx["body"]["valid_until"] >= h + 1, "duplicate control reached expiry first")
+                chains[h].prepare_block([tx])
+            elif label == "queue-bound":
+                simulator.send("overflow", raw["lot-c-grant"], distance=C)
+            else:
+                raise AssertionError("unrecognized control " + label)
+
+        for index, event in enumerate(trace["events"], 1):
+            action, op = event["action"], event["op"]
+            check(event["seq"] == index, "noncontiguous observation chronology")
+            counts[action] += 1
+            if action == "clock":
+                current_tick, isolated = event["transport_s"], event["isolated"]
+                clocks.append((current_tick, isolated))
+                simulator.advance(current_tick, isolated=isolated)
+            elif action in {"send", "drop"}:
+                name = event["packet"]
+                semantic, distance, jitter, loss = ROUTES[name]
+                check(
+                    (action == "drop") == loss
+                    and event["due"] - event["sent"] == (distance + C - 1) // C + jitter,
+                    "route schedule does not respect the frozen causal propagation floor",
+                )
+                simulator.send(name, raw[semantic], distance=distance, jitter=jitter, loss=loss)
+                queue_sizes["dropped" if loss else "sent"] += len(raw[semantic])
+            elif action == "delivery":
+                if not emitted:
+                    inbox.extend(simulator.deliveries())
+                arrivals.append(event["packet"])
+                queue_sizes["delivered"] += event["bytes"]
+            if action in {"clock", "send", "drop", "delivery"}:
+                check(
+                    bool(emitted)
+                    and emitted.popleft() == {k: v for k, v in event.items() if k not in {"seq", "op"}},
+                    "public packet contents, scheduling, ordered delivery or clocks differ",
+                )
+                continue
+            check(not emitted, "incomplete due-message batch")
+            if action == "refusal":
+                label = event["case"]
+                check(
+                    label in CONTROLS and label not in seen_refusals and controls[label] == event["reason"],
+                    "invalid refusal identity or observation",
+                )
+                try:
+                    control(label)
+                except ValueError as error:
+                    check(str(error) == controls[label], "independent refusal reason differs for " + label)
+                    seen_refusals[label] = str(error)
+                else:
+                    raise ValueError("public-only control unexpectedly succeeded: " + label)
+            elif action == "transport_restore":
+                result = simulator.reopen()
+                check(
+                    result["before"] == result["reopened"] == event["before"] == event["reopened"]
+                    and event["before"]["count"] == 4
+                    and trace["transport_recovery"]
+                    == {k: event[k] for k in ("before", "reopened", "reopen_ns")},
+                    "durable wire restoration differs",
+                )
+            elif action == "timeout":
+                check(
+                    current_tick == event["elapsed_s"] == 7200
+                    and isolated
+                    and event["disposition"] == "hold",
+                    "timeout changed escrow authority",
+                )
+                copyfile(private / DEST / "journal.sqlite", private / "old.sqlite")
+            elif action == "enable":
+                check(
+                    event["version"] == 2 and not journals[event["domain"]].enabled(),
+                    "unexpected domain upgrade",
+                )
+                journals[event["domain"]].execute("enable", {"certificate": upgrade})
+            elif action == "issue":
+                n = [t["id"] for t in ops].index(op) + 1
+                g = packets[op + "-grant"]
+                check(
+                    phases[op] == "fund"
+                    and op not in granted
+                    and event["commitment"] == pin("grant", g["body"])
+                    and verify_grant(genesis, authority, g, seals[:n], src.enabled(), backend) == op,
+                    "unbacked or duplicate issue",
+                )
+                with src.transaction():
+                    src.record_grant(op, g)
+                granted.add(op)
+            elif action in {"grant", "idempotent_grant"}:
+                name, payload = inbox.popleft()
+                check(
+                    ROUTES[name][0] == op + "-grant" and op in granted,
+                    "grant precedes its authenticated delivery",
+                )
+                before = dst.execute("state", {})
+                dst.execute("receive_grant", payload)
+                if action == "idempotent_grant":
+                    check(
+                        op in before["lots"] and before == dst.execute("state", {}),
+                        "duplicate grant changed state",
+                    )
+                else:
+                    check(
+                        op not in before["lots"]
+                        and event["message_pin"] == pin("grant", payload["packet"]["body"]),
+                        "destination accepted the wrong grant",
+                    )
+            elif action in {"use", "return"}:
+                check(isolated, "local economic decision was required to complete while offline")
+                g = packets[op + "-grant"]
+                p = packets[op + "-decision"]
+                check(
+                    verify_decision(authority, g, p, backend) == action
+                    and event["message_pin"] == pin("decision", p["body"]),
+                    "wrong destination decision",
+                )
+                with dst.transaction():
+                    dst.store_decision(op, action, p)
+            elif action == "crash":
+                domain = event["domain"]
+                if domain == SOURCE:
+                    name, payload = inbox[0]
+                    check((op, name) == ("lot-b", "db"), "source crash lacks authenticated return delivery")
+                    src.execute("receive_decision", payload)
+                else:
+                    check((op, domain) == ("lot-a", DEST), "wrong destination crash boundary")
+                role = "source" if domain == SOURCE else "destination"
+                obs = trace["process_faults"][role]
+                check(
+                    event["signal"] == obs["signal"] == "SIGKILL"
+                    and event["exit_code"] == obs["exit_code"] == -9
+                    and obs["before"] == obs["reopened"] == journals[domain].execute("state", {})
+                    and type(obs["signal_to_verified_reopen_ns"]) is int
+                    and obs["signal_to_verified_reopen_ns"] > 0,
+                    "recorded process restoration differs from authenticated durable state",
+                )
+                trusted_recoveries[role] = obs["before"]["journal_pin"]
+            elif action == "decide_seen":
+                name, payload = inbox.popleft()
+                check(
+                    ROUTES[name][0] == op + "-decision"
+                    and event["retry"] == (op in origin_decisions)
+                    and event["message_pin"] == pin("decision", payload["packet"]["body"]),
+                    "origin acknowledgment does not bind delivered bytes",
+                )
+                src.execute("receive_decision", payload)
+                origin_decisions.add(op)
+            elif action == "safe_halt":
+                check(
+                    op == "lot-c"
+                    and isolated
+                    and current_tick == CLOCKS[-1][0]
+                    and op not in origin_decisions,
+                    "unreachable facility spuriously gained finality",
+                )
+            elif action not in {"fund", "pay", "refund"}:
+                raise ValueError("unrecognized trace action")
+            if action in {"fund", "pay", "refund"}:
+                h += 1
+                check(
+                    h <= 5
+                    and event["native_transaction"] == transaction_id(txs[h])
+                    and (action == "fund" or op in origin_decisions),
+                    "unbacked or repeated native custody effect",
+                )
+            if action in {"fund", "grant", "use", "return", "pay", "refund"}:
+                next_phase(phases, action, op)
+                check(
+                    event["native_height"] == h
+                    and event["reconciliation"] == reconcile(account_states[h], phases, ops),
+                    "economic projection differs from independently certified native custody",
+                )
+                economic_order.append([action, op])
+                if action in {"fund", "pay", "refund"}:
+                    chronology.append(
+                        {
+                            "height": h,
+                            "action": action,
+                            "operation": op,
+                            "transaction": transaction_id(txs[h]),
+                        }
+                    )
+        check(
+            not emitted and not inbox and clocks == CLOCKS and arrivals == ARRIVALS,
+            "transport schedule, pending delivery or modeled isolation differs",
+        )
+        check(
+            set(seen_refusals) == CONTROLS
+            and set(trusted_recoveries) == {"source", "destination"}
+            and counts["timeout"]
+            == counts["safe_halt"]
+            == counts["transport_restore"]
+            == counts["idempotent_grant"]
+            == 1
+            and counts["crash"] == counts["enable"] == 2
+            and counts["drop"] == 2
+            and counts["send"] == 72
+            and counts["decide_seen"] == 3
+            and counts["issue"] == 3
+            and h == 5
+            and phases == {"lot-a": "pay", "lot-b": "refund", "lot-c": "grant"},
+            "mandatory campaign gates differ",
+        )
+        check(
+            trace["spool_terminal"] == simulator.snapshot()
+            and simulator.status()[3] == trace["peak_queued_messages"] == QUEUE_LIMIT
+            and trace["spool_terminal"]["count"] == QUEUE_LIMIT,
+            "public terminal queue differs",
+        )
+        for domain, journal in journals.items():
+            view = journal.execute("state", {})
+            check(
+                view == trace["local_final"][domain] and view["epoch"] == 2, "terminal domain journal differs"
+            )
+            path = directory / "snapshots" / (domain + ".sqlite")
+            check(trace["durable_bytes"][domain] == path.stat().st_size, "retained SQLite size differs")
+            read_snapshot(path, view, packets)
+        comparison = reference(private, ops)
+        check(
+            comparison["decisions"]
+            == trace["centralized_reference"]["decisions"]
+            == {"lot-a": "use", "lot-b": "return", "lot-c": "held"},
+            "online reference disposition differs",
+        )
+
+    def expect_refusal(exercise, reason):
+        try:
+            exercise()
+        except ValueError as error:
+            check(str(error) == reason, "public counterexample refused for an unrelated reason")
+            return str(error)
+        raise ValueError("public counterexample unexpectedly passed")
+
+    extra = {}
+    for height in (4, 5):
+        tx = txs[height]
+        for family in ledger.PQ_ONLY_ALGORITHMS:
+            one = ledger.envelope(tx["body"], {family: tx["signatures"][family]})
+            extra[f"one-family-{height}-{family}"] = expect_refusal(
+                lambda: chains[height - 1].prepare_block([one]),
+                "insufficient distinct active signature families",
+            )
+    extra["other-genuine-funded-lot"] = expect_refusal(
+        lambda: verify_funding(
+            genesis, authority, ops[0], packets["lot-b-grant"]["body"]["funding"], seals[:2], backend
+        ),
+        "certified native funding does not exclusively back this allocation",
+    )
+    expected_sizes = {t["id"]: len(raw[t["id"] + "-grant"]) for t in ops}
+    check(trace["public_wire_bytes"] == expected_sizes, "packet sizes differ")
+    last = account_states[-1]
+    first = account_states[0]
+    deltas = {
+        who: balance - first["accounts"][who]
+        for who, balance in last["accounts"].items()
+        if balance != first["accounts"][who]
+    }
+    check(
+        deltas == {"collector": 10, "sponsor-0": -25, "sponsor-1": -15, "worker-0": 17},
+        "unexpected native account deltas",
+    )
+    return {
+        "schema": "stellar.domain-escrow-cold-readback.v1",
+        "source": source,
+        "prospective_commit": FROZEN,
+        "head": head,
+        "authority": trusted_authority,
+        "trace_pin": trusted_trace,
+        "transactions": chronology,
+        "terminal": phases,
+        "native_account_deltas": deltas,
+        "economic_steps": economic_order,
+        "terminal_custody": reconcile(last, phases, ops),
+        "native_fees_collected": deltas["collector"],
+        "domain_recovery_pins": trusted_recoveries,
+        "public_sqlite_bytes": trace["durable_bytes"],
+        "wire_recovery": trace["transport_recovery"]["before"],
+        "wire_terminal": trace["spool_terminal"],
+        "wire_observed_bytes": queue_sizes,
+        "wire_grant_bytes": expected_sizes,
+        "wire_delivery_order": arrivals,
+        "signed_native_seal_bytes": sum(len(canonical(s)) for s in seals),
+        "governor_approvals": sorted(upgrade["approvals"]),
+        "adverse_controls_replayed": dict(sorted(seen_refusals.items())),
+        "additional_public_refusals": extra,
+        "centralized_decisions": comparison["decisions"],
+        "cold_elapsed_ns": perf_counter_ns() - begin,
+    }
