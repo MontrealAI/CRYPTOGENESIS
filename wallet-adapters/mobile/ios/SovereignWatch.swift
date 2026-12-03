@@ -96,7 +96,7 @@ struct WatchScreen: View {
                 Section(t("Verify a public snapshot","Vérifier un relevé public")) {
                     Text(t("Paste the public snapshot and the SHA-384 fingerprint received separately from the verified wallet.",
                            "Collez le relevé public et l’empreinte SHA-384 reçue séparément du portefeuille vérifié."))
-                    TextEditor(text: $packet).frame(minHeight: 66)
+                    TextEditor(text: $packet).frame(height: 100)
                         .accessibilityLabel(t("Public snapshot","Relevé public"))
                         .accessibilityIdentifier("snapshot.packet").focused($input, equals: .packet)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()

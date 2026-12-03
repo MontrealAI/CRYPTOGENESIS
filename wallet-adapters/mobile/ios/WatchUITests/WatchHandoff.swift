@@ -15,7 +15,11 @@ final class WatchHandoff: XCTestCase {
             if element.exists && element.isHittable { return }
             app.swipeUp()
         }
-        XCTAssertTrue(element.isHittable, "Control remains off screen: " + element.debugDescription)
+        for _ in 0..<5 {
+            if element.exists && element.isHittable { return }
+            app.swipeDown()
+        }
+        XCTAssertTrue(element.isHittable, "Control remains off screen: " + element.debugDescription + "\n" + app.debugDescription)
     }
 
     private func dismissEditor(_ app: XCUIApplication) {
@@ -36,14 +40,13 @@ final class WatchHandoff: XCTestCase {
         XCTAssertTrue(verify.waitForExistence(timeout: 15))
         verify.tap()
         XCTAssertTrue(app.staticTexts["snapshot.failure"].exists)
+        let pin = app.descendants(matching: .any).matching(identifier: "snapshot.pin").firstMatch
+        reveal(pin, in: app); pin.tap(); pin.typeText(f.fingerprint)
+        dismissEditor(app)
         let packet = app.textViews["snapshot.packet"]
-        packet.tap()
-        packet.typeText(f.watch)
+        reveal(packet, in: app); packet.tap(); packet.typeText(f.watch)
         dismissEditor(app)
-        let pin = app.textFields["snapshot.pin"]
-        pin.tap(); pin.typeText(f.fingerprint)
-        dismissEditor(app)
-        verify.tap()
+        reveal(verify, in: app); verify.tap()
         let balance = app.staticTexts["snapshot.balance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 10))
         XCTAssertEqual(balance.label, f.balance + " base units")
