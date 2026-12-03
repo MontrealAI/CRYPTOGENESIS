@@ -1,0 +1,91 @@
+{
+  "adverse_controls": [
+    "installer wheel differs from the independently authenticated SHA-256",
+    "existing installation differs",
+    "choose a new observer destination",
+    "archived checkpoint differs from the independently supplied checkpoint"
+  ],
+  "backup": {
+    "financial_authority": false,
+    "operation": "backup",
+    "schema": "sovereign.valueless.public-history-operation.v1",
+    "verified_checkpoint": {
+      "chain_id": "dbdc22ac8c1dff51bbee74ed14f70614300aa682dab802fe6091c6e2d0db4be0ac0eb662afdca20534ce1cc168a4f25a:0bf7d2f29796b69d13257febca78676ad1e6980e10bdd25edcd347ee48959aac0e68c2d0021dfcbbac7b127fb32ea55f",
+      "height": 14,
+      "tip": "2794d885a89b649dd8d2e65da8be06def4d920e2470c63c6e861b3426f99162ba6d7f24da1796d0be31d79db95bd5780:7df75225035ccc292157e0ef49df45592941d55611c81425f91e5f63e2517e6e4c5b1c384b492c43c1df926de264a49a"
+    }
+  },
+  "disposable_fixture_removed": true,
+  "finished_unix": 1796319716.8257592,
+  "health": {
+    "financial_authority": false,
+    "operation": "health",
+    "schema": "sovereign.valueless.public-history-operation.v1",
+    "verified_checkpoint": {
+      "chain_id": "dbdc22ac8c1dff51bbee74ed14f70614300aa682dab802fe6091c6e2d0db4be0ac0eb662afdca20534ce1cc168a4f25a:0bf7d2f29796b69d13257febca78676ad1e6980e10bdd25edcd347ee48959aac0e68c2d0021dfcbbac7b127fb32ea55f",
+      "height": 14,
+      "tip": "2794d885a89b649dd8d2e65da8be06def4d920e2470c63c6e861b3426f99162ba6d7f24da1796d0be31d79db95bd5780:7df75225035ccc292157e0ef49df45592941d55611c81425f91e5f63e2517e6e4c5b1c384b492c43c1df926de264a49a"
+    }
+  },
+  "health_and_two_backups_seconds": 15.947,
+  "history_producer": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450425/job/144438876784",
+  "identical_repeated_staging": true,
+  "keyless_observer": true,
+  "native_checkpoint": {
+    "chain_id": "dbdc22ac8c1dff51bbee74ed14f70614300aa682dab802fe6091c6e2d0db4be0ac0eb662afdca20534ce1cc168a4f25a:0bf7d2f29796b69d13257febca78676ad1e6980e10bdd25edcd347ee48959aac0e68c2d0021dfcbbac7b127fb32ea55f",
+    "height": 14,
+    "tip": "2794d885a89b649dd8d2e65da8be06def4d920e2470c63c6e861b3426f99162ba6d7f24da1796d0be31d79db95bd5780:7df75225035ccc292157e0ef49df45592941d55611c81425f91e5f63e2517e6e4c5b1c384b492c43c1df926de264a49a"
+  },
+  "offline_systemd_analyze": {
+    "instantiated_units": [
+      "cryptogenesis-native-peer@validator-1.service",
+      "sovereign-testnet-watch@validator-1.service",
+      "sovereign-testnet-backup@validator-1.service",
+      "sovereign-testnet-backup@validator-1.timer"
+    ],
+    "returncode": 0,
+    "stderr": "",
+    "system_manager_started": false,
+    "version": "systemd 257 (257.13-1~deb13u1)"
+  },
+  "openssl_binary_sha256": "238d03b1d3a7f5aa3c9cf8171d483a32c227df0f5a606a55ab31f154c8aa60be",
+  "openssl_cli": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "openssl_path": "/usr/bin/openssl",
+  "operating_system": "Debian GNU/Linux 13 (trixie)",
+  "original_staged_config_restored_and_requalified": true,
+  "partial_observer_visible": false,
+  "producer_pin_sha256": "143090025331ea89517deb91150faa2cc8efb5d6180e88188b683996e844e0d3",
+  "python": "3.12.16",
+  "recover": {
+    "financial_authority": false,
+    "operation": "recover",
+    "schema": "sovereign.valueless.public-history-operation.v1",
+    "verified_checkpoint": {
+      "chain_id": "dbdc22ac8c1dff51bbee74ed14f70614300aa682dab802fe6091c6e2d0db4be0ac0eb662afdca20534ce1cc168a4f25a:0bf7d2f29796b69d13257febca78676ad1e6980e10bdd25edcd347ee48959aac0e68c2d0021dfcbbac7b127fb32ea55f",
+      "height": 14,
+      "tip": "2794d885a89b649dd8d2e65da8be06def4d920e2470c63c6e861b3426f99162ba6d7f24da1796d0be31d79db95bd5780:7df75225035ccc292157e0ef49df45592941d55611c81425f91e5f63e2517e6e4c5b1c384b492c43c1df926de264a49a"
+    }
+  },
+  "release_inputs": {
+    "cryptogenesis_omega-0.1.0-py3-none-any.whl": "ded326baadc26f0d90f04e2f24cf4c834f2750a39583431eb1b2db5de283aa19",
+    "native-readiness-4.zip": "0944aee1650afaf27974e63bb58dc1deee71f8a441fbafe68eb7a91764efb6c9",
+    "operator-deployment.zip": "67ff7d2c9431349c4f1b62eb5b9622d2101303ab69f35d724594f3dad867647d",
+    "provenance.json": "75e3ab50512f3a79abfef1573b32a04f0930f41de064554605a025bd1ba2c197"
+  },
+  "repeat_backup_identical": true,
+  "restore_and_reopen_seconds": 5.006,
+  "schema": "ubuntu-staging-and-public-history.v2",
+  "scope": "staged without privilege; four public fixture validators; local transport enrollment; keyless same-host recovery; no site or signing service activated",
+  "source": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "staging": {
+    "chain_id": "dbdc22ac8c1dff51bbee74ed14f70614300aa682dab802fe6091c6e2d0db4be0ac0eb662afdca20534ce1cc168a4f25a:0bf7d2f29796b69d13257febca78676ad1e6980e10bdd25edcd347ee48959aac0e68c2d0021dfcbbac7b127fb32ea55f",
+    "files": 532,
+    "financial_authority": false,
+    "role": "validator-1",
+    "service_started": false,
+    "wheel_sha256": "ded326baadc26f0d90f04e2f24cf4c834f2750a39583431eb1b2db5de283aa19"
+  },
+  "started_unix": 1796319687.1786363,
+  "tag": "sovereign-testnet-v0.1.0-rc.6",
+  "terminal_root": "8c402ffca71088c2f57b3b800eb7c5b00d2594950c4558d90cf170e114d330c82bf703e3835293558050392d5f5ad322:c8494aa1061783254a5eb07ead0b95a2116bcfd80a4b54d63572439513e64f0bbd21c67823c65d079017f35bb976c37a"
+}

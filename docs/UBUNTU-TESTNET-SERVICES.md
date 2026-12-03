@@ -62,6 +62,8 @@ Research processes can be launched under `sudo systemd-run --slice=sovereign-res
 
 ## Verify a backup and recover
 
+The backup unit writes to its systemd-managed directory `/var/lib/private/sovereign-testnet-backup-$ROLE`. The public path `/var/lib/sovereign-testnet-backup-$ROLE` is an administrator-facing symlink. For a manual invocation, supply a real, operator-owned archive directory. The writer rejects symlink destinations. Confirm `Result=success` and `ExecMainStatus=0` with `systemctl show "sovereign-testnet-backup@$ROLE.service" -p Result -p ExecMainStatus` after the first scheduled run. Verify its snapshot against the independent checkpoint before copying it off the host.
+
 Copy the published-only archive directory and separately authenticated checkpoints to offline or separately administered storage on the site's schedule. Replicas and hard links sharing one disk have the same disk-loss exposure. Keep the validator's separate encrypted custody backup, quorum recovery procedures and latest signed-height continuity under its operator's control. A public archive restores a keyless observer.
 
 ```sh

@@ -5,7 +5,8 @@ Type=oneshot
 DynamicUser=yes
 StateDirectory=sovereign-testnet-backup-%i
 StateDirectoryMode=0700
-ExecStart=@@HISTORY@@ backup --genesis /etc/cryptogenesis-native/genesis.json --seals /var/lib/sovereign-history-input/%i/seals --pin /etc/sovereign-testnet/checkpoints/%i.json --archive-root /var/lib/sovereign-testnet-backup-%i
+# DynamicUser exposes the same StateDirectory through a public symlink. The archive writer requires its real directory.
+ExecStart=@@HISTORY@@ backup --genesis /etc/cryptogenesis-native/genesis.json --seals /var/lib/sovereign-history-input/%i/seals --pin /etc/sovereign-testnet/checkpoints/%i.json --archive-root /var/lib/private/sovereign-testnet-backup-%i
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes

@@ -114,6 +114,8 @@ Expected result identifies the role and chain, with `service_started: false` and
 
 On the authorized systemd host, follow the detailed Ubuntu runbook for root-owned installation paths, service users, modes and credentials. Root is needed to install units, configure identities and start the system services. First inspect the rendered files in STAGE. The live installer validates its root-owned Python path; do not activate a service using the temporary interpreter above. Allow only the enrolled peers and observer sources on the topology’s agreed port. Retain the out-of-band management path, trusted clock and supervisor contact. [Host installation and custody checks](../UBUNTU-TESTNET-SERVICES.md)
 
+Before activation, check the [release-specific scheduled-backup status](DISASTER-RECOVERY-EN.md#scheduled-backups). The unmodified RC.6 hourly timer launched a service that exited 1 on Ubuntu. Use the release-specific correction and retest on the target host before relying on scheduled backups. The commands below start the enrolled peer and watcher and report the backup unit and timer state for diagnosis.
+
 ```bash
 : "${ROLE:?}"
 PEER="cryptogenesis-native-peer@$ROLE.service"
@@ -121,10 +123,10 @@ WATCH="sovereign-testnet-watch@$ROLE.service"
 BACKUP="sovereign-testnet-backup@$ROLE.service"
 TIMER="sovereign-testnet-backup@$ROLE.timer"
 sudo systemctl enable --now "$PEER" "$WATCH"
-sudo systemctl start "$BACKUP"
-sudo systemctl enable --now "$TIMER"
-systemctl is-active "$PEER" "$WATCH" "$TIMER"
+systemctl is-active "$PEER" "$WATCH"
+systemctl show "$BACKUP" -p InvocationID -p Result -p ExecMainStatus
+systemctl show "$TIMER" -p ActiveState -p LastTriggerUSec
 sudo cat "/var/lib/sovereign-history-input/$ROLE/health.json"
 ```
 
-Expect active units, a successful backup and a fresh health poll whose chain ID, height and tip match the independently retained checkpoint. Check status after a controlled restart, monitor accepted work until it certifies, and require confirmation from a separately administered observer before claiming network operation. A single host cannot establish an international service envelope.
+Match the watcher’s reported chain ID, height and tip to the independently retained checkpoint. For backup acceptance, require a real service invocation, a successful exit, the completed snapshot and a keyless restore to the same head. `active (waiting)` for the timer alone records only its scheduling state. Verify the site after a controlled restart and obtain a separately administered observer’s confirmation before declaring network operation.
