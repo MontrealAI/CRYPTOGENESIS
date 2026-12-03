@@ -2,6 +2,8 @@
 
 **Choisissez une version immuable sans valeur financière.** Consultez les [installations observées](RELEASE-AND-SUPPORT-MATRIX-FR.md#published-releases) et [authentifiez l’étiquette que votre autorité a retenue](VALIDATOR-OPERATOR-GUIDE-FR.md#select-release). L’exemple RC.5 daté permet une comparaison historique.
 
+**La sauvegarde planifiée RC.6 d’origine a échoué dans le profil systemd testé sous Ubuntu 24.04.5.** La minuterie horaire a lancé le service, qui a quitté avec le code 1 avant de créer un instantané. La procédure propre à la version décrit la reprise manuelle sans clé et le complément local vérifié pour RC.6. La mise en service physique et la reprise automatique sur un site exigent encore une sauvegarde planifiée réussie et une restauration indépendante sur place. [Procédure par version et preuves](DISASTER-RECOVERY-FR.md#scheduled-backups)
+
 <a id="objectives"></a>
 
 ## Que voulez-vous faire ?

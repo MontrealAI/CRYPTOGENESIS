@@ -1,7 +1,6 @@
 """Write a compact receipt for a separately pinned, installed-wheel terminal Job replay."""
 from argparse import ArgumentParser
 from hashlib import sha256
-import json
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -22,7 +21,22 @@ def sha(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
+def installed_wheel(wheel):
+    installed = Path(ordinary.__file__).resolve().parents[1]
+    packages = {"cryptogenesis", "qualification", "sovereign_compute"}
+    with ZipFile(wheel) as archive:
+        names = [name for name in archive.namelist() if name.split("/")[0] in packages and not name.endswith("/")]
+        required = {module.__file__ for module in (ordinary, scale, witness, previous)}
+        if not all(Path(name).resolve().relative_to(installed).as_posix() in names for name in required):
+            raise ValueError("supplied wheel omits an executing qualification module")
+        for name in names:
+            if (installed / name).read_bytes() != archive.read(name):
+                raise ValueError("installed program differs from the wheel at " + name)
+    return {"sha256": sha(wheel), "compared_members": len(names)}
+
+
 def verify(root, pins, source, wheel, prior_pins, backend, output, prior_archive=None):
+    executed = installed_wheel(wheel)
     output.mkdir(mode=0o700)
     small = ordinary.verify(root / "terminal", wallet.read_json(pins / "terminal.json"), source, backend)
     large = scale.run(root / "scale", pins / "scale.json", source, backend)
@@ -45,7 +59,8 @@ def verify(root, pins, source, wheel, prior_pins, backend, output, prior_archive
     receipts = {"small": small, "scale": large, "witness": controls}
     for name, data in receipts.items():
         wallet.write_json(output / "receipts" / (name + ".json"), data)
-    report = {"schema": "sovereign.hosted-ordinary-job-archive-research.v1", "source": source, "wheel_sha256": sha(wheel),
+    report = {"schema": "sovereign.hosted-ordinary-job-archive-research.v1", "source": source, "wheel_sha256": executed["sha256"],
+        "compared_installed_members": executed["compared_members"],
         "pins_sha256": {name: sha(pins / (name + ".json")) for name in ("terminal", "scale")},
         "native_receipts_sha256": {key: sha(output / "receipts" / (key + ".json")) for key in receipts},
         "scale_head": large["head"], "fixed_reservation": large["reservation"], "boundary": large["marks"],

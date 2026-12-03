@@ -1,0 +1,18 @@
+{
+  "candidate_tree_reproduced": "fef270ad7ea5ca19beea9107e7bb1139d607b21a",
+  "commands": [
+    "git read-tree 2cac66b797d044c3d6ba751f424926f1819c352b",
+    "git apply --cached --check /absolute/path/to/source-correction.patch",
+    "git apply --cached /absolute/path/to/source-correction.patch",
+    "git write-tree"
+  ],
+  "issued_release_rehearsed": "sovereign-testnet-v0.1.0-rc.6",
+  "original_recorded_candidate": "8afe70a48e6d276420866bfbb45ef0377221a727",
+  "original_recorded_parent": "74dbbaddd5026c38ca4713d6fed6d1f151d41f11",
+  "patch_sha256": "d920e94c8422fdacc6d1d41f0a454fc6f71dce69ef7ae24427468c7edc438709",
+  "public_base_commit": "2cac66b797d044c3d6ba751f424926f1819c352b",
+  "public_base_tree": "04323cc64c458bdaef3ac37bc68628822879b325",
+  "public_base_url": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/2cac66b797d044c3d6ba751f424926f1819c352b",
+  "schema": "sovereign-ubuntu-candidate-public-reconstruction-v1",
+  "scope": "Use a temporary GIT_INDEX_FILE in a clone containing the public base commit. The reproduced tree identifies the reviewed unit, docs and regression in the candidate. The immutable release and subsequent site commissioning each have their own receipts."
+}

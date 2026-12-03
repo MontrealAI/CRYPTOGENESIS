@@ -1,5 +1,7 @@
 # Release and support matrix
 
+**Stock RC.6 scheduled backup failed on the tested Ubuntu 24.04.5 systemd profile.** Its hourly timer launched the service, which exited 1 before creating a snapshot. Use the release-specific procedure for manual keyless recovery or the verified local RC.6 correction. Physical commissioning and unattended operation at a site still require a successful scheduled backup and an independent restore there. [Release-specific backup procedure and evidence](DISASTER-RECOVERY-EN.md#scheduled-backups)
+
 <a id="profiles"></a>
 
 ## Choose an operating profile
@@ -7,7 +9,7 @@
 | Profile and authority | Available evidence and operating boundary | Admission |
 |---|---|---|
 | Local developer, individual | Install the authenticated wheel and use disposable accounts. On 3 December 2026, both RC.5 and RC.6 replayed three blocks in each of their four- and seven-validator cohorts. | GO for valueless evaluation. |
-| One organization, enrolled operator | CPU validator, keyless observer, backup and isolated recovery procedures. One administrator is one failure domain. | Staged software; live site requires local enrollment, outage and restore receipts. |
+| One organization, enrolled operator | The stock RC.6 hourly service exited 1. The RC.6 drop-in and successor unit each created a 16-file height-14 snapshot on schedule in the guest. A keyless restore reached the retained head. | Physical deployment and unattended recovery on hold. Require a site-specific successful scheduled backup and independent restore. |
 | International valueless, enrolled organizations | Candidate 5-of-7 validators with a separate witness policy. Direct WAN behavior, provider-loss recovery and cost require site measurements. | Pending external commissioning. |
 | Independent observer/archive, custodian | Public verification and keyless restoration available. Physical and administrative independence plus off-site service objectives remain site-specific. | GO for historical evaluation; independent service pending. |
 | Financial foundation, owner and authorities | Requires finality, custody, conservation, recovery, security, legal decisions and authorized genesis. | NO-GO. |

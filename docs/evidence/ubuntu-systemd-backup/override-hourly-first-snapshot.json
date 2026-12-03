@@ -1,0 +1,35 @@
+{
+  "first_snapshot_produced": true,
+  "guest_event": {
+    "after_service": {
+      "ActiveState": "inactive",
+      "ExecMainStartTimestampMonotonic": "182084683",
+      "ExecMainStatus": "0",
+      "InvocationID": "41a9386eb7024205a25f83db2199f8fe",
+      "Result": "success"
+    },
+    "after_timer": {
+      "LastTriggerUSec": "Thu 2026-12-03 19:00:18 UTC",
+      "NextElapseUSecRealtime": "Thu 2026-12-03 20:00:46 UTC"
+    },
+    "before_service": {
+      "ExecMainStartTimestampMonotonic": "115771800",
+      "InvocationID": "86e18731094e427883e35db6d37611c5"
+    },
+    "before_timer": {
+      "LastTriggerUSec": "",
+      "NextElapseUSecRealtime": "Thu 2026-12-03 19:01:52 UTC"
+    },
+    "guest_realtime_advanced_to_epoch": 1796324397
+  },
+  "independent_checkpoint_height": 14,
+  "independent_pin_sha256": "143090025331ea89517deb91150faa2cc8efb5d6180e88188b683996e844e0d3",
+  "observation": "First public snapshot created in an empty protected StateDirectory by the genuine RC.6 hourly timer using the exact digest-checked opt-in local drop-in. Only guest CLOCK_REALTIME was advanced to the upcoming scheduled hour.",
+  "override_generator_sha256": "4c36327ae446c5da940ddb0746c2e0dcbed7fb0c4a97ed42c1230c818bbfa3a4",
+  "release_id": 468111196,
+  "released_source": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "schema": "rc6-retained-release-durable-scheduled-snapshot.v1",
+  "service": "sovereign-testnet-backup@validator-1.service",
+  "state_directory_initially_empty": true,
+  "timer": "sovereign-testnet-backup@validator-1.timer"
+}

@@ -1,0 +1,33 @@
+{
+  "candidate_commit": "8afe70a48e6d276420866bfbb45ef0377221a727",
+  "candidate_tree": "fef270ad7ea5ca19beea9107e7bb1139d607b21a",
+  "clock_method": "Only the virtual guest CLOCK_REALTIME was advanced near the unchanged scheduled hour. Real job start timestamps, timer events, results and process monotonic observations were obtained from its running systemd.",
+  "corrected_template_sha256": "7c6762b3dc84c7eeb04e8a2da484ff69ae054362fabde9b3e4ac118bd08d3a65",
+  "guest_receipt_sha256": "08ca2bb9ec31a71f8bfdf824f7febe3cba5e6c3d039c3cdd8a41750f9da36cc1",
+  "guest_runtime_materials_sha256": "476949aa42e3db4c19b1eb4899e313ea885f419d81e8e0fcc4767543654d845b",
+  "guest_serial_file": "operator-guest-corrective.log",
+  "guest_serial_sha256": "9a7a8d878e7f39359c5bdafb59cb8d402d4305b788bb7ee1dce58bf392538d54",
+  "host_serial_capture_completed_utc": "2026-12-03T18:24:06.684420+00:00",
+  "identical_source_sha256": {
+    "deploy/install-ubuntu-testnet.py": "fe60407267ea70293a07507368e9f97c9a1452a74cb828271d9e0fd739c64996",
+    "deploy/sovereign-testnet-backup@.timer": "4105d332eaaab66b537de17754f7d9ca63fc7b00c9a0293e5a0e87c7cc385876",
+    "qualification/testnet_history_ops.py": "d7bc327a2acaae3a70007663235f172842e9d5c88a0cdccc6000360d88e3ce9c"
+  },
+  "independent_native_pin_sha256": "143090025331ea89517deb91150faa2cc8efb5d6180e88188b683996e844e0d3",
+  "independent_native_producer": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450425/job/144438876784",
+  "independent_recovery_root": "8c402ffca71088c2f57b3b800eb7c5b00d2594950c4558d90cf170e114d330c82bf703e3835293558050392d5f5ad322:c8494aa1061783254a5eb07ead0b95a2116bcfd80a4b54d63572439513e64f0bbd21c67823c65d079017f35bb976c37a",
+  "independent_source_pin": {
+    "chain_id": "dbdc22ac8c1dff51bbee74ed14f70614300aa682dab802fe6091c6e2d0db4be0ac0eb662afdca20534ce1cc168a4f25a:0bf7d2f29796b69d13257febca78676ad1e6980e10bdd25edcd347ee48959aac0e68c2d0021dfcbbac7b127fb32ea55f",
+    "height": 14,
+    "tip": "2794d885a89b649dd8d2e65da8be06def4d920e2470c63c6e861b3426f99162ba6d7f24da1796d0be31d79db95bd5780:7df75225035ccc292157e0ef49df45592941d55611c81425f91e5f63e2517e6e4c5b1c384b492c43c1df926de264a49a"
+  },
+  "issued_source": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "only_backup_service_property_changed": "ExecStart, archive root only",
+  "operator_override_generator_sha256": "4c36327ae446c5da940ddb0746c2e0dcbed7fb0c4a97ed42c1230c818bbfa3a4",
+  "original_adverse_sha256": "81f294343f2eb6ea94112be82e7f46ec952043ba170ed3e61f5e617564e44201",
+  "original_template_sha256": "e356837ac75efc534f46617c990027d3dc5068689d3f6b6352a9fd4cc66e3e06",
+  "regression": "The original public template failed the added operator regression. All five focused tests passed on the new source tree. A genuine guest independently exercised both commands.",
+  "release_id": 468111196,
+  "schema": "checked-noble-operator-correction.v1",
+  "source_parent": "74dbbaddd5026c38ca4713d6fed6d1f151d41f11"
+}

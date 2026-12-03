@@ -1,0 +1,100 @@
+From 8afe70a48e6d276420866bfbb45ef0377221a727 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Thu, 3 Dec 2026 13:16:37 -0500
+Subject: [PATCH] Use the real systemd DynamicUser state directory for verified
+ backups
+
+---
+ deploy/sovereign-testnet-backup@.service.in |  3 +-
+ docs/UBUNTU-TESTNET-SERVICES-FR.md          |  2 ++
+ docs/UBUNTU-TESTNET-SERVICES.md             |  2 ++
+ tests/test_ubuntu_testnet_ops.py            | 36 +++++++++++++++++++++
+ 4 files changed, 42 insertions(+), 1 deletion(-)
+
+diff --git a/deploy/sovereign-testnet-backup@.service.in b/deploy/sovereign-testnet-backup@.service.in
+index 4c4bfbc..a90283b 100644
+--- a/deploy/sovereign-testnet-backup@.service.in
++++ b/deploy/sovereign-testnet-backup@.service.in
+@@ -5,7 +5,8 @@ Type=oneshot
+ DynamicUser=yes
+ StateDirectory=sovereign-testnet-backup-%i
+ StateDirectoryMode=0700
+-ExecStart=@@HISTORY@@ backup --genesis /etc/cryptogenesis-native/genesis.json --seals /var/lib/sovereign-history-input/%i/seals --pin /etc/sovereign-testnet/checkpoints/%i.json --archive-root /var/lib/sovereign-testnet-backup-%i
++# DynamicUser exposes the same StateDirectory through a public symlink. The archive writer requires its real directory.
++ExecStart=@@HISTORY@@ backup --genesis /etc/cryptogenesis-native/genesis.json --seals /var/lib/sovereign-history-input/%i/seals --pin /etc/sovereign-testnet/checkpoints/%i.json --archive-root /var/lib/private/sovereign-testnet-backup-%i
+ NoNewPrivileges=yes
+ ProtectSystem=strict
+ ProtectHome=yes
+diff --git a/docs/UBUNTU-TESTNET-SERVICES-FR.md b/docs/UBUNTU-TESTNET-SERVICES-FR.md
+index 761223f..67688e1 100644
+--- a/docs/UBUNTU-TESTNET-SERVICES-FR.md
++++ b/docs/UBUNTU-TESTNET-SERVICES-FR.md
+@@ -62,6 +62,8 @@ L’administrateur peut lancer les tâches de recherche avec `sudo systemd-run -
+ 
+ ## Vérifier une sauvegarde et restaurer un observateur
+ 
++L’unité écrit dans le répertoire géré par systemd `/var/lib/private/sovereign-testnet-backup-$ROLE`. Le chemin public `/var/lib/sovereign-testnet-backup-$ROLE` est un lien symbolique destiné à l’administrateur. Pour une sauvegarde manuelle, fournissez un répertoire réel appartenant à l’opérateur. Le programme refuse les destinations symboliques. Après la première exécution planifiée, vérifiez `Result=success` et `ExecMainStatus=0` avec `systemctl show "sovereign-testnet-backup@$ROLE.service" -p Result -p ExecMainStatus`. Vérifiez l’instantané par rapport au point de contrôle indépendant avant de le copier hors du poste.
++
+ Selon le calendrier du site, copiez le répertoire d’archive qui ne contient que les données publiées et les points de contrôle authentifiés séparément vers un support hors ligne ou administré indépendamment. Les répliques et liens physiques sur un même disque sont tous exposés à sa perte. Sous le contrôle du responsable du validateur, conservez séparément la sauvegarde chiffrée des clés, la procédure de reprise avec quorum et les données permettant d’établir la continuité jusqu’à la dernière hauteur signée. L’archive publique permet de rétablir un observateur sans clé de signature de consensus.
+ 
+ ```sh
+diff --git a/docs/UBUNTU-TESTNET-SERVICES.md b/docs/UBUNTU-TESTNET-SERVICES.md
+index fbe9dc3..1d568de 100644
+--- a/docs/UBUNTU-TESTNET-SERVICES.md
++++ b/docs/UBUNTU-TESTNET-SERVICES.md
+@@ -62,6 +62,8 @@ Research processes can be launched under `sudo systemd-run --slice=sovereign-res
+ 
+ ## Verify a backup and recover
+ 
++The backup unit writes to its systemd-managed directory `/var/lib/private/sovereign-testnet-backup-$ROLE`. The public path `/var/lib/sovereign-testnet-backup-$ROLE` is an administrator-facing symlink. For a manual invocation, supply a real, operator-owned archive directory. The writer rejects symlink destinations. Confirm `Result=success` and `ExecMainStatus=0` with `systemctl show "sovereign-testnet-backup@$ROLE.service" -p Result -p ExecMainStatus` after the first scheduled run. Verify its snapshot against the independent checkpoint before copying it off the host.
++
+ Copy the published-only archive directory and separately authenticated checkpoints to offline or separately administered storage on the site's schedule. Replicas and hard links sharing one disk have the same disk-loss exposure. Keep the validator's separate encrypted custody backup, quorum recovery procedures and latest signed-height continuity under its operator's control. A public archive restores a keyless observer.
+ 
+ ```sh
+diff --git a/tests/test_ubuntu_testnet_ops.py b/tests/test_ubuntu_testnet_ops.py
+index 59b7757..f7319b2 100644
+--- a/tests/test_ubuntu_testnet_ops.py
++++ b/tests/test_ubuntu_testnet_ops.py
+@@ -51,6 +51,42 @@ class UbuntuOperatorTests(unittest.TestCase):
+             with self.assertRaisesRegex(LedgerError, "valueless"):
+                 ops.native({"financial_authority": {}}, pin, None)
+ 
++    def test_dynamic_user_backup_uses_its_real_state_directory_and_refuses_aliases(self):
++        from configparser import ConfigParser
++        from shlex import split
++        from cryptogenesis.ledger import LedgerError
++        from qualification import testnet_history_ops as ops
++        from qualification.unified_rules import StandardNativeLedger
++        from sovereign_compute.batch_campaign import material
++
++        template = Path(__file__).resolve().parents[1] / "deploy/sovereign-testnet-backup@.service.in"
++        unit = ConfigParser(interpolation=None)
++        unit.read_string(template.read_text().replace("%i", "validator-1"))
++        service = unit["Service"]
++        self.assertTrue(service.getboolean("DynamicUser"))
++        command = split(service["ExecStart"])
++        archive = Path(command[command.index("--archive-root") + 1])
++        state = service["StateDirectory"]
++        self.assertEqual(archive, Path("/var/lib/private") / state)
++        backend, _, _, genesis = material()
++        chain = StandardNativeLedger(genesis, backend)
++        pin = {"chain_id": chain.chain_id, "height": 0, "tip": chain.tip}
++
++        def no_seals(height):
++            self.fail(f"genesis has no certificate at height {height}")
++
++        with TemporaryDirectory() as folder:
++            root = Path(folder)
++            real = root / archive.relative_to("/")
++            real.mkdir(parents=True)
++            alias = root / "var/lib" / state
++            alias.symlink_to(Path("private") / state)
++            snapshot = ops.backup(genesis, no_seals, pin, real)
++            self.assertEqual(ops.backup(genesis, no_seals, pin, real), snapshot)
++            self.assertEqual(ops.load_pin(snapshot / "checkpoint.json"), pin)
++            with self.assertRaisesRegex(LedgerError, "choose a real backup directory"):
++                ops.backup(genesis, no_seals, pin, alias)
++
+     def test_keyless_restore_streams_and_rejects_a_wrong_terminal_pin(self):
+         from cryptogenesis import ledger, wallet
+         from cryptogenesis.codec import digest

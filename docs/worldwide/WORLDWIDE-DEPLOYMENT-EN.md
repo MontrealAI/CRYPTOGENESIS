@@ -1,5 +1,7 @@
 # Worldwide deployment
 
+**RC.6 deployment restriction.** The unmodified Ubuntu hourly backup fired and exited 1 before recording a snapshot. The release-specific procedure covers the tested local correction and the successor template. Require a validated scheduled run and an independently pinned restore on the intended site before relying on unattended recovery. [Backup status by release](DISASTER-RECOVERY-EN.md#scheduled-backups)
+
 <a id="international"></a>
 
 ## Commission an international group

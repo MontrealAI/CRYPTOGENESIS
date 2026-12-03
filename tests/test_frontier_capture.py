@@ -1,5 +1,10 @@
 import importlib.util
 import json
+from pathlib import Path
+from subprocess import run
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from copy import deepcopy
 from importlib.resources import files
@@ -7,6 +12,8 @@ from importlib.resources import files
 from cryptogenesis import ledger, sdk, wallet
 from cryptogenesis.codec import digest
 from cryptogenesis.submission import transaction_id
+from cryptogenesis.wallet_app import WalletApplication
+from cryptogenesis.wallet_sdk import Vault
 from qualification.checkpoint_sync import state_head
 from qualification.native_history import NativeHistory
 from qualification.unified_rules import StandardNativeLedger
@@ -147,6 +154,30 @@ class CaptureNativeSettlement(unittest.TestCase):
         genesis = omega_campaign.policies(deepcopy(self.genesis))
         genesis["native_compute"][native_jobs.BOUND_FIELD] = native_jobs.BOUND_PROFILE
         return SealingFixture(StandardNativeLedger(genesis, self.crypto), self.seats, self.keys)
+
+    def test_bound_job_is_inspectable_from_wallet_and_cli(self):
+        net = self.sponsor_bound_network()
+        terms = {**agreement(net.ledger.chain_id), "route": capture.BOUND_ROUTE}
+        self.include(net, capture.prepare(net.ledger, terms, "commission"))
+        key = capture.job_id(terms)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = WalletApplication(SimpleNamespace(ledger=lambda: net.ledger), Vault(root / "vault"))
+            document = json.loads(app.inspect_compute({"section": "jobs", "key": key})["document"])
+            self.assertEqual(document["state_root"], net.ledger.state_commitment())
+            self.assertEqual(document["record"]["sponsor"], terms["sponsor"])
+            self.assertEqual(document["record"]["escrow"], terms["amount"])
+
+            wallet.write_json(root / "genesis.json", net.ledger.genesis)
+            wallet.write_json(root / "seals" / "00000001.json", net.seals[0])
+            cli = run([sys.executable, "-m", "sovereign_compute.native_cli", "inspect",
+                       str(root / "genesis.json"), str(root / "seals"), "--chain", net.ledger.chain_id,
+                       "--tip", net.ledger.tip, "--height", "1", "--section", "jobs", "--key", key],
+                      capture_output=True, text=True, check=True)
+            self.assertEqual(json.loads(cli.stdout), document)
+            for section, bad_key in (("jobs", key[:-1]), ("contracts", key)):
+                with self.subTest(section=section), self.assertRaises(ledger.LedgerError):
+                    app.inspect_compute({"section": section, "key": bad_key})
 
     def test_sponsor_bound_escrow_licenses_and_recovery(self):
         net = self.sponsor_bound_network()

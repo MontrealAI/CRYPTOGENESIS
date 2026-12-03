@@ -2,6 +2,8 @@
 
 **Choose an immutable valueless release.** Start with the [recorded operator installations](RELEASE-AND-SUPPORT-MATRIX-EN.md#published-releases) and [authenticate the exact tag your authority selected](VALIDATOR-OPERATOR-GUIDE-EN.md#select-release). The dated RC.5 example remains available for historical comparison.
 
+**Stock RC.6 scheduled backup failed on the tested Ubuntu 24.04.5 systemd profile.** Its hourly timer launched the service, which exited 1 before creating a snapshot. Use the release-specific procedure for manual keyless recovery or the verified local RC.6 correction. Physical commissioning and unattended operation at a site still require a successful scheduled backup and an independent restore there. [Release-specific backup procedure and evidence](DISASTER-RECOVERY-EN.md#scheduled-backups)
+
 <a id="objectives"></a>
 
 ## What do you want to do?
