@@ -50,7 +50,7 @@ jobs:
           set -eu
           launcher="$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet"
           "$launcher" --help
-          python -m unittest -v tests.test_wallet_final
+          python -m unittest -v tests.test_wallet_final tests.test_wallet_portability
           python -m qualification.wallet_journey --wallet-launcher "$launcher" --output qualification-output/journey
       - name: Retain the unsigned bundle and public evidence
         if: always()
