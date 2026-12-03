@@ -176,6 +176,12 @@ def verify_approvals(policy, approvals, message, backend):
                 raise HistoryError("checkpoint witness signature verification failed")
 
 
+def _check_capability_review_roles(genesis, witness_keys):
+    reviewers = genesis.get("evolution_registry", {}).get("reviewers", {})
+    if any(key in witness_keys for policy in reviewers.values() for key in policy["keys"].values()):
+        raise HistoryError("a checkpoint witness key is reserved for capability review")
+
+
 def _check_no_role_overlap(state, witness_keys):
     policies = list(state["validators"].values())
     policies.extend(state.get("governors", {}).values())
@@ -197,6 +203,7 @@ def _observes_history(witness_keys, *anchors):
     positions = {anchor["height"]: anchor for anchor in anchors if anchor is not None}
 
     def observe(ledger, block):
+        _check_capability_review_roles(ledger._genesis, witness_keys)
         state = ledger._state
         _check_no_role_overlap(state, witness_keys)
         if block is not None:

@@ -1,5 +1,6 @@
 """Versioned atomic commerce for sealed valueless Ω Asset licences."""
 
+from cryptogenesis import native_accounts
 from cryptogenesis.codec import MAX_INT
 from cryptogenesis.ledger import LedgerError, _integer, _object
 
@@ -103,7 +104,6 @@ def apply(ledger, state, actor, action, data, height):
         raise LedgerError("commercial licences require a sealed Ω Asset")
     words = asset["words"]
     accounts = state["accounts"]
-    ids = {entry["compute_id"]: name for name, entry in accounts.items()}
     signer = accounts[actor]["compute_id"]
     owner = words.get("1", asset["owner"])
     revision = words.get("2", 0) + 1
@@ -125,7 +125,7 @@ def apply(ledger, state, actor, action, data, height):
             raise LedgerError("qualification invalidation exceeds the storage budget")
         return height, 0, [{"contract": data["contract"], "kind": 9, "values": [signer, height]}]
     buyer = data["buyer"]
-    if buyer not in ids:
+    if native_accounts.compute_name(accounts, buyer) is None:
         raise LedgerError("a quoted licence requires a native recipient")
     recorded = quote(asset, buyer)
     pending = 32 + 4 * buyer
@@ -191,7 +191,7 @@ def apply(ledger, state, actor, action, data, height):
         events.extend(transfers)
     else:
         accounts[actor]["balance"] -= amount
-        native._payment(ledger, state, ids[owner], amount)
+        native._payment(ledger, state, native_accounts.compute_name(accounts, owner), amount)
     return recorded["sequence"], used, events
 
 

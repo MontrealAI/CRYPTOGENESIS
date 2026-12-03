@@ -1,0 +1,22 @@
+{
+  "schema": "sovereign.frontier-capture-dispatch-study.v1",
+  "scope": "Retrospective, single-machine, ordered batch queue at one historical meter. Times are local minutes in the archived day. Requests are synthetic. The reference import limit is modeled.",
+  "inputs": "Use all three transfer dates in the original frozen policy and the released transfer-index.json.",
+  "objective": "Maximize complete jobs served in queue order before their individual deadlines; among maximum-count schedules minimize the final completion minute. Jobs may be declined, never interrupted or overlapped.",
+  "acceptance": "Every scheduled minute must satisfy the raw observed headroom. Maximum completed count and earliest final finish must equal a separate raw-row time-indexed optimizer on every date. Report each missed job and retain every adverse outcome.",
+  "comparison": "A conventional warm run-length index and the same optimizer, plus independent direct raw-minute optimization. Report setup and median warm elapsed and process CPU times for 11 interleaved queries; no speed advantage required.",
+  "commercial_evidence": "No external requests, payments, contracted service, field operation or organizationally independent acceptance in this local study.",
+  "repetitions": 11,
+  "import_limit_watts": 2600,
+  "jobs": [
+    {"id":"morning-batch","ready":330,"deadline":510,"duration":52,"load_watts":900},
+    {"id":"morning-check","ready":390,"deadline":446,"duration":29,"load_watts":500},
+    {"id":"short-deadline","ready":420,"deadline":455,"duration":32,"load_watts":900},
+    {"id":"daytime-batch","ready":475,"deadline":690,"duration":130,"load_watts":900},
+    {"id":"daytime-check","ready":555,"deadline":625,"duration":45,"load_watts":250},
+    {"id":"afternoon-check","ready":702,"deadline":860,"duration":75,"load_watts":500},
+    {"id":"evening-batch","ready":930,"deadline":1100,"duration":120,"load_watts":900},
+    {"id":"evening-check","ready":975,"deadline":1020,"duration":35,"load_watts":250},
+    {"id":"overnight-queue","ready":1050,"deadline":1420,"duration":150,"load_watts":500}
+  ]
+}

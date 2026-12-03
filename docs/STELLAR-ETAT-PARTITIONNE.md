@@ -20,6 +20,14 @@ sovereign-state verify preuve.json --root "$SOV_PROJECTION_ROOT" --section accou
 
 Transmettez `next.slot` et `next.after` avec `--slot` et `--after` à l’appel suivant. L’index fournit des identifiants candidats. La preuve authentifie une valeur ou son absence par rapport à la racine reproduite indépendamment. La vérification de l’exhaustivité du répertoire et la récupération après une perte exigent une reconstruction à partir de l’instantané authentifié.
 
+La même commande accepte les points de contrôle issus du moteur natif à arbre radix. À chaque tranche, l’importateur authentifie le chemin depuis la racine certifiée jusqu’au préfixe enregistré, puis reprend à la ligne conservée du compartiment. Il contrôle le nombre de comptes, termine les pages applicatives et vérifie la conservation de l’offre. Un autre point de contrôle nécessite un nouveau répertoire. Chaque appel lit le manifeste et la genèse. Les objets de l’arbre peuvent arriver à la demande si la source les conserve.
+
+Pour mesurer une campagne publiée d’expansion des comptes, utilisez sa genèse, son instantané, sa preuve de portefeuille et un point de contrôle conservé séparément. Le rapport mesure la durée totale, la latence par tranche, les lectures, les octets transférés et le stockage local. Il compare le compte final à sa preuve native.
+
+```sh
+python -m qualification.partitioned_checkpoint --history ./account-campaign --pins ./trusted-head.json --destination ./measured-projection
+```
+
 ## Limites et récupération
 
 L’arbre logique utilise SHA-256 avec séparation des domaines et au plus 256 nœuds frères par preuve. Seules les feuilles et les bifurcations occupent des lignes. De zéro à huit bits de préfixe sélectionnent les fichiers SQLite. La racine logique demeure identique après repartitionnement. Le disque, les débits d’entrée-sortie et les limites du système demeurent des contraintes réelles.

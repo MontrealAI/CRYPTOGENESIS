@@ -1,5 +1,7 @@
 from copy import deepcopy
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from cryptogenesis import commission_archive, contribution_pool, frontier_institution as institution
@@ -63,6 +65,97 @@ class MonetaryInstitutionTests(unittest.TestCase):
         _validate_state(self.chain, self.chain.state, self.chain.height)
         with self.assertRaisesRegex(ValueError, "already been used"):
             self.request("scope-second", 1, True)
+
+    def test_return_receipts_survive_pruning_and_rebuild_from_certified_history(self):
+        from cryptogenesis import commission_index, monetary_audit
+        from qualification.wallet_journey import SealingFixture
+
+        genesis = {**self.genesis, institution.FIELD: institution.RECEIPT_PROFILE}
+        self.chain = StandardNativeLedger(genesis, self.crypto)
+        network = SealingFixture(self.chain, self.validators, self.keys)
+        blocks = {}
+
+        def certify(envelope):
+            network.include(envelope)
+            self.chain = network.ledger
+            self.index.record(envelope, self.chain.height)
+            blocks[self.chain.height] = network.seals[-1]["native_block"]
+            self.assertEqual(self.index.root, self.chain.state["omega_reserve"]["archive"]["root"])
+
+        supply = sdk.native_supply(self.chain)["total"]
+        certify(self.fund(5))
+        steps = [{"job": name, "work_id": sha256(name.encode()).hexdigest(), "criteria": "a" * 64,
+                  "payee": "worker-0", "beneficiary": "worker-1", "amount": amount, "category": "invention",
+                  "deadline": deadline, "funding": "sponsored"}
+                 for name, amount, deadline in [("first", 2, 6), ("later", 3, 25)]]
+        instrument = institution.prepare(self.chain, self.index, "research", "b"*64, steps)
+        certify(fixture.govern(self.chain, self.keys, institution.ISSUE, instrument, "program-cash"))
+        certify(self.request("canceled", 1))
+        terms = institution.cancel(self.chain, "canceled", "c"*64, index=self.index)
+        cancel = fixture.govern(self.chain, self.keys, institution.CANCEL, terms, "worker-0")
+        for invalid in ({**cancel, "proof": {}}, {**cancel, "approvals": {}}):
+            with self.assertRaises(ValueError):
+                self.chain.prepare_block([invalid])
+        invalid = fixture.govern(self.chain, self.keys, institution.CANCEL, {**terms, "receipt_path": []}, "worker-0")
+        with self.assertRaisesRegex(ValueError, "proof differs"):
+            self.chain.prepare_block([invalid])
+        certify(cancel)
+
+        def refund(name):
+            payload = institution.refund(self.chain, name, index=self.index)
+            return fixture.signed(self.chain, self.keys, contribution_pool.REFUND, "worker-2", payload)
+
+        with self.assertRaisesRegex(ValueError, "not eligible"):
+            self.chain.prepare_block([refund("first")])
+        for name in ("other-work", "new-work", "after-expiry"):
+            certify(self.request(name, 1))
+        state = self.chain.state
+        self.assertIn("first", state["omega_reserve"]["commissions"])
+        state["omega_reserve"]["commissions"].pop("first")
+        with self.assertRaisesRegex(ValueError, "funded native escrows disagree"):
+            _validate_state(self.chain, state, self.chain.height)
+        certify(refund("first"))
+        # Returning the prerequisite releases its otherwise unexpired successor.
+        certify(refund("later"))
+        certify(fixture.award(self.chain, self.keys, self.index, "new-work", "d"*64, "e"*64))
+        certify(self.request("compact", 1))
+        final = self.chain
+        _validate_state(final, final.state, final.height)
+        self.assertEqual(sdk.native_supply(final)["total"], supply)
+        self.assertEqual(final.state[institution.FIELD], {"returned": 3})
+        self.assertEqual(final.state["accounts"]["program-cash"]["balance"], 5)
+        for name in ("first", "later", "canceled", "new-work"):
+            self.assertNotIn(name, final.state["omega_reserve"]["commissions"])
+        self.assertNotIn(institution.job_id("later", "sponsored"), final.state["compute"]["jobs"])
+
+        pins = {"height": final.height, "chain_id": final.chain_id, "block_id": final.tip,
+                "state_root": final.state_commitment()}
+        report = monetary_audit.verify_history(genesis, network.seals, pins=pins, backend=self.crypto)
+        closed = report["checkpoints"][-1]
+        self.assertEqual(closed["cumulative_principal_returned_by_source"], {"endowment": "1", "sponsored": "5"})
+        self.assertEqual(closed["reward_count"], 1)
+        with TemporaryDirectory() as directory, commission_index.open_index(Path(directory) / "index.db") as stored:
+            root = self.index.root
+            stored.extend({**pins, "archive_root": root}, blocks.__getitem__)
+            for name in ("first", "later", "canceled", "new-work"):
+                proof = stored.prove("receipt", name, root)
+                record = commission_index.verify(proof, "receipt", name, root)
+                self.assertEqual(record, self.index.receipt(name)["record"])
+                if name == "new-work":
+                    self.assertIn("reward_height", record)
+                else:
+                    self.assertIn("return_height", record)
+                    self.assertNotIn("reward_height", record)
+                    if name == "canceled":
+                        self.assertEqual((record["resolution"], record["reason"]), (institution.CANCEL, "c"*64))
+                        self.assertEqual(record["return_approvals"], sorted(cancel["approvals"]))
+                    else:
+                        self.assertEqual((record["resolution"], record["requested_by"]),
+                                         (contribution_pool.REFUND, "worker-2"))
+                with self.assertRaises(ValueError):
+                    commission_index.verify({**proof, "value": {**record, "amount": 0}}, "receipt", name, root)
+        with self.assertRaises(ValueError):
+            self.request("first", 1, True)
 
     def test_calendar_and_immutability_are_set_by_public_genesis(self):
         genesis = deepcopy(self.genesis)

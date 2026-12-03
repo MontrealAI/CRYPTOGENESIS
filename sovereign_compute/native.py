@@ -481,13 +481,24 @@ def apply(ledger, state, item, height, *, charge=True):
         from .runtime import ExecutionFailure
         profile = config["evm"]
         adapter = prague if profile == prague.PROFILE else evm
-        staged = deepcopy(state)
+        sparse_message = profile == prague.PROFILE and action in ("evm_call", "evm_create")
+        if sparse_message:
+            # Pure sparse messages replace complete validated EVM rows and change native balances.
+            # Sharing predecessor rows is safe: the adapter only assigns or deletes whole rows.
+            compute = state["compute"]
+            staged = {**state, "accounts": deepcopy(accounts),
+                      "compute": {**compute, "evm": compute.get("evm", {}).copy()}}
+        else:
+            staged = deepcopy(state)
         try:
             evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, prague.inputs(profile, data), height)
             if evm_receipt["outcome"] != "success":
                 raise ExecutionFailure("Prague message reverted")
             try:
-                state_pages.index(staged)
+                if sparse_message:
+                    state_pages.check_application_reservation(staged["compute"])
+                else:
+                    state_pages.index(staged)
             except ValueError as error:
                 # A valid call cannot create state beyond the signed storage reservation.
                 raise ExecutionFailure("Prague effects exceed the application state budget") from error

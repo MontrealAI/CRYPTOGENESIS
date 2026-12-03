@@ -48,6 +48,12 @@ def _usage(counts, storage):
         raise ValueError("application storage reservation exceeds signed genesis limits")
 
 
+def check_application_reservation(compute):
+    """Check occupied application pages and reserved bytes without building their commitments."""
+    counts = {name: len(compute[name]) for name, _, _ in APP_SECTIONS}
+    counts["evm"] = len(compute.get("evm", {}))
+    _usage(counts, compute["storage"])
+
 
 def batches(records, size=PAGE_SIZE):
     names = sorted(records)

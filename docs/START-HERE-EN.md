@@ -22,12 +22,12 @@ The explorer displays recorded Network 001. Its height is historical. No public 
 
 ## Download, authenticate and install
 
-[Download the comprehensive RC.1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) from source [`c8598d6683864f4c3359b02fa5f0cf04dd9d434a`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/c8598d6683864f4c3359b02fa5f0cf04dd9d434a). The release includes the operator package and additional certified histories. For the earlier edition, see [Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) and its [wallet guide](https://github.com/MontrealAI/CRYPTOGENESIS/blob/sovereign-foundation-v0.1.0-alpha.1/docs/WALLET-EN.md).
+Select a valueless release from [published downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases). The reproducible example below uses [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4) and its [source revision](https://github.com/MontrealAI/CRYPTOGENESIS/commit/fc7292966425201d95f7b928647f9ef3612d764f). To verify a different release, select that edition’s tag, reviewed source and installation instructions. See the [capacity and commissioning matrix](CIVILIZATION-READINESS.md) for the measured operating envelope.
 
 Confirm the reviewed **40-character commit** through an independently trusted channel and set it with `export REVIEWED_SHA=...`. Use GitHub CLI with attestation support, Python 3.12+ and a SHA-256 checker. Stop on a failed identity, signature or checksum check. [Publisher and verifier](TESTNET-PRERELEASE.md)
 
 ```sh
-TAG=sovereign-testnet-v0.1.0-rc.1
+TAG=sovereign-testnet-v0.1.0-rc.4
 mkdir release-download
 cd release-download
 gh release download "$TAG" --repo MontrealAI/CRYPTOGENESIS
@@ -169,7 +169,7 @@ flowchart TD
   E["Independently retained checkpoint"] --> D
 ```
 
-The gateway transports data. Validators enforce signatures, nonces, deadlines, quorum, state transitions and monetary conservation. The verifier checks the chain of signed evidence against an independently retained commitment. Sandboxed execution has its own resource and dependency requirements. Missing history or quorum can halt service. Signing keys, control sockets and trusted checkpoints need separate protection. [Threat model](../SECURITY.md) · [Protocol](PROTOCOL.md) · [Custody](SOVEREIGN-CUSTODY.md) · [Execution](https://github.com/MontrealAI/CRYPTOGENESIS/blob/sovereign-testnet-v0.1.0-rc.1/sovereign_compute/README.md)
+The gateway transports data. Validators enforce signatures, nonces, deadlines, quorum, state transitions and monetary conservation. The verifier checks the chain of signed evidence against an independently retained commitment. Sandboxed execution has its own resource and dependency requirements. Missing history or quorum can halt service. Signing keys, control sockets and trusted checkpoints need separate protection. [Threat model](../SECURITY.md) · [Protocol](PROTOCOL.md) · [Custody](SOVEREIGN-CUSTODY.md) · [Execution](https://github.com/MontrealAI/CRYPTOGENESIS/blob/sovereign-testnet-v0.1.0-rc.4/sovereign_compute/README.md)
 
 <a id="verify"></a>
 

@@ -104,6 +104,16 @@ def replay(source, commit, assets, anchors):
         account_report = native_account_expansion.verify(accounts, account_head, backend=backend)
         check(account_report['certified_accounts'] > 32768, 'published native campaign did not cross the old capacity')
         results['account_expansion'] = account_report
+        if (source/'qualification/partitioned_checkpoint.py').is_file():
+            from qualification import partitioned_checkpoint
+
+            producer = read_json(accounts/'partitioned-recovery.json')
+            rebuilt = partitioned_checkpoint.qualify(accounts, account_head, tmp/'rebuilt-partitions',
+                                                      bits=(producer['bits'] + 1) % 9)
+            logical = ('head', 'root', 'sections', 'custody', 'wallet_balance')
+            check(all(producer[key] == rebuilt[key] for key in logical),
+                  'repartitioned recovery disagrees with the published record or custody')
+            results['partitioned_account_recovery'] = rebuilt
         program_head = anchored(anchors/'universal-head.json',programs/'head.json')
         storage_head = anchored(anchors/'storage-head.json',programs/'storage/pins.json')
         results['universal_programs'] = universal_compute.verify(programs, program_head, backend)

@@ -6,7 +6,7 @@ import re
 import stat
 
 from cryptogenesis.frontier_adapter import PINS
-from cryptogenesis.codec import MAX_BYTES
+from cryptogenesis.codec import MAX_BYTES, loads
 
 
 EVOLUTION_FILES = {"genesis.json", "pins.json", "prior-pins.json", "report.json", "peer-observations.json",
@@ -55,7 +55,7 @@ def public_layout(name):
         return EVOLUTION_FILES, [], set()
     if name == "native-account-campaign.zip":
         fixed = {"source.txt", "snapshot/manifest.json"} | json_names("", "genesis head balance-proof certification cold-replay")
-        return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page], set()
+        return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page], {"partitioned-recovery.json"}
     if name == "universal-programmability.zip":
         fixed = {"source.txt"} | json_names("", "genesis head report verification tooling storage-report "
                                                 "prague-reference prague-certified prague-fixtures prague-sparse")
@@ -101,7 +101,47 @@ def _check_native_shard(archive, member):
             raise ValueError("empty native certificate shard")
 
 
-def verify_members(archive, name):
+def _check_partitioned_recovery(archive):
+    receipt = loads(archive.read("partitioned-recovery.json"))
+    head = loads(archive.read("head.json"))
+    snapshot = loads(archive.read("snapshot/manifest.json"))
+    replay = loads(archive.read("cold-replay.json"))
+    metric_fields = {"slices", "import_ns", "worst_slice_ns", "mean_slice_ns", "max_object_reads_per_slice",
+                     "object_reads", "object_bytes_read", "database_bytes", "wallet_proof_bytes",
+                     "wallet_proof_create_and_verify_ns"}
+    expected = {"schema", "head", "profile", "bits", "max_records", "root", "sections", "custody",
+                "wallet_balance"} | metric_fields
+    if (type(receipt) is not dict or receipt.keys() != expected
+            or receipt["schema"] != "sov.native-account-partitioned-recovery.v1"
+            or receipt["profile"] != "valueless, single-host checkpoint projection"
+            or type(receipt["bits"]) is not int or not 0 <= receipt["bits"] <= 8
+            or type(receipt["max_records"]) is not int or not 1 <= receipt["max_records"] <= 128
+            or any(type(receipt[name]) is not int or receipt[name] < 0 for name in metric_fields)
+            or type(receipt["root"]) is not str or not re.fullmatch("[0-9a-f]{64}", receipt["root"])):
+        raise ValueError("invalid public partitioned recovery receipt")
+    if (type(head) is not dict or set(head) != {"chain_id", "height", "block_id", "state_root"}
+            or type(head["height"]) is not int or head["height"] < 1
+            or any(type(head[k]) is not str or not re.fullmatch("[0-9a-f]{96}:[0-9a-f]{96}", head[k])
+                   for k in ("chain_id", "block_id", "state_root"))
+            or not head == receipt["head"] == snapshot["head"] == replay["head"]):
+        raise ValueError("partitioned recovery receipt differs from its checkpoint")
+    index = snapshot["index"]
+    sections = {"accounts": index["count"], **index.get("compute_counts", {}),
+                "commissions": index.get("commission_count", 0)}
+    supply = replay["supply"]
+    custody = {"accounts": int(supply["accounts"]), "contracts": int(supply["contracts"]),
+               "jobs": int(supply["job_escrow"]), "evm": int(supply.get("evm_contracts", "0"))}
+    if ("account_tree" not in index or receipt["sections"] != {k: n for k, n in sections.items() if n}
+            or not set(receipt["sections"]) <= {"accounts", "contracts", "jobs", "grants", "receipts", "evm", "commissions"}
+            or any(type(n) is not int or n <= 0 for n in receipt["sections"].values())
+            or receipt["custody"] != custody or any(type(n) is not int or n < 0 for n in receipt["custody"].values())
+            or sum(custody.values()) != int(supply["total"]) or index["count"] != replay["certified_accounts"]
+            or type(receipt["wallet_balance"]) is not str or not re.fullmatch("[0-9]{1,19}", receipt["wallet_balance"])
+            or receipt["wallet_balance"] != replay["wallet_balance"]):
+        raise ValueError("partitioned recovery receipt differs from certified accounts or custody")
+
+
+def verify_members(archive, name, *, require_partitioned=False):
     required, series, optional = public_layout(name)
     patterns = [re.compile(pattern) for pattern in series]
     approved = required | optional
@@ -142,3 +182,8 @@ def verify_members(archive, name):
     parents = {str(parent) for file in seen for parent in PurePosixPath(file).parents}
     if not required <= seen or len(matched) != len(patterns) or not directories <= parents:
         raise ValueError("public evidence is incomplete or includes an unreviewed directory")
+    if name == "native-account-campaign.zip":
+        if "partitioned-recovery.json" in seen:
+            _check_partitioned_recovery(archive)
+        elif require_partitioned:
+            raise ValueError("missing required partitioned recovery receipt")

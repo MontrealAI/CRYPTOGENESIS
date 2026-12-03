@@ -1,5 +1,6 @@
 import copy
 from gzip import compress
+import json
 from io import BytesIO
 import os
 from pathlib import Path
@@ -27,13 +28,13 @@ class TestnetPrerelease(unittest.TestCase):
             self.files[prefix + "pages/" + "3" * 96 + "-" + "c" * 96 + ".json"] = b"{}"
             self.files[prefix + "seals/00000001.json"] = b"{}"
 
-    def check(self, files):
+    def check(self, files, **requirements):
         stream = BytesIO()
         with ZipFile(stream, "w") as archive:
             for name, payload in files.items():
                 archive.writestr(name, payload)
         with ZipFile(stream) as archive:
-            evidence.verify_members(archive, self.profile)
+            evidence.verify_members(archive, self.profile, **requirements)
 
     def test_only_declared_complete_receipts(self):
         self.check(self.files)
@@ -94,6 +95,38 @@ class TestnetPrerelease(unittest.TestCase):
         for bad in (b'{"private_key":"fixture"}\n', b"{}", b"{}\n" * 257):
             with self.subTest(size=len(bad)), self.assertRaisesRegex(ValueError, "certificate shard"):
                 self.check({**files, shard: compress(bad)})
+
+    def test_partitioned_receipt_is_scoped_to_the_replayed_public_campaign(self):
+        self.profile = "native-account-campaign.zip"
+        fixed, _, _ = evidence.public_layout(self.profile)
+        files = {name: b"{}" for name in fixed}
+        files["seals/00000.jsonl.gz"] = compress(b"{}\n")
+        files["snapshot/pages/" + "1" * 96 + "-" + "2" * 96 + ".json"] = b"{}"
+        with self.assertRaisesRegex(ValueError, "missing required partitioned"):
+            self.check(files, require_partitioned=True)
+        digest = "1" * 96 + ":" + "2" * 96
+        head = {"chain_id": digest, "block_id": digest, "state_root": digest, "height": 8}
+        custody = {"accounts": 8, "jobs": 2, "contracts": 0, "evm": 0}
+        counts = {"accounts": 3, "jobs": 1}
+        files["head.json"] = json.dumps(head)
+        files["snapshot/manifest.json"] = json.dumps({"head": head, "index": {"count": 3, "account_tree": digest,
+                                                                             "compute_counts": {"jobs": 1}}})
+        files["cold-replay.json"] = json.dumps({"head": head, "certified_accounts": 3, "wallet_balance": "1",
+                                                 "supply": {"accounts": "8", "contracts": "0",
+                                                            "job_escrow": "2", "total": "10"}})
+        receipt = {"schema": "sov.native-account-partitioned-recovery.v1", "head": head,
+                   "profile": "valueless, single-host checkpoint projection", "bits": 1, "max_records": 128,
+                   "root": "a" * 64, "sections": counts, "custody": custody, "wallet_balance": "1",
+                   "slices": 2, "import_ns": 4, "worst_slice_ns": 2, "mean_slice_ns": 2,
+                   "max_object_reads_per_slice": 3, "object_reads": 5, "object_bytes_read": 99,
+                   "database_bytes": 123, "wallet_proof_bytes": 9, "wallet_proof_create_and_verify_ns": 2}
+        files["partitioned-recovery.json"] = json.dumps(receipt)
+        self.check(files, require_partitioned=True)
+        for alteration in ({"extra": "unreviewed"}, {"wallet_balance": "2"}, {"head": dict(head, height=7)},
+                           {"custody": dict(custody, jobs=3)}, {"sections": dict(counts, jobs=4)},
+                           {"root": "?" * 64}, {"database_bytes": True}):
+            with self.subTest(alteration=alteration), self.assertRaisesRegex(ValueError, "partitioned recovery"):
+                self.check({**files, "partitioned-recovery.json": json.dumps({**receipt, **alteration})})
 
     def test_reject_unbound_evidence_or_financial_authority(self):
         runs = {name: {"id": i, "jobs": []} for i, name in enumerate(release.WORKFLOWS, start=1)}

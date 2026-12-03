@@ -1,6 +1,6 @@
 # Frontier Capture Ω · Historical flexible-load screening
 
-[Français](#expérience-historique-sur-la-flexibilité-de-charge) · [Existing meter and peak lifecycle](PRODUCTIVE-FRONTIER.md)
+[Français](#expérience-historique-sur-la-flexibilité-de-charge) · [Existing meter and peak lifecycle](PRODUCTIVE-FRONTIER.md) · [Dispatch a queue from the retained capability](FRONTIER-DISPATCH.md)
 
 The public FRONTIER catalogue asks how flexible power can support dependable computing. The previous native experiment verified quarter-hour energy and rolling-hour peaks and retained both instruments. A planner needs a different answer before investing in a live site trial. A fixed load can run only when every observed minute of its full operating interval leaves enough headroom. We extended the measurement workflow to find the maximum number of complete non-overlapping intervals at declared power limits. This is retrospective screening for one historical household. Live circuit limits, startup current, supply quality, customer demand, operating control, rights to physical equipment and financial value require separate evidence. [Public catalogue record](../qualification/productive_meter_inputs/opportunity.json) · [UCI source and licence](../qualification/frontier_capture_inputs/ATTRIBUTION.md)
 
@@ -44,6 +44,8 @@ python -m qualification.frontier_capture_productive extract /path/to/household_p
 The study uses the pinned local runtime. It requires neither paid inference nor access to proprietary data. The stored outcomes are technical fixtures. Actual commercial acceptance, costs and surplus have their own evidence requirements.
 
 ## Expérience historique sur la flexibilité de charge
+
+[Ordonnancer une file de travaux à partir de l’index conservé](FRONTIER-DISPATCH.md#ordonnancement-dune-file-de-travaux)
 
 Le catalogue FRONTIER étudie comment une charge informatique flexible peut s’adapter à la puissance disponible. L’expérience native précédente a vérifié et conservé deux instruments pour calculer l’énergie par quart d’heure et la pointe horaire. Ce nouvel instrument répond à une question préalable à un essai réel sur site. Une charge fixe n’est admissible que si chaque minute observée de son intervalle complet laisse la marge demandée. L’instrument calcule le nombre maximal d’intervalles complets qui ne se chevauchent pas. Le jeu décrit un seul foyer historique. L’état d’un circuit, le courant de démarrage, la qualité électrique, la demande commerciale, le droit d’exploiter les équipements et leurs rendements exigent des preuves distinctes. [Catalogue public](../qualification/productive_meter_inputs/opportunity.json) · [Source et licence UCI](../qualification/frontier_capture_inputs/ATTRIBUTION.md)
 
