@@ -1,5 +1,7 @@
 # Matrice des versions et de la prise en charge
 
+**La sauvegarde planifiée RC.6 d’origine a échoué dans le profil systemd testé sous Ubuntu 24.04.5.** La minuterie horaire a lancé le service, qui a quitté avec le code 1 avant de créer un instantané. La procédure propre à la version décrit la reprise manuelle sans clé et le complément local vérifié pour RC.6. La mise en service physique et la reprise automatique sur un site exigent encore une sauvegarde planifiée réussie et une restauration indépendante sur place. [Procédure par version et preuves](DISASTER-RECOVERY-FR.md#scheduled-backups)
+
 <a id="profiles"></a>
 
 ## Choisir un profil d’exploitation
@@ -7,7 +9,7 @@
 | Profil et autorité | Preuves disponibles et périmètre | Admission |
 |---|---|---|
 | Développement local, particulier | Installez le paquet Python authentifié et utilisez des comptes temporaires. Le 3 décembre 2026, les cohortes à quatre et à sept validateurs de RC.5 et de RC.6 ont chacune rejoué trois blocs. | GO pour évaluation sans valeur. |
-| Une organisation, exploitant inscrit | Validateur CPU, observateur sans clé de signature, sauvegarde et reprise isolée. Une administration est un domaine de panne. | Logiciel préparé; site réel à qualifier par inscription, panne et restauration. |
+| Une organisation, exploitant inscrit | Le service horaire RC.6 d’origine a quitté avec le code 1. Le complément RC.6 et l’unité qui lui succède ont chacun créé par minuterie un instantané de 16 fichiers à la hauteur 14 dans l’invité. La restauration sans clé a retrouvé la tête conservée. | Mise en service physique et reprise automatique en attente. Exiger une sauvegarde planifiée réussie et une restauration indépendante sur le site. |
 | International sans valeur, organisations inscrites | Cible à cinq voix sur sept et politique de témoins distincte. WAN direct, reprise après perte fournisseur et coût exigent des mesures sur site. | Mise en service externe en attente. |
 | Observateur/archives indépendants, dépositaire | Vérification publique et restauration disponibles. Indépendance physique, administrative et objectifs hors site restent propres au site. | GO pour évaluation historique; service indépendant en attente. |
 | Fondation financière, propriétaire et autorités | Finalité, garde, conservation, reprise, avis sécuritaires et juridiques et genèse autorisée requis. | NO-GO. |

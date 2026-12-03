@@ -6,6 +6,7 @@
 
 | Symptom | Check | Safe action and acceptance signal |
 |---|---|---|
+| RC.6 timer is waiting but no verified archive appears | Inspect the backup service’s invocation ID, exit status and journal. `choose a real backup directory` identifies the observed dynamic state-directory case. | Preserve the retained head. Check the exact release and any drop-in before following the [release-specific recovery procedure](DISASTER-RECOVERY-EN.md#scheduled-backups). |
 | Manifest or signature fails | Signer workflow, source ref, source SHA, trusted time, exact download. | Keep the received bytes. Obtain the reviewed release separately and require the original digest and valid attestation. |
 | Doctor lacks ML-DSA or SLH-DSA | Actual OpenSSL executable, default provider, library binding and service PATH. | Use an approved side-by-side runtime. Repeat doctor as the service user. Preserve the system runtime. |
 | Staging reports conflicting configuration | Role, chain, topology, CA and existing bytes. | Review the difference with enrollment authority. Use a fresh stage; leave the active signer alone. |

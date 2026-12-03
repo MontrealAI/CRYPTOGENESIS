@@ -1,0 +1,20 @@
+{
+  "adverse_controls": {
+    "altered_original_kit": "refused",
+    "different_base_unit": "refused",
+    "different_interpreter": "refused",
+    "substituted_installed_source": "refused",
+    "substituted_installed_wheel_pin": "refused"
+  },
+  "drop_in_generator_sha256": "4c36327ae446c5da940ddb0746c2e0dcbed7fb0c4a97ed42c1230c818bbfa3a4",
+  "exact_execstart_delta": "archive-root from /var/lib/ to /var/lib/private/; all other command bytes identical",
+  "original_installer_staged_file_count": 532,
+  "original_operator_kit_sha256": "67ff7d2c9431349c4f1b62eb5b9622d2101303ab69f35d724594f3dad867647d",
+  "rendered_base_unit_sha256_interpreter_path_specific": "9e4ec177951fdd0201374a346dc5fdd8df75b893b66febaa19215a4a9c3f3e08",
+  "rendered_drop_in_sha256_interpreter_path_specific": "7707b1744b12aea282020f1160ac6096e59eff9cf773c96276f6b1db3a425b73",
+  "role": "validator-1",
+  "scope": "Debian 13 user-mode staged rendering using published operator-deployment.zip, paired wheel and actual public enrollment fixtures. No site, private keys, service startup or clock intervention.",
+  "signed_manifest_sha256": "6faf28a1bc5e3d41383b0fbd8862725273e534a38d8a6742498c5e510b1c6b8b",
+  "source_commit": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "wheel_sha256": "ded326baadc26f0d90f04e2f24cf4c834f2750a39583431eb1b2db5de283aa19"
+}

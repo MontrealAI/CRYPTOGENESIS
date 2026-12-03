@@ -6,6 +6,7 @@
 
 | Symptôme | Vérification | Action sûre et signal d’acceptation |
 |---|---|---|
+| La minuterie RC.6 attend, mais aucune archive vérifiée n’apparaît | Examiner l’identifiant d’invocation, le code de sortie et le journal du service de sauvegarde. `choose a real backup directory` correspond au cas observé du répertoire d’état dynamique. | Conserver la tête retenue et vérifier la version exacte et ses compléments avant de suivre la [procédure de reprise propre à la version](DISASTER-RECOVERY-FR.md#scheduled-backups). |
 | Échec du manifeste ou de signature | Processus signataire, référence source, SHA, horloge, octets exacts. | Conservez les octets. Exigez la version revue obtenue séparément, l’empreinte originale et l’attestation. |
 | Algorithme absent du diagnostic | Exécutable OpenSSL réel, fournisseur par défaut, bibliothèques et PATH de service. | Employez un moteur parallèle approuvé. Répétez le diagnostic sous le compte de service. Conservez le moteur système. |
 | Configuration divergente | Rôle, chaîne, topologie, autorité de certification et fichiers existants. | Examinez la différence avec l’autorité d’inscription dans une nouvelle préparation, en préservant le signataire actif. |
