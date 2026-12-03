@@ -1,0 +1,28 @@
+{
+  "schema": "stellar.domain-escrow-prospective-plan.v1",
+  "basis": "04df8a9",
+  "scope": "One valueless native ledger, two locally administered authority domains with separate signing material, three exclusive ordinary-account vaults, deterministic disrupted transport. No external financial authority.",
+  "operations": [
+    {"id":"lot-a","source":"earth","destination":"relay","sponsor":"sponsor-0","beneficiary":"worker-0","vault":"vault-a","principal":17,"fee":2,"version":1,"outcome":"use"},
+    {"id":"lot-b","source":"earth","destination":"relay","sponsor":"sponsor-0","beneficiary":"worker-1","vault":"vault-b","principal":5,"fee":2,"version":1,"outcome":"return"},
+    {"id":"lot-c","source":"earth","destination":"relay","sponsor":"sponsor-1","beneficiary":"worker-2","vault":"vault-c","principal":11,"fee":2,"version":2,"outcome":"held"}
+  ],
+  "state_machine": {
+    "source": ["absent -> funded by native finality", "funded -> unconfirmed while partitioned", "funded -> pay after authenticated USE", "funded -> refund after authenticated RETURN"],
+    "destination": ["absent -> granted by origin signature plus matching certified funding", "granted -> use or return exactly once under a durable SQLite transaction"],
+    "native": ["empty -> (principal+release fee) funded", "funded -> zero by one cosigned transfer to the frozen target; no unilateral timeout refund"],
+    "conservation": "One native copy. Available native accounts plus segregated balances in vaults equal opening supply. In the economic view each vault is split into fee reserve and one principal bucket (unassigned, remote available, locally used awaiting payment, or authenticated return awaiting native refund). Logical claims never add to their backing."
+  },
+  "authority": "A separately pinned policy binds genesis, both domain attestation policies, each allowed tuple and the existing governance roster. Both signature families authenticate each domain message. The native vault uses one unique family held by each domain. Native consensus enforces their joint signatures, the actual amount and nonce. The lab wallets enforce message-to-payment policy; administrators are co-located.",
+  "gates": [
+    "Source and destination must each reopen their durable journal after abrupt process death. Repeating an acknowledged command returns the same committed economic decision. A keyless recovery can rebuild observations from authenticated public history. Never provision a signer from an uncertain or stale restored copy.",
+    "Model intermittent partitions, up to 64 queued messages and variable deterministic delays. Delay measured in simulation ticks. Record loss, duplicates, reordering and skewed clocks. Elapsed time cannot unlock or reassign an allocation.",
+    "Qualify contradictory local requests, duplicate delivery and duplicate native finalization. Reject a substituted funding reference, untrusted signer, bad epoch and unauthorized native payment. Distinguish trusted-domain finality and certified native finality, and retain one unresolved lot.",
+    "Exercise asynchronous activation of protocol version 2 using a separately signed existing-governor quorum. New messages require the corresponding authorization. Historical version 1 settlements remain valid. Authorized domains, recipients and amounts do not change.",
+    "Cold wallet must independently authenticate native seals, registry pin, governed version and every domain decision. Reconcile every native and exclusive principal bucket at each accepted transition.",
+    "Compare identical conditional outcomes with a one-writer online SQLite transaction. Record native time, storage and signed message sizes separately from modeled propagation time. Make no economic, geographic or anti-rollback guarantee."
+  ],
+  "baseline": "A single always-connected SQLite writer handling exactly the same frozen principals, target decisions and held lot.",
+  "success": "All mandatory controls pass; lots a/b settle once in their named directions; lot c remains fully backed. Confirm exact release fees and expected terminal balances without accepting time as a decision.",
+  "disclosures": "Packet loss and astronomical distances are emulated. The local experiment does not qualify WAN availability, independent institutions, a remote signer, trusted time, hardware custody, anti-rollback signing, financial use or extraterrestrial deployment."
+}

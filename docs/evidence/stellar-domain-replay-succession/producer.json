@@ -1,0 +1,22 @@
+{
+  "commit": "ae5d545bee21252937edf42cbe92ed00aa8cbf03",
+  "files": {
+    "cryptogenesis/crypto.py": "c8b7087027a5169dcdcd1b6737630906d6fd0820f2d783a6163750d7b630dfc1",
+    "cryptogenesis/ledger.py": "e0cb426b077f330bf2240a45076a3f1803427722aa646df414c9ed4495fd9156",
+    "cryptogenesis/sdk.py": "d59b8343b826d87ab3f646e8b793ff7ef163d166f3e87f696ca32cbabfb9383a",
+    "cryptogenesis/wallet.py": "93f8eba3cfccacfa898289923fcf92191fe34d18b2fa38dac376fe4914964cbe",
+    "qualification/checkpoint_sync.py": "77c74fb109e4e9457fdd002289de35e7b533e7729a699b656c7d4d16431a4bdd",
+    "qualification/native_account_expansion.py": "fda9d68d62d7b9bec7418f52b1a6332db66473c3690fba244c2910d6113f5b72",
+    "qualification/native_history.py": "049f9b015923ec6c22b8c704fb1ada94b8b466e1e2fe5520915dc5271fdc5c33",
+    "qualification/stellar-domain-escrow-plan.json": "5cc9c788fb7e4fc26fa25d49374202933c037791254c5e1409f681c660880d7c",
+    "qualification/stellar_domain_campaign.py": "ef71f992d294f8f18975430635b77ee885eb4ddf6b7c62578c5e4c9e90c62eee",
+    "qualification/stellar_domain_escrow.py": "5c21f23639cda5c3ff4c27a549d130b3afc5f3243030414b0d3d3919a92d093b",
+    "qualification/stellar_domain_transport.py": "42a31706b1b5613f430c8223b76d627853db0c6270c468b608d04442d1b74355",
+    "qualification/unified_network.py": "4eb2531f40b01bbf8de83e916aeb94d3041c9b7d338ff5cf628317b727001e4b",
+    "qualification/unified_rules.py": "46df6d0e12b062c555a6c90ebd19c7de17104f79853ad28a1d75f3d3bdbc1a08",
+    "qualification/wallet_journey.py": "b0e7e1be37d7c4c4e256a995df804edc0de172082696edd9eab38e20e501e206",
+    "sovereign_compute/batch_campaign.py": "d073a65d91becf63af80703464f2b65a4f9ba6ed49377740cd4ddca402439049"
+  },
+  "files_sha256": "b61c69ef7fea75dc53bd20d1ce94cb1241827b0fc7cb18803a313eab64f9d2a4",
+  "tree": "25d724418f567c8d04a40cc17127dcaacc446cb0"
+}

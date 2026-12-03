@@ -1,0 +1,41 @@
+{
+  "allocated_principal_paid": 17,
+  "authority": "dcbee5f3e7720c128bb2a07fa9495494e7bdf10ef267c0a2f1456487ccbbacacafa0b881860b2af31a1d81aa12694b7f:86be1326e5c59a53df5d9ad25a8342fd13cfc2a897fbe3c40918e35b902b6140010051de47965fcb2355f72360669fa2",
+  "collected_native_fees": 10,
+  "conformance_source_sha256": "7b7fd9fe5b79e7113794df2e8b072f225a0125e0da0108fa8d80511e2b19e35d",
+  "economic_snapshots": 10,
+  "events": 132,
+  "financial_authority": false,
+  "head": {
+    "block_id": "2a70b8f68763da9023c5b4a4428906e0671681a34eb2640d95242b07ebd681908a1994487382476dae04180c5cc70593:0272234b7babdb3e8489cd2da48bfd8d69da1f65075e251279315fc67c7a58aaca7ad02c84d34b0cbd498777c237d697",
+    "chain_id": "5aa8efd3aa51ab828af7823607d24b1d756c071c3514debd9b7d42d1cf941e5104e6ef150ec496a9189cb575b5ff1a91:a64ca4324af15ef01c2ceb9054f3604f94337a6447fc87fb2a7db861f1472bde6119438f42f4bca7b9588a8b74962069",
+    "height": 5,
+    "state_root": "3a76ef71a91765cd538a77463e175538babf5a0c3fe258d8eb71be3d5dfd915ea1cc03bb593c0b819d3dcb809aae080b:4a97064f3a4deea01bee60a71a170970542139d8de1417c8a262d433b660ce926889b44e5f82479ebebedf0423f33775"
+  },
+  "implementation_plan_sha256": "5cc9c788fb7e4fc26fa25d49374202933c037791254c5e1409f681c660880d7c",
+  "model_source_sha256": "ccab7d6d55584a551392c0f92dde10203502f13f071079b5089d463eaf033e47",
+  "native_body_chain_length": 5,
+  "observed_sigkill_restorations": 2,
+  "outcomes": {
+    "lot-a": "use",
+    "lot-b": "return",
+    "lot-c": "held"
+  },
+  "schema": "stellar.genesis-independent-escrow-conformance.v1",
+  "source": "ae5d545bee21252937edf42cbe92ed00aa8cbf03",
+  "terminal_exclusive": {
+    "nonvault_accounts": 259987,
+    "release_fee_reserve": 2,
+    "remote_available": 11,
+    "returned_awaiting_refund": 0,
+    "unassigned": 0,
+    "used_awaiting_payout": 0
+  },
+  "terminal_vaults": {
+    "lot-a": 0,
+    "lot-b": 0,
+    "lot-c": 13
+  },
+  "trace_pin": "cea15ba13fe03a1029ce725d2c8310156de429936c6cd7da0c04c1a0eb9307316aeca4c8831480470cc949ad8edeee8f:a96bcb268f8fdd729d6d9a787798f5ce5c43a0e9e8ece052c08a53536aebd9143cb6d948dea26ddc471f2ad63ca02f50",
+  "trace_sha256": "ba290390489799df33a8c28a4bb519b11e131e98355a1fb75f03dce5edb321ff"
+}

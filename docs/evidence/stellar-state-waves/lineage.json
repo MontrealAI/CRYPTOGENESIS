@@ -1,0 +1,102 @@
+{
+  "authority_boundary": {
+    "prior_producer": "The historical producers generated validator, governor, reviewer and sponsor credentials for one local process. Published account histories contain public policies, proofs, native certificates and snapshots. The completed ceremonies made no signing wallets available for a new native block or governance motion.",
+    "scope": "A cold reader can authenticate or copy the older state. A new sponsor, governor, reviewer or validator roster cannot replace identities selected in an existing native chain. This experiment begins from its own enrolled genesis using the same canonical writer.",
+    "source_paths": [
+      "qualification/native_account_expansion.py",
+      "sovereign_compute/batch_campaign.py",
+      "qualification/public_evidence.py",
+      "cryptogenesis/native_enrollment.py",
+      "cryptogenesis/evolution_registry.py"
+    ]
+  },
+  "criteria": {
+    "amount_per_new_owner": 5,
+    "commit": "06ab29de0bce269bad7b092d5c7c278ee8a0d9ab",
+    "maximum_enrollment_envelope_bytes": 262144,
+    "maximum_new_owners_per_transaction": 7,
+    "targets": [
+      32776,
+      40960,
+      49152
+    ]
+  },
+  "new_genesis": {
+    "chain_id": "5c124a5693c3c5ede4995358f49349c16ab51a1b1167b33f4f61181cc52b2e7af248e8e1f4f385514aa0174d2aaa7359:db435d5e9c859190106f466c03037e26987c704f77a52585849cd8b1826d59c6dd3ba3293736e5f7add0d398adc9820d",
+    "genesis_accounts": 14,
+    "genesis_sha256": "5b9680fd4d11dd3ba5c2b087c3728edc6b6e73bbc6e3b9e9f34de858d7a42d05",
+    "producer": "9be4f644d76776a280388b81f98db1d242588146",
+    "prospective_commit": "06ab29de0bce269bad7b092d5c7c278ee8a0d9ab"
+  },
+  "primary_reference": {
+    "immutable": true,
+    "public_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.6",
+    "published_tag": "sovereign-testnet-v0.1.0-rc.6",
+    "published_utc": "2026-12-03T17:38:30Z",
+    "release_id": 468111196,
+    "selected_assets": {
+      "native-account-campaign.zip": {
+        "bytes": 1254584829,
+        "registry_id": 828285954,
+        "sha256": "d930ff1dd06628b6ee499b71071a4cee8f411e9b42ef9a88709ae4555097abeb"
+      },
+      "populated-continuity.zip": {
+        "bytes": 1359100095,
+        "registry_id": 828288062,
+        "sha256": "2dfde4f98052a70c6361f3a166efbc8bad2e0ff5ae56d58eeee02c39fe04b42d"
+      }
+    },
+    "source": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014"
+  },
+  "prior_fresh_populated_frontier": {
+    "certified_accounts": 32776,
+    "head": {
+      "block_id": "b6aa8020efe292418bfc00f5276c9e18b3051029e4e45fc7ae5d0ff671bdb73cc7427cbdfa8845d4d7b26dcf7f9b1d6c:9252d76414bc25f8c0f8de9daefc3ec5b9d30401313d4abe206947d987fd57e984fce8c238c0df74891250df59cbdb3e",
+      "chain_id": "0fcef63a24f87643da5c6ff6bae328a139a4a7925ddfd7ab48e25ad95064b0bb42cfb34cf0d8966b9e09110466b2c6f2:524b841bf5b5538ddfb0a5afa219fe70b581547573c5162a2bf8d984d4619e8fe838c594e989f4a56eaed6f000381758",
+      "height": 4719,
+      "state_root": "7c829a1e23ef33b998b07d6b98479de5015b0cb531f22735a320424a1e555b0843778ca1077d18e4e7b17d3ad2775f00:d0b29848d0ddf13106c947ebb831b8d677de78738a2a2e93b88dd1c7711dab71554f76396d08e961b34f64fe5cddf5af"
+    },
+    "retained_public_zip_bytes": 1360195388,
+    "retained_public_zip_sha256": "e1521fdc1b14d5e0a706a8cfe82d2217098eb7f8420ecb68c9c2d43e4b91ab13",
+    "source": "6209e9b5a2b7883633975c7bdce39370f7d3068f"
+  },
+  "schema": "stellar.native-state-waves-lineage.v1",
+  "tested_compatibility": {
+    "existing_native_and_frontier_tests": 11,
+    "legacy_certified_terminal_accounts": 35,
+    "legacy_result": {
+      "certified_accounts": 35,
+      "elapsed_ms": 384,
+      "head": {
+        "block_id": "1050beb600e1a9b5dd0997bb3fdc7c9e325811701a92c64738746266e5efb367eb9128f5911fdea670b221bbd5d18e7d:7328b63626a77665a6c8cbf25dce6483ecaeb67bc92cc64020a451b9069bb524f5c931b1d24d04a66cc5dd40f9fe61ca",
+        "chain_id": "69f978c36083ce72edf8aaa7b3e44e5640c9bf86c0514efbc39339dd25e870222e7ccaaa004d3dc3ee1e0cce8c559dba:6b88abf1c43d8cd973313a5cd2bb707fbb2280868a2ed0e37670a2523db83f32d6c0b43422e4aabcfef5838edf6ae42d",
+        "height": 13,
+        "state_root": "39728b797c0eff27966d4f41582768a2f0dd95e1bbfa9e2fa269f5c22dbbda19e2c950b242b02d4c5a7c96a6590f9630:c8e425fe9e6c00267f458f6a5fafc522a9f0822ea27c255f55d593fae5d677a9a62f000e1300fc2483796e3906b84f72"
+      },
+      "supply": {
+        "accounts": "260176",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "260176"
+      },
+      "wallet_balance": "1"
+    },
+    "off_checkout_rehearsal": "Cold native result and compact selected proofs reproduced with an installed wheel.",
+    "wave_rehearsal": {
+      "funded_job": 15,
+      "replayed_rejections": 8,
+      "targets": [
+        21,
+        35,
+        63
+      ],
+      "terminal_head": {
+        "block_id": "88685e05b02995c170bcba2b84a032d0e4a8d03314e68958c8a8887e8299ae18fa77d20cba49f91753468c73f1b78e39:5c3b5e4806b286840183e2074fbf9a95b0f24e766cb08635cdf5ca18f5eed0076b273a92db13478bac6c2531b7d69c5b",
+        "chain_id": "e1f36a6cdc24d1e7a9ba22895c834ad0a460eaa78c27b1361df356f761622a619b27b0bddd57bbadf6aed885efaf9a90:b8cb46f013f7e9c4e96e1ec4f4ef0e1329b583a6cafb6174179876d837b6facf5173b1a38729b5d1c139acf011e46234",
+        "height": 17,
+        "state_root": "e6b714696b3efb78b34db00b3a50ecbb6bb769f65ded277d81677e64cac11e0392c9400528765106bf2bd247707d2981:9335efeb8a7f05277791255bd61b93d9cb4938cba25b29cfc5852a12cc40046b0cd7f3c957c4a89f6e29695032ec268d"
+      },
+      "terminal_job_status": "settled"
+    }
+  }
+}

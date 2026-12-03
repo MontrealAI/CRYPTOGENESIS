@@ -1,0 +1,160 @@
+{
+  "adverse": {
+    "additional_joint_cli_refusals": 6,
+    "admitted_enrolled_runtime_profiles": 4,
+    "historical_and_fresh_domain_cli_refusals": 7
+  },
+  "before_enrollment": {
+    "altered_package_refusal": "ValueError: wheel or installed bytes differ from the selected Git blob for sovereign_compute/native_sdk.py",
+    "domain_historical_refusal": "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
+    "executed_tree": "46c148856710d2cfb446bf9123d51b23408b59c1",
+    "new_domain_native_cold_receipt_sha256": "4d598e9381c8f1876fc10a6556342a482908aa7b99adad77b74675794a048285",
+    "new_ordinary_terminal_cold_receipt_sha256": "4eb80e8d177c4ee9a2b03384392c9df904037a6f2d5681f33b3154e10a58fa9a",
+    "state_historical_refusal": "ValueError: installed writer source differs"
+  },
+  "fresh_signed_aggregate": {
+    "archive": {
+      "bytes": 56768484,
+      "external_pins": "fresh-pins/",
+      "filename": "STELLAR_Combined_Signed_Ceremonies.zip",
+      "groups": {
+        "domain": {
+          "files": 20,
+          "ordered_name_and_byte_sha256": "2aba4565ae7c9c5a81aa50bab8dc8bb39385f6ca7e1692ce80d9db9aa59431be",
+          "uncompressed_bytes": 2387158
+        },
+        "jobs": {
+          "files": 566,
+          "ordered_name_and_byte_sha256": "bcac31f68ef3b94f722674cb7fa1a03cfa5ea21aa4ed0cbb2a22987089a82dac",
+          "uncompressed_bytes": 68312714
+        },
+        "state": {
+          "files": 38,
+          "ordered_name_and_byte_sha256": "feb66ea5a3f93105f120d67e96de9aecaa611ff52db98ca138b52de28e3da71c",
+          "uncompressed_bytes": 4400696
+        }
+      },
+      "members": 624,
+      "producer": "d7d1d2432a4960377dc2cb28162c8eb7bcf70c03",
+      "schema": "stellar.combined-fresh-public-ceremonies.v1",
+      "scope": "Only public raw native enrollment, domain messages/public journal projections, and ordinary Job history. No environment, private signers, or source checkout included.",
+      "sha256": "fb7e4271a834dd80308a6ad718af21371d01935ea8721836ab556b3ec6cc12a3"
+    },
+    "independent_replays_after_extraction": {
+      "fresh-domain": {
+        "byte_identical": false,
+        "stable_canonical_sha256": "73184ee332e3c26ffc0c69df41886a1bd4988327e015f7c8ed6e6cc7689fbccc",
+        "stable_fields_equal": true
+      },
+      "fresh-ordinary-scale": {
+        "byte_identical": true,
+        "stable_canonical_sha256": "76b81becaaba9edaf01157fd33f0b3174d1af7017b1eba3e9972e7914eb7ce73",
+        "stable_fields_equal": true
+      },
+      "fresh-ordinary-terminal": {
+        "byte_identical": true,
+        "stable_canonical_sha256": "c613ed39daec2a0efd968adeca83a12a1db8ab2d15380a0f6b2b54fa392b3948",
+        "stable_fields_equal": true
+      },
+      "fresh-state": {
+        "byte_identical": false,
+        "stable_canonical_sha256": "28d77f1cb18204aad63746b96f8b2b52d6ace7f6dc6dfa9abc6d0c7059091ce5",
+        "stable_fields_equal": true
+      }
+    }
+  },
+  "historical_49152": {
+    "all_non_timing_fields_equal": true,
+    "authenticated_native_head": {
+      "block_id": "1229fda79b89657c3f849bf1f63b7e37443c0d78ab4870676ec79f3ca89f35297cfc7f6965c600921cb505c7ab70ab5b:3cfcbaa8182bac47ec6fdfc2a092e2752b5003037024316ca5f7b331a30c3525314c8f3fbd750bcfb58c9b0313ae5416",
+      "chain_id": "5c124a5693c3c5ede4995358f49349c16ab51a1b1167b33f4f61181cc52b2e7af248e8e1f4f385514aa0174d2aaa7359:db435d5e9c859190106f466c03037e26987c704f77a52585849cd8b1826d59c6dd3ba3293736e5f7add0d398adc9820d",
+      "height": 7032,
+      "state_root": "003738220bdd2a614a9e9e816740957bc093ac7bb22921123e8217967ca697e2ccee234849e0a2c7dfab89f216e31ad8:10eae2c768a66c832d4fd701370248c67d99796b33c7e4441dc48d5ffce5042862737b2c5ac25bf62e137be24758a20e"
+    },
+    "cohorts": [
+      32776,
+      40960,
+      49152
+    ],
+    "cold_elapsed_ms": 323020,
+    "excluded_observations": [
+      "cold_timings",
+      "cold_native_result.elapsed_ms"
+    ],
+    "executed_readback_sha256": "b3d7bc97d088521290b9c479b75cc888ab787d9cb094b292434a8d083fe02535",
+    "funded_job": {
+      "gross": 15,
+      "status": "settled",
+      "terminal_escrow": 0
+    },
+    "independent_cold_elapsed_ms": 328302,
+    "independent_replay_tree": "46c148856710d2cfb446bf9123d51b23408b59c1",
+    "interruption": "The first final run was interrupted before emitting a receipt. It was repeated from the authenticated original archive. The separate complete native readback and final successful replay are recorded independently.",
+    "original_archive_sha256": "fc3a2e80ae6461e6425876a7415d14ff6d3f3132fed7a1de62a55896b03ca493",
+    "original_readback_sha256": "ccd5a24dcf0b17f5dcf174bcd1ed557e71170e2be31c0d5a9efb22d69a58e84a",
+    "process_wall_ns": 323864050989,
+    "refusals_replayed": 8,
+    "stable_canonical_readback_sha256": "74f59b63291b908572836edcc277c435e9cdc9beda9ccf21da7db2cdff44a1eb",
+    "supply": {
+      "accounts": "653112",
+      "contracts": "0",
+      "job_escrow": "0",
+      "total": "653112"
+    },
+    "writer_source": "9be4f644d76776a280388b81f98db1d242588146"
+  },
+  "installed_tests": {
+    "test_frontier_capture": 13,
+    "test_ordinary_job_archive": 3,
+    "test_stellar_domain_escrow": 9,
+    "test_stellar_state_wave_source": 2
+  },
+  "merge": "028a1b95df45d8bc2de7025cec5fa8162a96ca09",
+  "ordinary_jobs": {
+    "amounts": {
+      "fees": 1563,
+      "funded": 284,
+      "paid": 17,
+      "refunded": 267
+    },
+    "blocks": 522,
+    "distinct": 258,
+    "new_source": "d7d1d2432a4960377dc2cb28162c8eb7bcf70c03",
+    "next_refused": 259,
+    "original_issued_blocks": 523,
+    "original_issued_quota": 257,
+    "reserve": {
+      "pages": 17,
+      "reserved_bytes": 526336
+    }
+  },
+  "original_domain": {
+    "actual_native_readback_on_unenrolled_tree": "bf28c09106b0fd7f9eea082276b19017c3dab48cebcc9a6d6bab2606822b97cd",
+    "independent_model_receipt_sha256": "3dc5c1742af82a054dddec3d61c5c30d7f5b30fbd5af0385def7c0b6c62c9a6b",
+    "normalized_canonical_readback_sha256": "14cfe5f929accf472b683289b053a74c8b5e2fe9a042471507116584da0f367c",
+    "public_seals": 5
+  },
+  "original_rc7_wallet_jobs": {
+    "all_bytes_equal_to_previous_reader": true,
+    "height": 4719,
+    "public_receipt_sha256": "8ad4cc349874221b2c46c58a981557ff660f541151357117a0cd22f5098265e7"
+  },
+  "public_parents": [
+    "13ae47e0ce2e97a3491e01eb6aeb9782db8e03e2",
+    "02dd9d226c8a24b98e6bec36045bf1bfb5b6ff74"
+  ],
+  "reader_source": "d7d1d2432a4960377dc2cb28162c8eb7bcf70c03",
+  "reader_tree": "eecdcad4ad01ebcd7bce42ce7cac5760e1faa567",
+  "reviewed_merge_tree": "46c148856710d2cfb446bf9123d51b23408b59c1",
+  "schema": "stellar.state-domain-and-ordinary-jobs-integration.v1",
+  "scope": "Reviewed local valueless histories and one installed Linux wheel; execution provides no independent operator, external settlement or financial activation.",
+  "shared_corrected_foundation": "7b4762ba6c10e69e51f747d8b8d7858f4f32817f",
+  "wheel": {
+    "bytes": 1807217,
+    "git_and_installed_project_files": 544,
+    "project_files_sha256": "ae5d55a11384e2417db0e1e355744be9ea2d48e867948e41cbc5490b04f1e30c",
+    "project_resources": 82,
+    "python_modules": 462,
+    "sha256": "5d78c3ed78db05953a684e77a51ff68d3936d380ae88b79a2fe903240810f621"
+  }
+}

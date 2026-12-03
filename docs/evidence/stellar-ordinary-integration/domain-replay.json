@@ -1,0 +1,111 @@
+{
+  "environment": {
+    "installed": [
+      {
+        "name": "cryptogenesis-omega",
+        "version": "0.1.0"
+      },
+      {
+        "name": "pip",
+        "version": "26.2.2"
+      },
+      {
+        "name": "wasmtime",
+        "version": "51.0.0"
+      }
+    ],
+    "mode": "Off-checkout isolated Python from clean wheel. Accepted and negative verifications ran with Git metadata explicitly unavailable.",
+    "python": "3.12.16",
+    "wheel_bytes": 1807217,
+    "wheel_sha256": "5d78c3ed78db05953a684e77a51ff68d3936d380ae88b79a2fe903240810f621"
+  },
+  "fresh": {
+    "authority_pin_file_sha256": "55a1aded1ce1a151534a0cd7e5be2aa7daef3733edd7dc4644c3c6dc5f756d14",
+    "cold_head": {
+      "block_id": "9be10482d05e80adf6c2e5d19b6bc5096392f9bf889a66ad5e05ed56918b8fcda55336b135e2cc26b08a750eb94ba17d:59e3596f3aade750272b1ff50f8d4e9ad951aff03d81398cd72c08c01ca5d9e2535ddc628b7659dfc33d15a7479cfd4d",
+      "chain_id": "974099cd839ee06c99f9843614884176689fa8d657c1aa0bce23d847d02c5ac5a17676103a9771f5983cd48acee6e907:552b6d02e2a621a7f8fa8b453a141db0163e82a1f4d5fc9b9a0702eb33f6189c432810b002764f6c351b724981147c68",
+      "height": 5,
+      "state_root": "471fd302cb1a1f0b2a4a16d55bb619d379a92238bed56981a794084450c41a24cde0eb4508c624405aece42e0ef69e6b:1bac3ad969ca7c30b6fb0d1978dd690dcf6789b2d37abbd39b20a480242fa4949ca9e609e33c71127043ca46afe80718"
+    },
+    "head_file_sha256": "1083f26b2b13cfa559f1111a6d969fe61fb0ce89c0775e966fac52493102e7ae",
+    "new_genesis": true,
+    "normalized_canonical_readback_sha256": "73184ee332e3c26ffc0c69df41886a1bd4988327e015f7c8ed6e6cc7689fbccc",
+    "producer": "d7d1d2432a4960377dc2cb28162c8eb7bcf70c03",
+    "trace_pin_file_sha256": "72e4465ebb7b8e5526279926cb7a35da04a57393172f78b4b53c7a7f30161705"
+  },
+  "full_cli_negative_cases": {
+    "fresh-archive-with-original-commit": {
+      "diagnostic": "public evidence differs from independently selected pins",
+      "exit_status": 2
+    },
+    "fresh-with-directly-altered-installed-code": {
+      "diagnostic": "installed producer dependencies differ from the qualified source",
+      "exit_status": 2
+    },
+    "historical-archive-with-successor-commit": {
+      "diagnostic": "public evidence differs from independently selected pins",
+      "exit_status": 2
+    },
+    "omitted-original-dependency-and-recomputed-trace-pin": {
+      "diagnostic": "archived producer dependencies differ from the enrolled historical Git tree",
+      "exit_status": 2
+    },
+    "original-trace-with-successor-files-and-recomputed-trace-pin": {
+      "diagnostic": "archived producer dependencies differ from the enrolled historical Git tree",
+      "exit_status": 2
+    },
+    "original-with-directly-altered-installed-code": {
+      "diagnostic": "installed dependencies differ from the enrolled historical replay profiles",
+      "exit_status": 2
+    },
+    "original-with-unrelated-commit": {
+      "diagnostic": "public evidence differs from independently selected pins",
+      "exit_status": 2
+    }
+  },
+  "historical": {
+    "all_non_timing_fields_equal_to_original_receipt": true,
+    "authority_pin_file_sha256": "313446d35d55645a4b84c61d5e4a8b92fc6bc6103b03824933dd0b1e7c32be3b",
+    "control_refusals_preserved": 18,
+    "head_file_sha256": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+    "keyless_extra_refusals": 5,
+    "normalized_canonical_readback_sha256": "14cfe5f929accf472b683289b053a74c8b5e2fe9a042471507116584da0f367c",
+    "original_immutable_receipt_sha256": "a3792284626e826884ac918a476c0244cdad2983b5f95b99bdcec4932dd4625a",
+    "original_zip_sha256": "a4de531a9ce7d2fd83cc98abd0ff7e9dd6c5b00109a9e394dd5ccd0b26f77610",
+    "producer": "ae5d545bee21252937edf42cbe92ed00aa8cbf03",
+    "trace_pin_file_sha256": "09939077230535f361caa810b24248ce73141719cb22e9abc1ea93c698e3d2c7"
+  },
+  "normalization": "Canonical sorted compact JSON plus newline after removing only cold_elapsed_ns.",
+  "sample_outcomes": {
+    "native_deltas": {
+      "collector": 10,
+      "sponsor-0": -25,
+      "sponsor-1": -15,
+      "worker-0": 17
+    },
+    "native_supply": {
+      "accounts": "260000",
+      "contracts": "0",
+      "job_escrow": "0",
+      "total": "260000"
+    },
+    "native_transactions": 5,
+    "paid": 17,
+    "returned": 5,
+    "terminal": {
+      "lot-a": "pay",
+      "lot-b": "refund",
+      "lot-c": "grant"
+    },
+    "terminal_custody": {
+      "nonvault_accounts": 259987,
+      "release_fee_reserve": 2,
+      "remote_available": 11,
+      "returned_awaiting_refund": 0,
+      "unassigned": 0,
+      "used_awaiting_payout": 0
+    }
+  },
+  "schema": "stellar.domain-escrow-historical-reader-succession.v1",
+  "tested_reader_source": "d7d1d2432a4960377dc2cb28162c8eb7bcf70c03"
+}

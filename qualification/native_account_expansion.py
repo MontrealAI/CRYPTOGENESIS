@@ -44,13 +44,17 @@ def _source(files=REVIEWED):
 
 
 def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=False, backend=None, capture=None,
-            prospective_frontier=False):
+            prospective_frontier=False, state_waves=None):
     backend, seats, keys, genesis = jobs.material(backend)
     governors = sorted(genesis["governors"])
     opening = len(genesis["accounts"])
     if not opening < initial < next_capacity:
         raise ValueError("select growing account reservations above the opening roster")
     end = next_capacity + native_enrollment.MAX_ENROLLMENTS
+    if state_waves is not None:
+        if live or capture is not None or new_keys is not None or (initial, next_capacity) != state_waves.targets[:2]:
+            raise ValueError("state waves require the canonical fresh local enrollment ceremony")
+        end = state_waves.targets[-1]
     seats_per_block = native_enrollment.MAX_ENROLLMENTS
     boundaries = (opening, initial, next_capacity, end)
     registration_blocks = sum((right - left + seats_per_block - 1) // seats_per_block
@@ -58,6 +62,8 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
     if prospective_frontier and capture is None:
         raise ValueError("prospective awards require the populated continuity campaign")
     reviewed = REVIEWED
+    if state_waves is not None:
+        reviewed += state_waves.reviewed
     if capture is not None:
         from qualification import populated_continuity
 
@@ -129,7 +135,10 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
         record(chain, seal)
 
     def record(current, seal):
-        pending.append(canonical(seal))
+        encoded = canonical(seal)
+        pending.append(encoded)
+        if state_waves is not None:
+            state_waves.observe(current, len(encoded))
         if len(pending) == RECORDS_PER_SHARD:
             flush()
             print(f"certified height {current.height} with {len(current._state['accounts'])} accounts", flush=True)
@@ -159,6 +168,8 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
             chain.prepare_block([packet])
         except ledger.LedgerError as error:
             refusals.append({"case": label, "reason": str(error)})
+            if state_waves is not None:
+                state_waves.refused(chain, label, packet, str(error))
         else:
             raise AssertionError("unexpected acceptance of " + label)
         if state_head(chain) != head:
@@ -236,7 +247,7 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
                     reject("missing individual owner proof", {**packet, "proof": proof})
                 submit(packet)
                 next_id += len(numbers)
-            if reserved < end:
+            if reserved < end or state_waves is not None:
                 reject("above signed reservation", make_batch([next_id], [make_one(next_id)]))
         owner = f"member-{end - opening:07d}"
         body = chain.transaction("transfer", owner, {"to": "worker-0", "amount": 2}, valid_for=1)

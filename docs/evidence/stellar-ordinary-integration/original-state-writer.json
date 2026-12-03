@@ -1,0 +1,24 @@
+{
+  "commit": "9be4f644d76776a280388b81f98db1d242588146",
+  "files": {
+    "cryptogenesis/evolution_archive.py": "0c1294ed0c19f9baba90c420dfaa4822e5614b9d73895f4005dfb67f958c172e",
+    "cryptogenesis/evolution_registry.py": "cd2bdd81b306e65ddad6590672070a2d810497a668ce693eed45090c967e1026",
+    "cryptogenesis/history.py": "b25e09486da9bf2299862dd56aea10ca0903c1a51ef5479fee3a60908c1abb1c",
+    "cryptogenesis/ledger.py": "e0cb426b077f330bf2240a45076a3f1803427722aa646df414c9ed4495fd9156",
+    "cryptogenesis/native_accounts.py": "e065c160d29f98660e9c780956f2cc6d5f038670306ad56a996ecd9155c91794",
+    "cryptogenesis/native_enrollment.py": "9ea7f26f103efdd16f882cdc45f306b78f2a2d5873dfde4c48c57bdda5c922be",
+    "cryptogenesis/state_pages.py": "af3b475d4bb3c81fd291c125604bef3f9a9656393a1ad610bced3ef570a33d54",
+    "cryptogenesis/state_proof.py": "d32597133ec1439e6b50768bb7493237adc3eb1398948ccc0d5b8761fe461265",
+    "qualification/checkpoint_sync.py": "77c74fb109e4e9457fdd002289de35e7b533e7729a699b656c7d4d16431a4bdd",
+    "qualification/direct_round.py": "85e3e3a1c2a254eb57397fe0e5c4ead3550742893f83cab85f765ca3f362a555",
+    "qualification/live_admission.py": "080906b84fd092961bc60296c26b04c677ba28a497467794328d6ebc70a5d7c0",
+    "qualification/native_account_expansion.py": "12ea9785adeb32fce4ad913f2bd79596134c7044a32160efdda233ea7bf5eea6",
+    "qualification/stellar-state-waves-plan.json": "1330ba8c8d20f6044ff1d429a6195caa9f6cbec35b0d15f30d1f7e72b0a2bcb5",
+    "qualification/stellar_state_waves.py": "c02479119ceb07e8289e692941d3a3e3cacd2064f13c0a9ba6b257ef1734f8ca",
+    "qualification/unified_network.py": "4eb2531f40b01bbf8de83e916aeb94d3041c9b7d338ff5cf628317b727001e4b",
+    "qualification/unified_rules.py": "46df6d0e12b062c555a6c90ebd19c7de17104f79853ad28a1d75f3d3bdbc1a08",
+    "sovereign_compute/batch_campaign.py": "d073a65d91becf63af80703464f2b65a4f9ba6ed49377740cd4ddca402439049"
+  },
+  "files_sha256": "68578daa88efff53879e44e7891ad7a0e54c98be8acf484f0b48fb2b98187afd",
+  "tree": "961164502ccdbd3aaa1ec9aa7301e3ab2b9402a7"
+}

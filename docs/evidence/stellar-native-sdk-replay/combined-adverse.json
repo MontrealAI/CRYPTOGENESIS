@@ -1,0 +1,30 @@
+{
+  "arbitrary-installed-sdk-exact-combined-wheel": {
+    "diagnostic": "wheel or installed bytes differ from the selected Git blob for sovereign_compute/native_sdk.py",
+    "exit_status": 1
+  },
+  "arbitrary-installed-sdk-historical-reader": {
+    "diagnostic": "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
+    "exit_status": 2
+  },
+  "genuine-enrolled-predecessor-sdk-original-domain": {
+    "exit_status": 0,
+    "sdk_sha256": "fd10f24d0ce0d8073b5924b1250314c5f7b779316c17e977d97312c3de55d0ce"
+  },
+  "genuine-predecessor-sdk-exact-combined-wheel": {
+    "diagnostic": "wheel or installed bytes differ from the selected Git blob for sovereign_compute/native_sdk.py",
+    "exit_status": 1
+  },
+  "restored-exact-combined-sdk": {
+    "exit_status": 0,
+    "sdk_sha256": "dcb09524a00fabe1d9cda8f6d57ec4ce157d9cb67a2dcec13107ba0fe5c86c5a"
+  },
+  "wrong-fresh-state-source": {
+    "diagnostic": "wrong source, wave parameters or trusted head",
+    "exit_status": 1
+  },
+  "wrong-historical-state-height": {
+    "diagnostic": "witness differs from its selected head",
+    "exit_status": 1
+  }
+}

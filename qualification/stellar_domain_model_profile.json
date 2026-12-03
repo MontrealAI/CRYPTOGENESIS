@@ -1,0 +1,15 @@
+{
+  "schema": "sovereign.stellar-genesis.model-profile.v1",
+  "acceptance_sha256": "27d5baabaafc7f11cdf1d8e71d5d5178115bd1b967410838f06614678b32c39e",
+  "implementation_plan_sha256": "5cc9c788fb7e4fc26fa25d49374202933c037791254c5e1409f681c660880d7c",
+  "origin_principal": 3,
+  "origin_fee_budget": 8,
+  "native_fee": 2,
+  "principals": [2, 2, 1],
+  "max_states": 20000,
+  "positive_clock_or_delivery_assumption": false,
+  "physical": "Funding moves principal plus one future fee to a dedicated vault and pays the first fee. Exactly one authenticated destination decision permits either transfer to the named recipient or return to the source, paying the second fee.",
+  "durability": "Each endpoint has one durable non-equivocating identity. Crash retains the authoritative prefix. Stale, absent, or uncertain state cannot resume signing. Binding includes chain, domains, version, operation, vault, amount, parties, and funding reference.",
+  "representation": {"small_exhaustive_max": 255, "width": 63, "scale_min": 0, "scale_max": 18},
+  "scope": "Finite isolated specification and integer arithmetic. Native cryptography, witness independence, physical settlement, and cross-domain consensus are separate qualifications."
+}
