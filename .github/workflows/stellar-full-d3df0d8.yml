@@ -1,0 +1,185 @@
+name: STELLAR 49,152 accounts on two hosted runners
+
+on:
+  push:
+    branches:
+      - qualification/stellar-full-d3df0d8
+
+permissions:
+  contents: read
+
+env:
+  SOURCE: d3df0d8070f565a576dd78d08032e45286285b24
+  # Original d3df wheel independently replayed in hosted run 47181920490.
+  SOURCE_WHEEL_SHA256: 73e4d00617d4abdc14fcc1b865325e68cd651096d7540e5c36994529f12e818b
+  CRYPTOGENESIS_LIBCRYPTO: /lib/x86_64-linux-gnu/libcrypto.so.3
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  producer:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 180
+    outputs:
+      head_sha256: ${{ steps.seal.outputs.head_sha256 }}
+      archive_sha256: ${{ steps.seal.outputs.archive_sha256 }}
+      wheel_sha256: ${{ steps.seal.outputs.wheel_sha256 }}
+      boot_sha256: ${{ steps.seal.outputs.boot_sha256 }}
+      producer_attempt: ${{ steps.seal.outputs.producer_attempt }}
+    steps:
+      - name: Install native runtime prerequisites
+        run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Fund the three governed waves and replay the complete fresh chain
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          bash scripts/stellar_state_wave_ci.sh "$GITHUB_WORKSPACE" "$SOURCE" "$RUNNER_TEMP/stellar-full" full
+      - name: Seal allowlisted public history and retain the original independent head
+        id: seal
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/stellar-full"
+          public="$RUNNER_TEMP/stellar-public"
+          mkdir -p "$public/history" "$public/metadata"
+          cmp "$work/history/head.json" "$work/pins/fresh-head.json"
+          cd "$work/run"
+          "$work/environment/bin/python" -I -m qualification.stellar_state_wave_archive pack \
+            "$work/history" "$public/history/stellar-full-history.zip" > "$public/metadata/archive.json"
+          wheel=("$work"/build/*.whl)
+          test "${#wheel[@]}" -eq 1
+          cp "${wheel[0]}" "$work/receipts/fresh-native-cold.json" "$public/metadata/"
+          head_hash=$(sha256sum "$work/pins/fresh-head.json" | cut -d' ' -f1)
+          archive_hash=$(sha256sum "$public/history/stellar-full-history.zip" | cut -d' ' -f1)
+          wheel_hash=$(sha256sum "${wheel[0]}" | cut -d' ' -f1)
+          test "$wheel_hash" = "$SOURCE_WHEEL_SHA256"
+          boot_hash=$(sha256sum /proc/sys/kernel/random/boot_id | cut -d' ' -f1)
+          {
+            echo "head_sha256=$head_hash"
+            echo "archive_sha256=$archive_hash"
+            echo "wheel_sha256=$wheel_hash"
+            echo "boot_sha256=$boot_hash"
+            echo "producer_attempt=$GITHUB_RUN_ATTEMPT"
+          } | tee -a "$GITHUB_OUTPUT" > "$public/metadata/producer-commitments.txt"
+          cat "$public/metadata/producer-commitments.txt"
+      - name: Upload the original head separately
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-49152-head-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stellar-full/pins/fresh-head.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload only the complete inspected public archive
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-49152-history-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stellar-public/history/stellar-full-history.zip
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload the exact producer wheel, local cold receipt and commitments
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-49152-producer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stellar-public/metadata/
+          retention-days: 7
+          if-no-files-found: error
+
+  separate-cold-replay:
+    needs: producer
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 120
+    env:
+      HEAD_SHA256: ${{ needs.producer.outputs.head_sha256 }}
+      ARCHIVE_SHA256: ${{ needs.producer.outputs.archive_sha256 }}
+      WHEEL_SHA256: ${{ needs.producer.outputs.wheel_sha256 }}
+      PRODUCER_BOOT_SHA256: ${{ needs.producer.outputs.boot_sha256 }}
+    steps:
+      - name: Install native runtime prerequisites
+        run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          path: workflow
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          path: source
+          persist-credentials: false
+      - name: Download the producer's original head
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: stellar-49152-head-${{ github.run_id }}-${{ needs.producer.outputs.producer_attempt }}
+          path: ${{ runner.temp }}/stellar-input/pins
+      - name: Download the fresh public history
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: stellar-49152-history-${{ github.run_id }}-${{ needs.producer.outputs.producer_attempt }}
+          path: ${{ runner.temp }}/stellar-input/history
+      - name: Download the original wheel and producer receipts
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: stellar-49152-producer-${{ github.run_id }}-${{ needs.producer.outputs.producer_attempt }}
+          path: ${{ runner.temp }}/stellar-input/metadata
+      - name: Install the exact producing wheel and replay every certified block on this runner
+        run: |
+          set -euo pipefail
+          checkout="$GITHUB_WORKSPACE/source"
+          workflow="$GITHUB_WORKSPACE/workflow"
+          git config --global --add safe.directory "$checkout"
+          test "$(git -C "$checkout" rev-parse HEAD)" = "$SOURCE"
+          input="$RUNNER_TEMP/stellar-input"
+          work="$RUNNER_TEMP/stellar-receiver"
+          receipts="$work/receipts"
+          pin="$input/pins/fresh-head.json"
+          wheel="$input/metadata/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+          archive="$input/history/stellar-full-history.zip"
+          mkdir -p "$work/dependencies" "$receipts"
+          cd "$work"
+          for value in "$HEAD_SHA256" "$ARCHIVE_SHA256" "$WHEEL_SHA256" "$PRODUCER_BOOT_SHA256"; do
+            [[ "$value" =~ ^[0-9a-f]{64}$ ]]
+          done
+          test "$WHEEL_SHA256" = "$SOURCE_WHEEL_SHA256"
+          printf '%s  %s\n' "$HEAD_SHA256" "$pin" "$ARCHIVE_SHA256" "$archive" "$WHEEL_SHA256" "$wheel" | sha256sum --check --strict
+          boot_hash=$(sha256sum /proc/sys/kernel/random/boot_id | cut -d' ' -f1)
+          test "$boot_hash" != "$PRODUCER_BOOT_SHA256"
+          printf 'producer_boot_sha256=%s\nreceiver_boot_sha256=%s\n' "$PRODUCER_BOOT_SHA256" "$boot_hash" > "$receipts/runner-boots.txt"
+          python -m venv "$work/env"
+          py="$work/env/bin/python"
+          "$py" -I -m pip download --only-binary=:all: --no-deps -r "$checkout/sovereign_compute/requirements.txt" -d "$work/dependencies"
+          runtime="$work/dependencies/wasmtime-51.0.0-py3-none-manylinux1_x86_64.whl"
+          printf '%s  %s\n' cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c "$runtime" | sha256sum --check --strict
+          "$py" -I -m pip install --no-index --no-deps "$runtime" "$wheel"
+          "$py" -I -m pip check
+          installed=$("$py" -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+          "$py" -I "$checkout/scripts/stellar_domain_source_profile.py" --repo "$checkout" "$SOURCE" \
+            --wheel "$wheel" --installed-root "$installed" > "$receipts/installed-source-profile.json"
+          "$py" -I -m qualification.stellar_state_wave_archive unpack "$archive" "$work/history" \
+            --sha256 "$ARCHIVE_SHA256" > "$receipts/unpacked.json"
+          cmp "$pin" "$work/history/head.json"
+          "$py" -I -m qualification.stellar_state_waves verify "$work/history" --head "$pin" --source "$SOURCE" \
+            --libcrypto "$CRYPTOGENESIS_LIBCRYPTO" > "$receipts/native-cold.json"
+          "$py" -I -m qualification.stellar_state_wave_proofs restore "$work/history" --pins "$pin" \
+            --libcrypto "$CRYPTOGENESIS_LIBCRYPTO" > "$receipts/keyless-recovery.json"
+          "$py" -I "$workflow/.github/scripts/stellar_full_receipt.py" \
+            --producer "$input/metadata/fresh-native-cold.json" --consumer "$receipts/native-cold.json" \
+            --snapshot "$receipts/keyless-recovery.json" --head "$pin" --head-sha256 "$HEAD_SHA256" \
+            --historical-head "$checkout/docs/evidence/stellar-state-waves/head.json" \
+            --source-profile "$receipts/installed-source-profile.json" --output "$receipts/qualification.json"
+          cat "$receipts/qualification.json"
+      - name: Upload the second runner's native and recovery receipts
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-49152-cold-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stellar-receiver/receipts/
+          retention-days: 7
+          if-no-files-found: error
