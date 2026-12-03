@@ -4,7 +4,7 @@
 
 One civilization. Many forms of intelligence. One sovereign economy.
 
-**The comprehensive [valueless testnet RC.1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) is published.** Install a wallet, run an enrolled validator or replay the certified histories from the release packages. The release points to [`c8598d6683864f4c3359b02fa5f0cf04dd9d434a`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/c8598d6683864f4c3359b02fa5f0cf04dd9d434a). [Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) remains available. Financial SOV and production custody require independent review and owner authorization.
+**[Download published SOVEREIGN Ω software](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Each valueless release identifies its source, packages and verification instructions. The example below reproduces [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). The [capacity and commissioning matrix](docs/CIVILIZATION-READINESS.md) records measured results and operating limits. Financial activation and production custody require independent review and owner authorization.
 
 [Downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changes, verification and release decision](CHANGELOG.md#english) · [Open the explorer](https://montrealai.github.io/CRYPTOGENESIS/) · [Install the wallet](docs/WALLET-EN.md) · [Public capability matrix and test commands](docs/PUBLIC-TESTNET-MATRIX.md#english) · [Français](README.fr.md)
 
@@ -56,9 +56,9 @@ There are no third-party Python runtime dependencies. Make the required OpenSSL
 executable available on `PATH`. The `doctor` command checks the installed backend. On Debian trixie, install `openssl` and `libsodium23`. With Homebrew, install `openssl@3.5` and `libsodium`. If needed, point `CRYPTOGENESIS_LIBSODIUM` to the installed shared library. The Make workflows also require Git and Make.
 
 ```bash
-git clone --depth 1 --branch sovereign-testnet-v0.1.0-rc.1 https://github.com/MontrealAI/CRYPTOGENESIS.git
+git clone --depth 1 --branch sovereign-testnet-v0.1.0-rc.4 https://github.com/MontrealAI/CRYPTOGENESIS.git
 cd CRYPTOGENESIS
-test "$(git rev-parse HEAD)" = c8598d6683864f4c3359b02fa5f0cf04dd9d434a
+test "$(git rev-parse HEAD)" = fc7292966425201d95f7b928647f9ef3612d764f
 python -m cryptogenesis doctor
 python -m cryptogenesis demo --directory runs/genesis
 python -m cryptogenesis verify runs/genesis/public/ledger.jsonl
@@ -219,7 +219,7 @@ itself reproduce a benchmark or prove that the submitted claims are true.
 
 ## Verify and contribute
 
-For this release, download `SHA256SUMS`, its Sigstore bundle and `provenance.json` from the [tagged release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1). Match the source commit in the provenance to the tag, then follow the linked qualification runs for that commit. The [original evidence archive](evidence/README.md) retains the historical measurements.
+To verify a release, download `SHA256SUMS`, its Sigstore bundle and `provenance.json` from the [selected release](https://github.com/MontrealAI/CRYPTOGENESIS/releases). Verify its tag, independently reviewed source revision and provenance before checking the individual assets. The [original evidence archive](evidence/README.md) retains the historical measurements.
 
 ```bash
 python -m unittest discover -v
