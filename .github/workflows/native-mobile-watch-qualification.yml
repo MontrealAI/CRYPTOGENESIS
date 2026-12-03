@@ -62,7 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with: {ref: '${{ env.SOURCE }}', persist-credentials: false}
-      - name: Boot a disposable Android API 35 emulator
+      - name: Prepare an isolated Android API 35 virtual device
         shell: bash
         run: |
           set -eu
@@ -91,29 +91,13 @@ jobs:
           fi
           "$ANDROID_HOME/emulator/emulator" -list-avds > mobile-results/avd-list.txt
           grep -Fxq watch_ci mobile-results/avd-list.txt
-          adb start-server
-          "$ANDROID_HOME/emulator/emulator" -avd watch_ci -port 5556 -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on > mobile-results/emulator.log 2>&1 &
-          emulator_pid=$!
-          for i in $(seq 1 90); do
-            if ! kill -0 "$emulator_pid" 2>/dev/null; then cat mobile-results/emulator.log; exit 1; fi
-            if test "$(adb -s emulator-5556 get-state 2>/dev/null)" = device; then break; fi
-            sleep 2
-          done
-          test "$(adb -s emulator-5556 get-state)" = device
-          timeout 480 bash -c 'until test "$(adb -s emulator-5556 shell getprop sys.boot_completed | tr -d "\r")" = "1"; do sleep 3; done'
-          adb -s emulator-5556 shell input keyevent 82
-      - name: Install and exercise the shipping Activity through Android instrumentation
+          printf 'ANDROID_USER_HOME=%s\nANDROID_AVD_HOME=%s\n' "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+      - name: Run the documented native Android watch qualification
+        shell: bash
         run: |
           set -eu
           if test -n "${JAVA_HOME_21_X64:-}"; then export JAVA_HOME="$JAVA_HOME_21_X64"; export PATH="$JAVA_HOME/bin:$PATH"; fi
-          python3 -B wallet-adapters/mobile/qualification/android_emulator.py --cache "$RUNNER_TEMP/watch-tools" --sdk "$ANDROID_HOME" --serial emulator-5556 --boot-log mobile-results/emulator.log --out mobile-results
-      - name: Retain emulator diagnostics and stop the disposable device
-        if: always()
-        run: |
-          if adb -s emulator-5556 get-state >/dev/null 2>&1; then
-            adb -s emulator-5556 logcat -d -t 200 -s AndroidRuntime:E > mobile-results/android-errors.txt || true
-            adb -s emulator-5556 emu kill || true
-          fi
+          bash wallet-adapters/mobile/qualification/run_android_watch.sh "$ANDROID_HOME" watch_ci emulator-5556 "$RUNNER_TEMP/watch-tools" mobile-results
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:
