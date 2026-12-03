@@ -12,20 +12,21 @@ final class WatchHandoff: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        let visible = app.frame.insetBy(dx: 4, dy: 72)
+        func reachable() -> Bool {
+            guard element.exists, element.isHittable else { return false }
+            let box = element.frame
+            return visible.contains(CGPoint(x: box.midX, y: box.midY))
+        }
         for _ in 0..<5 {
-            if element.exists && element.isHittable { return }
+            if reachable() { return }
             app.swipeUp()
         }
         for _ in 0..<5 {
-            if element.exists && element.isHittable { return }
+            if reachable() { return }
             app.swipeDown()
         }
-        XCTAssertTrue(element.isHittable, "Control remains off screen: " + element.debugDescription + "\n" + app.debugDescription)
-    }
-
-    private func dismissEditor(_ app: XCUIApplication) {
-        let done = app.buttons["editor.done"]
-        if done.exists && done.isHittable { done.tap() }
+        XCTAssertTrue(reachable(), "Control remains off screen: " + element.debugDescription + "\n" + app.debugDescription)
     }
 
     private func paste(_ text: String, using identifier: String, into field: XCUIElement, in app: XCUIApplication) {
@@ -75,8 +76,7 @@ final class WatchHandoff: XCTestCase {
         let recipient = app.textFields["proposal.recipient"]
         paste(f.recipient_address, using: "proposal.pasteRecipient", into: recipient, in: app)
         let amount = app.textFields["proposal.amount"]
-        reveal(amount, in: app); amount.tap(); amount.typeText("1")
-        dismissEditor(app)
+        paste("1", using: "proposal.pasteAmount", into: amount, in: app)
         let copy = app.buttons["proposal.copy"]
         reveal(copy, in: app); copy.tap()
         XCTAssertEqual(app.staticTexts["proposal.status"].label, "Copied. Review and sign in your native wallet.")

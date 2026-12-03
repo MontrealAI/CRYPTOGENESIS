@@ -137,8 +137,11 @@ struct WatchScreen: View {
                                 .accessibilityIdentifier("proposal.recipient").focused($input, equals: .recipient)
                             paste($recipient, id: "proposal.pasteRecipient", label: t("Paste receiving address", "Coller l’adresse de réception"))
                         }
-                        TextField(t("Amount in base units","Montant en unités de base"), text: $amount).keyboardType(.numberPad)
-                            .accessibilityIdentifier("proposal.amount").focused($input, equals: .amount)
+                        HStack {
+                            TextField(t("Amount in base units","Montant en unités de base"), text: $amount).keyboardType(.numberPad)
+                                .accessibilityIdentifier("proposal.amount").focused($input, equals: .amount)
+                            paste($amount, id: "proposal.pasteAmount", label: t("Paste amount", "Coller le montant"))
+                        }
                         Button(t("Copy unsigned wallet proposal","Copier la proposition non signée")) {
                             do {
                                 UIPasteboard.general.string = try card.proposal(recipient: recipient, amount: amount)
