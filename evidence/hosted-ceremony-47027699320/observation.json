@@ -1,0 +1,129 @@
+{
+  "source": "3f1a422fba42dd17ae4b5092af99fd71ab5fe4af",
+  "run": 47027699320,
+  "attempt": 1,
+  "validators": 4,
+  "run_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47027699320",
+  "seven_validator_job": {
+    "job_id": 144034029406,
+    "conclusion": "skipped"
+  },
+  "roles": [
+    {
+      "role": "v0",
+      "job_id": 143984597923,
+      "worker_id": "c12174a2-3eac-4f63-abd6-85115f51348f",
+      "runner_log_start_utc": "2026-12-03T04:18:00.5918648Z",
+      "upload_complete_utc": "2026-12-03T04:18:14.1068304Z",
+      "deadline_utc": "2026-12-03T04:33:14.2487419Z",
+      "missing": [
+        "sv-1-4-register-v2",
+        "sv-1-4-register-v3",
+        "sv-1-4-register-w0",
+        "sv-1-4-register-w1",
+        "sv-1-4-register-w2"
+      ],
+      "artifact": "sv-1-4-register-v0.zip",
+      "artifact_id": 15684786836,
+      "archive_bytes": 25055,
+      "sha256": "f32bb234108d4a2c9b59563512e6ac1bb9f03b4ce9139ffb361d86fcb20147bb"
+    },
+    {
+      "role": "v1",
+      "job_id": 143984598362,
+      "worker_id": "912ab7c4-73a3-4943-b971-efabca741d78",
+      "runner_log_start_utc": "2026-12-03T04:25:04.9795861Z",
+      "upload_complete_utc": "2026-12-03T04:25:20.1405315Z",
+      "deadline_utc": "2026-12-03T04:40:20.3057982Z",
+      "missing": [
+        "sv-1-4-register-v2",
+        "sv-1-4-register-w0",
+        "sv-1-4-register-w1",
+        "sv-1-4-register-w2"
+      ],
+      "artifact": "sv-1-4-register-v1.zip",
+      "artifact_id": 15685522096,
+      "archive_bytes": 25049,
+      "sha256": "0ac427fd4346b530aa09c3baefaed7c72f6d9f772e45598f6c56546aba6aeab8"
+    },
+    {
+      "role": "v3",
+      "job_id": 143984598220,
+      "worker_id": "0d742055-71b9-4b95-99fa-14211e46e8bb",
+      "runner_log_start_utc": "2026-12-03T04:36:26.4664865Z",
+      "upload_complete_utc": "2026-12-03T04:36:40.5768586Z",
+      "deadline_utc": "2026-12-03T04:51:40.7337292Z",
+      "missing": [
+        "sv-1-4-register-v2",
+        "sv-1-4-register-w0",
+        "sv-1-4-register-w1"
+      ],
+      "artifact": "sv-1-4-register-v3.zip",
+      "artifact_id": 15685484030,
+      "archive_bytes": 22986,
+      "sha256": "f479197c38b8e7b541a3cb2865f00eebf32fb367ac8274514f1db4816c01081e"
+    },
+    {
+      "role": "w2",
+      "job_id": 143984598653,
+      "worker_id": "a28154f8-8e92-4a9b-a02b-a2b446ffc808",
+      "runner_log_start_utc": "2026-12-03T04:45:05.8243649Z",
+      "upload_complete_utc": "2026-12-03T04:45:19.5939226Z",
+      "deadline_utc": "2026-12-03T05:00:19.7466658Z",
+      "missing": [
+        "sv-1-4-register-v2",
+        "sv-1-4-register-w0",
+        "sv-1-4-register-w1"
+      ],
+      "artifact": "sv-1-4-register-w2.zip",
+      "artifact_id": 15687340042,
+      "archive_bytes": 22868,
+      "sha256": "43a976af5a69891ce682c12ce7e4da5359d15a1601e14b9d14bd663f55a11e6c"
+    },
+    {
+      "role": "w0",
+      "job_id": 143984598271,
+      "worker_id": "847307c5-b4b4-413a-aac0-9b86becf1f83",
+      "runner_log_start_utc": "2026-12-03T05:08:30.3962481Z",
+      "upload_complete_utc": "2026-12-03T05:08:48.5489145Z",
+      "deadline_utc": "2026-12-03T05:25:29.5669332Z",
+      "missing": [
+        "sv-1-4-proposal-initial-v0"
+      ],
+      "artifact": "sv-1-4-register-w0.zip",
+      "artifact_id": 15688039081,
+      "archive_bytes": 22873,
+      "sha256": "bd3d524c615dbaf3fdc588747b186415744925014b5bd7b482de8ba9601e24a0"
+    },
+    {
+      "role": "w1",
+      "job_id": 143984598907,
+      "worker_id": "ad7f4886-477b-40b3-aa74-74c18f91601f",
+      "runner_log_start_utc": "2026-12-03T05:12:42.6238334Z",
+      "upload_complete_utc": "2026-12-03T05:12:59.4112902Z",
+      "deadline_utc": "2026-12-03T05:25:26.2415533Z",
+      "missing": [
+        "sv-1-4-proposal-initial-v0"
+      ],
+      "artifact": "sv-1-4-register-w1.zip",
+      "artifact_id": 15687808628,
+      "archive_bytes": 22867,
+      "sha256": "99e4e0dabe22c341259b6852fdc1572c4e5da9be4d8de961e927fbdeb95b1d52"
+    },
+    {
+      "role": "v2",
+      "job_id": 143984599038,
+      "worker_id": "974a27ed-d0ff-42f2-bc1c-fa1e47a750d6",
+      "runner_log_start_utc": "2026-12-03T05:15:08.7477756Z",
+      "upload_complete_utc": "2026-12-03T05:15:24.9315555Z",
+      "deadline_utc": "2026-12-03T05:25:31.1223401Z",
+      "missing": [
+        "sv-1-4-proposal-initial-v0"
+      ],
+      "artifact": "sv-1-4-register-v2.zip",
+      "artifact_id": 15687699219,
+      "archive_bytes": 22994,
+      "sha256": "e1eacb2cc4b26231ba84b13b6129aed76402f086e5aa471d83e60efc71a35ba7"
+    }
+  ]
+}

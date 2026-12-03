@@ -51,6 +51,8 @@ For this fixed-reward profile the original funded principal is entirely in exact
 
 ## Developer interface and wire format
 
+The bundled JSON Schema uses the root for settled payments, `#refund` for sponsor refunds, and `#outcome` for applications that accept either receipt. Resolve the fragment against `urn:montrealai:sovereign:frontier-capture-certificate:v1` using the bundled schema. After wire validation, call `verify` with the independently selected checkpoint and source, then inspect its `status` before recording a payment or refund.
+
 Use `sovereign_compute.frontier_capture` with a verified native ledger. The `native-jobs-v1` route uses domain-separated SHA-384 and SHA3-384 commitments over the repository’s bounded canonical JSON. Wire identifiers use bounded ASCII and protocol integers. Publish explanatory text in separate files and commit their exact bytes or a reproducible representation. [Codec](../cryptogenesis/codec.py) · [SDK](../sovereign_compute/frontier_capture.py) · [JSON Schema](../qualification/frontier_capture_certificate.schema.json)
 
 | Document | Fields and meaning |

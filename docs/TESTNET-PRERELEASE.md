@@ -60,6 +60,10 @@ python -m qualification.evolution_receipt verify PATH_TO_UNPACKED_ARCHIVE --pins
 
 The pinned external EMERGENCE and NanoDA proof studies retain their historical branches and specialist proof-replay procedures. They describe their own upstream research revisions. Their historical success is separate from the current release decisions.
 
+The RC.6 Linux consumer installs the downloaded wheel outside the checkout and runs its public verifier on each Frontier Capture payment or refund certificate. It uses the separately downloaded producer checkpoint and reconciles the results to the cold replay. The receipt records the wheel digest, individual decisions and principal, paid, refunded and reserved amounts.
+
+Pour la RC.6, le vérificateur Linux installe la roue Python téléchargée hors du dépôt et contrôle chaque certificat de paiement ou de remboursement de Frontier Capture. Il utilise le point de contrôle du producteur obtenu séparément et rapproche les montants avec ceux du rejeu à froid. Le reçu conserve l’empreinte de la roue, les décisions individuelles et les montants engagés, versés, remboursés et réservés.
+
 The detached attestation identifies the authorized GitHub workflow execution. Legal title, an owner's signature, organizationally independent custody and production activation are outside its scope. The workflow never moves its tag. Administrators control GitHub's repository-level release immutability setting.
 
 ### Resume an interrupted publication

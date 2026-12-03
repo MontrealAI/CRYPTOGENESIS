@@ -1,6 +1,8 @@
 import importlib.util
+import json
 import unittest
 from copy import deepcopy
+from importlib.resources import files
 
 from cryptogenesis import ledger, sdk, wallet
 from cryptogenesis.codec import digest
@@ -51,6 +53,16 @@ def verdict(terms, evidence, salt, reviewer, approve=True):
 
 
 class CaptureCommitments(unittest.TestCase):
+    def test_packaged_schema_distinguishes_settlement_and_refund_receipts(self):
+        schema = json.loads(files("qualification").joinpath("frontier_capture_certificate.schema.json").read_bytes())
+        self.assertEqual(schema["properties"]["schema"]["const"], capture.CERTIFICATE)
+        variants = schema["$defs"]
+        refund = variants["refund_certificate"]
+        self.assertEqual(refund["properties"]["schema"]["const"], capture.REFUND_CERTIFICATE)
+        self.assertEqual(refund["$anchor"], "refund")
+        self.assertEqual(variants["outcome_certificate"]["$anchor"], "outcome")
+        self.assertEqual({item["$ref"] for item in variants["outcome_certificate"]["oneOf"]}, {"#", "#refund"})
+
     def test_entitlement_slot_stable_across_revised_terms_and_distinct_for_reward_classes(self):
         a = agreement(pin("chain"))
         amended = {**a, "amount": 27, "worker": "worker-1", "policy": pin("new-policy"),

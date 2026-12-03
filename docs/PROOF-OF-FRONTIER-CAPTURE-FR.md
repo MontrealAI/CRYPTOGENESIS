@@ -51,6 +51,8 @@ Pour cette récompense fixe, le principal financé appartient intégralement à 
 
 ## Interface de développement et format d’échange
 
+Le schéma JSON distribué utilise la racine pour les paiements réglés, `#refund` pour les remboursements au commanditaire, et `#outcome` pour les applications qui traitent les deux types de reçu. Résolvez le fragment par rapport à `urn:montrealai:sovereign:frontier-capture-certificate:v1` au moyen du schéma distribué. Après validation du format, appelez `verify` avec le point de contrôle et la révision choisis indépendamment, puis vérifiez le champ `status` avant de comptabiliser un paiement ou un remboursement.
+
 Utilisez `sovereign_compute.frontier_capture` avec un état natif vérifié. La voie `native-jobs-v1` utilise des engagements SHA-384 et SHA3-384 séparés par domaine sur le JSON canonique borné du dépôt. Les identifiants d’échange utilisent l’ASCII borné et les entiers du protocole. Publiez séparément les textes explicatifs et engagez leurs octets exacts ou une représentation reproductible. [Encodage](../cryptogenesis/codec.py) · [SDK](../sovereign_compute/frontier_capture.py) · [Schéma JSON](../qualification/frontier_capture_certificate.schema.json)
 
 | Document | Champs et sens |

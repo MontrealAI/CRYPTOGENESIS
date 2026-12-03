@@ -15,6 +15,7 @@ ARCHIVES = ('omega-assets-certified-reference.zip','productive-and-commercial-te
             'universal-evolution-testnet.zip','native-account-campaign.zip','universal-programmability.zip',
             'frontier-capture.zip')
 MONEY = 'monetary-arithmetic.json'
+WHEEL = 'cryptogenesis_omega-0.1.0-py3-none-any.whl'
 
 
 def check(condition, message):
@@ -49,6 +50,43 @@ def anchored(path, archive_copy):
     pins = read_json(path)
     check(pins == read_json(archive_copy), f'published checkpoint differs from the producer anchor: {path.name}')
     return pins
+
+
+def verify_installed_certificates(wheel, capture, retained_head, campaign, work):
+    """Use the released CLI outside the checkout with the qualified runtime libraries."""
+    work.mkdir()
+    client = work / 'client'
+    subprocess.run([sys.executable, '-I', '-m', 'pip', '--disable-pip-version-check', 'install',
+                    '--no-index', '--no-deps', '--target', str(client), str(wheel)], cwd=work, check=True)
+    env = {key: value for key, value in os.environ.items() if not key.startswith('PYTHON')}
+    env['PYTHONPATH'] = str(client)
+    python = [sys.executable, '-P', '-s']
+    origin = subprocess.check_output([*python, '-c',
+                                      'import sovereign_compute; print(sovereign_compute.__file__)'],
+                                     cwd=work, env=env, text=True).strip()
+    check(Path(origin).resolve().is_relative_to(client.resolve()), 'Frontier CLI did not load from the installed wheel')
+    claims = json.loads((capture / 'claims.json').read_bytes())
+    charter = json.loads((capture / 'charter.json').read_bytes())
+    rights = work / 'rights.json'
+    rights.write_text(json.dumps(charter['rights']), encoding='utf-8')
+    receipts = {}
+    totals = dict.fromkeys(('principal', 'paid', 'refunded', 'reserved'), 0)
+    for reward, status in campaign['rewards'].items():
+        kind = {'settled': 'certificate', 'refunded': 'refund_certificate'}[status]
+        certificate, policy = work / 'certificate.json', work / 'policy.json'
+        certificate.write_text(json.dumps(claims[reward][kind]), encoding='utf-8')
+        policy.write_text(json.dumps(charter['policies'][reward]), encoding='utf-8')
+        command = [*python, '-m', 'sovereign_compute.frontier_capture', 'verify', capture, certificate,
+                   '--source', campaign['source'], '--head', retained_head, '--policy', policy, '--rights', rights]
+        receipt = json.loads(subprocess.check_output(command, cwd=work, env=env, timeout=120))
+        check((receipt['reward_class'], receipt['status'], receipt['source'], receipt['head']) ==
+              (reward, status, campaign['source'], campaign['head']), 'installed certificate differs from cold replay')
+        for field in totals:
+            totals[field] += receipt['accounting'][field]
+        receipts[reward] = receipt
+    check(all(value == campaign['accounting'][field] for field, value in totals.items()),
+          'installed certificate accounting differs from cold replay')
+    return {'wheel_sha256': checksum(wheel), 'totals': totals, 'receipts': receipts}
 
 
 def replay(source, commit, assets, anchors):
@@ -130,6 +168,8 @@ def replay(source, commit, assets, anchors):
         results['frontier_capture'] = frontier_capture_campaign.verify(capture, capture/'harness', capture_head)
         check(results['frontier_capture'] == read_json(capture/'verification.json'),
               'published frontier rewards, adverse results and licence differ from independent replay')
+        results['installed_frontier_certificates'] = verify_installed_certificates(
+            assets/WHEEL, capture, anchors/'frontier-capture-head.json', results['frontier_capture'], tmp/'wheel-check')
         results['frontier_capture_workbench'] = frontier_capture_workbench.verify(assets/workbench_name)
         check(results['frontier_capture_workbench'] == read_json(capture/'workbench.json'),
               'workbench source or manifest differs from the exact canonical build')

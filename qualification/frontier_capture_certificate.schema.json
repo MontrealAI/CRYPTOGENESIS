@@ -122,6 +122,14 @@
     }
   ],
   "$defs": {
+    "outcome_certificate": {
+      "$anchor": "outcome",
+      "title": "Settled or refunded SOVEREIGN Frontier Capture certificate v1",
+      "oneOf": [
+        { "$ref": "#" },
+        { "$ref": "#refund" }
+      ]
+    },
     "dual": {
       "type": "string",
       "pattern": "^[0-9a-f]{96}:[0-9a-f]{96}$",
@@ -548,6 +556,7 @@
       }
     },
     "refund_certificate": {
+      "$anchor": "refund",
       "title": "SOVEREIGN Frontier Capture refund certificate v1",
       "type": "object",
       "additionalProperties": false,
