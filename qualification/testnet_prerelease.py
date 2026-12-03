@@ -130,7 +130,7 @@ def gate(sha):
     return runs
 
 
-def cohort_attempts(runs):
+def artifact_attempts(runs):
     # In a failed-job retry a successful four-validator cohort may be retained
     # while only the seven-validator cohort runs at the new attempt number.
     jobs = runs["host-ceremony"]["jobs"]
@@ -139,6 +139,11 @@ def cohort_attempts(runs):
         producers = [j for j in jobs if j["name"].startswith(group) and j["name"].endswith(f" / v{count-1}")]
         checked(len(producers) == 1, "missing or ambiguous hosted cohort producer")
         attempts[count] = producers[0]["attempt"]
+    for workflow in ("wallet-macos", "wallet-windows"):
+        jobs = runs[workflow]["jobs"]
+        checked(len(jobs) == 1 and jobs[0]["name"] == JOBS[workflow][0] and positive_id(jobs[0]["attempt"]),
+                f"missing or invalid wallet producer attempt: {workflow}")
+        attempts[workflow] = jobs[0]["attempt"]
     return attempts
 
 
@@ -146,6 +151,8 @@ def layout(sha, attempts):
     short = sha[:12]
     source = "CRYPTOGENESIS-SOVEREIGN-" + short
     wallet = "SOVEREIGN-WALLET-" + short
+    macos = f"sovereign-wallet-macos-public-attempt-{attempts['wallet-macos']}"
+    windows = f"sovereign-wallet-windows-x64-public-attempt-{attempts['wallet-windows']}"
     return {
         "qualification": {
             "sovereign-qualified-software": ({"sovereign-validator": "sovereign-validator-linux-amd64",
@@ -154,8 +161,8 @@ def layout(sha, attempts):
             "cryptogenesis-validator-image": ({"validator.oci.tar.gz": "validator-linux-amd64.oci.tar.gz",
                                                "validator-image.cdx.json": "validator-image.cdx.json"}, "commit.txt"),
             **{f"sovereign-native-readiness-{n}-public": (f"native-readiness-{n}.zip", "commit.txt") for n in (4, 7)}},
-        "wallet-macos": {"sovereign-wallet-macos-public": ({wallet + "-macos.zip": wallet + "-macos.zip"}, "commit.txt")},
-        "wallet-windows": {"sovereign-wallet-windows-x64-public": (
+        "wallet-macos": {macos: ({wallet + "-macos.zip": wallet + "-macos.zip"}, "commit.txt")},
+        "wallet-windows": {windows: (
             {wallet + "-windows-x64.zip": wallet + "-windows-x64.zip"}, "commit.txt")},
         "testnet-lifecycle": {
             "testnet-monetary-arithmetic": ({"monetary-arithmetic.json": "monetary-arithmetic.json"}, "source.txt"),
@@ -194,7 +201,7 @@ def export_artifact(path, output, selection, marker, sha):
 
 def collect(sha, runs, output):
     records = []
-    plan = layout(sha, cohort_attempts(runs))
+    plan = layout(sha, artifact_attempts(runs))
     for workflow, choices in plan.items():
         rid = runs[workflow]["id"]
         pages = api(f"actions/runs/{rid}/artifacts?per_page=100", pages=True)
@@ -292,7 +299,7 @@ def verify_provenance(info, sha, runs):
     checked(info["tag"] == TAG and info["source"] == sha and info["repository"] == REPO
             and info["source_tree"] == git("rev-parse", sha + "^{tree}") and info["qualified_main_runs"] == runs,
             "published provenance differs from current canonical qualification")
-    plan = layout(sha, cohort_attempts(runs))
+    plan = layout(sha, artifact_attempts(runs))
     expected = {(workflow, artifact) for workflow, choices in plan.items() for artifact in choices}
     rows = info["actions_artifacts"]
     checked(isinstance(rows, list) and len(rows) == len(expected), "release evidence inventory is incomplete")
@@ -311,7 +318,7 @@ def verify_provenance(info, sha, runs):
 def verify_directory(output, sha, runs):
     info = json.loads((output / "provenance.json").read_text())
     verify_provenance(info, sha, runs)
-    attempts = cohort_attempts(runs)
+    attempts = artifact_attempts(runs)
     names = expected_files(sha, attempts)
     plan = layout(sha, attempts)
     checked({p.name for p in output.iterdir()} == names and all(p.is_file() and not p.is_symlink()
