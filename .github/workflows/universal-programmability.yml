@@ -75,13 +75,16 @@ jobs:
           pin = read_json(out / "storage/pins.json")
           write_json(out / "storage/proof.json", storage_proof(out / "storage", pin))
           PY
-          cp "$RUNNER_TEMP/universal/storage/pins.json" "$RUNNER_TEMP/storage-head.json"
+          retained="$RUNNER_TEMP/universal-heads"
+          mkdir "$retained"
+          cp "$RUNNER_TEMP/universal/head.json" "$retained/universal-head.json"
+          cp "$RUNNER_TEMP/universal/storage/pins.json" "$retained/storage-head.json"
+          cmp "$RUNNER_TEMP/universal-head.json" "$retained/universal-head.json"
+          test -s "$retained/storage-head.json"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: sovereign-universal-programmability-heads
-          path: |
-            ${{ runner.temp }}/universal-head.json
-            ${{ runner.temp }}/storage-head.json
+          path: ${{ runner.temp }}/universal-heads/
           if-no-files-found: error
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
