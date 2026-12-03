@@ -2,6 +2,8 @@
 
 [Français](START-FR.md) · [Operate the terrestrial testnet](../worldwide/START-HERE-EN.md) · [Releases and exact packages](https://github.com/MontrealAI/CRYPTOGENESIS/releases)
 
+[Open the interactive capacity model on the public Explorer](https://montrealai.github.io/CRYPTOGENESIS/stellar/model-en.html). For an offline copy of the published site, run `python3 scripts/stage_public_explorer.py --output /path/to/new/public-explorer` from a checkout containing the pinned worldwide documentation commit and open `stellar/model-en.html` inside that directory.
+
 The terrestrial software has a valueless release. The experiments below answer three different questions. Which obligations can survive a disconnected counterparty? What work was actually performed and paid for in test units? How much communication, storage or heat rejection would a proposed configuration require?
 
 | Question | Observed result or calculated bound | Evidence and reproduction |

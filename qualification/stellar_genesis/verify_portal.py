@@ -14,8 +14,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     "--chromium", type=Path, help="Use an existing Chromium or Chrome headless binary."
 )
+parser.add_argument("--assets", type=Path, default=Path(__file__).resolve().parents[2] / "docs/stellar-genesis")
+parser.add_argument("--base-url", help="Optional HTTP root serving these same static assets")
 args = parser.parse_args()
-assets = Path(__file__).resolve().parents[2] / "docs/stellar-genesis"
+assets = args.assets.resolve()
 results = json.loads((assets / "scenario-results.json").read_bytes())
 units = {
     "s": 1,
@@ -69,7 +71,7 @@ with sync_playwright() as p:
             ),
         )
         source = assets / f"model-{lang}.html"
-        page.goto(source.as_uri())
+        page.goto(args.base_url.rstrip("/") + "/" + source.name if args.base_url else source.as_uri())
         for link in page.locator("a[href]").evaluate_all(
             "nodes=>nodes.map(a=>a.getAttribute('href'))"
         ):
@@ -148,10 +150,14 @@ with sync_playwright() as p:
             assert page.evaluate(
                 "document.documentElement.scrollWidth <= window.innerWidth"
             ), (lang, w)
-        page.goto(source.as_uri())
+        page.goto(args.base_url.rstrip("/") + "/" + source.name if args.base_url else source.as_uri())
         page.keyboard.press("Tab")
         assert page.locator("a.skip").evaluate("e=>e===document.activeElement")
-        assert not errors and not http, (errors, http)
+        if args.base_url:
+            assert all(urlsplit(url).netloc == urlsplit(args.base_url).netloc for url in http), http
+        else:
+            assert not http, http
+        assert not errors, errors
         receipts.append(
             {
                 "language": lang,
@@ -160,7 +166,7 @@ with sync_playwright() as p:
                 "editable_adverse_inputs": 7,
                 "keyboard_skip": True,
                 "tested_widths": [320, 1280],
-                "offline": True,
+                "offline": args.base_url is None,
             }
         )
         page.close()

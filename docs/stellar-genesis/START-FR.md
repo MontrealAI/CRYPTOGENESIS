@@ -2,6 +2,8 @@
 
 [English](START-EN.md) · [Exploiter le réseau d’essai terrestre](../worldwide/START-HERE-FR.md) · [Versions et paquets publiés](https://github.com/MontrealAI/CRYPTOGENESIS/releases)
 
+[Ouvrir le modèle de capacité interactif dans l’explorateur public](https://montrealai.github.io/CRYPTOGENESIS/stellar/model-fr.html). Pour une copie hors ligne du site publié, exécutez `python3 scripts/stage_public_explorer.py --output /chemin/vers/nouveau/site` depuis un dépôt qui contient la révision figée des guides internationaux, puis ouvrez `stellar/model-fr.html` dans ce répertoire.
+
 Le logiciel terrestre possède une version publiée pour un réseau sans valeur financière. Les expériences répondent à trois questions distinctes. Quels engagements peuvent subsister lorsqu’une contrepartie devient injoignable? Quel travail a réellement été accompli et rémunéré en unités d’essai? Quels besoins une configuration proposée impose-t-elle aux liaisons, au stockage et à l’évacuation de la chaleur?
 
 | Question | Observation ou borne calculée | Preuve et reproduction |
