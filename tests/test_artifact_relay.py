@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from urllib.error import HTTPError
 import zipfile
+from contextlib import redirect_stdout
 
 from cryptogenesis import codec
 from qualification import artifact_relay
@@ -110,7 +111,8 @@ class ArtifactRelayTests(unittest.TestCase):
 
         receive()
         self.assertEqual((self.root / "w2.json").read_bytes(), b'{"role":"w2"}\n')
-        self.assertEqual(elapsed, arrival)
+        self.assertLessEqual(arrival, elapsed)
+        self.assertLessEqual(elapsed, arrival + 30)
         elapsed, phase = 0, "witness"
         with self.assertRaisesRegex(TimeoutError, "witness-w2"):
             receive()
@@ -132,6 +134,179 @@ class ArtifactRelayTests(unittest.TestCase):
         for archive in [make_archive("v2"), make_archive("v1", "extra.json"), make_archive("nested/v1")]:
             with self.subTest(), self.assertRaises(ValueError):
                 artifact_relay.public_message(archive, "v1", sha(archive), len(archive))
+
+
+class ScheduledResponses:
+    def __init__(self):
+        self.now = 0
+        self.calls = []
+        self.handler = None
+        self.epoch = 1_800_000_000
+
+    def open(self, request, timeout):
+        self.calls.append((self.now, request.full_url, request.get_header("If-none-match"), timeout))
+        return self.handler(request)
+
+    def advance(self, seconds):
+        self.now += seconds
+
+    def receive(self, root, roles=("v1",), timeout=240, cooldown_file=None):
+        artifact_relay.receive("owner/repo", 17, 1, 7, "governance", roles, root, "test-token",
+                               opener=self, clock=lambda: self.now, sleep=self.advance, timeout=timeout,
+                               wall_clock=lambda: self.epoch + self.now, cooldown_file=cooldown_file)
+
+
+def reply(data, headers=None):
+    response = io.BytesIO(data)
+    response.headers = headers or {}
+    return response
+
+
+def item(role):
+    raw = make_archive(role)
+    return {"name": "sv-1-7-governance-" + role, "id": int(role[1:]) + 1, "expired": False,
+            "digest": sha(raw), "size_in_bytes": len(raw)}
+
+
+class RateAwareRelayTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.api = ScheduledResponses()
+
+    def test_unchanged_page_is_conditional_and_does_not_hide_new_page_two(self):
+        unrelated = [{"name": "unrelated-" + str(i)} for i in range(99)]
+        first = [item("v1"), *unrelated]
+        second_polls = 0
+
+        def respond(request):
+            nonlocal second_polls
+            url = request.full_url
+            if "per_page=100&page=1" in url:
+                if request.get_header("If-none-match"):
+                    raise HTTPError(url, 304, "unchanged", {}, None)
+                return reply(json.dumps({"artifacts": first}).encode(), {"ETag": '"page-one"'})
+            if "per_page=100&page=2" in url:
+                second_polls += 1
+                if second_polls == 2:
+                    self.assertEqual(request.get_header("If-none-match"), '"page-two"')
+                    raise HTTPError(url, 304, "unchanged", {}, None)
+                records = [item("v2")] if second_polls == 3 else []
+                return reply(json.dumps({"artifacts": records}).encode(), {"ETag": '"page-two"'})
+            self.assertIsNone(request.get_header("If-none-match"))
+            return reply(make_archive("v1" if "/2/zip" in url else "v2"))
+
+        self.api.handler = respond
+        self.api.receive(self.root, ("v1", "v2"))
+        self.assertEqual(second_polls, 3)
+        self.assertEqual(sum("/2/zip" in url for _, url, _, _ in self.api.calls), 1)
+        self.assertTrue((self.root / "v2.json").exists())
+
+    def test_primary_reset_pauses_whole_batch_and_persists_across_phase_deadlines(self):
+        cooldown = self.root / "provider-cooldown"
+        def respond(request):
+            url = request.full_url
+            if "/runs/" in url:
+                return reply(json.dumps({"artifacts": [item("v1"), item("v2")]}).encode())
+            if self.api.now < 101:
+                raise HTTPError(url, 403, "primary", {"X-RateLimit-Remaining": "0",
+                                "X-RateLimit-Reset": str(self.api.epoch + 100), "Retry-After": "9",
+                                "X-RateLimit-Resource": "core"}, None)
+            return reply(make_archive("v1" if "/2/zip" in url else "v2"))
+
+        self.api.handler = respond
+        log = io.StringIO()
+        with redirect_stdout(log), self.assertRaisesRegex(TimeoutError, "governance-v1"):
+            self.api.receive(self.root, ("v1", "v2"), timeout=30, cooldown_file=cooldown)
+        self.assertRegex(log.getvalue(), r"missing metadata: \[\].*archive HTTP 403")
+        self.assertIn("'resource': 'core'", log.getvalue())
+        self.assertEqual(self.api.now, 30)
+        self.assertEqual(len(self.api.calls), 2)
+        self.assertFalse((self.root / "v2.json").exists())
+        self.api.receive(self.root, ("v1", "v2"), timeout=100, cooldown_file=cooldown)
+        self.assertEqual([time for time, _, _, _ in self.api.calls], [0, 0, 101, 101, 101])
+
+    def test_secondary_limit_without_headers_backs_off_and_plain_forbidden_is_fatal(self):
+        def respond(request):
+            if self.api.now < 180:
+                body = io.BytesIO(b'{"message":"You have exceeded a secondary rate limit."}')
+                raise HTTPError(request.full_url, 403, "forbidden", {}, body)
+            if "/runs/" in request.full_url:
+                self.assertIn("name=sv-1-7-governance-v1", request.full_url)
+                return reply(json.dumps({"artifacts": [item("v1")]}).encode())
+            return reply(make_archive("v1"))
+
+        self.api.handler = respond
+        self.api.receive(self.root)
+        self.assertEqual([t for t, _, _, _ in self.api.calls], [0, 60, 180, 180])
+        def forbidden(request):
+            raise HTTPError(request.full_url, 403, "secret token should stay private", {},
+                            io.BytesIO(b'{"message":"Resource not accessible by integration"}'))
+        self.api.handler = forbidden
+        with self.assertRaisesRegex(RuntimeError, r"artifact relay refused the request \(list HTTP 403\)"):
+            self.api.receive(self.root)
+
+    def test_exhausted_last_authorization_can_finish_its_signed_download(self):
+        cooldown = self.root / "provider-cooldown"
+        def respond(request):
+            if "/runs/" in request.full_url:
+                return reply(json.dumps({"artifacts": [item("v1")]}).encode())
+            if request.host == "api.github.com":
+                headers = {"Location": "https://storage.example/message", "X-RateLimit-Remaining": "0",
+                           "X-RateLimit-Reset": str(self.api.epoch + 90)}
+                raise HTTPError(request.full_url, 302, "signed", headers, None)
+            self.assertIsNone(request.get_header("Authorization"))
+            return reply(make_archive("v1"))
+        self.api.handler = respond
+        self.api.receive(self.root, cooldown_file=cooldown)
+        self.assertEqual(self.api.now, 0)
+        self.assertEqual(int(cooldown.read_text()), self.api.epoch + 91)
+
+    def test_signed_storage_retry_after_and_last_request_stay_inside_phase_budget(self):
+        from email.utils import formatdate
+        def respond(request):
+            if "/runs/" in request.full_url:
+                return reply(json.dumps({"artifacts": [item("v1")]}).encode())
+            if request.host == "api.github.com":
+                raise HTTPError(request.full_url, 302, "signed", {"Location": "https://storage.example/msg"}, None)
+            raise HTTPError(request.full_url, 503, "unavailable",
+                            {"Retry-After": formatdate(self.api.epoch + 900, usegmt=True)}, None)
+        self.api.handler = respond
+        log = io.StringIO()
+        with redirect_stdout(log), self.assertRaisesRegex(TimeoutError, "governance-v1"):
+            self.api.receive(self.root, timeout=10)
+        self.assertIn("storage HTTP 503", log.getvalue())
+        self.assertEqual(self.api.now, 10)
+        self.assertEqual(len(self.api.calls), 3)
+        self.assertTrue(all(x[-1] <= 10 for x in self.api.calls))
+
+    def test_storage_throttle_reset_is_honored_without_treating_it_as_api_quota(self):
+        def respond(request):
+            if "/runs/" in request.full_url:
+                return reply(json.dumps({"artifacts": [item("v1")]}).encode())
+            if request.host == "api.github.com":
+                raise HTTPError(request.full_url, 302, "signed", {"Location": "https://storage.example/msg"}, None)
+            if self.api.now < 71:
+                raise HTTPError(request.full_url, 429, "storage throttle", {
+                    "X-RateLimit-Remaining": "0", "X-RateLimit-Reset": str(self.api.epoch + 70),
+                }, None)
+            return reply(make_archive("v1"))
+        self.api.handler = respond
+        log = io.StringIO()
+        with redirect_stdout(log):
+            self.api.receive(self.root)
+        self.assertEqual([t for t, _, _, _ in self.api.calls], [0, 0, 0, 71, 71])
+        self.assertIn("last GitHub rate headers={}", log.getvalue())
+
+    def test_metadata_without_etag_reduces_idle_requests_and_retains_deadline(self):
+        self.api.handler = lambda _: reply(b'{"artifacts":[]}')
+        log = io.StringIO()
+        with redirect_stdout(log), self.assertRaisesRegex(TimeoutError, "governance-v1"):
+            self.api.receive(self.root, timeout=80)
+        self.assertRegex(log.getvalue(), "missing metadata:.*governance-v1")
+        self.assertEqual([t for t, _, _, _ in self.api.calls], [0, 6, 18, 42, 72])
+        self.assertEqual(self.api.now, 80)
 
 
 if __name__ == "__main__":

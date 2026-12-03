@@ -421,9 +421,10 @@ def main():
     if args.action in ("await-ready", "receive-artifacts"):
         relay = (os.environ["GITHUB_REPOSITORY"], int(os.environ["GITHUB_RUN_ID"]),
                  int(os.environ["GITHUB_RUN_ATTEMPT"]), count)
+        cooldown_file = admission / f"provider-cooldown-{session}"
         if args.action == "await-ready":
             artifact_relay.receive(*relay, "ready", roles, admission / "ready", os.environ["GH_TOKEN"],
-                                   timeout=ADMISSION_TIMEOUT, poll_interval=60)
+                                   timeout=ADMISSION_TIMEOUT, poll_interval=60, cooldown_file=cooldown_file)
             admit_runners(admission, roles, session, os.environ["CEREMONY_HEAD"])
             return
         if args.phase not in phase_roles(count):
@@ -432,7 +433,7 @@ def main():
         if hosted:
             timeout = min(timeout, remaining_protocol_time(admission, session, os.environ["CEREMONY_HEAD"]))
         artifact_relay.receive(*relay, args.phase, phase_roles(count)[args.phase], Path("runs/exchange") / args.phase,
-                               os.environ["GH_TOKEN"], timeout=timeout)
+                               os.environ["GH_TOKEN"], timeout=timeout, cooldown_file=cooldown_file)
         return
     if hosted:
         remaining_protocol_time(admission, session, os.environ["CEREMONY_HEAD"])

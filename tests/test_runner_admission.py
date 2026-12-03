@@ -172,8 +172,11 @@ class RunnerAdmissionTests(unittest.TestCase):
                 runner.announce_runner(directory, "w2", session, SOURCE)
                 runner.main()
             receive.assert_called_with("MontrealAI/CRYPTOGENESIS", 123, 2, 7, "ready", roles,
-                                       directory / "ready", "test", timeout=runner.ADMISSION_TIMEOUT, poll_interval=60)
+                                       directory / "ready", "test", timeout=runner.ADMISSION_TIMEOUT, poll_interval=60,
+                                       cooldown_file=directory / f"provider-cooldown-{session}")
             with patch("sys.argv", ["runner", "receive-artifacts", "--phase", "vote-initial"]), \
                     patch.object(runner, "remaining_protocol_time", return_value=17):
                 runner.main()
-            self.assertEqual(receive.call_args.kwargs, {"timeout": 17})
+            self.assertEqual(receive.call_args.kwargs, {
+                "timeout": 17, "cooldown_file": directory / f"provider-cooldown-{session}",
+            })
