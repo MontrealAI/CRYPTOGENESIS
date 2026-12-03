@@ -78,9 +78,13 @@ struct WatchCard {
 }
 
 struct WatchScreen: View {
-    @State private var packet = "", pin = "", failure = false
+    @State private var packet = ""
+    @State private var pin = ""
+    @State private var failure = false
     @State private var card: WatchCard?
-    @State private var recipient = "", amount = "", transferStatus = ""
+    @State private var recipient = ""
+    @State private var amount = ""
+    @State private var transferStatus = ""
     private enum Input: Hashable { case packet, pin, recipient, amount }
     @FocusState private var input: Input?
     private var french: Bool { Locale.preferredLanguages.first?.hasPrefix("fr") == true }
