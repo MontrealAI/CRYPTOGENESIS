@@ -3,6 +3,7 @@
 from base64 import b32encode
 import re
 
+from cryptogenesis import native_accounts
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.submission import transaction_id
 from . import native_jobs, omega_commerce
@@ -44,7 +45,9 @@ def stamp(ledger, state, body, receipt):
     fee_payer = payload.get("fee_sponsor", {}).get("account", body["actor"])
     receipt["capital_fee"] = {"payer": fee_payer, "contract": data["contract"]}
     if action == omega_commerce.BUY and receipt["status"] == "committed" and not omega_commerce.payment_fields(data):
-        seller = next(name for name, row in state["accounts"].items() if row["compute_id"] == data["seller"])
+        seller = native_accounts.compute_name(state["accounts"], data["seller"])
+        if seller is None:
+            raise LedgerError("committed licence sale has no registered seller")
         receipt["capital_sale"] = {"buyer": body["actor"], "seller": seller, "gross": data["amount"]}
 
 
