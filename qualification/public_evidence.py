@@ -58,9 +58,11 @@ def public_layout(name):
         return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page], set()
     if name == "universal-programmability.zip":
         fixed = {"source.txt"} | json_names("", "genesis head report verification tooling storage-report "
-                                                "prague-reference prague-certified prague-fixtures")
+                                                "prague-reference prague-certified prague-fixtures prague-sparse")
         fixed |= json_names("storage/", "genesis pins contending-payments proof")
-        return fixed, ["seals/" + seal, "storage/seals/" + seal], set()
+        fixed |= {"prague-scale/source.txt"} | json_names("prague-scale/", "genesis head checkpoints controls "
+                                                        "vault-proof last-proof job-proof verification")
+        return fixed, ["seals/" + seal, "storage/seals/" + seal, "prague-scale/seals/" + seal], set()
     if name == "frontier-capture.zip":
         fixed = {"source.txt"} | json_names("", "genesis head charter claims asset-proof refusals report verification assurance workbench workbench-handoff")
         fixed |= json_names("study/", "FC-D-evidence FC-I-evidence FC-C-evidence FC-S-evidence opportunity policy "

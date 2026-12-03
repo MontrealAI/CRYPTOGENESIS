@@ -8,7 +8,7 @@ from cryptogenesis.sdk import fee_sponsor_reference
 from cryptogenesis.codec import digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
 
-from . import native
+from . import evm, native, prague
 
 
 HANDOFF = "sovereign.native-compute-proposal.v1"
@@ -18,7 +18,6 @@ MAX_PRAGUE_DOCUMENT = 128 * 1024
 
 
 def wallet_document(document):
-    from . import evm
     if type(document) is not str or len(document) > MAX_PRAGUE_DOCUMENT:
         raise LedgerError("choose a bounded Compute proposal")
     value = loads(document)
@@ -65,6 +64,8 @@ def review_data(payload):
 
 
 def proposal(ledger, actor, action, inputs, *, fee_sponsor=None):
+    if type(action) is str and action in evm.ACTIONS and (ledger.compute_config() or {}).get("evm") == prague.PROFILE:
+        inputs = {"runtime": prague.PROFILE, **inputs}
     terms = {"action": action, "input": inputs}
     if fee_sponsor is not None:
         terms["fee_sponsor"] = fee_sponsor_reference(ledger, fee_sponsor)
