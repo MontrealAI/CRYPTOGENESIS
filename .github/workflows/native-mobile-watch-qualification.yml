@@ -1,0 +1,106 @@
+name: Native watch-only wallet qualification
+on:
+  push:
+    branches: ['qualification/mobile-watch-*']
+  pull_request:
+    paths:
+      - 'wallet-adapters/mobile/**'
+      - 'qualification/mobile_watch.py'
+      - '.github/workflows/native-mobile-watch-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  certified-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {ref: '${{ env.SOURCE }}', persist-credentials: false}
+      - name: Replay the pinned public release and reconstruct the unsigned desktop request
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p mobile-results
+          printf '%s\n' "$SOURCE" > mobile-results/source.txt
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/native-readiness-4.zip" https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.5/native-readiness-4.zip
+          python3 -B wallet-adapters/mobile/qualification/reference.py --archive "$RUNNER_TEMP/native-readiness-4.zip" --out mobile-results
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: native-mobile-watch-reference-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: mobile-results/
+          if-no-files-found: warn
+  ios-simulator:
+    runs-on: macos-15
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {ref: '${{ env.SOURCE }}', persist-credentials: false}
+      - name: Exercise the installed iPhone simulator application and compare its actual clipboard
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p mobile-results
+          printf '%s\n' "$SOURCE" > mobile-results/source.txt
+          xcodebuild -version > mobile-results/xcode.txt
+          python3 -B wallet-adapters/mobile/qualification/ios_simulator.py --out mobile-results
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: native-mobile-watch-ios-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: mobile-results/
+          if-no-files-found: warn
+  android-emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {ref: '${{ env.SOURCE }}', persist-credentials: false}
+      - name: Prepare an isolated Android API 35 virtual device
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p mobile-results
+          printf '%s\n' "$SOURCE" > mobile-results/source.txt
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if ! test -x "$sdkmanager"; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)"
+          fi
+          test -x "$sdkmanager"
+          sdkbin="$(dirname "$sdkmanager")"
+          export PATH="$sdkbin:$ANDROID_HOME/platform-tools:$PATH"
+          printf '%s\n' "$sdkbin" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          sdkmanager --version > mobile-results/sdkmanager.txt
+          sdkmanager "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/watch-android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n watch_ci -k 'system-images;android-35;google_apis;x86_64' -p "$ANDROID_AVD_HOME/watch_ci.avd" --force
+          test -s "$ANDROID_AVD_HOME/watch_ci.avd/config.ini"
+          if ! test -s "$ANDROID_AVD_HOME/watch_ci.ini"; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/watch_ci.avd" > "$ANDROID_AVD_HOME/watch_ci.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds > mobile-results/avd-list.txt
+          grep -Fxq watch_ci mobile-results/avd-list.txt
+          printf 'ANDROID_USER_HOME=%s\nANDROID_AVD_HOME=%s\n' "$ANDROID_USER_HOME" "$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+      - name: Run the documented native Android watch qualification
+        shell: bash
+        run: |
+          set -eu
+          if test -n "${JAVA_HOME_21_X64:-}"; then export JAVA_HOME="$JAVA_HOME_21_X64"; export PATH="$JAVA_HOME/bin:$PATH"; fi
+          bash wallet-adapters/mobile/qualification/run_android_watch.sh "$ANDROID_HOME" watch_ci emulator-5556 "$RUNNER_TEMP/watch-tools" mobile-results
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: native-mobile-watch-android-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: mobile-results/
+          if-no-files-found: warn

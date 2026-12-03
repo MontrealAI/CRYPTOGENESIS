@@ -5,6 +5,8 @@ from hashlib import sha256
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
+from struct import unpack
+from zipfile import ZIP_STORED, ZipFile
 import os
 import secrets
 import sys
@@ -18,6 +20,18 @@ from cryptogenesis.wallet import read_json
 from cryptogenesis.wallet_sdk import prepare_transfer_handoff
 from qualification.mobile_watch import export
 from sovereign_compute.proof_bundle import load_history
+
+
+def resource_layout(path):
+    """Android 11+ requires the installed resource table to be stored and word-aligned."""
+    with ZipFile(path) as archive, path.open("rb") as stream:
+        table = archive.getinfo("resources.arsc")
+        stream.seek(table.header_offset + 26)
+        name_bytes, extra_bytes = unpack("<HH", stream.read(4))
+        offset = table.header_offset + 30 + name_bytes + extra_bytes
+        if table.compress_type != ZIP_STORED or offset % 4:
+            raise ValueError("Android resource table is compressed or unaligned")
+        return {"storage":"uncompressed","data_offset":offset,"required_alignment":4}
 
 
 def qualify(history, pins, account, recipient, cache, out):
@@ -50,7 +64,8 @@ def qualify(history, pins, account, recipient, cache, out):
              "-storepass:env", "QUALIFICATION_KEY_PASSWORD", "-keyalg", "RSA", "-keysize", "3072", "-dname",
              "CN=Disposable local valueless qualification", "-validity", "14", "-noprompt"], env=env, check=True)
         run(["java", "-cp", cp, "QualifyApk", keystore, raw, signed], check=True, env=env)
-        report = {"snapshot":checked, "reproducible_unsigned_sha256":sha256(raw.read_bytes()).hexdigest(),
+        report = {"resource_table":{"unsigned":resource_layout(raw),"signed":resource_layout(signed)},
+                  "snapshot":checked, "reproducible_unsigned_sha256":sha256(raw.read_bytes()).hexdigest(),
                   "test_signed_sha256":sha256(signed.read_bytes()).hexdigest(), "native_transfer_review":True,
                   "signing_schemes":[2,3], "scope":"JVM interoperability and Android package qualification on Linux"}
         (out / "qualification.json").write_bytes(canonical(report))

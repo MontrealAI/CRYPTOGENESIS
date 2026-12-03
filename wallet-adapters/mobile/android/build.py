@@ -4,7 +4,9 @@ from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
 from subprocess import run
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+from time import sleep
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import os
@@ -12,6 +14,7 @@ import shutil
 
 GOOGLE = "https://dl.google.com/android/maven2"
 CENTRAL = "https://repo.maven.apache.org/maven2"
+CENTRAL_MIRROR = "https://maven-central.storage-download.googleapis.com/maven2"
 ARTIFACTS = {
     "android.jar": (CENTRAL + "/com/google/android/android/4.1.1.4/android-4.1.1.4.jar",
                     "84072541cbb711eff89f7277100ff854929a446dba7ceb1b195c340e0b4fd3cb"),
@@ -26,19 +29,39 @@ ARTIFACTS = {
 }
 
 
+def fetch_tool(file, url, expected):
+    if url.startswith(CENTRAL + "/"):
+        suffix = url[len(CENTRAL):]
+        urls = (url, CENTRAL_MIRROR + suffix, "https://repo1.maven.org/maven2" + suffix)
+    else:
+        urls = (url, url, url)
+    for attempt, candidate in enumerate(urls):
+        with NamedTemporaryFile(dir=file.parent, delete=False) as temp:
+            path = Path(temp.name)
+        try:
+            with urlopen(candidate, timeout=60) as response, path.open("wb") as stream:
+                shutil.copyfileobj(response, stream)
+            if sha256(path.read_bytes()).hexdigest() != expected:
+                raise ValueError("download digest differs for " + file.name)
+            os.replace(path, file)
+            return
+        except (HTTPError, URLError, TimeoutError) as exc:
+            if isinstance(exc, HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
+                raise
+            if attempt == len(urls) - 1:
+                raise
+            print(f"Transient {file.name} download failure ({exc}); retrying pinned bytes.", flush=True)
+            sleep(2 ** attempt)
+        finally:
+            path.unlink(missing_ok=True)
+
+
 def tools(cache):
     cache.mkdir(parents=True, exist_ok=True)
     for name, (url, expected) in ARTIFACTS.items():
         file = cache / name
         if not file.exists():
-            from tempfile import NamedTemporaryFile
-            with NamedTemporaryFile(dir=cache) as download:
-                with urlopen(url, timeout=90) as response:
-                    shutil.copyfileobj(response, download)
-                download.flush()
-                if sha256(Path(download.name).read_bytes()).hexdigest() != expected:
-                    raise ValueError("download digest differs for " + name)
-                shutil.copyfile(download.name, file)
+            fetch_tool(file, url, expected)
         if sha256(file.read_bytes()).hexdigest() != expected:
             raise ValueError("cached tool digest differs for " + name)
 
@@ -65,14 +88,17 @@ def build(cache, output):
         run(["java", "-cp", cache / "r8.jar", "com.android.tools.r8.D8", "--release", "--min-api", "26",
              "--lib", cache / "android.jar", "--output", dex, cache / "zxing.jar", *sorted(classes.rglob("*.class"))],
             check=True)
-        with ZipFile(raw) as package, ZipFile(output, "x") as final:
-            items = {name: package.read(name) for name in package.namelist()}
-            items.update({file.name: file.read_bytes() for file in dex.glob("*.dex")})
+        # AAPT2 stores and aligns resources.arsc for installation on API 30+.
+        # Recompressing or moving that entry invalidates an otherwise verifiable APK.
+        with ZipFile(raw, "a") as final:
+            items = {file.name: file.read_bytes() for file in dex.glob("*.dex")}
             items["assets/licenses/ZXing.txt"] = (b"ZXing Core 3.5.3, The ZXing Authors.\n"
                                                  + (project / "Zxing-LICENSE.txt").read_bytes())
             for name, data in sorted(items.items()):
                 entry = ZipInfo(name, (2020, 1, 1, 0, 0, 0))
                 final.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+        with raw.open("rb") as built, output.open("xb") as destination:
+            shutil.copyfileobj(built, destination)
     print(sha256(output.read_bytes()).hexdigest(), output)
 
 

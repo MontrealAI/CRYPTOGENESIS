@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ai.montreal.sovereign.watch.probe">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+  <application android:label="Sovereign public exercise"/>
+  <instrumentation android:name=".WatchExercise" android:targetPackage="ai.montreal.sovereign.watch"/>
+</manifest>

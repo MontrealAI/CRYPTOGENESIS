@@ -4,9 +4,9 @@
  classes = {};
  objectVersion = 56;
  objects = {
-  A00000000000000000000001 = {isa = PBXProject; buildConfigurationList = A0000000000000000000000A; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en,fr,Base); mainGroup = A00000000000000000000002; productRefGroup = A00000000000000000000003; projectDirPath = ""; targets = (A00000000000000000000004); };
-  A00000000000000000000002 = {isa = PBXGroup; children = (A00000000000000000000005,A00000000000000000000003); sourceTree = "<group>"; };
-  A00000000000000000000003 = {isa = PBXGroup; children = (A00000000000000000000006); name = Products; sourceTree = "<group>"; };
+  A00000000000000000000001 = {isa = PBXProject; buildConfigurationList = A0000000000000000000000A; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en,fr,Base); mainGroup = A00000000000000000000002; productRefGroup = A00000000000000000000003; projectDirPath = ""; targets = (A00000000000000000000004,B00000000000000000000001); };
+  A00000000000000000000002 = {isa = PBXGroup; children = (A00000000000000000000005,B00000000000000000000002,A00000000000000000000003); sourceTree = "<group>"; };
+  A00000000000000000000003 = {isa = PBXGroup; children = (A00000000000000000000006,B00000000000000000000005); name = Products; sourceTree = "<group>"; };
   A00000000000000000000004 = {isa = PBXNativeTarget; buildConfigurationList = A0000000000000000000000B; buildPhases = (A00000000000000000000008,A00000000000000000000009); buildRules = (); dependencies = (); name = SovereignWatch; productName = SovereignWatch; productReference = A00000000000000000000006; productType = "com.apple.product-type.application"; };
   A00000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SovereignWatch.swift; sourceTree = "<group>"; };
   A00000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = SovereignWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -19,6 +19,21 @@
   A0000000000000000000000D = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0;}; name = Release; };
   A0000000000000000000000E = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = ai.montreal.sovereign.watch; PRODUCT_NAME = SovereignWatch; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "SOVEREIGN Ω"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; TARGETED_DEVICE_FAMILY = "1,2";}; name = Debug; };
   A0000000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = ai.montreal.sovereign.watch; PRODUCT_NAME = SovereignWatch; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 0.1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "SOVEREIGN Ω"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; TARGETED_DEVICE_FAMILY = "1,2";}; name = Release; };
+  B00000000000000000000001 = {isa = PBXNativeTarget; buildConfigurationList = B0000000000000000000000B; buildPhases = (B00000000000000000000008,B00000000000000000000009,B0000000000000000000000A); buildRules = (); dependencies = (B0000000000000000000000F); name = WatchUITests; productName = WatchUITests; productReference = B00000000000000000000005; productType = "com.apple.product-type.bundle.ui-testing"; };
+  B00000000000000000000002 = {isa = PBXGroup; children = (B00000000000000000000003,B00000000000000000000004); name = WatchUITests; sourceTree = "<group>"; };
+  B00000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchUITests/WatchHandoff.swift; sourceTree = "<group>"; };
+  B00000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = text.json; path = "../qualification/public-watch.json"; sourceTree = "<group>"; };
+  B00000000000000000000005 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = WatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+  B00000000000000000000006 = {isa = PBXBuildFile; fileRef = B00000000000000000000003; };
+  B00000000000000000000007 = {isa = PBXBuildFile; fileRef = B00000000000000000000004; };
+  B00000000000000000000008 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000006); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000009 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  B0000000000000000000000A = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000007); runOnlyForDeploymentPostprocessing = 0; };
+  B0000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (B0000000000000000000000C,B0000000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+  B0000000000000000000000C = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = ai.montreal.sovereign.watch.uitests; PRODUCT_NAME = WatchUITests; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = SovereignWatch; TARGETED_DEVICE_FAMILY = "1,2";}; name = Debug; };
+  B0000000000000000000000D = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = ai.montreal.sovereign.watch.uitests; PRODUCT_NAME = WatchUITests; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = SovereignWatch; TARGETED_DEVICE_FAMILY = "1,2";}; name = Release; };
+  B0000000000000000000000E = {isa = PBXContainerItemProxy; containerPortal = A00000000000000000000001; proxyType = 1; remoteGlobalIDString = A00000000000000000000004; remoteInfo = SovereignWatch; };
+  B0000000000000000000000F = {isa = PBXTargetDependency; target = A00000000000000000000004; targetProxy = B0000000000000000000000E; };
  };
  rootObject = A00000000000000000000001;
 }
