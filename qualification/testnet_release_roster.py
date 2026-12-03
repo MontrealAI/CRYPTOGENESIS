@@ -7,6 +7,11 @@ JOBS = {
     "assurance-sodium-compatibility": (
         "compatibility",
     ),
+    "frontier-capture": (
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+    ),
     "host-ceremony": (
         "Four validators and three witnesses / 4 validators / v0",
         "Four validators and three witnesses / 4 validators / v1",

@@ -4,6 +4,8 @@ The engineering mandate requires general-purpose execution for arbitrary valid p
 
 Le mandat exige l’exécution de tout programme valide dans les environnements admis, des ressources bornées par action et une évolution gouvernée qui conserve la propriété, l’état et les obligations. Les exigences UP-01 à UP-12 couvrent l’universalité, la valeur programmable, la conformité, les outils et la mise en service indépendante. [Programmabilité universelle](UNIVERSAL-PROGRAMMABILITY-FR.md)
 
+Proof of Frontier Capture governs discovery, invention, capture and successor rewards through prospectively funded native agreements. PFC-01 through PFC-32 track implementation, evidence and commissioning. [English guide](PROOF-OF-FRONTIER-CAPTURE.md) · [Guide français](PROOF-OF-FRONTIER-CAPTURE-FR.md) · [Acceptance register](../qualification/frontier-capture-acceptance.json)
+
 *A civilization whose possibilities grow with its intelligence.*
 
 **FRONTIER Ω** discovers what becomes possible. **Ω ASSETS** owns the means of creating tomorrow’s value. **SOVEREIGN Ω** preserves and exchanges the value we create.

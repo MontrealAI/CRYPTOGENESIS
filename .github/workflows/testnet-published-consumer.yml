@@ -2,7 +2,7 @@ name: Verify published valueless RC on clean machines
 on:
   create:
   push:
-    branches: [verification/sovereign-testnet-v0.1.0-rc.3]
+    branches: [verification/sovereign-testnet-v0.1.0-rc.4]
   workflow_dispatch:
     inputs:
       source_commit:
@@ -18,7 +18,7 @@ jobs:
   consume:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.3' &&
+      github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.4' &&
       (github.event_name != 'create' || github.event.ref_type == 'branch')
     strategy:
       fail-fast: false
@@ -73,6 +73,17 @@ jobs:
               python -m pip install -r /release/sovereign_compute/prague-requirements.txt -r /release/cryptogenesis/witness-requirements.txt
               python -m pip check
               python -I /verifier/qualification/published_rc_replay.py --source /release --commit "$EXPECTED_SOURCE" --assets /consumer/assets --anchors /consumer/independent-anchors --output /consumer/portable-verification.json'
+      - name: Operate the verified FRONTIER participant package from the public release
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/published-frontier-workbench"
+          unzip -q consumer/assets/frontier-capture-workbench.zip -d "$RUNNER_TEMP/published-frontier-workbench"
+          (
+            cd "$RUNNER_TEMP/published-frontier-workbench/ALPHA_GENESIS_HARNESS_0.3.0"
+            python -B -m unittest discover -s tests -p 'test_frontier_capture.py' -v
+          ) 2>&1 | tee consumer/workbench-operation.log
       - name: Install the released Linux wallet and run the downloaded wheel and ELF
         if: runner.os == 'Linux'
         shell: bash
@@ -99,4 +110,5 @@ jobs:
             consumer/independent-producers.json
             consumer/portable-verification.json
             consumer/wallet-verification.json
+            consumer/workbench-operation.log
           if-no-files-found: error

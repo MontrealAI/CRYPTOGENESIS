@@ -61,6 +61,13 @@ def public_layout(name):
                                                 "prague-reference prague-certified prague-fixtures")
         fixed |= json_names("storage/", "genesis pins contending-payments proof")
         return fixed, ["seals/" + seal, "storage/seals/" + seal], set()
+    if name == "frontier-capture.zip":
+        fixed = {"source.txt"} | json_names("", "genesis head charter claims asset-proof refusals report verification assurance workbench workbench-handoff")
+        fixed |= json_names("study/", "FC-D-evidence FC-I-evidence FC-C-evidence FC-S-evidence opportunity policy "
+                                      "development transfer graph harness measurement quality-controls receipt "
+                                      "successor-comparison transfer-index")
+        fixed |= {"harness/" + path for path in PINS}
+        return fixed, ["seals/" + seal, r"study/flywheel/[0-9a-f]{64}\.json"], {"harness/LICENSE", "harness/NOTICE"}
     if name == "productive-and-commercial-testnet.zip":
         fixed = {"source.txt"} | json_names("", "research commerce research-pins commerce-pins")
         fixed |= json_names("research/", "duplicate-sale-refusal genesis operations pins purchase review")

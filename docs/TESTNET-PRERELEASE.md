@@ -1,8 +1,8 @@
 # Publishing and verifying the valueless testnet release
 
-The release workflow assembles tested software for `sovereign-testnet-v0.1.0-rc.3`. A push to `main` runs qualification. After qualification passes, create `release/sovereign-testnet-v0.1.0-rc.3` at the reviewed commit in canonical `main` history. The publisher also accepts an explicit dispatch on that branch. If the gate starts early, rerun it on the same commit after the required evidence is ready. [RC.1 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) · [RC.2 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.2)
+The release workflow assembles tested software for `sovereign-testnet-v0.1.0-rc.4`. A push to `main` runs qualification. After qualification passes, create `release/sovereign-testnet-v0.1.0-rc.4` at the reviewed commit in canonical `main` history. The publisher also accepts an explicit dispatch on that branch. If the gate starts early, rerun it on the same commit after the required evidence is ready. [RC.1 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) · [RC.2 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.2) · [RC.3 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.3)
 
-Pour préparer `sovereign-testnet-v0.1.0-rc.3`, attendre la qualification sur `main` et créer `release/sovereign-testnet-v0.1.0-rc.3` à la révision examinée. Le flux peut être déclenché explicitement sur cette branche. Vérifier ensuite l’attestation de `SHA256SUMS` et comparer les octets téléchargés à ce manifeste.
+Pour préparer `sovereign-testnet-v0.1.0-rc.4`, attendre la qualification sur `main` et créer `release/sovereign-testnet-v0.1.0-rc.4` à la révision examinée. Le flux peut être déclenché explicitement sur cette branche. Vérifier ensuite l’attestation de `SHA256SUMS` et comparer les octets téléchargés à ce manifeste.
 
 The gate discovers GitHub Actions run IDs from the commit’s check records. It reads each original run and verifies its repository, workflow path, push event, main branch, commit and complete enrolled job roster. Every required job must have succeeded. The same discovery path supplies independent checkpoint references to the post-publication consumer.
 
@@ -21,7 +21,7 @@ The release also includes `monetary-arithmetic.json`. A hosted producer obtained
 gh attestation verify SHA256SUMS --bundle SHA256SUMS.sigstore.json \
   --repo MontrealAI/CRYPTOGENESIS \
   --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/testnet-prerelease.yml \
-  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.3
+  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.4
 sha256sum --check SHA256SUMS
 ```
 
@@ -44,6 +44,7 @@ The gate requires a completed, successful `push` on `main` for the exact source 
 | `testnet-lifecycle.yml` | CPython 3.12 Prague/portable execution, public research, commercial operations, four native evolution transitions and cold replay |
 | `stellar-scale.yml` | Seven valueless successor campaigns and signed native account expansion with cold recovery |
 | `universal-programmability.yml` | Compiler rebuild, native Wasm and Prague execution, ethers read tooling, governed application storage expansion and clean Linux x86-64 and Arm64 replay |
+| `frontier-capture.yml` | Prospective funding, public-data measurement, native reward settlement and expiry, licensed use, model checking and clean Linux x86-64 and Arm64 replay and recovery |
 
 The native account campaign release asset includes the signed history, content-addressed snapshot and cold-replay receipt. The consumer obtains the head separately from the exact-source producer. [Account campaign](NATIVE-ACCOUNT-STATE.md)
 
