@@ -88,6 +88,14 @@ python -m sovereign_compute.frontier_capture verify "$HISTORY" refund-certificat
   --head "$TRUSTED_HEAD" --source "$REVIEWED_SHA"
 ```
 
+## Sponsor-bound Jobs on an enrolled testnet
+
+A prospective sponsor can select `native-jobs-sponsor-bound-v1` in the agreement on a strict valueless network whose genesis enrolled `"sponsor_bound_jobs": "sponsor-bound-jobs-v1"` in `native_compute`. Keep the existing `prepare`, wallet-signing and `verify` commands. The sponsor reviews the exact principal, native fee, worker, reviewers and funded agreement before signing. The returned Job ID begins with `@fc.`. The native ledger derives that ID from the signed sponsor account and the agreement’s 256-bit entitlement slot. The application checks the funded agreement and authenticated record when issuing a payment or refund receipt.
+
+Revisions of one sponsor’s obligation retain its slot. A funded v1 Job from that sponsor also occupies the slot in the new route, including after settlement or refund. A separately authorized sponsor can fund its own agreement for the same artifact. Separate licences from one sponsor need distinct agreed milestones and rights. Cross-pool exclusivity and the legal scope of a licence require separate evidence. Existing histories keep their genesis rules and v1 certificates. Deploying this software grants no in-place capability or financial authority. A live transition requires separately commissioned authorization.
+
+Reproduce the sponsor-bound campaign from the exact successor checkout with `python -m qualification.frontier_capture_campaign certify NEW_DIRECTORY --harness PINNED_FRONTIER_DIRECTORY --sponsor-bound`. Save the resulting checkpoint separately and replay with `verify` and `--head`. The published FRONTIER workbench still produces v1 agreements.
+
 ## Verify a capture claim
 
 Bind the opportunity revision, roles, prospective policy, source, resource assumptions and evidence to the same funded agreement. A capture certificate connects that agreement to the signed evidence and the ordered native Job transitions at an independently trusted checkpoint. Keep enough public hashes and permitted artifact bytes to reproduce the check. For protected material, retain a random secret salt and disclose the opening through the agreed channel. Keep restricted data and the salt out of public transactions, work logs and public bundles until disclosure is authorized. Evidence availability depends on the parties who retain it.

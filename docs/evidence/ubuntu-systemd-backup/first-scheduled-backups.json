@@ -1,0 +1,54 @@
+{
+  "both_16_file_archives_identical": true,
+  "candidate_commit": "8afe70a48e6d276420866bfbb45ef0377221a727",
+  "fresh_snapshot_created_by_source_default": {
+    "after_service": {
+      "ActiveState": "inactive",
+      "ExecMainStartTimestampMonotonic": "601260588",
+      "ExecMainStatus": "0",
+      "InvocationID": "45f40ccc3c68461bb2fcda42d1ead5eb",
+      "Result": "success"
+    },
+    "after_timer": {
+      "LastTriggerUSec": "Thu 2026-12-03 20:01:58 UTC",
+      "NextElapseUSecRealtime": "Thu 2026-12-03 21:00:01 UTC"
+    },
+    "before_service": {
+      "ExecMainStartTimestampMonotonic": "399540387",
+      "InvocationID": "ff19e523a476434fa74e6d62a4e494a4"
+    },
+    "before_timer": {
+      "LastTriggerUSec": "Thu 2026-12-03 19:00:18 UTC",
+      "NextElapseUSecRealtime": "Thu 2026-12-03 20:01:01 UTC"
+    },
+    "guest_realtime_advanced_to_epoch": 1796327997
+  },
+  "hourly_snapshot_first_created_by_rc6_override": {
+    "after_service": {
+      "ActiveState": "inactive",
+      "ExecMainStartTimestampMonotonic": "182084683",
+      "ExecMainStatus": "0",
+      "InvocationID": "41a9386eb7024205a25f83db2199f8fe",
+      "Result": "success"
+    },
+    "after_timer": {
+      "LastTriggerUSec": "Thu 2026-12-03 19:00:18 UTC",
+      "NextElapseUSecRealtime": "Thu 2026-12-03 20:00:46 UTC"
+    },
+    "before_service": {
+      "ExecMainStartTimestampMonotonic": "115771800",
+      "InvocationID": "86e18731094e427883e35db6d37611c5"
+    },
+    "before_timer": {
+      "LastTriggerUSec": "",
+      "NextElapseUSecRealtime": "Thu 2026-12-03 19:01:52 UTC"
+    },
+    "guest_realtime_advanced_to_epoch": 1796324397
+  },
+  "independent_height": 14,
+  "issued_rc6": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "prior_complete_snapshot_retained_in_separate_guest_directory": true,
+  "release_id": 468111196,
+  "runtime_scope": "RAM-backed no-NIC Ubuntu 24.04.5 VM. Only the guest realtime clock was advanced before each original hourly boundary.",
+  "schema": "controlled-first-scheduled-backups.v1"
+}

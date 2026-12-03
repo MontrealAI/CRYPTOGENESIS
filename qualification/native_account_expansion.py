@@ -2,7 +2,7 @@
 
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack
+from contextlib import ExitStack, closing, contextmanager
 from copy import deepcopy
 from gzip import open as gzip_open
 from hashlib import sha256
@@ -43,7 +43,8 @@ def _source(files=REVIEWED):
     return revision, checked
 
 
-def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=False, backend=None, capture=None):
+def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=False, backend=None, capture=None,
+            prospective_frontier=False):
     backend, seats, keys, genesis = jobs.material(backend)
     governors = sorted(genesis["governors"])
     opening = len(genesis["accounts"])
@@ -54,6 +55,8 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
     boundaries = (opening, initial, next_capacity, end)
     registration_blocks = sum((right - left + seats_per_block - 1) // seats_per_block
                               for left, right in zip(boundaries[:-1], boundaries[1:], strict=True))
+    if prospective_frontier and capture is None:
+        raise ValueError("prospective awards require the populated continuity campaign")
     reviewed = REVIEWED
     if capture is not None:
         from qualification import populated_continuity
@@ -61,6 +64,9 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
         if live:
             raise ValueError("the populated recovery campaign uses a local disposable validator quorum")
         reviewed += populated_continuity.REVIEWED
+        if prospective_frontier:
+            from qualification import populated_frontier_capture
+            reviewed += populated_frontier_capture.REVIEWED
     revision, source = _source(reviewed)
     dependencies = digest("native-account-campaign-dependencies-v1", {"stdlib": True, "crypto": "OpenSSL"})
     review_evidence = digest("native-account-reviewed-inputs-v1", source)
@@ -77,6 +83,8 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
     genesis["native_compute"] = {"profile": native.PROFILE, "base_fee": 3, "fuel_price": 1}
     if capture is not None:
         populated_continuity.enroll(genesis)
+        if prospective_frontier:
+            populated_frontier_capture.enroll(genesis)
     genesis["accounts"]["sponsor-0"]["balance"] += (end - opening + 1) * 8
     output.mkdir(mode=0o700)
     (output / "seals").mkdir()
@@ -234,7 +242,8 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
         body = chain.transaction("transfer", owner, {"to": "worker-0", "amount": 2}, valid_for=1)
         submit(ledger.envelope(body, wallet.sign_message(backend, materials[-1], ledger.tx_message(body))))
         if capture is not None:
-            chain = populated_continuity.extend(chain, seats, keys, reviewers, revision, output, record, capture)
+            chain = populated_continuity.extend(chain, seats, keys, reviewers, revision, output, record, capture,
+                                                prospective_frontier=prospective_frontier)
         else:
             for phase in jobs.PHASES[1:]:
                 job(phase)
@@ -248,6 +257,9 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
                 raise ValueError("restarted peer did not recover the exact native account head")
     flush()
     head = state_head(chain)
+    if prospective_frontier:
+        with sharded_history(output, head, backend) as certified:
+            populated_frontier_capture.seal_certificates(output, certified, revision)
     wallet.write_json(output / "head.json", head)
     wallet.write_json(output / "balance-proof.json", sdk.balance_proof(chain, owner))
     publish(chain, output / "snapshot")
@@ -260,7 +272,70 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
     return result
 
 
-def verify(directory, pinned, *, backend=None, witness_output=None, observe=None):
+def sealed_blocks(directory, height):
+    """Read exactly the framed, bounded certificate shards for a pinned height."""
+    shards = (height + RECORDS_PER_SHARD - 1) // RECORDS_PER_SHARD
+    for ordinal in range(shards):
+        with gzip_open(directory / "seals" / f"{ordinal:05d}.jsonl.gz", "rb") as stream:
+            count = min(RECORDS_PER_SHARD, height - ordinal * RECORDS_PER_SHARD)
+            for _ in range(count):
+                line = stream.readline(MAX_BYTES + 2)
+                if not line.endswith(b"\n"):
+                    raise ValueError("missing or oversized native certificate")
+                yield loads(line[:-1])
+            if stream.read(1):
+                raise ValueError("extra data in native certificate shard")
+
+
+@contextmanager
+def sharded_history(directory, pinned, backend, *, observe=None, observe_from=1):
+    """Authenticate compact native history while bounding rereads to requested proof locations."""
+    from qualification.native_history import NativeHistory
+    from qualification.populated_process_interruption import read_suffix
+
+    genesis = wallet.read_json(directory / "genesis.json")
+    shard_count = (pinned["height"] + RECORDS_PER_SHARD - 1) // RECORDS_PER_SHARD
+    expected = {f"{ordinal:05d}.jsonl.gz" for ordinal in range(shard_count)}
+    if {entry.name for entry in (directory / "seals").iterdir()} != expected:
+        raise ValueError("shard inventory differs from the selected terminal checkpoint")
+    blocks = sealed_blocks(directory, pinned["height"])
+    # Certificates refer to the short productive suffix. Earlier references remain retrievable.
+    recent = {}
+    last_index, last_seal = 0, None
+
+    def get_seal(index):
+        nonlocal last_index, last_seal
+        if index == last_index:
+            return last_seal
+        if index == last_index + 1:
+            value = next(blocks)
+            last_index, last_seal = index, value
+            if index > pinned["height"] - 32:
+                recent[index] = value
+            return value
+        if index in recent:
+            return recent[index]
+        return next(read_suffix(directory, index, index))
+
+    with closing(blocks), closing(NativeHistory(genesis, pinned["chain_id"], get_seal,
+                                                 backend=backend, retain_blocks=False)) as verified:
+        if observe is None:
+            verified.advance(pinned["height"], pinned["block_id"])
+        else:
+            first = ledger._integer(observe_from, 1, pinned["height"], "first observed height")
+            if first > 1:
+                first_seal = next(read_suffix(directory, first - 1, first - 1))
+                verified.advance(first - 1, ledger.block_id(first_seal["native_block"]["body"]))
+            for index in range(first, pinned["height"] + 1):
+                seal = get_seal(index)
+                chain, _ = verified.advance(index, ledger.block_id(seal["native_block"]["body"]))
+                observe(chain, seal)
+        if next(blocks, None) is not None or state_head(verified.ledger) != pinned:
+            raise ValueError("compressed native history differs from the selected terminal checkpoint")
+        yield verified
+
+
+def verify(directory, pinned, *, backend=None, witness_output=None, observe=None, examine_history=None, observe_from=1):
     started = monotonic()
     genesis = wallet.read_json(directory / "genesis.json")
     backend = backend if backend is not None else StandardCrypto()
@@ -273,20 +348,18 @@ def verify(directory, pinned, *, backend=None, witness_output=None, observe=None
         policy_pin = history.policy_digest(policy)
         witness_keys = history.validate_policy(policy, policy_pin, backend)
         history._observes_history(witness_keys)(chain, None)
-    shards = (pinned["height"] + RECORDS_PER_SHARD - 1) // RECORDS_PER_SHARD
-    for ordinal in range(shards):
-        with gzip_open(directory / "seals" / f"{ordinal:05d}.jsonl.gz", "rb") as stream:
-            count = min(RECORDS_PER_SHARD, pinned["height"] - chain.height)
-            for _ in range(count):
-                line = stream.readline(MAX_BYTES + 2)
-                if not line.endswith(b"\n"):
-                    raise ValueError("missing or oversized native certificate")
-                seal = loads(line[:-1])
-                chain = verify_certified(chain, seal, witness_keys=witness_keys)
-                if observe is not None:
-                    observe(chain, seal)
-            if stream.read(1):
-                raise ValueError("extra data in native certificate shard")
+    extra = {}
+    if examine_history is None:
+        for seal in sealed_blocks(directory, pinned["height"]):
+            chain = verify_certified(chain, seal, witness_keys=witness_keys)
+            if observe is not None:
+                observe(chain, seal)
+    else:
+        if witness_output is not None:
+            raise ValueError("select one witnessed verification path")
+        with sharded_history(directory, pinned, backend, observe=observe, observe_from=observe_from) as verified:
+            chain = verified.ledger
+            extra = examine_history(verified)
     if state_head(chain) != pinned:
         raise ValueError("certificate replay did not reach the pinned state")
     proof = wallet.read_json(directory / "balance-proof.json")
@@ -303,7 +376,7 @@ def verify(directory, pinned, *, backend=None, witness_output=None, observe=None
     if (restored["compute"]["jobs"]["verification-0"]["status"] != "settled" or balance != "1"
             or restored["accounts"][proof["account"]]["nonce"] != 1):
         raise ValueError("restored holder or monetary obligation differs")
-    result = {"head": pinned, "certified_accounts": len(restored["accounts"]), "wallet_balance": balance,
+    result = {**extra, "head": pinned, "certified_accounts": len(restored["accounts"]), "wallet_balance": balance,
               "supply": sdk.native_supply(chain), "elapsed_ms": round((monotonic() - started) * 1000)}
     if witness_output is not None:
         issued = int(time())

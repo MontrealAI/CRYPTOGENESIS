@@ -41,6 +41,14 @@ JOBS = {
         "replay (ubuntu-24.04-arm)",
         "wallet-wheel",
     ),
+    "portable-institutional-pilot": ("qualify",),
+    "sponsor-bound-frontier-capture": (
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+        "populated",
+        "replay-populated",
+    ),
     "qualification": (
         "Standard native rounds and recovery (4)",
         "Standard native rounds and recovery (7)",

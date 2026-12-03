@@ -51,6 +51,42 @@ class UbuntuOperatorTests(unittest.TestCase):
             with self.assertRaisesRegex(LedgerError, "valueless"):
                 ops.native({"financial_authority": {}}, pin, None)
 
+    def test_dynamic_user_backup_uses_its_real_state_directory_and_refuses_aliases(self):
+        from configparser import ConfigParser
+        from shlex import split
+        from cryptogenesis.ledger import LedgerError
+        from qualification import testnet_history_ops as ops
+        from qualification.unified_rules import StandardNativeLedger
+        from sovereign_compute.batch_campaign import material
+
+        template = Path(__file__).resolve().parents[1] / "deploy/sovereign-testnet-backup@.service.in"
+        unit = ConfigParser(interpolation=None)
+        unit.read_string(template.read_text().replace("%i", "validator-1"))
+        service = unit["Service"]
+        self.assertTrue(service.getboolean("DynamicUser"))
+        command = split(service["ExecStart"])
+        archive = Path(command[command.index("--archive-root") + 1])
+        state = service["StateDirectory"]
+        self.assertEqual(archive, Path("/var/lib/private") / state)
+        backend, _, _, genesis = material()
+        chain = StandardNativeLedger(genesis, backend)
+        pin = {"chain_id": chain.chain_id, "height": 0, "tip": chain.tip}
+
+        def no_seals(height):
+            self.fail(f"genesis has no certificate at height {height}")
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            real = root / archive.relative_to("/")
+            real.mkdir(parents=True)
+            alias = root / "var/lib" / state
+            alias.symlink_to(Path("private") / state)
+            snapshot = ops.backup(genesis, no_seals, pin, real)
+            self.assertEqual(ops.backup(genesis, no_seals, pin, real), snapshot)
+            self.assertEqual(ops.load_pin(snapshot / "checkpoint.json"), pin)
+            with self.assertRaisesRegex(LedgerError, "choose a real backup directory"):
+                ops.backup(genesis, no_seals, pin, alias)
+
     def test_keyless_restore_streams_and_rejects_a_wrong_terminal_pin(self):
         from cryptogenesis import ledger, wallet
         from cryptogenesis.codec import digest

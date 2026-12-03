@@ -25,7 +25,8 @@
     "predecessor": {"$ref": "#/$defs/commitment"},
     "qualification": {
       "type": "object", "additionalProperties": false, "required": ["job", "spec", "evidence"],
-      "properties": {"job": {"$ref": "#/$defs/name"}, "spec": {"$ref": "#/$defs/commitment"},
+      "properties": {"job": {"anyOf": [{"$ref": "#/$defs/name"}, {"type": "string", "pattern": "^@fc\\.[a-z2-7]{51}[aq]$"}]},
+                     "spec": {"$ref": "#/$defs/commitment"},
                      "evidence": {"$ref": "#/$defs/commitment"}}
     },
     "extensions": {"type": "object", "propertyNames": {"pattern": "^[a-z][a-z0-9-]{0,31}\\.[a-z][a-z0-9_.-]{0,63}$"}}

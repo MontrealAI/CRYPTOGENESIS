@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptogenesis-assess"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Offline inventory evidence and financial-record continuity assessment"
+dependencies = []
+
+[project.scripts]
+cryptogenesis-assess = "cryptogenesis_assess:main"
+
+[tool.setuptools]
+py-modules = ["cryptogenesis_assess"]

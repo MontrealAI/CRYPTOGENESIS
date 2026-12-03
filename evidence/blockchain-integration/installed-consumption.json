@@ -1,0 +1,64 @@
+{
+  "installed_copy_matches_checked_source": true,
+  "installed_module_sha256": "823d0c3b0a1a51aa7bc39a0cf360b02f6fbd4d292715b6b4fd11af4712eeef80",
+  "method": "Unrelated working directory; isolated Python; clean virtual environment; installation with --no-index --no-deps. Both inputs are public sample data with distinct JSON formatting.",
+  "python": "3.12.16",
+  "restored_public_samples": {
+    "bitcoin-mainnet": {
+      "matched_exports": 2,
+      "observations": [
+        {
+          "export_sha256": "c22f5701ba525ce5344aecc415154d2e89f2ca08328d3578dcee4cbedb16b090",
+          "genesis": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+          "network": "bitcoin-mainnet"
+        },
+        {
+          "export_sha256": "33bada2e3c4597779e1ae90c261113efb5fda95fa11daba4ea2822f7b2adffab",
+          "genesis": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+          "network": "bitcoin-mainnet"
+        }
+      ],
+      "schema": "cryptogenesis.public-chain-identity.v1",
+      "scope": "offline public genesis identity"
+    },
+    "ethereum-mainnet": {
+      "matched_exports": 2,
+      "observations": [
+        {
+          "export_sha256": "0fc33bb4a41f20f6ca3e9b882b90bce46b01e0929cebe0ec03a8a44aeb3bf0b1",
+          "genesis": "0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3",
+          "network": "ethereum-mainnet"
+        },
+        {
+          "export_sha256": "ad91d4b7df6cee7e22e1decfc0094b18379a179dd3139a254eb2ecbb7f6d98fa",
+          "genesis": "0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3",
+          "network": "ethereum-mainnet"
+        }
+      ],
+      "schema": "cryptogenesis.public-chain-identity.v1",
+      "scope": "offline public genesis identity"
+    },
+    "solana-mainnet": {
+      "matched_exports": 2,
+      "observations": [
+        {
+          "export_sha256": "390faf82449a3a90e11b062c6fd1cd962c7ac2bbbd3b1f7d7bcb27557188f7d0",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "network": "solana-mainnet"
+        },
+        {
+          "export_sha256": "b26ba916dc85ac3e64f567f7d6f92b28c13246a7121f6c029b22a415546fcd61",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "network": "solana-mainnet"
+        }
+      ],
+      "schema": "cryptogenesis.public-chain-identity.v1",
+      "scope": "offline public genesis identity"
+    }
+  },
+  "schema": "cryptogenesis.public-chain-wheel-rehearsal.v1",
+  "scope": "Local project-controlled Linux installation from a locally built wheel. Public standards and client metadata only.",
+  "source_reference_receipt_sha256": "ded04762368a63fedef9b53ed9c027602f191a30c636f93cac0ad62301de41b1",
+  "wheel_sha256": "8fe7485897ce00e9d8fe2b1fb3ca0ac4140445e5ed7f614e8c48dd93709233f9",
+  "wrong_network_restore_exit": 1
+}

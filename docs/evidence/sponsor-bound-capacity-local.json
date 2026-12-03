@@ -1,0 +1,405 @@
+{
+  "archived_head": {
+    "block_id": "fc4cafe2c7dbc132b608a66b2249521ca23e76b38ac2331a21d0c024ab784ba970aa118da21fb1578f582d2d04f4a6ee:c6425cf68dd50329e8b61ae67141e99afe250c11cf48421460a05ba8d9885220fec561ee26f2c78cfe0d13caf4d42cd0",
+    "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+    "height": 22,
+    "state_root": "61bfc41394182a2ff179adfae048f6e407c79408193d4d9221a7985a47824567f51eedff52967d6f2d9a27f27941bee7:955498b9c5519215a76d7feb525e995c80b9135b26b903deb6cca80c975b3764876ddb9ac71afd937d8ad0c8684b8859"
+  },
+  "checked_proof_index": {
+    "archived": {
+      "block_id": "fc4cafe2c7dbc132b608a66b2249521ca23e76b38ac2331a21d0c024ab784ba970aa118da21fb1578f582d2d04f4a6ee:c6425cf68dd50329e8b61ae67141e99afe250c11cf48421460a05ba8d9885220fec561ee26f2c78cfe0d13caf4d42cd0",
+      "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+      "height": 22,
+      "state_root": "61bfc41394182a2ff179adfae048f6e407c79408193d4d9221a7985a47824567f51eedff52967d6f2d9a27f27941bee7:955498b9c5519215a76d7feb525e995c80b9135b26b903deb6cca80c975b3764876ddb9ac71afd937d8ad0c8684b8859"
+    },
+    "build_and_verify_ns": 1776845898,
+    "canonical_proof_bytes": {
+      "max": 51750,
+      "median": 51376,
+      "min": 42872,
+      "n": 257,
+      "p95": 51750,
+      "sum": 13207176
+    },
+    "fresh_native_generate_and_verify_ns": {
+      "max": 108786336,
+      "median": 5248549,
+      "min": 4485993,
+      "n": 257,
+      "p95": 7519249,
+      "sum": 1521456089
+    },
+    "head": {
+      "block_id": "d04933955c205334fa612a9be42539de361b298d2c6bd39865b248f73e2bd95d5b0f7f20249c49e28b021752f6692be3:ad34666f329b93536a096264b092f32ddae7ed35cf83a22c38ec4a89a0454dce21bcd4f8e5359cbeedc495a49f873e9b",
+      "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+      "height": 523,
+      "state_root": "f5ec1f7ab0ce782a07ac7b7e6d25b00d71a72b0a569887b0472fd7980d52820e9ec790ccf0edbc8d76ec2c867fcf74f5:680fb8ea3be96f8eaf129a1bea16e9a12aaa674ae10af7ce051e0d7e9f6f12e14b0fb0dd313fdb0727eea588bc64deb1"
+    },
+    "refused": [
+      "wrong-root",
+      "wrong-job"
+    ],
+    "rows": 257,
+    "schema": "sovereign.sponsor-bound-job-proof-index.v1",
+    "scope": "One local warm query per native Job per arm. Both arms verify the same native membership proof.",
+    "source": "3cd4377bb0c65587df09ceed83e7c65a2759f845",
+    "sqlite_bytes": 13832192,
+    "sqlite_read_decode_and_verify_ns": {
+      "max": 8036686,
+      "median": 1261058,
+      "min": 1028680,
+      "n": 257,
+      "p95": 1887698,
+      "sum": 346040016
+    },
+    "sqlite_version": "3.53.1"
+  },
+  "cohort": 257,
+  "cold_cli": {
+    "elapsed_seconds": 14.809,
+    "exit_code": 0,
+    "maximum_process_rss_kib": 42396,
+    "scope": "Local Linux getrusage RUSAGE_CHILDREN. Peak is per process, not sum of resident sets.",
+    "system_cpu_seconds": 0.228,
+    "user_cpu_seconds": 14.561
+  },
+  "controls": {
+    "byte_full": {
+      "height": 24,
+      "reason": "application storage reservation exceeds signed genesis limits",
+      "transaction": "0c1c4e9c7de02857e493229179ff446ab737ec884008f29b64fec4d38fdf4a30"
+    },
+    "cohort_full": {
+      "height": 265,
+      "reason": "application storage reservation exceeds signed genesis limits",
+      "transaction": "13e85b42bff4050ab1014f8b5fcdce774f12e357448c575613d4547ab74fd8c6"
+    },
+    "page_full": {
+      "height": 17,
+      "reason": "application storage reservation exceeds signed genesis limits",
+      "transaction": "df64310cd12a6e8ec2169ac9b2d5fffdc8064a7de6a3ddac5cd12026d04657b0"
+    },
+    "paid_again": {
+      "height": 22,
+      "reason": "Job escrow already resolved",
+      "transaction": "1b0c34c8aa7e357570812b298cacb72b6948fc1594d32a7c1a1c90e962aec5fa"
+    },
+    "refunded_again": {
+      "height": 22,
+      "reason": "Job escrow already resolved",
+      "transaction": "ebf3d6615ba8f2ea708fc4e84443fda349a24fdc16ca24bfd7d347b787c90d8e"
+    },
+    "renewal_paid_again": {
+      "height": 523,
+      "reason": "Job escrow already resolved",
+      "transaction": "1d521c92ec1c1a9ab6527f9e8c1e626e49a9af1e147f38c49da5487963872b17"
+    },
+    "retained_bytes": {
+      "height": 523,
+      "reason": "application storage reservation exceeds signed genesis limits",
+      "transaction": "eb560fcd8e9383e0e31ff3f7c9d1efcf1bbc331178d34a2c776988f58f4544bc"
+    },
+    "retained_page": {
+      "height": 22,
+      "reason": "application storage reservation exceeds signed genesis limits",
+      "transaction": "bf49c5533a823d23c095153363d1d7c04082c5d88f2f35d48fe5015a8fe78421"
+    },
+    "revised_duplicate": {
+      "height": 22,
+      "reason": "Job requires a new ID and distinct existing principals",
+      "transaction": "b5b7ae7b30eb035fdaf08f8b0221bf911d3316a553a5751c97cddee16a6a05fe"
+    }
+  },
+  "example_identities": {
+    "0": {
+      "dependencies": [],
+      "entitlement": "a5114a4bed1b6013c7712a6a13704c03bf114e03b2c42e37981580cd605c2fe97b1dd7a95d09ab05426019def8d40082:677da48b13d87c221599797e8baaf4d21cb9025d8cc35f863284481ccd2f6a6a1fe7793c3081bbc54eb2bbe5ca4bdee0",
+      "funded": 2,
+      "milestone": "round-0000",
+      "native_job": "@fc.s7fkfqmftfuz64ev2xtnpil62yztig645cywhzwtjo73qe6i544a",
+      "paid": 2,
+      "position": 0,
+      "returned": 0,
+      "signed_transactions": {
+        "accept": {
+          "height": 20,
+          "transaction": "2ed74e6f4b397769a871ee34d89dc232e0c511c37b9f3165f399ff6cad54a8d1"
+        },
+        "commission": {
+          "height": 2,
+          "transaction": "b7da8083487af60671d5202953ac16187f065031f2030438309a475213550481"
+        },
+        "review": {
+          "height": 19,
+          "transaction": "5675a3967144236ea828f6fb4ca627a5cd721317b31f4b90cdb6583d86fd5cba"
+        },
+        "settle": {
+          "height": 21,
+          "transaction": "f29063ab9b0601eb5bf94e02d0adf13e1852456f3637dba970483a2bd682020e"
+        },
+        "submit": {
+          "height": 18,
+          "transaction": "c6b8a4e432681456f54793f422765947c34501a3631940d306552fe0549a5dd8"
+        }
+      },
+      "specification": "993dc60c10d8a13d9ded300ef53f54594b3b456e90fc0850285db9508185a08cbed34d7e271504579c84c5077addcb88:e5e6f1cf7bcd4f37bf74a569d34a7a802ee3cb6547f61921f717f5674fb669917da340dc8a35756affc06f83f8197725",
+      "sponsor": "sponsor-0",
+      "worker": "worker-0"
+    },
+    "1": {
+      "dependencies": [],
+      "entitlement": "fc5b33f5b64a7f0ceea89ad398fa90849796f9939f652c92c829c0e5b8f93c2b1606ef87d09e242dba7017b08bcf2e80:82a055c59b2a63b2012699dc48f28fc7cef8d425bf22632892d39bf466b38db9260a4a82a066cbd0aa66b0b3ff0a74cf",
+      "funded": 3,
+      "milestone": "round-0000",
+      "native_job": "@fc.nx4bmdkmaomzhlde2p4bsrjkcprhisxxk7urhjd5hn76ikp6vp6q",
+      "paid": 0,
+      "position": 1,
+      "returned": 3,
+      "signed_transactions": {
+        "cancel": {
+          "height": 22,
+          "transaction": "610d14f4696af237b4269a5905d929e1260917bb0bb7cf11a846d5d9a7b2bfc9"
+        },
+        "commission": {
+          "height": 3,
+          "transaction": "fda4aa791d560037d783b13cc28bc608e354c45d22cf01e3546e59d6d05b37f4"
+        }
+      },
+      "specification": "147907591ddb5d8dda1b9d8ebb776403803ea0606e6d72a85b3e2e12304a3d4fcca69a2303b4ccd16a62e518128cdeaa:35a76eb77e4dbdc09ec3beaeea9a18488337aab6aa6980532c1fa315c9812c753a8c7936fe015c31738bb71dd69efde1",
+      "sponsor": "sponsor-1",
+      "worker": "worker-1"
+    },
+    "16": {
+      "dependencies": [
+        "a5114a4bed1b6013c7712a6a13704c03bf114e03b2c42e37981580cd605c2fe97b1dd7a95d09ab05426019def8d40082:677da48b13d87c221599797e8baaf4d21cb9025d8cc35f863284481ccd2f6a6a1fe7793c3081bbc54eb2bbe5ca4bdee0"
+      ],
+      "entitlement": "5fb17c0c7fc10dfd9d2fe5eb21b99f43622cf118fdf7ed79e018581aa3d870a14302aa151a6abdef9cd4c99c41e55a46:58f97683fa1990d50fa355eefbab66968c89e1563cea9aa21d3455df2010b47a02932ad507704a9832bba349cd7b6537",
+      "funded": 2,
+      "milestone": "round-0004",
+      "native_job": "@fc.wjeyg733hmusycemckoge3idw5p5qwsle647kkgqj73pzgzxvyoa",
+      "paid": 2,
+      "position": 16,
+      "returned": 0,
+      "signed_transactions": {
+        "accept": {
+          "height": 268,
+          "transaction": "0f51e22493f5e4a8c4a18a5e6c08af73920fc1d7a60419dc52a648fc99c484f4"
+        },
+        "commission": {
+          "height": 24,
+          "transaction": "7717c9cf825d9a088b10eecd6e88d77566f0b687d8b4d69d5112810ee356e204"
+        },
+        "review": {
+          "height": 267,
+          "transaction": "dbde1c6241880e674006c62ac634f6e67b2ea2b88d82391b58d1fedeebc07822"
+        },
+        "settle": {
+          "height": 269,
+          "transaction": "56f8ecc3fd58657bfc9a5ccadc24aa348df584b6ed27a1c3ebda69cc8290bed5"
+        },
+        "submit": {
+          "height": 266,
+          "transaction": "19555ec9edc63a1e77430f6a2eeb25f7079408594415907d8f4798bc0850d32f"
+        }
+      },
+      "specification": "37c59448be3ea7689105d58128fb7402d51f04c4239f624a030751803f77fdcfc77128dbd1961fc595ce12943c2739d1:24b8225ae684a5a78d1b7e2e6382b1641a8df1b1f43416fb8419735fdd4da6e15c44b5d2e0f381179e0990bb0c5d4fb1",
+      "sponsor": "sponsor-0",
+      "worker": "worker-0"
+    }
+  },
+  "fees_by_payer": {
+    "reviewer-0": 6,
+    "sponsor-0": 207,
+    "sponsor-1": 192,
+    "sponsor-2": 192,
+    "sponsor-3": 192,
+    "worker-0": 195,
+    "worker-1": 192,
+    "worker-2": 192,
+    "worker-3": 192
+  },
+  "funding": {
+    "sponsor-0": {
+      "funded": 130,
+      "paid_worker": 4,
+      "returned": 126
+    },
+    "sponsor-1": {
+      "funded": 192,
+      "paid_worker": 0,
+      "returned": 192
+    },
+    "sponsor-2": {
+      "funded": 320,
+      "paid_worker": 0,
+      "returned": 320
+    },
+    "sponsor-3": {
+      "funded": 448,
+      "paid_worker": 0,
+      "returned": 448
+    }
+  },
+  "head": {
+    "block_id": "d04933955c205334fa612a9be42539de361b298d2c6bd39865b248f73e2bd95d5b0f7f20249c49e28b021752f6692be3:ad34666f329b93536a096264b092f32ddae7ed35cf83a22c38ec4a89a0454dce21bcd4f8e5359cbeedc495a49f873e9b",
+    "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+    "height": 523,
+    "state_root": "f5ec1f7ab0ce782a07ac7b7e6d25b00d71a72b0a569887b0472fd7980d52820e9ec790ccf0edbc8d76ec2c867fcf74f5:680fb8ea3be96f8eaf129a1bea16e9a12aaa674ae10af7ce051e0d7e9f6f12e14b0fb0dd313fdb0727eea588bc64deb1"
+  },
+  "marks": {
+    "all_resolved": {
+      "canonical_job_map_bytes": 145952,
+      "custody": {
+        "accounts": "260000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "260000"
+      },
+      "head": {
+        "block_id": "d04933955c205334fa612a9be42539de361b298d2c6bd39865b248f73e2bd95d5b0f7f20249c49e28b021752f6692be3:ad34666f329b93536a096264b092f32ddae7ed35cf83a22c38ec4a89a0454dce21bcd4f8e5359cbeedc495a49f873e9b",
+        "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+        "height": 523,
+        "state_root": "f5ec1f7ab0ce782a07ac7b7e6d25b00d71a72b0a569887b0472fd7980d52820e9ec790ccf0edbc8d76ec2c867fcf74f5:680fb8ea3be96f8eaf129a1bea16e9a12aaa674ae10af7ce051e0d7e9f6f12e14b0fb0dd313fdb0727eea588bc64deb1"
+      },
+      "live_receipt_rows": 32,
+      "occupied_job_pages": 17,
+      "outstanding": 0,
+      "records": 257,
+      "reservation": {
+        "pages": 17,
+        "profile": "sov.application-storage-160-valueless-v1",
+        "reserved_bytes": 526336
+      },
+      "reserved_job_bytes": 526336
+    },
+    "byte_full": {
+      "canonical_job_map_bytes": 9709,
+      "custody": {
+        "accounts": "259935",
+        "contracts": "0",
+        "job_escrow": "65",
+        "total": "260000"
+      },
+      "head": {
+        "block_id": "5a78c6f8bc9979d502eb1cb65da7f0c9d5fc806d2535994adabd297125e24586ea70c499750457c73deadf352b7f97aa:e331081739649cfa69a6d2f27b736f7f80c2040f73be444fddac7b8ba76eecfbb46301cc0f319a61df43fae17ece3475",
+        "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+        "height": 24,
+        "state_root": "bee686d460641ff3b0dfd6f24df6fbdaa5af36cb5733b4b870e31f8b35e0d3b76f41f43218decb35a40de1745c49264b:b0d2796301f74be3d83803010ceff15574f138207094463790b45e50cc634d03f14c99672fabf54ac8894fa2530f146c"
+      },
+      "live_receipt_rows": 22,
+      "occupied_job_pages": 2,
+      "outstanding": 15,
+      "records": 17,
+      "reservation": {
+        "pages": 2,
+        "profile": "sov.application-storage-160-valueless-v1",
+        "reserved_bytes": 34816
+      },
+      "reserved_job_bytes": 34816
+    },
+    "cohort_funded": {
+      "canonical_job_map_bytes": 140989,
+      "custody": {
+        "accounts": "258915",
+        "contracts": "0",
+        "job_escrow": "1085",
+        "total": "260000"
+      },
+      "head": {
+        "block_id": "7d4a6143cfe03221af56481ecd4e5b94b37d117d769d20397b3dd71f6536f5f1ba22fd0d6eac324720d4c7274379e9e9:64f91e17001b38ad929bfaf3fefe1bf6dbfad129d55231adc9813d073d0b5112b426f1f4a17922e6d6dc7fd0b9da717b",
+        "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+        "height": 265,
+        "state_root": "070ed2753ca29e52d5e931746c4b1f9d38d3cb52b72d9f70412d2571b3dddcd64c25ac7f1fe041a68d0e9b70b92c6394:93f780561d2b6eef0480244060340bebbfe4f7683606931dd13b395c97a7795153722f2fbf696b0c0eed89435d4860fd"
+      },
+      "live_receipt_rows": 32,
+      "occupied_job_pages": 17,
+      "outstanding": 255,
+      "records": 257,
+      "reservation": {
+        "pages": 17,
+        "profile": "sov.application-storage-160-valueless-v1",
+        "reserved_bytes": 526336
+      },
+      "reserved_job_bytes": 526336
+    },
+    "page_full": {
+      "canonical_job_map_bytes": 8753,
+      "custody": {
+        "accounts": "259932",
+        "contracts": "0",
+        "job_escrow": "68",
+        "total": "260000"
+      },
+      "head": {
+        "block_id": "b7cf5e9ac18bac92cde63fbffb254cbce6cb0fe94daf804e44d2b4a50fc1d5cfb3e5ce09a9f69ae63a426acbf6b7342c:c3206440f26a1f8bf7cc86543e82ebd097755762c5ec0bc492c9d9252e33afc9bbd967119f4b84bd80592c446daca5ff",
+        "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+        "height": 17,
+        "state_root": "fc6d75fe1a789cbbf33103aa1b46a1997368028f87cb07acc274914d825c381984ad8217d01eca0fcd7ca5d983632e22:d7081953045936dc4b23b5ae781ad13cc168c19c096f3d3217c05b8702ba6cd068b94f6725561f5288b4058634b7f35b"
+      },
+      "live_receipt_rows": 16,
+      "occupied_job_pages": 1,
+      "outstanding": 16,
+      "records": 16,
+      "reservation": {
+        "pages": 1,
+        "reserved_bytes": 34816
+      },
+      "reserved_job_bytes": 32768
+    }
+  },
+  "native_action_count": 520,
+  "native_action_quorum_and_write": {
+    "n": 520,
+    "p50_ns": 102852822,
+    "p95_ns": 137698522
+  },
+  "network": "Local valueless fixture, four ordinary sponsors and four validators under one administrator",
+  "old_receipts_absent_from_live_window": {
+    "early_commission": true,
+    "early_payment": true,
+    "early_refund": true
+  },
+  "portable_zip_bytes": 53280846,
+  "principal": {
+    "funded": 1090,
+    "native_fees": 1560,
+    "paid": 4,
+    "refunded": 1086
+  },
+  "producer_cli": {
+    "elapsed_seconds": 84.757,
+    "exit_code": 0,
+    "maximum_process_rss_kib": 42840,
+    "scope": "Local Linux getrusage RUSAGE_CHILDREN. Peak is per process, not sum of resident sets.",
+    "system_cpu_seconds": 0.789,
+    "user_cpu_seconds": 82.281
+  },
+  "producer_reported_ns": 84194492229,
+  "schema": "sovereign.sponsor-bound-capacity-local-results.v1",
+  "sha256": {
+    "capacity-final-archive-head.json": "c5a0ba85285e7e014a8c4f9ec419a205c34acbc4e6209954cd4b7f8fa1d844ac",
+    "capacity-final-head.json": "3399fd0ed18c1a40795b533980d8ffa09cb124b4c6e41a8d5a90d2ee28af34bf",
+    "capacity-final-ids.json": "db866ad6b992ced04ee09f72afd61920de15884bc934023356498512e910e195",
+    "capacity-final-index.json": "76e53b43ba2275df23f2dd46ac903c6234a9f1f86fcf188a3f64086ca59a9baf",
+    "capacity-final-proofs.sqlite": "f3789f811f1c2675884dbe32eb713900e2b61aca3c52e153b5c3492d23756b71",
+    "capacity-final-verify.json": "112a70786b9674e3b26e8720c36b6e902be087a186bf21b137be221c1f0a851b",
+    "capacity-final-wheel/cryptogenesis_omega-0.1.0-py3-none-any.whl": "8d97a015b4833a2ebac4618e2b9b00dcd759800f9a69090f2ded3b8ca68c7491",
+    "sponsor-bound-job-capacity.zip": "788e476cd00bcd54abb158461f1d561941f8385f139a95c047d63e0e95b8ba9d"
+  },
+  "source": "3cd4377bb0c65587df09ceed83e7c65a2759f845",
+  "source_sha256": {
+    "cryptogenesis/application_storage.py": "f3e771738aec0174d526a8d7e276a413cd02bbc651f5c9f6cb8683614762ef10",
+    "cryptogenesis/evolution_registry.py": "cd2bdd81b306e65ddad6590672070a2d810497a668ce693eed45090c967e1026",
+    "cryptogenesis/state_pages.py": "af3b475d4bb3c81fd291c125604bef3f9a9656393a1ad610bced3ef570a33d54",
+    "qualification/native_history.py": "049f9b015923ec6c22b8c704fb1ada94b8b466e1e2fe5520915dc5271fdc5c33",
+    "qualification/sponsor_bound_capacity.py": "2208831312217747b2ccb4a6a4c89ac656bd7f51026b2ced423ab6618b2adfd3",
+    "qualification/unified_network.py": "4eb2531f40b01bbf8de83e916aeb94d3041c9b7d338ff5cf628317b727001e4b",
+    "qualification/unified_rules.py": "46df6d0e12b062c555a6c90ebd19c7de17104f79853ad28a1d75f3d3bdbc1a08",
+    "qualification/wallet_journey.py": "b0e7e1be37d7c4c4e256a995df804edc0de172082696edd9eab38e20e501e206",
+    "sovereign_compute/frontier_capture.py": "8c24975f768c4eed210949f270abc909abe0cdca5ccebbfd24d49a3b68541af0",
+    "sovereign_compute/native.py": "d91557d14fab4e71cd194fce9629ff68d7554bf5442138cfd2e740831beaf9ce",
+    "sovereign_compute/native_jobs.py": "6386f658e5c924b2c3f0819566bff1963ee6f2b656936ac384e0b97bc8c0baa1",
+    "sovereign_compute/native_sdk.py": "fd10f24d0ce0d8073b5924b1250314c5f7b779316c17e977d97312c3de55d0ce"
+  },
+  "unit_tests_passed": 22
+}

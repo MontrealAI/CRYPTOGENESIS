@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cryptogenesis:pilot:inputs:1",
+  "title": "Cryptogenesis portable pilot input formats v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/inventory"
+    },
+    {
+      "$ref": "#/$defs/policy"
+    },
+    {
+      "$ref": "#/$defs/records"
+    },
+    {
+      "$ref": "#/$defs/evidence"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:+-]{0,95}$"
+    },
+    "purpose": {
+      "enum": [
+        "signature",
+        "key-establishment",
+        "symmetric",
+        "hash",
+        "other"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "day": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "asset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        },
+        "algorithm": {
+          "$ref": "#/$defs/id"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "custodian": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "criticality": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "retention_until": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/day"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "successor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "compatibility": {
+              "$ref": "#/$defs/sha256"
+            },
+            "performance": {
+              "$ref": "#/$defs/sha256"
+            },
+            "custody": {
+              "$ref": "#/$defs/sha256"
+            },
+            "recovery": {
+              "$ref": "#/$defs/sha256"
+            },
+            "governance": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "purpose",
+        "algorithm",
+        "provider",
+        "custodian",
+        "criticality",
+        "retention_until",
+        "successor",
+        "depends_on",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "cryptogenesis.pilot.inventory.v1"
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset"
+          },
+          "maxItems": 20000
+        }
+      },
+      "required": [
+        "schema",
+        "scope",
+        "assets"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "cryptogenesis.pilot.policy.v1"
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "algorithms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "purpose": {
+                "$ref": "#/$defs/purpose"
+              },
+              "algorithm": {
+                "$ref": "#/$defs/id"
+              },
+              "action": {
+                "enum": [
+                  "plan-migration",
+                  "evaluate",
+                  "monitor"
+                ]
+              }
+            },
+            "required": [
+              "purpose",
+              "algorithm",
+              "action"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 20000
+        },
+        "required_checks": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "compatibility",
+              "performance",
+              "custody",
+              "recovery",
+              "governance"
+            ]
+          },
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "max_age_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 36525
+        }
+      },
+      "required": [
+        "schema",
+        "scope",
+        "algorithms",
+        "required_checks",
+        "max_age_days"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "cryptogenesis.pilot.evidence.v1"
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "subject_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "kind": {
+          "enum": [
+            "compatibility",
+            "performance",
+            "custody",
+            "recovery",
+            "governance"
+          ]
+        },
+        "observed_on": {
+          "$ref": "#/$defs/day"
+        },
+        "method": {
+          "$ref": "#/$defs/id"
+        },
+        "outcome": {
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "schema",
+        "scope",
+        "subject_sha256",
+        "kind",
+        "observed_on",
+        "method",
+        "outcome",
+        "artifact_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "record": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "owner": {
+          "$ref": "#/$defs/id"
+        },
+        "rights": {
+          "$ref": "#/$defs/id"
+        },
+        "unit": {
+          "$ref": "#/$defs/id"
+        },
+        "amount_minor": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]{0,37})$"
+        },
+        "obligation_state": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "id",
+        "owner",
+        "rights",
+        "unit",
+        "amount_minor",
+        "obligation_state"
+      ],
+      "additionalProperties": false
+    },
+    "records": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "cryptogenesis.pilot.records.v1"
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/record"
+          },
+          "maxItems": 20000
+        }
+      },
+      "required": [
+        "schema",
+        "scope",
+        "records"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

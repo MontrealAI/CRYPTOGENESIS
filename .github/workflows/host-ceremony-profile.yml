@@ -51,6 +51,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m qualification.runner_ceremony await-ready
+      - name: Check the provider allowance for the full cohort
+        if: matrix.role == 'v0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m qualification.runner_ceremony authorize-relay
+      - name: Publish the common unsigned admission marker
+        if: matrix.role == 'v0'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sv-${{ github.run_attempt }}-${{ inputs.validators }}-admit-v0
+          path: runs/runner-admission/admit/v0.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify common relay admission before starting the signed protocol
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m qualification.runner_ceremony await-admission
       - name: Generate credentials on this VM
         run: python -m qualification.runner_ceremony register
       - name: Publish public register message

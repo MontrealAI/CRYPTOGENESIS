@@ -9,11 +9,12 @@ from cryptogenesis.codec import MAX_BYTES, canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.wallet import read_json
 
-from . import native, native_sdk
+from . import native, native_jobs, native_sdk
 from .workflow import Workbench
 
 
 ROUTE = "native-jobs-v1"
+BOUND_ROUTE = "native-jobs-sponsor-bound-v1"
 REWARDS = ("FC-D", "FC-I", "FC-C", "FC-S")
 AGREEMENT = "sovereign.frontier-capture-agreement.v1"
 EVIDENCE = "sovereign.frontier-capture-evidence.v1"
@@ -100,7 +101,7 @@ def rights_id(document):
 
 def agreement_id(document):
     _schema(document, AGREEMENT, AGREEMENT_FIELDS - {"schema"})
-    if document["route"] != ROUTE or document["reward_class"] not in REWARDS:
+    if document["route"] not in (ROUTE, BOUND_ROUTE) or document["reward_class"] not in REWARDS:
         raise LedgerError("unsupported Frontier Capture funding route or reward class")
     _source(document["source"])
     _pins(document, ("chain_id", "opportunity", "revision", "policy", "rights"))
@@ -125,8 +126,9 @@ def entitlement_id(document):
 
 
 def job_id(document):
-    """Encode a stable entitlement as a native 64-hex Job ID."""
-    return entitlement_id(document)[:64]
+    """Select the native Job key for the funding route signed into the agreement."""
+    slot = entitlement_id(document)[:64]
+    return native_jobs.bound_id(document["sponsor"], slot) if document["route"] == BOUND_ROUTE else slot
 
 
 def new_salt():
@@ -162,13 +164,17 @@ def _terms(agreement):
 
 
 def _commission(agreement):
-    return {"job": job_id(agreement), **_terms(agreement)}
+    terms = {"job": job_id(agreement), **_terms(agreement)}
+    if agreement["route"] == BOUND_ROUTE:
+        terms["capture_slot"] = entitlement_id(agreement)[:64]
+    return terms
 
 
 def _job(ledger, agreement):
     job = ledger._state.get("compute", {}).get("jobs", {}).get(job_id(agreement))
     if (job is None or any(key in job for key in ("meter", "capital", "milestone"))
             or job["sponsor"] != agreement["sponsor"]
+            or (agreement["route"] == BOUND_ROUTE and job.get("capture_slot") != entitlement_id(agreement)[:64])
             or any(job[key] != value for key, value in _terms(agreement).items())):
         raise LedgerError("certified native Job differs from the frozen Frontier Capture terms")
     return job

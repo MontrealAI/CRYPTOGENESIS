@@ -1,0 +1,31 @@
+{
+  "guest_event": {
+    "after_service": {
+      "ActiveState": "failed",
+      "ExecMainStartTimestampMonotonic": "199477971",
+      "ExecMainStatus": "1",
+      "InvocationID": "d695ee930bf9487ebb9083b2bc2a4ef4",
+      "Result": "exit-code"
+    },
+    "after_timer": {
+      "LastTriggerUSec": "Thu 2026-12-03 19:01:01 UTC",
+      "NextElapseUSecRealtime": "Thu 2026-12-03 20:01:50 UTC"
+    },
+    "before_service": {
+      "ExecMainStartTimestampMonotonic": "127882516",
+      "InvocationID": "aaaa9a037fd042c08c05a4ce4e74abfa"
+    },
+    "before_timer": {
+      "LastTriggerUSec": "",
+      "NextElapseUSecRealtime": "Thu 2026-12-03 19:01:57 UTC"
+    },
+    "guest_realtime_advanced_to_epoch": 1796324397
+  },
+  "method": "The dedicated no-NIC Ubuntu VM advanced its own wall clock to just before the next original hourly boundary; the release timer ran its scheduled unmodified service without a manual start.",
+  "original_failure_cross_reference": "81f294343f2eb6ea94112be82e7f46ec952043ba170ed3e61f5e617564e44201",
+  "release_id": 468111196,
+  "schema": "noble-stock-rc6-actual-hourly-adverse.v1",
+  "service": "sovereign-testnet-backup@validator-1.service",
+  "source": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "timer": "sovereign-testnet-backup@validator-1.timer"
+}

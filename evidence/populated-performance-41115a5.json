@@ -1,0 +1,462 @@
+{
+  "benchmark": {
+    "architecture": "x86_64",
+    "archive_bytes": 1359108320,
+    "archive_sha256": "374915702dbc1075b4fbb1e570c13e81143676564f69ce3a0e985ec2ed187706",
+    "canonical_certificate_bytes": {
+      "max": 497411,
+      "median": 320704,
+      "min": 110174,
+      "n": 4710,
+      "p95": 320704
+    },
+    "head": {
+      "block_id": "58738e694ff67705274927c289e68c5de70f2f7e937004aefaf07575e635c3be42fa2ca6f4c49375bd4f54cef66f200b:2092b2560fc2f9c064c11fc7315cc2ea5f95dafec16ce8527a228a6d128e4e90901f6a8941d74f919da7a9bc73c8f898",
+      "chain_id": "3d9a1fecf54ae03dab8edaee7610af874fd37249a9e2ea2f49677f6d58422f5227a8ad6ade1145eb53a26ce4cd4e1124:848df1a072a9c8e5e64e41c01bdfb8711b2443995b4be29aba701fae6721c78d109c3936719656f7e212c056de01a627",
+      "height": 4710,
+      "state_root": "7609bf02d08bf3881f7e300a22f6a5696857074afa5befa36b492f3f3b207e736168fd2642737fbf9d0fafe119d75dc0:61a5abcf2c2cbcbcee22d7b86ddfe9624d7f570c6bb75f39c52766584411036b3226ff2fa79f7df275ae8a8fd1082e1b"
+    },
+    "measurement_program_sha256": "38d5148db0f474a97dec7de3f69b4d1bfec163e3d71d26d9e47e90e11581bff4",
+    "measurement_revision": "aff81c234b9ad8f35d5a62d2dca19d29b4a2f261",
+    "newly_enrolled": 32762,
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "payload_bytes_by_path": {
+      "balance-proof.json": 85047,
+      "certification.json": 4953,
+      "continuity.json": 5891,
+      "genesis.json": 83749,
+      "head.json": 639,
+      "interruption.json": 2347,
+      "recovery-checkpoint.json": 55541,
+      "recovery-pin.json": 196,
+      "recovery-policy.json": 8680,
+      "recovery-snapshot": 94279898,
+      "retained-rc5": 5965003,
+      "seals": 1159569342,
+      "snapshot": 94281600,
+      "source.txt": 41,
+      "verification.json": 1721
+    },
+    "producer_elapsed_ms": 542438,
+    "python": "3.12.16",
+    "restart": {
+      "signal_to_verified_reopen_ns": 16790829742,
+      "signal_to_verified_terminal_ns": 20213144741
+    },
+    "schema": "sovereign.populated-performance.v1",
+    "source": "41115a5a4383d9f4aab3ba38b0ec492114fb5c22",
+    "terminal_accounts": 32776,
+    "total_canonical_certificate_bytes": 1505374807,
+    "transactions_by_kind": {
+      "admit_capability": 7,
+      "compute": 20,
+      "sponsor_accounts": 4682,
+      "transfer": 1
+    },
+    "wallet": {
+      "canonical_bytes": {
+        "max": 102115,
+        "median": 82198,
+        "min": 67969,
+        "n": 31,
+        "p95": 99271
+      },
+      "construction_ns": {
+        "max": 3299450,
+        "median": 1898816,
+        "min": 1526852,
+        "n": 31,
+        "p95": 3285124
+      },
+      "observations": [
+        {
+          "canonical_bytes": 82196,
+          "construction_ns": 1631256,
+          "index": 1,
+          "verification_ns": 1521082
+        },
+        {
+          "canonical_bytes": 102115,
+          "construction_ns": 1667473,
+          "index": 1093,
+          "verification_ns": 1278362
+        },
+        {
+          "canonical_bytes": 76505,
+          "construction_ns": 2869162,
+          "index": 2185,
+          "verification_ns": 1567615
+        },
+        {
+          "canonical_bytes": 76506,
+          "construction_ns": 3228856,
+          "index": 3277,
+          "verification_ns": 1037127
+        },
+        {
+          "canonical_bytes": 99271,
+          "construction_ns": 1775952,
+          "index": 4369,
+          "verification_ns": 2404327
+        },
+        {
+          "canonical_bytes": 82198,
+          "construction_ns": 2632171,
+          "index": 5461,
+          "verification_ns": 1304197
+        },
+        {
+          "canonical_bytes": 70814,
+          "construction_ns": 3299450,
+          "index": 6553,
+          "verification_ns": 2213043
+        },
+        {
+          "canonical_bytes": 73660,
+          "construction_ns": 3285124,
+          "index": 7645,
+          "verification_ns": 2379288
+        },
+        {
+          "canonical_bytes": 67969,
+          "construction_ns": 1782181,
+          "index": 8737,
+          "verification_ns": 887644
+        },
+        {
+          "canonical_bytes": 82196,
+          "construction_ns": 1944228,
+          "index": 9829,
+          "verification_ns": 973733
+        },
+        {
+          "canonical_bytes": 85045,
+          "construction_ns": 3105209,
+          "index": 10921,
+          "verification_ns": 1905767
+        },
+        {
+          "canonical_bytes": 79352,
+          "construction_ns": 2862522,
+          "index": 12013,
+          "verification_ns": 1016413
+        },
+        {
+          "canonical_bytes": 85040,
+          "construction_ns": 1681412,
+          "index": 13105,
+          "verification_ns": 1058462
+        },
+        {
+          "canonical_bytes": 79353,
+          "construction_ns": 1898816,
+          "index": 14197,
+          "verification_ns": 890343
+        },
+        {
+          "canonical_bytes": 90738,
+          "construction_ns": 1689014,
+          "index": 15289,
+          "verification_ns": 1568953
+        },
+        {
+          "canonical_bytes": 90737,
+          "construction_ns": 2944482,
+          "index": 16381,
+          "verification_ns": 1755954
+        },
+        {
+          "canonical_bytes": 93582,
+          "construction_ns": 2730570,
+          "index": 17473,
+          "verification_ns": 1093842
+        },
+        {
+          "canonical_bytes": 76507,
+          "construction_ns": 1630750,
+          "index": 18565,
+          "verification_ns": 859222
+        },
+        {
+          "canonical_bytes": 82198,
+          "construction_ns": 1640840,
+          "index": 19657,
+          "verification_ns": 951011
+        },
+        {
+          "canonical_bytes": 76505,
+          "construction_ns": 1526852,
+          "index": 20749,
+          "verification_ns": 1170012
+        },
+        {
+          "canonical_bytes": 90735,
+          "construction_ns": 1849074,
+          "index": 21841,
+          "verification_ns": 1461337
+        },
+        {
+          "canonical_bytes": 76505,
+          "construction_ns": 1874701,
+          "index": 22933,
+          "verification_ns": 1681550
+        },
+        {
+          "canonical_bytes": 85046,
+          "construction_ns": 2588161,
+          "index": 24025,
+          "verification_ns": 1113675
+        },
+        {
+          "canonical_bytes": 85045,
+          "construction_ns": 1943556,
+          "index": 25117,
+          "verification_ns": 1539944
+        },
+        {
+          "canonical_bytes": 87892,
+          "construction_ns": 1659215,
+          "index": 26209,
+          "verification_ns": 959165
+        },
+        {
+          "canonical_bytes": 96428,
+          "construction_ns": 1576851,
+          "index": 27301,
+          "verification_ns": 1038291
+        },
+        {
+          "canonical_bytes": 73661,
+          "construction_ns": 1548441,
+          "index": 28393,
+          "verification_ns": 1246977
+        },
+        {
+          "canonical_bytes": 90737,
+          "construction_ns": 1958660,
+          "index": 29485,
+          "verification_ns": 1472307
+        },
+        {
+          "canonical_bytes": 76509,
+          "construction_ns": 2989752,
+          "index": 30577,
+          "verification_ns": 1546278
+        },
+        {
+          "canonical_bytes": 87887,
+          "construction_ns": 2143802,
+          "index": 31669,
+          "verification_ns": 971544
+        },
+        {
+          "canonical_bytes": 85046,
+          "construction_ns": 1748291,
+          "index": 32762,
+          "verification_ns": 1174703
+        }
+      ],
+      "verification_ns": {
+        "max": 2404327,
+        "median": 1246977,
+        "min": 859222,
+        "n": 31,
+        "p95": 2379288
+      }
+    }
+  },
+  "histories": {
+    "hosted_full": {
+      "cold_elapsed_ms": 130344,
+      "head": {
+        "block_id": "58738e694ff67705274927c289e68c5de70f2f7e937004aefaf07575e635c3be42fa2ca6f4c49375bd4f54cef66f200b:2092b2560fc2f9c064c11fc7315cc2ea5f95dafec16ce8527a228a6d128e4e90901f6a8941d74f919da7a9bc73c8f898",
+        "chain_id": "3d9a1fecf54ae03dab8edaee7610af874fd37249a9e2ea2f49677f6d58422f5227a8ad6ade1145eb53a26ce4cd4e1124:848df1a072a9c8e5e64e41c01bdfb8711b2443995b4be29aba701fae6721c78d109c3936719656f7e212c056de01a627",
+        "height": 4710,
+        "state_root": "7609bf02d08bf3881f7e300a22f6a5696857074afa5befa36b492f3f3b207e736168fd2642737fbf9d0fafe119d75dc0:61a5abcf2c2cbcbcee22d7b86ddfe9624d7f570c6bb75f39c52766584411036b3226ff2fa79f7df275ae8a8fd1082e1b"
+      },
+      "interruption_sha256": "bcf455d2da0d50aa4392cd0711734d3da65f8af7b178d34f62bc4f123dc2bc9f",
+      "opening_accounts": 14,
+      "opening_custody_at_upgrade": {
+        "accounts": "80502045",
+        "contracts": "0",
+        "evm_contracts": "29",
+        "job_escrow": "30",
+        "total": "80502104"
+      },
+      "producer_elapsed_ms": 542438,
+      "source": "41115a5a4383d9f4aab3ba38b0ec492114fb5c22",
+      "suffix_fees": {
+        "duplicate_withdrawal": 390003,
+        "licensed_operation": 1203,
+        "refund": 3,
+        "settlement": 3,
+        "withdrawal": 390003
+      },
+      "terminal_accounts": 32776,
+      "terminal_custody": {
+        "accounts": "80502104",
+        "contracts": "0",
+        "evm_contracts": "0",
+        "job_escrow": "0",
+        "total": "80502104"
+      },
+      "verification_sha256": "a94d657aa7ffc1176a627c59064f3b015b5711ee508a78f3d674739a5846df37"
+    },
+    "local_full": {
+      "cold_elapsed_ms": 359246,
+      "fault_process_resources": {
+        "elapsed_seconds": 33.31,
+        "exit_code": 0,
+        "maximum_process_rss_kib": 196296,
+        "scope": "Local Linux getrusage RUSAGE_CHILDREN. Peak is per process, not sum of resident sets.",
+        "system_cpu_seconds": 3.451,
+        "user_cpu_seconds": 29.013
+      },
+      "head": {
+        "block_id": "f6e967cbbd3bd6d2bbfb811dd779a9e18bf74c89e2656786ee4799d379399492e12b8a8290c3e455603ab86585f30844:04e9195d2b2aed4e984168701d907700b64cbcf2c1a28367f3b0594c6120938bc0e5966db1133035b968978cca4aa9a1",
+        "chain_id": "474aa67b93b60659677e4cb9124174b6855393dfbd1b1d542d6277094f266f7ab946aac0422dba71cd921e2756c01984:099ac44b8536f491b744ede81b971bbd94fe5d314a4a518c14e1faffd030e18214b7f54bea7f3abbbcfab786b125b153",
+        "height": 4710,
+        "state_root": "02fef03d7f187e72b9a3da2d370512f8256618acd45e34abca816c6651274a795f0a5605d8ff1fbafcf082f62084459c:3d0aa8ddb59c3cb429f2585c59a97ade9d333f196c6f61257774d406eda65d2b04c275b01cd0ada981c1fc7c9ee195fc"
+      },
+      "interruption_sha256": "0389b1cca25428d833bb14320fc4968cc2aca92c07aa681d3f1f93eabb58e846",
+      "opening_accounts": 14,
+      "opening_custody_at_upgrade": {
+        "accounts": "80502045",
+        "contracts": "0",
+        "evm_contracts": "29",
+        "job_escrow": "30",
+        "total": "80502104"
+      },
+      "producer_elapsed_ms": 1263873,
+      "producer_process_resources": {
+        "elapsed_seconds": 1272.17,
+        "exit_code": 0,
+        "maximum_process_rss_kib": 451700,
+        "scope": "Local Linux getrusage RUSAGE_CHILDREN. Peak is per process, not sum of resident sets.",
+        "system_cpu_seconds": 71.12,
+        "user_cpu_seconds": 2337.562
+      },
+      "source": "41115a5a4383d9f4aab3ba38b0ec492114fb5c22",
+      "suffix_fees": {
+        "duplicate_withdrawal": 390003,
+        "licensed_operation": 1203,
+        "refund": 3,
+        "settlement": 3,
+        "withdrawal": 390003
+      },
+      "terminal_accounts": 32776,
+      "terminal_custody": {
+        "accounts": "80502104",
+        "contracts": "0",
+        "evm_contracts": "0",
+        "job_escrow": "0",
+        "total": "80502104"
+      },
+      "verification_sha256": "3aab11338a3545352c73200d8b7df8f3de7da0890e33d1513266261fb455f29b",
+      "verifier_process_resources": {
+        "elapsed_seconds": 387.613,
+        "exit_code": 0,
+        "maximum_process_rss_kib": 480560,
+        "scope": "Local Linux getrusage RUSAGE_CHILDREN. Peak is per process, not sum of resident sets.",
+        "system_cpu_seconds": 13.397,
+        "user_cpu_seconds": 327.579
+      }
+    },
+    "local_short": {
+      "cold_elapsed_ms": 9206,
+      "head": {
+        "block_id": "4f689108013224c73247d3cdbb095773ee53cd873cb63f8b33ac35adc1309dc5906d762497e2ad964d8ae0bdc8b56278:36188fe685f5a7b9f6d4c827fdeffdd252b2bca5f72ee8d8b66420c465e75b065d614260331cb1c372fc784b30e27eac",
+        "chain_id": "e5431d7ba8fbf1d16983ce5e98245e4993c4e2c1e0c48d122b9e4dd04ed17cdbb05ebccb43f3ad804a66281f718f6c4e:b1cfe435346d593603ce12b29b501442c966d1d2d835a1deadd2110c527ba186c8ecd8117ddf49949ecc6c24462eeb7c",
+        "height": 31,
+        "state_root": "6e23b99b83e7fd933f4da7dd50ad36a5556e9ad8058f4291077a43d5d0945f96e43789ec59afe1a65193b087592795d7:4c23ced1a62349bc693fed5b5d3b4cb08574137cfc1be94cb942524e65a7f6cf475e0933e40a9f299e831f83bdbc0d2e"
+      },
+      "interruption_sha256": "9163d3d13d919554da72a98b779e043e9767798110daa8b5fe872c96c0e3672e",
+      "opening_accounts": 14,
+      "opening_custody_at_upgrade": {
+        "accounts": "80240085",
+        "contracts": "0",
+        "evm_contracts": "29",
+        "job_escrow": "30",
+        "total": "80240144"
+      },
+      "producer_elapsed_ms": 14061,
+      "source": "41115a5a4383d9f4aab3ba38b0ec492114fb5c22",
+      "suffix_fees": {
+        "duplicate_withdrawal": 390003,
+        "licensed_operation": 1203,
+        "refund": 3,
+        "settlement": 3,
+        "withdrawal": 390003
+      },
+      "terminal_accounts": 31,
+      "terminal_custody": {
+        "accounts": "80240144",
+        "contracts": "0",
+        "evm_contracts": "0",
+        "job_escrow": "0",
+        "total": "80240144"
+      },
+      "verification_sha256": "6d34ed9376c96ba8723996227c74cf0cf3ccae03bb77cdec8c2fd27b8306d04c"
+    }
+  },
+  "hosted_producer": {
+    "actions_artifacts": [
+      {
+        "artifact_id": 15746140834,
+        "bytes": 1359108320,
+        "expires_at": "2027-03-03T15:37:56Z",
+        "name": "populated-continuity-history-41115a5a4383d9f4aab3ba38b0ec492114fb5c22",
+        "sha256": "374915702dbc1075b4fbb1e570c13e81143676564f69ce3a0e985ec2ed187706"
+      },
+      {
+        "artifact_id": 15745866150,
+        "bytes": 762,
+        "expires_at": "2027-03-03T15:37:56Z",
+        "name": "populated-continuity-pins-41115a5a4383d9f4aab3ba38b0ec492114fb5c22",
+        "sha256": "1c406d50957d54dc836492e3298166c1d6a8102bf92988f41e5b120edef0834e"
+      }
+    ],
+    "elapsed": 542438,
+    "git_tree": "e3a327aa001ae721be070a121d85cf3da0009051",
+    "head": {
+      "block_id": "58738e694ff67705274927c289e68c5de70f2f7e937004aefaf07575e635c3be42fa2ca6f4c49375bd4f54cef66f200b:2092b2560fc2f9c064c11fc7315cc2ea5f95dafec16ce8527a228a6d128e4e90901f6a8941d74f919da7a9bc73c8f898",
+      "chain_id": "3d9a1fecf54ae03dab8edaee7610af874fd37249a9e2ea2f49677f6d58422f5227a8ad6ade1145eb53a26ce4cd4e1124:848df1a072a9c8e5e64e41c01bdfb8711b2443995b4be29aba701fae6721c78d109c3936719656f7e212c056de01a627",
+      "height": 4710,
+      "state_root": "7609bf02d08bf3881f7e300a22f6a5696857074afa5befa36b492f3f3b207e736168fd2642737fbf9d0fafe119d75dc0:61a5abcf2c2cbcbcee22d7b86ddfe9624d7f570c6bb75f39c52766584411036b3226ff2fa79f7df275ae8a8fd1082e1b"
+    },
+    "population": 32776,
+    "producer_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47140874102/job/144375692188",
+    "source": "41115a5a4383d9f4aab3ba38b0ec492114fb5c22",
+    "status": "COMPLETED_SUCCESS",
+    "supply": {
+      "accounts": "80502104",
+      "contracts": "0",
+      "evm_contracts": "0",
+      "job_escrow": "0",
+      "total": "80502104"
+    }
+  },
+  "schema": "sovereign.measured-capacity-receipt.v1",
+  "second_machine_hosted_consumer": {
+    "fault_exercise_resources": {
+      "elapsed_seconds": 49.239,
+      "exit_code": 0,
+      "maximum_process_rss_kib": 195428,
+      "scope": "Local Linux getrusage RUSAGE_CHILDREN. Peak is per process, not sum of resident sets.",
+      "system_cpu_seconds": 3.624,
+      "user_cpu_seconds": 36.136
+    },
+    "full_command_resources": {
+      "elapsed_seconds": 390.734,
+      "exit_code": 0,
+      "maximum_process_rss_kib": 480548,
+      "scope": "Local Linux getrusage RUSAGE_CHILDREN. Peak is per process, not sum of resident sets.",
+      "system_cpu_seconds": 11.041,
+      "user_cpu_seconds": 336.114
+    },
+    "interruption_sha256": "bcf455d2da0d50aa4392cd0711734d3da65f8af7b178d34f62bc4f123dc2bc9f",
+    "native_replay_ms": 367027,
+    "verification_sha256": "6587114d975908522514db9e1c6a1c745bd818f12c0466f6d4979d14d23d5958"
+  },
+  "under_test_source": "41115a5a4383d9f4aab3ba38b0ec492114fb5c22"
+}

@@ -1,0 +1,141 @@
+{
+  "attempt": 1,
+  "cases": [
+    {
+      "admitted_after_simulated_fresh_observation": true,
+      "admitted_on_historical_headers": false,
+      "elapsed_seconds": 1321,
+      "job": 144607658364,
+      "observed_limit": 5000,
+      "observed_ready_at": "2026-12-03T21:20:27.5089650Z",
+      "observed_remaining": 110,
+      "observed_reset": 1796334147,
+      "requests_during_provider_wait": 0,
+      "role": "v0",
+      "simulated_fresh_probe_at": "2026-12-03T21:42:28+00:00",
+      "simulated_remaining": 4999
+    },
+    {
+      "admitted_after_simulated_fresh_observation": true,
+      "admitted_on_historical_headers": false,
+      "elapsed_seconds": 1332,
+      "job": 144607658325,
+      "observed_limit": 5000,
+      "observed_ready_at": "2026-12-03T21:20:16.7911688Z",
+      "observed_remaining": 151,
+      "observed_reset": 1796334147,
+      "requests_during_provider_wait": 0,
+      "role": "v1",
+      "simulated_fresh_probe_at": "2026-12-03T21:42:28+00:00",
+      "simulated_remaining": 4999
+    },
+    {
+      "admitted_after_simulated_fresh_observation": true,
+      "admitted_on_historical_headers": false,
+      "elapsed_seconds": 1331,
+      "job": 144607658267,
+      "observed_limit": 5000,
+      "observed_ready_at": "2026-12-03T21:20:17.4533846Z",
+      "observed_remaining": 148,
+      "observed_reset": 1796334147,
+      "requests_during_provider_wait": 0,
+      "role": "v2",
+      "simulated_fresh_probe_at": "2026-12-03T21:42:28+00:00",
+      "simulated_remaining": 4999
+    },
+    {
+      "admitted_after_simulated_fresh_observation": true,
+      "admitted_on_historical_headers": false,
+      "elapsed_seconds": 1331,
+      "job": 144607658221,
+      "observed_limit": 5000,
+      "observed_ready_at": "2026-12-03T21:20:17.8637806Z",
+      "observed_remaining": 146,
+      "observed_reset": 1796334147,
+      "requests_during_provider_wait": 0,
+      "role": "v3",
+      "simulated_fresh_probe_at": "2026-12-03T21:42:28+00:00",
+      "simulated_remaining": 4999
+    },
+    {
+      "admitted_after_simulated_fresh_observation": true,
+      "admitted_on_historical_headers": false,
+      "elapsed_seconds": 1323,
+      "job": 144607658286,
+      "observed_limit": 5000,
+      "observed_ready_at": "2026-12-03T21:20:25.5381784Z",
+      "observed_remaining": 119,
+      "observed_reset": 1796334147,
+      "requests_during_provider_wait": 0,
+      "role": "w0",
+      "simulated_fresh_probe_at": "2026-12-03T21:42:28+00:00",
+      "simulated_remaining": 4999
+    },
+    {
+      "admitted_after_simulated_fresh_observation": true,
+      "admitted_on_historical_headers": false,
+      "elapsed_seconds": 1329,
+      "job": 144607657998,
+      "observed_limit": 5000,
+      "observed_ready_at": "2026-12-03T21:20:19.0094238Z",
+      "observed_remaining": 141,
+      "observed_reset": 1796334147,
+      "requests_during_provider_wait": 0,
+      "role": "w1",
+      "simulated_fresh_probe_at": "2026-12-03T21:42:28+00:00",
+      "simulated_remaining": 4999
+    },
+    {
+      "admitted_after_simulated_fresh_observation": true,
+      "admitted_on_historical_headers": false,
+      "elapsed_seconds": 1328,
+      "job": 144607658198,
+      "observed_limit": 5000,
+      "observed_ready_at": "2026-12-03T21:20:20.6958759Z",
+      "observed_remaining": 132,
+      "observed_reset": 1796334147,
+      "requests_during_provider_wait": 0,
+      "role": "w2",
+      "simulated_fresh_probe_at": "2026-12-03T21:42:28+00:00",
+      "simulated_remaining": 4999
+    }
+  ],
+  "kind": "deterministic_unsigned_admission_replay",
+  "profiles": {
+    "4": {
+      "100": {
+        "archive_requests": 216,
+        "list_requests": 116,
+        "projected_pages": 2,
+        "required": 571,
+        "retry_reserve": 239
+      },
+      "7": {
+        "archive_requests": 216,
+        "list_requests": 72,
+        "projected_pages": 1,
+        "required": 439,
+        "retry_reserve": 151
+      }
+    },
+    "7": {
+      "10": {
+        "archive_requests": 430,
+        "list_requests": 102,
+        "projected_pages": 1,
+        "required": 746,
+        "retry_reserve": 214
+      },
+      "100": {
+        "archive_requests": 430,
+        "list_requests": 164,
+        "projected_pages": 2,
+        "required": 932,
+        "retry_reserve": 338
+      }
+    }
+  },
+  "recorded_run": 47198901767,
+  "recorded_source": "eb188208364c4e7a30e9501acd7e4d5d6a2c2ab6",
+  "scope": "Historical ready-stage headers and timestamps; inventory of seven and replenished balance of 4999 are explicit test inputs. This is a local replay of the successor, not a new GitHub run."
+}

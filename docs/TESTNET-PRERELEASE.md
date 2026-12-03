@@ -1,12 +1,20 @@
 # Publishing and verifying the valueless testnet release
 
-The release workflow assembles tested software for `sovereign-testnet-v0.1.0-rc.6`. A push to `main` runs qualification. After qualification passes, create `release/sovereign-testnet-v0.1.0-rc.6` at the reviewed commit in canonical `main` history. The publisher also accepts an explicit dispatch on that branch. If the gate starts early, rerun it on the same commit after the required evidence is ready. [RC.1 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) · [RC.2 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.2) · [RC.3 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.3)
+The release workflow assembles tested software for `sovereign-testnet-v0.1.0-rc.7`. A push to `main` runs qualification. After qualification passes, create `release/sovereign-testnet-v0.1.0-rc.7` at the reviewed commit in canonical `main` history. The publisher also accepts an explicit dispatch on that branch. If the gate starts early, rerun it on the same commit after the required evidence is ready. [RC.1 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) · [RC.2 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.2) · [RC.3 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.3)
 
-Pour préparer `sovereign-testnet-v0.1.0-rc.6`, attendre la qualification sur `main` et créer `release/sovereign-testnet-v0.1.0-rc.6` à la révision examinée. Le flux peut être déclenché explicitement sur cette branche. Vérifier ensuite l’attestation de `SHA256SUMS` et comparer les octets téléchargés à ce manifeste.
+Pour préparer `sovereign-testnet-v0.1.0-rc.7`, attendre la qualification sur `main` et créer `release/sovereign-testnet-v0.1.0-rc.7` à la révision examinée. Le flux peut être déclenché explicitement sur cette branche. Vérifier ensuite l’attestation de `SHA256SUMS` et comparer les octets téléchargés à ce manifeste.
 
 The gate discovers GitHub Actions run IDs from the commit’s check records. It reads each original run and verifies its repository, workflow path, push event, main branch, commit and complete enrolled job roster. Every required job must have succeeded. The same discovery path supplies independent checkpoint references to the post-publication consumer.
 
 Le contrôle retrouve les exécutions GitHub Actions dans les vérifications associées au commit. Il confirme le dépôt, le flux de travail, la branche principale, l’événement de poussée, le commit et tous les travaux attendus. Chaque travail requis doit avoir réussi. Le vérificateur après publication utilise la même méthode pour retrouver les points de contrôle.
+
+RC.7 adds a separate exact-source producer for `sponsor-bound-frontier-capture.zip`. Linux x86-64 and arm64 each replay the 25 certified blocks from a separately delivered head, restore a keyless observer and verify four new receipts and four historical RC.5 receipts with an installed wheel. The published Linux consumer repeats the exercise with the released wheel. The historical refund is rebuilt from its archived signed commission and refund. The signed release manifest also covers `portable-institutional-qualification.json` and the bilingual `worldwide-operator-kit.zip`. Each desktop consumer checks the kit against the selected Git commit, the documentation archive and every entry in its internal manifest.
+
+La RC.7 ajoute un producteur distinct pour `sponsor-bound-frontier-capture.zip`. Sous Linux x86-64 et arm64, chaque machine rejoue 25 blocs certifiés à partir d’une tête reçue séparément, restaure un observateur sans clé et vérifie quatre reçus récents et quatre reçus de la RC.5 avec le paquet Python installé. Le vérificateur Linux après publication recommence avec le paquet publié. Le remboursement historique est reconstruit à partir du mandat et du remboursement signés d’origine. Le manifeste signé couvre aussi `portable-institutional-qualification.json` et la trousse bilingue `worldwide-operator-kit.zip`. Chaque système vérifie cette trousse contre le commit choisi, l’archive documentaire et chacune des entrées de son manifeste interne.
+
+The separate `populated-frontier-capture.zip` gate requires 32,776 certified accounts on canonical `main`. A prospective 17-unit obligation settles and a five-unit obligation expires and refunds. A second runner restores the witnessed checkpoint and repeats process interruptions after the vault withdrawal and after the Frontier payment. The release consumer repeats both recoveries from the published archive. Pull requests use 31 accounts for this additional gate.
+
+L’archive distincte `populated-frontier-capture.zip` doit qualifier 32 776 comptes certifiés sur `main`. Un mandat prospectif de 17 unités est réglé et un mandat de cinq unités est remboursé après expiration. Une deuxième machine restaure le point de contrôle attesté et répète les interruptions après le retrait du coffre et après le paiement Frontier. Le vérificateur recommence ces deux reprises avec l’archive publiée. Les demandes d’intégration utilisent 31 comptes pour cette vérification supplémentaire.
 
 The source includes the bilingual changelog, operator instructions and the archived public Network 001 explorer. The documentation ZIP contains these materials separately. Independent endpoints, disaster recovery operators, real-value settlement, externally reviewed reserves and owner authorizations have separate requirements. Downloading, building or publishing the software performs no network commissioning.
 
@@ -21,7 +29,7 @@ The release also includes `monetary-arithmetic.json`. A hosted producer obtained
 gh attestation verify SHA256SUMS --bundle SHA256SUMS.sigstore.json \
   --repo MontrealAI/CRYPTOGENESIS \
   --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/testnet-prerelease.yml \
-  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.6
+  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.7
 sha256sum --check SHA256SUMS
 ```
 
@@ -63,6 +71,8 @@ The pinned external EMERGENCE and NanoDA proof studies retain their historical b
 The RC.6 Linux consumer installs the downloaded wheel outside the checkout and runs its public verifier on each Frontier Capture payment or refund certificate. It uses the separately downloaded producer checkpoint and reconciles the results to the cold replay. The receipt records the wheel digest, individual decisions and principal, paid, refunded and reserved amounts.
 
 Pour la RC.6, le vérificateur Linux installe la roue Python téléchargée hors du dépôt et contrôle chaque certificat de paiement ou de remboursement de Frontier Capture. Il utilise le point de contrôle du producteur obtenu séparément et rapproche les montants avec ceux du rejeu à froid. Le reçu conserve l’empreinte de la roue, les décisions individuelles et les montants engagés, versés, remboursés et réservés.
+
+The original release and verification workflows remain available from their versioned branches. Follow the instructions in that release’s immutable source when reproducing a historical release.
 
 The detached attestation identifies the authorized GitHub workflow execution. Legal title, an owner's signature, organizationally independent custody and production activation are outside its scope. The workflow never moves its tag. Administrators control GitHub's repository-level release immutability setting.
 

@@ -2,7 +2,7 @@ name: Publish qualified valueless testnet software
 on:
   create:
   push:
-    branches: [release/sovereign-testnet-v0.1.0-rc.6]
+    branches: [release/sovereign-testnet-v0.1.0-rc.7]
   workflow_dispatch:
     inputs:
       release_id:
@@ -11,13 +11,13 @@ on:
         required: false
 permissions: {}
 concurrency:
-  group: sovereign-testnet-v0.1.0-rc.6
+  group: sovereign-testnet-v0.1.0-rc.7
   cancel-in-progress: false
 jobs:
   assemble:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.ref == 'refs/heads/release/sovereign-testnet-v0.1.0-rc.6' &&
+      github.ref == 'refs/heads/release/sovereign-testnet-v0.1.0-rc.7' &&
       (github.event_name != 'create' || github.event.ref_type == 'branch')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -25,10 +25,12 @@ jobs:
       contents: read
       actions: read
       checks: read
+      attestations: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Bind release assets to successful canonical qualification
         env:

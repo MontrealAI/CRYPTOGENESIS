@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from hashlib import file_digest, sha256
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
@@ -13,10 +13,15 @@ from zipfile import ZipFile
 
 
 PROJECT = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.6"
+TAG = "sovereign-testnet-v0.1.0-rc.7"
+PREDECESSOR = "sovereign-testnet-v0.1.0-rc.6"
+FAILED_RC6_CANDIDATE = "046fca484aa338ad7519d51bca67866159226ccf"
+PREDECESSOR_PINS = "published-rc6-frontier-pins.json"
+PREDECESSOR_HEAD = "published-rc6-frontier-head.zip"
 # The Network 001 witness snapshot and archive predate the release and the verifier branch.
 HISTORY_SOURCE = "edc3de996ac05548f058b43182b8819b4395792a"
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
+OPERATOR_KIT = "worldwide-operator-kit.zip"
 
 
 def check(value, detail):
@@ -41,6 +46,30 @@ def record(path, value):
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def verify_operator_kit(kit, documentation, expected):
+    kit_digest = digest(kit)
+    check(kit_digest == sha256(expected).hexdigest(), "worldwide operator kit differs from the selected Git commit")
+    with ZipFile(documentation) as docs:
+        name = "SOVEREIGN/explorer/" + OPERATOR_KIT
+        check(docs.namelist().count(name) == 1 and docs.read(name) == expected,
+              "operator documentation contains a different worldwide kit")
+    with ZipFile(kit) as archive:
+        names = archive.namelist()
+        check(len(set(names)) == len(names) and "SHA256SUMS" in names and all(
+              not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts and
+              str(PurePosixPath(n)) == n and "\\" not in n for n in names), "invalid worldwide kit members")
+        sums = {}
+        for row in archive.read("SHA256SUMS").decode("utf-8").splitlines():
+            match = re.fullmatch(r"([0-9a-f]{64})  (.+)", row)
+            check(match and match[2] not in sums, "invalid or duplicate worldwide kit manifest entry")
+            sums[match[2]] = match[1]
+        check(set(sums) == set(names) - {"SHA256SUMS"} and sums, "worldwide kit manifest is incomplete")
+        for name, wanted in sums.items():
+            with archive.open(name) as stream:
+                check(file_digest(stream, "sha256").hexdigest() == wanted, "worldwide kit member differs: " + name)
+    return {"sha256": kit_digest, "verified_members": len(sums), "git_and_documentation_match": True}
+
+
 def source_pin(repo, requested):
     pin = output("git", "merge-base", "HEAD", "origin/main", cwd=repo).decode().strip()
     check(re.fullmatch(r"[0-9a-f]{40}", pin) and (not requested or requested == pin),
@@ -50,17 +79,23 @@ def source_pin(repo, requested):
     return pin
 
 
-def select_rows(data, system, commit):
-    check(data["tag_name"] == TAG and data["prerelease"] is True and data["immutable"] is True
+def registry_rows(data, tag, commit):
+    check(data["tag_name"] == tag and data["prerelease"] is True and data["immutable"] is True
           and data["draft"] is False and data["target_commitish"] == commit and data["published_at"],
           "wrong release identity, status or target")
     rows = {r["name"]: r for r in data["assets"]}
     check(len(rows) == len(data["assets"]) and all(re.fullmatch(r"[A-Za-z0-9_.-]+", n) and n not in (".", "..")
           and r["state"] == "uploaded" and re.fullmatch(r"sha256:[0-9a-f]{64}", r.get("digest") or "")
           for n, r in rows.items()), "invalid release registry metadata")
+    return rows
+
+
+def select_rows(data, system, commit):
+    rows = registry_rows(data, TAG, commit)
     suffix = {"macOS": "-macos.zip", "Windows": "-windows-x64.zip", "Linux": ".tar.gz"}[system]
     wallet = f"SOVEREIGN-WALLET-{commit[:12]}{suffix}"
-    subset = {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", "operator-documentation.zip", WHEEL, wallet}
+    subset = {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", "operator-documentation.zip",
+              OPERATOR_KIT, WHEEL, wallet}
     check(subset <= rows.keys(), "missing platform software or verification input")
     return rows, sorted(rows if system == "Linux" else subset)
 
@@ -76,6 +111,21 @@ def authenticated_inventory(content, rows):
     return expected
 
 
+def authenticate_files(assets, names, rows, tag, sha):
+    for name in names:
+        path = assets / name
+        check(path.stat().st_size == rows[name]["size"] and "sha256:" + digest(path) == rows[name]["digest"],
+              "public asset differs from registry metadata: " + name)
+    proof = assets / "SHA256SUMS.sigstore.json"
+    sums = assets / "SHA256SUMS"
+    attested = json.loads(output("gh", "attestation", "verify", sums, "--bundle", proof, "--repo", PROJECT,
+                             "--signer-workflow", PROJECT + "/.github/workflows/testnet-prerelease.yml",
+                             "--source-ref", "refs/heads/release/" + tag, "--source-digest", sha,
+                             "--deny-self-hosted-runners", "--format", "json"))
+    check(attested, "the published manifest lacks an accepted build attestation")
+    return authenticated_inventory(sums.read_text("ascii"), rows)
+
+
 def download(repo, work, system, requested):
     sha = source_pin(repo, requested)
     release = api("releases/tags/" + TAG)
@@ -88,18 +138,9 @@ def download(repo, work, system, requested):
         for name in names:
             cmd.extend(["--pattern", name])
     subprocess.run(cmd, check=True)
-    for name in names:
-        path = assets / name
-        check(path.stat().st_size == rows[name]["size"] and "sha256:" + digest(path) == rows[name]["digest"],
-              "public asset differs from registry metadata: " + name)
-    proof = assets / "SHA256SUMS.sigstore.json"
-    sums = assets / "SHA256SUMS"
-    attested = json.loads(output("gh", "attestation", "verify", sums, "--bundle", proof, "--repo", PROJECT,
-                             "--signer-workflow", PROJECT + "/.github/workflows/testnet-prerelease.yml",
-                             "--source-ref", "refs/heads/release/" + TAG, "--source-digest", sha,
-                             "--deny-self-hosted-runners", "--format", "json"))
-    check(attested, "the published manifest lacks an accepted build attestation")
-    expected = authenticated_inventory(sums.read_text("ascii"), rows)
+    expected = authenticate_files(assets, names, rows, TAG, sha)
+    kit = verify_operator_kit(assets / OPERATOR_KIT, assets / "operator-documentation.zip",
+                              output("git", "show", sha + ":explorer/" + OPERATOR_KIT, cwd=repo))
     origin = json.loads((assets / "provenance.json").read_bytes())
     check(origin["source"] == sha and origin["financial_activation"] is False, "unexpected source or authority")
     snapshot = json.loads(output("git", "show", HISTORY_SOURCE + ":explorer/snapshot.json", cwd=repo))
@@ -112,9 +153,115 @@ def download(repo, work, system, requested):
     report = {"repository": PROJECT, "source_commit": sha, "history_source": HISTORY_SOURCE,
               "release_id": release["id"], "published_at": release["published_at"], "release_url": release["html_url"],
               "runner_os": system, "attestation_verified": True, "immutable": True,
-              "downloaded": {n: rows[n]["digest"] for n in names}, "manifest_entries": len(expected)}
+              "downloaded": {n: rows[n]["digest"] for n in names}, "manifest_entries": len(expected),
+              "worldwide_operator_kit": kit}
     record(work / "downloads.json", report)
     return sha
+
+
+def fetch_original(sha, workflow, run, name, members, anchor_dir):
+    rows = api(f"actions/runs/{run}/artifacts?name={name}&per_page=100")["artifacts"]
+    matches = [r for r in rows if r["name"] == name and not r["expired"]]
+    check(len(matches) == 1, "missing or ambiguous independent main-push producer artifact: " + name)
+    item = matches[0]
+    parent = item.get("workflow_run")
+    check(parent is None or (parent["id"] == run and parent["head_sha"] == sha),
+          "producer artifact metadata disagrees with its exact-source parent run")
+    with tempfile.TemporaryFile() as archive:
+        subprocess.run(["gh", "api", f"repos/{PROJECT}/actions/artifacts/{item['id']}/zip"], stdout=archive, check=True)
+        length = archive.tell()
+        archive.seek(0)
+        check("sha256:" + file_digest(archive, "sha256").hexdigest() == item["digest"] and length == item["size_in_bytes"],
+              "independent Actions archive digest differs")
+        with ZipFile(archive) as z:
+            for member, target in members.items():
+                check(z.namelist().count(member) == 1 and z.getinfo(member).file_size <= 2_000_000,
+                      "missing, ambiguous or oversized producer pin: " + member)
+                (anchor_dir / target).write_bytes(z.read(member))
+    return {"workflow": workflow, "run_id": run, "artifact_id": item["id"], "name": name, "digest": item["digest"]}
+
+
+def predecessor_pins(source):
+    path = source / "qualification" / PREDECESSOR_PINS
+    check(path.is_file(), "release requires independently retained pins from the qualified immutable RC.6 release")
+    pins = json.loads(path.read_bytes())
+    digests = {"manifest_sha256", "provenance_sha256", "archive_sha256", "producer_head_archive_sha256", "checkpoint_sha256"}
+    ids = {"release_id", "run_id", "history_artifact_id", "head_artifact_id"}
+    check(set(pins) == {"schema", "tag", "source"} | digests | ids
+          and pins["schema"] == "sovereign.rc.immutable-predecessor-pins.v1" and pins["tag"] == PREDECESSOR
+          and isinstance(pins["source"], str) and re.fullmatch(r"[0-9a-f]{40}", pins["source"])
+          and pins["source"] != FAILED_RC6_CANDIDATE
+          and all(isinstance(pins[k], str) and re.fullmatch(r"[0-9a-f]{64}", pins[k]) for k in digests)
+          and all(type(pins[k]) is int and pins[k] > 0 for k in ids), "invalid or disqualified RC.6 release pins")
+    return pins
+
+
+def retained_rc6_head(source, pins, destination):
+    original = source / "qualification" / PREDECESSOR_HEAD
+    check(original.is_file() and digest(original) == pins["producer_head_archive_sha256"],
+          "RC.6 checkpoint ZIP differs from the independently retained original main producer")
+    name = "frontier-capture-head.json"
+    with ZipFile(original) as checkpoint:
+        check(checkpoint.namelist() == [name] and checkpoint.getinfo(name).file_size <= 10000,
+              "unexpected retained RC.6 checkpoint archive layout")
+        (destination / name).write_bytes(checkpoint.read(name))
+    check(digest(destination / name) == pins["checkpoint_sha256"], "retained RC.6 checkpoint digest differs")
+    return {"workflow": "frontier-capture", "run_id": pins["run_id"], "artifact_id": pins["head_artifact_id"],
+            "name": "sovereign-frontier-capture-head", "digest": "sha256:" + pins["producer_head_archive_sha256"]}
+
+
+def predecessor_capture(source, sha, destination):
+    pins = predecessor_pins(source)
+    ref = api("git/ref/tags/" + PREDECESSOR)["object"]
+    previous = ref.get("sha")
+    check(ref.get("type") == "commit" and previous == pins["source"] and previous != sha,
+          "predecessor tag differs from the independently retained RC.6 producer source")
+    output("git", "merge-base", "--is-ancestor", previous, sha, cwd=source)
+    release = api("releases/tags/" + PREDECESSOR)
+    check(release["id"] == pins["release_id"], "immutable RC.6 release ID differs from the retained pins")
+    rows = registry_rows(release, PREDECESSOR, previous)
+    names = ("SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", "frontier-capture.zip")
+    check(set(names) <= rows.keys(), "immutable predecessor lacks historical Capture evidence")
+    destination.mkdir()
+    cmd = ["gh", "release", "download", PREDECESSOR, "--repo", PROJECT, "--dir", str(destination)]
+    for name in names:
+        cmd.extend(["--pattern", name])
+    subprocess.run(cmd, check=True)
+    inventory = authenticate_files(destination, names, rows, PREDECESSOR, previous)
+    check(digest(destination / "SHA256SUMS") == pins["manifest_sha256"]
+          and inventory["provenance.json"] == pins["provenance_sha256"]
+          and inventory["frontier-capture.zip"] == pins["archive_sha256"],
+          "signed predecessor manifest, provenance or Capture archive differs from independent release pins")
+    origin = json.loads((destination / "provenance.json").read_bytes())
+    check((origin["schema"], origin["source"], origin["tag"], origin["repository"]) ==
+          ("sovereign.valueless-source-prerelease.v1", previous, PREDECESSOR, PROJECT)
+          and origin["financial_activation"] is False, "historical release source or activation differs")
+    workflow = "frontier-capture"
+    enrolled = origin["qualified_main_runs"][workflow]
+    rid = enrolled["id"]
+    check(rid == pins["run_id"], "prior release references a different original run")
+    histories = [row for row in origin["actions_artifacts"] if row["workflow"] == workflow
+                 and row["name"] == "sovereign-frontier-capture-history"]
+    check(len(histories) == 1 and (histories[0]["id"], histories[0]["run"], histories[0]["sha256"]) ==
+          (pins["history_artifact_id"], rid, "sha256:" + pins["archive_sha256"]),
+          "original RC.6 history artifact differs from the independent release pins")
+    run = api(f"actions/runs/{rid}")
+    check(type(rid) is int and rid > 0 and (run["id"], run["head_sha"], run["head_branch"], run["event"],
+          run["path"], run["status"], run["conclusion"]) ==
+          (rid, previous, "main", "push", ".github/workflows/frontier-capture.yml", "completed", "success")
+          and run["html_url"] == enrolled["url"] == f"https://github.com/{PROJECT}/actions/runs/{rid}"
+          and all(run[k]["full_name"] == PROJECT for k in ("repository", "head_repository")),
+          "historical Capture run differs from the signed original main-push producer")
+    historic_name = "frontier-capture-head.json"
+    producer = retained_rc6_head(source, pins, destination)
+    with ZipFile(destination / "frontier-capture.zip") as history:
+        check(history.namelist().count("head.json") == 1 and history.getinfo("head.json").file_size <= 10000
+              and history.read("head.json") == (destination / historic_name).read_bytes(),
+              "released predecessor history differs from its separately obtained producer head")
+    record(destination / "acquisition.json", {"tag": PREDECESSOR, "source": previous, "release_id": release["id"],
+           "immutable": True, "attestation_verified": True,
+           "release_url": release["html_url"], "archive_sha256": inventory["frontier-capture.zip"],
+           "checkpoint_sha256": digest(destination / historic_name), "producer": producer})
 
 
 def original_anchors(source, work):
@@ -153,7 +300,10 @@ def original_anchors(source, work):
             check(member.isfile() and member.size == layer["size"], "OCI layer length differs")
             with layout.extractfile(member) as data:
                 check(file_digest(data, "sha256").hexdigest() == hashed, "OCI layer bytes differ")
+    release_layout = publisher.layout(sha, publisher.artifact_attempts(runs))
+    portable_name, = release_layout["portable-institutional-pilot"]
     originals = {
+        ("portable-institutional-pilot", portable_name): {"qualification.json": "portable-institutional-qualification.json"},
         ("testnet-lifecycle", "testnet-public-productive-lifecycle"): {
             "research-pins.json": "research-pins.json", "commerce-pins.json": "commerce-pins.json"},
         ("testnet-lifecycle", "testnet-public-universal-evolution"): {"pins.json": "evolution-pins.json"},
@@ -161,6 +311,10 @@ def original_anchors(source, work):
         ("stellar-scale", "sovereign-native-account-head"): {"head.json": "account-head.json"},
         ("frontier-capture", "sovereign-frontier-capture-head"): {
             "frontier-capture-head.json": "frontier-capture-head.json"},
+        ("sponsor-bound-frontier-capture", "sponsor-bound-frontier-head"): {
+            "sponsor-bound-frontier-head.json": "sponsor-bound-frontier-head.json"},
+        ("sponsor-bound-frontier-capture", f"populated-frontier-pins-{sha}"): {
+            "head.json": "populated-frontier-head.json", "recovery-pin.json": "populated-frontier-recovery-pin.json"},
         ("universal-programmability", "sovereign-universal-programmability-heads"): {
             "universal-head.json": "universal-head.json", "storage-head.json": "storage-head.json",
             "prague-scale-head.json": "prague-scale-head.json"},
@@ -174,26 +328,14 @@ def original_anchors(source, work):
     observations = []
     for (workflow, name), members in originals.items():
         run = runs[workflow]["id"]
-        rows = api(f"actions/runs/{run}/artifacts?name={name}&per_page=100")["artifacts"]
-        matches = [r for r in rows if r["name"] == name and not r["expired"]]
-        check(len(matches) == 1, "missing or ambiguous independent main-push producer artifact: " + name)
-        item = matches[0]
-        parent = item.get("workflow_run")
-        check(parent is None or (parent["id"] == run and parent["head_sha"] == sha),
-              "producer artifact metadata disagrees with its exact-source parent run")
-        with tempfile.TemporaryFile() as archive:
-            subprocess.run(["gh", "api", f"repos/{PROJECT}/actions/artifacts/{item['id']}/zip"], stdout=archive, check=True)
-            length = archive.tell()
-            archive.seek(0)
-            check("sha256:" + file_digest(archive, "sha256").hexdigest() == item["digest"] and length == item["size_in_bytes"],
-                  "independent Actions archive digest differs")
-            with ZipFile(archive) as z:
-                for member, target in members.items():
-                    check(z.namelist().count(member) == 1 and z.getinfo(member).file_size <= 2_000_000,
-                          "missing, ambiguous or oversized producer pin: " + member)
-                    (anchor_dir / target).write_bytes(z.read(member))
-        observations.append({"workflow": workflow, "run_id": run, "artifact_id": item["id"],
-                             "name": name, "digest": item["digest"]})
+        observations.append(fetch_original(sha, workflow, run, name, members, anchor_dir))
+    portable = "portable-institutional-qualification.json"
+    check(digest(anchor_dir / portable) == digest(assets / portable), "portable institutional producer receipt differs")
+    record_data = json.loads((anchor_dir / portable).read_bytes())
+    check(record_data["schema"] == "cryptogenesis.pilot.qualification.v1"
+          and record_data["independent_institutional_acceptance"] is False,
+          "unexpected institutional qualification scope")
+    predecessor_capture(source, sha, work / "rc6")
     record(work / "independent-producers.json", {"source_commit": sha, "producer_artifacts": observations,
            "oci_manifest_digest": manifest_digest, "verified_oci_layers": len(manifest["layers"]),
            "reproduced_source_tar_and_operator_zip": True})

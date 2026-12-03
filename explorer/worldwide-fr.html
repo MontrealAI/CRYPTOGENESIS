@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="source-sha256" content="35b31d4f666645a6830677ee354055ca69373e7d4310b5b3b71d1b52bdab2f29"><title>Centre de déploiement international · SOVEREIGN Ω</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="worldwide.css"><script defer src="docs-search.js"></script></head><body><a class="skip" href="#main">Aller au guide</a><header><div class="wrap topbar"><span class="wordmark"><span aria-hidden="true">Ω</span> SOVEREIGN</span><nav aria-label="Guide et langue"><a href="docs-fr.html">Documentation</a><a href="worldwide-operator-field-guide.pdf">Guide de terrain (PDF)</a><a href="worldwide-operator-kit.zip" download>Télécharger le kit hors ligne</a><a href="worldwide.html" lang="en">English</a></nav></div></header><main id="main" class="wrap"><section id="start-here" class="chapter"><h1>Centre de déploiement international</h1>
+<p><strong>Choisissez une version immuable sans valeur financière.</strong> Consultez les <a href="#published-releases">installations observées</a> et <a href="#select-release">authentifiez l’étiquette que votre autorité a retenue</a>. L’exemple RC.5 daté permet une comparaison historique.</p>
+<p><strong>La sauvegarde planifiée RC.6 d’origine a échoué dans le profil systemd testé sous Ubuntu 24.04.5.</strong> La minuterie horaire a lancé le service, qui a quitté avec le code 1 avant de créer un instantané. La procédure propre à la version décrit la reprise manuelle sans clé et le complément local vérifié pour RC.6. La mise en service physique et la reprise automatique sur un site exigent encore une sauvegarde planifiée réussie et une restauration indépendante sur place. <a href="#scheduled-backups">Procédure par version et preuves</a></p>
+<p><a id="objectives"></a></p>
+<h2>Que voulez-vous faire ?</h2>
+<div id="search-controls" hidden><label for="topic-search">Filtrer les parcours</label><input type="search" id="topic-search" autocomplete="off"></div><p id="search-status" aria-live="polite" data-count="Parcours affichés" data-empty="Aucun parcours. Effacez la recherche pour les revoir."></p><nav class="topic-group" aria-label="Filtrer les parcours">
+
+<ul>
+<li data-topic><a href="#explore">Explorer le registre sans fonds</a></li>
+<li data-topic><a href="#wallet">Installer et utiliser un portefeuille</a></li>
+<li data-topic><a href="#select-release">Authentifier une version publiée</a></li>
+<li data-topic><a href="#observer">Exploiter un observateur sans clé de signature</a></li>
+<li data-topic><a href="#validator">Exploiter un validateur inscrit</a></li>
+<li data-topic><a href="#international">Mettre en service un groupe international de validateurs</a></li>
+<li data-topic><a href="#history">Vérifier l’historique de propriété et de règlement</a></li>
+<li data-topic><a href="#application">Déployer une application programmable</a></li>
+<li data-topic><a href="#blockchain">Intégrer une chaîne existante</a></li>
+<li data-topic><a href="#institution">Qualifier la migration cryptographique d’une institution financière</a></li>
+<li data-topic><a href="#research">Exploiter un nœud de recherche défensive</a></li>
+<li data-topic><a href="#recovery">Se rétablir après une panne</a></li>
+<li data-topic><a href="#financial">Mettre en service un profil financier</a></li>
+</ul>
+</nav>
+
+<p><strong>Comprendre.</strong> Un portefeuille signe une instruction. Les validateurs la vérifient et certifient sa position dans l’historique. Les témoins signent un point de contrôle qui lie cet historique à un état. Le lecteur obtient une empreinte de confiance par un autre canal et vérifie les preuves. L’archiviste conserve les données publiques nécessaires au rejeu.</p>
+<p><strong>Installer et vérifier.</strong> Utilisez votre étiquette autorisée et les empreintes conservées séparément. L’<a href="#release">installation RC.5 de référence</a> donne un exemple reproductible du 3 décembre 2026. <strong>Exploiter et rétablir.</strong> Choisissez un <a href="#profiles">profil autorisé</a>, convenez des <a href="#security">hypothèses de confiance</a> et répétez <a href="#recovery">la restauration</a>.</p>
+<p>Pour un changement de clés, suivez la <a href="#crypto-evolution">procédure d’évolution cryptographique</a>. Pour la garde partagée, une divergence de têtes ou une interruption de service, consultez le <a href="#threat-model">guide de sécurité et de gestion d’incident</a>.</p>
+<p><a id="explore"></a></p>
+<h2>Explorer et comprendre les incitatifs</h2>
+<p>L’<a href="https://montrealai.github.io/CRYPTOGENESIS/">explorateur public</a> présente un instantané archivé. Pour un premier transfert local, utilisez un nouveau répertoire privé et deux terminaux. Le guide couvre la création des comptes d’essai, la soumission du transfert et la vérification du reçu certifié. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/START-HERE-FR.md#quick-start">Première transaction locale</a></p>
+<p>Bitcoin rémunère les mineurs qui contribuent à la production de blocs par une preuve de travail. La Preuve de capture de la frontière suit une procédure d’achat distincte. Un commanditaire finance un droit défini, un évaluateur vérifie les preuves remises et le registre peut certifier un paiement ou un remboursement. Une tentative infructueuse d’amélioration a ainsi entraîné le remboursement de sa récompense d’essai. Une contribution ne confère aucune voix de consensus. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/PROOF-OF-FRONTIER-CAPTURE-FR.md">Preuves et catégories de récompenses</a></p>
+<p><a id="wallet"></a></p>
+<h2>Utiliser un portefeuille</h2>
+<p>Authentifiez le paquet de votre plateforme au moyen du manifeste signé de l’étiquette choisie. Confirmez le système d’exploitation, l’architecture et les prérequis d’exécution propres à cette version. Suivez le guide de cette plateforme. Une fois le paquet Python installé, <code>sovereign-wallet --launch</code> ouvre une session locale. Importez le profil réseau inscrit et confirmez son empreinte par un autre canal. Créez un coffre chiffré et conservez séparément sa sauvegarde et sa phrase secrète. Confirmez le destinataire, le montant, les frais, l’expiration et la chaîne. Exigez une inclusion certifiée après soumission. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/WALLET-FR.md">Installation et récupération</a> · <a href="#platforms">Limites par plateforme</a></p>
+<p><a id="application"></a></p>
+<h2>Déployer une application à ressources comptabilisées</h2>
+<p>Utilisez une chaîne d’essai temporaire, un compte autorisé pour le déploiement et les versions de moteurs admises par la version. Choisissez le profil natif, EVM ou WebAssembly qui admet les opérations requises. Compilez l’exemple, examinez ses limites et son identité, déployez-le, invoquez-le, puis rejouez le reçu et vérifiez l’état et les frais. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/BUILD-AND-AGENTS-FR.md#developers">Procédure de développement</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/UNIVERSAL-PROGRAMMABILITY-FR.md">Profils d’exécution</a></p>
+<p><a id="blockchain"></a></p>
+<h2>Intégrer une chaîne existante</h2>
+<p>Commencez par un inventaire public ou synthétique autorisé et une reconstruction en lecture seule à partir d’empreintes conservées séparément. Le propriétaire de la chaîne détermine le point d’intégration, l’autorité de changement, les conditions de retour et l’évaluateur. La conservation des autorisations historiques précède toute migration d’essai. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/BLOCKCHAIN-INTEGRATION-FR.md">Procédure d’intégration de chaîne</a></p>
+<p>Le kit hors ligne contient les exemples publics et le module Python minimal sous <code>sources/</code>. Depuis ce répertoire, exécutez ce contrôle en lecture seule. Il retourne <code>matched_exports: 1</code> pour l’exemple public. Suivez la procédure liée pour un export de restauration obtenu séparément.</p>
+<pre class="bash"><code>python3 -m cryptogenesis.blockchain_integration bitcoin-mainnet examples/blockchain-integration/bitcoin-mainnet.json</code></pre>
+<p><a id="institution"></a></p>
+<h2>Qualifier une migration institutionnelle</h2>
+<p>Travaillez dans l’environnement de l’institution. Nommez le responsable du système, le dépositaire des preuves et l’autorité d’approbation. Évaluez les dépendances de signature et de certificats, les obligations d’archives, les fournisseurs, l’ordre de migration, les essais de bascule et le rétablissement. Conservez les entrées sensibles sur place et communiquez uniquement un reçu public révisé. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/FINANCIAL-INSTITUTION-INTEGRATION-FR.md">Procédure institutionnelle</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/CRYPTOGENESIS-GLOBAL-FR.md">Évaluation portable</a></p>
+<p>Depuis <code>sources/portable/cryptogenesis_assess/</code> dans le kit, exercez le spécimen public ci-dessous. Le rapport consigne les priorités déclarées et les preuves manquantes. L’institution doit fournir ses propres preuves de performance et d’approbation.</p>
+<pre class="bash"><code>python3 cryptogenesis_assess.py assess examples/inventory.json --policy examples/policy.json --evidence-dir examples/evidence --as-of 2026-12-03</code></pre>
+</section><section id="worldwide-deployment" class="chapter"><h2>Déploiement international</h2>
+<p><strong>Restriction de déploiement RC.6.</strong> La sauvegarde Ubuntu horaire d’origine a démarré puis quitté avec le code 1 avant de consigner un instantané. La procédure par version décrit le complément local éprouvé et le modèle de l’unité qui lui succède. Avant de compter sur une reprise sans intervention, exigez sur le site visé une exécution planifiée validée puis une restauration jusqu’au repère conservé indépendamment. <a href="#scheduled-backups">État des sauvegardes par version</a></p>
+<p><a id="international"></a></p>
+<h3>Mettre en service un groupe international</h3>
+<p>Choisissez un réseau d’essai convenu, financez la période d’exploitation et nommez une autorité pour chaque rôle. La cible internationale initiale prévoit sept validateurs, cinq voix pour certifier et trois témoins distincts. L’autre profil comporte quatre validateurs, trois voix et trois témoins. Dans les cérémonies publiées, la politique exigeait les trois témoins. La perte d’un témoin empêche un nouveau point de contrôle attesté même si le quorum de validateurs continue de certifier des blocs.</p>
+<ol type="1">
+<li>Recensez l’organisation, l’exploitant responsable, la région, le fournisseur, la machine, le réseau et le transporteur, le gardien des clés, le fournisseur de sauvegarde, l’équipe de relève, le canal de version et les dépendances cryptographiques partagées. Réutilisez le même identifiant pour une dépendance commune. Exercez sa perte.</li>
+<li>Convenez de la version, de la genèse, de la topologie, de l’autorité de transport et de la politique des témoins avant l’installation des clés. Transmettez chaque empreinte par un canal indépendant de son archive. Chaque exploitant conserve ses identifiants.</li>
+<li>Établissez des connexions natives directes mutuellement authentifiées entre identités inscrites. Limitez le port convenu aux sources inscrites et isolez administration et passerelles. Comparez la tête certifiée obtenue par des observateurs inscrits séparément.</li>
+<li>Commencez sans valeur financière pendant une fenêtre approuvée. Mesurez finalité depuis l’admission, délais entre pairs, file de travail, mémoire, croissance du disque, trafic sortant, âge des sauvegardes, durée de restauration et coût mensuel complet. Consignez régions, topologie, charge, durée et quantiles.</li>
+<li>Fixez les seuils avant la campagne. Exercez redémarrage, perte de réseau ou de fournisseur, témoin absent, restauration, neutralisation d’un signataire et remplacement gouverné. Recueillez les conclusions signées de chaque exploitant et les incidents ouverts. Consignez la disponibilité mesurée, la durée de reprise et le point de restauration des sites nommés avant de déclarer le groupe international opérationnel. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SOVEREIGN-DEPLOYMENT-PREFLIGHT.md">Contrôle préalable</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SCALABILITY-AND-PERFORMANCE-FR.md">Performances</a></li>
+</ol>
+<p>Utilisez la <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/worldwide/site-evidence-template.json">fiche publique de mise en service</a> pour consigner la topologie approuvée et les résultats observés. Cette fiche sert au compte rendu. La configuration du réseau inscrit provient de l’autorité du site.</p>
+<p><a id="roles"></a></p>
+<h3>Rôles et domaines de panne</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Rôle</th>
+<th>Preuve à conserver par la partie responsable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exploitant validateur</td>
+<td>Identité inscrite, journal de vote durable, tête certifiée et procédure antiretour.</td>
+</tr>
+<tr class="even">
+<td>Autorité témoin</td>
+<td>Chaîne et politique choisies séparément, historique vérifié et fragment signé.</td>
+</tr>
+<tr class="odd">
+<td>Archiviste</td>
+<td>Historique public immuable, empreintes, restauration hors site et calendrier de conservation.</td>
+</tr>
+<tr class="even">
+<td>Dépositaire de points de contrôle</td>
+<td>Engagement actuel authentifié et ancrage précédent, diffusés séparément de l’archive.</td>
+</tr>
+<tr class="odd">
+<td>Passerelle publique</td>
+<td>TLS public et accès borné aux données vérifiées. Garder la signature privée.</td>
+</tr>
+<tr class="even">
+<td>Autorité de signature</td>
+<td>Dispositif approuvé, contrôle par rôle, cérémonie des clés, sauvegarde et rotation.</td>
+</tr>
+<tr class="odd">
+<td>Évaluateur de sécurité</td>
+<td>Périmètre, révision, dépendances, constats, corrections et verdict authentifié.</td>
+</tr>
+<tr class="even">
+<td>Exploitant de recherche</td>
+<td>Observation isolée, ressources mesurées et propositions examinées.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sur matériel dédié, consignez alimentation, relève hors bande, disques, médias et garde physique. En nuage, consignez fournisseur, région, compte de contrôle, administrateur de relève et droits sur volumes et instantanés. Deux régions dépendant du même compte en partagent le domaine de panne. Les organisations responsables choisissent leurs juridictions. Un agencement local ou CI ne mesure pas le réseau international.</p>
+<h3>Dimensionner le stockage des travaux financés</h3>
+<p>Un historique sans valeur de 32 776 comptes a conservé ses engagements financés pendant deux mises à niveau approuvées. Un vérificateur installé séparément a relu les 4 719 blocs certifiés en 271,465 secondes. Lors d’un autre essai portant sur 257 tâches, quatre commanditaires ont engagé 1 090 unités d’essai. Quatre unités ont rémunéré le travail et 1 086 ont été rendues aux commanditaires. Les tâches réglées occupaient toujours leur espace réservé. La 258e tâche dépassait la réservation signée de 526 336 octets. Ces mesures permettent de choisir une charge de travail locale et d’en tester les besoins en stockage et en reprise. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/POPULATED-FRONTIER-CONTINUITY-FR.md">Mises à niveau et reprise</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SPONSOR-BOUND-JOB-CAPACITY-FR.md">Capacité des tâches et coûts de consultation</a></p>
+<p><a id="research"></a></p>
+<h3>Séparer recherche et signature à Montréal et ailleurs</h3>
+<p>Le poste montréalais autorisé est <code>montrealaimachinev5</code>. L’exploitant local vérifie l’accès au gestionnaire systemd actif, au moteur OpenSSL 3.5+ approuvé séparément, à l’inscription et aux droits de garde. Il mesure localement processeur, mémoire, disque, réseau et matériel. Validateur et observateur utilisent le processeur. Réservez un autre compte et une tranche de ressources bornée à la recherche. Excluez du compte de recherche les répertoires de signature, points d’accès autorisés et secrets. Vérifiez les deux GPU depuis ce compte avant de déclarer un résultat GPU. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/UBUNTU-TESTNET-SERVICES-FR.md">Services Ubuntu</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/EVOLUTION-PORTABLE-RESEARCH.md">Travailleur défensif isolé</a></p>
+</section><section id="validator-operator-guide" class="chapter"><h2>Guide de l’exploitant validateur</h2>
+<p><a id="release"></a></p>
+<h3>Exemple historique du 3 décembre 2026 · authentifier et installer RC.5</h3>
+<p>Dans un répertoire de travail vide sous Linux, utilisez un client GitHub fiable avec vérification d’attestations, curl, sha256sum, Python 3.12+ avec venv, OpenSSL 3.5+ doté du fournisseur requis et libsodium. Ces commandes authentifient une version d’essai publiée et l’installent dans le répertoire de travail. Pour l’exploitation, confirmez les empreintes de la version et du manifeste par le canal de publication de votre organisation. Un site hors ligne peut importer les mêmes fichiers depuis un miroir approuvé.</p>
+<pre class="bash"><code>set -eu
+umask 077
+REPO=MontrealAI/CRYPTOGENESIS
+TAG=sovereign-testnet-v0.1.0-rc.5
+RELEASE=2804e9019a705b4ba2ef26cc6242256f7c985040
+MANIFEST_SHA256=630ec3244430cb862f610a1ec60ca1a6395150d21876ae07ba81499eeff69e5f
+WHEEL_NAME=cryptogenesis_omega-0.1.0-py3-none-any.whl
+WHEEL_SHA256=cf22e431b3c72d2ab5b4a88e5521a1dee14dd6264771a76ca4b0414bf44bc36d
+ASSETS=&quot;$PWD/release&quot;
+mkdir -p &quot;$ASSETS&quot;
+for name in SHA256SUMS SHA256SUMS.sigstore.json &quot;$WHEEL_NAME&quot; operator-deployment.zip operator-documentation.zip provenance.json cross-host-4.zip cross-host-7.zip; do
+  curl -fsSL --retry 2 &quot;https://github.com/$REPO/releases/download/$TAG/$name&quot; -o &quot;$ASSETS/$name&quot;
+done
+gh attestation verify &quot;$ASSETS/SHA256SUMS&quot; --bundle &quot;$ASSETS/SHA256SUMS.sigstore.json&quot; --repo &quot;$REPO&quot; \
+  --signer-workflow &quot;$REPO/.github/workflows/testnet-prerelease.yml&quot; \
+  --source-ref &quot;refs/heads/release/$TAG&quot; --source-digest &quot;$RELEASE&quot; --deny-self-hosted-runners
+printf &#39;%s  %s\n&#39; &quot;$MANIFEST_SHA256&quot; &quot;$ASSETS/SHA256SUMS&quot; | sha256sum --check --strict
+(cd &quot;$ASSETS&quot; &amp;&amp; python3 -I - &lt;&lt;&#39;PYTHON&#39;
+import hashlib
+from pathlib import Path
+pins = {name: digest for digest, name in (line.split() for line in Path(&quot;SHA256SUMS&quot;).read_text().splitlines())}
+for name in (&quot;cryptogenesis_omega-0.1.0-py3-none-any.whl&quot;, &quot;operator-deployment.zip&quot;, &quot;operator-documentation.zip&quot;, &quot;provenance.json&quot;, &quot;cross-host-4.zip&quot;, &quot;cross-host-7.zip&quot;):
+    with Path(name).open(&quot;rb&quot;) as stream:
+        if hashlib.file_digest(stream, &quot;sha256&quot;).hexdigest() != pins[name]:
+            raise SystemExit(&quot;SHA-256 mismatch: &quot; + name)
+    print(name, &quot;OK&quot;)
+PYTHON
+)
+python3 -m venv &quot;$PWD/sovereign-venv&quot;
+PYTHON=&quot;$PWD/sovereign-venv/bin/python&quot;
+&quot;$PYTHON&quot; -I -m pip install --no-index --no-deps &quot;$ASSETS/$WHEEL_NAME&quot;
+&quot;$PYTHON&quot; -I -m cryptogenesis doctor
+&quot;$PYTHON&quot; -I -m zipfile -e &quot;$ASSETS/operator-deployment.zip&quot; &quot;$PWD/verified-kit&quot;
+KIT=&quot;$PWD/verified-kit/SOVEREIGN&quot;</code></pre>
+<p>Résultat attendu : identité du processus de publication authentifiée, six fichiers marqués OK et diagnostic <code>ok: true</code> pour les algorithmes activés. Si l’attestation, l’empreinte, le fournisseur ou l’horloge divergent, arrêtez l’installation. Récupérez l’original signé par un canal fiable. Qualifiez le moteur installé sur chaque hôte réel. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5">Version publiée</a></p>
+<p><a id="select-release"></a></p>
+<h3>Choisir, authentifier et installer une version publiée</h3>
+<p>Choisissez l’étiquette voulue, par exemple <code>sovereign-testnet-v0.1.0-rc.6</code> ou <code>sovereign-testnet-v0.1.0-rc.7</code>, après sa publication immuable. Exécutez ces commandes sous Bash sur Linux, depuis le dépôt révisé ou un kit international préalablement authentifié et décompressé. Demandez à l’autorité de publication son fichier <code>operator-release-pins.json</code>, conservé antérieurement, avec l’étiquette exacte <code>tag</code>, les 40 caractères de <code>source_sha</code> et les 64 caractères de <code>manifest_sha256</code>. Authentifiez ce dossier par un canal distinct et placez-le dans le répertoire de travail. À l’invite, entrez l’étiquette demandée séparément. Le script vérifie la publication immuable, l’étiquette Git effective et l’identité Sigstore du processus, de sa branche et de la révision. Il authentifie ensuite le paquet Python, le kit de déploiement, la documentation des exploitants, la provenance des producteurs et les archives à quatre et sept validateurs. Pour RC.7, il authentifie aussi le kit international autonome. Une substitution d’étiquette ou d’empreinte arrête la procédure. Le répertoire de sortie doit être neuf. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/scripts/verify_operator_release.py">Examiner le sélecteur</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/PUBLISHED-RC-VERIFICATION.md">Preuves de publication et de consommation sur trois plateformes</a></p>
+<pre class="bash"><code>set -eu
+umask 077
+read -r -p &#39;Release tag / Étiquette : &#39; TAG
+PINS=&quot;$PWD/operator-release-pins.json&quot;
+SELECTOR=&quot;$PWD/scripts/verify_operator_release.py&quot;
+if [ ! -f &quot;$SELECTOR&quot; ]; then SELECTOR=&quot;$PWD/sources/scripts/verify_operator_release.py&quot;; fi
+OUTPUT=&quot;$PWD/selected-release&quot;
+python3 -I &quot;$SELECTOR&quot; --tag &quot;$TAG&quot; --pins &quot;$PINS&quot; --output &quot;$OUTPUT&quot;
+ASSETS=&quot;$OUTPUT/assets&quot;
+WHEEL_NAME=cryptogenesis_omega-0.1.0-py3-none-any.whl
+RELEASE=$(python3 -I -c &#39;import json,sys; print(json.load(open(sys.argv[1]))[&quot;source_sha&quot;])&#39; &quot;$OUTPUT/operator-release.json&quot;)
+WHEEL_SHA256=$(python3 -I -c &#39;import json,sys; print(json.load(open(sys.argv[1]))[&quot;operator_assets&quot;][sys.argv[2]])&#39; &quot;$OUTPUT/operator-release.json&quot; &quot;$WHEEL_NAME&quot;)
+python3 -m venv &quot;$OUTPUT/venv&quot;
+PYTHON=&quot;$OUTPUT/venv/bin/python&quot;
+&quot;$PYTHON&quot; -I -m pip install --no-index --no-deps &quot;$ASSETS/$WHEEL_NAME&quot;
+&quot;$PYTHON&quot; -I -m cryptogenesis doctor &gt; &quot;$OUTPUT/provider-doctor.json&quot;
+&quot;$PYTHON&quot; -I - &quot;$OUTPUT&quot; &lt;&lt;&#39;PYTHON&#39;
+import json, platform, sys
+from importlib.metadata import version
+from pathlib import Path
+out = Path(sys.argv[1])
+release = json.loads((out / &quot;operator-release.json&quot;).read_bytes())
+doctor = json.loads((out / &quot;provider-doctor.json&quot;).read_bytes())
+required = {&quot;ml-dsa-65&quot;, &quot;slh-dsa-sha2-128f&quot;}
+if doctor.get(&quot;ok&quot;) is not True or not required &lt;= {row[&quot;algorithm&quot;] for row in doctor[&quot;algorithms&quot;] if row.get(&quot;ok&quot;) is True}:
+    raise SystemExit(&quot;required provider check failed&quot;)
+receipt = {&quot;release&quot;: release, &quot;installed_wheel_version&quot;: version(&quot;cryptogenesis-omega&quot;), &quot;python&quot;: platform.python_version(), &quot;platform&quot;: platform.platform(), &quot;openssl&quot;: doctor[&quot;openssl&quot;], &quot;required_suites&quot;: sorted(required), &quot;outcome&quot;: &quot;wheel installed and provider diagnostic passed&quot;}
+(out / &quot;operator-installation.json&quot;).write_text(json.dumps(receipt, indent=2, sort_keys=True) + &quot;\n&quot;)
+PYTHON
+&quot;$PYTHON&quot; -I -m zipfile -e &quot;$ASSETS/operator-deployment.zip&quot; &quot;$OUTPUT/verified-kit&quot;
+KIT=&quot;$OUTPUT/verified-kit/SOVEREIGN&quot;</code></pre>
+<p>Conservez étiquette choisie, identifiant de publication, manifeste signé, attestation, empreintes des artefacts, <code>provider-doctor.json</code> et <code>operator-installation.json</code>. Le reçu d’installation consigne le résultat réel du paquet et de son fournisseur sur cet hôte. Pour accepter le site, ajoutez le reçu de préparation, un point de contrôle indépendant de <strong>la même version et de la même cohorte</strong>, un reçu de restauration et la décision authentifiée de l’exploitant. Comparez l’empreinte du kit international RC.7 à son entrée dans <code>operator-release.json</code>. Une publication absente, une empreinte divergente ou un fournisseur indisponible laisse le site en attente. L’exemple RC.5 ci-dessus utilise une version publiée. Obtenez de l’autorité de publication les empreintes propres à chaque étiquette ultérieure.</p>
+<p>Le 3 décembre 2026, l’installation RC.6 a authentifié la publication <code>468111196</code> et exercé ML-DSA-65 et SLH-DSA-SHA2-128f. L’exercice RC.5 reste disponible à titre comparatif. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/evidence/worldwide-operator-selector-rc6.json">Installation RC.6 et contrôles de substitution</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/evidence/worldwide-operator-selector-rc5.json">Reçu historique RC.5</a></p>
+<p><a id="validator"></a></p>
+<h3>Préparer un validateur inscrit</h3>
+<p>Utilisez Bash et conservez les variables de la vérification de version. L’autorité d’inscription fournit le chemin absolu du répertoire public INPUT, contenant genesis.json, genesis-possession.json, topology.json, ca.pem et le certificat du rôle inscrit. ROLE est son nom exact et LISTEN l’adresse numérique de liaison autorisée. CHAIN_ID, TOPOLOGY_SHA256 et CA_SHA256 sont confirmés séparément pour le réseau existant. L’activation exige un interpréteur et des répertoires parents contrôlés par root. Cette première passe écrit uniquement dans un nouveau répertoire de préparation.</p>
+<pre class="bash"><code>: &quot;${ROLE:?}&quot; &quot;${LISTEN:?}&quot; &quot;${INPUT:?}&quot; &quot;${CHAIN_ID:?}&quot; &quot;${TOPOLOGY_SHA256:?}&quot; &quot;${CA_SHA256:?}&quot;
+STAGE=$(mktemp -d)
+args=(--role &quot;$ROLE&quot; --listen &quot;$LISTEN&quot; --python &quot;$PYTHON&quot; --release &quot;$RELEASE&quot;
+      --wheel &quot;$ASSETS/$WHEEL_NAME&quot; --wheel-sha256 &quot;$WHEEL_SHA256&quot; --chain-id &quot;$CHAIN_ID&quot;
+      --topology-sha256 &quot;$TOPOLOGY_SHA256&quot; --ca-sha256 &quot;$CA_SHA256&quot; --genesis &quot;$INPUT/genesis.json&quot;
+      --possession &quot;$INPUT/genesis-possession.json&quot; --topology &quot;$INPUT/topology.json&quot;
+      --ca &quot;$INPUT/ca.pem&quot; --certificate &quot;$INPUT/$ROLE.pem&quot;)
+&quot;$PYTHON&quot; -IB &quot;$KIT/deploy/install-ubuntu-testnet.py&quot; --root &quot;$STAGE&quot; &quot;${args[@]}&quot;</code></pre>
+<p>Le reçu identifie le rôle et la chaîne avec <code>service_started: false</code> et <code>financial_authority: false</code>. Répéter les mêmes entrées préserve la configuration publique. Un fichier divergent arrête la préparation : conservez et examinez les entrées. L’exploitant fournit séparément portefeuille de validation, clés mTLS autorisées, certificat observateur inscrit et point de contrôle selon les procédures de garde. Un certificat public ne remplace pas l’inscription privée.</p>
+<p><a id="operate"></a></p>
+<h3>Démarrer les services et confirmer le fonctionnement</h3>
+<p>Sur l’hôte systemd autorisé, suivez le guide Ubuntu pour les chemins appartenant à root, identités, permissions et clés. Les droits root servent à installer les unités, configurer les identités et démarrer les services. Examinez d’abord les fichiers rendus dans STAGE. L’installateur réel contrôle le chemin Python administré : n’activez pas une unité avec l’interpréteur temporaire ci-dessus. Limitez le port convenu aux pairs et observateurs inscrits. Conservez le canal de gestion hors bande, une horloge fiable et le contact d’astreinte. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/UBUNTU-TESTNET-SERVICES-FR.md">Installation et vérifications de garde</a></p>
+<p>Avant l’activation, consultez <a href="#scheduled-backups">l’état de la sauvegarde planifiée pour la version</a>. La minuterie horaire RC.6 d’origine a démarré un service qui a quitté avec le code 1 sous Ubuntu. Appliquez la correction propre à la version et répétez l’essai sur l’hôte visé avant de vous fier aux sauvegardes planifiées. Les commandes ci-dessous démarrent le pair inscrit et la surveillance, puis affichent l’état du service de sauvegarde et de sa minuterie pour le diagnostic.</p>
+<pre class="bash"><code>: &quot;${ROLE:?}&quot;
+PEER=&quot;cryptogenesis-native-peer@$ROLE.service&quot;
+WATCH=&quot;sovereign-testnet-watch@$ROLE.service&quot;
+BACKUP=&quot;sovereign-testnet-backup@$ROLE.service&quot;
+TIMER=&quot;sovereign-testnet-backup@$ROLE.timer&quot;
+sudo systemctl enable --now &quot;$PEER&quot; &quot;$WATCH&quot;
+systemctl is-active &quot;$PEER&quot; &quot;$WATCH&quot;
+systemctl show &quot;$BACKUP&quot; -p InvocationID -p Result -p ExecMainStatus
+systemctl show &quot;$TIMER&quot; -p ActiveState -p LastTriggerUSec
+sudo cat &quot;/var/lib/sovereign-history-input/$ROLE/health.json&quot;</code></pre>
+<p>Comparez la chaîne, la hauteur et la tête de la surveillance au point de contrôle conservé indépendamment. Pour accepter une sauvegarde, exigez une véritable invocation du service, une sortie réussie, l’instantané achevé et une restauration sans clé jusqu’à la même tête. L’état <code>active (waiting)</code> de la minuterie renseigne uniquement sur la planification. Vérifiez le site après un redémarrage contrôlé et obtenez la confirmation d’un observateur administré séparément avant de déclarer le réseau opérationnel.</p>
+</section><section id="witness-and-archive-guide" class="chapter"><h2>Témoins, observateurs et archives publiques</h2>
+<p><a id="observer"></a></p>
+<h3>Exploiter un observateur sans clé de signature</h3>
+<p>Inscrivez un certificat lecteur distinct dans la topologie native. « Sans clé de signature » concerne le registre : l’observateur utilise son propre identifiant mTLS. Rendez inaccessibles les clés des validateurs et témoins. Le service lit les certificats publics et écrit un reçu de santé. Obtenez autorité, topologie, genèse et tête actuelle par des canaux fiables indépendants. Amorcez l’observateur vide à la genèse approuvée ou fournissez le préfixe public complet validé jusqu’à un point ultérieur. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/UBUNTU-TESTNET-SERVICES-FR.md">Installation, autorisations et surveillance</a></p>
+<p><a id="history"></a></p>
+<h3>Vérifier propriété et règlement historiques</h3>
+<p>Authentifiez l’étiquette choisie avec le <a href="#select-release">sélecteur de version</a> ou l’exemple RC.5 daté. Conservez ses variables <code>TAG</code>, <code>RELEASE</code>, <code>ASSETS</code> et <code>PYTHON</code> dans cette session Bash. Le fichier <code>provenance.json</code> authentifié désigne le validateur de retour des deux cohortes et la tentative ayant effectivement produit chaque archive. Identifiez le dépositaire ou la tâche correspondant à la version choisie avant de retenir le point de contrôle. La commande suivante affiche les identités des producteurs.</p>
+<pre class="bash"><code>&quot;$PYTHON&quot; -I - &quot;$ASSETS/provenance.json&quot; &quot;$TAG&quot; &quot;$RELEASE&quot; &lt;&lt;&#39;PYTHON&#39;
+import json, sys
+from pathlib import Path
+record = json.loads(Path(sys.argv[1]).read_bytes())
+if (record[&quot;tag&quot;], record[&quot;source&quot;]) != (sys.argv[2], sys.argv[3]):
+    raise SystemExit(&quot;provenance tag or source differs&quot;)
+producer = record[&quot;qualified_main_runs&quot;][&quot;host-ceremony&quot;]
+for count in (4, 7):
+    suffix = f&quot; / {count} validators / v{count - 1}&quot;
+    jobs = [job for job in producer[&quot;jobs&quot;] if job[&quot;name&quot;].endswith(suffix)]
+    if len(jobs) != 1:
+        raise SystemExit(&quot;missing or ambiguous returning-validator job&quot;)
+    job = jobs[0]
+    expected_url = f&quot;https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/{producer[&#39;id&#39;]}/job/{job[&#39;id&#39;]}&quot;
+    if job[&quot;url&quot;] != expected_url:
+        raise SystemExit(&quot;unexpected producer job URL&quot;)
+    print(count, &quot;validators / validateurs&quot;, &quot;attempt&quot;, job[&quot;attempt&quot;], expected_url)
+PYTHON</code></pre>
+<p>Lisez le relevé de vérification conservé séparément par ce producteur via un canal authentifié distinct de l’archive à rejouer. Pour un audit rétrospectif de l’intégration continue, les champs <code>chain_id</code>, <code>witness_policy_digest</code>, <code>verified_at_unix</code>, <code>tip</code>, <code>state_root</code> et <code>height</code> imprimés par le validateur de retour donnent respectivement <code>HISTORY_CHAIN</code>, <code>HISTORY_POLICY</code>, <code>HISTORY_TIME</code>, <code>HISTORY_TIP</code>, <code>HISTORY_ROOT</code> et <code>HISTORY_HEIGHT</code>. Fixez <code>COHORT</code> à 4 ou 7 selon le producteur retenu. La valeur par défaut est 4. Relevez <code>HISTORY_HEIGHT</code> dans le même dossier. Les deux canaux GitHub ont un administrateur d’hébergement commun. Des organisations indépendantes conservent et authentifient leur propre copie de l’engagement.</p>
+<pre class="bash"><code>COHORT=${COHORT:-4}
+case &quot;$COHORT&quot; in 4|7) ;; *) exit 2 ;; esac
+: &quot;${HISTORY_CHAIN:?}&quot; &quot;${HISTORY_POLICY:?}&quot; &quot;${HISTORY_TIME:?}&quot;
+: &quot;${HISTORY_TIP:?}&quot; &quot;${HISTORY_ROOT:?}&quot; &quot;${HISTORY_HEIGHT:?}&quot;
+AUDIT=$(mktemp -d)
+&quot;$PYTHON&quot; -I -m zipfile -e &quot;$ASSETS/cross-host-$COHORT.zip&quot; &quot;$AUDIT/archive&quot;
+&quot;$PYTHON&quot; -I -m qualification.hosted_replay &quot;$AUDIT/archive&quot; \
+  --chain-id &quot;$HISTORY_CHAIN&quot; --policy-digest &quot;$HISTORY_POLICY&quot; --at-unix &quot;$HISTORY_TIME&quot; &gt; &quot;$AUDIT/replay.json&quot;
+&quot;$PYTHON&quot; -I - &quot;$AUDIT/replay.json&quot; &quot;$HISTORY_TIP&quot; &quot;$HISTORY_ROOT&quot; &quot;$HISTORY_HEIGHT&quot; &quot;$COHORT&quot; &lt;&lt;&#39;PYTHON&#39;
+import json, sys
+from pathlib import Path
+receipt = json.loads(Path(sys.argv[1]).read_bytes())
+expected = (sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
+actual = (receipt[&quot;tip&quot;], receipt[&quot;state_root&quot;], receipt[&quot;height&quot;], receipt[&quot;validator_count&quot;])
+if actual != expected or receipt[&quot;verified&quot;] is not True:
+    raise SystemExit(&quot;terminal record differs from the independently retained head&quot;)
+print(&quot;Retained verified receipt / Reçu vérifié conservé&quot;, sys.argv[1])
+PYTHON</code></pre>
+<p><strong>Résultat historique RC.5 du 3 décembre 2026.</strong> Le rejeu à quatre validateurs a vérifié la hauteur 3, sept reçus de rôles signés et des soldes de 72 et 28. La cohorte de sept validateurs a vérifié dix reçus signés. Les liens de producteurs et heures d’audit correspondants valent pour cette seule version et cette cohorte. Un nœud qui rejoint le réseau exige un point de contrôle actuel et autorisé. Pour vérifier une propriété ou un règlement, examinez également le reçu du compte, de l’actif, du Job ou de la transaction. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144045186944">Tâche RC.5 à quatre validateurs</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144050112851">Tâche RC.5 à sept validateurs</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/HOSTED-CEREMONY-REPLAY.md">Vérificateur historique</a></p>
+<p><strong>Rejeu de RC.6 du 3 décembre 2026.</strong> La première tentative de la cérémonie hébergée qualifiée a produit sept reçus de rôles signés pour la cohorte de quatre validateurs et dix pour celle de sept. Le paquet installé a rejoué les deux archives jusqu’à la hauteur 3. Une substitution de tête terminale a été refusée dans chaque cohorte. Authentifiez la version et son journal du dernier validateur revenu en ligne avant de choisir l’heure d’audit historique. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450345/job/144438877288">Quatre validateurs</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450345/job/144443271616">Sept validateurs</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/evidence/worldwide-operator-selector-rc6.zip">Dossier complet du rejeu (ZIP)</a></p>
+<p><a id="witness"></a></p>
+<h3>Autoriser et conserver un point de contrôle</h3>
+<p>Un témoin autorisé vérifie la politique exacte et choisit la tête indépendamment. Il rejoue l’archive avant de signer l’énoncé commun liant chaîne, hauteur, tête, état et période de validité. Le collecteur assemble les fragments publics concordants. Chaque lecteur vérifie la fraîcheur avec une horloge fiable et son ancrage antérieur puis conserve séparément le nouvel ancrage. ARCHIVE désigne le registre public, POLICY la politique, CHECKPOINT l’attestation signée, WITNESS_PIN l’empreinte de politique obtenue indépendamment, MIN_HEIGHT la hauteur minimale exigée localement. Utilisez un répertoire de travail neuf. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/HISTORY.md">Inscription et signatures des témoins</a></p>
+<pre class="bash"><code>: &quot;${ARCHIVE:?}&quot; &quot;${POLICY:?}&quot; &quot;${CHECKPOINT:?}&quot; &quot;${WITNESS_PIN:?}&quot; &quot;${MIN_HEIGHT:?}&quot;
+&quot;$PYTHON&quot; -I -m cryptogenesis.history verify &quot;$ARCHIVE&quot; --policy &quot;$POLICY&quot; --policy-digest &quot;$WITNESS_PIN&quot; \
+  --checkpoint &quot;$CHECKPOINT&quot; --minimum-height &quot;$MIN_HEIGHT&quot; --anchor-out newly-verified-anchor.json</code></pre>
+<p>Lors des vérifications suivantes, ajoutez <code>--previous</code> avec l’ancrage protégé précédent. Conservez l’expiration, les versions des fournisseurs et les approbations. Refusez un conflit, un quorum insuffisant, un franchissement du plancher de confiance ou une preuve expirée. Figez les fichiers litigieux et demandez une attestation authentifiée aux autorités inscrites.</p>
+</section><section id="disaster-recovery" class="chapter"><h2>Reprise après sinistre</h2>
+<p><a id="scheduled-backups"></a></p>
+<h3>Sauvegarde Ubuntu selon la version et l’installation</h3>
+<p>Le 3 décembre 2026, un invité QEMU Ubuntu 24.04.5 exécutait systemd 255 comme PID 1. La minuterie horaire RC.6 d’origine pour <code>validator-1</code> était activée et attendait sa prochaine échéance. Le démarrage du service de sauvegarde associé a donné <code>Result=exit-code</code> et <code>ExecMainStatus=1</code>. Avec <code>DynamicUser=yes</code>, systemd présentait le répertoire <code>StateDirectory</code> par un lien symbolique. L’utilitaire publié l’a refusé avec <code>choose a real backup directory</code> avant de consigner une sauvegarde vérifiée. Dans un second invité neuf, la minuterie horaire d’origine a ensuite déclenché le service. Il a de nouveau quitté avec le code 1 sans créer d’instantané. Maintenez en attente la sauvegarde planifiée d’origine et la mise en service physique. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/original-hourly-failure.json">Échec de la minuterie d’origine</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/rc6-original-failure.json">Journal du service d’origine et code de sortie</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/guest-materials.json">Éléments authentifiés de l’invité</a></p>
+<p>Pour une restauration RC.6 sans valeur, suivez la procédure manuelle ci-dessous avec un véritable répertoire d’archive dédié et une tête publique conservée indépendamment. Un essai distinct sous Debian 13 a sauvegardé puis restauré un observateur sans clé jusqu’à la hauteur 14 avec les outils RC.6 installés. Vérifiez l’archive et restaurez la tête choisie dans une destination neuve avant de consigner le succès. L’essai manuel et les contrôles hébergés des plateformes conservent leur portée initiale. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/rc6-manual-restore.json">Reçu de sauvegarde et de restauration manuelles</a></p>
+<p><strong>Deux configurations corrigées ont été exercées sous systemd.</strong> Avec le paquet Python RC.6 publié, un complément local lié aux empreintes vérifiées a créé le premier instantané à la hauteur 14 lors d’un démarrage direct du service. Dans un autre invité neuf, la minuterie RC.6 d’origine a également créé le premier instantané dans un répertoire d’état vide avec ce complément. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/override-hourly-first-snapshot.json">Premier instantané RC.6 créé par la minuterie</a></p>
+<p>L’unité issue de la révision candidate <code>8afe70a48e6d276420866bfbb45ef0377221a727</code> a ensuite revalidé ses 16 fichiers publics lors d’un déclenchement réel de la minuterie horaire d’origine. Lors de l’essai de première création, la minuterie de l’unité candidate a également écrit un nouvel instantané à la hauteur 14 après conservation de l’instantané complet précédent dans un autre répertoire. Les deux créations planifiées ont donné le code 0 et les mêmes empreintes pour les 16 fichiers. Un observateur neuf sans clé a retrouvé la tête et la racine d’état consignées indépendamment. Un point de contrôle substitué a été refusé sans modifier l’archive, tout comme un lien symbolique arbitraire. Seule l’horloge de l’invité en mémoire vive a été avancée avant chaque échéance. L’invité disposait uniquement de l’interface de bouclage. Le signataire et la surveillance du réseau sont restés inactifs. La tenue à une panne électrique exige un essai sur stockage physique. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/first-scheduled-backups.json">Reçus des deux premières créations par minuterie</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/full-system-guest.json">Reçu d’exécution, de déclenchement et de restauration</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/correction-verification.json">Révision, unité et point de contrôle indépendant</a></p>
+<p>Pour une version ultérieure comme RC.7, authentifiez sa propre étiquette publiée, ses fichiers et l’unité installée. La révision candidate modifie la destination de l’archive dans le modèle de l’unité. L’installateur, la minuterie et l’utilitaire d’historique conservent les octets publiés dans RC.6. Le complément ci-dessous est propre à RC.6. Répétez l’essai sur l’hôte visé avant d’accepter une exploitation sans intervention. La machine physique de Montréal, la reprise hors site, les alertes externes et la garde indépendante exigent encore des preuves sur site. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/deploy/sovereign-testnet-backup%40.service.in">Modèle de service corrigé</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/UBUNTU-TESTNET-SERVICES-FR.md">Unité Ubuntu et procédure de reprise</a> · <a href="#select-release">Sélection de la version</a></p>
+<h4>Reproduire la source testée dans l’invité</h4>
+<p>Le <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/candidate-public-source.json">relevé de la source candidate</a> identifie une révision publique dont l’arbre complet est identique à celui du parent enregistré. L’application du <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/source-correction.patch">correctif source ciblé</a> à cette base doit reproduire l’arbre de la révision candidate. SOURCE_CHECKOUT désigne un dépôt Git local contenant la révision publique et PATCH_FILE le chemin absolu du correctif brut. Un index temporaire préserve les fichiers de travail et l’index habituel.</p>
+<pre class="bash"><code>(
+  set -euo pipefail
+  : &quot;${SOURCE_CHECKOUT:?}&quot; &quot;${PATCH_FILE:?}&quot;
+  BASE=2cac66b797d044c3d6ba751f424926f1819c352b
+  EXPECTED_TREE=fef270ad7ea5ca19beea9107e7bb1139d607b21a
+  test &quot;$(git -C &quot;$SOURCE_CHECKOUT&quot; rev-parse &quot;$BASE^{tree}&quot;)&quot; = 04323cc64c458bdaef3ac37bc68628822879b325
+  printf &#39;%s  %s\n&#39; d920e94c8422fdacc6d1d41f0a454fc6f71dce69ef7ae24427468c7edc438709 &quot;$PATCH_FILE&quot; | sha256sum --check --strict -
+  INDEX_DIR=$(mktemp -d)
+  trap &#39;rm -f -- &quot;$INDEX_DIR/index&quot;; rmdir -- &quot;$INDEX_DIR&quot;&#39; EXIT
+  export GIT_INDEX_FILE=&quot;$INDEX_DIR/index&quot;
+  git -C &quot;$SOURCE_CHECKOUT&quot; read-tree &quot;$BASE&quot;
+  git -C &quot;$SOURCE_CHECKOUT&quot; apply --cached &quot;$PATCH_FILE&quot;
+  test &quot;$(git -C &quot;$SOURCE_CHECKOUT&quot; write-tree)&quot; = &quot;$EXPECTED_TREE&quot;
+  printf &#39;%s\n&#39; &quot;$EXPECTED_TREE&quot;
+)</code></pre>
+<h4>Préparer un complément local pour l’installation RC.6 publiée</h4>
+<p>Cette procédure s’applique à une installation RC.6 sans valeur et autorisée. Munissez-vous du reçu de l’installateur approuvé et de l’unité de service d’origine. ASSETS désigne les téléchargements de la version authentifiés séparément, ROLE le rôle inscrit, SITE_PYTHON le chemin exact de l’interpréteur administré consigné à l’installation et OVERRIDE_HELPER votre copie du <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/RC6_Backup_Override.py">générateur RC.6 à empreinte vérifiée</a>. Dans le ZIP international authentifié, le fichier se trouve à <code>sources/docs/evidence/ubuntu-systemd-backup/RC6_Backup_Override.py</code>. Depuis la page source publique de GitHub, téléchargez le fichier Python brut. Exécutez les blocs dans la même session Bash. Le premier bloc crée un complément à examiner dans un nouveau répertoire. Sous Debian, l’installateur d’origine a préparé 532 fichiers. Le générateur a refusé une trousse modifiée ainsi que la substitution de la révision, de l’empreinte du paquet Python, de l’interpréteur et de l’unité d’origine. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/evidence/ubuntu-systemd-backup/rc6-cold-drop-in-render.json">Reçu de préparation hors ligne</a></p>
+<pre class="bash"><code>set -euo pipefail
+: &quot;${ASSETS:?}&quot; &quot;${ROLE:?}&quot; &quot;${SITE_PYTHON:?}&quot; &quot;${OVERRIDE_HELPER:?}&quot;
+BACKUP=&quot;sovereign-testnet-backup@$ROLE.service&quot;
+TIMER=&quot;sovereign-testnet-backup@$ROLE.timer&quot;
+UNIT=&quot;/etc/systemd/system/$BACKUP&quot;
+NEW=$(mktemp -d)
+NAME=30-managed-backup-directory.conf
+printf &#39;%s  %s\n&#39; 4c36327ae446c5da940ddb0746c2e0dcbed7fb0c4a97ed42c1230c818bbfa3a4 &quot;$OVERRIDE_HELPER&quot; | sha256sum --check --strict -
+systemctl cat &quot;$BACKUP&quot;
+python3 -I &quot;$OVERRIDE_HELPER&quot; --kit &quot;$ASSETS/operator-deployment.zip&quot; --unit &quot;$UNIT&quot; \
+  --release-record /etc/cryptogenesis-native/release.json --role &quot;$ROLE&quot; \
+  --python &quot;$SITE_PYTHON&quot; --output &quot;$NEW/$NAME&quot;
+cat &quot;$NEW/$NAME&quot;</code></pre>
+<p>Pendant une fenêtre de maintenance autorisée, examinez l’unité d’origine et tous ses compléments. Seul le dernier argument de la commande doit changer. Il devient <code>--archive-root /var/lib/private/sovereign-testnet-backup-$ROLE</code>, en remplaçant ROLE par le rôle inscrit. Si un autre réglage local remplace la commande, attendez la décision du site. Installez le fichier examiné et vérifiez la commande effective ainsi que ses protections.</p>
+<pre class="bash"><code>sudo install -d -o root -g root -m 0755 &quot;$UNIT.d&quot;
+if sudo test -e &quot;$UNIT.d/$NAME&quot; || sudo test -L &quot;$UNIT.d/$NAME&quot;; then
+  sudo test ! -L &quot;$UNIT.d/$NAME&quot;
+  sudo cmp &quot;$NEW/$NAME&quot; &quot;$UNIT.d/$NAME&quot;
+else
+  sudo install -o root -g root -m 0644 &quot;$NEW/$NAME&quot; &quot;$UNIT.d/$NAME&quot;
+fi
+sudo systemctl daemon-reload
+sudo systemd-analyze verify &quot;$BACKUP&quot; &quot;$TIMER&quot;
+systemctl show &quot;$BACKUP&quot; -p ExecStart -p FragmentPath -p DropInPaths -p DynamicUser -p PrivateNetwork -p ProtectSystem -p NoNewPrivileges</code></pre>
+<p>Une fois la commande effective confirmée, démarrez directement le service corrigé et vérifiez <code>Result=success</code> et <code>ExecMainStatus=0</code>. Activez la minuterie pour l’essai sur le site et consignez son échéance.</p>
+<pre class="bash"><code>sudo systemctl start &quot;$BACKUP&quot;
+systemctl show &quot;$BACKUP&quot; -p Result -p ExecMainStatus -p ExecMainStartTimestampMonotonic
+sudo systemctl enable --now &quot;$TIMER&quot;
+systemctl list-timers --all &quot;$TIMER&quot;</code></pre>
+<p>Après l’échéance, relevez un nouveau déclenchement et un horodatage de démarrage du service supérieur au précédent. Vérifiez le code de sortie et la présence d’un instantané restaurable. Conservez la planification horaire d’origine.</p>
+<pre class="bash"><code>systemctl show &quot;$TIMER&quot; -p LastTriggerUSec -p NextElapseUSecRealtime
+systemctl show &quot;$BACKUP&quot; -p Result -p ExecMainStatus -p ExecMainStartTimestampMonotonic</code></pre>
+<p>Pour cet essai, transférez l’archive publique de la minuterie au dépositaire chargé de la reprise et affectez le chemin de cette copie à ARCHIVE_ROOT. PIN_FILE désigne le point de contrôle conservé indépendamment et RESTORE_PARENT un répertoire accessible en écriture sur la machine de reprise. KIT et PYTHON désignent la trousse opérateur authentifiée et son interpréteur. Exécutez uniquement la restauration sur cette copie. Pour démontrer que la minuterie crée l’instantané, commencez l’essai sans instantané à la hauteur approuvée indépendamment. Un déclenchement à une hauteur déjà archivée démontre une revalidation.</p>
+<pre class="bash"><code>: &quot;${KIT:?}&quot; &quot;${PYTHON:?}&quot; &quot;${ARCHIVE_ROOT:?}&quot; &quot;${PIN_FILE:?}&quot; &quot;${RESTORE_PARENT:?}&quot;
+test -d &quot;$RESTORE_PARENT&quot;
+test ! -e &quot;$RESTORE_PARENT/from-timer&quot;
+&quot;$PYTHON&quot; -IB &quot;$KIT/qualification/testnet_history_ops.py&quot; recover \
+  --archive-root &quot;$ARCHIVE_ROOT&quot; --pin &quot;$PIN_FILE&quot; --observer &quot;$RESTORE_PARENT/from-timer&quot;</code></pre>
+<p>Conservez le complément examiné et son empreinte avec le dossier du site. Avant une mise à niveau, désactivez la minuterie et arrêtez le service de sauvegarde pendant une fenêtre autorisée. Comparez le fichier <code>30-managed-backup-directory.conf</code> installé à la copie examinée, puis déplacez-le dans l’espace de repli hors du répertoire de l’unité. Rechargez systemd et vérifiez la commande effective, le paquet Python et l’utilitaire de la nouvelle version avant un nouvel essai sur site. Le complément contient les chemins du lanceur et de l’utilitaire RC.6.</p>
+<p>Pour la réception d’un site, consignez l’empreinte de l’unité et de tout complément local, le déclenchement réel de la minuterie, l’identifiant d’exécution du service, son code de sortie et les empreintes des fichiers de l’instantané. Le dépositaire de la reprise restaure dans une destination neuve et compare la chaîne, la hauteur et la tête au point de contrôle conservé séparément. Inscrivez son domaine de contrôle et le reçu public dans la <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/worldwide/site-evidence-template.json">fiche de mise en service</a>.</p>
+<p><a id="recovery"></a></p>
+<h3>Sauvegarder et restaurer l’historique public</h3>
+<p>Utilisez le kit opérateur authentifié et son paquet Python associé. GENESIS désigne la genèse native approuvée, SEALS les rondes publiques certifiées, PIN_FILE la tête publique retenue séparément avec identité, hauteur et tête, ARCHIVE_ROOT la destination des sauvegardes publiques, RESTORE_PARENT un répertoire de relève accessible en écriture. Les archives de rondes natives et les registres JSONL attestés ont des vérificateurs distincts. Confirmez que le site utilise ce profil natif.</p>
+<pre class="bash"><code>: &quot;${KIT:?}&quot; &quot;${PYTHON:?}&quot; &quot;${GENESIS:?}&quot; &quot;${SEALS:?}&quot; &quot;${PIN_FILE:?}&quot; &quot;${ARCHIVE_ROOT:?}&quot; &quot;${RESTORE_PARENT:?}&quot;
+test -d &quot;$RESTORE_PARENT&quot;
+test ! -e &quot;$RESTORE_PARENT/observer&quot;
+&quot;$PYTHON&quot; -IB &quot;$KIT/qualification/testnet_history_ops.py&quot; health --genesis &quot;$GENESIS&quot; --seals &quot;$SEALS&quot; --pin &quot;$PIN_FILE&quot;
+&quot;$PYTHON&quot; -IB &quot;$KIT/qualification/testnet_history_ops.py&quot; backup --genesis &quot;$GENESIS&quot; --seals &quot;$SEALS&quot; \
+  --pin &quot;$PIN_FILE&quot; --archive-root &quot;$ARCHIVE_ROOT&quot;
+&quot;$PYTHON&quot; -IB &quot;$KIT/qualification/testnet_history_ops.py&quot; recover --archive-root &quot;$ARCHIVE_ROOT&quot; \
+  --pin &quot;$PIN_FILE&quot; --observer &quot;$RESTORE_PARENT/observer&quot;</code></pre>
+<p>Comparez identité, hauteur certifiée, tête et racine d’état au point de contrôle et à l’observateur indépendant. Copiez la sauvegarde publique hors site puis restaurez-la sur un autre système autorisé dans un nouvel emplacement. Mesurez la perte de données maximale (RPO), le délai de rétablissement (RTO) et le coût opérateur. Un lien physique ou instantané sur le même disque en partage le risque. La sauvegarde publique sert à un observateur. La garde conserve séparément les données de reprise privées.</p>
+<p><a id="incident"></a></p>
+<h3>Contenir, rétablir et mettre à niveau</h3>
+<ol type="1">
+<li>Préservez les entrées signées, la dernière tête acceptée indépendamment, l’heure, la commande précise et les obligations ouvertes. Calculez l’empreinte des preuves publiques. Communiquez les éléments restreints par les canaux inscrits.</li>
+<li>Si l’observateur détecte des successeurs certifiés incompatibles, suspendez l’admission et mettez les preuves en quarantaine. Si la continuité d’un signataire est incertaine, neutralisez-le avant tout remplacement. Avisez le responsable d’incident et les témoins indépendants.</li>
+<li>Reconstruisez un observateur sans clé de signature depuis les preuves hors site, comparez sa tête, puis vérifiez les obligations ouvertes et leur règlement unique. Exigez la confirmation du dépositaire indépendant et une décision de reprise autorisée.</li>
+<li>Pour une mise à niveau, vérifiez la nouvelle version signée et préparez-la sous une racine distincte. Sauvegardez le registre public, testez le repli logiciel et la compatibilité avec l’état finalisé. Si la transition gouvernée est activée, reprenez vers l’avant selon ses règles. Ne rembobinez ni le signataire ni une transition d’époque. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/NATIVE-PROTOCOL-CONTINUITY.md">Reprise gouvernée</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/VALIDATOR-REPLACEMENT.md">Remplacement d’un validateur</a></li>
+</ol>
+</section><section id="troubleshooting" class="chapter"><h2>Dépannage et soutien</h2>
+<p></p>
+<h3>Diagnostiquer à partir du symptôme</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Symptôme</th>
+<th>Vérification</th>
+<th>Action sûre et signal d’acceptation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>La minuterie RC.6 attend, mais aucune archive vérifiée n’apparaît</td>
+<td>Examiner l’identifiant d’invocation, le code de sortie et le journal du service de sauvegarde. <code>choose a real backup directory</code> correspond au cas observé du répertoire d’état dynamique.</td>
+<td>Conserver la tête retenue et vérifier la version exacte et ses compléments avant de suivre la <a href="#scheduled-backups">procédure de reprise propre à la version</a>.</td>
+</tr>
+<tr class="even">
+<td>Échec du manifeste ou de signature</td>
+<td>Processus signataire, référence source, SHA, horloge, octets exacts.</td>
+<td>Conservez les octets. Exigez la version revue obtenue séparément, l’empreinte originale et l’attestation.</td>
+</tr>
+<tr class="odd">
+<td>Algorithme absent du diagnostic</td>
+<td>Exécutable OpenSSL réel, fournisseur par défaut, bibliothèques et PATH de service.</td>
+<td>Employez un moteur parallèle approuvé. Répétez le diagnostic sous le compte de service. Conservez le moteur système.</td>
+</tr>
+<tr class="even">
+<td>Configuration divergente</td>
+<td>Rôle, chaîne, topologie, autorité de certification et fichiers existants.</td>
+<td>Examinez la différence avec l’autorité d’inscription dans une nouvelle préparation, en préservant le signataire actif.</td>
+</tr>
+<tr class="odd">
+<td>systemctl ne voit aucun gestionnaire</td>
+<td>PID 1 et bus système de l’hôte autorisé.</td>
+<td>Préparez sans privilège, puis remettez les fichiers validés à l’administrateur local.</td>
+</tr>
+<tr class="even">
+<td>Connexion refusée entre pairs</td>
+<td>Adresse source autorisée, autorité, certificat de rôle, pare-feu, horloge et route.</td>
+<td>Corrigez le trajet inscrit. Exigez un état authentifié et une tête certifiée avant de modifier l’admission.</td>
+</tr>
+<tr class="odd">
+<td>Contrôle réussi mais tête immobile</td>
+<td>Travaux admis en attente, quorum et tête indépendante.</td>
+<td>Distinguez réseau inactif et quorum perdu; comparez les reçus de pairs et d’observateurs.</td>
+</tr>
+<tr class="even">
+<td>Témoin absent ou attestation périmée</td>
+<td>Politique, heure, hauteur et dernier ancrage protégé.</td>
+<td>Demandez des fragments récents et signés. Conservez tout conflit et exigez le quorum autorisé.</td>
+</tr>
+<tr class="odd">
+<td>Disque, inœuds ou sauvegarde en alarme</td>
+<td>Capacité libre, minuterie, droits de l’archive et copie hors site.</td>
+<td>Ajoutez une capacité approuvée, restaurez dans un nouvel emplacement et comparez les engagements finaux.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pour un problème public, consignez version, système/architecture, fournisseurs, commande, heure, résultat public attendu et constaté, et reproduction. Utilisez le canal de sécurité du dépôt pour un constat sensible. Un exploitant indépendant peut déposer un avis signé dans le dossier 13 en identifiant la version réellement revue. Excluez secrets, données clients, topologie privée et données de portefeuille. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/SECURITY.md">Signalement de sécurité</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/issues/13">Dossier des exploitants indépendants</a></p>
+</section><section id="production-commissioning" class="chapter"><h2>Mise en service de production et sécurité</h2>
+<p><a id="security"></a></p>
+<h3>Modèle de menace et évolution cryptographique</h3>
+<p>Le <a href="#threat-model">guide de sécurité et de gestion d’incident</a> aide à attribuer la garde, repérer les risques communs et déterminer quand un signataire peut reprendre. Consultez le <a href="#crypto-evolution">guide d’évolution cryptographique</a> avant le renouvellement, la migration ou le retrait d’une clé ou d’une famille.</p>
+<p>Pour les profils 3-sur-4 et 5-sur-7 observés, la sûreté suppose respectivement un ou deux validateurs byzantins au maximum, la vérification honnête des parents certifiés et un journal de vote durable empêchant les votes incompatibles. Connectivité, changements de proposant, disponibilité des témoins nécessaires, empreintes récentes indépendantes, moteurs et défaillances communes des fournisseurs ou gardes ont leurs propres hypothèses. Testez le protocole précis. Le profil optionnel à proposant rotatif et quorum direct peut attendre indéfiniment un proposant absent. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/SECURITY.md">Périmètre de sécurité</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/EVOLUTION-CONSENSUS.md">Consensus</a></p>
+<p>Pour une transition cryptographique, recensez signatures, portefeuilles, consensus, témoins, archives et fournisseurs communs. Exigez l’autorisation de propriété et de gouvernance prévue, démontrez la possession des clés de relève, fixez un point d’activation certifié, répétez le retrait avec obligations ouvertes et vérifiez la garde et le renouvellement des engagements historiques. Consignez la reprise prévue et l’acceptation indépendante avant admission. Les candidats de recherche et les essais fournisseurs conservent leur qualification. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/UNIVERSAL-EVOLUTION.md">Évolution gouvernée</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SOVEREIGN-PQ-ONLY-LAUNCH.md">Profil qualifié</a></p>
+<p><a id="financial"></a></p>
+<h3>Autoriser un profil financier de production</h3>
+<p><strong>Décision financière : NO-GO.</strong> Le dossier doit lier code, environnement, topologie, genèse, contrôles monétaires, manifeste signé, fournisseurs et dispositifs au profil financier précis. Exploitants et témoins externes, responsables de garde et évaluateurs cryptographiques, moteurs, sécurité, finances, droit et reprise authentifient leurs décisions. L’autorité monétaire rapproche offre, frais et chaque séquestre ou dette selon la constitution confidentielle approuvée. Exigez la décision d’activation distincte et authentifiée du propriétaire avant toute exposition de fonds. Monnaie de base, Compute et commerce Assets/Frontier Capture exigent une décision propre. Une signature de rejeu ne confère aucun pouvoir de dépenser. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SOVEREIGN-GATES.md">Critères de lancement</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SOVEREIGN-EXTERNAL-REVIEW.md">Mise en service externe</a></p>
+</section><section id="cryptographic-evolution" class="chapter"><h2>Évolution cryptographique et retrait des clés</h2>
+<p><a id="crypto-evolution"></a></p>
+<h3>Identifier la politique active avant de proposer un changement</h3>
+<p>Relevez l’identité authentifiée de la chaîne, le profil de genèse, le parent certifié, les suites et les seuils du compte ou du validateur concerné. La genèse <code>pq-only-valueless-v1</code> exige <strong>à la fois</strong> ML-DSA-65 et SLH-DSA-SHA2-128f pour les politiques inscrites de compte, de récupération préparée et de validation. La perte de l’une des deux clés empêche son détenteur de signer. Le retrait d’une famille enfreindrait le minimum fixé par ce profil. Le remplacement d’une clé individuelle peut conserver les deux familles. Une autre genèse ou un protocole à gouvernance distincte impose ses propres règles de continuité. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SOVEREIGN-PQ-ONLY-LAUNCH.md">Profil PQ et cas de refus</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/NATIVE-PROTOCOL-CONTINUITY.md">Transitions certifiées</a></p>
+<p>Lors de l’essai du 3 décembre 2026 portant sur le paquet Python RC.5 publié, la commande <code>doctor</code> a utilisé OpenSSL 3.5.9 sous Debian. Elle a exercé Ed25519, ML-DSA-65 et SLH-DSA-SHA2-128f et indiqué des signatures de 64, 3 309 et 17 088 octets, respectivement. Ce diagnostic vérifie des opérations logicielles avec le fournisseur installé. La genèse détermine les signatures admises au registre. Pour chaque déploiement, conservez l’empreinte du paquet, les versions de l’exécutable et de la bibliothèque, la configuration du fournisseur, l’identité de service et le résultat réel. <a href="#release">Reproduire la vérification de publication et le diagnostic</a> · <a href="https://docs.openssl.org/3.5/man7/OSSL_PROVIDER-default/">Fournisseur par défaut d’OpenSSL</a></p>
+<p>ML-DSA et SLH-DSA sont des normes de signature du NIST. ML-KEM établit un secret partagé et relève d’une qualification distincte du transport. Si un site exige un module validé, vérifiez le module exact, sa configuration, son environnement et sa politique de sécurité au regard de son certificat. La garde matérielle requiert aussi l’inscription attestée d’un dispositif, la qualification des opérations exigées avec des clés non exportables, une récupération indépendante et un exercice de perte du dispositif. L’adaptateur de réserve PKCS #11 RSA-PSS du dépôt relève d’un autre profil que celui qui exige deux signatures postquantiques. <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> · <a href="https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules">Certificats CMVP</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/PKCS11-CUSTODY.md">Périmètre de l’adaptateur de garde</a></p>
+<p><a id="change-authority"></a></p>
+<h3>Conduire un changement autorisé jusqu’au rétablissement</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Décision</th>
+<th>Responsable et preuves à conserver</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inventorier et proposer</td>
+<td>Le responsable du service relie clés, algorithmes et usages aux portefeuilles, votes, approbations de gouvernance, témoins, TLS, archives, sauvegardes et Jobs ouverts. Relevez les fournisseurs, sources d’aléa, micrologiciels, administrateurs et moyens de secours communs. Joignez source exacte, paramètres, objets touchés et engagement de confiance actuel. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/CRYPTOGENESIS-GLOBAL-FR.md">Inventaire des dépendances</a></td>
+</tr>
+<tr class="even">
+<td>Qualifier sur des copies sans valeur</td>
+<td>Un évaluateur contrôle les transcriptions originales et modifiées, la compatibilité des lecteurs, le refus d’une signature requise manquante, le redémarrage au parent certifié et l’accès à l’historique. Rapprochez titularité, offre, séquestres ouverts, frais et politiques de récupération avant et après. Mesurez durée de signature, tailles encodées et marge réelle sur le service et les dispositifs visés. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/EVOLUTION-REQUALIFICATION.md">Requalification</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/HISTORICAL-COMPATIBILITY.md">Compatibilité historique</a></td>
+</tr>
+<tr class="odd">
+<td>Autoriser et activer</td>
+<td>Pour un compte, la politique en vigueur autorise le remplacement et les nouvelles clés prouvent leur possession. Dans la procédure facultative de remplacement d’un validateur, le quorum de gouvernance et les validateurs sortants certifient la nouvelle inscription avant son premier vote. Une évolution de protocole relève des règles du prédécesseur installé et de l’évaluateur compétent. Conservez les actes signés, la hauteur d’activation certifiée et les engagements indépendants avant et après. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/VALIDATOR-MEMBERSHIP.md">Composition du groupe</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/UNIVERSAL-EVOLUTION.md">Évolution gouvernée</a></td>
+</tr>
+<tr class="even">
+<td>Retirer et rétablir</td>
+<td>Conservez les données publiques et reçus nécessaires à la vérification de l’historique antérieur. Exercez la politique de récupération préparée séparément, ouvrez un nouvel observateur et rejouez la transition. La destruction des anciennes clés privées suit la procédure locale de conservation et de double contrôle. Si une famille, une autorité ou une preuve de récupération manque, suspendez l’opération et conservez le dernier état accepté. La reprise requiert le successeur permis ou la récupération suivant la politique inscrite. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SOVEREIGN-CUSTODY.md">Garde et récupération</a> · <a href="#recovery">Reprise après sinistre</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Un article, une modification en amont ou un nouveau fournisseur déclenche une évaluation. L’activation relève de la politique locale approuvée, de l’historique certifié et de l’autorité de l’établissement. Consignez les cas de refus avec les cas de succès et joignez au dossier l’engagement terminal de l’observateur indépendant. <a href="https://csrc.nist.gov/pubs/cswp/39/considerations-for-achieving-cryptographic-agility/final">Recommandations du NIST sur l’agilité cryptographique</a></p>
+</section><section id="security-and-threat-model" class="chapter"><h2>Modèle de menace, garde et décisions en cas d’incident</h2>
+<p><a id="threat-model"></a></p>
+<h3>Identifier ce que protège le quorum</h3>
+<p>Un certificat de validateurs authentifie un bloc selon les politiques actives chez son parent. Dans un ensemble fixe à 3 sur 4, deux quorums partagent au moins deux sièges. À 5 sur 7, ils en partagent au moins trois. Avec au plus un ou deux sièges byzantins respectivement, au moins un siège commun est honnête. Le signataire doit encore disposer d’une implémentation correcte, d’un parent authentifié et d’un journal durable préservant votes et verrous au redémarrage. Comptez les sièges compromis sur l’ensemble des tours concernés. L’absence du proposant prévu peut bloquer le profil facultatif à quorum direct. L’observateur relève la dernière hauteur certifiée et son engagement, le tour de proposition, les signataires et l’état d’un pair authentifié indépendamment. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/EVOLUTION-CONSENSUS.md">Hypothèses du consensus</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/NATIVE-PROTOCOL-CONTINUITY.md">Continuité du protocole</a></p>
+<p>Les témoins signent les points de contrôle selon une politique distincte. Relevez seuil, membres, chaîne, heure, hauteur et engagement. Trois signatures de témoins, sept inscriptions de validateurs et dix processus de rôle constituent des observations différentes. Un certificat historique valide exige une référence obtenue indépendamment et l’heure appropriée à la décision de fraîcheur. Avant une nouvelle restauration, obtenez un engagement actuel et indépendant. <a href="#history">Vérification des témoins et archives</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SOVEREIGN-PIN-FLOOR.md">Rétablissement protégé du point de contrôle</a></p>
+<p><a id="security-domains"></a></p>
+<h3>Repérer les autorités communes avant de compter les sites indépendants</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Dépendances pouvant tomber ensemble</th>
+<th>Éléments à relever par l’exploitant et l’évaluateur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Administration ou hébergement</td>
+<td>Identifiez l’organisation et les personnes responsables de chaque validateur, témoin, registre et archive. Relevez locataire infonuagique, fournisseur d’identités privilégiées, automatisation, électricité, réseau et responsable de reprise. Deux régions d’un même compte peuvent avoir le même administrateur.</td>
+</tr>
+<tr class="even">
+<td>Signature et récupération</td>
+<td>Identifiez politique de garde, dispositif ou instance logicielle, fournisseur, aléa, micrologiciel, dépositaire des sauvegardes et autorité de restauration. Gouvernance et vote du validateur natif emploient des transcriptions distinctes sous la politique de clés en vigueur. Consignez les moyens de garde communs à ces fonctions. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SOVEREIGN-CUSTODY.md">Périmètre de la garde</a></td>
+</tr>
+<tr class="odd">
+<td>Transport et horloges</td>
+<td>Consignez séparément l’autorité de certification, l’identité du certificat terminal, la topologie inscrite, le journal de renouvellement et son engagement approuvé. Les signatures postquantiques du registre ne qualifient pas le transport. Une autorité de certification ou une source de temps commune peut interrompre plusieurs sites. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/EMERGENCE-TRANSPORT-RENEWAL.md">Renouvellement et limites du transport</a></td>
+</tr>
+<tr class="even">
+<td>Publication et supports de reprise</td>
+<td>Un seul compte peut substituer ensemble manifeste, archive et engagement terminal. Authentifiez publication et source, obtenez séparément l’engagement du gardien autorisé, puis comparez le rejeu d’un nouvel observateur. Identifiez qui peut modifier la sauvegarde chiffrée et le seuil historique conservé indépendamment. <a href="#release">Vérification de la publication</a> · <a href="#recovery">Reprise</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="incident-evidence"></a></p>
+<h3>Réagir aux symptômes observés</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Symptôme</th>
+<th>Action immédiate et preuves publiques</th>
+<th>Condition de reprise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Deux têtes signées à la même hauteur, ou un signataire restauré en deçà de son vote enregistré</td>
+<td>Suspendez le signataire concerné, conservez son journal d’origine en lecture seule et gardez les deux certificats publics, la composition du groupe, la révision candidate et le parent. Soumettez la remise en service à un double contrôle.</td>
+<td>Le vérificateur établit la chaîne authentifiée et le dernier vote permis. Le responsable de garde et un évaluateur indépendant acceptent une récupération préservant les verrous de vote.</td>
+</tr>
+<tr class="even">
+<td>Un nouvel observateur relève une hauteur inférieure, une politique inattendue ou un témoin absent</td>
+<td>Conservez les deux enveloppes publiques, engagements attendus, source de temps, seuil configuré et dernier engagement retenu. Préservez le pointeur accepté.</td>
+<td>Les témoins inscrits fournissent les preuves fraîches requises et le rejeu rejoint la tête approuvée séparément.</td>
+</tr>
+<tr class="odd">
+<td>Un renouvellement de certificat laisse le processus en marche et déconnecté</td>
+<td>Relevez empreintes, validité, autorité de certification, empreinte de topologie, phase approuvée et résultat de négociation. Consultez un autre pair inscrit.</td>
+<td>L’engagement de renouvellement correspond, la liaison authentifiée revient et l’observateur voit un successeur certifié ou l’état au repos attendu.</td>
+</tr>
+<tr class="even">
+<td>Le fournisseur installé refuse une signature exigée, ou le manifeste et la source divergent</td>
+<td>Isolez la version ou le rôle de signature concerné. Conservez diagnostic public, empreinte du paquet, version du fournisseur et horodatage.</td>
+<td>Une version révisée correspond à l’artefact authentifié indépendamment, les deux suites passent pour cette politique et le rejeu rejoint l’engagement conservé séparément.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le responsable d’incident peut suspendre l’admission locale et préserver les preuves. Un second gardien nommé examine la récupération ou le retrait, puis un observateur indépendant vérifie le résultat. Gouvernance, changement de membres et activation financière conservent leurs autorités propres. Pour une vulnérabilité présumée, utilisez le signalement privé de GitHub si disponible, sinon un canal privé permettant de joindre le propriétaire. Fournissez la révision, la plateforme, les versions et les comportements attendu et observé, expurgés, dans un environnement autorisé. Conservez clés privées, identifiants, renseignements clients et écritures financières réelles dans le dépôt de preuves protégé de l’organisation. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/SECURITY.md">Signalement de sécurité</a> · <a href="#financial">Autorité de mise en service</a></p>
+</section><section id="release-and-support-matrix" class="chapter"><h2>Matrice des versions et de la prise en charge</h2>
+<p><strong>La sauvegarde planifiée RC.6 d’origine a échoué dans le profil systemd testé sous Ubuntu 24.04.5.</strong> La minuterie horaire a lancé le service, qui a quitté avec le code 1 avant de créer un instantané. La procédure propre à la version décrit la reprise manuelle sans clé et le complément local vérifié pour RC.6. La mise en service physique et la reprise automatique sur un site exigent encore une sauvegarde planifiée réussie et une restauration indépendante sur place. <a href="#scheduled-backups">Procédure par version et preuves</a></p>
+<p><a id="profiles"></a></p>
+<h3>Choisir un profil d’exploitation</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Profil et autorité</th>
+<th>Preuves disponibles et périmètre</th>
+<th>Admission</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Développement local, particulier</td>
+<td>Installez le paquet Python authentifié et utilisez des comptes temporaires. Le 3 décembre 2026, les cohortes à quatre et à sept validateurs de RC.5 et de RC.6 ont chacune rejoué trois blocs.</td>
+<td>GO pour évaluation sans valeur.</td>
+</tr>
+<tr class="even">
+<td>Une organisation, exploitant inscrit</td>
+<td>Le service horaire RC.6 d’origine a quitté avec le code 1. Le complément RC.6 et l’unité qui lui succède ont chacun créé par minuterie un instantané de 16 fichiers à la hauteur 14 dans l’invité. La restauration sans clé a retrouvé la tête conservée.</td>
+<td>Mise en service physique et reprise automatique en attente. Exiger une sauvegarde planifiée réussie et une restauration indépendante sur le site.</td>
+</tr>
+<tr class="odd">
+<td>International sans valeur, organisations inscrites</td>
+<td>Cible à cinq voix sur sept et politique de témoins distincte. WAN direct, reprise après perte fournisseur et coût exigent des mesures sur site.</td>
+<td>Mise en service externe en attente.</td>
+</tr>
+<tr class="even">
+<td>Observateur/archives indépendants, dépositaire</td>
+<td>Vérification publique et restauration disponibles. Indépendance physique, administrative et objectifs hors site restent propres au site.</td>
+<td>GO pour évaluation historique; service indépendant en attente.</td>
+</tr>
+<tr class="odd">
+<td>Fondation financière, propriétaire et autorités</td>
+<td>Finalité, garde, conservation, reprise, avis sécuritaires et juridiques et genèse autorisée requis.</td>
+<td>NO-GO.</td>
+</tr>
+<tr class="even">
+<td>Compute financier, autorité d’exécution</td>
+<td>Moteur, comptabilisation, isolation, bornes d’usage et opérations financées exigent un examen distinct.</td>
+<td>NO-GO.</td>
+</tr>
+<tr class="odd">
+<td>Actifs et Frontier Capture financiers, autorité commerciale</td>
+<td>Droits, unicité des paiements, acceptation indépendante, règlement, remboursement et coûts exigent une mise en service.</td>
+<td>NO-GO.</td>
+</tr>
+<tr class="even">
+<td>Défense institutionnelle, institution propriétaire</td>
+<td>Évaluation défensive hors ligne sur entrées autorisées; un pilote sur site exige l’approbation de l’institution.</td>
+<td>Évaluation uniquement.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="published-releases"></a></p>
+<h3>Étiquettes publiées avec installation observée</h3>
+<p>Chaque ligne provient d’une installation locale complète du paquet Python et du diagnostic de son fournisseur pour une publication immuable. Choisissez l’étiquette autorisée par son nom. Confirmez la révision source complète et le SHA-256 du manifeste par le canal distinct de votre autorité de publication. Le reçu fournit l’identifiant de publication, les empreintes des artefacts téléchargés et le résultat réel sur l’hôte. Le dossier et la publication ont un éditeur commun. L’indépendance organisationnelle et l’exploitation réelle exigent des preuves distinctes. <a href="#select-release">Sélection et installation</a></p>
+<!-- installed-release-receipts -->
+
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Étiquette publiée (UTC)</th>
+<th>Révision source</th>
+<th>SHA-256 du manifeste</th>
+<th>Reçu d’exploitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5">sovereign-testnet-v0.1.0-rc.5</a> · 2026-12-03T06:13:30Z</td>
+<td><code>2804e9019a705b4ba2ef26cc6242256f7c985040</code></td>
+<td><code>630ec3244430cb862f610a1ec60ca1a6395150d21876ae07ba81499eeff69e5f</code></td>
+<td><a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/evidence/worldwide-operator-selector-rc5.json">Paquet et fournisseur</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/evidence/worldwide-operator-selector-rc5.zip">Preuves de rejeu (ZIP)</a></td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.6">sovereign-testnet-v0.1.0-rc.6</a> · 2026-12-03T17:38:30Z</td>
+<td><code>04df8a947cb398bf7f7e5063e96fb0fa8d15e014</code></td>
+<td><code>6faf28a1bc5e3d41383b0fbd8862725273e534a38d8a6742498c5e510b1c6b8b</code></td>
+<td><a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/evidence/worldwide-operator-selector-rc6.json">Paquet et fournisseur</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/evidence/worldwide-operator-selector-rc6.zip">Preuves de rejeu (ZIP)</a></td>
+</tr>
+</tbody>
+</table></div>
+<!-- /installed-release-receipts -->
+
+<p><a id="platforms"></a></p>
+<h3>Plateformes mesurées et révision historique</h3>
+<p>Le 3 décembre 2026, les tâches de consommation Linux, macOS et Windows de RC.5 ont exercé ses paquets publiés à la révision <code>2804e9019a705b4ba2ef26cc6242256f7c985040</code>. L’application autonome Linux amd64 exigeait sa bibliothèque CPython et sa bibliothèque standard qualifiées. L’installation du paquet Python a suivi une procédure vérifiée séparément. Pour une autre étiquette, consultez ses propres tâches de consommation réussies, l’ABI native ou conteneur et la nomenclature logicielle associée. iOS, Android, la garde matérielle/HSM et l’exploitation internationale réelle exigent une qualification propre au déploiement. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5">Publication RC.5</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/PUBLISHED-RC-VERIFICATION.md">Vérification des consommateurs</a></p>
+<p>La révision candidate ayant servi de base documentaire le 3 décembre 2026 était <code>41115a5a4383d9f4aab3ba38b0ec492114fb5c22</code>. Cette référence historique identifie du code et des mesures cités. Retrouvez l’identité de publication officielle de RC.6 ou RC.7 par son étiquette immuable, son manifeste et son reçu d’installation. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/commit/41115a5a4383d9f4aab3ba38b0ec492114fb5c22">Révision historique</a></p>
+<p><a id="assurance"></a></p>
+<h3>Comprendre le périmètre testé</h3>
+<p>Pour la référence RC.5 du 3 décembre 2026, des environnements contrôlés ont exercé le téléchargement, l’attestation de publication, l’installation Python, le diagnostic fournisseur, les rejeux à quatre et sept, la préparation du service natif et la restauration publique. Pour une version ultérieure, consultez son reçu afin d’identifier les opérations réellement exécutées. Le contrôle local de syntaxe systemd ne produit pas un reçu de service actif. L’exploitant doit fournir inscription actuelle, empreintes authentifiées, chemins de service approuvés et garde, puis tester les commandes privilégiées sur l’hôte autorisé. Mesurez latence, capacité et coût sur chaque topologie de production retenue. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/SCALABILITY-AND-PERFORMANCE-FR.md">Mesures d’exploitation</a></p>
+<p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/b90c87c1a7534d33c690a37e4621ab735b231508/docs/worldwide/BUILD.md">Régénérer les guides et le PDF ou vérifier le kit hors ligne</a></p>
+</section></main></body></html>

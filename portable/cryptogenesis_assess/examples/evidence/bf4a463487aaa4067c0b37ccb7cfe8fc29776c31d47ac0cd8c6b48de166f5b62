@@ -1,0 +1,1 @@
+{"artifact_sha256":"2900c7ab18843257f004526f6fc654dd41211b6ac91a5b65e2aa111a1d41e11b","kind":"recovery","method":"synthetic-worked-example","observed_on":"2024-01-01","outcome":"pass","schema":"cryptogenesis.pilot.evidence.v1","scope":"synthetic-payment-archive","subject_sha256":"86fa06d9b816487d79a1fa477d87e8da93a841c701616eef33b3f57f0848bd55"}

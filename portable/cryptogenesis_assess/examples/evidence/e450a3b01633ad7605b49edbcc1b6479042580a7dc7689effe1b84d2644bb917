@@ -1,0 +1,1 @@
+{"artifact_sha256":"ba172abb577cada5e6e41cd6d7202957b1db77b64f9f142f5566e97efb8b3daf","kind":"governance","method":"synthetic-worked-example","observed_on":"2026-12-01","outcome":"pass","schema":"cryptogenesis.pilot.evidence.v1","scope":"synthetic-payment-archive","subject_sha256":"2e4964021550809c08d85f639a3603be98765f6ea85b3f7aedf0902534bad33a"}

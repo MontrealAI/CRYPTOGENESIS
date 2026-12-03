@@ -10,7 +10,7 @@ import re
 import time
 from uuid import UUID
 
-from qualification import artifact_relay
+from qualification import artifact_relay, relay_admission
 from cryptogenesis import archive, codec, history, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import Ledger, block_id, envelope, make_genesis, make_policy, tx_message
@@ -50,14 +50,16 @@ def _check_fields(value, expected):
         raise ValueError("invalid ceremony packet fields")
 
 
-def readiness_notice(role, session, source):
+def readiness_notice(role, session, source, admission_until):
     if not re.fullmatch(r"[0-9a-f]{40}", source):
         raise ValueError("runner readiness requires the exact checked-out commit")
-    return {"role": role, "session": session, "source": source}
+    if type(admission_until) is not int or admission_until <= 0:
+        raise ValueError("runner readiness requires the existing unsigned deadline")
+    return {"role": role, "session": session, "source": source, "admission_until": admission_until}
 
 
-def announce_runner(directory, role, session, source):
-    notice = readiness_notice(role, session, source)
+def announce_runner(directory, role, session, source, admission_until):
+    notice = readiness_notice(role, session, source, admission_until)
     path = directory / "ready" / (role + ".json")
     try:
         wallet.write_json(path, notice)
@@ -66,28 +68,51 @@ def announce_runner(directory, role, session, source):
             raise ValueError("local readiness conflicts with this runner") from None
 
 
-def admit_runners(directory, roles, session, source, *, clock=time.monotonic):
+def verify_ready_cohort(directory, roles, session, source):
+    cutoffs = []
     for role in roles:
-        if wallet.read_json(directory / "ready" / (role + ".json")) != readiness_notice(role, session, source):
+        notice = wallet.read_json(directory / "ready" / (role + ".json"))
+        cutoff = notice.get("admission_until") if type(notice) is dict else None
+        if notice != readiness_notice(role, session, source, cutoff):
             raise ValueError(f"runner readiness differs from the expected session, source or role: {role}")
-    deadline = directory / "protocol-clock.json"
+        cutoffs.append(cutoff)
+    return min(cutoffs)  # A peer can shorten availability, never extend another VM's local clock.
+
+
+def start_clock(directory, name, seconds, session, source, *, clock=time.monotonic, wall_clock=time.time):
+    record = {"session": session, "source": source, "end": int(clock()) + seconds}
+    if name == "admission":
+        record["utc_end"] = int(wall_clock()) + seconds
     try:
-        wallet.write_json(deadline, {"session": session, "source": source,
-                                     "end": int(clock()) + artifact_relay.PROTOCOL_TIMEOUT})
+        wallet.write_json(directory / (name + "-clock.json"), record)
     except FileExistsError:
         pass  # A resumed process must use the original clock.
-    remaining_protocol_time(directory, session, source, clock=clock)
+    return remaining_time(directory, name, session, source, clock=clock)
+
+
+def remaining_time(directory, name, session, source, *, clock=time.monotonic):
+    record = wallet.read_json(directory / (name + "-clock.json"))
+    fields = {"session", "source", "end", "utc_end"} if name == "admission" else {"session", "source", "end"}
+    if (type(record) is not dict or set(record) != fields or
+            (name == "admission" and type(record["utc_end"]) is not int) or
+            record["session"] != session or record["source"] != source or type(record["end"]) is not int):
+        raise ValueError(f"local {name} deadline belongs to another admission")
+    remaining = record["end"] - clock()
+    if remaining <= 0:
+        raise TimeoutError(f"hosted {name} budget expired")
+    return remaining
 
 
 def remaining_protocol_time(directory, session, source, *, clock=time.monotonic):
-    record = wallet.read_json(directory / "protocol-clock.json")
-    if (type(record) is not dict or set(record) != {"session", "source", "end"} or
-            record["session"] != session or record["source"] != source or type(record["end"]) is not int):
-        raise ValueError("local protocol deadline belongs to another admission")
-    remaining = record["end"] - clock()
-    if remaining <= 0:
-        raise TimeoutError("hosted signed-protocol budget expired")
-    return remaining
+    return remaining_time(directory, "protocol", session, source, clock=clock)
+
+
+def admit_runners(directory, phases, session, source, *, clock=time.monotonic, wall_clock=time.time):
+    cutoff = verify_ready_cohort(directory, phases["register"], session, source)
+    relay_admission.verify_marker(wallet.read_json(directory / "admit" / "v0.json"), session, source,
+                                 phases, cutoff, wall_clock=wall_clock)
+    remaining_time(directory, "admission", session, source, clock=clock)
+    start_clock(directory, "protocol", artifact_relay.PROTOCOL_TIMEOUT, session, source, clock=clock)
 
 
 class Ceremony:
@@ -402,7 +427,7 @@ class Ceremony:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("ready", "await-ready", "register", "configure", "approve", "propose",
+    parser.add_argument("action", choices=("ready", "await-ready", "authorize-relay", "await-admission", "register", "configure", "approve", "propose",
                                            "vote", "finalize", "verify", "summarize", "receive-artifacts"))
     parser.add_argument("--phase")
     parser.add_argument("--round", choices=ROUNDS)
@@ -410,21 +435,51 @@ def main():
     count = int(os.environ.get("CEREMONY_VALIDATORS", "4"))
     session = "-".join((os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], str(count)))
     admission = Path("runs/runner-admission")
-    roles = phase_roles(count)["register"]
+    phases = phase_roles(count)
+    roles = phases["register"]
     hosted = os.environ.get("CEREMONY_HOSTED_ARCHITECTURES") == "1"
     if args.action == "ready":
         role = os.environ["CEREMONY_ROLE"]
         if role not in roles:
             parser.error("invalid ceremony role")
-        announce_runner(admission, role, session, os.environ["CEREMONY_HEAD"])
+        source = os.environ["CEREMONY_HEAD"]
+        start_clock(admission, "admission", ADMISSION_TIMEOUT, session, source)
+        cutoff = wallet.read_json(admission / "admission-clock.json")["utc_end"]
+        announce_runner(admission, role, session, source, cutoff)
         return
-    if args.action in ("await-ready", "receive-artifacts"):
+    if args.action in ("await-ready", "authorize-relay", "await-admission", "receive-artifacts"):
         relay = (os.environ["GITHUB_REPOSITORY"], int(os.environ["GITHUB_RUN_ID"]),
                  int(os.environ["GITHUB_RUN_ATTEMPT"]), count)
-        if args.action == "await-ready":
-            artifact_relay.receive(*relay, "ready", roles, admission / "ready", os.environ["GH_TOKEN"],
-                                   timeout=ADMISSION_TIMEOUT, poll_interval=60)
-            admit_runners(admission, roles, session, os.environ["CEREMONY_HEAD"])
+        cooldown_file = admission / f"provider-cooldown-{session}"
+        if args.action != "receive-artifacts":
+            source = os.environ["CEREMONY_HEAD"]
+            token = os.environ["GH_TOKEN"]
+            timeout = remaining_time(admission, "admission", session, source)
+            if args.action == "await-ready":
+                artifact_relay.receive(*relay, "ready", roles, admission / "ready", token,
+                                       timeout=timeout, poll_interval=60, cooldown_file=cooldown_file)
+                verify_ready_cohort(admission, roles, session, source)
+                return
+            cutoff = verify_ready_cohort(admission, roles, session, source)
+            timeout = min(timeout, cutoff - time.time())
+            if timeout <= 0:
+                raise TimeoutError("earliest cohort member's unsigned admission budget expired")
+            if args.action == "authorize-relay":
+                if os.environ["CEREMONY_ROLE"] != "v0":
+                    parser.error("only the cohort coordinator can issue the unsigned admission marker")
+                path = admission / "admit" / "v0.json"
+                if path.exists():
+                    relay_admission.verify_marker(wallet.read_json(path), session, source, phases, cutoff)
+                    return  # An interrupted upload can only reuse the original, still-fresh grant.
+                observed = relay_admission.wait_for_capacity(relay[0], relay[1], phases, token, timeout, cooldown_file)
+                remaining_time(admission, "admission", session, source)
+                value = relay_admission.marker(session, source, phases, cutoff, observed)
+                relay_admission.verify_marker(value, session, source, phases, cutoff)
+                wallet.write_json(path, value)
+            else:
+                artifact_relay.receive(*relay, "admit", ("v0",), admission / "admit", token,
+                                       timeout=timeout, poll_interval=60, cooldown_file=cooldown_file)
+                admit_runners(admission, phases, session, source)
             return
         if args.phase not in phase_roles(count):
             parser.error("--phase must identify a public relay phase")
@@ -432,7 +487,7 @@ def main():
         if hosted:
             timeout = min(timeout, remaining_protocol_time(admission, session, os.environ["CEREMONY_HEAD"]))
         artifact_relay.receive(*relay, args.phase, phase_roles(count)[args.phase], Path("runs/exchange") / args.phase,
-                               os.environ["GH_TOKEN"], timeout=timeout)
+                               os.environ["GH_TOKEN"], timeout=timeout, cooldown_file=cooldown_file)
         return
     if hosted:
         remaining_protocol_time(admission, session, os.environ["CEREMONY_HEAD"])

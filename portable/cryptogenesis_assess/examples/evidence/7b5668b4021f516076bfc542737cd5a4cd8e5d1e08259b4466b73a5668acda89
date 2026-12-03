@@ -1,0 +1,1 @@
+{"artifact_sha256":"1cdd96ad144533077c98cfd2658283da31751e566d8fa3b1dc9b1c400c2cc75b","kind":"compatibility","method":"synthetic-worked-example","observed_on":"2026-11-30","outcome":"fail","schema":"cryptogenesis.pilot.evidence.v1","scope":"synthetic-payment-archive","subject_sha256":"4b7ba141c6555febaaf7d522c834f445828244278ee9054e9ef1a25f95d4bd00"}

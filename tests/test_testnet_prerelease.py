@@ -134,9 +134,12 @@ class TestnetPrerelease(unittest.TestCase):
                                         for label, unit in (("Four validators", "v3"), ("Seven validators", "v6"))]
         runs["wallet-macos"].update(attempt=3, jobs=[{"name": "macos-wallet", "attempt": 2}])
         runs["wallet-windows"].update(attempt=3, jobs=[{"name": "windows-wallet", "attempt": 1}])
+        runs["portable-institutional-pilot"].update(attempt=3, jobs=[{"name": "qualify", "attempt": 2}])
         plan = release.layout(self.sha, release.artifact_attempts(runs))
         self.assertEqual(set(plan["wallet-macos"]), {"sovereign-wallet-macos-public-attempt-2"})
         self.assertEqual(set(plan["wallet-windows"]), {"sovereign-wallet-windows-x64-public-attempt-1"})
+        self.assertEqual(set(plan["portable-institutional-pilot"]), {f"cryptogenesis-portable-{self.sha}-2"})
+        self.assertIn("sponsor-bound-frontier-capture.zip", release.expected_files(self.sha, release.artifact_attempts(runs)))
         rows = []
         for workflow, choices in plan.items():
             for name in choices:

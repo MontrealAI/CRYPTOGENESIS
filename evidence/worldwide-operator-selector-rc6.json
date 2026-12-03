@@ -1,0 +1,70 @@
+{
+  "english_and_french_commands_identical": true,
+  "negative_controls": [
+    {
+      "control": "wrong-tag",
+      "exit": 1,
+      "installation_directory_created": false,
+      "outcome": "requested tag differs from the independently approved tag"
+    },
+    {
+      "control": "wrong-source",
+      "exit": 1,
+      "installation_directory_created": false,
+      "outcome": "release is unpublished, mutable, or targets another source"
+    },
+    {
+      "control": "wrong-manifest",
+      "exit": 1,
+      "installation_directory_created": false,
+      "outcome": "published manifest digest differs from the independently approved pin"
+    }
+  ],
+  "observed_installation": {
+    "installed_wheel_version": "0.1.0",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "outcome": "wheel installed and provider diagnostic passed",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "release": {
+      "immutable_release_id": 468111196,
+      "manifest_sha256": "6faf28a1bc5e3d41383b0fbd8862725273e534a38d8a6742498c5e510b1c6b8b",
+      "operator_assets": {
+        "cross-host-4.zip": "a4b59b7351d4b8052e55137c2f528164c012b0fd930ba3c9158bee162ebb9392",
+        "cross-host-7.zip": "3af2c7fb4354b1dc0fc2ffca7d9e95148e9777db8700186e0da98d03aabe3b47",
+        "cryptogenesis_omega-0.1.0-py3-none-any.whl": "ded326baadc26f0d90f04e2f24cf4c834f2750a39583431eb1b2db5de283aa19",
+        "operator-deployment.zip": "67ff7d2c9431349c4f1b62eb5b9622d2101303ab69f35d724594f3dad867647d",
+        "operator-documentation.zip": "f1c2df5bb9eb29c08afdce5e5a85194f5e6fea6ca792a29e221046b1d0ae7282",
+        "provenance.json": "75e3ab50512f3a79abfef1573b32a04f0930f41de064554605a025bd1ba2c197"
+      },
+      "published_at": "2026-12-03T17:38:30Z",
+      "source_sha": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+      "status": "downloads-verified-before-installation",
+      "tag": "sovereign-testnet-v0.1.0-rc.6"
+    },
+    "required_suites": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ]
+  },
+  "public_cohorts": {
+    "4": {
+      "height": 3,
+      "quorum": 3,
+      "returning_job": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450345/job/144438877288",
+      "seconds": 4.647,
+      "signed_role_receipts": 7,
+      "substituted_terminal_refused": true
+    },
+    "7": {
+      "height": 3,
+      "quorum": 5,
+      "returning_job": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450345/job/144443271616",
+      "seconds": 8.639,
+      "signed_role_receipts": 10,
+      "substituted_terminal_refused": true
+    }
+  },
+  "scope": "Fresh Linux valueless operator consumption and retrospective replay; common GitHub hosting, no external site commissioning.",
+  "selector_sha256": "8e36b8359d072ca8db1653f6bf927f72873af0d42da41f62c066ae64e1b0d6bc"
+}

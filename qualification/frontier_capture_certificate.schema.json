@@ -122,6 +122,12 @@
     }
   ],
   "$defs": {
+    "job_id": {
+      "anyOf": [
+        { "$ref": "#/$defs/tx_id" },
+        { "type": "string", "pattern": "^@fc\\.[a-z2-7]{51}[aq]$" }
+      ]
+    },
     "outcome_certificate": {
       "$anchor": "outcome",
       "title": "Settled or refunded SOVEREIGN Frontier Capture certificate v1",
@@ -351,7 +357,7 @@
           "const": "sovereign.frontier-capture-agreement.v1"
         },
         "route": {
-          "const": "native-jobs-v1"
+          "enum": ["native-jobs-v1", "native-jobs-sponsor-bound-v1"]
         },
         "source": {
           "$ref": "#/$defs/revision"
@@ -616,7 +622,7 @@
           "const": "jobs"
         },
         "key": {
-          "$ref": "#/$defs/tx_id"
+          "$ref": "#/$defs/job_id"
         },
         "position": {
           "type": "integer",
@@ -683,7 +689,7 @@
           "$ref": "#/$defs/dual"
         },
         "native_job_id": {
-          "$ref": "#/$defs/tx_id"
+          "$ref": "#/$defs/job_id"
         },
         "evidence_commitment": {
           "$ref": "#/$defs/dual"
