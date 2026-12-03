@@ -1,0 +1,57 @@
+{
+  "budget_bytes": 12,
+  "case_id": "public-example",
+  "offers": [
+    {
+      "available": true,
+      "bytes": 7,
+      "fixed_bytes": 5,
+      "id": "P",
+      "members": [
+        {
+          "codec": "raw",
+          "id": "A",
+          "length": 3,
+          "offset": 0,
+          "representation_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        {
+          "codec": "raw",
+          "id": "B",
+          "length": 3,
+          "offset": 4,
+          "representation_sha256": "3608bca1e44ea6c4d268eb6db02260269892c0b42b86bbf1e77a6fa16c3c9282"
+        }
+      ],
+      "recipients": [
+        "R"
+      ],
+      "sha256": "b63a98952883d9ce715eb7a5c486826efd8ea98d0af4a4b785442658961a4795",
+      "wire_cap": 12
+    }
+  ],
+  "receivers": [
+    {
+      "have": [],
+      "id": "R",
+      "want": [
+        "A",
+        "B"
+      ]
+    }
+  ],
+  "schema": "sovereign.civilization.recovery-case.v1",
+  "stage": "parent",
+  "targets": [
+    {
+      "bytes": 3,
+      "id": "A",
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "bytes": 3,
+      "id": "B",
+      "sha256": "3608bca1e44ea6c4d268eb6db02260269892c0b42b86bbf1e77a6fa16c3c9282"
+    }
+  ]
+}

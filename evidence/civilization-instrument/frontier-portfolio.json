@@ -1,0 +1,126 @@
+{
+  "schema": "frontier/opportunity-portfolio-v1",
+  "opportunities": [
+    {
+      "id": "R01",
+      "title": "Restore authentic history to disconnected validation teams",
+      "outcome": "Return every requested original history or evidence object byte for byte to its designated receiver, pinned independently by its owner, while measuring actual transfer, verification, cache, archive and tool costs.",
+      "constraint": "One registered native archive is 1,360,195,388 bytes across 9,070 regular files. Members range from 196-byte pins to nearly 64 MiB seal shards. A custodian can hold some correct files while a second custodian has a different prior set. Multiple sources can carry overlapping ranges. A cheap partial answer cannot authorize recovery.",
+      "productiveMeans": "Prospectively fund an operator-facing bounded recovery planner and a constructive delivery path with independently checked output objects, precise reads, traffic and refusal receipts.",
+      "capturePath": "The operator may license the actual tool and accept a budgeted service tender only when the independently evaluated output and full-cost alternative support purchase.",
+      "frontierDependency": "The origin instrument must handle a single requester. The funded successor must introduce simultaneous two-receiver recovery with distinct holdings, shared and private sources and changed availability under matching ordinary permissions.",
+      "strongestAlternative": "Direct copy and whole release, deduplicated content-addressed cache, warm native pack index, rsync or zsync rolling delta and zstd stored deltas, exact optimizer using identical offers, destinations, permissions and complete costs.",
+      "decisiveExperiment": "Independently choose checkpoint-bound targets and transfer constraints; meter actual receipts and all charged protocol bytes; verify every delivered original; compare fresh and inherited plans, competent ordinary reuse, an exact optimum and direct frontier contributor if available. Preserve ties and adverse outcomes.",
+      "nextPossibility": "Conditionally retain the verified pack and dependency receipts to serve multiple separately provisioned receivers after links or holdings change.",
+      "capabilities": [
+        "reasoning",
+        "engineering",
+        "verification",
+        "coordination"
+      ],
+      "assetIds": [],
+      "sources": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/c28c8b96ee8aed4569fa3cecbda7c47ef7e6b997",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/tree/13ae47e0ce2e97a3491e01eb6aeb9782db8e03e2/docs/evidence/stellar-domain-escrow",
+        "https://restic.readthedocs.io/en/stable/100_references.html",
+        "https://zsync.moria.org.uk/paper/",
+        "https://git-scm.com/docs/git-repack"
+      ],
+      "status": "investigate",
+      "evidenceKind": "local-experiment",
+      "evidenceNote": "Actual anonymous transfer, verified native histories and original archives establish a real receiver task. No transfer advantage or willingness-to-pay is assumed.",
+      "parentIds": [],
+      "revision": 1,
+      "origin": {
+        "schema": "frontier/discovery-origin-v1",
+        "returnSha256": "542592d5d5f1f79e44727d781dc8b7960f095d66fd6ea54bcbe6e3fcc0aafb07",
+        "returnBytes": 7600,
+        "candidateIndex": 0,
+        "missionId": null,
+        "missionRevision": null,
+        "runId": null,
+        "requestId": null,
+        "reportSha256": null
+      }
+    },
+    {
+      "id": "R02",
+      "title": "Audit a historical escrow balance and terminal authorization",
+      "outcome": "Return an owner-pinned custody report for a specific escrow and its exactly-once terminal transition.",
+      "constraint": "Correct domain and runtime state matter more than a faster lookup. An already verified domain witness and a persistent native observer can answer many queries cheaply.",
+      "productiveMeans": "Combine sparse authenticated history proofs with signed native transaction and rollback receipts.",
+      "capturePath": "Conditional audit service for a custodian that otherwise replays the whole history.",
+      "frontierDependency": "A stronger successor would need a fresh asset or runtime beyond the existing qualified domain lineage.",
+      "strongestAlternative": "A competent warm SQLite index over previously verified native replay, with separate genesis and tip anchors.",
+      "decisiveExperiment": "Compare complete cost to warm indexed reconciliation under a genuinely new dependency or owner query.",
+      "nextPossibility": "Revisit after a second independently maintained runtime creates a nontrivial cross-schema reconciliation requirement.",
+      "capabilities": [
+        "engineering",
+        "verification"
+      ],
+      "assetIds": [],
+      "sources": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/tree/13ae47e0ce2e97a3491e01eb6aeb9782db8e03e2/docs/evidence/stellar-domain-escrow"
+      ],
+      "status": "park",
+      "evidenceKind": "source-reported",
+      "evidenceNote": "A prior qualified receiver already reconciles the concrete escalated fixture. No separately proven present cost obstruction.",
+      "parentIds": [],
+      "revision": 1,
+      "origin": {
+        "schema": "frontier/discovery-origin-v1",
+        "returnSha256": "542592d5d5f1f79e44727d781dc8b7960f095d66fd6ea54bcbe6e3fcc0aafb07",
+        "returnBytes": 7600,
+        "candidateIndex": 1,
+        "missionId": null,
+        "missionRevision": null,
+        "runId": null,
+        "requestId": null,
+        "reportSha256": null
+      }
+    },
+    {
+      "id": "R03",
+      "title": "Improve scheduling under interrupted compute availability",
+      "outcome": "Deliver more complete, evaluated work per resource budget after an availability interruption.",
+      "constraint": "Prior warm-memo and scheduling experiments retained useful capability but did not beat the strongest ordinary scheduling alternative.",
+      "productiveMeans": "Recover measured remaining-work and cached task-owner estimates after a disruption.",
+      "capturePath": "Conditional procurement under a fixed service deadline.",
+      "frontierDependency": "Fresh measured workloads and a real unavailable resource would be needed.",
+      "strongestAlternative": "A warm interval memo and a conventional scheduling solver supplied the same data.",
+      "decisiveExperiment": "Compare total time and eligible accepted output to the earlier winning baseline with a pre-registered new workload.",
+      "nextPossibility": "Revisit after independently sourced operating traces and a buyer budget exist.",
+      "capabilities": [
+        "reasoning",
+        "engineering"
+      ],
+      "assetIds": [],
+      "sources": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/c28c8b96ee8aed4569fa3cecbda7c47ef7e6b997/docs/FRONTIER-DISPATCH.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/c28c8b96ee8aed4569fa3cecbda7c47ef7e6b997/docs/FRONTIER-CAPTURE-EXPERIMENT.md"
+      ],
+      "status": "park",
+      "evidenceKind": "source-reported",
+      "evidenceNote": "No new independent workload is available to this constructor at discovery.",
+      "parentIds": [],
+      "revision": 1,
+      "origin": {
+        "schema": "frontier/discovery-origin-v1",
+        "returnSha256": "542592d5d5f1f79e44727d781dc8b7960f095d66fd6ea54bcbe6e3fcc0aafb07",
+        "returnBytes": 7600,
+        "candidateIndex": 2,
+        "missionId": null,
+        "missionRevision": null,
+        "runId": null,
+        "requestId": null,
+        "reportSha256": null
+      }
+    }
+  ],
+  "assets": [],
+  "signals": [],
+  "judgments": [],
+  "challenges": [],
+  "experiments": [],
+  "focusOpportunityId": "R01"
+}

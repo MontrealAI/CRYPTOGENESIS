@@ -1,0 +1,162 @@
+{
+  "objects": [
+    {
+      "bytes": 196,
+      "id": "domain-authority-pin.json",
+      "selector": "git:docs/evidence/stellar-domain-escrow/authority-pin.json",
+      "sha256": "313446d35d55645a4b84c61d5e4a8b92fc6bc6103b03824933dd0b1e7c32be3b",
+      "source": "domain"
+    },
+    {
+      "bytes": 6564,
+      "id": "domain-authority.json",
+      "selector": "authority.json",
+      "sha256": "ccb609a0089ee14acd06bc664e44497189a5c80cb767b3fb863b7ed3c3b3ed45",
+      "source": "domain"
+    },
+    {
+      "bytes": 70467,
+      "id": "domain-genesis.json",
+      "selector": "genesis.json",
+      "sha256": "983ece3033752f035ba83edd9b87e69a6b17b26f4bf642fd89ab79df67b0d44d",
+      "source": "domain"
+    },
+    {
+      "bytes": 636,
+      "id": "domain-head.json",
+      "selector": "head.json",
+      "sha256": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+      "source": "domain"
+    },
+    {
+      "bytes": 28401,
+      "id": "domain-messages-lot-a-grant.json",
+      "selector": "messages/lot-a-grant.json",
+      "sha256": "72dba8d9ef67701369abdfba6f29d8b5af32883852d44097e1dc582d303d1881",
+      "source": "domain"
+    },
+    {
+      "bytes": 330756,
+      "id": "domain-seals-00000001.json",
+      "selector": "seals/00000001.json",
+      "sha256": "b8e43f7fa7f05536ca67f3eed84440fde1ace0768d0e67103b28c82687b72604",
+      "source": "domain"
+    },
+    {
+      "bytes": 330754,
+      "id": "domain-seals-00000002.json",
+      "selector": "seals/00000002.json",
+      "sha256": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+      "source": "domain"
+    },
+    {
+      "bytes": 196,
+      "id": "domain-trace-pin.json",
+      "selector": "git:docs/evidence/stellar-domain-escrow/trace-pin.json",
+      "sha256": "09939077230535f361caa810b24248ce73141719cb22e9abc1ea93c698e3d2c7",
+      "source": "domain"
+    },
+    {
+      "bytes": 292077,
+      "id": "pages-ledger.jsonl",
+      "selector": "explorer/ledger.jsonl",
+      "sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d",
+      "source": "pages"
+    },
+    {
+      "bytes": 1550,
+      "id": "pages-snapshot.json",
+      "selector": "explorer/snapshot.json",
+      "sha256": "8c097f69fdd1f28c7e0c609f454e1756bc9bd78300d3e85e6e2f9ae896ee7565",
+      "source": "pages"
+    },
+    {
+      "bytes": 5575,
+      "id": "populated-certification.json",
+      "selector": "certification.json",
+      "sha256": "a3f102411a21e95de058b9a4a7e58ce3d4675a26a15355987d2c0e8eee34cd46",
+      "source": "populated"
+    },
+    {
+      "bytes": 331406,
+      "id": "populated-first-shard-line-1.jsonl",
+      "selector": "seals/00000.jsonl.gz#uncompressed-jsonl-line=1",
+      "sha256": "ca53c1f87dec9563f496c698b32803a61272b5e9db8e35bd2a45d4b590dc6c7b",
+      "source": "populated"
+    },
+    {
+      "bytes": 497412,
+      "id": "populated-first-shard-line-2.jsonl",
+      "selector": "seals/00000.jsonl.gz#uncompressed-jsonl-line=2",
+      "sha256": "9a23943b5b570dda673a047520cff6a2fed05564c18acbb69bdf0b8c9081178a",
+      "source": "populated"
+    },
+    {
+      "bytes": 83794,
+      "id": "populated-genesis.json",
+      "selector": "genesis.json",
+      "sha256": "6d724bededfa6cbb0329fce6df0e364b1eca553f624f2d46865b43cc2bea043e",
+      "source": "populated"
+    },
+    {
+      "bytes": 639,
+      "id": "populated-head.json",
+      "selector": "head.json",
+      "sha256": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427",
+      "source": "populated"
+    },
+    {
+      "bytes": 55541,
+      "id": "populated-recovery-checkpoint.json",
+      "selector": "recovery-checkpoint.json",
+      "sha256": "67663c8eb6715393eb073d248a4d73d6e628f04bc112dbe0d08b5002189a7456",
+      "source": "populated"
+    },
+    {
+      "bytes": 196,
+      "id": "populated-recovery-pin.json",
+      "selector": "recovery-pin.json",
+      "sha256": "03ea9bf8d727506a36ded8aa0322bf79b1ce6c145999fd09935be4112c4ce503",
+      "source": "populated"
+    }
+  ],
+  "schema": "civilization.genesis.public-training-objects.v1",
+  "scope": "Public engineering examples only. These items are already disclosed; the independent evaluator controls new receiver assignments, sources, constraints and protected cases.",
+  "sources": [
+    {
+      "commit": "c28c8b96ee8aed4569fa3cecbda7c47ef7e6b997",
+      "id": "pages",
+      "independent_anchor": "explorer/snapshot.json in the enrolled Git commit; certified 2-block valueless native ledger",
+      "repository": "https://github.com/MontrealAI/CRYPTOGENESIS"
+    },
+    {
+      "bytes": 1616753,
+      "commit": "13ae47e0ce2e97a3491e01eb6aeb9782db8e03e2",
+      "id": "domain",
+      "independent_anchors": [
+        "authority-pin.json",
+        "trace-pin.json"
+      ],
+      "path": "docs/evidence/stellar-domain-escrow/history.zip",
+      "repository": "https://github.com/MontrealAI/CRYPTOGENESIS",
+      "sha256": "a4de531a9ce7d2fd83cc98abd0ff7e9dd6c5b00109a9e394dd5ccd0b26f77610"
+    },
+    {
+      "accounts": 32776,
+      "blocks": 4719,
+      "bytes": 1360195388,
+      "custody": "Previously retained, independently verified original research archive, not the as-yet-unissued RC.7 release.",
+      "head_sha256": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427",
+      "id": "populated",
+      "independent_reader": "6461b5ac6910513cd8dedab99107b3037138f037",
+      "name": "SOVEREIGN_OMEGA_32776_Account_Funded_History.zip",
+      "regular_members": 9070,
+      "sha256": "e1521fdc1b14d5e0a706a8cfe82d2217098eb7f8420ecb68c9c2d43e4b91ab13",
+      "source_revision": "6209e9b5a2b7883633975c7bdce39370f7d3068f"
+    }
+  ],
+  "training_zip": {
+    "bytes": 2038316,
+    "sha256": "a34fcc342dfa12323dfe0141c2d84df76f81f68cc52e6fa71eca06f9a9411088"
+  }
+}
