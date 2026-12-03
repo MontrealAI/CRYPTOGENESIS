@@ -66,6 +66,12 @@ class FrontierDispatchTests(TestCase):
             self.assertEqual([len(first['days'][d]['schedule']) for d in dates], [4, 5, 3])
             self.assertEqual([first['days'][d]['modeled_workload_minutes'] for d in dates], [207, 338, 132])
             self.assertEqual([first['days'][d]['schedule'][-1]['end'] for d in dates], [1010, 1200, 1010])
+            _, pins = dispatch.sources()
+            samples = parent.readings(parent._raw_date(dates[0], pins)[0], dates[0])
+            alternate = (('morning-batch', 330, 382), ('daytime-batch', 483, 613),
+                         ('afternoon-check', 742, 817), ('evening-check', 975, 1010))
+            dispatch.verify_schedule(samples, self.queue, alternate)
+            self.assertEqual(sum(end - start for _, start, end in alternate), 292)
             with self.assertRaisesRegex(ValueError, 'distinct transfer dates'):
                 dispatch.dispatch(path, self.queue, dates[:1] * 2)
             path.write_bytes(path.read_bytes() + b' ')
