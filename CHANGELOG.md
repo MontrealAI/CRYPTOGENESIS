@@ -1,5 +1,11 @@
 # Release notes · Notes de version
 
+## sovereign-testnet-v0.1.0-rc.5
+
+**English.** A governed Prague successor reads only the predecessor rows a message needs. A signed valueless campaign expands the live world from 16 to 28 contracts, preserves and pays an existing escrow, settles a funded Compute job and verifies three portable proofs. The conformance campaign checks 56 message comparisons and 45 original Ethereum state roots. [Developer guide](docs/UNIVERSAL-PROGRAMMABILITY.md)
+
+**Français.** Le profil Prague successeur consulte uniquement les lignes nécessaires à chaque message. Une campagne signée sans valeur financière passe de 16 à 28 contrats, conserve et règle un séquestre existant, règle un mandat Compute financé et vérifie trois preuves portatives. La campagne de conformité compare 56 messages et vérifie 45 racines d’état Ethereum d’origine. [Guide de développement](docs/UNIVERSAL-PROGRAMMABILITY-FR.md)
+
 ## sovereign-testnet-v0.1.0-rc.1
 
 [English](#english) · [Français](#français) · [GitHub Releases](https://github.com/MontrealAI/CRYPTOGENESIS/releases)
