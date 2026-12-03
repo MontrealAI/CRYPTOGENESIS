@@ -314,6 +314,11 @@ def certify(output, harness):
         if record["verdict"]["approve"]:
             record["certificate"] = frontier_capture.certificate(history, agreements[kind], record["evidence"],
                 record["salt"], record["verdict"], record["stages"], challenge=record["challenge"])
+        else:
+            stages = record["stages"]
+            refs = {"commission": stages["commission"], "resolution": stages["refund"]}
+            record["refund_certificate"] = frontier_capture.refund_certificate(
+                history, head, commit_sha, agreements[kind], refs)
     wallet.write_json(output / "claims.json", claims)
     wallet.write_json(output / "asset-proof.json", asset_proof(trial.chain, qualified))
     wallet.write_json(output / "refusals.json", refusals)
@@ -336,27 +341,28 @@ def signed_transaction(history, reference, actor, action):
     return packet
 
 
-def rejected_successor(history, agreement, opening):
+def rejected_successor(history, head, agreement, opening, *, policy, rights):
     stages = opening["stages"]
     if set(stages) != {"commission", "submit", "review", "refund"} or "certificate" in opening:
         raise ValueError("negative successor evidence cannot claim a settled certificate")
+    packet = opening["refund_certificate"]
+    if (packet["agreement"] != agreement
+            or packet["transactions"] != {"commission": stages["commission"], "resolution": stages["refund"]}):
+        raise ValueError("the refund certificate differs from the successor agreement or its history")
+    refund = frontier_capture.verify(history, head, agreement["source"], packet, policy=policy, rights=rights)
     txs = {name: signed_transaction(history, stages[name], role, "job_" + name)
-           for name, role in (("commission", SPONSOR), ("submit", WORKER), ("review", REVIEWER), ("refund", SPONSOR))}
-    chain = history.ledger
+           for name, role in (("submit", WORKER), ("review", REVIEWER))}
     identity = frontier_capture.job_id(agreement)
     exact = {"job": identity, "spec": frontier_capture.agreement_id(agreement),
              "evidence": frontier_capture.evidence_id(agreement, opening["evidence"], opening["salt"])}
     decision = frontier_capture.verdict_id(agreement, exact["evidence"], opening["verdict"])
-    row = chain.state["compute"]["jobs"][identity]
-    if (txs["commission"]["body"]["payload"] != raw_job(chain, agreement, "job_commission")["payload"]
-            or txs["submit"]["body"]["payload"]["input"] != exact
+    if (txs["submit"]["body"]["payload"]["input"] != exact
             or txs["review"]["body"]["payload"]["input"] != (exact | {"approve": False, "verdict": decision})
-            or txs["refund"]["body"]["payload"]["input"] != {"job": identity}
             or not stages["commission"]["height"] < stages["submit"]["height"] < stages["review"]["height"]
             <= agreement["expires"] < stages["refund"]["height"]
-            or (row["status"], row["reason"], row["escrow"], row["verdict"]) != ("refunded", "expired", 0, decision)):
+            or (refund["status"], refund["reason"], refund["verdict_commitment"]) != ("refunded", "expired", decision)):
         raise ValueError("the native rejection and expiry refund do not match the actual successor finding")
-    return {"status": "refunded", "reason": "successor policy not met", "amount": agreement["amount"]}
+    return {"status": "refunded", "reason": "successor policy not met", "amount": refund["accounting"]["refunded"]}
 
 
 def replay_controls(directory, head, charter, successor_refused, history):
@@ -443,7 +449,8 @@ def verify(directory, harness, head):
         if not claim["accepted"]:
             if reward != "FC-S":
                 raise ValueError("a required frontier outcome failed its agreed methodology")
-            outcomes[reward] = rejected_successor(history, agreement, item)
+            outcomes[reward] = rejected_successor(history, head, agreement, item,
+                                                 policy=charter["policies"][reward], rights=charter["rights"])
             continue
         certificate = item["certificate"]
         if ((certificate["agreement"], certificate["evidence"], certificate["salt"], certificate["verdict"],

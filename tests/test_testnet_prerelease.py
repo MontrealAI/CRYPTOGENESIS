@@ -132,8 +132,13 @@ class TestnetPrerelease(unittest.TestCase):
         runs = {name: {"id": i, "jobs": []} for i, name in enumerate(release.WORKFLOWS, start=1)}
         runs["host-ceremony"]["jobs"] = [{"name": label + " / " + unit, "attempt": 1}
                                         for label, unit in (("Four validators", "v3"), ("Seven validators", "v6"))]
+        runs["wallet-macos"].update(attempt=3, jobs=[{"name": "macos-wallet", "attempt": 2}])
+        runs["wallet-windows"].update(attempt=3, jobs=[{"name": "windows-wallet", "attempt": 1}])
+        plan = release.layout(self.sha, release.artifact_attempts(runs))
+        self.assertEqual(set(plan["wallet-macos"]), {"sovereign-wallet-macos-public-attempt-2"})
+        self.assertEqual(set(plan["wallet-windows"]), {"sovereign-wallet-windows-x64-public-attempt-1"})
         rows = []
-        for workflow, choices in release.layout(self.sha, {4: 1, 7: 1}).items():
+        for workflow, choices in plan.items():
             for name in choices:
                 rows.append({"name": name, "workflow": workflow, "run": runs[workflow]["id"], "id": len(rows) + 1,
                              "sha256": "sha256:" + "0" * 64, "bytes": 200})
@@ -142,6 +147,12 @@ class TestnetPrerelease(unittest.TestCase):
                 "actions_artifacts": rows}
         with patch.object(release, "git", return_value="b" * 40):
             release.verify_provenance(info, self.sha, runs)
+            for name in ("sovereign-wallet-macos-public-attempt-1", "sovereign-wallet-macos-diagnostics-attempt-2"):
+                bad = copy.deepcopy(info)
+                wallet = next(row for row in bad["actions_artifacts"] if row["workflow"] == "wallet-macos")
+                wallet["name"] = name
+                with self.subTest(name=name), self.assertRaises(ValueError):
+                    release.verify_provenance(bad, self.sha, runs)
             for field, value in (("schema", "other"), ("financial_activation", True), ("financial_activation", 0),
                                  ("source", "0" * 40), ("unexpected_authority", 1)):
                 with self.subTest(field=field), self.assertRaises(ValueError):

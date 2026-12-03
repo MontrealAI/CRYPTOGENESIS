@@ -82,6 +82,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: sovereign-wallet-windows-x64-public
+          name: sovereign-wallet-windows-x64-${{ job.status == 'success' && 'public' || 'diagnostics' }}-attempt-${{ github.run_attempt }}
           path: qualification-output/
           if-no-files-found: error

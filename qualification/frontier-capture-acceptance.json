@@ -3303,7 +3303,7 @@
         "en": "Immutable publication and clean installation",
         "fr": "Publication immuable et vérification sur installation neuve"
       },
-      "implementation_revision": null,
+      "implementation_revision": "fc7292966425201d95f7b928647f9ef3612d764f",
       "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
       "operating_profile": "exact-release-clean-consumer",
       "specification": [
@@ -3318,10 +3318,25 @@
         "Qualified canonical source and independently authenticated release manifest."
       ],
       "prospective_acceptance_criteria": "Publish source-bound, attested software and verify the exact downloaded PFC artifacts in fresh environments.",
-      "positive_tests": [],
+      "positive_tests": [
+        {
+          "test": "Verify the attested RC.4 manifest and install and operate the downloaded software on Linux, macOS and Windows.",
+          "scope": "exact immutable release, three hosted consumer jobs",
+          "observed": "passed"
+        },
+        {
+          "test": "Validate the published RC.4 manifest attestation, verify all three paid certificates from the installed wheel and replay the released 25-block history against the separately retrieved producer checkpoint.",
+          "scope": "downloaded RC.4 on Linux x86-64",
+          "observed": "passed"
+        }
+      ],
       "adverse_tests": [],
       "baselines": [],
-      "resource_measurements": null,
+      "resource_measurements": {
+        "release_assets": 27,
+        "hosted_consumer_platforms": 3,
+        "frontier_capture_certified_blocks": 25
+      },
       "original_evidence": [
         {
           "path": "docs/PUBLISHED-RC-VERIFICATION.md",
@@ -3333,22 +3348,64 @@
           "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13",
           "source_revision": null,
           "classification": "independent-commissioning-docket"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4",
+          "source_revision": "fc7292966425201d95f7b928647f9ef3612d764f",
+          "classification": "immutable-publication"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47017269181",
+          "source_revision": "fc7292966425201d95f7b928647f9ef3612d764f",
+          "classification": "hosted-clean-install-and-replay"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47012868129/artifacts/15675508196",
+          "source_revision": "fc7292966425201d95f7b928647f9ef3612d764f",
+          "classification": "separately-retrieved-hosted-producer-checkpoint"
         }
       ],
-      "artifact_commitments": [],
+      "artifact_commitments": [
+        {
+          "artifact": "RC.4 SHA256SUMS",
+          "sha256": "e01fee0ead359b00713b80688b738515318bf04439d7cf9912c8c0f928413d47",
+          "scope": "Attested release manifest"
+        },
+        {
+          "artifact": "RC.4 frontier-capture.zip",
+          "sha256": "8a3790cb66d5d806431124e92dff6c7798d801eba31a60d37656d404f8bf0d00",
+          "scope": "Released Frontier Capture history"
+        },
+        {
+          "artifact": "RC.4 frontier-capture-workbench.zip",
+          "sha256": "811332ebf2222f6096c02828de7d2ab2f6c26ba4669ca17ac66ee48ebed3a2a7",
+          "scope": "Released FRONTIER workbench"
+        },
+        {
+          "artifact": "RC.4 Frontier Capture verifier output",
+          "sha256": "078d12fd4d3cae7dc06ba1be02bfbd01fc24bc091301776509bcca691b71de35",
+          "scope": "Byte-identical output from released history replay against the producer checkpoint"
+        }
+      ],
       "verifier_identity": {
-        "current": null,
+        "current": {
+          "identity": "SOVEREIGN valueless RC.4 clean consumer workflow and local Linux release replay",
+          "administration": "Project-controlled qualification"
+        },
         "independent_commissioning": null
       },
       "actual_verdict": {
-        "status": "unresolved",
+        "status": "hosted-qualified",
         "attained": [
-          "proposed"
+          "proposed",
+          "implemented",
+          "locally-qualified",
+          "hosted-qualified"
         ],
-        "finding": "Immutable RC.1 and RC.2 are historical SOVEREIGN releases and have separate verification records."
+        "finding": "Immutable RC.4 meets the publication and clean consumer criteria for the valueless Frontier Capture profile."
       },
       "unresolved_limitations": [
-        "The new PFC implementation requires a separately identified immutable publication and clean consumer receipts."
+        "Successor releases require their own exact-source publication and clean consumer receipts. Independent commissioning and persistent operation retain their own obligations."
       ]
     },
     {

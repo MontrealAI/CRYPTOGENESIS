@@ -547,6 +547,44 @@
         }
       }
     },
+    "refund_certificate": {
+      "title": "SOVEREIGN Frontier Capture refund certificate v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agreement",
+        "proof",
+        "schema",
+        "transactions"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sovereign.frontier-capture-refund-certificate.v1"
+        },
+        "agreement": {
+          "$ref": "#/$defs/agreement"
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        },
+        "transactions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commission",
+            "resolution"
+          ],
+          "properties": {
+            "commission": {
+              "$ref": "#/$defs/native_transaction"
+            },
+            "resolution": {
+              "$ref": "#/$defs/native_transaction"
+            }
+          }
+        }
+      }
+    },
     "proof": {
       "type": "object",
       "additionalProperties": false,
