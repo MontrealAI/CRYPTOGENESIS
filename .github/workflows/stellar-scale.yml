@@ -148,6 +148,20 @@ jobs:
           pattern: stellar-scale-SS-*-${{ env.EXACT_SOURCE }}
           path: ${{ runner.temp }}/receipts
           merge-multiple: true
+      - name: Inventory source bounds and identify outstanding classifications
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          census="$RUNNER_TEMP/source-capacity"
+          mkdir "$census"
+          python3 -m qualification.stellar_limits --revision "$EXACT_SOURCE" --coverage "$census/source-coverage.json" > "$census/source-limits.csv"
+          printf '%s\n' "$EXACT_SOURCE" > "$census/source.txt"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-source-capacity
+          path: ${{ runner.temp }}/source-capacity/
+          if-no-files-found: error
       - name: Validate all seven receipts at the exact source
         run: |
           set -eu

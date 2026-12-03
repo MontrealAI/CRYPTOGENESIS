@@ -1,5 +1,7 @@
 """Assemble and publish strictly qualified public, valueless testnet release assets."""
 import argparse
+from collections import Counter
+import csv
 import gzip
 import hashlib
 import http.client
@@ -162,7 +164,10 @@ def layout(sha, attempts):
             "testnet-public-productive-lifecycle": ("productive-and-commercial-testnet.zip", "source.txt"),
             "testnet-public-universal-evolution": ("universal-evolution-testnet.zip", "source.txt")},
         "omega-assets": {"omega-asset-certified-reference": ("omega-assets-certified-reference.zip", "source.txt")},
-        "stellar-scale": {"sovereign-native-account-campaign": ("native-account-campaign.zip", "source.txt")},
+        "stellar-scale": {
+            "sovereign-native-account-campaign": ("native-account-campaign.zip", "source.txt"),
+            "sovereign-source-capacity": ({"source-coverage.json": "source-coverage.json",
+                                           "source-limits.csv": "source-limits.csv"}, "source.txt")},
         "frontier-capture": {
             "sovereign-frontier-capture-history": ("frontier-capture.zip", "source.txt"),
             "sovereign-frontier-capture-workbench": ({"frontier-capture-workbench.zip": "frontier-capture-workbench.zip"},
@@ -263,6 +268,22 @@ def verify_software(output, sha):
     reference = hashlib.sha256(subprocess.check_output(["git", "archive", "--format=tar",
                                       "--prefix=CRYPTOGENESIS-SOVEREIGN/", sha])).hexdigest()
     checked(observed == reference, "source tar does not exactly reproduce the public Git commit")
+    coverage = json.loads((output / "source-coverage.json").read_bytes())
+    tree_rows = subprocess.check_output(["git", "ls-tree", "-r", "-z", sha]).split(b"\x00")
+    tracked = {}
+    for entry in filter(None, tree_rows):
+        header, path = entry.split(b"\t", 1)
+        tracked[path.decode("utf-8")] = header.decode("ascii").split()[-1]
+    checked(coverage["source"] == sha and
+            {p: row["git_object"] for p, row in coverage["files"].items()} == tracked,
+            "capacity coverage differs from the complete canonical tree")
+    with (output / "source-limits.csv").open(newline="", encoding="utf-8") as table:
+        observations = Counter()
+        for row in csv.DictReader(table):
+            checked(row["source"] in tracked, "capacity finding outside the canonical source")
+            checked(row["classification"] in coverage["observations"], "unclassified capacity finding")
+            observations[row["classification"]] += 1
+    checked(observations == Counter(coverage["observations"]), "capacity finding counts differ")
     lock = json.loads((output / (source + ".runtime-lock.json")).read_text())
     bom = json.loads((output / (source + ".bom.json")).read_text())
     checked(lock["source_commit"] == sha and bom["metadata"]["component"]["bom-ref"] == sha,

@@ -69,3 +69,15 @@ The publish step records the numeric GitHub release ID in its log and job summar
 ### Reprendre une publication interrompue
 
 Dès la création du brouillon, l’étape de publication inscrit son identifiant numérique GitHub dans le journal et le résumé de la tâche. Si les vues par étiquette ou par liste omettent le brouillon, relancez le même flux sur la branche de publication et entrez cet identifiant dans `release_id`. Le vérificateur contrôle l’étiquette, la révision, les notes, le titre et les fichiers déjà joints avant d’ajouter les fichiers manquants. Une étiquette occupée sans identifiant vérifié exige un examen. Une dernière lecture contrôle l’inventaire publié et son état immuable.
+
+## Reproduce the source capacity inventory
+
+The release publishes `source-coverage.json` and `source-limits.csv`. The first binds every tracked path to its Git object and identifies the inspection method or exclusion. The second records candidate bounds and their classifications. Rows marked `unresolved; human review` require a subsystem review. A static match alone establishes neither a safe operating capacity nor a demonstrated bottleneck. On Ubuntu 24.04, run the following commands from the verified release checkout using the system Python 3 interpreter.
+
+```sh
+python3 -m qualification.stellar_limits --revision HEAD --coverage rebuilt-coverage.json > rebuilt-limits.csv
+cmp rebuilt-coverage.json /path/to/downloads/source-coverage.json
+cmp rebuilt-limits.csv /path/to/downloads/source-limits.csv
+```
+
+**Français.** L’inventaire associe chaque fichier suivi à son objet Git et chaque limite repérée à une classification. Les entrées qui demandent un examen humain restent ouvertes. Exécutez les mêmes commandes depuis la révision publiée avec Python 3 du système sous Ubuntu 24.04 pour comparer l’inventaire aux deux fichiers téléchargés.
