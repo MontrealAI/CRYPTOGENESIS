@@ -136,6 +136,17 @@ def replay(source, commit, assets, anchors):
         results['frontier_capture_handoff'] = frontier_capture_handoff.exercise(assets/workbench_name, capture, capture_head)
         check(results['frontier_capture_handoff'] == read_json(capture/'workbench-handoff.json'),
               'released workbench handoff differs from the recorded unsigned native operation')
+        # Use the actual archived index, with an expected decision obtained separately
+        # from raw source rows under the prospectively committed dispatch workload.
+        dispatch = subprocess.run([sys.executable, '-m', 'qualification.frontier_dispatch',
+                                   str(capture/'study'/'transfer-index.json')],
+                                  cwd=source, check=True, capture_output=True, timeout=120)
+        schedule = json.loads(dispatch.stdout)
+        decision = 'e8c10669cebdb7680972d0f4dbf33e88b6e8a66a7b2031585f9faedfd43b04bc'
+        check(schedule['decision_sha256'] == decision,
+              'archived meter index produced a different schedule from the raw-row reference')
+        results['historical_dispatch'] = {field: schedule[field] for field in
+                                          ('index_sha256', 'queue_sha256', 'decision_sha256', 'economic_scope')}
         results['monetary'] = monetary_proofs.cold_verify(assets/MONEY,'libz3')
     return {'schema':'sovereign.rc.published-linux-replay.v1','source':commit,'financial_authority':False,
             'producer_anchor_sha256':anchor_hashes,'release_asset_sha256':asset_hashes,'verified':results}

@@ -1,5 +1,11 @@
 # Release notes · Notes de version
 
+## sovereign-testnet-v0.1.0-rc.6
+
+**English.** In the opt-in native reserve profile, an overdue milestone keeps its funded escrow until settlement or an authorized return. The terminal receipt identifies the outcome. Existing v1 histories can still be replayed. Compact observers keep their historical commitment index on disk. Fresh observers can resume import of a certified native account tree and independently check custody. The Prague clients follow the governed execution profile. A downstream consumer uses the certified FRONTIER meter index to schedule a bounded workload. The matched conventional procedure reached the same decisions. [Readiness and operating limits](docs/CIVILIZATION-READINESS.md) · [Dispatch comparison](docs/FRONTIER-DISPATCH.md)
+
+**Français.** Dans le nouveau profil de réserve natif, les fonds d’un jalon échu restent sous séquestre jusqu’au règlement ou à un remboursement autorisé. Un reçu atteste l’issue. Les historiques v1 restent vérifiables. Les observateurs conservent sur disque les engagements de l’historique et peuvent reprendre l’importation d’un registre de comptes certifié en vérifiant la conservation des fonds. Les clients Prague suivent le profil d’exécution autorisé. Un outil de planification réutilise l’index FRONTIER pour affecter des tâches à des créneaux historiques. La méthode conventionnelle a produit les mêmes décisions. [État et limites](docs/CIVILIZATION-READINESS-FR.md) · [Comparaison](docs/FRONTIER-DISPATCH.md)
+
 ## sovereign-testnet-v0.1.0-rc.5
 
 **English.** A governed Prague successor reads only the predecessor rows a message needs. A signed valueless campaign expands the live world from 16 to 28 contracts, preserves and pays an existing escrow, settles a funded Compute job and verifies three portable proofs. The conformance campaign checks 56 message comparisons and 45 original Ethereum state roots. [Developer guide](docs/UNIVERSAL-PROGRAMMABILITY.md)

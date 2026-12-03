@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 
 PROJECT = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.5"
+TAG = "sovereign-testnet-v0.1.0-rc.6"
 # The Network 001 witness snapshot and archive predate the release and the verifier branch.
 HISTORY_SOURCE = "edc3de996ac05548f058b43182b8819b4395792a"
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
