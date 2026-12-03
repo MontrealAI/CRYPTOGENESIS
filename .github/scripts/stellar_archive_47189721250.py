@@ -6,7 +6,7 @@ import importlib.util
 import json
 import re
 import shutil
-import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -80,15 +80,14 @@ def identity(trace, run, jobs, artifacts, lookup_detail=None):
         require(run_identity == enrolled["workflow_run"], "source artifact workflow identity differs")
 
 
+_spec = importlib.util.spec_from_file_location("stellar_archive_http", Path(__file__).with_name("stellar_archive_http.py"))
+_http = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_http)
+
+
 def gh(endpoint, *, absent=False, output=None):
-    args = ["gh", "api", "--method", "GET", "-H", "X-GitHub-Api-Version: 2022-11-28", "-H", "Accept: " + ("application/octet-stream" if output else "application/vnd.github+json"),
-            "repos/" + REPO + "/" + endpoint]
-    result = subprocess.run(args, stdout=output or subprocess.PIPE, stderr=subprocess.PIPE)
-    if result.returncode:
-        if absent and b"HTTP 404" in result.stderr:
-            return None
-        raise ValueError("GitHub read failed: " + endpoint)
-    return None if output else json.loads(result.stdout)
+    return _http.request_github(REPO, endpoint, missing=absent, stream=output,
+                                accept="application/octet-stream" if output else "application/vnd.github+json")
 
 
 def check_wrapper(path, artifact):
@@ -179,9 +178,12 @@ def check_history(wrapper, expected, pin, native_source, *, account_targets=(327
 def collect(work):
     trace = load_trace()
     work.mkdir(parents=True, exist_ok=False)
-    released = gh("releases/tags/" + TAG, absent=True)
-    public = released is not None and released["draft"] is False
+    # Before expiry the original run is authoritative. Its first collection needs no new release to exist.
+    first_expiry = min(datetime.fromisoformat(a["expires_at"]) for a in trace["artifacts"])
+    public = datetime.now(timezone.utc) >= first_expiry
     if public:
+        released = gh("releases/tags/" + TAG, absent=True)
+        require(released is not None and released["draft"] is False, "original retention has elapsed and no published archival copy is available")
         ref = gh("git/ref/tags/" + TAG)
         require(released["tag_name"] == TAG and released["target_commitish"] == TARGET and released["prerelease"] is True
                 and ref["ref"] == "refs/tags/" + TAG and ref["object"]["type"] == "commit"

@@ -194,6 +194,98 @@ class Publisher(unittest.TestCase):
         self.assertFalse(self.repo.writes)
 
 
+class Transport(unittest.TestCase):
+    def setUp(self):
+        import urllib.error
+        from io import BytesIO
+        from email.message import Message
+        from unittest.mock import MagicMock
+        self.http = collector._http
+        self.response = lambda body: BytesIO(body)
+        def problem(code, headers=None, message=b'{}', host="api.github.com"):
+            hdr = Message()
+            for key, value in (headers or {}).items():
+                hdr[key] = value
+            return urllib.error.HTTPError("https://" + host + "/original", code, "fixture", hdr, BytesIO(message))
+        self.error = problem
+        self.opener = MagicMock()
+        mock = patch.object(self.http.urllib.request, "build_opener", return_value=self.opener)
+        mock.start()
+        self.addCleanup(mock.stop)
+        wait = patch.object(self.http.time, "sleep")
+        self.sleep = wait.start()
+        self.addCleanup(wait.stop)
+
+    def call(self, **options):
+        return self.http.request_github("MontrealAI/CRYPTOGENESIS", "releases/tags/fixture", **options)
+
+    def test_both_collectors_use_same_reviewed_status_transport(self):
+        source = (HERE / "stellar_archive_http.py").read_text()
+        section = source[source.index("import http.client"):].rstrip()
+        doc = (HERE.parent / "workflows/stellar-state-evidence-47189721250.yml").read_text()
+        block = dedent(doc.split("          python3 -I - <<'PY'\n")[1].rsplit("          PY\n", 1)[0])
+        self.assertEqual(block.count(section), 1)
+
+    def test_http_status_404_is_absence_only_for_original_api(self):
+        self.opener.open.side_effect = [self.error(404, message=b'{"message":"custom wording"}'),
+                                       self.error(404, host="release-assets.githubusercontent.com")]
+        self.assertIsNone(self.call(missing=True))
+        with self.assertRaisesRegex(ValueError, "HTTP 404"):
+            self.call(missing=True)
+        self.sleep.assert_not_called()
+
+    def test_regular_forbidden_and_unauthorized_never_become_absent_or_leak_body(self):
+        self.opener.open.side_effect = [self.error(403, {"X-GitHub-Request-Id": "ABC:123"},
+                                                  b'{"message":"sensitive fixture output"}'), self.error(401)]
+        with self.assertRaisesRegex(ValueError, r"HTTP 403 x-github-request-id=ABC:123$") as trapped:
+            self.call(missing=True)
+        self.assertNotIn("sensitive", str(trapped.exception))
+        with self.assertRaisesRegex(ValueError, "HTTP 401"):
+            self.call(missing=True)
+        self.sleep.assert_not_called()
+
+    def test_rate_limits_use_retry_after_reset_and_secondary_default(self):
+        for code, headers, msg, expected in ((429, {"Retry-After": "9"}, b"{}", 9),
+                (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "107"}, b"{}", 8),
+                (403, {}, b'{"message":"secondary rate limit"}', 60)):
+            with self.subTest(expected=expected):
+                self.sleep.reset_mock()
+                self.opener.open.side_effect = [self.error(code, headers, msg), self.response(b'{"id":7}')]
+                with patch.object(self.http.time, "time", return_value=100):
+                    self.assertEqual(self.call(missing=True), {"id":7})
+                self.sleep.assert_called_once_with(expected)
+
+    def test_rate_beyond_budget_and_ambiguous_write_stop_without_repeating(self):
+        self.opener.open.side_effect = [self.error(429, {"Retry-After":"4000"}), self.error(503)]
+        with self.assertRaisesRegex(ValueError, r"HTTP 429 retry-after=4000"):
+            self.call()
+        with patch.dict(os.environ, GH_TOKEN="test-only"), self.assertRaisesRegex(ValueError, "HTTP 503"):
+            self.call(method="POST", payload={"test": True})
+        self.sleep.assert_not_called()
+
+    def test_signed_redirect_get_does_not_forward_the_bearer(self):
+        request = self.http.urllib.request.Request("https://api.github.com/repos/owner/repo/resource")
+        request.add_unredirected_header("Authorization", "Bearer test-only")
+        target = "https://release-assets.githubusercontent.com/synthetic-object"
+        actual = self.http.GitHubRedirect().redirect_request(request, None, 302, "", {}, target)
+        self.assertFalse(any(k.lower() == "authorization" for k,_ in actual.header_items()))
+        with self.assertRaisesRegex(ValueError, "unexpected"):
+            self.http.GitHubRedirect().redirect_request(request, None, 302, "", {}, "http://wrong.invalid/")
+
+    def test_partial_binary_read_is_retried_into_an_empty_destination(self):
+        from io import BytesIO
+        class Broken(BytesIO):
+            def read(self, size=-1):
+                if self.tell():
+                    raise ConnectionResetError()
+                return super().read(3)
+        self.opener.open.side_effect = [Broken(b"old-partial"), self.response(b"complete")]
+        out = BytesIO()
+        self.assertIsNone(self.call(stream=out, accept="application/octet-stream"))
+        self.assertEqual(out.getvalue(), b"complete")
+        self.sleep.assert_called_once_with(2)
+
+
 class Collection(unittest.TestCase):
     def test_committed_manifest_and_writer_enrollment_match(self):
         t = collector.load_trace()
@@ -204,6 +296,30 @@ class Collection(unittest.TestCase):
         for n in ("README-EN.md", "README-FR.md", "TRACE.json", "SHA256SUMS"):
             b = (collector.DATA / n).read_bytes()
             self.assertEqual(files[n], (len(b), digest(b), None))
+
+    def test_pre_expiry_collection_validates_original_roster_without_probing_future_release(self):
+        from datetime import datetime, timezone
+        t = collector.load_trace()
+        run = {**t["run"], "repository": {"id": t["repository_id"]}, "head_repository": {"id": t["repository_id"]}}
+        prefix = f"actions/runs/{collector.RUN}"
+        frozen = {prefix + "/attempts/1": run, prefix + "/attempts/1/jobs?per_page=100": {"total_count": 2, "jobs": t["jobs"]},
+                  prefix + "/artifacts?per_page=100": {"total_count": 4, "artifacts": t["artifacts"]}}
+        seen = []
+        class BeforeExpiry(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 12, 3, tzinfo=timezone.utc)
+        def answer(endpoint, **options):
+            seen.append(endpoint)
+            if endpoint in frozen:
+                return frozen[endpoint]
+            if endpoint.startswith("actions/artifacts/") and endpoint.endswith("/zip"):
+                raise RuntimeError("reached original byte download")
+            self.fail("unexpected metadata lookup " + endpoint)
+        with TemporaryDirectory() as tmp, patch.object(collector, "gh", side_effect=answer), patch.object(
+                collector, "datetime", BeforeExpiry), self.assertRaisesRegex(RuntimeError, "original byte"):
+            collector.collect(Path(tmp) / "stage")
+        self.assertEqual(seen[:3], [prefix + "/artifacts?per_page=100", prefix + "/attempts/1", prefix + "/attempts/1/jobs?per_page=100"])
 
     def test_original_job_and_artifact_disagreement_refused(self):
         t = collector.load_trace()
