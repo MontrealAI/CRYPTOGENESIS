@@ -9,6 +9,7 @@ from cryptogenesis.frontier_adapter import PINS
 from cryptogenesis.wallet import read_json
 from qualification import frontier_capture_campaign as campaign
 from qualification import frontier_checkout
+from qualification.published_rc_download import PREDECESSOR, predecessor_pins
 from qualification.published_rc_replay import anchored, check, checksum, extract, verify_installed_certificates
 from sovereign_compute import frontier_capture, native_jobs
 
@@ -68,6 +69,30 @@ def certify(directory, harness, retained, source):
 def check_job_receipts(receipts, ids):
     check({reward: receipt["job"] for reward, receipt in receipts["receipts"].items()} == ids,
           "installed wallet receipt Job IDs differ from the independently derived charter slots")
+
+
+def verify_rc6_receipts(archive, retained, wheel, work, pins):
+    check(checksum(archive) == pins["archive_sha256"] and checksum(retained) == pins["checkpoint_sha256"],
+          "RC.6 history or checkpoint differs from the frozen original producer")
+    work.mkdir()
+    capture = extract(archive, work / "history", pins["source"])
+    head = anchored(retained, capture / "head.json")
+    report = read_json(capture / "verification.json")
+    jobs = check_capture(capture, head, report, pins["source"], bound=False)
+    verified = verify_installed_certificates(wheel, capture, retained, report, work / "rc6-wallet")
+    check_job_receipts(verified, jobs)
+    return verified
+
+
+def verify_predecessor(inputs, wheel, work, source):
+    pins = predecessor_pins(source)
+    acquisition = read_json(inputs / "acquisition.json")
+    check((acquisition["tag"], acquisition["source"], acquisition["archive_sha256"], acquisition["checkpoint_sha256"])
+          == (PREDECESSOR, pins["source"], pins["archive_sha256"], pins["checkpoint_sha256"])
+          and acquisition["immutable"] is True and acquisition["attestation_verified"] is True,
+          "RC.6 inputs differ from the authenticated predecessor release")
+    verified = verify_rc6_receipts(inputs / "frontier-capture.zip", inputs / "frontier-capture-head.json", wheel, work, pins)
+    return {"acquisition": acquisition, "installed_wallet": verified}
 
 
 def verify(directory, retained, wheel, rc5_archive, work, source):

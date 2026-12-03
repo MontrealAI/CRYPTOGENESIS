@@ -102,7 +102,7 @@ def verify_installed_certificates(wheel, capture, retained_head, campaign, work,
     return {'wheel_sha256': checksum(wheel), 'totals': totals, 'receipts': receipts}
 
 
-def replay(source, commit, assets, anchors):
+def replay(source, commit, assets, anchors, predecessor):
     check(sys.platform.startswith('linux'),'the certified replay lane requires Linux')
     check(re.fullmatch('[a-f0-9]{40}',commit),'select the exact target source commit')
     revision = subprocess.check_output(['git','--no-replace-objects','-C',str(source),'rev-parse','HEAD'],text=True).strip()
@@ -207,6 +207,8 @@ def replay(source, commit, assets, anchors):
         results['sponsor_bound_and_historical_capture'] = sponsor_capture_release.verify(
             sponsor, anchors/'sponsor-bound-frontier-head.json', assets/WHEEL,
             populated/'retained-rc5/frontier-capture.zip', tmp/'sponsor-check', commit)
+        results['installed_rc6_frontier_certificates'] = sponsor_capture_release.verify_predecessor(
+            predecessor, assets/WHEEL, tmp/'rc6-check', source)
         prospective_pins = tmp/'prospective-pins'
         prospective_pins.mkdir()
         for name in populated_frontier_release.CHECKPOINTS:
@@ -241,6 +243,7 @@ def main():
     cli.add_argument('--commit',required=True)
     cli.add_argument('--assets',type=Path,required=True)
     cli.add_argument('--anchors',type=Path,required=True)
+    cli.add_argument('--predecessor',type=Path,required=True)
     cli.add_argument('--output',type=Path,required=True)
     args = cli.parse_args()
     if not sys.flags.isolated:
@@ -248,7 +251,7 @@ def main():
         proc = subprocess.run([sys.executable,'-I','-B',str(Path(__file__).resolve()),*sys.argv[1:]])
         raise SystemExit(proc.returncode)
     output = args.output.resolve()
-    result = replay(args.source.resolve(),args.commit,args.assets.resolve(),args.anchors.resolve())
+    result = replay(args.source.resolve(),args.commit,args.assets.resolve(),args.anchors.resolve(),args.predecessor.resolve())
     with output.open('x',encoding='utf-8') as stream:
         json.dump(result,stream,indent=2,sort_keys=True)
         stream.write('\n')

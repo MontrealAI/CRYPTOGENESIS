@@ -1,0 +1,5 @@
+# Frontier Capture main-push evidence at 046fca4
+
+The Frontier Capture workflow passed independently on canonical main commit `046fca484aa338ad7519d51bca67866159226ccf`. The frozen 549-byte original head ZIP has SHA-256 `4b2ef8c0cdc0cbd3f6226c87616be5d58334e196bc005eaf550bef81bccc0284` and artifact ID 15747969360. Its sole member has SHA-256 `bd93b4d79d1290775e7fdb2a7c23b850a7a97f71e53e179c2f6807e0447439a6`. The corresponding public history had SHA-256 `0d2937108e8bcb249e2e41db56ab0e945380f0044bb4e17d76cc664455358ce7` and artifact ID 15747854582. [Capture producer](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47151468504)
+
+The canonical macOS wallet failed its OpenSSL validator startup check at this revision. These receipts describe one completed main-push workflow on a failed release candidate. The RC.7 predecessor gate requires separately retained evidence from the qualified immutable RC.6 release. [macOS check](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47151468407/job/144413777334)

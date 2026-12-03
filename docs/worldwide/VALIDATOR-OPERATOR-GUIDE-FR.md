@@ -45,6 +45,50 @@ KIT="$PWD/verified-kit/SOVEREIGN"
 
 Résultat attendu : identité du processus de publication authentifiée, trois fichiers marqués OK et diagnostic `ok: true` pour les algorithmes activés. Si l’attestation, l’empreinte, le fournisseur ou l’horloge divergent, arrêtez l’installation. Récupérez l’original signé par un canal fiable. Qualifiez le moteur installé sur chaque hôte réel. [Version publiée](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5)
 
+<a id="select-release"></a>
+
+## Choisir et authentifier une autre version publiée
+
+Choisissez l’étiquette voulue, par exemple `sovereign-testnet-v0.1.0-rc.6` ou `sovereign-testnet-v0.1.0-rc.7`, après sa publication immuable. Exécutez ces commandes sous Bash sur Linux, depuis le dépôt révisé ou un kit international préalablement authentifié et décompressé. Demandez à l’autorité de publication son fichier `operator-release-pins.json`, conservé antérieurement, avec l’étiquette exacte `tag`, les 40 caractères de `source_sha` et les 64 caractères de `manifest_sha256`. Authentifiez ce dossier par un canal distinct et placez-le dans le répertoire de travail. À l’invite, entrez l’étiquette demandée séparément. Le script vérifie la publication immuable, l’étiquette Git effective et l’identité Sigstore du processus, de sa branche et de la révision. Il authentifie ensuite le paquet Python, le kit de déploiement et l’archive à quatre validateurs. Pour RC.7, il authentifie aussi le kit international autonome. Une substitution d’étiquette ou d’empreinte arrête la procédure. Le répertoire de sortie doit être neuf. [Examiner le sélecteur](../../scripts/verify_operator_release.py) · [Preuves de publication et de consommation sur trois plateformes](../PUBLISHED-RC-VERIFICATION.md)
+
+```bash
+set -eu
+umask 077
+read -r -p 'Release tag / Étiquette : ' TAG
+PINS="$PWD/operator-release-pins.json"
+SELECTOR="$PWD/scripts/verify_operator_release.py"
+if [ ! -f "$SELECTOR" ]; then SELECTOR="$PWD/sources/scripts/verify_operator_release.py"; fi
+OUTPUT="$PWD/selected-release"
+python3 -I "$SELECTOR" --tag "$TAG" --pins "$PINS" --output "$OUTPUT"
+ASSETS="$OUTPUT/assets"
+WHEEL_NAME=cryptogenesis_omega-0.1.0-py3-none-any.whl
+RELEASE=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_sha"])' "$OUTPUT/operator-release.json")
+WHEEL_SHA256=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["operator_assets"][sys.argv[2]])' "$OUTPUT/operator-release.json" "$WHEEL_NAME")
+python3 -m venv "$OUTPUT/venv"
+PYTHON="$OUTPUT/venv/bin/python"
+"$PYTHON" -I -m pip install --no-index --no-deps "$ASSETS/$WHEEL_NAME"
+"$PYTHON" -I -m cryptogenesis doctor > "$OUTPUT/provider-doctor.json"
+"$PYTHON" -I - "$OUTPUT" <<'PYTHON'
+import json, platform, sys
+from importlib.metadata import version
+from pathlib import Path
+out = Path(sys.argv[1])
+release = json.loads((out / "operator-release.json").read_bytes())
+doctor = json.loads((out / "provider-doctor.json").read_bytes())
+required = {"ml-dsa-65", "slh-dsa-sha2-128f"}
+if doctor.get("ok") is not True or not required <= {row["algorithm"] for row in doctor["algorithms"] if row.get("ok") is True}:
+    raise SystemExit("required provider check failed")
+receipt = {"release": release, "installed_wheel_version": version("cryptogenesis-omega"), "python": platform.python_version(), "platform": platform.platform(), "openssl": doctor["openssl"], "required_suites": sorted(required), "outcome": "wheel installed and provider diagnostic passed"}
+(out / "operator-installation.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+PYTHON
+"$PYTHON" -I -m zipfile -e "$ASSETS/operator-deployment.zip" "$OUTPUT/verified-kit"
+KIT="$OUTPUT/verified-kit/SOVEREIGN"
+```
+
+Conservez étiquette choisie, identifiant de publication, manifeste signé, attestation, empreintes des artefacts, `provider-doctor.json` et `operator-installation.json`. Le reçu d’installation consigne le résultat réel du paquet et de son fournisseur sur cet hôte. Pour accepter le site, ajoutez le reçu de préparation, un point de contrôle indépendant de **la même version et de la même cohorte**, un reçu de restauration et la décision authentifiée de l’exploitant. Comparez l’empreinte du kit international RC.7 à son entrée dans `operator-release.json`. Une publication absente, une empreinte divergente ou un fournisseur indisponible laisse le site en attente. L’exemple RC.5 ci-dessus utilise une version publiée. Obtenez de l’autorité de publication les empreintes propres à chaque étiquette ultérieure.
+
+[Installation RC.5 observée et trois contrôles de substitution](../../evidence/worldwide-operator-selector-rc5.json)
+
 <a id="validator"></a>
 
 ## Préparer un validateur inscrit

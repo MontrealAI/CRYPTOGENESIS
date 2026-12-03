@@ -26,3 +26,5 @@ The public release used here is RC.5, source `2804e9019a705b4ba2ef26cc6242256f7c
 ## Read the test boundary
 
 The release download, publisher attestation, wheel installation, provider diagnostic, four/seven historical replays, native service staging and public archive restoration were exercised in controlled environments. Local systemd syntax checks do not produce a live service receipt. The operator must supply current enrollment, authenticated pins, approved service paths and custody and must test privileged commands on the authorized host. Obtain actual latency, capacity and cost measurements for each chosen production topology. [Operating measurements](../SCALABILITY-AND-PERFORMANCE.md)
+
+[Build the manuals and printable guide or verify the offline kit](BUILD.md)

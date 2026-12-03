@@ -63,6 +63,15 @@ class PopulatedFrontierCapture(TestCase):
                 with self.assertRaisesRegex(ValueError, "matching populated campaign"):
                     continuity.verify(path, {}, {}, {}, 31, None, candidate_source=source)
 
+    def test_v2_refuses_an_unreported_adverse_phase(self):
+        study = {"schema": awards.PROFILE, "charter": {}, "stages": {}, "proof": {}, "observation": {},
+                 "disclosures": dict.fromkeys(awards.CASES), "certificates": dict.fromkeys(awards.CASES)}
+        for case in awards.CASES:
+            study["stages"][case] = dict.fromkeys(("commission", *awards.PHASES[case]))
+        study["stages"][awards.CASES[1]]["accept"] = {}
+        with self.assertRaisesRegex(ValueError, "adds a funded phase"):
+            awards.Audit(study, self.source, 20, self.prior)
+
     def test_sharded_reader_rejects_trailing_bytes_at_the_pinned_height(self):
         with TemporaryDirectory() as temp:
             path = Path(temp)

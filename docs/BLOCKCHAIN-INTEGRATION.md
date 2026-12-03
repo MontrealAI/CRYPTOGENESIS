@@ -2,7 +2,7 @@
 
 [Français](BLOCKCHAIN-INTEGRATION-FR.md) · [Public samples](../examples/blockchain-integration) · [Recorded reference replay](../evidence/blockchain-integration/reference-replay.json)
 
-An archive or service can reconnect to the wrong network after a migration or restoration. This offline check answers one question for an operator: do the exported public genesis coordinates identify the selected mainnet? The tool emits a deterministic JSON receipt that records the genesis and SHA-256 of each export. An optional second export checks the restored configuration against the same anchor. A usable current tip, finality, custody and ownership each require their own evidence.
+An archive or service can reconnect to the wrong network after a migration or restoration. This offline check lets an operator confirm whether the exported public genesis coordinates identify the selected mainnet. The tool emits a deterministic JSON receipt that records the genesis and SHA-256 of each export. An optional second export checks the restored configuration against the same anchor. A usable current tip, finality, custody and ownership each require their own evidence.
 
 ## Try the three public examples
 

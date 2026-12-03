@@ -1,0 +1,48 @@
+{
+  "english_and_french_commands_identical": true,
+  "negative_controls": [
+    {
+      "control": "wrong-tag",
+      "exit": 1,
+      "installation_directory_created": false,
+      "outcome": "differs from the independently approved tag"
+    },
+    {
+      "control": "wrong-source",
+      "exit": 1,
+      "installation_directory_created": false,
+      "outcome": "targets another source"
+    },
+    {
+      "control": "wrong-manifest",
+      "exit": 1,
+      "installation_directory_created": false,
+      "outcome": "differs from the independently approved pin"
+    }
+  ],
+  "observed_installation": {
+    "installed_wheel_version": "0.1.0",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "outcome": "wheel installed and provider diagnostic passed",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "release": {
+      "immutable_release_id": 467326309,
+      "manifest_sha256": "630ec3244430cb862f610a1ec60ca1a6395150d21876ae07ba81499eeff69e5f",
+      "operator_assets": {
+        "cross-host-4.zip": "f711126d637cf42b2ee6646a4bb0a9f747ac64a5b4b30130a0fa6befa9a1c304",
+        "cryptogenesis_omega-0.1.0-py3-none-any.whl": "cf22e431b3c72d2ab5b4a88e5521a1dee14dd6264771a76ca4b0414bf44bc36d",
+        "operator-deployment.zip": "6707b2cdc5f95fd8ae6dcfd065aadb1572a46d9cc5eeb5c70c480f1b75e579ff"
+      },
+      "published_at": "2026-12-03T06:13:30Z",
+      "source_sha": "2804e9019a705b4ba2ef26cc6242256f7c985040",
+      "status": "downloads-verified-before-installation",
+      "tag": "sovereign-testnet-v0.1.0-rc.5"
+    },
+    "required_suites": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ]
+  },
+  "selector_sha256": "1e0fbc270b6bab06ae75b1c0ab67ca3e2214de092d328d64edf5ee52fb7d3db3"
+}

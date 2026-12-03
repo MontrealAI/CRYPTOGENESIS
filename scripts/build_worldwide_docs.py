@@ -6,6 +6,7 @@ import json
 import posixpath
 import re
 import subprocess
+import zlib
 from functools import lru_cache
 from html import escape, unescape
 from io import BytesIO
@@ -24,6 +25,8 @@ CHAPTERS = (
     "DISASTER-RECOVERY",
     "TROUBLESHOOTING",
     "PRODUCTION-COMMISSIONING",
+    "CRYPTOGRAPHIC-EVOLUTION",
+    "SECURITY-AND-THREAT-MODEL",
     "RELEASE-AND-SUPPORT-MATRIX",
 )
 PACKAGE = "worldwide-operator-kit.zip"
@@ -33,9 +36,13 @@ GUIDE_BASE = "41115a5a4383d9f4aab3ba38b0ec492114fb5c22"
 CSS = ("style.css", "worldwide.css", "docs-search.js")
 RESOURCES = (
     "docs/worldwide/BUILD.md",
+    "docs/worldwide/field-guide-release.json",
     "docs/worldwide/site-evidence-template.json",
     "scripts/build_worldwide_docs.py",
+    "scripts/build_operator_field_guide.py",
     "scripts/verify_worldwide_docs.py",
+    "scripts/qualify_worldwide_kit.py",
+    "scripts/verify_operator_release.py",
     "README.md",
     "README.fr.md",
     "SECURITY.md",
@@ -56,6 +63,7 @@ RESOURCES = (
     "examples/blockchain-integration/ethereum-mainnet.json",
     "examples/blockchain-integration/solana-mainnet.json",
     "evidence/populated-performance-41115a5.json",
+    "evidence/worldwide-operator-selector-rc5.json",
     "qualification/frontier_capture_certificate.schema.json",
     "sovereign_compute/omega-asset.schema.json",
     "deploy/cryptogenesis-native-peer@.service",
@@ -337,6 +345,7 @@ def build():
         "generation": "SOVEREIGN worldwide deployment center v1",
         "worked_release": "2804e9019a705b4ba2ef26cc6242256f7c985040",
         "guide_base": GUIDE_BASE,
+        "zip_deflate": {"level": 9, "zlib": zlib.ZLIB_RUNTIME_VERSION},
         "pandoc": subprocess.run(
             ["pandoc", "--version"], check=True, capture_output=True, text=True
         ).stdout.splitlines()[0],
@@ -369,6 +378,7 @@ def build():
     with ZipFile(stream, "w", compression=ZIP_DEFLATED, compresslevel=9) as output:
         for name, data in sorted(files.items()):
             member = ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            member.create_system = 3
             member.external_attr = 0o100644 << 16
             output.writestr(member, data, compress_type=ZIP_DEFLATED, compresslevel=9)
     (PAGES / PACKAGE).write_bytes(stream.getvalue())

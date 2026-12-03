@@ -1,6 +1,6 @@
 # Centre de déploiement international
 
-**Logiciel d’essai publié sans valeur financière · RC.5.** Téléchargez, vérifiez ou exploitez le logiciel selon le profil pour lequel vous avez une autorisation. La matrice de prise en charge distingue le candidat RC.6 de la mise en service internationale.
+**Exemple vérifié · RC.5 sans valeur financière.** Téléchargez, vérifiez ou exploitez le logiciel selon votre profil autorisé. Utilisez le [sélecteur de version](VALIDATOR-OPERATOR-GUIDE-FR.md#select-release) pour une autre étiquette publiée. La matrice indique la révision candidate examinée et les conditions de mise en service internationale.
 
 <a id="objectives"></a>
 
@@ -25,6 +25,8 @@
 **Comprendre.** Un portefeuille signe une instruction. Les validateurs la vérifient et certifient sa position dans l’historique. Les témoins signent un point de contrôle qui lie cet historique à un état. Le lecteur obtient une empreinte de confiance par un autre canal et vérifie les preuves. L’archiviste conserve les données publiques nécessaires au rejeu.
 
 **Installer et vérifier.** Commencez par [le manifeste et le paquet Python de RC.5](VALIDATOR-OPERATOR-GUIDE-FR.md#release). **Exploiter et rétablir.** Choisissez un [profil autorisé](RELEASE-AND-SUPPORT-MATRIX-FR.md#profiles), convenez des [hypothèses de confiance](PRODUCTION-COMMISSIONING-FR.md#security) et répétez [la restauration](DISASTER-RECOVERY-FR.md#recovery).
+
+Pour un changement de clés, suivez la [procédure d’évolution cryptographique](CRYPTOGRAPHIC-EVOLUTION-FR.md#crypto-evolution). Pour la garde partagée, une divergence de têtes ou une interruption de service, consultez le [guide de sécurité et de gestion d’incident](SECURITY-AND-THREAT-MODEL-FR.md#threat-model).
 
 <a id="explore"></a>
 

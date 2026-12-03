@@ -1,6 +1,6 @@
 # Worldwide deployment center
 
-**Published valueless software · RC.5.** Download, verify or operate the software within the profile you are authorized to use. The separate RC.6 candidate and international commissioning record are identified in the support matrix.
+**Worked release · valueless RC.5.** Download, verify or operate the software within your authorized profile. Use the [release selector](VALIDATOR-OPERATOR-GUIDE-EN.md#select-release) for another published tag. The support matrix identifies the candidate revision inspected and the separate international commissioning requirements.
 
 <a id="objectives"></a>
 
@@ -25,6 +25,8 @@
 **Understand.** A wallet signs an instruction. Validators check it and certify its position in history. Witnesses sign a checkpoint tying a particular history to a state. A reader obtains a trusted commitment (a *pin*) separately and checks the evidence. The archive operator retains the public records needed for replay.
 
 **Install and verify.** Start with [the RC.5 manifest and wheel](VALIDATOR-OPERATOR-GUIDE-EN.md#release). **Operate and recover.** Choose an [authorized operating profile](RELEASE-AND-SUPPORT-MATRIX-EN.md#profiles), agree the [trust boundaries](PRODUCTION-COMMISSIONING-EN.md#security) and rehearse [restoration](DISASTER-RECOVERY-EN.md#recovery).
+
+For key changes, use the [cryptographic evolution procedure](CRYPTOGRAPHIC-EVOLUTION-EN.md#crypto-evolution). For shared custody, conflicting heads or interrupted operation, use the [security and incident guide](SECURITY-AND-THREAT-MODEL-EN.md#threat-model).
 
 <a id="explore"></a>
 

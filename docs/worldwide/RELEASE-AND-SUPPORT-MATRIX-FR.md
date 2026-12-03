@@ -26,3 +26,5 @@ La version publique utilisée est RC.5, source `2804e9019a705b4ba2ef26cc6242256f
 ## Comprendre le périmètre testé
 
 Téléchargement, attestation de publication, installation Python, diagnostic fournisseur, rejeux à quatre/sept, préparation du service natif et restauration publique ont été exercés en environnement contrôlé. Le contrôle local de syntaxe systemd ne produit pas un reçu de service actif. L’exploitant doit fournir inscription actuelle, empreintes authentifiées, chemins de service approuvés et garde, puis tester les commandes privilégiées sur l’hôte autorisé. Mesurez latence, capacité et coût sur chaque topologie de production retenue. [Mesures d’exploitation](../SCALABILITY-AND-PERFORMANCE-FR.md)
+
+[Régénérer les guides et le PDF ou vérifier le kit hors ligne](BUILD.md)

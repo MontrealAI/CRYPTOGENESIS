@@ -6,6 +6,9 @@ on:
       - 'docs/**'
       - 'portable/**'
       - 'scripts/*worldwide_docs.py'
+      - 'scripts/qualify_worldwide_kit.py'
+      - 'scripts/verify_operator_release.py'
+      - 'scripts/build_operator_field_guide.py'
       - 'README*.md'
       - 'SECURITY.md'
       - 'examples/**'
@@ -19,6 +22,7 @@ on:
       - 'qualification/blockchain_integration_baseline.py'
       - 'evidence/blockchain-integration/**'
       - 'evidence/populated-performance-41115a5.json'
+      - 'evidence/worldwide-operator-selector-rc5.json'
       - 'qualification/frontier_capture_certificate.schema.json'
       - 'sovereign_compute/omega-asset.schema.json'
       - 'scripts/verify_explorer_snapshot.py'
@@ -31,6 +35,9 @@ on:
       - 'docs/**'
       - 'portable/**'
       - 'scripts/*worldwide_docs.py'
+      - 'scripts/qualify_worldwide_kit.py'
+      - 'scripts/verify_operator_release.py'
+      - 'scripts/build_operator_field_guide.py'
       - 'README*.md'
       - 'SECURITY.md'
       - 'examples/**'
@@ -44,6 +51,7 @@ on:
       - 'qualification/blockchain_integration_baseline.py'
       - 'evidence/blockchain-integration/**'
       - 'evidence/populated-performance-41115a5.json'
+      - 'evidence/worldwide-operator-selector-rc5.json'
       - 'qualification/frontier_capture_certificate.schema.json'
       - 'sovereign_compute/omega-asset.schema.json'
       - 'scripts/verify_explorer_snapshot.py'
@@ -62,6 +70,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/verify_explorer_snapshot.py explorer
+      - name: Cold-replay the public examples from the reviewed ZIP
+        run: |
+          digest=$(git show HEAD:explorer/worldwide-operator-kit.zip | sha256sum | cut -d ' ' -f1)
+          python3 scripts/qualify_worldwide_kit.py explorer/worldwide-operator-kit.zip --sha256 "$digest"
       - run: python3 docs/check-release-guides.py
       - name: Exercise byte-for-byte readback of the public package
         run: |

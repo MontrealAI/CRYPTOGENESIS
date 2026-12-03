@@ -294,6 +294,10 @@ def sharded_history(directory, pinned, backend, *, observe=None, observe_from=1)
     from qualification.populated_process_interruption import read_suffix
 
     genesis = wallet.read_json(directory / "genesis.json")
+    shard_count = (pinned["height"] + RECORDS_PER_SHARD - 1) // RECORDS_PER_SHARD
+    expected = {f"{ordinal:05d}.jsonl.gz" for ordinal in range(shard_count)}
+    if {entry.name for entry in (directory / "seals").iterdir()} != expected:
+        raise ValueError("shard inventory differs from the selected terminal checkpoint")
     blocks = sealed_blocks(directory, pinned["height"])
     # Certificates refer to the short productive suffix. Earlier references remain retrievable.
     recent = {}

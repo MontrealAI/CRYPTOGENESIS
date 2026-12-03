@@ -72,7 +72,7 @@ jobs:
               git config --global --add safe.directory /release
               python -m pip install -r /release/sovereign_compute/prague-requirements.txt -r /release/cryptogenesis/witness-requirements.txt
               python -m pip check
-              python -I /verifier/qualification/published_rc_replay.py --source /release --commit "$EXPECTED_SOURCE" --assets /consumer/assets --anchors /consumer/independent-anchors --output /consumer/portable-verification.json'
+              python -I /verifier/qualification/published_rc_replay.py --source /release --commit "$EXPECTED_SOURCE" --assets /consumer/assets --anchors /consumer/independent-anchors --predecessor /consumer/rc6 --output /consumer/portable-verification.json'
       - name: Operate the verified FRONTIER participant package from the public release
         if: runner.os == 'Linux'
         shell: bash
@@ -108,6 +108,7 @@ jobs:
             consumer/downloads.json
             consumer/historical-checkpoint.json
             consumer/independent-producers.json
+            consumer/rc6/
             consumer/portable-verification.json
             consumer/wallet-verification.json
             consumer/workbench-operation.log

@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="source-sha256" content="4ee3127f697c2a0146c6f9904a8f2e3d606c6addc1972b0296464ca76fa0814b"><title>Centre de déploiement international · SOVEREIGN Ω</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="worldwide.css"><script defer src="docs-search.js"></script></head><body><a class="skip" href="#main">Aller au guide</a><header><div class="wrap topbar"><span class="wordmark"><span aria-hidden="true">Ω</span> SOVEREIGN</span><nav aria-label="Guide et langue"><a href="docs-fr.html">Documentation</a><a href="worldwide-operator-field-guide.pdf">Guide de terrain (PDF)</a><a href="worldwide-operator-kit.zip" download>Télécharger le kit hors ligne</a><a href="worldwide.html" lang="en">English</a></nav></div></header><main id="main" class="wrap"><section id="start-here" class="chapter"><h1>Centre de déploiement international</h1>
-<p><strong>Logiciel d’essai publié sans valeur financière · RC.5.</strong> Téléchargez, vérifiez ou exploitez le logiciel selon le profil pour lequel vous avez une autorisation. La matrice de prise en charge distingue le candidat RC.6 de la mise en service internationale.</p>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"><meta name="source-sha256" content="b5c2c20945d7c2b1eae24306200b3d60c85c4ff9860458c610040feb777cee63"><title>Centre de déploiement international · SOVEREIGN Ω</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="worldwide.css"><script defer src="docs-search.js"></script></head><body><a class="skip" href="#main">Aller au guide</a><header><div class="wrap topbar"><span class="wordmark"><span aria-hidden="true">Ω</span> SOVEREIGN</span><nav aria-label="Guide et langue"><a href="docs-fr.html">Documentation</a><a href="worldwide-operator-field-guide.pdf">Guide de terrain (PDF)</a><a href="worldwide-operator-kit.zip" download>Télécharger le kit hors ligne</a><a href="worldwide.html" lang="en">English</a></nav></div></header><main id="main" class="wrap"><section id="start-here" class="chapter"><h1>Centre de déploiement international</h1>
+<p><strong>Exemple vérifié · RC.5 sans valeur financière.</strong> Téléchargez, vérifiez ou exploitez le logiciel selon votre profil autorisé. Utilisez le <a href="#select-release">sélecteur de version</a> pour une autre étiquette publiée. La matrice indique la révision candidate examinée et les conditions de mise en service internationale.</p>
 <p><a id="objectives"></a></p>
 <h2>Que voulez-vous faire ?</h2>
 <div id="search-controls" hidden><label for="topic-search">Filtrer les parcours</label><input type="search" id="topic-search" autocomplete="off"></div><p id="search-status" aria-live="polite" data-count="Parcours affichés" data-empty="Aucun parcours. Effacez la recherche pour les revoir."></p><nav class="topic-group" aria-label="Filtrer les parcours">
@@ -24,6 +24,7 @@
 
 <p><strong>Comprendre.</strong> Un portefeuille signe une instruction. Les validateurs la vérifient et certifient sa position dans l’historique. Les témoins signent un point de contrôle qui lie cet historique à un état. Le lecteur obtient une empreinte de confiance par un autre canal et vérifie les preuves. L’archiviste conserve les données publiques nécessaires au rejeu.</p>
 <p><strong>Installer et vérifier.</strong> Commencez par <a href="#release">le manifeste et le paquet Python de RC.5</a>. <strong>Exploiter et rétablir.</strong> Choisissez un <a href="#profiles">profil autorisé</a>, convenez des <a href="#security">hypothèses de confiance</a> et répétez <a href="#recovery">la restauration</a>.</p>
+<p>Pour un changement de clés, suivez la <a href="#crypto-evolution">procédure d’évolution cryptographique</a>. Pour la garde partagée, une divergence de têtes ou une interruption de service, consultez le <a href="#threat-model">guide de sécurité et de gestion d’incident</a>.</p>
 <p><a id="explore"></a></p>
 <h2>Explorer et comprendre les incitatifs</h2>
 <p>L’<a href="https://montrealai.github.io/CRYPTOGENESIS/">explorateur public</a> présente un instantané archivé. Pour un premier transfert local, utilisez un nouveau répertoire privé et deux terminaux. Le guide couvre la création des comptes d’essai, la soumission du transfert et la vérification du reçu certifié. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/START-HERE-FR.md#quick-start">Première transaction locale</a></p>
@@ -143,6 +144,42 @@ PYTHON=&quot;$PWD/sovereign-venv/bin/python&quot;
 &quot;$PYTHON&quot; -I -m zipfile -e &quot;$ASSETS/operator-deployment.zip&quot; &quot;$PWD/verified-kit&quot;
 KIT=&quot;$PWD/verified-kit/SOVEREIGN&quot;</code></pre>
 <p>Résultat attendu : identité du processus de publication authentifiée, trois fichiers marqués OK et diagnostic <code>ok: true</code> pour les algorithmes activés. Si l’attestation, l’empreinte, le fournisseur ou l’horloge divergent, arrêtez l’installation. Récupérez l’original signé par un canal fiable. Qualifiez le moteur installé sur chaque hôte réel. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5">Version publiée</a></p>
+<p><a id="select-release"></a></p>
+<h3>Choisir et authentifier une autre version publiée</h3>
+<p>Choisissez l’étiquette voulue, par exemple <code>sovereign-testnet-v0.1.0-rc.6</code> ou <code>sovereign-testnet-v0.1.0-rc.7</code>, après sa publication immuable. Exécutez ces commandes sous Bash sur Linux, depuis le dépôt révisé ou un kit international préalablement authentifié et décompressé. Demandez à l’autorité de publication son fichier <code>operator-release-pins.json</code>, conservé antérieurement, avec l’étiquette exacte <code>tag</code>, les 40 caractères de <code>source_sha</code> et les 64 caractères de <code>manifest_sha256</code>. Authentifiez ce dossier par un canal distinct et placez-le dans le répertoire de travail. À l’invite, entrez l’étiquette demandée séparément. Le script vérifie la publication immuable, l’étiquette Git effective et l’identité Sigstore du processus, de sa branche et de la révision. Il authentifie ensuite le paquet Python, le kit de déploiement et l’archive à quatre validateurs. Pour RC.7, il authentifie aussi le kit international autonome. Une substitution d’étiquette ou d’empreinte arrête la procédure. Le répertoire de sortie doit être neuf. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/scripts/verify_operator_release.py">Examiner le sélecteur</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/PUBLISHED-RC-VERIFICATION.md">Preuves de publication et de consommation sur trois plateformes</a></p>
+<pre class="bash"><code>set -eu
+umask 077
+read -r -p &#39;Release tag / Étiquette : &#39; TAG
+PINS=&quot;$PWD/operator-release-pins.json&quot;
+SELECTOR=&quot;$PWD/scripts/verify_operator_release.py&quot;
+if [ ! -f &quot;$SELECTOR&quot; ]; then SELECTOR=&quot;$PWD/sources/scripts/verify_operator_release.py&quot;; fi
+OUTPUT=&quot;$PWD/selected-release&quot;
+python3 -I &quot;$SELECTOR&quot; --tag &quot;$TAG&quot; --pins &quot;$PINS&quot; --output &quot;$OUTPUT&quot;
+ASSETS=&quot;$OUTPUT/assets&quot;
+WHEEL_NAME=cryptogenesis_omega-0.1.0-py3-none-any.whl
+RELEASE=$(python3 -I -c &#39;import json,sys; print(json.load(open(sys.argv[1]))[&quot;source_sha&quot;])&#39; &quot;$OUTPUT/operator-release.json&quot;)
+WHEEL_SHA256=$(python3 -I -c &#39;import json,sys; print(json.load(open(sys.argv[1]))[&quot;operator_assets&quot;][sys.argv[2]])&#39; &quot;$OUTPUT/operator-release.json&quot; &quot;$WHEEL_NAME&quot;)
+python3 -m venv &quot;$OUTPUT/venv&quot;
+PYTHON=&quot;$OUTPUT/venv/bin/python&quot;
+&quot;$PYTHON&quot; -I -m pip install --no-index --no-deps &quot;$ASSETS/$WHEEL_NAME&quot;
+&quot;$PYTHON&quot; -I -m cryptogenesis doctor &gt; &quot;$OUTPUT/provider-doctor.json&quot;
+&quot;$PYTHON&quot; -I - &quot;$OUTPUT&quot; &lt;&lt;&#39;PYTHON&#39;
+import json, platform, sys
+from importlib.metadata import version
+from pathlib import Path
+out = Path(sys.argv[1])
+release = json.loads((out / &quot;operator-release.json&quot;).read_bytes())
+doctor = json.loads((out / &quot;provider-doctor.json&quot;).read_bytes())
+required = {&quot;ml-dsa-65&quot;, &quot;slh-dsa-sha2-128f&quot;}
+if doctor.get(&quot;ok&quot;) is not True or not required &lt;= {row[&quot;algorithm&quot;] for row in doctor[&quot;algorithms&quot;] if row.get(&quot;ok&quot;) is True}:
+    raise SystemExit(&quot;required provider check failed&quot;)
+receipt = {&quot;release&quot;: release, &quot;installed_wheel_version&quot;: version(&quot;cryptogenesis-omega&quot;), &quot;python&quot;: platform.python_version(), &quot;platform&quot;: platform.platform(), &quot;openssl&quot;: doctor[&quot;openssl&quot;], &quot;required_suites&quot;: sorted(required), &quot;outcome&quot;: &quot;wheel installed and provider diagnostic passed&quot;}
+(out / &quot;operator-installation.json&quot;).write_text(json.dumps(receipt, indent=2, sort_keys=True) + &quot;\n&quot;)
+PYTHON
+&quot;$PYTHON&quot; -I -m zipfile -e &quot;$ASSETS/operator-deployment.zip&quot; &quot;$OUTPUT/verified-kit&quot;
+KIT=&quot;$OUTPUT/verified-kit/SOVEREIGN&quot;</code></pre>
+<p>Conservez étiquette choisie, identifiant de publication, manifeste signé, attestation, empreintes des artefacts, <code>provider-doctor.json</code> et <code>operator-installation.json</code>. Le reçu d’installation consigne le résultat réel du paquet et de son fournisseur sur cet hôte. Pour accepter le site, ajoutez le reçu de préparation, un point de contrôle indépendant de <strong>la même version et de la même cohorte</strong>, un reçu de restauration et la décision authentifiée de l’exploitant. Comparez l’empreinte du kit international RC.7 à son entrée dans <code>operator-release.json</code>. Une publication absente, une empreinte divergente ou un fournisseur indisponible laisse le site en attente. L’exemple RC.5 ci-dessus utilise une version publiée. Obtenez de l’autorité de publication les empreintes propres à chaque étiquette ultérieure.</p>
+<p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/evidence/worldwide-operator-selector-rc5.json">Installation RC.5 observée et trois contrôles de substitution</a></p>
 <p><a id="validator"></a></p>
 <h3>Préparer un validateur inscrit</h3>
 <p>Utilisez Bash et conservez les variables de la vérification de version. L’autorité d’inscription fournit le chemin absolu du répertoire public INPUT, contenant genesis.json, genesis-possession.json, topology.json, ca.pem et le certificat du rôle inscrit. ROLE est son nom exact et LISTEN l’adresse numérique de liaison autorisée. CHAIN_ID, TOPOLOGY_SHA256 et CA_SHA256 sont confirmés séparément pour le réseau existant. L’activation exige un interpréteur et des répertoires parents contrôlés par root. Cette première passe écrit uniquement dans un nouveau répertoire de préparation.</p>
@@ -267,11 +304,114 @@ test ! -e &quot;$RESTORE_PARENT/observer&quot;
 </section><section id="production-commissioning" class="chapter"><h2>Mise en service de production et sécurité</h2>
 <p><a id="security"></a></p>
 <h3>Modèle de menace et évolution cryptographique</h3>
+<p>Le <a href="#threat-model">guide de sécurité et de gestion d’incident</a> aide à attribuer la garde, repérer les risques communs et déterminer quand un signataire peut reprendre. Consultez le <a href="#crypto-evolution">guide d’évolution cryptographique</a> avant le renouvellement, la migration ou le retrait d’une clé ou d’une famille.</p>
 <p>Pour les profils 3-sur-4 et 5-sur-7 observés, la sûreté suppose respectivement un ou deux validateurs byzantins au maximum, la vérification honnête des parents certifiés et un journal de vote durable empêchant les votes incompatibles. Connectivité, changements de proposant, disponibilité des témoins nécessaires, empreintes récentes indépendantes, moteurs et défaillances communes des fournisseurs ou gardes ont leurs propres hypothèses. Testez le protocole précis. Le profil optionnel à proposant rotatif et quorum direct peut attendre indéfiniment un proposant absent. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/SECURITY.md">Périmètre de sécurité</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/EVOLUTION-CONSENSUS.md">Consensus</a></p>
 <p>Pour une transition cryptographique, recensez signatures, portefeuilles, consensus, témoins, archives et fournisseurs communs. Exigez l’autorisation de propriété et de gouvernance prévue, démontrez la possession des clés de relève, fixez un point d’activation certifié, répétez le retrait avec obligations ouvertes et vérifiez la garde et le renouvellement des engagements historiques. Consignez la reprise prévue et l’acceptation indépendante avant admission. Les candidats de recherche et les essais fournisseurs conservent leur qualification. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/UNIVERSAL-EVOLUTION.md">Évolution gouvernée</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-PQ-ONLY-LAUNCH.md">Profil qualifié</a></p>
 <p><a id="financial"></a></p>
 <h3>Autoriser un profil financier de production</h3>
 <p><strong>Décision financière : NO-GO.</strong> Le dossier doit lier code, environnement, topologie, genèse, contrôles monétaires, manifeste signé, fournisseurs et dispositifs au profil financier précis. Exploitants et témoins externes, responsables de garde et évaluateurs cryptographiques, moteurs, sécurité, finances, droit et reprise authentifient leurs décisions. L’autorité monétaire rapproche offre, frais et chaque séquestre ou dette selon la constitution confidentielle approuvée. Exigez la décision d’activation distincte et authentifiée du propriétaire avant toute exposition de fonds. Monnaie de base, Compute et commerce Assets/Frontier Capture exigent une décision propre. Une signature de rejeu ne confère aucun pouvoir de dépenser. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-GATES.md">Critères de lancement</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-EXTERNAL-REVIEW.md">Mise en service externe</a></p>
+</section><section id="cryptographic-evolution" class="chapter"><h2>Évolution cryptographique et retrait des clés</h2>
+<p><a id="crypto-evolution"></a></p>
+<h3>Identifier la politique active avant de proposer un changement</h3>
+<p>Relevez l’identité authentifiée de la chaîne, le profil de genèse, le parent certifié, les suites et les seuils du compte ou du validateur concerné. La genèse <code>pq-only-valueless-v1</code> exige <strong>à la fois</strong> ML-DSA-65 et SLH-DSA-SHA2-128f pour les politiques inscrites de compte, de récupération préparée et de validation. La perte de l’une des deux clés empêche son détenteur de signer. Le retrait d’une famille enfreindrait le minimum fixé par ce profil. Le remplacement d’une clé individuelle peut conserver les deux familles. Une autre genèse ou un protocole à gouvernance distincte impose ses propres règles de continuité. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-PQ-ONLY-LAUNCH.md">Profil PQ et cas de refus</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/NATIVE-PROTOCOL-CONTINUITY.md">Transitions certifiées</a></p>
+<p>Lors de notre essai du paquet Python RC.5 publié, la commande <code>doctor</code> a utilisé OpenSSL 3.5.9 sous Debian. Elle a exercé Ed25519, ML-DSA-65 et SLH-DSA-SHA2-128f et indiqué des signatures de 64, 3 309 et 17 088 octets, respectivement. Ce diagnostic vérifie des opérations logicielles avec le fournisseur installé. La genèse détermine les signatures admises au registre. Pour chaque déploiement, conservez l’empreinte du paquet, les versions de l’exécutable et de la bibliothèque, la configuration du fournisseur, l’identité de service et le résultat réel. <a href="#release">Reproduire la vérification de publication et le diagnostic</a> · <a href="https://docs.openssl.org/3.5/man7/OSSL_PROVIDER-default/">Fournisseur par défaut d’OpenSSL</a></p>
+<p>ML-DSA et SLH-DSA sont des normes de signature du NIST. ML-KEM établit un secret partagé et relève d’une qualification distincte du transport. Si un site exige un module validé, vérifiez le module exact, sa configuration, son environnement et sa politique de sécurité au regard de son certificat. La garde matérielle requiert aussi l’inscription attestée d’un dispositif, la qualification des opérations exigées avec des clés non exportables, une récupération indépendante et un exercice de perte du dispositif. L’adaptateur de réserve PKCS #11 RSA-PSS du dépôt relève d’un autre profil que celui qui exige deux signatures postquantiques. <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> · <a href="https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules">Certificats CMVP</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/PKCS11-CUSTODY.md">Périmètre de l’adaptateur de garde</a></p>
+<p><a id="change-authority"></a></p>
+<h3>Conduire un changement autorisé jusqu’au rétablissement</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Décision</th>
+<th>Responsable et preuves à conserver</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Inventorier et proposer</td>
+<td>Le responsable du service relie clés, algorithmes et usages aux portefeuilles, votes, approbations de gouvernance, témoins, TLS, archives, sauvegardes et Jobs ouverts. Relevez les fournisseurs, sources d’aléa, micrologiciels, administrateurs et moyens de secours communs. Joignez source exacte, paramètres, objets touchés et engagement de confiance actuel. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/CRYPTOGENESIS-GLOBAL-FR.md">Inventaire des dépendances</a></td>
+</tr>
+<tr class="even">
+<td>Qualifier sur des copies sans valeur</td>
+<td>Un évaluateur contrôle les transcriptions originales et modifiées, la compatibilité des lecteurs, le refus d’une signature requise manquante, le redémarrage au parent certifié et l’accès à l’historique. Rapprochez titularité, offre, séquestres ouverts, frais et politiques de récupération avant et après. Mesurez durée de signature, tailles encodées et marge réelle sur le service et les dispositifs visés. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/EVOLUTION-REQUALIFICATION.md">Requalification</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/HISTORICAL-COMPATIBILITY.md">Compatibilité historique</a></td>
+</tr>
+<tr class="odd">
+<td>Autoriser et activer</td>
+<td>Pour un compte, la politique en vigueur autorise le remplacement et les nouvelles clés prouvent leur possession. Dans la procédure facultative de remplacement d’un validateur, le quorum de gouvernance et les validateurs sortants certifient la nouvelle inscription avant son premier vote. Une évolution de protocole relève des règles du prédécesseur installé et de l’évaluateur compétent. Conservez les actes signés, la hauteur d’activation certifiée et les engagements indépendants avant et après. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/VALIDATOR-MEMBERSHIP.md">Composition du groupe</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/UNIVERSAL-EVOLUTION.md">Évolution gouvernée</a></td>
+</tr>
+<tr class="even">
+<td>Retirer et rétablir</td>
+<td>Conservez les données publiques et reçus nécessaires à la vérification de l’historique antérieur. Exercez la politique de récupération préparée séparément, ouvrez un nouvel observateur et rejouez la transition. La destruction des anciennes clés privées suit la procédure locale de conservation et de double contrôle. Si une famille, une autorité ou une preuve de récupération manque, suspendez l’opération et conservez le dernier état accepté. La reprise requiert le successeur permis ou la récupération suivant la politique inscrite. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-CUSTODY.md">Garde et récupération</a> · <a href="#recovery">Reprise après sinistre</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Un article, une modification en amont ou un nouveau fournisseur déclenche une évaluation. L’activation relève de la politique locale approuvée, de l’historique certifié et de l’autorité de l’établissement. Consignez les cas de refus avec les cas de succès et joignez au dossier l’engagement terminal de l’observateur indépendant. <a href="https://csrc.nist.gov/pubs/cswp/39/considerations-for-achieving-cryptographic-agility/final">Recommandations du NIST sur l’agilité cryptographique</a></p>
+</section><section id="security-and-threat-model" class="chapter"><h2>Modèle de menace, garde et décisions en cas d’incident</h2>
+<p><a id="threat-model"></a></p>
+<h3>Identifier ce que protège le quorum</h3>
+<p>Un certificat de validateurs authentifie un bloc selon les politiques actives chez son parent. Dans un ensemble fixe à 3 sur 4, deux quorums partagent au moins deux sièges. À 5 sur 7, ils en partagent au moins trois. Avec au plus un ou deux sièges byzantins respectivement, au moins un siège commun est honnête. Le signataire doit encore disposer d’une implémentation correcte, d’un parent authentifié et d’un journal durable préservant votes et verrous au redémarrage. Comptez les sièges compromis sur l’ensemble des tours concernés. L’absence du proposant prévu peut bloquer le profil facultatif à quorum direct. L’observateur relève la dernière hauteur certifiée et son engagement, le tour de proposition, les signataires et l’état d’un pair authentifié indépendamment. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/EVOLUTION-CONSENSUS.md">Hypothèses du consensus</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/NATIVE-PROTOCOL-CONTINUITY.md">Continuité du protocole</a></p>
+<p>Les témoins signent les points de contrôle selon une politique distincte. Relevez seuil, membres, chaîne, heure, hauteur et engagement. Trois signatures de témoins, sept inscriptions de validateurs et dix processus de rôle constituent des observations différentes. Un certificat historique valide exige une référence obtenue indépendamment et l’heure appropriée à la décision de fraîcheur. Avant une nouvelle restauration, obtenez un engagement actuel et indépendant. <a href="#history">Vérification des témoins et archives</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-PIN-FLOOR.md">Rétablissement protégé du point de contrôle</a></p>
+<p><a id="security-domains"></a></p>
+<h3>Repérer les autorités communes avant de compter les sites indépendants</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Dépendances pouvant tomber ensemble</th>
+<th>Éléments à relever par l’exploitant et l’évaluateur</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Administration ou hébergement</td>
+<td>Identifiez l’organisation et les personnes responsables de chaque validateur, témoin, registre et archive. Relevez locataire infonuagique, fournisseur d’identités privilégiées, automatisation, électricité, réseau et responsable de reprise. Deux régions d’un même compte peuvent avoir le même administrateur.</td>
+</tr>
+<tr class="even">
+<td>Signature et récupération</td>
+<td>Identifiez politique de garde, dispositif ou instance logicielle, fournisseur, aléa, micrologiciel, dépositaire des sauvegardes et autorité de restauration. Gouvernance et vote du validateur natif emploient des transcriptions distinctes sous la politique de clés en vigueur. Consignez les moyens de garde communs à ces fonctions. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/SOVEREIGN-CUSTODY.md">Périmètre de la garde</a></td>
+</tr>
+<tr class="odd">
+<td>Transport et horloges</td>
+<td>Consignez séparément l’autorité de certification, l’identité du certificat terminal, la topologie inscrite, le journal de renouvellement et son engagement approuvé. Les signatures postquantiques du registre ne qualifient pas le transport. Une autorité de certification ou une source de temps commune peut interrompre plusieurs sites. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/docs/EMERGENCE-TRANSPORT-RENEWAL.md">Renouvellement et limites du transport</a></td>
+</tr>
+<tr class="even">
+<td>Publication et supports de reprise</td>
+<td>Un seul compte peut substituer ensemble manifeste, archive et engagement terminal. Authentifiez publication et source, obtenez séparément l’engagement du gardien autorisé, puis comparez le rejeu d’un nouvel observateur. Identifiez qui peut modifier la sauvegarde chiffrée et le seuil historique conservé indépendamment. <a href="#release">Vérification de la publication</a> · <a href="#recovery">Reprise</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="incident-evidence"></a></p>
+<h3>Réagir aux symptômes observés</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Tableau défilable"><table>
+<thead>
+<tr class="header">
+<th>Symptôme</th>
+<th>Action immédiate et preuves publiques</th>
+<th>Condition de reprise</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Deux têtes signées à la même hauteur, ou un signataire restauré en deçà de son vote enregistré</td>
+<td>Suspendez le signataire concerné, conservez son journal d’origine en lecture seule et gardez les deux certificats publics, la composition du groupe, la révision candidate et le parent. Soumettez la remise en service à un double contrôle.</td>
+<td>Le vérificateur établit la chaîne authentifiée et le dernier vote permis. Le responsable de garde et un évaluateur indépendant acceptent une récupération préservant les verrous de vote.</td>
+</tr>
+<tr class="even">
+<td>Un nouvel observateur relève une hauteur inférieure, une politique inattendue ou un témoin absent</td>
+<td>Conservez les deux enveloppes publiques, engagements attendus, source de temps, seuil configuré et dernier engagement retenu. Préservez le pointeur accepté.</td>
+<td>Les témoins inscrits fournissent les preuves fraîches requises et le rejeu rejoint la tête approuvée séparément.</td>
+</tr>
+<tr class="odd">
+<td>Un renouvellement de certificat laisse le processus en marche et déconnecté</td>
+<td>Relevez empreintes, validité, autorité de certification, empreinte de topologie, phase approuvée et résultat de négociation. Consultez un autre pair inscrit.</td>
+<td>L’engagement de renouvellement correspond, la liaison authentifiée revient et l’observateur voit un successeur certifié ou l’état au repos attendu.</td>
+</tr>
+<tr class="even">
+<td>Le fournisseur installé refuse une signature exigée, ou le manifeste et la source divergent</td>
+<td>Isolez la version ou le rôle de signature concerné. Conservez diagnostic public, empreinte du paquet, version du fournisseur et horodatage.</td>
+<td>Une version révisée correspond à l’artefact authentifié indépendamment, les deux suites passent pour cette politique et le rejeu rejoint l’engagement conservé séparément.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le responsable d’incident peut suspendre l’admission locale et préserver les preuves. Un second gardien nommé examine la récupération ou le retrait, puis un observateur indépendant vérifie le résultat. Gouvernance, changement de membres et activation financière conservent leurs autorités propres. Pour une vulnérabilité présumée, utilisez le signalement privé de GitHub si disponible, sinon un canal privé permettant de joindre le propriétaire. Fournissez la révision, la plateforme, les versions et les comportements attendu et observé, expurgés, dans un environnement autorisé. Conservez clés privées, identifiants, renseignements clients et écritures financières réelles dans le dépôt de preuves protégé de l’organisation. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/41115a5a4383d9f4aab3ba38b0ec492114fb5c22/SECURITY.md">Signalement de sécurité</a> · <a href="#financial">Autorité de mise en service</a></p>
 </section><section id="release-and-support-matrix" class="chapter"><h2>Matrice des versions et de la prise en charge</h2>
 <p><a id="profiles"></a></p>
 <h3>Choisir un profil d’exploitation</h3>
@@ -332,4 +472,5 @@ test ! -e &quot;$RESTORE_PARENT/observer&quot;
 <p><a id="assurance"></a></p>
 <h3>Comprendre le périmètre testé</h3>
 <p>Téléchargement, attestation de publication, installation Python, diagnostic fournisseur, rejeux à quatre/sept, préparation du service natif et restauration publique ont été exercés en environnement contrôlé. Le contrôle local de syntaxe systemd ne produit pas un reçu de service actif. L’exploitant doit fournir inscription actuelle, empreintes authentifiées, chemins de service approuvés et garde, puis tester les commandes privilégiées sur l’hôte autorisé. Mesurez latence, capacité et coût sur chaque topologie de production retenue. <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/SCALABILITY-AND-PERFORMANCE-FR.md">Mesures d’exploitation</a></p>
+<p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/worldwide/BUILD.md">Régénérer les guides et le PDF ou vérifier le kit hors ligne</a></p>
 </section></main></body></html>

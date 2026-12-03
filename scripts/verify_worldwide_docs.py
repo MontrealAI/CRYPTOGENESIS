@@ -126,6 +126,10 @@ def verify(base):
 
 
 if __name__ == "__main__":
-    import sys
+    from argparse import ArgumentParser
 
-    verify(Path(sys.argv[1]).resolve())
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("directory", nargs="?", type=Path,
+                        default=Path(__file__).resolve().parents[1] / "explorer",
+                        help="directory containing the generated pages and offline kit")
+    verify(parser.parse_args().directory.resolve())

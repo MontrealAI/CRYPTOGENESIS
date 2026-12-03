@@ -241,6 +241,13 @@ class Audit:
     """Reproduce the disclosures and track the funded participants from certified state."""
 
     def __init__(self, study, source, start, prior):
+        require(set(study) == {"schema", "charter", "stages", "proof", "observation", "disclosures", "certificates"}
+                and study["schema"] == PROFILE, "unsupported prospective archive schema")
+        for group in ("stages", "disclosures", "certificates"):
+            require(set(study[group]) == set(CASES), "prospective archive omits or adds a funded case")
+        for name in CASES:
+            require(set(study["stages"][name]) == {"commission", *PHASES[name]},
+                    "prospective archive omits or adds a funded phase")
         self.study, self.source, self.start, self.prior = study, source, start, prior
         self.custody, self.governance, self.charges = {}, {}, {}
         self.accounts, self.supply = {}, {}

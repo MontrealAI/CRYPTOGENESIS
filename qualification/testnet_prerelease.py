@@ -17,7 +17,7 @@ from urllib.parse import quote
 from zipfile import ZipFile
 
 from qualification.public_evidence import verify_members
-from qualification.published_rc_download import OPERATOR_KIT, verify_operator_kit
+from qualification.published_rc_download import OPERATOR_KIT, predecessor_capture, verify_operator_kit
 
 REPO = "MontrealAI/CRYPTOGENESIS"
 TAG = "sovereign-testnet-v0.1.0-rc.7"
@@ -374,6 +374,8 @@ def verify_directory(output, sha, runs):
 
 
 def assemble(output, sha, runs):
+    with tempfile.TemporaryDirectory() as temporary:
+        predecessor_capture(Path.cwd(), sha, Path(temporary) / "rc6")
     output.mkdir(parents=True, exist_ok=False)
     assets = collect(sha, runs, output)
     documentation(sha, output)

@@ -1,5 +1,11 @@
 # Release notes · Notes de version
 
+## sovereign-testnet-v0.1.0-rc.7
+
+**English.** A fresh valueless genesis can enroll sponsor-bound Frontier Capture Jobs. Each protected Job ID binds the funding signer to the agreed entitlement. Previously finalized Job IDs and independent licences retain their original terms. RC.7 adds canonical qualification for a 25-block campaign and for prospective work through a Prague upgrade, settlement, refund and interrupted recovery on 32,776 accounts. The release distributes a standalone bilingual worldwide operator kit and an offline institutional qualification receipt. [Release verification](docs/PUBLISHED-RC-VERIFICATION.md) · [Frontier Capture](docs/PROOF-OF-FRONTIER-CAPTURE.md)
+
+**Français.** Une nouvelle genèse d’essai sans valeur peut activer les mandats Frontier Capture liés au commanditaire. L’identifiant de chaque mandat protégé associe le signataire du financement au droit convenu. Les identifiants finalisés et les licences indépendantes conservent leurs conditions d’origine. La RC.7 ajoute une qualification sur 25 blocs ainsi qu’un essai de travail prospectif avec mise à niveau Prague, règlement, remboursement et reprise après interruption sur 32 776 comptes. La distribution comprend une trousse mondiale bilingue autonome et un reçu de qualification institutionnelle hors ligne. [Vérification de la version](docs/PUBLISHED-RC-VERIFICATION.md) · [Preuve de capture de frontière](docs/PROOF-OF-FRONTIER-CAPTURE-FR.md)
+
 ## sovereign-testnet-v0.1.0-rc.6
 
 **English.** In the opt-in native reserve profile, an overdue milestone keeps its funded escrow until settlement or an authorized return. The terminal receipt identifies the outcome. Existing v1 histories can still be replayed. Compact observers keep their historical commitment index on disk. Fresh observers can resume import of a certified native account tree and independently check custody. The Prague clients follow the governed execution profile. A downstream consumer uses the certified FRONTIER meter index to schedule a bounded workload. The matched conventional procedure reached the same decisions. [Readiness and operating limits](docs/CIVILIZATION-READINESS.md) · [Dispatch comparison](docs/FRONTIER-DISPATCH.md)

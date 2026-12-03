@@ -45,6 +45,50 @@ KIT="$PWD/verified-kit/SOVEREIGN"
 
 Expected output includes the authenticated workflow identity, three files marked OK and a doctor result with `ok: true` for enabled algorithms. Stop on a failed attestation, digest, missing provider or timezone discrepancy. Obtain the original signed file again through a trusted distribution channel. Qualify the installed runtime on each actual host. [Published release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5)
 
+<a id="select-release"></a>
+
+## Select and authenticate another published release
+
+Use the intended tag, for example `sovereign-testnet-v0.1.0-rc.6` or `sovereign-testnet-v0.1.0-rc.7`, only after its immutable publication. From a reviewed source checkout or an already authenticated, extracted worldwide kit, run this in Bash on Linux. Ask your release authority for its previously retained `operator-release-pins.json` containing the exact `tag`, full 40-character `source_sha` and 64-character `manifest_sha256`. Authenticate that record through a separate channel and place it in the working directory. Enter the separately requested tag at the prompt. The script checks the immutable release, the actual Git tag and the Sigstore workflow, branch and source, then authenticates the wheel, deployment kit and four-validator replay archive. For RC.7 it also authenticates the standalone worldwide kit. A substituted tag or pin stops the procedure. The output directory must be new. [Review the selector](../../scripts/verify_operator_release.py) · [Publisher and three-platform consumer evidence](../PUBLISHED-RC-VERIFICATION.md)
+
+```bash
+set -eu
+umask 077
+read -r -p 'Release tag / Étiquette : ' TAG
+PINS="$PWD/operator-release-pins.json"
+SELECTOR="$PWD/scripts/verify_operator_release.py"
+if [ ! -f "$SELECTOR" ]; then SELECTOR="$PWD/sources/scripts/verify_operator_release.py"; fi
+OUTPUT="$PWD/selected-release"
+python3 -I "$SELECTOR" --tag "$TAG" --pins "$PINS" --output "$OUTPUT"
+ASSETS="$OUTPUT/assets"
+WHEEL_NAME=cryptogenesis_omega-0.1.0-py3-none-any.whl
+RELEASE=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_sha"])' "$OUTPUT/operator-release.json")
+WHEEL_SHA256=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["operator_assets"][sys.argv[2]])' "$OUTPUT/operator-release.json" "$WHEEL_NAME")
+python3 -m venv "$OUTPUT/venv"
+PYTHON="$OUTPUT/venv/bin/python"
+"$PYTHON" -I -m pip install --no-index --no-deps "$ASSETS/$WHEEL_NAME"
+"$PYTHON" -I -m cryptogenesis doctor > "$OUTPUT/provider-doctor.json"
+"$PYTHON" -I - "$OUTPUT" <<'PYTHON'
+import json, platform, sys
+from importlib.metadata import version
+from pathlib import Path
+out = Path(sys.argv[1])
+release = json.loads((out / "operator-release.json").read_bytes())
+doctor = json.loads((out / "provider-doctor.json").read_bytes())
+required = {"ml-dsa-65", "slh-dsa-sha2-128f"}
+if doctor.get("ok") is not True or not required <= {row["algorithm"] for row in doctor["algorithms"] if row.get("ok") is True}:
+    raise SystemExit("required provider check failed")
+receipt = {"release": release, "installed_wheel_version": version("cryptogenesis-omega"), "python": platform.python_version(), "platform": platform.platform(), "openssl": doctor["openssl"], "required_suites": sorted(required), "outcome": "wheel installed and provider diagnostic passed"}
+(out / "operator-installation.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+PYTHON
+"$PYTHON" -I -m zipfile -e "$ASSETS/operator-deployment.zip" "$OUTPUT/verified-kit"
+KIT="$OUTPUT/verified-kit/SOVEREIGN"
+```
+
+Retain the selected tag, release ID, signed manifest, attestation, artifact hashes, `provider-doctor.json` and `operator-installation.json`. The installation receipt reports the genuinely observed wheel/provider outcome on this host. For site acceptance add the staging receipt, a verified independent checkpoint for the **same release and cohort**, a restoration receipt, and the site operator’s authenticated decision. Compare the RC.7 worldwide ZIP digest against its row in `operator-release.json`. A missing release, mismatched pin or unavailable provider leaves the site pending. The worked RC.5 section above gives a published example; obtain each later tag’s pins from its actual release authority.
+
+[Observed RC.5 installation and three substitution controls](../../evidence/worldwide-operator-selector-rc5.json)
+
 <a id="validator"></a>
 
 ## Stage an enrolled validator
