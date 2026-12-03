@@ -177,6 +177,49 @@ class CompletionTests(unittest.TestCase):
         self.assertEqual(state_pages.restore(manifest, parts.__getitem__), state)
         self.assertGreater(chain.account_capacity, 1024)
 
+    def test_interrupted_checkpoint_replacement_and_same_height_writer_recovery(self):
+        chain = self.chain(compensation=True)
+        first_seal = self.seal(chain, self.transfer(chain))
+        first = verify_certified(chain, first_seal)
+        next_seal = self.seal(first, self.transfer(first, 3))
+        second = verify_certified(first, next_seal)
+        policy, keys = self.witnesses(chain)
+        pin, now = history.policy_digest(policy), int(time())
+        bundle = self.witness_bundle(first, policy, keys, now)
+        with TemporaryDirectory() as root:
+            snapshot, directory = Path(root) / "snapshot", Path(root) / "follower"
+            manifest = publish(first, snapshot)
+
+            def open_follower():
+                return Follower(directory, chain.genesis, chain.chain_id, policy, pin, backend=self.backend)
+
+            def fetch(commitment):
+                return wallet.read_json(snapshot / "pages" / page_name(commitment))
+
+            with open_follower() as prior:
+                self.assertEqual(prior.apply(first_seal), state_head(first))
+                with open_follower() as interrupted:
+                    # Fail pruning after the new base was written in the same transaction.
+                    interrupted.db.execute("""CREATE TEMP TRIGGER interrupt_pruning BEFORE DELETE ON seals
+                        BEGIN SELECT RAISE(ABORT, 'interrupted pruning'); END""")
+                    with self.assertRaisesRegex(sqlite3.IntegrityError, "interrupted pruning"):
+                        interrupted.bootstrap(bundle, manifest, fetch, at_unix=now)
+                with open_follower() as resumed:
+                    self.assertEqual(resumed.base_height, 0)
+                    self.assertEqual(state_head(resumed.ledger), state_head(first))
+                    resumed.bootstrap(bundle, manifest, fetch, at_unix=now)
+                    self.assertTrue(resumed.witness_keys)
+                    self.assertEqual(resumed.base_height, first.height)
+                # Both processes have the very same certified monetary head.
+                with self.assertRaisesRegex(ledger.LedgerError, "checkpoint changed"):
+                    prior.apply(next_seal)
+            with open_follower() as current:
+                self.assertEqual(state_head(current.ledger), state_head(first))
+                self.assertEqual(current.apply(next_seal), state_head(second))
+            with open_follower() as cold:
+                self.assertEqual(state_head(cold.ledger), state_head(second))
+                self.assertEqual(cold.ledger.state, second.state)
+
     def test_validator_fee_rounding_and_owner_authorized_payee_change(self):
         chain = self.chain(compensation=True)
         first = self.seal(chain, self.transfer(chain))
