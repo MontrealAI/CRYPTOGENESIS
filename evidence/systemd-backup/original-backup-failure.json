@@ -1,0 +1,41 @@
+{
+  "action": "systemctl start sovereign-testnet-backup@validator-1.service",
+  "environment": "Rootless QEMU TCG, Ubuntu 24.04.5, Canonical 6.8.0-151-generic kernel, systemd 255.4-1ubuntu8.19 active PID 1, loopback only, no physical Dotty",
+  "observed_failure": "The unmodified release helper refuses the dynamic state-directory alias. Its real unit exited 1 before recording a verified public backup.",
+  "observed_utc": "2026-12-03T18:10:30Z",
+  "public_serial_log_sha256": "3abdcf7ac342fc90a87a005fa18d009220cafa9e6ff100f835935f08fe5fbad3",
+  "release_id": 468111196,
+  "released_workflow": "Immutable Ubuntu desktop kit, side-by-side authenticated OpenSSL 3.5.10 and published validator history",
+  "retained_head": 14,
+  "role": "validator-1",
+  "schema": "real-systemd-rc6-release-backup-adverse.v1",
+  "signed_runtime_materials_sha256": "476949aa42e3db4c19b1eb4899e313ea885f419d81e8e0fcc4767543654d845b",
+  "source": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "timer_precondition": "Actual immutable hourly timer enabled, active and waiting",
+  "unit": {
+    "DynamicUser": "yes",
+    "ExecMainStatus": "1",
+    "FragmentPath": "/etc/systemd/system/sovereign-testnet-backup@validator-1.service",
+    "InvocationID": "9e740da34a7a4fad8ad3338b985e8b58",
+    "NoNewPrivileges": "yes",
+    "PrivateNetwork": "yes",
+    "ProtectSystem": "strict",
+    "RestrictSUIDSGID": "yes",
+    "Result": "exit-code"
+  },
+  "unit_journal": [
+    "Dec 03 18:10:30 rc6-noble-guest python[337]: Traceback (most recent call last):",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:   File \"/opt/sovereign-testnet/wheels/ded326baadc26f0d90f04e2f24cf4c834f2750a39583431eb1b2db5de283aa19/run.py\", line 10, in <module>",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:     runpy.run_path(sys.argv.pop(1), run_name='__main__')",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:   File \"<frozen runpy>\", line 286, in run_path",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:   File \"<frozen runpy>\", line 98, in _run_module_code",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:   File \"<frozen runpy>\", line 88, in _run_code",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:   File \"/opt/sovereign-testnet/tools/d7bc327a2acaae3a70007663235f172842e9d5c88a0cdccc6000360d88e3ce9c/history.py\", line 206, in <module>",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:     main()",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:   File \"/opt/sovereign-testnet/tools/d7bc327a2acaae3a70007663235f172842e9d5c88a0cdccc6000360d88e3ce9c/history.py\", line 197, in main",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:     backup(genesis, source, pin, args.archive_root)",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:   File \"/opt/sovereign-testnet/tools/d7bc327a2acaae3a70007663235f172842e9d5c88a0cdccc6000360d88e3ce9c/history.py\", line 68, in backup",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]:     raise LedgerError(\"choose a real backup directory\")",
+    "Dec 03 18:10:30 rc6-noble-guest python[337]: cryptogenesis.ledger.LedgerError: choose a real backup directory"
+  ]
+}

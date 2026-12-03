@@ -1,0 +1,132 @@
+{
+  "distributions": {
+    "debian": {
+      "index_member": "main/binary-amd64/Packages.xz",
+      "index_sha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+      "inrelease_sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+      "signing_fingerprints": [
+        "4CB50190207B4758A3F73A796ED0E7B82643E131",
+        "B8E5F13176D2A7A75220028078DBA3BC47EF2265",
+        "41587F7DB8C774BCCF131416762F67A0B2C39DE4"
+      ]
+    },
+    "ubuntu": {
+      "index_member": "main/binary-amd64/Packages",
+      "index_sha256": "e0ff06ae598313969f6c7aec8b4346138a3d3c4d0c4b2101c8d73e80e976a6b0",
+      "inrelease_sha256": "bcc58faf37732569be79fb59952a776bef851ff284110e34c29ed41653c30399",
+      "signing_fingerprints": [
+        "F6ECB3762474EDA9D21B7022871920D1991BC93C"
+      ]
+    }
+  },
+  "linux_kernel_sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+  "packages": {
+    "debian": {
+      "libaio1t64": {
+        "Filename": "pool/main/liba/libaio/libaio1t64_0.3.113-8+b1_amd64.deb",
+        "Package": "libaio1t64",
+        "SHA256": "490c8a2d116001a5f3b0a6d7a7aabf6a7b629366590dc5c3f75b078e931dd129",
+        "Size": "14888",
+        "Version": "0.3.113-8+b1"
+      },
+      "libcapstone5": {
+        "Filename": "pool/main/c/capstone/libcapstone5_5.0.7-1~deb13u1_amd64.deb",
+        "Package": "libcapstone5",
+        "SHA256": "775187a7be26bb0b076d1979a02163b943dbc13eb4adb0efc503223a03c75422",
+        "Size": "778216",
+        "Version": "5.0.7-1~deb13u1"
+      },
+      "libdaxctl1": {
+        "Filename": "pool/main/n/ndctl/libdaxctl1_81-1_amd64.deb",
+        "Package": "libdaxctl1",
+        "SHA256": "6296eb5c976743ba0defb7a061ef081238ca072cf569c6bb96fd3f9095c58a30",
+        "Size": "22188",
+        "Version": "81-1"
+      },
+      "libfdt1": {
+        "Filename": "pool/main/d/device-tree-compiler/libfdt1_1.7.2-2+b1_amd64.deb",
+        "Package": "libfdt1",
+        "SHA256": "8e37034d7864807ae2063efcc82fc79aad59069546212e6e0908ed67f9f7e107",
+        "Size": "19996",
+        "Version": "1.7.2-2+b1"
+      },
+      "libndctl6": {
+        "Filename": "pool/main/n/ndctl/libndctl6_81-1_amd64.deb",
+        "Package": "libndctl6",
+        "SHA256": "fe60a05d42e61cb9f49a90b872aa5ca569363b13459ee0d405243c37a7de7c93",
+        "Size": "62312",
+        "Version": "81-1"
+      },
+      "libpmem1": {
+        "Filename": "pool/main/p/pmdk/libpmem1_1.13.1-1.1+b1_amd64.deb",
+        "Package": "libpmem1",
+        "SHA256": "7d972d6958e915ce602e4b90debc6b4b91a01dfea1fe003d0b013756e7d9d863",
+        "Size": "91708",
+        "Version": "1.13.1-1.1+b1"
+      },
+      "libslirp0": {
+        "Filename": "pool/main/libs/libslirp/libslirp0_4.8.0-1+deb13u1_amd64.deb",
+        "Package": "libslirp0",
+        "SHA256": "6125698173f8be0d0de01ff897a0df3c5e50fb09f70238b26dd6574aaa0934e1",
+        "Size": "66544",
+        "Version": "4.8.0-1+deb13u1"
+      },
+      "liburing2": {
+        "Filename": "pool/main/libu/liburing/liburing2_2.9-1_amd64.deb",
+        "Package": "liburing2",
+        "SHA256": "4b589c00c7a51172aace2cb2fb3d3ff32daf86c644023126dcfcaa840cc941ea",
+        "Size": "26448",
+        "Version": "2.9-1"
+      },
+      "libvdeplug2t64": {
+        "Filename": "pool/main/v/vdeplug4/libvdeplug2t64_4.0.1-5.1+b1_amd64.deb",
+        "Package": "libvdeplug2t64",
+        "SHA256": "01291e2c8e28e91eac6b59c983a3a44e29ad0ddb8622699fbb84cbd5f26334a4",
+        "Size": "28456",
+        "Version": "4.0.1-5.1+b1"
+      },
+      "qemu-system-common": {
+        "Filename": "pool/main/q/qemu/qemu-system-common_10.0.13+ds-0+deb13u1_amd64.deb",
+        "Package": "qemu-system-common",
+        "SHA256": "3a99dc23c42c66bb7e96dc1f2ba12b1797d154a472fbdb1cfcd822d9fb69e85b",
+        "Size": "1000628",
+        "Version": "1:10.0.13+ds-0+deb13u1"
+      },
+      "qemu-system-data": {
+        "Filename": "pool/main/q/qemu/qemu-system-data_10.0.13+ds-0+deb13u1_all.deb",
+        "Package": "qemu-system-data",
+        "SHA256": "a0e03c526cc09d4c2ab20aa19a8c12e916cdc49a170acb16a6563c28f70eafd3",
+        "Size": "2144176",
+        "Version": "1:10.0.13+ds-0+deb13u1"
+      },
+      "qemu-system-x86": {
+        "Filename": "pool/main/q/qemu/qemu-system-x86_10.0.13+ds-0+deb13u1_amd64.deb",
+        "Package": "qemu-system-x86",
+        "SHA256": "5e841d0723a657fd8bc2e9e1a085d24f47fcb3e4a0f94762e6c38b429f22fbb1",
+        "Size": "10278596",
+        "Version": "1:10.0.13+ds-0+deb13u1"
+      },
+      "seabios": {
+        "Filename": "pool/main/s/seabios/seabios_1.16.3-2_all.deb",
+        "Package": "seabios",
+        "SHA256": "2b590534250b940f43222eeab9a8f57f337a9d9a73fc412a43ab8cd07a7e56f6",
+        "Size": "163272",
+        "Version": "1.16.3-2"
+      }
+    },
+    "ubuntu": {
+      "linux-image-6.8.0-151-generic": {
+        "Filename": "pool/main/l/linux-signed/linux-image-6.8.0-151-generic_6.8.0-151.151_amd64.deb",
+        "Package": "linux-image-6.8.0-151-generic",
+        "SHA256": "0100b9df02a44fd4038bf4f0b98e3f8699bfb6c398d8eeac3c607af34f96a2f8",
+        "Size": "14889294",
+        "Version": "6.8.0-151.151"
+      }
+    }
+  },
+  "qemu_binary_sha256": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067",
+  "schema": "full-system-guest-authenticated-runtime.v1",
+  "seabios_sha256": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb",
+  "ubuntu_base_image_sha256": "e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86",
+  "ubuntu_userspace_materials_sha256": "51e5eddc7f1974e03a36f1662d6be6a702f5c99531a05890e7346cf180178423"
+}
