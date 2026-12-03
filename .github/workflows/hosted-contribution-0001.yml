@@ -1,0 +1,89 @@
+name: Contribution 0001 hosted blind technical review
+on:
+  push:
+    branches: [research/hosted-contribution-0001]
+permissions:
+  contents: read
+jobs:
+  review-complete:
+    name: review-complete
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Authenticate the isolated public driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          driver="$RUNNER_TEMP/contribution-host.sh"
+          curl --fail --location --retry 3 --proto '=https' --tlsv1.2 --silent --show-error \
+            "https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/$GITHUB_SHA/qualification/hosted_contribution_0001/host.sh" -o "$driver"
+          printf '%s  %s\n' d2d4f09a05857fae320c7662b0e115c085c5bf08030153bc9917a831cd21594b "$driver" | sha256sum --check
+          bash "$driver" complete
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: contribution-0001-complete
+          path: public/complete.json
+          if-no-files-found: error
+  review-missing:
+    name: review-missing
+    needs: review-complete
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Authenticate the isolated public driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          driver="$RUNNER_TEMP/contribution-host.sh"
+          curl --fail --location --retry 3 --proto '=https' --tlsv1.2 --silent --show-error \
+            "https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/$GITHUB_SHA/qualification/hosted_contribution_0001/host.sh" -o "$driver"
+          printf '%s  %s\n' d2d4f09a05857fae320c7662b0e115c085c5bf08030153bc9917a831cd21594b "$driver" | sha256sum --check
+          bash "$driver" missing
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: contribution-0001-missing
+          path: public/missing.json
+          if-no-files-found: error
+  verify-receipts:
+    name: verify-receipts
+    needs: review-missing
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: contribution-0001-complete
+          path: incoming/complete
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: contribution-0001-missing
+          path: incoming/missing
+      - name: Read the public hosting record for this attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '{total_count,jobs:[.jobs[] | {id,name,runner_id,runner_name,run_id,run_attempt,head_sha,status,conclusion,started_at,completed_at,html_url}]}' > incoming/jobs.json
+      - name: Authenticate the isolated public driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          driver="$RUNNER_TEMP/contribution-host.sh"
+          curl --fail --location --retry 3 --proto '=https' --tlsv1.2 --silent --show-error \
+            "https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/$GITHUB_SHA/qualification/hosted_contribution_0001/host.sh" -o "$driver"
+          printf '%s  %s\n' d2d4f09a05857fae320c7662b0e115c085c5bf08030153bc9917a831cd21594b "$driver" | sha256sum --check
+          bash "$driver" receiver
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: contribution-0001-receiver
+          path: public/*
+          if-no-files-found: error
