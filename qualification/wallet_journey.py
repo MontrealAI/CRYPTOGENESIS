@@ -290,7 +290,7 @@ def verify_received_refresh(page, identity, receipt):
     verify_visible_payment()
     go(page, "receive")
     held = []
-    page.route("**/api/activity", held.append, times=1)
+    page.route("**/api/activity", lambda route: held.append(route), times=1)
     with page.expect_request("**/api/activity", timeout=90_000):
         go(page, "activity")
     expect(row).to_be_visible()
