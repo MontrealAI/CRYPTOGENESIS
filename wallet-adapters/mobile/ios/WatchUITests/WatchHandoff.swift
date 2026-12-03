@@ -1,0 +1,68 @@
+import Foundation
+import XCTest
+
+final class WatchHandoff: XCTestCase {
+    private struct Fixture: Decodable {
+        let watch: String
+        let fingerprint: String
+        let balance: String
+        let recipient_address: String
+    }
+
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<5 {
+            if element.exists && element.isHittable { return }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable, "Control remains off screen: " + element.debugDescription)
+    }
+
+    private func dismissEditor(_ app: XCUIApplication) {
+        let done = app.buttons["editor.done"]
+        if done.exists && done.isHittable { done.tap() }
+    }
+
+    func testWatchAndUnsignedHandoff() throws {
+        continueAfterFailure = false
+        let url = try XCTUnwrap(Bundle(for: WatchHandoff.self).url(forResource: "public-watch", withExtension: "json"))
+        let f = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+
+        // An ordinary launch leaves account actions unavailable until the public data is verified.
+        let verify = app.buttons["snapshot.verify"]
+        XCTAssertTrue(verify.waitForExistence(timeout: 15))
+        verify.tap()
+        XCTAssertTrue(app.staticTexts["snapshot.failure"].exists)
+        let packet = app.textViews["snapshot.packet"]
+        packet.tap()
+        packet.typeText(f.watch)
+        dismissEditor(app)
+        let pin = app.textFields["snapshot.pin"]
+        pin.tap(); pin.typeText(f.fingerprint)
+        dismissEditor(app)
+        verify.tap()
+        let balance = app.staticTexts["snapshot.balance"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 10))
+        XCTAssertEqual(balance.label, f.balance + " base units")
+        XCTAssertFalse(app.staticTexts["snapshot.failure"].exists)
+
+        app.terminate(); app.launch()
+        XCTAssertTrue(balance.waitForExistence(timeout: 10))
+        let recipient = app.textFields["proposal.recipient"]
+        reveal(recipient, in: app); recipient.tap(); recipient.typeText(f.recipient_address)
+        dismissEditor(app)
+        let amount = app.textFields["proposal.amount"]
+        reveal(amount, in: app); amount.tap(); amount.typeText("1")
+        dismissEditor(app)
+        let copy = app.buttons["proposal.copy"]
+        reveal(copy, in: app); copy.tap()
+        XCTAssertEqual(app.staticTexts["proposal.status"].label, "Copied. Review and sign in your native wallet.")
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = "Native watch-only unsigned handoff"
+        capture.lifetime = .keepAlways
+        add(capture)
+        // The host reads the actual simulator pasteboard and compares every unsigned field.
+    }
+}

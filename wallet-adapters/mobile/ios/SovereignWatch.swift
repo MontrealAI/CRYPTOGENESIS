@@ -81,6 +81,8 @@ struct WatchScreen: View {
     @State private var packet = "", pin = "", failure = false
     @State private var card: WatchCard?
     @State private var recipient = "", amount = "", transferStatus = ""
+    private enum Input: Hashable { case packet, pin, recipient, amount }
+    @FocusState private var input: Input?
     private var french: Bool { Locale.preferredLanguages.first?.hasPrefix("fr") == true }
     private func t(_ en: String, _ fr: String) -> String { french ? fr : en }
 
@@ -92,32 +94,40 @@ struct WatchScreen: View {
                            "Collez le relevé public et l’empreinte SHA-384 reçue séparément du portefeuille vérifié."))
                     TextEditor(text: $packet).frame(minHeight: 66)
                         .accessibilityLabel(t("Public snapshot","Relevé public"))
+                        .accessibilityIdentifier("snapshot.packet").focused($input, equals: .packet)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
                     TextField(t("Trusted fingerprint","Empreinte de confiance"), text: $pin)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Button(t("Verify snapshot","Vérifier le relevé")) { verify(packet, pin) }
+                        .accessibilityIdentifier("snapshot.pin").focused($input, equals: .pin)
+                    Button(t("Verify snapshot","Vérifier le relevé")) { input = nil; verify(packet, pin) }
+                        .accessibilityIdentifier("snapshot.verify")
                     if failure {
                         Text(t("Verification failed. Check the snapshot, fingerprint and certified height.",
                                "Échec de la vérification. Vérifiez le relevé, l’empreinte et la hauteur certifiée."))
+                            .accessibilityIdentifier("snapshot.failure")
                     }
                 }
                 if let card {
                     Section(card.account) {
-                        Text(card.formatted(baseUnits: t("base units","unités de base"))).font(.title2)
-                        Text(t("Verified snapshot at block ","Relevé vérifié au bloc ") + String(card.height))
+                        Text(card.formatted(baseUnits: t("base units","unités de base"))).font(.title2).accessibilityIdentifier("snapshot.balance")
+                        Text(t("Verified snapshot at block ","Relevé vérifié au bloc ") + String(card.height)).accessibilityIdentifier("snapshot.height")
                         Text(t("Policy version ","Version de la politique ") + card.policy)
                     }
                     Section(t("Prepare a transfer","Préparer un virement")) {
                         Text(t("Native fee (base units): ","Frais natifs (unités de base) : ") + card.fee)
                         TextField(t("Full receiving address","Adresse de réception complète"), text: $recipient)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .accessibilityIdentifier("proposal.recipient").focused($input, equals: .recipient)
                         TextField(t("Amount in base units","Montant en unités de base"), text: $amount).keyboardType(.numberPad)
+                            .accessibilityIdentifier("proposal.amount").focused($input, equals: .amount)
                         Button(t("Copy unsigned wallet proposal","Copier la proposition non signée")) {
                             do {
                                 UIPasteboard.general.string = try card.proposal(recipient: recipient, amount: amount)
                                 transferStatus = t("Copied. Review and sign in your native wallet.","Proposition copiée. Vérifiez-la et signez-la dans le portefeuille natif.")
                             } catch { transferStatus = t("Check the address, balance and fee.","Vérifiez l’adresse, le solde et les frais.") }
                         }
-                        if !transferStatus.isEmpty { Text(transferStatus) }
+                        .accessibilityIdentifier("proposal.copy")
+                        if !transferStatus.isEmpty { Text(transferStatus).accessibilityIdentifier("proposal.status") }
                     }
                     Section(t("Receive","Recevoir")) {
                         if let image = card.receiveImage() {
@@ -131,6 +141,12 @@ struct WatchScreen: View {
                     }
                 }
             }.navigationTitle(t("Native account","Compte natif"))
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button(t("Done", "Terminer")) { input = nil }.accessibilityIdentifier("editor.done")
+                    }
+                }
         }.onAppear {
             let defaults = UserDefaults.standard
             if let old = defaults.string(forKey: "packet"), let proof = defaults.string(forKey: "pin") {

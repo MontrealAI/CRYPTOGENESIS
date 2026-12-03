@@ -42,3 +42,26 @@ Le compagnon mobile natif permet de vérifier un relevé historique, de consulte
 Sur un ordinateur de confiance, utilisez la commande d'exportation ci-dessus avec des références terminales authentifiées séparément. Le portefeuille vérifie la finalité native et la racine d'état. Transférez le contenu du fichier `account.watch` sur le téléphone et communiquez son empreinte SHA-384 par une seconde voie de confiance. L'application vérifie cette empreinte et affiche la hauteur du bloc. Elle refuse un relevé antérieur ou contradictoire pour la même chaîne tant que ses données locales sont conservées.
 
 Pour préparer un virement, saisissez l'adresse de réception complète et le montant en unités de base. Copiez la proposition dans le portefeuille natif sur l'ordinateur. Celui-ci la reconstruit à partir de l'état certifié actuel avant la signature et l'envoi. Le paquet Android d'essai utilise une clé jetable. La publication exige une signature de distribution autorisée et des essais sur appareil. Le projet iOS exige Xcode pour la compilation, puis une équipe et un profil de provisionnement autorisés pour l'installation physique.
+
+## Native simulator and emulator qualification
+
+The focused watch-only workflow uses a fixed public payer snapshot from the immutable RC.5 four-validator archive. The reference job replays 14 native certificates and checks the unsubmitted one-unit handoff to the public collector account against the desktop wallet. Each native job tests the same pinned bytes. The Android API 35 emulator installs the actual Activity and an instrumentation package signed together with a disposable package key. It copies the receiving address and unsigned JSON, reopens the stored snapshot and refuses changed input. The iPhone simulator runs the shipping SwiftUI target with XCUITest. It exercises the ordinary verification interface, saved snapshot and transfer button. The host compares the actual simulator pasteboard with the reference JSON. Each platform reports its model or system fingerprint, SDK, source commit, public data fingerprint, handoff and elapsed time. The jobs retain diagnostics on failure. Physical phones, camera scanning, device signing, secure hardware custody, distribution signing, submission and store release require separate evidence.
+
+Run the reference with the pristine public **native-readiness-4.zip** whose SHA-256 is recorded in **qualification/public-watch.json**. Both native commands require Python 3.10+. The Apple command discovers a compatible installed iPhone runtime, creates a fresh simulator and removes that simulator after the test. The Android command requires a booted disposable emulator and the Android 35 SDK/build-tools 35.0.0. It refuses a non-emulator serial. The Linux Activity test under Robolectric documented above is a separate JVM observation.
+
+~~~sh
+python3 -B wallet-adapters/mobile/qualification/reference.py --archive /path/to/native-readiness-4.zip --out /tmp/desktop-watch-reference
+python3 -B wallet-adapters/mobile/qualification/ios_simulator.py --out /tmp/ios-watch-result
+python3 -B wallet-adapters/mobile/qualification/android_emulator.py --sdk /path/to/android-sdk --serial emulator-5556 --cache /tmp/watch-build-cache --out /tmp/android-watch-result
+~~~
+
+The read-only CI workflow runs on a **qualification/mobile-watch-*** branch, on a pull request touching the mobile source, or by manual dispatch once present on the default branch. Public release and device references are listed below.
+
+- [Frozen RC.5 release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5)
+- [GitHub-hosted Xcode and iPhone Simulator inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md)
+- [Android Emulator command line](https://developer.android.com/studio/run/emulator-commandline)
+- [Android instrumentation from the command line](https://developer.android.com/studio/test/command-line)
+
+### Qualification sur simulateurs natifs
+
+Le contrôle de référence ouvre l’archive publique immuable RC.5, vérifie 14 certificats et reconstitue la proposition non signée dans le portefeuille de bureau. Sur iPhone simulé, XCUITest pilote l’application SwiftUI, la vérification du relevé, sa réouverture et la copie du virement non signé. Le contrôle lit et rapproche le véritable presse-papiers du simulateur. Sur l’émulateur Android API 35, le processus d’instrumentation installe et exerce l’Activity, vérifie le presse-papiers, la récupération après réouverture et le refus d’un relevé altéré. Chaque essai conserve son commit, son environnement et ses résultats. Un appareil physique, sa caméra, la garde des clés et la diffusion par les boutiques exigent leurs propres essais et autorisations. Aucune opération financière n’est soumise.
