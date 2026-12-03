@@ -54,6 +54,7 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
         raise LedgerError("snapshot requires the independently pinned native genesis")
     anchor, witness_keys = history.authenticate(policy, policy_pin, bundle, at_unix=at_unix,
                                                 minimum_height=minimum_height, backend=ledger.crypto)
+    history._check_capability_review_roles(genesis, witness_keys)
     _object(manifest, {"schema", "head", "index"}, "native state manifest")
     head = _object(manifest["head"], HEAD_FIELDS, "snapshot head")
     if (manifest["schema"] != SCHEMA or head["chain_id"] != ledger.chain_id

@@ -178,17 +178,63 @@ class CompletionTests(unittest.TestCase):
         self.assertGreater(chain.account_capacity, 1024)
 
     def test_interrupted_checkpoint_replacement_and_same_height_writer_recovery(self):
-        chain = self.chain(compensation=True)
-        first_seal = self.seal(chain, self.transfer(chain))
+        from cryptogenesis import evolution_constitution, evolution_registry, evolution_transitions, sdk
+        from sovereign_compute import native
+
+        genesis = self.chain(compensation=True).genesis
+        genesis["native_compute"] = {"profile": native.PROFILE, "base_fee": 3, "fuel_price": 1}
+        reviewers = {name: wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for name in evolution_registry.BASE}
+        evidence = digest("test-checkpoint-review", "funded Job across a storage transition")
+        source = "1" * 40
+        installed = {name: evolution_registry.descriptor(implementation, source, evidence, evidence, evidence)
+                     for name, implementation in evolution_registry.BASE.items()}
+        genesis[evolution_registry.FIELD] = {
+            "constitution": evolution_constitution.pin(), "active": installed,
+            "reviewers": {name: ledger.make_policy(keys.values()) for name, keys in reviewers.items()},
+        }
+        chain = StandardNativeLedger(genesis, self.backend)
+        job = {"job": "sample", "worker": "bob", "reviewer": "payee-0", "arbiter": "payee-1",
+               "amount": 15, "expires": 20, "spec": evidence}
+        body = chain.transaction("compute", "alice", {"action": "job_commission", "input": job})
+        first_seal = self.seal(chain, ledger.envelope(body, wallet.sign_message(
+            self.backend, self.keys["alice"], ledger.tx_message(body))))
         first = verify_certified(chain, first_seal)
-        next_seal = self.seal(first, self.transfer(first, 3))
+        self.assertEqual(first.state["compute"]["jobs"]["sample"]["escrow"], job["amount"])
+
+        successor = evolution_registry.descriptor(evolution_transitions.STORAGE_V2, source, evidence,
+                                                  evolution_transitions.specification("storage"), evidence)
+        plan = {"component": "storage", "previous": digest("evolution-capability-v1", installed["storage"]),
+                "successor": successor, "constitution": evolution_constitution.pin(), "parent": first.tip,
+                "state_root": first.state_commitment(), "height": first.height + 1}
+        change = first.transaction(evolution_registry.KIND, "governance", plan, valid_for=1)
+        votes = {name: wallet.sign_message(self.backend, self.keys[name], ledger.tx_message(change))
+                 for name in self.governors[:first.quorum]}
+        review = wallet.sign_message(self.backend, reviewers["storage"], ledger.proof_message(change))
+        next_seal = self.seal(first, ledger.envelope(change, approvals=votes, proof=review))
         second = verify_certified(first, next_seal)
+        self.assertEqual(evolution_registry.active(second.state, "storage"), successor)
+        self.assertEqual(first.state["compute"]["jobs"], second.state["compute"]["jobs"])
+        self.assertEqual(sdk.native_supply(first), sdk.native_supply(second))
         policy, keys = self.witnesses(chain)
         pin, now = history.policy_digest(policy), int(time())
         bundle = self.witness_bundle(first, policy, keys, now)
         with TemporaryDirectory() as root:
             snapshot, directory = Path(root) / "snapshot", Path(root) / "follower"
             manifest = publish(first, snapshot)
+
+            # Every enrolled witness must have dedicated keys, including a seat
+            # whose signature was unnecessary for this checkpoint's quorum.
+            overlap = deepcopy(policy)
+            spare = list(keys)[-1]
+            family, reused = next(iter(reviewers["storage"].items()))
+            overlap["witnesses"][spare]["keys"][family] = reused.public_key
+            with self.assertRaisesRegex(history.HistoryError, "reserved for capability review"):
+                history._observes_history({reused.public_key})(chain, None)
+            with Follower(Path(root) / "overlap", genesis, chain.chain_id, overlap,
+                          history.policy_digest(overlap), backend=self.backend) as candidate:
+                with self.assertRaisesRegex(history.HistoryError, "reserved for capability review"):
+                    candidate.bootstrap(self.witness_bundle(first, overlap, keys, now), manifest,
+                                        lambda _: self.fail("refuse before fetching state"), at_unix=now)
 
             def open_follower():
                 return Follower(directory, chain.genesis, chain.chain_id, policy, pin, backend=self.backend)
