@@ -71,6 +71,14 @@ jobs:
           printf '%s\n' "$SOURCE" > mobile-results/source.txt
           test -c /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if ! test -x "$sdkmanager"; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)"
+          fi
+          test -x "$sdkmanager"
+          sdkbin="$(dirname "$sdkmanager")"
+          export PATH="$sdkbin:$ANDROID_HOME/platform-tools:$PATH"
+          printf '%s\n' "$sdkbin" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           sdkmanager --version > mobile-results/sdkmanager.txt
           sdkmanager "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"
           echo no | avdmanager create avd -n watch_ci -k 'system-images;android-35;google_apis;x86_64' --force
