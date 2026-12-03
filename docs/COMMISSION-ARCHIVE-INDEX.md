@@ -38,6 +38,19 @@ Reproduce the end-to-end valueless test from the source checkout with the Comput
 python -m unittest discover -s tests -p test_monetary_institution.py -v
 ```
 
+### Existing v1 histories
+
+**Release decision. A v1 institution continues under v1.** Its genesis fixes the institution profile and the hash of that genesis identifies the chain. The existing `advance_profile` stages admit Compute and commerce. The `admit_capability` registry requires an active authority slot and the corresponding reviewer policy enrolled at genesis. The constitution classifies economic implementation as eligible for ordinary review, but the v1 registry has no institution slot or reviewer for native escrow-return admission. Its verification seat evaluates software outside finality. A new mandatory witness changes which native transactions validators accept. The constitutional amendment procedure for admitting additional authority is still unimplemented. [Ledger](../cryptogenesis/ledger.py) · [Registry](../cryptogenesis/evolution_registry.py) · [Constitution](../cryptogenesis/evolution_constitution.py) · [Profile stages](MONETARY-CONTINUITY.md)
+
+To establish a v1 handoff baseline, retain the original genesis, certified seals, separately authenticated terminal pins and the derived archive root. Replay the source and audit the escrow by funding source at each checkpoint.
+
+```sh
+python -m cryptogenesis.monetary_audit ./history/genesis.json ./history/seals \
+  --pins ./trusted/witness.json > v1-supply-and-escrow.json
+```
+
+The v1 archive authenticates orders and awards. Historical cancellations and refunds are evidenced by their certified transactions. An expired order may disappear from v1 active storage while its Job still holds principal. A future migration must reconstruct each outstanding signed order, including its original worker, amount, criteria, expiry and funding source, and match it to the exact native Job. An absent receipt at the old root cannot distinguish an unpaid order from a refund. Any subsequently authorized transition requires the predecessor’s admitted authority, a pinned activation block and state root, reconciled Jobs and custody, and a reproducible boundary between earlier replay evidence and new receipts. An ambiguous obligation or missing authority keeps the predecessor in force.
+
 ## Français
 
 Sur un réseau d’essai sans valeur ayant inscrit les archives de commissions, on peut reconstruire un index sur disque à partir des blocs certifiés. Le vérificateur peut contrôler la présence ou l’absence d’un mandat contre la racine authentifiée. Aucune clé de signature n’est requise. Les droits de dépense, les conditions d’acceptation et les limites de la réserve restent ceux du protocole natif.
@@ -51,3 +64,9 @@ Utilisez la racine obtenue auprès du vérificateur pour la variable `ARCHIVE_RO
 Un réseau d’essai peut inscrire `sov-valueless-frontier-institution-v2` dès sa genèse. Un mandat de la dotation initiale ou du fonds parrainé reste comptabilisé tant que le séquestre détient le principal, y compris après l’échéance. Une annulation exige le quorum des gouverneurs et le consentement du travailleur. Après l’échéance ou le remboursement du jalon précédent, un compte ordinaire peut présenter une demande signée. Le principal retourne à sa source. Les deux fonctions Python indiquées ci-dessus préparent les données à signer à partir de l’index certifié.
 
 Les commandes `lookup --kind receipt` et `verify-lookup` authentifient le résultat même après le retrait du mandat de l’état actif. Un paiement porte le champ `reward_height`. Un retour porte `return_height`, `resolution`, le parent signé, le demandeur et les conditions d’origine. Une annulation enregistre aussi les approbateurs et l’empreinte du motif. L’historique signé permet de distinguer l’expiration du remboursement d’un jalon préalable. Vérifiez la racine par un canal de confiance indépendant. Pour l’ancien profil v1, rejouez l’historique certifié afin de vérifier les remboursements. La commande de test ci-dessus reproduit ce parcours avec des unités sans valeur.
+
+### Continuité des historiques v1
+
+**Décision de mise en service. Une institution v1 conserve ses règles v1.** Le choix du profil figure dans la genèse et son empreinte identifie la chaîne. Les étapes `advance_profile` admettent le calcul et le commerce. Le registre `admit_capability` exige une compétence active et le vérificateur inscrit dès la genèse. La constitution classe l’implémentation économique parmi les changements ordinaires admissibles à l’examen. Toutefois, le registre v1 ne possède aucune compétence autorisant la modification des règles natives de restitution du séquestre. Son vérificateur logiciel intervient hors finalité. La procédure d’amendement permettant d’inscrire une autorité supplémentaire reste à mettre en œuvre.
+
+Conservez la genèse originale, les blocs certifiés, un point de contrôle authentifié séparément et la racine des archives. La commande ci-dessus reconstitue le bilan à chaque hauteur. Les transactions certifiées prouvent les remboursements historiques. Un mandat v1 expiré peut quitter l’état actif tandis que son séquestre conserve le principal. Une éventuelle transition devra rapprocher chaque mandat signé et son financement du Job natif correspondant. L’absence d’un reçu à l’ancienne racine peut correspondre à un mandat impayé ou remboursé. Toute activation future doit identifier l’autorité admise par le régime précédent, le point de contrôle d’activation, la correspondance des engagements et la frontière entre anciennes preuves par relecture et nouveaux reçus. Toute ambiguïté maintient le régime précédent en vigueur.
