@@ -20,6 +20,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from types import MappingProxyType
 
@@ -237,13 +238,14 @@ class OpenSSLCrypto:
         if binary is not None and (type(binary) is not str or not binary):
             raise CryptoError("Invalid OpenSSL executable")
         self.memory = None
+        self._signer = None
         if os.name == "nt" or memory_library is not None:
             from ._evp import MemoryCrypto
 
             library = memory_library if memory_library is not None else os.environ.get("CRYPTOGENESIS_LIBCRYPTO")
             if not library or binary is not None:
                 raise CryptoError("the memory backend requires its selected libcrypto")
-            self.memory = MemoryCrypto(library)
+            self.memory = self._signer = MemoryCrypto(library)
             self.version = self.memory.version
             _sodium()
             return
@@ -267,6 +269,16 @@ class OpenSSLCrypto:
         if any(item.openssl_name.upper() not in names for item in ALGORITHMS.values()):
             raise CryptoError("Required signature algorithms are unavailable in OpenSSL")
         _sodium()
+        if sys.platform == "darwin":
+            # pkeyutl requires a key filename. Homebrew ships libcrypto next to the selected CLI.
+            # Sign with its default provider in memory, without reopening the private input as a file.
+            from ._evp import MemoryCrypto
+            library = Path(self.binary).parent.parent / "lib/libcrypto.3.dylib"
+            if binary is None or library.is_file():
+                self._signer = MemoryCrypto(library)
+                runtime = self.version.partition(" (Library: ")[2].removesuffix(")") or self.version
+                if self._signer.version != runtime:
+                    raise CryptoError("selected libcrypto differs from the OpenSSL executable's runtime")
 
     def _run(self, arguments: list[str], *, reject_failure: bool = True,
              input_bytes: bytes | None = None) -> subprocess.CompletedProcess:
@@ -316,7 +328,7 @@ class OpenSSLCrypto:
 
     def _memory_signature(self, algorithm, material, message, signature=None):
         digest = b"SHA384" if algorithm.openssl_name == "RSA-PSS" else None
-        return self.memory.signature(material, message, length=algorithm.signature_bytes,
+        return self._signer.signature(material, message, length=algorithm.signature_bytes,
             options=self._memory_controls(self._signature_options(algorithm)), digest=digest, signature=signature)
 
     @lru_cache(maxsize=256)
@@ -371,7 +383,7 @@ class OpenSSLCrypto:
     def _private_public_bytes(self, pem):
         if self.memory is not None:
             return self.memory.public_bytes(pem)
-        return self._run(["pkey", "-in", "/dev/stdin", "-passin", "pass:", "-pubout",
+        return self._run(["pkey", "-passin", "pass:", "-pubout",
                           "-outform", "DER", *self._provider_options()], input_bytes=pem).stdout
 
     def sign(self, key: KeyPair, message: bytes) -> str:
@@ -386,7 +398,7 @@ class OpenSSLCrypto:
             raise CryptoError("Invalid private-key material")
         if not hmac.compare_digest(self._private_public_bytes(key.private_pem), public):
             raise CryptoError("Private key does not match its public key")
-        if self.memory is not None:
+        if self._signer is not None:
             return base64.b64encode(self._memory_signature(selected, key.private_pem, message)).decode("ascii")
         try:
             with tempfile.TemporaryDirectory(prefix="cryptogenesis-sign-") as directory:
