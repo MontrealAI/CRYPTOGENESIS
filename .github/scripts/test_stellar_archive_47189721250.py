@@ -61,9 +61,12 @@ class MockRegistry:
             if endpoint == "releases/12/assets?per_page=100":
                 return list(self.members.values())
             if endpoint.startswith("releases/assets/"):
+                assert accept == "application/octet-stream"
                 stream.write(self.bytes[int(endpoint.rsplit("/", 1)[1])])
                 return
             if endpoint in self.original:
+                assert accept == ("application/vnd.github+json" if endpoint.startswith("actions/artifacts/")
+                                  else "application/vnd.github.raw+json")
                 if self.source_expired:
                     raise ValueError("original source expired")
                 stream.write(self.original[endpoint])
@@ -263,12 +266,31 @@ class Transport(unittest.TestCase):
             self.call(method="POST", payload={"test": True})
         self.sleep.assert_not_called()
 
+    def test_original_archives_release_assets_and_raw_repository_contents_negotiate_separately(self):
+        from io import BytesIO
+        cases = (("actions/artifacts/15768926644/zip", "application/vnd.github+json"),
+                 ("releases/assets/123", "application/octet-stream"),
+                 ("contents/docs/evidence/README-EN.md?ref=reviewed", "application/vnd.github.raw+json"))
+        for endpoint, expected in cases:
+            with self.subTest(endpoint=endpoint):
+                self.assertEqual(self.http.download_media(endpoint), expected)
+                self.opener.open.side_effect = [self.response(b"receipt bytes")]
+                out = BytesIO()
+                collector.gh(endpoint, output=out)
+                self.assertEqual(out.getvalue(), b"receipt bytes")
+                self.assertEqual(self.opener.open.call_args.args[0].get_header("Accept"), expected)
+        with self.assertRaisesRegex(ValueError, "unrecognized"):
+            self.http.download_media("actions/artifacts/123")
+
     def test_signed_redirect_get_does_not_forward_the_bearer(self):
         request = self.http.urllib.request.Request("https://api.github.com/repos/owner/repo/resource")
         request.add_unredirected_header("Authorization", "Bearer test-only")
+        request.add_header("Accept", "application/vnd.github+json")
+        request.add_header("X-GitHub-Api-Version", "2022-11-28")
         target = "https://release-assets.githubusercontent.com/synthetic-object"
         actual = self.http.GitHubRedirect().redirect_request(request, None, 302, "", {}, target)
-        self.assertFalse(any(k.lower() == "authorization" for k,_ in actual.header_items()))
+        self.assertFalse(any(k.lower() in {"authorization", "x-github-api-version"} for k,_ in actual.header_items()))
+        self.assertEqual(actual.get_header("Accept"), "*/*")
         with self.assertRaisesRegex(ValueError, "unexpected"):
             self.http.GitHubRedirect().redirect_request(request, None, 302, "", {}, "http://wrong.invalid/")
 

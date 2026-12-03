@@ -49,6 +49,17 @@ def delay_for(status, headers, message, attempt, now):
     return None
 
 
+def download_media(endpoint):
+    """Choose the GitHub endpoint's representation before following its temporary HTTPS location."""
+    if re.fullmatch(r"actions/artifacts/[0-9]+/zip", endpoint):
+        return "application/vnd.github+json"
+    if re.fullmatch(r"releases/assets/[0-9]+", endpoint):
+        return "application/octet-stream"
+    if endpoint.startswith("contents/"):
+        return "application/vnd.github.raw+json"
+    raise ValueError("unrecognized GitHub archival download route")
+
+
 class GitHubRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if urlsplit(newurl).scheme != "https" or req.get_method() != "GET":
@@ -56,6 +67,10 @@ class GitHubRedirect(urllib.request.HTTPRedirectHandler):
         redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
         if redirected is not None:
             redirected.remove_header("Authorization")
+            if urlsplit(req.full_url).hostname != urlsplit(newurl).hostname:
+                redirected.remove_header("Accept")
+                redirected.remove_header("X-github-api-version")
+                redirected.add_header("Accept", "*/*")
         return redirected
 
 

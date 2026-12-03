@@ -87,7 +87,7 @@ _spec.loader.exec_module(_http)
 
 def gh(endpoint, *, absent=False, output=None):
     return _http.request_github(REPO, endpoint, missing=absent, stream=output,
-                                accept="application/octet-stream" if output else "application/vnd.github+json")
+                                accept=_http.download_media(endpoint) if output is not None else "application/vnd.github+json")
 
 
 def check_wrapper(path, artifact):
