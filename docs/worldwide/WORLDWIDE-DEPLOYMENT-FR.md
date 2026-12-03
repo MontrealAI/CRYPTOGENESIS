@@ -1,5 +1,7 @@
 # Déploiement international
 
+**Restriction de déploiement RC.6.** La sauvegarde Ubuntu horaire d’origine a démarré puis quitté avec le code 1 avant de consigner un instantané. La procédure par version décrit le complément local éprouvé et le modèle de l’unité qui lui succède. Avant de compter sur une reprise sans intervention, exigez sur le site visé une exécution planifiée validée puis une restauration jusqu’au repère conservé indépendamment. [État des sauvegardes par version](DISASTER-RECOVERY-FR.md#scheduled-backups)
+
 <a id="international"></a>
 
 ## Mettre en service un groupe international

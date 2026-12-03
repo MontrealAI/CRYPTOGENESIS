@@ -66,9 +66,10 @@ Le séquestre Prague existant permet à l’appelant de choisir le destinataire 
 
 ## Reproduire
 
-Utilisez Python 3.12 ou ultérieur, la bibliothèque libsodium requise par le projet et une bibliothèque partagée OpenSSL 3.5 ou ultérieure qui fournit les deux familles postquantiques. Ces commandes POSIX emploient le chemin Linux observé. Adaptez-le à votre hôte. Prenez les empreintes de confiance et le reçu dans la révision du dépôt que vous avez vérifiée, indépendamment de l’archive. Les critères ont été arrêtés avant l’implémentation au commit `bdc9641bc3a317ec79b7c5103510e2c1c2e12623`. L’expérience archivée provient de `ae5d545bee21252937edf42cbe92ed00aa8cbf03`. Le lecteur et le jeu d’essai ont été vérifiés à `08421712b180d1145dc7183f2c7c3c320acd67ad`.
+Utilisez Python 3.12 ou ultérieur, la dépendance Compute fixée à `wasmtime==51.0.0`, libsodium et une bibliothèque partagée OpenSSL 3.5 ou ultérieure qui fournit les deux familles postquantiques. Ces commandes POSIX emploient le chemin Linux observé. Adaptez-le à votre hôte. Prenez les empreintes de confiance et le reçu dans la révision du dépôt que vous avez vérifiée, indépendamment de l’archive. Les critères ont été arrêtés avant l’implémentation au commit `bdc9641bc3a317ec79b7c5103510e2c1c2e12623`. L’expérience archivée provient de `ae5d545bee21252937edf42cbe92ed00aa8cbf03`. Le lecteur et le jeu d’essai ont été vérifiés à `08421712b180d1145dc7183f2c7c3c320acd67ad`.
 
 ```sh
+python -m pip install -r sovereign_compute/requirements.txt
 evidence=docs/evidence/stellar-domain-escrow
 (cd "$evidence" && sha256sum -c manifest.sha256)
 trial=$(mktemp -d)

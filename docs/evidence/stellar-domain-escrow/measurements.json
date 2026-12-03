@@ -79,6 +79,7 @@
     "wheel": {
       "bytes": 1700497,
       "filename": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+      "isolated_interpreter_replay": "Passed with Python -S, installed project wheel and only the pinned wasmtime package and its distribution metadata on PYTHONPATH; host libraries provide native cryptography.",
       "sha256": "605f5f133546f174090eb413dc944e42875a91c0bccfcebc184b9b6c48e4ac66",
       "stable_output_matches": true
     }
@@ -177,6 +178,7 @@
   "schema": "stellar.domain-escrow-public-measurements.v1",
   "scope": "single local valueless POSIX laboratory, 3 lots, 2 co-administered domains; modeled contacts and clock offsets",
   "software": {
+    "compute_package": "wasmtime 51.0.0",
     "libcrypto": "OpenSSL 3.5.9 29 Sep 2026",
     "machine": "x86_64",
     "packaging_build_backend": "setuptools 84.2.1",

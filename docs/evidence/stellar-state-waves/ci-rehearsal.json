@@ -1,0 +1,89 @@
+{
+  "entrypoint": "scripts/stellar_state_wave_ci.sh",
+  "environment": {
+    "interpreter": "Python 3.12.16",
+    "packages": [
+      {
+        "name": "cryptogenesis-omega",
+        "version": "0.1.0"
+      },
+      {
+        "name": "pip",
+        "version": "26.2.2"
+      },
+      {
+        "name": "wasmtime",
+        "version": "51.0.0"
+      }
+    ],
+    "project_wheel_bytes": 1769365,
+    "project_wheel_sha256": "cb57f395867c61410a4713d3bc008a4b76c34e9e4282deb3bf8c7e87ec9aad9d",
+    "python_isolated": true,
+    "wheel_qualified_off_checkout": true
+  },
+  "execution": "Local Linux x86_64 run of the committed workflow shell entry point with an offline wheel cache.",
+  "fresh_sample": {
+    "canonical_prefix_bytes": 4206849,
+    "capture_elapsed_ms": 3798,
+    "cohort_accounts": [
+      21,
+      35,
+      63
+    ],
+    "cohort_heights": [
+      4,
+      7,
+      12
+    ],
+    "funded_job": {
+      "amount": 15,
+      "status": "settled",
+      "terminal_escrow": 0
+    },
+    "identity_scope": "This local ceremony generated its own keys and native heads. Future rehearsals produce different identifiers.",
+    "native_cold_elapsed_ms": 787,
+    "native_cold_readback_sha256": "5200702579b11a25c62dbe5b85995b09b2d4451be427ec0c2ca4159573cfe6b0",
+    "native_opening_accounts": 14,
+    "refusals_rechecked": 8,
+    "terminal_head_file_sha256": "9f95c76b56540dbe2ca00d3c4cf342675d93614ed48a17389854fbc8d31be9a2",
+    "terminal_native_head": {
+      "block_id": "b38b09e446150f3660101390fbe12ae808e25493b55c0455836a2685574241a615a02b9b7462dcd02121f1669f4d4bf5:39e8c65dfb6c9b4efb98c8162dbe9840b5fe7176b1555577b01fb51d8880adf061081b5bb84ec57e9f7dabdf7d70437f",
+      "chain_id": "80679b99a409dcc7e8f96a7f6fea312c11f11749b79517ab487840754a1002d765977377c2e24a36d75630b201bdba2c:5fdfe76406d8b1de464dd07acb0b4b1d6e30e0e07d309ecc9c4064d7496465b2b4c3b29d60694d88915d5e02b76e471d",
+      "height": 17,
+      "state_root": "67e31a853f1334882d4f28e0a453fe9d6d350b33d9eab495e188c4e70fa0ea66b4856894907bcf9129e80bf7a71c4ae3:89bda6e2a4fb1214b9ac8fe0e68f6f773dbd0967ea9622f6b8ab0005d14454cbda988c75b4b390fb4d7d042504b16d6d"
+    },
+    "terminal_supply": {
+      "accounts": "260400",
+      "contracts": "0",
+      "job_escrow": "0",
+      "total": "260400"
+    }
+  },
+  "full_profile": {
+    "historical_producer": "9be4f644d76776a280388b81f98db1d242588146",
+    "original_all_block_readback_sha256": "ccd5a24dcf0b17f5dcf174bcd1ed557e71170e2be31c0d5a9efb22d69a58e84a",
+    "original_archive_sha256": "fc3a2e80ae6461e6425876a7415d14ff6d3f3132fed7a1de62a55896b03ca493",
+    "selection": "manual workflow_dispatch with explicit full_source"
+  },
+  "job": "compact-and-small-wheel",
+  "original_committed_specimen": {
+    "byte_equal_to_committed_readback": true,
+    "original_head_file_sha256": "3214170f6bbe308f80a7a2ac89031c4036953cace951649ecdac5af3059a6f37",
+    "public_capsule_sha256": "788a9518786441798f0b508da46594397fcdfa0f43ed8663ec35c3787376a68e",
+    "public_pins_sha256": "8885dd3d88918d20f4acdfe2ddaeaf0fc1c5b350c74ce30c51d8d129264ecbb7",
+    "selected_native_heads": [
+      "32776",
+      "40960",
+      "49152",
+      "accepted",
+      "paid"
+    ],
+    "selective_readback_file_sha256": "f8e4d20ce58061ca1aded08ed61abf825cf0bf2a24a1ec033ff9fd54e00b46e7",
+    "settlement_fee": 3,
+    "settlement_gross": 15,
+    "worker_net": 12
+  },
+  "schema": "stellar.native-state-wave-installed-ci-rehearsal.v1",
+  "tested_source": "328b20194ed8662c274c5411ca249c0d4959a625",
+  "workflow": ".github/workflows/stellar-state-waves.yml"
+}

@@ -1,7 +1,9 @@
 from contextlib import closing
 from copy import deepcopy
+from hashlib import sha256
 from os import environ
 from pathlib import Path
+from shutil import copyfile
 from sysconfig import get_config_var
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -9,15 +11,16 @@ from zipfile import ZipFile
 
 from cryptogenesis import wallet
 from cryptogenesis.codec import canonical
-from qualification.stellar_domain_campaign import next_phase, reconcile
+from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
-from qualification.stellar_domain_reader import verify
+from qualification.stellar_domain_reader import READER_EXTRA_FILES, verify, verify_source_files
 from qualification.stellar_domain_transport import Wire
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "docs/evidence/stellar-domain-escrow"
 PRODUCER = "ae5d545bee21252937edf42cbe92ed00aa8cbf03"
+SUCCESSOR = "fa59052194132d47290bc587a0adcbc917cdd053"
 
 
 class DomainAccounting(TestCase):
@@ -107,6 +110,7 @@ class PublicDomainEvidence(TestCase):
     def test_external_pins_are_mandatory(self):
         for options in (
             {"source": "0" * 40},
+            {"source": SUCCESSOR},
             {"trusted_authority": "other"},
             {"trusted_trace": "other"},
             {"head": self.head | {"height": 4}},
@@ -122,6 +126,43 @@ class PublicDomainEvidence(TestCase):
         self.assertGreater(result.pop("cold_elapsed_ns"), 0)
         expected.pop("cold_elapsed_ns")
         self.assertEqual(result, expected)
+
+    def test_claimed_successor_files_cannot_replace_the_original_producer(self):
+        path = self.captured / "trace.json"
+        original = wallet.read_json(path)
+        changed = deepcopy(original)
+        changed["source_files"]["qualification/native_account_expansion.py"] = (
+            "12ea9785adeb32fce4ad913f2bd79596134c7044a32160efdda233ea7bf5eea6"
+        )
+        wallet.write_json(path, changed, replace=True)
+        try:
+            with self.assertRaisesRegex(ValueError, "enrolled historical Git tree"):
+                self.replay(trusted_trace=pin("execution-trace", changed))
+        finally:
+            wallet.write_json(path, original, replace=True)
+
+    def test_unreviewed_reader_dependencies_and_wrong_fresh_manifest_are_refused(self):
+        historical = wallet.read_json(self.captured / "trace.json")["source_files"]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in FILES + READER_EXTRA_FILES:
+                (root / name).parent.mkdir(exist_ok=True, parents=True)
+                copyfile(ROOT / name, root / name)
+            current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
+            verify_source_files(PRODUCER, historical, root)
+            verify_source_files(SUCCESSOR, current, root)
+            sdk = root / "sovereign_compute/native_sdk.py"
+            original_sdk = sdk.read_bytes()
+            sdk.write_bytes(original_sdk + b"\n# substituted an unenrolled installed wallet SDK\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            sdk.write_bytes(original_sdk)
+            with (root / "cryptogenesis/ledger.py").open("ab") as writer:
+                writer.write(b"\n# changed installed source\n")
+            with self.assertRaisesRegex(ValueError, "enrolled historical replay profiles"):
+                verify_source_files(PRODUCER, historical, root)
+            with self.assertRaisesRegex(ValueError, "installed producer dependencies"):
+                verify_source_files(SUCCESSOR, current, root)
 
     def test_rewritten_journal_receipt_is_refused_even_with_fresh_observation_pin(self):
         if not self.library.is_file():

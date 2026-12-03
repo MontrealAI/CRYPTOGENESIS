@@ -261,8 +261,8 @@ for lang in ("en", "fr"):
         y,
         t("Replay into a fresh directory", "Rejouer dans un répertoire neuf"),
         t(
-            "Use the authenticated native-seal operator kit. KIT and PYTHON select its verified tools. ARCHIVE_ROOT is the retained public backup. PIN_FILE comes from the checkpoint custodian. RESTORE_PARENT is a new writable directory. The commands refuse an existing destination.",
-            "Utiliser la trousse authentifiée pour les sceaux natifs. KIT et PYTHON sélectionnent les outils vérifiés. ARCHIVE_ROOT contient la sauvegarde publique. PIN_FILE provient du dépositaire du point de contrôle. RESTORE_PARENT est un répertoire accessible en écriture. Les commandes refusent une destination existante.",
+            "The stock RC.6 hourly backup failed. The disaster recovery guide gives the tested RC.6 fix. KIT and PYTHON select authenticated tools. ARCHIVE_ROOT holds the backup. Obtain PIN_FILE from its independent custodian. RESTORE_PARENT must allow a fresh observer.",
+            "La sauvegarde horaire de la RC.6 a échoué. Le guide de reprise fournit le correctif RC.6 testé. KIT et PYTHON désignent les outils authentifiés. ARCHIVE_ROOT contient la sauvegarde. Obtenir PIN_FILE du dépositaire indépendant. RESTORE_PARENT doit permettre de créer un observateur neuf.",
         ),
     )
     y = codeblock(

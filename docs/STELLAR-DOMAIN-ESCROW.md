@@ -66,9 +66,10 @@ The existing single-caller Prague escrow admits a withdrawal to the caller's cho
 
 ## Reproduce
 
-Use Python 3.12+, the project's libsodium dependency and an OpenSSL 3.5+ shared library providing both PQ families. These POSIX commands use the Linux library path observed here. Substitute the verified path for your host. Select the receipt and pins from the reviewed repository revision independently of the archive. The prospective criteria were committed at `bdc9641bc3a317ec79b7c5103510e2c1c2e12623` before implementation. The archived producer was `ae5d545bee21252937edf42cbe92ed00aa8cbf03`. The cold reader and portable fixture were verified at `08421712b180d1145dc7183f2c7c3c320acd67ad`.
+Use Python 3.12+, the project’s pinned Compute dependency `wasmtime==51.0.0`, libsodium and an OpenSSL 3.5+ shared library providing both PQ families. These POSIX commands use the Linux library path observed here. Substitute the verified path for your host. Select the receipt and pins from the reviewed repository revision independently of the archive. The prospective criteria were committed at `bdc9641bc3a317ec79b7c5103510e2c1c2e12623` before implementation. The archived producer was `ae5d545bee21252937edf42cbe92ed00aa8cbf03`. The cold reader and portable fixture were verified at `08421712b180d1145dc7183f2c7c3c320acd67ad`.
 
 ```sh
+python -m pip install -r sovereign_compute/requirements.txt
 evidence=docs/evidence/stellar-domain-escrow
 (cd "$evidence" && sha256sum -c manifest.sha256)
 trial=$(mktemp -d)

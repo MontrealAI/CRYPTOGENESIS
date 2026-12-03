@@ -62,6 +62,8 @@ L’administrateur peut lancer les tâches de recherche avec `sudo systemd-run -
 
 ## Vérifier une sauvegarde et restaurer un observateur
 
+L’unité écrit dans le répertoire géré par systemd `/var/lib/private/sovereign-testnet-backup-$ROLE`. Le chemin public `/var/lib/sovereign-testnet-backup-$ROLE` est un lien symbolique destiné à l’administrateur. Pour une sauvegarde manuelle, fournissez un répertoire réel appartenant à l’opérateur. Le programme refuse les destinations symboliques. Après la première exécution planifiée, vérifiez `Result=success` et `ExecMainStatus=0` avec `systemctl show "sovereign-testnet-backup@$ROLE.service" -p Result -p ExecMainStatus`. Vérifiez l’instantané par rapport au point de contrôle indépendant avant de le copier hors du poste.
+
 Selon le calendrier du site, copiez le répertoire d’archive qui ne contient que les données publiées et les points de contrôle authentifiés séparément vers un support hors ligne ou administré indépendamment. Les répliques et liens physiques sur un même disque sont tous exposés à sa perte. Sous le contrôle du responsable du validateur, conservez séparément la sauvegarde chiffrée des clés, la procédure de reprise avec quorum et les données permettant d’établir la continuité jusqu’à la dernière hauteur signée. L’archive publique permet de rétablir un observateur sans clé de signature de consensus.
 
 ```sh

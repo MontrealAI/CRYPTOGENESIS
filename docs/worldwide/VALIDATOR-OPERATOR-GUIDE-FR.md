@@ -114,6 +114,8 @@ Le reçu identifie le rôle et la chaîne avec `service_started: false` et `fina
 
 Sur l’hôte systemd autorisé, suivez le guide Ubuntu pour les chemins appartenant à root, identités, permissions et clés. Les droits root servent à installer les unités, configurer les identités et démarrer les services. Examinez d’abord les fichiers rendus dans STAGE. L’installateur réel contrôle le chemin Python administré : n’activez pas une unité avec l’interpréteur temporaire ci-dessus. Limitez le port convenu aux pairs et observateurs inscrits. Conservez le canal de gestion hors bande, une horloge fiable et le contact d’astreinte. [Installation et vérifications de garde](../UBUNTU-TESTNET-SERVICES-FR.md)
 
+Avant l’activation, consultez [l’état de la sauvegarde planifiée pour la version](DISASTER-RECOVERY-FR.md#scheduled-backups). La minuterie horaire RC.6 d’origine a démarré un service qui a quitté avec le code 1 sous Ubuntu. Appliquez la correction propre à la version et répétez l’essai sur l’hôte visé avant de vous fier aux sauvegardes planifiées. Les commandes ci-dessous démarrent le pair inscrit et la surveillance, puis affichent l’état du service de sauvegarde et de sa minuterie pour le diagnostic.
+
 ```bash
 : "${ROLE:?}"
 PEER="cryptogenesis-native-peer@$ROLE.service"
@@ -121,10 +123,10 @@ WATCH="sovereign-testnet-watch@$ROLE.service"
 BACKUP="sovereign-testnet-backup@$ROLE.service"
 TIMER="sovereign-testnet-backup@$ROLE.timer"
 sudo systemctl enable --now "$PEER" "$WATCH"
-sudo systemctl start "$BACKUP"
-sudo systemctl enable --now "$TIMER"
-systemctl is-active "$PEER" "$WATCH" "$TIMER"
+systemctl is-active "$PEER" "$WATCH"
+systemctl show "$BACKUP" -p InvocationID -p Result -p ExecMainStatus
+systemctl show "$TIMER" -p ActiveState -p LastTriggerUSec
 sudo cat "/var/lib/sovereign-history-input/$ROLE/health.json"
 ```
 
-Attendez des unités actives, une sauvegarde réussie et un contrôle récent dont l’identité de chaîne, la hauteur et la tête correspondent au point de contrôle conservé séparément. Vérifiez après un redémarrage contrôlé, suivez un travail admis jusqu’à certification et exigez la confirmation d’un observateur indépendant avant de déclarer le réseau opérationnel. Un hôte seul ne qualifie pas un réseau international.
+Comparez la chaîne, la hauteur et la tête de la surveillance au point de contrôle conservé indépendamment. Pour accepter une sauvegarde, exigez une véritable invocation du service, une sortie réussie, l’instantané achevé et une restauration sans clé jusqu’à la même tête. L’état `active (waiting)` de la minuterie renseigne uniquement sur la planification. Vérifiez le site après un redémarrage contrôlé et obtenez la confirmation d’un observateur administré séparément avant de déclarer le réseau opérationnel.

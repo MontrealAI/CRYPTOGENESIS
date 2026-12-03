@@ -100,7 +100,10 @@ def verify_record_proof(proof, trusted_root, section, key):
 
 
 def inspect_application(ledger, section, key):
-    if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}", key):
+    if section == "jobs":
+        from .native_jobs import job_identifier
+        job_identifier(key)
+    elif not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}", key):
         raise LedgerError("enter a canonical application record ID")
     proof = record_proof(ledger, section, key)
     root = ledger.state_commitment()

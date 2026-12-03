@@ -36,6 +36,35 @@ from qualification.stellar_domain_transport import Wire
 from qualification.unified_network import StandardCrypto
 
 
+# SHA-256 over canonical {path: sha256(blob)} for every producer dependency in FILES.
+# Read directly from immutable Git trees, independently of the sample and its trace pin.
+HISTORICAL_PRODUCER = "ae5d545bee21252937edf42cbe92ed00aa8cbf03"
+# Historical tree 25d724418f567c8d04a40cc17127dcaacc446cb0.
+HISTORICAL_FILES = "b61c69ef7fea75dc53bd20d1ce94cb1241827b0fc7cb18803a313eab64f9d2a4"
+# Successor fa59052194132d47290bc587a0adcbc917cdd053, tree 62742f0a92e91cc908da748f7f780e02de157e11.
+REPLAY_FILE_PROFILES = {
+    HISTORICAL_FILES,
+    "ff7b99de4eca9a84a473f16d981aef43b21ce18a2c1a3230c48b17d0ec6cb7ec",
+}
+# The archived producer's statement stays at its original 15 files. These eight additional
+# files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
+READER_EXTRA_FILES = (
+    "cryptogenesis/state_pages.py",
+    "cryptogenesis/state_proof.py",
+    "cryptogenesis/wallet_app.py",
+    "cryptogenesis/wallet_sdk.py",
+    "sovereign_compute/native.py",
+    "sovereign_compute/native_cli.py",
+    "sovereign_compute/native_jobs.py",
+    "sovereign_compute/native_sdk.py",
+)
+WALLET_REPLAY_PROFILES = {
+    "4822cc3ad185c81898bf69a6881e5c92491f93d5daf9de4d78a62c1f8037f13c",  # ae5d545
+    "d330307d679246ae694fd8a28436f61b3ff204e30356a3ec80a1ff4295b41910",  # fa59052
+    "71e73afc74a0d77458f8653d3417bf9b785178bbe0c33005f2b89e14d677d914",  # fe807b6, SDK from d12f9ff
+}
+
+
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
 # (semantic packet, distance in metres, extra queueing seconds, deliberately lost)
 ROUTES = {
@@ -166,6 +195,26 @@ def read_snapshot(path, want, packets):
             )
 
 
+def verify_source_files(source, recorded, installed_root):
+    installed = {name: sha256((installed_root / name).read_bytes()).hexdigest() for name in FILES}
+    if source == HISTORICAL_PRODUCER:
+        check(
+            sha256(canonical(recorded)).hexdigest() == HISTORICAL_FILES,
+            "archived producer dependencies differ from the enrolled historical Git tree",
+        )
+        check(
+            sha256(canonical(installed)).hexdigest() in REPLAY_FILE_PROFILES,
+            "installed dependencies differ from the enrolled historical replay profiles",
+        )
+        installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
+        check(
+            sha256(canonical(installed)).hexdigest() in WALLET_REPLAY_PROFILES,
+            "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
+        )
+    else:
+        check(installed == recorded, "installed producer dependencies differ from the qualified source")
+
+
 def verify(directory, head, trusted_authority, trusted_trace, source, crypto_path):
     begin = perf_counter_ns()
     authority = wallet.read_json(directory / "authority.json")
@@ -179,11 +228,7 @@ def verify(directory, head, trusted_authority, trusted_trace, source, crypto_pat
         and trace["prospective_commit"] == FROZEN,
         "public evidence differs from independently selected pins",
     )
-    base = Path(__file__).resolve().parents[1]
-    check(
-        trace["source_files"] == {n: sha256((base / n).read_bytes()).hexdigest() for n in FILES},
-        "installed producer dependencies differ from the qualified source",
-    )
+    verify_source_files(source, trace["source_files"], Path(__file__).resolve().parents[1])
     genesis = wallet.read_json(directory / "genesis.json")
     validate_authority(authority, trusted_authority, genesis, source)
     backend = StandardCrypto(memory_library=str(crypto_path))
