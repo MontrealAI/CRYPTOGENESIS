@@ -1,0 +1,27 @@
+name: Retry the exact cross-host qualification
+on:
+  push:
+    branches: [codex/retry-cross-host-2804e901]
+permissions: {}
+jobs:
+  retry:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: '47042889153'
+      SOURCE: '2804e9019a705b4ba2ef26cc6242256f7c985040'
+    steps:
+      - name: Request a complete retry of the original main-push run
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID"
+          gh api "$endpoint" --jq '.head_sha' | cmp - <(printf '%s\n' "$SOURCE")
+          gh api "$endpoint" --jq '.head_branch + " " + .event + " " + .path' |
+            cmp - <(printf '%s\n' 'main push .github/workflows/host-ceremony.yml')
+          gh api "$endpoint" --jq '.status + " " + .conclusion' |
+            cmp - <(printf '%s\n' 'completed failure')
+          gh api --method POST "$endpoint/rerun"
