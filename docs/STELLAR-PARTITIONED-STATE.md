@@ -20,6 +20,14 @@ sovereign-state verify account-proof.json --root "$SOV_PROJECTION_ROOT" --sectio
 
 Follow each discovery response's `next.slot` and `next.after` with `--slot` and `--after`. Discovery lists candidate identifiers. The proof authenticates individual values and absence against the independently reproduced projection root. Verifying completeness of the list or recovering after data loss requires reconstruction against the authenticated native snapshot.
 
+The same command accepts checkpoints from the governed native account writer. The importer starts each slice at the certified radix root, authenticates the path to its saved prefix and resumes at the saved row within that bucket. A terminal account count check precedes completion of the application pages and the original supply audit. A different native head requires a fresh projection directory. The observer needs the manifest and genesis at each invocation. Individual account objects can arrive on demand, provided the source retains them.
+
+To measure a published native account expansion campaign, use its genesis, snapshot and certified wallet proof, plus a separately retained head. The report records total time, slice latency, reads, bytes, local disk use and a comparison of the final wallet record with its native proof.
+
+```sh
+python -m qualification.partitioned_checkpoint --history ./account-campaign --pins ./trusted-head.json --destination ./measured-projection
+```
+
 ## Resource boundaries and recovery
 
 The logical tree uses domain-separated SHA-256 path, leaf, fork and empty-node hashes. Empty paths are implicit. Each witness carries at most 256 nonempty siblings and each shard stores only leaves and binary forks. The first zero to eight key bits select physical SQLite files. Changing this width changes the files and leaves the logical root and proof format identical. The operating system, free space, I/O budget and tested SQLite limits still constrain each deployment.

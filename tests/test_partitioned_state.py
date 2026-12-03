@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 import sqlite3
 
-from cryptogenesis import state_pages
+from cryptogenesis import native_accounts, state_pages
 from cryptogenesis.codec import digest
 from cryptogenesis.partitioned_import import import_slice
 from cryptogenesis.partitioned_state import PartitionedState, verify
@@ -78,6 +78,72 @@ class PartitionedStateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "sealed projection"):
                 store.append([("accounts", "impostor", {"balance": 1})], roots[-1])
         self.assertEqual(roots[0], roots[1])
+
+    def radix(self, state):
+        state["evolution_registry"] = {"active": {native_accounts.COMPONENT: {
+            "implementation": native_accounts.IMPLEMENTATION, "reservation": {"accounts": len(self.accounts)}}}}
+        index = state_pages.index(state)
+        self.pins = {**self.pins, "state_root": state_pages.root(index)}
+        self.package = {"schema": SCHEMA, "head": self.pins, "index": index}
+        self.pages = dict(state_pages.snapshot_objects(state, index))
+        return index
+
+    def test_radix_partitioned_recovery_matches_the_full_legacy_snapshot(self):
+        reference = self.load(PartitionedState(self.folder / "flat", bits=1))
+        state = state_pages.restore(self.package["index"], self.pages.__getitem__)
+        index = self.radix(state)
+        folder = self.folder / "radix"
+        copied = self.load(PartitionedState(folder, bits=3), 1)
+        self.assertFalse(copied["cursor"]["complete"])
+        wrong = dict(self.pins, height=3)
+        with self.assertRaisesRegex(ValueError, "different native checkpoint"):
+            import_slice(PartitionedState(folder), dict(self.package, head=wrong), self.genesis, wrong,
+                         self.pages.__getitem__)
+        original = self.pages[index["account_tree"]]
+        self.pages[index["account_tree"]] = {"children": []}
+        with self.assertRaisesRegex(ValueError, "authenticated commitment"):
+            self.load(PartitionedState(folder), 1)
+        self.assertEqual(PartitionedState(folder).cursor(), copied["cursor"])
+        self.assertEqual(PartitionedState(folder).root(), copied["root"])
+        self.pages[index["account_tree"]] = original
+        for _ in range(40):
+            copied = self.load(PartitionedState(folder), 1)
+            if copied["cursor"]["complete"]:
+                break
+        self.assertTrue(copied["cursor"]["complete"])
+        self.assertEqual(copied["root"], reference["root"])
+        self.assertEqual(copied["cursor"]["buckets"], reference["cursor"]["buckets"])
+        self.assertEqual(copied["cursor"]["counts"], reference["cursor"]["counts"])
+        store = PartitionedState(folder)
+        for section, name, expected in (("accounts", "owner-00", self.accounts["owner-00"]),
+                                        ("jobs", "escrow", {"escrow": 3}), ("accounts", "missing", None)):
+            self.assertEqual(verify(store.proof(section, name, copied["root"]), copied["root"], section, name),
+                             expected)
+
+    def test_radix_only_seals_with_exact_population_and_conserved_supply(self):
+        self.accounts["owner-00"]["balance"] += 5
+        index = self.radix({"accounts": self.accounts})
+        for delta in (-1, 1):
+            bad = deepcopy(index)
+            bad["count"] += delta
+            bad["metadata"]["evolution_registry"]["active"][native_accounts.COMPONENT]["reservation"]["accounts"] += 1
+            pin = {**self.pins, "state_root": state_pages.root(bad)}
+            package = {**self.package, "head": pin, "index": bad}
+            bad_store = PartitionedState(self.folder / f"wrong-{delta}", bits=1)
+            with self.assertRaisesRegex(ValueError, "committed"):
+                import_slice(bad_store, package, self.genesis, pin, self.pages.__getitem__)
+            self.assertFalse(bad_store.cursor()["complete"])
+        self.accounts["owner-00"]["balance"] += 1
+        self.radix({"accounts": self.accounts})
+        with self.assertRaisesRegex(ValueError, "supply"):
+            self.load(PartitionedState(self.folder / "wrong-supply", bits=1))
+        self.accounts["owner-00"]["balance"] -= 1
+        self.radix({"accounts": self.accounts})
+        store = PartitionedState(self.folder / "exact", bits=1)
+        result = self.load(store, len(self.accounts))
+        self.assertTrue(result["cursor"]["complete"])
+        self.assertEqual(store.cursor()["counts"], {"accounts": len(self.accounts)})
+        self.assertEqual(result, self.load(store, 1))
 
     def test_wrong_anchors_truncated_and_missing_shards(self):
         store = PartitionedState(self.folder / "check", bits=0)
