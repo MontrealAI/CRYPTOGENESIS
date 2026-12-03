@@ -65,14 +65,17 @@ def build(cache, output):
         run(["java", "-cp", cache / "r8.jar", "com.android.tools.r8.D8", "--release", "--min-api", "26",
              "--lib", cache / "android.jar", "--output", dex, cache / "zxing.jar", *sorted(classes.rglob("*.class"))],
             check=True)
-        with ZipFile(raw) as package, ZipFile(output, "x") as final:
-            items = {name: package.read(name) for name in package.namelist()}
-            items.update({file.name: file.read_bytes() for file in dex.glob("*.dex")})
+        # AAPT2 stores and aligns resources.arsc for installation on API 30+.
+        # Recompressing or moving that entry invalidates an otherwise verifiable APK.
+        with ZipFile(raw, "a") as final:
+            items = {file.name: file.read_bytes() for file in dex.glob("*.dex")}
             items["assets/licenses/ZXing.txt"] = (b"ZXing Core 3.5.3, The ZXing Authors.\n"
                                                  + (project / "Zxing-LICENSE.txt").read_bytes())
             for name, data in sorted(items.items()):
                 entry = ZipInfo(name, (2020, 1, 1, 0, 0, 0))
                 final.writestr(entry, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+        with raw.open("rb") as built, output.open("xb") as destination:
+            shutil.copyfileobj(built, destination)
     print(sha256(output.read_bytes()).hexdigest(), output)
 
 
