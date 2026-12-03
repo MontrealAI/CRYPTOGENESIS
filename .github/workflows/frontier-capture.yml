@@ -1,0 +1,140 @@
+name: SOVEREIGN Proof of Frontier Capture
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 18
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Run exact-source authorization, dispute and accounting checks
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          python -m qualification.frontier_checkout "$RUNNER_TEMP/frontier-source"
+          SOV_FRONTIER_SOURCE="$RUNNER_TEMP/frontier-source" python -m unittest -v \
+            tests.test_frontier_capture tests.test_frontier_capture_model tests.test_frontier_capture_productive \
+            tests.test_frontier_capture_workbench
+      - name: Certify public opportunity, funded rewards, technical results and operating licence
+        run: |
+          set -eu
+          python -m qualification.frontier_capture_campaign certify "$RUNNER_TEMP/frontier-capture" \
+            --harness "$RUNNER_TEMP/frontier-source" > "$RUNNER_TEMP/frontier-capture-verified.json"
+          cp "$RUNNER_TEMP/frontier-capture-verified.json" "$RUNNER_TEMP/frontier-capture/verification.json"
+          mkdir "$RUNNER_TEMP/frontier-capture-head"
+          cp "$RUNNER_TEMP/frontier-capture/head.json" "$RUNNER_TEMP/frontier-capture-head/frontier-capture-head.json"
+          printf '%s\n' "$SOURCE" > "$RUNNER_TEMP/frontier-capture/source.txt"
+          python -m qualification.frontier_capture_model --sqlite-directory "$RUNNER_TEMP/sqlite-comparison" \
+            > "$RUNNER_TEMP/frontier-capture/assurance.json"
+          python - "$RUNNER_TEMP/frontier-source" "$RUNNER_TEMP/frontier-capture/harness" <<'PY'
+          from pathlib import Path
+          from shutil import copyfile
+          from subprocess import check_output
+          from sys import argv
+          from cryptogenesis.frontier_adapter import PINS
+          source, target = map(Path, argv[1:])
+          for name in PINS:
+              destination = target / name
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              copyfile(source / name, destination)
+          for name in ('LICENSE', 'NOTICE'):
+              if check_output(['git', '-C', str(source), 'ls-tree', '--name-only', 'HEAD', name]):
+                  (target / name).write_bytes(check_output(['git', '-C', str(source), 'show', 'HEAD:' + name]))
+          PY
+      - name: Build the reviewed FRONTIER companion for the immutable release
+        run: |
+          set -eu
+          python -m qualification.frontier_capture_workbench build "$RUNNER_TEMP/frontier-workbench" \
+            > "$RUNNER_TEMP/frontier-capture/workbench.json"
+          python -m qualification.frontier_capture_handoff "$RUNNER_TEMP/frontier-workbench/frontier-capture-workbench.zip" \
+            "$RUNNER_TEMP/frontier-capture" --head "$RUNNER_TEMP/frontier-capture-head/frontier-capture-head.json" \
+            > "$RUNNER_TEMP/frontier-capture/workbench-handoff.json"
+          printf '%s\n' "$SOURCE" > "$RUNNER_TEMP/frontier-workbench/source.txt"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-frontier-capture-head
+          path: ${{ runner.temp }}/frontier-capture-head/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-frontier-capture-history
+          path: ${{ runner.temp }}/frontier-capture/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-frontier-capture-workbench
+          path: ${{ runner.temp }}/frontier-workbench/
+          if-no-files-found: error
+  replay:
+    needs: certify
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 18
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: sovereign-frontier-capture-head
+          path: retained
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: sovereign-frontier-capture-history
+          path: history
+      - name: Reproduce public outcomes, native fees, and prefenced recovery
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(cat history/source.txt)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          python -m qualification.frontier_capture_campaign verify history --harness history/harness \
+            --head retained/frontier-capture-head.json > verified.json
+          cmp verified.json history/verification.json
+          python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from cryptogenesis.codec import digest
+          from cryptogenesis.wallet import read_json
+          from qualification.frontier_capture_campaign import recover
+          expected = read_json(Path('retained/frontier-capture-head.json'))
+          with TemporaryDirectory() as tmp:
+              destination = Path(tmp) / 'observer'
+              try:
+                  recover(Path('history'), expected | {'state_root': digest('recovery-control', 'wrong root')}, destination)
+              except ValueError:
+                  if destination.exists():
+                      raise
+              else:
+                  raise ValueError('substituted checkpoint published an observer')
+              if recover(Path('history'), expected, destination) != expected:
+                  raise ValueError('observed recovery differs from the separate checkpoint')
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-frontier-capture-replay-${{ matrix.runner }}
+          path: verified.json
+          if-no-files-found: error

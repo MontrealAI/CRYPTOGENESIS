@@ -36,6 +36,8 @@ The governed native writer can migrate its account representation and increase s
 
 SOVEREIGN COMPUTE Ω qualifies programmable applications in the isolated Wasm and Prague profiles, including persistent computation and a certified developer read API. [Universal programmability](docs/UNIVERSAL-PROGRAMMABILITY.md)
 
+Proof of Frontier Capture commits the acceptance criteria before a funded Native Job starts. The valueless campaign certifies useful historical measurements, signed native rewards and a reusable operating right. [Participant and operator guide](docs/PROOF-OF-FRONTIER-CAPTURE.md)
+
 **CONTINUUM** rehearses an authenticated post-quantum family exit with a dormant reserve in an isolated valueless genesis. It adds distributed round tests, deployment preflight and a persistent defensive research worker. [Qualification and reproduction](docs/CONTINUUM.md)
 
 The next CONTINUUM qualification stages a replacement through two family exits, exercises chained validator reconfiguration and builds defensive continuity programs under separate review. [Results and remaining gates](docs/CONTINUUM-MISSION.md)

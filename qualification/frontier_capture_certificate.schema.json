@@ -1,0 +1,673 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:montrealai:sovereign:frontier-capture-certificate:v1",
+  "title": "SOVEREIGN Frontier Capture certificate v1",
+  "description": "Interchange schema for a settled native Job. Verification also checks canonical ordering, commitments and signed history against separately trusted inputs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agreement",
+    "challenge",
+    "evidence",
+    "proof",
+    "salt",
+    "schema",
+    "transactions",
+    "verdict"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sovereign.frontier-capture-certificate.v1"
+    },
+    "agreement": {
+      "$ref": "#/$defs/agreement"
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidence"
+    },
+    "salt": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/tx_id"
+        },
+        {
+          "not": {
+            "const": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      ]
+    },
+    "verdict": {
+      "$ref": "#/$defs/verdict"
+    },
+    "transactions": {
+      "$ref": "#/$defs/transactions"
+    },
+    "challenge": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/dual"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "proof": {
+      "$ref": "#/$defs/proof"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "challenge": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "transactions": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "dispute"
+                  ]
+                },
+                {
+                  "required": [
+                    "earlier_review"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "transactions": {
+            "required": [
+              "dispute"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "agreement": {
+            "properties": {
+              "reward_class": {
+                "const": "FC-S"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "retention": {
+                "$ref": "#/$defs/dual"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "dual": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{96}:[0-9a-f]{96}$",
+      "minLength": 193,
+      "maxLength": 193
+    },
+    "native_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "minLength": 40,
+      "maxLength": 40
+    },
+    "tx_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "opportunity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "namespace",
+        "origin"
+      ],
+      "properties": {
+        "namespace": {
+          "$ref": "#/$defs/native_id"
+        },
+        "name": {
+          "$ref": "#/$defs/native_id"
+        },
+        "origin": {
+          "$ref": "#/$defs/dual"
+        }
+      }
+    },
+    "opportunity_revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "material",
+        "opportunity",
+        "previous"
+      ],
+      "properties": {
+        "opportunity": {
+          "$ref": "#/$defs/dual"
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/dual"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "material": {
+          "$ref": "#/$defs/dual"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "classes",
+        "criterion",
+        "disputes",
+        "limits",
+        "method",
+        "schema",
+        "trust"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sovereign.frontier-capture-policy.v1"
+        },
+        "baseline": {
+          "$ref": "#/$defs/dual"
+        },
+        "criterion": {
+          "$ref": "#/$defs/dual"
+        },
+        "disputes": {
+          "$ref": "#/$defs/dual"
+        },
+        "method": {
+          "$ref": "#/$defs/dual"
+        },
+        "trust": {
+          "$ref": "#/$defs/dual"
+        },
+        "classes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ]
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_bytes",
+            "verification_cpu_ms"
+          ],
+          "properties": {
+            "evidence_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2097152
+            },
+            "verification_cpu_ms": {
+              "$ref": "#/$defs/positive"
+            }
+          }
+        }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset",
+        "attribution",
+        "licence",
+        "mode",
+        "operations",
+        "ownership",
+        "revenue",
+        "schema"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sovereign.frontier-capture-rights.v1"
+        },
+        "attribution": {
+          "$ref": "#/$defs/dual"
+        },
+        "licence": {
+          "$ref": "#/$defs/dual"
+        },
+        "operations": {
+          "$ref": "#/$defs/dual"
+        },
+        "ownership": {
+          "$ref": "#/$defs/dual"
+        },
+        "revenue": {
+          "$ref": "#/$defs/dual"
+        },
+        "mode": {
+          "enum": [
+            "controlled",
+            "public"
+          ]
+        },
+        "asset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/dual"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "agreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "arbiter",
+        "chain_id",
+        "dependencies",
+        "expires",
+        "milestone",
+        "opportunity",
+        "policy",
+        "reviewer",
+        "revision",
+        "reward_class",
+        "rights",
+        "route",
+        "schema",
+        "source",
+        "sponsor",
+        "worker"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sovereign.frontier-capture-agreement.v1"
+        },
+        "route": {
+          "const": "native-jobs-v1"
+        },
+        "source": {
+          "$ref": "#/$defs/revision"
+        },
+        "chain_id": {
+          "$ref": "#/$defs/dual"
+        },
+        "opportunity": {
+          "$ref": "#/$defs/dual"
+        },
+        "policy": {
+          "$ref": "#/$defs/dual"
+        },
+        "revision": {
+          "$ref": "#/$defs/dual"
+        },
+        "rights": {
+          "$ref": "#/$defs/dual"
+        },
+        "reward_class": {
+          "enum": [
+            "FC-D",
+            "FC-I",
+            "FC-C",
+            "FC-S"
+          ]
+        },
+        "milestone": {
+          "$ref": "#/$defs/native_id"
+        },
+        "sponsor": {
+          "$ref": "#/$defs/native_id"
+        },
+        "worker": {
+          "$ref": "#/$defs/native_id"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/native_id"
+        },
+        "arbiter": {
+          "$ref": "#/$defs/native_id"
+        },
+        "amount": {
+          "$ref": "#/$defs/positive"
+        },
+        "expires": {
+          "$ref": "#/$defs/positive"
+        },
+        "dependencies": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/dual"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adverse",
+        "agreement",
+        "artifact",
+        "attribution",
+        "availability",
+        "costs",
+        "inputs",
+        "measurements",
+        "outputs",
+        "retention",
+        "schema"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sovereign.frontier-capture-evidence.v1"
+        },
+        "adverse": {
+          "$ref": "#/$defs/dual"
+        },
+        "agreement": {
+          "$ref": "#/$defs/dual"
+        },
+        "artifact": {
+          "$ref": "#/$defs/dual"
+        },
+        "attribution": {
+          "$ref": "#/$defs/dual"
+        },
+        "availability": {
+          "$ref": "#/$defs/dual"
+        },
+        "costs": {
+          "$ref": "#/$defs/dual"
+        },
+        "inputs": {
+          "$ref": "#/$defs/dual"
+        },
+        "measurements": {
+          "$ref": "#/$defs/dual"
+        },
+        "outputs": {
+          "$ref": "#/$defs/dual"
+        },
+        "retention": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/dual"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agreement",
+        "approve",
+        "evidence",
+        "policy",
+        "review",
+        "reviewer",
+        "schema"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sovereign.frontier-capture-verdict.v1"
+        },
+        "agreement": {
+          "$ref": "#/$defs/dual"
+        },
+        "evidence": {
+          "$ref": "#/$defs/dual"
+        },
+        "policy": {
+          "$ref": "#/$defs/dual"
+        },
+        "review": {
+          "$ref": "#/$defs/dual"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/native_id"
+        },
+        "approve": {
+          "type": "boolean"
+        }
+      }
+    },
+    "native_transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "height",
+        "transaction"
+      ],
+      "properties": {
+        "height": {
+          "$ref": "#/$defs/positive"
+        },
+        "transaction": {
+          "$ref": "#/$defs/tx_id"
+        }
+      }
+    },
+    "transactions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commission",
+        "submit",
+        "review",
+        "accept",
+        "settle"
+      ],
+      "properties": {
+        "commission": {
+          "$ref": "#/$defs/native_transaction"
+        },
+        "submit": {
+          "$ref": "#/$defs/native_transaction"
+        },
+        "review": {
+          "$ref": "#/$defs/native_transaction"
+        },
+        "accept": {
+          "$ref": "#/$defs/native_transaction"
+        },
+        "settle": {
+          "$ref": "#/$defs/native_transaction"
+        },
+        "dispute": {
+          "$ref": "#/$defs/native_transaction"
+        },
+        "earlier_review": {
+          "$ref": "#/$defs/native_transaction"
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "manifest",
+        "page",
+        "position",
+        "schema",
+        "section"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sovereign.native-compute-record.v1"
+        },
+        "manifest": {
+          "type": "object"
+        },
+        "section": {
+          "const": "jobs"
+        },
+        "key": {
+          "$ref": "#/$defs/tx_id"
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page": {
+          "type": "array"
+        }
+      }
+    },
+    "private_handoff": {
+      "type": "object",
+      "required": [
+        "agreement",
+        "agreement_id",
+        "commercial_status",
+        "entitlement_id",
+        "evidence",
+        "evidence_commitment",
+        "flywheel",
+        "local",
+        "native_job_id",
+        "salt",
+        "schema",
+        "sovereign_status",
+        "stage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "frontier.capture-private-handoff.v1"
+        },
+        "stage": {
+          "const": "PRIVATE_DRAFT"
+        },
+        "sovereign_status": {
+          "const": "UNVERIFIED"
+        },
+        "commercial_status": {
+          "const": "UNVERIFIED"
+        },
+        "agreement": {
+          "$ref": "#/$defs/agreement"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "salt": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/tx_id"
+            },
+            {
+              "not": {
+                "const": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          ]
+        },
+        "agreement_id": {
+          "$ref": "#/$defs/dual"
+        },
+        "entitlement_id": {
+          "$ref": "#/$defs/dual"
+        },
+        "native_job_id": {
+          "$ref": "#/$defs/tx_id"
+        },
+        "evidence_commitment": {
+          "$ref": "#/$defs/dual"
+        },
+        "local": {
+          "type": "object"
+        },
+        "flywheel": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "record",
+                "sha256"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "record": {
+                  "type": "object"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/tx_id"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

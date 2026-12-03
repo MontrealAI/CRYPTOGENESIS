@@ -1,0 +1,22 @@
+{
+  "schema": "sovereign.frontier-capture-flexible-load-policy.v1",
+  "archive_sha256": "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff",
+  "development_dates": ["1/10/2010"],
+  "transfer_dates": ["6/1/2010", "10/7/2010", "20/11/2010"],
+  "incomplete_date": "16/12/2006",
+  "development_durations_minutes": [15, 30, 60],
+  "transfer_durations_minutes": [17, 29, 43, 75],
+  "load_watts": [250, 500, 900],
+  "limit_watts": [1600, 2600, 4200],
+  "benchmark_repetitions": 11,
+  "minimum_successor_gain_percent": 10,
+  "acceptance": {
+    "FC-D": "The pinned opportunity describes flexible compute and there is observed support for an actionable historical headroom screening problem under the fixed policy.",
+    "FC-I": "The planner and independent raw-row SQLite window scheduler agree on all development cases. Structural incompleteness is refused and a missing measured value cannot establish capacity.",
+    "FC-C": "Both routes agree on every transfer case and identify at least one feasible historical interval on the fixed transfer cohort. Record the exact starts and watt-minutes.",
+    "FC-S": "All transfer outputs agree. The retained route saves at least ten percent of both median wall time and median process CPU versus the matched warmed conventional threshold-run memo, including each route's authenticated index loading or conventional warm setup amortized over the same number of batches. No reward on a tie or regression."
+  },
+  "alternatives": ["raw-row SQLite window calculation with independent interval scheduling", "conventional in-process threshold-run memo and complete first-batch initialization", "conventional per-query scan from warm readings without a threshold memo"],
+  "constraints": "Integer whole watts, consecutive civil minutes, complete non-overlapping windows with monotonically uniform added load, stated retrospective import limit, no imputation. Within a query the earliest schedule is canonical among maximum-cardinality schedules.",
+  "external_trust": "Public archive pin, one historical household, no independent blind evaluation custodian, disposable local technical roles. The evidence supports retrospective capacity under modeled loads. Live electrical constraints, commercial demand, financial surplus and external acceptance require separate evidence."
+}

@@ -1,0 +1,5 @@
+# Public minute-level inputs · Données publiques à la minute
+
+Georges Hebrail and Alice Berard, *Individual Household Electric Power Consumption*, UCI Machine Learning Repository, DOI 10.24432/C58K54, CC BY 4.0. The extracts retain the original `Date`, `Time` and `Global_active_power` fields, normalize line endings and compress them. The source archive and uncompressed daily digests support independent reconstruction. The five fixed dates include an unaltered incomplete day as an adverse control. [UCI source](https://doi.org/10.24432/C58K54) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Les relevés proviennent du même jeu public et conservent les champs d’origine `Date`, `Time` et `Global_active_power`. Les fins de ligne sont normalisées et les extraits compressés. L’archive source et les empreintes des extraits décompressés permettent une reconstruction indépendante. Le protocole fixe cinq dates, dont une véritable journée incomplète conservée pour le contrôle de refus. [Source UCI](https://doi.org/10.24432/C58K54) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)

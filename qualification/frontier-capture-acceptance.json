@@ -1,0 +1,3485 @@
+{
+  "schema": "sovereign.proof-of-frontier-capture-acceptance.v1",
+  "foundation": {
+    "repository": "https://github.com/MontrealAI/CRYPTOGENESIS",
+    "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+    "prior_immutable_releases": [
+      "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1",
+      "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.2"
+    ],
+    "independent_dockets": [
+      "https://github.com/MontrealAI/CRYPTOGENESIS/issues/5",
+      "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13"
+    ]
+  },
+  "status_definitions": {
+    "proposed": "Acceptance conditions are recorded for a prospective capability.",
+    "implemented": "The identified source implements the scoped capability.",
+    "locally-qualified": "Executable checks passed in the recorded local environment.",
+    "hosted-qualified": "A hosted workflow passed on the exact reviewed revision.",
+    "independently-reproduced": "A separate verifier reproduced the scoped result using trusted pins and original inputs.",
+    "independently-commissioned": "The responsible independently administered decision maker authenticated its scoped decision.",
+    "operational": "The intended operator proved the specified running and recovery profile.",
+    "economically-demonstrated": "Independent demand, accepted delivery, receipts and full relevant costs establish the stated economic outcome.",
+    "externally-dependent": "The missing external authority, participant or evidence is identified.",
+    "unresolved": "Acceptance criteria or necessary evidence remain outstanding in the stated scope."
+  },
+  "source_binding": {
+    "definition": "A row identifies implementation revisions separately from the immutable inspected foundation. A null revision means an exact PFC implementation source has yet to be pinned for that obligation.",
+    "digest_format": "SHA-256 of exact individual source or evidence bytes. Verified qualification and release provenance must bind the register bytes to their exact Git revision.",
+    "external_status": "A source or receipt can establish a technical observation. Independent custody, external productive acceptance, commercial results and activation have distinct attestations."
+  },
+  "obligations": [
+    {
+      "id": "PFC-01",
+      "required_outcome": {
+        "en": "Versioned protocol and formal state model",
+        "fr": "Protocole versionné et modèle formel des états"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_model.py",
+        "tests/test_frontier_capture_model.py",
+        "docs/FRONTIER-CAPTURE-ASSURANCE.md"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [
+        "Pinned source and a model with explicit height and authority semantics."
+      ],
+      "prospective_acceptance_criteria": "Publish the wire version and transition model and compare permitted moves and accounting against executable cases.",
+      "positive_tests": [
+        {
+          "test": "tests.test_frontier_capture_model.FrontierCaptureAssuranceTest.test_model_checks_frozen_native_obligation_and_rejected_branches",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [],
+      "baselines": [
+        "Unmodified native Jobs"
+      ],
+      "resource_measurements": {
+        "reachable_states": 228,
+        "candidate_transitions": 50160,
+        "permitted": 332,
+        "refused": 49828
+      },
+      "original_evidence": [
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture_model.py",
+          "sha256": "ec2a4dc327897a385f7fa66f3ae79b998b627cccf3f874488040f507708aa6e7",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+          "sha256": "ea552441b941c0758dbfcfc167d4521a99f746535284dbc82fd1bb1a2445033e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "PFC settlement model and SQLite WAL/FULL receipt",
+          "sha256": "e8a52b8bb05a7a1c9f69563eb29e3ac281c2c543d3ed1bed04eeac80aeaf34c9",
+          "scope": "Local model and baseline observation"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The versioned documents and SDK are implemented. The executable comparison matched native allow/refuse outcomes across 50,160 transitions.",
+        "scope": "One fixed native Job, five certified heights and a finite set of principals, inputs and challenges."
+      },
+      "unresolved_limitations": [
+        "The bounded model covers one fixed, unmetered Job. Independent hosted reproduction and wider economic states are distinct."
+      ]
+    },
+    {
+      "id": "PFC-02",
+      "required_outcome": {
+        "en": "Actionable discovery and authenticated provenance",
+        "fr": "Découverte exploitable et provenance authentifiée"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json"
+      ],
+      "trust_assumptions": [
+        "The source and access conditions are authenticated and the verifier can obtain the same public inputs."
+      ],
+      "preconditions": [
+        "Public source bytes and applicable use rights."
+      ],
+      "prospective_acceptance_criteria": "Select a meaningful outcome against plausible alternatives and let a verifier recompute the source and opportunity commitments.",
+      "positive_tests": [
+        {
+          "test": "Reconstruct development and transfer findings from the pinned opportunity, policy and public days.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Reject a substituted source digest and an incomplete civil day.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "qualification/productive_meter_inputs/opportunity.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "f748c93c40efad5a14baea1fd575d5e825492c184ffda5d75d999fb5f320d85b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/productive_meter_inputs/source-pins.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "865dd72341338d11fedd484d1ffd24684021ec84dc1f428ca108346c79934d54",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The local run reproduced a pinned public opportunity and a feasible historical scheduling outcome.",
+        "scope": "Pinned public FRONTIER catalogue observation and exact UCI source extracts."
+      },
+      "unresolved_limitations": [
+        "One historical household and a single public discovery route. External adoption and operating authority require evidence."
+      ]
+    },
+    {
+      "id": "PFC-03",
+      "required_outcome": {
+        "en": "Prospectively committed acceptance",
+        "fr": "Critères d’acceptation engagés à l’avance"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Bind frozen criteria, baseline, population and resource limits to the funded Job before submission and reject a substituted specification.",
+      "positive_tests": [
+        {
+          "test": "Verify commissions predate the productive result and bind the exact policy and source.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Native Job submission with a specification different from the commissioned commitment.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Refuse a changed evidence opening, policy and trusted source.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "qualification/productive_meter_inputs/study.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "96e5e21944fafea1f47368563a8553996cbb82501ea8848a7794eafa14800e5d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        },
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "Four exact evidence policies and future reward terms were certified and fully funded before the experiment executed.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "External blind custody of later evaluation inputs requires a separately administered process."
+      ]
+    },
+    {
+      "id": "PFC-04",
+      "required_outcome": {
+        "en": "Deterministic funded agreements",
+        "fr": "Ententes de récompense financées et déterministes"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Derive a unique native obligation from exact signed terms and replay funding and accounting under insufficient-funds and duplicate controls.",
+      "positive_tests": [
+        {
+          "test": "A funded Job in the 11-block study.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Verify a signed funded Job, review, dispute and exact settlement.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Reconcile all four fixed, prospectively funded native Job escrows.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Repeat assignment of the same sale receipt.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Refuse wrong actor, incorrect terms and duplicate native Job.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/productive_native.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "80ac1e75d2723398a2b5dc9c50d670d185fbbbd66f4e7d803226aca48e3340ea",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The source-qualified replay verified four signed and fully funded obligations totalling 36 test units.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "The accepted Frontier Capture agreement and policy document must be checked against the actual native Job."
+      ]
+    },
+    {
+      "id": "PFC-05",
+      "required_outcome": {
+        "en": "Discovery reward qualification",
+        "fr": "Qualification de la récompense de découverte"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The source and access conditions are authenticated and the verifier can obtain the same public inputs.",
+        "Distinct enrolled keys establish account roles. Organizational independence is a separate factual condition."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Demonstrate a substantive FC-D result under a funded prospective discovery policy and replay the exact payout.",
+      "positive_tests": [
+        {
+          "test": "Reproduce the matching technical evidence for FC-D.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Replay the exact FC-D settlement and its evidence-bound signed review.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": {
+        "certified_reward_test_units": 3
+      },
+      "original_evidence": [
+        {
+          "path": "qualification/productive_meter_inputs/opportunity.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "f748c93c40efad5a14baea1fd575d5e825492c184ffda5d75d999fb5f320d85b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        },
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        },
+        {
+          "artifact": "First campaign claims.json",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "ca72014e57aafe3d102061217027a39f61b4c5ecb8cc616ab522e2515d316e61",
+          "scope": "Settled native phase and certificate records"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The verified FC-D public-data result settled 3 test units under the agreed native approval policy.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "Acceptance was administered by the common-control test fixture. External commissioning and economic value remain separate."
+      ]
+    },
+    {
+      "id": "PFC-06",
+      "required_outcome": {
+        "en": "Invention reward qualification",
+        "fr": "Qualification de la récompense d’invention"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Construct, replay and qualify a useful intervention against the agreed baseline, then verify the exact FC-I settlement.",
+      "positive_tests": [
+        {
+          "test": "Reproduce the matching technical evidence for FC-I.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Replay the exact FC-I settlement and its evidence-bound signed review.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [],
+      "baselines": [
+        "Conventional SQLite calculation over original minute results."
+      ],
+      "resource_measurements": {
+        "certified_reward_test_units": 11
+      },
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/productive_native.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "80ac1e75d2723398a2b5dc9c50d670d185fbbbd66f4e7d803226aca48e3340ea",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        },
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        },
+        {
+          "artifact": "First campaign claims.json",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "ca72014e57aafe3d102061217027a39f61b4c5ecb8cc616ab522e2515d316e61",
+          "scope": "Settled native phase and certificate records"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The verified FC-I public-data result settled 11 test units under the agreed native approval policy.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "Acceptance was administered by the common-control test fixture. External commissioning and economic value remain separate."
+      ]
+    },
+    {
+      "id": "PFC-07",
+      "required_outcome": {
+        "en": "Capture reward qualification",
+        "fr": "Qualification de la récompense de réalisation"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [
+        "A prospective policy names the evidence sufficient for the declared kind of value."
+      ],
+      "prospective_acceptance_criteria": "Prove achievement under the named value category, confirm acceptance and replay the separately funded FC-C obligation.",
+      "positive_tests": [
+        {
+          "test": "Reproduce the matching technical evidence for FC-C.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Replay the exact FC-C settlement and its evidence-bound signed review.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": {
+        "certified_reward_test_units": 17
+      },
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/productive_native.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "80ac1e75d2723398a2b5dc9c50d670d185fbbbd66f4e7d803226aca48e3340ea",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        },
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        },
+        {
+          "artifact": "First campaign claims.json",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "ca72014e57aafe3d102061217027a39f61b4c5ecb8cc616ab522e2515d316e61",
+          "scope": "Settled native phase and certificate records"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The verified FC-C public-data result settled 17 test units under the agreed native approval policy.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "Acceptance was administered by the common-control test fixture. External commissioning and economic value remain separate."
+      ]
+    },
+    {
+      "id": "PFC-08",
+      "required_outcome": {
+        "en": "Successor reward qualification",
+        "fr": "Qualification de la récompense de succession"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The source and access conditions are authenticated and the verifier can obtain the same public inputs.",
+        "Distinct enrolled keys establish account roles. Organizational independence is a separate factual condition."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Measure the marginal benefit from retained capability in later tasks against a capable matched baseline before verifying an FC-S payout.",
+      "positive_tests": [
+        {
+          "test": "Matched outcomes in 108 transfer cases.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Retained method fails the 10 percent matched wall and CPU gain threshold.",
+          "scope": "local-valueless",
+          "observed": "criterion-failed"
+        },
+        {
+          "test": "Native FC-S rejection and post-expiry refund preserve the recorded unfavorable study.",
+          "scope": "first exact local native campaign",
+          "observed": "criterion-failed-and-refund-verified"
+        }
+      ],
+      "baselines": [
+        "SQLite calculation directly over the original minute observations.",
+        "Warm conventional threshold-run memo",
+        "Fresh conventional scan"
+      ],
+      "resource_measurements": {
+        "repeated_banks": 11,
+        "queries_per_bank": 108,
+        "required_wall_and_cpu_gain_percent": 10,
+        "setup_amortized_medians_ns": {
+          "retained": [
+            1707730,
+            1687657
+          ],
+          "warm_conventional_memo": [
+            416797,
+            417044
+          ],
+          "fresh_scan": [
+            5519864,
+            5469868
+          ]
+        },
+        "paired_units": [
+          "wall_nanoseconds",
+          "process_cpu_nanoseconds"
+        ],
+        "initial_refunded_test_units": 5
+      },
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "evidence/evolution-binding-transfer.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "42c9caed08bd3856cffe30ba0ba1e6d3835903c1537cffa2132270bc6349aaa9",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        },
+        {
+          "artifact": "Initial study/successor-comparison.json",
+          "sha256": "b8c4f625b124329cf51641ef16afb8787da31d8727a8f4a29829714e4e628e80",
+          "scope": "Complete local comparison including the failed criterion"
+        },
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "unresolved",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The instrument transferred functionally. The retained method lost the warmed baseline comparison and five escrow units were refunded.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "The observed method establishes transfer capability. A better method and passing prospective transfer comparison remain required."
+      ]
+    },
+    {
+      "id": "PFC-09",
+      "required_outcome": {
+        "en": "Independently verifiable capture certificates",
+        "fr": "Certificats de réalisation vérifiables indépendamment"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The independently obtained source and checkpoint identify the same network, rules and application state.",
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [
+        "Verifier obtains source, chain identity, terminal block and state root through a trusted channel."
+      ],
+      "prospective_acceptance_criteria": "Reconstruct agreement, evidence, authorized review and settlement against trusted source and head, with substitution and replay refusals.",
+      "positive_tests": [
+        {
+          "test": "Signed dispute, acceptance and settlement replay to a matching state root.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Replay FC-D, FC-I and the disputed FC-C certificates with source and state pins.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Reject substituted head, policy, source, proof, salt, native action or suppressed prior review.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Refuse a substituted evidence artifact.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/native_history.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "318e6b5e5957268a2ad16c322c5485cbd1d31c8c32bbd7ae6b730877433d370d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/native_sdk.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "5443e0c20e329390e7eb06a3b0ec6604a124cb27d317923a8c3f20a0b2ea9eb6",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        },
+        {
+          "artifact": "First campaign native terminal head",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "47a7a199963935c09b237fe9aa8b56a823cc90a23774dc3a64eb7a2b0fbf9c66",
+          "scope": "Exact local state commitment"
+        },
+        {
+          "artifact": "First campaign claims.json",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "ca72014e57aafe3d102061217027a39f61b4c5ecb8cc616ab522e2515d316e61",
+          "scope": "Settled native phase and certificate records"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "Three settled certificates reproduced review, assent and payout against the separately selected source and verified head.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "Verified settlement under the declared terms has a narrower scope than scientific truth, lawful ownership and institutional independence."
+      ]
+    },
+    {
+      "id": "PFC-10",
+      "required_outcome": {
+        "en": "Conservation and exact settlement",
+        "fr": "Conservation exacte et règlement déterministe"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_model.py",
+        "tests/test_frontier_capture_model.py",
+        "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Verify conserved native units across each funded, accepted, paid or refunded transition and account separately for fees.",
+      "positive_tests": [
+        {
+          "test": "The original native lifecycle replays account and outstanding escrow balances at every block.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Conserve principal in all 50,160 checked native transition decisions.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Reconcile all native balances including fees and verify no outstanding escrow after the final payout or refund.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Duplicate proceeds assignment and insufficient review authority in the earlier campaign.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Refuse an invalid actor, amount, second terminal resolution and premature expiry.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Refuse premature refund and duplicate native entitlement.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": {
+        "bounded_model_candidate_transitions": 50160,
+        "bounded_model_maximum_test_units": 13,
+        "first_certified_campaign": {
+          "certificates": 25,
+          "conserved_native_supply": "260000",
+          "native_fees_outside_principal": 3724,
+          "paid": 31,
+          "principal": 36,
+          "refunded": 5,
+          "reserved": 0
+        }
+      },
+      "original_evidence": [
+        {
+          "path": "qualification/productive_native.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "80ac1e75d2723398a2b5dc9c50d670d185fbbbd66f4e7d803226aca48e3340ea",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture_model.py",
+          "sha256": "ec2a4dc327897a385f7fa66f3ae79b998b627cccf3f874488040f507708aa6e7",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+          "sha256": "ea552441b941c0758dbfcfc167d4521a99f746535284dbc82fd1bb1a2445033e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "PFC settlement model and SQLite WAL/FULL receipt",
+          "sha256": "e8a52b8bb05a7a1c9f69563eb29e3ac281c2c543d3ed1bed04eeac80aeaf34c9",
+          "scope": "Local model and baseline observation"
+        },
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        },
+        {
+          "artifact": "First campaign native accounting report",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "7111fc074988a7bcdfbee81c3f6040c55bd5864e0a26c002c905b02630509548",
+          "scope": "Exact local economic and execution scope"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "Conserved native supply of 260,000 test units across 25 certified blocks. Of 36 funded units, 31 settled and five refunded. Fees of 3,724 were outside principal.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "Frontier Capture settlement requires its own replay and fixed-reward accounting verdict."
+      ]
+    },
+    {
+      "id": "PFC-11",
+      "required_outcome": {
+        "en": "Durable duplicate-entitlement prevention",
+        "fr": "Prévention durable du paiement en double"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/COMMISSION-ARCHIVE-INDEX.md",
+        "docs/COMMISSION-POOL.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_model.py",
+        "tests/test_frontier_capture_model.py",
+        "docs/FRONTIER-CAPTURE-ASSURANCE.md"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Use stable domain-separated obligation identities and show stable exclusions through retries, history growth and supported migration.",
+      "positive_tests": [
+        {
+          "test": "Indexed reserve records and exact paid positions in the Prague pool.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "A revised commitment derives the same designated native Job ID and another class derives a distinct ID.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Duplicate commission acceptance or payment in its own funding rail.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Ordinary IDs can pay one specification twice. A conflicting raw Job can preempt a predictable ID but cannot obtain its PFC certificate.",
+          "scope": "local-valueless",
+          "observed": "boundary-reproduced"
+        },
+        {
+          "test": "Duplicate native Job commission rejected at the certified head.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/COMMISSION-ARCHIVE-INDEX.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "1f53f08b9731917b4208264e44f51dcabd64e40d7dcbdbe42de89be0df0184d2",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/COMMISSION-POOL.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "d3c9ee27628f309be77965401a940cdc590bc86f75c75cac535de59ec3163c1d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "tests/test_commission_index.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "88180700c8ad9ccd025ac1e258c6d56b77dc471ffb841606657be6b0268f1b90",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "tests/test_commission_pool.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "b018566691aed3c4394847d3a3ef8ac186130c48a0052210e8ed1fc422372862",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture_model.py",
+          "sha256": "ec2a4dc327897a385f7fa66f3ae79b998b627cccf3f874488040f507708aa6e7",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+          "sha256": "ea552441b941c0758dbfcfc167d4521a99f746535284dbc82fd1bb1a2445033e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "PFC settlement model and SQLite WAL/FULL receipt",
+          "sha256": "e8a52b8bb05a7a1c9f69563eb29e3ac281c2c543d3ed1bed04eeac80aeaf34c9",
+          "scope": "Local model and baseline observation"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "unresolved",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "A stable designated native ID blocks repeated settlement for its recognized entitlement. Distinct ordinary IDs can still pay the same specification.",
+        "scope": "Local uniqueness on one recognized funding route. Cross-pool coordination remains open."
+      },
+      "unresolved_limitations": [
+        "The availability of a predictable native Job ID relies on an unused slot. Cross-pool exclusivity and migration need coordinated accepted identity semantics."
+      ]
+    },
+    {
+      "id": "PFC-12",
+      "required_outcome": {
+        "en": "Collaborative attribution and compensation",
+        "fr": "Attribution et compensation collaboratives"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/COMMISSION-POOL.md",
+        "qualification/frontier_capture_model.py",
+        "tests/test_frontier_capture_model.py",
+        "docs/FRONTIER-CAPTURE-ASSURANCE.md"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [
+        "A prospective agreement identifies contributor roles, entitlement shares and relevant rights."
+      ],
+      "prospective_acceptance_criteria": "Demonstrate multiple authorized contributors, their consent and actual deterministic allocations under a single funded obligation or explicit linked obligations.",
+      "positive_tests": [
+        {
+          "test": "Exhaust 2,520 prospective integer allocation checks with a lexical tie rule.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "A single controller gains an indivisible rounding unit by splitting a weight.",
+          "scope": "local-valueless",
+          "observed": "boundary-reproduced"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": {
+        "prospective_allocation_cases": 2520
+      },
+      "original_evidence": [
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/COMMISSION-POOL.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "d3c9ee27628f309be77965401a940cdc590bc86f75c75cac535de59ec3163c1d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture_model.py",
+          "sha256": "ec2a4dc327897a385f7fa66f3ae79b998b627cccf3f874488040f507708aa6e7",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+          "sha256": "ea552441b941c0758dbfcfc167d4521a99f746535284dbc82fd1bb1a2445033e",
+          "classification": "candidate-source"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "PFC settlement model and SQLite WAL/FULL receipt",
+          "sha256": "e8a52b8bb05a7a1c9f69563eb29e3ac281c2c543d3ed1bed04eeac80aeaf34c9",
+          "scope": "Local model and baseline observation"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "unresolved",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The local allocation model distributes integer principal exactly under a frozen share roster. Dividing a controller’s weight across identities can gain a rounding unit.",
+        "scope": "Allocation model only. Native v1 pays one worker per funded Job."
+      },
+      "unresolved_limitations": [
+        "Collaborator roster identity, consent and live multi-payee authority remain to be qualified."
+      ]
+    },
+    {
+      "id": "PFC-13",
+      "required_outcome": {
+        "en": "Protected disclosure and legitimate rights",
+        "fr": "Divulgation protégée et droits légitimes"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/OMEGA-ASSETS.md",
+        "docs/COMMISSION-POOL.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic.",
+        "Authorized reviewers receive evidence under agreed access and retention terms."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Bind committed evidence and rights to a named obligation, demonstrate controlled opening and classify authority for actual access and title.",
+      "positive_tests": [
+        {
+          "test": "Recompute the salted opening with the frozen agreement and declared rights.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Reject changed salt, unbound evidence, wrong policy or missing FC-S retention commitment.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/OMEGA-ASSETS.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "1abb2a3751b62618b62d6606fc28d7ee02d66be7823d33c20f1367c58ca7f196",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/COMMISSION-POOL.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "d3c9ee27628f309be77965401a940cdc590bc86f75c75cac535de59ec3163c1d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The SDK commits a salted exact evidence opening and separately binds declared rights and disclosure.",
+        "scope": "Bounded v1 commitment and verifier. Actual delivery and lawful authority remain external."
+      },
+      "unresolved_limitations": [
+        "The complete certificate carries the opening and belongs inside its disclosure scope. Private access controls, lawful title and inventorship require separate evidence."
+      ]
+    },
+    {
+      "id": "PFC-14",
+      "required_outcome": {
+        "en": "Extensible verification policies",
+        "fr": "Politiques de vérification extensibles"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/UNIVERSAL-PROGRAMMABILITY.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Bind versioned evidence classes, baseline, limits, trust assumptions and dispute terms before execution and replay decisions under admitted policies.",
+      "positive_tests": [],
+      "adverse_tests": [
+        {
+          "test": "Refuse an altered policy or a verdict with a different agreed commitment.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [
+        "Source-bound native Job review and general-purpose verifiable computation."
+      ],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/UNIVERSAL-PROGRAMMABILITY.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "7c6c36896c32109a655679212a1af16229ca524ee684a939fc67818269121b4d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The SDK binds versioned A–F evidence classes, evidence and CPU limits, policy, dispute terms and rights commitments.",
+        "scope": "Policy commitment validation. The reviewing party runs the semantic evaluator."
+      },
+      "unresolved_limitations": [
+        "Domain-specific semantic evaluators require their own independent qualification."
+      ]
+    },
+    {
+      "id": "PFC-15",
+      "required_outcome": {
+        "en": "Reviewer independence and dispute handling",
+        "fr": "Indépendance du réviseur et gestion des contestations"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/SOVEREIGN-CONTRIBUTION-GENESIS.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py",
+        "qualification/frontier_capture_model.py",
+        "tests/test_frontier_capture_model.py",
+        "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "Distinct enrolled keys establish account roles. Organizational independence is a separate factual condition.",
+        "An authorized counterparty, assessor or operator supplies independently authenticated evidence in their own scope."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Exercise eligible and ineligible challenges and independently assess role custody, conflicts and effective adjudication.",
+      "positive_tests": [
+        {
+          "test": "Signed rejection, eligible challenge, fresh arbiter verdict and original sponsor acceptance.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        },
+        {
+          "test": "Rebuild the prior negative verdict, challenge, fresh signed arbitration and exact subsequent acceptance.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Four keys can satisfy all enrolled roles under one administrator.",
+          "scope": "local-valueless",
+          "observed": "boundary-reproduced"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/SOVEREIGN-CONTRIBUTION-GENESIS.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "5861c76de47bab920fe532d2bded2cbaaf39147e121760f3be0495c3037586e9",
+          "classification": "retained-foundation"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/5",
+          "source_revision": null,
+          "classification": "independent-commissioning-docket"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture_model.py",
+          "sha256": "ec2a4dc327897a385f7fa66f3ae79b998b627cccf3f874488040f507708aa6e7",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+          "sha256": "ea552441b941c0758dbfcfc167d4521a99f746535284dbc82fd1bb1a2445033e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "PFC settlement model and SQLite WAL/FULL receipt",
+          "sha256": "e8a52b8bb05a7a1c9f69563eb29e3ac281c2c543d3ed1bed04eeac80aeaf34c9",
+          "scope": "Local model and baseline observation"
+        },
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "externally-dependent",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The FC-C reviewer issued a signed negative verdict before a challenge. The separately keyed arbiter issued a fresh accepted verdict.",
+        "scope": "Native dispute and acceptance under common control. Independent custody and appeals remain external."
+      },
+      "unresolved_limitations": [
+        "Common control cannot establish independent custody, expertise, appeal or absence of collusion."
+      ]
+    },
+    {
+      "id": "PFC-16",
+      "required_outcome": {
+        "en": "Ω ASSETS integration",
+        "fr": "Intégration à Ω ASSETS"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/OMEGA-ASSETS.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Use an accepted reference to register, verify and exercise actual rights and bind implementation, dependencies and provenance.",
+      "positive_tests": [
+        {
+          "test": "Native instrument registration, licence and operation in the prior public study.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Verify the exact settled Job, asset owner, authorized licence and operation at the pinned terminal root.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": {
+        "fixture_licence_test_units": 7,
+        "licensed_operation_height": 24
+      },
+      "original_evidence": [
+        {
+          "path": "docs/OMEGA-ASSETS.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "1abb2a3751b62618b62d6606fc28d7ee02d66be7823d33c20f1367c58ca7f196",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/productive_native.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "80ac1e75d2723398a2b5dc9c50d670d185fbbbd66f4e7d803226aca48e3340ea",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        },
+        {
+          "artifact": "First campaign asset-proof.json",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "e5b92f727add9016f3367d9ac16af8edb5bae3b18e37350903f815c8f2b6cea2",
+          "scope": "Exact settled Job qualification, licence and operation"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The same native history registered the FC-C qualified instrument, settled a seven-test-unit licence and certified its operating invocation at height 24.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "The demonstrated on-chain permission is a scoped software operating right in a test fixture. External lawful ownership and commercial contract enforcement require separate evidence."
+      ]
+    },
+    {
+      "id": "PFC-17",
+      "required_outcome": {
+        "en": "HARNESS, Graph and SUCCESSOR integration",
+        "fr": "Intégration de HARNESS, Graph et SUCCESSOR"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json"
+      ],
+      "trust_assumptions": [
+        "The source and access conditions are authenticated and the verifier can obtain the same public inputs.",
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [
+        "Approved public HARNESS source or an authorized paired protected session."
+      ],
+      "prospective_acceptance_criteria": "Produce a source-pinned handoff from actual execution and reconstruct the authenticated evidence graph and successor relation.",
+      "positive_tests": [
+        {
+          "test": "Reconstruct the same declared technical evidence against pinned public HARNESS sources.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/productive_frontier.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "7148b890e9fabdbd37fc1df68efff0467bba949c35f38c0630c83aed954d0b5f",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_checkout.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "144ca4ec94da5387410060c7caf196a080539d931072804c79c7355a093e9656",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        },
+        {
+          "artifact": "Initial study/graph.json",
+          "sha256": "dac7fc983cc8396bcf4557cce5bde3af9cd8dd84298964832d10c67b4fd71a55",
+          "scope": "Local authenticated work graph"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The local public-data campaign uses pinned HARNESS verification and an authenticated Graph record for the new opportunity.",
+        "scope": "Public source-pinned exercise. Protected member operation remains external."
+      },
+      "unresolved_limitations": [
+        "The released PFC participant handoff and protected member journey require qualification."
+      ]
+    },
+    {
+      "id": "PFC-18",
+      "required_outcome": {
+        "en": "ALPHA GENESIS FLYWHEEL integration",
+        "fr": "Intégration à ALPHA GENESIS FLYWHEEL"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [
+        "Permission to store the accessed evidence and reusable result."
+      ],
+      "prospective_acceptance_criteria": "Retain and retrieve the verified capability and adverse findings on a linked successor mission using authenticated rights and provenance.",
+      "positive_tests": [
+        {
+          "test": "Reconstruct the same declared technical evidence against pinned public HARNESS sources.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/productive_frontier.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "7148b890e9fabdbd37fc1df68efff0467bba949c35f38c0630c83aed954d0b5f",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        },
+        {
+          "artifact": "Initial study/harness.json",
+          "sha256": "9ea92ec7f0cdd46eeb747c3af39d0a19798f2d6966f4e548fe4ff3c593ba1ba7",
+          "scope": "Public HARNESS code and scoped stage outcomes"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The study stores and retrieves scoped planner and successor records using pinned Flywheel definitions.",
+        "scope": "Public source-pinned exercise. Protected member operation remains external."
+      },
+      "unresolved_limitations": [
+        "A new PFC acceptance-linked retention journey must be replayed."
+      ]
+    },
+    {
+      "id": "PFC-19",
+      "required_outcome": {
+        "en": "Prospective retained-capability comparisons",
+        "fr": "Comparaisons prospectives de capacité conservée"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Compare successor results against a capable conventional baseline under matched resources and held-out data and preserve unfavorable results.",
+      "positive_tests": [],
+      "adverse_tests": [
+        {
+          "test": "Reject a claim of performance advantage when the retained method loses the warmed comparison.",
+          "scope": "local-valueless",
+          "observed": "criterion-failed"
+        }
+      ],
+      "baselines": [
+        "SQLite over the original public observations.",
+        "Warm conventional threshold-run memo",
+        "Independent optimal dynamic programming and raw-row SQLite"
+      ],
+      "resource_measurements": {
+        "repeated_banks": 11,
+        "queries_per_bank": 108,
+        "required_wall_and_cpu_gain_percent": 10,
+        "setup_amortized_medians_ns": {
+          "retained": [
+            1707730,
+            1687657
+          ],
+          "warm_conventional_memo": [
+            416797,
+            417044
+          ],
+          "fresh_scan": [
+            5519864,
+            5469868
+          ]
+        },
+        "paired_units": [
+          "wall_nanoseconds",
+          "process_cpu_nanoseconds"
+        ]
+      },
+      "original_evidence": [
+        {
+          "path": "qualification/productive_meter_inputs/study.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "96e5e21944fafea1f47368563a8553996cbb82501ea8848a7794eafa14800e5d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "evidence/evolution-binding-transfer.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "42c9caed08bd3856cffe30ba0ba1e6d3835903c1537cffa2132270bc6349aaa9",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        },
+        {
+          "artifact": "Initial study/measurement.json",
+          "sha256": "d10f7ac32e113847b3a240a4a4cd6b0fe63fac65de6ed67d3c0cc7fbd0e6a763",
+          "scope": "Setup, wall and CPU measurements with negative result"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "A prospective matched comparison reproduced functional transfer and retained the unfavorable warm-baseline timing.",
+        "scope": "Historical load screen with fixed held-out public dates and one local operator."
+      },
+      "unresolved_limitations": [
+        "No general efficiency, autonomous recursive improvement or commercial superiority verdict follows from the earlier campaign."
+      ]
+    },
+    {
+      "id": "PFC-20",
+      "required_outcome": {
+        "en": "Comparative mechanism and adversarial economics",
+        "fr": "Comparaison des mécanismes et économie adversariale"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/COMMISSION-POOL.md",
+        "qualification/frontier_capture_model.py",
+        "tests/test_frontier_capture_model.py",
+        "docs/FRONTIER-CAPTURE-ASSURANCE.md"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Compare institutional incentives and resource costs with strong conventional procurement and execute strategic or adversarial controls.",
+      "positive_tests": [
+        {
+          "test": "Verify SQLite failed-write rollback after reopen and exactly one successful writer for conflicting requests.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Underfunding, altered terms and conflicting or duplicate payment in the earlier pool.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Reproduce common-control review and rounding outcomes, with no inference of institutional independence.",
+          "scope": "local-valueless",
+          "observed": "boundary-reproduced"
+        }
+      ],
+      "baselines": [
+        "Durable transactional SQLite processing the same signed orders."
+      ],
+      "resource_measurements": {
+        "model_candidates": 50160,
+        "model_states": 228,
+        "sqlite_version": "3.53.1",
+        "sqlite_journal": "WAL",
+        "sqlite_synchronization": "FULL",
+        "sqlite_fresh_batches": [
+          {
+            "orders": 32,
+            "median_of_batch_medians_microseconds": 637.397,
+            "median_of_p95_microseconds": 1119.27
+          },
+          {
+            "orders": 256,
+            "median_of_batch_medians_microseconds": 561.0775,
+            "median_of_p95_microseconds": 861.441
+          },
+          {
+            "orders": 1024,
+            "median_of_batch_medians_microseconds": 232.326,
+            "median_of_p95_microseconds": 649.671
+          }
+        ]
+      },
+      "original_evidence": [
+        {
+          "path": "docs/COMMISSION-POOL.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "d3c9ee27628f309be77965401a940cdc590bc86f75c75cac535de59ec3163c1d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "evidence/stellar-scale/procurement-pool.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "54892ea95345299d56048975f6d66e177e021c018670a0c596bc67d8c1766a3a",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture_model.py",
+          "sha256": "ec2a4dc327897a385f7fa66f3ae79b998b627cccf3f874488040f507708aa6e7",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+          "sha256": "ea552441b941c0758dbfcfc167d4521a99f746535284dbc82fd1bb1a2445033e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "PFC settlement model and SQLite WAL/FULL receipt",
+          "sha256": "e8a52b8bb05a7a1c9f69563eb29e3ac281c2c543d3ed1bed04eeac80aeaf34c9",
+          "scope": "Local model and baseline observation"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "An executable finite model covered competing transitions and the transactional SQLite baseline matched one-writer settlement with exact retry and rollback.",
+        "scope": "Local one-host native predicates and scoped conventional transaction comparison. Human incentives and institutional performance are unmeasured."
+      },
+      "unresolved_limitations": [
+        "Coalition behavior, strategic grading, reviewer costs and actual economics remain unresolved for Frontier Capture."
+      ]
+    },
+    {
+      "id": "PFC-21",
+      "required_outcome": {
+        "en": "Scalable state, archive and reward processing",
+        "fr": "État, archives et rémunération à l’échelle"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/COMMISSION-ARCHIVE-INDEX.md",
+        "docs/NATIVE-ACCOUNT-STATE.md",
+        "docs/COMMISSION-POOL.md"
+      ],
+      "trust_assumptions": [
+        "The independently obtained source and checkpoint identify the same network, rules and application state."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Measure fresh prospective receipt throughput and qualify an independently replayable archive or governed expansion while preserving all obligations.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [
+        "Indexed transactional storage with bounded record proofs."
+      ],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/COMMISSION-ARCHIVE-INDEX.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "1f53f08b9731917b4208264e44f51dcabd64e40d7dcbdbe42de89be0df0184d2",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/NATIVE-ACCOUNT-STATE.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "48e285898858c89487a42b73889b9c652245ada6d3e581ce91ab59fe94d9d6ec",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/COMMISSION-POOL.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "d3c9ee27628f309be77965401a940cdc590bc86f75c75cac535de59ec3163c1d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "evidence/stellar-scale/commission-index-costs.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "6a7ed4ed1828f4a63d937073b4f09d87f22a829f936c9051a792dfd96212d525",
+          "classification": "retained-foundation"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "proposed",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "The foundation has governed account growth, authenticated archived commission IDs and bounded application procurement."
+      },
+      "unresolved_limitations": [
+        "A Frontier Capture-specific scale profile, multi-pool processing and measured growth limits remain to be qualified."
+      ]
+    },
+    {
+      "id": "PFC-22",
+      "required_outcome": {
+        "en": "Cross-runtime authorization and conservation",
+        "fr": "Autorisation et conservation entre moteurs"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/UNIVERSAL-PROGRAMMABILITY.md"
+      ],
+      "trust_assumptions": [
+        "The independently obtained source and checkpoint identify the same network, rules and application state.",
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Compare the exact same obligation, authority and conserved principal across supported runtime interfaces and show failed transfers revert or are rejected.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/UNIVERSAL-PROGRAMMABILITY.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "7c6c36896c32109a655679212a1af16229ca524ee684a939fc67818269121b4d",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "tests/test_public_execution.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "3c24ef3a1f2f16ae58d2effc926768de5117fa50bd506353e5928dd4e41d7d49",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/native_jobs.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "c91138cd311ea28b25be1c92c2debd64c8a2816afeacf798a34c0bc4e3417a3b",
+          "classification": "retained-foundation"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "proposed",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "The foundation qualified existing Wasm/Prague execution and a scoped ordered atomic operation."
+      },
+      "unresolved_limitations": [
+        "The Native Job path does not establish general PFC cross-runtime atomicity or cross-pool duplicate prevention."
+      ]
+    },
+    {
+      "id": "PFC-23",
+      "required_outcome": {
+        "en": "Cryptographic regeneration and evidence continuity",
+        "fr": "Régénération cryptographique et continuité de la preuve"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/UNIVERSAL-EVOLUTION.md",
+        "docs/COMMISSION-ARCHIVE-INDEX.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py"
+      ],
+      "trust_assumptions": [
+        "The independently obtained source and checkpoint identify the same network, rules and application state.",
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Replay predecessor and successor commitments with old receipts, authorized migration and one authoritative balance of every outstanding obligation.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/UNIVERSAL-EVOLUTION.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "f6ca2007a7ae6dfbc57296b4a4c7ca610ce058b7dae2acf04c107650909f5c39",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/COMMISSION-ARCHIVE-INDEX.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "1f53f08b9731917b4208264e44f51dcabd64e40d7dcbdbe42de89be0df0184d2",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "cryptogenesis/codec.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "dcbff83ff02244f7d101f9ecf93a98c02f9afd89eb08bdecbfee819b2391ca37",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "proposed",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "The foundation uses domain-separated dual commitments and retains authenticated evolution and archived histories."
+      },
+      "unresolved_limitations": [
+        "PFC-specific cryptographic and execution change with a live claim and restored escrow requires exact-source replay."
+      ]
+    },
+    {
+      "id": "PFC-24",
+      "required_outcome": {
+        "en": "Interrupted operation and disaster recovery",
+        "fr": "Interruption et reprise après sinistre"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/UBUNTU-TESTNET-SERVICES.md",
+        "qualification/frontier_capture_model.py",
+        "tests/test_frontier_capture_model.py",
+        "docs/FRONTIER-CAPTURE-ASSURANCE.md"
+      ],
+      "trust_assumptions": [
+        "The independently obtained source and checkpoint identify the same network, rules and application state.",
+        "An authorized counterparty, assessor or operator supplies independently authenticated evidence in their own scope."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Demonstrate restart during a PFC claim and recover an independently checked exact head, outstanding escrow and idempotent operation.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/UBUNTU-TESTNET-SERVICES.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "5c7d4e4edd5bdf31519587240218d08a2f929148ca0e73507315f947200c2e6b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/testnet_history_ops.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "d7bc327a2acaae3a70007663235f172842e9d5c88a0cdccc6000360d88e3ce9c",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "tests/test_ubuntu_testnet_ops.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "7042340101c67035a5a4a87fa8482788f1edc254789cf40cd5cbc47f0e338a27",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_model.py",
+          "sha256": "1ed95458b270ef8ac3c78cc8c172416da95cbf6b318d09adee42a560938fd667",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture_model.py",
+          "sha256": "ec2a4dc327897a385f7fa66f3ae79b998b627cccf3f874488040f507708aa6e7",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/FRONTIER-CAPTURE-ASSURANCE.md",
+          "sha256": "ea552441b941c0758dbfcfc167d4521a99f746535284dbc82fd1bb1a2445033e",
+          "classification": "candidate-source"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "PFC settlement model and SQLite WAL/FULL receipt",
+          "sha256": "e8a52b8bb05a7a1c9f69563eb29e3ac281c2c543d3ed1bed04eeac80aeaf34c9",
+          "scope": "Local model and baseline observation"
+        }
+      ],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "proposed",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "The released Ubuntu operator workflow defines monitoring, public-history backup and separate keyless recovery."
+      },
+      "unresolved_limitations": [
+        "Restart during a PFC obligation, deployed host recovery and independent operator custody remain to be demonstrated."
+      ]
+    },
+    {
+      "id": "PFC-25",
+      "required_outcome": {
+        "en": "Integrated valueless lifecycle",
+        "fr": "Cycle intégré sans valeur financière"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "qualification/frontier_capture_campaign.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Complete discovery, commitment, validity checks, certified settlement, legitimate operating rights, retention and measured successor comparison in one linked campaign.",
+      "positive_tests": [
+        {
+          "test": "Original 11 certified blocks, fixture licence and successor operations.",
+          "scope": "retained-foundation"
+        },
+        {
+          "test": "Verify all 25 certificates, four reward resolutions, licensed operation and held-out functional successor observations.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [
+        {
+          "test": "Reproduce the signed duplicate/premature resolution refusals and substituted evidence refusal.",
+          "scope": "first exact local native campaign",
+          "observed": "passed"
+        }
+      ],
+      "baselines": [],
+      "resource_measurements": {
+        "foundation_certified_blocks": 11,
+        "foundation_first_award_test_units": 5,
+        "foundation_licence_test_units": 19,
+        "foundation_successor_funding_test_units": 7,
+        "foundation_external_customers": 0,
+        "first_frontier_capture_campaign": {
+          "certificates": 25,
+          "certified_rewards_test_units": 31,
+          "refunded_test_units": 5,
+          "native_fees_outside_principal": 3724,
+          "licence_test_units": 7,
+          "locally_observed_external_customers": 0
+        }
+      },
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/productive_native.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "80ac1e75d2723398a2b5dc9c50d670d185fbbbd66f4e7d803226aca48e3340ea",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_campaign.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "2b497d5deb517069e2e3e30c071b1389d338fa5499037866743cd07a1519c74f",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "First exact native verifier output",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+          "scope": "First local certified campaign"
+        },
+        {
+          "artifact": "First campaign charter.json",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "92e96128b120071a4f6071f75b0892965c31eb548c18a81d0d8b695f350aa442",
+          "scope": "Funding and evaluation commitments"
+        },
+        {
+          "artifact": "First campaign claims.json",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "ca72014e57aafe3d102061217027a39f61b4c5ecb8cc616ab522e2515d316e61",
+          "scope": "Exact claim, adjudication and resolution commitments"
+        },
+        {
+          "artifact": "First campaign refusals.json",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "0f9d3b0dfbaf8b3b6eb5fb2189c8e57159e1ad5e23e02875c8588a2d0b76380e",
+          "scope": "Two signed rejected operation attempts"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "Exact local Frontier Capture verifier",
+          "administrative_control": "One local fixture operator, with separate enrolled native signing accounts."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "locally-qualified",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The first source-qualified campaign completed discovery, fixed prospective funding, three settlements, an expiry refund, licence and operating evidence, retained transfer and adverse controls.",
+        "scope": "First exact-source valueless campaign under common administration."
+      },
+      "unresolved_limitations": [
+        "The successor performance outcome was unfavorable and its escrow refunded. Independent operation, released clean-install replay and actual external acceptance remain separate."
+      ]
+    },
+    {
+      "id": "PFC-26",
+      "required_outcome": {
+        "en": "Genuine external productive acceptance",
+        "fr": "Acceptation productive externe authentique"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "independent-commissioning",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/SOVEREIGN-EXTERNAL-REVIEW.md"
+      ],
+      "trust_assumptions": [
+        "An authorized counterparty, assessor or operator supplies independently authenticated evidence in their own scope.",
+        "Distinct enrolled keys establish account roles. Organizational independence is a separate factual condition."
+      ],
+      "preconditions": [
+        "Named actual counterparty and verified authority to execute the agreed scope."
+      ],
+      "prospective_acceptance_criteria": "Obtain a signed independently administered acceptance of authorized delivery under its actual terms.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/SOVEREIGN-EXTERNAL-REVIEW.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "b18e83994bd43d1f17178a51e4fcf6faea6df6fd4262e734545fb71c07391bbc",
+          "classification": "retained-foundation"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/5",
+          "source_revision": null,
+          "classification": "independent-commissioning-docket"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13",
+          "source_revision": null,
+          "classification": "independent-commissioning-docket"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "externally-dependent",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "The independent verification dockets are separate from the common-control fixture."
+      },
+      "unresolved_limitations": [
+        "Authorized beneficiary, counterparties and independent consent and verdict remain externally dependent."
+      ]
+    },
+    {
+      "id": "PFC-27",
+      "required_outcome": {
+        "en": "Commercial evidence and reinvestable surplus",
+        "fr": "Preuve commerciale et excédent réinvestissable"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "authorized-conventional-commercial-pilot",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "docs/OMEGA-COMMERCE-COMMISSIONING.md"
+      ],
+      "trust_assumptions": [
+        "An authorized counterparty, assessor or operator supplies independently authenticated evidence in their own scope."
+      ],
+      "preconditions": [
+        "Separate authority for contracts, spending and customer access."
+      ],
+      "prospective_acceptance_criteria": "Reconcile accepted external delivery, genuine independent demand, collected receipts, obligations and full attributable costs.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/OMEGA-COMMERCE-COMMISSIONING.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "855202ae438e243553d34cc8525813a3f87e3212d0306bc30ce91862bde3737b",
+          "classification": "retained-foundation"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "externally-dependent",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "The public licence campaign uses valueless fixture transfers."
+      },
+      "unresolved_limitations": [
+        "External commercial instruments, accepted delivery and authenticated costs and receipts are awaiting authorization and evidence."
+      ]
+    },
+    {
+      "id": "PFC-28",
+      "required_outcome": {
+        "en": "Measured productive compounding",
+        "fr": "Composition productive mesurable"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "authorized-conventional-commercial-pilot",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "qualification/frontier_capture_productive.py",
+        "qualification/frontier_capture_inputs/policy.json",
+        "qualification/frontier_capture_inputs/source-pins.json"
+      ],
+      "trust_assumptions": [
+        "An authorized counterparty, assessor or operator supplies independently authenticated evidence in their own scope.",
+        "Distinct enrolled keys establish account roles. Organizational independence is a separate factual condition."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Demonstrate repeated authorized operation and measure the contribution of a retained capability to future productive value after costs.",
+      "positive_tests": [],
+      "adverse_tests": [
+        {
+          "test": "The warmed baseline outperforms the retained method in the stated prospective comparison.",
+          "scope": "local-valueless",
+          "observed": "criterion-failed"
+        }
+      ],
+      "baselines": [
+        "Conventional procurement and directly operated capable alternatives."
+      ],
+      "resource_measurements": {
+        "repeated_banks": 11,
+        "queries_per_bank": 108,
+        "required_wall_and_cpu_gain_percent": 10,
+        "setup_amortized_medians_ns": {
+          "retained": [
+            1707730,
+            1687657
+          ],
+          "warm_conventional_memo": [
+            416797,
+            417044
+          ],
+          "fresh_scan": [
+            5519864,
+            5469868
+          ]
+        },
+        "paired_units": [
+          "wall_nanoseconds",
+          "process_cpu_nanoseconds"
+        ]
+      },
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "evidence/evolution-acquisition-independent.json",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "9d7e3f1ad0a0ea312311aa7f0ac10635376cd3846b6651388af51ef3b11e3a40",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/policy.json",
+          "sha256": "313dfb17e875521a7be91cf43d1c157b2155c4af3e9e39011aad39228d3f1a9e",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_inputs/source-pins.json",
+          "sha256": "3ac1e3054626045435f806d680d0e09a14b407373c2c9aaef1898c2cc8308214",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_productive.py",
+          "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+          "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211",
+          "classification": "locally-qualified-implementation"
+        }
+      ],
+      "artifact_commitments": [
+        {
+          "artifact": "Initial study/receipt.json",
+          "sha256": "9cc92e760b10a765d57fbd8ac56f0454151b4474f0377220b8c82e409b5baab8",
+          "scope": "Locally replayed public-data experiment"
+        }
+      ],
+      "verifier_identity": {
+        "current": {
+          "identity": "PFC engineering qualification",
+          "administrative_control": "Project-controlled local fixture and independent comparison code."
+        },
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "unresolved",
+        "attained": [
+          "proposed",
+          "implemented",
+          "locally-qualified"
+        ],
+        "finding": "The retained implementation answered additional scheduling questions, while the matched warmed method had lower measured cost.",
+        "scope": "Technical public-data result only. Economic returns and superior inventive machinery remain unverified."
+      },
+      "unresolved_limitations": [
+        "Commercial reinvestable surplus and improved inventive capability cannot be inferred from a fixture lifecycle."
+      ]
+    },
+    {
+      "id": "PFC-29",
+      "required_outcome": {
+        "en": "Bilingual participant and operator experience",
+        "fr": "Expérience bilingue des participants et exploitants"
+      },
+      "implementation_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "native-job-laboratory-v1",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PRODUCTIVE-FRONTIER.md",
+        "docs/UBUNTU-TESTNET-SERVICES.md",
+        "docs/UBUNTU-TESTNET-SERVICES-FR.md",
+        "sovereign_compute/frontier_capture.py",
+        "qualification/frontier_capture_certificate.schema.json",
+        "tests/test_frontier_capture.py"
+      ],
+      "trust_assumptions": [
+        "The agreed signer policies, checkpoint and role enrollment are authentic."
+      ],
+      "preconditions": [
+        "Machine-readable handoffs, verified wallet instructions and independent checkpoint for replay."
+      ],
+      "prospective_acceptance_criteria": "Reproduce the same public and operator workflow in English and French with working examples and role-specific paths.",
+      "positive_tests": [
+        {
+          "test": "Both guides contain the same validated commands and link to existing local source artifacts.",
+          "scope": "local-valueless",
+          "observed": "passed"
+        }
+      ],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/PRODUCTIVE-FRONTIER.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "33eaa1aaf90095c8eab1e33db1703c1b85f3b1473896081d4cd54bbeba8089ac",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/UBUNTU-TESTNET-SERVICES.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "5c7d4e4edd5bdf31519587240218d08a2f929148ca0e73507315f947200c2e6b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/UBUNTU-TESTNET-SERVICES-FR.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "41c4ef62fd9029c27032a53ba32ec48269088643a54f811c9a05e3be36c4c520",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "sovereign_compute/frontier_capture.py",
+          "sha256": "678eaeb72bdc519a5fa87adccde9f6c4fe1f210ccfe044ea3f83e380936e9b79",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "qualification/frontier_capture_certificate.schema.json",
+          "sha256": "eca236aa2e9d5f95c22de569940743efde4b576ea8fc4eca5e69106d88e290de",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "tests/test_frontier_capture.py",
+          "sha256": "b948fb78313d69b25b0df54ddeb7a5567e68940acdf5c31fc939d708d859fda2",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+          "sha256": "927d803a847ba246f97ea51c6071a7c1132bc0c277f3e1ef20d2e2a9f1273b70",
+          "classification": "candidate-source"
+        },
+        {
+          "path": "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+          "sha256": "40c6543a3382214128748ca076dd1e6f830d5053417dd3d2bd2f11edecbca59d",
+          "classification": "candidate-source"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "implemented",
+        "attained": [
+          "proposed",
+          "implemented"
+        ],
+        "finding": "Bilingual Frontier Capture guides describe the named roles and existing operating tools."
+      },
+      "unresolved_limitations": [
+        "Qualify the complete localized workbench journey with independently operated instructions and evidence."
+      ]
+    },
+    {
+      "id": "PFC-30",
+      "required_outcome": {
+        "en": "Immutable publication and clean installation",
+        "fr": "Publication immuable et vérification sur installation neuve"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "exact-release-clean-consumer",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/PUBLISHED-RC-VERIFICATION.md"
+      ],
+      "trust_assumptions": [
+        "The independently obtained source and checkpoint identify the same network, rules and application state."
+      ],
+      "preconditions": [
+        "Qualified canonical source and independently authenticated release manifest."
+      ],
+      "prospective_acceptance_criteria": "Publish source-bound, attested software and verify the exact downloaded PFC artifacts in fresh environments.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/PUBLISHED-RC-VERIFICATION.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "f89c27ef64d70da6c2e5e3647a92291c92c2b0fe99738ed45af0e0b89964c029",
+          "classification": "retained-foundation"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13",
+          "source_revision": null,
+          "classification": "independent-commissioning-docket"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "unresolved",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "Immutable RC.1 and RC.2 are historical SOVEREIGN releases and have separate verification records."
+      },
+      "unresolved_limitations": [
+        "The new PFC implementation requires a separately identified immutable publication and clean consumer receipts."
+      ]
+    },
+    {
+      "id": "PFC-31",
+      "required_outcome": {
+        "en": "Persistent authorized operation",
+        "fr": "Exploitation persistante autorisée"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "authorized-ubuntu-valueless",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/UBUNTU-TESTNET-SERVICES.md"
+      ],
+      "trust_assumptions": [
+        "The independently obtained source and checkpoint identify the same network, rules and application state.",
+        "An authorized counterparty, assessor or operator supplies independently authenticated evidence in their own scope."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Commission the chosen valueless deployment and independently inspect monitoring, restart, backup and restoration at the pinned state.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/UBUNTU-TESTNET-SERVICES.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "5c7d4e4edd5bdf31519587240218d08a2f929148ca0e73507315f947200c2e6b",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "qualification/testnet_history_ops.py",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "d7bc327a2acaae3a70007663235f172842e9d5c88a0cdccc6000360d88e3ce9c",
+          "classification": "retained-foundation"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "externally-dependent",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "Ubuntu services and recovery procedures are documented for valueless operation."
+      },
+      "unresolved_limitations": [
+        "Authorized Ubuntu connection, topology and role custody, actual uptime and sustained independent recovery evidence remain external."
+      ]
+    },
+    {
+      "id": "PFC-32",
+      "required_outcome": {
+        "en": "Independent commissioning and activation decisions",
+        "fr": "Mise en service indépendante et décisions d’activation"
+      },
+      "implementation_revision": null,
+      "inspected_foundation_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+      "operating_profile": "independent-commissioning",
+      "specification": [
+        "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+        "docs/PROOF-OF-FRONTIER-CAPTURE-FR.md",
+        "docs/SOVEREIGN-EXTERNAL-REVIEW.md",
+        "docs/SOVEREIGN-CONTRIBUTION-GENESIS.md"
+      ],
+      "trust_assumptions": [
+        "An authorized counterparty, assessor or operator supplies independently authenticated evidence in their own scope.",
+        "Distinct enrolled keys establish account roles. Organizational independence is a separate factual condition."
+      ],
+      "preconditions": [],
+      "prospective_acceptance_criteria": "Record decisions from authorized, separately administered reviewers on software, operations, custody, legal rights and financial activation.",
+      "positive_tests": [],
+      "adverse_tests": [],
+      "baselines": [],
+      "resource_measurements": null,
+      "original_evidence": [
+        {
+          "path": "docs/SOVEREIGN-EXTERNAL-REVIEW.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "b18e83994bd43d1f17178a51e4fcf6faea6df6fd4262e734545fb71c07391bbc",
+          "classification": "retained-foundation"
+        },
+        {
+          "path": "docs/SOVEREIGN-CONTRIBUTION-GENESIS.md",
+          "source_revision": "75fac79ccd18bba49451e3dff907519eced84f32",
+          "sha256": "5861c76de47bab920fe532d2bded2cbaaf39147e121760f3be0495c3037586e9",
+          "classification": "retained-foundation"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/5",
+          "source_revision": null,
+          "classification": "independent-commissioning-docket"
+        },
+        {
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13",
+          "source_revision": null,
+          "classification": "independent-commissioning-docket"
+        }
+      ],
+      "artifact_commitments": [],
+      "verifier_identity": {
+        "current": null,
+        "independent_commissioning": null
+      },
+      "actual_verdict": {
+        "status": "externally-dependent",
+        "attained": [
+          "proposed"
+        ],
+        "finding": "Contribution 0001 keeps its signed zero-budget terms and the RC.1 operator docket remains separate."
+      },
+      "unresolved_limitations": [
+        "No financial decision or independent commissioning verdict follows from common-control qualification."
+      ]
+    }
+  ],
+  "local_reference": {
+    "source_revision": "f22ec2be3ca6a07ffd60473d9c374fd56ee259ca",
+    "certificate_height": 25,
+    "chain_id": "9269e38be6c5138fe3edfb0f7733cb5ed3514aa34e2ee30faf6f4457d69fb279019fabef222c978c506a2bb57c1e27d8:cad38fc89d583b45288aef299432d6cc98c861e0672d637294ebc3dc8e6ee7da9433bf29f5febd124daa2beeb8adf799",
+    "terminal_block_id": "b5a168553a897a91118c85a753db912b047d4a79f79f7a37132403f6ceeaf74022393819f56352d282a9f49d1a58b2cb:e9c2d879cc9187b69046332a4ad8456c4a40a0fe016fbca1e85d455e19513510f2081175c035c7a8086104e90cb6789b",
+    "state_root": "a9890230e2bea6a008acd8cf2f4b197151d500d8a9a4d0cc75d8c482ebd20a62e0aafbef0cea26bce693cc12f0e731ab:6eb5dfcaec822af7da7b5e514fafba46ce62d28c88747fa606671de582425577a829dbd8080e354a6e365831030c307d",
+    "scope": "Valueless exact-source local campaign under one test administrator.",
+    "financial_authority": false,
+    "verifier_output_sha256": "9767ad1b0da83422cb3923d01f388a3c73bd2f7f29e71ef4d337d3f196637c79",
+    "note": "Fresh runs generate new fixture keys and state pins. Source-relative evidence digests identify this historical local run."
+  }
+}
