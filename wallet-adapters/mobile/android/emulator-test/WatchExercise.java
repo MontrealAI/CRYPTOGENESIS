@@ -6,6 +6,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
@@ -45,9 +46,14 @@ public final class WatchExercise extends Instrumentation {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Activity activity = startActivitySync(intent);
         waitForIdleSync();
-        for (int i=0; i<100 && !activity.hasWindowFocus(); i++) android.os.SystemClock.sleep(50);
-        require(activity.hasWindowFocus(), "Activity has no foreground window");
-        return activity;
+        long deadline = SystemClock.elapsedRealtime() + 30_000;
+        boolean[] focused = new boolean[1];
+        do {
+            runOnMainSync(() -> focused[0] = activity.hasWindowFocus());
+            if (focused[0]) return activity;
+            SystemClock.sleep(100);
+        } while (SystemClock.elapsedRealtime() < deadline);
+        throw new AssertionError("Activity has no foreground window after 30 seconds");
     }
 
     private static <T extends TextView> T lookup(View view, Class<T> type, String value) {

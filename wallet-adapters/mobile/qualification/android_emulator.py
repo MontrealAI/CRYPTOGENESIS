@@ -34,7 +34,9 @@ def digest(path):
 
 def running_emulator_version(boot_log):
     for line in boot_log.read_text().splitlines():
-        banner = re.search(r"Android emulator version ([0-9.]+) \(build_id (\d+)\)", line)
+        banner = re.search(
+            r"Android emulator version ([0-9.]+) \(build_id (\d+)\)", line
+        )
         if banner:
             return {"version": banner[1], "build_id": banner[2]}
     raise ValueError("running emulator did not record its version and build ID")
@@ -168,6 +170,8 @@ def main():
                 "unsigned_sha256": digest(unsigned),
                 "installed_test_apk_sha256": digest(signed),
             }
+        run(*adb, "shell", "svc", "power", "stayon", "true")
+        run(*adb, "shell", "input", "keyevent", "KEYCODE_WAKEUP")
         run(*adb, "shell", "wm", "dismiss-keyguard")
         instrumentation = "ai.montreal.sovereign.watch.probe/.WatchExercise"
         result = output(
@@ -189,6 +193,20 @@ def main():
             re.MULTILINE,
         )
         if not match or "INSTRUMENTATION_CODE: -1" not in result:
+            for service in ("window", "power"):
+                diagnostics = subprocess.run(
+                    [str(s) for s in (*adb, "shell", "dumpsys", service)],
+                    capture_output=True,
+                    check=False,
+                )
+                (out / f"failure-{service}.txt").write_bytes(diagnostics.stdout)
+            screen = subprocess.run(
+                [str(s) for s in (*adb, "exec-out", "screencap", "-p")],
+                capture_output=True,
+                check=False,
+            )
+            if screen.returncode == 0:
+                (out / "failure-screen.png").write_bytes(screen.stdout)
             raise RuntimeError(result[-3000:])
         observed = json.loads(base64.b64decode(match[1], validate=True))
         if observed != {
