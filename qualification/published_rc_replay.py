@@ -134,8 +134,9 @@ def replay(source, commit, assets, anchors, predecessor):
         os.environ['TMPDIR'] = str(private)
         import tempfile
         tempfile.tempdir = str(private)
-        asset, work, evolution, accounts, programs, capture, populated, sponsor, prospective = [
-            extract(assets/name,tmp/str(i),commit) for i,name in enumerate(ARCHIVES)]
+        asset, work, evolution, accounts, programs, capture, populated, sponsor = [
+            extract(assets/name,tmp/str(i),commit) for i,name in enumerate(ARCHIVES)
+            if name != populated_frontier_release.ASSET]
         rights = anchored(anchors/'asset-pins.json',asset/'pins.json')
         sale = anchored(anchors/'asset-commerce-pins.json',asset/'commerce/pins.json')
         anchored(anchors/'asset-usage-pins.json',asset/'usage/pins.json')
@@ -209,6 +210,12 @@ def replay(source, commit, assets, anchors, predecessor):
             populated/'retained-rc5/frontier-capture.zip', tmp/'sponsor-check', commit)
         results['installed_rc6_frontier_certificates'] = sponsor_capture_release.verify_predecessor(
             predecessor, assets/WHEEL, tmp/'rc6-check', source)
+        # Complete the two earlier population exercises before extracting the additional gigabyte-scale history.
+        # Their receipts and original published ZIPs are already retained.
+        for old_workspace in (accounts, populated, tmp/'restarted', tmp/'rebuilt-partitions'):
+            if old_workspace.is_dir():
+                shutil.rmtree(old_workspace)
+        prospective = extract(assets/populated_frontier_release.ASSET, tmp/'prospective-history', commit)
         prospective_pins = tmp/'prospective-pins'
         prospective_pins.mkdir()
         for name in populated_frontier_release.CHECKPOINTS:

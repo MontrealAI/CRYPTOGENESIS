@@ -21,6 +21,22 @@ The cold receipt names every approval, the native transaction, the descriptor, c
 
 A separate abrupt-restart test sends SIGKILL immediately after the 17-unit payment. The reopened observer confirms that payment, rejects its repeated seal and still sees the other five units in escrow. It then replays the signed negative review and expiry refund to the independently pinned terminal root.
 
+## One measured 32,776-account run
+
+The local producer at `6209e9b5a2b7883633975c7bdce39370f7d3068f` created 4,719 certified blocks. An independently installed wheel from `39cc3a958d71b9fa5482d8c4f95864ba26c052f0` replayed that history from genesis and verified the suffix again from the witnessed snapshot. Three of four governors and three of four validators signed each transition in their respective roles. Two of three witnesses signed the recovery checkpoint. Historical verification uses the signed issuance time. Current witness availability requires a fresh observation.
+
+| Observation | Measured result |
+|---|---|
+| Funding and governance heights | Commissions 4,704 and 4,705. Prague 4,706. Storage and recovery 4,707. |
+| Member proof | `member-0032762`, balance 1, nonce 1. The canonical proof occupied 85,046 bytes and took 1.874 ms of CPU time to verify after recovery. |
+| Payment and adverse outcome | Paid 17 at 4,716. Signed negative review at 4,718. Refunded 5 to the sponsor at 4,719. |
+| Custody | Before activation, 80,502,023 in accounts, 52 in Jobs, 29 in the EVM and zero in native contracts. At the terminal root all 80,502,104 units were in accounts. |
+| Public writer output | 9,065 files, 1,349,354,616 bytes, including 19 compressed seal shards. The separate historical RC.5 input is excluded. The new portable evidence capsule occupied 209,802 bytes. |
+| Time on this host | The producer reported 1,362.434 s. The complete cold consumer command took 271.465 s with peak process RSS of 481,052 KiB. |
+| Abrupt recovery | SIGKILL at 4,716 with 5 units still escrowed. Verified reopening took 19.409 s after the signal. The observer reached the same terminal root after 19.684 s. |
+
+The cold consumer rejected two duplicate resolutions, a substituted payment, a mismatched policy and a proof offered for the wrong checkpoint. Campaign commit `87d5838` passed 31 adjacent and targeted tests. The versioned verifier also reproduced all deterministic receipt fields in an original 31-account RC.6 fixture and a separate 32,776-account legacy-format fixture. These are single-run measurements on one host. The raw receipt hashes, witness pin, governance commitments, fee payers and full terminal checkpoint are recorded in the [measurement file](evidence/populated-frontier-local-run.json).
+
 ## Reproduction
 
 Use Bash, Python 3.12, the pinned Prague requirements and a Git checkout of the source to certify. `ROOT` is that checkout, `OUT` a new directory outside it and `CRYPTO` the path to an OpenSSL 3.5+ libcrypto with the required PQ providers. For the original historical input, select [the RC.5 release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5) and authenticate the archive before extraction.

@@ -1,6 +1,6 @@
 # Worldwide deployment center
 
-**Worked release · valueless RC.5.** Download, verify or operate the software within your authorized profile. Use the [release selector](VALIDATOR-OPERATOR-GUIDE-EN.md#select-release) for another published tag. The support matrix identifies the candidate revision inspected and the separate international commissioning requirements.
+**Choose an immutable valueless release.** Start with the [recorded operator installations](RELEASE-AND-SUPPORT-MATRIX-EN.md#published-releases) and [authenticate the exact tag your authority selected](VALIDATOR-OPERATOR-GUIDE-EN.md#select-release). The dated RC.5 example remains available for historical comparison.
 
 <a id="objectives"></a>
 
@@ -9,7 +9,7 @@
 <!-- routes -->
 - [Explore the ledger without funds](START-HERE-EN.md#explore)
 - [Install and use a wallet](START-HERE-EN.md#wallet)
-- [Authenticate a published release](VALIDATOR-OPERATOR-GUIDE-EN.md#release)
+- [Authenticate a published release](VALIDATOR-OPERATOR-GUIDE-EN.md#select-release)
 - [Run a keyless observer](WITNESS-AND-ARCHIVE-GUIDE-EN.md#observer)
 - [Operate an enrolled validator](VALIDATOR-OPERATOR-GUIDE-EN.md#validator)
 - [Commission an international validator group](WORLDWIDE-DEPLOYMENT-EN.md#international)
@@ -24,7 +24,7 @@
 
 **Understand.** A wallet signs an instruction. Validators check it and certify its position in history. Witnesses sign a checkpoint tying a particular history to a state. A reader obtains a trusted commitment (a *pin*) separately and checks the evidence. The archive operator retains the public records needed for replay.
 
-**Install and verify.** Start with [the RC.5 manifest and wheel](VALIDATOR-OPERATOR-GUIDE-EN.md#release). **Operate and recover.** Choose an [authorized operating profile](RELEASE-AND-SUPPORT-MATRIX-EN.md#profiles), agree the [trust boundaries](PRODUCTION-COMMISSIONING-EN.md#security) and rehearse [restoration](DISASTER-RECOVERY-EN.md#recovery).
+**Install and verify.** Use your authorized tag and separately retained release pins. The [worked RC.5 installation](VALIDATOR-OPERATOR-GUIDE-EN.md#release) gives a reproducible example from 3 December 2026. **Operate and recover.** Choose an [authorized operating profile](RELEASE-AND-SUPPORT-MATRIX-EN.md#profiles), agree the [trust boundaries](PRODUCTION-COMMISSIONING-EN.md#security) and rehearse [restoration](DISASTER-RECOVERY-EN.md#recovery).
 
 For key changes, use the [cryptographic evolution procedure](CRYPTOGRAPHIC-EVOLUTION-EN.md#crypto-evolution). For shared custody, conflicting heads or interrupted operation, use the [security and incident guide](SECURITY-AND-THREAT-MODEL-EN.md#threat-model).
 
@@ -40,7 +40,7 @@ Bitcoin compensates miners who contribute proof of work to block production. Pro
 
 ## Use a wallet
 
-Authenticate the platform package in the signed RC.5 manifest. Install using the matching platform guide. From the installed wheel, `sovereign-wallet --launch` opens a local wallet session. Import the enrolled network profile, check its fingerprint through another channel, create an encrypted vault and retain its backup and passphrase separately. Confirm recipient, amount, fee, expiry and chain before signing. Require certified inclusion after submission. [Installation and recovery](../WALLET-EN.md) · [Platform limits](RELEASE-AND-SUPPORT-MATRIX-EN.md#platforms)
+Authenticate the platform package against the signed manifest of the exact tag you selected. Confirm that release’s operating-system package, architecture and runtime prerequisites. Install using the matching platform guide. From the installed wheel, `sovereign-wallet --launch` opens a local wallet session. Import the enrolled network profile, check its fingerprint through another channel, create an encrypted vault and retain its backup and passphrase separately. Confirm recipient, amount, fee, expiry and chain before signing. Require certified inclusion after submission. [Installation and recovery](../WALLET-EN.md) · [Platform limits](RELEASE-AND-SUPPORT-MATRIX-EN.md#platforms)
 
 <a id="application"></a>
 

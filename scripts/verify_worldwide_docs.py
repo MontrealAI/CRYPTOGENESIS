@@ -14,8 +14,12 @@ from build_worldwide_docs import (
     FIELD_GUIDE,
     LANGUAGES,
     PACKAGE,
+    TABLE_END,
+    TABLE_START,
     files_for,
     guide_sources,
+    observed_operator_releases,
+    release_table,
     source_digest,
 )
 
@@ -83,11 +87,36 @@ def verify(base):
         for p in guide_sources():
             if "guides/" + p.stem + ".html" not in names:
                 raise ValueError(f"missing offline supporting guide: {p.name}")
+        records = observed_operator_releases()
         for lang in LANGUAGES:
             fn = "worldwide.html" if lang == "EN" else "worldwide-fr.html"
             digest = source_digest(files_for(lang))
-            for data in (package.read(fn), (base / fn).read_bytes()):
+            source_matrix = (
+                base.parent / "docs/worldwide" / f"RELEASE-AND-SUPPORT-MATRIX-{lang}.md"
+            ).read_text(encoding="utf-8")
+            if TABLE_START + release_table(lang, records) + TABLE_END not in source_matrix:
+                raise ValueError(
+                    f"operator rows differ from the installation receipts in the editable {lang} matrix"
+                )
+            for offline, data in ((True, package.read(fn)), (False, (base / fn).read_bytes())):
                 parsed = Page(data)
+                rows = data.decode("utf-8").split(TABLE_START)[1].split(TABLE_END)[0]
+                for path, release in records.items():
+                    reference = (
+                        "sources/" + path.relative_to(base.parent.resolve()).as_posix()
+                        if offline
+                        else path.name
+                    )
+                    if any(
+                        value not in rows
+                        for value in (
+                            release["tag"],
+                            release["source_sha"],
+                            release["manifest_sha256"],
+                            reference,
+                        )
+                    ):
+                        raise ValueError(f"missing operator publication receipt in {fn}: {path.name}")
                 if (
                     parsed.language != lang.lower()
                     or parsed.digest != digest

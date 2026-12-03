@@ -10,7 +10,7 @@ Choisissez un réseau d’essai convenu, financez la période d’exploitation e
 2. Convenez de la version, de la genèse, de la topologie, de l’autorité de transport et de la politique des témoins avant l’installation des clés. Transmettez chaque empreinte par un canal indépendant de son archive. Chaque exploitant conserve ses identifiants.
 3. Établissez des connexions natives directes mutuellement authentifiées entre identités inscrites. Limitez le port convenu aux sources inscrites et isolez administration et passerelles. Comparez la tête certifiée obtenue par des observateurs inscrits séparément.
 4. Commencez sans valeur financière pendant une fenêtre approuvée. Mesurez finalité depuis l’admission, délais entre pairs, file de travail, mémoire, croissance du disque, trafic sortant, âge des sauvegardes, durée de restauration et coût mensuel complet. Consignez régions, topologie, charge, durée et quantiles.
-5. Fixez les seuils avant la campagne. Exercez redémarrage, perte de réseau ou de fournisseur, témoin absent, restauration, neutralisation d’un signataire et remplacement gouverné. Recueillez les conclusions signées de chaque exploitant et les incidents ouverts. Aucun objectif de service international mesuré n’a été enregistré pour ce candidat. [Contrôle préalable](../SOVEREIGN-DEPLOYMENT-PREFLIGHT.md) · [Performances](../SCALABILITY-AND-PERFORMANCE-FR.md)
+5. Fixez les seuils avant la campagne. Exercez redémarrage, perte de réseau ou de fournisseur, témoin absent, restauration, neutralisation d’un signataire et remplacement gouverné. Recueillez les conclusions signées de chaque exploitant et les incidents ouverts. Consignez la disponibilité mesurée, la durée de reprise et le point de restauration des sites nommés avant de déclarer le groupe international opérationnel. [Contrôle préalable](../SOVEREIGN-DEPLOYMENT-PREFLIGHT.md) · [Performances](../SCALABILITY-AND-PERFORMANCE-FR.md)
 
 Utilisez la [fiche publique de mise en service](site-evidence-template.json) pour consigner la topologie approuvée et les résultats observés. Cette fiche sert au compte rendu. La configuration du réseau inscrit provient de l’autorité du site.
 
@@ -30,6 +30,10 @@ Utilisez la [fiche publique de mise en service](site-evidence-template.json) pou
 | Exploitant de recherche | Observation isolée, ressources mesurées et propositions examinées. |
 
 Sur matériel dédié, consignez alimentation, relève hors bande, disques, médias et garde physique. En nuage, consignez fournisseur, région, compte de contrôle, administrateur de relève et droits sur volumes et instantanés. Deux régions dépendant du même compte en partagent le domaine de panne. Les organisations responsables choisissent leurs juridictions. Un agencement local ou CI ne mesure pas le réseau international.
+
+## Dimensionner le stockage des travaux financés
+
+Un historique sans valeur de 32 776 comptes a conservé ses engagements financés pendant deux mises à niveau approuvées. Un vérificateur installé séparément a relu les 4 719 blocs certifiés en 271,465 secondes. Lors d’un autre essai portant sur 257 tâches, quatre commanditaires ont engagé 1 090 unités d’essai. Quatre unités ont rémunéré le travail et 1 086 ont été rendues aux commanditaires. Les tâches réglées occupaient toujours leur espace réservé. La 258e tâche dépassait la réservation signée de 526 336 octets. Ces mesures permettent de choisir une charge de travail locale et d’en tester les besoins en stockage et en reprise. [Mises à niveau et reprise](../POPULATED-FRONTIER-CONTINUITY-FR.md) · [Capacité des tâches et coûts de consultation](../SPONSOR-BOUND-JOB-CAPACITY-FR.md)
 
 <a id="research"></a>
 

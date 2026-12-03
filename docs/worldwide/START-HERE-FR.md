@@ -1,6 +1,6 @@
 # Centre de déploiement international
 
-**Exemple vérifié · RC.5 sans valeur financière.** Téléchargez, vérifiez ou exploitez le logiciel selon votre profil autorisé. Utilisez le [sélecteur de version](VALIDATOR-OPERATOR-GUIDE-FR.md#select-release) pour une autre étiquette publiée. La matrice indique la révision candidate examinée et les conditions de mise en service internationale.
+**Choisissez une version immuable sans valeur financière.** Consultez les [installations observées](RELEASE-AND-SUPPORT-MATRIX-FR.md#published-releases) et [authentifiez l’étiquette que votre autorité a retenue](VALIDATOR-OPERATOR-GUIDE-FR.md#select-release). L’exemple RC.5 daté permet une comparaison historique.
 
 <a id="objectives"></a>
 
@@ -9,7 +9,7 @@
 <!-- routes -->
 - [Explorer le registre sans fonds](START-HERE-FR.md#explore)
 - [Installer et utiliser un portefeuille](START-HERE-FR.md#wallet)
-- [Authentifier une version publiée](VALIDATOR-OPERATOR-GUIDE-FR.md#release)
+- [Authentifier une version publiée](VALIDATOR-OPERATOR-GUIDE-FR.md#select-release)
 - [Exploiter un observateur sans clé de signature](WITNESS-AND-ARCHIVE-GUIDE-FR.md#observer)
 - [Exploiter un validateur inscrit](VALIDATOR-OPERATOR-GUIDE-FR.md#validator)
 - [Mettre en service un groupe international de validateurs](WORLDWIDE-DEPLOYMENT-FR.md#international)
@@ -24,7 +24,7 @@
 
 **Comprendre.** Un portefeuille signe une instruction. Les validateurs la vérifient et certifient sa position dans l’historique. Les témoins signent un point de contrôle qui lie cet historique à un état. Le lecteur obtient une empreinte de confiance par un autre canal et vérifie les preuves. L’archiviste conserve les données publiques nécessaires au rejeu.
 
-**Installer et vérifier.** Commencez par [le manifeste et le paquet Python de RC.5](VALIDATOR-OPERATOR-GUIDE-FR.md#release). **Exploiter et rétablir.** Choisissez un [profil autorisé](RELEASE-AND-SUPPORT-MATRIX-FR.md#profiles), convenez des [hypothèses de confiance](PRODUCTION-COMMISSIONING-FR.md#security) et répétez [la restauration](DISASTER-RECOVERY-FR.md#recovery).
+**Installer et vérifier.** Utilisez votre étiquette autorisée et les empreintes conservées séparément. L’[installation RC.5 de référence](VALIDATOR-OPERATOR-GUIDE-FR.md#release) donne un exemple reproductible du 3 décembre 2026. **Exploiter et rétablir.** Choisissez un [profil autorisé](RELEASE-AND-SUPPORT-MATRIX-FR.md#profiles), convenez des [hypothèses de confiance](PRODUCTION-COMMISSIONING-FR.md#security) et répétez [la restauration](DISASTER-RECOVERY-FR.md#recovery).
 
 Pour un changement de clés, suivez la [procédure d’évolution cryptographique](CRYPTOGRAPHIC-EVOLUTION-FR.md#crypto-evolution). Pour la garde partagée, une divergence de têtes ou une interruption de service, consultez le [guide de sécurité et de gestion d’incident](SECURITY-AND-THREAT-MODEL-FR.md#threat-model).
 
@@ -40,7 +40,7 @@ Bitcoin rémunère les mineurs qui contribuent à la production de blocs par une
 
 ## Utiliser un portefeuille
 
-Authentifiez le paquet de votre plateforme dans le manifeste signé de RC.5. Suivez le guide de cette plateforme. Une fois le paquet Python installé, `sovereign-wallet --launch` ouvre une session locale. Importez le profil réseau inscrit et confirmez son empreinte par un autre canal. Créez un coffre chiffré et conservez séparément sa sauvegarde et sa phrase secrète. Confirmez le destinataire, le montant, les frais, l’expiration et la chaîne. Exigez une inclusion certifiée après soumission. [Installation et récupération](../WALLET-FR.md) · [Limites par plateforme](RELEASE-AND-SUPPORT-MATRIX-FR.md#platforms)
+Authentifiez le paquet de votre plateforme au moyen du manifeste signé de l’étiquette choisie. Confirmez le système d’exploitation, l’architecture et les prérequis d’exécution propres à cette version. Suivez le guide de cette plateforme. Une fois le paquet Python installé, `sovereign-wallet --launch` ouvre une session locale. Importez le profil réseau inscrit et confirmez son empreinte par un autre canal. Créez un coffre chiffré et conservez séparément sa sauvegarde et sa phrase secrète. Confirmez le destinataire, le montant, les frais, l’expiration et la chaîne. Exigez une inclusion certifiée après soumission. [Installation et récupération](../WALLET-FR.md) · [Limites par plateforme](RELEASE-AND-SUPPORT-MATRIX-FR.md#platforms)
 
 <a id="application"></a>
 

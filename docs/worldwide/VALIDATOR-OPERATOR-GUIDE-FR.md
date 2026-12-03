@@ -2,7 +2,7 @@
 
 <a id="release"></a>
 
-## Authentifier et installer RC.5
+## Exemple historique du 3 décembre 2026 · authentifier et installer RC.5
 
 Dans un répertoire de travail vide sous Linux, utilisez un client GitHub fiable avec vérification d’attestations, curl, sha256sum, Python 3.12+ avec venv, OpenSSL 3.5+ doté du fournisseur requis et libsodium. Ces commandes authentifient une version d’essai publiée et l’installent dans le répertoire de travail. Pour l’exploitation, confirmez les empreintes de la version et du manifeste par le canal de publication de votre organisation. Un site hors ligne peut importer les mêmes fichiers depuis un miroir approuvé.
 
@@ -17,7 +17,7 @@ WHEEL_NAME=cryptogenesis_omega-0.1.0-py3-none-any.whl
 WHEEL_SHA256=cf22e431b3c72d2ab5b4a88e5521a1dee14dd6264771a76ca4b0414bf44bc36d
 ASSETS="$PWD/release"
 mkdir -p "$ASSETS"
-for name in SHA256SUMS SHA256SUMS.sigstore.json "$WHEEL_NAME" operator-deployment.zip cross-host-4.zip; do
+for name in SHA256SUMS SHA256SUMS.sigstore.json "$WHEEL_NAME" operator-deployment.zip operator-documentation.zip provenance.json cross-host-4.zip cross-host-7.zip; do
   curl -fsSL --retry 2 "https://github.com/$REPO/releases/download/$TAG/$name" -o "$ASSETS/$name"
 done
 gh attestation verify "$ASSETS/SHA256SUMS" --bundle "$ASSETS/SHA256SUMS.sigstore.json" --repo "$REPO" \
@@ -28,7 +28,7 @@ printf '%s  %s\n' "$MANIFEST_SHA256" "$ASSETS/SHA256SUMS" | sha256sum --check --
 import hashlib
 from pathlib import Path
 pins = {name: digest for digest, name in (line.split() for line in Path("SHA256SUMS").read_text().splitlines())}
-for name in ("cryptogenesis_omega-0.1.0-py3-none-any.whl", "operator-deployment.zip", "cross-host-4.zip"):
+for name in ("cryptogenesis_omega-0.1.0-py3-none-any.whl", "operator-deployment.zip", "operator-documentation.zip", "provenance.json", "cross-host-4.zip", "cross-host-7.zip"):
     with Path(name).open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != pins[name]:
             raise SystemExit("SHA-256 mismatch: " + name)
@@ -43,13 +43,13 @@ PYTHON="$PWD/sovereign-venv/bin/python"
 KIT="$PWD/verified-kit/SOVEREIGN"
 ```
 
-Résultat attendu : identité du processus de publication authentifiée, trois fichiers marqués OK et diagnostic `ok: true` pour les algorithmes activés. Si l’attestation, l’empreinte, le fournisseur ou l’horloge divergent, arrêtez l’installation. Récupérez l’original signé par un canal fiable. Qualifiez le moteur installé sur chaque hôte réel. [Version publiée](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5)
+Résultat attendu : identité du processus de publication authentifiée, six fichiers marqués OK et diagnostic `ok: true` pour les algorithmes activés. Si l’attestation, l’empreinte, le fournisseur ou l’horloge divergent, arrêtez l’installation. Récupérez l’original signé par un canal fiable. Qualifiez le moteur installé sur chaque hôte réel. [Version publiée](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5)
 
 <a id="select-release"></a>
 
-## Choisir et authentifier une autre version publiée
+## Choisir, authentifier et installer une version publiée
 
-Choisissez l’étiquette voulue, par exemple `sovereign-testnet-v0.1.0-rc.6` ou `sovereign-testnet-v0.1.0-rc.7`, après sa publication immuable. Exécutez ces commandes sous Bash sur Linux, depuis le dépôt révisé ou un kit international préalablement authentifié et décompressé. Demandez à l’autorité de publication son fichier `operator-release-pins.json`, conservé antérieurement, avec l’étiquette exacte `tag`, les 40 caractères de `source_sha` et les 64 caractères de `manifest_sha256`. Authentifiez ce dossier par un canal distinct et placez-le dans le répertoire de travail. À l’invite, entrez l’étiquette demandée séparément. Le script vérifie la publication immuable, l’étiquette Git effective et l’identité Sigstore du processus, de sa branche et de la révision. Il authentifie ensuite le paquet Python, le kit de déploiement et l’archive à quatre validateurs. Pour RC.7, il authentifie aussi le kit international autonome. Une substitution d’étiquette ou d’empreinte arrête la procédure. Le répertoire de sortie doit être neuf. [Examiner le sélecteur](../../scripts/verify_operator_release.py) · [Preuves de publication et de consommation sur trois plateformes](../PUBLISHED-RC-VERIFICATION.md)
+Choisissez l’étiquette voulue, par exemple `sovereign-testnet-v0.1.0-rc.6` ou `sovereign-testnet-v0.1.0-rc.7`, après sa publication immuable. Exécutez ces commandes sous Bash sur Linux, depuis le dépôt révisé ou un kit international préalablement authentifié et décompressé. Demandez à l’autorité de publication son fichier `operator-release-pins.json`, conservé antérieurement, avec l’étiquette exacte `tag`, les 40 caractères de `source_sha` et les 64 caractères de `manifest_sha256`. Authentifiez ce dossier par un canal distinct et placez-le dans le répertoire de travail. À l’invite, entrez l’étiquette demandée séparément. Le script vérifie la publication immuable, l’étiquette Git effective et l’identité Sigstore du processus, de sa branche et de la révision. Il authentifie ensuite le paquet Python, le kit de déploiement, la documentation des exploitants, la provenance des producteurs et les archives à quatre et sept validateurs. Pour RC.7, il authentifie aussi le kit international autonome. Une substitution d’étiquette ou d’empreinte arrête la procédure. Le répertoire de sortie doit être neuf. [Examiner le sélecteur](../../scripts/verify_operator_release.py) · [Preuves de publication et de consommation sur trois plateformes](../PUBLISHED-RC-VERIFICATION.md)
 
 ```bash
 set -eu

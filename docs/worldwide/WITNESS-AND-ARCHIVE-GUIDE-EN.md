@@ -10,16 +10,53 @@ Enroll a dedicated read-only observer certificate with the native peer topology.
 
 ## Verify historical ownership and settlement
 
-The release verification block downloaded and authenticated the four-validator ZIP. Retain the chain ID, witness policy digest and historical audit time from the separate returning-validator job record. HISTORY_CHAIN, HISTORY_POLICY and HISTORY_TIME are these three exact values. Use the signed ledger and independently verifiable receipt for the specific account, asset, Job or transaction being claimed. A terminal balance alone cannot identify a particular payment. [Returning-validator log](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144045186944) · [Seven-validator counterpart](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144050112851)
+Authenticate the exact release with the [release selector](VALIDATOR-OPERATOR-GUIDE-EN.md#select-release) or the dated RC.5 example. Keep its `TAG`, `RELEASE`, `ASSETS` and `PYTHON` variables in this Bash session. The authenticated `provenance.json` names the returning validators for both cohorts, including the attempt that actually produced each bundle. Identify the custodian or job corresponding to the selected release before choosing the archival checkpoint. The following command prints producer identities only.
 
 ```bash
-: "${HISTORY_CHAIN:?}" "${HISTORY_POLICY:?}" "${HISTORY_TIME:?}"
-"$PYTHON" -I -m zipfile -e "$ASSETS/cross-host-4.zip" "$PWD/history-4"
-"$PYTHON" -I -m qualification.hosted_replay "$PWD/history-4" \
-  --chain-id "$HISTORY_CHAIN" --policy-digest "$HISTORY_POLICY" --at-unix "$HISTORY_TIME"
+"$PYTHON" -I - "$ASSETS/provenance.json" "$TAG" "$RELEASE" <<'PYTHON'
+import json, sys
+from pathlib import Path
+record = json.loads(Path(sys.argv[1]).read_bytes())
+if (record["tag"], record["source"]) != (sys.argv[2], sys.argv[3]):
+    raise SystemExit("provenance tag or source differs")
+producer = record["qualified_main_runs"]["host-ceremony"]
+for count in (4, 7):
+    suffix = f" / {count} validators / v{count - 1}"
+    jobs = [job for job in producer["jobs"] if job["name"].endswith(suffix)]
+    if len(jobs) != 1:
+        raise SystemExit("missing or ambiguous returning-validator job")
+    job = jobs[0]
+    expected_url = f"https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/{producer['id']}/job/{job['id']}"
+    if job["url"] != expected_url:
+        raise SystemExit("unexpected producer job URL")
+    print(count, "validators / validateurs", "attempt", job["attempt"], expected_url)
+PYTHON
 ```
 
-RC.5 historical replay returns verified, height 3, seven signed role receipts and balances 72 and 28. Its equivalent seven-validator archive has ten signed role receipts. The historical time is suitable for retrospective audit. A joining node needs a fresh authorized checkpoint. Copies of an archive and pins under one administrator supply reproducibility but leave common administrative risk. [Historical verifier](../HOSTED-CEREMONY-REPLAY.md)
+Read that producer’s separately retained verification record, through an authenticated channel independent of the archive you are about to replay. For a retrospective CI audit, the returning validator’s printed `chain_id`, `witness_policy_digest`, `verified_at_unix`, `tip`, `state_root` and `height` supply `HISTORY_CHAIN`, `HISTORY_POLICY`, `HISTORY_TIME`, `HISTORY_TIP`, `HISTORY_ROOT` and `HISTORY_HEIGHT` respectively. Set `COHORT` to 4 or 7 for that exact producer; the default is 4. Obtain `HISTORY_HEIGHT` from the same record. The two GitHub deliveries share a hosting administrator. Independent organizations should keep and authenticate their own checkpoint copies.
+
+```bash
+COHORT=${COHORT:-4}
+case "$COHORT" in 4|7) ;; *) exit 2 ;; esac
+: "${HISTORY_CHAIN:?}" "${HISTORY_POLICY:?}" "${HISTORY_TIME:?}"
+: "${HISTORY_TIP:?}" "${HISTORY_ROOT:?}" "${HISTORY_HEIGHT:?}"
+AUDIT=$(mktemp -d)
+"$PYTHON" -I -m zipfile -e "$ASSETS/cross-host-$COHORT.zip" "$AUDIT/archive"
+"$PYTHON" -I -m qualification.hosted_replay "$AUDIT/archive" \
+  --chain-id "$HISTORY_CHAIN" --policy-digest "$HISTORY_POLICY" --at-unix "$HISTORY_TIME" > "$AUDIT/replay.json"
+"$PYTHON" -I - "$AUDIT/replay.json" "$HISTORY_TIP" "$HISTORY_ROOT" "$HISTORY_HEIGHT" "$COHORT" <<'PYTHON'
+import json, sys
+from pathlib import Path
+receipt = json.loads(Path(sys.argv[1]).read_bytes())
+expected = (sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
+actual = (receipt["tip"], receipt["state_root"], receipt["height"], receipt["validator_count"])
+if actual != expected or receipt["verified"] is not True:
+    raise SystemExit("terminal record differs from the independently retained head")
+print("Retained verified receipt / Reçu vérifié conservé", sys.argv[1])
+PYTHON
+```
+
+**Historical RC.5 result, 3 December 2026.** Its four-validator replay verified height 3, seven signed role receipts and balances 72 and 28. The seven-validator replay verified ten signed role receipts. Those producer URLs and audit times apply only to that release and cohort. A joining node requires a fresh authorized checkpoint. For an ownership or settlement claim also verify the particular account, asset, Job or transaction receipt. [RC.5 four-validator job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144045186944) · [RC.5 seven-validator job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144050112851) · [Historical verifier](../HOSTED-CEREMONY-REPLAY.md)
 
 <a id="witness"></a>
 

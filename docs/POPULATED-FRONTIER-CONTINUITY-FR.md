@@ -21,6 +21,22 @@ Le reçu du vérificateur présente les approbations, la transaction native, le 
 
 L’essai de panne interrompt l’observateur avec SIGKILL juste après le versement de 17 unités. Après réouverture, il retrouve ce paiement et les cinq unités toujours en séquestre. Il refuse de réappliquer le paiement, puis traite la révision défavorable et le remboursement pour atteindre la racine terminale choisie séparément.
 
+## Un essai mesuré à 32 776 comptes
+
+Le producteur local à la révision `6209e9b5a2b7883633975c7bdce39370f7d3068f` a créé 4 719 blocs certifiés. Un vérificateur installé séparément depuis la révision `39cc3a958d71b9fa5482d8c4f95864ba26c052f0` a relu cet historique depuis la genèse et contrôlé de nouveau sa partie finale depuis l’instantané attesté. Trois des quatre gouverneurs et trois des quatre validateurs ont signé chaque changement dans leur rôle respectif. Deux des trois témoins ont signé le point de contrôle de reprise. La vérification historique utilise la date d’émission signée. Une nouvelle observation est nécessaire pour établir la disponibilité actuelle des témoins.
+
+| Observation | Résultat mesuré |
+|---|---|
+| Hauteurs de financement et de gouvernance | Financements aux blocs 4 704 et 4 705. Prague au bloc 4 706. Stockage et reprise au bloc 4 707. |
+| Preuve du titulaire | Compte `member-0032762`, solde de 1 et nonce de 1. La preuve canonique de 85 046 octets a nécessité 1,874 ms de temps processeur après la reprise. |
+| Paiement et critère manqué | Versement de 17 unités au bloc 4 716, verdict négatif signé au bloc 4 718 et remboursement de 5 unités au commanditaire au bloc 4 719. |
+| Conservation des unités | Avant l’activation, les comptes détenaient 80 502 023 unités, les Jobs 52, l’EVM 29 et les contrats natifs zéro. À la racine terminale, les 80 502 104 unités étaient dans les comptes. |
+| Fichiers publics du producteur | 9 065 fichiers totalisant 1 349 354 616 octets, dont 19 segments compressés de certificats. L’entrée historique RC.5 est comptée séparément. Le nouveau dossier de preuve portable occupait 209 802 octets. |
+| Durées sur cet hôte | Le producteur a mesuré 1 362,434 s. La commande complète de vérification à froid a pris 271,465 s, avec un pic de mémoire résidente de 481 052 Kio par processus. |
+| Reprise après interruption | SIGKILL au bloc 4 716 avec 5 unités encore en séquestre. La réouverture vérifiée a pris 19,409 s après le signal. L’observateur a retrouvé la même racine terminale après 19,684 s. |
+
+Le vérificateur a refusé deux résolutions en double, un paiement substitué, une autre politique et une preuve présentée pour le mauvais point de contrôle. Les 31 tests ciblés et connexes ont réussi à la révision `87d5838`. Le vérificateur versionné a aussi reproduit tous les champs déterministes des reçus d’un historique RC.6 de 31 comptes et d’un historique distinct de 32 776 comptes au format antérieur. Ces mesures proviennent d’un seul essai sur un seul hôte. Les empreintes des reçus, l’engagement de la politique des témoins, les engagements de gouvernance, les payeurs de frais et le point de contrôle terminal figurent dans le [fichier de mesures](evidence/populated-frontier-local-run.json).
+
 ## Reproduire les essais
 
 Les [commandes de reproduction](POPULATED-FRONTIER-CONTINUITY.md#reproduction) s’appliquent aux deux langues. Bash, Python 3.12, les dépendances Prague épinglées et libcrypto avec les algorithmes postquantiques requis sont nécessaires. Le producteur doit s’exécuter à partir de la révision Git sélectionnée. Un vérificateur peut s’exécuter depuis une roue Python installée dans un autre répertoire. Le bloc de commandes télécharge le certificat public RC.5 et contrôle son SHA-256 avant extraction.

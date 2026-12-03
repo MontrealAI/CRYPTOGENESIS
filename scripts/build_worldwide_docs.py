@@ -63,6 +63,8 @@ RESOURCES = (
     "examples/blockchain-integration/ethereum-mainnet.json",
     "examples/blockchain-integration/solana-mainnet.json",
     "evidence/populated-performance-41115a5.json",
+    "docs/evidence/populated-frontier-local-run.json",
+    "docs/evidence/sponsor-bound-capacity-local.json",
     "evidence/worldwide-operator-selector-rc5.json",
     "qualification/frontier_capture_certificate.schema.json",
     "sovereign_compute/omega-asset.schema.json",
@@ -174,6 +176,90 @@ def upstream(path):
     ref = GUIDE_BASE if relative in base_paths() else "main"
     kind = "tree" if path.is_dir() else "blob"
     return f"{REPO}/{kind}/{ref}/" + quote(relative)
+
+
+def observed_operator_releases():
+    """Read the completed installation receipts that can appear in the public matrix."""
+    records = {}
+    for path in sorted((ROOT / "evidence").glob("worldwide-operator-selector-rc[567].json")):
+        installed = json.loads(path.read_bytes())["observed_installation"]
+        release = installed["release"]
+        number = path.stem[-1]
+        tag = f"sovereign-testnet-v0.1.0-rc.{number}"
+        if (
+            release["tag"] != tag
+            or release["status"] != "downloads-verified-before-installation"
+            or type(release["immutable_release_id"]) is not int
+            or release["immutable_release_id"] <= 0
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", release["published_at"])
+            or not re.fullmatch("[0-9a-f]{40}", release["source_sha"])
+            or not re.fullmatch("[0-9a-f]{64}", release["manifest_sha256"])
+            or installed["outcome"] != "wheel installed and provider diagnostic passed"
+            or set(installed["required_suites"]) != {"ml-dsa-65", "slh-dsa-sha2-128f"}
+        ):
+            raise ValueError(f"incomplete operator publication receipt: {path.name}")
+        bundle = path.with_suffix(".zip")
+        if bundle.exists():
+            with ZipFile(bundle) as evidence:
+                install = json.loads(evidence.read("operator-installation.json"))
+                carried = install["release"]
+                if (
+                    install["outcome"] != installed["outcome"]
+                    or any(
+                        carried[field] != release[field]
+                        for field in ("tag", "source_sha", "manifest_sha256", "immutable_release_id")
+                    )
+                    or hashlib.sha256(evidence.read("SHA256SUMS")).hexdigest()
+                    != release["manifest_sha256"]
+                ):
+                    raise ValueError(
+                        f"public operator evidence belongs to another release: {bundle.name}"
+                    )
+        records[path] = release
+    return records
+
+
+TABLE_START = "<!-- installed-release-receipts -->"
+TABLE_END = "<!-- /installed-release-receipts -->"
+
+
+def release_table(language, records):
+    headings = ("Published tag (UTC)", "Source commit", "Manifest SHA-256", "Operator receipt")
+    label = "Wheel and provider"
+    if language == "FR":
+        headings = (
+            "Étiquette publiée (UTC)",
+            "Révision source",
+            "SHA-256 du manifeste",
+            "Reçu d’exploitation",
+        )
+        label = "Paquet et fournisseur"
+    rows = ["| " + " | ".join(headings) + " |", "|---|---|---|---|"]
+    for path, release in records.items():
+        tag = release["tag"]
+        link = "../../" + path.relative_to(ROOT).as_posix()
+        receipt_link = f"[{label}]({link})"
+        bundle = path.with_suffix(".zip")
+        if bundle.is_file():
+            archive_link = "../../" + bundle.relative_to(ROOT).as_posix()
+            archive_label = "Replay evidence (ZIP)" if language == "EN" else "Preuves de rejeu (ZIP)"
+            receipt_link += f" · [{archive_label}]({archive_link})"
+        rows.append(
+            f"| [{tag}]({REPO}/releases/tag/{tag}) · {release['published_at']} | "
+            f"`{release['source_sha']}` | `{release['manifest_sha256']}` | {receipt_link} |"
+        )
+    return "\n\n" + "\n".join(rows) + "\n\n"
+
+
+def synchronize_release_tables(records):
+    for language in LANGUAGES:
+        path = MANUALS / f"RELEASE-AND-SUPPORT-MATRIX-{language}.md"
+        source = path.read_text(encoding="utf-8")
+        prefix, content = source.split(TABLE_START)
+        _, suffix = content.split(TABLE_END)
+        revised = prefix + TABLE_START + release_table(language, records) + TABLE_END + suffix
+        if revised != source:
+            path.write_text(revised, encoding="utf-8")
 
 
 def link_targets(body, source, language, *, offline, supplements, location, resources):
@@ -305,11 +391,15 @@ def assessment_sources():
 
 
 def build():
+    releases = observed_operator_releases()
+    synchronize_release_tables(releases)
     supplements = guide_sources()
     all_core = [p for lang in LANGUAGES for p in files_for(lang)]
     converted = {p: fragment(p) for p in all_core + supplements}
     resources = {ROOT / p for p in RESOURCES} | set(all_core) | set(supplements)
     resources.update(assessment_sources())
+    resources.update(releases)
+    resources.update(path.with_suffix(".zip") for path in releases if path.with_suffix(".zip").is_file())
     files = {}
     for p in resources:
         files["sources/" + p.relative_to(ROOT).as_posix()] = p.read_bytes()

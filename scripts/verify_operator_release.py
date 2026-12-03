@@ -73,7 +73,14 @@ def verify(tag, approval, directory):
         len(registry) == len(release["assets"]) and registry[SUMS]["digest"] == "sha256:" + manifest,
         "published manifest digest differs from the independently approved pin",
     )
-    names = [WHEEL, DEPLOYMENT, "cross-host-4.zip"]
+    names = [
+        WHEEL,
+        DEPLOYMENT,
+        "operator-documentation.zip",
+        "provenance.json",
+        "cross-host-4.zip",
+        "cross-host-7.zip",
+    ]
     if tag.endswith(".7"):
         names.append(WORLDWIDE)
     directory.mkdir(parents=True, exist_ok=False)

@@ -2,7 +2,7 @@
 
 <a id="release"></a>
 
-## Authenticate and install RC.5
+## Historical example from 3 December 2026 · authenticate and install RC.5
 
 From an empty working directory on Linux, use a trusted GitHub CLI with attestation support, curl, sha256sum, Python 3.12+ with venv, OpenSSL 3.5+ with the required provider, and libsodium. These commands authenticate a published testnet reference and install only into your working directory. Obtain the release and manifest pins through your organization’s trusted publication channel before operational use. An offline site can import the same files from an approved mirror.
 
@@ -17,7 +17,7 @@ WHEEL_NAME=cryptogenesis_omega-0.1.0-py3-none-any.whl
 WHEEL_SHA256=cf22e431b3c72d2ab5b4a88e5521a1dee14dd6264771a76ca4b0414bf44bc36d
 ASSETS="$PWD/release"
 mkdir -p "$ASSETS"
-for name in SHA256SUMS SHA256SUMS.sigstore.json "$WHEEL_NAME" operator-deployment.zip cross-host-4.zip; do
+for name in SHA256SUMS SHA256SUMS.sigstore.json "$WHEEL_NAME" operator-deployment.zip operator-documentation.zip provenance.json cross-host-4.zip cross-host-7.zip; do
   curl -fsSL --retry 2 "https://github.com/$REPO/releases/download/$TAG/$name" -o "$ASSETS/$name"
 done
 gh attestation verify "$ASSETS/SHA256SUMS" --bundle "$ASSETS/SHA256SUMS.sigstore.json" --repo "$REPO" \
@@ -28,7 +28,7 @@ printf '%s  %s\n' "$MANIFEST_SHA256" "$ASSETS/SHA256SUMS" | sha256sum --check --
 import hashlib
 from pathlib import Path
 pins = {name: digest for digest, name in (line.split() for line in Path("SHA256SUMS").read_text().splitlines())}
-for name in ("cryptogenesis_omega-0.1.0-py3-none-any.whl", "operator-deployment.zip", "cross-host-4.zip"):
+for name in ("cryptogenesis_omega-0.1.0-py3-none-any.whl", "operator-deployment.zip", "operator-documentation.zip", "provenance.json", "cross-host-4.zip", "cross-host-7.zip"):
     with Path(name).open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != pins[name]:
             raise SystemExit("SHA-256 mismatch: " + name)
@@ -43,13 +43,13 @@ PYTHON="$PWD/sovereign-venv/bin/python"
 KIT="$PWD/verified-kit/SOVEREIGN"
 ```
 
-Expected output includes the authenticated workflow identity, three files marked OK and a doctor result with `ok: true` for enabled algorithms. Stop on a failed attestation, digest, missing provider or timezone discrepancy. Obtain the original signed file again through a trusted distribution channel. Qualify the installed runtime on each actual host. [Published release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5)
+Expected output includes the authenticated workflow identity, six files marked OK and a doctor result with `ok: true` for enabled algorithms. Stop on a failed attestation, digest, missing provider or timezone discrepancy. Obtain the original signed file again through a trusted distribution channel. Qualify the installed runtime on each actual host. [Published release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5)
 
 <a id="select-release"></a>
 
-## Select and authenticate another published release
+## Select, authenticate and install a published release
 
-Use the intended tag, for example `sovereign-testnet-v0.1.0-rc.6` or `sovereign-testnet-v0.1.0-rc.7`, only after its immutable publication. From a reviewed source checkout or an already authenticated, extracted worldwide kit, run this in Bash on Linux. Ask your release authority for its previously retained `operator-release-pins.json` containing the exact `tag`, full 40-character `source_sha` and 64-character `manifest_sha256`. Authenticate that record through a separate channel and place it in the working directory. Enter the separately requested tag at the prompt. The script checks the immutable release, the actual Git tag and the Sigstore workflow, branch and source, then authenticates the wheel, deployment kit and four-validator replay archive. For RC.7 it also authenticates the standalone worldwide kit. A substituted tag or pin stops the procedure. The output directory must be new. [Review the selector](../../scripts/verify_operator_release.py) · [Publisher and three-platform consumer evidence](../PUBLISHED-RC-VERIFICATION.md)
+Use the intended tag, for example `sovereign-testnet-v0.1.0-rc.6` or `sovereign-testnet-v0.1.0-rc.7`, only after its immutable publication. From a reviewed source checkout or an already authenticated, extracted worldwide kit, run this in Bash on Linux. Ask your release authority for its previously retained `operator-release-pins.json` containing the exact `tag`, full 40-character `source_sha` and 64-character `manifest_sha256`. Authenticate that record through a separate channel and place it in the working directory. Enter the separately requested tag at the prompt. The script checks the immutable release, the actual Git tag and the Sigstore workflow, branch and source, then authenticates the wheel, deployment kit, operator documentation, producer provenance and both validator-cohort replay archives. For RC.7 it also authenticates the standalone worldwide kit. A substituted tag or pin stops the procedure. The output directory must be new. [Review the selector](../../scripts/verify_operator_release.py) · [Publisher and three-platform consumer evidence](../PUBLISHED-RC-VERIFICATION.md)
 
 ```bash
 set -eu
