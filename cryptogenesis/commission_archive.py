@@ -96,6 +96,15 @@ def closed_record(order, claim, reviewers, height):
             "reward_height": height, "reviewers": sorted(reviewers)}
 
 
+def returned_record(order, envelope, height):
+    body = envelope["body"]
+    fields = {"return_height": height, "resolution": body["kind"], "requested_by": body["actor"],
+              "parent": body["payload"]["parent"], "return_approvals": sorted(envelope["approvals"])}
+    if body["kind"] == "cancel_instrument":
+        fields["reason"] = body["payload"]["reason"]
+    return {**order, **fields}
+
+
 def closed_records(job, closed):
     return [("receipt", job, closed), ("content", closed["artifact"], job), ("content", closed["evidence"], job)]
 
@@ -110,6 +119,10 @@ def verify_receipt(job, record, path, root):
 class Materializer:
     """Shared native-envelope projection for memory and durable archive indexes."""
 
+    def receipt_path(self, job):
+        # A nonmembership witness depends on the receipt key, not the future record.
+        return self._write([("receipt", job, None)], preview=True)[0]
+
     def commission_payload(self, payload):
         return {**payload, "archive_paths": self._write(opening_records(payload), preview=True)}
 
@@ -121,6 +134,11 @@ class Materializer:
     def record(self, envelope, height):
         body = envelope["body"]
         payload = body["payload"]
+        if body["kind"] in ("cancel_instrument", "refund_sponsored_work") and "receipt_path" in payload:
+            job = payload["job"]
+            closed = returned_record(self.orders[job], envelope, height)
+            self._write([("receipt", job, closed)])
+            self.orders[job] = closed
         if body["kind"] == "commission_instrument":
             for step in payload["steps"]:
                 self.record({"body":{"kind":"commission_contribution","payload":step}, "approvals":envelope["approvals"]}, height)
@@ -195,8 +213,8 @@ class Index(Materializer):
 
     def receipt(self, job):
         record = self.orders.get(job)
-        if not record or "reward_height" not in record:
-            raise LedgerError("settled receipt absent")
+        if not record or not ({"reward_height", "return_height"} & record.keys()):
+            raise LedgerError("terminal commission receipt absent")
         return {"record": deepcopy(record), "path": self.path(key("receipt", job))}
 
     verify_receipt = staticmethod(verify_receipt)
@@ -220,7 +238,7 @@ def main():
     from . import wallet
     from qualification.native_history import NativeHistory, seal_reader
 
-    parser = argparse.ArgumentParser(description="Export or verify a settled native commission's archive proof.")
+    parser = argparse.ArgumentParser(description="Export or verify a terminal native commission receipt.")
     commands = parser.add_subparsers(dest="action", required=True)
     export = commands.add_parser("receipt")
     export.add_argument("history", type=Path)

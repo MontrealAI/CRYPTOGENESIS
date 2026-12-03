@@ -24,6 +24,20 @@ python -m cryptogenesis.commission_archive verify-lookup receipt.json --kind rec
 
 The proof service retains leaves and binary forks on disk. Validators still check compressed paths and native authority. The index does not move SOV, authorize commissions, change the active-work storage reservation or establish independent review of a claimed contribution. The successor transaction assembler accepts `assemble --archive-index commissions.sqlite` for chain-checked reward preparation.
 
+## Auditing returned escrow
+
+A valueless genesis may enroll `sov-valueless-frontier-institution-v2` under `frontier_institution`. Both genesis reserve and sponsored commissions then keep their funded order in the active reservation until an award or a return. Expiry makes a refund eligible. The escrow remains committed until an eligible signed transaction actually credits its original source.
+
+Use the Python helpers `frontier_institution.cancel(chain, job, reason_sha256, index=index)` and `frontier_institution.refund(chain, job, index=index)` to prepare unsigned payloads with a proof from the current certified archive. Cancellation still requires the governors’ quorum and the commissioned worker’s consent. A refund request may be submitted by a signed ordinary account after expiry or when the preceding milestone has been refunded. The caller cannot select the destination.
+
+The same `lookup --kind receipt` and `verify-lookup` commands above authenticate both outcomes. Read `reward_height` for an award. A return contains `return_height`, `resolution`, the signed parent, requester and the original economic terms. For cancellation it also includes the governors who approved it and the committed reason. The signed history distinguishes expiry from a refunded prerequisite. Each identity has one terminal leaf. Validate the receipt against a separately trusted archive root even after the active order is pruned. Under the original institution v1, audit returns by replaying certified history.
+
+Reproduce the end-to-end valueless test from the source checkout with the Compute dependencies installed.
+
+```sh
+python -m unittest discover -s tests -p test_monetary_institution.py -v
+```
+
 ## Français
 
 Sur un réseau d’essai sans valeur ayant inscrit les archives de commissions, on peut reconstruire un index sur disque à partir des blocs certifiés. Le vérificateur peut contrôler la présence ou l’absence d’un mandat contre la racine authentifiée. Aucune clé de signature n’est requise. Les droits de dépense, les conditions d’acceptation et les limites de la réserve restent ceux du protocole natif.
@@ -31,3 +45,9 @@ Sur un réseau d’essai sans valeur ayant inscrit les archives de commissions, 
 Obtenez le point de contrôle auprès d’une source de confiance distincte. Il comprend l’identité de la chaîne, la hauteur et les engagements du bloc terminal et de l’état. Les deux premières commandes ci-dessus vérifient la finalité et produisent des points de contrôle espacés d’au plus 32 blocs, puis construisent la base. Chaque mise à jour vérifie le bloc parent et la racine avant de valider la transaction sur disque. La reprise au même point est idempotente. Après perte ou corruption de la base, reconstruisez-la dans un nouveau fichier à partir de l’historique certifié.
 
 Utilisez la racine obtenue auprès du vérificateur pour la variable `ARCHIVE_ROOT`. Les deux dernières commandes exportent et vérifient un reçu. Les recherches prennent en charge les mandats, les identités du travail, les reçus et les empreintes de contenu. L’index conserve les feuilles et les bifurcations de l’arbre sur disque. La capacité des mandats simultanés et l’évaluation indépendante des contributions relèvent de qualifications distinctes.
+
+### Vérifier les retours de séquestre
+
+Un réseau d’essai peut inscrire `sov-valueless-frontier-institution-v2` dès sa genèse. Un mandat de la dotation initiale ou du fonds parrainé reste comptabilisé tant que le séquestre détient le principal, y compris après l’échéance. Une annulation exige le quorum des gouverneurs et le consentement du travailleur. Après l’échéance ou le remboursement du jalon précédent, un compte ordinaire peut présenter une demande signée. Le principal retourne à sa source. Les deux fonctions Python indiquées ci-dessus préparent les données à signer à partir de l’index certifié.
+
+Les commandes `lookup --kind receipt` et `verify-lookup` authentifient le résultat même après le retrait du mandat de l’état actif. Un paiement porte le champ `reward_height`. Un retour porte `return_height`, `resolution`, le parent signé, le demandeur et les conditions d’origine. Une annulation enregistre aussi les approbateurs et l’empreinte du motif. L’historique signé permet de distinguer l’expiration du remboursement d’un jalon préalable. Vérifiez la racine par un canal de confiance indépendant. Pour l’ancien profil v1, rejouez l’historique certifié afin de vérifier les remboursements. La commande de test ci-dessus reproduit ce parcours avec des unités sans valeur.

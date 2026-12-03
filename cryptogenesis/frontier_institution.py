@@ -8,6 +8,7 @@ from sovereign_compute import native_jobs
 
 FIELD = "frontier_institution"
 PROFILE = "sov-valueless-frontier-institution-v1"
+RECEIPT_PROFILE = "sov-valueless-frontier-institution-v2"
 ISSUE = "commission_instrument"
 CANCEL = "cancel_instrument"
 FORMS = ("grant", "prize", "procurement", "research", "contract")
@@ -16,9 +17,10 @@ END_PREFIX = "end."
 
 
 def configure(genesis):
-    if (genesis.get(FIELD) != PROFILE or genesis.get(archive.FIELD) != archive.PROFILE
+    if (genesis.get(FIELD) not in (PROFILE, RECEIPT_PROFILE) or genesis.get(archive.FIELD) != archive.PROFILE
             or pool.FIELD not in genesis or "monetary_constitution" not in genesis or "financial_authority" in genesis):
         raise LedgerError("Frontier Reserve institution requires the valueless reserve, pool and commission archive")
+    return {"returned": 0} if genesis[FIELD] == RECEIPT_PROFILE else {}
 
 
 def job_id(original, funding=ENDOWMENT):
@@ -70,8 +72,22 @@ def prepare(chain, index, form, terms_sha256, steps):
     return {"parent": chain.tip, "form": form, "terms": terms_sha256, "steps": enrolled}
 
 
-def cancel(chain, job, reason_sha256):
-    return {"parent": chain.tip, "job": _identifier(job), "reason": reserve._sha256(reason_sha256)}
+def _return_payload(chain, payload, index):
+    if chain.genesis.get(FIELD) == RECEIPT_PROFILE:
+        if index is None or index.root != chain.state[reserve.FIELD]["archive"]["root"]:
+            raise LedgerError("resolution requires an archive index at the current certified root")
+        payload["parent"] = chain.tip
+        payload["receipt_path"] = index.receipt_path(payload["job"])
+    return payload
+
+
+def cancel(chain, job, reason_sha256, *, index=None):
+    payload = {"parent": chain.tip, "job": _identifier(job), "reason": reserve._sha256(reason_sha256)}
+    return _return_payload(chain, payload, index)
+
+
+def refund(chain, job, *, index=None):
+    return _return_payload(chain, {"job": _identifier(job)}, index)
 
 
 def _lookup(genesis, state, original):
@@ -91,7 +107,8 @@ def requirements(ledger, state, kind, payload):
     if FIELD not in genesis or payload.get("parent") != ledger.tip or "compute" not in state:
         raise LedgerError("institutional instruction requires the enrolled institution and exact certified parent")
     if kind == CANCEL:
-        _object(payload, {"parent", "job", "reason"}, "milestone cancellation")
+        _object(payload, {"parent", "job", "reason"} | ({"receipt_path"} if genesis[FIELD] == RECEIPT_PROFILE else set()),
+                "milestone cancellation")
         reserve._sha256(payload["reason"])
         _, job = _lookup(genesis, state, payload["job"])
         if job["status"] != "open":
@@ -155,8 +172,11 @@ def issue(ledger, state, item, height):
 
 def resolve(ledger, state, item, height, *, expired):
     payload = item["body"]["payload"]
+    authenticated = ledger._genesis[FIELD] == RECEIPT_PROFILE
     if expired:
-        _object(payload, {"job"}, "expired milestone refund")
+        _object(payload, {"job", "parent", "receipt_path"} if authenticated else {"job"}, "milestone refund")
+        if authenticated and payload["parent"] != ledger.tip:
+            raise LedgerError("refund witness must name the certified parent")
         if item["proof"]:
             raise LedgerError("expired milestone refund takes no arbitrary proof")
     ident, job = _lookup(ledger._genesis, state, payload["job"])
@@ -166,7 +186,16 @@ def resolve(ledger, state, item, height, *, expired):
         native_jobs.apply(state, job["sponsor"], "job_refund", {"job": ident}, height, credit)
     else:
         native_jobs.apply(state, job["worker"], "job_cancel", {"job": ident}, height, credit)
-    state[reserve.FIELD]["commissions"].pop(payload["job"], None)
+    book = state[reserve.FIELD]
+    if authenticated:
+        order = book["commissions"].get(payload["job"])
+        if order is None or "reward_height" in order:
+            raise LedgerError("escrow return requires an outstanding signed commission")
+        record = archive.returned_record(order, item, height)
+        book["archive"]["root"] = archive.insert(book["archive"]["root"],
+            [("receipt", payload["job"], record)], [payload["receipt_path"]])
+        state[FIELD]["returned"] += 1
+    book["commissions"].pop(payload["job"], None)
 
 
 def finish(ledger, state, item, order, height):
@@ -229,7 +258,9 @@ def permits_submission(ledger, state, identity):
 def validate_snapshot(genesis, state):
     if FIELD not in genesis:
         return
-    _object(state[FIELD], set(), "institutional profile marker")
+    authenticated = genesis[FIELD] == RECEIPT_PROFILE
+    _object(state[FIELD], {"returned"} if authenticated else set(), "institutional profile state")
+    outstanding = set()
     jobs = state.get("compute", {}).get("jobs", {})
     panel = genesis[reserve.FIELD]["reviewers"]
     for identity, job in jobs.items():
@@ -241,6 +272,7 @@ def validate_snapshot(genesis, state):
         check_step_metadata(order)
         if "reward_height" not in order:
             identity, job = _lookup(genesis, state, original)
+            outstanding.add(identity)
             if identity != job_id(original, order.get("funding", ENDOWMENT)):
                 raise LedgerError("escrow is pledged against the wrong funding source")
             position = order["milestone"]["position"]
@@ -252,3 +284,9 @@ def validate_snapshot(genesis, state):
             if (job["worker"] != order["payee"] or job["amount"] != order["amount"] or job["escrow"] != order["amount"]
                     or job["expires"] != order["deadline"] or job["spec"] != digest("sov-sponsored-criteria-v1", order["criteria"])):
                 raise LedgerError("active obligation differs from the funded native escrow")
+    if authenticated:
+        archive_state = state[reserve.FIELD]["archive"]
+        returned = _integer(state[FIELD]["returned"], 0, archive_state["issued"], "archived escrow returns")
+        funded = {identity for identity, job in jobs.items() if is_job(identity) and job["escrow"]}
+        if funded != outstanding or len(funded) + archive_state["settled"] + returned != archive_state["issued"]:
+            raise LedgerError("archive outcomes, outstanding commissions and funded native escrows disagree")

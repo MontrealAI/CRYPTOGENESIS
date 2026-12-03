@@ -100,6 +100,8 @@ class _Awards:
             if job not in self.orders or job in self.canceled or job in self.awards:
                 raise LedgerError("canceled milestone is missing, paid or previously refunded")
             self.canceled[job] = kind
+            if self.index is not None:
+                self.index.record(envelope, height)
             return
         if kind not in ("commission_contribution", "commission_instrument", "reward_contribution"):
             return
@@ -209,6 +211,8 @@ def verify_history(genesis, seals, *, pins, accounts=(), backend=None):
                 or allocations[reserve] != awards.paid + buckets["frontier_reserve"] + original_escrow):
             raise LedgerError("custody or reserve movements differ from immutable genesis")
         if institutional:
+            if "returned" in state["frontier_institution"] and state["frontier_institution"]["returned"] != len(awards.canceled):
+                raise LedgerError("archived return count differs from certified refund instructions")
             buckets["original_job_escrow"] = original_escrow
             buckets["job_escrow"] -= original_escrow
             committed = original_escrow
