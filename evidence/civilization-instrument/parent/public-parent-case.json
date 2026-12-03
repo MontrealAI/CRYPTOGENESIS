@@ -1,0 +1,153 @@
+{
+  "budget_bytes": 1000000,
+  "case_id": "public-parent-operation",
+  "offers": [
+    {
+      "available": true,
+      "bytes": 662842,
+      "fixed_bytes": 311,
+      "id": "literal-archive",
+      "members": [
+        {
+          "codec": "raw",
+          "id": "domain-seals-00000001.json",
+          "length": 330756,
+          "offset": 0,
+          "representation_sha256": "b8e43f7fa7f05536ca67f3eed84440fde1ace0768d0e67103b28c82687b72604"
+        },
+        {
+          "codec": "raw",
+          "id": "domain-seals-00000002.json",
+          "length": 330754,
+          "offset": 330775,
+          "representation_sha256": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217"
+        },
+        {
+          "codec": "raw",
+          "id": "domain-head.json",
+          "length": 636,
+          "offset": 661548,
+          "representation_sha256": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c"
+        },
+        {
+          "codec": "raw",
+          "id": "populated-head.json",
+          "length": 639,
+          "offset": 662203,
+          "representation_sha256": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+        }
+      ],
+      "recipients": [
+        "field-team"
+      ],
+      "sha256": "b44477981cad444264f6a597029e4309a33bfabadadd05e8e850521d3e1384ca",
+      "wire_cap": 664086
+    },
+    {
+      "available": true,
+      "bytes": 228171,
+      "fixed_bytes": 157,
+      "id": "compressed-service",
+      "members": [
+        {
+          "codec": "zstd",
+          "id": "domain-seals-00000002.json",
+          "length": 226858,
+          "offset": 0,
+          "representation_sha256": "507dbc44873985b0ba7738a7ea022bdacff83a598af676b39bf47cb2c5d32675"
+        },
+        {
+          "codec": "raw",
+          "id": "domain-head.json",
+          "length": 636,
+          "offset": 226877,
+          "representation_sha256": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c"
+        },
+        {
+          "codec": "raw",
+          "id": "populated-head.json",
+          "length": 639,
+          "offset": 227532,
+          "representation_sha256": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+        }
+      ],
+      "recipients": [
+        "field-team"
+      ],
+      "sha256": "76f95de44f5c662bf076c41559f453db060891b54bae651a8d3412b0f68eba12",
+      "wire_cap": 228642
+    },
+    {
+      "available": true,
+      "bytes": 222443,
+      "fixed_bytes": 101,
+      "id": "stored-delta-service",
+      "members": [
+        {
+          "base": "domain-seals-00000001.json",
+          "codec": "zstd-dict",
+          "id": "domain-seals-00000002.json",
+          "length": 221130,
+          "offset": 0,
+          "representation_sha256": "bc0b5bd37ba8c0bb579ba960b432c6f690274c54c9b64b0e721a29d12fd6ab9f"
+        },
+        {
+          "codec": "raw",
+          "id": "domain-head.json",
+          "length": 636,
+          "offset": 221149,
+          "representation_sha256": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c"
+        },
+        {
+          "codec": "raw",
+          "id": "populated-head.json",
+          "length": 639,
+          "offset": 221804,
+          "representation_sha256": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+        }
+      ],
+      "recipients": [
+        "field-team"
+      ],
+      "sha256": "fcbc026ca8259bc9fe15947295306ea1094c2888d9acc23035cb8cf0eb05302c",
+      "wire_cap": 222746
+    }
+  ],
+  "receivers": [
+    {
+      "have": [
+        "domain-seals-00000001.json"
+      ],
+      "id": "field-team",
+      "want": [
+        "domain-seals-00000002.json",
+        "domain-head.json",
+        "populated-head.json"
+      ]
+    }
+  ],
+  "schema": "sovereign.civilization.recovery-case.v1",
+  "stage": "parent",
+  "targets": [
+    {
+      "bytes": 330756,
+      "id": "domain-seals-00000001.json",
+      "sha256": "b8e43f7fa7f05536ca67f3eed84440fde1ace0768d0e67103b28c82687b72604"
+    },
+    {
+      "bytes": 330754,
+      "id": "domain-seals-00000002.json",
+      "sha256": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217"
+    },
+    {
+      "bytes": 636,
+      "id": "domain-head.json",
+      "sha256": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c"
+    },
+    {
+      "bytes": 639,
+      "id": "populated-head.json",
+      "sha256": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+    }
+  ]
+}

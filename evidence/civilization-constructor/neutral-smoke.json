@@ -1,0 +1,51 @@
+{
+  "adverse": [
+    "wrong asset pin",
+    "replacement pair",
+    "execution before coordinator start",
+    "clock reset",
+    "failed command observed",
+    "writes to common input",
+    "external network",
+    "foreign workspace",
+    "execution after seal",
+    "replacement seal",
+    "changed output"
+  ],
+  "cases": {
+    "C": {
+      "foreign_home_inaccessible": true,
+      "memory_bytes": 1073741824,
+      "network": "ENETUNREACH",
+      "public_inputs_read_only": true,
+      "retained": false,
+      "runtime": [
+        "3.12.16",
+        "2.3.5",
+        "1.17.0",
+        "0.25.0"
+      ],
+      "single_core": true,
+      "workspace_inaccessible": true
+    },
+    "D": {
+      "foreign_home_inaccessible": true,
+      "memory_bytes": 1073741824,
+      "network": "ENETUNREACH",
+      "public_inputs_read_only": true,
+      "retained": true,
+      "runtime": [
+        "3.12.16",
+        "2.3.5",
+        "1.17.0",
+        "0.25.0"
+      ],
+      "single_core": true,
+      "workspace_inaccessible": true
+    }
+  },
+  "driver_sha256": "241e7692eea63d02cee11bc8f0cff4a68085eac8ea919455de258e6b32839f0b",
+  "prompt_sha256": "efb1a85d446d7f774461d3b33c2ca1760c8db6e21b19b3f1e85ffd9c803ac991",
+  "schema": "civilization.constructor-neutral-smoke.v1",
+  "scope": "Dummy gate and text markers only. No successor claim, protected data, source construction or native receipts."
+}

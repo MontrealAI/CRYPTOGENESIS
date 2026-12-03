@@ -179,7 +179,7 @@ def snapshot(archive_path, state, *, now, seals=None):
 def _application(state, height, profile):
     if "compute" not in state:
         return None
-    from sovereign_compute import assets, omega_assets, omega_protocol, open_collections
+    from sovereign_compute import assets, omega_assets, omega_protocol, open_collections, ordinary_job_archive
 
     compute = state["compute"]
     owners = {record["compute_id"]: name for name, record in state["accounts"].items()}
@@ -216,8 +216,9 @@ def _application(state, height, profile):
                              "outstanding": str(item["words"].get(str(2048 + number), 0)), "holders": balances.get(number, {})}
                             for number in sorted(int(key) for key in item["words"] if 1 <= int(key) <= 1024)]
         contracts.append(row)
+    records = ordinary_job_archive.records(compute)
     jobs = [{"id": name, "sponsor": job["sponsor"], "worker": job["worker"], "escrow": str(job["escrow"]),
-             "amount": str(job["amount"]), "status": job["status"]} for name, job in sorted(compute["jobs"].items())]
+             "amount": str(job["amount"]), "status": job["status"]} for name, job in sorted(records.items())]
     result = {"contracts": contracts, "jobs": jobs}
     if "evm" in compute:
         from sovereign_compute import evm

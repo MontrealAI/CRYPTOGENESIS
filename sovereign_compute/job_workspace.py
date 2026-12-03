@@ -5,6 +5,7 @@ from itertools import islice
 from cryptogenesis.codec import digest
 from cryptogenesis.ledger import LedgerError, _identifier, _object
 
+from . import ordinary_job_archive
 from . import native, native_jobs, native_sdk
 from .workflow import Workbench
 
@@ -19,7 +20,7 @@ def _jobs(ledger, account):
     state = ledger.state
     if account not in state["accounts"] or "compute" not in state:
         raise LedgerError("choose a certified account on a native Compute network")
-    return state["compute"]["jobs"]
+    return ordinary_job_archive.records(state["compute"])
 
 
 def _participant(jobs, identity, account):

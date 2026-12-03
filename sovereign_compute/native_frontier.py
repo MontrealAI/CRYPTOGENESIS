@@ -6,6 +6,7 @@ from cryptogenesis.codec import digest
 from cryptogenesis.ledger import LedgerError, _object
 from qualification.verification_lab.jobs import replay as verify_job_docket
 
+from . import ordinary_job_archive
 from .frontier import accept_opportunity
 from .native_sdk import proposal, record_proof, verify_record_proof
 
@@ -41,7 +42,7 @@ def verify_docket(ledger, job, terms, docket, trust):
 
 def prepare_submission(ledger, job, terms, docket, trust):
     checked = verify_docket(ledger, job, terms, docket, trust)
-    worker = ledger.state["compute"]["jobs"][job]["worker"]
+    worker = ordinary_job_archive.lookup(ledger.state["compute"], job)["worker"]
     unsigned = proposal(ledger, worker, "job_submit", {"job": job, "spec": checked["spec"],
                                                       "evidence": checked["commitment"]})
     return {"evidence": checked, "proposal": unsigned}

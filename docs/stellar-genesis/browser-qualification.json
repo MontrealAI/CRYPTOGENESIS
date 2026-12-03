@@ -1,0 +1,29 @@
+{
+  "browser": "151.0.7922.34",
+  "cases": [
+    {
+      "language": "en",
+      "workloads": 14,
+      "thermal_cases": 8,
+      "editable_adverse_inputs": 7,
+      "keyboard_skip": true,
+      "tested_widths": [
+        320,
+        1280
+      ],
+      "offline": true
+    },
+    {
+      "language": "fr",
+      "workloads": 14,
+      "thermal_cases": 8,
+      "editable_adverse_inputs": 7,
+      "keyboard_skip": true,
+      "tested_widths": [
+        320,
+        1280
+      ],
+      "offline": true
+    }
+  ]
+}

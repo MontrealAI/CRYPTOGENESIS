@@ -1,0 +1,32 @@
+{
+  "schema": "sovereign.stellar-genesis.formal-acceptance.v1",
+  "status": "prospective criteria, frozen before qualification",
+  "profile": "public synthetic isolated laboratory",
+  "base_source": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "escrow": {
+    "domains": ["origin", "recipient"],
+    "synthetic_origin_units": 3,
+    "immutable_operations": [{"id":"A","units":2},{"id":"B","units":2},{"id":"C","units":1}],
+    "network": "Either endpoint may delay, repeat, or interleave any previously issued authenticated instruction without a limit on trace length. An arbitrary partition may stutter forever.",
+    "crash": "Each endpoint may stop and restart independently. The accepted durable prefix, decision fence and operation identities survive. A stale checkpoint cannot authorize a new decision.",
+    "criteria": [
+      "Enumerate the complete reachable finite graph to a fixed point. Bound both the explored graph and the public verifier resource use.",
+      "Check nonnegative custody, exact conservation, authorization, immutable request identity, disjoint principal effects, and one terminal credit or return per operation on every reachable state and every explored transition.",
+      "Demonstrate competing requests exceeding an exclusive budget, partial completion across distinct requests, both final decisions, delayed acknowledgements, duplicate deliveries, opposite decisions refused, both endpoints restarting and stale restoration refused.",
+      "Check that elapsed time and message loss never create a source refund. With a sufficiently funded reserved operation and eventual delivery to both live endpoints, both authorized terminal outcomes have completion paths.",
+      "Record a minimal abstract accounting counterexample for a deliberately weakened timeout rule. Record the consequence if mutually exclusive signed decisions or durable history can be lost.",
+      "Compare decoded traces from the separately developed SQLite implementation with the independent per-operation specification once its public interface is available. Identify every assumption outside that refinement."
+    ]
+  },
+  "representation": {
+    "wire": "nonnegative integers representable in the native signed 63-bit magnitude envelope",
+    "decimal_scale_min": 0,
+    "decimal_scale_max": 18,
+    "criteria": [
+      "Accept a conversion only if the represented rational amount is identical and the result fits the wire bound. Reject fractional rounding, negative values, invalid exponents, booleans and out-of-range results.",
+      "For every admitted decimal scale ratio, prove exact round trips, bounded results, injectivity of accepted mappings, conservation of sums for fitting aggregates, and impossibility of an accepted fraction or overflow. Require all counterexample searches to be unsatisfiable.",
+      "Use a separate rational arithmetic oracle on an exhaustive small domain and on representative full-width boundaries, including the largest valid input for every upward conversion and nondivisible downward inputs for every factor greater than one.",
+      "Restore all synthetic owner balances and all custody-category entries individually on round trip. Preserve a rejected fractional case and an overflowing case. No economic parameters, issuance or ledger changes."
+    ]
+  }
+}

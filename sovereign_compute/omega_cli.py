@@ -7,6 +7,7 @@ from cryptogenesis.codec import canonical
 from cryptogenesis.ledger import LedgerError, _integer
 from cryptogenesis.wallet import read_json, write_json
 
+from . import ordinary_job_archive
 from . import omega_arrangements, omega_assets, omega_commerce, omega_graph, proof_bundle
 from .handoff import Inbox
 
@@ -44,7 +45,7 @@ def main(argv=None):
             principal = omega_assets._actor(chain, incoming["account"])
             result = omega_assets.verify(incoming["proof"], genesis=chain.genesis, pins=pins, principal=principal)
             claim = result["description"].get("qualification")
-            if (claim and claim["job"] in chain.state["compute"]["jobs"]
+            if (claim and ordinary_job_archive.lookup(chain._state["compute"], claim["job"]) is not None
                     and ["jobs", claim["job"]] not in incoming["proof"]["selection"]):
                 raise LedgerError("asset proof omits the available certified qualification Job")
             result["account"] = incoming["account"]

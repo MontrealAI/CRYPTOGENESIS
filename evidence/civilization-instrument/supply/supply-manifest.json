@@ -1,0 +1,73 @@
+{
+  "active_window_wall_seconds": 33.267693114,
+  "dependencies": {
+    "NumPy": "2.3.5",
+    "Python": "3.12",
+    "SciPy": "1.17.0",
+    "specialist": "one-thread HiGHS bounded feasibility; minimizes request count alone"
+  },
+  "freeze_utc": "2026-12-03T22:58:25.296917+00:00",
+  "interface": [
+    "python",
+    "supply_witness.py",
+    "--case",
+    "CASE.json",
+    "--output",
+    "PLAN.json"
+  ],
+  "original_escrow_sha256": "ab1c97600b627f30bd305be8a59cd71e77132ed212092dd12f0b656990489131",
+  "protected_feasibility_status": "unopened at operator freeze",
+  "public_physical_witness": {
+    "body_bytes": 332067,
+    "framing_bytes": 311,
+    "holding_sha256": {
+      "domain-seals-00000001.json": "b8e43f7fa7f05536ca67f3eed84440fde1ace0768d0e67103b28c82687b72604"
+    },
+    "plan": {
+      "requests": [
+        {
+          "length": 332067,
+          "offer": "literal-archive",
+          "offset": 330775,
+          "recipients": [
+            "field-team"
+          ]
+        }
+      ],
+      "status": "complete"
+    },
+    "returned_sha256": {
+      "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+      "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+      "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+    },
+    "source_sha256": "b44477981cad444264f6a597029e4309a33bfabadadd05e8e850521d3e1384ca",
+    "wire_bytes": 332378
+  },
+  "public_preregistration": "6ae898ef28f4d5dfa908802445922f11997ab638",
+  "public_training_manifest": "d1f787dd5f85354761021b2de214d577a31676388d5526e7c5c656d5fd9c7ba8",
+  "runtime_files": [
+    {
+      "bytes": 4132,
+      "path": "supply_witness.py",
+      "sha256": "28bf5e74d37e32a62c5d2a27097bbce18be53360d13a7bbd4a2dcd65cc22f90a"
+    }
+  ],
+  "schema": "civilization.funded.receiver-supply-witness.v1",
+  "scope": "Post-funding physical supplier reachability and holding authentication; the separate FC-I claims minimum transfer. No discovery or cost-dominance compensation is requested for FC-D.",
+  "scope_of_independence": "constructor program and open specimen; protected physical confirmation belongs to the independent evaluator",
+  "source_path": "qualification/civilization_instrument/supply/supply_witness.py",
+  "stage": "FC-D",
+  "started_utc": "2026-12-03T22:57:52.029230+00:00",
+  "tool_meter": {
+    "exit_code": 0,
+    "filesystem_input_blocks": 112,
+    "filesystem_output_blocks": 0,
+    "finished_utc": "2026-12-03T22:57:52.716348+00:00",
+    "max_rss_kib_linux": 60636,
+    "started_utc": "2026-12-03T22:57:52.098316+00:00",
+    "system_cpu_s": 0.178247,
+    "user_cpu_s": 0.439405,
+    "wall_ns": 618045339
+  }
+}

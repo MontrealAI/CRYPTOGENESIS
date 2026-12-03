@@ -90,12 +90,20 @@ def read_proposal(ledger, selected_account, value):
 def record_proof(ledger, section, key):
     if section == "accounts":
         raise LedgerError("choose an application record section")
+    from . import ordinary_job_archive
+    if section == "jobs" and ordinary_job_archive.has_record(ledger._state["compute"], key):
+        section = ordinary_job_archive.SECTION
     return state_proof.record_proof(ledger, section, key, PROOF)
 
 
 def verify_record_proof(proof, trusted_root, section, key):
     if section == "accounts":
         raise LedgerError("choose an application record section")
+    from . import ordinary_job_archive
+    if section == "jobs" and type(proof) is dict and proof.get("section") == ordinary_job_archive.SECTION:
+        record = state_proof.verify_record_proof(proof, native.commitment(trusted_root), ordinary_job_archive.SECTION, key, PROOF)
+        ordinary_job_archive.validate_terminal(key, record)
+        return record
     return state_proof.verify_record_proof(proof, native.commitment(trusted_root), section, key, PROOF)
 
 

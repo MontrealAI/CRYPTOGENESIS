@@ -1,0 +1,1028 @@
+{
+  "schema": "sovereign.stellar-lifetime-review.v1",
+  "audited_source": "abdaf14e20653b5c0851b255694d9a6163e724fd",
+  "dimensions": [
+    "Protocol",
+    "Implementation",
+    "Algorithm",
+    "Data structure",
+    "Schema",
+    "Registry",
+    "Economic mechanism",
+    "Computational runtime",
+    "Verification mechanism",
+    "Governance process",
+    "Networking dependency",
+    "Storage architecture",
+    "Hardware dependency",
+    "Intelligence integration",
+    "Operational procedure"
+  ],
+  "capacity_subjects": [
+    "Accounts and identities",
+    "Transactions and settlement",
+    "Smart contracts and applications",
+    "Autonomous enterprises",
+    "Intelligent participants",
+    "Economic obligations",
+    "Research commissions",
+    "Ω ASSETS and productive rights",
+    "Capability catalogues",
+    "Governance records",
+    "Cryptographic evolution records",
+    "Scientific evidence",
+    "Authenticated historical archives",
+    "Computational domains"
+  ],
+  "current": {
+    "source": "abdaf14e20653b5c0851b255694d9a6163e724fd",
+    "tracked": 1330,
+    "methods": {
+      "JSON structure and named resource fields": 112,
+      "Python AST": 613,
+      "binary Wasm sections": 2,
+      "excluded: bundled external QR implementation": 2,
+      "excluded: documentation, media, archives or dependency pins": 253,
+      "excluded: historical or generated evidence": 221,
+      "pinned external dependency manifest": 8,
+      "source or configuration lines": 119
+    },
+    "observations": {
+      "deployment capacity": 137,
+      "legacy compatibility": 4,
+      "operation or local resource budget": 26,
+      "physical resource observation": 0,
+      "relative shape invariant": 139,
+      "technology replacement dependency": 326,
+      "test assertion or fixture": 10,
+      "unresolved; human review": 1828
+    },
+    "candidate_observations": 2470
+  },
+  "historic": {
+    "source": "20d71b4250ea843688c04c0eb50a5f6336c4efd4",
+    "tracked": 1062,
+    "methods": {
+      "JSON structure and named resource fields": 83,
+      "Python AST": 528,
+      "binary Wasm sections": 1,
+      "excluded: bundled external QR implementation": 2,
+      "excluded: documentation, media, archives or dependency pins": 172,
+      "excluded: historical or generated evidence": 163,
+      "pinned external dependency manifest": 7,
+      "source or configuration lines": 106
+    },
+    "observations": {
+      "deployment capacity": 104,
+      "legacy compatibility": 4,
+      "operation or local resource budget": 24,
+      "physical resource observation": 0,
+      "relative shape invariant": 121,
+      "technology replacement dependency": 326,
+      "test assertion or fixture": 9,
+      "unresolved; human review": 1492
+    },
+    "candidate_observations": 2080
+  },
+  "census_sha256": {
+    "source-coverage.json": "176a0315c30ba65a1a07d2f63b3a7479313c11cbfe13dd94da8d81ee09ef6d4c",
+    "source-limits.csv": "143e27906a096f8efd46a6f2a3470e499335bf8a3384e0c10bd983cc5c103b38"
+  },
+  "method": "Source review and preservation of scoped laboratory results. Entrusted service, audit, physical capability and financial authorization require their own decisions.",
+  "mechanisms": [
+    {
+      "id": "LC-01",
+      "mechanism": "Active institutional commissions",
+      "dimensions": [
+        "Protocol",
+        "Data structure",
+        "Registry",
+        "Economic mechanism",
+        "Storage architecture"
+      ],
+      "subjects": [
+        "Economic obligations",
+        "Research commissions",
+        "Authenticated historical archives"
+      ],
+      "classification": "deployed profile ceiling",
+      "source_and_receipts": [
+        "cryptogenesis/active_commissions.py",
+        "cryptogenesis/commission_archive.py",
+        "evidence/stellar-hosted/269004a16f0e/receipts/SS-01.json"
+      ],
+      "observation": "Sixteen positions per page and at most 256 pages in the enrolled reserve. Historical identity and duplicate proofs have a distinct archive. 129 funded native obligations and 4,097 positions in a separately funded Prague pool were exercised.",
+      "residual": "A separate pool does not migrate an existing reserve or its liabilities. 4,096 is calculated institutional active capacity, not a measured native 4,096-obligation trial.",
+      "acceptance_test": "Govern a migration at occupied capacity, reject unauthorized and duplicate claims, and replay both custody paths to independent anchors.",
+      "fr": "Réserve institutionnelle: seize positions par page, au plus 256 pages. Migrer les engagements en cours avec leurs preuves et leurs droits."
+    },
+    {
+      "id": "LC-02",
+      "mechanism": "Ordinary sponsor-bound funded Jobs",
+      "dimensions": [
+        "Protocol",
+        "Data structure",
+        "Economic mechanism",
+        "Storage architecture"
+      ],
+      "subjects": [
+        "Economic obligations",
+        "Research commissions",
+        "Authenticated historical archives"
+      ],
+      "classification": "measured retained-state bottleneck",
+      "source_and_receipts": [
+        "sovereign_compute/native_jobs.py",
+        "cryptogenesis/state_pages.py",
+        "cryptogenesis/application_storage.py",
+        "qualification/sponsor_bound_capacity.py",
+        "docs/evidence/sponsor-bound-capacity-local.json"
+      ],
+      "observation": "Four ordinary sponsors, 257 Jobs over 523 certificates, 17 occupied pages and 526,336 reserved bytes. The 258th fails the byte budget. Final holds are zero, yet all 257 closed rows remain. The 32-entry hot receipt window has a separate historical proof.",
+      "residual": "No ordinary paid/refunded Job compaction. Seventeen Jobs-only pages have 272 nominal slots. Increasing that count does not recover byte capacity or transfer entitlement authority.",
+      "acceptance_test": "Replace or extend the authoritative writer with membership, exclusion, duplicate and historical recovery proofs across a paid and a refunded record; test restoration with full and unavailable archives.",
+      "fr": "Mandats ordinaires: le 258e est refusé par le budget en octets; les 257 lignes closes restent présentes. Tester la compaction et la non-réutilisation."
+    },
+    {
+      "id": "LC-03",
+      "mechanism": "Separate authenticated procurement pool",
+      "dimensions": [
+        "Data structure",
+        "Economic mechanism",
+        "Verification mechanism"
+      ],
+      "subjects": [
+        "Transactions and settlement",
+        "Economic obligations",
+        "Research commissions"
+      ],
+      "classification": "separate application authority",
+      "source_and_receipts": [
+        "qualification/commission_pool.py",
+        "qualification/commission_pool_campaign.py",
+        "evidence/stellar-scale/procurement-pool-replay.json",
+        "evidence/stellar-hosted/269004a16f0e/receipts/SS-01.json"
+      ],
+      "observation": "Separate Prague pool enrolled up to 8,192 positions and 32 pending first reviews in this configuration; 4,097 inclusion paths, two claims and the remaining-expiry refund were exercised.",
+      "residual": "An additional pool has a different spending authority and funding source; aggregate entitlement exclusivity between different systems is unqualified.",
+      "acceptance_test": "Preserve authenticated entitlements across two distinctly administered pools with an independently reconciled financial authority map.",
+      "fr": "Le financement Prague possède ses propres droits de dépense. Une migration entre réserves doit reconnaître un engagement une seule fois."
+    },
+    {
+      "id": "LC-04",
+      "mechanism": "Native accounts and address commitments",
+      "dimensions": [
+        "Implementation",
+        "Algorithm",
+        "Data structure",
+        "Schema",
+        "Storage architecture"
+      ],
+      "subjects": [
+        "Accounts and identities",
+        "Transactions and settlement",
+        "Authenticated historical archives"
+      ],
+      "classification": "governed reservation",
+      "source_and_receipts": [
+        "cryptogenesis/native_accounts.py",
+        "cryptogenesis/state_pages.py",
+        "docs/evidence/populated-frontier-local-run.json",
+        "evidence/stellar-hosted/269004a16f0e/receipts/SS-05.json"
+      ],
+      "observation": "The legacy flat default is 1,024; the earlier paged writer admitted 32,768. The governed radix writer passed 32,776 actual accounts; a separate projection used 131,073 synthetic accounts. Depth 64 and bucket size 16 are shape choices.",
+      "residual": "Per-validator state retention, full initial construction, storage availability, rights and the numeric encoding still limit deployment.",
+      "acceptance_test": "Increase the signed reservation while liabilities are open, measure skewed writes and restore from independently retained inputs on different machines.",
+      "fr": "Le registre a certifié 32 776 comptes. L’expansion, la disponibilité et la restauration sous forte asymétrie exigent un nouvel essai."
+    },
+    {
+      "id": "LC-05",
+      "mechanism": "Contract records and reserved state",
+      "dimensions": [
+        "Implementation",
+        "Data structure",
+        "Computational runtime",
+        "Storage architecture"
+      ],
+      "subjects": [
+        "Smart contracts and applications",
+        "Economic obligations"
+      ],
+      "classification": "deployed profile ceiling",
+      "source_and_receipts": [
+        "cryptogenesis/application_storage.py",
+        "sovereign_compute/native.py",
+        "cryptogenesis/state_pages.py",
+        "evidence/stellar-hosted/269004a16f0e/receipts/SS-06.json"
+      ],
+      "observation": "The old default is 48 contracts. Signed reservation growth from 48 to 64 preserved funded escrow; another history certified 129 contracts. Applications compete for pages and worst-case reservation headroom; this writer supports at most 160 enrolled application pages.",
+      "residual": "The 160-page deployment limit and accumulated settled records need a qualified successor; contract IDs, serialized maps and storage shape must remain compatible.",
+      "acceptance_test": "Carry nonempty contract storage, pending calls and funds through a new writer; exercise the final admitted and first rejected record and keyless recovery.",
+      "fr": "Les pages réservées couvrent aussi la croissance future des enregistrements. Migrer un contrat vivant avec ses fonds et son état."
+    },
+    {
+      "id": "LC-06",
+      "mechanism": "Synchronous execution and resumable work",
+      "dimensions": [
+        "Algorithm",
+        "Computational runtime",
+        "Verification mechanism"
+      ],
+      "subjects": [
+        "Smart contracts and applications",
+        "Autonomous enterprises",
+        "Intelligent participants"
+      ],
+      "classification": "per-call resource safety",
+      "source_and_receipts": [
+        "sovereign_compute/runtime.py",
+        "sovereign_compute/prague.py",
+        "qualification/stellar_composition.py",
+        "evidence/stellar-hosted/269004a16f0e/receipts/SS-07.json"
+      ],
+      "observation": "Eight Wasm synchronous frames passed, the ninth was refused. A distinct Prague campaign exercised 9, 10 and 12 synchronous frames. A read-only plan resumed and reached 40 links.",
+      "residual": "Resuming read-only work does not grant mutation or spending authority. Runtime gas, fuel, memory, output and reentry safety remain necessary.",
+      "acceptance_test": "Qualify each new synchronous policy and abuse-resistant budget with deterministic rollback, authorization and independent adapter replay.",
+      "fr": "Huit cadres Wasm et douze cadres Prague ont été exercés dans des profils distincts. Les budgets de calcul et les contrôles de mutation restent indispensables."
+    },
+    {
+      "id": "LC-07",
+      "mechanism": "Delegated mandates and enterprises",
+      "dimensions": [
+        "Algorithm",
+        "Economic mechanism",
+        "Governance process",
+        "Intelligence integration"
+      ],
+      "subjects": [
+        "Autonomous enterprises",
+        "Intelligent participants",
+        "Economic obligations"
+      ],
+      "classification": "bounded delegation",
+      "source_and_receipts": [
+        "sovereign_compute/mandate_resume.py",
+        "sovereign_compute/mission_tree.py",
+        "cryptogenesis/continuum_missions.py",
+        "evidence/stellar-hosted/269004a16f0e/receipts/SS-04.json"
+      ],
+      "observation": "34 certified one-operation stages, 1,025 structural stages and two delegates under a cumulative charter were exercised in distinct experiments.",
+      "residual": "The original 32-step workflow is per session; multi-level independent enterprise authority, re-delegation and adversarial production concurrency remain unqualified.",
+      "acceptance_test": "Resume after revocation and expiry while concurrent children seek the same last unit; verify fees, parent ceilings and ownership.",
+      "fr": "Les sessions bornées se reprennent sous mandat; vérifier la révocation, les sous-délégations et les dépenses concurrentes."
+    },
+    {
+      "id": "LC-08",
+      "mechanism": "Capability discovery and asset ownership",
+      "dimensions": [
+        "Algorithm",
+        "Data structure",
+        "Registry",
+        "Verification mechanism"
+      ],
+      "subjects": [
+        "Ω ASSETS and productive rights",
+        "Capability catalogues",
+        "Authenticated historical archives"
+      ],
+      "classification": "per-query limit and derived index",
+      "source_and_receipts": [
+        "sovereign_compute/capability_index.py",
+        "sovereign_compute/omega_assets.py",
+        "evidence/stellar-scale/catalogue-checkpoint.json",
+        "evidence/stellar-hosted/269004a16f0e/receipts/SS-03.json"
+      ],
+      "observation": "Eight matches per page. Nine disk partitions served all 129 certified assets, plus a separate structural comparison with 16,384 rows. Native proofs bind rights at the selected head.",
+      "residual": "Initial index completeness needs the entire source set. A retained signed description or licence does not verify physical ownership, legal title or subsequent revocation by itself.",
+      "acceptance_test": "Compare independent rebuilds, stale and missing descriptions, boundary absence, revocation, and recovery after one index partition is lost.",
+      "fr": "Huit réponses par page. Vérifier la complétude des index indépendants et la validité des droits à la hauteur choisie."
+    },
+    {
+      "id": "LC-09",
+      "mechanism": "Evolution archive and active slots",
+      "dimensions": [
+        "Protocol",
+        "Data structure",
+        "Registry",
+        "Governance process"
+      ],
+      "subjects": [
+        "Governance records",
+        "Cryptographic evolution records",
+        "Authenticated historical archives"
+      ],
+      "classification": "historical archive and active budget",
+      "source_and_receipts": [
+        "cryptogenesis/evolution_registry.py",
+        "cryptogenesis/evolution_archive.py",
+        "cryptogenesis/evolution_receipt.py",
+        "evidence/stellar-hosted/269004a16f0e/receipts/SS-02.json"
+      ],
+      "observation": "Legacy 48 transitions; enrolled archive folds groups of 16. Sixty-five signed renewals yielded 64 archived and one hot, with 24 simultaneously active slots in this profile.",
+      "residual": "Renewing review evidence does not enact a new implementation. Active-slot growth, fork-safe independently retained endpoints and indefinite availability require separate work.",
+      "acceptance_test": "Install a real replacement with outstanding rights; validate old and new readers, out-of-order, missing and substituted archive pages.",
+      "fr": "Les 65 renouvellements mesurent le journal. Une nouvelle implémentation requiert ses propres preuves et une restauration des engagements historiques."
+    },
+    {
+      "id": "LC-10",
+      "mechanism": "Block admission and canonical encodings",
+      "dimensions": [
+        "Protocol",
+        "Schema",
+        "Verification mechanism"
+      ],
+      "subjects": [
+        "Accounts and identities",
+        "Transactions and settlement",
+        "Smart contracts and applications",
+        "Authenticated historical archives"
+      ],
+      "classification": "per-message safety and format migration",
+      "source_and_receipts": [
+        "cryptogenesis/codec.py",
+        "cryptogenesis/ledger.py",
+        "qualification/populated_performance.py",
+        "evidence/populated-performance-41115a5.json"
+      ],
+      "observation": "The canonical codec bounds individual bytes, depth, items, strings and integers; ledger admission separately caps transactions and body bytes. The measured populated workflow is finite.",
+      "residual": "Fixed signed integer fields and identifiers are format dependencies even where policy allows growth. They cannot be enlarged by silently changing old signed messages.",
+      "acceptance_test": "Freeze cross-version byte vectors at field boundaries, authenticate migration and replay legacy certificates with original rules.",
+      "fr": "Les tailles de message et le budget par bloc limitent une opération. Une nouvelle représentation doit préserver les octets déjà signés."
+    },
+    {
+      "id": "LC-11",
+      "mechanism": "Programmable value and monetary constitution",
+      "dimensions": [
+        "Protocol",
+        "Economic mechanism",
+        "Governance process"
+      ],
+      "subjects": [
+        "Transactions and settlement",
+        "Economic obligations",
+        "Ω ASSETS and productive rights",
+        "Governance records"
+      ],
+      "classification": "constitutional security invariant",
+      "source_and_receipts": [
+        "cryptogenesis/monetary_constitution.py",
+        "cryptogenesis/monetary_audit.py",
+        "qualification/monetary_proofs.py",
+        "docs/evidence/populated-frontier-local-run.json"
+      ],
+      "observation": "An authorized supply and conserved custody are hard constraints. Fresh local histories reconcile signed transfers, named escrows and refunds at the tested configurations.",
+      "residual": "No release sample or growing state reservation confers issuance authority. A financial constitution, authenticated custody and external financial decision require distinct evidence.",
+      "acceptance_test": "Reconcile every custody category including transition periods, fees, refund and decommissioning with independently authorized financial records.",
+      "fr": "La conservation et les autorisations monétaires restent exécutoires. Une hausse de capacité ne crée aucun droit d’émission."
+    },
+    {
+      "id": "LC-12",
+      "mechanism": "Validator quorum, transport and role replacement",
+      "dimensions": [
+        "Protocol",
+        "Governance process",
+        "Networking dependency",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Transactions and settlement",
+        "Governance records",
+        "Authenticated historical archives",
+        "Computational domains"
+      ],
+      "classification": "profile-specific quorum and custody",
+      "source_and_receipts": [
+        "qualification/roster_restart.py",
+        "qualification/roster_restart_campaign.py",
+        "qualification/governed_quorum_bound.py",
+        "evidence/emergence-governed-quorum-bound.json",
+        "docs/EMERGENCE-ACTIVE-ROSTER-RESTART.md"
+      ],
+      "observation": "Fixed-cardinality profiles exercise four or seven validators with quorum three or five. Active roster restart pins the predecessor topology, retired leaves and authorized checkpoint. A finite intersection bound has specific fault assumptions.",
+      "residual": "Single administration and local transport do not establish cross-institution control, geographically independent faults, asynchronous liveness or unrestricted committee growth.",
+      "acceptance_test": "Measure direct multi-organization transport with distinct custody, process loss and honest handover of retained pins; separately justify any change in quorum or cardinality.",
+      "fr": "Les profils à quatre ou sept validateurs ont des seuils distincts. Tester la relève et les pannes entre sites administrativement indépendants."
+    },
+    {
+      "id": "LC-13",
+      "mechanism": "Release checks and technology enrollment",
+      "dimensions": [
+        "Implementation",
+        "Verification mechanism",
+        "Governance process",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Governance records",
+        "Cryptographic evolution records",
+        "Authenticated historical archives"
+      ],
+      "classification": "explicit admission roster",
+      "source_and_receipts": [
+        "qualification/testnet_release_roster.py",
+        "qualification/provider_compatibility.py",
+        "docs/STELLAR-SOURCE-REPLAY.md",
+        "docs/PUBLIC-DEPENDENCY-REVIEW.md"
+      ],
+      "observation": "The release roster identifies required jobs by name. A public historical source bundle restores 21 source commits at five refs for seven separate scale campaigns.",
+      "residual": "An authenticated source or completed role simulation is not an independent audit or an accepted enrollment for a future production role.",
+      "acceptance_test": "Bind the exact immutable version, current enumerated job names, independently consumed release bytes and reviewer identity; rehearse provider replacement.",
+      "fr": "L’énumération des contrôles et l’archive de cinq références identifient précisément les sources. Faire signer l’acceptation opérationnelle séparément."
+    },
+    {
+      "id": "LC-14",
+      "mechanism": "Scientific evidence and intelligence providers",
+      "dimensions": [
+        "Implementation",
+        "Registry",
+        "Verification mechanism",
+        "Intelligence integration"
+      ],
+      "subjects": [
+        "Intelligent participants",
+        "Cryptographic evolution records",
+        "Scientific evidence",
+        "Authenticated historical archives"
+      ],
+      "classification": "evidence availability and provider dependency",
+      "source_and_receipts": [
+        "cryptogenesis/research_storage.py",
+        "cryptogenesis/research_quarantine.py",
+        "cryptogenesis/technical_review.py",
+        "evidence/continuum-research-heldout.json",
+        "docs/EVOLUTION-INDEPENDENT-RESEARCH.md"
+      ],
+      "observation": "The technical review and content-addressed storage preserve accepted bytes. Per-object budgets and limited test corpora bound the demonstrated operation.",
+      "residual": "Scientific provenance, durable storage, participant rights and independently demonstrated improvement on fresh material require active review. Provider identity is separate from underlying truth.",
+      "acceptance_test": "Predict on a frozen fresh comparator; restore accepted and rejected bytes independently through provider replacement and measure false acceptance.",
+      "fr": "La conservation exacte des données et les comparateurs gelés n’établissent pas à eux seuls la véracité scientifique ni une amélioration générale."
+    },
+    {
+      "id": "LC-15",
+      "mechanism": "Archive availability and checkpoint trust",
+      "dimensions": [
+        "Data structure",
+        "Verification mechanism",
+        "Storage architecture",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Transactions and settlement",
+        "Ω ASSETS and productive rights",
+        "Cryptographic evolution records",
+        "Scientific evidence",
+        "Authenticated historical archives",
+        "Computational domains"
+      ],
+      "classification": "data availability and trusted pins",
+      "source_and_receipts": [
+        "cryptogenesis/commission_archive.py",
+        "qualification/partitioned_checkpoint.py",
+        "qualification/partitioned_replay.py",
+        "docs/evidence/populated-frontier-local-run.json"
+      ],
+      "observation": "Membership proofs and authenticated checkpoints permit selected reads. Full cold validation still needs the underlying history; the retained archive and independently selected pins serve different functions.",
+      "residual": "An archive URL, local filesystem or commitment alone does not guarantee retained data, tail retrieval, fault independence or a provider service level.",
+      "acceptance_test": "Restore on independently administered storage after provider loss; test withholding, stale tips, checkpoint substitution and signer anti-rollback.",
+      "fr": "Un engagement cryptographique ne garantit pas la disponibilité des octets. Restaurer après la perte d’un fournisseur indépendant."
+    },
+    {
+      "id": "LC-16",
+      "mechanism": "Hardware, physical resources and expenses",
+      "dimensions": [
+        "Implementation",
+        "Networking dependency",
+        "Hardware dependency",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Transactions and settlement",
+        "Scientific evidence",
+        "Authenticated historical archives",
+        "Computational domains"
+      ],
+      "classification": "physical limit and unmeasured deployment envelope",
+      "source_and_receipts": [
+        "qualification/populated_performance.py",
+        "evidence/populated-performance-41115a5.json",
+        "docs/SCALABILITY-AND-PERFORMANCE.md",
+        "deploy/sovereign-testnet-backup@.service.in"
+      ],
+      "observation": "One producer recorded end-to-end certification, proof, wallet and restart timings. Local measurements depend on its CPU, disk, software and workload.",
+      "residual": "Operator expenses, energy, hardware power-loss behavior, independent WAN tail latency and long-lived storage bandwidth lack a complete measured production envelope.",
+      "acceptance_test": "Collect signed wall, CPU, peak RSS, disk, transfer, energy-meter and cost observations under admitted service loads at distinct sites.",
+      "fr": "Les mesures locales dépendent de la machine. Instrumenter mémoire, réseau, énergie et coûts aux sites réellement admis."
+    },
+    {
+      "id": "LC-17",
+      "mechanism": "Cross-domain local authority and finality",
+      "dimensions": [
+        "Protocol",
+        "Economic mechanism",
+        "Governance process",
+        "Networking dependency"
+      ],
+      "subjects": [
+        "Transactions and settlement",
+        "Autonomous enterprises",
+        "Economic obligations",
+        "Governance records",
+        "Computational domains"
+      ],
+      "classification": "architectural dependency",
+      "source_and_receipts": [
+        "qualification/partitioned_checkpoint.py",
+        "qualification/partitioned_replay.py",
+        "docs/STELLAR-PARTITIONED-STATE.md",
+        "docs/CIVILIZATION-READINESS.md"
+      ],
+      "observation": "Partitions serve authenticated data for a single certified history. A local partition or independent read index has no inherent cross-domain monetary authority.",
+      "residual": "This frozen integration lacks production enrollment for independently governed economic domains. An asynchronous prototype, when assessed, has a separate source, conservation model and decision.",
+      "acceptance_test": "Qualify local allotments, mutually exclusive commitments, receipt verification, expiry, withheld evidence, reconciliation and governed domain retirement.",
+      "fr": "Une partition d’index ne possède pas d’autorité monétaire. L’admission de domaines indépendants exige des réservations et un rapprochement vérifiables."
+    },
+    {
+      "id": "LC-18",
+      "mechanism": "Physical assets, metrology and independent acceptance",
+      "dimensions": [
+        "Economic mechanism",
+        "Verification mechanism",
+        "Hardware dependency",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Economic obligations",
+        "Ω ASSETS and productive rights",
+        "Scientific evidence",
+        "Computational domains"
+      ],
+      "classification": "physical and legal external dependency",
+      "source_and_receipts": [
+        "sovereign_compute/omega_assets.py",
+        "qualification/frontier_capture_productive.py",
+        "qualification/contribution_genesis/commission.py",
+        "qualification/frontier-capture-acceptance.json"
+      ],
+      "observation": "Valueless signed asset, licence and delivery records can describe a claim and its scope. An instrument for a physical resource binds distinct evidence.",
+      "residual": "No meter or accountable facility authority is implied by a digital signature. Prospective calibration, ownership, inspection, dispute and actual independent settlement remain unresolved.",
+      "acceptance_test": "Obtain authorized facility/meter input, counterparty decision, documented rights, physical delivery and reconciled settlement.",
+      "fr": "Une signature sur un actif ne mesure pas une livraison. Obtenir les droits, l’étalonnage, l’inspection indépendante et la décision de règlement."
+    },
+    {
+      "id": "LC-19",
+      "mechanism": "Protocol-wide review coverage",
+      "dimensions": [
+        "Protocol",
+        "Implementation",
+        "Algorithm",
+        "Data structure",
+        "Schema",
+        "Registry",
+        "Economic mechanism",
+        "Computational runtime",
+        "Verification mechanism",
+        "Governance process",
+        "Networking dependency",
+        "Storage architecture",
+        "Hardware dependency",
+        "Intelligence integration",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Accounts and identities",
+        "Transactions and settlement",
+        "Smart contracts and applications",
+        "Autonomous enterprises",
+        "Intelligent participants",
+        "Economic obligations",
+        "Research commissions",
+        "Ω ASSETS and productive rights",
+        "Capability catalogues",
+        "Governance records",
+        "Cryptographic evolution records",
+        "Scientific evidence",
+        "Authenticated historical archives",
+        "Computational domains"
+      ],
+      "classification": "screening coverage with unresolved candidates",
+      "source_and_receipts": [
+        "qualification/stellar_limits.py",
+        "evidence/stellar-scale/source-limits.csv",
+        "evidence/stellar-scale/source-coverage.json",
+        "docs/STELLAR-SOURCE-REPLAY.md"
+      ],
+      "observation": "The current and retained scans record each tracked path, its source Git object, method and exclusions; observations include test fixtures, security budgets and actual capacity limits.",
+      "residual": "The classifier is heuristic. It can miss unlabelled literals, runtime or vendor constraints and implicit global work. Its candidates do not constitute a specialist review.",
+      "acceptance_test": "Assign the open candidates by component, inspect authoritative writers and validate exhaustion, recovery, migration and costs before closing any lifetime restriction.",
+      "fr": "Le recensement indique aussi les exclusions. Affecter chaque observation ouverte à un responsable et éprouver l’épuisement sur le composant faisant autorité."
+    },
+    {
+      "id": "LC-20",
+      "mechanism": "Retired transport identities and fingerprints",
+      "dimensions": [
+        "Protocol",
+        "Data structure",
+        "Schema",
+        "Networking dependency",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Accounts and identities",
+        "Governance records",
+        "Authenticated historical archives",
+        "Computational domains"
+      ],
+      "classification": "cumulative restart-format ceiling",
+      "source_and_receipts": [
+        "qualification/roster_restart.py",
+        "cryptogenesis/ledger.py",
+        "docs/EMERGENCE-ACTIVE-ROSTER-RESTART.md"
+      ],
+      "observation": "The native ledger retains retired validator identities. The restart manifest requires all certified retired identities and the predecessor leaf history. Its parser accepts 32 identities and 32 fingerprints per role; a 33rd entry in either field exceeds that version.",
+      "residual": "This is a limit of the active-roster restart path, distinct from active committee size and from the ability to certify swaps. Omitting prior revocations violates continuity.",
+      "acceptance_test": "Admit an authenticated versioned archive of revoked identities and pins, prove non-resurrection at restart and rotation, then recover after at least 33 separate historical identities and 33 leaves for one identity.",
+      "fr": "Le manifeste de redémarrage conserve au plus 32 rôles retirés et 32 empreintes par rôle. Un nouveau format doit préserver toutes les révocations."
+    },
+    {
+      "id": "LC-21",
+      "mechanism": "Enrolled technical and reserve reviewers",
+      "dimensions": [
+        "Protocol",
+        "Registry",
+        "Verification mechanism",
+        "Governance process",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Economic obligations",
+        "Research commissions",
+        "Governance records",
+        "Scientific evidence"
+      ],
+      "classification": "genesis enrollment and independence boundary",
+      "source_and_receipts": [
+        "cryptogenesis/omega_reserve.py",
+        "cryptogenesis/evolution_registry.py",
+        "cryptogenesis/technical_review.py"
+      ],
+      "observation": "The reserve enrollment admits two to four distinct reviewers, with an explicit threshold. Endorsement checks bind affiliation and disclosed interests to the enrolled set.",
+      "residual": "Signed reviewer declarations do not establish real administrative independence. Representation and protected duties restrict how the charter can evolve.",
+      "acceptance_test": "Qualify a versioned reviewer replacement with pending orders, maintain separation and replay previous decisions; obtain external identity and mandate evidence.",
+      "fr": "La réserve admet deux à quatre évaluateurs distincts. Vérifier l’indépendance institutionnelle et la relève sans effacer les décisions antérieures."
+    },
+    {
+      "id": "LC-22",
+      "mechanism": "Civil calendar and protocol time",
+      "dimensions": [
+        "Protocol",
+        "Algorithm",
+        "Schema",
+        "Economic mechanism"
+      ],
+      "subjects": [
+        "Transactions and settlement",
+        "Economic obligations",
+        "Governance records",
+        "Authenticated historical archives"
+      ],
+      "classification": "absolute calendar format ceiling",
+      "source_and_receipts": [
+        "cryptogenesis/monetary_constitution.py",
+        "cryptogenesis/monetary_clock.py",
+        "cryptogenesis/codec.py"
+      ],
+      "observation": "The monetary calendar accepts whole UTC seconds 0 through 253402300799 (9999-12-31T23:59:59Z); the next second is refused. Current payment policy still requires certified time and preserves calendar-month semantics.",
+      "residual": "A finite range far in the future is a real versioned format limit. Changing epochs must preserve vesting, accrued rights and elapsed months at leap/end-of-month boundaries.",
+      "acceptance_test": "Qualify alternative paired era and tick encoding, ordered replay, translated existing clocks and reference cases around discontinuities before admitting a time successor.",
+      "fr": "Le format d’horloge civile s’arrête fin 9999. Une nouvelle ère devra conserver ordre, échéances et droits acquis."
+    },
+    {
+      "id": "LC-23",
+      "mechanism": "Provider, adapter and device replacement",
+      "dimensions": [
+        "Implementation",
+        "Computational runtime",
+        "Verification mechanism",
+        "Hardware dependency",
+        "Intelligence integration",
+        "Operational procedure"
+      ],
+      "subjects": [
+        "Accounts and identities",
+        "Smart contracts and applications",
+        "Governance records",
+        "Cryptographic evolution records",
+        "Scientific evidence"
+      ],
+      "classification": "technology and device dependency",
+      "source_and_receipts": [
+        "qualification/provider_compatibility.py",
+        "cryptogenesis/evolution_transitions.py",
+        "docs/UNIVERSAL-EVOLUTION.md",
+        "docs/PUBLIC-DEPENDENCY-REVIEW.md"
+      ],
+      "observation": "The qualification distinguishes signing families and explicit software providers. A public key specification alone does not qualify every library, hardware module, operating system or future intelligence adapter.",
+      "residual": "Production implementation independence, key ceremony, provider removal and hardware replacement require their own operational evidence.",
+      "acceptance_test": "Run interoperability on separately implemented bodies and target devices, re-enroll through the proper authority and demonstrate historical verification after removal.",
+      "fr": "Qualifier les fournisseurs, adaptateurs et appareils séparément, puis vérifier les anciennes signatures après un remplacement autorisé."
+    }
+  ],
+  "pinned_files": {
+    "cryptogenesis/active_commissions.py": {
+      "git_blob": "8b105f978f70071d7c96df87b4b836bbe1a470a2",
+      "sha256": "342856ef6e78047184a998181ffcf1d7534605aac06f87800bdb06f9d0102b05"
+    },
+    "cryptogenesis/application_storage.py": {
+      "git_blob": "fe355b456f0e2adc0caa74300a70775668907244",
+      "sha256": "f3e771738aec0174d526a8d7e276a413cd02bbc651f5c9f6cb8683614762ef10"
+    },
+    "cryptogenesis/codec.py": {
+      "git_blob": "0a96b35e780185850bde14b955b5fe0d222d5e40",
+      "sha256": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9"
+    },
+    "cryptogenesis/commission_archive.py": {
+      "git_blob": "b36d16e75e305f0637e0265a1a4a4c8d214a2bb6",
+      "sha256": "680158aaf2d51e0f1943b2525aac6b189613e8f17b4a908079659b9aafe2f8b9"
+    },
+    "cryptogenesis/continuum_missions.py": {
+      "git_blob": "317c8d8cca6eaca031903ca6dc78a86e413f5f59",
+      "sha256": "389ce000a38ac4f5714f3bf1bf0fb5e0262c193aed0ce10323a85324c6e8dca9"
+    },
+    "cryptogenesis/evolution_archive.py": {
+      "git_blob": "d75ed83e4aa4cd5b6e4081e2f0bfb7a96f767316",
+      "sha256": "0c1294ed0c19f9baba90c420dfaa4822e5614b9d73895f4005dfb67f958c172e"
+    },
+    "cryptogenesis/evolution_receipt.py": {
+      "git_blob": "7b386adff2c8b637791ad6c2bc0066b4c15e5858",
+      "sha256": "7b5d88c9ad571a4e016121093cb016958f602f2c5e20c7ae71adec115300b6c7"
+    },
+    "cryptogenesis/evolution_registry.py": {
+      "git_blob": "6e7cfee2426981a04d426d74531761ef837fe3ef",
+      "sha256": "cd2bdd81b306e65ddad6590672070a2d810497a668ce693eed45090c967e1026"
+    },
+    "cryptogenesis/evolution_transitions.py": {
+      "git_blob": "6aa68070c2c21d54b94f349823bacdc67b3f3796",
+      "sha256": "7100122790bda2a80f5a8172933ccce3d32ddf4d05c3027dba720f51b4cd55c3"
+    },
+    "cryptogenesis/ledger.py": {
+      "git_blob": "7ccbaf5891430bfdf9f08ec173d762a93bb54d26",
+      "sha256": "e0cb426b077f330bf2240a45076a3f1803427722aa646df414c9ed4495fd9156"
+    },
+    "cryptogenesis/monetary_audit.py": {
+      "git_blob": "12d15cb39c474a70545c6615d303a72116d8a042",
+      "sha256": "3ddef85f516f2a5e7108a570ea98130e393d986d30f71402db2329f066c80e79"
+    },
+    "cryptogenesis/monetary_clock.py": {
+      "git_blob": "2927a8b42e2a963d4fecb968feeb5270c091e7b3",
+      "sha256": "16ab8f6b6e353165b45df5be5a7d3feb53fc853ff1340299f52c0f3a37e81760"
+    },
+    "cryptogenesis/monetary_constitution.py": {
+      "git_blob": "9deec4a6a72fc19022add73dee0e5a68e9cdb7b3",
+      "sha256": "b4f8fb5fe25fe67217632031def0c43d0ef2761dbe6e47508b20141ecae66720"
+    },
+    "cryptogenesis/native_accounts.py": {
+      "git_blob": "5595d995dd2d3eab0d0a1e75a5c24e51a662b32a",
+      "sha256": "e065c160d29f98660e9c780956f2cc6d5f038670306ad56a996ecd9155c91794"
+    },
+    "cryptogenesis/omega_reserve.py": {
+      "git_blob": "541540a0d039878720d1d217b4c9440a7728a391",
+      "sha256": "581bf04352583a8aeedf6be2d07fce6a3c77040212ceef2f3f71c9be4a013e09"
+    },
+    "cryptogenesis/research_quarantine.py": {
+      "git_blob": "43b9c076680df5960dc29dccd053343a04dc90e7",
+      "sha256": "5b6d90377afead9d037413c3c70716bfec82d1510b04f4f4bc1e9aab62d5c361"
+    },
+    "cryptogenesis/research_storage.py": {
+      "git_blob": "ec5c0c472567a79c0c87c61ecf5fb2bd4aac56b4",
+      "sha256": "768ed69fdaef600b52dbe61888b517e7366f97d5f0f97972d2c21b107e4db998"
+    },
+    "cryptogenesis/state_pages.py": {
+      "git_blob": "a69127ef6b7f1cb1e29102b5f5062f6adb98ac02",
+      "sha256": "af3b475d4bb3c81fd291c125604bef3f9a9656393a1ad610bced3ef570a33d54"
+    },
+    "cryptogenesis/technical_review.py": {
+      "git_blob": "533644138fb997eeb15e414b2017860c2f7b4506",
+      "sha256": "7c7fe3d0b7877d7d69cdaa96ebff7fffaabfc24fc1bd1ad6f570c00f0deae00d"
+    },
+    "deploy/sovereign-testnet-backup@.service.in": {
+      "git_blob": "4c4bfbc410789b86c76e31df45be5d58667827a8",
+      "sha256": "e356837ac75efc534f46617c990027d3dc5068689d3f6b6352a9fd4cc66e3e06"
+    },
+    "docs/CIVILIZATION-READINESS.md": {
+      "git_blob": "5668236f0dafa1aa9485c0c2115b15cb91cdc700",
+      "sha256": "6a250c74b7f927d6d556358933484e7ec05173ca77a72b727ccf3db0ed09adf7"
+    },
+    "docs/EMERGENCE-ACTIVE-ROSTER-RESTART.md": {
+      "git_blob": "5cb72247ecbc743ba15a6dcf987900ae5486cc3a",
+      "sha256": "86034a65bbdc00f43a605fb1b9d18d6e1f6656c1cac57f5a968293b262ea7742"
+    },
+    "docs/EVOLUTION-INDEPENDENT-RESEARCH.md": {
+      "git_blob": "f982f119dd7042b25efc20efac5b18b3c8d44fb0",
+      "sha256": "78e37bcc8d1791a2ea940cda5147e77c6af1ba2510566e53c32883895c98c6d9"
+    },
+    "docs/PUBLIC-DEPENDENCY-REVIEW.md": {
+      "git_blob": "199d6aa810f24c166feb3a9cfbd73b02d7a88779",
+      "sha256": "f64be1dfac6ac87830f3a3f45aea6f2df46205349e53b5e94f61b58525f16953"
+    },
+    "docs/SCALABILITY-AND-PERFORMANCE.md": {
+      "git_blob": "c5dcc8b1998740c66ec730dbedc2053e0847ceea",
+      "sha256": "b1244625526d189f20dc6f40f06720e5418695d9270998dc22738de3fad1e298"
+    },
+    "docs/STELLAR-PARTITIONED-STATE.md": {
+      "git_blob": "fbbaa7217c8afd4b042933e5d5d25b8c65857535",
+      "sha256": "5f5e053706891cf685d4f0c0374d928713e54685022b00c4103252bb50b8535c"
+    },
+    "docs/STELLAR-SOURCE-REPLAY.md": {
+      "git_blob": "39038e60cf944694cc16c4c14085dd071604032f",
+      "sha256": "78fa7d6ba2af413b0a58ac77bd63089250dbfc490fbeacf7e5c3222a8da08903"
+    },
+    "docs/UNIVERSAL-EVOLUTION.md": {
+      "git_blob": "654f2c114fdf270cdbce02a60b4c91b4cb7b03cf",
+      "sha256": "f6ca2007a7ae6dfbc57296b4a4c7ca610ce058b7dae2acf04c107650909f5c39"
+    },
+    "docs/evidence/populated-frontier-local-run.json": {
+      "git_blob": "b5e13f1415ac82ef63391f796df65cbd20c2d9e5",
+      "sha256": "b367277576a2bb0f0c7526b6c5bb5e72261bb046f5e510282dd64a4075e83ce3"
+    },
+    "docs/evidence/sponsor-bound-capacity-local.json": {
+      "git_blob": "485758c2527f7de96d2449382518a74bf289b85b",
+      "sha256": "7e6a82e8447df4d933549853c5f37fe0258b52f77a21cd0e4af581d4625cec81"
+    },
+    "evidence/continuum-research-heldout.json": {
+      "git_blob": "809b4321624f3e70ef21d1b844fa09c997c0ef59",
+      "sha256": "d89a96228a2133550baeb66a67db74e416d5cdac04cc1a604264349189ab4f89"
+    },
+    "evidence/emergence-governed-quorum-bound.json": {
+      "git_blob": "1f8c24e9c8d4a4137887283d4147e6483c9a0493",
+      "sha256": "90735ba24606cbcd12f8ce72ce7a9007a5fdfe3203c029ac1123e335b4f3bf60"
+    },
+    "evidence/populated-performance-41115a5.json": {
+      "git_blob": "fac27d58ca509f4a7f1c282c3501bec14148c4a5",
+      "sha256": "2b2fb777ca4c4a9020eec244d4498343d3ab5b921f05740ba36cc9089abb9a6e"
+    },
+    "evidence/stellar-hosted/269004a16f0e/SHA256SUMS": {
+      "git_blob": "b6be3482fb41ec8aaef6f3b70c1ce23981c011d6",
+      "sha256": "4399128868731a6df25ef371db23bfe0ca3d95ed2f148740c43614586d9fa675"
+    },
+    "evidence/stellar-hosted/269004a16f0e/receipts/SS-01.json": {
+      "git_blob": "44e29a4939dd4dd37db4991831cd28b9e72211c0",
+      "sha256": "e2e936f1fdc586f6204b757aeddc63271d89ad8ee7cc679fab26e58e8874b623"
+    },
+    "evidence/stellar-hosted/269004a16f0e/receipts/SS-02.json": {
+      "git_blob": "7cceec5f678b82ed7422d5f6b4a712fdb8a0aa54",
+      "sha256": "10cee14a47c7dda7402f261b9f2bcdb1798381e3579aaea08170e763d0a48b00"
+    },
+    "evidence/stellar-hosted/269004a16f0e/receipts/SS-03.json": {
+      "git_blob": "787777f5146091e6d563c728b5b4a8db4dd67c4d",
+      "sha256": "1eb24656208661edc9327733f4c2e9e294d8eedd1b623a1f79bcf0550bb4ff83"
+    },
+    "evidence/stellar-hosted/269004a16f0e/receipts/SS-04.json": {
+      "git_blob": "585f3ed7b275a66e80845c3ceffe84395c9ea4a0",
+      "sha256": "a0ec1f505169ecf2f3c8ae1a6e45c4cbcf98a708ad7feb3f65609afb7a0c84b3"
+    },
+    "evidence/stellar-hosted/269004a16f0e/receipts/SS-05.json": {
+      "git_blob": "205758b7f7d701116a781ef4f9b87696f7b19d54",
+      "sha256": "5d5d4c86e783e0bbd8ce80bb3f1473cf8cd8f2b1769cbf4473a19c462cb33a10"
+    },
+    "evidence/stellar-hosted/269004a16f0e/receipts/SS-06.json": {
+      "git_blob": "ae4d614f89a9e70b8347386988f8752fbf2ea683",
+      "sha256": "7f47496658e5df8ea01acb2e9ff01111edc26b922fd4f8047ae36205588a0b16"
+    },
+    "evidence/stellar-hosted/269004a16f0e/receipts/SS-07.json": {
+      "git_blob": "19ce1c228aeeaf47851e3a6ee9a09d18c63f5879",
+      "sha256": "640c94f13de30ecbd421fc2de87b30109dc55b96f280957277a399f3c927b355"
+    },
+    "evidence/stellar-hosted/269004a16f0e/stellar-register.json": {
+      "git_blob": "66912d8ca7dbbfe867048942620e548bf420a448",
+      "sha256": "a3f530075381dae2f9fee974f4c28bb1ec3bbf92b96715a34f11e471f54d23de"
+    },
+    "evidence/stellar-hosted/269004a16f0e/stellar-register.sigstore.json": {
+      "git_blob": "b2bb5b681ffb755037943ff1601243d497110ad2",
+      "sha256": "053e9afae9004cb85202dcd51ec9aa8a16d1b82dc4c55926c2aa48a33c14b5c5"
+    },
+    "evidence/stellar-scale/catalogue-checkpoint.json": {
+      "git_blob": "7a7f2f0599d911792e3b78d1336c40e56550a089",
+      "sha256": "33a8fb9315ee226a92710ccc7e181f2194106b4da6d2fdba36e1c6c09e2bad71"
+    },
+    "evidence/stellar-scale/procurement-pool-replay.json": {
+      "git_blob": "8b128bf42f42080e043b5647703f62d0b7a122ac",
+      "sha256": "885d556c00e0ec75183a4bab0a7d985ec731b5195e5e64516b33889698bffeac"
+    },
+    "evidence/stellar-scale/qualified-sources.bundle": {
+      "git_blob": "3c6505036b9a067884c797ae2bb3ed2e7ece8ebd",
+      "sha256": "ee51ea28e94b92011a959eefe016ed90169fd2ad6b6ae6e990ac82b8874ebbc4"
+    },
+    "evidence/stellar-scale/qualified-sources.json": {
+      "git_blob": "d5371f026219364a6537aa2b1eb6bd11b5009d70",
+      "sha256": "aa992fdfd3bed1cf2985260a2e795a4aedc3278a44745d11c198fcdd68d915d3"
+    },
+    "evidence/stellar-scale/source-coverage.json": {
+      "git_blob": "98a56fdb37a01530ebbc16d782c34e5be0b9f714",
+      "sha256": "35b300124a0f68fe54fc078b7d47216f547ebacee695f047dfa87e5db9b6f6ec"
+    },
+    "evidence/stellar-scale/source-limits.csv": {
+      "git_blob": "7f769559ae0c98ffe649ca0402937dcb3162c2e5",
+      "sha256": "01cfe0cc447f0060d682ecca81daf6b2d1b15caf273014d9218345e0d8e66953"
+    },
+    "qualification/commission_pool.py": {
+      "git_blob": "a29ccd11421db655b1fc25a7f3ece76f07ac5d31",
+      "sha256": "fea2839e3daf16f8c9a22c7ceb7be25cd9b9b2869fba0dde7e4c07395eb5e863"
+    },
+    "qualification/commission_pool_campaign.py": {
+      "git_blob": "48d47c216f22cfce9a51e14a58219219dbda2ba6",
+      "sha256": "c36a2ae88767b4fa11de66e0b25c6f175df88494f1cba5f080ad727faaa782d9"
+    },
+    "qualification/contribution_genesis/commission.py": {
+      "git_blob": "ad14a3f4f9bd46baa0469df76d7be1b887f1f51f",
+      "sha256": "7ed7df7b21eea5e392f653f82e1019c9270295bda5bf8d5f5dc12b8d26452f25"
+    },
+    "qualification/frontier-capture-acceptance.json": {
+      "git_blob": "12c3d97be4ec3fa3dab90c49502a4927c3a7ce94",
+      "sha256": "dab8c25e6d0e038eb850d9c52ab237d81b9e560e2a5bdecbc33ca237ccedf36d"
+    },
+    "qualification/frontier_capture_productive.py": {
+      "git_blob": "9ce8dcf23341d77ce5014cbdb10651d28d035b3d",
+      "sha256": "f31fbd2a53b9e29abc886536fbce98f3a53ec27f6e89b9f97f3ef7a72a908211"
+    },
+    "qualification/governed_quorum_bound.py": {
+      "git_blob": "4223cc74f3485a58a98f72c44c2cf1aa2fb97e00",
+      "sha256": "fa6dbb603ab0ca03cbf94e2b94410ec32d528062e0a4340b643bfa18cd5eac3e"
+    },
+    "qualification/monetary_proofs.py": {
+      "git_blob": "fd719958989d192ffd2581228de24dcd64dbc687",
+      "sha256": "42c27eb761aa614a6b1b6f4081e2884629c0b8cea793b2aa219d9d51b6dd63fc"
+    },
+    "qualification/partitioned_checkpoint.py": {
+      "git_blob": "b621d421ac1a8ecd02112f994fc832a786f5effe",
+      "sha256": "5e505169e43328cd1069fb8d9cd9ae0c12ae2a59c4dd28435298c414c6bad90a"
+    },
+    "qualification/partitioned_replay.py": {
+      "git_blob": "308eafddcf8257134fffac8aeef9400b00272d6f",
+      "sha256": "6586e2e6a3a45ad683ef7bb9464ee933453f09d15e9c4eb09c7b12794b35c186"
+    },
+    "qualification/populated_performance.py": {
+      "git_blob": "f57b178bec1d23c6c925a628fa0421768315c68d",
+      "sha256": "38d5148db0f474a97dec7de3f69b4d1bfec163e3d71d26d9e47e90e11581bff4"
+    },
+    "qualification/provider_compatibility.py": {
+      "git_blob": "391fead9ecfb8a05a6b3989dafd5bde6bfff251a",
+      "sha256": "2bc657babe6f642647c345b5474ca627106f3dd2fc51f5375ed018b63c235480"
+    },
+    "qualification/roster_restart.py": {
+      "git_blob": "84aa93f8eb1414196546bc9fc4588cf28ea0a38b",
+      "sha256": "260aad38862fd458bc277dda427b5b2287bd6503ccafaafcb54fdc2c301e182a"
+    },
+    "qualification/roster_restart_campaign.py": {
+      "git_blob": "04955fcf3ddebbb94e8c5fd6f98c3da219a98b07",
+      "sha256": "a50a97bc8e86cb905644e9a033e2b0d2907c00315f4ce3211d32b5c0d179ccf3"
+    },
+    "qualification/sponsor_bound_capacity.py": {
+      "git_blob": "b1b28b038922159a0afd504eab9fa62555f4e03a",
+      "sha256": "2208831312217747b2ccb4a6a4c89ac656bd7f51026b2ced423ab6618b2adfd3"
+    },
+    "qualification/stellar_composition.py": {
+      "git_blob": "eba71814881e078f4a78a30769c014a4b5ee3aa2",
+      "sha256": "bcad34c688fc4605b33e07d7f0e348db513df6c172ceda836e6f953c7394504c"
+    },
+    "qualification/stellar_limits.py": {
+      "git_blob": "3e84ff1dd5021f6041f0a4f37f25744ff009a281",
+      "sha256": "8655fc3241e79d6f6ee5fcbdf46a33904f5a440afa26d9b8c85509a9e8a58f83"
+    },
+    "qualification/testnet_release_roster.py": {
+      "git_blob": "cf8b2d2eb2450d8edfef2325be5743c5ee2dfa9f",
+      "sha256": "d229bc9fb549331a9bcf0e8ac9a0e587d038f4d966286c335610e194ace4d3a5"
+    },
+    "sovereign_compute/capability_index.py": {
+      "git_blob": "3e794e709345a6d49fa3fbbd427e8ec8b20af97c",
+      "sha256": "de0f6db3eea1ced918669901c5749ceac9f21112144e6a6f85d9018a708467c2"
+    },
+    "sovereign_compute/mandate_resume.py": {
+      "git_blob": "234dfddb5108ed593589e45542d4b0de8dffd0dc",
+      "sha256": "e0412d65d88eab7586c3462faa3bfa275726e450962a738e928905472768d247"
+    },
+    "sovereign_compute/mission_tree.py": {
+      "git_blob": "34569055f95c1861ff09d16cd258d3370f22a230",
+      "sha256": "3c98e3b30ae27b7ba110ea0ddfa0ce3f1493163b4818899aca65c4952db97b99"
+    },
+    "sovereign_compute/native.py": {
+      "git_blob": "ce3c2d47e697a737d280cc3eb8f728691308c6d1",
+      "sha256": "d91557d14fab4e71cd194fce9629ff68d7554bf5442138cfd2e740831beaf9ce"
+    },
+    "sovereign_compute/native_jobs.py": {
+      "git_blob": "fa3f2044c856a8a5044540d1000fc917919e6192",
+      "sha256": "6386f658e5c924b2c3f0819566bff1963ee6f2b656936ac384e0b97bc8c0baa1"
+    },
+    "sovereign_compute/omega_assets.py": {
+      "git_blob": "5615dcc41571f40f9f1ac225041909af5193ed15",
+      "sha256": "7366b589d2047604d661fbaeb1c620e3b1f455f71a086a0882cd30abd1871bfc"
+    },
+    "sovereign_compute/prague.py": {
+      "git_blob": "6ed403aad239e09043ce4b7abc0fb2469b6ed881",
+      "sha256": "79375d63c7a9a76c6401aeb026052187caf82ce4926d977df22f8658586f31ee"
+    },
+    "sovereign_compute/runtime.py": {
+      "git_blob": "f076e05dd554acff80ff748a4c8c4c842574f959",
+      "sha256": "01621ccb2b748f320b6fa59d899cde7a7e9d2e8b30422ad4274c5176af4e81f9"
+    }
+  }
+}

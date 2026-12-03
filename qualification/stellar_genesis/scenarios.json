@@ -1,0 +1,320 @@
+{
+  "schema": "stellar-genesis.scenario/v1",
+  "kind": "Assumption pairs for stress testing. Each column describes a complete constructed case. Values are neither forecasts nor observed deployment limits.",
+  "case_names": [
+    "lower_workload",
+    "higher_workload"
+  ],
+  "common": {
+    "active_percent": [
+      10,
+      60
+    ],
+    "cross_domain_percent": [
+      0.1,
+      5
+    ],
+    "peak_to_mean": [
+      2,
+      8
+    ],
+    "hot_domain_to_mean": [
+      1,
+      8
+    ],
+    "event_bytes": [
+      512,
+      4096
+    ],
+    "wire_bytes_per_cross_round": [
+      1024,
+      8192
+    ],
+    "events_per_batch": [
+      128,
+      4096
+    ],
+    "commitment_bytes": [
+      128,
+      2048
+    ],
+    "pipeline_window": [
+      16,
+      65536
+    ],
+    "retention_replicas": [
+      2,
+      5
+    ],
+    "scientific_instruments_per_domain": [
+      1,
+      10
+    ],
+    "instrument_bytes_per_second": [
+      100,
+      10000
+    ],
+    "science_recording_percent": [
+      10,
+      80
+    ],
+    "archive_read_MBps": [
+      50,
+      500
+    ],
+    "illustrative_storage_CAD_per_GB_month": [
+      0.01,
+      0.1
+    ]
+  },
+  "horizons": [
+    {
+      "horizon": "GENESIS",
+      "participant_count": [
+        "1000",
+        "100000"
+      ],
+      "events_per_active_participant_day": [
+        1,
+        12
+      ],
+      "domains": [
+        "1",
+        "4"
+      ],
+      "path_distance": [
+        100,
+        6000
+      ],
+      "distance_unit": "km",
+      "link_megabit_per_second": [
+        10,
+        100
+      ],
+      "contact_percent": [
+        20,
+        90
+      ],
+      "outage_hours": [
+        0.01,
+        0.25
+      ]
+    },
+    {
+      "horizon": "PLANETARY",
+      "participant_count": [
+        "1000000",
+        "10000000000"
+      ],
+      "events_per_active_participant_day": [
+        2,
+        40
+      ],
+      "domains": [
+        "50",
+        "20000"
+      ],
+      "path_distance": [
+        1000,
+        20000
+      ],
+      "distance_unit": "km",
+      "link_megabit_per_second": [
+        50,
+        5000
+      ],
+      "contact_percent": [
+        40,
+        98
+      ],
+      "outage_hours": [
+        0.05,
+        2
+      ]
+    },
+    {
+      "horizon": "CIVILIZATIONAL",
+      "participant_count": [
+        "100000000",
+        "1000000000000"
+      ],
+      "events_per_active_participant_day": [
+        4,
+        120
+      ],
+      "domains": [
+        "1000",
+        "1000000"
+      ],
+      "path_distance": [
+        1000,
+        20000
+      ],
+      "distance_unit": "km",
+      "link_megabit_per_second": [
+        100,
+        20000
+      ],
+      "contact_percent": [
+        40,
+        99
+      ],
+      "outage_hours": [
+        0.25,
+        8
+      ]
+    },
+    {
+      "horizon": "ORBITAL",
+      "participant_count": [
+        "100000000",
+        "10000000000000"
+      ],
+      "events_per_active_participant_day": [
+        4,
+        200
+      ],
+      "domains": [
+        "1000",
+        "10000000"
+      ],
+      "path_distance": [
+        500,
+        384400
+      ],
+      "distance_unit": "km",
+      "link_megabit_per_second": [
+        5,
+        1000
+      ],
+      "contact_percent": [
+        5,
+        60
+      ],
+      "outage_hours": [
+        1,
+        48
+      ]
+    },
+    {
+      "horizon": "INTERPLANETARY",
+      "participant_count": [
+        "1000000000",
+        "1000000000000000"
+      ],
+      "events_per_active_participant_day": [
+        5,
+        300
+      ],
+      "domains": [
+        "10000",
+        "100000000"
+      ],
+      "path_distance": [
+        0.4,
+        2.7
+      ],
+      "distance_unit": "au",
+      "link_megabit_per_second": [
+        0.05,
+        100
+      ],
+      "contact_percent": [
+        1,
+        30
+      ],
+      "outage_hours": [
+        24,
+        504
+      ]
+    },
+    {
+      "horizon": "STELLAR",
+      "participant_count": [
+        "1000000000000",
+        "100000000000000000000"
+      ],
+      "events_per_active_participant_day": [
+        6,
+        600
+      ],
+      "domains": [
+        "100000",
+        "1000000000000"
+      ],
+      "path_distance": [
+        0.1,
+        30
+      ],
+      "distance_unit": "au",
+      "link_megabit_per_second": [
+        0.01,
+        1000
+      ],
+      "contact_percent": [
+        0.5,
+        50
+      ],
+      "outage_hours": [
+        24,
+        2160
+      ]
+    },
+    {
+      "horizon": "BEYOND",
+      "participant_count": [
+        "1000000000000",
+        "100000000000000000000000"
+      ],
+      "events_per_active_participant_day": [
+        6,
+        1000
+      ],
+      "domains": [
+        "1000000",
+        "1000000000000000"
+      ],
+      "path_distance": [
+        1,
+        10
+      ],
+      "distance_unit": "ly",
+      "link_megabit_per_second": [
+        0.001,
+        100
+      ],
+      "contact_percent": [
+        0.1,
+        20
+      ],
+      "outage_hours": [
+        720,
+        8760
+      ]
+    }
+  ],
+  "energy": {
+    "captured_fraction_of_nominal_star": [
+      "0.000000000001",
+      "0.000001",
+      "0.001",
+      "1"
+    ],
+    "collector_radius_au": 1,
+    "delivery_efficiency": 0.3,
+    "waste_fraction_of_delivered": 1,
+    "emissivity": 0.9,
+    "radiator_kelvin": [
+      300,
+      600
+    ],
+    "background_kelvin": 3,
+    "illustrative_collector_kg_per_projected_m2": 1,
+    "illustrative_deployment_years": 100,
+    "compute_share_of_delivered": 0.1,
+    "illustrative_operations_per_joule": [
+      1000000,
+      1000000000000
+    ]
+  }
+}

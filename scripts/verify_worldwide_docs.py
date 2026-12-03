@@ -4,6 +4,7 @@ import hashlib
 import json
 import posixpath
 import re
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -50,6 +51,29 @@ class Page(HTMLParser):
             self.routes.append(1)
 
 
+# The immutable operator kit includes the release-era entry points and its own
+# checker. Later portal navigation may evolve independently of those three files.
+ARCHIVED_ENTRY_POINTS = {"README.md", "README.fr.md", "scripts/verify_worldwide_docs.py"}
+
+
+def checked_input(root, relative, digest, checkpoint):
+    path = root / relative
+    if Path(relative).is_absolute() or ".." in Path(relative).parts or path.resolve() != root.resolve() / relative:
+        raise ValueError(f"unsafe documentation source: {relative}")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest and relative in ARCHIVED_ENTRY_POINTS:
+        if not re.fullmatch(r"[0-9a-f]{40}", checkpoint):
+            raise ValueError("invalid documentation checkpoint")
+        result = subprocess.run(["git", "-C", str(root), "cat-file", "blob", f"{checkpoint}:{relative}"],
+                                capture_output=True, check=False)
+        if result.returncode:
+            raise ValueError(f"missing immutable documentation input; fetch {checkpoint} before verification")
+        raw = result.stdout
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError(f"documentation generation input changed: {relative}")
+    return raw
+
+
 def verify(base):
     core_pages = {}
     en, fr = files_for("EN"), files_for("FR")
@@ -80,15 +104,13 @@ def verify(base):
         if manifest["public_source_checkpoint"] != checkpoint or manifest["guide_base"] != GUIDE_BASE:
             raise ValueError("public source snapshots differ from the reviewed authoring inputs")
         inputs = manifest["sha256"]
-        for path, digest in inputs.items():
-            if hashlib.sha256((base.parent / path).read_bytes()).hexdigest() != digest:
-                raise ValueError(f"documentation generation input changed: {path}")
+        verified_inputs = {path: checked_input(base.parent, path, digest, checkpoint) for path, digest in inputs.items()}
         for name in names:
             if name.startswith("/") or ".." in Path(name).parts:
                 raise ValueError(f"unsafe offline member {name}")
             if name.startswith("sources/") and not name.endswith("/index.html"):
                 rel = Path(name).relative_to("sources")
-                if (base.parent / rel).read_bytes() != package.read(name):
+                if verified_inputs.get(rel.as_posix()) != package.read(name):
                     raise ValueError(f"stale offline source {rel}")
         for p in guide_sources():
             if "guides/" + p.stem + ".html" not in names:

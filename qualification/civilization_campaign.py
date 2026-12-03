@@ -179,6 +179,8 @@ def append(root, campaign, stage, outcome, files, expected, budget=DEFAULT_BUDGE
         directory(root, True)
         for name in ("events", "objects"):
             directory(root / name, True)
+        sync_directory(root)
+        sync_directory(root.parent)
     rows, head = history(root, budget)
     # An acknowledged append may have been interrupted before its receipt reached the caller.
     retry = bool(rows) and rows[-1]["previous"] == expected and rows[-1]["stage"] == stage

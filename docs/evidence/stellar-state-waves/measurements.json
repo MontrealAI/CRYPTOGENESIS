@@ -1,0 +1,174 @@
+{
+  "archive_raw_byte_comparison": {
+    "archive_sha256": "fc3a2e80ae6461e6425876a7415d14ff6d3f3132fed7a1de62a55896b03ca493",
+    "groups": {
+      "seals": {
+        "bytes": 1735796541,
+        "files": 28,
+        "ordered_sha256": "01f3b05de1c21f8ea38538869f0f2d5f390cf5b547378f6b6cfa7da9be50a12a"
+      },
+      "snapshot": {
+        "bytes": 141890226,
+        "files": 9330,
+        "ordered_sha256": "7c5e1f1a338b98dc22cb1b9a40ebac576a922c6796785743054d69a4dd5be82a"
+      }
+    },
+    "schema": "stellar.native-state-wave-archive-byte-comparison.v1"
+  },
+  "boundaries": [
+    "Single-host valueless writer, separately generated native credentials under one administrative environment.",
+    "Native migration and sponsorship are executed. Additional reserve or production authority is not presumed.",
+    "No physical capacity or throughput projection after 49,152 accounts. Contract, asset and obligation counts were fixed except for the original Job.",
+    "All available timings are observations of this execution. CPU, storage, power, WAN operation, independent operators and market fees have different cost models."
+  ],
+  "cold_installed_selective": {
+    "minimal_python": "Identical in Python -S with the project wheel, wasmtime 51.0.0 + distribution metadata and host cryptography libraries.",
+    "older_import_tree_present": false,
+    "reader_source": "366b579a076b00bc3e2402acd201e1ea3d5be350",
+    "stable_output_agrees": true,
+    "wall_ns_with_process": 474108496,
+    "wheel_bytes": 1769047,
+    "wheel_sha256": "470a666a2969f47dfbb8e69baca9eda474ac7bd5a9553f41dab2c5eb24f31235"
+  },
+  "compact_reader": "366b579a076b00bc3e2402acd201e1ea3d5be350",
+  "criteria": "06ab29de0bce269bad7b092d5c7c278ee8a0d9ab",
+  "environment": {
+    "native_crypto_mode": "shared-library EVP, two signature families",
+    "openssl": "OpenSSL 3.5.9, 29 Sep 2026",
+    "runtime": "CPython 3.12.16 on Linux x86_64",
+    "sqlite": "3.53.1, used by separate activities only",
+    "wasmtime": "51.0.0; confirmed in an isolated interpreter",
+    "workers": 8
+  },
+  "full_history_access": "Separate public archive named in archive.json. Selective signed evidence is committed with the repository. Supplied archive can be verified against its SHA-256 and separately retained terminal head.",
+  "independent_live_follower": {
+    "elapsed_wall_ms_including_wait": 944390,
+    "head": {
+      "block_id": "1229fda79b89657c3f849bf1f63b7e37443c0d78ab4870676ec79f3ca89f35297cfc7f6965c600921cb505c7ab70ab5b:3cfcbaa8182bac47ec6fdfc2a092e2752b5003037024316ca5f7b331a30c3525314c8f3fbd750bcfb58c9b0313ae5416",
+      "chain_id": "5c124a5693c3c5ede4995358f49349c16ab51a1b1167b33f4f61181cc52b2e7af248e8e1f4f385514aa0174d2aaa7359:db435d5e9c859190106f466c03037e26987c704f77a52585849cd8b1826d59c6dd3ba3293736e5f7add0d398adc9820d",
+      "height": 7032,
+      "state_root": "003738220bdd2a614a9e9e816740957bc093ac7bb22921123e8217967ca697e2ccee234849e0a2c7dfab89f216e31ad8:10eae2c768a66c832d4fd701370248c67d99796b33c7e4441dc48d5ffce5042862737b2c5ac25bf62e137be24758a20e"
+    },
+    "independent_verify_cpu_ms": 362280,
+    "shards": 28
+  },
+  "physical_disk_inventory": {
+    "refusal_inputs": {
+      "bytes": 806867,
+      "files": 8
+    },
+    "seals": {
+      "bytes": 1735796541,
+      "files": 28
+    },
+    "snapshot": {
+      "bytes": 141890226,
+      "files": 9330
+    },
+    "wave_receipts": {
+      "bytes": 6250,
+      "files": 3
+    }
+  },
+  "public_full_history": {
+    "archive_bytes": 1843445270,
+    "expanded_bytes": 1878648496,
+    "file": "SOVEREIGN_OMEGA_49152_Account_State_History.zip",
+    "head": {
+      "block_id": "1229fda79b89657c3f849bf1f63b7e37443c0d78ab4870676ec79f3ca89f35297cfc7f6965c600921cb505c7ab70ab5b:3cfcbaa8182bac47ec6fdfc2a092e2752b5003037024316ca5f7b331a30c3525314c8f3fbd750bcfb58c9b0313ae5416",
+      "chain_id": "5c124a5693c3c5ede4995358f49349c16ab51a1b1167b33f4f61181cc52b2e7af248e8e1f4f385514aa0174d2aaa7359:db435d5e9c859190106f466c03037e26987c704f77a52585849cd8b1826d59c6dd3ba3293736e5f7add0d398adc9820d",
+      "height": 7032,
+      "state_root": "003738220bdd2a614a9e9e816740957bc093ac7bb22921123e8217967ca697e2ccee234849e0a2c7dfab89f216e31ad8:10eae2c768a66c832d4fd701370248c67d99796b33c7e4441dc48d5ffce5042862737b2c5ac25bf62e137be24758a20e"
+    },
+    "members": 9374,
+    "schema": "stellar.native-state-wave-archive.v1",
+    "sha256": "fc3a2e80ae6461e6425876a7415d14ff6d3f3132fed7a1de62a55896b03ca493"
+  },
+  "schema": "stellar.native-state-waves-measured.v1",
+  "selective_archive": {
+    "bytes": 1558720,
+    "expanded_bytes": 2389823,
+    "filename": "proofs.zip",
+    "members": 5,
+    "sha256": "788a9518786441798f0b508da46594397fcdfa0f43ed8663ec35c3787376a68e"
+  },
+  "snapshot_reader": "43f5a6854990c68e6d3108d7c13ef674fddc3d92",
+  "source": "9be4f644d76776a280388b81f98db1d242588146",
+  "supporting_rehearsals": {
+    "existing_native_and_frontier_unit_tests": 11,
+    "ordinary_previous_entry_point_certified_accounts": 35,
+    "small_cohorts": [
+      21,
+      35,
+      63
+    ],
+    "small_installed_wheel_and_extracted_archive": "matched",
+    "small_native_head": {
+      "block_id": "88685e05b02995c170bcba2b84a032d0e4a8d03314e68958c8a8887e8299ae18fa77d20cba49f91753468c73f1b78e39:5c3b5e4806b286840183e2074fbf9a95b0f24e766cb08635cdf5ca18f5eed0076b273a92db13478bac6c2531b7d69c5b",
+      "chain_id": "e1f36a6cdc24d1e7a9ba22895c834ad0a460eaa78c27b1361df356f761622a619b27b0bddd57bbadf6aed885efaf9a90:b8cb46f013f7e9c4e96e1ec4f4ef0e1329b583a6cafb6174179876d837b6facf5173b1a38729b5d1c139acf011e46234",
+      "height": 17,
+      "state_root": "e6b714696b3efb78b34db00b3a50ecbb6bb769f65ded277d81677e64cac11e0392c9400528765106bf2bd247707d2981:9335efeb8a7f05277791255bd61b93d9cb4938cba25b29cfc5852a12cc40046b0cd7f3c957c4a89f6e29695032ec268d"
+    },
+    "small_replayed_refusals": 8
+  },
+  "timings": {
+    "cold_waves": [
+      {
+        "accounts": 32776,
+        "cohort_measurement_ns": 954655955,
+        "prefix_wall_ns": 232943435768,
+        "wave_wall_ns": 232943435768
+      },
+      {
+        "accounts": 40960,
+        "cohort_measurement_ns": 1100104628,
+        "prefix_wall_ns": 287640174625,
+        "wave_wall_ns": 53741759828
+      },
+      {
+        "accounts": 49152,
+        "cohort_measurement_ns": 1572510396,
+        "prefix_wall_ns": 348598337129,
+        "wave_wall_ns": 59857825111
+      }
+    ],
+    "complete_cold_native_ms": 362214,
+    "producer_waves": [
+      {
+        "accounts": 32776,
+        "cohort_measurement_ns": 1025179140,
+        "prefix_wall_ns": 791742201844,
+        "wave_wall_ns": 791742201844
+      },
+      {
+        "accounts": 40960,
+        "cohort_measurement_ns": 1138864567,
+        "prefix_wall_ns": 1003084223459,
+        "wave_wall_ns": 210316657782
+      },
+      {
+        "accounts": 49152,
+        "cohort_measurement_ns": 1539619517,
+        "prefix_wall_ns": 1201565575583,
+        "wave_wall_ns": 197342300352
+      }
+    ],
+    "snapshot_cpu_ns": 10002957498,
+    "snapshot_wall_ns": 10050498793,
+    "writer_report_ms": 1228502
+  },
+  "workload": {
+    "genesis_supply": 653112,
+    "independent_validator_hosts": 0,
+    "mutual_tls_peers": 0,
+    "native_owner_funding_total": 245690,
+    "native_principal_per_enrollment": 5,
+    "native_registration_fees": 147414,
+    "new_owner_accounts": 49138,
+    "opening_genesis_accounts": 14,
+    "opening_job_principal": 15,
+    "registration_fee_per_enrollment": 3,
+    "worker_settlement_fee": 3,
+    "worker_settlement_net": 12
+  }
+}

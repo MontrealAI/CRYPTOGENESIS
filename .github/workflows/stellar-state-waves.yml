@@ -1,0 +1,100 @@
+name: STELLAR funded state expansion
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_source:
+        description: Optional exact 40-hex producer commit for a fresh 49,152-account ceremony and cold replay
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  CRYPTOGENESIS_LIBCRYPTO: /lib/x86_64-linux-gnu/libcrypto.so.3
+
+jobs:
+  compact-and-small-wheel:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 15
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Verify the original state and domain capsules, installed wallet inspection and fresh state waves
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          bash scripts/stellar_state_wave_ci.sh "$GITHUB_WORKSPACE" "$SOURCE" "$RUNNER_TEMP/stellar-small" small
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-state-committed-and-fresh-receipts
+          path: ${{ runner.temp }}/stellar-small/receipts/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-state-fresh-small-head
+          path: ${{ runner.temp }}/stellar-small/pins/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-state-fresh-small-history
+          path: ${{ runner.temp }}/stellar-small/history/
+          if-no-files-found: error
+
+  optional-full-native-history:
+    if: github.event_name == 'workflow_dispatch' && inputs.full_source != ''
+    needs: compact-and-small-wheel
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 120
+    env:
+      FULL_SOURCE: ${{ inputs.full_source }}
+    steps:
+      - shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$FULL_SOURCE" =~ ^[a-f0-9]{40}$ ]]
+          apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          path: workflow
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.FULL_SOURCE }}
+          path: producer
+          persist-credentials: false
+      - name: Reproduce the full native workload at the requested source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/producer"
+          bash workflow/scripts/stellar_state_wave_ci.sh "$GITHUB_WORKSPACE/producer" "$FULL_SOURCE" "$RUNNER_TEMP/stellar-full" full
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-state-fresh-full-receipts
+          path: ${{ runner.temp }}/stellar-full/receipts/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-state-fresh-full-head
+          path: ${{ runner.temp }}/stellar-full/pins/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-state-fresh-full-history
+          path: ${{ runner.temp }}/stellar-full/history/
+          compression-level: 0
+          if-no-files-found: error

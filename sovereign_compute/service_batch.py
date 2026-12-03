@@ -5,6 +5,7 @@ import re
 
 from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from . import ordinary_job_archive
 from . import native, native_sdk, omega_assets
 
 HASH = re.compile(r"[0-9a-f]{64}\Z")
@@ -57,7 +58,7 @@ def _offer(chain, terms):
 
 def open_order(chain, terms):
     order = _offer(chain, terms)
-    if order["job"] in chain.state["compute"]["jobs"]:
+    if ordinary_job_archive.lookup(chain.state["compute"], order["job"]) is not None:
         raise LedgerError("the buyer's purchase-order reference is already in use")
     native_sdk.simulate(chain, chain.transaction("compute", terms["buyer"], order["proposal"]["payload"]))
     return order
@@ -68,7 +69,7 @@ def delivery(chain, terms, observed):
     _right(chain, terms)
     _hashes(observed, unique=False)
     order = _offer(chain, terms)
-    job = chain.state["compute"]["jobs"].get(order["job"])
+    job = ordinary_job_archive.lookup(chain.state["compute"], order["job"])
     if (job is None or job["spec"] != order["spec"] or job["status"] != "open"
             or job["sponsor"] != terms["buyer"] or job["worker"] != terms["provider"]
             or job["amount"] != int(order["total_units"]) or len(observed) != order["count"]):

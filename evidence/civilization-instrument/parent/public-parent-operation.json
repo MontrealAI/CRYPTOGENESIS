@@ -1,0 +1,104 @@
+{
+  "all_held": {
+    "framing_bytes": 0,
+    "payload_bytes": 0,
+    "receiver_outputs_sha256": {
+      "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+      "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+      "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+    },
+    "request_count": 0,
+    "requests": [],
+    "status": "complete",
+    "wire_bytes": 0
+  },
+  "basis_absent": {
+    "framing_bytes": 157,
+    "payload_bytes": 228171,
+    "receiver_outputs_sha256": {
+      "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+      "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+      "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+    },
+    "request_count": 1,
+    "requests": [
+      {
+        "length": 228171,
+        "offer": "compressed-service",
+        "offset": 0,
+        "recipients": [
+          "field-team"
+        ]
+      }
+    ],
+    "status": "complete",
+    "wire_bytes": 228328
+  },
+  "examples": "constructor-operated public training only",
+  "malformed_raw_pin_refused": true,
+  "one_byte_below": {
+    "status": "infeasible",
+    "unserved": [
+      {
+        "receiver": "field-team",
+        "target": "domain-head.json"
+      },
+      {
+        "receiver": "field-team",
+        "target": "domain-seals-00000002.json"
+      },
+      {
+        "receiver": "field-team",
+        "target": "populated-head.json"
+      }
+    ]
+  },
+  "parent_source_unavailable": {
+    "framing_bytes": 157,
+    "payload_bytes": 228171,
+    "receiver_outputs_sha256": {
+      "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+      "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+      "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+    },
+    "request_count": 1,
+    "requests": [
+      {
+        "length": 228171,
+        "offer": "compressed-service",
+        "offset": 0,
+        "recipients": [
+          "field-team"
+        ]
+      }
+    ],
+    "status": "complete",
+    "wire_bytes": 228328
+  },
+  "primary": {
+    "framing_bytes": 101,
+    "payload_bytes": 222443,
+    "receiver_outputs_sha256": {
+      "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+      "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+      "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+    },
+    "request_count": 1,
+    "requests": [
+      {
+        "length": 222443,
+        "offer": "stored-delta-service",
+        "offset": 0,
+        "recipients": [
+          "field-team"
+        ]
+      }
+    ],
+    "status": "complete",
+    "wire_bytes": 222544
+  },
+  "public_varied_cases_checked": 80,
+  "raw_target_bytes": 332029,
+  "scipy_HiGHS_exact_primary_bytes": 222544,
+  "whole_public_source_bytes": 2038316
+}

@@ -27,6 +27,9 @@ on:
       - 'evidence/worldwide-operator-selector-rc*'
       - 'qualification/frontier_capture_certificate.schema.json'
       - 'sovereign_compute/omega-asset.schema.json'
+      - 'qualification/stellar_genesis/**'
+      - 'scripts/stage_public_explorer.py'
+      - 'tests/test_stellar_explorer.py'
       - 'scripts/verify_explorer_snapshot.py'
       - 'scripts/verify_published_explorer.py'
       - '.github/workflows/sovereign-explorer.yml'
@@ -58,6 +61,9 @@ on:
       - 'evidence/worldwide-operator-selector-rc*'
       - 'qualification/frontier_capture_certificate.schema.json'
       - 'sovereign_compute/omega-asset.schema.json'
+      - 'qualification/stellar_genesis/**'
+      - 'scripts/stage_public_explorer.py'
+      - 'tests/test_stellar_explorer.py'
       - 'scripts/verify_explorer_snapshot.py'
       - 'scripts/verify_published_explorer.py'
       - '.github/workflows/sovereign-explorer.yml'
@@ -73,8 +79,19 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: python3 -m unittest -v tests.test_worldwide_source_links
-      - run: python3 scripts/verify_explorer_snapshot.py explorer
+      - name: Fetch the immutable operator documentation source
+        run: |
+          pin=$(python3 -c 'import json; print(json.load(open("docs/worldwide/source-checkpoint.json"))["source_commit"])')
+          git fetch --no-tags --depth=1 origin "$pin"
+      - run: python3 -m unittest -v tests.test_worldwide_source_links tests.test_stellar_explorer
+      - name: Reproduce the dimensional data and build the exact public tree
+        run: |
+          python3 qualification/stellar_genesis/model.py --json "$RUNNER_TEMP/scenarios.json" --csv "$RUNNER_TEMP/scenarios.csv"
+          cmp "$RUNNER_TEMP/scenarios.json" docs/stellar-genesis/scenario-results.json
+          cmp "$RUNNER_TEMP/scenarios.csv" docs/stellar-genesis/scenario-results.csv
+          python3 qualification/stellar_genesis/verify_model.py "$RUNNER_TEMP/scenarios.json" > "$RUNNER_TEMP/model-verification.json"
+          cmp "$RUNNER_TEMP/model-verification.json" docs/stellar-genesis/model-verification.json
+          python3 scripts/stage_public_explorer.py --output "$RUNNER_TEMP/public-explorer"
       - name: Cold-replay the public examples from the reviewed ZIP
         run: |
           digest=$(git show HEAD:explorer/worldwide-operator-kit.zip | sha256sum | cut -d ' ' -f1)
@@ -82,15 +99,15 @@ jobs:
       - run: python3 docs/check-release-guides.py
       - name: Exercise byte-for-byte readback of the public package
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 --directory explorer >/dev/null 2>&1 &
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/public-explorer" >/dev/null 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid"' EXIT
-          python3 scripts/verify_published_explorer.py explorer --base-url http://127.0.0.1:8765/
+          python3 scripts/verify_published_explorer.py "$RUNNER_TEMP/public-explorer" --base-url http://127.0.0.1:8765/
 
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         if: github.event_name != 'pull_request'
         with:
-          path: explorer
+          path: ${{ runner.temp }}/public-explorer
   publishing-source:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -148,11 +165,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          expected=$(git rev-parse HEAD:explorer)
-          canonical=$(gh api "repos/$GITHUB_REPOSITORY/git/trees/main" --jq '.tree[] | select(.path == "explorer") | .sha')
-          test -n "$canonical"
-          if [ "$expected" != "$canonical" ]; then
-            echo "A later canonical explorer tree has superseded this deployment."
-            exit 0
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          if python3 scripts/stage_public_explorer.py --same-inputs HEAD FETCH_HEAD; then
+            pin=$(python3 -c 'import json; print(json.load(open("docs/worldwide/source-checkpoint.json"))["source_commit"])')
+            git fetch --no-tags --depth=1 origin "$pin"
+            python3 scripts/verify_published_explorer.py explorer
+          else
+            code=$?
+            test "$code" = 1
+            echo "A newer canonical publication has superseded these Explorer inputs."
           fi
-          python3 scripts/verify_published_explorer.py explorer
