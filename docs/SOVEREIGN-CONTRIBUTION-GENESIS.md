@@ -8,12 +8,17 @@ The authenticated commission is in [commission.json](../evidence/contribution-ge
 
 ## Independent replay
 
-Run from the repository root on a Linux host administered by the reviewer. Install Python 3.12 or later, OpenSSL 3.5 or later, libsodium, Bubblewrap and libseccomp. Fetch the exact code revision linked from the recruitment issue. The reviewer may choose an additional independent implementation and submit discrepancies.
+Use a fresh clone on a Linux host administered by the reviewer. Install Python 3.12 or later, OpenSSL 3.5 or later, libsodium, Bubblewrap and libseccomp. [Issue #5](https://github.com/MontrealAI/CRYPTOGENESIS/issues/5) pins the signed-history inputs at `5e05719bff622346e18e5e739d41135dea5f0440`. Its direct child `f3ae6ff0ae3a81116262f3394e931bfa631c3fe5` adds the issued commission, bundle and audit command. From the clone root, check out the latter revision and verify that it carries the original history inputs. The reviewer may use an additional independent implementation and submit discrepancies.
 
 ```sh
+source_revision=5e05719bff622346e18e5e739d41135dea5f0440
+verifier_revision=f3ae6ff0ae3a81116262f3394e931bfa631c3fe5
 bundle=evidence/contribution-genesis/commission-0001
 pin=e970ac99d6200604dd3981245467743f317213fac34215f8f35930c98cd6cac6
 
+git checkout --detach "$verifier_revision" &&
+test "$(git rev-parse HEAD^)" = "$source_revision" &&
+git diff --exit-code "$source_revision" HEAD -- tests/fixtures/historical &&
 python3 -m qualification.contribution_genesis.commission audit "$bundle" --commission-sha "$pin"
 ```
 
@@ -32,4 +37,4 @@ Publish the signed review and relevant public replay receipts through an artifac
 
 ## Français
 
-MONTREAL.AI sollicite un réviseur bénévole qui administre son propre compte, son propre poste et sa propre clé de vérification. La mission vérifie des agrégats calculés sur cinq historiques publics signés. Le budget est de zéro. Le mandat fixe les fichiers d’origine et les plages à vérifier. Exécutez le rejeu et les contrôles défavorables, puis transmettez le résultat signé ou vos observations dans le billet de recrutement. Conservez la clé privée sur votre poste.
+MONTREAL.AI sollicite un réviseur bénévole qui administre son propre compte, son propre poste et sa propre clé de vérification. La mission vérifie des agrégats calculés sur cinq historiques publics signés. Le budget est de zéro. Dans un clone neuf, exécutez le premier bloc de commandes. Il vérifie que la révision contenant l’outil d’audit et le mandat conserve les historiques fixés dans le billet de recrutement. Transmettez le résultat signé ou vos observations dans ce billet. Conservez la clé privée sur votre poste.

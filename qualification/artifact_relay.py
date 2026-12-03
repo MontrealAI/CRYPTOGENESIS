@@ -17,9 +17,8 @@ from cryptogenesis import codec, wallet
 MAX_ZIP = codec.MAX_BYTES + 65536
 REDIRECTS = {301, 302, 303, 307, 308}
 PHASE_TIMEOUT = 10 * 60
-# Hosted participants have a 25-minute job budget. Preserve ten minutes for
-# the signed protocol after rendezvous, including verification and publication.
-REGISTRATION_TIMEOUT = 25 * 60 - PHASE_TIMEOUT
+PROTOCOL_TIMEOUT = 25 * 60
+REGISTRATION_TIMEOUT = PROTOCOL_TIMEOUT - PHASE_TIMEOUT
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -88,7 +87,7 @@ def public_message(raw, role, digest, size):
 
 
 def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener=None,
-            clock=time.monotonic, sleep=time.sleep, timeout=None):
+            clock=time.monotonic, sleep=time.sleep, timeout=None, poll_interval=6):
     """Return only when the named message for every expected role has been verified."""
     if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*", repo)
             or min(run, attempt) < 1):
@@ -140,5 +139,5 @@ def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener
                 return
         except Pending:
             pass
-        sleep(min(6, max(0, deadline - clock())))
+        sleep(min(poll_interval, max(0, deadline - clock())))
     raise TimeoutError(f"artifact relay deadline; missing verified messages: {sorted(expected.keys() - received)}")

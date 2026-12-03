@@ -1,8 +1,8 @@
 # Publishing and verifying the valueless testnet release
 
-The release workflow assembles tested software for `sovereign-testnet-v0.1.0-rc.5`. A push to `main` runs qualification. After qualification passes, create `release/sovereign-testnet-v0.1.0-rc.5` at the reviewed commit in canonical `main` history. The publisher also accepts an explicit dispatch on that branch. If the gate starts early, rerun it on the same commit after the required evidence is ready. [RC.1 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) · [RC.2 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.2) · [RC.3 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.3)
+The release workflow assembles tested software for `sovereign-testnet-v0.1.0-rc.6`. A push to `main` runs qualification. After qualification passes, create `release/sovereign-testnet-v0.1.0-rc.6` at the reviewed commit in canonical `main` history. The publisher also accepts an explicit dispatch on that branch. If the gate starts early, rerun it on the same commit after the required evidence is ready. [RC.1 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) · [RC.2 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.2) · [RC.3 published artifacts](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.3)
 
-Pour préparer `sovereign-testnet-v0.1.0-rc.5`, attendre la qualification sur `main` et créer `release/sovereign-testnet-v0.1.0-rc.5` à la révision examinée. Le flux peut être déclenché explicitement sur cette branche. Vérifier ensuite l’attestation de `SHA256SUMS` et comparer les octets téléchargés à ce manifeste.
+Pour préparer `sovereign-testnet-v0.1.0-rc.6`, attendre la qualification sur `main` et créer `release/sovereign-testnet-v0.1.0-rc.6` à la révision examinée. Le flux peut être déclenché explicitement sur cette branche. Vérifier ensuite l’attestation de `SHA256SUMS` et comparer les octets téléchargés à ce manifeste.
 
 The gate discovers GitHub Actions run IDs from the commit’s check records. It reads each original run and verifies its repository, workflow path, push event, main branch, commit and complete enrolled job roster. Every required job must have succeeded. The same discovery path supplies independent checkpoint references to the post-publication consumer.
 
@@ -21,7 +21,7 @@ The release also includes `monetary-arithmetic.json`. A hosted producer obtained
 gh attestation verify SHA256SUMS --bundle SHA256SUMS.sigstore.json \
   --repo MontrealAI/CRYPTOGENESIS \
   --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/testnet-prerelease.yml \
-  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.5
+  --source-digest "$REVIEWED_SHA" --source-ref refs/heads/release/sovereign-testnet-v0.1.0-rc.6
 sha256sum --check SHA256SUMS
 ```
 
@@ -60,6 +60,10 @@ python -m qualification.evolution_receipt verify PATH_TO_UNPACKED_ARCHIVE --pins
 
 The pinned external EMERGENCE and NanoDA proof studies retain their historical branches and specialist proof-replay procedures. They describe their own upstream research revisions. Their historical success is separate from the current release decisions.
 
+The RC.6 Linux consumer installs the downloaded wheel outside the checkout and runs its public verifier on each Frontier Capture payment or refund certificate. It uses the separately downloaded producer checkpoint and reconciles the results to the cold replay. The receipt records the wheel digest, individual decisions and principal, paid, refunded and reserved amounts.
+
+Pour la RC.6, le vérificateur Linux installe la roue Python téléchargée hors du dépôt et contrôle chaque certificat de paiement ou de remboursement de Frontier Capture. Il utilise le point de contrôle du producteur obtenu séparément et rapproche les montants avec ceux du rejeu à froid. Le reçu conserve l’empreinte de la roue, les décisions individuelles et les montants engagés, versés, remboursés et réservés.
+
 The detached attestation identifies the authorized GitHub workflow execution. Legal title, an owner's signature, organizationally independent custody and production activation are outside its scope. The workflow never moves its tag. Administrators control GitHub's repository-level release immutability setting.
 
 ### Resume an interrupted publication
@@ -69,3 +73,15 @@ The publish step records the numeric GitHub release ID in its log and job summar
 ### Reprendre une publication interrompue
 
 Dès la création du brouillon, l’étape de publication inscrit son identifiant numérique GitHub dans le journal et le résumé de la tâche. Si les vues par étiquette ou par liste omettent le brouillon, relancez le même flux sur la branche de publication et entrez cet identifiant dans `release_id`. Le vérificateur contrôle l’étiquette, la révision, les notes, le titre et les fichiers déjà joints avant d’ajouter les fichiers manquants. Une étiquette occupée sans identifiant vérifié exige un examen. Une dernière lecture contrôle l’inventaire publié et son état immuable.
+
+## Reproduce the source capacity inventory
+
+The release publishes `source-coverage.json` and `source-limits.csv`. The first binds every tracked path to its Git object and identifies the inspection method or exclusion. The second records candidate bounds and their classifications. Rows marked `unresolved; human review` require a subsystem review. A static match alone establishes neither a safe operating capacity nor a demonstrated bottleneck. On Ubuntu 24.04, run the following commands from the verified release checkout using the system Python 3 interpreter.
+
+```sh
+python3 -m qualification.stellar_limits --revision HEAD --coverage rebuilt-coverage.json > rebuilt-limits.csv
+cmp rebuilt-coverage.json /path/to/downloads/source-coverage.json
+cmp rebuilt-limits.csv /path/to/downloads/source-limits.csv
+```
+
+**Français.** L’inventaire associe chaque fichier suivi à son objet Git et chaque limite repérée à une classification. Les entrées qui demandent un examen humain restent ouvertes. Exécutez les mêmes commandes depuis la révision publiée avec Python 3 du système sous Ubuntu 24.04 pour comparer l’inventaire aux deux fichiers téléchargés.

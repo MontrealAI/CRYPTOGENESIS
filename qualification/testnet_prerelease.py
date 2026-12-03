@@ -1,5 +1,7 @@
 """Assemble and publish strictly qualified public, valueless testnet release assets."""
 import argparse
+from collections import Counter
+import csv
 import gzip
 import hashlib
 import http.client
@@ -17,9 +19,9 @@ from zipfile import ZipFile
 from qualification.public_evidence import verify_members
 
 REPO = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.5"
+TAG = "sovereign-testnet-v0.1.0-rc.6"
 BRANCH = "release/" + TAG
-TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.5"
+TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.6"
 from qualification.testnet_release_roster import JOBS
 
 WORKFLOWS = tuple(JOBS)
@@ -169,13 +171,17 @@ def layout(sha, attempts):
             "testnet-public-productive-lifecycle": ("productive-and-commercial-testnet.zip", "source.txt"),
             "testnet-public-universal-evolution": ("universal-evolution-testnet.zip", "source.txt")},
         "omega-assets": {"omega-asset-certified-reference": ("omega-assets-certified-reference.zip", "source.txt")},
-        "stellar-scale": {"sovereign-native-account-campaign": ("native-account-campaign.zip", "source.txt")},
+        "stellar-scale": {
+            "sovereign-native-account-campaign": ("native-account-campaign.zip", "source.txt"),
+            "sovereign-source-capacity": ({"source-coverage.json": "source-coverage.json",
+                                           "source-limits.csv": "source-limits.csv"}, "source.txt")},
         "frontier-capture": {
             "sovereign-frontier-capture-history": ("frontier-capture.zip", "source.txt"),
             "sovereign-frontier-capture-workbench": ({"frontier-capture-workbench.zip": "frontier-capture-workbench.zip"},
                                                       "source.txt")},
         "universal-programmability": {
-            "sovereign-universal-programmability-history": ("universal-programmability.zip", "source.txt")},
+            "sovereign-universal-programmability-history": ("universal-programmability.zip", "source.txt"),
+            f"populated-continuity-history-{sha}": ("populated-continuity.zip", "source.txt")},
         "host-ceremony": {f"sovereign-cross-host-public-{n}-attempt-{attempts[n]}": (f"cross-host-{n}.zip", None)
                           for n in (4, 7)},
     }
@@ -195,7 +201,7 @@ def export_artifact(path, output, selection, marker, sha):
                 with archive.open(info) as src, (output / target).open("xb") as dest:
                     shutil.copyfileobj(src, dest)
         else:
-            verify_members(archive, selection)
+            verify_members(archive, selection, require_partitioned=True)
             shutil.copyfile(path, output / selection)
 
 
@@ -270,6 +276,22 @@ def verify_software(output, sha):
     reference = hashlib.sha256(subprocess.check_output(["git", "archive", "--format=tar",
                                       "--prefix=CRYPTOGENESIS-SOVEREIGN/", sha])).hexdigest()
     checked(observed == reference, "source tar does not exactly reproduce the public Git commit")
+    coverage = json.loads((output / "source-coverage.json").read_bytes())
+    tree_rows = subprocess.check_output(["git", "ls-tree", "-r", "-z", sha]).split(b"\x00")
+    tracked = {}
+    for entry in filter(None, tree_rows):
+        header, path = entry.split(b"\t", 1)
+        tracked[path.decode("utf-8")] = header.decode("ascii").split()[-1]
+    checked(coverage["source"] == sha and
+            {p: row["git_object"] for p, row in coverage["files"].items()} == tracked,
+            "capacity coverage differs from the complete canonical tree")
+    with (output / "source-limits.csv").open(newline="", encoding="utf-8") as table:
+        observations = Counter()
+        for row in csv.DictReader(table):
+            checked(row["source"] in tracked, "capacity finding outside the canonical source")
+            checked(row["classification"] in coverage["observations"], "unclassified capacity finding")
+            observations[row["classification"]] += 1
+    checked(observations == Counter(coverage["observations"]), "capacity finding counts differ")
     lock = json.loads((output / (source + ".runtime-lock.json")).read_text())
     bom = json.loads((output / (source + ".bom.json")).read_text())
     checked(lock["source_commit"] == sha and bom["metadata"]["component"]["bom-ref"] == sha,
@@ -332,7 +354,7 @@ def verify_directory(output, sha, runs):
             with ZipFile(file) as archive:
                 if marker:
                     checked(archive.read(marker).decode("ascii").strip() == sha, "evidence ZIP belongs to another source")
-                verify_members(archive, selection)
+                verify_members(archive, selection, require_partitioned=True)
     verify_software(output, sha)
     expected = "".join(f"{checksum(output / name)}  {name}\n" for name in sorted(names - {"SHA256SUMS"}))
     checked((output / "SHA256SUMS").read_text() == expected, "release checksum mismatch")

@@ -5,7 +5,7 @@ from importlib.resources import files
 import json
 
 from cryptogenesis.ledger import LedgerError, _integer
-from . import evm, native_sdk, omega_assets
+from . import evm, native_sdk, omega_assets, prague
 
 
 @lru_cache(maxsize=1)
@@ -23,7 +23,7 @@ def position(ledger, account, contract, description, escrow):
                                             ledger.state_commitment(), "evm", escrow)
     if evm.code_commitment(record["code"]) != code:
         raise LedgerError("use the enrolled escrow implementation at its certified address")
-    result = evm.query(ledger, account, escrow, code, selectors["deposits(address)"] + principal.rjust(64, "0"))
+    result = prague.query(ledger, account, escrow, code, selectors["deposits(address)"] + principal.rjust(64, "0"))
     if result["outcome"] != "success" or len(result["output"]) != 64:
         raise LedgerError("the certified escrow failed to return the depositor claim")
     return {"chain_id": ledger.chain_id, "height": ledger.height, "root": ledger.state_commitment(),

@@ -39,7 +39,9 @@ jobs:
           cmp "$RUNNER_TEMP/tape.wasm" qualification/prague/universal_tape.wasm
           PYTHONPATH="$RUNNER_TEMP/compilers" python -m qualification.prague.build_vyper "$RUNNER_TEMP/compilers/bin/vyper" "$RUNNER_TEMP/variance-vyper.json"
           cmp "$RUNNER_TEMP/variance-vyper.json" qualification/prague/variance-vyper.json
-          python -m unittest tests.test_universal_programmability tests.test_public_execution tests.test_prague_sparse -v
+          python -m unittest tests.test_universal_programmability tests.test_public_execution tests.test_prague_sparse tests.test_prague_public_clients -v
+      - name: Measure the sparse Prague reservation check separately from block finality
+        run: python -m qualification.prague_reservation_cost
       - name: Certify both runtimes, exercise native escrow and verify the ethers read client
         run: |
           set -eu
@@ -160,3 +162,60 @@ jobs:
           name: sovereign-universal-programmability-replay-${{ matrix.runner }}
           path: verified-*.json
           if-no-files-found: error
+
+  populated-continuity:
+    name: Populated governed Prague transition and witnessed recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    env:
+      CAPTURE_SOURCE: 2804e9019a705b4ba2ef26cc6242256f7c985040
+      FULL_POPULATION: ${{ github.event_name != 'pull_request' || github.head_ref == 'integration/ascension-rc6' }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl gcc libc6-dev libffi-dev openssl libsodium23 libseccomp2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Verify released RC.5 Capture input and qualify the populated candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          out="$RUNNER_TEMP/population"
+          mkdir -p "$out/pins"
+          url=https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.5/frontier-capture.zip
+          curl --fail --location --retry 2 --max-time 180 --max-filesize 30000000 --output "$out/frontier-capture.zip" "$url"
+          (cd "$out" && echo '11950ba58dcc230bab2d20d1b5a4524ebf806cbb7eed7050442f5fbd0abb814f  frontier-capture.zip' | sha256sum --check)
+          python - "$out" "$CAPTURE_SOURCE" <<'PY'
+          from pathlib import Path
+          from sys import argv
+          from qualification.published_rc_replay import extract
+          out = Path(argv[1])
+          extract(out / 'frontier-capture.zip', out / 'capture', argv[2])
+          PY
+          args=(--capture-history "$out/capture" --capture-head qualification/populated-capture-head.json --capture-source "$CAPTURE_SOURCE" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3)
+          if [[ "$FULL_POPULATION" != true ]]; then args+=(--initial 21 --next-capacity 24); fi
+          python -m qualification.populated_continuity certify "$out/history" "${args[@]}"
+          cp "$out/history/head.json" "$out/history/recovery-pin.json" "$out/pins/"
+          python -m qualification.populated_continuity verify "$out/history" "${args[@]}" --head "$out/pins/head.json" --recovery-pin "$out/pins/recovery-pin.json" > "$out/history/verification.json"
+          python -m qualification.populated_process_interruption "$out/history" "$out/restarted-observer" \
+            --head "$out/pins/head.json" --recovery-pin "$out/pins/recovery-pin.json" \
+            --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 > "$out/history/interruption.json"
+          printf '%s\n' "$SOURCE" > "$out/history/source.txt"
+          mkdir "$out/history/retained-rc5"
+          mv "$out/frontier-capture.zip" "$out/history/retained-rc5/"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: populated-continuity-pins-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/population/pins/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: populated-continuity-history-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/population/history/
+          if-no-files-found: error
+          compression-level: 0

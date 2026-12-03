@@ -51,6 +51,8 @@ For this fixed-reward profile the original funded principal is entirely in exact
 
 ## Developer interface and wire format
 
+The bundled JSON Schema uses the root for settled payments, `#refund` for sponsor refunds, and `#outcome` for applications that accept either receipt. Resolve the fragment against `urn:montrealai:sovereign:frontier-capture-certificate:v1` using the bundled schema. After wire validation, call `verify` with the independently selected checkpoint and source, then inspect its `status` before recording a payment or refund.
+
 Use `sovereign_compute.frontier_capture` with a verified native ledger. The `native-jobs-v1` route uses domain-separated SHA-384 and SHA3-384 commitments over the repository’s bounded canonical JSON. Wire identifiers use bounded ASCII and protocol integers. Publish explanatory text in separate files and commit their exact bytes or a reproducible representation. [Codec](../cryptogenesis/codec.py) · [SDK](../sovereign_compute/frontier_capture.py) · [JSON Schema](../qualification/frontier_capture_certificate.schema.json)
 
 | Document | Fields and meaning |
@@ -62,6 +64,7 @@ Use `sovereign_compute.frontier_capture` with a verified native ledger. The `nat
 | Evidence | Schema `sovereign.frontier-capture-evidence.v1` with dual commitments in `agreement`, `artifact`, `inputs`, `outputs`, `measurements`, `costs`, `adverse`, `attribution`, and `availability`. Set `retention` to a commitment when applicable. FC-S requires it. Generate the separate salt with `new_salt()` and derive `evidence_id(agreement, evidence, salt)`. |
 | Review verdict | Schema `sovereign.frontier-capture-verdict.v1` with `agreement`, `evidence`, `policy` and the reasoned `review` commitment, plus the named native `reviewer` and Boolean `approve`. The arbiter uses the reviewer field when resolving a challenge. |
 | Settled certificate | Schema `sovereign.frontier-capture-certificate.v1` with `agreement`, `evidence`, `salt`, `verdict`, `transactions`, `challenge` and the authenticated native Job `proof`. Transaction references identify certified `height` and a lowercase 64-hex `transaction` envelope ID. The undisputed path uses `commission`, `submit`, `review`, `accept` and `settle`. A challenge requires `dispute` before the final review and includes `earlier_review` if certification followed an earlier review. |
+| Refund certificate | Schema `sovereign.frontier-capture-refund-certificate.v1` with `agreement`, `proof` and two `transactions` references. `commission` names the funded Job and `resolution` names its expiry refund or worker cancellation. The proof authenticates the returned principal and any prior evidence and verdict commitments. The packet omits the evidence opening and salt. |
 
 `agreement_id` commits all terms. `entitlement_id` binds chain, opportunity, four-class reward type, milestone and sponsor. `job_id` derives the native 64-hex Job ID from the entitlement. Preserve the same milestone identifier when revising the same obligation. Check that the intended Job ID is available before funding. Another native account may try to commission that predictable ID first. A conflicting raw Job can block this route, and its terms or signer will fail certificate verification. A second independently authorized obligation can use different agreed rights and its own durable identity.
 
@@ -74,6 +77,15 @@ python -m sovereign_compute.frontier_capture prepare "$HISTORY" "$AGREEMENT" com
   --head "$TRUSTED_HEAD" > unsigned-proposal.json
 python -m sovereign_compute.frontier_capture verify "$HISTORY" "$CERTIFICATE" \
   --head "$TRUSTED_HEAD" --source "$REVIEWED_SHA" --policy "$POLICY" --rights "$RIGHTS"
+```
+
+To certify a refund, supply a JSON object with `commission` and `resolution` references. Each reference contains the signed transaction ID and its block height. Use the original agreement's reviewed source revision, including for a refund in a historical release. The verifier reports the sponsor's returned principal and the fees for those two transactions. Costs of intervening submission and review belong to the full campaign accounting. The refund reason describes the native resolution. The verdict commitment can be opened under the original review policy if the scientific result also needs verification.
+
+```sh
+python -m sovereign_compute.frontier_capture certify-refund "$HISTORY" "$AGREEMENT" "$REFERENCES" \
+  --head "$TRUSTED_HEAD" --source "$REVIEWED_SHA" > refund-certificate.json
+python -m sovereign_compute.frontier_capture verify "$HISTORY" refund-certificate.json \
+  --head "$TRUSTED_HEAD" --source "$REVIEWED_SHA"
 ```
 
 ## Verify a capture claim
@@ -153,6 +165,8 @@ python -m qualification.productive_native verify /tmp/frontier-meter \
 ```
 
 ## Publish and operate
+
+RC.4 publishes the Frontier Capture history, participant workbench and installable wheel from `fc7292966425201d95f7b928647f9ef3612d764f`. The clean consumer run passed on Linux, macOS and Windows. Its Linux job replayed the released history and operated the downloaded workbench. [RC.4 release](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4) · [Clean-install evidence](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47017269181)
 
 Use immutable software and the exact attested manifest. Restore and verify from an independently retained checkpoint on the target machine. Maintain separate custody, public-history backups, monitoring, restart and recovery records. Published and clean-runner software evidence, separately administered operation, physical and legal commissioning, genuine commercial outcomes and real-value activation have separate acceptance decisions. The Ubuntu operator workflow requires an authorized host, custodian, topology and independent checkpoint. Protected member commissioning requires an authorized FRONTIER session and paired HARNESS. A genuine commercial campaign additionally requires an unaffiliated counterparty, an authorized agreement, accepted delivery and auditable receipts and costs. [Published release verification](PUBLISHED-RC-VERIFICATION.md) · [Ubuntu operator guide](UBUNTU-TESTNET-SERVICES.md)
 

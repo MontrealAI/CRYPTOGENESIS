@@ -434,8 +434,7 @@ class Ledger:
             active_commissions.configure(genesis, state)
         if "frontier_institution" in genesis:
             from . import frontier_institution
-            frontier_institution.configure(genesis)
-            state["frontier_institution"] = {}
+            state["frontier_institution"] = frontier_institution.configure(genesis)
         self._genesis = deepcopy(genesis)
         self._state = state
         self._account_page_cache = []

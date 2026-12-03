@@ -5,7 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 import json
 
-from . import history, state_pages, wallet
+from . import history, native_accounts, state_pages, wallet
 from .codec import digest
 from .ledger import _integer, _object
 from .partitioned_state import EMPTY, MAX_ROWS, OPEN_SHARDS, PartitionedState, verify
@@ -28,8 +28,6 @@ def import_slice(store, package, genesis, pin, fetch, *, max_records=MAX_ROWS):
             or package["head"] != pin or state_pages.root(index) != pin["state_root"]):
         raise ValueError("projection needs the exact pinned valueless native snapshot and genesis")
     supply = sum(_integer(record["balance"], label="genesis balance") for record in genesis["accounts"].values())
-    if "account_tree" in index:
-        raise ValueError("use the native checkpoint follower for an authenticated account tree")
     layout = state_pages.layout(index)
     cursor = store.cursor()
     if cursor is not None and cursor["head"] != pin:
@@ -40,14 +38,56 @@ def import_slice(store, package, genesis, pin, fetch, *, max_records=MAX_ROWS):
             raise ValueError("native migration needs an empty or matching resumable store")
         cursor = {"head": pin, "page": 0, "row": 0, "previous": "", "counts": {},
                   "buckets": {key: 0 for key in _BUCKETS}, "complete": False}
+        if "account_tree" in index:
+            cursor["subtree"] = ""
         expected_cursor = None
     else:
         expected_cursor = deepcopy(cursor)
     if cursor["complete"]:
         return {"cursor": cursor, "root": before}
-    first = 0
     pages = index["pages"]
+    totals = {name: count for name, _, count in layout}
+    totals["accounts"] = index["count"]
     processed = 0
+
+    def append(section, chunk):
+        nonlocal before, expected_cursor, processed
+        rows = []
+        for identity, record in chunk:
+            rows.append((section, identity, record))
+            if section in _BUCKETS:
+                cursor["buckets"][section] += _integer(record[_BUCKETS[section]], label="native custody")
+        processed += len(rows)
+        cursor["counts"][section] = cursor["counts"].get(section, 0) + len(rows)
+        if cursor["counts"][section] > totals[section]:
+            raise ValueError("native projection exceeds its committed section count")
+        if cursor.get("subtree") is None and cursor["page"] == len(pages):
+            if (sum(cursor["buckets"].values()) != supply
+                    or any(cursor["counts"].get(name, 0) != count for name, count in totals.items())):
+                raise ValueError("native projection failed supply or section-count reconciliation")
+            cursor["complete"] = True
+        before = store.append(rows, before, cursor=expected_cursor, next_cursor=cursor)
+        expected_cursor = deepcopy(cursor)
+
+    if cursor.get("subtree") is not None:
+        for prefix, bucket, following in native_accounts.buckets_from(index["account_tree"], cursor["subtree"], fetch):
+            while True:
+                offset = cursor["row"]
+                chunk = bucket[offset:offset + min(OPEN_SHARDS, max_records - processed)]
+                if not chunk:
+                    raise ValueError("invalid native account bucket cursor")
+                end = offset + len(chunk)
+                finished = end == len(bucket)
+                cursor["row"] = 0 if finished else end
+                cursor["subtree"] = following if finished else prefix
+                if finished and following is None and cursor["counts"].get("accounts", 0) + len(chunk) != index["count"]:
+                    raise ValueError("native account tree differs from its committed population")
+                append("accounts", chunk)
+                if processed == max_records:
+                    return {"cursor": cursor, "root": before}
+                if finished:
+                    break
+    first = 0
     for section, size, count in layout:
         length = (count + size - 1) // size
         while first <= cursor["page"] < first + length and processed < max_records:
@@ -56,11 +96,9 @@ def import_slice(store, package, genesis, pin, fetch, *, max_records=MAX_ROWS):
             if (type(page) is not list or len(page) != min(size, count - (position - first) * size)
                     or state_pages.page_digest(page) != pages[position]):
                 raise ValueError("native projection page differs from its authenticated manifest")
-            # One batch fits SQLite's admission budget even if every key selects a different file.
             chunk = page[row:row + min(OPEN_SHARDS, max_records - processed)]
             if not chunk:
                 raise ValueError("invalid or truncated native page cursor")
-            rows = []
             for entry in chunk:
                 if type(entry) is not list or len(entry) != 2 or type(entry[0]) is not str:
                     raise ValueError("invalid partitioned migration row")
@@ -68,23 +106,12 @@ def import_slice(store, package, genesis, pin, fetch, *, max_records=MAX_ROWS):
                 if identity <= cursor["previous"] or type(record) is not dict:
                     raise ValueError("invalid or out-of-order native section record")
                 cursor["previous"] = identity
-                rows.append((section, identity, record))
-                if section in _BUCKETS:
-                    cursor["buckets"][section] += _integer(record[_BUCKETS[section]], label="native custody")
-            cursor["counts"][section] = cursor["counts"].get(section, 0) + len(rows)
-            cursor["row"] += len(rows)
-            processed += len(rows)
+            cursor["row"] += len(chunk)
             if cursor["row"] == len(page):
                 cursor["page"], cursor["row"] = position + 1, 0
                 if cursor["page"] == first + length:
                     cursor["previous"] = ""
-            if cursor["page"] == len(pages):
-                if (sum(cursor["buckets"].values()) != supply
-                        or any(cursor["counts"].get(name, 0) != total for name, _, total in layout)):
-                    raise ValueError("native projection failed supply or section-count reconciliation")
-                cursor["complete"] = True
-            before = store.append(rows, before, cursor=expected_cursor, next_cursor=cursor)
-            expected_cursor = deepcopy(cursor)
+            append(section, chunk)
         first += length
         if processed == max_records:
             break

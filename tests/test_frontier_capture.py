@@ -1,6 +1,8 @@
 import importlib.util
+import json
 import unittest
 from copy import deepcopy
+from importlib.resources import files
 
 from cryptogenesis import ledger, sdk, wallet
 from cryptogenesis.codec import digest
@@ -51,6 +53,16 @@ def verdict(terms, evidence, salt, reviewer, approve=True):
 
 
 class CaptureCommitments(unittest.TestCase):
+    def test_packaged_schema_distinguishes_settlement_and_refund_receipts(self):
+        schema = json.loads(files("qualification").joinpath("frontier_capture_certificate.schema.json").read_bytes())
+        self.assertEqual(schema["properties"]["schema"]["const"], capture.CERTIFICATE)
+        variants = schema["$defs"]
+        refund = variants["refund_certificate"]
+        self.assertEqual(refund["properties"]["schema"]["const"], capture.REFUND_CERTIFICATE)
+        self.assertEqual(refund["$anchor"], "refund")
+        self.assertEqual(variants["outcome_certificate"]["$anchor"], "outcome")
+        self.assertEqual({item["$ref"] for item in variants["outcome_certificate"]["oneOf"]}, {"#", "#refund"})
+
     def test_entitlement_slot_stable_across_revised_terms_and_distinct_for_reward_classes(self):
         a = agreement(pin("chain"))
         amended = {**a, "amount": 27, "worker": "worker-1", "policy": pin("new-policy"),
@@ -159,6 +171,54 @@ class CaptureNativeSettlement(unittest.TestCase):
         del reduced["earlier_review"]
         with self.assertRaisesRegex(ledger.LedgerError, "omits the prior signed review and its fee"):
             capture.verify(self.history, self.head, SOURCE, {**self.certificate, "transactions": reduced})
+
+    def test_refund_certificate_authenticates_expiry_and_cancellation_without_disclosure(self):
+        fresh = SealingFixture(StandardNativeLedger(deepcopy(self.genesis), self.crypto), self.seats, self.keys)
+        expired = {**self.terms, "expires": 4}
+        cancelled = {**self.terms, "milestone": "worker-cancellation"}
+        opening = claim(expired)
+        salt = capture.new_salt()
+        denial = verdict(expired, opening, salt, expired["reviewer"], False)
+
+        expired_commission = self.include(fresh, capture.prepare(fresh.ledger, expired, "commission"))
+        self.include(fresh, capture.prepare(fresh.ledger, expired, "submit", evidence=opening, salt=salt))
+        self.include(fresh, capture.prepare(fresh.ledger, expired, "review", evidence=opening, salt=salt, verdict=denial))
+        cancelled_commission = self.include(fresh, capture.prepare(fresh.ledger, cancelled, "commission"))
+        cancellation = self.include(fresh, capture.prepare(fresh.ledger, cancelled, "cancel"))
+        refund = self.include(fresh, capture.prepare(fresh.ledger, expired, "refund", actor=expired["worker"]))
+        self.assertEqual(sdk.native_supply(fresh.ledger)["total"], self.initial)
+        head = state_head(fresh.ledger)
+        history = NativeHistory(self.genesis, head["chain_id"], lambda height: fresh.seals[height - 1],
+                                retain_blocks=False, backend=self.crypto)
+        history.advance(head["height"], head["block_id"])
+
+        refs = {"commission": expired_commission, "resolution": refund}
+        packet = capture.refund_certificate(history, head, SOURCE, expired, refs)
+        policy, rights = policies()
+        checked = capture.verify(history, head, SOURCE, packet, policy=policy, rights=rights)
+        self.assertNotIn(salt, str(packet))
+        self.assertEqual(checked["status"], "refunded")
+        self.assertEqual(checked["reason"], "expired")
+        self.assertEqual(checked["refund_recipient"], expired["sponsor"])
+        self.assertEqual(checked["evidence_commitment"], capture.evidence_id(expired, opening, salt))
+        self.assertEqual(checked["verdict_commitment"], capture.verdict_id(expired, checked["evidence_commitment"], denial))
+        self.assertEqual(checked["accounting"], {"principal": 25, "available": 0, "reserved": 0, "paid": 0,
+                                                "authorized_costs": 0, "refunded": 25,
+                                                "commission_fee": {"payer": expired["sponsor"], "units": "3"},
+                                                "resolution_fee": {"payer": expired["worker"], "units": "3"}})
+        cancel_refs = {"commission": cancelled_commission, "resolution": cancellation}
+        cancel = capture.refund_certificate(history, head, SOURCE, cancelled, cancel_refs)
+        cancelled_result = capture.verify(history, head, SOURCE, cancel)
+        self.assertEqual(cancelled_result["reason"], "worker-cancelled")
+        self.assertIsNone(cancelled_result["evidence_commitment"])
+
+        with self.assertRaisesRegex(ledger.LedgerError, "signed native refund"):
+            capture.verify(history, head, SOURCE, {**packet, "transactions": {**refs, "resolution": cancellation}})
+        with self.assertRaisesRegex(ledger.LedgerError, "independently selected chain or source"):
+            capture.verify(history, head, "0" * 40, packet)
+        settled_refs = {"commission": self.transactions["commission"], "resolution": self.transactions["settle"]}
+        with self.assertRaisesRegex(ledger.LedgerError, "record does not verify a refund"):
+            capture.refund_certificate(self.history, self.head, SOURCE, self.terms, settled_refs)
 
     def test_private_frontier_draft_emits_only_exact_wallet_input_and_certifies_direct_dispute(self):
         fresh = SealingFixture(StandardNativeLedger(deepcopy(self.genesis), self.crypto), self.seats, self.keys)

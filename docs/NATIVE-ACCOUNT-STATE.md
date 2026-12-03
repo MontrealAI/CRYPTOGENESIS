@@ -33,3 +33,32 @@ Retain `head.json` through a channel separate from the files being verified. For
 The direct quorum profile in the large campaign requires the scheduled validator and a native quorum. It has no view change. The mTLS and witness rehearsals exercise separate disposable credentials on one host. Sustained operation and host independence require their own commissioning records. Financial activation follows its separately authorized release profile.
 
 [Ubuntu services and recovery](UBUNTU-TESTNET-SERVICES.md) · [Historical scale evidence](STELLAR-SCALE.md)
+
+## Funded transition on a populated candidate
+
+The historical RC.5 account campaign and this candidate have different genesis identifiers. RC.5's archived source creates disposable signing keys, enables the original Compute profile and settles its one Job before the published height of 4,692. Continuing the historical chain requires the original authorities and a constitutionally admitted profile transition. The integrated qualification starts a fresh valueless lineage with strict Compute and enrolled component reviewers. It carries a funded Job through account growth, then places a funded Prague vault, accepted Job, refundable Job and licensed Ω Asset on that same ledger before the runtime and storage transitions.
+
+The asset retains an FC-C certificate from published RC.5. Download `frontier-capture.zip` for tag `sovereign-testnet-v0.1.0-rc.5`, verify its SHA-256 `11950ba58dcc230bab2d20d1b5a4524ebf806cbb7eed7050442f5fbd0abb814f`, and extract it into `capture-rc5`. The pinned original checkpoint is in `qualification/populated-capture-head.json`. Its separate [producer artifact](https://github.com/MontrealAI/CRYPTOGENESIS/actions/artifacts/15689963891) has ZIP SHA-256 `334fc9b9f22cd6d70996ef7fe5cccbce10a6d734eb75c9d2ec35dbcf08d11148`. The receipt identifies its original chain, settlement and entitlement. Reuse on the candidate confers no additional reward.
+
+With a clean checkout and the pinned Prague dependencies installed, run the following in Bash. Choose a new output directory. Before independent verification transfer the two public pins through the trusted channel. On other systems, supply the path to the OpenSSL 3.5+ shared library used for qualification.
+
+```bash
+python -m pip install -r sovereign_compute/prague-requirements.txt
+args=(--capture-history capture-rc5 --capture-head qualification/populated-capture-head.json
+      --capture-source 2804e9019a705b4ba2ef26cc6242256f7c985040 --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3)
+python -m qualification.populated_continuity certify ./populated "${args[@]}"
+python -m qualification.populated_continuity verify ./populated "${args[@]}" \
+  --head ./trusted/head.json --recovery-pin ./trusted/recovery-pin.json
+```
+
+The default certifies 32,776 accounts. For a smaller 31-account rehearsal append `--initial 21 --next-capacity 24` to both commands. The verifier replays from genesis, restores a previously certified intermediate state under a disposable witness threshold, replays the same suffix from that checkpoint and requires both terminal roots to match. The report reconciles custody, fees, balances, nonces, refunds, the asset licence and its authorized use. This local rehearsal covers authenticated state recovery with a separately keyed, commonly administered quorum. Independent administration, service outages and financial commissioning require their own evidence.
+
+The RC.6 producer also kills a dedicated keyless follower immediately after it commits the withdrawal. The next process must recover the exact committed head, reject the repeated certificate and finish the outstanding obligations. The Linux release consumer repeats this exercise from `populated-continuity.zip` using the separately retained terminal head and witness policy pin. The archive contains the immutable RC.5 Capture input needed for offline replay.
+
+```sh
+python -m qualification.populated_process_interruption ./populated ./new-observer \
+  --head ./trusted/head.json --recovery-pin ./trusted/recovery-pin.json \
+  --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3
+```
+
+Le réseau publié de la RC.5 et le réseau d’essai peuplé de la RC.6 ont des genèses distinctes. Sur ce dernier réseau, le vérificateur rejoue les certificats depuis la genèse puis depuis le point de contrôle authentifié. Un exercice distinct interrompt l’observateur après le retrait. À la reprise, il doit refuser le certificat déjà exécuté, régler et rembourser les mandats restants et retrouver la même racine finale.

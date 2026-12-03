@@ -101,3 +101,51 @@ class UbuntuOperatorTests(unittest.TestCase):
             finally:
                 with_store.close()
             self.assertEqual((observer.ledger.tip, len(observer.blocks)), (fixture.ledger.tip, 3))
+
+            self.addCleanup(observer.close)
+            self.assertEqual(observer.tip_at(1), ledger.block_id(fixture.seals[0]["native_block"]["body"]))
+            self.assertEqual(observer.blocks[-1], fixture.seals[-1]["native_block"])
+            # A matching body alone cannot authenticate a re-read of its certificate.
+            from copy import deepcopy
+            altered = deepcopy(fixture.seals[0])
+            altered["native_block"]["certificate"] = {}
+            with patch.object(observer.blocks, "fetch", return_value=altered):
+                with self.assertRaisesRegex(ledger.LedgerError, "changed after verification"):
+                    observer.blocks[0]
+
+            # Refusal leaves the previously accepted prefix readable and callbacks untouched.
+            compact = native_history.NativeHistory(genesis, original.chain_id, read, retain_blocks=False)
+            self.addCleanup(compact.close)
+            first = observer.tip_at(1)
+            compact.advance(1, first)
+            applied = []
+            wrong = {"chain_id": original.chain_id, "height": 2, "block_id": first}
+            with self.assertRaisesRegex(ledger.LedgerError, "witness checkpoint"):
+                compact.advance(3, fixture.ledger.tip, checkpoint=wrong, apply=applied.append)
+            self.assertEqual((compact.tip_at(1), len(compact.blocks), applied), (first, 1, []))
+            with self.assertRaisesRegex(RuntimeError, "consumer interrupted"):
+                def interrupt(_block):
+                    raise RuntimeError("consumer interrupted")
+                compact.advance(3, fixture.ledger.tip, apply=interrupt)
+            self.assertEqual((compact.ledger.tip, len(compact.blocks)), (first, 1))
+            correct = dict(wrong, block_id=observer.tip_at(2))
+            compact.advance(3, fixture.ledger.tip, checkpoint=correct, apply=applied.append)
+            self.assertEqual(applied, [s["native_block"] for s in fixture.seals[1:]])
+            self.assertEqual(list(compact.blocks), [s["native_block"] for s in fixture.seals])
+
+    def test_compact_tip_index_has_fixed_disk_cost_per_certified_position(self):
+        from cryptogenesis.codec import digest
+        from qualification.native_history import _SealedPrefix
+
+        # Isolate the historical index from ledger state and signature verification.
+        tip = digest("index-storage-profile", 0)
+        block = {"certificate": {}, "body": {}}
+        prefix = _SealedPrefix(lambda height: {"native_block": block}, tip)
+        self.addCleanup(prefix.close)
+        for offset in range(8192):
+            prefix.stage(offset, tip, block)
+        prefix.file.flush()
+        prefix.count = 8192
+        self.assertEqual(os.fstat(prefix.file.fileno()).st_size, len(tip) * 2 * len(prefix))
+        for position in (0, 4096, 8191):
+            self.assertEqual(prefix.tip(position), tip)

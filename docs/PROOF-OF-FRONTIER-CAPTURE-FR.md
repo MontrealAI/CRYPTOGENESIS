@@ -51,6 +51,8 @@ Pour cette récompense fixe, le principal financé appartient intégralement à 
 
 ## Interface de développement et format d’échange
 
+Le schéma JSON distribué utilise la racine pour les paiements réglés, `#refund` pour les remboursements au commanditaire, et `#outcome` pour les applications qui traitent les deux types de reçu. Résolvez le fragment par rapport à `urn:montrealai:sovereign:frontier-capture-certificate:v1` au moyen du schéma distribué. Après validation du format, appelez `verify` avec le point de contrôle et la révision choisis indépendamment, puis vérifiez le champ `status` avant de comptabiliser un paiement ou un remboursement.
+
 Utilisez `sovereign_compute.frontier_capture` avec un état natif vérifié. La voie `native-jobs-v1` utilise des engagements SHA-384 et SHA3-384 séparés par domaine sur le JSON canonique borné du dépôt. Les identifiants d’échange utilisent l’ASCII borné et les entiers du protocole. Publiez séparément les textes explicatifs et engagez leurs octets exacts ou une représentation reproductible. [Encodage](../cryptogenesis/codec.py) · [SDK](../sovereign_compute/frontier_capture.py) · [Schéma JSON](../qualification/frontier_capture_certificate.schema.json)
 
 | Document | Champs et sens |
@@ -62,6 +64,7 @@ Utilisez `sovereign_compute.frontier_capture` avec un état natif vérifié. La 
 | Preuve | Schéma `sovereign.frontier-capture-evidence.v1` avec les doubles engagements `agreement`, `artifact`, `inputs`, `outputs`, `measurements`, `costs`, `adverse`, `attribution` et `availability`. Renseignez `retention` avec un engagement lorsque pertinent. FC-S l’exige. Générez le sel distinct avec `new_salt()` et calculez `evidence_id(agreement, evidence, salt)`. |
 | Avis de vérification | Schéma `sovereign.frontier-capture-verdict.v1` avec `agreement`, `evidence`, `policy` et l’engagement motivé `review`, ainsi que le compte natif désigné `reviewer` et le booléen `approve`. L’arbitre utilise le champ `reviewer` pour sa décision en contestation. |
 | Certificat réglé | Schéma `sovereign.frontier-capture-certificate.v1` avec `agreement`, `evidence`, `salt`, `verdict`, `transactions`, `challenge` et la preuve native authentifiée `proof`. Chaque référence indique une `height` certifiée et un identifiant `transaction` de 64 caractères hexadécimaux minuscules. Le chemin sans contestation utilise `commission`, `submit`, `review`, `accept` et `settle`. Une contestation requiert `dispute` avant l’avis final et inclut `earlier_review` lorsqu’un premier avis a été certifié. |
+| Certificat de remboursement | Schéma `sovereign.frontier-capture-refund-certificate.v1` avec `agreement`, `proof` et deux références dans `transactions`. `commission` désigne la tâche financée et `resolution` désigne le remboursement après échéance ou l’annulation par l’exécutant. La preuve authentifie le principal restitué et les engagements de preuve et d’avis déjà inscrits. L’ouverture et le sel restent confidentiels. |
 
 `agreement_id` engage l’ensemble des conditions. `entitlement_id` lie la chaîne, l’occasion, la classe de récompense, l’étape et le commanditaire. `job_id` dérive l’identifiant de tâche natif de 64 caractères hexadécimaux. Conservez le même identifiant d’étape lorsque vous révisez la même obligation. Vérifiez sa disponibilité avant de financer. Un autre compte natif peut essayer de commander cet identifiant prévisible en premier. Une tâche brute en conflit peut bloquer cette voie, et ses conditions ou son signataire échoueront à la vérification du certificat. Une deuxième obligation autorisée indépendamment peut utiliser d’autres droits convenus et sa propre identité durable.
 
@@ -74,6 +77,15 @@ python -m sovereign_compute.frontier_capture prepare "$HISTORY" "$AGREEMENT" com
   --head "$TRUSTED_HEAD" > unsigned-proposal.json
 python -m sovereign_compute.frontier_capture verify "$HISTORY" "$CERTIFICATE" \
   --head "$TRUSTED_HEAD" --source "$REVIEWED_SHA" --policy "$POLICY" --rights "$RIGHTS"
+```
+
+Pour certifier un remboursement, fournissez un objet JSON contenant les références `commission` et `resolution`. Chacune contient l’identifiant de la transaction signée et la hauteur de son bloc. Utilisez la révision examinée de l’entente d’origine, y compris pour un remboursement issu d’une version historique. Le vérificateur indique le principal restitué au commanditaire et les frais de ces deux transactions. Les coûts de soumission et d’examen figurent dans la comptabilité complète de la campagne. Le motif décrit la résolution native. Pour vérifier aussi le résultat scientifique, communiquez l’ouverture de l’engagement d’avis selon la politique d’examen d’origine.
+
+```sh
+python -m sovereign_compute.frontier_capture certify-refund "$HISTORY" "$AGREEMENT" "$REFERENCES" \
+  --head "$TRUSTED_HEAD" --source "$REVIEWED_SHA" > refund-certificate.json
+python -m sovereign_compute.frontier_capture verify "$HISTORY" refund-certificate.json \
+  --head "$TRUSTED_HEAD" --source "$REVIEWED_SHA"
 ```
 
 ## Vérifier une déclaration de réalisation
@@ -153,6 +165,8 @@ python -m qualification.productive_native verify /tmp/frontier-meter \
 ```
 
 ## Publier et exploiter
+
+La RC.4 publie l’historique Frontier Capture, l’atelier de participation et le paquet Python installable issus de la révision `fc7292966425201d95f7b928647f9ef3612d764f`. La vérification sur installation neuve a réussi sous Linux, macOS et Windows. Le contrôle Linux a rejoué l’historique publié et exécuté l’atelier téléchargé. [Version RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4) · [Résultats d’installation](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47017269181)
 
 Utilisez le logiciel immuable et son manifeste attesté. Restaurez et vérifiez sur la machine cible à partir d’un point de contrôle conservé indépendamment. Maintenez la garde, les sauvegardes d’historique public, la surveillance, le redémarrage et la reprise. Le logiciel publié, les essais sur machine neuve, l’exploitation sous administration distincte, la mise en service physique et juridique, les résultats commerciaux et l’activation financière font l’objet de décisions séparées. L’exploitation Ubuntu exige un hôte, un gardien et une topologie autorisés, ainsi qu’un point de contrôle indépendant. Le parcours membre protégé exige une session FRONTIER autorisée et un HARNESS jumelé. Un essai commercial requiert aussi une contrepartie indépendante, une entente autorisée, une livraison acceptée et des recettes et coûts vérifiables. [Vérification des versions publiées](PUBLISHED-RC-VERIFICATION.md) · [Guide Ubuntu](UBUNTU-TESTNET-SERVICES-FR.md)
 

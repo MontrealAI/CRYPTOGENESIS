@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 
 PROJECT = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.5"
+TAG = "sovereign-testnet-v0.1.0-rc.6"
 # The Network 001 witness snapshot and archive predate the release and the verifier branch.
 HISTORY_SOURCE = "edc3de996ac05548f058b43182b8819b4395792a"
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
@@ -164,6 +164,8 @@ def original_anchors(source, work):
         ("universal-programmability", "sovereign-universal-programmability-heads"): {
             "universal-head.json": "universal-head.json", "storage-head.json": "storage-head.json",
             "prague-scale-head.json": "prague-scale-head.json"},
+        ("universal-programmability", f"populated-continuity-pins-{sha}"): {
+            "head.json": "populated-head.json", "recovery-pin.json": "populated-recovery-pin.json"},
         ("omega-assets", "omega-asset-certified-reference"): {
             "pins.json": "asset-pins.json", "commerce/pins.json": "asset-commerce-pins.json",
             "usage/pins.json": "asset-usage-pins.json"}}

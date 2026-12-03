@@ -382,6 +382,35 @@ def _checked(document, commitment, prefix):
     return None, children
 
 
+def buckets_from(root, start, fetch):
+    """Yield authenticated leaves from a subtree cursor, keeping a single open path."""
+    if type(start) is not str or len(start) > DEPTH or any(c not in "0123456789abcdef" for c in start):
+        raise ValueError("invalid native account traversal prefix")
+
+    def walk(commitment, prefix, following):
+        rows, children = _checked(fetch(commitment), commitment, prefix)
+        seeking = len(prefix) < len(start) and start.startswith(prefix)
+        if rows is not None:
+            if seeking:
+                raise ValueError("native account cursor descends beyond a bucket")
+            yield prefix, rows, following
+            return
+        offset = 0
+        if seeking:
+            required = int(start[len(prefix)], 16)
+            for offset, (slot, _) in enumerate(children):
+                if slot == required:
+                    break
+            else:
+                raise ValueError("native account cursor refers to an absent subtree")
+        for i in range(offset, len(children)):
+            slot, child = children[i]
+            successor = prefix + f"{children[i + 1][0]:x}" if i + 1 < len(children) else following
+            yield from walk(child, prefix + f"{slot:x}", successor)
+
+    yield from walk(root, "", None)
+
+
 def restore(root, count, fetch):
     budget = count
 

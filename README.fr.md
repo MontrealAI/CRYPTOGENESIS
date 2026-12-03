@@ -4,7 +4,7 @@
 
 Une civilisation. De multiples formes d’intelligence. Une économie souveraine.
 
-**La [RC.1 complète du réseau d’essai sans valeur financière](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1) est publiée.** Les paquets permettent d’installer un portefeuille, d’exploiter un validateur inscrit ou de rejouer les historiques certifiés. La révision publiée est [`c8598d6683864f4c3359b02fa5f0cf04dd9d434a`](https://github.com/MontrealAI/CRYPTOGENESIS/commit/c8598d6683864f4c3359b02fa5f0cf04dd9d434a). [Foundation α1](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-foundation-v0.1.0-alpha.1) reste disponible. L’activation financière du SOV et la garde en production exigent un examen indépendant et l’autorisation du propriétaire.
+**[Télécharger les versions publiées de SOVEREIGN Ω](https://github.com/MontrealAI/CRYPTOGENESIS/releases).** Chaque version d’essai sans valeur financière identifie sa révision, ses paquets et ses instructions de vérification. Le parcours ci-dessous reproduit la [RC.4](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.4). Consultez la [matrice de capacité et de qualification](docs/CIVILIZATION-READINESS-FR.md) pour distinguer les mesures observées des conditions de mise en service. L’activation financière et la garde en production exigent un examen indépendant et l’autorisation du propriétaire.
 
 [Téléchargements](https://github.com/MontrealAI/CRYPTOGENESIS/releases) · [Changements, vérification et décision de mise en service](CHANGELOG.md#français) · [Ouvrir l’explorateur](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Installer le portefeuille](docs/WALLET-FR.md) · [Matrice des capacités et commandes d’essai](docs/PUBLIC-TESTNET-MATRIX.md#français) · [English](README.md)
 
@@ -32,7 +32,7 @@ Le registre natif peut migrer la représentation de ses comptes et augmenter les
 
 SOVEREIGN COMPUTE Ω qualifie les applications programmables dans les profils Wasm isolé et Prague avec calcul persistant et interface de lecture certifiée. [Programmabilité universelle](docs/UNIVERSAL-PROGRAMMABILITY-FR.md)
 
-La preuve de capture de frontière engage les critères d’acceptation avant le début d’une tâche native financée. La campagne d’essai certifie des mesures historiques utiles, des récompenses natives signées et un droit d’exploitation réutilisable. [Guide participant et opérateur](docs/PROOF-OF-FRONTIER-CAPTURE-FR.md)
+La preuve de capture de frontière engage les critères d’acceptation avant le début d’une tâche native financée. La campagne d’essai certifie des mesures historiques utiles, des récompenses natives signées et un droit d’exploitation réutilisable. Le vérificateur certifie aussi la restitution des fonds séquestrés après échéance ou annulation par l’exécutant. [Guide participant et opérateur](docs/PROOF-OF-FRONTIER-CAPTURE-FR.md)
 
 **CONTINUUM** exerce le retrait authentifié d’une famille postquantique avec une réserve dormante, dans une genèse d’essai sans valeur. Il ajoute des essais de rondes distribuées, un contrôle de préparation au déploiement et un service de recherche défensive. [Qualification et reproduction](docs/CONTINUUM.md#français)
 
@@ -52,9 +52,9 @@ Aucune dépendance Python tierce n'est nécessaire à l'exécution. L'exécutabl
 OpenSSL doit être accessible dans `PATH`. La commande `doctor` vérifie le moteur installé. Sous Debian trixie, installez `openssl` et `libsodium23`. Sous Homebrew, installez `openssl@3.5` et `libsodium`. Au besoin, indiquez la bibliothèque dans `CRYPTOGENESIS_LIBSODIUM`. Les commandes Make requièrent aussi Git et Make.
 
 ```bash
-git clone --depth 1 --branch sovereign-testnet-v0.1.0-rc.1 https://github.com/MontrealAI/CRYPTOGENESIS.git
+git clone --depth 1 --branch sovereign-testnet-v0.1.0-rc.4 https://github.com/MontrealAI/CRYPTOGENESIS.git
 cd CRYPTOGENESIS
-test "$(git rev-parse HEAD)" = c8598d6683864f4c3359b02fa5f0cf04dd9d434a
+test "$(git rev-parse HEAD)" = fc7292966425201d95f7b928647f9ef3612d764f
 python -m cryptogenesis doctor
 python -m cryptogenesis demo --directory runs/genesis
 python -m cryptogenesis verify runs/genesis/public/ledger.jsonl
@@ -229,7 +229,7 @@ déploiement est autorisé. Voir [le processus et les schémas de recherche](doc
 
 ## Vérifier et contribuer
 
-Pour vérifier cette version, téléchargez `SHA256SUMS`, son attestation Sigstore et `provenance.json` depuis la [page de la version](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.1). Comparez la révision indiquée dans le relevé de provenance à celle de l’étiquette Git, puis consultez les contrôles de qualification qui y sont référencés. Les [mesures historiques de GENESIS](evidence/README.md) sont conservées.
+Pour vérifier une version, téléchargez `SHA256SUMS`, son attestation Sigstore et `provenance.json` depuis la [version choisie](https://github.com/MontrealAI/CRYPTOGENESIS/releases). Vérifiez l’étiquette, la révision approuvée indépendamment et la provenance avant de contrôler les empreintes des fichiers. Les [mesures historiques de GENESIS](evidence/README.md) sont conservées.
 
 ```bash
 python -m unittest discover -v

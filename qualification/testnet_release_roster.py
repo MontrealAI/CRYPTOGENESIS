@@ -85,6 +85,7 @@ JOBS = {
     ),
     "universal-programmability": (
         "certify",
+        "Populated governed Prague transition and witnessed recovery",
         "replay (ubuntu-24.04)",
         "replay (ubuntu-24.04-arm)",
     ),

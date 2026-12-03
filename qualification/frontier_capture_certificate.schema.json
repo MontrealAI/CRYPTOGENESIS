@@ -122,6 +122,14 @@
     }
   ],
   "$defs": {
+    "outcome_certificate": {
+      "$anchor": "outcome",
+      "title": "Settled or refunded SOVEREIGN Frontier Capture certificate v1",
+      "oneOf": [
+        { "$ref": "#" },
+        { "$ref": "#refund" }
+      ]
+    },
     "dual": {
       "type": "string",
       "pattern": "^[0-9a-f]{96}:[0-9a-f]{96}$",
@@ -544,6 +552,45 @@
         },
         "earlier_review": {
           "$ref": "#/$defs/native_transaction"
+        }
+      }
+    },
+    "refund_certificate": {
+      "$anchor": "refund",
+      "title": "SOVEREIGN Frontier Capture refund certificate v1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agreement",
+        "proof",
+        "schema",
+        "transactions"
+      ],
+      "properties": {
+        "schema": {
+          "const": "sovereign.frontier-capture-refund-certificate.v1"
+        },
+        "agreement": {
+          "$ref": "#/$defs/agreement"
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        },
+        "transactions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commission",
+            "resolution"
+          ],
+          "properties": {
+            "commission": {
+              "$ref": "#/$defs/native_transaction"
+            },
+            "resolution": {
+              "$ref": "#/$defs/native_transaction"
+            }
+          }
         }
       }
     },

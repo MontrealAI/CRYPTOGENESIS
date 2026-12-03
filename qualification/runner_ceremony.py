@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 from platform import machine
+import re
 import time
 from uuid import UUID
 
@@ -22,6 +23,7 @@ RETIREMENT = {"family": "elliptic-curve"}
 ROUNDS = ("initial", "retirement", "successor")
 REGISTER_DOMAIN = b"CRYPTOGENESIS/runner-registration/v3\x00"
 RESULT_DOMAIN = b"CRYPTOGENESIS/runner-result/v3\x00"
+ADMISSION_TIMEOUT = 75 * 60
 
 
 def participants(count):
@@ -46,6 +48,46 @@ def phase_roles(count):
 def _check_fields(value, expected):
     if type(value) is not dict or set(value) != set(expected):
         raise ValueError("invalid ceremony packet fields")
+
+
+def readiness_notice(role, session, source):
+    if not re.fullmatch(r"[0-9a-f]{40}", source):
+        raise ValueError("runner readiness requires the exact checked-out commit")
+    return {"role": role, "session": session, "source": source}
+
+
+def announce_runner(directory, role, session, source):
+    notice = readiness_notice(role, session, source)
+    path = directory / "ready" / (role + ".json")
+    try:
+        wallet.write_json(path, notice)
+    except FileExistsError:
+        if wallet.read_json(path) != notice:
+            raise ValueError("local readiness conflicts with this runner") from None
+
+
+def admit_runners(directory, roles, session, source, *, clock=time.monotonic):
+    for role in roles:
+        if wallet.read_json(directory / "ready" / (role + ".json")) != readiness_notice(role, session, source):
+            raise ValueError(f"runner readiness differs from the expected session, source or role: {role}")
+    deadline = directory / "protocol-clock.json"
+    try:
+        wallet.write_json(deadline, {"session": session, "source": source,
+                                     "end": int(clock()) + artifact_relay.PROTOCOL_TIMEOUT})
+    except FileExistsError:
+        pass  # A resumed process must use the original clock.
+    remaining_protocol_time(directory, session, source, clock=clock)
+
+
+def remaining_protocol_time(directory, session, source, *, clock=time.monotonic):
+    record = wallet.read_json(directory / "protocol-clock.json")
+    if (type(record) is not dict or set(record) != {"session", "source", "end"} or
+            record["session"] != session or record["source"] != source or type(record["end"]) is not int):
+        raise ValueError("local protocol deadline belongs to another admission")
+    remaining = record["end"] - clock()
+    if remaining <= 0:
+        raise TimeoutError("hosted signed-protocol budget expired")
+    return remaining
 
 
 class Ceremony:
@@ -360,24 +402,42 @@ class Ceremony:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("register", "configure", "approve", "propose", "vote", "finalize",
-                                           "verify", "summarize", "receive-artifacts"))
+    parser.add_argument("action", choices=("ready", "await-ready", "register", "configure", "approve", "propose",
+                                           "vote", "finalize", "verify", "summarize", "receive-artifacts"))
     parser.add_argument("--phase")
     parser.add_argument("--round", choices=ROUNDS)
     args = parser.parse_args()
     count = int(os.environ.get("CEREMONY_VALIDATORS", "4"))
-    if args.action == "receive-artifacts":
+    session = "-".join((os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], str(count)))
+    admission = Path("runs/runner-admission")
+    roles = phase_roles(count)["register"]
+    hosted = os.environ.get("CEREMONY_HOSTED_ARCHITECTURES") == "1"
+    if args.action == "ready":
+        role = os.environ["CEREMONY_ROLE"]
+        if role not in roles:
+            parser.error("invalid ceremony role")
+        announce_runner(admission, role, session, os.environ["CEREMONY_HEAD"])
+        return
+    if args.action in ("await-ready", "receive-artifacts"):
+        relay = (os.environ["GITHUB_REPOSITORY"], int(os.environ["GITHUB_RUN_ID"]),
+                 int(os.environ["GITHUB_RUN_ATTEMPT"]), count)
+        if args.action == "await-ready":
+            artifact_relay.receive(*relay, "ready", roles, admission / "ready", os.environ["GH_TOKEN"],
+                                   timeout=ADMISSION_TIMEOUT, poll_interval=60)
+            admit_runners(admission, roles, session, os.environ["CEREMONY_HEAD"])
+            return
         if args.phase not in phase_roles(count):
             parser.error("--phase must identify a public relay phase")
-        artifact_relay.receive(os.environ["GITHUB_REPOSITORY"], int(os.environ["GITHUB_RUN_ID"]),
-                               int(os.environ["GITHUB_RUN_ATTEMPT"]), count, args.phase,
-                               phase_roles(count)[args.phase], Path("runs/exchange") / args.phase,
-                               os.environ["GH_TOKEN"])
+        timeout = artifact_relay.REGISTRATION_TIMEOUT if args.phase == "register" else artifact_relay.PHASE_TIMEOUT
+        if hosted:
+            timeout = min(timeout, remaining_protocol_time(admission, session, os.environ["CEREMONY_HEAD"]))
+        artifact_relay.receive(*relay, args.phase, phase_roles(count)[args.phase], Path("runs/exchange") / args.phase,
+                               os.environ["GH_TOKEN"], timeout=timeout)
         return
-    role = os.environ["CEREMONY_ROLE"]
-    session = "-".join((os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"], str(count)))
-    ceremony = Ceremony(role, Path("runs/runner-private"), Path("runs/exchange"), session, count,
-                        hosted_architectures=os.environ.get("CEREMONY_HOSTED_ARCHITECTURES") == "1")
+    if hosted:
+        remaining_protocol_time(admission, session, os.environ["CEREMONY_HEAD"])
+    ceremony = Ceremony(os.environ["CEREMONY_ROLE"], Path("runs/runner-private"), Path("runs/exchange"), session, count,
+                        hosted_architectures=hosted)
     if args.action == "register":
         ceremony.register(Path("/proc/sys/kernel/random/boot_id").read_text().strip())
     elif args.action in ("propose", "vote", "finalize"):

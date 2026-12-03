@@ -8,8 +8,9 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: sovereign-guests-${{ github.ref }}
-  cancel-in-progress: true
+  # Competing live cohorts can each occupy the runner slots the others need.
+  group: sovereign-hosted-ceremony
+  queue: max
 jobs:
   four:
     name: Four validators and three witnesses

@@ -30,6 +30,8 @@ on:
       - 'cryptogenesis/commission_index.py'
       - 'cryptogenesis/ledger.py'
       - 'cryptogenesis/partitioned_*'
+      - 'cryptogenesis/native_accounts.py'
+      - 'tests/test_partitioned_state.py'
       - 'cryptogenesis/state_pages.py'
       - 'cryptogenesis/evolution_receipt.py'
       - 'cryptogenesis/application_storage.py'
@@ -69,6 +71,8 @@ jobs:
           python -m qualification.native_account_expansion certify "$RUNNER_TEMP/accounts" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 "${trial[@]}"
           cp "$RUNNER_TEMP/accounts/head.json" "$RUNNER_TEMP/head.json"
           python -m qualification.native_account_expansion verify "$RUNNER_TEMP/accounts" --head "$RUNNER_TEMP/head.json" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 --witness-output "$RUNNER_TEMP/witness" > "$RUNNER_TEMP/accounts/cold-replay.json"
+          python -m unittest tests.test_partitioned_state tests.test_native_account_state -v
+          python -m qualification.partitioned_checkpoint --history "$RUNNER_TEMP/accounts" --pins "$RUNNER_TEMP/head.json" --destination "$RUNNER_TEMP/radix-projection" | tee "$RUNNER_TEMP/accounts/partitioned-recovery.json"
           printf '%s\n' "$EXACT_SOURCE" > "$RUNNER_TEMP/accounts/source.txt"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
@@ -144,6 +148,20 @@ jobs:
           pattern: stellar-scale-SS-*-${{ env.EXACT_SOURCE }}
           path: ${{ runner.temp }}/receipts
           merge-multiple: true
+      - name: Inventory source bounds and identify outstanding classifications
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          census="$RUNNER_TEMP/source-capacity"
+          mkdir "$census"
+          python3 -m qualification.stellar_limits --revision "$EXACT_SOURCE" --coverage "$census/source-coverage.json" > "$census/source-limits.csv"
+          printf '%s\n' "$EXACT_SOURCE" > "$census/source.txt"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-source-capacity
+          path: ${{ runner.temp }}/source-capacity/
+          if-no-files-found: error
       - name: Validate all seven receipts at the exact source
         run: |
           set -eu

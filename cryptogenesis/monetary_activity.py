@@ -7,7 +7,7 @@ from hashlib import sha256
 from time import time
 import re
 
-from . import extensions, financial_gate, wallet
+from . import extensions, financial_gate, native_accounts, wallet
 from .codec import MAX_BYTES, loads
 from .research_storage import read_bounded
 from .custody import _commitment
@@ -75,7 +75,9 @@ def flow(ledger, state, packet, *, before=None):
         return "unclassified", job["sponsor"], job["worker"], native_jobs.payable(job)
     if omega_commerce.payment_fields(details):
         return None
-    seller = next(name for name, account in state["accounts"].items() if account["compute_id"] == details["seller"])
+    seller = native_accounts.compute_name(state["accounts"], details["seller"])
+    if seller is None:
+        raise LedgerError("committed licence sale has no registered seller")
     return "unclassified", actor, seller, details["amount"]
 
 

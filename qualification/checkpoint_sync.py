@@ -54,6 +54,7 @@ def restore_ledger(genesis, expected_chain_id, policy, policy_pin, bundle, manif
         raise LedgerError("snapshot requires the independently pinned native genesis")
     anchor, witness_keys = history.authenticate(policy, policy_pin, bundle, at_unix=at_unix,
                                                 minimum_height=minimum_height, backend=ledger.crypto)
+    history._check_capability_review_roles(genesis, witness_keys)
     _object(manifest, {"schema", "head", "index"}, "native state manifest")
     head = _object(manifest["head"], HEAD_FIELDS, "snapshot head")
     if (manifest["schema"] != SCHEMA or head["chain_id"] != ledger.chain_id
@@ -216,6 +217,7 @@ class Follower:
             self.ledger = StandardNativeLedger(self.genesis, self.backend if self.backend is not None else StandardCrypto())
             if self.ledger.chain_id != self.chain_id:
                 raise LedgerError("follower genesis differs from its trusted chain ID")
+        self._base_record = saved
         self.base_height = self.ledger.height
         self.base_tip = self.ledger.tip
         freshness = self.db.execute("SELECT content FROM settings WHERE name='freshness'").fetchone()
@@ -356,6 +358,7 @@ class Follower:
                                 ((name,) for name in requested))
             self.db.execute("DELETE FROM pages WHERE commitment NOT IN (SELECT commitment FROM keep_pages)")
         self.ledger, self.witness_keys, self.base_height, self.base_tip = ledger, witness_keys, ledger.height, ledger.tip
+        self._base_record = (record,)
         self.valid_until = bundle["statement"]["valid_until"]
 
     def renew(self, bundle, *, at_unix=None):
@@ -381,9 +384,11 @@ class Follower:
             # Compare the durable cursor under the database write lock.
             record = self.db.execute("SELECT max(height) FROM seals").fetchone()
             floor = self.db.execute("SELECT content FROM settings WHERE name='base'").fetchone()
-            durable = record[0] if record[0] is not None else (
-                loads(floor[0])["manifest"]["head"]["height"] if floor else 0
-            )
+            # A witnessed base may replace the suffix at the same height and tip.
+            # Replay must then use the witness-role constraints of that base.
+            if floor != self._base_record:
+                raise LedgerError("follower checkpoint changed in another process; reopen before applying")
+            durable = record[0] if record[0] is not None else self.base_height
             if durable != self.ledger.height:
                 raise LedgerError("follower advanced in another process; reopen before applying")
             advanced = self._verify(self.ledger, seal)

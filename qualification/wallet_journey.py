@@ -273,6 +273,40 @@ def verify_receipt(page, identity, expected):
     assert result["certificate"]["block_id"] == expected["included_block"]
 
 
+def verify_received_refresh(page, identity, receipt):
+    from playwright.sync_api import expect
+
+    row = page.locator("#activity-list li").filter(has=page.get_by_text("Reçu 31", exact=True))
+
+    def verify_visible_payment():
+        expect(row).to_have_count(1, timeout=90_000)
+        with page.expect_response("**/api/verify", timeout=90_000) as verified:
+            row.get_by_role("button").click(timeout=90_000)
+        response = verified.value
+        assert response.ok, (response.status, response.body()[:250])
+        certificate = response.json()["certificate"]
+        assert (certificate["id"], certificate["block_id"]) == (identity, receipt["included_block"])
+
+    verify_visible_payment()
+    go(page, "receive")
+    held = []
+    page.route("**/api/activity", lambda route: held.append(route), times=1)
+    with page.expect_request("**/api/activity", timeout=90_000):
+        go(page, "activity")
+    expect(row).to_be_visible()
+    route, = held
+    assert route.request.post_data_json == {"account": "recipient", "before": None}
+    refreshed = route.fetch(timeout=90_000)
+    assert refreshed.ok, refreshed.status
+    assert any(item["id"] == identity and item["block_id"] == receipt["included_block"]
+               for item in refreshed.json()["entries"])
+    expect(row).to_be_visible()
+    with page.expect_response("**/api/activity", timeout=90_000):
+        route.fulfill(response=refreshed)
+    verify_visible_payment()
+    expect(row).to_be_visible()
+
+
 def commit(page, fixture, identity):
     result = click_request(page, "submit", "#submit-envelope")
     assert result["id"] == identity and result["delivery"] == "reported"
@@ -518,9 +552,16 @@ def main(argv=None):
                     mobile.locator("#address-account").fill("recipient")
                     mobile_address = click_request(mobile, "address", '#address-form button[type="submit"]')
                     assert mobile_address["address"].endswith(":recipient")
-                    go(mobile, "activity")
-                    expect(mobile.locator("#activity-list")).to_contain_text("Reçu 31")
-                    verify_receipt(mobile, result["transferred"], fixture.wait_receipt(result["transferred"]))
+                    receipt = fixture.wait_receipt(result["transferred"])
+                    with mobile.expect_response("**/api/activity", timeout=90_000) as activity:
+                        go(mobile, "activity")
+                    response = activity.value
+                    assert response.ok, (response.status, response.body()[:250])
+                    assert response.request.post_data_json == {"account": "recipient", "before": None}
+                    payment, = [item for item in response.json()["entries"] if item["id"] == result["transferred"]]
+                    assert (payment["from"], payment["to"], payment["amount"], payment["block_id"]) == (
+                        "new-owner", "recipient", "31", receipt["included_block"])
+                    verify_received_refresh(mobile, result["transferred"], receipt)
                     result["french_mobile_qr_and_finality"] = True
                     if args.fee_sponsorship:
                         result["sponsored_transfer"] = exercise_fee_sponsorship(desktop, fixture, root)

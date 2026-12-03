@@ -108,6 +108,13 @@ def committed(state, height):
                if "reward_height" not in order and order.get("funding") != "sponsored" and order["deadline"] >= height)
 
 
+def _retain(genesis, row, height):
+    from .frontier_institution import FIELD as INSTITUTION, RECEIPT_PROFILE
+    # In v2 expiry enables a refund. The obligation occupies its active reservation
+    # until the native Job returns the funds and archives its terminal receipt.
+    return "reward_height" not in row and (genesis.get(INSTITUTION) == RECEIPT_PROFILE or row["deadline"] >= height)
+
+
 def check_commission(genesis, state, payload, height):
     if FIELD not in genesis:
         raise LedgerError("this chain has no SOV contribution reserve")
@@ -131,7 +138,7 @@ def check_commission(genesis, state, payload, height):
         archive.insert(state[FIELD]["archive"]["root"], archive.opening_records(payload), payload["archive_paths"])
     job = _identifier(payload["job"], "contribution job")
     orders = state[FIELD]["commissions"]
-    retained = sum("reward_height" not in row and row["deadline"] >= height for row in orders.values()) if scalable else len(orders)
+    retained = sum(_retain(genesis, row, height) for row in orders.values()) if scalable else len(orders)
     limit = state[FIELD]["active_pages"] * active_commissions.SIZE if active_commissions.FIELD in genesis else MAX_ORDERS
     if job in orders or retained >= limit:
         raise LedgerError("commission identity already used or reserve history capacity reached")
@@ -156,7 +163,7 @@ def issue(genesis, state, payload, commissioners, height):
         stored["root"] = archive.insert(stored["root"], archive.opening_records(payload), payload["archive_paths"])
         stored["issued"] += 1
         state[FIELD]["commissions"] = {job: row for job, row in state[FIELD]["commissions"].items()
-                                       if "reward_height" not in row and row["deadline"] >= height}
+                                       if _retain(genesis, row, height)}
     extra = {k: payload[k] for k in ("work_id", "funding", "milestone") if k in payload}
     state[FIELD]["commissions"][payload["job"]] = {**extra,
         **{name: payload[name] for name in TERMS},
