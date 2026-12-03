@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 ARCHIVES = ('omega-assets-certified-reference.zip','productive-and-commercial-testnet.zip',
             'universal-evolution-testnet.zip','native-account-campaign.zip','universal-programmability.zip',
-            'frontier-capture.zip')
+            'frontier-capture.zip', 'populated-continuity.zip')
 MONEY = 'monetary-arithmetic.json'
 WHEEL = 'cryptogenesis_omega-0.1.0-py3-none-any.whl'
 
@@ -100,14 +100,14 @@ def replay(source, commit, assets, anchors):
     sys.path.insert(0,str(source))
     from cryptogenesis.wallet import read_json
     from qualification import (evolution_receipt, frontier_capture_campaign, frontier_capture_handoff, frontier_capture_workbench,
-                               monetary_proofs, native_account_expansion, omega_assets_gate,
+                               monetary_proofs, native_account_expansion, omega_assets_gate, populated_continuity,
                                omega_commerce_gate, omega_usage_gate, prague_scale, productive_native, public_commerce,
                                universal_compute)
     from qualification.unified_network import StandardCrypto
     results = {}
     names = ('asset-pins.json','asset-commerce-pins.json','asset-usage-pins.json','research-pins.json',
              'commerce-pins.json','evolution-pins.json','account-head.json','universal-head.json','storage-head.json',
-             'frontier-capture-head.json','prague-scale-head.json',MONEY)
+             'frontier-capture-head.json','prague-scale-head.json','populated-head.json','populated-recovery-pin.json',MONEY)
     anchor_hashes = {name:checksum(anchors/name) for name in names}
     workbench_name = frontier_capture_workbench.ASSET
     asset_hashes = {name:checksum(assets/name) for name in (*ARCHIVES,MONEY,workbench_name)}
@@ -118,7 +118,7 @@ def replay(source, commit, assets, anchors):
         os.environ['TMPDIR'] = str(private)
         import tempfile
         tempfile.tempdir = str(private)
-        asset, work, evolution, accounts, programs, capture = [
+        asset, work, evolution, accounts, programs, capture, populated = [
             extract(assets/name,tmp/str(i),commit) for i,name in enumerate(ARCHIVES)]
         rights = anchored(anchors/'asset-pins.json',asset/'pins.json')
         sale = anchored(anchors/'asset-commerce-pins.json',asset/'commerce/pins.json')
@@ -142,6 +142,24 @@ def replay(source, commit, assets, anchors):
         account_report = native_account_expansion.verify(accounts, account_head, backend=backend)
         check(account_report['certified_accounts'] > 32768, 'published native campaign did not cross the old capacity')
         results['account_expansion'] = account_report
+        population_head = anchored(anchors/'populated-head.json', populated/'head.json')
+        recovery_pin = anchored(anchors/'populated-recovery-pin.json', populated/'recovery-pin.json')
+        prior_source = '2804e9019a705b4ba2ef26cc6242256f7c985040'
+        prior_capture = extract(populated/'retained-rc5/frontier-capture.zip', tmp/'rc5-capture', prior_source)
+        original_pin = read_json(source/'qualification/populated-capture-head.json')
+        original_award = populated_continuity.capture_receipt(prior_capture, original_pin, prior_source)
+        populated_report = populated_continuity.verify(populated, population_head, recovery_pin, original_award, 32776, backend)
+        recorded = read_json(populated/'verification.json')
+        # Each replay measures its own elapsed time. All ledger and custody observations must match.
+        check(set(recorded) == set(populated_report) and all(recorded[k] == v for k, v in populated_report.items()
+              if k != 'elapsed_ms'), 'populated recovery, obligations or custody differ from the published receipt')
+        results['populated_continuity'] = populated_report
+        restart_command = [sys.executable, '-m', 'qualification.populated_process_interruption', populated, tmp/'restarted',
+                           '--head', anchors/'populated-head.json', '--recovery-pin', anchors/'populated-recovery-pin.json',
+                           '--libcrypto', library]
+        restarted = json.loads(subprocess.check_output(restart_command, cwd=source, timeout=900))
+        check(restarted == read_json(populated/'interruption.json'), 'restarted observer differs from the published exercise')
+        results['populated_process_recovery'] = restarted
         if (source/'qualification/partitioned_checkpoint.py').is_file():
             from qualification import partitioned_checkpoint
 

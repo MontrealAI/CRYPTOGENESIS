@@ -56,6 +56,10 @@ def public_layout(name):
     if name == "native-account-campaign.zip":
         fixed = {"source.txt", "snapshot/manifest.json"} | json_names("", "genesis head balance-proof certification cold-replay")
         return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page], {"partitioned-recovery.json"}
+    if name == "populated-continuity.zip":
+        fixed = {"source.txt", "snapshot/manifest.json", "recovery-snapshot/manifest.json", "retained-rc5/frontier-capture.zip"}
+        fixed |= json_names("", "genesis head balance-proof certification continuity recovery-checkpoint recovery-pin recovery-policy verification interruption")
+        return fixed, [r"seals/[0-9]{5}\.jsonl\.gz", "snapshot/pages/" + page, "recovery-snapshot/pages/" + page], set()
     if name == "universal-programmability.zip":
         fixed = {"source.txt"} | json_names("", "genesis head report verification tooling storage-report "
                                                 "prague-reference prague-certified prague-fixtures prague-sparse")
@@ -166,10 +170,14 @@ def verify_members(archive, name, *, require_partitioned=False):
         mode = stat.S_IFMT(member.external_attr >> 16)
         if mode not in (0, stat.S_IFREG):
             raise ValueError("public evidence member must be a regular file")
-        if name == "native-account-campaign.zip" and path.startswith("seals/"):
+        if name in {"native-account-campaign.zip", "populated-continuity.zip"} and path.startswith("seals/"):
             _check_native_shard(archive, member)
             continue
         raw = archive.read(member)
+        if path == "retained-rc5/frontier-capture.zip":
+            if hashlib.sha256(raw).hexdigest() != "11950ba58dcc230bab2d20d1b5a4524ebf806cbb7eed7050442f5fbd0abb814f":
+                raise ValueError("retained Frontier Capture archive differs from the immutable RC.5 release")
+            continue
         if PRIVATE_MATERIAL.search(raw):
             raise ValueError(f"credential material in public evidence member: {path}")
         if path == "usage/continuity-instrument.py":

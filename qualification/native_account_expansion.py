@@ -31,11 +31,11 @@ REVIEWED = ("cryptogenesis/native_accounts.py", "cryptogenesis/native_enrollment
             "qualification/native_account_expansion.py", "sovereign_compute/batch_campaign.py")
 
 
-def _source():
+def _source(files=REVIEWED):
     root = Path(__file__).resolve().parents[1]
     revision = check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     checked = {}
-    for name in REVIEWED:
+    for name in files:
         raw = (root / name).read_bytes()
         if raw != check_output(["git", "-C", str(root), "show", f"{revision}:{name}"]):
             raise ValueError(f"certification requires the exact committed source of {name}")
@@ -43,7 +43,7 @@ def _source():
     return revision, checked
 
 
-def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=False, backend=None):
+def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=False, backend=None, capture=None):
     backend, seats, keys, genesis = jobs.material(backend)
     governors = sorted(genesis["governors"])
     opening = len(genesis["accounts"])
@@ -54,17 +54,29 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
     boundaries = (opening, initial, next_capacity, end)
     registration_blocks = sum((right - left + seats_per_block - 1) // seats_per_block
                               for left, right in zip(boundaries[:-1], boundaries[1:], strict=True))
-    revision, source = _source()
+    reviewed = REVIEWED
+    if capture is not None:
+        from qualification import populated_continuity
+
+        if live:
+            raise ValueError("the populated recovery campaign uses a local disposable validator quorum")
+        reviewed += populated_continuity.REVIEWED
+    revision, source = _source(reviewed)
     dependencies = digest("native-account-campaign-dependencies-v1", {"stdlib": True, "crypto": "OpenSSL"})
     review_evidence = digest("native-account-reviewed-inputs-v1", source)
-    reviewers = {name: wallet.new_keys(backend, ledger.PQ_ONLY_ALGORITHMS) for name in evolution_registry.BASE}
+    installed = dict(evolution_registry.BASE)
+    if capture is not None:
+        installed.update(populated_continuity.STORAGE_SLOT)
+    reviewers = {name: wallet.new_keys(backend, ledger.PQ_ONLY_ALGORITHMS) for name in installed}
     genesis[evolution_registry.FIELD] = {
         "constitution": evolution_constitution.pin(), "history": evolution_archive.PROFILE,
         "active": {name: evolution_registry.descriptor(impl, revision, dependencies, review_evidence, review_evidence)
-                   for name, impl in evolution_registry.BASE.items()},
+                   for name, impl in installed.items()},
         "reviewers": {name: ledger.make_policy(pair.values()) for name, pair in reviewers.items()},
     }
     genesis["native_compute"] = {"profile": native.PROFILE, "base_fee": 3, "fuel_price": 1}
+    if capture is not None:
+        populated_continuity.enroll(genesis)
     genesis["accounts"]["sponsor-0"]["balance"] += (end - opening + 1) * 8
     output.mkdir(mode=0o700)
     (output / "seals").mkdir()
@@ -106,10 +118,13 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
         else:
             first.include(envelope)
             chain, seal = first.ledger, first.seals.pop()
+        record(chain, seal)
+
+    def record(current, seal):
         pending.append(canonical(seal))
         if len(pending) == RECORDS_PER_SHARD:
             flush()
-            print(f"certified height {chain.height} with {len(chain._state['accounts'])} accounts", flush=True)
+            print(f"certified height {current.height} with {len(current._state['accounts'])} accounts", flush=True)
 
     def motion(component, successor):
         cfg = chain._state[evolution_registry.FIELD]
@@ -218,8 +233,11 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
         owner = f"member-{end - opening:07d}"
         body = chain.transaction("transfer", owner, {"to": "worker-0", "amount": 2}, valid_for=1)
         submit(ledger.envelope(body, wallet.sign_message(backend, materials[-1], ledger.tx_message(body))))
-        for phase in jobs.PHASES[1:]:
-            job(phase)
+        if capture is not None:
+            chain = populated_continuity.extend(chain, seats, keys, reviewers, revision, output, record, capture)
+        else:
+            for phase in jobs.PHASES[1:]:
+                job(phase)
         live_restart = False
         if peers is not None:
             previous = peers.stop(seats[-1])
@@ -242,7 +260,7 @@ def certify(output, *, initial, next_capacity, workers=8, new_keys=None, live=Fa
     return result
 
 
-def verify(directory, pinned, *, backend=None, witness_output=None):
+def verify(directory, pinned, *, backend=None, witness_output=None, observe=None):
     started = monotonic()
     genesis = wallet.read_json(directory / "genesis.json")
     backend = backend if backend is not None else StandardCrypto()
@@ -263,7 +281,10 @@ def verify(directory, pinned, *, backend=None, witness_output=None):
                 line = stream.readline(MAX_BYTES + 2)
                 if not line.endswith(b"\n"):
                     raise ValueError("missing or oversized native certificate")
-                chain = verify_certified(chain, loads(line[:-1]), witness_keys=witness_keys)
+                seal = loads(line[:-1])
+                chain = verify_certified(chain, seal, witness_keys=witness_keys)
+                if observe is not None:
+                    observe(chain, seal)
             if stream.read(1):
                 raise ValueError("extra data in native certificate shard")
     if state_head(chain) != pinned:

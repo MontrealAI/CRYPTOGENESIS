@@ -180,7 +180,8 @@ def layout(sha, attempts):
             "sovereign-frontier-capture-workbench": ({"frontier-capture-workbench.zip": "frontier-capture-workbench.zip"},
                                                       "source.txt")},
         "universal-programmability": {
-            "sovereign-universal-programmability-history": ("universal-programmability.zip", "source.txt")},
+            "sovereign-universal-programmability-history": ("universal-programmability.zip", "source.txt"),
+            f"populated-continuity-history-{sha}": ("populated-continuity.zip", "source.txt")},
         "host-ceremony": {f"sovereign-cross-host-public-{n}-attempt-{attempts[n]}": (f"cross-host-{n}.zip", None)
                           for n in (4, 7)},
     }
