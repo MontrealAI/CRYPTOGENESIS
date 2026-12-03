@@ -139,6 +139,7 @@ struct WatchScreen: View {
                                 .background(Color.white).accessibilityLabel(t("Receiving address QR code","Code QR de réception"))
                         }
                         Text(card.address).font(.caption.monospaced()).textSelection(.enabled)
+                            .accessibilityIdentifier("receive.address")
                         Button(t("Copy receiving address","Copier l’adresse de réception")) {
                             UIPasteboard.general.string = card.address
                         }

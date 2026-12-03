@@ -7,6 +7,7 @@ final class WatchHandoff: XCTestCase {
         let fingerprint: String
         let balance: String
         let recipient_address: String
+        let receive_address: String
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
@@ -50,6 +51,14 @@ final class WatchHandoff: XCTestCase {
 
         app.terminate(); app.launch()
         XCTAssertTrue(balance.waitForExistence(timeout: 10))
+        let address = app.staticTexts["receive.address"]
+        reveal(address, in: app)
+        XCTAssertEqual(address.label, f.receive_address)
+        let observedAddress = XCTAttachment(string: address.label)
+        observedAddress.name = "Receiving address displayed by the native SwiftUI application"
+        observedAddress.lifetime = .keepAlways
+        add(observedAddress)
+        app.terminate(); app.launch()
         let recipient = app.textFields["proposal.recipient"]
         reveal(recipient, in: app); recipient.tap(); recipient.typeText(f.recipient_address)
         dismissEditor(app)

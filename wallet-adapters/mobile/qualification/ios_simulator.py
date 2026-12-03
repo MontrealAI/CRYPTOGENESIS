@@ -158,6 +158,7 @@ def main():
             "xcuitest": "WatchHandoff/testWatchAndUnsignedHandoff",
             "passed_ui_tests": 1,
             "actual_unsigned_handoff": actual,
+            "receiving_address_checked_in_native_ui": fixture["receive_address"],
             "scope": "native iOS Simulator only",
             "physical_device": False,
             "key_custody": False,

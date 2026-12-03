@@ -81,9 +81,25 @@ jobs:
           printf '%s\n' "$sdkbin" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           sdkmanager --version > mobile-results/sdkmanager.txt
           sdkmanager "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd -n watch_ci -k 'system-images;android-35;google_apis;x86_64' --force
+          export ANDROID_USER_HOME="$RUNNER_TEMP/watch-android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n watch_ci -k 'system-images;android-35;google_apis;x86_64' -p "$ANDROID_AVD_HOME/watch_ci.avd" --force
+          test -s "$ANDROID_AVD_HOME/watch_ci.avd/config.ini"
+          if ! test -s "$ANDROID_AVD_HOME/watch_ci.ini"; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$ANDROID_AVD_HOME/watch_ci.avd" > "$ANDROID_AVD_HOME/watch_ci.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds > mobile-results/avd-list.txt
+          grep -Fxq watch_ci mobile-results/avd-list.txt
+          adb start-server
           "$ANDROID_HOME/emulator/emulator" -avd watch_ci -port 5556 -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on > mobile-results/emulator.log 2>&1 &
-          timeout 180 adb -s emulator-5556 wait-for-device
+          emulator_pid=$!
+          for i in $(seq 1 90); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then cat mobile-results/emulator.log; exit 1; fi
+            if test "$(adb -s emulator-5556 get-state 2>/dev/null)" = device; then break; fi
+            sleep 2
+          done
+          test "$(adb -s emulator-5556 get-state)" = device
           timeout 480 bash -c 'until test "$(adb -s emulator-5556 shell getprop sys.boot_completed | tr -d "\r")" = "1"; do sleep 3; done'
           adb -s emulator-5556 shell input keyevent 82
       - name: Install and exercise the shipping Activity through Android instrumentation
