@@ -63,13 +63,13 @@ def replay(source, commit, assets, anchors):
     from cryptogenesis.wallet import read_json
     from qualification import (evolution_receipt, frontier_capture_campaign, frontier_capture_handoff, frontier_capture_workbench,
                                monetary_proofs, native_account_expansion, omega_assets_gate,
-                               omega_commerce_gate, omega_usage_gate, productive_native, public_commerce,
+                               omega_commerce_gate, omega_usage_gate, prague_scale, productive_native, public_commerce,
                                universal_compute)
     from qualification.unified_network import StandardCrypto
     results = {}
     names = ('asset-pins.json','asset-commerce-pins.json','asset-usage-pins.json','research-pins.json',
              'commerce-pins.json','evolution-pins.json','account-head.json','universal-head.json','storage-head.json',
-             'frontier-capture-head.json',MONEY)
+             'frontier-capture-head.json','prague-scale-head.json',MONEY)
     anchor_hashes = {name:checksum(anchors/name) for name in names}
     workbench_name = frontier_capture_workbench.ASSET
     asset_hashes = {name:checksum(assets/name) for name in (*ARCHIVES,MONEY,workbench_name)}
@@ -110,6 +110,12 @@ def replay(source, commit, assets, anchors):
         check(results['universal_programs'] == read_json(programs/'verification.json'),
               'published program and payment receipts differ from independent execution')
         results['program_storage'] = universal_compute.verify_storage(programs/'storage', storage_head, commit)
+        scale = programs/'prague-scale'
+        scale_head = anchored(anchors/'prague-scale-head.json',scale/'head.json')
+        check((scale/'source.txt').read_text().strip() == commit,'Prague transition history belongs to another revision')
+        results['prague_runtime_transition'] = prague_scale.verify(scale, scale_head, backend)
+        check(results['prague_runtime_transition'] == read_json(scale/'verification.json'),
+              'published Prague runtime transition differs from cold replay')
         capture_head = anchored(anchors/'frontier-capture-head.json',capture/'head.json')
         results['frontier_capture'] = frontier_capture_campaign.verify(capture, capture/'harness', capture_head)
         check(results['frontier_capture'] == read_json(capture/'verification.json'),

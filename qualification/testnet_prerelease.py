@@ -17,9 +17,9 @@ from zipfile import ZipFile
 from qualification.public_evidence import verify_members
 
 REPO = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.4"
+TAG = "sovereign-testnet-v0.1.0-rc.5"
 BRANCH = "release/" + TAG
-TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.4"
+TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.5"
 from qualification.testnet_release_roster import JOBS
 
 WORKFLOWS = tuple(JOBS)

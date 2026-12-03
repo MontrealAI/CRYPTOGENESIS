@@ -130,17 +130,22 @@ def _edge(component, previous, successor):
     if component in ("consensus", "storage"):
         from .evolution_transitions import validate_admission
         validate_admission(component, previous, successor)
-    if component in RUNTIME and (previous["implementation"], successor["implementation"]) != (BASE[component], RUNTIME[component]):
+    if component == "wasm" and (previous["implementation"], successor["implementation"]) != (BASE[component], RUNTIME[component]):
         raise LedgerError("execution binary does not support the requested edge")
     if component == "wasm":
         from sovereign_compute.wasm_memory import validate_descriptor as validate_wasm
         validate_wasm(successor)
     if component == "evm":
-        from pathlib import Path
-        from sovereign_compute import evm
-        lock = Path(evm.__file__).with_name("prague-requirements.txt").read_text(encoding="utf-8")
-        if (successor["specification"] != evm.specification()
-                or successor["dependencies"] != digest("sovereign-prague-dependency-list-v1", lock)):
+        from sovereign_compute import evm, prague
+
+        edge = (previous["implementation"], successor["implementation"])
+        if edge == (BASE["evm"], evm.PROFILE):
+            specification = evm.specification()
+        elif edge == (evm.PROFILE, prague.PROFILE):
+            specification = prague.specification()
+        else:
+            raise LedgerError("execution binary does not support the requested Prague edge")
+        if successor["specification"] != specification or successor["dependencies"] != prague.dependencies():
             raise LedgerError("Prague descriptor differs from the reviewed adapter or dependency lock")
     # Verification candidates run outside finality. An unfamiliar evaluator has no
     # production privilege; each relying client independently enrolls exact code.

@@ -8,7 +8,7 @@ import sys
 
 from cryptogenesis.codec import canonical, loads
 from cryptogenesis.wallet import read_json
-from . import evm
+from . import evm, prague
 from .isolated_vm import WorkerUnavailable
 
 
@@ -39,7 +39,8 @@ def address(value):
 
 class CheckpointView:
     def __init__(self, ledger):
-        evm.require_admission(ledger._state)
+        if (ledger.compute_config() or {}).get("evm") not in (evm.PROFILE, prague.PROFILE):
+            raise ValueError("Prague message execution is disabled")
         self.chain = ledger.fork()
         self.chain_id = int(ledger.chain_id[:16], 16)
         self.accounts = {evm.native_address(row["compute_id"]): name
@@ -88,7 +89,7 @@ class CheckpointView:
         except ValueError:
             raise RpcError(-32602, "Invalid call data or gas") from None
         code = evm.code_commitment(self.records[target]["code"])
-        result = evm.query(self.chain, name, target, code, data[2:].lower(), gas=limit)
+        result = prague.query(self.chain, name, target, code, data[2:].lower(), gas=limit)
         if result["outcome"] != "success":
             raise RpcError(3, "Execution reverted", "0x" + result["output"])
         return "0x" + result["output"]
