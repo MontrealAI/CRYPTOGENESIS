@@ -16,3 +16,4 @@ endpoints.json
 *.lock
 .DS_Store
 qualification-output/
+qualification/prague/toolchain/node_modules/

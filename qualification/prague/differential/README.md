@@ -17,6 +17,14 @@ python -m unittest -v tests.test_public_execution
 
 The native test authorizes independent Wasm and EVM implementation descriptors, then deploys a compiled C/Wasm calculator and Vyper/EVM recorder under distinct code commitments. Both evaluate the same bounded example with book count 5, observed count 9 and scale 4, producing 16. A signed transaction records the variance and deposits seven valueless fixture units into the Wasm contract. A second transaction stages a further deposit, starts the Wasm leg first, then fails the Vyper predicate. The ledger reverts both applications' state, preserves the first deposit and charges the signed fee. This test uses small nonnegative integers whose subtraction and multiplication fit both contracts' arithmetic.
 
+The universal campaign has a second comparison that replays its signed history to a separately retained checkpoint. Every distinct non-static Prague message in that history goes through EthereumJS. The report commits the inputs and both outputs and records all matched and unmatched effects before the command reports its exit status.
+
+```sh
+python -m qualification.prague.differential.certified runs/universal-compute \
+  --head /path/to/retained-head.json --npm-installation qualification/prague/differential \
+  > certified-prague-comparison.json
+```
+
 ## Check the official fixtures
 
 The projection is derived from the **v4.5.0 release**, asset `fixtures_develop.tar.gz`, member `fixtures/state_tests/prague/eip2537_bls_12_381_precompiles/bls12_g1add/call_types.json`. The original is distributed by the Ethereum Community under the [MIT licence](LICENSE-EEST.txt). The archive and member SHA-256 digests are pinned in the reproduction script. Only the fields needed for the selected execution comparisons appear in the projection.

@@ -78,6 +78,11 @@ JOBS = {
         "qualify",
         "replay",
     ),
+    "universal-programmability": (
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+    ),
     "wallet-macos": (
         "macos-wallet",
     ),

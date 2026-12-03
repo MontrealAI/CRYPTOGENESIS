@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ARCHIVES = ('omega-assets-certified-reference.zip','productive-and-commercial-testnet.zip',
-            'universal-evolution-testnet.zip','native-account-campaign.zip')
+            'universal-evolution-testnet.zip','native-account-campaign.zip','universal-programmability.zip')
 MONEY = 'monetary-arithmetic.json'
 
 
@@ -61,11 +61,12 @@ def replay(source, commit, assets, anchors):
     sys.path.insert(0,str(source))
     from cryptogenesis.wallet import read_json
     from qualification import (evolution_receipt, monetary_proofs, native_account_expansion, omega_assets_gate,
-                               omega_commerce_gate, omega_usage_gate, productive_native, public_commerce)
+                               omega_commerce_gate, omega_usage_gate, productive_native, public_commerce,
+                               universal_compute)
     from qualification.unified_network import StandardCrypto
     results = {}
     names = ('asset-pins.json','asset-commerce-pins.json','asset-usage-pins.json','research-pins.json',
-             'commerce-pins.json','evolution-pins.json','account-head.json',MONEY)
+             'commerce-pins.json','evolution-pins.json','account-head.json','universal-head.json','storage-head.json',MONEY)
     anchor_hashes = {name:checksum(anchors/name) for name in names}
     asset_hashes = {name:checksum(assets/name) for name in (*ARCHIVES,MONEY)}
     check(asset_hashes[MONEY] == anchor_hashes[MONEY], 'published SMT receipt differs from independent Actions original')
@@ -75,7 +76,8 @@ def replay(source, commit, assets, anchors):
         os.environ['TMPDIR'] = str(private)
         import tempfile
         tempfile.tempdir = str(private)
-        asset, work, evolution, accounts = [extract(assets/name,tmp/str(i),commit) for i,name in enumerate(ARCHIVES)]
+        asset, work, evolution, accounts, programs = [
+            extract(assets/name,tmp/str(i),commit) for i,name in enumerate(ARCHIVES)]
         rights = anchored(anchors/'asset-pins.json',asset/'pins.json')
         sale = anchored(anchors/'asset-commerce-pins.json',asset/'commerce/pins.json')
         anchored(anchors/'asset-usage-pins.json',asset/'usage/pins.json')
@@ -98,6 +100,12 @@ def replay(source, commit, assets, anchors):
         account_report = native_account_expansion.verify(accounts, account_head, backend=backend)
         check(account_report['certified_accounts'] > 32768, 'published native campaign did not cross the old capacity')
         results['account_expansion'] = account_report
+        program_head = anchored(anchors/'universal-head.json',programs/'head.json')
+        storage_head = anchored(anchors/'storage-head.json',programs/'storage/pins.json')
+        results['universal_programs'] = universal_compute.verify(programs, program_head, backend)
+        check(results['universal_programs'] == read_json(programs/'verification.json'),
+              'published program and payment receipts differ from independent execution')
+        results['program_storage'] = universal_compute.verify_storage(programs/'storage', storage_head, commit)
         results['monetary'] = monetary_proofs.cold_verify(assets/MONEY,'libz3')
     return {'schema':'sovereign.rc.published-linux-replay.v1','source':commit,'financial_authority':False,
             'producer_anchor_sha256':anchor_hashes,'release_asset_sha256':asset_hashes,'verified':results}

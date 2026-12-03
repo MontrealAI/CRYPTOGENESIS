@@ -30,6 +30,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 Le registre natif peut migrer la représentation de ses comptes et augmenter les réservations signées sur le même historique d’essai sans valeur financière. [Inscription, capacité et récupération des comptes](docs/NATIVE-ACCOUNT-STATE-FR.md)
 
+SOVEREIGN COMPUTE Ω qualifie les applications programmables dans les profils Wasm isolé et Prague avec calcul persistant et interface de lecture certifiée. [Programmabilité universelle](docs/UNIVERSAL-PROGRAMMABILITY-FR.md)
+
 **CONTINUUM** exerce le retrait authentifié d’une famille postquantique avec une réserve dormante, dans une genèse d’essai sans valeur. Il ajoute des essais de rondes distribuées, un contrôle de préparation au déploiement et un service de recherche défensive. [Qualification et reproduction](docs/CONTINUUM.md#français)
 
 La qualification suivante exerce deux retraits avec inscription d’une réserve de remplacement, le changement de validateur sur plusieurs hauteurs et la construction de programmes défensifs soumis à un examen distinct. [Résultats et limites](docs/CONTINUUM-MISSION.md#français)

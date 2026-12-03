@@ -1,0 +1,145 @@
+name: SOVEREIGN universal programmability
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 30
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl gcc libc6-dev libffi-dev libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Rebuild Solidity, C/Wasm and Vyper application bytes
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          python -m pip install --target "$RUNNER_TEMP/compilers" -r qualification/prague/toolchain/compilers.txt
+          npm ci --ignore-scripts --no-audit --no-fund --prefix qualification/prague/toolchain
+          node qualification/prague/build.cjs qualification/prague/toolchain/node_modules universal
+          node qualification/prague/build.cjs qualification/prague/toolchain/node_modules splitter
+          git diff --exit-code -- qualification/prague/universal-tape-solidity.json qualification/prague/payment-splitter-solidity.json
+          python -m sovereign_compute.wasm_tool --compiler "$RUNNER_TEMP/compilers/ziglang/zig" qualification/prague/universal_tape.c "$RUNNER_TEMP/tape.wasm"
+          cmp "$RUNNER_TEMP/tape.wasm" qualification/prague/universal_tape.wasm
+          PYTHONPATH="$RUNNER_TEMP/compilers" python -m qualification.prague.build_vyper "$RUNNER_TEMP/compilers/bin/vyper" "$RUNNER_TEMP/variance-vyper.json"
+          cmp "$RUNNER_TEMP/variance-vyper.json" qualification/prague/variance-vyper.json
+          python -m unittest tests.test_universal_programmability tests.test_public_execution -v
+      - name: Certify both runtimes, exercise native escrow and verify the ethers read client
+        run: |
+          set -eu
+          python -m qualification.universal_compute certify "$RUNNER_TEMP/universal" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3
+          cp "$RUNNER_TEMP/universal/head.json" "$RUNNER_TEMP/universal-head.json"
+          python -m qualification.universal_compute verify "$RUNNER_TEMP/universal" --head "$RUNNER_TEMP/universal-head.json" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 > "$RUNNER_TEMP/universal/verification.json"
+          python -m qualification.universal_tooling "$RUNNER_TEMP/universal" --verification "$RUNNER_TEMP/universal/verification.json" > "$RUNNER_TEMP/universal/tooling.json"
+          printf '%s\n' "$SOURCE" > "$RUNNER_TEMP/universal/source.txt"
+      - name: Compare signed Prague messages with EthereumJS and verify original Ethereum fixture roots
+        run: |
+          set -eu
+          reference=qualification/prague/differential
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$reference"
+          python -m qualification.prague.differential.run "$reference" > "$RUNNER_TEMP/universal/prague-reference.json"
+          python -m qualification.prague.differential.certified "$RUNNER_TEMP/universal" --head "$RUNNER_TEMP/universal-head.json" --npm-installation "$reference" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 > "$RUNNER_TEMP/universal/prague-certified.json"
+          curl --fail --location --silent --show-error --retry 2 --max-time 120 --max-filesize 90000000 \
+            -o "$RUNNER_TEMP/fixtures_develop.tar.gz" \
+            https://github.com/ethereum/execution-spec-tests/releases/download/v4.5.0/fixtures_develop.tar.gz
+          timeout 60s python -m qualification.prague.differential.verify_published "$RUNNER_TEMP/fixtures_develop.tar.gz" \
+            --state-test "$(command -v ethereum-spec-evm)" > "$RUNNER_TEMP/universal/prague-fixtures.json"
+      - name: Fill the successor application reservation with certified contracts and settle existing escrow
+        run: |
+          set -eu
+          python - "$RUNNER_TEMP/universal" <<'PY'
+          from pathlib import Path
+          from sys import argv
+          from cryptogenesis.wallet import read_json, write_json
+          from qualification.storage_reservation import qualify
+          from qualification.universal_compute import STORAGE_CONTRACTS, storage_proof
+          out = Path(argv[1])
+          result = qualify(out / "storage", initial=48, expanded=STORAGE_CONTRACTS)
+          write_json(out / "storage-report.json", result)
+          pin = read_json(out / "storage/pins.json")
+          write_json(out / "storage/proof.json", storage_proof(out / "storage", pin))
+          PY
+          retained="$RUNNER_TEMP/universal-heads"
+          mkdir "$retained"
+          cp "$RUNNER_TEMP/universal/head.json" "$retained/universal-head.json"
+          cp "$RUNNER_TEMP/universal/storage/pins.json" "$retained/storage-head.json"
+          cmp "$RUNNER_TEMP/universal-head.json" "$retained/universal-head.json"
+          test -s "$retained/storage-head.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-universal-programmability-heads
+          path: ${{ runner.temp }}/universal-heads/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-universal-programmability-history
+          path: ${{ runner.temp }}/universal/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: failure()
+        with:
+          name: sovereign-universal-programmability-adverse-findings
+          path: ${{ runner.temp }}/universal/prague-*.json
+          if-no-files-found: ignore
+  replay:
+    needs: certify
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 20
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates gcc libc6-dev libffi-dev libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: sovereign-universal-programmability-heads
+          path: retained
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: sovereign-universal-programmability-history
+          path: history
+      - name: Re-execute all published native instructions on a fresh runner
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(cat history/source.txt)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/prague-requirements.txt
+          python -m pip check
+          arch="$(uname -m)"
+          python -m qualification.universal_compute verify history --head retained/universal-head.json --libcrypto "/lib/$arch-linux-gnu/libcrypto.so.3" > verified-programs.json
+          python - "$SOURCE" <<'PY' > verified-storage.json
+          import json
+          from pathlib import Path
+          from sys import argv
+          from cryptogenesis.wallet import read_json
+          from qualification.universal_compute import verify_storage
+          print(json.dumps(verify_storage(Path("history/storage"), read_json(Path("retained/storage-head.json")), argv[1])))
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-universal-programmability-replay-${{ matrix.runner }}
+          path: verified-*.json
+          if-no-files-found: error
