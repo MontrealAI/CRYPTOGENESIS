@@ -90,19 +90,31 @@ struct WatchScreen: View {
     private var french: Bool { Locale.preferredLanguages.first?.hasPrefix("fr") == true }
     private func t(_ en: String, _ fr: String) -> String { french ? fr : en }
 
+    private func paste(_ value: Binding<String>, id: String, label: String) -> some View {
+        PasteButton(payloadType: String.self) { values in
+            if let pasted = values.first { value.wrappedValue = pasted; input = nil }
+        }.labelStyle(.iconOnly).accessibilityLabel(label).accessibilityIdentifier(id)
+    }
+
     var body: some View {
         NavigationView {
             Form {
                 Section(t("Verify a public snapshot","Vérifier un relevé public")) {
                     Text(t("Paste the public snapshot and the SHA-384 fingerprint received separately from the verified wallet.",
                            "Collez le relevé public et l’empreinte SHA-384 reçue séparément du portefeuille vérifié."))
-                    TextEditor(text: $packet).frame(height: 100)
-                        .accessibilityLabel(t("Public snapshot","Relevé public"))
-                        .accessibilityIdentifier("snapshot.packet").focused($input, equals: .packet)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    TextField(t("Trusted fingerprint","Empreinte de confiance"), text: $pin)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .accessibilityIdentifier("snapshot.pin").focused($input, equals: .pin)
+                    HStack(alignment: .top) {
+                        TextEditor(text: $packet).frame(height: 100)
+                            .accessibilityLabel(t("Public snapshot","Relevé public"))
+                            .accessibilityIdentifier("snapshot.packet").focused($input, equals: .packet)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        paste($packet, id: "snapshot.pastePacket", label: t("Paste public snapshot", "Coller le relevé public"))
+                    }
+                    HStack {
+                        TextField(t("Trusted fingerprint","Empreinte de confiance"), text: $pin)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .accessibilityIdentifier("snapshot.pin").focused($input, equals: .pin)
+                        paste($pin, id: "snapshot.pastePin", label: t("Paste trusted fingerprint", "Coller l’empreinte de confiance"))
+                    }
                     Button(t("Verify snapshot","Vérifier le relevé")) { input = nil; verify(packet, pin) }
                         .accessibilityIdentifier("snapshot.verify")
                     if failure {
@@ -119,9 +131,12 @@ struct WatchScreen: View {
                     }
                     Section(t("Prepare a transfer","Préparer un virement")) {
                         Text(t("Native fee (base units): ","Frais natifs (unités de base) : ") + card.fee)
-                        TextField(t("Full receiving address","Adresse de réception complète"), text: $recipient)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .accessibilityIdentifier("proposal.recipient").focused($input, equals: .recipient)
+                        HStack {
+                            TextField(t("Full receiving address","Adresse de réception complète"), text: $recipient)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                                .accessibilityIdentifier("proposal.recipient").focused($input, equals: .recipient)
+                            paste($recipient, id: "proposal.pasteRecipient", label: t("Paste receiving address", "Coller l’adresse de réception"))
+                        }
                         TextField(t("Amount in base units","Montant en unités de base"), text: $amount).keyboardType(.numberPad)
                             .accessibilityIdentifier("proposal.amount").focused($input, equals: .amount)
                         Button(t("Copy unsigned wallet proposal","Copier la proposition non signée")) {

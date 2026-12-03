@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import XCTest
 
 final class WatchHandoff: XCTestCase {
@@ -27,6 +28,17 @@ final class WatchHandoff: XCTestCase {
         if done.exists && done.isHittable { done.tap() }
     }
 
+    private func paste(_ text: String, using identifier: String, into field: XCUIElement, in app: XCUIApplication) {
+        UIPasteboard.general.string = text
+        let button = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+        reveal(button, in: app)
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: button)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 7), .completed, "The native Paste control did not enable")
+        button.tap()
+        let exact = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [exact], timeout: 7), .completed, "The native field did not receive the exact public input")
+    }
+
     func testWatchAndUnsignedHandoff() throws {
         continueAfterFailure = false
         let url = try XCTUnwrap(Bundle(for: WatchHandoff.self).url(forResource: "public-watch", withExtension: "json"))
@@ -41,11 +53,9 @@ final class WatchHandoff: XCTestCase {
         verify.tap()
         XCTAssertTrue(app.staticTexts["snapshot.failure"].exists)
         let pin = app.descendants(matching: .any).matching(identifier: "snapshot.pin").firstMatch
-        reveal(pin, in: app); pin.tap(); pin.typeText(f.fingerprint)
-        dismissEditor(app)
+        paste(f.fingerprint, using: "snapshot.pastePin", into: pin, in: app)
         let packet = app.textViews["snapshot.packet"]
-        reveal(packet, in: app); packet.tap(); packet.typeText(f.watch)
-        dismissEditor(app)
+        paste(f.watch, using: "snapshot.pastePacket", into: packet, in: app)
         reveal(verify, in: app); verify.tap()
         let balance = app.staticTexts["snapshot.balance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 10))
@@ -63,8 +73,7 @@ final class WatchHandoff: XCTestCase {
         add(observedAddress)
         app.terminate(); app.launch()
         let recipient = app.textFields["proposal.recipient"]
-        reveal(recipient, in: app); recipient.tap(); recipient.typeText(f.recipient_address)
-        dismissEditor(app)
+        paste(f.recipient_address, using: "proposal.pasteRecipient", into: recipient, in: app)
         let amount = app.textFields["proposal.amount"]
         reveal(amount, in: app); amount.tap(); amount.typeText("1")
         dismissEditor(app)
