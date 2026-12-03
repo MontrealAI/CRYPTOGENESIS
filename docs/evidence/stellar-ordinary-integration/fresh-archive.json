@@ -1,0 +1,27 @@
+{
+  "bytes": 56768484,
+  "external_pins": "fresh-pins/",
+  "filename": "STELLAR_Combined_Signed_Ceremonies.zip",
+  "groups": {
+    "domain": {
+      "files": 20,
+      "ordered_name_and_byte_sha256": "2aba4565ae7c9c5a81aa50bab8dc8bb39385f6ca7e1692ce80d9db9aa59431be",
+      "uncompressed_bytes": 2387158
+    },
+    "jobs": {
+      "files": 566,
+      "ordered_name_and_byte_sha256": "bcac31f68ef3b94f722674cb7fa1a03cfa5ea21aa4ed0cbb2a22987089a82dac",
+      "uncompressed_bytes": 68312714
+    },
+    "state": {
+      "files": 38,
+      "ordered_name_and_byte_sha256": "feb66ea5a3f93105f120d67e96de9aecaa611ff52db98ca138b52de28e3da71c",
+      "uncompressed_bytes": 4400696
+    }
+  },
+  "members": 624,
+  "producer": "d7d1d2432a4960377dc2cb28162c8eb7bcf70c03",
+  "schema": "stellar.combined-fresh-public-ceremonies.v1",
+  "scope": "Only public raw native enrollment, domain messages/public journal projections, and ordinary Job history. No environment, private signers, or source checkout included.",
+  "sha256": "fb7e4271a834dd80308a6ad718af21371d01935ea8721836ab556b3ec6cc12a3"
+}

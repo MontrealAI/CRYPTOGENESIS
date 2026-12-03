@@ -182,17 +182,10 @@ def verify(directory, head, source, targets, backend):
         and tuple(targets) in (tuple(plan["cohorts"]), tuple(plan["small_rehearsal"])),
         "wrong source, wave parameters or trusted head",
     )
-    sources = {**certification["source_files"]}
-    from hashlib import sha256
+    from qualification.stellar_state_wave_source import verify_source
 
-    root = Path(__file__).resolve().parents[1]
-    require(
-        set(sources) == set(campaign.REVIEWED + Waves.reviewed)
-        and all(
-            sha256((root / name).read_bytes()).hexdigest() == expected for name, expected in sources.items()
-        ),
-        "installed writer source differs",
-    )
+    verify_source(source, certification["source_files"], campaign.REVIEWED + Waves.reviewed,
+                  Path(__file__).resolve().parents[1])
     waves = Waves(directory, targets, record=False)
     controls = [wallet.read_json(directory / "refusals" / name) for name in supplied["refusals"]]
     require(

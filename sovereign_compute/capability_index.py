@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.wallet import read_json, write_json
+from . import ordinary_job_archive
 from . import graph_catalogue, native, omega_assets, omega_protocol, proof_bundle
 
 SCHEMA = 'sovereign.capability-index.v1'
@@ -36,7 +37,7 @@ def _records(chain, describe):
         document = describe(contract)
         commitment = omega_assets.metadata_commitment(document)
         claim = document.get('qualification')
-        job = state['jobs'].get(claim['job']) if claim else None
+        job = ordinary_job_archive.lookup(state, claim['job']) if claim else None
         view = omega_assets.certified_view(chain.chain_id, chain.height, config, contract,
                                           document, commitment, record, job, None)
         for capability in document.get('capabilities', []):

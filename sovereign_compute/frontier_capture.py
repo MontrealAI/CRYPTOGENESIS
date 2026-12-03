@@ -9,6 +9,7 @@ from cryptogenesis.codec import MAX_BYTES, canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.wallet import read_json
 
+from . import ordinary_job_archive
 from . import native, native_jobs, native_sdk
 from .workflow import Workbench
 
@@ -171,7 +172,7 @@ def _commission(agreement):
 
 
 def _job(ledger, agreement):
-    job = ledger._state.get("compute", {}).get("jobs", {}).get(job_id(agreement))
+    job = ordinary_job_archive.lookup(ledger._state.get("compute", {}), job_id(agreement))
     if (job is None or any(key in job for key in ("meter", "capital", "milestone"))
             or job["sponsor"] != agreement["sponsor"]
             or (agreement["route"] == BOUND_ROUTE and job.get("capture_slot") != entitlement_id(agreement)[:64])

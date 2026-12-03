@@ -1,0 +1,38 @@
+{
+  "actually_exercised_offline_cli_refusals": {
+    "authentic-new-reader-files-in-original-49152-producer-claim": {
+      "diagnostic": "historical state producer source differs from the enrolled Git tree",
+      "exit_status": 1
+    },
+    "changed-installed-pages-fresh-state": {
+      "diagnostic": "installed writer source differs",
+      "exit_status": 1
+    },
+    "changed-installed-pages-original-domain": {
+      "diagnostic": "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
+      "exit_status": 2
+    },
+    "changed-installed-pages-original-state": {
+      "diagnostic": "installed state reader source differs from the enrolled replay profiles",
+      "exit_status": 1
+    },
+    "genuine-previous-sdk-mixed-with-three-new-native-modules": {
+      "diagnostic": "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
+      "exit_status": 2
+    },
+    "previous-sdk-mixed-into-exact-544-file-wheel": {
+      "diagnostic": "wheel or installed bytes differ from the selected Git blob for sovereign_compute/native_sdk.py",
+      "exit_status": 1
+    }
+  },
+  "all_independently_reconstructed_23_file_profiles_accepted": {
+    "13ae47e0ce2e97a3491e01eb6aeb9782db8e03e2": "71e73afc74a0d77458f8653d3417bf9b785178bbe0c33005f2b89e14d677d914",
+    "ae5d545bee21252937edf42cbe92ed00aa8cbf03": "4822cc3ad185c81898bf69a6881e5c92491f93d5daf9de4d78a62c1f8037f13c",
+    "d7d1d2432a4960377dc2cb28162c8eb7bcf70c03": "521d0d8259df2fa2b38b13cb8075c7df1024dcc7c466aa47a8af0872f0d11fff",
+    "fa59052194132d47290bc587a0adcbc917cdd053": "d330307d679246ae694fd8a28436f61b3ff204e30356a3ec80a1ff4295b41910"
+  },
+  "reader_source": "d7d1d2432a4960377dc2cb28162c8eb7bcf70c03",
+  "restored_historical_domain_and_exact_wheel_accepted": true,
+  "restored_historical_state_source_accepted": true,
+  "schema": "stellar.combined-native-source-profile-adverse.v1"
+}

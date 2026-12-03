@@ -10,6 +10,7 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
                                   _identifier, _integer, _object, fee_sponsor_message)
 
+from . import ordinary_job_archive
 from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, wasm_memory
 
 
@@ -52,6 +53,11 @@ def validate_config(config):
         fields.update({"batch", "storage"})
     if batch and config["profile"] in STRICT_PROFILES:
         fields.add("compile_byte_fee")
+        if ordinary_job_archive.FIELD in config:
+            if (not ordinary_job_archive.enabled(config)
+                    or config.get(native_jobs.BOUND_FIELD) != native_jobs.BOUND_PROFILE):
+                raise LedgerError("terminal Job storage requires the signed ordinary sponsor-bound profile")
+            fields.add(ordinary_job_archive.FIELD)
         if native_jobs.BOUND_FIELD in config:
             if config["profile"] != STRICT_PROFILE or config[native_jobs.BOUND_FIELD] != native_jobs.BOUND_PROFILE:
                 raise LedgerError("sponsor-bound Jobs require explicit strict valueless enrollment")
@@ -101,6 +107,8 @@ def initialize(state, config):
     validate_config(config)
     engine()
     state["compute"] = {"contracts": {}, "jobs": {}, "grants": {}, "receipts": {}}
+    if ordinary_job_archive.enabled(config):
+        state["compute"].update(retired_jobs={}, retired_job_bytes=0)
     if "storage" in config:
         state["compute"]["storage"] = deepcopy(config["storage"])
     for identity, name in enumerate(sorted(state["accounts"]), 1):
@@ -161,6 +169,10 @@ def required_fee(config, payload, *, economic=False):
         if "batch" in fields or not omega_commerce.enabled(config):
             raise LedgerError("capital requires a separate native commerce block")
         omega_capital._terms(data)
+        return config["base_fee"]
+    if action == ordinary_job_archive.ACTION:
+        if not ordinary_job_archive.enabled(config) or "batch" in fields:
+            raise LedgerError("terminal ordinary Job retirement requires its enrolled standalone profile")
         return config["base_fee"]
     if action == native_jobs.BUNDLE_ACTION:
         if config["profile"] not in ISOLATED_PROFILES or "batch" in fields:
@@ -532,6 +544,8 @@ def apply(ledger, state, item, height, *, charge=True):
         result, used, events, economic_receipt = economic_delegation.apply(ledger, state, actor, payload, height)
     elif action == omega_capital.ACTION:
         omega_capital.apply(ledger, state, actor, payload, height)
+    elif action == ordinary_job_archive.ACTION:
+        ordinary_job_archive.retire(state, actor, data)
     elif action == native_jobs.BUNDLE_ACTION:
         result = native_jobs.commission_bundle(state, actor, data, height)
     elif action in native_jobs.ACTIONS:
@@ -591,6 +605,8 @@ def validate_snapshot(ledger, state, height):
         raise LedgerError("snapshot contains duplicate Compute account IDs")
     config = ledger.compute_config(state)
     fields = {"contracts", "jobs", "grants", "receipts"}
+    if ordinary_job_archive.enabled(config):
+        fields.update({ordinary_job_archive.SECTION, ordinary_job_archive.BYTES})
     registered = config["profile"] == STRICT_PROFILE and "evolution_registry" in ledger.genesis
     if registered and "evm" in state["compute"]:
         fields.add("evm")
@@ -638,7 +654,11 @@ def validate_snapshot(ledger, state, height):
         if omega_commerce.enabled(config) and omega_protocol.descriptor(contract["module"]):
             collections = compute["contracts"] if config["omega_commerce"] == omega_commerce.LOT_PROFILE else None
             omega_commerce.validate_snapshot(contract, numbers, height, lot_collections=collections)
-    native_jobs.validate_snapshot(compute["jobs"], accounts, capital=omega_capital.FIELD in state,
+    records = compute["jobs"]
+    if ordinary_job_archive.enabled(config):
+        ordinary_job_archive.validate(compute)
+        records = {**compute[ordinary_job_archive.SECTION], **records}
+    native_jobs.validate_snapshot(records, accounts, capital=omega_capital.FIELD in state,
                                   sponsor_bound=config.get(native_jobs.BOUND_FIELD) == native_jobs.BOUND_PROFILE,
                                   milestones=config["profile"] in ISOLATED_PROFILES or "frontier_institution" in state,
                                   usage_contracts=compute["contracts"] if omega_meter.enabled(config) else None)

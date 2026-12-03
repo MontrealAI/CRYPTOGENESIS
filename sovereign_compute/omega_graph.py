@@ -6,6 +6,7 @@ from pathlib import Path
 from cryptogenesis.codec import canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 
+from . import ordinary_job_archive
 from . import job_workspace, native_jobs, omega_assets, omega_commerce, omega_meter
 
 
@@ -172,7 +173,7 @@ def portfolio(ledger, catalogue, account, *, artifact_root=None, after=0, contra
             break
         selected[key] = view
         assets.append(row)
-    work = ledger.state["compute"]["jobs"]
+    work = ordinary_job_archive.records(ledger.state["compute"])
     services = list(islice(_service_rows(ledger, account, selected, available, work, service_after), SERVICE_PAGE_SIZE + 1))
     next_service = services[SERVICE_PAGE_SIZE - 1]["id"] if len(services) > SERVICE_PAGE_SIZE else None
     services = services[:SERVICE_PAGE_SIZE]
@@ -208,7 +209,7 @@ def enrolled_asset(ledger, catalogue, account, contract):
 
 
 def service_jobs(ledger, account, catalogue, available):
-    jobs = ledger.state["compute"]["jobs"]
+    jobs = ordinary_job_archive.records(ledger.state["compute"])
     rows = list(islice(_service_rows(ledger, account, catalogue, available, jobs, ""), MAX_INDEX + 1))
     if len(rows) > MAX_INDEX:
         raise LedgerError("select a more specific service catalogue or the paged portfolio")

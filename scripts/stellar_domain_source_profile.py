@@ -10,10 +10,16 @@ from pathlib import Path
 from zipfile import ZipFile
 
 
-def declared_paths(text, name):
+def declared_paths(text, name, *, class_name=None):
+    statements = ast.parse(text).body
+    if class_name:
+        classes = [node for node in statements if isinstance(node, ast.ClassDef) and node.name == class_name]
+        if len(classes) != 1:
+            raise ValueError(f"the source must declare one {class_name} class")
+        statements = classes[0].body
     assignments = [
         statement.value
-        for statement in ast.parse(text).body
+        for statement in statements
         if isinstance(statement, ast.Assign)
         and any(isinstance(target, ast.Name) and target.id == name for target in statement.targets)
     ]
@@ -25,7 +31,7 @@ def declared_paths(text, name):
     return names
 
 
-def profile(repository, commit, *, reader=False, wheel=None, installed_root=None):
+def profile(repository, commit, *, reader=False, state_writer=False, wheel=None, installed_root=None):
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError("select an exact 40-character Git commit")
 
@@ -34,7 +40,11 @@ def profile(repository, commit, *, reader=False, wheel=None, installed_root=None
 
     if git("cat-file", "-t", commit).strip() != b"commit":
         raise ValueError("the selected Git object must be a commit")
-    names = declared_paths(git("show", commit + ":qualification/stellar_domain_campaign.py"), "FILES")
+    if state_writer:
+        names = declared_paths(git("show", commit + ":qualification/native_account_expansion.py"), "REVIEWED")
+        names += declared_paths(git("show", commit + ":qualification/stellar_state_waves.py"), "reviewed", class_name="Waves")
+    else:
+        names = declared_paths(git("show", commit + ":qualification/stellar_domain_campaign.py"), "FILES")
     if reader:
         definition = Path(__file__).resolve().parents[1] / "qualification/stellar_domain_reader.py"
         names += declared_paths(definition.read_bytes(), "READER_EXTRA_FILES")
@@ -71,10 +81,12 @@ if __name__ == "__main__":
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--reader", action="store_true", help="include the enrolled wallet/reader dependencies")
+    modes.add_argument("--state-writer", action="store_true", help="derive the state-wave writer's exact published inventory")
     modes.add_argument("--wheel", type=Path, help="compare every project member in the wheel and its installation to Git")
     parser.add_argument("--installed-root", type=Path, help="the wheel environment's site-packages directory")
     args = parser.parse_args()
     if (args.wheel is None) != (args.installed_root is None):
         parser.error("--wheel and --installed-root must be supplied together")
-    result = profile(args.repo, args.commit, reader=args.reader, wheel=args.wheel, installed_root=args.installed_root)
+    result = profile(args.repo, args.commit, reader=args.reader, state_writer=args.state_writer,
+                     wheel=args.wheel, installed_root=args.installed_root)
     print(json.dumps(result, indent=2, sort_keys=True))

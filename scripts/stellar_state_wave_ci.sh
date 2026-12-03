@@ -66,7 +66,7 @@ observed, expected = (json.loads(Path(path).read_bytes()) for path in sys.argv[1
 if min(observed.pop("cold_elapsed_ns"), expected.pop("cold_elapsed_ns")) <= 0 or observed != expected:
     raise ValueError("historical domain readback differs from the fixed receipt")
 PY
-  for test_module in test_stellar_domain_escrow test_frontier_capture; do
+  for test_module in test_stellar_domain_escrow test_stellar_state_wave_source test_frontier_capture test_ordinary_job_archive; do
     "$interpreter" -I -m unittest discover -s "$checkout/tests" -p "$test_module.py" -v \
       > "$output/receipts/$test_module.log" 2>&1 || { cat "$output/receipts/$test_module.log" >&2; exit 1; }
   done

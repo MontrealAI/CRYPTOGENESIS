@@ -1,0 +1,148 @@
+{
+  "complete_optional_predecessor": {
+    "result": {
+      "amounts": {
+        "fees": 1563,
+        "funded": 284,
+        "paid": 17,
+        "refunded": 267
+      },
+      "boundary": {
+        "archived_both": {
+          "active": 255,
+          "escrow": 255,
+          "height": 265,
+          "occupied_pages": 17,
+          "reserved_bytes": 523749,
+          "retired": 2,
+          "terminal_page_bytes": 1509
+        },
+        "archived_paid": {
+          "active": 256,
+          "escrow": 255,
+          "height": 264,
+          "occupied_pages": 17,
+          "reserved_bytes": 525230,
+          "retired": 1,
+          "terminal_page_bytes": 942
+        },
+        "both_terminal": {
+          "active": 257,
+          "escrow": 255,
+          "height": 263,
+          "occupied_pages": 17,
+          "reserved_bytes": 526336,
+          "retired": 0,
+          "terminal_page_bytes": 0
+        },
+        "closed": {
+          "active": 256,
+          "escrow": 0,
+          "height": 522,
+          "occupied_pages": 17,
+          "reserved_bytes": 525797,
+          "retired": 2,
+          "terminal_page_bytes": 1509
+        },
+        "crossed": {
+          "active": 256,
+          "escrow": 262,
+          "height": 266,
+          "occupied_pages": 17,
+          "reserved_bytes": 525797,
+          "retired": 2,
+          "terminal_page_bytes": 1509
+        },
+        "full": {
+          "active": 257,
+          "escrow": 277,
+          "height": 258,
+          "occupied_pages": 17,
+          "reserved_bytes": 526336,
+          "retired": 0,
+          "terminal_page_bytes": 0
+        }
+      },
+      "compared_installed_members": 520,
+      "distinct_jobs": 258,
+      "exact_asset_qualification": [
+        "exact-settled-job",
+        "exact-settled-job",
+        "invalidated"
+      ],
+      "fixed_reservation": {
+        "pages": 17,
+        "reserved_bytes": 526336
+      },
+      "native_receipts_sha256": {
+        "scale": "5d1b33ef3e1b09e4ca982b8d4f3b01cbb7f764f12dcfe6b3372c76f70d645991",
+        "small": "4222bd9086d0b89b932af0d9b13d5a4e398f33a504cadcbce74f1c2f340e85e1",
+        "witness": "6f3d4f5ffbeea94a003283e837cd70a65583dc6264e19c046dedcce1a3a070da"
+      },
+      "native_supply": {
+        "accounts": "260000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "260000"
+      },
+      "next_refused": 259,
+      "optional_predecessor": {
+        "archive_sha256": "788e476cd00bcd54abb158461f1d561941f8385f139a95c047d63e0e95b8ba9d",
+        "fees": 1560,
+        "funded": 1090,
+        "head": {
+          "block_id": "d04933955c205334fa612a9be42539de361b298d2c6bd39865b248f73e2bd95d5b0f7f20249c49e28b021752f6692be3:ad34666f329b93536a096264b092f32ddae7ed35cf83a22c38ec4a89a0454dce21bcd4f8e5359cbeedc495a49f873e9b",
+          "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+          "height": 523,
+          "state_root": "f5ec1f7ab0ce782a07ac7b7e6d25b00d71a72b0a569887b0472fd7980d52820e9ec790ccf0edbc8d76ec2c867fcf74f5:680fb8ea3be96f8eaf129a1bea16e9a12aaa674ae10af7ce051e0d7e9f6f12e14b0fb0dd313fdb0727eea588bc64deb1"
+        },
+        "jobs": 257,
+        "paid": 4,
+        "refunded": 1086,
+        "status": "replayed"
+      },
+      "pins_sha256": {
+        "scale": "5e03d7ecba6d02061c8ac877c08848bc7822651c7df80675dc88156c68698b3b",
+        "terminal": "c693e961e7a3a46fb3fadff5246b9a5f2569ac78ec2b93777f8ea32552e3acff"
+      },
+      "recovery_head": {
+        "block_id": "7f06a54d3186bfca1d0a219d0297081b824f70fe5e76cf83acac70e8c22a32fa54a6b92db9c5bb77c7c0a5b65e4b8b5c:e2e5f9b57bad355fa1307e17d678f763ed967250c4dc4c1e192d2fe5148d26df8e601de895ef1d8852546af61ae294da",
+        "chain_id": "ff826297609afe78fc1d83006e4278e48319a0fa1ddb312e6f9cf30268493c168d6a72eed5827b940a7306f173d492d0:1f9e3dee62d2637cce58fcae31d01e82ed95592c9bd2a84505970077b24873ea60013b85bf1d953d9648b7d37ff9e1e7",
+        "height": 11,
+        "state_root": "de12df8d6ed41e603707cc18ad35af73da00292a8afba61d8087b6ecdbff85341b216cdaf4cde418c57fb42e05051915:18df1511fbc88fafd1bfe51cedaf83940f9e55acebf5571c5e62d6c7fc157ffdb1c414ab1a4bd3f33180a9bd1bfccac7"
+      },
+      "scale_head": {
+        "block_id": "ad692f3b380367a9b0ce456c317ae8cd4a5ed068736674d7e5eb5a4952378a1aeb37859556dd07da4b110cab3c2ab07d:81b4df1046a568d5973967d51249318406a6b2c58c67d20f0f8eba69c17ed1734ababa7e3da30c024b4f4f28ac8aaa92",
+        "chain_id": "0be3d46752c9f1ef292b1da144cba60f9392cbeed76fd8349ba6f144ddfbe5332aa6748cdf87edf2cd875700df853ab8:63855594a20de45067296f225008a880f89004b5b1b21a279adce4a1c5530637765f6393d8ee8c331e703890cd264e0d",
+        "height": 522,
+        "state_root": "ecb8a8094a08faa88eacbdb094b04864ed9b13824662b4cde47f498925c73a3601ef286ed16771c2ba16c0f61f19fcc5:034452d9ee03ce83c9aadc9b6e1df90e8d6164fbca83b84f64fd664b17614af327cc8a58d69846620a10f0510386c53d"
+      },
+      "schema": "sovereign.hosted-ordinary-job-archive-research.v1",
+      "scope": "Fresh, bounded, common-admin valueless research only.",
+      "source": "15efb08f8f6a6c9a99ed3451d8e1f8ad1d82caba",
+      "wheel_sha256": "507c08047e2fb2e044f97608bf306c698238a106c7debf0e3d8b7e192861c65c",
+      "witness_threshold": 2
+    },
+    "sha256": "fa352cf54e437a8592cd77c0276cb8ed76af805133fc1d7f9b0d29a5bd83fb3d"
+  },
+  "execution": "The two CI entry points were run locally, in separate source-producer and installed-wheel processes on one machine. Remote CI runs have their own receipts.",
+  "optional_input_omitted": {
+    "result": {
+      "status": "not supplied"
+    },
+    "sha256": "2bab27b04eb5b8fe58173f144403f1fd619ddba1d9df844c2b31e3c18a362983"
+  },
+  "schema": "sovereign.ordinary-job-archive-ci-route-local.v1",
+  "wheel_integrity": {
+    "result": {
+      "changed_member": "qualification/ordinary_job_archive.py",
+      "matched": {
+        "compared_members": 520,
+        "sha256": "507c08047e2fb2e044f97608bf306c698238a106c7debf0e3d8b7e192861c65c"
+      },
+      "refusal": "installed program differs from the wheel at qualification/ordinary_job_archive.py",
+      "source": "15efb08f8f6a6c9a99ed3451d8e1f8ad1d82caba"
+    },
+    "sha256": "1aad951146dff8051d1cc5ebc7129906d75a76caf02ef976f0d46e30c466b6f6"
+  }
+}

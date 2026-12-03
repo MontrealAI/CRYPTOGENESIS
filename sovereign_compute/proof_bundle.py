@@ -8,7 +8,7 @@ from cryptogenesis import state_pages
 from cryptogenesis.codec import canonical
 from cryptogenesis.ledger import LedgerError, MAX_TRANSACTIONS, _identifier, _integer, _object
 
-from . import native, native_jobs
+from . import native, native_jobs, ordinary_job_archive
 
 
 SCHEMA = "sovereign.application-proof-bundle.v1"
@@ -65,7 +65,8 @@ def create(ledger, wanted):
     remains = set(expected)
     references, witnesses = [], []
     for position, page in enumerate(state_pages.contents(state)):
-        section = positions[position][0]
+        physical = positions[position][0]
+        section = "jobs" if physical == ordinary_job_archive.SECTION else physical
         if section not in SECTIONS:
             continue
         matches = [(section, key) for key, _ in page if (section, key) in remains]
@@ -100,7 +101,9 @@ def verify(proof, trusted_root, wanted):
     for binding, (section, key) in zip(references, expected, strict=True):
         _object(binding, {"section", "record", "position"}, "application proof reference")
         position = _integer(binding["position"], label="referenced page")
-        if (binding["section"], binding["record"]) != (section, key) or positions.get(position, (None,))[0] != section:
+        physical = positions.get(position, (None,))[0]
+        logical = "jobs" if physical == ordinary_job_archive.SECTION else physical
+        if (binding["section"], binding["record"]) != (section, key) or logical != section:
             raise LedgerError("proof bundle differs from the exact request or certified section")
         used.add(position)
     pages = {}
@@ -124,6 +127,8 @@ def verify(proof, trusted_root, wanted):
         key = binding["record"]
         if key not in pages[binding["position"]]:
             raise LedgerError("certified page omits a requested application record")
+        if positions[binding["position"]][0] == ordinary_job_archive.SECTION:
+            ordinary_job_archive.validate_terminal(key, pages[binding["position"]][key])
         result.append({"section": binding["section"], "record": key,
                        "value": deepcopy(pages[binding["position"]][key])})
     return result
