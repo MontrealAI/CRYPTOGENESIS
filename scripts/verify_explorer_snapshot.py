@@ -4,6 +4,10 @@ import json
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import quote, urldefrag
+
+from build_worldwide_docs import GUIDE_BASE
+from worldwide_source_links import mutable_repository_path
 
 from verify_worldwide_docs import verify as verify_worldwide
 
@@ -14,7 +18,6 @@ FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
 REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
 DOWNLOADS = REPOSITORY + "/releases"
 FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
-GUIDES = REPOSITORY + "/blob/main/docs/"
 TOPICS = {"start", "quick-start", "install", "wallet", "operate", "deploy", "developers", "agents", "assets",
           "money", "evolution", "security", "verify", "troubleshooting", "release"}
 
@@ -24,6 +27,7 @@ class Page(HTMLParser):
         super().__init__()
         self.language = None
         self.links = set()
+        self.source_links = []
         self.primary_links = []
         self.wordmarks = []
         self.ids = set()
@@ -47,6 +51,8 @@ class Page(HTMLParser):
             self.language = attrs.get("lang")
         if tag in {"a", "link"}:
             self.links.add(attrs.get("href", ""))
+        if tag == "a" and "data-repo-source" in attrs:
+            self.source_links.append((attrs["data-repo-source"], attrs.get("href", "")))
         if tag == "a" and "primary" in attrs.get("class", "").split():
             self.primary_links.append(attrs.get("href", ""))
         if tag == "a" and "wordmark" in attrs.get("class", "").split():
@@ -70,9 +76,18 @@ def require(condition, detail):
         raise SystemExit(detail)
 
 
-def verify_guides(base, lang, portal, alternate, explorer):
+def verify_portal_sources(page, revisions):
+    require(page.source_links and not any(mutable_repository_path(url) for url in page.links),
+            "Public portal source links must identify immutable Git objects.")
+    for path, href in page.source_links:
+        require(urldefrag(href).url in {f"{REPOSITORY}/blob/{rev}/{quote(path)}" for rev in revisions},
+                f"Portal source URL differs from its marked immutable target: {path}")
+
+
+def verify_guides(base, lang, portal, alternate, explorer, revisions):
     page = Page()
     page.feed((base / portal).read_text(encoding="utf-8"))
+    verify_portal_sources(page, revisions)
     require(page.language == lang and {alternate, explorer, "style.css", "docs.css"} <= page.links,
             f"Missing documentation navigation in {portal}")
     require(("worldwide.html" if lang == "en" else "worldwide-fr.html") in page.links, f"Missing deployment center in {portal}")
@@ -85,7 +100,7 @@ def verify_guides(base, lang, portal, alternate, explorer):
     for topic in TOPICS:
         family = "BUILD-AND-AGENTS" if topic in {"developers", "agents"} else "START-HERE"
         guide = f"{family}-{lang.upper()}.md"
-        require(f"{GUIDES}{guide}#{topic}" in page.links, f"Missing release guide {guide}#{topic}")
+        require(any(f"{REPOSITORY}/blob/{rev}/docs/{guide}#{topic}" in page.links for rev in revisions), f"Missing release guide {guide}#{topic}")
         body = (base.parent / "docs" / guide).read_text(encoding="utf-8")
         require(f'id="{topic}"' in body, f"Missing destination {guide}#{topic}")
     require(all(link[1:] in page.ids for link in page.links if link.startswith("#")), f"Broken anchor in {portal}")
@@ -94,6 +109,8 @@ def verify_guides(base, lang, portal, alternate, explorer):
 
 
 def verify(base):
+    source_pin = json.loads((base.parent / "docs/worldwide/source-checkpoint.json").read_bytes())["source_commit"]
+    revisions = (source_pin, GUIDE_BASE)
     files = list(base.iterdir())
     require({p.name for p in files} == FILES and all(
         p.is_file() and not p.is_symlink() for p in files
@@ -117,6 +134,7 @@ def verify(base):
         raw = (base / filename).read_text(encoding="utf-8")
         page = Page()
         page.feed(raw)
+        verify_portal_sources(page, revisions)
         portal = "docs.html" if lang == "en" else "docs-fr.html"
         other_portal = "docs-fr.html" if lang == "en" else "docs.html"
         require(page.language == lang and {"snapshot.json", "ledger.jsonl", "style.css", alternate, portal} <= page.links,
@@ -128,7 +146,7 @@ def verify(base):
         require("https://github.com/MontrealAI/CRYPTOGENESIS/releases" in page.links,
                 f"Missing public release downloads in {filename}")
         require("Network 001" in raw, f"Wrong explorer identity in {filename}")
-        verify_guides(base, lang, portal, other_portal, filename)
+        verify_guides(base, lang, portal, other_portal, filename, revisions)
     verify_worldwide(base)
     print(f"Verified the bilingual explorer, all documentation topics and archive {actual} at height {snapshot['height']}.")
 

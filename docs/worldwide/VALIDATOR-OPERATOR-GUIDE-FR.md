@@ -87,7 +87,7 @@ KIT="$OUTPUT/verified-kit/SOVEREIGN"
 
 Conservez étiquette choisie, identifiant de publication, manifeste signé, attestation, empreintes des artefacts, `provider-doctor.json` et `operator-installation.json`. Le reçu d’installation consigne le résultat réel du paquet et de son fournisseur sur cet hôte. Pour accepter le site, ajoutez le reçu de préparation, un point de contrôle indépendant de **la même version et de la même cohorte**, un reçu de restauration et la décision authentifiée de l’exploitant. Comparez l’empreinte du kit international RC.7 à son entrée dans `operator-release.json`. Une publication absente, une empreinte divergente ou un fournisseur indisponible laisse le site en attente. L’exemple RC.5 ci-dessus utilise une version publiée. Obtenez de l’autorité de publication les empreintes propres à chaque étiquette ultérieure.
 
-[Installation RC.5 observée et trois contrôles de substitution](../../evidence/worldwide-operator-selector-rc5.json)
+Le 3 décembre 2026, l’installation RC.6 a authentifié la publication `468111196` et exercé ML-DSA-65 et SLH-DSA-SHA2-128f. L’exercice RC.5 reste disponible à titre comparatif. [Installation RC.6 et contrôles de substitution](../../evidence/worldwide-operator-selector-rc6.json) · [Reçu historique RC.5](../../evidence/worldwide-operator-selector-rc5.json)
 
 <a id="validator"></a>
 

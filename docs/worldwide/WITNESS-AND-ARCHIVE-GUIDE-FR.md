@@ -58,6 +58,8 @@ PYTHON
 
 **Résultat historique RC.5 du 3 décembre 2026.** Le rejeu à quatre validateurs a vérifié la hauteur 3, sept reçus de rôles signés et des soldes de 72 et 28. La cohorte de sept validateurs a vérifié dix reçus signés. Les liens de producteurs et heures d’audit correspondants valent pour cette seule version et cette cohorte. Un nœud qui rejoint le réseau exige un point de contrôle actuel et autorisé. Pour vérifier une propriété ou un règlement, examinez également le reçu du compte, de l’actif, du Job ou de la transaction. [Tâche RC.5 à quatre validateurs](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144045186944) · [Tâche RC.5 à sept validateurs](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144050112851) · [Vérificateur historique](../HOSTED-CEREMONY-REPLAY.md)
 
+**Rejeu de RC.6 du 3 décembre 2026.** La première tentative de la cérémonie hébergée qualifiée a produit sept reçus de rôles signés pour la cohorte de quatre validateurs et dix pour celle de sept. Le paquet installé a rejoué les deux archives jusqu’à la hauteur 3. Une substitution de tête terminale a été refusée dans chaque cohorte. Authentifiez la version et son journal du dernier validateur revenu en ligne avant de choisir l’heure d’audit historique. [Quatre validateurs](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450345/job/144438877288) · [Sept validateurs](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450345/job/144443271616) · [Dossier complet du rejeu (ZIP)](../../evidence/worldwide-operator-selector-rc6.zip)
+
 <a id="witness"></a>
 
 ## Autoriser et conserver un point de contrôle

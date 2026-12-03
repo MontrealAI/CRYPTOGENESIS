@@ -87,7 +87,7 @@ KIT="$OUTPUT/verified-kit/SOVEREIGN"
 
 Retain the selected tag, release ID, signed manifest, attestation, artifact hashes, `provider-doctor.json` and `operator-installation.json`. The installation receipt reports the genuinely observed wheel/provider outcome on this host. For site acceptance add the staging receipt, a verified independent checkpoint for the **same release and cohort**, a restoration receipt, and the site operator’s authenticated decision. Compare the RC.7 worldwide ZIP digest against its row in `operator-release.json`. A missing release, mismatched pin or unavailable provider leaves the site pending. The worked RC.5 section above gives a published example; obtain each later tag’s pins from its actual release authority.
 
-[Observed RC.5 installation and three substitution controls](../../evidence/worldwide-operator-selector-rc5.json)
+The RC.6 installation on 3 December 2026 authenticated release ID `468111196` and exercised ML-DSA-65 and SLH-DSA-SHA2-128f. The RC.5 exercise remains available for comparison. [RC.6 installation and substitution controls](../../evidence/worldwide-operator-selector-rc6.json) · [Historical RC.5 receipt](../../evidence/worldwide-operator-selector-rc5.json)
 
 <a id="validator"></a>
 

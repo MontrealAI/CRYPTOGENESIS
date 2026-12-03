@@ -33,7 +33,7 @@ On bare metal, document power, out-of-band recovery, disks, recovery media and p
 
 ## Size storage for funded work
 
-A 32,776-account valueless history carried funded obligations across two governed upgrades. A fresh verifier replayed all 4,719 certified blocks in 271.465 seconds. In a separate 257-Job exercise, four sponsors funded 1,090 test units. Workers received four, and sponsors recovered 1,086. Resolved Jobs still occupied their reserved storage. The 258th Job exceeded the signed 526,336-byte reservation. Use these measurements to choose a site workload and test its storage and recovery budgets. [Funded upgrade and recovery](../POPULATED-FRONTIER-CONTINUITY.md) · [Job capacity and measured lookup costs](../SPONSOR-BOUND-JOB-CAPACITY.md)
+A 32,776-account valueless history carried funded obligations across two governed upgrades. A fresh verifier replayed all 4,719 certified blocks in 271.465 seconds. In a separate 257-Job exercise, four sponsors funded 1,090 test units. One worker received four, and sponsors recovered 1,086. Resolved Jobs still occupied their reserved storage. The 258th Job exceeded the signed 526,336-byte reservation. Use these measurements to choose a site workload and test its storage and recovery budgets. [Funded upgrade and recovery](../POPULATED-FRONTIER-CONTINUITY.md) · [Job capacity and measured lookup costs](../SPONSOR-BOUND-JOB-CAPACITY.md)
 
 <a id="research"></a>
 

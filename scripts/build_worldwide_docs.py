@@ -7,12 +7,13 @@ import posixpath
 import re
 import subprocess
 import zlib
-from functools import lru_cache
 from html import escape, unescape
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from worldwide_source_links import SourceLinks, mutable_repository_path
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "explorer"
@@ -34,11 +35,15 @@ FIELD_GUIDE = "worldwide-operator-field-guide.pdf"
 REPO = "https://github.com/MontrealAI/CRYPTOGENESIS"
 GUIDE_BASE = "41115a5a4383d9f4aab3ba38b0ec492114fb5c22"
 CSS = ("style.css", "worldwide.css", "docs-search.js")
+PORTAL_PAGES = ("index.html", "fr.html", "docs.html", "docs-fr.html")
 RESOURCES = (
     "docs/worldwide/BUILD.md",
+    "docs/worldwide/SOURCE-LINKS.md",
+    "docs/worldwide/source-checkpoint.json",
     "docs/worldwide/field-guide-release.json",
     "docs/worldwide/site-evidence-template.json",
     "scripts/build_worldwide_docs.py",
+    "scripts/worldwide_source_links.py",
     "scripts/build_operator_field_guide.py",
     "scripts/verify_worldwide_docs.py",
     "scripts/qualify_worldwide_kit.py",
@@ -161,23 +166,6 @@ def fragment(path):
     ).stdout
 
 
-@lru_cache(maxsize=1)
-def base_paths():
-    listing = subprocess.run(
-        ["git", "-C", str(ROOT), "ls-tree", "-r", "-t", "-z", "--name-only", GUIDE_BASE],
-        check=True,
-        capture_output=True,
-    ).stdout
-    return {item.decode() for item in listing.split(b"\0") if item}
-
-
-def upstream(path):
-    relative = path.relative_to(ROOT).as_posix()
-    ref = GUIDE_BASE if relative in base_paths() else "main"
-    kind = "tree" if path.is_dir() else "blob"
-    return f"{REPO}/{kind}/{ref}/" + quote(relative)
-
-
 def observed_operator_releases():
     """Read the completed installation receipts that can appear in the public matrix."""
     records = {}
@@ -262,16 +250,52 @@ def synchronize_release_tables(records):
             path.write_text(revised, encoding="utf-8")
 
 
-def link_targets(body, source, language, *, offline, supplements, location, resources):
+def pin_portal_sources(source_links):
+    for name in PORTAL_PAGES:
+        page_path = PAGES / name
+        original = page_path.read_text(encoding="utf-8")
+
+        def replace(anchor, source=page_path):
+            tag = anchor[0]
+            href = re.search(r'\bhref="([^"]+)"', tag)
+            if not href:
+                return tag
+            url = unescape(href[1])
+            marked = re.search(r'\bdata-repo-source="([^"]+)"', tag)
+            mutable = mutable_repository_path(url)
+            if not (marked or mutable):
+                return tag
+            relative = unescape(marked[1]) if marked else mutable[0]
+            target = (ROOT / relative).resolve()
+            if not target.is_relative_to(ROOT):
+                raise ValueError(f"portal link leaves the repository: {relative}")
+            pinned = source_links.url(target, source)
+            anchor_id = urlsplit(url).fragment
+            if anchor_id:
+                pinned += "#" + anchor_id
+            tag = tag[: href.start(1)] + escape(pinned, quote=True) + tag[href.end(1) :]
+            return tag if marked else tag[:-1] + f' data-repo-source="{escape(relative, quote=True)}">'
+
+        updated = re.sub(r"<a\b[^>]*>", replace, original)
+        if updated != original:
+            page_path.write_text(updated, encoding="utf-8")
+
+
+def link_targets(body, source, language, *, offline, supplements, location, resources, source_links):
     def change(m):
         url = unescape(m["value"])
-        path, anchor = tidy_target(source.parent, url)
+        mutable = mutable_repository_path(url)
+        if mutable:
+            path = (ROOT / mutable[0]).resolve()
+            if not path.is_relative_to(ROOT):
+                raise ValueError(f"repository link leaves the checkout: {url}")
+            anchor = mutable[1]
+        else:
+            path, anchor = tidy_target(source.parent, url)
         if path is None:
             return m.group()
         if not path.exists():
-            if path.relative_to(ROOT).as_posix() not in base_paths():
-                raise FileNotFoundError(f"Missing relative link in {source.relative_to(ROOT)}: {url}")
-            href = upstream(path)
+            href = source_links.url(path, source)
         elif path.parent == MANUALS and path.stem.rsplit("-", 1)[0] in CHAPTERS:
             lang = path.stem.rsplit("-", 1)[1]
             anchor = anchor or path.stem.rsplit("-", 1)[0].lower()
@@ -291,7 +315,7 @@ def link_targets(body, source, language, *, offline, supplements, location, reso
             targetfile = "sources/" + path.relative_to(ROOT).as_posix()
             href = posixpath.relpath(targetfile, posixpath.dirname(location) or ".")
         else:
-            href = upstream(path)
+            href = source_links.url(path, source)
         if anchor:
             href += "#" + quote(anchor, safe=":-_")
         return f'{m["attribute"]}="{escape(href, quote=True)}"'
@@ -309,7 +333,7 @@ def wrap(language, title, body, styles, scripts="", *, meta=""):
     )
 
 
-def page(language, converted, offline, supplements, resources):
+def page(language, converted, offline, supplements, resources, source_links):
     title, alt, search, count, empty, skip, download, docs, nav_name, table = LANGUAGES[language]
     filename = "worldwide.html" if language == "EN" else "worldwide-fr.html"
     alternate = "worldwide-fr.html" if language == "EN" else "worldwide.html"
@@ -330,6 +354,7 @@ def page(language, converted, offline, supplements, resources):
             supplements=supplements,
             location=filename,
             resources=resources,
+            source_links=source_links,
         )
         content = re.sub(r'<h([1-6]) id="[^"]*">', r"<h\1>", content)
         content = content.replace(f'<a id="{stem.lower()}"></a>', "")
@@ -393,6 +418,9 @@ def assessment_sources():
 def build():
     releases = observed_operator_releases()
     synchronize_release_tables(releases)
+    checkpoint = json.loads((MANUALS / "source-checkpoint.json").read_bytes())["source_commit"]
+    source_links = SourceLinks(ROOT, checkpoint, GUIDE_BASE)
+    pin_portal_sources(source_links)
     supplements = guide_sources()
     all_core = [p for lang in LANGUAGES for p in files_for(lang)]
     converted = {p: fragment(p) for p in all_core + supplements}
@@ -407,8 +435,8 @@ def build():
         files[name] = (PAGES / name).read_bytes()
     for lang in LANGUAGES:
         fn = "worldwide.html" if lang == "EN" else "worldwide-fr.html"
-        (PAGES / fn).write_bytes(page(lang, converted, False, supplements, resources))
-        files[fn] = page(lang, converted, True, supplements, resources)
+        (PAGES / fn).write_bytes(page(lang, converted, False, supplements, resources, source_links))
+        files[fn] = page(lang, converted, True, supplements, resources, source_links)
     for p in supplements:
         name = "guides/" + p.stem + ".html"
         language = "FR" if p.stem.endswith("-FR") else "EN"
@@ -420,6 +448,7 @@ def build():
             supplements=supplements,
             location=name,
             resources=resources,
+            source_links=source_links,
         )
         title = p.read_text().splitlines()[0].lstrip("# ").strip()
         back = "worldwide-fr.html" if language == "FR" else "worldwide.html"
@@ -430,11 +459,12 @@ def build():
             body,
             '<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../worldwide.css">',
         ).encode()
-    inputs = resources | {PAGES / name for name in (*CSS, FIELD_GUIDE)}
+    inputs = resources | {PAGES / name for name in (*CSS, FIELD_GUIDE, *PORTAL_PAGES)}
     manifest = {
         "generation": "SOVEREIGN worldwide deployment center v1",
         "worked_release": "2804e9019a705b4ba2ef26cc6242256f7c985040",
         "guide_base": GUIDE_BASE,
+        "public_source_checkpoint": checkpoint,
         "zip_deflate": {"level": 9, "zlib": zlib.ZLIB_RUNTIME_VERSION},
         "pandoc": subprocess.run(
             ["pandoc", "--version"], check=True, capture_output=True, text=True
@@ -475,5 +505,13 @@ def build():
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--prepare-release-tables",
+        action="store_true",
+        help="refresh editable release tables before committing a public source checkpoint",
+    )
+    if parser.parse_args().prepare_release_tables:
+        synchronize_release_tables(observed_operator_releases())
+    else:
+        build()

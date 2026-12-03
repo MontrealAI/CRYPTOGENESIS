@@ -1,0 +1,14 @@
+{
+  "archive_sha256": "0c2014a6270e3386c502516627ad518a6944d956b95420da7293f59e48ec67dd",
+  "checkpoint_sha256": "eb5a185d3b71b9a92695e1b8589a5089abe988871c2514383c171495556f7b21",
+  "head_artifact_id": 15752956245,
+  "history_artifact_id": 15751932480,
+  "manifest_sha256": "6faf28a1bc5e3d41383b0fbd8862725273e534a38d8a6742498c5e510b1c6b8b",
+  "producer_head_archive_sha256": "cec4407ed4cd217d02444b1a3fee1b14a73aeb5eea311f1441622c2195147656",
+  "provenance_sha256": "75e3ab50512f3a79abfef1573b32a04f0930f41de064554605a025bd1ba2c197",
+  "release_id": 468111196,
+  "run_id": 47158450254,
+  "schema": "sovereign.rc.immutable-predecessor-pins.v1",
+  "source": "04df8a947cb398bf7f7e5063e96fb0fa8d15e014",
+  "tag": "sovereign-testnet-v0.1.0-rc.6"
+}

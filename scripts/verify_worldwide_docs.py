@@ -12,6 +12,7 @@ from zipfile import ZipFile
 from build_worldwide_docs import (
     CHAPTERS,
     FIELD_GUIDE,
+    GUIDE_BASE,
     LANGUAGES,
     PACKAGE,
     TABLE_END,
@@ -22,6 +23,7 @@ from build_worldwide_docs import (
     release_table,
     source_digest,
 )
+from worldwide_source_links import mutable_repository_path
 
 
 class Page(HTMLParser):
@@ -73,7 +75,11 @@ def verify(base):
             hashlib.sha256(package.read(name)).hexdigest() != d for name, d in sums.items()
         ):
             raise ValueError("offline package manifest differs")
-        inputs = json.loads(package.read("BUILD-INPUTS.json"))["sha256"]
+        manifest = json.loads(package.read("BUILD-INPUTS.json"))
+        checkpoint = json.loads((base.parent / "docs/worldwide/source-checkpoint.json").read_bytes())["source_commit"]
+        if manifest["public_source_checkpoint"] != checkpoint or manifest["guide_base"] != GUIDE_BASE:
+            raise ValueError("public source snapshots differ from the reviewed authoring inputs")
+        inputs = manifest["sha256"]
         for path, digest in inputs.items():
             if hashlib.sha256((base.parent / path).read_bytes()).hexdigest() != digest:
                 raise ValueError(f"documentation generation input changed: {path}")
@@ -100,6 +106,8 @@ def verify(base):
                 )
             for offline, data in ((True, package.read(fn)), (False, (base / fn).read_bytes())):
                 parsed = Page(data)
+                if any(mutable_repository_path(url) for url in parsed.links):
+                    raise ValueError(f"mutable repository link in {fn}")
                 rows = data.decode("utf-8").split(TABLE_START)[1].split(TABLE_END)[0]
                 for path, release in records.items():
                     reference = (
@@ -137,6 +145,8 @@ def verify(base):
         }
         for name, page in pages.items():
             for url in page.links:
+                if mutable_repository_path(url):
+                    raise ValueError(f"mutable repository link in {name}: {url}")
                 u = urlsplit(url)
                 if u.scheme or u.netloc:
                     continue

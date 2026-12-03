@@ -6,7 +6,7 @@
 
 | Profil et autorité | Preuves disponibles et périmètre | Admission |
 |---|---|---|
-| Développement local, particulier | Installez le paquet Python authentifié et utilisez des comptes temporaires. Le 3 décembre 2026, chacun des exercices RC.5 à quatre et sept validateurs a rejoué trois blocs. | GO pour évaluation sans valeur. |
+| Développement local, particulier | Installez le paquet Python authentifié et utilisez des comptes temporaires. Le 3 décembre 2026, les cohortes à quatre et à sept validateurs de RC.5 et de RC.6 ont chacune rejoué trois blocs. | GO pour évaluation sans valeur. |
 | Une organisation, exploitant inscrit | Validateur CPU, observateur sans clé de signature, sauvegarde et reprise isolée. Une administration est un domaine de panne. | Logiciel préparé; site réel à qualifier par inscription, panne et restauration. |
 | International sans valeur, organisations inscrites | Cible à cinq voix sur sept et politique de témoins distincte. WAN direct, reprise après perte fournisseur et coût exigent des mesures sur site. | Mise en service externe en attente. |
 | Observateur/archives indépendants, dépositaire | Vérification publique et restauration disponibles. Indépendance physique, administrative et objectifs hors site restent propres au site. | GO pour évaluation historique; service indépendant en attente. |
@@ -19,13 +19,14 @@
 
 ## Étiquettes publiées avec installation observée
 
-Chaque ligne provient d’une installation locale complète du paquet Python et du diagnostic de son fournisseur pour une publication immuable. Choisissez l’étiquette autorisée par son nom. Confirmez la révision source complète et le SHA-256 du manifeste par le canal distinct de votre autorité de publication. Le reçu fournit l’identifiant de publication, les empreintes des artefacts téléchargés et le résultat réel sur l’hôte. Le dossier et la publication ont un éditeur commun. L’indépendance organisationnelle et l’exploitation réelle exigent des preuves distinctes. [Sélection et installation](VALIDATOR-OPERATOR-GUIDE-FR.md#select-release) · [Reçu RC.5 historique](../../evidence/worldwide-operator-selector-rc5.json)
+Chaque ligne provient d’une installation locale complète du paquet Python et du diagnostic de son fournisseur pour une publication immuable. Choisissez l’étiquette autorisée par son nom. Confirmez la révision source complète et le SHA-256 du manifeste par le canal distinct de votre autorité de publication. Le reçu fournit l’identifiant de publication, les empreintes des artefacts téléchargés et le résultat réel sur l’hôte. Le dossier et la publication ont un éditeur commun. L’indépendance organisationnelle et l’exploitation réelle exigent des preuves distinctes. [Sélection et installation](VALIDATOR-OPERATOR-GUIDE-FR.md#select-release)
 
 <!-- installed-release-receipts -->
 
 | Étiquette publiée (UTC) | Révision source | SHA-256 du manifeste | Reçu d’exploitation |
 |---|---|---|---|
 | [sovereign-testnet-v0.1.0-rc.5](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5) · 2026-12-03T06:13:30Z | `2804e9019a705b4ba2ef26cc6242256f7c985040` | `630ec3244430cb862f610a1ec60ca1a6395150d21876ae07ba81499eeff69e5f` | [Paquet et fournisseur](../../evidence/worldwide-operator-selector-rc5.json) · [Preuves de rejeu (ZIP)](../../evidence/worldwide-operator-selector-rc5.zip) |
+| [sovereign-testnet-v0.1.0-rc.6](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.6) · 2026-12-03T17:38:30Z | `04df8a947cb398bf7f7e5063e96fb0fa8d15e014` | `6faf28a1bc5e3d41383b0fbd8862725273e534a38d8a6742498c5e510b1c6b8b` | [Paquet et fournisseur](../../evidence/worldwide-operator-selector-rc6.json) · [Preuves de rejeu (ZIP)](../../evidence/worldwide-operator-selector-rc6.zip) |
 
 <!-- /installed-release-receipts -->
 

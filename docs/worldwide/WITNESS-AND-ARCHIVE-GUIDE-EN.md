@@ -58,6 +58,8 @@ PYTHON
 
 **Historical RC.5 result, 3 December 2026.** Its four-validator replay verified height 3, seven signed role receipts and balances 72 and 28. The seven-validator replay verified ten signed role receipts. Those producer URLs and audit times apply only to that release and cohort. A joining node requires a fresh authorized checkpoint. For an ownership or settlement claim also verify the particular account, asset, Job or transaction receipt. [RC.5 four-validator job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144045186944) · [RC.5 seven-validator job](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47042889153/job/144050112851) · [Historical verifier](../HOSTED-CEREMONY-REPLAY.md)
 
+**RC.6 replay, 3 December 2026.** Attempt 1 of the qualified hosted ceremony returned seven signed role receipts for the 4-validator cohort and ten for the 7-validator cohort. The installed wheel replayed both archives through height 3. A changed terminal commitment was refused in each cohort. Authenticate the release and its own returning-validator log before selecting the historical audit time. [Four validators](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450345/job/144438877288) · [Seven validators](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47158450345/job/144443271616) · [Complete replay record (ZIP)](../../evidence/worldwide-operator-selector-rc6.zip)
+
 <a id="witness"></a>
 
 ## Authorize and retain a checkpoint

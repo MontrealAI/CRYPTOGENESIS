@@ -6,7 +6,7 @@
 
 | Profile and authority | Available evidence and operating boundary | Admission |
 |---|---|---|
-| Local developer, individual | Install the authenticated wheel and use disposable accounts. The 3 December 2026 RC.5 four- and seven-validator examples each replayed three blocks. | GO for valueless evaluation. |
+| Local developer, individual | Install the authenticated wheel and use disposable accounts. On 3 December 2026, both RC.5 and RC.6 replayed three blocks in each of their four- and seven-validator cohorts. | GO for valueless evaluation. |
 | One organization, enrolled operator | CPU validator, keyless observer, backup and isolated recovery procedures. One administrator is one failure domain. | Staged software; live site requires local enrollment, outage and restore receipts. |
 | International valueless, enrolled organizations | Candidate 5-of-7 validators with a separate witness policy. Direct WAN behavior, provider-loss recovery and cost require site measurements. | Pending external commissioning. |
 | Independent observer/archive, custodian | Public verification and keyless restoration available. Physical and administrative independence plus off-site service objectives remain site-specific. | GO for historical evaluation; independent service pending. |
@@ -19,13 +19,14 @@
 
 ## Published tags with an observed operator installation
 
-Each row comes from a completed local wheel installation and provider diagnostic against an immutable publication. Select the exact authorized tag by name. Confirm its full source SHA and manifest SHA-256 through your release authority’s separate channel. The installation receipt gives the release ID, hashes of the downloaded operator artifacts and the actual host outcome. The public record and the release share a publisher; organizational independence and live service require separate evidence. [Selector and installation procedure](VALIDATOR-OPERATOR-GUIDE-EN.md#select-release) · [Historical RC.5 operator receipt](../../evidence/worldwide-operator-selector-rc5.json)
+Each row comes from a completed local wheel installation and provider diagnostic against an immutable publication. Select the exact authorized tag by name. Confirm its full source SHA and manifest SHA-256 through your release authority’s separate channel. The installation receipt gives the release ID, hashes of the downloaded operator artifacts and the actual host outcome. The public record and the release share a publisher; organizational independence and live service require separate evidence. [Selector and installation procedure](VALIDATOR-OPERATOR-GUIDE-EN.md#select-release)
 
 <!-- installed-release-receipts -->
 
 | Published tag (UTC) | Source commit | Manifest SHA-256 | Operator receipt |
 |---|---|---|---|
 | [sovereign-testnet-v0.1.0-rc.5](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.5) · 2026-12-03T06:13:30Z | `2804e9019a705b4ba2ef26cc6242256f7c985040` | `630ec3244430cb862f610a1ec60ca1a6395150d21876ae07ba81499eeff69e5f` | [Wheel and provider](../../evidence/worldwide-operator-selector-rc5.json) · [Replay evidence (ZIP)](../../evidence/worldwide-operator-selector-rc5.zip) |
+| [sovereign-testnet-v0.1.0-rc.6](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.6) · 2026-12-03T17:38:30Z | `04df8a947cb398bf7f7e5063e96fb0fa8d15e014` | `6faf28a1bc5e3d41383b0fbd8862725273e534a38d8a6742498c5e510b1c6b8b` | [Wheel and provider](../../evidence/worldwide-operator-selector-rc6.json) · [Replay evidence (ZIP)](../../evidence/worldwide-operator-selector-rc6.zip) |
 
 <!-- /installed-release-receipts -->
 

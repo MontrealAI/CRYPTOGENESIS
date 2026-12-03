@@ -6,6 +6,8 @@ on:
       - 'docs/**'
       - 'portable/**'
       - 'scripts/*worldwide_docs.py'
+      - 'scripts/worldwide_source_links.py'
+      - 'tests/test_worldwide_source_links.py'
       - 'scripts/qualify_worldwide_kit.py'
       - 'scripts/verify_operator_release.py'
       - 'scripts/build_operator_field_guide.py'
@@ -35,6 +37,8 @@ on:
       - 'docs/**'
       - 'portable/**'
       - 'scripts/*worldwide_docs.py'
+      - 'scripts/worldwide_source_links.py'
+      - 'tests/test_worldwide_source_links.py'
       - 'scripts/qualify_worldwide_kit.py'
       - 'scripts/verify_operator_release.py'
       - 'scripts/build_operator_field_guide.py'
@@ -69,6 +73,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - run: python3 -m unittest -v tests.test_worldwide_source_links
       - run: python3 scripts/verify_explorer_snapshot.py explorer
       - name: Cold-replay the public examples from the reviewed ZIP
         run: |
