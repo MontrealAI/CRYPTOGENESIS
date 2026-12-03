@@ -106,7 +106,7 @@ jobs:
         run: |
           set -eu
           if test -n "${JAVA_HOME_21_X64:-}"; then export JAVA_HOME="$JAVA_HOME_21_X64"; export PATH="$JAVA_HOME/bin:$PATH"; fi
-          python3 -B wallet-adapters/mobile/qualification/android_emulator.py --cache "$RUNNER_TEMP/watch-tools" --sdk "$ANDROID_HOME" --serial emulator-5556 --out mobile-results
+          python3 -B wallet-adapters/mobile/qualification/android_emulator.py --cache "$RUNNER_TEMP/watch-tools" --sdk "$ANDROID_HOME" --serial emulator-5556 --boot-log mobile-results/emulator.log --out mobile-results
       - name: Retain emulator diagnostics and stop the disposable device
         if: always()
         run: |

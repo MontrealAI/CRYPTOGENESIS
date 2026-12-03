@@ -32,6 +32,14 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def running_emulator_version(boot_log):
+    for line in boot_log.read_text().splitlines():
+        banner = re.search(r"Android emulator version ([0-9.]+) \(build_id (\d+)\)", line)
+        if banner:
+            return {"version": banner[1], "build_id": banner[2]}
+    raise ValueError("running emulator did not record its version and build ID")
+
+
 def probe(sdk, tools, scratch, unsigned):
     api = sdk / "platforms/android-35/android.jar"
     src = ANDROID / "emulator-test"
@@ -84,6 +92,7 @@ def main():
     p.add_argument("--cache", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--serial", required=True)
+    p.add_argument("--boot-log", type=Path, required=True)
     p.add_argument(
         "--sdk",
         type=Path,
@@ -197,9 +206,7 @@ def main():
         "runner_image": os.environ.get("ImageVersion"),
         "platform_sdk": output(*adb, "shell", "getprop", "ro.build.version.sdk"),
         "android_fingerprint": output(*adb, "shell", "getprop", "ro.build.fingerprint"),
-        "emulator_version": output(sdk / "emulator/emulator", "-version").splitlines()[
-            0
-        ],
+        "emulator": running_emulator_version(a.boot_log),
         "build_tools": "35.0.0",
         "fixture_sha256": digest(fixture_path),
         "watch_file_sha384": f["fingerprint"],
