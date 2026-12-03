@@ -1,0 +1,289 @@
+{
+  "bounds": {
+    "acceptance_sha256": "27d5baabaafc7f11cdf1d8e71d5d5178115bd1b967410838f06614678b32c39e",
+    "durability": "Each endpoint has one durable non-equivocating identity. Crash retains the authoritative prefix. Stale, absent, or uncertain state cannot resume signing. Binding includes chain, domains, version, operation, vault, amount, parties, and funding reference.",
+    "implementation_plan_sha256": "5cc9c788fb7e4fc26fa25d49374202933c037791254c5e1409f681c660880d7c",
+    "max_states": 20000,
+    "native_fee": 2,
+    "origin_fee_budget": 8,
+    "origin_principal": 3,
+    "physical": "Funding moves principal plus one future fee to a dedicated vault and pays the first fee. Exactly one authenticated destination decision permits either transfer to the named recipient or return to the source, paying the second fee.",
+    "positive_clock_or_delivery_assumption": false,
+    "principals": [
+      2,
+      2,
+      1
+    ],
+    "representation": {
+      "scale_max": 18,
+      "scale_min": 0,
+      "small_exhaustive_max": 255,
+      "width": 63
+    },
+    "schema": "sovereign.stellar-genesis.model-profile.v1",
+    "scope": "Finite isolated specification and integer arithmetic. Native cryptography, witness independence, physical settlement, and cross-domain consensus are separate qualifications."
+  },
+  "escrow": {
+    "actions_per_state": 44,
+    "conditional_completion_witnesses": 508,
+    "economic_states": 207,
+    "enumerated_transitions": 72864,
+    "max_shortest_path_length": 15,
+    "ordered_edge_sha256": "018bfbe4c1d54b0beef6d2c4343690ce4d867a415c1074850ce595bc46e543f6",
+    "partial_resolution_states": 560,
+    "reachable_states": 1656,
+    "transition_counts": {
+      "control": 4968,
+      "deliver_grant": 82,
+      "deliver_return": 82,
+      "deliver_use": 82,
+      "duplicate": 10290,
+      "endpoint_offline": 22356,
+      "funded": 164,
+      "grant": 164,
+      "insufficient": 780,
+      "invalid_authority_refused": 4968,
+      "no_matching_authorization": 4248,
+      "opposite_decision_refused": 1048,
+      "partitioned": 3726,
+      "pay": 164,
+      "prerequisite_absent": 6002,
+      "refund": 164,
+      "return": 164,
+      "self_loops": 66666,
+      "stale_refused": 3312,
+      "timeout_refused": 4968,
+      "use": 164,
+      "wrong_binding_refused": 4968
+    }
+  },
+  "financial_authority": false,
+  "representation": {
+    "adverse_controls": {
+      "malformed_wire_or_scale_cases": 8,
+      "one_tenth_in_whole_units": "refused",
+      "wire_max_times_ten": "refused"
+    },
+    "categories": [
+      "accounts",
+      "treasury",
+      "frontier_reserve",
+      "contribution_pool",
+      "escrow",
+      "contracts",
+      "domain_allocation",
+      "outstanding_settlement",
+      "fees"
+    ],
+    "decimal_scale_pairs": 361,
+    "distinct_ratios": 19,
+    "owner_category_portfolios": 361,
+    "rational_oracle_accepted": 49695,
+    "rational_oracle_refused": 46293,
+    "roundtrips": 49695,
+    "smt_results": {
+      "0": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "1": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "10": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "11": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "12": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "13": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "14": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "15": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "16": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "17": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "18": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "2": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "3": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "4": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "5": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "6": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "7": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "8": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      },
+      "9": {
+        "aggregate_down": "unsat",
+        "aggregate_up": "unsat",
+        "down_roundtrip": "unsat",
+        "fraction_unrepresentable": "unsat",
+        "injectivity": "unsat",
+        "range_and_overflow_guard": "unsat",
+        "up_roundtrip": "unsat"
+      }
+    },
+    "smt_template_sha256": "6e812dea64d49e097dda4a7d69a8b84c7e978c1e520dfa9929026fe59f21855b",
+    "universal_queries": 133,
+    "wire_bits": 63
+  },
+  "schema": "sovereign.stellar-genesis.formal-receipt.v1",
+  "source_files_sha256": {
+    "qualification/formal/StellarUnitRefinement.smt2": "6e812dea64d49e097dda4a7d69a8b84c7e978c1e520dfa9929026fe59f21855b",
+    "qualification/stellar_domain_model.py": "ccab7d6d55584a551392c0f92dde10203502f13f071079b5089d463eaf033e47",
+    "qualification/stellar_domain_model_profile.json": "bc3832906a0eee7649a47e2acec672945cf1b4d0c622c917c46cfaa6d24c73a4",
+    "qualification/stellar_formal.py": "1e051dc46907f4b23eea815852e9e7f0f3156e2961bc8d151bba69ca36523263",
+    "qualification/stellar_genesis_bounds.json": "27d5baabaafc7f11cdf1d8e71d5d5178115bd1b967410838f06614678b32c39e",
+    "qualification/stellar_unit_refinement.py": "79716eaf6f5d34f0a4e57873d2020d79c368377b6fca59b731c796e3dc1e8f11"
+  },
+  "weakened_abstract_controls": {
+    "timeout": {
+      "funded_lots": 1,
+      "recognized_claims": 2,
+      "shortest_abstract_witness": [
+        "authorize_recipient",
+        "unguarded_timeout_credit"
+      ]
+    },
+    "unfenced_restoration": {
+      "funded_lots": 1,
+      "recognized_claims": 2,
+      "shortest_abstract_witness": [
+        "authorize_recipient",
+        "forget_durable_decision",
+        "authorize_return"
+      ]
+    }
+  }
+}

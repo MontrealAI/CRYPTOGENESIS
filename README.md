@@ -1,6 +1,6 @@
 # 🌌♾️ SOVEREIGN Ω — The Blockchain for an Age of Intelligence.
 
-**[Worldwide deployment center](docs/worldwide/START-HERE-EN.md)**
+**[Worldwide deployment center](docs/worldwide/START-HERE-EN.md)** · [STELLAR GENESIS engineering evidence](docs/stellar-genesis/START-EN.md)
 
 [Documentation portal](https://montrealai.github.io/CRYPTOGENESIS/docs.html) · [Start here and make your first verified transaction](docs/START-HERE-EN.md) · [Developer and agent paths](docs/BUILD-AND-AGENTS-EN.md)
 

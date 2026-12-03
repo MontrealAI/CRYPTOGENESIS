@@ -1,0 +1,53 @@
+name: STELLAR GENESIS bounded settlement
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'qualification/stellar_*'
+      - 'qualification/formal/StellarUnitRefinement.smt2'
+      - 'tests/test_stellar_formal.py'
+      - 'cryptogenesis/codec.py'
+      - 'evidence/stellar-genesis-formal/**'
+      - 'docs/evidence/stellar-domain-escrow/**'
+      - 'qualification/stellar-domain-escrow-plan.json'
+      - '.github/workflows/stellar-genesis-formal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-solvers:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 # CPython 3.12 slim
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git libz3-4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install independent cvc5 checker
+        run: |
+          echo 'cvc5==1.3.2 --hash=sha256:29d4c28e3399244b8df7c9e5154f3f8c47fcf9720dbd2dd38b2c59abc8b40e51' > /tmp/stellar-solver.txt
+          python -m pip install --only-binary=:all: --require-hashes --no-deps -r /tmp/stellar-solver.txt
+      - name: Recompute graph, exact arithmetic and independent proof results
+        run: |
+          set -eu
+          python -m unittest discover -s tests -p test_stellar_formal.py
+          python -m qualification.stellar_formal certify --output bounded-settlement.json
+          cmp bounded-settlement.json evidence/stellar-genesis-formal/bounded-settlement.json
+          python -m qualification.stellar_formal verify --engine cvc5 bounded-settlement.json
+      - name: Project the independently pinned domain implementation trace
+        run: |
+          set -eu
+          python -m zipfile -e docs/evidence/stellar-domain-escrow/history.zip /tmp/stellar-domain-evidence
+          python -m qualification.stellar_domain_conformance /tmp/stellar-domain-evidence \
+            --pins docs/evidence/stellar-domain-escrow --plan qualification/stellar-domain-escrow-plan.json \
+            --source ae5d545bee21252937edf42cbe92ed00aa8cbf03 --output implementation-conformance.json
+          cmp implementation-conformance.json evidence/stellar-genesis-formal/implementation-conformance.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: stellar-bounded-settlement-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            bounded-settlement.json
+            implementation-conformance.json
+          if-no-files-found: error

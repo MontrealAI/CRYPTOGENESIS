@@ -1,0 +1,179 @@
+from contextlib import closing
+from copy import deepcopy
+from hashlib import sha256
+from os import environ
+from pathlib import Path
+from shutil import copyfile
+from sysconfig import get_config_var
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from zipfile import ZipFile
+
+from cryptogenesis import wallet
+from cryptogenesis.codec import canonical
+from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
+from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
+from qualification.stellar_domain_reader import READER_EXTRA_FILES, verify, verify_source_files
+from qualification.stellar_domain_transport import Wire
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLE = ROOT / "docs/evidence/stellar-domain-escrow"
+PRODUCER = "ae5d545bee21252937edf42cbe92ed00aa8cbf03"
+SUCCESSOR = "fa59052194132d47290bc587a0adcbc917cdd053"
+
+
+class DomainAccounting(TestCase):
+    def test_only_an_exclusive_held_decision_can_be_closed(self):
+        for wrong in ("pay", "refund", "grant"):
+            with self.assertRaises(ValueError):
+                next_phase({}, wrong, "op")
+        for local, terminal in (("use", "pay"), ("return", "refund")):
+            state = {}
+            for event in ("fund", "grant", local, terminal):
+                next_phase(state, event, "op")
+            with self.assertRaises(ValueError):
+                next_phase(state, terminal, "op")
+
+    def test_fee_reserve_and_principal_are_counted_once(self):
+        owner = {"accounts": {"one": 7}, "vaults": {"op": 13}, "supply": {"accounts": "20", "total": "20"}}
+        lots = [{"id": "op", "principal": 11, "fee": 2}]
+        view = reconcile(owner, {"op": "grant"}, lots)["exclusive"]
+        self.assertEqual(
+            (view["remote_available"], view["release_fee_reserve"], sum(view.values())), (11, 2, 20)
+        )
+        with self.assertRaises(ValueError):
+            reconcile(owner, {"op": "refund"}, lots)
+
+    def test_no_timeout_or_wrong_recipient_custody_intent(self):
+        authority = {"chain_id": "chain"}
+        lot = {"sponsor": "s", "beneficiary": "b", "vault": "v", "principal": 10, "fee": 2}
+        tx = {
+            "chain_id": "chain",
+            "actor": "v",
+            "kind": "transfer",
+            "nonce": 0,
+            "policy_version": 1,
+            "payload": {"to": "b", "amount": 10, "fee": 2},
+        }
+        verify_intent(authority, lot, "use", tx)
+        for decision in ("timeout", "return"):
+            with self.assertRaises(ValueError):
+                verify_intent(authority, lot, decision, tx)
+        with self.assertRaises(ValueError):
+            verify_intent(authority, lot, "use", {**tx, "nonce": 1})
+
+    def test_exact_store_forward_and_exhaustion(self):
+        raw = canonical({"a": "exact"})
+        with TemporaryDirectory() as tmp, closing(Wire(Path(tmp) / "spool", lambda *a, **kw: None)) as wire:
+            wire.send("one", raw, distance=C + 1)
+            wire.advance(1)
+            self.assertEqual(wire.deliveries(), [])
+            wire.advance(10, isolated=True)
+            self.assertEqual(wire.deliveries(), [])
+            before = wire.reopen()
+            self.assertEqual(before["reopened"], before["before"])
+            wire.advance(10)
+            self.assertEqual(wire.deliveries(), [("one", {"a": "exact"})])
+            for i in range(QUEUE_LIMIT):
+                wire.send(str(i), raw, distance=C)
+            with self.assertRaisesRegex(ValueError, "queue is full"):
+                wire.send("overflow", raw, distance=C)
+            self.assertEqual(wire.snapshot()["bytes"], QUEUE_LIMIT * len(raw))
+
+
+class PublicDomainEvidence(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.captured = Path(tmp.name)
+        with ZipFile(SAMPLE / "history.zip") as sample:
+            sample.extractall(cls.captured)
+        cls.head, cls.authority, cls.trace = [
+            wallet.read_json(SAMPLE / (k + ".json")) for k in ("head", "authority-pin", "trace-pin")
+        ]
+        cls.library = Path(
+            environ.get("CRYPTOGENESIS_LIBCRYPTO", "")
+            or (Path("/usr/lib") / str(get_config_var("MULTIARCH")) / "libcrypto.so.3")
+        )
+
+    def replay(self, **options):
+        args = {
+            "head": self.head,
+            "trusted_authority": self.authority,
+            "trusted_trace": self.trace,
+            "source": PRODUCER,
+        }
+        return verify(self.captured, crypto_path=self.library, **(args | options))
+
+    def test_external_pins_are_mandatory(self):
+        for options in (
+            {"source": "0" * 40},
+            {"source": SUCCESSOR},
+            {"trusted_authority": "other"},
+            {"trusted_trace": "other"},
+            {"head": self.head | {"height": 4}},
+        ):
+            with self.subTest(**options), self.assertRaisesRegex(ValueError, "independently selected"):
+                self.replay(**options)
+
+    def test_exact_signed_history_and_public_sqlite_replay(self):
+        if not self.library.is_file():
+            self.skipTest("select the OpenSSL 3.5+ library with CRYPTOGENESIS_LIBCRYPTO")
+        result = self.replay()
+        expected = wallet.read_json(SAMPLE / "cold-readback.json")
+        self.assertGreater(result.pop("cold_elapsed_ns"), 0)
+        expected.pop("cold_elapsed_ns")
+        self.assertEqual(result, expected)
+
+    def test_claimed_successor_files_cannot_replace_the_original_producer(self):
+        path = self.captured / "trace.json"
+        original = wallet.read_json(path)
+        changed = deepcopy(original)
+        changed["source_files"]["qualification/native_account_expansion.py"] = (
+            "12ea9785adeb32fce4ad913f2bd79596134c7044a32160efdda233ea7bf5eea6"
+        )
+        wallet.write_json(path, changed, replace=True)
+        try:
+            with self.assertRaisesRegex(ValueError, "enrolled historical Git tree"):
+                self.replay(trusted_trace=pin("execution-trace", changed))
+        finally:
+            wallet.write_json(path, original, replace=True)
+
+    def test_unreviewed_reader_dependencies_and_wrong_fresh_manifest_are_refused(self):
+        historical = wallet.read_json(self.captured / "trace.json")["source_files"]
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in FILES + READER_EXTRA_FILES:
+                (root / name).parent.mkdir(exist_ok=True, parents=True)
+                copyfile(ROOT / name, root / name)
+            current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
+            verify_source_files(PRODUCER, historical, root)
+            verify_source_files(SUCCESSOR, current, root)
+            sdk = root / "sovereign_compute/native_sdk.py"
+            original_sdk = sdk.read_bytes()
+            sdk.write_bytes(original_sdk + b"\n# substituted an unenrolled installed wallet SDK\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            sdk.write_bytes(original_sdk)
+            with (root / "cryptogenesis/ledger.py").open("ab") as writer:
+                writer.write(b"\n# changed installed source\n")
+            with self.assertRaisesRegex(ValueError, "enrolled historical replay profiles"):
+                verify_source_files(PRODUCER, historical, root)
+            with self.assertRaisesRegex(ValueError, "installed producer dependencies"):
+                verify_source_files(SUCCESSOR, current, root)
+
+    def test_rewritten_journal_receipt_is_refused_even_with_fresh_observation_pin(self):
+        if not self.library.is_file():
+            self.skipTest("select the OpenSSL 3.5+ library with CRYPTOGENESIS_LIBCRYPTO")
+        path = self.captured / "trace.json"
+        original = wallet.read_json(path)
+        changed = deepcopy(original)
+        changed["process_faults"]["destination"]["before"]["lots"]["lot-a"]["decision"] = None
+        wallet.write_json(path, changed, replace=True)
+        try:
+            with self.assertRaisesRegex(ValueError, "restoration differs"):
+                self.replay(trusted_trace=pin("execution-trace", changed))
+        finally:
+            wallet.write_json(path, original, replace=True)

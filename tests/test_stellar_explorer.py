@@ -1,0 +1,76 @@
+"""Check the public release tree, historical source exception and bilingual capacity routes."""
+from hashlib import sha256
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import stage_public_explorer as publication
+from verify_worldwide_docs import checked_input
+
+
+class StellarExplorerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = publication.expected(ROOT)
+
+    def test_bilingual_routes_match_the_registered_source_and_freeze(self):
+        publication.verify_links(self.files)
+        self.assertEqual(set(self.files), publication.PUBLIC_FILES)
+        for name, lang in publication.PORTALS.items():
+            self.assertIn(f'href="stellar/model-{lang}.html"'.encode(), self.files[name])
+        for lang in ('en', 'fr'):
+            page = self.files[f'stellar/model-{lang}.html']
+            for target in ['scenarios.json', '#prospective-criteria', f'criteria-{lang}.md']:
+                self.assertIn(f'href="{target}"'.encode(), page)
+            self.assertNotIn(b'../../qualification/', page)
+        self.assertEqual(self.files['worldwide-operator-kit.zip'], (ROOT/'explorer/worldwide-operator-kit.zip').read_bytes())
+
+    def test_stage_refuses_missing_extra_replaced_or_linked_public_entries(self):
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp)/'site'
+            publication.stage(output, self.files)
+            with self.assertRaisesRegex(ValueError, 'new public output'):
+                publication.stage(output, self.files)
+            proof = output/'stellar/scenario-results.csv'
+            proof.write_bytes(self.files['stellar/scenario-results.csv'] + b'changed')
+            with self.assertRaisesRegex(ValueError, 'staged public bytes differ'):
+                publication.verify_tree(output, self.files)
+            proof.unlink()
+            with self.assertRaisesRegex(ValueError, 'absent stellar'):
+                publication.verify_tree(output, self.files)
+            proof.symlink_to(ROOT/'docs/stellar-genesis/scenario-results.csv')
+            with self.assertRaisesRegex(ValueError, 'symbolic link'):
+                publication.verify_tree(output, self.files)
+            proof.unlink()
+            proof.write_bytes(self.files['stellar/scenario-results.csv'])
+            (output/'stellar/unlisted.json').write_bytes(b'{}')
+            with self.assertRaisesRegex(ValueError, 'stellar publication entry'):
+                publication.verify_tree(output, self.files)
+            (output/'stellar/unlisted.json').unlink()
+            (output/'stellar').rename(Path(tmp)/'other')
+            (output/'stellar').symlink_to(Path(tmp)/'other', target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'stellar publication entry'):
+                publication.verify_tree(output, self.files)
+
+    def test_evolving_readme_still_requires_the_exact_immutable_blob(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(['git','init','-q',str(root)],check=True)
+            old = b'original packaged documentation\n'
+            (root/'README.md').write_bytes(old)
+            (root/'settings.json').write_bytes(old)
+            subprocess.run(['git','-C',str(root),'add','.'],check=True)
+            subprocess.run(['git','-C',str(root),'-c','user.name=Test','-c','user.email=check@example.invalid','commit','-qm','archive'],check=True)
+            revision = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
+            for name in ('README.md','settings.json'):
+                (root/name).write_bytes(b'changed currently\n')
+            digest = sha256(old).hexdigest()
+            self.assertEqual(checked_input(root,'README.md',digest,revision),old)
+            with self.assertRaisesRegex(ValueError, 'generation input changed'):
+                checked_input(root,'README.md',sha256(b'substitution').hexdigest(),revision)
+            with self.assertRaisesRegex(ValueError, 'generation input changed'):
+                checked_input(root,'settings.json',digest,revision)

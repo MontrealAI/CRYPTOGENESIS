@@ -1,0 +1,36 @@
+name: STELLAR GENESIS dimensional scenarios
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/stellar-genesis-capacity.yml'
+      - 'qualification/stellar_genesis/**'
+      - 'docs/stellar-genesis/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stellar-genesis-capacity.yml'
+      - 'qualification/stellar_genesis/**'
+      - 'docs/stellar-genesis/**'
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Reconstruct the seven horizons and independently check every output
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 qualification/stellar_genesis/model.py --json "$RUNNER_TEMP/capacity.json" --csv "$RUNNER_TEMP/capacity.csv"
+          python3 qualification/stellar_genesis/verify_model.py "$RUNNER_TEMP/capacity.json" > "$RUNNER_TEMP/verification.json"
+          cmp "$RUNNER_TEMP/capacity.json" docs/stellar-genesis/scenario-results.json
+          cmp "$RUNNER_TEMP/capacity.csv" docs/stellar-genesis/scenario-results.csv
+          cmp "$RUNNER_TEMP/verification.json" docs/stellar-genesis/model-verification.json
