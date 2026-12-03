@@ -211,14 +211,20 @@ def public_message(raw, role, digest, size):
         return message
 
 
+def api_root(repo, run):
+    if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*", repo)
+            or type(run) is not int or run < 1):
+        raise ValueError("invalid repository or run identifier")
+    return f"https://api.github.com/repos/{repo}/actions"
+
+
 def receive(repo, run, attempt, count, phase, roles, directory, token, *, opener=None,
             clock=time.monotonic, sleep=time.sleep, timeout=None, poll_interval=6,
             wall_clock=time.time, cooldown_file=None):
     """Return only when the named message for every expected role has been verified."""
-    if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*", repo)
-            or min(run, attempt) < 1):
+    api = api_root(repo, run)
+    if type(attempt) is not int or attempt < 1:
         raise ValueError("invalid repository or run identifier")
-    api = f"https://api.github.com/repos/{repo}/actions"
     expected = {f"sv-{attempt}-{count}-{phase}-{role}": role for role in roles}
     opener = opener or build_opener(NoRedirects())
     if timeout is None:

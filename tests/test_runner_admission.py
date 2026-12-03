@@ -11,12 +11,13 @@ from unittest.mock import patch
 import zipfile
 
 from cryptogenesis import codec, wallet
-from qualification import artifact_relay as relay, runner_ceremony as runner
+from qualification import artifact_relay as relay, relay_admission as capacity, runner_ceremony as runner
 
 
 INCIDENT = Path(__file__).resolve().parents[1] / "evidence" / "hosted-ceremony-47027699320"
 RECORD = json.loads((INCIDENT / "observation.json").read_text())
-ROLES = runner.phase_roles(4)["register"]
+PHASES = runner.phase_roles(4)
+ROLES = PHASES["register"]
 SESSION = "47027699320-1-4"
 SOURCE = RECORD["source"]
 
@@ -41,7 +42,7 @@ class RecordedSchedule:
             self.archives["register", role] = (INCIDENT / row["artifact"]).read_bytes()
             out = io.BytesIO()
             with zipfile.ZipFile(out, "w") as archive:
-                notice = runner.readiness_notice(role, SESSION, SOURCE)
+                notice = runner.readiness_notice(role, SESSION, SOURCE, runner.ADMISSION_TIMEOUT)
                 archive.writestr(role + ".json", codec.canonical(notice) + b"\n")
             self.archives["ready", role] = out.getvalue()
 
@@ -81,6 +82,13 @@ class RunnerAdmissionTests(unittest.TestCase):
         self.exchange = self.root / "exchange"
         self.admission = self.root / "runner-admission"
 
+    def prepare_marker(self, directory, phases, session, *, wall_clock):
+        now = int(wall_clock())
+        observed = {"resource": "core", "inventory": len(phases["register"]), "limit": 5000, "remaining": 4100,
+                    "reset": now + 3600, "observed": now}
+        cutoff = runner.verify_ready_cohort(directory, phases["register"], session, SOURCE)
+        wallet.write_json(directory / "admit" / "v0.json", capacity.marker(session, SOURCE, phases, cutoff, observed))
+
     def test_recorded_57_minute_skew_is_admitted_before_registration_clock_starts(self):
         schedule = RecordedSchedule()
         with self.assertRaises(TimeoutError) as original:
@@ -92,7 +100,9 @@ class RunnerAdmissionTests(unittest.TestCase):
         schedule.now, schedule.phase, schedule.duplicate = 0, "ready", True
         schedule.receive(self.admission / "ready", timeout=runner.ADMISSION_TIMEOUT, poll_interval=60)
         self.assertGreaterEqual(schedule.now, max(schedule.arrivals.values()))
-        runner.admit_runners(self.admission, ROLES, SESSION, SOURCE, clock=schedule.clock)
+        runner.start_clock(self.admission, "admission", runner.ADMISSION_TIMEOUT, SESSION, SOURCE, clock=lambda: 0)
+        self.prepare_marker(self.admission, PHASES, SESSION, wall_clock=schedule.clock)
+        runner.admit_runners(self.admission, PHASES, SESSION, SOURCE, clock=schedule.clock, wall_clock=schedule.clock)
         self.assertEqual(runner.remaining_protocol_time(self.admission, SESSION, SOURCE, clock=schedule.clock),
                          relay.PROTOCOL_TIMEOUT)
         schedule.phase = "register"
@@ -128,20 +138,23 @@ class RunnerAdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicting immutable"):
             schedule.receive(self.admission / "ready")
         with self.assertRaises(wallet.WalletError):
-            runner.admit_runners(self.admission, ROLES, SESSION, SOURCE)
+            runner.admit_runners(self.admission, PHASES, SESSION, SOURCE)
 
     def test_interrupted_admission_preserves_deadline_checks_source_and_attempt(self):
+        cutoff = int(runner.time.time()) + runner.ADMISSION_TIMEOUT
         for role in ROLES:
-            runner.announce_runner(self.admission, role, SESSION, SOURCE)
-        runner.announce_runner(self.admission, "v0", SESSION, SOURCE)
+            runner.announce_runner(self.admission, role, SESSION, SOURCE, cutoff)
+        runner.announce_runner(self.admission, "v0", SESSION, SOURCE, cutoff)
         for session, source in [("47027699320-2-4", SOURCE), (SESSION, "0" * 40)]:
             with self.subTest(session=session, source=source), self.assertRaisesRegex(ValueError, "readiness"):
-                runner.admit_runners(self.admission, ROLES, session, source)
-        runner.admit_runners(self.admission, ROLES, SESSION, SOURCE, clock=lambda: 10)
-        runner.admit_runners(self.admission, ROLES, SESSION, SOURCE, clock=lambda: 1500)
+                runner.admit_runners(self.admission, PHASES, session, source)
+        runner.start_clock(self.admission, "admission", runner.ADMISSION_TIMEOUT, SESSION, SOURCE, clock=lambda: 0)
+        self.prepare_marker(self.admission, PHASES, SESSION, wall_clock=runner.time.time)
+        runner.admit_runners(self.admission, PHASES, SESSION, SOURCE, clock=lambda: 10)
+        runner.admit_runners(self.admission, PHASES, SESSION, SOURCE, clock=lambda: 1500)
         self.assertEqual(runner.remaining_protocol_time(self.admission, SESSION, SOURCE, clock=lambda: 1500), 10)
         with self.assertRaisesRegex(TimeoutError, "budget expired"):
-            runner.admit_runners(self.admission, ROLES, SESSION, SOURCE, clock=lambda: 1510)
+            runner.admit_runners(self.admission, PHASES, SESSION, SOURCE, clock=lambda: 1510)
         with self.assertRaisesRegex(ValueError, "another admission"):
             runner.remaining_protocol_time(self.admission, SESSION, "0" * 40, clock=lambda: 15)
 
@@ -151,7 +164,8 @@ class RunnerAdmissionTests(unittest.TestCase):
         with chdir(self.root), patch.dict(os.environ, env), patch("sys.argv", ["runner", "ready"]):
             runner.main()
             self.assertEqual(wallet.read_json(Path("runs/runner-admission/ready/v0.json")),
-                             runner.readiness_notice("v0", SESSION, SOURCE))
+                             runner.readiness_notice("v0", SESSION, SOURCE, wallet.read_json(
+                                 Path("runs/runner-admission/admission-clock.json"))["utc_end"]))
             with patch("sys.argv", ["runner", "register"]), self.assertRaises(wallet.WalletError):
                 runner.main()
             self.assertFalse(Path("runs/runner-private").exists())
@@ -163,17 +177,28 @@ class RunnerAdmissionTests(unittest.TestCase):
                "GITHUB_REPOSITORY": "MontrealAI/CRYPTOGENESIS", "GH_TOKEN": "test"}
         with chdir(self.root), patch.dict(os.environ, env), patch.object(relay, "receive") as receive:
             directory = Path("runs/runner-admission")
-            roles = runner.phase_roles(7)["register"]
+            phases = runner.phase_roles(7)
+            roles = phases["register"]
+            runner.start_clock(directory, "admission", runner.ADMISSION_TIMEOUT, session, SOURCE)
+            cutoff = wallet.read_json(directory / "admission-clock.json")["utc_end"]
             for role in roles[:-1]:
-                runner.announce_runner(directory, role, session, SOURCE)
+                runner.announce_runner(directory, role, session, SOURCE, cutoff)
             with patch("sys.argv", ["runner", "await-ready"]):
                 with self.assertRaises(wallet.WalletError):
                     runner.main()
-                runner.announce_runner(directory, "w2", session, SOURCE)
+                runner.announce_runner(directory, "w2", session, SOURCE, cutoff)
                 runner.main()
-            receive.assert_called_with("MontrealAI/CRYPTOGENESIS", 123, 2, 7, "ready", roles,
-                                       directory / "ready", "test", timeout=runner.ADMISSION_TIMEOUT, poll_interval=60,
-                                       cooldown_file=directory / f"provider-cooldown-{session}")
+            self.assertEqual(receive.call_args.args, ("MontrealAI/CRYPTOGENESIS", 123, 2, 7, "ready", roles,
+                                                     directory / "ready", "test"))
+            self.assertTrue(0 < receive.call_args.kwargs["timeout"] <= runner.ADMISSION_TIMEOUT)
+            self.assertEqual(receive.call_args.kwargs["poll_interval"], 60)
+            self.assertFalse((directory / "protocol-clock.json").exists())
+            with patch("sys.argv", ["runner", "await-admission"]):
+                with self.assertRaises(wallet.WalletError):
+                    runner.main()
+                self.prepare_marker(directory, phases, session, wall_clock=runner.time.time)
+                runner.main()
+            self.assertEqual(receive.call_args.args[4:6], ("admit", ("v0",)))
             with patch("sys.argv", ["runner", "receive-artifacts", "--phase", "vote-initial"]), \
                     patch.object(runner, "remaining_protocol_time", return_value=17):
                 runner.main()

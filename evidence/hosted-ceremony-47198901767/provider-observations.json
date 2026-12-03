@@ -1,0 +1,95 @@
+{
+  "actual_outcome": "4+3 failed, 7+3 skipped",
+  "attempt": 1,
+  "observed_core_list_403": 6,
+  "ready": [
+    {
+      "at": "2026-12-03T21:20:27.5089650Z",
+      "headers": {
+        "limit": 5000,
+        "remaining": 110,
+        "reset": 1796334147,
+        "resource": "core"
+      },
+      "job": 144607658364,
+      "public_log_line": "artifact relay ready: 7 verified; requests={'list': 2, 'archive': 7, 'storage': 7}, retries={}, last GitHub rate headers={'resource': 'core', 'limit': 5000, 'remaining': 110, 'reset': 1796334147}, next allowed epoch=0",
+      "role": "v0"
+    },
+    {
+      "at": "2026-12-03T21:20:16.7911688Z",
+      "headers": {
+        "limit": 5000,
+        "remaining": 151,
+        "reset": 1796334147,
+        "resource": "core"
+      },
+      "job": 144607658325,
+      "public_log_line": "artifact relay ready: 7 verified; requests={'list': 2, 'archive': 7, 'storage': 7}, retries={}, last GitHub rate headers={'resource': 'core', 'limit': 5000, 'remaining': 151, 'reset': 1796334147}, next allowed epoch=0",
+      "role": "v1"
+    },
+    {
+      "at": "2026-12-03T21:20:17.4533846Z",
+      "headers": {
+        "limit": 5000,
+        "remaining": 148,
+        "reset": 1796334147,
+        "resource": "core"
+      },
+      "job": 144607658267,
+      "public_log_line": "artifact relay ready: 7 verified; requests={'list': 2, 'archive': 7, 'storage': 7}, retries={}, last GitHub rate headers={'resource': 'core', 'limit': 5000, 'remaining': 148, 'reset': 1796334147}, next allowed epoch=0",
+      "role": "v2"
+    },
+    {
+      "at": "2026-12-03T21:20:17.8637806Z",
+      "headers": {
+        "limit": 5000,
+        "remaining": 146,
+        "reset": 1796334147,
+        "resource": "core"
+      },
+      "job": 144607658221,
+      "public_log_line": "artifact relay ready: 7 verified; requests={'list': 2, 'archive': 7, 'storage': 7}, retries={}, last GitHub rate headers={'resource': 'core', 'limit': 5000, 'remaining': 146, 'reset': 1796334147}, next allowed epoch=0",
+      "role": "v3"
+    },
+    {
+      "at": "2026-12-03T21:20:25.5381784Z",
+      "headers": {
+        "limit": 5000,
+        "remaining": 119,
+        "reset": 1796334147,
+        "resource": "core"
+      },
+      "job": 144607658286,
+      "public_log_line": "artifact relay ready: 7 verified; requests={'list': 2, 'archive': 7, 'storage': 7}, retries={}, last GitHub rate headers={'resource': 'core', 'limit': 5000, 'remaining': 119, 'reset': 1796334147}, next allowed epoch=0",
+      "role": "w0"
+    },
+    {
+      "at": "2026-12-03T21:20:19.0094238Z",
+      "headers": {
+        "limit": 5000,
+        "remaining": 141,
+        "reset": 1796334147,
+        "resource": "core"
+      },
+      "job": 144607657998,
+      "public_log_line": "artifact relay ready: 7 verified; requests={'list': 2, 'archive': 7, 'storage': 7}, retries={}, last GitHub rate headers={'resource': 'core', 'limit': 5000, 'remaining': 141, 'reset': 1796334147}, next allowed epoch=0",
+      "role": "w1"
+    },
+    {
+      "at": "2026-12-03T21:20:20.6958759Z",
+      "headers": {
+        "limit": 5000,
+        "remaining": 132,
+        "reset": 1796334147,
+        "resource": "core"
+      },
+      "job": 144607658198,
+      "public_log_line": "artifact relay ready: 7 verified; requests={'list': 2, 'archive': 7, 'storage': 7}, retries={}, last GitHub rate headers={'resource': 'core', 'limit': 5000, 'remaining': 132, 'reset': 1796334147}, next allowed epoch=0",
+      "role": "w2"
+    }
+  ],
+  "run": 47198901767,
+  "source": "eb188208364c4e7a30e9501acd7e4d5d6a2c2ab6",
+  "terminal_record_sha256": "20651c9405ac33f6b188b99125605b744db33458dbe9ac074b587247c7899de2",
+  "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47198901767/attempts/1"
+}
