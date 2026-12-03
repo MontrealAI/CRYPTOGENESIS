@@ -239,6 +239,8 @@ let signed = null;
 let newCard = null;
 let displayedAddress = null;
 let activityCursor = null;
+let activityRequest = 0;
+let renderedActivity = null;
 let syncing = false;
 let requestQueue = Promise.resolve();
 const localFragments = new Map();
@@ -550,20 +552,29 @@ function smallButton(label, handler) {
   return button;
 }
 async function loadActivity(older = false) {
-  const list = get("activity-list");
-  if (!older) {
-    activityCursor = null;
+  const list = get("activity-list"), account = selected, chain = latest?.chain_id;
+  const request = ++activityRequest;
+  const active = account && latest?.account?.active && latest.account.id === account;
+  const sameHistory = active && renderedActivity?.account === account && renderedActivity.chain === chain;
+  const append = older && sameHistory;
+  if (!append) activityCursor = null;
+  if (!sameHistory) {
     list.replaceChildren();
+    set("activity-scope", translate("historyGuide"));
+    renderedActivity = null;
   }
   get("older-activity").hidden = true;
   get("sync-archive").hidden = true;
-  if (!selected || !latest?.account?.active) return;
-  const result = await rpc("activity", {account:selected,before:activityCursor});
+  if (!active) return;
+  const result = await rpc("activity", {account,before:activityCursor});
+  if (request !== activityRequest || account !== selected || chain !== latest?.chain_id) return;
+  if (!append) list.replaceChildren();
+  renderedActivity = {account, chain};
   activityCursor = result.next;
   set("activity-scope", result.retained_from === 1 ? translate("completeHistory") :
     translate("retainedFrom") + " " + number(result.retained_from));
   get("sync-archive").hidden = !latest.managed || result.retained_from === 1;
-  if (!result.entries.length && !older) {
+  if (!result.entries.length && !append) {
     const empty = document.createElement("li");
     empty.className = "activity-empty";
     empty.textContent = translate("noActivity");
