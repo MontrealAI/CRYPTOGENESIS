@@ -4,7 +4,7 @@ from functools import lru_cache
 from importlib.resources import files
 import json
 
-from . import evm
+from . import evm, prague
 
 
 @lru_cache(maxsize=1)
@@ -14,15 +14,21 @@ def _enrolled():
 
 
 def signing_review(ledger, payload):
-    fields = evm.signing_review(payload)
+    if payload.get("action") not in evm.ACTIONS:
+        return {}
+    profile = (ledger.compute_config() or {}).get("evm")
+    data = prague.inputs(profile, payload["input"])
+    fields = evm.signing_review({**payload, "input": data})
+    if profile == prague.PROFILE:
+        fields["evm_runtime"] = profile
     if not fields or payload["action"] == "evm_create":
         return fields
     if payload["action"] == "evm_wasm_atomic":
         from . import omega_assets
-        leg = payload["input"]["wasm"]
+        leg = data["wasm"]
         if leg["call"]["operation"] in omega_assets.OPS.values():
             fields.update(omega_assets.review(ledger, {"action": "invoke", "input": leg}))
-    message = evm.intent(payload["action"], payload["input"])
+    message = evm.intent(payload["action"], data)
     selected = _enrolled().get(message["code"])
     if not selected:
         return fields

@@ -10,7 +10,7 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
                                   _identifier, _integer, _object, fee_sponsor_message)
 
-from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, wasm_memory
+from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, wasm_memory
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
@@ -138,8 +138,10 @@ def required_fee(config, payload, *, economic=False):
         fuel = portable_runtime.inputs(data)[2]
         return _integer(config["base_fee"] + config["fuel_price"] * fuel, 1, label="portable runtime fee")
     if action in evm.ACTIONS:
-        if config.get("evm") != evm.PROFILE or "batch" in fields:
+        profile = config.get("evm")
+        if profile not in (evm.PROFILE, prague.PROFILE) or "batch" in fields:
             raise LedgerError("Prague messages require their separately admitted profile and one transaction per block")
+        data = prague.inputs(profile, data)
         gas = evm.declared(action, data)
         compilation = config["compile_byte_fee"] * (len(data["data"]) // 2) if action == "evm_create" else 0
         return _integer(config["base_fee"] + gas * config["fuel_price"] + compilation, 1, label="Prague fee")
@@ -447,7 +449,8 @@ def apply(ledger, state, item, height, *, charge=True):
     payload = body["payload"]
     from . import economic_delegation
     enrolled = economic_delegation.FIELD in ledger._genesis
-    fee = required_fee(ledger.compute_config(state), payload, economic=enrolled)
+    config = ledger.compute_config(state)
+    fee = required_fee(config, payload, economic=enrolled)
     if _integer(payload.get("fee"), label="signed Compute fee") != fee:
         raise LedgerError("signed Compute fee differs from the genesis schedule")
     actor, action, data = body["actor"], payload["action"], payload["input"]
@@ -476,10 +479,11 @@ def apply(ledger, state, item, height, *, charge=True):
             status, result, used = "reverted", -1, None
     elif action in evm.ACTIONS:
         from .runtime import ExecutionFailure
-        evm.require_admission(state)
+        profile = config["evm"]
+        adapter = prague if profile == prague.PROFILE else evm
         staged = deepcopy(state)
         try:
-            evm_receipt, used, events = evm.apply(ledger, staged, actor, action, data, height)
+            evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, prague.inputs(profile, data), height)
             if evm_receipt["outcome"] != "success":
                 raise ExecutionFailure("Prague message reverted")
             try:
@@ -574,7 +578,12 @@ def validate_snapshot(ledger, state, height):
     registered = config["profile"] == STRICT_PROFILE and "evolution_registry" in ledger.genesis
     if registered and "evm" in state["compute"]:
         fields.add("evm")
-        evm.validate_world(state["compute"].get("evm"))
+        records = _object(state["compute"]["evm"], label="Prague accounts")
+        if config.get("evm") == prague.PROFILE:
+            for address, row in records.items():
+                evm.validate_world({address: row})
+        else:
+            evm.validate_world(records)
     if config["profile"] in POOLED_PROFILES:
         fields.add("storage")
     compute = _object(state["compute"], fields, "Compute state")

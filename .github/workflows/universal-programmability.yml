@@ -39,7 +39,7 @@ jobs:
           cmp "$RUNNER_TEMP/tape.wasm" qualification/prague/universal_tape.wasm
           PYTHONPATH="$RUNNER_TEMP/compilers" python -m qualification.prague.build_vyper "$RUNNER_TEMP/compilers/bin/vyper" "$RUNNER_TEMP/variance-vyper.json"
           cmp "$RUNNER_TEMP/variance-vyper.json" qualification/prague/variance-vyper.json
-          python -m unittest tests.test_universal_programmability tests.test_public_execution -v
+          python -m unittest tests.test_universal_programmability tests.test_public_execution tests.test_prague_sparse -v
       - name: Certify both runtimes, exercise native escrow and verify the ethers read client
         run: |
           set -eu
@@ -60,6 +60,16 @@ jobs:
             https://github.com/ethereum/execution-spec-tests/releases/download/v4.5.0/fixtures_develop.tar.gz
           timeout 60s python -m qualification.prague.differential.verify_published "$RUNNER_TEMP/fixtures_develop.tar.gz" \
             --state-test "$(command -v ethereum-spec-evm)" > "$RUNNER_TEMP/universal/prague-fixtures.json"
+          python -m qualification.prague.differential.sparse "$RUNNER_TEMP/fixtures_develop.tar.gz" "$reference" \
+            --state-test "$(command -v ethereum-spec-evm)" > "$RUNNER_TEMP/universal/prague-sparse.json"
+      - name: Certify live Prague profile transition and governed contract expansion
+        run: |
+          set -eu
+          directory="$RUNNER_TEMP/universal/prague-scale"
+          python -m qualification.prague_scale certify "$directory" --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3
+          cp "$directory/head.json" "$RUNNER_TEMP/prague-scale-head.json"
+          python -m qualification.prague_scale verify "$directory" --head "$RUNNER_TEMP/prague-scale-head.json" \
+            --libcrypto /lib/x86_64-linux-gnu/libcrypto.so.3 > "$directory/verification.json"
       - name: Fill the successor application reservation with certified contracts and settle existing escrow
         run: |
           set -eu
@@ -79,6 +89,7 @@ jobs:
           mkdir "$retained"
           cp "$RUNNER_TEMP/universal/head.json" "$retained/universal-head.json"
           cp "$RUNNER_TEMP/universal/storage/pins.json" "$retained/storage-head.json"
+          cp "$RUNNER_TEMP/prague-scale-head.json" "$retained/prague-scale-head.json"
           cmp "$RUNNER_TEMP/universal-head.json" "$retained/universal-head.json"
           test -s "$retained/storage-head.json"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
@@ -95,7 +106,9 @@ jobs:
         if: failure()
         with:
           name: sovereign-universal-programmability-adverse-findings
-          path: ${{ runner.temp }}/universal/prague-*.json
+          path: |
+            ${{ runner.temp }}/universal/prague-*.json
+            ${{ runner.temp }}/universal/prague-scale/controls.json
           if-no-files-found: ignore
   replay:
     needs: certify
@@ -130,6 +143,10 @@ jobs:
           python -m pip check
           arch="$(uname -m)"
           python -m qualification.universal_compute verify history --head retained/universal-head.json --libcrypto "/lib/$arch-linux-gnu/libcrypto.so.3" > verified-programs.json
+          test "$(cat history/prague-scale/source.txt)" = "$SOURCE"
+          python -m qualification.prague_scale verify history/prague-scale --head retained/prague-scale-head.json \
+            --libcrypto "/lib/$arch-linux-gnu/libcrypto.so.3" > verified-prague-scale.json
+          cmp verified-prague-scale.json history/prague-scale/verification.json
           python - "$SOURCE" <<'PY' > verified-storage.json
           import json
           from pathlib import Path

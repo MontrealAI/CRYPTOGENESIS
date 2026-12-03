@@ -44,6 +44,16 @@ python -m qualification.prague.differential.verify_published fixtures_develop.ta
 
 [Official release](https://github.com/ethereum/execution-spec-tests/releases/tag/v4.5.0) · [Upstream test source](https://github.com/ethereum/execution-spec-tests/blob/v4.5.0/tests/prague/eip2537_bls_12_381_precompiles/test_bls12_g1add.py) · [EIP-2537](https://eips.ethereum.org/EIPS/eip-2537)
 
+### Verify the sparse Prague profile
+
+Use the same fixture archive, pinned Python dependencies and npm installation. The successor campaign pins nine member digests and verifies 45 original state roots, covering the call variants for all seven EIP-2537 precompiles. It compares 56 message outcomes with the legacy adapter and EthereumJS, including projected storage, gas, logs, return bytes and balance changes. The report lists each comparison and retains any disagreement. Original state roots exercise Ethereum's standalone envelope rules. Native execution uses the projected message scope and native authorization.
+
+```sh
+python -m qualification.prague.differential.sparse fixtures_develop.tar.gz \
+  qualification/prague/differential --state-test "$(command -v ethereum-spec-evm)" \
+  > prague-sparse.json
+```
+
 ## Rebuild application artifacts
 
 The samples ship with compiled bytes, ABI or native entry points and compiler recipes. Vyper 0.4.3, Solidity 0.8.30 and Zig 0.15.2 are build tools only. Each compiler command can be run separately.

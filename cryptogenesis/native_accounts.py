@@ -172,8 +172,8 @@ def _credentials(row):
 class Accounts(Mapping):
     """Ledger-owned snapshots share records until a draft writes them."""
 
-    def __init__(self, root, owners):
-        self._root, self._owners = root, owners
+    def __init__(self, root, owners, compute_ids):
+        self._root, self._owners, self._compute_ids = root, owners, compute_ids
 
     @classmethod
     def from_records(cls, accounts):
@@ -182,13 +182,19 @@ class Accounts(Mapping):
 
     @classmethod
     def from_root(cls, root):
-        keys = {}
+        keys, compute_ids = {}, {}
         for name, row in _entries(root):
             for key, recovery in _credentials(row):
                 if key in keys:
                     raise ValueError("duplicate native account credential")
                 keys[key] = (name, recovery)
-        return cls(root, _build([(key, owner, _path(key)) for key, owner in keys.items()], 0, False))
+            if "compute_id" in row:
+                identity = str(row["compute_id"])
+                if identity in compute_ids:
+                    raise ValueError("duplicate native Compute identity")
+                compute_ids[identity] = name
+        return cls(root, _build([(key, owner, _path(key)) for key, owner in keys.items()], 0, False),
+                   _build([(key, name, _path(key)) for key, name in compute_ids.items()], 0, False))
 
     def __getitem__(self, key):
         return deepcopy(_lookup(self._root, key))
@@ -209,6 +215,12 @@ class Accounts(Mapping):
     def credential(self, key):
         try:
             return _lookup(self._owners, key)
+        except KeyError:
+            return None
+
+    def compute_name(self, identity):
+        try:
+            return _lookup(self._compute_ids, str(identity))
         except KeyError:
             return None
 
@@ -294,12 +306,20 @@ class Draft(MutableMapping):
                     return name, recovery
         return None
 
+    def compute_name(self, identity):
+        return self.base.compute_name(identity) or next(
+            (name for name, row in self.rows.items() if row.get("compute_id") == identity), None)
+
     def freeze(self):
-        changed, removed, added = [], {}, {}
+        changed, removed, added, new_ids = [], {}, {}, []
         for name, row in self.rows.items():
             before = self.base.get(name)
             if row == before:
                 continue
+            identity = row.get("compute_id")
+            if identity is not None and before is None:
+                key = str(identity)
+                new_ids.append((key, name, _path(key)))
             changed.append((name, deepcopy(row), _path(name)))
             old_keys, next_keys = dict(_credentials(before)), dict(_credentials(row))
             for key in old_keys.keys() - next_keys.keys():
@@ -309,7 +329,16 @@ class Draft(MutableMapping):
                     added[key] = (name, recovery)
         keys = removed | added
         owners = _update(self.base._owners, [(key, owner, _path(key)) for key, owner in keys.items()], 0, False)
-        return Accounts(_update(self.base._root, changed, 0, True), owners)
+        ids = _update(self.base._compute_ids, new_ids, 0, False)
+        return Accounts(_update(self.base._root, changed, 0, True), owners, ids)
+
+
+def compute_name(accounts, identity):
+    if not 1 <= identity <= len(accounts):
+        return None
+    if isinstance(accounts, (Accounts, Draft)):
+        return accounts.compute_name(identity)
+    return next((name for name, row in accounts.items() if row.get("compute_id") == identity), None)
 
 
 def indexed(accounts):
