@@ -3,6 +3,7 @@
 from cryptogenesis.codec import MAX_INT, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 
+from . import ordinary_job_archive
 from . import native_jobs, omega_commerce, omega_protocol
 
 
@@ -50,7 +51,7 @@ def _fund(ledger, state, actor, data, height):
             or record["words"].get(omega_commerce.INVALIDATED_WORD)):
         raise LedgerError("funding requires an exact active sealed Asset description")
     claim = description.get("qualification")
-    certificate = compute["jobs"].get(claim["job"]) if claim else None
+    certificate = ordinary_job_archive.lookup(compute, claim["job"]) if claim else None
     if (not certificate or certificate["status"] != "settled" or
             (certificate["spec"], certificate["evidence"]) != (claim["spec"], claim["evidence"])):
         raise LedgerError("funding requires the Asset's certified original qualification")

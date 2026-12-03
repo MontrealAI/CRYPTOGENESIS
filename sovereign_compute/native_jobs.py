@@ -8,6 +8,8 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.state_pages import JOB_PAGE_SIZE
 
+from . import ordinary_job_archive
+
 
 MAX_JOBS = 256
 COMMISSION = {"job", "worker", "reviewer", "arbiter", "spec", "amount", "expires"}
@@ -66,16 +68,16 @@ def _commission(state, actor, identity, data, height, *, capital=False, sponsore
         slot = data["capture_slot"]
         if not sponsor_bound or identity != bound_id(actor, slot):
             raise LedgerError("sponsor-bound funding requires an enrolled commission from the named sponsor")
-        if jobs.get(slot, {}).get("sponsor") == actor:
+        if (ordinary_job_archive.lookup(state["compute"], slot) or {}).get("sponsor") == actor:
             raise LedgerError("this sponsor has already funded the legacy entitlement slot")
     else:
         _object(data, COMMISSION, "Job commission")
-        if SLOT.fullmatch(identity) and bound_id(actor, identity) in jobs:
+        if SLOT.fullmatch(identity) and ordinary_job_archive.lookup(state["compute"], bound_id(actor, identity)) is not None:
             raise LedgerError("this sponsor has already funded the protected entitlement slot")
     worker = _identifier(data["worker"], "Job worker")
     reviewer = _identifier(data["reviewer"], "Job reviewer")
     arbiter = _identifier(data["arbiter"], "Job arbiter")
-    if (identity in jobs or ("storage" not in state["compute"] and len(jobs) >= MAX_JOBS) or len({actor, worker, reviewer, arbiter}) != 4
+    if (ordinary_job_archive.lookup(state["compute"], identity) is not None or ("storage" not in state["compute"] and len(jobs) >= MAX_JOBS) or len({actor, worker, reviewer, arbiter}) != 4
             or any(account not in accounts for account in (worker, reviewer, arbiter))):
         raise LedgerError("Job requires a new ID and distinct existing principals")
     amount = _integer(data["amount"], 1, accounts[actor]["balance"], "escrow amount")
@@ -146,7 +148,7 @@ def apply(state, actor, action, data, height, credit, *, sponsor_bound=False):
     if action == "job_commission":
         _commission(state, actor, identity, data, height, sponsor_bound=sponsor_bound)
         return
-    job = state["compute"]["jobs"].get(identity)
+    job = ordinary_job_archive.lookup(state["compute"], identity)
     if job is None:
         raise LedgerError("unknown Job")
     phase = job["status"]

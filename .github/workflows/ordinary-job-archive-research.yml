@@ -1,0 +1,107 @@
+name: Ordinary Job terminal-page research
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/ordinary-job-archive-research.yml'
+      - 'cryptogenesis/**'
+      - 'sovereign_compute/**'
+      - 'qualification/ordinary_job_archive*.py'
+      - 'qualification/ordinary_job_archive_pins/**'
+      - 'qualification/ordinary-job-archive-plan.json'
+      - 'tests/test_ordinary_job_archive.py'
+  workflow_dispatch:
+    inputs:
+      prior_release_tag:
+        description: 'Optional release tag in this repository containing the exact public sponsor-bound-job-capacity.zip'
+        required: false
+        type: string
+permissions:
+  contents: read
+env:
+  SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+  CRYPTO_LIB: /usr/lib/x86_64-linux-gnu/libcrypto.so.3
+jobs:
+  certify:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 25
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Certify real funded Jobs with fixed signed storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/requirements.txt
+          python -m unittest discover -s tests -p 'test_ordinary_job_archive.py' -v
+          mkdir -p "$RUNNER_TEMP/history" "$RUNNER_TEMP/pins"
+          python -m qualification.ordinary_job_archive certify "$RUNNER_TEMP/history/terminal" \
+            --pins "$RUNNER_TEMP/pins/terminal.json" --source "$SOURCE" --libcrypto "$CRYPTO_LIB"
+          python -m qualification.ordinary_job_archive_scale certify "$RUNNER_TEMP/history/scale" \
+            --pins "$RUNNER_TEMP/pins/scale.json" --source "$SOURCE" --libcrypto "$CRYPTO_LIB"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: ordinary-job-archive-pins-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/pins/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: ordinary-job-archive-history-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/history/
+          if-no-files-found: error
+
+  cold-replay:
+    needs: certify
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 25
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git curl ca-certificates libseccomp2 libsodium23 openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: ordinary-job-archive-pins-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/pins/
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: ordinary-job-archive-history-${{ env.SOURCE }}
+          path: ${{ runner.temp }}/history/
+      - name: Install the wheel outside the source checkout and replay the public signed histories
+        shell: bash
+        env:
+          PRIOR_TAG: ${{ inputs.prior_release_tag }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/requirements.txt setuptools==84.2.1
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$RUNNER_TEMP/wheel" .
+          wheel=("$RUNNER_TEMP"/wheel/*.whl)
+          test "${#wheel[@]}" = 1
+          python -m pip install --no-index --no-deps --target "$RUNNER_TEMP/installed" "${wheel[0]}"
+          cd "$RUNNER_TEMP"
+          export PYTHONNOUSERSITE=1 PYTHONPATH="$RUNNER_TEMP/installed"
+          extra=()
+          if [[ -n "$PRIOR_TAG" ]]; then
+            [[ "$PRIOR_TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,100}$ ]]
+            curl --fail --location --retry 2 --max-time 180 --max-filesize 53280846 \
+              --output prior.zip "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/$PRIOR_TAG/sponsor-bound-job-capacity.zip"
+            extra=(--prior-archive "$RUNNER_TEMP/prior.zip")
+          fi
+          python -P -c 'from pathlib import Path; from qualification import ordinary_job_archive_hosted as q; assert Path("installed").resolve() in Path(q.__file__).resolve().parents'
+          python -P -m qualification.ordinary_job_archive_hosted --source "$SOURCE" --history "$RUNNER_TEMP/history" \
+            --pins "$RUNNER_TEMP/pins" --output "$RUNNER_TEMP/verified" --wheel "${wheel[0]}" --libcrypto "$CRYPTO_LIB" \
+            --prior-pins "$GITHUB_WORKSPACE/qualification/ordinary_job_archive_pins" "${extra[@]}"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: ordinary-job-archive-native-receipt-${{ env.SOURCE }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified/receipts/
+          if-no-files-found: error

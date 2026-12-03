@@ -8,6 +8,7 @@ from cryptogenesis.ledger import LedgerError
 from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet import read_json, write_json
 
+from . import ordinary_job_archive
 from . import native_sdk, omega_assets, proof_bundle
 
 
@@ -24,7 +25,7 @@ def audit(history):
                 raise LedgerError("multiple terminal transactions for the same native Job")
             observed[job] = {"transaction": transaction_id(transaction), "height": block["body"]["height"],
                              "action": body["payload"]["action"]}
-    records = ledger.state["compute"]["jobs"]
+    records = ordinary_job_archive.records(ledger.state["compute"])
     rows = []
     for identity, record in sorted(records.items()):
         outcome = observed.get(identity)

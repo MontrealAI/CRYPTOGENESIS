@@ -4,6 +4,7 @@ from cryptogenesis import native_accounts
 from cryptogenesis.codec import MAX_INT
 from cryptogenesis.ledger import LedgerError, _integer, _object
 
+from . import ordinary_job_archive
 from . import omega_protocol
 
 PROFILE = "omega-assets-commerce-v1"
@@ -116,7 +117,7 @@ def apply(ledger, state, actor, action, data, height):
                 != omega_assets.metadata_commitment(description)):
             raise LedgerError("invalidation must match an active sealed description")
         claim = description.get("qualification")
-        job = compute["jobs"].get(claim["job"]) if claim else None
+        job = ordinary_job_archive.lookup(compute, claim["job"]) if claim else None
         if (not job or job["status"] != "settled" or job["spec"] != claim["spec"] or job["evidence"] != claim["evidence"]
                 or actor not in (job["reviewer"], job["arbiter"])):
             raise LedgerError("invalidation requires the certified qualification reviewer or arbiter")

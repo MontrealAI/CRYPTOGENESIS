@@ -17,6 +17,12 @@ COMPUTE_SECTIONS = (("contracts", 1, 48), ("jobs", JOB_PAGE_SIZE, 256), ("grants
                     ("receipts", 4, 32))
 EVM_SECTIONS = (*COMPUTE_SECTIONS, ("evm", 1, 16))
 PAGE_SIZE = 16
+# The three existing schemas and their encodings remain byte-identical.
+TERMINAL_SCHEMAS = {POOLED_COMPUTE_SCHEMA: "cryptogenesis.paged-state.terminal.v1",
+                    EVM_COMPUTE_SCHEMA: "cryptogenesis.paged-state.prague-terminal.v1",
+                    SPARSE_EVM_COMPUTE_SCHEMA: "cryptogenesis.paged-state.prague-terminal.v2"}
+TERMINAL_BASE = {value: key for key, value in TERMINAL_SCHEMAS.items()}
+TERMINAL_SECTION = ("retired_jobs", PAGE_SIZE, 0)
 MAX_ACCOUNTS = 32_768
 MAX_PAGES = MAX_ACCOUNTS // PAGE_SIZE
 # A new profile may allocate the predecessor's envelope across record types.
@@ -38,21 +44,32 @@ def validate_storage(storage):
         raise ValueError("application storage exceeds the qualification envelope")
 
 
-def _usage(counts, storage):
+def _usage(counts, storage, terminal_bytes=0):
     validate_storage(storage)
     occupied = sum((counts[name] + size - 1) // size for name, size, _ in APP_SECTIONS)
     reserved = sum(counts[name] * RECORD_RESERVES[name] for name, _, _ in APP_SECTIONS)
     occupied += counts.get("evm", 0)
     reserved += counts.get("evm", 0) * EVM_RECORD_RESERVE
+    terminal_pages = (counts.get("retired_jobs", 0) + PAGE_SIZE - 1) // PAGE_SIZE
+    if type(terminal_bytes) is not int or terminal_bytes < 0:
+        raise ValueError("invalid terminal Job byte reservation")
+    occupied += terminal_pages
+    reserved += terminal_bytes + terminal_pages
     if occupied > storage["pages"] or reserved > storage["reserved_bytes"]:
         raise ValueError("application storage reservation exceeds signed genesis limits")
 
 
-def check_application_reservation(compute):
+def check_application_reservation(compute, *, retiring_bytes=None):
     """Check occupied application pages and reserved bytes without building their commitments."""
     counts = {name: len(compute[name]) for name, _, _ in APP_SECTIONS}
     counts["evm"] = len(compute.get("evm", {}))
-    _usage(counts, compute["storage"])
+    counts["retired_jobs"] = len(compute.get("retired_jobs", {}))
+    terminal_bytes = compute.get("retired_job_bytes", 0)
+    if retiring_bytes is not None:
+        counts["jobs"] -= 1
+        counts["retired_jobs"] += 1
+        terminal_bytes += retiring_bytes
+    _usage(counts, compute["storage"], terminal_bytes)
 
 
 def batches(records, size=PAGE_SIZE):
@@ -76,6 +93,8 @@ def _other_contents(state):
             yield page
     if "compute" in state:
         sections = EVM_SECTIONS if "evm" in state["compute"] else COMPUTE_SECTIONS
+        if "retired_jobs" in state["compute"]:
+            sections = (*sections, TERMINAL_SECTION)
         for name, size, _ in sections:
             yield from batches(state["compute"][name], size)
 
@@ -127,11 +146,17 @@ def _index(state, account_digests):
     if "compute" in state:
         manifest["schema"] = COMPUTE_SCHEMA
         sections = EVM_SECTIONS if "evm" in state["compute"] else COMPUTE_SECTIONS
+        if "retired_jobs" in state["compute"]:
+            sections = (*sections, TERMINAL_SECTION)
         manifest["compute_counts"] = {name: len(state["compute"][name]) for name, _, _ in sections}
         if "storage" in state["compute"]:
             storage = state["compute"]["storage"]
-            _usage(manifest["compute_counts"], storage)
+            terminal_bytes = state["compute"].get("retired_job_bytes", 0)
+            _usage(manifest["compute_counts"], storage, terminal_bytes)
             manifest["schema"] = _pooled_schema(state)
+            if "retired_jobs" in state["compute"]:
+                manifest["schema"] = TERMINAL_SCHEMAS[manifest["schema"]]
+                manifest["retired_job_bytes"] = terminal_bytes
             manifest["compute_storage"] = storage
     return manifest
 
@@ -163,11 +188,20 @@ def layout(manifest):
     """Return flat section sizes in page order. The account tree is separate."""
     evm_schemas = (EVM_COMPUTE_SCHEMA, SPARSE_EVM_COMPUTE_SCHEMA)
     pooled_schemas = (POOLED_COMPUTE_SCHEMA, *evm_schemas)
-    if type(manifest) is not dict or manifest.get("schema") not in (SCHEMA, COMPUTE_SCHEMA, *pooled_schemas):
+    if type(manifest) is not dict:
+        raise ValueError("invalid authenticated state page schema")
+    recorded_schema = manifest.get("schema")
+    if type(recorded_schema) is not str:
+        raise ValueError("invalid authenticated state page schema")
+    schema = TERMINAL_BASE.get(recorded_schema, recorded_schema)
+    terminal = recorded_schema in TERMINAL_BASE
+    if schema not in (SCHEMA, COMPUTE_SCHEMA, *pooled_schemas):
         raise ValueError("invalid authenticated state page schema")
     fields = {"schema", "count", "metadata", "pages"}
-    compute = manifest["schema"] != SCHEMA
-    pooled = manifest["schema"] in pooled_schemas
+    compute = schema != SCHEMA
+    pooled = schema in pooled_schemas
+    if terminal:
+        fields.add("retired_job_bytes")
     if compute:
         fields.add("compute_counts")
     if pooled:
@@ -200,22 +234,24 @@ def layout(manifest):
         counts.append(("commissions", SIZE, count))
     if compute:
         sections = manifest["compute_counts"]
-        layout_sections = EVM_SECTIONS if manifest["schema"] in evm_schemas else COMPUTE_SECTIONS
+        layout_sections = EVM_SECTIONS if schema in evm_schemas else COMPUTE_SECTIONS
+        if terminal:
+            layout_sections = (*layout_sections, TERMINAL_SECTION)
         if type(sections) is not dict or set(sections) != {name for name, _, _ in layout_sections}:
             raise ValueError("invalid authenticated Compute section index")
         if pooled:
             validate_storage(manifest["compute_storage"])
         for name, size, capacity in layout_sections:
-            if pooled and name in RECORD_RESERVES:
+            if pooled and (name in RECORD_RESERVES or name == "retired_jobs"):
                 capacity = manifest["compute_storage"]["pages"] * size
-            if name == "evm" and manifest["schema"] == SPARSE_EVM_COMPUTE_SCHEMA:
+            if name == "evm" and schema == SPARSE_EVM_COMPUTE_SCHEMA:
                 capacity = manifest["compute_storage"]["pages"]
             count = sections[name]
             if type(count) is not int or not 0 <= count <= capacity:
                 raise ValueError("invalid authenticated Compute section size")
             counts.append((name, size, count))
         if pooled:
-            _usage(sections, manifest["compute_storage"])
+            _usage(sections, manifest["compute_storage"], manifest.get("retired_job_bytes", 0))
     if len(manifest["pages"]) != sum((count + size - 1) // size for _, size, count in counts):
         raise ValueError("page count differs from the authenticated section sizes")
     return counts
@@ -243,6 +279,10 @@ def restore(manifest, fetch):
                             for name, size, count in remaining}
         if "compute_storage" in manifest:
             state["compute"]["storage"] = dict(manifest["compute_storage"])
+    if "retired_job_bytes" in manifest:
+        from sovereign_compute import ordinary_job_archive
+        state["compute"]["retired_job_bytes"] = manifest["retired_job_bytes"]
+        ordinary_job_archive.validate(state["compute"])
     return state
 
 

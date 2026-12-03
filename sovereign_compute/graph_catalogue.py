@@ -5,6 +5,7 @@ from pathlib import Path
 from cryptogenesis.codec import CodecError, canonical, digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
 from cryptogenesis.research_storage import read_bounded
+from . import ordinary_job_archive
 from . import native, omega_assets, omega_protocol
 
 
@@ -65,7 +66,7 @@ def page(ledger, description, *, goal, account, unit='asset', after=None):
         document = description(contract)
         commitment = omega_assets.metadata_commitment(document)
         claim = document.get('qualification')
-        job = compute['jobs'].get(claim['job']) if claim else None
+        job = ordinary_job_archive.lookup(compute, claim['job']) if claim else None
         view = omega_assets.certified_view(ledger.chain_id, ledger.height, config, contract,
                                           document, commitment, record, job, principal)
         metadata[str(contract)] = document

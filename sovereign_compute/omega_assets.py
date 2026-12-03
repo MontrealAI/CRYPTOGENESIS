@@ -237,7 +237,8 @@ def prove(ledger, contract, document):
         raise LedgerError("description does not match the sealed registration")
     selected = [["contracts", str(contract)]]
     claim = document.get("qualification")
-    if claim and claim["job"] in ledger.state["compute"]["jobs"]:
+    from . import ordinary_job_archive
+    if claim and ordinary_job_archive.lookup(ledger._state["compute"], claim["job"]) is not None:
         selected.append(["jobs", claim["job"]])
     return {"schema": PROOF, "contract": contract, "description": document,
             "selection": selected, "bundle": proof_bundle.create(ledger, selected)}

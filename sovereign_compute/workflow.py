@@ -11,6 +11,7 @@ from cryptogenesis.ledger import LedgerError, _identifier, _object
 from cryptogenesis.wallet import write_json, _read_regular
 from cryptogenesis.wallet_storage import private_directory
 
+from . import ordinary_job_archive
 from . import native, native_frontier, native_jobs, native_sdk, proof_bundle
 
 
@@ -106,7 +107,7 @@ class Workbench:
         if record is None:
             raise LedgerError("unknown workflow case")
         stored = loads(record[0])
-        native_record = ledger.state["compute"]["jobs"].get(identity)
+        native_record = ordinary_job_archive.lookup(ledger.state["compute"], identity)
         if native_record and (native_record["spec"] != stored["commission"]["spec"]
                               or native_record["sponsor"] != stored["sponsor"]
                               or native_record.get("milestone") != stored.get("milestone")

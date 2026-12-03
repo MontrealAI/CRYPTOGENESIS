@@ -1,0 +1,342 @@
+{
+  "cold_sha256": {
+    "legacy-cold.json": "09af04af9be2877e83ef556d21ba3155a93e5d690e175bfcade84a9c62fa1b75",
+    "public-inputs-verification.json": "5f97fa1d3b3233bff90e23243bb6a86ec2737835cd8674bfd6eb41cb7831e1d0",
+    "scale-cold.json": "97b2cbfa0a1bc9c2d5fc4d86b140d45fbfe00958682ab9c0eeffbe577155bcbb",
+    "scale-pins.json": "1749f846a80c4d78cc635731fd44e9e560f5637a50c93539d7f0fc026868b4ef",
+    "terminal-cold.json": "e385ac89b40e529d842228aaa6bc2b4ee28c56db314c21bb4346e3ca0de080d7",
+    "terminal-pins.json": "3513546e9a8825d2f24a55e24c9721d92cf5b326711ed6031d30addd3ae6db40",
+    "witness-cold.json": "3f131f78d59bb1260c7a5fcc7ecee40de18b033ebb3685b1421d41ecbc9f757d"
+  },
+  "criterion_commit": "74e5de4e2079adc1f9b98155389da3473fc4a09f",
+  "criterion_sha256": "0d4923bc13f0de5464c4a90aaed2bbfe65dfaeeecb8a951a6fab8b7ac7bb6870",
+  "independently_replayed_predecessor": {
+    "cohort": 257,
+    "fees": 1560,
+    "funded": 1090,
+    "head": {
+      "block_id": "d04933955c205334fa612a9be42539de361b298d2c6bd39865b248f73e2bd95d5b0f7f20249c49e28b021752f6692be3:ad34666f329b93536a096264b092f32ddae7ed35cf83a22c38ec4a89a0454dce21bcd4f8e5359cbeedc495a49f873e9b",
+      "chain_id": "d02a59ce3c48005ceb41075a079ea6d163c70b1afdc2a34e944dfc6962276a8d66a13a19e505e1c6323d8c095441369b:09f26e5cdb24dd827490488883d38708987bfae0e390e362bf2723a39d47e2f97fb132103607e24f6da4c794d9972df9",
+      "height": 523,
+      "state_root": "f5ec1f7ab0ce782a07ac7b7e6d25b00d71a72b0a569887b0472fd7980d52820e9ec790ccf0edbc8d76ec2c867fcf74f5:680fb8ea3be96f8eaf129a1bea16e9a12aaa674ae10af7ce051e0d7e9f6f12e14b0fb0dd313fdb0727eea588bc64deb1"
+    },
+    "historic_archive_sha256": "788e476cd00bcd54abb158461f1d561941f8385f139a95c047d63e0e95b8ba9d",
+    "paid": 4,
+    "refunded": 1086,
+    "result": "Historical retained-row archive; no compaction in this prior lineage.",
+    "source": "3cd4377bb0c65587df09ceed83e7c65a2759f845"
+  },
+  "inputs": {
+    "archive": "Native_Job_Archive_Public_Histories.zip",
+    "bytes": 106110981,
+    "members": 575,
+    "separately_pinned": {
+      "pins/prior-archived-head.json": {
+        "bytes": 637,
+        "sha256": "c5a0ba85285e7e014a8c4f9ec419a205c34acbc4e6209954cd4b7f8fa1d844ac"
+      },
+      "pins/prior-head.json": {
+        "bytes": 638,
+        "sha256": "3399fd0ed18c1a40795b533980d8ffa09cb124b4c6e41a8d5a90d2ee28af34bf"
+      },
+      "pins/scale.json": {
+        "bytes": 4021,
+        "sha256": "1749f846a80c4d78cc635731fd44e9e560f5637a50c93539d7f0fc026868b4ef"
+      },
+      "pins/terminal.json": {
+        "bytes": 7482,
+        "sha256": "3513546e9a8825d2f24a55e24c9721d92cf5b326711ed6031d30addd3ae6db40"
+      }
+    },
+    "sha256": "4cde53f903a87f9f7180e394025bf49fa887011182b534884fe44e2c0ecf3b44",
+    "source": "28ba5691f94398a9b2c7e4df5b09f954b39c2e7f",
+    "tier": "all raw inputs are public-format, common-admin synthetic evidence; no signing keys"
+  },
+  "limits": [
+    "Fresh common-administration valueless native chains; no automatic migration of an issued lineage or authority to operate one.",
+    "Uses bounded terminal pages and retained history. Admission remains sensitive to the exact page/byte combination and other application records.",
+    "No full deletion of resolved records, unbounded archive, unrelated operations, external financial utility or production scaling claim."
+  ],
+  "offline_entry_point": "36e88a69e371caaaf7e6dbbc395b0f5f26543918",
+  "origin": "Separate explicitly enabled research source; no release, commissioning or financial authority",
+  "predecessor_base": "2cac66b797d044c3d6ba751f424926f1819c352b",
+  "regression": {
+    "discovered": 51,
+    "execution_environment": {
+      "OpenSSL": "3.5.9",
+      "python": "3.12.16",
+      "sqlite": "3.53.1",
+      "wasmtime": "51.0.0"
+    },
+    "passed": 50,
+    "skipped": 1,
+    "skipped_reason": "Separate productive HARNESS regression needs its independently pinned external source archive; new retirement gates ran.",
+    "specific_new_negative_tests": 3
+  },
+  "repeated_offline": {
+    "input_sha256": "4cde53f903a87f9f7180e394025bf49fa887011182b534884fe44e2c0ecf3b44",
+    "prior_observed_receipt_sha256": "c2bbdd595075f96121ea83504be34477e8a310826a74fa3fd4ffd3c498fa35d4",
+    "prior_verified_blocks": 523,
+    "verified_deterministic_sha256": {
+      "scale-cold.json": "97b2cbfa0a1bc9c2d5fc4d86b140d45fbfe00958682ab9c0eeffbe577155bcbb",
+      "terminal-cold.json": "e385ac89b40e529d842228aaa6bc2b4ee28c56db314c21bb4346e3ca0de080d7",
+      "witness-cold.json": "3f131f78d59bb1260c7a5fcc7ecee40de18b033ebb3685b1421d41ecbc9f757d"
+    }
+  },
+  "scale_trial": {
+    "controls": {
+      "both_terminal": {
+        "index": 258,
+        "reason": "application storage reservation exceeds signed genesis limits"
+      },
+      "closed": {
+        "index": 259,
+        "reason": "application storage reservation exceeds signed genesis limits"
+      },
+      "crossed": {
+        "index": 259,
+        "reason": "application storage reservation exceeds signed genesis limits"
+      },
+      "full": {
+        "index": 258,
+        "reason": "application storage reservation exceeds signed genesis limits"
+      }
+    },
+    "distinct_funded": 258,
+    "fees": 1563,
+    "fees_per_action": 3,
+    "funded": 284,
+    "funding_by_sponsor": {
+      "sponsor-0": 81,
+      "sponsor-1": 75,
+      "sponsor-2": 64,
+      "sponsor-3": 64
+    },
+    "head": {
+      "block_id": "920efcc1e06af0f7b5eb798ebd21caa0c6d43585b70ad0ba8a09b7f904b6a3fb9c20e4b7b772efe2fdc989fa29c05231:83584c180692aa50efa0cdf2414fe341445ca66c28b84f88747b6b6c99baa0a8201bf4dc2a9c1ad41471a72ca00d531c",
+      "chain_id": "9a280899edcf27e0f257b1dea6ce40c5db07ec01f70608f18c3f1b8e560efc9569bd101b55406ee5290b4f7a08c95635:a68298a459cdb2a65a07f83617f25f74664eb0aff4b3c9f5ac33763be12beff2da2a32f10b289ba4c06c609dcbc0843f",
+      "height": 522,
+      "state_root": "54c2569c8dd71efd610ef214189cfa7d41df81d8ea76300f73c48f2559c5d24716755e727894ec736f52e3e36c58731b:0b8397cbb7d26daf25cd292303b00582184cbbf5ec697a46bd62f9e6c78800cf273fe20572fa4cbb32bc504f3ca501f7"
+    },
+    "historical_before": 257,
+    "marks": {
+      "archived_both": {
+        "active": 255,
+        "escrow": 255,
+        "height": 265,
+        "occupied_pages": 17,
+        "reserved_bytes": 523749,
+        "retired": 2,
+        "terminal_page_bytes": 1509
+      },
+      "archived_paid": {
+        "active": 256,
+        "escrow": 255,
+        "height": 264,
+        "occupied_pages": 17,
+        "reserved_bytes": 525230,
+        "retired": 1,
+        "terminal_page_bytes": 942
+      },
+      "both_terminal": {
+        "active": 257,
+        "escrow": 255,
+        "height": 263,
+        "occupied_pages": 17,
+        "reserved_bytes": 526336,
+        "retired": 0,
+        "terminal_page_bytes": 0
+      },
+      "closed": {
+        "active": 256,
+        "escrow": 0,
+        "height": 522,
+        "occupied_pages": 17,
+        "reserved_bytes": 525797,
+        "retired": 2,
+        "terminal_page_bytes": 1509
+      },
+      "crossed": {
+        "active": 256,
+        "escrow": 262,
+        "height": 266,
+        "occupied_pages": 17,
+        "reserved_bytes": 525797,
+        "retired": 2,
+        "terminal_page_bytes": 1509
+      },
+      "full": {
+        "active": 257,
+        "escrow": 277,
+        "height": 258,
+        "occupied_pages": 17,
+        "reserved_bytes": 526336,
+        "retired": 0,
+        "terminal_page_bytes": 0
+      }
+    },
+    "native_supply": {
+      "accounts": "260000",
+      "contracts": "0",
+      "job_escrow": "0",
+      "total": "260000"
+    },
+    "paid": 17,
+    "refunded": 267,
+    "reservation": {
+      "pages": 17,
+      "reserved_bytes": 526336
+    },
+    "schema": "sovereign.ordinary-job-retirement-scale.v1",
+    "scope": "Fresh signed-genesis common-admin valueless lineage. No change to the original 257-Job history.",
+    "source": "28ba5691f94398a9b2c7e4df5b09f954b39c2e7f",
+    "tested_next": 259
+  },
+  "schema": "sovereign.ordinary-job-archive-public-qualification.v1",
+  "small_trial": {
+    "active_measurements": {
+      "11": {
+        "active": 2,
+        "escrow": 18,
+        "occupied_pages": 2,
+        "reserved_bytes": 5601,
+        "retired": 2,
+        "terminal_page_bytes": 1505
+      },
+      "13": {
+        "active": 2,
+        "escrow": 0,
+        "occupied_pages": 2,
+        "reserved_bytes": 5601,
+        "retired": 2,
+        "terminal_page_bytes": 1505
+      },
+      "2": {
+        "active": 2,
+        "escrow": 22,
+        "occupied_pages": 1,
+        "reserved_bytes": 4096,
+        "retired": 0,
+        "terminal_page_bytes": 0
+      },
+      "7": {
+        "active": 2,
+        "escrow": 0,
+        "occupied_pages": 1,
+        "reserved_bytes": 4096,
+        "retired": 0,
+        "terminal_page_bytes": 0
+      },
+      "8": {
+        "active": 1,
+        "escrow": 0,
+        "occupied_pages": 2,
+        "reserved_bytes": 2988,
+        "retired": 1,
+        "terminal_page_bytes": 940
+      },
+      "9": {
+        "active": 0,
+        "escrow": 0,
+        "occupied_pages": 1,
+        "reserved_bytes": 1505,
+        "retired": 2,
+        "terminal_page_bytes": 1505
+      }
+    },
+    "candidate": {
+      "block_id": "f48d62e05db581deae666c83039ffa0f72d25a0c9a52fecab5a5f909119aa08e33edb0cc84f20c7e3588a225eaa7ad8d:200740cce2d1862eebf5fc9c393e1ff656633284fac4fc463a3705b179c98a6264faaedc2bc01dca223daf0c41432db7",
+      "chain_id": "3119974751a16fc150aec100a0ed6a177b950904894fe97add504b3e0e0d37427bed9f3288b8c0a4c0efea4e1b77f66d:7c1886afbc348a08c3815832c2ea8ff3a3ecd6a84ee34d4e7946b82bda27352adc2ea0e2ce7752f1763f1125c300f35f",
+      "height": 13,
+      "state_root": "b98e52bbfc81d484d00dc7658c439e053064ef983144a9666146a15b55621ee393557db2f5589cd9dc50fe800224a720:ba16dbe3dddfd10314f3acca1ec62fc2200697bc625bcd9d44402a1ce295056f59d65086004e585a3eda7c63c8977193"
+    },
+    "candidate_accounting": {
+      "fees": 39,
+      "funded": 40,
+      "paid": 17,
+      "refunded": 23
+    },
+    "checkpoint_refusals": {
+      "changed_page": "state page does not match the authenticated index",
+      "missing_page": "required authenticated terminal page missing",
+      "modified_job": "State proof page differs from its authenticated section",
+      "relabelled_identity": "unexpected state proof format, section, or identity",
+      "stale_trusted_root": "State proof does not match the verified state root",
+      "unwitnessed_checkpoint": "checkpoint did not reach the independent witness quorum",
+      "wrong_meter": "snapshot manifest differs from the witness-signed state"
+    },
+    "conventional_sqlite": {
+      "original_rows_matched": true,
+      "query_plan": [
+        "SEARCH jobs USING PRIMARY KEY (id=?)"
+      ],
+      "rows": 2,
+      "substitution_detected": true
+    },
+    "dependent_asset": {
+      "asset_qualification": [
+        "exact-settled-job",
+        "exact-settled-job",
+        "invalidated"
+      ],
+      "certified_reviewer": "reviewer-0",
+      "head": {
+        "block_id": "db46b36dbcebf78f44bc5118747d369545e3228be5745bc68da1abc13b768bf2ca49054cdbcc626256166cf1455a8500:329d81ce2cc2d6a9c4e7bcebaa25b71c7b41a2a36dc1dbba6ca125aee61a37582bba762a325a392ecab77966f05960f3",
+        "chain_id": "84e93c89f08e7f216ceeb498e40d5ddda4fc7ff0066a4c2b59e05c9297c745c664e45f128fd8720f11efaf5924e2080d:90313b3e3591f20bdf78c2e3bb9e1ede1a5db4995a1cf5a5bc162ca57203e9aa354e4a93ffb6c0c9e188acb9a16d1577",
+        "height": 8,
+        "state_root": "2235099e54be936ae94707140f8a9f8e532212d1734d5a5605b9933c2a6f6c9b0aeaf5eedde9011cc55f49c944df7900:3e373cde7158b68289f13b8ad00db683ebb997d4b8271575b7759d6582f88dc1fac3a16c5e0423e2c5d87fe932a3d76d"
+      },
+      "original_qualified_job": "@fc.3ohm7xsd5y7dktjldyojuzy6vkpi27n6s6y3xhxgcore7via4okq",
+      "supply": {
+        "accounts": "260000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "260000"
+      }
+    },
+    "fee_and_principal_reconciliation": {
+      "accounts": "260000",
+      "contracts": "0",
+      "job_escrow": "0",
+      "total": "260000"
+    },
+    "requests_refused": [
+      "already_paid",
+      "cannot_retire_live",
+      "cross_job_commitment",
+      "equal_slot_other_owner_occupied",
+      "legacy_duplicate",
+      "missing_job",
+      "no_third_open",
+      "no_third_terminal",
+      "protected_duplicate",
+      "repeat_return",
+      "same_retirement",
+      "second_retirement",
+      "third_live_would_exceed",
+      "wrong_commitment",
+      "wrong_sponsor"
+    ],
+    "threshold_and_time_refusals": {
+      "expired_witness_statement": "checkpoint is expired or issued in the future",
+      "one_valid_share_withheld": "checkpoint did not reach the independent witness quorum",
+      "stale_relative_to_retained_floor": "invalid checkpoint height",
+      "substituted_policy_pin": "witness policy does not match the independently trusted digest",
+      "underreported_bytes_with_all_authentic_pages": "terminal Job bytes differ from their authenticated records",
+      "valid_share_relabelled_to_absent_witness": "checkpoint witness signature verification failed"
+    },
+    "unchanged_signed_budget": {
+      "pages": 3,
+      "reserved_bytes": 6096
+    },
+    "unmodified_retained_profile": {
+      "block_id": "0ef24fde759553973e0d9f987c06bdc35f066585c9b86f8c9e72454b8faf0ab64963a9fd8aab10f306bc0cc75199e69a:9582e4751157fce9ed79ff4474a5b9422aa11b466ee161429543b096e54588bcfcde41f8ea92c92ae7205bcddf6f2546",
+      "chain_id": "9952d5940a106f3a1c56a9acf1d9bb18945cbd4a1639a750b70dbce449f5d2a67931dd1184baf7fbbb6683584c3cfb96:d84ca1ff82d45507c407a73d02ffea21078e8fdedfb2208cb51409ffa2582cc1855be9cdf9aa49bcd58a7906c55fb832",
+      "height": 7,
+      "state_root": "93658ec10053084fd9bece8b81a661a9920fe098e1abb8197adbea723d8885459631d3d3a9ca9cea5092a88bb66084b8:82d3faca114266c7d5bb412752f8fa93d24fca2ce9f7bf1736c9b77dc66dbf568dafafb0f8976fc67bd530a8024b16af"
+    }
+  },
+  "witness_consumer": "2ea58f839d042227c2670228323e5be0bce922e0",
+  "writer_and_producer": "28ba5691f94398a9b2c7e4df5b09f954b39c2e7f",
+  "writer_tree": "17511a6e1e51db5ad42d8db255cd3230d3847bac"
+}
