@@ -1,0 +1,13 @@
+{
+  "schema": "sovereign.prague-checkpoint-selector-qualification.v1",
+  "base": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+  "scope": "Read-only selectors for one externally pinned native state snapshot. Base-porting extension for EIP-1898 calls, native projected block identities and existing scalar selectors.",
+  "native_public_height": 44,
+  "native_state_root": "decfb37a1455a32663c8666ebd6b6b04e8a524e0b693d100ec84d14e516f8e61d60187543135c582b994eb4e05211d3f:b9623e27c718a4a2cc93d78215168002887fd8af37510fb908335fa282298d4de1560e0963c8d7225ad9920dfc555a29",
+  "references": ["Geth 1.17.11-stable-8f1cb155", "Anvil 1.3.1"],
+  "methods": ["eth_getBalance", "eth_getStorageAt", "eth_getTransactionCount", "eth_getCode", "eth_call"],
+  "selectors": ["latest", "quantity", "blockNumber", "blockHash", "blockHash+canonical-false", "blockHash+canonical-true"],
+  "native_controls": ["other-height", "historical-log-hash-outside-state-view", "unknown-hash", "unknown-hash+canonical-true", "malformed-hash", "combined-selectors", "blockNumber+canonical", "nonboolean-canonical", "unknown-field", "safe", "finalized", "eth_getProof", "eth_sendRawTransaction", "checkpoint-mismatch"],
+  "acceptance": ["All six request forms select the same state for each of the five methods on each of the three engines.", "The independently obtained checkpoint descriptor exactly reproduces the supplied native pin and the event index's projected block identity.", "Both Ethereum references refuse nonexistent block hashes. Differences in JSON-RPC error codes are retained.", "All fourteen native controls must refuse without modifying the checkpoint. Existing native event and read regressions must pass."],
+  "excluded": ["Historical state outside the retained snapshot", "Ethereum finalized and safe tags", "Ethereum headers and state proofs", "Ethereum transaction admission", "Ethereum consensus identity"]
+}
