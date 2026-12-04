@@ -39,6 +39,18 @@ python -m qualification.superiority.readiness --atlas atlas.json --storage stora
 
 The storage comparison uses identical ordered fixtures, bounded commits, durable SQLite journaling and a static archive with all writers closed. A fresh instance reads the restored files with ordinary OS cache behavior. Its unavailable-shard control is applied only to the disposable restored copy. There is no network, user custody or native spend authority in this fixture.
 
+### Certified Foundry reads on this candidate
+
+The checkpoint view adds `eth_getTransactionCount` for certified native alias and EVM record nonces. The typed Foundry 1.3.1 call works when it supplies the expected chain ID, zero gas price and identical `input` and `data` aliases. The request still uses an enrolled native `from` alias, an admitted contract and an exact certified block. Raw transaction submission and signing remain outside this read-only interface. The archived operator guides describe their own earlier pinned runtime and retain their original bytes.
+
+```sh
+cast call "$VAULT_ADDRESS" 'deposits(address)(uint256)' "$NATIVE_ALIAS" \
+  --from "$NATIVE_ALIAS" --rpc-url http://127.0.0.1:8769/ \
+  --gas-limit 200000 --gas-price 0 --legacy
+```
+
+L’adaptateur de ce candidat lit le nonce certifié et accepte l’appel typé de Foundry dans le profil illustré. La chaîne indiquée doit correspondre au point de contrôle, le prix du gaz doit rester nul et les alias `input` et `data` doivent être identiques. Les guides archivés conservent le profil de leur version.
+
 ## Français
 
 Les programmes reproduisent les 684 scénarios originaux avec un second calcul entier, puis exécutent 168 cas additionnels. La comparaison de stockage conserve la même racine et exactement les mêmes preuves dans les deux configurations, avant et après restauration. Le profil à huit partitions ne respecte pas le seuil comparatif fixé à l’avance. Les essais Prague comparent les effets d’exécution dans le périmètre déclaré. La qualification Fusaka et la supériorité opérationnelle demandent une preuve distincte. Les commandes ci-dessus produisent les reçus et une décision explicite pour les résultats de recherche. L’adoption opérationnelle et financière reste soumise aux procédures d’autorisation et de qualification correspondantes.
