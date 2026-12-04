@@ -1,0 +1,32 @@
+name: CIVILIZATION bounded authenticated pages
+on:
+  pull_request:
+    paths:
+      - 'qualification/adaptive_ranges.py'
+      - 'qualification/bounded_pages.py'
+      - 'docs/evidence/bounded-pages/**'
+      - '.github/workflows/bounded-pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /qualification/adaptive_ranges.py
+            /qualification/bounded_pages.py
+            /docs/evidence/bounded-pages/results.json
+          sparse-checkout-cone-mode: false
+      - name: Exact bounded-page replay
+        run: |
+          python -m py_compile qualification/adaptive_ranges.py qualification/bounded_pages.py
+          python -c 'import sys,zlib; print(sys.version,zlib.ZLIB_RUNTIME_VERSION)'
+          python qualification/bounded_pages.py --verify docs/evidence/bounded-pages/results.json

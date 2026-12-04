@@ -1,0 +1,47 @@
+{
+  "page_byte_budget": 262144,
+  "page_exception_budget": 512,
+  "results": [
+    {
+      "compressed_paged_stream_bytes": 35832,
+      "exceptions": 6146,
+      "individual_states_checked": 8192,
+      "logical_population": "100000000000000",
+      "max_page_bytes": 7184,
+      "negative_controls": 7,
+      "packed_deflate_bytes": 23328,
+      "packed_point_records_bytes": 196608,
+      "paged_stream_bytes": 158405,
+      "pages": 57,
+      "proofs_checked": 32,
+      "root": "aea8539f56f4d52cebbe3802b82bc75e58d6ef2f68de8c7c32d97caa01cccb66d2dbb53c84d9d111442efd37e8a0be2f",
+      "scenario": "dense_local",
+      "simulated_transfers": 4096,
+      "unpaged_exceptions": 6146,
+      "unpaged_guard_refuses": true,
+      "unpaged_json_bytes": 145897
+    },
+    {
+      "compressed_paged_stream_bytes": 25666,
+      "exceptions": 2048,
+      "individual_states_checked": 2048,
+      "logical_population": "100000000000000",
+      "max_page_bytes": 22163,
+      "negative_controls": 7,
+      "packed_deflate_bytes": 15085,
+      "packed_point_records_bytes": 49152,
+      "paged_stream_bytes": 91076,
+      "pages": 6,
+      "proofs_checked": 32,
+      "root": "f19e2652667106f7847556217d8e138239ceb7a20f2156f889bc21f16da87117827db91b5a63a5b5c4d8d87731a00124",
+      "scenario": "scattered",
+      "simulated_transfers": 1024,
+      "unpaged_exceptions": 2048,
+      "unpaged_guard_refuses": false,
+      "unpaged_json_bytes": 89668
+    }
+  ],
+  "schema": "sovereign.bounded-range-pages.v1",
+  "scope": "Actual SHA-384 state commitments and simulated transfer fixtures; no native consensus, individual authorization or throughput",
+  "status": "PASS_MODEL_ONLY"
+}
