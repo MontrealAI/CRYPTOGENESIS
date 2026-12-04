@@ -1,0 +1,47 @@
+{
+  "schema": "sovereign.erc1155-portability-registration.v1",
+  "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "openzeppelin": "4.9.6",
+  "reference": "Anvil 1.3.1 Prague, loopback valueless sandbox",
+  "scope": "Unchanged MIT-licensed OpenZeppelin ERC1155 and ERC1155Holder. The qualification wrapper mints 17 units of ID 11 and 29 units of ID 22 during deployment. Identical compiled bytes in both systems. No real assets, migration, external accounts, or production authority.",
+  "native_actor_roles": {"alice": "sponsor-0", "bob": "sponsor-1"},
+  "steps": [
+    ["deploy-token", "alice", "token", "deploy", [], 1],
+    ["deploy-receiver", "bob", "receiver", "deploy", [], 1],
+    ["single-transfer", "alice", "token", "safeTransferFrom(address,address,uint256,uint256,bytes)", ["alice", "bob", 11, 3, "0x1122"], 1],
+    ["approve-operator", "alice", "token", "setApprovalForAll(address,bool)", ["bob", true], 1],
+    ["batch-to-holder", "bob", "token", "safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)", ["alice", "receiver", [11, 22], [4, 6], "0xA1B2"], 1],
+    ["repeat-token-id", "bob", "token", "safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)", ["alice", "bob", [22, 22], [1, 2], "0x"], 1],
+    ["revoke-operator", "alice", "token", "setApprovalForAll(address,bool)", ["bob", false], 1],
+    ["revoked-operator-refused", "bob", "token", "safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)", ["alice", "bob", [11, 22], [1, 1], "0x"], 0],
+    ["insufficient-second-leg-refused", "alice", "token", "safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)", ["alice", "bob", [11, 22], [1, 1000], "0x"], 0],
+    ["unequal-vectors-refused", "alice", "token", "safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)", ["alice", "bob", [11, 22], [1], "0x"], 0],
+    ["nonreceiver-refused", "alice", "token", "safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)", ["alice", "token", [11], [1], "0x"], 0]
+  ],
+  "checkpoint_reads": {
+    "deploy-token": {"alice-11": 17, "alice-22": 29},
+    "single-transfer": {"alice-11": 14, "bob-11": 3},
+    "approve-operator": {"operator-alice-bob": true},
+    "batch-to-holder": {"holder-batch": [4, 6], "alice-batch": [10, 23]},
+    "repeat-token-id": {"alice-22": 20, "bob-22": 3},
+    "revoke-operator": {"operator-alice-bob": false},
+    "revoked-operator-refused": {"combined-batch": [10, 20, 3, 3, 4, 6]},
+    "insufficient-second-leg-refused": {"combined-batch": [10, 20, 3, 3, 4, 6]},
+    "unequal-vectors-refused": {"combined-batch": [10, 20, 3, 3, 4, 6]},
+    "nonreceiver-refused": {"combined-batch": [10, 20, 3, 3, 4, 6]}
+  },
+  "terminal_reads": {
+    "alice-11": 10, "alice-22": 20, "bob-11": 3, "bob-22": 3,
+    "holder-11": 4, "holder-22": 6, "combined-batch": [10, 20, 3, 3, 4, 6],
+    "operator-alice-bob": false, "token-interface-erc165": true, "token-interface-erc1155": true,
+    "token-interface-metadata": true, "token-interface-unknown": false, "holder-interface-batch": true,
+    "token-uri-11": "https://example.invalid/qualification/{id}.json"
+  },
+  "acceptance": [
+    "Exact compiled bytes deploy after governed native Prague admission. Both native families authorize every application operation.",
+    "The address-matched Ethereum arm compares identical raw ABI input, runtime, ordered logs and raw query results. A separate ordinary signed EIP-1559 arm checks the same effects after documented address normalization only.",
+    "The checked ordinary failures leave EVM state unchanged. Native fees and native nonces still move according to the certified profile. Per-ID allocations and native monetary supply reconcile exactly.",
+    "Cold-verify the entire native history and both portable EVM records against separately retained chain, height, tip and state-root commitments. Retain all observed data. No native consensus, mainnet, economic, or performance superiority claim."
+  ]
+}
