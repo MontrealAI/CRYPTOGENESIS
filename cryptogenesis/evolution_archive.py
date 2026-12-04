@@ -52,13 +52,16 @@ def validate_anchor(genesis, checkpoint, height):
         if name in baseline:
             if successor != baseline[name]:
                 if name == "evm" and "certified_time" in genesis:
-                    from sovereign_compute import prague_temporal_intent
+                    from sovereign_compute import prague_state_intent, prague_temporal_intent
 
-                    if successor["implementation"] == prague_temporal_intent.PROFILE:
-                        if "interpreter" in successor or not prague_temporal_intent.active({"evolution_registry": {
+                    for profile in (prague_temporal_intent, prague_state_intent):
+                        if successor["implementation"] != profile.PROFILE:
+                            continue
+                        if "interpreter" in successor or not profile.active({"evolution_registry": {
                             "active": {"evm": successor},
                         }}):
                             raise LedgerError("unsupported archived certified-time execution")
+                        break
                     else:
                         ev._edge(name, baseline[name], successor)
                 else:
