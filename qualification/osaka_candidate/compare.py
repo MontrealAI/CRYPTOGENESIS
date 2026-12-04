@@ -119,13 +119,13 @@ def projection(value):
     return {key: value[key] for key in ("outcome", "output", "gas_used")}
 
 
-def consensus(left, right):
+def matches_ethereumjs(left, right):
     if left["receipt"] != right["receipt"]:
         return False
     empty = {"balance": 0, "nonce": 0, "code": "", "storage": {}}
     for address, expected in right["accounts"].items():
         actual = left["accounts"].get(address, empty)
-        expected["storage"] = {slot: val for slot, val in expected["storage"].items() if val != ZERO}
+        expected = expected | {"storage": {slot: val for slot, val in expected["storage"].items() if val != ZERO}}
         if actual != expected:
             return False
     return set(left["accounts"]) <= set(right["accounts"])
@@ -168,7 +168,7 @@ def main():
             other = js_results[name]
             rows[name] = {"candidate": candidate, "geth": geth_receipt, "ethereumjs": other,
                           "geth_match": candidate is not None and projection(candidate["receipt"]) == geth_receipt,
-                          "ethereumjs_match": candidate is not None and consensus(candidate, other)}
+                          "ethereumjs_match": candidate is not None and matches_ethereumjs(candidate, other)}
     control_inputs = {
         "changed-code-commitment": cases["shared-return"] | {"message": cases["shared-return"]["message"] | {"code": evm.code_commitment("00")}},
         "oversized-projection": cases["shared-return"] | {"accounts": {f"{i:040x}": {"balance": 0, "nonce": 0, "code": "", "storage": {}} for i in range(17)}},
