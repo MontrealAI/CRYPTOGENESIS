@@ -1,0 +1,66 @@
+{
+  "anchor": {
+    "chain_id": "6b81df599d96d3003e60e5c1cccb36053ef6add405bd738ae3f5d7e0ff60abfca9838e89c661d43fb0a750988f571d49:a140d6bdaa988487c41c19f27477ade68e03bdeb6d9aec0ddd805c3d800ffe0633b60174532b00b8e1a13cefaf2c0210",
+    "height": 47,
+    "root": "ad17d0143b1ee4f4b937f3f0f8c56945edeb63e9b3120da596e38eca03584df659853526af6014c394df38002cd50fe1:2a169fc2a9e1cfb882d4c3e017a3a59f17b198138dd086f839018abcfca8e53dcb102c7b655535cc0006d0f1b596b954",
+    "tip": "1409824d6f6864cec0dee18a3993da214b9085751280befd50730f4c40e0dd885ece28f1218fe1cdd0eb29f595946346:6e98378b58d76f9ffdb23ef9fd36a3baa29d6d99d4a39315fbc3f9445ab49b42bc4602e31aa9477d4cecf505b2bf99bb"
+  },
+  "boundaries": {
+    "expiry": [
+      {
+        "height": 35,
+        "offset_seconds": -1,
+        "outcome": "reverted",
+        "timestamp": 1735693200,
+        "tx_id": "77a6cb3fea9de9880b2dc75e43258760882a8305e6fc377a4102f0a494da8fe5"
+      },
+      {
+        "height": 36,
+        "offset_seconds": 0,
+        "outcome": "reverted",
+        "timestamp": 1735693201,
+        "tx_id": "525d70d14a670242e7749a21fb1c1ab8a08a3174a25d3f14801017a0bf94dbe4"
+      },
+      {
+        "height": 37,
+        "offset_seconds": 1,
+        "outcome": "success",
+        "timestamp": 1735693202,
+        "tx_id": "8e5390725764b86b55fefadb7ed828b97a268eb6d792e30d76ff52d1bc63a66b"
+      }
+    ],
+    "finalization": [
+      {
+        "height": 45,
+        "offset_seconds": -1,
+        "outcome": "reverted",
+        "timestamp": 1735779604,
+        "tx_id": "53bba375e7d4347e4bf7b793687714c8f0a17266b17997439a509635f97564f9"
+      },
+      {
+        "height": 46,
+        "offset_seconds": 0,
+        "outcome": "reverted",
+        "timestamp": 1735779605,
+        "tx_id": "3a0b8559f49fae9fd811062d0e19d7f31fbff276ffb5503b780bed3140a8e7ec"
+      },
+      {
+        "height": 47,
+        "offset_seconds": 1,
+        "outcome": "success",
+        "timestamp": 1735779606,
+        "tx_id": "6656c01e48c7ec514a51830966a32ae8834166fa961b111c5d228fa40f43be30"
+      }
+    ]
+  },
+  "liabilities": {
+    "lockedAgentBonds": 0,
+    "lockedDisputeBonds": 0,
+    "lockedEscrow": 0,
+    "lockedValidatorBonds": 0
+  },
+  "mock_token_supply": 210000000,
+  "native_supply": 1000260544,
+  "profile": "eels-prague-certified-time-v4",
+  "status": "PASS_INSTALLED_ACCELERATED_TEMPORAL_REPLAY"
+}
