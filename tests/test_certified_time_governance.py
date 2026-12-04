@@ -31,6 +31,7 @@ class CertifiedTimeGovernance(unittest.TestCase):
         genesis["accounts"]["sponsor-0"]["balance"] += 9_000_000
         cls.evidence = digest("certified-time-review-test", SOURCE)
         reviewers = {name: wallet.new_keys(cls.backend, ledger.PQ_ONLY_ALGORITHMS) for name in registry.BASE}
+        cls.reviewers = reviewers
         cls.reviewer = reviewers["evm"]
         genesis[registry.FIELD] = {
             "constitution": evolution_constitution.pin(),

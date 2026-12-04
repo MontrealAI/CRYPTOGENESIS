@@ -14,7 +14,8 @@ from cryptogenesis.codec import canonical
 from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
 from qualification.stellar_domain_reader import (
-    READER_EXTRA_FILES, RESOURCE_REPLAY_EXTRA_FILES, TEMPORAL_REPLAY_EXTRA_FILES, verify, verify_source_files,
+    DIRECT_TIMED_REPLAY_EXTRA_FILES, READER_EXTRA_FILES, RESOURCE_REPLAY_EXTRA_FILES, TEMPORAL_REPLAY_EXTRA_FILES,
+    verify, verify_source_files,
 )
 from qualification.stellar_domain_transport import Wire
 
@@ -147,7 +148,8 @@ class PublicDomainEvidence(TestCase):
         historical = wallet.read_json(self.captured / "trace.json")["source_files"]
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES:
+            closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
+            for name in closure + DIRECT_TIMED_REPLAY_EXTRA_FILES:
                 (root / name).parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, root / name)
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
@@ -171,6 +173,12 @@ class PublicDomainEvidence(TestCase):
             with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                 verify_source_files(PRODUCER, historical, root)
             clock.write_bytes(original_clock)
+            adapter = root / "qualification/direct_timed_round.py"
+            original_adapter = adapter.read_bytes()
+            adapter.write_bytes(original_adapter + b"\n# substituted unreviewed timed proposer\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            adapter.write_bytes(original_adapter)
             with (root / "cryptogenesis/ledger.py").open("ab") as writer:
                 writer.write(b"\n# changed installed source\n")
             with self.assertRaisesRegex(ValueError, "enrolled historical replay profiles"):

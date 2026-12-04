@@ -1353,8 +1353,6 @@ class Ledger:
             candidate["accounts"] = self._state["accounts"].copy()
         else:
             candidate = deepcopy(self._state)
-        if block_time is not None:
-            candidate["certified_time"] = block_time
         civil = "monetary_constitution" in self._genesis
         if civil:
             from . import monetary_constitution
@@ -1364,6 +1362,11 @@ class Ledger:
             treasuries.append(self._genesis["omega_treasury"]["account"])
         for item in transactions:
             previous = {name: candidate["accounts"][name]["balance"] for name in treasuries}
+            # Execution reads the entering block's time. Exclusive governance
+            # instead checks the exact state of the outgoing checkpoint.
+            if (block_time is not None and type(item) is dict and type(item.get("body")) is dict
+                    and item["body"].get("kind") == "compute"):
+                candidate["certified_time"] = block_time
             self._apply(candidate, item, height)
             if "contribution_pool" in self._genesis:
                 from . import contribution_pool
@@ -1379,6 +1382,8 @@ class Ledger:
                       if body["kind"] in (monetary_treasury.KIND, monetary_treasury.BUDGET) else None)
             for name, balance in previous.items():
                 monetary_treasury.enforce(name, balance, candidate, body, spending=name == source)
+        if block_time is not None:
+            candidate["certified_time"] = block_time
         accounts = candidate["accounts"]
         if isinstance(accounts, native_accounts.Draft):
             accounts = candidate["accounts"] = accounts.freeze()

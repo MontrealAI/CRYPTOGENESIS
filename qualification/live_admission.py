@@ -549,7 +549,12 @@ class LiveNode(_Node):
             if uses(self.ledger._state, "consensus", CONSENSUS_V2):
                 if self.external_signing:
                     raise LedgerError("direct quorum device custody requires separate qualification")
-                direct_round.poll(self, remote_peers)
+                if self.ledger.requires_certified_time:
+                    from . import direct_timed_round
+
+                    direct_timed_round.poll(self, remote_peers)
+                else:
+                    direct_round.poll(self, remote_peers)
                 return
         frames = []
         if self.sustained:

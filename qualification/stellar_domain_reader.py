@@ -43,12 +43,14 @@ HISTORICAL_PRODUCER = "ae5d545bee21252937edf42cbe92ed00aa8cbf03"
 HISTORICAL_FILES = "b61c69ef7fea75dc53bd20d1ce94cb1241827b0fc7cb18803a313eab64f9d2a4"
 RESOURCE_PRODUCER_PROFILE = "51955c44ffe598218d033a3edcdb5bf95564f12b438d495669e0f7ce20886092"
 TEMPORAL_PRODUCER_PROFILE = "33683ced571b6288d83dcfb79ec2dd203f19710118965e8adc3c6a7146078150"
+TIMED_GOVERNANCE_PRODUCER_PROFILE = "5131ae55f805299fa6290144e5af06a1f2132386e5f88b8a35b792d8096ca658"
 # Successor fa59052194132d47290bc587a0adcbc917cdd053, tree 62742f0a92e91cc908da748f7f780e02de157e11.
 REPLAY_FILE_PROFILES = {
     HISTORICAL_FILES,
     "ff7b99de4eca9a84a473f16d981aef43b21ce18a2c1a3230c48b17d0ec6cb7ec",
     RESOURCE_PRODUCER_PROFILE,
     TEMPORAL_PRODUCER_PROFILE,
+    TIMED_GOVERNANCE_PRODUCER_PROFILE,
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -81,6 +83,7 @@ RESOURCE_REPLAY_EXTRA_FILES = (
     "sovereign_compute/prague_resources.py",
 )
 TEMPORAL_WALLET_PROFILE = "7739b2d7222d51732465b4f15198773087156c76f48da4c29cde3d18afdb8ed8"
+TIMED_GOVERNANCE_WALLET_PROFILE = "be9e2c98cc4818dc7863c44b27477860aa3cf5e1eef7e21489841728e0dfc763"
 TEMPORAL_REPLAY_PROFILE = "1827a66dc39c889aecbadee3e99683c379c9747a9fbc0545dac19848692b5f72"
 TEMPORAL_REPLAY_EXTRA_FILES = (
     "cryptogenesis/certified_time.py",
@@ -93,6 +96,14 @@ TEMPORAL_REPLAY_EXTRA_FILES = (
     "sovereign_compute/prague_temporal_intent.py",
     "sovereign_compute/prague_temporal_worker.py",
 )
+# Bind the exact extra proposer in both readers that use restored direct transport.
+DIRECT_TIMED_REPLAY_PROFILES = {
+    "2d34ed86bb32a4e3be53bff063cba83eab8909b29523e7fbddc2d27a14002f68":
+    "7151b260a7381a0a326563515e2c7625ec25d87847e4b0f48f794f47874e5331",
+    "4266b32b3c338ad7d37dc610893bcb8bfd33646d51c20e5272be5efb85e009d2":
+    "e0d63721cefb01d7360bcedbdc438cd612c2c56e1eae0b4c028bbe1e2a5b7fbb",
+}
+DIRECT_TIMED_REPLAY_EXTRA_FILES = ("qualification/direct_timed_round.py",)
 
 
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
@@ -242,10 +253,17 @@ def verify_source_files(source, recorded, installed_root):
             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
                               for name in RESOURCE_REPLAY_EXTRA_FILES})
             wallet_profile = sha256(canonical(installed)).hexdigest()
-        elif wallet_profile == TEMPORAL_WALLET_PROFILE:
+        elif wallet_profile in (TEMPORAL_WALLET_PROFILE, TIMED_GOVERNANCE_WALLET_PROFILE):
             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
                               for name in RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES})
             wallet_profile = sha256(canonical(installed)).hexdigest()
+            extended = DIRECT_TIMED_REPLAY_PROFILES.get(wallet_profile)
+            if extended is not None:
+                installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
+                                  for name in DIRECT_TIMED_REPLAY_EXTRA_FILES})
+                check(sha256(canonical(installed)).hexdigest() == extended,
+                      "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                return
         check(
             wallet_profile in WALLET_REPLAY_PROFILES
             or wallet_profile in (RESOURCE_REPLAY_PROFILE, TEMPORAL_REPLAY_PROFILE),
