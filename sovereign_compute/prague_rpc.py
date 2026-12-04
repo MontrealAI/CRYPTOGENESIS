@@ -1,19 +1,25 @@
 """Read-only Prague JSON-RPC over a separately pinned native checkpoint."""
 
 from argparse import ArgumentParser
+from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import re
 import sys
 
 from cryptogenesis.codec import canonical, loads
+from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet import read_json
 from . import evm, prague
 from .isolated_vm import WorkerUnavailable
 
 
 MAX_REQUEST = 128 * 1024
+MAX_EVENTS_RESPONSE = 512 * 1024
+MAX_RESPONSE_LOGS = 512
+EVENT_BLOCKS = 32
 QUANTITY = re.compile(r"0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,63})")
+WORD = re.compile(r"0x[0-9a-fA-F]{64}")
 
 
 class RpcError(ValueError):
@@ -37,8 +43,111 @@ def address(value):
         raise RpcError(-32602, "Expected a 20-byte hex address") from None
 
 
+def word(value):
+    if type(value) is not str or not WORD.fullmatch(value):
+        raise RpcError(-32602, "Expected 32-byte hexadecimal data")
+    return value.lower()
+
+
+def alternatives(value, parse):
+    if value is None:
+        return set()
+    if type(value) is not list:
+        return {parse(value)}
+    if len(value) > 64:
+        raise RpcError(-32602, "Filter alternative limit exceeded")
+    return {parse(item) for item in value}
+
+
+class CertifiedEvents:
+    """A bounded adapter index built during native certificate verification."""
+
+    def __init__(self):
+        self.blocks = {}
+        self.hashes = {}
+        self.receipts = {}
+
+    def add(self, ledger, transactions, state_root=None):
+        block_hash = "0x" + sha256(b"SOVEREIGN/native-block-rpc/v1\x00" + ledger.tip.encode("ascii")).hexdigest()
+        self.hashes[block_hash] = ledger.height
+        self.blocks[ledger.height] = None
+        if not any(item["body"]["kind"] == "compute" for item in transactions):
+            self.blocks[ledger.height] = []
+            return
+        entries = ledger._state["compute"]["receipts"]
+        observations = []
+        for index, item in enumerate(transactions):
+            body = item["body"]
+            if body["kind"] != "compute" or body["payload"]["action"] not in evm.ACTIONS:
+                continue
+            identifier = transaction_id(item)
+            receipt = entries.get(identifier)
+            # A full native block may contain more receipts than the current native state retains.
+            if receipt is None or receipt["height"] != ledger.height:
+                return
+            observations.append((index, "0x" + identifier, receipt))
+        logs = []
+        for index, identifier, receipt in observations:
+            self.receipts[identifier] = {"schema": "sovereign.prague-native-receipt.v1", "nativeBlockId": ledger.tip,
+                                         "nativeChainId": ledger.chain_id, "nativeStateRoot": state_root,
+                                         "projectedBlockHash": block_hash,
+                                         "nativeTransactionId": identifier, "nativeTransactionIndex": index,
+                                         "receipt": receipt}
+            for event in receipt.get("evm", {}).get("logs", []):
+                logs.append({"address": "0x" + event["address"], "topics": ["0x" + topic for topic in event["topics"]],
+                             "data": "0x" + event["data"], "blockNumber": hex(ledger.height), "blockHash": block_hash,
+                             "transactionHash": identifier, "transactionIndex": hex(index), "logIndex": hex(len(logs)),
+                             "removed": False})
+        self.blocks[ledger.height] = logs
+
+    def get_receipt(self, params):
+        if len(params) != 1:
+            raise RpcError(-32602, "Select one native transaction ID")
+        return self.receipts.get(word(params[0]))
+
+    def get_logs(self, params, head):
+        if len(params) != 1 or type(params[0]) is not dict:
+            raise RpcError(-32602, "Select one event filter")
+        filters = params[0]
+        if set(filters) - {"fromBlock", "toBlock", "blockHash", "address", "topics"}:
+            raise RpcError(-32602, "Unsupported event filter field")
+        if "blockHash" in filters:
+            if {"fromBlock", "toBlock"} & filters.keys():
+                raise RpcError(-32602, "Select a projected block hash or an exact range")
+            first = last = self.hashes.get(word(filters["blockHash"]))
+        else:
+            lower, upper = filters.get("fromBlock", "latest"), filters.get("toBlock", "latest")
+            first = head if lower == "latest" else quantity(lower)
+            last = head if upper == "latest" else quantity(upper)
+            if last > head or first > last:
+                raise RpcError(-32602, "Invalid certified event interval")
+        if first is None or last - first >= EVENT_BLOCKS or first not in self.blocks:
+            raise RpcError(4444, "Complete event history is unavailable for that interval")
+        selected = [self.blocks.get(height) for height in range(first, last + 1)]
+        if any(block is None for block in selected):
+            raise RpcError(4444, "Complete event history is unavailable for that interval")
+        contracts = alternatives(filters.get("address"), lambda value: "0x" + address(value))
+        topics = filters.get("topics")
+        topics = [] if topics is None else topics
+        if type(topics) is not list or len(topics) > 4:
+            raise RpcError(-32602, "Provide at most four ordered topic filters")
+        positions = [alternatives(topic, word) for topic in topics]
+        result, size = [], 2
+        for block in selected:
+            for log in block:
+                if (contracts and log["address"] not in contracts) or len(log["topics"]) < len(positions):
+                    continue
+                if any(options and topic not in options for options, topic in zip(positions, log["topics"])):
+                    continue
+                size += len(canonical(log)) + 1
+                if size > MAX_EVENTS_RESPONSE or len(result) >= MAX_RESPONSE_LOGS:
+                    raise RpcError(-32005, "Event response is too large. Select a narrower interval or filter")
+                result.append(log)
+        return result
+
+
 class CheckpointView:
-    def __init__(self, ledger):
+    def __init__(self, ledger, events=None):
         if (ledger.compute_config() or {}).get("evm") not in (evm.PROFILE, prague.PROFILE):
             raise ValueError("Prague message execution is disabled")
         self.chain = ledger.fork()
@@ -46,6 +155,7 @@ class CheckpointView:
         self.accounts = {evm.native_address(row["compute_id"]): name
                          for name, row in self.chain._state["accounts"].items()}
         self.records = self.chain._state["compute"].get("evm", {})
+        self.events = events if events is not None else CertifiedEvents()
 
     def require_block(self, tag):
         if tag != "latest" and quantity(tag) != self.chain.height:
@@ -105,7 +215,7 @@ class CheckpointView:
         if params:
             raise RpcError(-32602, "This method takes no parameters")
         return {"eth_chainId": hex(self.chain_id), "net_version": str(self.chain_id),
-                "eth_blockNumber": hex(self.chain.height), "web3_clientVersion": "SOVEREIGN-Prague-Read/1"}[method]
+                "eth_blockNumber": hex(self.chain.height), "web3_clientVersion": "SOVEREIGN-Prague-Read/2"}[method]
 
     def dispatch(self, raw):
         request_id = None
@@ -128,6 +238,10 @@ class CheckpointView:
                 value = self.inspect(method, params)
             elif method == "eth_call":
                 value = self.call(params)
+            elif method == "eth_getLogs":
+                value = self.events.get_logs(params, self.chain.height)
+            elif method == "sovereign_getNativeReceipt":
+                value = self.events.get_receipt(params)
             else:
                 raise RpcError(-32601, "Method not found")
             return {"jsonrpc": "2.0", "id": request_id, "result": value}
@@ -176,15 +290,37 @@ class LoopbackRPC(HTTPServer):
         return client, remote
 
 
-def load_view(genesis, seals, pin):
+def load_view(genesis, seals, pin, *, event_blocks=EVENT_BLOCKS):
     from qualification.checkpoint_sync import state_head
     from qualification.native_history import NativeHistory, seal_reader
+    from qualification.unified_network import verify_certified
 
-    history = NativeHistory(genesis, pin["chain_id"], seal_reader(seals), retain_blocks=False)
-    chain, _ = history.advance(pin["height"], pin["block_id"])
-    if state_head(chain) != pin:
-        raise ValueError("certified history differs from the retained state root")
-    return CheckpointView(chain)
+    height = pin["height"]
+    if type(height) is not int or height < 0 or type(event_blocks) is not int or not 1 <= event_blocks <= EVENT_BLOCKS:
+        raise ValueError("invalid retained height or event range")
+    read = seal_reader(seals)
+    history = NativeHistory(genesis, pin["chain_id"], read, retain_blocks=False)
+    events = CertifiedEvents()
+    try:
+        first = max(0, height - event_blocks + 1)
+        chain = history.ledger
+        initial = None
+        if first:
+            initial = read(first)
+            parent = initial["native_block"]["body"]["parent_hash"]
+            chain, _ = history.advance(first - 1, parent)
+        else:
+            events.add(chain, [])
+        for number in range(max(1, first), height + 1):
+            seal = initial if number == first else read(number)
+            chain = verify_certified(chain, seal)
+            body = seal["native_block"]["body"]
+            events.add(chain, body["transactions"], body["state_root"])
+        if state_head(chain) != pin:
+            raise ValueError("certified history differs from the retained state root")
+        return CheckpointView(chain, events)
+    finally:
+        history.close()
 
 
 def main():
@@ -193,8 +329,9 @@ def main():
     for name in ("genesis", "seals", "head"):
         cli.add_argument("--" + name, required=True, type=Path)
     cli.add_argument("--port", type=int, default=8769)
+    cli.add_argument("--event-blocks", type=int, choices=range(1, EVENT_BLOCKS + 1), default=EVENT_BLOCKS)
     args = cli.parse_args()
-    view = load_view(read_json(args.genesis), args.seals, read_json(args.head))
+    view = load_view(read_json(args.genesis), args.seals, read_json(args.head), event_blocks=args.event_blocks)
     if args.action == "request":
         print(canonical(view.dispatch(sys.stdin.buffer.read(MAX_REQUEST + 1))).decode())
     else:
