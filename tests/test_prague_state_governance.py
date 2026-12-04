@@ -1,0 +1,245 @@
+"""Certify populated Prague storage migration, proofs and actual native gas settlement."""
+
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
+from cryptogenesis.codec import digest
+from cryptogenesis.submission import transaction_id
+from qualification.checkpoint_sync import page_name, restore_ledger, state_head
+from qualification.native_history import NativeHistory
+from qualification.unified_network import StandardCrypto
+from qualification.unified_rules import StandardNativeLedger
+from qualification.wallet_journey import SealingFixture
+from sovereign_compute import (
+    batch_campaign, evm, native, native_sdk, omega_campaign, prague, prague_resource_execution,
+    prague_resources, prague_state_execution, prague_state_intent, prague_temporal_execution,
+    prague_temporal_intent,
+)
+from sovereign_compute.native_campaign import AS_OF, _snapshot
+
+
+SOURCE = "f3b6023c9d7c977657e73229682f1ec3dad7b344"
+OWNER = "sponsor-0"
+SPONSOR = "sponsor-1"
+
+
+def word(value):
+    return f"{value:064x}"
+
+
+def populate(start, end):
+    # Each statement stores slot+1 at its corresponding storage coordinate.
+    return "".join(f"61{slot + 1:04x}61{slot:04x}55" for slot in range(start, end))
+
+
+def constructor(end, runtime):
+    initial = populate(0, end)
+    size = len(runtime) // 2
+    offset = len(initial) // 2 + 13
+    return initial + f"61{size:04x}61{offset:04x}5f3961{size:04x}5ff3" + runtime
+
+
+def growing_runtime():
+    # An empty call returns slot zero. Nonempty calldata populates 25 more words.
+    load_first = "5f545f5260205ff3"
+    jump_destination = 4 + len(load_first) // 2
+    return f"3660{jump_destination:02x}57" + load_first + "5b" + populate(96, 121) + "00"
+
+
+class PragueStateGovernanceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.backend, cls.seats, cls.keys, cls.genesis = batch_campaign.material(StandardCrypto())
+        genesis = cls.genesis
+        omega_campaign.policies(genesis)
+        genesis["accounts"][OWNER]["balance"] += 50_000_000
+        genesis["accounts"][SPONSOR]["balance"] += 5_000_000
+        genesis["native_fees"]["sponsorship"] = ledger.FEE_SPONSORSHIP
+        genesis["native_compute"]["fee_sponsorship"] = native.FEE_SPONSORSHIP
+        genesis["certified_time"] = {"anchor": AS_OF, "max_clock_error": 2, "max_staleness": 20}
+        cls.evidence = digest("governed-authenticated-storage-test", SOURCE)
+        reviewers = {name: wallet.new_keys(cls.backend, ledger.PQ_ONLY_ALGORITHMS) for name in registry.BASE}
+        cls.reviewer = reviewers["evm"]
+        genesis[registry.FIELD] = {
+            "constitution": evolution_constitution.pin(),
+            "active": {name: registry.descriptor(profile, SOURCE, cls.evidence, cls.evidence, cls.evidence)
+                       for name, profile in registry.BASE.items()},
+            "reviewers": {name: ledger.make_policy(keys.values()) for name, keys in reviewers.items()},
+        }
+        fixture = SealingFixture(StandardNativeLedger(genesis, cls.backend), cls.seats, cls.keys)
+        for implementation, specification in (
+            (evm.PROFILE, evm.specification()), (prague.PROFILE, prague.specification()),
+            (prague_resources.PROFILE, prague_resource_execution.specification()),
+            (prague_temporal_intent.PROFILE, prague_temporal_execution.specification()),
+        ):
+            fixture.include(cls.admission(fixture.ledger, implementation, specification))
+
+        runtime = growing_runtime()
+        cls.deployment, cls.deployment_receipt = cls.execute(
+            fixture, "evm_create", {"gas": 3_000_000, "value": 0, "data": constructor(96, runtime)}, AS_OF + 1,
+        )
+        cls.address = cls.deployment_receipt["evm"]["address"]
+        cls.grow = {"to": cls.address, "code": evm.code_commitment(runtime), "gas": 900_000, "value": 0, "data": "01"}
+        cls.v4_deployed = fixture.ledger
+        cls.old_growth, cls.old_growth_receipt = cls.execute(fixture, "evm_call", cls.grow, AS_OF + 2)
+        cls.v4_terminal = fixture.ledger
+
+        new_profile = cls.admission(cls.v4_terminal, prague_state_intent.PROFILE, prague_state_execution.specification())
+        fixture.include(new_profile, timestamp=AS_OF + 3)
+        cls.migrated = fixture.ledger
+
+        sponsored = cls.packet(cls.migrated, "evm_call", cls.grow, sponsor=SPONSOR)
+        cls.no_sponsor_proof = {**sponsored, "proof": {}}
+        cls.growth, cls.growth_receipt = cls.execute(fixture, "evm_call", cls.grow, AS_OF + 4, sponsor=SPONSOR)
+        cls.grown = fixture.ledger
+        cls.revert, cls.revert_receipt = cls.execute(
+            fixture, "evm_create", {"gas": 100_000, "value": 0, "data": "5f5ffd"}, AS_OF + 5,
+        )
+        cls.after_revert = fixture.ledger
+        cls.limit, cls.limit_receipt = cls.execute(fixture, "evm_create", {
+            "gas": 8_000_000, "value": 0, "data": constructor(prague_state_intent.MAX_SLOT_WRITES + 1, "00")
+        }, AS_OF + 6)
+        cls.terminal = fixture.ledger
+        cls.seals = tuple(fixture.seals)
+
+    @classmethod
+    def admission(cls, chain, profile, specification):
+        terms = {"component": "evm", "successor": registry.descriptor(
+            profile, SOURCE, prague.dependencies(), specification, cls.evidence),
+            "constitution": evolution_constitution.pin(),
+            "previous": digest("evolution-capability-v1", registry.active(chain.state, "evm")),
+            "parent": chain.tip, "state_root": chain.state_commitment(), "height": chain.height + 1}
+        body = chain.transaction(registry.KIND, "governance", terms, valid_for=1)
+        approvals = {name: wallet.sign_message(cls.backend, cls.keys[name], ledger.tx_message(body))
+                     for name in sorted(chain.state["governors"])[:chain.quorum]}
+        review = wallet.sign_message(cls.backend, cls.reviewer, ledger.proof_message(body))
+        return ledger.envelope(body, approvals=approvals, proof=review)
+
+    @classmethod
+    def packet(cls, chain, action, inputs, *, sponsor=None):
+        terms = native_sdk.proposal(chain, OWNER, action, inputs, fee_sponsor=sponsor)["payload"]
+        body = chain.transaction("compute", OWNER, terms, valid_for=1)
+        authorization = wallet.sign_message(cls.backend, cls.keys[OWNER], ledger.tx_message(body))
+        proof = (wallet.sign_message(cls.backend, cls.keys[sponsor], ledger.fee_sponsor_message(body))
+                 if sponsor is not None else {})
+        return ledger.envelope(body, authorization, proof=proof)
+
+    @classmethod
+    def execute(cls, fixture, action, inputs, timestamp, *, sponsor=None):
+        packet = cls.packet(fixture.ledger, action, inputs, sponsor=sponsor)
+        fixture.include(packet, timestamp=timestamp)
+        return packet, fixture.ledger.state["compute"]["receipts"][transaction_id(packet)]
+
+    def test_governed_migration_preserves_populated_contract_clock_and_receipts(self):
+        deployed = self.v4_deployed.state["compute"]["evm"][self.address]
+        migrated = self.migrated.state["compute"]["evm"][self.address]
+        grown = self.grown.state["compute"]["evm"][self.address]
+        self.assertEqual(len(deployed["storage"]), 96)
+        self.assertEqual(self.old_growth_receipt["status"], "reverted")
+        self.assertEqual(self.v4_terminal.state["compute"]["evm"][self.address], deployed)
+        self.assertEqual(self.migrated.compute_config()["evm"], prague_state_intent.PROFILE)
+        self.assertEqual(len(migrated["storage"]), 96)
+        self.assertEqual(migrated["code"], deployed["code"])
+        self.assertEqual(migrated["nonce"], deployed["nonce"])
+        self.assertEqual(migrated["balance"], deployed["balance"])
+        for slot, value in deployed["storage"].items():
+            self.assertEqual(migrated["storage"].get(slot), value)
+            self.assertEqual(grown["storage"].get(slot), value)
+        self.assertEqual(len(grown["storage"]), 121)
+        self.assertEqual(grown["storage"].get(word(120)), word(121))
+        self.assertEqual(self.migrated.state["certified_time"]["activation_height"],
+                         self.v4_terminal.state["certified_time"]["activation_height"])
+        self.assertEqual(self.migrated.state["certified_time"]["timestamp"], AS_OF + 3)
+        receipts = self.terminal.state["compute"]["receipts"]
+        self.assertEqual(receipts[transaction_id(self.deployment)], self.deployment_receipt)
+        self.assertEqual(receipts[transaction_id(self.old_growth)], self.old_growth_receipt)
+        self.assertEqual(self.deployment_receipt["evm_profile"], prague_temporal_intent.PROFILE)
+
+    def assert_fee(self, before, after, packet, receipt, payer, settlement, charged_gas):
+        body = packet["body"]
+        cfg = before.compute_config()
+        reserved = body["payload"]["fee"]
+        signed_gas = body["payload"]["input"]["gas"]
+        self.assertEqual(receipt["evm_profile"], prague_state_intent.PROFILE)
+        self.assertEqual(receipt["evm_meter"], {"reserved_fee": reserved, "gas_limit": signed_gas,
+                                               "charged_gas": charged_gas, "settlement": settlement})
+        fee = reserved - (signed_gas - charged_gas) * cfg["fuel_price"]
+        self.assertEqual(receipt["fee"], fee)
+        accounts_before, accounts_after = before.state["accounts"], after.state["accounts"]
+        self.assertEqual(accounts_before[payer]["balance"] - accounts_after[payer]["balance"], fee)
+        self.assertEqual(accounts_after["collector"]["balance"] - accounts_before["collector"]["balance"], fee)
+        self.assertEqual(accounts_after[OWNER]["nonce"] - accounts_before[OWNER]["nonce"], 1)
+        if payer != OWNER:
+            self.assertEqual(accounts_after[payer]["nonce"] - accounts_before[payer]["nonce"], 1)
+            self.assertEqual(accounts_after[OWNER]["balance"], accounts_before[OWNER]["balance"])
+        self.assertEqual(sdk.native_supply(before)["total"], sdk.native_supply(after)["total"])
+
+    def test_sponsor_and_actor_pay_actual_use_and_limit_refusal_pays_reserved_fee(self):
+        frozen = state_head(self.migrated)
+        with self.assertRaises(ledger.LedgerError):
+            self.migrated.prepare_block([self.no_sponsor_proof], timestamp=AS_OF + 4)
+        self.assertEqual(state_head(self.migrated), frozen)
+        self.assertEqual(self.growth_receipt["status"], "committed")
+        self.assertEqual(self.growth_receipt["fee_sponsor"], SPONSOR)
+        actual = self.growth_receipt["evm"]["gas_used"]
+        self.assertLess(actual, self.growth["body"]["payload"]["input"]["gas"])
+        self.assert_fee(self.migrated, self.grown, self.growth, self.growth_receipt, SPONSOR, "execution", actual)
+        self.assertEqual(self.revert_receipt["status"], "reverted")
+        self.assertEqual(self.revert_receipt["evm"]["output"], "")
+        actual = self.revert_receipt["evm"]["gas_used"]
+        self.assertGreater(actual, 0)
+        self.assertLess(actual, self.revert["body"]["payload"]["input"]["gas"])
+        self.assert_fee(self.grown, self.after_revert, self.revert, self.revert_receipt, OWNER, "execution", actual)
+        self.assertEqual(self.limit_receipt["status"], "reverted")
+        self.assertNotIn("evm", self.limit_receipt)
+        self.assert_fee(self.after_revert, self.terminal, self.limit, self.limit_receipt, OWNER, "operation-limit", 8_000_000)
+        self.assertEqual(self.grown.state["compute"]["evm"], self.terminal.state["compute"]["evm"])
+
+    def test_keyless_replay_and_witnessed_checkpoint_verify_exact_slot_commitment(self):
+        expected = state_head(self.terminal)
+        with closing(NativeHistory(self.genesis, expected["chain_id"], lambda height: self.seals[height - 1])) as history:
+            replayed, _ = history.advance(expected["height"], expected["block_id"])
+            self.assertEqual(state_head(replayed), expected)
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            policy_pin = _snapshot(self.terminal, self.seals, path)
+            policy = wallet.read_json(path / "witness-policy.json")
+            bundle = wallet.read_json(path / "checkpoint.json")
+            snapshot = wallet.read_json(path / "snapshot" / "manifest.json")
+            manifest = snapshot["index"]
+            self.assertIn(manifest["schema"], {state_pages.SLOT_EVM_COMPUTE_SCHEMA,
+                                              state_pages.TERMINAL_SCHEMAS[state_pages.SLOT_EVM_COMPUTE_SCHEMA]})
+            self.assertEqual(manifest["evm_storage_activation"], self.migrated.height)
+            self.assertEqual(manifest["evm_storage_words"], 121)
+            self.assertEqual(state_pages.root(manifest), expected["state_root"])
+
+            def fetch(commitment):
+                return wallet.read_json(path / "snapshot" / "pages" / page_name(commitment))
+
+            restored, _ = restore_ledger(self.genesis, expected["chain_id"], policy, policy_pin, bundle,
+                                         snapshot, fetch, at_unix=AS_OF, backend=self.backend)
+            self.assertEqual(state_head(restored), expected)
+            for index, outcome in ((0, word(1)), (120, word(121)), (121, None)):
+                slot = word(index)
+                proof = native_sdk.storage_proof(restored, self.address, slot)
+                self.assertEqual(native_sdk.verify_storage_proof(proof, expected["state_root"], self.address, slot),
+                                 outcome)
+                self.assertRaises(ledger.LedgerError, native_sdk.verify_storage_proof, proof,
+                                  self.migrated.state_commitment(), self.address, slot)
+            account_proof = native_sdk.record_proof(restored, "evm", self.address)
+            header = native_sdk.verify_record_proof(account_proof, expected["state_root"], "evm", self.address)
+            self.assertEqual(header["storage"]["count"], 121)
+            tree_digest = header["storage"]["root"]
+
+            def wrong_node(commitment):
+                return {} if commitment == tree_digest else fetch(commitment)
+
+            with self.assertRaises(ValueError):
+                state_pages.restore(manifest, wrong_node)
+
+
+if __name__ == "__main__":
+    unittest.main()
