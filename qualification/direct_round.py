@@ -44,7 +44,7 @@ def poll(node, neighbors):
         if node.identity == seat:
             pending = node.queue.pending()
             if pending:
-                body = ledger.prepare_block([pending[0]])
+                body = node.store.prepare_live_block([pending[0]])
         elif seat in observed:
             body = observed[seat]["proposal"]
         if body is None:

@@ -11,7 +11,7 @@ from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANS
                                   _identifier, _integer, _object, fee_sponsor_message)
 
 from . import ordinary_job_archive
-from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, prague_resources, wasm_memory
+from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, prague_resources, prague_temporal_intent, wasm_memory
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
@@ -151,9 +151,13 @@ def required_fee(config, payload, *, economic=False):
         return _integer(config["base_fee"] + config["fuel_price"] * fuel, 1, label="portable runtime fee")
     if action in evm.ACTIONS:
         profile = config.get("evm")
-        if profile not in (evm.PROFILE, prague.PROFILE, prague_resources.PROFILE) or "batch" in fields:
+        if (profile not in (evm.PROFILE, prague.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE)
+                or "batch" in fields):
             raise LedgerError("Prague messages require their separately admitted profile and one transaction per block")
-        if profile == prague_resources.PROFILE:
+        if profile == prague_temporal_intent.PROFILE:
+            data = prague_temporal_intent.prepare(action, data)
+            gas = data["gas"]
+        elif profile == prague_resources.PROFILE:
             data = prague_resources.prepare(action, data)
             gas = data["gas"]
         else:
@@ -216,6 +220,8 @@ def declared_fuel(payload):
     if action == portable_runtime.ACTION:
         return portable_runtime.inputs(data)[2]
     if action in evm.ACTIONS:
+        if data.get("runtime") == prague_temporal_intent.PROFILE:
+            return prague_temporal_intent.prepare(action, data)["gas"]
         if data.get("runtime") == prague_resources.PROFILE:
             return prague_resources.prepare(action, data)["gas"]
         return evm.declared(action, data)
@@ -502,14 +508,18 @@ def apply(ledger, state, item, height, *, charge=True):
     elif action in evm.ACTIONS:
         from .runtime import ExecutionFailure
         profile = config["evm"]
-        if profile == prague_resources.PROFILE:
+        if profile == prague_temporal_intent.PROFILE:
+            from . import prague_temporal_execution as adapter
+
+            message = data
+        elif profile == prague_resources.PROFILE:
             from . import prague_resource_execution as adapter
 
             message = data
         else:
             adapter = prague if profile == prague.PROFILE else evm
             message = prague.inputs(profile, data)
-        sparse_message = (profile in (prague.PROFILE, prague_resources.PROFILE)
+        sparse_message = (profile in (prague.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE)
                           and action in ("evm_call", "evm_create"))
         if sparse_message:
             # Pure sparse messages replace complete validated EVM rows and change native balances.
@@ -590,7 +600,7 @@ def apply(ledger, state, item, height, *, charge=True):
         receipt[economic_delegation.FIELD] = economic_receipt
     if evm_receipt is not None:
         receipt["evm"] = evm_receipt
-        if profile == prague_resources.PROFILE:
+        if profile in (prague_resources.PROFILE, prague_temporal_intent.PROFILE):
             receipt["evm_profile"] = profile
     if "fee_sponsor" in payload:
         receipt["fee_sponsor"] = payload["fee_sponsor"]["account"]
@@ -624,15 +634,18 @@ def validate_snapshot(ledger, state, height):
         fields.update({ordinary_job_archive.SECTION, ordinary_job_archive.BYTES})
     registered = config["profile"] == STRICT_PROFILE and "evolution_registry" in ledger.genesis
     profile = config.get("evm")
-    resource_activation = None
-    if profile == prague_resources.PROFILE:
+    resource_profiles = (prague_resources.PROFILE, prague_temporal_intent.PROFILE)
+    resource_activation = temporal_activation = None
+    if profile in resource_profiles:
         resource_activation = next((entry["height"] for entry in state["evolution_registry"]["transitions"]
                                     if entry["component"] == "evm"
-                                    and entry["successor"]["implementation"] == profile), None)
+                                    and entry["successor"]["implementation"] == prague_resources.PROFILE), None)
+    if profile == prague_temporal_intent.PROFILE:
+        temporal_activation = state["certified_time"]["activation_height"]
     if registered and "evm" in state["compute"]:
         fields.add("evm")
         records = _object(state["compute"]["evm"], label="Prague accounts")
-        if profile in (prague.PROFILE, prague_resources.PROFILE):
+        if profile in (prague.PROFILE, *resource_profiles):
             for address, row in records.items():
                 evm.validate_world({address: row})
         else:
@@ -725,10 +738,16 @@ def validate_snapshot(ledger, state, height):
         if registered and receipt.get("action") in evm.ACTIONS and "evm" in receipt:
             fields.add("evm")
             marked = "evm_profile" in receipt
-            if resource_activation is not None and marked != (receipt_height > resource_activation):
-                raise LedgerError("Prague receipt profile differs from its activation height")
+            marker = receipt.get("evm_profile")
+            if temporal_activation is not None and receipt_height > temporal_activation:
+                if marker != prague_temporal_intent.PROFILE:
+                    raise LedgerError("Prague receipt profile differs from its certified-time activation height")
+            else:
+                if (marker == prague_temporal_intent.PROFILE
+                        or (resource_activation is not None and marked != (receipt_height > resource_activation))):
+                    raise LedgerError("Prague receipt profile differs from its activation height")
             if marked:
-                if profile != prague_resources.PROFILE or receipt["evm_profile"] != profile:
+                if profile not in resource_profiles or marker not in resource_profiles:
                     raise LedgerError("Prague resource receipt requires the certified profile")
                 from . import prague_resource_execution
 

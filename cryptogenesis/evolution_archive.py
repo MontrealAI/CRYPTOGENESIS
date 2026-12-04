@@ -51,7 +51,18 @@ def validate_anchor(genesis, checkpoint, height):
         successor = ev.validate_descriptor(item)
         if name in baseline:
             if successor != baseline[name]:
-                ev._edge(name, baseline[name], successor)
+                if name == "evm" and "certified_time" in genesis:
+                    from sovereign_compute import prague_temporal_intent
+
+                    if successor["implementation"] == prague_temporal_intent.PROFILE:
+                        if "interpreter" in successor or not prague_temporal_intent.active({"evolution_registry": {
+                            "active": {"evm": successor},
+                        }}):
+                            raise LedgerError("unsupported archived certified-time execution")
+                    else:
+                        ev._edge(name, baseline[name], successor)
+                else:
+                    ev._edge(name, baseline[name], successor)
                 if name == ev.application_storage.COMPONENT:
                     ev.application_storage.validate_growth(genesis["native_compute"]["storage"], successor["reservation"])
                 ev._validate_approved_code(name, successor)

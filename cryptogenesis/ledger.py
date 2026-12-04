@@ -116,7 +116,7 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
                  frontier_institution: str | None = None, contribution_pool: dict | None = None, commission_archive: str | None = None,
                  active_commission_pages: dict | None = None, economic_delegation: str | None = None,
                  capital_reinvestment: str | None = None, monetary_constitution: dict | None = None, omega_reserve: dict | None = None,
-                 evolution_registry: dict | None = None) -> dict:
+                 evolution_registry: dict | None = None, certified_time: dict | None = None) -> dict:
     if type(validator_replacement) is not bool or type(native_rounds) is not bool:
         raise LedgerError("validator_replacement and native_rounds must be boolean")
     genesis = {"protocol": PROTOCOL, "name": name, "accounts": accounts, "validators": validators}
@@ -173,6 +173,8 @@ def make_genesis(accounts: dict, validators: dict, name: str = "CRYPTOGENESIS re
         genesis["omega_reserve"] = omega_reserve
     if evolution_registry is not None:
         genesis["evolution_registry"] = evolution_registry
+    if certified_time is not None:
+        genesis["certified_time"] = certified_time
     if valueless_profile_progression is not None:
         genesis["valueless_profile_progression"] = valueless_profile_progression
     return deepcopy(genesis)
@@ -342,6 +344,16 @@ class Ledger:
             fields.add("omega_reserve")
         if "evolution_registry" in genesis:
             fields.add("evolution_registry")
+        if "certified_time" in genesis:
+            from . import certified_time
+            from sovereign_compute import native
+
+            fields.add("certified_time")
+            if ("financial_authority" in genesis or "evolution_registry" not in genesis
+                    or genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
+                    or genesis.get("native_compute", {}).get("profile") != native.STRICT_PROFILE):
+                raise LedgerError("certified time requires the enrolled sustained valueless execution registry")
+            certified_time.config(genesis["certified_time"])
         _object(genesis, fields, "genesis")
         _integer(genesis["protocol"], PROTOCOL, PROTOCOL, "protocol")
         if type(genesis["name"]) is not str or not 1 <= len(genesis["name"]) <= 128:
@@ -416,6 +428,9 @@ class Ledger:
         if "evolution_registry" in genesis:
             from .evolution_registry import configure
             configure(self, genesis, state, seen_keys, admitted)
+        if "certified_time" in genesis:
+            state["certified_time"] = {"timestamp": genesis["certified_time"]["anchor"], "slot": 0,
+                                       "height": 0, "activation_height": None}
         if "omega_treasury" in genesis:
             from .monetary_treasury import configure as configure_treasury
             configure_treasury(genesis, state)
@@ -501,14 +516,17 @@ class Ledger:
         state = self._state if state is None else state
         config = deepcopy(active_config(self._genesis, state))
         if config and "evolution_registry" in self._genesis:
-            from sovereign_compute import native, prague, prague_resources
+            from sovereign_compute import native, prague, prague_resources, prague_temporal_intent
             from . import application_storage
 
             storage = state.get("evolution_registry", {}).get("active", {}).get(application_storage.COMPONENT, {})
             if "reservation" in storage:
                 config["storage"] = deepcopy(storage["reservation"])
             if config["profile"] == native.STRICT_PROFILE:
-                profile = prague_resources.PROFILE if prague_resources.active(state) else prague.active_profile(state)
+                if prague_temporal_intent.active(state):
+                    profile = prague_temporal_intent.PROFILE
+                else:
+                    profile = prague_resources.PROFILE if prague_resources.active(state) else prague.active_profile(state)
                 if profile:
                     config["evm"] = profile
         return config
@@ -1290,7 +1308,19 @@ class Ledger:
             monetary_constitution.preserve_credentials(self._genesis, state, actor, previous_credentials)
         account["nonce"] += 1
 
-    def _execute(self, transactions: list, height: int, *, share_payment_rows=False) -> dict:
+    @property
+    def requires_certified_time(self) -> bool:
+        time = self._state.get("certified_time")
+        return time is not None and time["activation_height"] is not None
+
+    def _block_time(self, timestamp, slot, height):
+        from . import certified_time
+
+        previous = self._state["certified_time"]
+        certified_time.body_time(self._genesis["certified_time"], previous["timestamp"], timestamp, slot)
+        return {**previous, "timestamp": timestamp, "slot": slot, "height": height}
+
+    def _execute(self, transactions: list, height: int, *, share_payment_rows=False, block_time=None) -> dict:
         if type(transactions) is not list or len(transactions) > MAX_TRANSACTIONS:
             raise LedgerError("invalid transaction list")
         if len(transactions) > 1 and any(isinstance(item, dict) and isinstance(item.get("body"), dict)
@@ -1323,6 +1353,8 @@ class Ledger:
             candidate["accounts"] = self._state["accounts"].copy()
         else:
             candidate = deepcopy(self._state)
+        if block_time is not None:
+            candidate["certified_time"] = block_time
         civil = "monetary_constitution" in self._genesis
         if civil:
             from . import monetary_constitution
@@ -1364,14 +1396,23 @@ class Ledger:
             _wire(candidate)
         return candidate
 
-    def prepare_block(self, transactions: list) -> dict:
+    def prepare_block(self, transactions: list, *, timestamp: int | None = None) -> dict:
         """Validate transactions and return an unsigned next-block proposal."""
         _wire(transactions)
         _integer(self.height + 1, 1, label="height")
-        candidate = self._execute(transactions, self.height + 1, share_payment_rows=True)
+        block_time = None
+        if self.requires_certified_time:
+            timestamp = _integer(timestamp, 1, label="certified block timestamp")
+            slot = timestamp - self._genesis["certified_time"]["anchor"]
+            block_time = self._block_time(timestamp, slot, self.height + 1)
+        elif timestamp is not None:
+            raise LedgerError("certified block time has not been activated")
+        candidate = self._execute(transactions, self.height + 1, share_payment_rows=True, block_time=block_time)
         body = {"protocol": PROTOCOL, "chain_id": self.chain_id, "height": self.height + 1,
                 "parent_hash": self.tip, "epoch": self._state["epoch"],
                 "transactions": deepcopy(transactions), "state_root": self._owned_state_commitment(candidate)}
+        if block_time is not None:
+            body.update(timestamp=timestamp, slot=slot)
         _wire(body)
         if len(canonical(body)) > MAX_BLOCK_BODY_BYTES:
             raise LedgerError("block proposal leaves no room for its certificate")
@@ -1379,7 +1420,8 @@ class Ledger:
 
     def _preview(self, body: dict) -> tuple[dict, dict]:
         _wire(body)
-        _object(body, _BLOCK_FIELDS, "block body")
+        timed = self.requires_certified_time
+        _object(body, _BLOCK_FIELDS | {"timestamp", "slot"} if timed else _BLOCK_FIELDS, "block body")
         if len(canonical(body)) > MAX_BLOCK_BODY_BYTES:
             raise LedgerError("block proposal leaves no room for its certificate")
         _integer(body["protocol"], PROTOCOL, PROTOCOL, "protocol")
@@ -1391,7 +1433,8 @@ class Ledger:
             raise LedgerError("block does not extend the current head")
         if body["epoch"] != self._state["epoch"]:
             raise LedgerError("stale block epoch")
-        candidate = self._execute(body["transactions"], body["height"], share_payment_rows=True)
+        block_time = self._block_time(body["timestamp"], body["slot"], body["height"]) if timed else None
+        candidate = self._execute(body["transactions"], body["height"], share_payment_rows=True, block_time=block_time)
         root = self._owned_state_commitment(candidate)
         if body["state_root"] != root:
             raise LedgerError("state commitment mismatch")
