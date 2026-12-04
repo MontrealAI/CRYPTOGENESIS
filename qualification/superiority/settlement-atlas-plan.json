@@ -1,0 +1,22 @@
+{
+  "schema": "sovereign.settlement-transport-atlas.v1",
+  "base": "bb86e849926b9a11059f538e42849289c835905e",
+  "populations": ["1000", "10000", "100000", "1000000", "3000000", "10000000", "100000000", "1000000000", "3000000000", "8000000000", "10000000000", "30000000000", "100000000000", "300000000000", "1000000000000", "3000000000000", "10000000000000", "30000000000000", "100000000000000", "1000000000000000", "100000000000000000000"],
+  "machine_shares": [50, 80, 90, 99],
+  "machine_rates": [1, 10, 100, 1000],
+  "duration_steps": 288,
+  "resource_profiles": {
+    "steady-assumed": {"domain_service_per_step": 60000000, "wire_bits_per_second": 100000000, "remote_basis_points": 100, "distance_au": 1, "provision": "nominal", "down": {}, "bursts": {}},
+    "correlated-outage": {"domain_service_per_step": 60000000, "wire_bits_per_second": 1000000000, "remote_basis_points": 1000, "distance_au": 30, "provision": "nominal", "down": {"0": [60, 96], "1": [66, 108]}, "bursts": {"0": [61, 79, 6], "1": [66, 78, 4]}},
+    "measured-floor": {"domain_service_per_step": "native demonstration anchor", "wire_bits_per_second": 1000000000, "remote_basis_points": 100, "distance_au": 1, "provision": "resident-floor", "down": {}, "bursts": {}}
+  },
+  "one_week_confirmation_steps": 1008,
+  "one_week_confirmation": [["1000",50,10],["1000000",80,100],["1000000000",90,10],["10000000000",99,100],["1000000000000",80,1000],["100000000000000",90,100]],
+  "confirmation_changes_to_correlated_profile": {"distance_au": 100, "wire_bits_per_second": 200000000, "down": {"0": [144, 288], "1": [156, 300]}, "bursts": {"0": [145, 211, 8], "1": [156, 197, 5]}},
+  "physical_bytes": {"request": 65536, "ack": 32768},
+  "transport_policies": ["request-first", "ack-first", "reserve-ack-third"],
+  "policy": "Shared exact byte budget per connected edge per tick. Request-first and ack-first are work-conserving controls. The proposed reserve gives eligible replies up to one-third of bytes, then sends requests, then spills unused bytes to replies. Local execution, destination execution and origin admission order are fixed. Lost links suspend delivery and dispatch. Admitted work retains its bounded source obligation until authenticated acknowledgement in the model.",
+  "native_anchor": {"source": "3dc9812dacf9587ade1e024d2c55e30bbde80f24", "report_sha256": "95adeabf0ec623a4c9ffdbd7d72cf637162d97b381bd38c2479e7f49e5d083c1", "profile": "batch-2400", "metric": "five acknowledged native effects multiplied by the tick duration and divided by the larger of two observed whole-worker durations, rounded down. Demonstration sensitivity, not an estimate of maximum or distributed lane throughput."},
+  "acceptance": "On each of six frozen confirmation cases the proposal must acknowledge at least as many remote effects and complete at least as many local effects as either control, and refuse no more work than the lower-refusal control. It must acknowledge at least 10% more remote effects than the stronger control in four cases with positive control acknowledgements. Any non-inferiority or quantity shortfall is NO-GO. Every resource and exact accounting assertion is mandatory. The verdict is model-only.",
+  "representation": "Four exact-integer pooled regions and bounded aggregate pipelines. Zero per-person accounts allocated. Resource replication across arbitrary population is conditional. No consensus, physical provisioning, energy or complete costs inferred."
+}
