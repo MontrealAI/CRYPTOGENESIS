@@ -14,6 +14,13 @@ from .meter import fetch
 from .runner import run
 
 
+EXACT_WIRE_ERROR = "candidate billed bytes differ from the exact wire minimum"
+
+
+def matches_exact_wire(physical, minimum):
+    return physical["billed_bytes"] == (minimum or 0)
+
+
 def adverse(case,plan,store,minimum,temp):
     import copy
     flags={}
@@ -63,7 +70,8 @@ def execute(args):
             require(ref_result['billed_bytes']==(minimum or 0),'independent exact methods disagree')
             try:
                 require(candidate is not None,'candidate failed: '+runner.get('error',''));obs=fetch(case,candidate,physical,Path(work)/('candidate'+str(index)),minimum)
-                row['physical']=obs;row['agrees_with_exact_wire']=obs['billed_bytes']==(minimum or 0)
+                row['physical']=obs;row['agrees_with_exact_wire']=matches_exact_wire(obs,minimum)
+                require(row['agrees_with_exact_wire'],EXACT_WIRE_ERROR)
                 if minimum is not None:
                     row['native_checkpoint_replay']=certify_recovered(physical,Path(work)/('candidate'+str(index)),case)
                     if not any(r.get('adverses') for r in results):row['adverses']=adverse(case,candidate,physical,minimum,Path(work)/'negatives')

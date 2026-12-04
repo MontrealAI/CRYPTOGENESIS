@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from .assess import adverse
+from .assess import EXACT_WIRE_ERROR, adverse, matches_exact_wire
 from .catalogs import create_case, certify_recovered
 from .common import CONTRACT_SHA, canonical, contract, data, digest, file_hash, require
 from .conventional import solve
@@ -18,6 +18,7 @@ def replay_candidate(case, plan, execution, root, destination, minimum, controls
     try:
         require(plan is not None, 'candidate failed: ' + execution.get('error', ''))
         physical = fetch(case, plan, root, destination, minimum)
+        require(matches_exact_wire(physical, minimum), EXACT_WIRE_ERROR)
         if minimum is not None:
             certify_recovered(root, destination, case)
             if controls:
@@ -33,6 +34,8 @@ def verify_observation(observed, physical, error):
     original = observed.get('physical')
     require((original is None) == (physical is None), 'recorded candidate delivery presence differs')
     if physical is not None:
+        require(observed['agrees_with_exact_wire'] is matches_exact_wire(physical, observed['minimum_billed_bytes']),
+                'recorded exact wire agreement differs from recovered outcome')
         for field in ('delivery_sha256', 'billed_bytes', 'body_bytes', 'output_bytes', 'ranges'):
             require(physical.get(field) == original.get(field), 'original paid ranges or recovered bytes differ')
 
@@ -93,11 +96,12 @@ def verify_stage(folder, sources, *, rerun_solvers=False, alternative=None):
                 controls_checked |= bound is not None
                 positive += bound is not None
                 infeasible += bound is None
+            if physical is not None:
                 total += physical['output_bytes']
                 response += physical['billed_bytes']
             all_ok &= passed
             per_case.append({'case_id':case['case_id'],'passed':passed,
-                             'wire':physical['billed_bytes'] if passed else None,'minimum_wire':bound,
+                             'wire':physical['billed_bytes'] if physical is not None else None,'minimum_wire':bound,
                              'fresh_execution':fresh_execution,'error':error})
     decision = 'GO' if all_ok else 'NO-GO'
     if not alternative:

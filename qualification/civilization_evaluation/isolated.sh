@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-# This script runs inside an unprivileged, mapped-user mount namespace and a new network namespace.
+# The final exec makes the solver the init of its private PID namespace.
 root=$1
 input=$2
 output=$3

@@ -2,14 +2,13 @@
 from pathlib import Path
 import resource
 import selectors
-import signal
 import subprocess
 import os
 from tempfile import TemporaryDirectory
 import time
 import json
 from .common import HERE, canonical, data, require
-from .runner import isolated_command
+from .runner import isolated_command, terminate_namespace
 
 
 class WarmService:
@@ -20,8 +19,12 @@ class WarmService:
             resource.setrlimit(resource.RLIMIT_AS,(2**30,2**30));resource.setrlimit(resource.RLIMIT_CORE,(0,0));os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
         self.proc=subprocess.Popen(cmd+['--serve'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.log,env=env,preexec_fn=limits,start_new_session=True)
         self.selector=selectors.DefaultSelector();self.selector.register(self.proc.stdout,selectors.EVENT_READ)
-        toy=data(HERE/'example.json');toy['receivers'][0]['have']=[t['id'] for t in toy['targets']]
-        result,_=self.query(toy);require(result=={'status':'complete','requests':[]},'ordinary reusable process failed cold authentication')
+        try:
+            toy=data(HERE/'example.json');toy['receivers'][0]['have']=[t['id'] for t in toy['targets']]
+            result,_=self.query(toy);require(result=={'status':'complete','requests':[]},'ordinary reusable process failed cold authentication')
+        except BaseException:
+            self.close()
+            raise
         self.setup_ns=time.perf_counter_ns()-self.start;self.cases_seen=set()
 
     def query(self,case):
@@ -34,7 +37,12 @@ class WarmService:
         require(case['case_id'] not in self.cases_seen,'protected order previously seen in this independent repetition');self.cases_seen.add(case['case_id']);return self.query(case)
 
     def close(self):
-        self.proc.stdin.close()
-        try:self.proc.wait(4)
-        except subprocess.TimeoutExpired:os.killpg(self.proc.pid,signal.SIGKILL);self.proc.wait()
-        self.proc.stdout.close();self.selector.close();self.log.close();self.scratch.cleanup()
+        try:
+            try:self.proc.stdin.close()
+            except BrokenPipeError:pass
+            try:self.proc.wait(4)
+            except subprocess.TimeoutExpired:
+                _, status, _ = terminate_namespace(self.proc.pid)
+                self.proc.returncode = os.waitstatus_to_exitcode(status)
+        finally:
+            self.proc.stdout.close();self.selector.close();self.log.close();self.scratch.cleanup()

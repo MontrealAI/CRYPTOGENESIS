@@ -1,10 +1,11 @@
 """Check that ZIP decoding authenticates the external anchor before admitting evidence."""
 from hashlib import sha256
 from pathlib import Path
+import signal
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 from zipfile import ZipFile
 
 from qualification.civilization_evaluation import runner
@@ -37,6 +38,32 @@ class PublicReadbackTests(unittest.TestCase):
 
 
 class SolverOutputTests(unittest.TestCase):
+    def test_solver_namespace_and_timeout_reaping(self):
+        with tempfile.TemporaryDirectory() as name:
+            area = Path(name)
+            solver = area / 'ordinary.py'
+            solver.write_bytes(b'# neutral input\n')
+            command, _, _, _ = runner.isolated_command(area, solver)
+            self.assertTrue({'--pid', '--fork', '--kill-child'} <= set(command[:command.index('--')]))
+
+        launcher, namespace_init = 41, 42
+        exit_status = (launcher, 137 << 8, object())
+        stopped = SimpleNamespace(si_code=runner.os.CLD_STOPPED)
+        with (
+            patch.object(runner.os, 'kill') as kill,
+            patch.object(runner.os, 'killpg') as kill_group,
+            patch.object(runner.os, 'waitid', return_value=stopped),
+            patch.object(Path, 'iterdir', return_value=iter([Path(f'/proc/{namespace_init}')])),
+            patch.object(Path, 'read_text', return_value=f'PPid:\t{launcher}\n'),
+            patch.object(runner.os, 'wait4', return_value=exit_status) as wait,
+        ):
+            self.assertEqual(runner.terminate_namespace(launcher), exit_status)
+            self.assertEqual(kill.call_args_list, [call(launcher, signal.SIGSTOP),
+                                                   call(namespace_init, signal.SIGKILL),
+                                                   call(launcher, signal.SIGCONT)])
+            kill_group.assert_not_called()
+            wait.assert_called_once_with(launcher, 0)
+
     def test_malformed_zero_exit_preserves_measured_execution(self):
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name)
