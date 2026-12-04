@@ -1,0 +1,48 @@
+{
+  "head": "cff69e0060a24c31afe5f5519215a3517bcd0f51",
+  "tree": "364bebb200e5c2a1910c56464821204cf8533767",
+  "local": "e55843052237b95783fdb1877b040003d3c246f7",
+  "publicParent": "00b2204de6c545deaf33c1363479eb3cf6baf575",
+  "changed": [
+    {
+      "path": ".github/workflows/testnet-lifecycle.yml",
+      "sha": "0fce0c60afe1a8a995b498e4702270cf580dd544"
+    },
+    {
+      "path": "cryptogenesis/ledger.py",
+      "sha": "61d6c0266f8bcdeed76140e1f8bf1f7ceeed6c86"
+    },
+    {
+      "path": "qualification/direct_round.py",
+      "sha": "dc26150cacde9d39c2346fbc7f3fa867d203c8fd"
+    },
+    {
+      "path": "qualification/direct_timed_round.py",
+      "sha": "44548dc49fd3a5b85a67ed38cf104234fb51e8ba"
+    },
+    {
+      "path": "qualification/live_admission.py",
+      "sha": "bceaae2002dfb8b3e573a8d806e842be0e9ee576"
+    },
+    {
+      "path": "qualification/stellar_domain_reader.py",
+      "sha": "a61a797ca908a7f8d0123e4b864803af9a5a4ad2"
+    },
+    {
+      "path": "qualification/stellar_state_wave_source.py",
+      "sha": "b10e69d62c1942afa1b82c2072dd40f0c109990a"
+    },
+    {
+      "path": "tests/test_certified_time_governance.py",
+      "sha": "31eb6e2e245beedb7cea1e2a4836d5ebf1c9dd91"
+    },
+    {
+      "path": "tests/test_direct_timed_round.py",
+      "sha": "1cfeac1c2c1c073272fff20c8c106fdd0e0fe5a7"
+    },
+    {
+      "path": "tests/test_stellar_domain_escrow.py",
+      "sha": "8e96fd61c82b329167d50b704c086c5fcd545bbf"
+    }
+  ]
+}

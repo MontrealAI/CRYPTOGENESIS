@@ -1,17 +1,18 @@
 # SOVEREIGN Ω R12
 ## Portability Breakthrough and Temporal Sovereignty
 
-**Research execution passed. Full portability, immutable publication, and production commissioning remain NO-GO.**
+**The original certified-time application test passed. Full portability, immutable publication and production commissioning remain NO-GO.**
 
 | Achievement | Executed result |
 |---|---|
 | Resource-qualified native Prague | Separate governed CREATE reservation, compact authenticated deployment receipt, unique chain and token authorization |
 | AGIJobManager v0.9.0 | 65 certified blocks on the resource profile; signed funding, submission, review, payout, refund, cancellation, pause and dispute controls |
 | Certified Unix time | 47 certified blocks for the original-window application campaign; both deadline cohorts refused before and at equality and accepted strictly afterward |
-| Installed replay | Fresh local candidate wheels authenticated the full 65-block and 47-block histories and reproduced both temporal boundaries and zero terminal liabilities |
+| Installed replay | Fresh local candidate wheels authenticated all 65, 47 and 53 certified blocks in their three respective histories, preserving the payout and adverse receipts |
 | AGIJobManager v1.20.2 | Native deployment and Geth constructor agreement; signed V4 300-second pause-adjusted expiry and settlement after the original seven-day review and one-day challenge |
-| STELLAR | Both historical readers initially refused unenrolled code; exact corrections passed official installed workflows locally, with new hosted runs enrolled |
-| Real clock | Four disposable processes certified two different physical-clock seconds and resumed after a validator restart; a separate funded elapsed-day arm is required |
+| STELLAR | Both historical readers initially refused unenrolled code. Corrections passed official installed workflows locally and hosted STELLAR on PR #64. |
+| Reuse | Unmodified OpenZeppelin TimelockController released 17 TEST once at its declared deadline on a distinct V4 fixture, with full keyless replay |
+| Real clock | Four disposable processes certified two different physical-clock seconds and resumed after a validator restart; the recovered live prefix retained the original h24 certificate and funded both holds by h45 |
 
 The accelerated original time experiment produced these exact results. Native consensus rounds and block heights are listed separately in the signed archive.
 
@@ -25,6 +26,12 @@ The later original-window payout returned the exact 8 / 30 / 10 / 52 allocation.
 The V4 v0.9.0 matched Geth run agreed on 43/43 outcomes and application states, plus 32/32 readbacks. Gas matched in 36/43 cases in the zero-beneficiary arm. Controls isolated beneficiary access warming as the reason for the recurring 2,500-gas delta. Geth and Anvil are reference execution environments, with declared scope for each comparison. The full competitive, production, and financial verdicts remain closed.
 
 The latest native campaign initially consumed all 900,000 gas at D + 1 and reverted without changing contract state. The certified continuation retained that failed call and its fee. The same original call committed at the very same timestamp under the already authorized 2,000,000 gas CALL ceiling, using 902,245. A matched Geth control aligned the header gas ceiling and beneficiary conditions and reproduced the failed low-cap arm. Native fee accounting retains the full 900,003 TEST charged for that attempt.
+
+The original v1.20.2 manager refused a third assignment under the existing 96-slot limit. The Geth control settled the same intent within gas and reached 101 populated slots from the same 95-slot predecessor. The original employer recovered all 10,000,000 mock micro-units at h58. The team deployed a separately identified manager at h60 with the same logic and unchanged limits. On that instance the actual employer accepted at h74, and h80–82 confirmed the strict 14-day stale-dispute boundary. The original-instance capacity failure is retained. A separate direct Geth study executed early employer acceptance, stale arbitration and neutral dispute refunds under the original release predicates.
+
+The live trial reached the exact crypto-authenticated h45 hold checkpoint. Actual premature expiry and finalization calls both reverted with 110,000,000 micro-units of escrow still held. The unchanged one-day cutoff is December 5 at 4:40:14 p.m. Toronto time. The separate same-boot monotonic guard projects its earliest eligible operation after 4:40:42 p.m. The bounded local supervisor was observed armed at 4:46:34 p.m. Toronto time. It allows one attempt after both gates. Its survival through the remaining duration is unverified, and settlement remains pending.
+
+The corrected time candidate also restores the original exact signed direct quorum adapter, selects a separately tested timed proposer, and checks signed governance against the outgoing checkpoint. The installed corrected wheel reproduced both original accelerated histories byte-for-byte. Its new hosted workflows are enrolled on the exact source.
 
 The Internet publication uses existing draft pull requests. Research provenance identifies the exact original trees and subsequent reader-only corrective trees. Mandatory hosted, operator and release-signing checks remain outside local approval.
 

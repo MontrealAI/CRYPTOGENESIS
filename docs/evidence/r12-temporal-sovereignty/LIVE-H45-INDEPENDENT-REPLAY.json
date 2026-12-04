@@ -1,0 +1,15 @@
+{
+  "status": "PASS_LIVE_HOLD_START_REPLAY",
+  "head": {
+    "chain_id": "1138e311da37e002bc912301b4c6fa31c0f5c974a3628b7d48c879e476a272fe379aadf87fe75b564053c02a37818874:9b4f049439c367c3807b4ae53c4b4ca925147a9ae9397919845130de8ba8c8df668b9f58f615aedbb720c88690350418",
+    "height": 45,
+    "root": "eea8730c50a3ef6f8d785acdb0fd54ed187b881a354aea494a6503c59ab5767bbc5e9dfbbd26c4ebea2142c681fc796c:4f64884ab9aa1cfd5f7f817800bf3b92de82aa238457eaa0b3282fc188581499d7ce362781b73f89ca6d2f6247076fa4",
+    "tip": "68d527167455d7af15de14c1f367e9b436a38838fc1ce26deffbcf820626282f27457ae6aa5757040c30b8ab20a9e6cc:fc5918266d13bb561c962f82ddca3848b5dc90a92513b7f37042ac28786976a81ab34e6c655bf1e5391244edd852a9a8"
+  },
+  "pin_file_sha256": "92dcac9cbfbd58def9f3bf444af97656c6456ad70d8cdb89744798b2da49cab5",
+  "certified_temporal_blocks": 41,
+  "verified_contract_queries": 8,
+  "min_collector_minus_certified_ns": 2365480736,
+  "max_collector_minus_certified_ns": 31428144295,
+  "clock_scope": "certified times replayed independently; local host observations from a common device"
+}

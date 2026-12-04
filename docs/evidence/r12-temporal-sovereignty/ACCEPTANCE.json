@@ -9,143 +9,278 @@
   },
   "families": {
     "ACCOUNTING": {
+      "accountable_workstream": "Native accounting",
       "achievement": "Native and application conservation",
       "decision": "PASS",
+      "evidence": [
+        "portability/history-v090/reconciliation.json",
+        "temporal/history-v1202/reconciliation.json"
+      ],
       "scope_or_limitation": "Signed valueless trials; program-level commercial economics have a separate gate"
     },
     "AGIJOB": {
+      "accountable_workstream": "Application",
       "achievement": "Complete AGIJobManager lifecycle",
       "decision": "BLOCKED",
+      "evidence": [
+        "portability/history-v090/reconciliation.json",
+        "temporal/history-v090/reconciliation.json",
+        "temporal/history-v1202/reconciliation.json"
+      ],
       "scope_or_limitation": "Valueless deployments and funded workflows verified; real elapsed operational and release gates open"
     },
     "AUTHORITY": {
+      "accountable_workstream": "Protocol authority",
       "achievement": "Dual-PQ native authority",
       "decision": "PASS",
+      "evidence": [
+        "temporal/consensus/temporal-governance-and-historical.log",
+        "independent/SOVEREIGN-INDEPENDENT-TEMPORAL-R12.zip"
+      ],
       "scope_or_limitation": "Scoped research quorum, independently reexecuted signatures and preserved authority"
     },
     "AUTOGENESIS": {
+      "accountable_workstream": "Successor construction",
       "achievement": "Persistent invention improvement",
       "decision": "ABSTAIN",
+      "evidence": [
+        "independent/SOVEREIGN-INDEPENDENT-PORTABILITY-R12.zip"
+      ],
       "scope_or_limitation": "Reusable construction and temporal evidence; G2 causal proof open"
     },
     "BASELINE": {
+      "accountable_workstream": "Release engineering",
       "achievement": "Repository and release identity",
       "decision": "PASS",
+      "evidence": [
+        "source/PR64-origin.json",
+        "source/PR65-origin.json"
+      ],
       "scope_or_limitation": "Canonical main, RC.8 and the two stacked source trees pinned"
     },
     "CIVILIZATION": {
+      "accountable_workstream": "Capacity",
       "achievement": "Native scale and calibrated models",
       "decision": "ABSTAIN",
+      "evidence": [
+        "release/hosted-release-readback.json",
+        "stellar/local-v4/original-49152-selective.json"
+      ],
       "scope_or_limitation": "Prior simulations retained; no physical population qualification in R12"
     },
     "COMMISSIONING": {
+      "accountable_workstream": "Independent commissioning",
       "achievement": "Independent commissioning",
       "decision": "BLOCKED",
+      "evidence": [
+        "SCOPE.md"
+      ],
       "scope_or_limitation": "Requires authorized separate infrastructure and custody"
     },
     "COMPUTE": {
+      "accountable_workstream": "Runtime",
       "achievement": "Universal resource-metered programmability",
       "decision": "ABSTAIN",
+      "evidence": [
+        "portability/comparators/GETH-MATCHED.json",
+        "temporal/qualification/PRAGUE-CLOCK-DIFFERENTIAL.json"
+      ],
       "scope_or_limitation": "Bounded Prague CREATE and CALL qualified in research"
     },
     "CRYPTOGENESIS": {
+      "accountable_workstream": "Defensive assurance",
       "achievement": "Persistent defensive operation",
       "decision": "ABSTAIN",
+      "evidence": [
+        "temporal/qualification/live-clock-policy-final.log",
+        "temporal/consensus/witnessed-checkpoint-readback.json"
+      ],
       "scope_or_limitation": "Scoped clock integrity tests; independent operator, clock and recovery evidence open"
     },
     "DECENTRALIZATION": {
+      "accountable_workstream": "Independent commissioning",
       "achievement": "Independent administrative domains",
       "decision": "BLOCKED",
+      "evidence": [
+        "temporal/live/H6-KEYLESS-REPLAY.json"
+      ],
       "scope_or_limitation": "Disposable multiple keys share one administrator"
     },
     "DOCUMENTATION": {
+      "accountable_workstream": "Reproducibility",
       "achievement": "Bilingual reproduction",
       "decision": "PASS",
+      "evidence": [
+        "VERIFICATION.md",
+        "README.md"
+      ],
       "scope_or_limitation": "English and French scoped evidence, reproduction and limitations included"
     },
     "ECONOMICS": {
+      "accountable_workstream": "Economic assurance",
       "achievement": "Positive complete-cost value",
       "decision": "ABSTAIN",
+      "evidence": [
+        "portability/comparators/JOURNEY.md",
+        "SCOPE.md"
+      ],
       "scope_or_limitation": "R12 conservation is not commercial economics; original R01 deficit retained"
     },
     "ETHEREUM": {
+      "accountable_workstream": "Execution",
       "achievement": "Execution and ecosystem conformance",
       "decision": "ABSTAIN",
+      "evidence": [
+        "temporal/comparators/GETH-MATCHED-CERTIFIED-V090.json",
+        "temporal/comparators/GETH-MATCHED-CERTIFIED-V1202.json"
+      ],
       "scope_or_limitation": "Scoped Prague and application differentials; complete ecosystem and gas parity unqualified"
     },
     "EVOLUTION": {
+      "accountable_workstream": "Protocol evolution",
       "achievement": "Governed continuity",
       "decision": "ABSTAIN",
+      "evidence": [
+        "source/CERTIFIED-PRAGUE-TIME.md",
+        "temporal/consensus/governance-final.log"
+      ],
       "scope_or_limitation": "Empty-world activation and historical replay qualified; occupied-world migration refused"
     },
     "INTEGRATION": {
+      "accountable_workstream": "Programme commissioning",
       "achievement": "Repeated advancement campaigns",
       "decision": "NOT RUN",
+      "evidence": [
+        "SCOPE.md"
+      ],
       "scope_or_limitation": "Population-scale installed advancement cycles were outside these signed trials"
     },
     "OPERATIONS": {
+      "accountable_workstream": "Network operation",
       "achievement": "Sustained operation and recovery",
       "decision": "BLOCKED",
+      "evidence": [
+        "temporal/live/REPRODUCE.md"
+      ],
       "scope_or_limitation": "Full genuine elapsed day and independent venue open"
     },
     "OUT-DESIGN": {
+      "accountable_workstream": "Protocol evolution",
       "achievement": "Enabling resource and governed transition",
       "decision": "PASS",
+      "evidence": [
+        "source/SOVEREIGN-R12-EXACT-SOURCE.bundle",
+        "temporal/consensus/witnessed-checkpoint-readback.json"
+      ],
       "scope_or_limitation": "CREATE-only resource profile and separate-time profile governed and signed"
     },
     "OUT-EVOLVE": {
+      "accountable_workstream": "Independent transfer",
       "achievement": "Material independent successor transfer",
       "decision": "ABSTAIN",
-      "scope_or_limitation": "Distinct NativeEscrow research transfer verified; causal constructor improvement unqualified"
+      "evidence": [
+        "independent/SOVEREIGN-INDEPENDENT-PORTABILITY-R12.zip",
+        "independent/transfer/OPENZEPPELIN-CERTIFIED-TIMELOCK-R12-PUBLIC-REPLAY.tar.gz"
+      ],
+      "scope_or_limitation": "Distinct NativeEscrow and OpenZeppelin TimelockController research transfer verified; causal constructor improvement unqualified"
     },
     "OUT-EXECUTE": {
+      "accountable_workstream": "Release engineering",
       "achievement": "Completion and current-state admission",
       "decision": "BLOCKED",
+      "evidence": [
+        "release/corrected-pr64-pr65-hosted-readback.json"
+      ],
       "scope_or_limitation": "Installed research verification scoped; hosted gate and operational commissioning remain open"
     },
     "OUT-LEARN": {
+      "accountable_workstream": "Experimental qualification",
       "achievement": "Reusable experiment",
       "decision": "PASS",
+      "evidence": [
+        "temporal/qualification/PRAGUE-CLOCK-DIFFERENTIAL.tar.gz",
+        "independent/SOVEREIGN-INDEPENDENT-TEMPORAL-R12.zip"
+      ],
       "scope_or_limitation": "Exact Geth and Anvil differential instruments and fault controls"
     },
     "OUT-STRATEGISE": {
+      "accountable_workstream": "Comparative assurance",
       "achievement": "Superior robust strategy",
       "decision": "ABSTAIN",
+      "evidence": [
+        "temporal/reference/TEMPORAL-REFERENCE.md",
+        "temporal/comparators/GETH-COINBASE-V1202.json"
+      ],
       "scope_or_limitation": "Alternatives inspected; material comparative advantage unqualified"
     },
     "OUT-THINK": {
+      "accountable_workstream": "Execution architecture",
       "achievement": "Executable representation transformation",
       "decision": "PASS",
+      "evidence": [
+        "source/CERTIFIED-PRAGUE-TIME.md",
+        "source/SOVEREIGN-R12-EXACT-SOURCE.bundle"
+      ],
       "scope_or_limitation": "Compact deployment commitment and a separate signed timestamp field"
     },
     "PERFORMANCE": {
+      "accountable_workstream": "Comparative assurance",
       "achievement": "Matched superiority",
       "decision": "ABSTAIN",
+      "evidence": [
+        "temporal/comparators/GETH-MATCHED-CERTIFIED-V1202.json"
+      ],
       "scope_or_limitation": "Only scoped functional comparison; residual gas differences measured"
     },
     "RELEASE": {
+      "accountable_workstream": "Release engineering",
       "achievement": "Qualified immutable release",
       "decision": "BLOCKED",
+      "evidence": [
+        "release/corrected-pr64-pr65-hosted-readback.json",
+        "source/PR64-PR65-correction.json",
+        "release/temporal-governance-hosted.json"
+      ],
       "scope_or_limitation": "Draft source and local wheels only; exact hosted matrix and installed release remain open"
     },
     "REPLAY": {
+      "accountable_workstream": "Independent verification",
       "achievement": "Independent certified history replay",
       "decision": "PASS",
+      "evidence": [
+        "installed-v3/installed-manager-replay.json",
+        "temporal/qualification/installed-temporal-replay.json"
+      ],
       "scope_or_limitation": "Original and successor histories replayed and terminal roots checked"
     },
     "SECURITY": {
+      "accountable_workstream": "Defensive assurance",
       "achievement": "Independent security qualification",
       "decision": "BLOCKED",
+      "evidence": [
+        "temporal/consensus/temporal-governance-and-historical.log",
+        "SCOPE.md"
+      ],
       "scope_or_limitation": "Exact controls executed; distributed recovery and production review open"
     },
     "SUPERIORITY": {
+      "accountable_workstream": "Independent comparative assurance",
       "achievement": "Complete-system competitive verdict",
       "decision": "ABSTAIN",
+      "evidence": [
+        "COMPARATIVE.md",
+        "SCOPE.md"
+      ],
       "scope_or_limitation": "NO-GO; no aggregate promotion from a component result"
     },
     "TRANSCENDENCE": {
+      "accountable_workstream": "Capacity",
       "achievement": "Persistent capacity discovery and adoption",
       "decision": "ABSTAIN",
+      "evidence": [
+        "source/SOVEREIGN-R12-EXACT-SOURCE.bundle",
+        "portability/comparators/JOURNEY.md"
+      ],
       "scope_or_limitation": "Scoped resource invention and signed validation; independent live adoption unqualified"
     }
   },
@@ -153,7 +288,8 @@
   "scope": "valueless single-administrator research qualification",
   "source": {
     "v3": "293d8145d945a382d878e0b9179a7e017cab404c",
-    "v4": "195fe3fe354faa3ace594886279839cbc6cdbaed"
+    "v4": "195fe3fe354faa3ace594886279839cbc6cdbaed",
+    "v4_corrected": "cff69e0060a24c31afe5f5519215a3517bcd0f51"
   },
   "temporal": {
     "TIME-01": {
@@ -196,7 +332,7 @@
       "achievement": "Current-release pause-adjusted lifecycle",
       "decision": "ABSTAIN",
       "evidence": "temporal/history-v1202/reconciliation.json",
-      "scope_or_limitation": "Signed 300-second pause, adjusted assigned expiry and original review/challenge settlement; remaining current-release adverse and dispute predicates require exact checks"
+      "scope_or_limitation": "Signed pause, expiry and review/challenge settlement. The separate original-instance continuation failed its application storage budget; additional dispute routes passed the isolated Geth reference."
     },
     "TIME-08": {
       "achievement": "Adverse clocks and partitions",
@@ -219,8 +355,8 @@
     "TIME-11": {
       "achievement": "Genuine elapsed-time day",
       "decision": "BLOCKED",
-      "evidence": "temporal/comparators/TIME-READBACK.md",
-      "scope_or_limitation": "Original elapsed-day terminal acceptance absent"
+      "evidence": "temporal/live/history/HOLD-START.json",
+      "scope_or_limitation": "Funded h45 hold started with original 86,400 s period. Terminal real-day settlement and durable independent commissioning remain open"
     },
     "TIME-12": {
       "achievement": "Reusable temporal pipeline",
