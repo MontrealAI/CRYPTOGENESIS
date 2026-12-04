@@ -1,0 +1,57 @@
+name: CIVILIZATION one-shot quorum cutover
+on:
+  pull_request:
+    paths:
+      - 'qualification/quorum_cutover.py'
+      - 'qualification/adaptive_authority.py'
+      - 'qualification/adaptive_ranges.py'
+      - 'docs/CIVILIZATION-QUORUM-CUTOVER.md'
+      - '.github/workflows/quorum-cutover.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quorum:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /qualification/adaptive_ranges.py
+            /qualification/adaptive_authority.py
+            /qualification/quorum_cutover.py
+          sparse-checkout-cone-mode: false
+      - name: Signed one-slot witness tests and public counterexample replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile qualification/adaptive_ranges.py qualification/adaptive_authority.py qualification/quorum_cutover.py
+          openssl version
+          python qualification/quorum_cutover.py --public "$RUNNER_TEMP/quorum-public"
+          python - "$RUNNER_TEMP/quorum-public" <<'PY'
+          import json, pathlib, subprocess, sys
+          p=pathlib.Path(sys.argv[1])
+          result=json.loads((p/"report.json").read_bytes())
+          assert result["status"]=="PASS_ONE_SHOT_QUORUM_LAB_ONLY"
+          assert [r["seats"] for r in result["results"]]==[4,7]
+          for row, assignments in zip(result["results"],(27,243),strict=True):
+              assert row["population"]=="100000000000000"
+              assert row["refusals"]==9 and row["model"]["assignments"]==assignments
+              assert row["precommit_crash_recovered"] and row["postcommit_crash_recovered"]
+              assert row["rollback_beyond_f_conflict_demonstrated"]
+              f=p/(str(row["seats"])+".json")
+              assert f.stat().st_size<=1024*1024
+              proc=subprocess.run([sys.executable,"qualification/quorum_cutover.py","--verify",str(f),row["policy_pin"],row["accepted"]],check=True,capture_output=True)
+              (p/(str(row["seats"])+"-readback.txt")).write_bytes(proc.stdout)
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: success()
+        with:
+          name: civilization-quorum-lab-public-only
+          path: ${{ runner.temp }}/quorum-public/
+          if-no-files-found: error

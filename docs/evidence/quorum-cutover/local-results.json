@@ -1,0 +1,59 @@
+{
+  "schema": "sovereign.quorum-cutover-local-observation.v1",
+  "status": "PASS_ONE_SHOT_QUORUM_LAB_ONLY",
+  "scope": "Same Linux sandbox, common administration, independent SQLite stores but not independently administered hosts; no native consensus",
+  "source_git_blob": "31cc4fd8724d5d0a186791c75d3a509d346634f4",
+  "dependency_blobs": {
+    "qualification/adaptive_ranges.py": "2a8f87f75f520def76b935b9578d6fc91b3f0f34",
+    "qualification/adaptive_authority.py": "bf5c63825772a459f398239fe112e42fb671a997"
+  },
+  "python": "3.13.5",
+  "openssl": "3.5.5",
+  "wall_seconds": 4.39,
+  "peak_rss_kib": 105148,
+  "results": [
+    {
+      "population": "100000000000000",
+      "seats": 4,
+      "fault_budget": 1,
+      "quorum": 3,
+      "signed_votes": 3,
+      "refusals": 9,
+      "precommit_crash_recovered": true,
+      "postcommit_crash_recovered": true,
+      "rollback_beyond_f_conflict_demonstrated": true,
+      "model": {
+        "assignments": 27,
+        "certifiable": 14,
+        "safe_halts": 13,
+        "quorum_intersection_min": 2
+      },
+      "bundle_bytes": 411048,
+      "policy_pin": "59ab048a41ace9978407068a1083e7d8c2bbc1421c6c3e6a509d4f55a22b9c5c49bf50e450d5323cbf15c7533712b5f6",
+      "accepted": "48ccaff13ff1d884dc41740bd9ec701ceba282e7dc0e6385af2143d239765f04d139415a86168353d5e062d2033cab1f",
+      "receipt_sha256": "468c76c756a1e67fcde2b3659146a82c5f025bb4ca0b38098de2a95fea359143"
+    },
+    {
+      "population": "100000000000000",
+      "seats": 7,
+      "fault_budget": 2,
+      "quorum": 5,
+      "signed_votes": 5,
+      "refusals": 9,
+      "precommit_crash_recovered": true,
+      "postcommit_crash_recovered": true,
+      "rollback_beyond_f_conflict_demonstrated": true,
+      "model": {
+        "assignments": 243,
+        "certifiable": 102,
+        "safe_halts": 141,
+        "quorum_intersection_min": 3
+      },
+      "bundle_bytes": 530287,
+      "policy_pin": "f35aeb7f8aeba7622bfc4b1a74b22392d582b084bf47bdb6c4c34b52fbfdc955ed0acd20b2b23b186212abafbc7716e5",
+      "accepted": "38a0a326703bf171dfe6882dceeb7896678e1b743f609c9947869e1da7bfb7c4fe9a47d3dd3d0ae3efd6ab17f1072132",
+      "receipt_sha256": "e0b847f05c92076abb89c2de338db000623661bd1be1175252ad4faae7ca6f50"
+    }
+  ],
+  "local_public_replay": "Both successful certificate and intentionally conflicting rollback-control certificate verified under retained pins; local receipt bytes supplied separately, not embedded in Git"
+}
