@@ -74,3 +74,4 @@ sovereign_compute = ["prague-requirements.txt", "contracts/*.wat", "comparators/
 "qualification.civilization_evaluation" = ["*.json", "*.md", "*.sh"]
 "qualification.civilization_instrument" = ["*.json", "*.md", "*.mjs"]
 "qualification.civilization_native_data" = ["*.json"]
+"qualification.osaka_candidate" = ["*.json", "*.md", "*.mjs", "*.txt"]
