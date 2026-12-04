@@ -13,7 +13,7 @@ from cryptogenesis import wallet
 from cryptogenesis.codec import canonical
 from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
-from qualification.stellar_domain_reader import READER_EXTRA_FILES, verify, verify_source_files
+from qualification.stellar_domain_reader import READER_EXTRA_FILES, WALLET_HANDOFF_CODEC, verify, verify_source_files
 from qualification.stellar_domain_transport import Wire
 
 
@@ -145,7 +145,7 @@ class PublicDomainEvidence(TestCase):
         historical = wallet.read_json(self.captured / "trace.json")["source_files"]
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in FILES + READER_EXTRA_FILES:
+            for name in FILES + READER_EXTRA_FILES + (WALLET_HANDOFF_CODEC,):
                 (root / name).parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, root / name)
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
@@ -157,6 +157,15 @@ class PublicDomainEvidence(TestCase):
             with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                 verify_source_files(PRODUCER, historical, root)
             sdk.write_bytes(original_sdk)
+            codec = root / WALLET_HANDOFF_CODEC
+            original_codec = codec.read_bytes()
+            codec.write_bytes(original_codec + b"\n# substituted an unenrolled wallet codec\n")
+            with self.assertRaisesRegex(ValueError, "wallet handoff dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            codec.unlink()
+            with self.assertRaisesRegex(ValueError, "wallet handoff codec is missing"):
+                verify_source_files(PRODUCER, historical, root)
+            codec.write_bytes(original_codec)
             with (root / "cryptogenesis/ledger.py").open("ab") as writer:
                 writer.write(b"\n# changed installed source\n")
             with self.assertRaisesRegex(ValueError, "enrolled historical replay profiles"):

@@ -92,7 +92,7 @@ def read_proposal(ledger, selected_account, value):
 
 def read_ethereum_call(ledger, selected_account, handoff):
     """Translate an unsigned EVM suggestion at the wallet's certified native head."""
-    from .prague_rpc import address, quantity
+    from .wallet_ethereum_codec import address, quantity
 
     _object(handoff, {"schema", "chain_id", "code", "max_fee", "call"}, "Ethereum call handoff")
     if handoff["schema"] != ETHEREUM_CALL_HANDOFF or handoff["chain_id"] != ledger.chain_id:

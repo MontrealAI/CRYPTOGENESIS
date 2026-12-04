@@ -64,6 +64,11 @@ WALLET_REPLAY_PROFILES = {
     "71e73afc74a0d77458f8653d3417bf9b785178bbe0c33005f2b89e14d677d914",  # fe807b6, SDK from d12f9ff
     "521d0d8259df2fa2b38b13cb8075c7df1024dcc7c466aa47a8af0872f0d11fff",  # 028a1b9, opt-in terminal Jobs
 }
+# The Ethereum handoff SDK adds a dependency. Only its replay profile includes
+# the wallet codec, so all earlier profile commitments keep their original scope.
+WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
+WALLET_HANDOFF_BASE = "b1a71132df61f25d1b314923c230eb11afbee66f36cef66d1896ea37396d643b"
+WALLET_HANDOFF_PROFILE = "eb9cb44868fdb48f4d657d10df5b3149d705ec340e78c2a85462f14c21cd833a"
 
 
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
@@ -208,10 +213,16 @@ def verify_source_files(source, recorded, installed_root):
             "installed dependencies differ from the enrolled historical replay profiles",
         )
         installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
-        check(
-            sha256(canonical(installed)).hexdigest() in WALLET_REPLAY_PROFILES,
-            "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
-        )
+        wallet_profile = sha256(canonical(installed)).hexdigest()
+        if wallet_profile == WALLET_HANDOFF_BASE:
+            codec = installed_root / WALLET_HANDOFF_CODEC
+            check(codec.is_file(), "installed wallet handoff codec is missing")
+            installed[WALLET_HANDOFF_CODEC] = sha256(codec.read_bytes()).hexdigest()
+            check(sha256(canonical(installed)).hexdigest() == WALLET_HANDOFF_PROFILE,
+                  "installed wallet handoff dependencies differ from the enrolled replay profile")
+        else:
+            check(wallet_profile in WALLET_REPLAY_PROFILES,
+                  "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
     else:
         check(installed == recorded, "installed producer dependencies differ from the qualified source")
 
