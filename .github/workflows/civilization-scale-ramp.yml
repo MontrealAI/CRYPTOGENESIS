@@ -1,0 +1,96 @@
+name: CIVILIZATION SCALE progressive valueless qualification
+on:
+  pull_request:
+    paths:
+      - 'qualification/civilization_scale_ramp.py'
+      - 'docs/CIVILIZATION-SCALE-RAMP.md'
+      - '.github/workflows/civilization-scale-ramp.yml'
+  workflow_dispatch:
+    inputs:
+      account_profile:
+        description: Native funded account ramp (larger profiles require sufficient disk and runtime)
+        type: choice
+        options: [smoke, pilot, extended]
+        default: smoke
+permissions:
+  contents: read
+concurrency:
+  group: civilization-scale-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  progressive:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 120
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+      PROFILE: ${{ inputs.account_profile || 'smoke' }}
+      CRYPTOGENESIS_LIBCRYPTO: /lib/x86_64-linux-gnu/libcrypto.so.3
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates openssl libsodium23 libseccomp2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Preflight exact revision and dependency profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          python -m pip install -r sovereign_compute/requirements.txt
+          python -m pip check
+          openssl version
+          df -h "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/scale"
+      - name: Increasing authenticated account reservations and cold replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONUNBUFFERED=1
+          out="$RUNNER_TEMP/scale"
+          python -m qualification.civilization_scale_ramp certify "$out/history" --profile "$PROFILE" --libcrypto "$CRYPTOGENESIS_LIBCRYPTO"
+          cp "$out/history/head.json" "$out/retained-head.json"
+          python -m qualification.civilization_scale_ramp verify "$out/history" --profile "$PROFILE" --head "$out/retained-head.json" --source "$SOURCE" --libcrypto "$CRYPTOGENESIS_LIBCRYPTO" > "$out/cold-replay.json"
+      - name: Four then seven actual native validator processes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m qualification.native_readiness --validators 4 --sustained --heights 14 --output "$RUNNER_TEMP/scale/native-4"
+          python -m qualification.native_readiness --validators 7 --sustained --heights 14 --output "$RUNNER_TEMP/scale/native-7"
+      - name: Larger candidate committees - cryptographic sizing only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m qualification.civilization_scale_ramp pq-probe "$RUNNER_TEMP/scale/pq" --max-seats 193 --libcrypto "$CRYPTOGENESIS_LIBCRYPTO"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: civilization-scale-ramp-receipts
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/scale/history/ramp.json
+            ${{ runner.temp }}/scale/history/certification.json
+            ${{ runner.temp }}/scale/history/waves/
+            ${{ runner.temp }}/scale/history/refusals/
+            ${{ runner.temp }}/scale/retained-head.json
+            ${{ runner.temp }}/scale/cold-replay.json
+            ${{ runner.temp }}/scale/native-4/report.json
+            ${{ runner.temp }}/scale/native-7/report.json
+            ${{ runner.temp }}/scale/pq/pq-probe.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: ${{ always() && env.PROFILE == 'smoke' }}
+        with:
+          name: civilization-scale-ramp-public-history-smoke
+          if-no-files-found: warn
+          compression-level: 0
+          path: |
+            ${{ runner.temp }}/scale/history/genesis.json
+            ${{ runner.temp }}/scale/history/seals/
+            ${{ runner.temp }}/scale/history/snapshot/
+            ${{ runner.temp }}/scale/history/balance-proof.json
+            ${{ runner.temp }}/scale/history/head.json
+            ${{ runner.temp }}/scale/native-4/ledger.jsonl
+            ${{ runner.temp }}/scale/native-4/seals/
+            ${{ runner.temp }}/scale/native-7/ledger.jsonl
+            ${{ runner.temp }}/scale/native-7/seals/
