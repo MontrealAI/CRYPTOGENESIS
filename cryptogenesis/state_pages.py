@@ -164,10 +164,11 @@ def _index(state, account_digests):
 def _pooled_schema(state):
     if "evm" not in state["compute"]:
         return POOLED_COMPUTE_SCHEMA
-    from sovereign_compute import prague
+    from sovereign_compute import prague, prague_resources
 
     descriptor = state.get("evolution_registry", {}).get("active", {}).get("evm", {})
-    return SPARSE_EVM_COMPUTE_SCHEMA if descriptor.get("implementation") == prague.PROFILE else EVM_COMPUTE_SCHEMA
+    return (SPARSE_EVM_COMPUTE_SCHEMA if descriptor.get("implementation") in (prague.PROFILE, prague_resources.PROFILE)
+            else EVM_COMPUTE_SCHEMA)
 
 
 def root(manifest):

@@ -501,14 +501,14 @@ class Ledger:
         state = self._state if state is None else state
         config = deepcopy(active_config(self._genesis, state))
         if config and "evolution_registry" in self._genesis:
-            from sovereign_compute import native, prague
+            from sovereign_compute import native, prague, prague_resources
             from . import application_storage
 
             storage = state.get("evolution_registry", {}).get("active", {}).get(application_storage.COMPONENT, {})
             if "reservation" in storage:
                 config["storage"] = deepcopy(storage["reservation"])
             if config["profile"] == native.STRICT_PROFILE:
-                profile = prague.active_profile(state)
+                profile = prague_resources.PROFILE if prague_resources.active(state) else prague.active_profile(state)
                 if profile:
                     config["evm"] = profile
         return config

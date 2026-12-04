@@ -4,7 +4,7 @@ from functools import lru_cache
 from importlib.resources import files
 import json
 
-from . import evm, prague
+from . import evm, prague, prague_resources
 
 
 @lru_cache(maxsize=1)
@@ -17,8 +17,12 @@ def signing_review(ledger, payload):
     if payload.get("action") not in evm.ACTIONS:
         return {}
     profile = (ledger.compute_config() or {}).get("evm")
-    data = prague.inputs(profile, payload["input"])
-    fields = evm.signing_review({**payload, "input": data})
+    if profile == prague_resources.PROFILE:
+        data = prague_resources.prepare(payload["action"], payload["input"])
+        fields = prague_resources.signing_review(payload, data)
+    else:
+        data = prague.inputs(profile, payload["input"])
+        fields = evm.signing_review({**payload, "input": data})
     if profile == prague.PROFILE:
         fields["evm_runtime"] = profile
     if not fields or payload["action"] == "evm_create":

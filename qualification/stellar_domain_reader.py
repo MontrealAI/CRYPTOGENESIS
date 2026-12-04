@@ -41,10 +41,12 @@ from qualification.unified_network import StandardCrypto
 HISTORICAL_PRODUCER = "ae5d545bee21252937edf42cbe92ed00aa8cbf03"
 # Historical tree 25d724418f567c8d04a40cc17127dcaacc446cb0.
 HISTORICAL_FILES = "b61c69ef7fea75dc53bd20d1ce94cb1241827b0fc7cb18803a313eab64f9d2a4"
+RESOURCE_PRODUCER_PROFILE = "51955c44ffe598218d033a3edcdb5bf95564f12b438d495669e0f7ce20886092"
 # Successor fa59052194132d47290bc587a0adcbc917cdd053, tree 62742f0a92e91cc908da748f7f780e02de157e11.
 REPLAY_FILE_PROFILES = {
     HISTORICAL_FILES,
     "ff7b99de4eca9a84a473f16d981aef43b21ce18a2c1a3230c48b17d0ec6cb7ec",
+    RESOURCE_PRODUCER_PROFILE,
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -64,6 +66,18 @@ WALLET_REPLAY_PROFILES = {
     "71e73afc74a0d77458f8653d3417bf9b785178bbe0c33005f2b89e14d677d914",  # fe807b6, SDK from d12f9ff
     "521d0d8259df2fa2b38b13cb8075c7df1024dcc7c466aa47a8af0872f0d11fff",  # 028a1b9, opt-in terminal Jobs
 }
+# The resource reader adds an execution route. Bind its exact transitive code
+# for this enrollment while retaining all earlier producer and wallet digests.
+RESOURCE_WALLET_PROFILE = "15947044b126b4728945a8b88e0a126c8821611b8b543ee6915c817df15a77be"
+RESOURCE_REPLAY_PROFILE = "9edfe7d003f4e3b31c2d5cb5fd65daa167b3afa2e620aeb7cb9769b009aa52fd"
+RESOURCE_REPLAY_EXTRA_FILES = (
+    "cryptogenesis/evolution_registry.py",
+    "sovereign_compute/evm_review.py",
+    "sovereign_compute/prague_client.py",
+    "sovereign_compute/prague_resource_execution.py",
+    "sovereign_compute/prague_resource_worker.py",
+    "sovereign_compute/prague_resources.py",
+)
 
 
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
@@ -208,8 +222,13 @@ def verify_source_files(source, recorded, installed_root):
             "installed dependencies differ from the enrolled historical replay profiles",
         )
         installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
+        wallet_profile = sha256(canonical(installed)).hexdigest()
+        if wallet_profile == RESOURCE_WALLET_PROFILE:
+            installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
+                              for name in RESOURCE_REPLAY_EXTRA_FILES})
+            wallet_profile = sha256(canonical(installed)).hexdigest()
         check(
-            sha256(canonical(installed)).hexdigest() in WALLET_REPLAY_PROFILES,
+            wallet_profile in WALLET_REPLAY_PROFILES or wallet_profile == RESOURCE_REPLAY_PROFILE,
             "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
         )
     else:

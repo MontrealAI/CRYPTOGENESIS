@@ -11,7 +11,7 @@ from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANS
                                   _identifier, _integer, _object, fee_sponsor_message)
 
 from . import ordinary_job_archive
-from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, wasm_memory
+from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, prague_resources, wasm_memory
 
 
 PROFILE = "sovereign-native-compute-valueless-v1"
@@ -151,10 +151,14 @@ def required_fee(config, payload, *, economic=False):
         return _integer(config["base_fee"] + config["fuel_price"] * fuel, 1, label="portable runtime fee")
     if action in evm.ACTIONS:
         profile = config.get("evm")
-        if profile not in (evm.PROFILE, prague.PROFILE) or "batch" in fields:
+        if profile not in (evm.PROFILE, prague.PROFILE, prague_resources.PROFILE) or "batch" in fields:
             raise LedgerError("Prague messages require their separately admitted profile and one transaction per block")
-        data = prague.inputs(profile, data)
-        gas = evm.declared(action, data)
+        if profile == prague_resources.PROFILE:
+            data = prague_resources.prepare(action, data)
+            gas = data["gas"]
+        else:
+            data = prague.inputs(profile, data)
+            gas = evm.declared(action, data)
         compilation = config["compile_byte_fee"] * (len(data["data"]) // 2) if action == "evm_create" else 0
         return _integer(config["base_fee"] + gas * config["fuel_price"] + compilation, 1, label="Prague fee")
     if action in economic_delegation.ACTIONS:
@@ -212,6 +216,8 @@ def declared_fuel(payload):
     if action == portable_runtime.ACTION:
         return portable_runtime.inputs(data)[2]
     if action in evm.ACTIONS:
+        if data.get("runtime") == prague_resources.PROFILE:
+            return prague_resources.prepare(action, data)["gas"]
         return evm.declared(action, data)
     if action == omega_commerce.BUY:
         from . import assets
@@ -496,8 +502,15 @@ def apply(ledger, state, item, height, *, charge=True):
     elif action in evm.ACTIONS:
         from .runtime import ExecutionFailure
         profile = config["evm"]
-        adapter = prague if profile == prague.PROFILE else evm
-        sparse_message = profile == prague.PROFILE and action in ("evm_call", "evm_create")
+        if profile == prague_resources.PROFILE:
+            from . import prague_resource_execution as adapter
+
+            message = data
+        else:
+            adapter = prague if profile == prague.PROFILE else evm
+            message = prague.inputs(profile, data)
+        sparse_message = (profile in (prague.PROFILE, prague_resources.PROFILE)
+                          and action in ("evm_call", "evm_create"))
         if sparse_message:
             # Pure sparse messages replace complete validated EVM rows and change native balances.
             # Sharing predecessor rows is safe: the adapter only assigns or deletes whole rows.
@@ -507,7 +520,7 @@ def apply(ledger, state, item, height, *, charge=True):
         else:
             staged = deepcopy(state)
         try:
-            evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, prague.inputs(profile, data), height)
+            evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, message, height)
             if evm_receipt["outcome"] != "success":
                 raise ExecutionFailure("Prague message reverted")
             try:
@@ -577,6 +590,8 @@ def apply(ledger, state, item, height, *, charge=True):
         receipt[economic_delegation.FIELD] = economic_receipt
     if evm_receipt is not None:
         receipt["evm"] = evm_receipt
+        if profile == prague_resources.PROFILE:
+            receipt["evm_profile"] = profile
     if "fee_sponsor" in payload:
         receipt["fee_sponsor"] = payload["fee_sponsor"]["account"]
     omega_capital.stamp(ledger, state, body, receipt)
@@ -608,10 +623,16 @@ def validate_snapshot(ledger, state, height):
     if ordinary_job_archive.enabled(config):
         fields.update({ordinary_job_archive.SECTION, ordinary_job_archive.BYTES})
     registered = config["profile"] == STRICT_PROFILE and "evolution_registry" in ledger.genesis
+    profile = config.get("evm")
+    resource_activation = None
+    if profile == prague_resources.PROFILE:
+        resource_activation = next((entry["height"] for entry in state["evolution_registry"]["transitions"]
+                                    if entry["component"] == "evm"
+                                    and entry["successor"]["implementation"] == profile), None)
     if registered and "evm" in state["compute"]:
         fields.add("evm")
         records = _object(state["compute"]["evm"], label="Prague accounts")
-        if config.get("evm") == prague.PROFILE:
+        if profile in (prague.PROFILE, prague_resources.PROFILE):
             for address, row in records.items():
                 evm.validate_world({address: row})
         else:
@@ -686,6 +707,8 @@ def validate_snapshot(ledger, state, height):
         invocation({"operation": grant["operation"], "args": grant["args"], "fuel": 1})
     for txid, receipt in compute["receipts"].items():
         fields = {"height", "action", "status", "fee", "result", "fuel_used", "events"}
+        receipt_height = _integer(receipt.get("height"), 1, height, "receipt height")
+        max_fuel = MAX_FUEL
         if receipt.get("action") in economic_delegation.ACTIONS:
             if not enrolled:
                 raise LedgerError("economic receipt requires enrollment")
@@ -701,7 +724,21 @@ def validate_snapshot(ledger, state, height):
             raise LedgerError("Prague receipt lacks an authenticated runtime record or profile")
         if registered and receipt.get("action") in evm.ACTIONS and "evm" in receipt:
             fields.add("evm")
-            evm.validate_output(receipt["evm"])
+            marked = "evm_profile" in receipt
+            if resource_activation is not None and marked != (receipt_height > resource_activation):
+                raise LedgerError("Prague receipt profile differs from its activation height")
+            if marked:
+                if profile != prague_resources.PROFILE or receipt["evm_profile"] != profile:
+                    raise LedgerError("Prague resource receipt requires the certified profile")
+                from . import prague_resource_execution
+
+                fields.add("evm_profile")
+                prague_resource_execution.validate_receipt(receipt["evm"], receipt["action"])
+                max_fuel = (prague_resources.MAX_CREATE_GAS if receipt["action"] == "evm_create"
+                            else prague_resources.MAX_CALL_GAS)
+            else:
+                evm.validate_output(receipt["evm"])
+                max_fuel = evm.MAX_GAS + MAX_FUEL
             if (receipt["status"] == "committed") != (receipt["evm"]["outcome"] == "success"):
                 raise LedgerError("native and EVM receipt outcomes differ")
         if config.get("fee_sponsorship") == FEE_SPONSORSHIP and "fee_sponsor" in receipt:
@@ -711,14 +748,13 @@ def validate_snapshot(ledger, state, height):
         _object(receipt, fields, "Compute receipt")
         if TXID.fullmatch(txid) is None or receipt["status"] not in {"committed", "reverted"}:
             raise LedgerError("invalid Compute receipt commitment or status")
-        _integer(receipt["height"], 1, height, "receipt height")
         _integer(receipt["fee"], 1, label="receipt fee")
         if receipt["status"] == "reverted":
             if receipt["result"] != -1 or receipt["fuel_used"] is not None or receipt["events"] != []:
                 raise LedgerError("reverted receipt contains effects")
         else:
             _integer(receipt["result"], label="receipt result")
-            _integer(receipt["fuel_used"], 0, evm.MAX_GAS + MAX_FUEL if "evm" in receipt else MAX_FUEL, "receipt fuel")
+            _integer(receipt["fuel_used"], 0, max_fuel, "receipt fuel")
 
 
 def _word_key(value, minimum, maximum=MAX_INT):

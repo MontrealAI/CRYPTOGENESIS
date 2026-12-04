@@ -136,13 +136,19 @@ def _edge(component, previous, successor):
         from sovereign_compute.wasm_memory import validate_descriptor as validate_wasm
         validate_wasm(successor)
     if component == "evm":
-        from sovereign_compute import evm, prague
+        from sovereign_compute import evm, prague, prague_resources
 
         edge = (previous["implementation"], successor["implementation"])
         if edge == (BASE["evm"], evm.PROFILE):
             specification = evm.specification()
         elif edge == (evm.PROFILE, prague.PROFILE):
             specification = prague.specification()
+        elif edge == (prague.PROFILE, prague_resources.PROFILE):
+            from sovereign_compute import prague_resource_execution
+
+            if previous["specification"] != prague.specification() or previous["dependencies"] != prague.dependencies():
+                raise LedgerError("Prague resource admission requires the exact active sparse predecessor")
+            specification = prague_resource_execution.specification()
         else:
             raise LedgerError("execution binary does not support the requested Prague edge")
         if successor["specification"] != specification or successor["dependencies"] != prague.dependencies():

@@ -8,7 +8,7 @@ from cryptogenesis.sdk import fee_sponsor_reference
 from cryptogenesis.codec import digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
 
-from . import evm, native, prague
+from . import evm, native, prague, prague_resources
 
 
 HANDOFF = "sovereign.native-compute-proposal.v1"
@@ -64,8 +64,10 @@ def review_data(payload):
 
 
 def proposal(ledger, actor, action, inputs, *, fee_sponsor=None):
-    if type(action) is str and action in evm.ACTIONS and (ledger.compute_config() or {}).get("evm") == prague.PROFILE:
-        inputs = {"runtime": prague.PROFILE, **inputs}
+    if type(action) is str and action in evm.ACTIONS:
+        profile = (ledger.compute_config() or {}).get("evm")
+        if profile in (prague.PROFILE, prague_resources.PROFILE):
+            inputs = {"runtime": profile, **inputs}
     terms = {"action": action, "input": inputs}
     if fee_sponsor is not None:
         terms["fee_sponsor"] = fee_sponsor_reference(ledger, fee_sponsor)
