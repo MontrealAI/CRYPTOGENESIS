@@ -6,6 +6,7 @@ from unittest.mock import patch
 from cryptogenesis.codec import canonical
 from cryptogenesis.wallet import read_json
 from qualification import universal_compute
+from sovereign_compute import evm
 from sovereign_compute.prague_rpc import CheckpointView, RpcError, address, quantity
 
 
@@ -69,14 +70,17 @@ class UniversalProgrammabilityTests(unittest.TestCase):
             return view.dispatch(canonical({"jsonrpc": "2.0", "id": 14, "method": "eth_call",
                                             "params": [{**message, **fields}, "latest"]}))
 
-        with patch("sovereign_compute.prague_rpc.prague.query", return_value={"outcome": "success", "output": "42"}) as query:
+        with patch(
+            "sovereign_compute.prague_rpc.prague_client.query",
+            return_value={"outcome": "success", "output": "42"},
+        ) as query:
             self.assertEqual(call()["result"], "0x42")
             self.assertEqual(call(chainId="0x2b")["error"]["code"], -32602)
             self.assertEqual(call(gasPrice="0x1")["error"]["code"], -32602)
             self.assertEqual(call(data="0xcd")["error"]["code"], -32602)
             self.assertEqual(call(value="0x1")["error"]["code"], -32602)
             self.assertEqual(call(nonce="0x1")["error"]["code"], -32602)
-            query.assert_called_once()
+            query.assert_called_once_with(view.chain, "alice", target, evm.code_commitment("00"), "ab", gas=16)
 
     def test_register_includes_all_obligations_and_resolvable_evidence(self):
         root = Path(__file__).resolve().parents[1]
