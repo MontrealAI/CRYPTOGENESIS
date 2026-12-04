@@ -6,12 +6,13 @@ import re
 from cryptogenesis import state_pages, state_proof
 from cryptogenesis.sdk import fee_sponsor_reference
 from cryptogenesis.codec import digest, loads
-from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object, envelope
 
 from . import evm, native, prague
 
 
 HANDOFF = "sovereign.native-compute-proposal.v1"
+ETHEREUM_CALL_HANDOFF = "sovereign.ethereum-call-handoff.v1"
 PROOF = "sovereign.native-compute-record.v1"
 MAX_HANDOFF = 64 * 1024
 MAX_PRAGUE_DOCUMENT = 128 * 1024
@@ -21,7 +22,7 @@ def wallet_document(document):
     if type(document) is not str or len(document) > MAX_PRAGUE_DOCUMENT:
         raise LedgerError("choose a bounded Compute proposal")
     value = loads(document)
-    if len(document) > MAX_HANDOFF:
+    if len(document) > MAX_HANDOFF and _object(value, label="wallet handoff").get("schema") != ETHEREUM_CALL_HANDOFF:
         payload = _object(_object(value, label="wallet handoff").get("payload"), label="wallet payload")
         if not isinstance(payload.get("action"), str) or payload["action"] not in evm.ACTIONS:
             raise LedgerError("choose a bounded Compute proposal")
@@ -74,6 +75,8 @@ def proposal(ledger, actor, action, inputs, *, fee_sponsor=None):
 
 
 def read_proposal(ledger, selected_account, value):
+    if _object(value, label="wallet proposal").get("schema") == ETHEREUM_CALL_HANDOFF:
+        return read_ethereum_call(ledger, selected_account, value)
     _object(value, {"schema", "chain_id", "actor", "payload"}, "Compute wallet proposal")
     _identifier(selected_account, "selected wallet account")
     if (value["schema"] != HANDOFF or value["actor"] != selected_account
@@ -85,6 +88,41 @@ def read_proposal(ledger, selected_account, value):
         fields.add("fee_sponsor")
     _object(payload, fields, "Compute wallet payload")
     return deepcopy(payload)
+
+
+def read_ethereum_call(ledger, selected_account, handoff):
+    """Translate an unsigned EVM suggestion at the wallet's certified native head."""
+    from .prague_rpc import address, quantity
+
+    _object(handoff, {"schema", "chain_id", "code", "max_fee", "call"}, "Ethereum call handoff")
+    if handoff["schema"] != ETHEREUM_CALL_HANDOFF or handoff["chain_id"] != ledger.chain_id:
+        raise LedgerError("Ethereum call handoff belongs to a different native chain")
+    actor = _identifier(selected_account, "selected wallet account")
+    state = ledger._state
+    owner = state["accounts"].get(actor)
+    if not owner or "compute_id" not in owner:
+        raise LedgerError("selected wallet account lacks an enrolled native EVM alias")
+    call = _object(handoff["call"], label="Ethereum call")
+    common = {"from", "to", "gas", "value"}
+    if set(call) not in (common | {"data"}, common | {"input"}):
+        raise LedgerError("provide from, to, gas, value and exactly one Ethereum input field")
+    if address(call["from"]) != evm.native_address(owner["compute_id"]):
+        raise LedgerError("Ethereum from address is not the selected native owner's alias")
+    target = address(call["to"])
+    contract = state["compute"].get("evm", {}).get(target)
+    code = native.commitment(handoff["code"])
+    if not contract or not contract["code"] or evm.code_commitment(contract["code"]) != code:
+        raise LedgerError("Ethereum call target differs from the expected certified code")
+    data = call.get("data", call.get("input"))
+    if type(data) is not str or not data.startswith("0x") or len(data) > 2 + 2 * evm.MAX_INPUT:
+        raise LedgerError("provide bounded 0x-prefixed Ethereum calldata")
+    max_fee = _integer(quantity(handoff["max_fee"]), label="maximum native handoff fee")
+    inputs = {"to": target, "code": code, "data": data[2:].lower(),
+              "gas": quantity(call["gas"]), "value": quantity(call["value"])}
+    payload = proposal(ledger, actor, "evm_call", inputs)["payload"]
+    if payload["fee"] > max_fee:
+        raise LedgerError("current native call fee exceeds the handoff budget")
+    return payload
 
 
 def record_proof(ledger, section, key):
