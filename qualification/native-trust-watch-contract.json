@@ -1,0 +1,14 @@
+{
+  "schema": "sovereign.native-trust-watch-qualification.v1",
+  "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+  "scope": "Read-only installed verifier inventory from consecutive, independently retained valueless native checkpoints. Role enrolment, authorization policies, runtime profile and the local verifier only.",
+  "history": "Published earlier Prague qualification history, predecessor 22, v2 activation 23, terminal 44",
+  "required_outcomes": [
+    "Reproduce all three independently retained block IDs and state commitments by keyless replay.",
+    "Report a certified EVM runtime change between 22 and 23. Compare validator, governor, wallet and recovery policy partitions without emitting credentials.",
+    "Retain an append-only receipt chain across process restarts and return the same receipt for a repeated checkpoint.",
+    "Reject a missing external state-root match, previous checkpoint and exhausted replay budget. Preserve the accepted cursor in each refusal.",
+    "An interruption between receipt retention and cursor publication resumes without granting authority or creating duplicate accepted receipts."
+  ],
+  "exclusions": ["Private custody inventory", "Confidential inputs", "Deployment", "Protocol admission", "Production verifier attestation", "Partner independence"]
+}
