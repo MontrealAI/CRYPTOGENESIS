@@ -1,0 +1,15 @@
+{
+  "schema": "sovereign.certified-evm-event-qualification.v1",
+  "source_base": "a34a05900df425ba5d32625b9953a7c747907341",
+  "fixture": "R04 keyless certified Prague h44 history and externally retained exact state root",
+  "range_max_blocks": 32,
+  "response_max_bytes": 524288,
+  "response_max_logs": 512,
+  "success": [
+    "Read at least one authentic event with correct contract, topic, data, native transaction ID, complete original order and projected block identifier.",
+    "The native receipt agrees with the original certified block body and receipt commitments.",
+    "Foundry and an independent direct JSON-RPC read match on an equivalent address and interval filter.",
+    "A missing complete historical interval, non-native finality tags, unsupported raw submission and a wrong state pin are refused."
+  ],
+  "excluded": ["Ethereum chain header or trie compatibility", "standard Ethereum transaction receipts", "unbounded history", "subscriptions", "raw Ethereum signing and transaction submission"]
+}
