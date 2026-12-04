@@ -268,6 +268,7 @@ def deployment(sha, output):
              "deploy/sovereign-testnet-backup@.timer", "qualification/testnet_history_ops.py",
              "docs/UBUNTU-TESTNET-SERVICES.md", "docs/UBUNTU-TESTNET-SERVICES-FR.md", "docs/CONTINUUM-NATIVE-DEPLOYMENT.md",
              "docs/SOVEREIGN-RELEASE-OPERATIONS.md", "docs/TESTNET-PRERELEASE.md",
+             "docs/TESTNET-PRERELEASE-RC8.md", "docs/PUBLISHED-RC8-VERIFICATION.md",
              "deploy/OPERATOR-START-HERE.md", "SECURITY.md"]
     source_zip(sha, output / "operator-deployment.zip", paths)
 
