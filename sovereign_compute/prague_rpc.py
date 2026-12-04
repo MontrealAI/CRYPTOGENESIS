@@ -14,6 +14,8 @@ from .isolated_vm import WorkerUnavailable
 
 MAX_REQUEST = 128 * 1024
 QUANTITY = re.compile(r"0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,63})")
+DISPLAY_DECIMALS = 18
+MAX_UINT256 = (1 << 256) - 1
 
 
 class RpcError(ValueError):
@@ -43,6 +45,7 @@ class CheckpointView:
             raise ValueError("Prague message execution is disabled")
         self.chain = ledger.fork()
         self.chain_id = int(ledger.chain_id[:16], 16)
+        self._native_asset = ledger.genesis.get("native_asset")
         self.accounts = {evm.native_address(row["compute_id"]): name
                          for name, row in self.chain._state["accounts"].items()}
         self.records = self.chain._state["compute"].get("evm", {})
@@ -107,6 +110,29 @@ class CheckpointView:
         return {"eth_chainId": hex(self.chain_id), "net_version": str(self.chain_id),
                 "eth_blockNumber": hex(self.chain.height), "web3_clientVersion": "SOVEREIGN-Prague-Read/1"}[method]
 
+    def convert_units(self, params):
+        if len(params) != 2 or params[0] not in ("native_to_display", "display_to_native"):
+            raise RpcError(-32602, "Select native_to_display or display_to_native and a hex quantity")
+        if self._native_asset is None:
+            raise RpcError(-32000, "Native asset metadata is absent from the certified genesis")
+        direction, encoded = params
+        amount = quantity(encoded)
+        symbol = self._native_asset["symbol"]
+        decimals = self._native_asset["decimals"]
+        scale = 10 ** (DISPLAY_DECIMALS - decimals)
+        if direction == "native_to_display":
+            native, display = amount, amount * scale
+            if display > MAX_UINT256:
+                raise RpcError(-32602, "Display amount exceeds uint256")
+        else:
+            display = amount
+            native, remainder = divmod(display, scale)
+            if remainder:
+                raise RpcError(-32602, "Display amount is not a whole native atomic unit")
+        return {"asset_symbol": symbol, "native_decimals": decimals, "display_decimals": DISPLAY_DECIMALS,
+                "display_unit": f"{symbol} ({DISPLAY_DECIMALS} decimal places)",
+                "native_atomic_amount": hex(native), "display_amount": hex(display)}
+
     def dispatch(self, raw):
         request_id = None
         try:
@@ -128,6 +154,8 @@ class CheckpointView:
                 value = self.inspect(method, params)
             elif method == "eth_call":
                 value = self.call(params)
+            elif method == "sov_convertUnits":
+                value = self.convert_units(params)
             else:
                 raise RpcError(-32601, "Method not found")
             return {"jsonrpc": "2.0", "id": request_id, "result": value}
