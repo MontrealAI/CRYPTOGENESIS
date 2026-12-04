@@ -8,6 +8,8 @@ import sys
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives.asymmetric import ec
 from ethereum.forks.osaka import state as world
 from ethereum.forks.osaka.fork_types import Account, Address
 from ethereum.forks.osaka.transactions import LegacyTransaction
@@ -101,6 +103,10 @@ def main():
         name, required = line.split()[0].split("==")
         if version(name) != required:
             raise RuntimeError(f"Osaka trial dependency differs from lock: {name}")
+    # EELS resolves cryptography's OpenSSL provider lazily on the first valid P-256 input.
+    # Load the pinned provider with no input before restricting file opens and process calls.
+    if not default_backend().elliptic_curve_supported(ec.SECP256R1()):
+        raise RuntimeError("the pinned cryptography provider lacks P-256 support")
     setrlimit(RLIMIT_CORE, (0, 0))
     setrlimit(RLIMIT_AS, (ADDRESS_SPACE, ADDRESS_SPACE))
     setrlimit(RLIMIT_CPU, (12, 12))
