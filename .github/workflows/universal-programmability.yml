@@ -39,7 +39,7 @@ jobs:
           cmp "$RUNNER_TEMP/tape.wasm" qualification/prague/universal_tape.wasm
           PYTHONPATH="$RUNNER_TEMP/compilers" python -m qualification.prague.build_vyper "$RUNNER_TEMP/compilers/bin/vyper" "$RUNNER_TEMP/variance-vyper.json"
           cmp "$RUNNER_TEMP/variance-vyper.json" qualification/prague/variance-vyper.json
-          python -m unittest tests.test_universal_programmability tests.test_public_execution tests.test_prague_sparse tests.test_prague_public_clients -v
+          python -m unittest tests.test_universal_programmability tests.test_public_execution tests.test_prague_sparse tests.test_prague_public_clients tests.test_prague_checkpoint_selectors -v
       - name: Measure the sparse Prague reservation check separately from block finality
         run: python -m qualification.prague_reservation_cost
       - name: Certify both runtimes, exercise native escrow and verify the ethers read client

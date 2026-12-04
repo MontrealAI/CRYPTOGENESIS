@@ -49,6 +49,10 @@ def word(value):
     return value.lower()
 
 
+def projected_block_hash(native_block_id):
+    return "0x" + sha256(b"SOVEREIGN/native-block-rpc/v1\x00" + native_block_id.encode("ascii")).hexdigest()
+
+
 def alternatives(value, parse):
     if value is None:
         return set()
@@ -68,7 +72,7 @@ class CertifiedEvents:
         self.receipts = {}
 
     def add(self, ledger, transactions, state_root=None):
-        block_hash = "0x" + sha256(b"SOVEREIGN/native-block-rpc/v1\x00" + ledger.tip.encode("ascii")).hexdigest()
+        block_hash = projected_block_hash(ledger.tip)
         self.hashes[block_hash] = ledger.height
         self.blocks[ledger.height] = None
         if not any(item["body"]["kind"] == "compute" for item in transactions):
@@ -147,10 +151,17 @@ class CertifiedEvents:
 
 
 class CheckpointView:
-    def __init__(self, ledger, events=None):
+    def __init__(self, ledger, events=None, *, expected_head=None):
+        from qualification.checkpoint_sync import state_head
+
+        head = state_head(ledger)
+        if expected_head is not None and head != expected_head:
+            raise ValueError("certified history differs from the retained state root")
         if (ledger.compute_config() or {}).get("evm") not in (evm.PROFILE, prague.PROFILE):
             raise ValueError("Prague message execution is disabled")
         self.chain = ledger.fork()
+        self.native_head = head
+        self.projected_hash = projected_block_hash(head["block_id"])
         self.chain_id = int(ledger.chain_id[:16], 16)
         self.accounts = {evm.native_address(row["compute_id"]): name
                          for name, row in self.chain._state["accounts"].items()}
@@ -158,7 +169,19 @@ class CheckpointView:
         self.events = events if events is not None else CertifiedEvents()
 
     def require_block(self, tag):
-        if tag != "latest" and quantity(tag) != self.chain.height:
+        if tag == "latest":
+            return
+        if type(tag) is dict:
+            if set(tag) == {"blockNumber"}:
+                tag = tag["blockNumber"]
+            elif ("blockHash" in tag and not set(tag) - {"blockHash", "requireCanonical"}
+                  and type(tag.get("requireCanonical", False)) is bool):
+                if word(tag["blockHash"]) != self.projected_hash:
+                    raise RpcError(-32001, "The view serves the selected certified block")
+                return
+            else:
+                raise RpcError(-32602, "Supply a block number or a block hash with an optional canonical flag")
+        if quantity(tag) != self.chain.height:
             raise RpcError(-32001, "The view serves the selected certified block")
 
     def inspect(self, method, params):
@@ -214,6 +237,9 @@ class CheckpointView:
     def head(self, method, params):
         if params:
             raise RpcError(-32602, "This method takes no parameters")
+        if method == "sovereign_getCheckpoint":
+            return {"schema": "sovereign.prague-checkpoint.v1", "native": dict(self.native_head),
+                    "projectedBlockHash": self.projected_hash}
         return {"eth_chainId": hex(self.chain_id), "net_version": str(self.chain_id),
                 "eth_blockNumber": hex(self.chain.height), "web3_clientVersion": "SOVEREIGN-Prague-Read/2"}[method]
 
@@ -232,7 +258,7 @@ class CheckpointView:
             method, params = data["method"], data.get("params", [])
             if type(params) is not list:
                 raise RpcError(-32602, "Provide positional parameters")
-            if method in {"eth_chainId", "net_version", "eth_blockNumber", "web3_clientVersion"}:
+            if method in {"eth_chainId", "net_version", "eth_blockNumber", "web3_clientVersion", "sovereign_getCheckpoint"}:
                 value = self.head(method, params)
             elif method in {"eth_getCode", "eth_getBalance", "eth_getStorageAt", "eth_getTransactionCount"}:
                 value = self.inspect(method, params)
@@ -291,7 +317,6 @@ class LoopbackRPC(HTTPServer):
 
 
 def load_view(genesis, seals, pin, *, event_blocks=EVENT_BLOCKS):
-    from qualification.checkpoint_sync import state_head
     from qualification.native_history import NativeHistory, seal_reader
     from qualification.unified_network import verify_certified
 
@@ -316,9 +341,7 @@ def load_view(genesis, seals, pin, *, event_blocks=EVENT_BLOCKS):
             chain = verify_certified(chain, seal)
             body = seal["native_block"]["body"]
             events.add(chain, body["transactions"], body["state_root"])
-        if state_head(chain) != pin:
-            raise ValueError("certified history differs from the retained state root")
-        return CheckpointView(chain, events)
+        return CheckpointView(chain, events, expected_head=pin)
     finally:
         history.close()
 
