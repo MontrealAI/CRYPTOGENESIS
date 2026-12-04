@@ -41,3 +41,20 @@ Le dossier se termine par le financement de 3 200 TEST du mandat suivant. Il pr�
 All wallets exercise valueless funding, transfer, exact retry, rotation and recovery. The Linux and macOS browser journeys start four local mTLS peers. A passing Linux replay establishes agreement with the separately obtained checkpoints and canonical code. Producing and verifying those checkpoints on the same hosting platform shares a trust dependency. The verification run creates no new financial authority.
 
 Retain the verification-run URL and its commit together with the three `published-rc-consumer-*` job archives. The files record the immutable release ID, source, platform, digests and native observations. The Linux archive also contains the upstream producer IDs and replay results. A job may upload partial diagnostics after failure. Require three successful jobs before reporting a three-platform result.
+
+## Operator release verification / Vérification de publication par l’exploitant
+
+Use the current selector from a reviewed source checkout and a GitHub CLI version that supports `gh attestation verify` with source, release branch and workflow constraints. Obtain a separately authenticated `operator-release-pins.json` with the `tag`, full `source_sha` and `manifest_sha256` for RC.8. The selector bundled in the immutable RC.8 worldwide kit supports RC.5 through RC.7. Use the updated selector below for RC.8.
+
+Utilisez le sélecteur actuel d’une révision examinée et une version de GitHub CLI qui peut limiter `gh attestation verify` à une révision, une branche de publication et un flux de travail précis. Obtenez par un canal authentifié distinct le fichier `operator-release-pins.json` contenant `tag`, `source_sha` au complet et `manifest_sha256` pour la RC.8. Le sélecteur de la trousse mondiale immuable de la RC.8 couvre les versions RC.5 à RC.7. Pour la RC.8, utilisez le sélecteur à jour ci-dessous.
+
+```sh
+python3 scripts/verify_operator_release.py \
+  --tag sovereign-testnet-v0.1.0-rc.8 \
+  --pins operator-release-pins.json \
+  --output operator-rc8-verification
+```
+
+Retain `operator-release.json` and `manifest-attestation.json` from the fresh output directory. They record the verified download and publisher, before installation. Use the installation and replay checks above to verify operation on the target host.
+
+Conservez `operator-release.json` et `manifest-attestation.json` dans le nouveau répertoire de sortie. Ils attestent le téléchargement vérifié et sa provenance avant l’installation. Utilisez les étapes d’installation et de relecture ci-dessus pour vérifier le fonctionnement sur la machine cible.
