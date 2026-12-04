@@ -5,7 +5,11 @@ from bisect import bisect_left
 from copy import deepcopy
 from pathlib import Path
 import json, random, struct, sys, tempfile, zlib
-import adaptive_ranges as ar
+
+if __package__:
+    from . import adaptive_ranges as ar
+else:
+    import adaptive_ranges as ar
 
 POP = 10**14
 PAGE_EXCEPTIONS = 512
@@ -22,7 +26,7 @@ def tree_from_values(lo, hi, ids, values, start, stop):
     return ar.join(tree_from_values(lo,mid,ids,values,start,cut),tree_from_values(mid,hi,ids,values,cut,stop))
 
 
-def exceeds_page(root):
+def exceeds_exception_budget(root):
     # Count only to the local budget; never materialize the full exception list.
     stack=[root];count=0
     while stack:
@@ -36,42 +40,86 @@ def exceeds_page(root):
 
 
 def pages(root):
-    # Reuse canonical state commitments. Each emitted checkpoint is bounded.
-    if exceeds_page(root):
-        a,b=ar.split(root);yield from pages(a);yield from pages(b)
-    else:
-        record=[root.head.wire(),ar.checkpoint(root)]
-        need(len(ar.encode(record))<=PAGE_BYTES,'page byte budget');yield record
+    """Emit the largest canonical pages that fit both budgets."""
+    if not exceeds_exception_budget(root):
+        record = [root.head.wire(), ar.checkpoint(root)]
+        if len(ar.encode(record)) <= PAGE_BYTES:
+            yield record
+            return
+    need(root.head.hi - root.head.lo > 1, 'singleton exceeds page byte budget')
+    left, right = ar.split(root)
+    yield from pages(left)
+    yield from pages(right)
+
+
+def empty_page_bytes(head):
+    # The empty list contains its brackets. Fold row lengths and separators separately.
+    packet = {
+        'version': 1, 'lo': ar.integer(head.lo), 'hi': ar.integer(head.hi),
+        'default': ['1', '0'], 'exceptions': [],
+    }
+    return len(ar.encode([head.wire(), packet]))
 
 
 def parse_head(w):
     need(type(w) is list and len(w)==5,'malformed page head')
     a,b,total,h,u=w
+    need(u is None or type(u) is list and len(u)==2,'malformed uniform page state')
     result=ar.Head(ar.decimal(a),ar.decimal(b),ar.decimal(total),h,None if u is None else tuple(map(ar.decimal,u)))
     ar.valid_head(result);return result
 
 
 def verify_pages(pin, records):
     """Read one canonical page at a time; fold commitments, not all state nodes."""
-    ar.valid_head(pin);it=iter(records);current=next(it,None);count=0;max_bytes=0
-    def consume(lo,hi):
-        nonlocal current,count,max_bytes
-        need(current is not None,'missing page')
-        need(type(current) is list and len(current)==2,'bad page record')
-        head=parse_head(current[0]);need(head.lo==lo and head.hi<=hi,'wrong page order or overlap')
-        if head.hi==hi:
-            size=len(ar.encode(current));need(size<=PAGE_BYTES,'page byte budget')
-            packet=current[1];need(len(packet['exceptions'])<=PAGE_EXCEPTIONS,'page exception budget')
-            restored=ar.restore(head,packet);need(restored.head==head,'page root mismatch')
-            k=len(packet['exceptions']);count+=1;max_bytes=max(max_bytes,size);current=next(it,None)
-            return head,k
-        need(hi-lo>1,'noncanonical leaf subdivision');mid=(lo+hi)//2
-        a,ka=consume(lo,mid);b,kb=consume(mid,hi);combined=ar.combine(a,b)
-        k=(0 if combined.uniform==(1,0) else 1) if combined.uniform is not None else ka+kb
-        need(k>PAGE_EXCEPTIONS,'unnecessary noncanonical subdivision');return combined,k
-    head,k=consume(pin.lo,pin.hi)
-    need(current is None and head==pin,'extra page or wrong trusted root')
-    return {'pages':count,'exceptions':k,'max_page_bytes':max_bytes,'root':head.digest}
+    ar.valid_head(pin)
+    iterator = iter(records)
+    current = next(iterator, None)
+    count = max_bytes = 0
+
+    def consume(lo, hi):
+        nonlocal current, count, max_bytes
+        need(current is not None, 'missing page')
+        need(type(current) is list and len(current) == 2, 'bad page record')
+        head = parse_head(current[0])
+        need(head.lo == lo and head.hi <= hi, 'wrong page order or overlap')
+        if head.hi == hi:
+            packet = current[1]
+            need(type(packet) is dict and type(packet.get('exceptions')) is list,
+                 'malformed page checkpoint')
+            size = len(ar.encode(current))
+            exception_count = len(packet['exceptions'])
+            need(size <= PAGE_BYTES, 'page byte budget')
+            need(exception_count <= PAGE_EXCEPTIONS, 'page exception budget')
+            restored = ar.restore(head, packet)
+            need(restored.head == head, 'page root mismatch')
+            count += 1
+            max_bytes = max(max_bytes, size)
+            row_bytes = size - empty_page_bytes(head) - max(0, exception_count - 1)
+            current = next(iterator, None)
+            return head, exception_count, row_bytes
+
+        need(hi - lo > 1, 'noncanonical leaf subdivision')
+        mid = (lo + hi) // 2
+        left, left_count, left_bytes = consume(lo, mid)
+        right, right_count, right_bytes = consume(mid, hi)
+        combined = ar.combine(left, right)
+        if combined.uniform is None:
+            exception_count = left_count + right_count
+            row_bytes = left_bytes + right_bytes
+        elif combined.uniform == (1, 0):
+            exception_count, row_bytes = 0, 0
+        else:
+            row = [ar.integer(value) for value in (lo, hi, *combined.uniform)]
+            exception_count, row_bytes = 1, len(ar.encode(row))
+        combined_bytes = empty_page_bytes(combined) + row_bytes + max(0, exception_count - 1)
+        need(exception_count > PAGE_EXCEPTIONS or combined_bytes > PAGE_BYTES,
+             'unnecessary noncanonical subdivision')
+        return combined, exception_count, row_bytes
+
+    head, exception_count, _ = consume(pin.lo, pin.hi)
+    need(current is None and head == pin, 'extra page or wrong trusted root')
+    return {'pages': count, 'exceptions': exception_count, 'max_page_bytes': max_bytes,
+            'root': head.digest}
 
 
 def stream(path):
