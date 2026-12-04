@@ -7,6 +7,7 @@ on:
       - 'docs/evidence/population-atlas/**'
       - 'docs/SOVEREIGN-SUPERIORITY.md'
       - 'sovereign_compute/prague_rpc.py'
+      - 'tests/test_superiority_campaigns.py'
       - 'tests/test_universal_programmability.py'
       - 'pyproject.toml'
       - '.github/workflows/sovereign-superiority-research.yml'
@@ -32,6 +33,7 @@ jobs:
           evidence="$RUNNER_TEMP/superiority-receipts"
           mkdir "$evidence"
           git show -s --format='%H %T' > "$evidence/source.txt"
+          python3 -m unittest -v tests.test_superiority_campaigns 2>&1 | tee "$evidence/campaign-service.txt"
           node --max-old-space-size=128 qualification/civilization_population_atlas.mjs --verify \
             docs/evidence/population-atlas/results.json | tee "$evidence/frozen-atlas.txt"
           python3 -m qualification.superiority.atlas docs/evidence/population-atlas/results.json > "$evidence/atlas.json"
