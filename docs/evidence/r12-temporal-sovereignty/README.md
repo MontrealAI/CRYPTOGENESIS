@@ -9,7 +9,7 @@
 | AGIJobManager v0.9.0 | 65 certified blocks on the resource profile; signed funding, submission, review, payout, refund, cancellation, pause and dispute controls |
 | Certified Unix time | 47 certified blocks for the original-window application campaign; both deadline cohorts refused before and at equality and accepted strictly afterward |
 | Installed replay | Fresh local candidate wheels authenticated the full 65-block and 47-block histories and reproduced both temporal boundaries and zero terminal liabilities |
-| AGIJobManager v1.20.2 | Native deployment and Geth constructor agreement; accelerated V4 pause-adjusted expiry and full review path evaluated separately |
+| AGIJobManager v1.20.2 | Native deployment and Geth constructor agreement; signed V4 300-second pause-adjusted expiry and settlement after the original seven-day review and one-day challenge |
 | STELLAR | Both historical readers initially refused unenrolled code; exact corrections passed official installed workflows locally, with new hosted runs enrolled |
 | Real clock | Four disposable processes certified two different physical-clock seconds and resumed after a validator restart; a separate funded elapsed-day arm is required |
 
@@ -23,6 +23,8 @@ The accelerated original time experiment produced these exact results. Native co
 The later original-window payout returned the exact 8 / 30 / 10 / 52 allocation. Expiry returned 10,000,000 micro-units of test principal and accounted separately for the forfeited 1,000,360 micro-unit bond. Application supply was 210,000,000 micro-units. Fee accounting recorded 34,041,474 TEST separately. The terminal manager balance and all liabilities were zero. The fixture used valueless assets and common administration.
 
 The V4 v0.9.0 matched Geth run agreed on 43/43 outcomes and application states, plus 32/32 readbacks. Gas matched in 36/43 cases in the zero-beneficiary arm. Controls isolated beneficiary access warming as the reason for the recurring 2,500-gas delta. Geth and Anvil are reference execution environments, with declared scope for each comparison. The full competitive, production, and financial verdicts remain closed.
+
+The latest native campaign initially consumed all 900,000 gas at D + 1 and reverted without changing contract state. The certified continuation retained that failed call and its fee. The same original call committed at the very same timestamp under the already authorized 2,000,000 gas CALL ceiling, using 902,245. A matched Geth control aligned the header gas ceiling and beneficiary conditions and reproduced the failed low-cap arm. Native fee accounting retains the full 900,003 TEST charged for that attempt.
 
 The Internet publication uses existing draft pull requests. Research provenance identifies the exact original trees and subsequent reader-only corrective trees. Mandatory hosted, operator and release-signing checks remain outside local approval.
 

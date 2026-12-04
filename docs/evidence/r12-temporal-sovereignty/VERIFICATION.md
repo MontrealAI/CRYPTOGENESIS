@@ -34,6 +34,14 @@ python -I -B temporal/qualification/verify-installed-time.py \
 
 The temporal verifier checks genesis and every certificate before making assertions about authenticated deadline receipts and terminal liabilities. Six original-window cases inspect signed native EVM calls. The scenario advances the certified fixture clock while retaining the original application rules. Inspect temporal/history-v090/header-times.json for each signed Unix second, native height and slot, and temporal/history-v090/reconciliation.json for the terminal accounting.
 
+To cold-replay the latest recovery, use the same V4 installation and history-v1202 with its own retained anchor. Its two D + 1 transactions have distinct signed gas reservations and nonces at one certified timestamp. Their receipts deliberately have different outcomes.
+
+~~~sh
+python -I -B temporal/qualification/verify-installed-time.py \
+  --packages "$PWD/install-v4" --history "$PWD/temporal/history-v1202" \
+  --anchor-sha256 f0b03192fd5271e6919baa3dd41b942e76a0102c4af451bf66c23b4ba0838b60
+~~~
+
 For V3 install wheels/v3/*.whl into a separate target. The deployment receipt is proven from the block that retained it. The concluding checkpoint binds the surviving installed bytecode and terminal state.
 
 ~~~sh

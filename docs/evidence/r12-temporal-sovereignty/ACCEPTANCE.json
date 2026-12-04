@@ -195,14 +195,14 @@
     "TIME-07": {
       "achievement": "Current-release pause-adjusted lifecycle",
       "decision": "ABSTAIN",
-      "evidence": "temporal/comparators/GETH-V1202-BOUNDARIES.json",
-      "scope_or_limitation": "Geth controls and scoped native evidence; all release-specific predicates require exact checks"
+      "evidence": "temporal/history-v1202/reconciliation.json",
+      "scope_or_limitation": "Signed 300-second pause, adjusted assigned expiry and original review/challenge settlement; remaining current-release adverse and dispute predicates require exact checks"
     },
     "TIME-08": {
       "achievement": "Adverse clocks and partitions",
       "decision": "ABSTAIN",
       "evidence": "temporal/qualification/live-clock-policy-final.log",
-      "scope_or_limitation": "Local offsets, jumps, restart and minority refusal; broader independently administered partition recovery open"
+      "scope_or_limitation": "Local offsets, jumps, restart and minority refusal; partition recovery and physical elapsed-time non-shortening under a varying permitted timestamp age remain open"
     },
     "TIME-09": {
       "achievement": "Migration and continuity",

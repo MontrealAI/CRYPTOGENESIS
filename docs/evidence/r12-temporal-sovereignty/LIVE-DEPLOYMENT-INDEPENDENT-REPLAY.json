@@ -1,0 +1,17 @@
+{
+  "status": "PASS_LIVE_DEPLOYED_DEFAULTS",
+  "pin": {
+    "chain_id": "1138e311da37e002bc912301b4c6fa31c0f5c974a3628b7d48c879e476a272fe379aadf87fe75b564053c02a37818874:9b4f049439c367c3807b4ae53c4b4ca925147a9ae9397919845130de8ba8c8df668b9f58f615aedbb720c88690350418",
+    "height": 13,
+    "root": "3ffa7a01191d50a4ade3c3fdddac43c0c89d3411aa0d1cab009525921977b47cf8999c5a15fcd6b05bc6cdd4e1740f22:b63b56cfbe37d2f8ea60f4f96d57d807eecaff08ecee33ff57175759e787cf5bb06eb6fb4980d528bd5b1133a74c43ba",
+    "tip": "cad7044b5085b29fdcd6ac2b62a2fab0cc560653e370b89508a97dbe63d9a2123b82028b5faf7451fa05df7c7076dbc9:acd2f79c52efcdd83031ca25d68da82c72b0f57574e0c35e2b78ee7e36b447cb86e46ad605a8f551b424ce4945170582"
+  },
+  "defaults": {
+    "challengePeriodAfterApproval()": 86400,
+    "requiredValidatorApprovals()": 3,
+    "maxActiveJobsPerAgent()": 3
+  },
+  "runtime_keccak256": "448cb4a9c959073af6e13419f85f3068efedefba5461375ff3a898deb2ce323a",
+  "certified_unix_seconds": 1796419195,
+  "held_economic_orders": "verified separately after funding"
+}
