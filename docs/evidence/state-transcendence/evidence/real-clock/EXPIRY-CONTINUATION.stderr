@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/48fdf7ef44e2/r12/real-clock/start_live.py", line 328, in <module>
+    main()
+  File "/workspace/scratch/48fdf7ef44e2/r12/real-clock/start_live.py", line 308, in main
+    with peer_network(root, fixture, current) as network:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/workspace/scratch/48fdf7ef44e2/r12/real-clock/start_live.py", line 185, in peer_network
+    network.start(original.roles)
+  File "/tmp/sovereign-time-r12/qualification/live_admission_campaign.py", line 111, in start
+    self._wait(lambda: all(flag.value for flag in started), "independent live peer startup")
+  File "/tmp/sovereign-time-r12/qualification/unified_network.py", line 538, in _wait
+    raise LedgerError(f"peers did not complete {reason} within the qualification budget")
+cryptogenesis.ledger.LedgerError: peers did not complete independent live peer startup within the qualification budget

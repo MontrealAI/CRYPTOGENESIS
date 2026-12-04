@@ -1,0 +1,10 @@
+{
+  "approval_cutoff": 1796506814,
+  "expiry_collection_wall_delta_ns": 4432964887628,
+  "expiry_cutoff": 1796423841,
+  "expiry_signed_elapsed_seconds": 4433,
+  "h36_anchor_observation_sha256": "e35a84c5d3c22284c716e9d614cd3d0d100460a9ff525dcb41f47bc21e7b7a38",
+  "h42_anchor_observation_sha256": "876cdfc14c56568db83ad0639eb7ac5465a840e511b8006098591397ec3d4e0b",
+  "pre_submission_monotonic_elapsed_ns": 4178861910907,
+  "scope": "consistency of discrete public single-host observations with signed headers"
+}

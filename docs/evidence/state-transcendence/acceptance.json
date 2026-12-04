@@ -1,0 +1,134 @@
+{
+  "schema": "sovereign.state-transcendence.acceptance.v1",
+  "campaign": "R13",
+  "release_decision": "NO-GO",
+  "source": {
+    "canonical_r12_parent": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+    "runtime_tree": "7d8392f1de777f07046e86c9c1a8f51afc7ec5c1",
+    "runtime_public_commit": "efb200adc58fe25fece518ad1a0e97bf2b8fd451",
+    "installed_stellar_tree": "80e612a34e7993c5b299190f917ad5f798ed0666",
+    "governed_runtime_specification": "a0910ebb52d271dac6e878c753bcf14b75d72931d390b3e24d9bf4dfe61de4304c4953c73c250b93087f60e64e2047c1:3d328ee45b275a37bb7fe2936a6b43c25ccf797f36ccfc4ac72b20fe1c92aec4f596bdeb27c58a42120150804f79ac39"
+  },
+  "gates": [
+    {
+      "id": "R13-01",
+      "status": "PASS",
+      "claim": "Exact historic Manager h57 refusal and h92 continuity",
+      "scope": "Keyless replay and existing Geth readback",
+      "evidence": [
+        "evidence/r13-h57-storage-witness.json",
+        "evidence/H57-H92-KEYLESS.json"
+      ]
+    },
+    {
+      "id": "R13-02",
+      "status": "PASS",
+      "claim": "Governed slot migration and bounded independently verifiable storage",
+      "scope": "Synthetic same-instance certified contract testcase, checkpoint recovery and storage operation controls",
+      "evidence": [
+        "../../../tests/test_prague_state_governance.py",
+        "evidence/checkpoint-composition.json",
+        "evidence/sparse-worker-bounds.json"
+      ]
+    },
+    {
+      "id": "R13-03",
+      "status": "PASS",
+      "claim": "Independent installed verification of certified same original Manager continuation",
+      "scope": "Fresh isolated installed-wheel replay authenticated h1–123, three payouts, exact deadline controls, terminal liabilities and gas accounting. Common administration and accelerated certified time.",
+      "evidence": [
+        "evidence/same-instance/KEY-TRANSITIONS.json",
+        "evidence/same-instance/h123-reconciliation.json",
+        "evidence/same-instance/PUBLIC-INSTALLED-VERIFICATION.json",
+        "evidence/same-instance/PUBLIC-WHEEL-MEMBER-READBACK.json",
+        "evidence/same-instance/WRONG-TERMINAL-PIN-REJECTION.json"
+      ]
+    },
+    {
+      "id": "R13-04",
+      "status": "PASS",
+      "claim": "Scoped gas settlement and Geth comparison",
+      "scope": "Exact gas parity in nine worker cases and actor, sponsor and operation-limit accounting in certified fixtures",
+      "evidence": [
+        "evidence/sparse-worker-parity.json",
+        "../../../tests/test_prague_state_governance.py",
+        "evidence/h97-geth/summary.json"
+      ]
+    },
+    {
+      "id": "R13-05",
+      "status": "BLOCKED",
+      "claim": "Complete temporal commissioning, elapsed day and legacy height-clock migration",
+      "scope": "Original elapsed hold and exact R12 replay remain separately anchored. A populated legacy clock has no approved application-specific migration.",
+      "evidence": [
+        "evidence/EXPIRY-COLD-START-NO-GO.json",
+        "evidence/H57-H92-KEYLESS.json"
+      ]
+    },
+    {
+      "id": "R13-06",
+      "status": "PASS",
+      "claim": "Installed STELLAR historical and fresh-campaign regression",
+      "scope": "Clean source-bound local Linux wheel and keyless replay. Target platform and full exact hosted matrix require separate qualification.",
+      "evidence": [
+        "evidence/stellar-binding-exact-evidence.json",
+        "evidence/installed-wheel-source-parity.json",
+        "evidence/local-full-regression.json"
+      ]
+    },
+    {
+      "id": "R13-07",
+      "status": "ABSTAIN",
+      "claim": "Complete-resource superiority against a mature Ethereum storage operator",
+      "scope": "Isolated update benchmark and Geth effect parity are published. Matched full node economic and resource trial is missing.",
+      "evidence": [
+        "evidence/benchmark-results.json",
+        "evidence/sparse-worker-parity.json",
+        "evidence/h97-geth/summary.json"
+      ]
+    },
+    {
+      "id": "R13-08",
+      "status": "NOT RUN",
+      "claim": "Persistent integrated advancement engines and independent fresh successor application",
+      "scope": "Reusable storage, migration and proof code is present. No independent operating and causal campaign is certified.",
+      "evidence": []
+    },
+    {
+      "id": "R13-09",
+      "status": "BLOCKED",
+      "claim": "Authorized integration, independent commissioning and immutable publication",
+      "scope": "Draft PR 66, existing R12 predecessor qualification, exact final hosted checks and independent commissioning",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/65"
+      ]
+    },
+    {
+      "id": "R13-10",
+      "status": "NOT RUN",
+      "claim": "Sustained concurrent population growth across jobs, agents and validators",
+      "scope": "Three sequential paid Jobs and subsequently certified adversarial deadline controls are documented. An independent sustained multi-agent campaign remains unqualified.",
+      "evidence": [
+        "evidence/same-instance/h123-reconciliation.json"
+      ]
+    },
+    {
+      "id": "R13-11",
+      "status": "PASS",
+      "claim": "Genuine elapsed-time assigned-job expiry and keyless terminal reconciliation",
+      "scope": "Independent installed-product evidence through h46, one observed host and an original 3,600-second assignment duration.",
+      "evidence": [
+        "evidence/real-clock/INDEPENDENT-H46-KEYLESS.json",
+        "evidence/real-clock/INDEPENDENT-H46-CLOCK-CONSISTENCY.json"
+      ]
+    }
+  ],
+  "checkpoint_sha256": {
+    "h123_original_manager": "c387ee652ace74a191ab5aedfae46beeb04b2016f68c7d5a41d016a9614298ff",
+    "h46_real_clock_expiry": "cd9d43aa9e33edf2ca4a3a5131a8a2c971a61968db9ad62ed6eb592180da80ae"
+  },
+  "artifact_sha256": {
+    "same_manager_public_archive": "978ff86fc15180f84a7634d2548ae7f08c8146f6737ac5da79b54ce0c845ed1c"
+  }
+}
