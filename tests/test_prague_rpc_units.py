@@ -1,17 +1,29 @@
 """Exact denomination conversion over a retained certified native checkpoint."""
 
 from copy import deepcopy
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
 from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, wallet
 from cryptogenesis.codec import canonical, digest
+from cryptogenesis.submission import transaction_id
 from qualification.checkpoint_sync import state_head
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
-from sovereign_compute import batch_campaign, evm, omega_campaign, prague, prague_rpc
+from sovereign_compute import batch_campaign, evm, native_sdk, omega_campaign, prague, prague_rpc
+
+
+def token_initcode(decimals):
+    """Return decimals and a fixed balance through two canonical ABI selectors."""
+    dispatch = "5f3560e01c8063313ce56714601b576370a08231146024575f5ffd"
+    decimal_word = f"5b60{decimals:02x}5f5260205ff3"
+    balance_word = f"5b7f{1_234_561:064x}5f5260205ff3"
+    runtime = dispatch + decimal_word + balance_word
+    length = len(runtime) // 2
+    return f"60{length:02x}600c60003960{length:02x}6000f3" + runtime
 
 
 class PragueNativeUnitTests(unittest.TestCase):
@@ -31,10 +43,13 @@ class PragueNativeUnitTests(unittest.TestCase):
         }
         cls.views = {}
         cls.fixtures = {}
+        cls.token_keys, cls.token_backend, cls.token_view = keys, backend, None
         for asset in (None, {"symbol": "SOV", "decimals": 9}, {"symbol": "TEST", "decimals": 18}):
             configured = deepcopy(genesis)
             if asset is not None:
                 configured["native_asset"] = asset
+            if asset and asset["symbol"] == "SOV":
+                configured["accounts"]["sponsor-0"]["balance"] = 1_000_000
             fixture = SealingFixture(StandardNativeLedger(configured, backend), seats, keys)
             chain = fixture.ledger
             change = chain.transaction(registry.KIND, "governance", {
@@ -55,6 +70,50 @@ class PragueNativeUnitTests(unittest.TestCase):
                 seals = Path(scratch)
                 wallet.write_json(seals / "00000001.json", fixture.seals[0])
                 cls.views[label] = prague_rpc.load_view(configured, seals, head)
+            if label == "SOV":
+                cls.token_genesis = configured
+                cls.token_fixture = fixture
+
+    def token_checkpoint(self):
+        try:
+            version("ethereum-execution")
+        except PackageNotFoundError:
+            self.skipTest("install the pinned Prague execution provider used by Universal Programmability CI")
+        cls = type(self)
+        if cls.token_view is None:
+            cls.deploy_tokens(cls.token_keys, cls.token_backend)
+        return cls.token_view
+
+    @classmethod
+    def deploy_tokens(cls, keys, backend):
+        fixture = cls.token_fixture
+        cls.tokens = {}
+        for decimals in (6, 19):
+            cls.tokens[decimals] = cls.token_action(keys, backend, "evm_create",
+                                                   {"data": token_initcode(decimals), "value": 0, "gas": 25_000})["evm"]["address"]
+        cls.token_view = cls.replay_token_fixture()
+
+    @classmethod
+    def token_action(cls, keys, backend, action, inputs):
+        fixture, actor = cls.token_fixture, "sponsor-0"
+        chain = fixture.ledger
+        proposed = native_sdk.proposal(chain, actor, action, inputs)
+        tx = chain.transaction("compute", actor, proposed["payload"], valid_for=1)
+        signed = ledger.envelope(tx, wallet.sign_message(backend, keys[actor], ledger.tx_message(tx)))
+        fixture.include(signed)
+        record = fixture.ledger.state["compute"]["receipts"][transaction_id(signed)]
+        if record["status"] != "committed":
+            raise ValueError("public token fixture did not commit")
+        return record
+
+    @classmethod
+    def replay_token_fixture(cls):
+        head = state_head(cls.token_fixture.ledger)
+        with TemporaryDirectory() as scratch:
+            seals = Path(scratch)
+            for height, seal in enumerate(cls.token_fixture.seals, 1):
+                wallet.write_json(seals / f"{height:08d}.json", seal)
+            return prague_rpc.load_view(cls.token_genesis, seals, head)
 
     @staticmethod
     def request(view, method, params):
@@ -104,3 +163,38 @@ class PragueNativeUnitTests(unittest.TestCase):
         self.assertEqual(balance, hex(view.chain.state["accounts"]["sponsor-0"]["balance"]))
         reply = self.request(view, "eth_sendRawTransaction", ["0x01"])
         self.assertEqual(reply["error"]["code"], -32601)
+
+    def test_certified_native_and_six_decimal_token_balances_are_distinct(self):
+        view = self.token_checkpoint()
+        holder = "0x" + next(key for key, owner in view.accounts.items() if owner == "sponsor-0")
+        token = "0x" + self.tokens[6]
+        before = state_head(view.chain)
+        native = self.request(view, "sov_getBalanceUnits", [holder, "latest"])["result"]
+        external = self.request(view, "sov_getTokenBalanceUnits", [holder, token, holder, "latest"])["result"]
+        raw = self.request(view, "eth_getBalance", [holder, "latest"])["result"]
+        self.assertEqual((native["asset_type"], native["asset_symbol"], native["native_atomic_amount"]), ("native", "SOV", raw))
+        self.assertEqual(int(native["display_amount"], 16), int(raw, 16) * 10**9)
+        self.assertEqual((external["asset_type"], external["asset_contract"], external["asset_decimals"]), ("erc20", token, 6))
+        self.assertEqual((int(external["atomic_amount"], 16), int(external["display_amount"], 16)), (1_234_561, 1_234_561 * 10**12))
+        self.assertEqual(external["checkpoint"], native["checkpoint"])
+        self.assertEqual(external["checkpoint"]["block_id"], before["block_id"])
+        self.assertEqual(state_head(view.chain), before)
+
+    def test_certified_token_unit_round_trip_and_refusals(self):
+        view = self.token_checkpoint()
+        holder = "0x" + next(key for key, owner in view.accounts.items() if owner == "sponsor-0")
+        token = "0x" + self.tokens[6]
+        upper = ((1 << 256) - 1) // 10**12
+
+        def convert(contract, direction, amount, tag="latest"):
+            return self.request(view, "sov_convertTokenUnits", [holder, contract, direction, amount, tag])
+
+        display = hex(upper * 10**12)
+        a = convert(token, "atomic_to_display", hex(upper))["result"]
+        self.assertEqual(a["display_amount"], display)
+        self.assertEqual(convert(token, "display_to_atomic", display)["result"], a)
+        self.assertEqual(convert(token, "display_to_atomic", "0x1")["error"]["code"], -32602)
+        self.assertEqual(convert(token, "atomic_to_display", hex(upper + 1))["error"]["code"], -32602)
+        self.assertEqual(convert("0x" + self.tokens[19], "atomic_to_display", "0x1")["error"]["code"], -32000)
+        self.assertEqual(convert("0x" + "00" * 20, "atomic_to_display", "0x1")["error"]["code"], -32602)
+        self.assertEqual(convert(token, "atomic_to_display", "0x1", "0x1")["error"]["code"], -32001)

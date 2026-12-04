@@ -16,6 +16,8 @@ MAX_REQUEST = 128 * 1024
 QUANTITY = re.compile(r"0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,63})")
 DISPLAY_DECIMALS = 18
 MAX_UINT256 = (1 << 256) - 1
+ERC20_DECIMALS = "313ce567"
+ERC20_BALANCE_OF = "70a08231"
 
 
 class RpcError(ValueError):
@@ -37,6 +39,19 @@ def address(value):
         return evm.hex_bytes(value[2:].lower(), 20, exact=20, label="address").hex()
     except ValueError:
         raise RpcError(-32602, "Expected a 20-byte hex address") from None
+
+
+def convert_amount(to_display, amount, decimals, unit_label):
+    scale = 10 ** (DISPLAY_DECIMALS - decimals)
+    if to_display:
+        display = amount * scale
+        if display > MAX_UINT256:
+            raise RpcError(-32602, "Display amount exceeds uint256")
+        return amount, display
+    atomic, remainder = divmod(amount, scale)
+    if remainder:
+        raise RpcError(-32602, f"Display amount is not a whole {unit_label}")
+    return atomic, amount
 
 
 class CheckpointView:
@@ -98,11 +113,14 @@ class CheckpointView:
             evm.hex_bytes(data[2:].lower(), evm.MAX_INPUT, label="input")
         except ValueError:
             raise RpcError(-32602, "Invalid call data or gas") from None
+        return "0x" + self.static_query(name, target, data[2:].lower(), limit)
+
+    def static_query(self, name, target, data, limit=100_000):
         code = evm.code_commitment(self.records[target]["code"])
-        result = prague.query(self.chain, name, target, code, data[2:].lower(), gas=limit)
+        result = prague.query(self.chain, name, target, code, data, gas=limit)
         if result["outcome"] != "success":
             raise RpcError(3, "Execution reverted", "0x" + result["output"])
-        return "0x" + result["output"]
+        return result["output"]
 
     def head(self, method, params):
         if params:
@@ -119,19 +137,53 @@ class CheckpointView:
         amount = quantity(encoded)
         symbol = self._native_asset["symbol"]
         decimals = self._native_asset["decimals"]
-        scale = 10 ** (DISPLAY_DECIMALS - decimals)
-        if direction == "native_to_display":
-            native, display = amount, amount * scale
-            if display > MAX_UINT256:
-                raise RpcError(-32602, "Display amount exceeds uint256")
-        else:
-            display = amount
-            native, remainder = divmod(display, scale)
-            if remainder:
-                raise RpcError(-32602, "Display amount is not a whole native atomic unit")
+        native, display = convert_amount(direction == "native_to_display", amount, decimals, "native atomic unit")
         return {"asset_symbol": symbol, "native_decimals": decimals, "display_decimals": DISPLAY_DECIMALS,
                 "display_unit": f"{symbol} ({DISPLAY_DECIMALS} decimal places)",
                 "native_atomic_amount": hex(native), "display_amount": hex(display)}
+
+    def unit_checkpoint(self):
+        return {"chain_id": self.chain.chain_id, "height": hex(self.chain.height), "block_id": self.chain.tip}
+
+    def balance_units(self, params):
+        balance = self.inspect("eth_getBalance", params)
+        return {**self.convert_units(["native_to_display", balance]), "asset_type": "native",
+                "holder": "0x" + address(params[0]), "checkpoint": self.unit_checkpoint()}
+
+    def token_word(self, name, target, data):
+        raw = self.static_query(name, target, data)
+        if len(raw) != 64:
+            raise RpcError(-32000, "Expected one 32-byte ERC-20 return word")
+        return int(raw, 16)
+
+    def token_units(self, params, read_balance):
+        if len(params) != (4 if read_balance else 5):
+            raise RpcError(-32602, "Supply caller, token, holder or conversion, and certified block")
+        self.require_block(params[-1])
+        name = self.accounts.get(address(params[0]))
+        target = address(params[1])
+        if name is None or not self.records.get(target, {}).get("code"):
+            raise RpcError(-32602, "Select an enrolled native caller and a certified token contract")
+        if read_balance:
+            holder = "0x" + address(params[2])
+            direction, amount = "atomic_to_display", None
+        else:
+            holder = None
+            direction, amount = params[2], quantity(params[3])
+            if direction not in ("atomic_to_display", "display_to_atomic"):
+                raise RpcError(-32602, "Select atomic_to_display or display_to_atomic")
+        decimals = self.token_word(name, target, ERC20_DECIMALS)
+        if decimals > DISPLAY_DECIMALS:
+            raise RpcError(-32000, "Token precision is outside the supported 0–18 display profile")
+        if read_balance:
+            amount = self.token_word(name, target, ERC20_BALANCE_OF + holder[2:].rjust(64, "0"))
+        atomic, display = convert_amount(direction == "atomic_to_display", amount, decimals, "token atomic unit")
+        result = {"asset_type": "erc20", "asset_contract": "0x" + target, "asset_decimals": decimals,
+                  "display_decimals": DISPLAY_DECIMALS, "atomic_amount": hex(atomic),
+                  "display_amount": hex(display), "checkpoint": self.unit_checkpoint()}
+        if holder is not None:
+            result["holder"] = holder
+        return result
 
     def dispatch(self, raw):
         request_id = None
@@ -156,6 +208,10 @@ class CheckpointView:
                 value = self.call(params)
             elif method == "sov_convertUnits":
                 value = self.convert_units(params)
+            elif method == "sov_getBalanceUnits":
+                value = self.balance_units(params)
+            elif method in {"sov_getTokenBalanceUnits", "sov_convertTokenUnits"}:
+                value = self.token_units(params, read_balance=method == "sov_getTokenBalanceUnits")
             else:
                 raise RpcError(-32601, "Method not found")
             return {"jsonrpc": "2.0", "id": request_id, "result": value}
