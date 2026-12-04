@@ -1,0 +1,34 @@
+name: CIVILIZATION 100T exact population model
+on:
+  pull_request:
+    paths:
+      - 'qualification/civilization_100t.mjs'
+      - 'docs/CIVILIZATION-100T.md'
+      - 'docs/evidence/civilization-100t/**'
+      - '.github/workflows/civilization-100t.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Run exact population and interval differential tests
+        run: |
+          set -eu
+          node --version
+          node --check qualification/civilization_100t.mjs
+          node qualification/civilization_100t.mjs --verify docs/evidence/civilization-100t/model-results.json
+          node qualification/civilization_100t.mjs --output "$RUNNER_TEMP/model-results.json"
+          cmp docs/evidence/civilization-100t/model-results.json "$RUNNER_TEMP/model-results.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: success()
+        with:
+          name: civilization-100t-model-only
+          path: ${{ runner.temp }}/model-results.json
+          if-no-files-found: error

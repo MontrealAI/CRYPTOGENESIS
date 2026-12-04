@@ -1,0 +1,33 @@
+# 🌌♾️ CIVILIZATION 100T Ω — A Civilization of Possibility
+
+Bound every operation. Do not artificially bound the civilization.
+
+## Qualification contract
+
+This opt-in research track models exactly 100,000,000,000,000 legitimately participating logical identities. It never claims to determine sentience or instantiate human/AI minds. It is not a native 100-trillion-wallet ceremony, a consensus benchmark, or a financial profile. Native RC.8 evidence is retained: 49,152 funded dual-PQ accounts, four/seven-validator profiles, bounded domain escrow, and the successive native scale proposal in PR #40. Larger committees remain unqualified; see the measured signature-map limit in PR #40.
+
+This experiment partitions all participants exactly into disjoint machine-speed and slower cohorts. Domains are bounded independently; a domain/slot inverse gives a unique logical identity. BigInt is an experimental representation, NOT the native signed-63-bit encoding. Test domain-address growth beyond 100T and signed-63-bit counters. Do not introduce a permanent lifetime ceiling through the test's declared local capacity parameters. No actual allocation of 100T keys is performed.
+
+Every modeled participant is active; scenarios cover 50/80/90/99% machine-speed participation at 1/10/100/1000 economic intents per second, and slower participation at one intent/minute. These are intentionally explicit hypothetical economic-action rates, not inference rates or forecasts. Assumed local service 10k/100k/1M intents/s is NOT measured native throughput. Domain size is selected under 50% normal service utilization with a separately declared one-million-resident resource envelope. Test 1/30 AU round-trip propagation, 0.1/1/10% cross-domain traffic, assumed 1 Gbit/s per outbound link, 64 KiB aggregate request/response byte cost, finite pending window (six minutes of full local service), a 120-minute outage with an 8x surge, and permanent partition. Model charges combined round traffic at launch; no physical mesh, receiver load, actual link routing, retries, cryptographic or execution cost is established. Local service is prioritized; refused work is reported, not silently erased. No unbounded queues. At high loads, local and remote work may be refused. A successful conservation invariant does NOT imply service-level acceptance.
+
+A distinct interval-accounting test represents exactly 100T toy one-unit principal entitlements with disjoint ranges. Fund, grant, durable exclusive destination USE/RETURN, source pay/refund. Each transition checks exact arithmetic; duplicate terminal effects are idempotent, conflicting/refund-on-timeout/stale/unauthorized effects refused. During partition a granted destination can decide locally, but no source closing effect occurs. End state: 60T paid, 20T returned, 20T held. This is a compressed model of a declared uniform entitlement population; no real funds, cryptographic verification, real domains or independent custody. Compare 3,000 randomized transitions against 1,024 explicitly allocated individual oracle states, not merely aggregate totals.
+
+## Execute
+
+Node 22+ (no dependencies):
+```sh
+node qualification/civilization_100t.mjs --verify docs/evidence/civilization-100t/model-results.json
+node qualification/civilization_100t.mjs --output /tmp/civilization-100t-new.json
+```
+
+The first execution of the deterministic model functions was performed in the development JavaScript sandbox; the exact Node CLI is additionally checked by the proposed hosted workflow. No native software behavior changed. The committed report is deterministic, not a wall-time benchmark. Large quantities are decimal strings; preserve exact integers, not binary floating-point. The file contains all scenario rows and adverse results.
+
+## Required next native engineering (not qualified by this model)
+
+Continue PR #40's native signed account/active-wallet/peer tests on isolated Ubuntu or other authorized hardware. Measure real offered vs committed load, latency, fees, signatures, CPU, energy, network, storage and recovery. Introduce a separately governed domain/committee successor where the current wire, seat, state or identifier envelope requires it; preserve older histories. Do not treat the assumed per-domain capacities as actual benchmarks. Test active participant operations beyond registrations, concurrent funding/refunds, and real separately administered domains. Verify exclusive backing across domains and independent checkpoint custody. Local action budgets, grouped proofs and storage/identity expansion must be qualified with full costs and adversarial tests. Apply hierarchical/domain-scoped accounting and netting only where rights, evidence and finality are conserved; do not count batched claims as native transactions.
+
+All scale claims must distinguish native executed evidence, model, projections, and physical commissioning. Physical Kardashev II capacity requires independent energy, compute, storage, thermal and communication evidence. No native financial activation. A model PASS cannot clear these gates.
+
+## Français
+
+Modèle de recherche pour cent mille milliards de participants logiques, incluant des taux d'activité de type machine. La partition exacte, la saturation des files, les refus et la conservation des droits sont vérifiés dans un modèle, sans création de portefeuilles réels ni réseau de consensus à cette échelle. Les capacités locales et les liens sont des hypothèses. Les essais natifs, la qualification des nouveaux profils, la garde indépendante et la mise en service physique restent séparés. Toute opération est bornée; aucun plafond permanent arbitraire ne doit limiter la civilisation.
