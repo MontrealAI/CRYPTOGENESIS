@@ -51,9 +51,10 @@ class Page(HTMLParser):
             self.routes.append(1)
 
 
-# The immutable operator kit includes the release-era entry points and its own
-# checker. Later portal navigation may evolve independently of those three files.
-ARCHIVED_ENTRY_POINTS = {"README.md", "README.fr.md", "scripts/verify_worldwide_docs.py"}
+# The immutable kit retains the entry points and checkers supported at release.
+ARCHIVED_ENTRY_POINTS = {
+    "README.md", "README.fr.md", "scripts/verify_worldwide_docs.py", "scripts/verify_operator_release.py",
+}
 
 
 def checked_input(root, relative, digest, checkpoint):

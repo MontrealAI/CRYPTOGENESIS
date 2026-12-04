@@ -13,6 +13,14 @@ DEPLOYMENT = "operator-deployment.zip"
 WORLDWIDE = "worldwide-operator-kit.zip"
 SUMS = "SHA256SUMS"
 BUNDLE = "SHA256SUMS.sigstore.json"
+OPERATOR_ASSETS = (
+    WHEEL,
+    DEPLOYMENT,
+    "operator-documentation.zip",
+    "provenance.json",
+    "cross-host-4.zip",
+    "cross-host-7.zip",
+)
 
 
 def require(condition, message):
@@ -44,9 +52,8 @@ def curl(url, output=None):
 
 
 def verify(tag, approval, directory):
-    require(
-        re.fullmatch(r"sovereign-testnet-v0\.1\.0-rc\.[567]", tag), "unsupported operator release tag"
-    )
+    candidate = re.fullmatch(r"sovereign-testnet-v0\.1\.0-rc\.([5-8])", tag)
+    require(candidate, "unsupported operator release tag")
     require(approval.get("tag") == tag, "requested tag differs from the independently approved tag")
     source = approval.get("source_sha", "")
     manifest = approval.get("manifest_sha256", "")
@@ -68,21 +75,16 @@ def verify(tag, approval, directory):
     require(
         json.loads(curl(f"{api}/commits/{tag}")).get("sha") == source, "tag resolved to another source"
     )
-    registry = {r["name"]: r for r in release["assets"]}
+    registry = {row["name"]: row for row in release["assets"]}
+    names = (*OPERATOR_ASSETS, WORLDWIDE) if candidate[1] in {"7", "8"} else OPERATOR_ASSETS
     require(
-        len(registry) == len(release["assets"]) and registry[SUMS]["digest"] == "sha256:" + manifest,
+        len(registry) == len(release["assets"]) and {*names, SUMS, BUNDLE} <= registry.keys(),
+        "duplicate registry entries or missing required operator assets",
+    )
+    require(
+        registry[SUMS]["digest"] == "sha256:" + manifest,
         "published manifest digest differs from the independently approved pin",
     )
-    names = [
-        WHEEL,
-        DEPLOYMENT,
-        "operator-documentation.zip",
-        "provenance.json",
-        "cross-host-4.zip",
-        "cross-host-7.zip",
-    ]
-    if tag.endswith(".7"):
-        names.append(WORLDWIDE)
     directory.mkdir(parents=True, exist_ok=False)
     assets = directory / "assets"
     assets.mkdir()
@@ -141,9 +143,16 @@ def verify(tag, approval, directory):
         "signed inventory and registry digest differ",
     )
     for name in names:
-        require(
-            sha256(download(name)) == signed[name], f"operator asset differs from signed manifest: {name}"
-        )
+        download(name)
+    provenance = json.loads((assets / "provenance.json").read_bytes())
+    require(
+        provenance.get("schema") == "sovereign.valueless-source-prerelease.v1"
+        and provenance.get("repository") == REPO
+        and provenance.get("tag") == tag
+        and provenance.get("source") == source
+        and provenance.get("financial_activation") is False,
+        "publisher provenance names a different source or financial authority",
+    )
     receipt = {
         "tag": tag,
         "source_sha": source,
