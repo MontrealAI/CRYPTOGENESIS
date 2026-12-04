@@ -101,15 +101,15 @@ def geth(executable, request, directory):
     path = directory / "prestate.json"
     path.write_text(json.dumps(geth_config(request)))
     command = [str(executable), "run", "--prestate", str(path), "--trace", "--trace.format", "json",
-               "--sender", ORIGIN, "--gas", str(message["gas"]), "--input", message["data"]]
+               "--sender", ORIGIN, "--gas", str(message["gas"])]
     if "to" in message:
-        command += ["--receiver", message["to"]]
+        command += ["--receiver", message["to"], "--input", message["data"]]
     else:
-        command += ["--create"]
+        command += ["--create", message["data"]]
     result = client_run(command)
-    summaries = [line for line in result.stdout.splitlines() if line.startswith(b'{"output"')]
+    summaries = [line for line in (result.stdout + b"\n" + result.stderr).splitlines() if line.startswith(b'{"output"')]
     if not summaries:
-        raise ValueError(f"Geth return and gas were unavailable: {result.stderr.decode()[:400]}")
+        return None, result
     final = json.loads(summaries[-1])
     return {"outcome": "reverted" if final.get("error") else "success", "output": final["output"],
             "gas_used": int(final["gasUsed"], 16)}, result
