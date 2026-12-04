@@ -1,0 +1,58 @@
+{
+  "schema": "sovereign.adaptive-authority-local-evidence.v1",
+  "status": "PASS_SINGLE_FENCE_LAB_ONLY",
+  "source_git_blob": "bf5c63825772a459f398239fe112e42fb671a997",
+  "source_sha256": "5de276a1cafe38c3d59d14ec25c746c1a67a1802329c6335f7164af645212b43",
+  "adaptive_source_blob": "2a8f87f75f520def76b935b9578d6fc91b3f0f34",
+  "runtime": "Python 3.13.5, Linux, OpenSSL 3.5.5, SQLite WAL synchronous FULL",
+  "wall_seconds": 3.66,
+  "peak_rss_kib": 107552,
+  "scope": "Actual dual-PQ signatures and atomic local authority fencing over sparse toy economic state. No individual wallet authentication, distributed finality, production authority, or throughput claim.",
+  "results": [
+    {
+      "population": "100000000000000",
+      "signed_committed_lab_events": 6,
+      "replayed_role_signatures": 24,
+      "refusals": 11,
+      "oracle_domain_comparisons": 9,
+      "concurrent_split_commits": 1,
+      "abrupt_exit_rollback": true,
+      "stale_restore_refused": true,
+      "stale_anchor_negative_control_replays": true,
+      "final_epoch": 4,
+      "conserved_toy_units": "100000000000000",
+      "public_bundle_bytes": 343926,
+      "final_checkpoint_bytes": 276,
+      "genesis_pin": "b3ac690e7456f4ab4313efb516bddba4e12be2bfcdd6014b1c096bb2fc5c2f909ce54a353ecb93a6538467014b69bf19",
+      "final_pin": "f4e8993300369630c6e5a75d098bb7c05bf91eaa1e9a34581c0041da394f73b8c5c2e2a7e4d245a2382c4b35c25740af",
+      "receipt_sha256": "a32542437f2aabb6e91816f3dbd674abf84ddbaca09157fe7024ad1579758200",
+      "separate_process_public_replay": "PASS"
+    },
+    {
+      "population": "100000000000000000000",
+      "signed_committed_lab_events": 6,
+      "replayed_role_signatures": 24,
+      "refusals": 11,
+      "oracle_domain_comparisons": 9,
+      "concurrent_split_commits": 1,
+      "abrupt_exit_rollback": true,
+      "stale_restore_refused": true,
+      "stale_anchor_negative_control_replays": true,
+      "final_epoch": 4,
+      "conserved_toy_units": "100000000000000000000",
+      "public_bundle_bytes": 343962,
+      "final_checkpoint_bytes": 306,
+      "genesis_pin": "2e9fdad1c545623ba5af6e629a3a2ff0fde17712fb15b4e9c424aa1072bcdaf81e130b5d31a472b5c1f20bfbec9e6187",
+      "final_pin": "9168984757a3177061dfb8255cc5825faf94fb138bafab57e45397893ed94163c400c390ffb558be9f3db2ac54233b92",
+      "receipt_sha256": "ef8a8a3c839b387a247bd4054c896fe58a5a945b7bcca0d1f75670825cfa9881",
+      "separate_process_public_replay": "PASS"
+    }
+  ],
+  "limitations": [
+    "One common administration and one serial SQLite authority store.",
+    "Current head must be retained by a trusted separate channel; stale store plus stale pin reproduces old accepted operation.",
+    "Only six accepted events per population and five lab authority identities; uniform sparse state, not dense machine-speed workload.",
+    "No native integration or distributed handoff; outgoing quorum durability, externally trusted monotonic fences, individual owner authorization, outstanding escrow migration, real separate sites and stronger authenticated maps remain to qualify.",
+    "Local signed receipt bundles retained separately; hosted fresh keys will give different pins."
+  ]
+}
