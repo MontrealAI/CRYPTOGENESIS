@@ -18,17 +18,21 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          sparse-checkout: |
+            /qualification/civilization_100t.mjs
+            /docs/evidence/civilization-100t/model-results.json
+          sparse-checkout-cone-mode: false
       - name: Run exact population and interval differential tests
         run: |
           set -eu
           node --version
           node --check qualification/civilization_100t.mjs
-          node qualification/civilization_100t.mjs --verify docs/evidence/civilization-100t/model-results.json
-          node qualification/civilization_100t.mjs --output "$RUNNER_TEMP/model-results.json"
-          cmp docs/evidence/civilization-100t/model-results.json "$RUNNER_TEMP/model-results.json"
+          test "$(wc -c < docs/evidence/civilization-100t/model-results.json)" -le 1048576
+          node --max-old-space-size=128 qualification/civilization_100t.mjs --verify docs/evidence/civilization-100t/model-results.json
+          wc -c qualification/civilization_100t.mjs docs/evidence/civilization-100t/model-results.json
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: success()
         with:
           name: civilization-100t-model-only
-          path: ${{ runner.temp }}/model-results.json
+          path: docs/evidence/civilization-100t/model-results.json
           if-no-files-found: error

@@ -12,12 +12,16 @@ Every modeled participant is active; scenarios cover 50/80/90/99% machine-speed 
 
 A distinct interval-accounting test represents exactly 100T toy one-unit principal entitlements with disjoint ranges. Fund, grant, durable exclusive destination USE/RETURN, source pay/refund. Each transition checks exact arithmetic; duplicate terminal effects are idempotent, conflicting/refund-on-timeout/stale/unauthorized effects refused. During partition a granted destination can decide locally, but no source closing effect occurs. End state: 60T paid, 20T returned, 20T held. This is a compressed model of a declared uniform entitlement population; no real funds, cryptographic verification, real domains or independent custody. Compare 13 directed transitions and 3,000 randomized transitions against 1,024 explicitly allocated individual oracle states, not merely aggregate totals. Require observed mutation by every operation, every state, accepted and refused cases, and idempotent retries. The original randomized fixture produced vacuous all-unspent coverage; the preceding commit preserves that adverse result. This correction deliberately seeds real mixed states and uses high PRNG bits.
 
+## Space-efficient execution
+
+The 100T case MUST use exact cohort/range arithmetic, never materialize a wallet, key, transaction record, or process for every participant. Retain the small 1,024-ID explicit differential oracle and all adverse outcomes. The deterministic JSON report at the preceding revision occupies 207,259 bytes (about 202.4 KiB); the model source occupies 15,485 bytes. The CLI refuses reports exceeding a 1 MiB local evidence budget. This budget applies to the research artifact, not the blockchain's population, storage, or future protocol limits. The dedicated hosted job uses sparse checkout of the model and reference report, a 128 MiB Node old-generation heap setting (not a total process RAM ceiling), a ten-minute job timeout, one verification run, and no redundant generated report. Do not fetch historical native archives or launch large native enrollment campaigns on the owner's workstation merely to represent 100T participants. Any separate native scale campaign must preflight its own disk, RAM and thermal budget and stop safely before exhaustion. A model result is not measured physical capacity.
+
 ## Execute
 
 Node 22+ (no dependencies):
 ```sh
-node qualification/civilization_100t.mjs --verify docs/evidence/civilization-100t/model-results.json
-node qualification/civilization_100t.mjs --output /tmp/civilization-100t-new.json
+node --max-old-space-size=128 qualification/civilization_100t.mjs --verify docs/evidence/civilization-100t/model-results.json
+node --max-old-space-size=128 qualification/civilization_100t.mjs --output /tmp/civilization-100t-new.json
 ```
 
 The first execution of the deterministic model functions was performed in the development JavaScript sandbox; the exact Node CLI is additionally checked by the proposed hosted workflow. No native software behavior changed. The committed report is deterministic, not a wall-time benchmark. Large quantities are decimal strings; preserve exact integers, not binary floating-point. The file contains all scenario rows and adverse results.

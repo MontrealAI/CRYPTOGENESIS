@@ -1,5 +1,7 @@
 // SOVEREIGN Ω civilization-scale exact arithmetic model. No external services or keys.
-import { writeFileSync, readFileSync } from "node:fs";
+import { writeFileSync, readFileSync, statSync } from "node:fs";
+// Local experiment artifact budget, not a protocol or population limit.
+const EVIDENCE_MAX_BYTES=1024*1024;
 const N=100000000000000n, AU=149597870700n, C_LIGHT=299792458n, LIMIT63=(1n<<63n)-1n;
 const MINUTE=60n, TICKS=1440, BYTES=65536n, LINK=1000000000n, MAX_RESIDENT=1000000n;
 const TRANS={"fund":["unspent","funded"],"grant":["funded","granted"],"use":["granted","use"],"return":["granted","return"],"pay":["use","paid"],"refund":["return","refunded"]};
@@ -209,8 +211,9 @@ function run(){
   return {schema:"sovereign.civilization-100t.population-model.v1",status:"PASS_MODEL_ONLY",scope:"Exact integer cohort workload and symbolic interval accounting. Not actual wallets, validators, consensus, physical deployment, or production capacity.",assumptions:{population:N,allParticipantsActive:true,machineFractionsPct:[50,80,90,99],machineActionsPerSecond:[1,10,100,1000],slowerActionsPerMinute:1,capacityScenariosPerDomain:[10000,100000,1000000],maxResidentsPerDomain:MAX_RESIDENT,normalHeadroom:"50% or greater under uniform demand",tickSeconds:60,horizonMinutes:TICKS,linkBitsPerSecond:LINK,combinedRoundBytes:BYTES,crossBasisPoints:[10,100,1000],oneWayDistanceAU:[1,30],stress:"8x demand for 5 minutes during 120-minute outage; no retry inflation; new work can be refused",permanent:"link down after first hour",model:"Each homogeneous domain uses the same exact recurrence, multiplied by its domain count. Local-first service; no local waiting; finite pending cross queue; combined request+ack bytes charged at launch; acknowledgments only while connected after propagation floor. No destination congestion, topology, retransmission cost, signature, or CPU model."},layoutChecks:layouts.reduce((a,x)=>a+x.checked,0),workloadChecks:scenarios.reduce((a,x)=>a+x.checks,0),layouts,scenarios,settlements,oracle};
 }
 const data=dec(run());
+check(Buffer.byteLength(data, "utf8")<=EVIDENCE_MAX_BYTES,"local model report exceeds its 1 MiB evidence budget");
 const args=process.argv.slice(2);
-if(args[0]==="--verify" && args.length===2){check(readFileSync(args[1],"utf8")===data,"committed model results differ");console.log("PASS_MODEL_ONLY: exact model results reproduced");}
+if(args[0]==="--verify" && args.length===2){check(statSync(args[1]).size<=EVIDENCE_MAX_BYTES,"reference report exceeds local evidence budget");check(readFileSync(args[1],"utf8")===data,"committed model results differ");console.log("PASS_MODEL_ONLY: exact model results reproduced");}
 else if(args[0]==="--output" && args.length===2){writeFileSync(args[1],data,{flag:"wx"});console.log("PASS_MODEL_ONLY: model report created");}
 else if(!args.length){process.stdout.write(data);}
 else throw Error("usage: node civilization_100t.mjs [--verify FILE | --output NEWFILE]");
