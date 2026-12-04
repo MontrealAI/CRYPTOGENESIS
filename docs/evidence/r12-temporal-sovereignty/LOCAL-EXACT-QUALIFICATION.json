@@ -1,0 +1,13 @@
+{
+  "hosted_matrix": "refer to qualification-hosted-final-readback.json",
+  "public_pr65_head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+  "qualified_tree": "7c6b7a81c08ef5d308879cbd06620a2d61070ac9",
+  "status": "PASS_COMPLETE_LOCAL_ADVERSARIAL_RECOVERY_AND_TRANSPORT",
+  "transport_checks": 6,
+  "transport_environment": "four and seven validator processes over pinned SSH on the local research host",
+  "transport_log_sha256": "4b00b51380d2782912e00245b6e9bb8e2432330b0a5404f318e6b5ab6807f27c",
+  "unit_errors": 0,
+  "unit_failures": 0,
+  "unit_log_sha256": "2b61bd032f5ef930e4b437b27665957c1ff294be0f2a228628164d8ae7034af0",
+  "unit_tests": 859
+}

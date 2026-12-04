@@ -241,7 +241,9 @@
         "source/PR64-PR65-correction.json",
         "release/temporal-governance-hosted.json",
         "release/general-ci-provider-publication.json",
-        "release/general-intake-test-publication.json"
+        "release/general-intake-test-publication.json",
+        "release/local-exact-qualification-summary.json",
+        "release/qualification-hosted-final-readback.json"
       ],
       "scope_or_limitation": "Draft source and local wheels only; exact hosted matrix and installed release remain open"
     },
