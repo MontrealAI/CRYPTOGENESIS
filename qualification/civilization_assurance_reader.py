@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from cryptogenesis import codec, ledger, sdk, wallet
+from cryptogenesis import codec, ledger, monetary_constitution, sdk, wallet
 from cryptogenesis.submission import transaction_id
 from qualification import civilization_assurance as roles
 from qualification.checkpoint_sync import HEAD_FIELDS, state_head
@@ -74,6 +74,55 @@ def role_signature(backend, policy, signatures, message):
         ),
         "signature does not authenticate under the separately enrolled role",
     )
+
+
+def clock_record(previous, advanced, packet, assignment):
+    """Verify the distinct native monetary-clock authority on an already replayed block."""
+    body = packet["body"]
+    actor = body["actor"]
+    utc = body["payload"]["utc"]
+    proof = packet["proof"]
+    profile = monetary_constitution.FIELD
+    seats = set(previous.genesis[profile]["time_attestors"])
+    signers = {actor, *proof}
+    check(
+        body["kind"] == monetary_constitution.CLOCK
+        and actor not in proof
+        and signers <= seats
+        and len(signers) >= 2 * len(seats) // 3 + 1
+        and body["payload"]["parent"] == previous.tip
+        and previous.state[profile]["utc"] < utc == advanced.state[profile]["utc"]
+        and assignment["evidence_sha256"] is None,
+        "clock record differs from the certified native monetary authority",
+    )
+    prior_accounts = previous.state["accounts"]
+    next_accounts = advanced.state["accounts"]
+    check(
+        prior_accounts.keys() == next_accounts.keys()
+        and all(
+            account["balance"] == next_accounts[name]["balance"]
+            for name, account in prior_accounts.items()
+        )
+        and sdk.native_supply(previous) == sdk.native_supply(advanced),
+        "clock record changed economic custody",
+    )
+    role_signature(
+        previous.crypto, prior_accounts[actor]["policy"], packet["signatures"],
+        ledger.tx_message(body),
+    )
+    for name, signatures in proof.items():
+        role_signature(
+            previous.crypto, prior_accounts[name]["policy"], signatures,
+            monetary_constitution.time_message(body, name),
+        )
+    return {
+        "actor": actor,
+        "action": monetary_constitution.CLOCK,
+        "body_sha256": roles.fingerprint(body),
+        "nonce": body["nonce"],
+        "clock_attestors": sorted(signers),
+        "observed_utc": utc,
+    }
 
 
 def role_record(
@@ -419,23 +468,27 @@ def verify(
             )
             (packet,) = native_body["transactions"]
             tx = transaction_id(packet)
-            item = role_record(
-                role_folder,
-                scopes,
-                technical,
-                deposited,
-                previous,
-                packet,
-                joins,
-                amended,
-                scientific,
-                stage_jobs,
-            )
             row = read(campaign / "actions" / f"{height:08d}.json")
             check(
                 row["packet"] == packet,
                 "retained native intent differs from final certified action",
             )
+            if packet["body"]["kind"] == monetary_constitution.CLOCK:
+                item = clock_record(previous, advanced, packet, row)
+            else:
+                item = role_record(
+                    role_folder,
+                    scopes,
+                    technical,
+                    deposited,
+                    previous,
+                    packet,
+                    joins,
+                    amended,
+                    scientific,
+                    stage_jobs,
+                )
+                actual_fees += packet["body"]["payload"]["fee"]
             item.update(height=height, transaction=tx, phase=row["phase"])
             observed.append(item)
             action = item["action"]
@@ -529,7 +582,6 @@ def verify(
                     == successor_head_sha,
                     "successor review lacks the separately funded actual sale assignment",
                 )
-            actual_fees += data["fee"]
             if height <= funded["height"]:
                 check(
                     action == "job_commission",
@@ -582,7 +634,7 @@ def verify(
             files == {f"{actor}/{nonce:08d}.json" for actor, nonce in joins},
             "signed role annex contains missing or extra economic actions",
         )
-        return {
+        result = {
             "schema": "sovereign.civilization.keyless-history-readback.v1",
             "selected": "terminal" if terminal else "funded",
             "admission_sha256": admission_sha,
@@ -604,13 +656,20 @@ def verify(
             "native_quorum": start.quorum,
             "conserved_test_supply": supply,
             "native_fees": actual_fees,
-            "economic_signatures": len(observed) * 2,
-            "domain_bound_role_signatures": len(observed) * 2,
+            "economic_signatures": len(joins) * 2,
+            "domain_bound_role_signatures": len(joins) * 2,
             "actions": observed,
             "administrators": 1,
             "external_institutional_approvals": 0,
             "external_commercial_revenue": 0,
         }
+        clock_actions = [item for item in observed if "clock_attestors" in item]
+        if clock_actions:
+            result["monetary_clock_attestations"] = len(clock_actions)
+            result["monetary_clock_signatures"] = sum(
+                len(item["clock_attestors"]) * 2 for item in clock_actions
+            )
+        return result
     finally:
         history.close()
 
