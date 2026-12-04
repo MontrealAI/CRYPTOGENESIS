@@ -42,6 +42,14 @@ python -I -B temporal/qualification/verify-installed-time.py \
   --anchor-sha256 f0b03192fd5271e6919baa3dd41b942e76a0102c4af451bf66c23b4ba0838b60
 ~~~
 
+For the current corrected candidate, the source-linked repair archive contains the corrected wheel and reproducible byte-identical h47 and h53 readback. Use that wheel in a clean environment with the same locked Prague dependencies. The follow-on verifier checks the separately retained full h92 ledger and both instances.
+
+~~~sh
+python -I -B temporal/qualification/verify-installed-supplement.py \
+  "$PWD/temporal/history-v1202-follow-on" \
+  c16671e8756c8c0e348b3614f21943aed0e159a10a398a3179e9136f2b23962c
+~~~
+
 For V3 install wheels/v3/*.whl into a separate target. The deployment receipt is proven from the block that retained it. The concluding checkpoint binds the surviving installed bytecode and terminal state.
 
 ~~~sh

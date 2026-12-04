@@ -331,8 +331,8 @@
     "TIME-07": {
       "achievement": "Current-release pause-adjusted lifecycle",
       "decision": "ABSTAIN",
-      "evidence": "temporal/history-v1202/reconciliation.json",
-      "scope_or_limitation": "Signed pause, expiry and review/challenge settlement. The separate original-instance continuation failed its application storage budget; additional dispute routes passed the isolated Geth reference."
+      "evidence": "temporal/history-v1202-follow-on/reconciliation.json",
+      "scope_or_limitation": "Signed pause, expiry and review/challenge settlement. The original-instance continuation hit the storage budget. Early acceptance and the 14-day and 28-day dispute outcomes certified on a distinct same-code instance."
     },
     "TIME-08": {
       "achievement": "Adverse clocks and partitions",

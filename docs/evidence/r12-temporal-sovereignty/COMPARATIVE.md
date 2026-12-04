@@ -7,6 +7,7 @@
 | V4 original-window v0.9.0 against Geth Prague | COMPARABLE | 43/43 application effects, 32/32 readbacks. Gas 36/43 in the zero-beneficiary comparison. |
 | v1.20.2 V3 constructor against Geth Prague | COMPARABLE | Exact signed initcode, creation address, 24,477-byte deployed runtime, 5,513,453 execution gas and four ordered events. |
 | V4 v1.20.2 with 300-second pause | COMPARABLE | 49/49 lifecycle effects and 37/37 readbacks. Gas 42/49 in the zero-beneficiary arm and 49/49 under matched access warming. The actual low cap failed and its exact charged fee remains in history. |
+| V4 v1.20.2 through h92 | COMPARABLE | 87/88 exact application effects and gas, 74/74 readbacks. The single recorded difference is the original 96-slot capacity refusal. |
 | Original v0.9.0 Anvil reference | COMPARABLE | Genuine signed isolated Ethereum test transactions refused D − 1 and D and settled D + 1 with no liabilities. The test clock was accelerated. |
 | Native gas relative to Geth under zero-beneficiary semantics | INFERIOR | Deterministic 2,500 additional gas in affected calls. An access-warming control isolated the model difference and does not upgrade the original result. |
 | Original-instance state growth beyond 96 populated slots | INFERIOR | The native h57 application reverted and left state unchanged. Exact equivalent Geth applied the same calldata using 216,363 gas, growing state from 95 to 101 populated slots. |

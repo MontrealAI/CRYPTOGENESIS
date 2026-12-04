@@ -1,0 +1,9 @@
+{
+  "anchored_height": 92,
+  "classification": "resource-cap divergence",
+  "compared_signed_evm_messages": 88,
+  "exact_abi_readbacks": 74,
+  "exact_effect_and_gas_matches": 87,
+  "only_execution_effect_divergence_height": 57,
+  "report_sha256": "4b816b6f59a8cb9e6819fdf297470f292a44f1c59f2f8fe6ade25df5370a25a8"
+}
