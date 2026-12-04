@@ -1,5 +1,6 @@
 import copy
 from gzip import compress
+from hashlib import sha256
 import json
 from io import BytesIO
 import os
@@ -140,6 +141,10 @@ class TestnetPrerelease(unittest.TestCase):
         self.assertEqual(set(plan["wallet-windows"]), {"sovereign-wallet-windows-x64-public-attempt-1"})
         self.assertEqual(set(plan["portable-institutional-pilot"]), {f"cryptogenesis-portable-{self.sha}-2"})
         self.assertIn("sponsor-bound-frontier-capture.zip", release.expected_files(self.sha, release.artifact_attempts(runs)))
+        self.assertEqual(
+            plan["civilization-genesis"][release.CIVILIZATION_ARTIFACT],
+            ({"h29.zip": release.CIVILIZATION_PACKET, **release.CIVILIZATION_PUBLIC_RECORDS}, "source.txt"),
+        )
         rows = []
         for workflow, choices in plan.items():
             for name in choices:
@@ -175,6 +180,46 @@ class TestnetPrerelease(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.export_artifact(root / "artifact.zip", root, {"package": "received"}, "commit.txt", "e" * 40)
             self.assertFalse((root / "received").exists())
+
+    def test_civilization_release_preserves_funded_checkpoint_scope(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            packet = root / release.CIVILIZATION_PACKET
+            pin_bytes = b'{"schema":"civilization.joined-public-pins.v1"}'
+            pin = sha256(pin_bytes).hexdigest()
+            with ZipFile(packet, "w") as archive:
+                archive.writestr("pins.json", pin_bytes)
+            expected_packet = packet.read_bytes()
+            files = release.CIVILIZATION_PUBLIC_RECORDS
+            (root / files["h29-pin.txt"]).write_text(pin + "\n")
+            report_path = root / files["h29.json"]
+            report = {
+                "schema": "civilization.joined-public-readback.v1", "held_manifest_sha256": pin,
+                "certified_height": 29, "successor_principal_test": 3_200, "external_commercial_receipts_usd": 0,
+                "journal": {"next_stage": "successor"},
+                "scientific_stages": [{"stage": stage, "decision": verdict} for stage, verdict in
+                                      (("FC-C", "GO"), ("FC-D", "GO"), ("FC-I", "GO"), ("FC-X", "NO-GO"))],
+                "cost_dispositions": {"whole_program_complete_cost": {"modeled_net_usd": -727.334044}},
+            }
+            report_path.write_text(json.dumps(report))
+            (root / files["decision-controls.json"]).write_text(json.dumps({
+                "schema": "sovereign.civilization.paired-rule-controls.v1",
+                "data": "synthetic only, no protected case opened, no payable authority",
+            }))
+            with patch.object(release.subprocess, "check_output", return_value=expected_packet):
+                release.verify_civilization(root, self.sha)
+                for field, value in (
+                    ("successor_principal_test", 0),
+                    ("external_commercial_receipts_usd", 1),
+                    ("scientific_stages", report["scientific_stages"] + [{"stage": "FC-S", "decision": "GO"}]),
+                    ("cost_dispositions", {"whole_program_complete_cost": {"modeled_net_usd": 1}}),
+                ):
+                    with self.subTest(field=field), self.assertRaisesRegex(ValueError, "funded R01 checkpoint"):
+                        report_path.write_text(json.dumps(dict(report, **{field: value})))
+                        release.verify_civilization(root, self.sha)
+                packet.write_bytes(expected_packet + b"changed")
+                with self.assertRaisesRegex(ValueError, "differs from the selected public source"):
+                    release.verify_civilization(root, self.sha)
 
     def test_operator_documentation_reproduces_across_timezones(self):
         with TemporaryDirectory() as directory:

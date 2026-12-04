@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 
 PROJECT = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.7"
+TAG = "sovereign-testnet-v0.1.0-rc.8"
 PREDECESSOR = "sovereign-testnet-v0.1.0-rc.6"
 FAILED_RC6_CANDIDATE = "046fca484aa338ad7519d51bca67866159226ccf"
 PREDECESSOR_PINS = "published-rc6-frontier-pins.json"
@@ -22,6 +22,13 @@ PREDECESSOR_HEAD = "published-rc6-frontier-head.zip"
 HISTORY_SOURCE = "edc3de996ac05548f058b43182b8819b4395792a"
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
 OPERATOR_KIT = "worldwide-operator-kit.zip"
+CIVILIZATION_ARTIFACT = "civilization-genesis-public-readback"
+CIVILIZATION_PACKET = "civilization-genesis-r01-h29.zip"
+CIVILIZATION_PUBLIC_RECORDS = {
+    "h29-pin.txt": "civilization-genesis-r01-h29-pin.txt",
+    "h29.json": "civilization-genesis-r01-h29-readback.json",
+    "decision-controls.json": "civilization-genesis-r01-decision-controls.json",
+}
 
 
 def check(value, detail):
@@ -303,6 +310,7 @@ def original_anchors(source, work):
     release_layout = publisher.layout(sha, publisher.artifact_attempts(runs))
     portable_name, = release_layout["portable-institutional-pilot"]
     originals = {
+        ("civilization-genesis", CIVILIZATION_ARTIFACT): CIVILIZATION_PUBLIC_RECORDS,
         ("portable-institutional-pilot", portable_name): {"qualification.json": "portable-institutional-qualification.json"},
         ("testnet-lifecycle", "testnet-public-productive-lifecycle"): {
             "research-pins.json": "research-pins.json", "commerce-pins.json": "commerce-pins.json"},
@@ -329,6 +337,8 @@ def original_anchors(source, work):
     for (workflow, name), members in originals.items():
         run = runs[workflow]["id"]
         observations.append(fetch_original(sha, workflow, run, name, members, anchor_dir))
+    for name in CIVILIZATION_PUBLIC_RECORDS.values():
+        check(digest(anchor_dir / name) == digest(assets / name), "Civilization producer record differs: " + name)
     portable = "portable-institutional-qualification.json"
     check(digest(anchor_dir / portable) == digest(assets / portable), "portable institutional producer receipt differs")
     record_data = json.loads((anchor_dir / portable).read_bytes())

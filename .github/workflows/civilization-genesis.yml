@@ -13,13 +13,6 @@ on:
       - 'pyproject.toml'
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/civilization-genesis.yml'
-      - 'qualification/civilization*'
-      - 'qualification/civilization*/**'
-      - 'tests/test_civilization*'
-      - 'evidence/civilization*/**'
-      - 'pyproject.toml'
 permissions:
   contents: read
 jobs:
@@ -47,20 +40,24 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
           python -m pip install '.[civilization]'
           python -m pip check
-          python -m unittest tests.test_civilization_campaign tests.test_civilization_console tests.test_civilization_economy tests.test_civilization_native tests.test_civilization_reproduce -v
+          python -m unittest -v tests.test_civilization_campaign tests.test_civilization_console \
+            tests.test_civilization_economy tests.test_civilization_evaluation_replay \
+            tests.test_civilization_native tests.test_civilization_reproduce
           python -m qualification.civilization_evaluation.decision_controls > "$RUNNER_TEMP/decision-controls.json"
       - name: Recover and authenticate the public campaign without signing credentials
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/civilization-readback"
-          printf '%s\n' "$EXACT_SOURCE" > "$RUNNER_TEMP/civilization-readback/source.txt"
-          printf '%s  %s\n' 49ac387a7a6bd1b2d6604bdda32b193cfc197b38f17c435fa0391dffcf4d1cb2 evidence/civilization-genesis/receivers/h29.zip | sha256sum --check
+          out="$RUNNER_TEMP/civilization-readback"
+          mkdir -p "$out"
+          printf '%s\n' "$EXACT_SOURCE" > "$out/source.txt"
+          printf '%s\n' b70b289a0531baf153f5f6c48dc0cdb98c1dec7d0bdf9d0e8c5b447cce478506 > "$out/h29-pin.txt"
+          cp evidence/civilization-genesis/receivers/h29.zip "$out/h29.zip"
           cd "$RUNNER_TEMP"
-          sovereign-civilization-replay "$GITHUB_WORKSPACE/evidence/civilization-genesis/receivers/h29.zip" \
-            --sha256 b70b289a0531baf153f5f6c48dc0cdb98c1dec7d0bdf9d0e8c5b447cce478506 \
-            --output "$RUNNER_TEMP/civilization-readback/h29.json"
-          cp decision-controls.json civilization-readback/
+          printf '%s  %s\n' 49ac387a7a6bd1b2d6604bdda32b193cfc197b38f17c435fa0391dffcf4d1cb2 "$out/h29.zip" | sha256sum --check
+          sovereign-civilization-replay "$out/h29.zip" \
+            --sha256 "$(cat "$out/h29-pin.txt")" --output "$out/h29.json"
+          cp decision-controls.json "$out/"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: civilization-genesis-public-readback

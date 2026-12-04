@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from .assess import adverse
 from .catalogs import create_case, certify_recovered
 from .common import CONTRACT_SHA, canonical, contract, data, digest, file_hash, require
 from .conventional import solve
@@ -10,6 +11,30 @@ from .exact import optimum
 from .meter import fetch
 from .portable_sources import open_projection
 from .runner import run
+
+
+def replay_candidate(case, plan, execution, root, destination, minimum, controls):
+    physical = None
+    try:
+        require(plan is not None, 'candidate failed: ' + execution.get('error', ''))
+        physical = fetch(case, plan, root, destination, minimum)
+        if minimum is not None:
+            certify_recovered(root, destination, case)
+            if controls:
+                adverse(case, plan, root, minimum, destination.parent / (destination.name + '-controls'))
+    except (ValueError, KeyError, OSError, TypeError) as error:
+        return physical, str(error)
+    return physical, None
+
+
+def verify_observation(observed, physical, error):
+    require(observed['accepted'] is (error is None) and observed.get('error') == error,
+            'recorded candidate outcome differs from recovered outcome')
+    original = observed.get('physical')
+    require((original is None) == (physical is None), 'recorded candidate delivery presence differs')
+    if physical is not None:
+        for field in ('delivery_sha256', 'billed_bytes', 'body_bytes', 'output_bytes', 'ranges'):
+            require(physical.get(field) == original.get(field), 'original paid ranges or recovered bytes differ')
 
 
 def verify_stage(folder, sources, *, rerun_solvers=False, alternative=None):
@@ -33,30 +58,54 @@ def verify_stage(folder, sources, *, rerun_solvers=False, alternative=None):
     salt=bytes.fromhex(report['stage_reveal_hex']);require(digest(salt)==terms['stage_population_sha256'][stage]==receipt['stage_population_sha256'],'stage reveal differs')
     require(len(report['results'])==spec['positive']+spec['negative'] and file_hash(folder/'submitted-solver.py')==receipt['instrument_sha256'] and file_hash(folder/'constructor-manifest.json')==report['lock']['manifest_sha256'],'submitted solver, manifest or sample cardinality differs')
     total=0;response=0;per_case=[];all_ok=True
+    controls_checked = False
+    delivery = []
+    positive = infeasible = 0
     with TemporaryDirectory(prefix='r01-cold-receiver-') as d:
         workspace=Path(d)
         for i,observed in enumerate(report['results']):
             root=workspace/str(i);case,_=create_case(sources,stage,i,salt,root);stored=folder/'cases'/case['case_id'];require(canonical(case)==(stored/'case.json').read_bytes(),'public catalog fails deterministic reconstruction')
             require((root/'lineage.json').read_bytes()==(stored/'origin.json').read_bytes(),'independent native holders differ')
             bound=optimum(case);ordinary=data(stored/'conventional-plan.json');ref=fetch(case,ordinary,root,workspace/('ref'+str(i)),bound);require(ref['billed_bytes']==(bound or 0),'conventional oracle result differs')
+            require(observed['case_id'] == case['case_id'] and observed['private_input_sha256'] == digest(canonical(case))
+                    and observed['minimum_billed_bytes'] == bound
+                    and data(stored/'independent-meter.json') == observed, 'original case observation differs')
             actual=data(stored/'candidate-plan.json')
+            execution = observed['execution']
+            fresh_execution = None
             if alternative or rerun_solvers:
-                fresh,m=run(alternative or folder/'submitted-solver.py',case)
-                if not alternative:require(fresh==actual,'fresh solver emitted different enrolled plan')
-                else:actual=fresh
-            is_ok=False;err=None
-            try:
-                result=fetch(case,actual,root,workspace/('verified'+str(i)),bound)
-                if bound is not None:certify_recovered(root,workspace/('verified'+str(i)),case)
+                fresh, fresh_execution = run(alternative or folder/'submitted-solver.py', case)
                 if not alternative:
-                    require(result['delivery_sha256']==observed['physical']['delivery_sha256'] and result['billed_bytes']==observed['physical']['billed_bytes'] and result['body_bytes']==observed['physical']['body_bytes'] and result.get('ranges')==observed['physical'].get('ranges'),'original paid ranges or recovered bytes differ')
-                is_ok=True;total+=result['output_bytes'];response+=result['billed_bytes']
-            except (ValueError,KeyError,OSError,TypeError) as error:
-                if not alternative:raise
-                result={};err=str(error);all_ok=False
-            per_case.append({'case_id':case['case_id'],'passed':is_ok,'wire':result.get('billed_bytes'),'minimum_wire':bound,'fresh_execution':m if (rerun_solvers or alternative) else None,'error':err})
-    if not alternative:require(report['all_cases_passed']==all_ok and bool(receipt['eligible'])==all_ok,'declared technical decision differs')
-    return {'stage':stage,'decision':receipt['decision'] if not alternative else ('GO' if all_ok else 'NO-GO'),'cases':len(per_case),'qualifying_positive':spec['positive'],'verified_infeasible':spec['negative'],'physically_verified_bytes':total,'wire':response,'receipt_sha256':file_hash(folder/(stage+'.json')),'native_heights':[5,4719],'results':per_case}
+                    require(fresh == actual, 'fresh solver emitted different enrolled plan')
+                    if fresh is None:
+                        require(fresh_execution['exit_code'] == execution['exit_code'],
+                                'fresh solver failed with a different exit status')
+                else:
+                    actual, execution = fresh, fresh_execution
+            physical, error = replay_candidate(case, actual, execution, root, workspace/('verified'+str(i)),
+                                               bound, not alternative and not controls_checked)
+            passed = error is None
+            if not alternative:
+                verify_observation(observed, physical, error)
+                delivery.append({'case':case['case_id'], 'accepted':passed,
+                                 'output_sha256':physical and physical['delivery_sha256']})
+            if passed:
+                controls_checked |= bound is not None
+                positive += bound is not None
+                infeasible += bound is None
+                total += physical['output_bytes']
+                response += physical['billed_bytes']
+            all_ok &= passed
+            per_case.append({'case_id':case['case_id'],'passed':passed,
+                             'wire':physical['billed_bytes'] if passed else None,'minimum_wire':bound,
+                             'fresh_execution':fresh_execution,'error':error})
+    decision = 'GO' if all_ok else 'NO-GO'
+    if not alternative:
+        require(data(folder/'delivery.json') == {'stage':stage, 'case_outputs':delivery},
+                'recorded deliveries differ from recovered outcomes')
+        require(report['all_cases_passed'] is all_ok and receipt['eligible'] is all_ok
+                and receipt['decision'] == decision, 'declared technical decision differs')
+    return {'stage':stage,'decision':decision,'cases':len(per_case),'qualifying_positive':positive,'verified_infeasible':infeasible,'physically_verified_bytes':total,'wire':response,'receipt_sha256':file_hash(folder/(stage+'.json')),'native_heights':[5,4719],'results':per_case}
 
 
 def verify_packet(packet, rerun_solvers=False, stages=None):

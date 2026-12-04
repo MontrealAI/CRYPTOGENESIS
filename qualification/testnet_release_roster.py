@@ -7,6 +7,9 @@ JOBS = {
     "assurance-sodium-compatibility": (
         "compatibility",
     ),
+    "civilization-genesis": (
+        "Reconstruct funded sale, science, accounting and reinvestment",
+    ),
     "frontier-capture": (
         "certify",
         "replay (ubuntu-24.04)",
@@ -41,6 +44,7 @@ JOBS = {
         "replay (ubuntu-24.04-arm)",
         "wallet-wheel",
     ),
+    "ordinary-job-archive-research": ("certify", "cold-replay"),
     "portable-institutional-pilot": ("qualify",),
     "sponsor-bound-frontier-capture": (
         "certify",

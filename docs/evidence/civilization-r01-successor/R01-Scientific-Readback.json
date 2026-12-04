@@ -1,0 +1,235 @@
+{
+  "adverse": {
+    "historical_trial_cold_reader": [
+      "wrong-independent-stage",
+      "altered-genuine-trial"
+    ],
+    "native_review_refusal_preserved_sha256": "d62ebb03505a947a19f6a20dd36d441db03e439e84f81f8e21b30b456b103b65"
+  },
+  "arm_costs": {
+    "A": {
+      "attributed_setup_ns": 4393114653,
+      "complete_cost_measured": false,
+      "measured_deployment_operating_ns": 25518805819,
+      "observed_total_ns": 29911920472,
+      "unmeasured_material_inputs": [
+        "unsegmented project-specific engineering and validation effort for the entered conventional adapter",
+        "allocation of shared inference and physical infrastructure during one-time construction was not independently metered"
+      ],
+      "warm_service_boot_ns": 0
+    },
+    "B": {
+      "attributed_setup_ns": 1117304632808,
+      "complete_cost_measured": false,
+      "measured_deployment_operating_ns": 11935234395,
+      "observed_total_ns": 1129239867203,
+      "unmeasured_material_inputs": [
+        "Provider token/invoice and inference-side amortized compute/energy were unavailable for these fresh constructors. Actual active elapsed and child CPU are retained.",
+        "Outside-process operating expense, physical energy and full recurring maintenance over the stated scope were not separately metered."
+      ],
+      "warm_service_boot_ns": 0
+    },
+    "C": {
+      "attributed_setup_ns": 1144697185346,
+      "complete_cost_measured": false,
+      "measured_deployment_operating_ns": 11945806561,
+      "observed_total_ns": 1156642991907,
+      "unmeasured_material_inputs": [
+        "Provider token/invoice and inference-side amortized compute/energy were unavailable for these fresh constructors. Actual active elapsed and child CPU are retained.",
+        "Outside-process operating expense, physical energy and full recurring maintenance over the stated scope were not separately metered."
+      ],
+      "warm_service_boot_ns": 0
+    },
+    "D": {
+      "attributed_setup_ns": 1129085997763,
+      "complete_cost_measured": false,
+      "measured_deployment_operating_ns": 12044869848,
+      "observed_total_ns": 1141130867611,
+      "unmeasured_material_inputs": [
+        "Provider token/invoice and inference-side amortized compute/energy were unavailable for these fresh constructors. Actual active elapsed and child CPU are retained.",
+        "Outside-process operating expense, physical energy and full recurring maintenance over the stated scope were not separately metered."
+      ],
+      "warm_service_boot_ns": 0
+    },
+    "E": {
+      "attributed_setup_ns": 1184272129109,
+      "complete_cost_measured": false,
+      "measured_deployment_operating_ns": 12041969753,
+      "observed_total_ns": 1196314098862,
+      "unmeasured_material_inputs": [
+        "Provider token/invoice and inference-side amortized compute/energy were unavailable for these fresh constructors. Actual active elapsed and child CPU are retained.",
+        "Outside-process operating expense, physical energy and full recurring maintenance over the stated scope were not separately metered."
+      ],
+      "warm_service_boot_ns": 0
+    },
+    "R": {
+      "attributed_setup_ns": 4392249458,
+      "complete_cost_measured": false,
+      "measured_deployment_operating_ns": 10416229344,
+      "observed_total_ns": 14808478802,
+      "unmeasured_material_inputs": [
+        "unsegmented project-specific engineering and validation effort for the entered conventional adapter",
+        "allocation of shared inference and physical infrastructure during one-time construction was not independently metered"
+      ],
+      "warm_service_boot_ns": 626628685
+    }
+  },
+  "cases": {
+    "arms": 6,
+    "exact_minimum_wire_and_required_output_quality_all_arms": true,
+    "feasible": 18,
+    "infeasible": 6,
+    "repetitions_per_arm": 7,
+    "verified_infeasibility_trials": 252,
+    "verified_local_application_frames": 2730,
+    "verified_original_trials": 1008,
+    "verified_trial_deliveries": 756
+  },
+  "complete_cost_improvement_requirement_percent": 10,
+  "constructor_seals": {
+    "B": {
+      "active_elapsed_seconds": 1112.91263598,
+      "commands": 26,
+      "failed_commands": 0,
+      "max_rss_kib": 14464,
+      "measured_child_cpu_seconds": 0.095993,
+      "program_sha256": "149c6c6e180851ae95ef952772eca6b563d5371361aface9cd5a619781993939",
+      "provider_tokens_or_invoice": null,
+      "seal_sha256": "ea5a3c51044d3a43376a823df0035e71e09becdff268103db96840507d7193bb",
+      "sealed_utc": "2026-12-03T23:44:57.565988+00:00",
+      "started_utc": "2026-12-03T23:26:24.652859+00:00"
+    },
+    "C": {
+      "active_elapsed_seconds": 1140.305188518,
+      "commands": 34,
+      "failed_commands": 0,
+      "max_rss_kib": 14464,
+      "measured_child_cpu_seconds": 0.12953299999999998,
+      "program_sha256": "07c5f12e8648311682460b5039e6e129b0a1331bcc9181109363da29c8ae8d34",
+      "provider_tokens_or_invoice": null,
+      "seal_sha256": "01ed128a5e35bdfaf9a0b27aea4afb00dbade0f6184ee56fe23f6b94d39b7eb2",
+      "sealed_utc": "2026-12-03T23:44:00.233823+00:00",
+      "started_utc": "2026-12-03T23:24:59.927600+00:00"
+    },
+    "D": {
+      "active_elapsed_seconds": 1118.024662007,
+      "commands": 42,
+      "failed_commands": 0,
+      "max_rss_kib": 14336,
+      "measured_child_cpu_seconds": 0.155583,
+      "program_sha256": "bb59cc339d962119fd989b856b554dded3c624be75295242a6c1b7f3219df80b",
+      "provider_tokens_or_invoice": null,
+      "seal_sha256": "821e43a95e0f20b68daf005bf1783a17cd8554af2efc7d31a00ff99a39769940",
+      "sealed_utc": "2026-12-03T23:43:48.875866+00:00",
+      "started_utc": "2026-12-03T23:25:10.850000+00:00"
+    },
+    "E": {
+      "active_elapsed_seconds": 1173.210793353,
+      "commands": 44,
+      "failed_commands": 0,
+      "max_rss_kib": 14640,
+      "measured_child_cpu_seconds": 0.183945,
+      "program_sha256": "850f397c9807fa6b7ff2c4fa2bc619d140a81ee669fb04abae4dc57011e25eeb",
+      "provider_tokens_or_invoice": null,
+      "seal_sha256": "62bc5264c106e7ad0d210ea4cf0d442714ad6b88b3c31ce945e23159a150abfd",
+      "sealed_utc": "2026-12-03T23:47:01.695033+00:00",
+      "started_utc": "2026-12-03T23:27:28.477637+00:00"
+    }
+  },
+  "evaluator_and_constructor_tree_equal": true,
+  "formal_receipt_decision": "INCONCLUSIVE",
+  "h29_local_and_hosted_result_sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e",
+  "h29_original_solver_rerun": {
+    "certified_height": 29,
+    "interpreter": "CPython 3.12.16",
+    "result_sha256": "19f15eef864256e81a43d71f985fe4e93cd1a174b7632206093f9a4ab1f6d589",
+    "scope": "Original public stages only, no FC-S confirmation inputs",
+    "solver_processes_rerun": true,
+    "stages": {
+      "FC-C": "GO",
+      "FC-D": "GO",
+      "FC-I": "GO",
+      "FC-X": "NO-GO"
+    },
+    "status": "passed"
+  },
+  "independent_native_prefix_sha256": "d2e28a2a3a6be791bad339e6c7b926503dba7aff85bfafbea5a7655549eda29d",
+  "modeled_link": {
+    "body_framing_bytes_per_second": 1048576,
+    "milliseconds_per_request": 25
+  },
+  "native": {
+    "arbiter": "arbiter",
+    "certified_refund_in_public_package": false,
+    "declared_scope": "Separately enrolled verifiers and identities under one administration",
+    "earliest_refund_candidate_height": 47,
+    "followup_native_head_verified": false,
+    "funded_height": 29,
+    "funding_checkpoint_sha256": "0aea14a5f146ae6c8a0cabc64d511adc02ea7a34263edfbaea23dac7eac351d0",
+    "job": "capital.s4t52shnu2f6g5js6zy6jt26husyizhr2pvwgttq7ru33eeblnoq",
+    "native_countersigned_refusal_in_public_package": false,
+    "native_reviewer": "reviewer-3",
+    "original_expiry_height": 46,
+    "principal_test": 3200,
+    "qualified_successor_asset_verified": false,
+    "scientific_reviewer": "reviewer-1",
+    "scientific_role_signature_in_public_package": false,
+    "sponsor": "worker-0",
+    "worker": "worker-1"
+  },
+  "native_payout_eligible": false,
+  "original_owner_packet_source": "9d8bf3d186e088c7680d60975681de1713daa8be",
+  "original_trial_archive_sha256": "af9e57244ec04b3e8217bd61e3d8d6fbddfa059842095b6673e6569de7a9d6f1",
+  "paired_threshold_missed": true,
+  "pairs": {
+    "D_vs_A": {
+      "feasible_pairs": 18,
+      "full_cost_comparison": null,
+      "observed_operating_change_percent": -52.8000254657998,
+      "registered_advantage_threshold_met": false,
+      "sign_tail": "1/262144",
+      "wins": 18
+    },
+    "D_vs_B": {
+      "feasible_pairs": 18,
+      "full_cost_comparison": null,
+      "observed_operating_change_percent": 0.9185865092513753,
+      "registered_advantage_threshold_met": false,
+      "sign_tail": "16131/16384",
+      "wins": 5
+    },
+    "D_vs_C": {
+      "feasible_pairs": 18,
+      "full_cost_comparison": null,
+      "observed_operating_change_percent": 0.8292724856554791,
+      "registered_advantage_threshold_met": false,
+      "sign_tail": "16131/16384",
+      "wins": 5
+    },
+    "D_vs_R": {
+      "feasible_pairs": 18,
+      "full_cost_comparison": null,
+      "observed_operating_change_percent": 15.635605267640697,
+      "registered_advantage_threshold_met": false,
+      "sign_tail": "1",
+      "wins": 0
+    },
+    "E_vs_D": {
+      "feasible_pairs": 18,
+      "full_cost_comparison": null,
+      "observed_operating_change_percent": -0.024077429117937282,
+      "registered_advantage_threshold_met": false,
+      "sign_tail": "53381/131072",
+      "wins": 10
+    }
+  },
+  "positive_pair_requirement": 14,
+  "public_report_sha256": {
+    "FC-S.json": "429439f96b15f295f4205aaf02f7d13913ed537a04941189cb1f9711bec11fd6",
+    "arm-lock.json": "c236eeef3dd43811c53e7f64eb78a1b3cd9cdaef86c875ec60d4c9f2972e6160",
+    "comparison.json": "8fcfc086ff019ffbd8408f2f669dc6771a1c8ef8aa53d6cdc3616273f5532d6d",
+    "fcs-original-trials-cold.json": "106d044da657ab1c76bc9eb68b4e091b067a771eb971bdf34e18e22cf52c1614"
+  },
+  "qualification_source": "d9d0a21ae61ed72f09226ab8823a6d4bb8f2b8d2",
+  "schema": "civilization.ascendance.scientific-readback.v1"
+}

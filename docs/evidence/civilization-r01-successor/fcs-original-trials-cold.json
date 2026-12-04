@@ -1,0 +1,29 @@
+{
+  "adverse_refusals": [
+    "wrong-independent-stage",
+    "altered-genuine-trial"
+  ],
+  "bytes": 1777005,
+  "members": 1070,
+  "receipt": {
+    "arms": 6,
+    "decision": "INCONCLUSIVE",
+    "distinct_feasible_orders": 18,
+    "eligible": false,
+    "genuine_infeasibility_repeats": 252,
+    "matched_positive_pairs": {
+      "changed_vs_inherited": 10,
+      "inherited_vs_uninherited": 5,
+      "ordinary_warm_vs_inherited": 18
+    },
+    "native_successful_deliveries": 756,
+    "original_stage_sha256": "429439f96b15f295f4205aaf02f7d13913ed537a04941189cb1f9711bec11fd6",
+    "registered_cases": 24,
+    "repetitions": 7,
+    "schema": "civilization.successor.original-trial-audit.v1",
+    "scope": "Independent original-byte, qualified-output and comparator-reference readback. This command does not start new timed experiment processes.",
+    "verified_local_application_frames": 2730,
+    "verified_trials": 1008
+  },
+  "sha256": "af9e57244ec04b3e8217bd61e3d8d6fbddfa059842095b6673e6569de7a9d6f1"
+}
