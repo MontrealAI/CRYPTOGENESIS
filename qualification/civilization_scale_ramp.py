@@ -5,11 +5,10 @@ Larger-committee signature probes are NOT native finality or network benchmarks.
 """
 from argparse import ArgumentParser
 from collections import Counter
-from hashlib import sha256
 import json
 from pathlib import Path
 import shutil
-from time import perf_counter
+from time import perf_counter_ns
 
 # Three reservations on ONE fresh chain per profile. Each profile starts fresh.
 PROFILES = {
@@ -130,25 +129,25 @@ def pq_probe(backend, stop):
         if n > stop:
             break
         f, q = committee(n)
-        begin = perf_counter()
+        begin = perf_counter_ns()
         for _ in range(len(keys), n):
             pair = wallet.new_keys(backend, ledger.PQ_ONLY_ALGORITHMS)
             for key in pair.values():
                 require(key.public_key not in seen, "duplicate public key")
                 seen.add(key.public_key)
             keys.append(pair)
-        keygen = perf_counter() - begin
+        keygen = perf_counter_ns() - begin
         msg = b"SOVEREIGN/civilization-scale-lab/v1\x00" + canonical({"seats": n, "quorum": q})
-        begin = perf_counter()
+        begin = perf_counter_ns()
         votes = {f"validator-{i:06d}": wallet.sign_message(backend, keys[i], msg) for i in range(q)}
-        signing = perf_counter() - begin
-        begin = perf_counter()
+        signing = perf_counter_ns() - begin
+        begin = perf_counter_ns()
         for i, signatures in enumerate(votes.values()):
             require(set(signatures) == set(ledger.PQ_ONLY_ALGORITHMS), "missing PQ family")
             for suite, signature in signatures.items():
                 require(backend.verify(suite, keys[i][suite].public_key, signature, msg),
                         "synthetic signature failed verification")
-        verification = perf_counter() - begin
+        verification = perf_counter_ns() - begin
         for suite, sig in next(iter(votes.values())).items():
             require(not backend.verify(suite, keys[0][suite].public_key, sig, msg + b"!"),
                     "mutated transcript admitted")
@@ -159,7 +158,7 @@ def pq_probe(backend, stop):
                      "synthetic_vote_map_bytes": size,
                      "fits_current_certificate_reservation": size <= MAX_BYTES - ledger.MAX_BLOCK_BODY_BYTES,
                      "fits_current_max_object_bytes": size <= MAX_BYTES,
-                     "incremental_keygen_s": keygen, "sign_s": signing, "verify_s": verification,
+                     "incremental_keygen_ns": keygen, "sign_ns": signing, "verify_ns": verification,
                      "mutated_transcript_refused": True, "native_consensus_qualified": False})
     return {"schema": "sovereign.civilization-scale-pq-probe.v1", "scope": SCOPE,
             "kind": "real PQ cryptography over synthetic transcripts; no consensus or network claim",
