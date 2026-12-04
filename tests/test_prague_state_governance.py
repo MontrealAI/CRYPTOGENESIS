@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
-from cryptogenesis.codec import digest
+from cryptogenesis.codec import canonical, digest
 from cryptogenesis.submission import transaction_id
 from qualification.checkpoint_sync import page_name, restore_ledger, state_head
 from qualification.native_history import NativeHistory
@@ -14,7 +14,7 @@ from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
 from sovereign_compute import (
-    batch_campaign, evm, native, native_sdk, omega_campaign, prague, prague_resource_execution,
+    batch_campaign, evm, native, native_sdk, omega_campaign, prague, prague_resource_execution, prague_rpc,
     prague_resources, prague_state_execution, prague_state_intent, prague_temporal_execution,
     prague_temporal_intent,
 )
@@ -239,6 +239,44 @@ class PragueStateGovernanceTests(unittest.TestCase):
 
             with self.assertRaises(ValueError):
                 state_pages.restore(manifest, wrong_node)
+
+    def test_checkpoint_rpc_preserves_governed_storage_and_original_receipts(self):
+        expected = state_head(self.terminal)
+        caller = "0x" + evm.native_address(self.terminal.state["accounts"][OWNER]["compute_id"])
+        address = "0x" + self.address
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            for height, seal in enumerate(self.seals, 1):
+                wallet.write_json(path / f"{height:08d}.json", seal)
+            view = prague_rpc.load_view(self.genesis, path, expected)
+
+        def request(method, *params):
+            return view.dispatch(canonical({"jsonrpc": "2.0", "id": 1, "method": method, "params": list(params)}))
+
+        descriptor = request("sovereign_getCheckpoint")["result"]
+        self.assertEqual(descriptor["native"], expected)
+        selector = {"blockHash": descriptor["projectedBlockHash"], "requireCanonical": True}
+        self.assertEqual(request("eth_getStorageAt", address, "0x78", selector)["result"], "0x" + word(121))
+        self.assertEqual(request("eth_getStorageAt", address, "0x79", selector)["result"], "0x" + word(0))
+        call = {"from": caller, "to": address}
+        self.assertEqual(request("eth_call", call, selector)["result"], "0x" + word(1))
+        count = request("eth_getTransactionCount", caller, selector)["result"]
+        self.assertEqual(count, hex(self.terminal.state["accounts"][OWNER]["nonce"]))
+        balance = request("eth_getBalance", caller, selector)["result"]
+        self.assertEqual(balance, hex(self.terminal.state["accounts"][OWNER]["balance"]))
+        self.assertEqual(request("sov_getBalanceUnits", caller, selector)["error"]["code"], -32000)
+
+        for transaction, receipt, chain in ((self.deployment, self.deployment_receipt, self.v4_deployed),
+                                            (self.growth, self.growth_receipt, self.grown)):
+            archived = request("sovereign_getNativeReceipt", "0x" + transaction_id(transaction))["result"]
+            self.assertEqual(archived["receipt"], receipt)
+            self.assertEqual(archived["nativeBlockId"], chain.tip)
+            self.assertEqual(archived["nativeStateRoot"], chain.state_commitment())
+
+        previous = {"blockNumber": hex(self.grown.height)}
+        self.assertEqual(request("eth_call", call, previous)["error"]["code"], -32001)
+        self.assertEqual(request("eth_sendRawTransaction", "0x01")["error"]["code"], -32601)
+        self.assertEqual(state_head(view.chain), expected)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,41 @@
+{
+  "schema": "sovereign.comparative-qualification.v1",
+  "registered_date": "2026-12-04",
+  "baseline_source": "ba12e55189a9cab53ce326f859250a424ef4c3d6",
+  "released_source": "4c0d79cc1a5766e151ebe001aa6554a8da9dffe5",
+  "promotions": {
+    "research": "Exact inputs and implementations, correctness evidence, all material adverse results retained",
+    "valueless_operation": "Research plus exact integrated mandatory qualification, independently verified installs, explicitly authorized custody and network operation",
+    "external_commercial": "Valueless operations plus independently accepted externally useful outcomes, measured liabilities, costs and actual receipt provenance",
+    "real_value_financial": "Applicable technical, legal, custody and monetary authorization plus separate commissioning"
+  },
+  "admission": {
+    "mandatory": ["exact accepted state and authorization semantics", "equal or explicitly separated trust assumptions", "all requested correctness and continuity obligations", "record all refused and pending work", "retain independently checkable negative results"],
+    "promotion_rule": "All required obligations for the declared admission level must pass. Missing or contradictory evidence fails closed. No weighted aggregate score.",
+    "decisions": ["PASS", "FAIL", "BLOCKED", "ABSTAIN", "NOT RUN"],
+    "overall_superiority": "Requires independent reproduction, operational qualification and material complete-cost advantage at the same service and trust requirements. Per-component advantages are reported at their measured level."
+  },
+  "experiments": {
+    "authenticated_observer_storage": {
+      "scope": "Existing disk-backed authenticated observer projection. Same logical root and exact membership/absence proof format. No native spend authorization or global network.",
+      "profiles": ["one content shard", "eight content shards"],
+      "equal_conditions": ["identical ordered records and batch size", "fresh directories on the same filesystem", "durable SQLite FULL and identical proof verification", "same queries and pinned terminal root", "snapshot sealed against writes before copying"],
+      "cases": {"rows": [1024, 4096], "batch_rows": 32, "proofs_per_trial": 48, "included_absence_proofs": 8, "registered_trials": [17, 29, 43], "held_out_seed": 71},
+      "required": ["exact logical root agreement", "all proof values and canonical proof bytes equal", "all durable reopened and restored proofs pass against the independently supplied root", "stale external root and unavailable shard refuse", "duplicate insert refuses and previous root remains"],
+      "measures": ["durable write wall and process CPU", "proof generation wall and process CPU", "independent verification wall", "durable snapshot bytes and transfer bytes", "cold bundle restoration and check wall and CPU", "peak per-process memory"],
+      "margin": {"minimum_improvement_percent": 15, "maximum_regression_percent": 10, "rule": "For a tentative component result, the paired median must improve by at least the minimum on one predeclared metric, with no measured cost component regressing by more than the maximum, and the held-out seed must retain the same result. Scope stays on the measured host."}
+    },
+    "prague_message_execution": {
+      "scope": "Bare EVM Prague messages from the existing upstream and application fixtures. Outer authorization, Ethereum transaction receipts and network finality have separate profiles.",
+      "profiles": ["native EELS-backed sparse-message worker", "independent EthereumJS Prague engine", "Geth v1.17.11 only if its independently identified executable can be acquired and instrumented"],
+      "required": ["compare status, gas, data, logs, created address and all persistent effects for every selected case", "report every mismatch and preserve fixture identity", "compare only common fork and declared environment semantics"],
+      "margin": "Exact result equality. Runtime timing from different adapter or isolation boundaries has no superiority classification."
+    },
+    "population_atlas_readback": {
+      "scope": "Independent integer replay of the original frozen four-region simulation followed by a versioned 90-percent and representation-stress extension. Current operational capacity remains unmeasured at these scales.",
+      "original_source": "f295983cbeff7aa7abcf0d30ba873b8a09999c7d",
+      "required": ["retain unchanged original report", "reproduce each of the 684 aggregate rows, including all adverse results", "validate 36 explicit-trial summary reconciliations", "90-percent workloads and 10^15 and 10^20 populations use exact integers", "pending, refused, executed and acknowledged totals remain visible"],
+      "extension": {"populations": ["1000", "1000000", "1000000000", "1000000000000", "100000000000000", "1000000000000000", "100000000000000000000"], "machine_shares": [50, 80, 90, 99], "machine_rates_per_second": [10, 100, 1000], "profiles": ["steady at 1 AU", "correlated two-edge outage at 30 AU"]}
+    }
+  }
+}

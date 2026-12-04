@@ -1,0 +1,78 @@
+{
+  "schema": "sov.r14.atlas-r13-pair-probe.v1",
+  "source_main": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+  "exact_head_by_pr": {
+    "46": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
+    "47": "bb86e849926b9a11059f538e42849289c835905e",
+    "66": "245e4389d23981fdd517f349fd9758130e8cbe93"
+  },
+  "pairs": [
+    {
+      "left_pr": 46,
+      "right_pr": 66,
+      "exact_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "left_paths_since_merge_base": [
+        ".github/workflows/civilization-population-atlas.yml",
+        "docs/CIVILIZATION-POPULATION-ATLAS.md",
+        "docs/evidence/population-atlas/results.json",
+        "qualification/civilization_population_atlas.mjs",
+        "qualification/civilization_population_atlas_plan.json"
+      ],
+      "right_path_count_since_merge_base": 159,
+      "overlap": [],
+      "merge_exit_code": 0,
+      "tree": "b5ace3cadce52cd640abf18f5da2bcc162f3f69a",
+      "conflicts": [],
+      "status": "clean_hypothetical_tree"
+    },
+    {
+      "left_pr": 47,
+      "right_pr": 66,
+      "exact_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "left_paths_since_merge_base": [
+        ".github/workflows/civilization-population-atlas.yml",
+        ".github/workflows/sovereign-superiority-research.yml",
+        "docs/CIVILIZATION-POPULATION-ATLAS.md",
+        "docs/SOVEREIGN-SUPERIORITY.md",
+        "docs/evidence/population-atlas/results.json",
+        "pyproject.toml",
+        "qualification/civilization_population_atlas.mjs",
+        "qualification/civilization_population_atlas_plan.json",
+        "qualification/superiority/__init__.py",
+        "qualification/superiority/atlas-profile.json",
+        "qualification/superiority/atlas.py",
+        "qualification/superiority/contract.json",
+        "qualification/superiority/foundry.py",
+        "qualification/superiority/prague_geth.py",
+        "qualification/superiority/readiness.py",
+        "qualification/superiority/storage.py",
+        "sovereign_compute/prague_rpc.py",
+        "tests/test_universal_programmability.py"
+      ],
+      "right_path_count_since_merge_base": 159,
+      "overlap": [
+        "sovereign_compute/prague_rpc.py"
+      ],
+      "merge_exit_code": 0,
+      "tree": "caeff21c5ad5110e1a781805bcdd475b6406902e",
+      "conflicts": [],
+      "status": "clean_hypothetical_tree"
+    }
+  ],
+  "incremental_47_paths_after_46": [
+    ".github/workflows/sovereign-superiority-research.yml",
+    "docs/SOVEREIGN-SUPERIORITY.md",
+    "pyproject.toml",
+    "qualification/superiority/__init__.py",
+    "qualification/superiority/atlas-profile.json",
+    "qualification/superiority/atlas.py",
+    "qualification/superiority/contract.json",
+    "qualification/superiority/foundry.py",
+    "qualification/superiority/prague_geth.py",
+    "qualification/superiority/readiness.py",
+    "qualification/superiority/storage.py",
+    "sovereign_compute/prague_rpc.py",
+    "tests/test_universal_programmability.py"
+  ],
+  "scope": "isolated /dev/shm Git objects, nice 19, serial merge-tree"
+}

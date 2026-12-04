@@ -1,0 +1,203 @@
+{
+  "schema": "sov.r14.release-and-queue-readback.v1",
+  "assembled_at_toronto": "2026-12-04T18:32:50.635147-05:00",
+  "main": {
+    "source": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+    "branch_summary_protected": false,
+    "branch_summary_protection": {
+      "enabled": false,
+      "required_status_checks": {
+        "enforcement_level": "off",
+        "contexts": [],
+        "checks": []
+      }
+    },
+    "active_rules_endpoint_response": [],
+    "branch_endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/branches/main",
+    "branch_response_sha256": "89663800ad301a3f7a5a590e8988c58dfa4a17530448880d2fae51399852aadb",
+    "rules_endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/rules/branches/main",
+    "rules_response_sha256": "2ba33ca0557f1bb5b7ba88d67f9d0093c7185a36ec51fe2b7bd9372d3e001d6d",
+    "classic_protection_details": "authentication required from this public route"
+  },
+  "published_rc8": {
+    "tag_name": "sovereign-testnet-v0.1.0-rc.8",
+    "draft": false,
+    "prerelease": true,
+    "immutable": true,
+    "target_commitish": "4c0d79cc1a5766e151ebe001aa6554a8da9dffe5",
+    "published_at": "2026-12-04T03:53:34Z",
+    "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.8",
+    "asset_count": 38,
+    "release_endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/releases/tags/sovereign-testnet-v0.1.0-rc.8",
+    "release_response_sha256": "eeb3949e42e6f53b4bec58933ed706e9d01acbbe8feba1a4941b53acf4de174c"
+  },
+  "observed_in_progress_ceremony_query": {
+    "endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/workflows/host-ceremony.yml/runs?status=in_progress&per_page=30",
+    "response_sha256": "177e1962919320a407b82d447f29f23f4cead31a23380bcf337d3e95e963bc92",
+    "runs": [
+      {
+        "id": 47399372703,
+        "head_sha": "bb86e849926b9a11059f538e42849289c835905e",
+        "event": "pull_request",
+        "status": "in_progress",
+        "run_started_at": "2026-12-04T18:35:35Z",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399372703"
+      }
+    ]
+  },
+  "ceremony_workflow": {
+    "source_url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/3dc9812dacf9587ade1e024d2c55e30bbde80f24/.github/workflows/host-ceremony.yml",
+    "file_sha256": "9039fe55db5c6b50b3212ea0d8e2b13731cdd31a6b4c35278112b809f22be8c2",
+    "concurrency_group": "sovereign-hosted-ceremony",
+    "queue": "max",
+    "release_required_jobs": [
+      "Four validators and three witnesses / 4 validators / v0",
+      "Four validators and three witnesses / 4 validators / v1",
+      "Four validators and three witnesses / 4 validators / v2",
+      "Four validators and three witnesses / 4 validators / v3",
+      "Four validators and three witnesses / 4 validators / w0",
+      "Four validators and three witnesses / 4 validators / w1",
+      "Four validators and three witnesses / 4 validators / w2",
+      "Seven validators and three witnesses / 7 validators / v0",
+      "Seven validators and three witnesses / 7 validators / v1",
+      "Seven validators and three witnesses / 7 validators / v2",
+      "Seven validators and three witnesses / 7 validators / v3",
+      "Seven validators and three witnesses / 7 validators / v4",
+      "Seven validators and three witnesses / 7 validators / v5",
+      "Seven validators and three witnesses / 7 validators / v6",
+      "Seven validators and three witnesses / 7 validators / w0",
+      "Seven validators and three witnesses / 7 validators / w1",
+      "Seven validators and three witnesses / 7 validators / w2"
+    ]
+  },
+  "canonical_immutable_release_gate": {
+    "source_url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/3dc9812dacf9587ade1e024d2c55e30bbde80f24/qualification/testnet_prerelease.py",
+    "gate_file_sha256": "51b2dc42701ffed47d5fafc4e29ee8c1aa673b141819058f26c698754f23f8da",
+    "roster_url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/3dc9812dacf9587ade1e024d2c55e30bbde80f24/qualification/testnet_release_roster.py",
+    "roster_sha256": "6f06a1c3e08547a7836f4e98b29dd56cfced0c37884a35c6c145c49439d44eb8",
+    "event": "push",
+    "branch": "main",
+    "expected_status": "success",
+    "required_workflow_count": 20,
+    "required_job_count": 77,
+    "required_workflows": {
+      "assurance-routing": [
+        "routing"
+      ],
+      "assurance-sodium-compatibility": [
+        "compatibility"
+      ],
+      "civilization-genesis": [
+        "Reconstruct funded sale, science, accounting and reinvestment"
+      ],
+      "frontier-capture": [
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)"
+      ],
+      "host-ceremony": [
+        "Four validators and three witnesses / 4 validators / v0",
+        "Four validators and three witnesses / 4 validators / v1",
+        "Four validators and three witnesses / 4 validators / v2",
+        "Four validators and three witnesses / 4 validators / v3",
+        "Four validators and three witnesses / 4 validators / w0",
+        "Four validators and three witnesses / 4 validators / w1",
+        "Four validators and three witnesses / 4 validators / w2",
+        "Seven validators and three witnesses / 7 validators / v0",
+        "Seven validators and three witnesses / 7 validators / v1",
+        "Seven validators and three witnesses / 7 validators / v2",
+        "Seven validators and three witnesses / 7 validators / v3",
+        "Seven validators and three witnesses / 7 validators / v4",
+        "Seven validators and three witnesses / 7 validators / v5",
+        "Seven validators and three witnesses / 7 validators / v6",
+        "Seven validators and three witnesses / 7 validators / w0",
+        "Seven validators and three witnesses / 7 validators / w1",
+        "Seven validators and three witnesses / 7 validators / w2"
+      ],
+      "native-arm-reserves": [
+        "native-arm64 (faest)",
+        "native-arm64 (sqisign)"
+      ],
+      "omega-assets": [
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+        "wallet-wheel"
+      ],
+      "ordinary-job-archive-research": [
+        "certify",
+        "cold-replay"
+      ],
+      "portable-institutional-pilot": [
+        "qualify"
+      ],
+      "sponsor-bound-frontier-capture": [
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+        "populated",
+        "replay-populated"
+      ],
+      "qualification": [
+        "Standard native rounds and recovery (4)",
+        "Standard native rounds and recovery (7)",
+        "comet / Native ML-DSA-65 ordering and ledger replay (4)",
+        "comet / Native ML-DSA-65 ordering and ledger replay (7)",
+        "image",
+        "pq-research",
+        "qualify",
+        "tests"
+      ],
+      "sovereign-compute-research": [
+        "produce",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)"
+      ],
+      "sovereign-economic-genesis": [
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)",
+        "wallet-wheel"
+      ],
+      "sovereign-native-compute": [
+        "live",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)"
+      ],
+      "sovereign-omega": [
+        "certify",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)"
+      ],
+      "stellar-scale": [
+        "Native account writer and cold recovery",
+        "Valueless successor SS-01",
+        "Valueless successor SS-02",
+        "Valueless successor SS-03",
+        "Valueless successor SS-04",
+        "Valueless successor SS-05",
+        "Valueless successor SS-06",
+        "Valueless successor SS-07",
+        "register",
+        "attest"
+      ],
+      "testnet-lifecycle": [
+        "evolution",
+        "qualify",
+        "replay"
+      ],
+      "universal-programmability": [
+        "certify",
+        "Populated governed Prague transition and witnessed recovery",
+        "replay (ubuntu-24.04)",
+        "replay (ubuntu-24.04-arm)"
+      ],
+      "wallet-macos": [
+        "macos-wallet"
+      ],
+      "wallet-windows": [
+        "windows-wallet"
+      ]
+    }
+  }
+}

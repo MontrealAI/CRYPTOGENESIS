@@ -1,0 +1,36 @@
+{
+  "matched_effects": {
+    "log_count": 3,
+    "output_checkpoint": {
+      "chain_id": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+      "height": 97,
+      "root": "7106ea537ba7e96129ba6d9a193ee51b91c3b8d1cfa8f559a745ca18dc6019b4aff79def9bce6fd2857e38f705ddc94a:8e7ba8fec387ca5f7b08bf5976aedae4baf5d49ff9a3cb179ad035cba7d0053a54acb889562487809d3b30f5670305ff",
+      "tip": "762eb187fa73169e037ada653f0127a085b2162fef65347a89f052f3fe524a09a67996a980842ade284d666217df26a3:84200caed24d0cdbdb34479fca506c66ba46504d1369b05cae4432d9bf29de999846d990e67a6270b3410c863b320e85"
+    },
+    "poststate_sha256": "97166104fe596274ef752459c4c96929cf25d855dd43650c752015762c564fb8",
+    "return_bytes": "",
+    "settled_message_gas": 213863
+  },
+  "request": {
+    "call_digest": "f45aa39ba49658a4536e1174ca61f6f73c8bb15f57008cd568eb7dd342417a2c",
+    "checkpoint": {
+      "chain_id": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+      "height": 96,
+      "root": "dd9b01db7b1edf94f84768dff911cb24753b4023d452e9e76e4a0247a827c423a0c2b81e3dc66e5e61e7f297db8d2f31:930cfc5128b7cee38f20880dd428d815c1d2c0ddc6a1c173635c04e18112df46b4a558847947892969a86e289c4b3b0e",
+      "tip": "2deba68c706dbc7187691e551c98d82958b4a0f1a486c5f977474fd6e9acb4c7019a4b10b6e51618acf0522afb767b8a:d5ef577e71c308f31b641824db42fe07788bf0f1cc0cf62398a569a01951ab0043561bb2ebee9e1fdc325271b136cdc3"
+    },
+    "observed_context": {
+      "TIMESTAMP": 1740013468
+    },
+    "source": "ad1c1aa2cb9262182dee5054029baaf8cae14c08",
+    "trace_sha256": "8173b5156aaa7830a9cf450069f7e28f6dff45676d570625d1d369d7414ee6dd",
+    "transaction": "99281e2477e8aeb9e2cb60f964d13be77e895ad76ee5b98e144a182a5fc3b50f"
+  },
+  "schema": "sovereign.r13.retained-parity-boundary.v1",
+  "scope": "Admit a reference to the same reviewed comparison only; future message or context coverage requires fresh evidence.",
+  "source_file_sha256": {
+    "h96-h97-native-projection.json": "404eac0266961f9f8740f15dca1f25e3eedd0063e67ebf15ab2d44f300d4e125",
+    "h97-geth-context-probe.json": "51ec27a63997253b8e93c48bd8d5c0873bd32d9e166242989e724c1cf92776ec",
+    "summary.json": "740dd945d630605d5e155c3fce0b3bbafc8279b2005b31b501dcc289de8ad1b6"
+  }
+}
