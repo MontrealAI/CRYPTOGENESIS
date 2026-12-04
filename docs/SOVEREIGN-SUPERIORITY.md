@@ -51,6 +51,24 @@ cast call "$VAULT_ADDRESS" 'deposits(address)(uint256)' "$NATIVE_ALIAS" \
 
 L’adaptateur de ce candidat lit le nonce certifié et accepte l’appel typé de Foundry dans le profil illustré. La chaîne indiquée doit correspondre au point de contrôle, le prix du gaz doit rester nul et les alias `input` et `data` doivent être identiques. Les guides archivés conservent le profil de leur version.
 
+### Durable research assessment · Évaluation durable des preuves
+
+The local Linux assessment service uses the same deterministic evaluator and a transactional SQLite queue. A campaign manifest uses `schema` value `sovereign.research-campaign.v1`, an `evaluator` object from the `identity` command, and a `receipts` object with the exact SHA-256 of `atlas`, `storage`, `geth` and `native_prague`. An evaluator or receipt change requires a new manifest. Preserve the campaign digest through a channel separate from the queue before submission. The service accepts data and executes its installed evaluator. Its receipts carry no network, signing, operational or financial authority. The exact registered criteria live in the [service profile](../qualification/superiority/campaign-service-profile.json).
+
+```sh
+state_dir=/path/to/private-research-state
+python -m qualification.superiority.campaigns --state "$state_dir" init
+python -m qualification.superiority.campaigns --state "$state_dir" identity
+python -m qualification.superiority.campaigns --state "$state_dir" submit manifest.json "$RETAINED_SHA256" \
+  --atlas atlas.json --storage storage.json --geth geth.json --native-prague native-prague.json
+python -m qualification.superiority.campaigns --state "$state_dir" work --max-jobs 4
+python -m qualification.superiority.campaigns --state "$state_dir" verify "$RETAINED_SHA256"
+```
+
+`serve` polls the same local queue until interrupted. `pause` and `resume` survive restart. `cancel` preserves a terminal record for queued work. A crash during assessment rolls back its transaction and leaves the job pending. A crash after commit preserves the result even if the worker had not printed it. Reopening and submitting the identical manifest returns the durable disposition. Keep the exact manifest and input bytes for independent reassessment. For recovery, initialize a fresh queue and resubmit against the separately retained digest. Local process separation does not establish independent administration.
+
+Le service Linux conserve les évaluations de recherche dans une file SQLite transactionnelle. Conservez l’empreinte du manifeste par un canal distinct, puis soumettez les quatre reçus exacts. Les commandes `pause`, `resume`, `status`, `cancel` et `verify` conservent ou contrôlent le résultat. Après interruption, le service reprend les demandes dont la transaction était en attente. Ces reçus ne portent aucune autorisation de déploiement, de signature ou de paiement.
+
 ## Français
 
 Les programmes reproduisent les 684 scénarios originaux avec un second calcul entier, puis exécutent 168 cas additionnels. La comparaison de stockage conserve la même racine et exactement les mêmes preuves dans les deux configurations, avant et après restauration. Le profil à huit partitions ne respecte pas le seuil comparatif fixé à l’avance. Les essais Prague comparent les effets d’exécution dans le périmètre déclaré. La qualification Fusaka et la supériorité opérationnelle demandent une preuve distincte. Les commandes ci-dessus produisent les reçus et une décision explicite pour les résultats de recherche. L’adoption opérationnelle et financière reste soumise aux procédures d’autorisation et de qualification correspondantes.
