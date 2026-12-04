@@ -1,0 +1,23 @@
+{
+  "schema": "sov.synthetic-certificate-transport-registration.v1",
+  "base_source": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+  "scope": "Offline valueless synthetic vote evidence using temporary credentials. Native consensus settings, custody and authority stay outside the experiment.",
+  "seat_counts": [4, 7, 13, 25, 49, 97, 193],
+  "threshold": "n=3f+1 and q=2f+1",
+  "algorithms": ["ml-dsa-65", "slh-dsa-sha2-128f"],
+  "page_max_bytes": 196608,
+  "expanded_page_max_bytes": 262144,
+  "page_max_count": 20,
+  "conditions": [
+    {"id": "native-size-reference", "description": "Canonical native-style JSON vote map with base64 signatures, full map size compared with the 192 KiB reservation and 2 MiB object budget. No oversize submission to a native endpoint."},
+    {"id": "paged-deflate", "description": "Lossless zlib level 9 over canonical JSON vote-map pages with authenticated order, bounded compressed and expanded sizes and common context. Choose the largest contiguous ordered prefix fitting both page bounds."},
+    {"id": "paged-binary", "description": "Fixed-size ordered binary rows, with seat index and both complete raw signatures. Authenticated manifest binds the externally retained roster, statement, page identities and signature count."}
+  ],
+  "acceptance": [
+    "All three conditions carry exactly the same real signatures by the same q current roster members over the same source-bound transcript at each seat count.",
+    "An independently written transport reader obtains every expected vote, verifies both signatures per vote, and rejects an untrusted manifest pin and an incomplete page set.",
+    "Both paged conditions keep every transported record at or below the existing 192 KiB certificate reservation and retain all rows at every seat count. The binary condition must fit the exact 13-seat quorum, including its manifest, within 192 KiB.",
+    "Report bytes including manifests, pages, producer and verification wall time, observed memory and wins or regressions relative to DEFLATE. Performance advantage is decided per metric from the recorded results without discarding an adverse row.",
+    "Legacy quorum admission stays four or seven, and no claims of larger native consensus, recovery, custody, TPS or cross-host operation are made from these observations."
+  ]
+}
