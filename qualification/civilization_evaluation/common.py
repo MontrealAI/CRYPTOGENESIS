@@ -29,12 +29,16 @@ def canonical(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False) + '\n').encode()
 
 
-def data(path):
+def decode_json(raw):
     def unique(pairs):
         result = dict(pairs)
         require(len(pairs) == len(result), 'duplicate JSON key')
         return result
-    return json.loads(Path(path).read_bytes(), object_pairs_hook=unique)
+    return json.loads(raw, object_pairs_hook=unique)
+
+
+def data(path):
+    return decode_json(Path(path).read_bytes())
 
 
 def save(path, value):

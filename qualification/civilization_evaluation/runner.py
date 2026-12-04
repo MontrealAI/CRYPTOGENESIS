@@ -4,18 +4,22 @@ from pathlib import Path
 import resource
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
 
-from .common import HERE, canonical, data, file_hash, require
+from .common import HERE, canonical, decode_json, file_hash, require
+
+
+MAX_PLAN_BYTES = 2**23
 
 
 def limits():
     resource.setrlimit(resource.RLIMIT_AS,(2**30,2**30))
     resource.setrlimit(resource.RLIMIT_CPU,(29,30))
-    resource.setrlimit(resource.RLIMIT_FSIZE,(2**23,2**23))
+    resource.setrlimit(resource.RLIMIT_FSIZE,(MAX_PLAN_BYTES,MAX_PLAN_BYTES))
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
 
@@ -30,6 +34,28 @@ def isolated_command(td, solver, extra=()):
     cmd=['unshare','--user','--map-root-user','--mount','--net','--fork','--kill-child','--','/bin/sh',str(HERE/'isolated.sh'),str(root),str(inputdir),str(output),sys.base_prefix,sys.prefix]
     env={'PATH':'/usr/sbin:/usr/bin:/sbin:/bin','LANG':'C.UTF-8','HOME':'/tmp','TMPDIR':'/tmp','OPENBLAS_NUM_THREADS':'1','OMP_NUM_THREADS':'1','MKL_NUM_THREADS':'1','NUMEXPR_NUM_THREADS':'1','VECLIB_MAXIMUM_THREADS':'1','PYTHONDONTWRITEBYTECODE':'1','HIGHS_THREADS':'1'}
     return cmd,env,inputdir,output
+
+
+def read_plan(output):
+    directory = os.open(output, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        descriptor = os.open('plan.json', flags, dir_fd=directory)
+    finally:
+        os.close(directory)
+    try:
+        info = os.fstat(descriptor)
+        require(stat.S_ISREG(info.st_mode), 'solver output must be a regular file')
+        require(info.st_size <= MAX_PLAN_BYTES, 'solver output exceeds the byte limit')
+        with os.fdopen(descriptor, 'rb', closefd=False) as stream:
+            raw = stream.read(info.st_size + 1)
+        require(len(raw) == info.st_size, 'solver output size changed while reading')
+    finally:
+        os.close(descriptor)
+    plan = decode_json(raw)
+    require(isinstance(plan, dict), 'solver output must be a JSON object')
+    canonical(plan)  # Later reports require finite JSON values and encodable text.
+    return plan
 
 
 def run(solver, case, extra=()):
@@ -48,7 +74,14 @@ def run(solver, case, extra=()):
                 time.sleep(.001)
             t2=time.perf_counter_ns();log.seek(0);snippet=log.read(8192).decode('utf-8',errors='replace')
         stats={'setup_ns':t1-t0,'process_ns':t2-t1,'cpu_ns':round((usage.ru_utime+usage.ru_stime)*1e9),'peak_rss_bytes':usage.ru_maxrss*1024,'exit_code':p.returncode,'network_namespace':'offline','mount_scope':'only solver, case, optional enrolled runtime companions, system runtime and writable output','logical_cpu':1,'address_space_bytes':2**30,'solver_sha256':file_hash(solver)}
-        if p.returncode!=0 or not (out/'plan.json').is_file():
+        if p.returncode!=0:
             return None,{**stats,'error':snippet[-2700:]}
-        plan=data(out/'plan.json');stats['total_observed_ns']=time.perf_counter_ns()-t0
+        try:
+            plan = read_plan(out)
+        except (OSError, ValueError, RecursionError) as error:
+            stats['total_observed_ns'] = time.perf_counter_ns() - t0
+            stats['error'] = f'invalid solver output: {error}'
+            stats['solver_log_tail'] = snippet[-2700:]
+            return None, stats
+        stats['total_observed_ns']=time.perf_counter_ns()-t0
         return plan,stats

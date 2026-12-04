@@ -160,17 +160,6 @@ def receive(
         report = read(report_path)
         folder = report_path.parent
         cases = report["results"]
-        expected = original["stages"][stage]
-        positive = [
-            v
-            for v in cases
-            if v["physical"].get("classification") == "verified-complete"
-        ]
-        negative = [
-            v
-            for v in cases
-            if v["physical"].get("classification") == "verified-infeasible"
-        ]
         roles.require(
             report["stage"] == stage
             and report["lock"]["funded_checkpoint_sha256"] == expected_funding
@@ -179,6 +168,19 @@ def receive(
             "the independently published instrument, delivery or funding lock differs",
         )
         if receipt["decision"] == "GO":
+            expected = original["stages"][stage]
+            roles.require(
+                all(isinstance(case.get("physical"), dict) for case in cases),
+                "the registered measured cases do not support this positive verdict",
+            )
+            positive = [
+                case for case in cases
+                if case["physical"].get("classification") == "verified-complete"
+            ]
+            negative = [
+                case for case in cases
+                if case["physical"].get("classification") == "verified-infeasible"
+            ]
             roles.require(
                 receipt["eligible"]
                 and report["all_cases_passed"]
