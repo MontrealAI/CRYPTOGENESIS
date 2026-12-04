@@ -12,13 +12,49 @@ READER_PROFILES = {
     "054b6ed22a52b3ba2cdd9ed6081702e9b322fa3cad183d4057c3ea17de92d771",  # 40762b2, terminal Jobs
 }
 
+# The original writer's file list remains fixed. The two newer reader profiles
+# additionally bind the introduced execution, receipt and live-clock paths.
+RESOURCE_READER_FILES = (
+    "qualification/wallet_journey.py",
+    "sovereign_compute/evm_review.py",
+    "sovereign_compute/native.py",
+    "sovereign_compute/native_sdk.py",
+    "sovereign_compute/prague_client.py",
+    "sovereign_compute/prague_resource_execution.py",
+    "sovereign_compute/prague_resource_worker.py",
+    "sovereign_compute/prague_resources.py",
+)
+TEMPORAL_READER_FILES = (
+    "cryptogenesis/certified_time.py",
+    "cryptogenesis/node.py",
+    "qualification/distributed_peer.py",
+    "sovereign_compute/prague_temporal_execution.py",
+    "sovereign_compute/prague_temporal_intent.py",
+    "sovereign_compute/prague_temporal_worker.py",
+)
+EXTENDED_READER_PROFILES = {
+    "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ("1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d", RESOURCE_READER_FILES),  # 293d8145
+    "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
+        "37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645", RESOURCE_READER_FILES + TEMPORAL_READER_FILES,
+    ),  # 195fe3f
+}
+
 
 def verify_source(source, recorded, names, installed_root):
     installed = {name: sha256((installed_root / name).read_bytes()).hexdigest() for name in names}
     if source == HISTORICAL_PRODUCER:
         if sha256(canonical(recorded)).hexdigest() != HISTORICAL_FILES:
             raise ValueError("historical state producer source differs from the enrolled Git tree")
-        if sha256(canonical(installed)).hexdigest() not in READER_PROFILES:
+        reviewed = sha256(canonical(installed)).hexdigest()
+        if reviewed in READER_PROFILES:
+            return
+        enrollment = EXTENDED_READER_PROFILES.get(reviewed)
+        if enrollment is None:
             raise ValueError("installed state reader source differs from the enrolled replay profiles")
+        expected, extras = enrollment
+        for name in extras:
+            installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
+        if sha256(canonical(installed)).hexdigest() != expected:
+            raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
     elif recorded != installed:
         raise ValueError("installed writer source differs")
