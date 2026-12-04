@@ -34,7 +34,7 @@
       100,
       1000
     ],
-    "roundTripDistanceAU": [
+    "oneWayDistanceAU": [
       1,
       30
     ],
@@ -6376,23 +6376,46 @@
   },
   "oracle": {
     "individualIds": 1024,
-    "transitions": 3000,
-    "individualAndControlChecks": 3078000,
+    "directedTransitions": 13,
+    "randomizedTransitions": 3000,
+    "transitions": 3013,
+    "accepted": 331,
+    "refused": 2682,
+    "changedTransitions": 170,
+    "idempotentRetries": 161,
+    "statesCovered": [
+      "funded",
+      "granted",
+      "paid",
+      "refunded",
+      "return",
+      "unspent",
+      "use"
+    ],
+    "mutatingOperationsCovered": [
+      "fund",
+      "grant",
+      "pay",
+      "refund",
+      "return",
+      "use"
+    ],
+    "individualAndControlChecks": 3094352,
     "final": {
       "counts": {
-        "unspent": "1024",
-        "funded": "0",
-        "granted": "0",
-        "use": "0",
-        "return": "0",
-        "paid": "0",
-        "refunded": "0"
+        "unspent": "72",
+        "funded": "109",
+        "granted": "137",
+        "use": "105",
+        "return": "81",
+        "paid": "324",
+        "refunded": "196"
       },
-      "liquid": "1024",
-      "escrow": "0",
-      "recipient": "0",
+      "liquid": "268",
+      "escrow": "432",
+      "recipient": "324",
       "total": "1024",
-      "segments": 1
+      "segments": 163
     }
   }
 }

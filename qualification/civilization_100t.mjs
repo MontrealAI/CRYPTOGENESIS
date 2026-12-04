@@ -112,9 +112,9 @@ function scenario(pop,machinePct,rate,capacity,crossBP,distanceAU,mode){
 }
 
 function intervalStep(ranges,N,a,b,action,{online=true,authorized=true,fresh=true}={}){
-  check(a>=0n&&b>a&&b<=N,"invalid logical range");
-  const t=TRANS[action];
-  if(!t||!authorized||!fresh||(!online&&["grant","pay","refund"].includes(action)))return {ranges,accepted:false,changed:0n};
+  check(typeof a==="bigint"&&typeof b==="bigint"&&a>=0n&&b>a&&b<=N,"invalid logical range");
+  const t=Object.hasOwn(TRANS,action)?TRANS[action]:undefined;
+  if(!t||authorized!==true||fresh!==true||(online!==true&&["grant","pay","refund"].includes(action)))return {ranges,accepted:false,changed:0n};
   const [from,to]=t;
   for(const r of ranges)if(r.a<b&&r.b>a&&r.state!==from&&r.state!==to)return {ranges,accepted:false,changed:0n};
   const out=[];let changed=0n;
@@ -164,23 +164,34 @@ function crossModel(pop){
 }
 
 function differential(){
-  const count=1024,limit=BigInt(count);let ranges=[{a:0n,b:limit,state:"unspent"}],ref=Array(count).fill("unspent"),seed=20261204n,checks=0;
-  function rnd(n){seed=(seed*1664525n+1013904223n)&0xffffffffn;return Number(seed%BigInt(n));}
+  const count=1024,limit=BigInt(count);let ranges=[{a:0n,b:limit,state:"unspent"}],ref=Array(count).fill("unspent"),seed=20261204n,checks=0,accepted=0,refused=0,changed=0,retries=0,transitions=0;
+  const seen=new Set(["unspent"]),successful=new Set();
+  function rnd(n){seed=(seed*6364136223846793005n+1442695040888963407n)&((1n<<64n)-1n);return Number((seed>>32n)%BigInt(n));}
   const ops=[...Object.keys(TRANS),"timeout","invalid"];
-  for(let i=0;i<3000;i++){
-    const a=rnd(count),b=Math.min(count,a+1+rnd(23)),op=ops[rnd(ops.length)],opts={online:rnd(5)!==0,authorized:rnd(7)!==0,fresh:rnd(11)!==0};
-    // Independent explicit per-ID oracle: table-free case rules and exact guard for each selected entry.
-    let from,to;
-    switch(op){case"fund":from="unspent";to="funded";break;case"grant":from="funded";to="granted";break;case"use":from="granted";to="use";break;case"return":from="granted";to="return";break;case"pay":from="use";to="paid";break;case"refund":from="return";to="refunded";break;}
-    let accept=Boolean(from&&opts.authorized&&opts.fresh&&(opts.online||!["grant","pay","refund"].includes(op)));
+  function trial(a,b,op,opts={}){
+    const o={online:true,authorized:true,fresh:true,...opts};
+    // Explicit per-ID oracle, separate from range partition/update algorithm.
+    let from,to,needsLink=false;
+    switch(op){case"fund":from="unspent";to="funded";break;case"grant":from="funded";to="granted";needsLink=true;break;case"use":from="granted";to="use";break;case"return":from="granted";to="return";break;case"pay":from="use";to="paid";needsLink=true;break;case"refund":from="return";to="refunded";needsLink=true;break;}
+    let accept=Boolean(from&&o.authorized===true&&o.fresh===true&&(!needsLink||o.online===true));
     if(accept)for(let j=a;j<b;j++)if(ref[j]!==from&&ref[j]!==to)accept=false;
     let delta=0n;
     if(accept)for(let j=a;j<b;j++){if(ref[j]===from)delta++;ref[j]=to;}
-    const r=intervalStep(ranges,limit,BigInt(a),BigInt(b),op,opts);check(r.accepted===accept&&r.changed===delta,"explicit oracle mismatch");ranges=r.ranges;
-    for(const x of ranges)for(let j=Number(x.a);j<Number(x.b);j++)check(ref[j]===x.state,"individual state differs");
-    balances(ranges,limit);checks+=count+2;
+    const r=intervalStep(ranges,limit,BigInt(a),BigInt(b),op,o);
+    check(r.accepted===accept&&r.changed===delta,"explicit oracle mismatch");ranges=r.ranges;
+    for(const x of ranges)for(let j=Number(x.a);j<Number(x.b);j++){check(ref[j]===x.state,"individual state differs");seen.add(x.state);}
+    balances(ranges,limit);checks+=count+3;transitions++;
+    if(accept){accepted++;if(delta){changed++;successful.add(op);}else retries++;}else refused++;
   }
-  return {individualIds:count,transitions:3000,individualAndControlChecks:checks,final:balances(ranges,limit)};
+  // Directed coverage of every state, actual transitions, retry and refusal.
+  trial(0,800,"fund");trial(0,700,"grant");trial(0,300,"use");trial(300,500,"return");trial(0,200,"pay");trial(300,400,"refund");
+  trial(0,200,"pay");trial(300,400,"refund");trial(0,100,"refund");trial(500,600,"timeout",{online:false});trial(200,300,"pay",{online:false});trial(400,500,"refund",{fresh:false});trial(200,300,"pay",{authorized:false});
+  for(let i=0;i<3000;i++){
+    const a=rnd(count),b=Math.min(count,a+1+(i%2?rnd(23):0)),op=ops[rnd(ops.length)];
+    trial(a,b,op,{online:rnd(5)!==0,authorized:rnd(7)!==0,fresh:rnd(11)!==0});
+  }
+  check(seen.size===STATES.length&&successful.size===Object.keys(TRANS).length&&accepted>0&&refused>0&&changed>0&&retries>0,"vacuous differential coverage");
+  return {individualIds:count,directedTransitions:13,randomizedTransitions:3000,transitions,accepted,refused,changedTransitions:changed,idempotentRetries:retries,statesCovered:[...seen].sort(),mutatingOperationsCovered:[...successful].sort(),individualAndControlChecks:checks+1,final:balances(ranges,limit)};
 }
 
 function run(){
@@ -195,7 +206,7 @@ function run(){
   for(const bp of [10n,100n,1000n])for(const distance of [1n,30n])for(const mode of ["stress","permanent"])
     scenarios.push(scenario(N,80n,100n,100000n,bp,distance,mode));
   const settlements=crossModel(N),oracle=differential();
-  return {schema:"sovereign.civilization-100t.population-model.v1",status:"PASS_MODEL_ONLY",scope:"Exact integer cohort workload and symbolic interval accounting. Not actual wallets, validators, consensus, physical deployment, or production capacity.",assumptions:{population:N,allParticipantsActive:true,machineFractionsPct:[50,80,90,99],machineActionsPerSecond:[1,10,100,1000],slowerActionsPerMinute:1,capacityScenariosPerDomain:[10000,100000,1000000],maxResidentsPerDomain:MAX_RESIDENT,normalHeadroom:"50% or greater under uniform demand",tickSeconds:60,horizonMinutes:TICKS,linkBitsPerSecond:LINK,combinedRoundBytes:BYTES,crossBasisPoints:[10,100,1000],roundTripDistanceAU:[1,30],stress:"8x demand for 5 minutes during 120-minute outage; no retry inflation; new work can be refused",permanent:"link down after first hour",model:"Each homogeneous domain uses the same exact recurrence, multiplied by its domain count. Local-first service; no local waiting; finite pending cross queue; combined request+ack bytes charged at launch; acknowledgments only while connected after propagation floor. No destination congestion, topology, retransmission cost, signature, or CPU model."},layoutChecks:layouts.reduce((a,x)=>a+x.checked,0),workloadChecks:scenarios.reduce((a,x)=>a+x.checks,0),layouts,scenarios,settlements,oracle};
+  return {schema:"sovereign.civilization-100t.population-model.v1",status:"PASS_MODEL_ONLY",scope:"Exact integer cohort workload and symbolic interval accounting. Not actual wallets, validators, consensus, physical deployment, or production capacity.",assumptions:{population:N,allParticipantsActive:true,machineFractionsPct:[50,80,90,99],machineActionsPerSecond:[1,10,100,1000],slowerActionsPerMinute:1,capacityScenariosPerDomain:[10000,100000,1000000],maxResidentsPerDomain:MAX_RESIDENT,normalHeadroom:"50% or greater under uniform demand",tickSeconds:60,horizonMinutes:TICKS,linkBitsPerSecond:LINK,combinedRoundBytes:BYTES,crossBasisPoints:[10,100,1000],oneWayDistanceAU:[1,30],stress:"8x demand for 5 minutes during 120-minute outage; no retry inflation; new work can be refused",permanent:"link down after first hour",model:"Each homogeneous domain uses the same exact recurrence, multiplied by its domain count. Local-first service; no local waiting; finite pending cross queue; combined request+ack bytes charged at launch; acknowledgments only while connected after propagation floor. No destination congestion, topology, retransmission cost, signature, or CPU model."},layoutChecks:layouts.reduce((a,x)=>a+x.checked,0),workloadChecks:scenarios.reduce((a,x)=>a+x.checks,0),layouts,scenarios,settlements,oracle};
 }
 const data=dec(run());
 const args=process.argv.slice(2);
