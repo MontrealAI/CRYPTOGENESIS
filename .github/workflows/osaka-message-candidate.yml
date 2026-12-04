@@ -1,0 +1,64 @@
+name: SOVEREIGN Osaka message candidate
+on:
+  pull_request:
+    paths:
+      - .github/workflows/osaka-message-candidate.yml
+      - qualification/osaka_candidate/**
+      - sovereign_compute/**
+      - cryptogenesis/codec.py
+      - cryptogenesis/ledger.py
+      - pyproject.toml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare-installed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Obtain the signed reference and compare the installed worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          work="$RUNNER_TEMP/osaka-message"
+          evidence="$work/evidence"
+          mkdir -p "$evidence"
+          printf '%s\n' "$SOURCE" > "$evidence/source.txt"
+          cd "$work"
+          distribution=geth-alltools-linux-amd64-1.17.11-8f1cb155.tar.gz
+          for member in "$distribution" "$distribution.asc"; do
+            curl --fail --location --silent --show-error --retry 2 --max-time 90 --max-filesize 65000000 \
+              "https://gethstore.blob.core.windows.net/builds/$member" -o "$member"
+          done
+          bash "$GITHUB_WORKSPACE/qualification/osaka_candidate/authenticate-geth.sh" "$distribution" "$distribution.asc" \
+            | tee "$evidence/geth-verification.log"
+          python -m venv installed
+          package_source="$GITHUB_WORKSPACE/qualification/osaka_candidate"
+          installed/bin/python -m pip install --require-hashes -r "$package_source/linux-x86_64-cp312.lock.txt"
+          installed/bin/python -m pip wheel --no-deps --wheel-dir wheels "$GITHUB_WORKSPACE"
+          sha256sum wheels/*.whl > "$evidence/wheel.sha256"
+          installed/bin/python -m pip install --no-deps wheels/*.whl
+          installed/bin/python -m pip check
+          package="$(installed/bin/python -I -c 'import pathlib; import qualification.osaka_candidate as p; print(pathlib.Path(p.__file__).parent)')"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$package"
+          installed/bin/python -I -B -m qualification.osaka_candidate.compare --geth "$work/evm" --out "$evidence/comparison"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: sovereign-osaka-message-candidate
+          path: ${{ runner.temp }}/osaka-message/evidence/
+          if-no-files-found: error

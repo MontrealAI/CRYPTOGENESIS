@@ -19,6 +19,8 @@ npm ci --ignore-scripts --no-audit --no-fund --prefix qualification/osaka_candid
 
 The Linux environment requires `libseccomp.so.2`. The preserved failed trial had 12 of 13 matching cases. The valid P-256 case reached a lazy import after the syscall filter denied new filesystem operations. The pinned provider is now initialized with no trial input before applying the same filter. No syscall permission changed. A prior harness launch also recorded that this exact Geth binary may emit its trace summary on stderr. The current harness saves both streams.
 
+The `SOVEREIGN Osaka message candidate` GitHub workflow builds and installs a wheel from the exact reviewed source. It checks the reference archive digest, verifies its detached signature against the pinned builder fingerprint, and checks the extracted executable digest. The workflow uploads raw comparison receipts and the source and wheel identities. It runs in a disposable Linux runner with read-only repository access.
+
 ## Français
 
 Ce candidat isolé compare un message Osaka à Geth et à EthereumJS. Le registre fixe 13 cas et quatre contrôles, avec comparaison des résultats, du gaz, des journaux et des effets d’état visés. Les commandes ci-dessus reproduisent le test avec des dépendances épinglées. Le profil Prague admis et ses historiques restent inchangés. Ce test ne constitue aucune admission du profil Osaka, aucune qualification de Fusaka complète et aucune autorisation monétaire.
