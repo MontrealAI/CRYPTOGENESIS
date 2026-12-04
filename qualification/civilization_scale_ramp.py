@@ -82,15 +82,17 @@ def cold(path, targets, backend, pin, source):
     require(report["schema"] == "sovereign.civilization-scale-ramp.v1" and
             report["head"] == issued["head"] == pin and report["targets"] == list(targets),
             "incorrect external head or cohort profile")
-    controls = [wallet.read_json(path / "refusals" / name) for name in report["refusals"]]
+    refusals = [f"{i:02d}.json" for i in range(1, 9)]
+    require(report["refusals"] == refusals and
+            {p.name for p in (path / "refusals").iterdir()} == set(refusals),
+            "refusal inventory mismatch")
+    controls = [wallet.read_json(path / "refusals" / name) for name in refusals]
     require([item["ordinal"] for item in controls] == list(range(1, len(controls) + 1)),
             "refusal ordering mismatch")
     require(Counter(x["case"] for x in controls) == {
         "wrong storage-review key": 1, "minority governors": 1, "stale migration": 1,
         "same reservation": 1, "missing individual owner proof": 1, "above signed reservation": 3,
     }, "missing refusal evidence")
-    require({p.name for p in (path / "refusals").iterdir()} == set(report["refusals"]),
-            "refusal inventory mismatch")
     waves = Waves(path, targets, record=False)
     checked = []
     def observe(chain, seal):

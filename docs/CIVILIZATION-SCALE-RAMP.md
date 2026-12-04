@@ -39,6 +39,25 @@ python -m qualification.civilization_scale_ramp pq-probe "$work/pq" --max-seats 
 
 The PQ probe generates genuine distinct dual-PQ keys and verifies signatures on domain-separated synthetic transcripts, progressing through 4, 7, 13, 25, 49, 97 and 193 candidate seats (n=3f+1, q=2f+1). It reports actual serialized vote-map sizes and compares them with the current reservation and object limits. It is NOT a native consensus benchmark, not a network test and not a claim that quorum intersection alone proves safety. All credentials are disposable; never upload private keys. Results exclude native block body, phase proofs, network framing, scheduling and storage overhead. Keep historical native reader and certificate semantics unchanged.
 
+## Transferred public evidence / Rejeu du dossier public
+
+For a completed smoke run, download and unzip the `civilization-scale-ramp-receipts` and `civilization-scale-ramp-public-history-smoke` Actions artifacts. They contain `receipts.tar.gz` and `public-history-smoke.tar`. A fresh hosted job reads both transferred files, replays the funded account history and verifies the four- and seven-validator seals. The receipt archive carries the peer results, PQ sizing measurements and the separately supplied account head. Obtain the expected Git revision and head through trusted channels outside the run for independent commissioning.
+
+Pour un essai préliminaire terminé, téléchargez et décompressez les artefacts Actions `civilization-scale-ramp-receipts` et `civilization-scale-ramp-public-history-smoke`. Ils contiennent `receipts.tar.gz` et `public-history-smoke.tar`. Une nouvelle tâche hébergée lit les deux fichiers transférés, rejoue l’historique des comptes financés et vérifie les sceaux à quatre et sept validateurs. Le dossier de reçus comprend les résultats des pairs, les mesures post-quantiques et le point de contrôle des comptes transmis séparément. Pour une vérification indépendante, obtenez la révision Git et le point de contrôle par des canaux de confiance externes à cet essai.
+
+```sh
+out=$(mktemp -d)
+python -m tarfile --extract receipts.tar.gz "$out" --filter data
+sha256sum --check "$out/public-history-smoke.sha256"
+python -m tarfile --extract public-history-smoke.tar "$out" --filter data
+python -m qualification.civilization_scale_ramp verify "$out/history" --profile smoke \
+  --libcrypto "$crypto" --source "$source" --head "$TRUSTED_HEAD"
+```
+
+The original hosted run executed the stages, but its two uploaded archives respectively contained only the genesis or the ramp summary. Preserve that publication limitation when citing the original run. [Original run](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47353412863)
+
+L’essai hébergé d’origine a exécuté les étapes, mais ses deux archives publiées contenaient respectivement la genèse ou le résumé de progression. Conservez cette limite de publication lorsque vous citez l’essai d’origine. [Essai d’origine](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47353412863)
+
 ## Successor qualification, not just larger numbers
 
 Before n>7 native committees: audit all cardinality assumptions including genesis, governance, witness/peer profiles, locks, certificate size, per-message limits, roster updates, observer recovery and signer durability; prove quorum intersection and safe cross-round transition; test actual 13 then 25 and larger live peers on independently administered hosts where possible. Test f unavailable with liveness under declared timing, f+1 unavailable with safe halt, equivocation, stale recovery and correlated failures. Never reduce authorization to achieve higher TPS. Keep network partition results separate from single-host processes. Record all failures.
