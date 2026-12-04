@@ -63,17 +63,22 @@ class CheckpointView:
         if method == "eth_getStorageAt":
             return "0x" + record.get("storage", {}).get(f"{quantity(params[1]):064x}", "0" * 64)
         name = self.accounts.get(target)
-        value = self.chain._state["accounts"][name]["balance"] if name else record.get("balance", 0)
-        return hex(value)
+        account = self.chain._state["accounts"][name] if name else record
+        field = "nonce" if method == "eth_getTransactionCount" else "balance"
+        return hex(account.get(field, 0))
 
     def call(self, params):
         if len(params) != 2 or type(params[0]) is not dict:
             raise RpcError(-32602, "Select a call message and certified block")
         self.require_block(params[1])
         message = params[0]
-        if (set(message) - {"from", "to", "gas", "input", "data", "value"}
-                or not {"from", "to"} <= set(message) or {"input", "data"} <= set(message)):
-            raise RpcError(-32602, "Supply native from, contract to and one optional input field")
+        if (set(message) - {"from", "to", "gas", "input", "data", "value", "chainId", "gasPrice"}
+                or not {"from", "to"} <= set(message)):
+            raise RpcError(-32602, "Supply native from, contract to and supported call fields")
+        if "chainId" in message and quantity(message["chainId"]) != self.chain_id:
+            raise RpcError(-32602, "Call chain ID differs from the certified view")
+        if quantity(message.get("gasPrice", "0x0")) != 0:
+            raise RpcError(-32602, "Static queries require zero gas price")
         name = self.accounts.get(address(message["from"]))
         target = address(message["to"])
         if name is None or target not in self.records or not self.records[target]["code"]:
@@ -84,6 +89,8 @@ class CheckpointView:
         data = message.get("input", message.get("data", "0x"))
         if type(data) is not str or not data.startswith("0x") or not 1 <= limit <= evm.MAX_GAS:
             raise RpcError(-32602, "Invalid call data or gas")
+        if {"input", "data"} <= set(message) and message["data"] != data:
+            raise RpcError(-32602, "Call data aliases disagree")
         try:
             evm.hex_bytes(data[2:].lower(), evm.MAX_INPUT, label="input")
         except ValueError:
@@ -117,7 +124,7 @@ class CheckpointView:
                 raise RpcError(-32602, "Provide positional parameters")
             if method in {"eth_chainId", "net_version", "eth_blockNumber", "web3_clientVersion"}:
                 value = self.head(method, params)
-            elif method in {"eth_getCode", "eth_getBalance", "eth_getStorageAt"}:
+            elif method in {"eth_getCode", "eth_getBalance", "eth_getStorageAt", "eth_getTransactionCount"}:
                 value = self.inspect(method, params)
             elif method == "eth_call":
                 value = self.call(params)
