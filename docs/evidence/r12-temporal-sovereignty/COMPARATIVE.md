@@ -15,4 +15,4 @@
 | Throughput, long-run latency, resilience and complete economic cost | NOT ESTABLISHED | Neither an equal-service network benchmark nor independently administered long-duration calendar qualification completed for R12. |
 | Complete-system superiority | NOT ESTABLISHED | Scoped equivalent outcomes cannot clear mandatory research, release, or commissioning gates. |
 
-The signed fixture data uses research clocks or a separately identified wall-clock arm. The comparisons do not compare physical mainnet settlement, decentralization, total cost, population capacity or commercial outcomes.
+The signed fixture data uses research clocks or a separately identified wall-clock arm. This comparison ledger covers the declared research outcomes and environments.

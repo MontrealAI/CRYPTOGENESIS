@@ -1,0 +1,21 @@
+test_exact_gas_fee_and_signed_wallet_review (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_exact_gas_fee_and_signed_wallet_review) ... ok
+test_exact_predecessor_and_quorum (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_exact_predecessor_and_quorum) ... ok
+test_snapshot_retains_both_exact_receipt_envelopes (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_snapshot_retains_both_exact_receipt_envelopes) ... ok
+test_governed_creation_keeps_old_receipts_and_exact_state (tests.test_prague_resource_execution.PragueResourceExecutionTests.test_governed_creation_keeps_old_receipts_and_exact_state) ... ok
+test_apply_preserves_the_actual_predecessor_without_faking_query_history (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_apply_preserves_the_actual_predecessor_without_faking_query_history) ... ok
+test_apply_uses_validated_staged_time_and_actual_next_height (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_apply_uses_validated_staged_time_and_actual_next_height) ... ok
+test_legacy_temporal_value_is_unchanged (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_legacy_temporal_value_is_unchanged) ... ok
+test_query_has_certified_timestamp_and_height_independently (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_query_has_certified_timestamp_and_height_independently) ... ok
+test_query_refuses_absent_stale_and_activation_only_clock (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_query_refuses_absent_stale_and_activation_only_clock) ... ok
+test_header_and_state_are_bound_after_the_activation_block (tests.test_certified_time_governance.CertifiedTimeGovernance.test_header_and_state_are_bound_after_the_activation_block) ... ok
+test_legacy_revert_receipt_survives_temporal_admission (tests.test_certified_time_governance.CertifiedTimeGovernance.test_legacy_revert_receipt_survives_temporal_admission) ... ok
+test_live_legacy_code_blocks_the_temporal_admission (tests.test_certified_time_governance.CertifiedTimeGovernance.test_live_legacy_code_blocks_the_temporal_admission) ... ok
+test_snapshots_and_keyless_replay_do_not_read_wall_clock (tests.test_certified_time_governance.CertifiedTimeGovernance.test_snapshots_and_keyless_replay_do_not_read_wall_clock) ... ok
+test_certified_time_uses_pinned_seal_and_exact_durable_retry (tests.test_direct_timed_round.DirectTimedRound.test_certified_time_uses_pinned_seal_and_exact_durable_retry) ... ok
+test_legacy_direct_quorum_still_certifies_untimed_bodies (tests.test_direct_timed_round.DirectTimedRound.test_legacy_direct_quorum_still_certifies_untimed_bodies) ... ok
+test_timed_governance_binds_the_signed_outgoing_checkpoint (tests.test_direct_timed_round.DirectTimedRound.test_timed_governance_binds_the_signed_outgoing_checkpoint) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 59.747s
+
+OK

@@ -1,0 +1,16 @@
+{
+  "workflow": ".github/workflows/qualification.yml",
+  "blob": "7842985a1d9a0f2deccb271269d6a9cea1d6601b",
+  "pr64": {
+    "head": "777327794e50d033f9f95b120063b308767676cc",
+    "tree": "5b10c2f7211813928cdb1e1997c2ac4ca04e9dd5",
+    "parent": "2d5ff99a1c86396f4a2b4839f45b47dba9693955"
+  },
+  "pr65": {
+    "head": "eb510a344b631b43f9be7a8086b0122b5aa33058",
+    "tree": "eb806e477bc19b78a8b2957a7d5bca420cf5b84c",
+    "previous": "cff69e0060a24c31afe5f5519215a3517bcd0f51",
+    "base": "777327794e50d033f9f95b120063b308767676cc"
+  },
+  "change": "test environment only; pinned CPython 3.12 and existing Prague lock; every unit test remains enabled"
+}

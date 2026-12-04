@@ -1,0 +1,12 @@
+test_restart_reclaims_the_pinned_port_without_a_second_listener (tests.test_live_admission.OperatorListenerTests.test_restart_reclaims_the_pinned_port_without_a_second_listener) ... ok
+test_capacity_order_and_governance_boundary (tests.test_live_admission.TransferAdmissionTests.test_capacity_order_and_governance_boundary) ... ok
+test_durable_current_nonce_admission_and_duplicate_receipt (tests.test_live_admission.TransferAdmissionTests.test_durable_current_nonce_admission_and_duplicate_receipt) ... ok
+test_governed_intake_still_calls_the_ledger_and_excludes_registration (tests.test_live_admission.TransferAdmissionTests.test_governed_intake_still_calls_the_ledger_and_excludes_registration) ... ok
+test_live_initialization_retains_the_injected_peer_transport (tests.test_live_admission.TransferAdmissionTests.test_live_initialization_retains_the_injected_peer_transport) ... ok
+test_mailbox_repairs_interrupted_receipt_without_resubmitting (tests.test_live_admission.TransferAdmissionTests.test_mailbox_repairs_interrupted_receipt_without_resubmitting) ... ok
+test_timed_intake_previews_at_the_certified_head (tests.test_live_admission.TransferAdmissionTests.test_timed_intake_previews_at_the_certified_head) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.014s
+
+OK

@@ -239,7 +239,9 @@
       "evidence": [
         "release/corrected-pr64-pr65-hosted-readback.json",
         "source/PR64-PR65-correction.json",
-        "release/temporal-governance-hosted.json"
+        "release/temporal-governance-hosted.json",
+        "release/general-ci-provider-publication.json",
+        "release/general-intake-test-publication.json"
       ],
       "scope_or_limitation": "Draft source and local wheels only; exact hosted matrix and installed release remain open"
     },
@@ -288,8 +290,10 @@
   "scope": "valueless single-administrator research qualification",
   "source": {
     "v3": "293d8145d945a382d878e0b9179a7e017cab404c",
+    "v3_review_head": "777327794e50d033f9f95b120063b308767676cc",
     "v4": "195fe3fe354faa3ace594886279839cbc6cdbaed",
-    "v4_corrected": "cff69e0060a24c31afe5f5519215a3517bcd0f51"
+    "v4_corrected": "cff69e0060a24c31afe5f5519215a3517bcd0f51",
+    "v4_review_head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51"
   },
   "temporal": {
     "TIME-01": {
