@@ -1,0 +1,80 @@
+{
+  "arms": {
+    "A": {
+      "companions": {},
+      "constructor_method": "actual registered method/enrollment; common independent namespace",
+      "entry": "arms/A/solution.py",
+      "ledger": "arms/A/cost.json",
+      "ledger_sha256": "frozen ledger digest",
+      "manifest": "arms/A/manifest.json",
+      "manifest_sha256": "frozen actual artifact manifest digest",
+      "parent_sha256": null,
+      "sha256": "frozen actual file digest"
+    },
+    "B": {
+      "companions": {},
+      "constructor_method": "actual registered method/enrollment; common independent namespace",
+      "entry": "arms/B/solution.py",
+      "ledger": "arms/B/cost.json",
+      "ledger_sha256": "frozen ledger digest",
+      "manifest": "arms/B/manifest.json",
+      "manifest_sha256": "frozen actual artifact manifest digest",
+      "parent_sha256": null,
+      "sha256": "frozen actual file digest"
+    },
+    "C": {
+      "companions": {},
+      "constructor_method": "same frozen integrated production protocol, externally enrolled under matching input and time budgets",
+      "entry": "arms/C/solution.py",
+      "ledger": "arms/C/cost.json",
+      "ledger_sha256": "frozen ledger digest",
+      "manifest": "arms/C/manifest.json",
+      "manifest_sha256": "frozen actual artifact manifest digest",
+      "parent_sha256": null,
+      "sha256": "frozen actual file digest"
+    },
+    "D": {
+      "companions": {},
+      "constructor_method": "same frozen integrated production protocol, externally enrolled under matching input and time budgets",
+      "entry": "arms/D/solution.py",
+      "ledger": "arms/D/cost.json",
+      "ledger_sha256": "frozen ledger digest",
+      "manifest": "arms/D/manifest.json",
+      "manifest_sha256": "frozen actual artifact manifest digest",
+      "parent_sha256": "c3b7b2a877ead17c676248eb26a6afeacc512475f2f41ee62482c02ebd668535",
+      "sha256": "frozen actual file digest"
+    },
+    "E": {
+      "companions": {},
+      "constructor_method": "separately registered witness-first, draft, counterexample, revision, and preserved phase record",
+      "entry": "arms/E/solution.py",
+      "ledger": "arms/E/cost.json",
+      "ledger_sha256": "frozen ledger digest",
+      "manifest": "arms/E/manifest.json",
+      "manifest_sha256": "frozen actual artifact manifest digest",
+      "parent_sha256": "c3b7b2a877ead17c676248eb26a6afeacc512475f2f41ee62482c02ebd668535",
+      "sha256": "frozen actual file digest"
+    },
+    "R": {
+      "companions": {},
+      "constructor_method": "actual registered method/enrollment; common independent namespace",
+      "entry": "arms/R/solution.py",
+      "ledger": "arms/R/cost.json",
+      "ledger_sha256": "frozen ledger digest",
+      "manifest": "arms/R/manifest.json",
+      "manifest_sha256": "frozen actual artifact manifest digest",
+      "parent_sha256": null,
+      "sha256": "frozen actual file digest"
+    }
+  },
+  "contract_sha256": "ce59336d741e622d31d24bc908eff93bc72e9313ec37e7199e06b1a14498481c",
+  "funding_checkpoint_sha256": "0aea14a5f146ae6c8a0cabc64d511adc02ea7a34263edfbaea23dac7eac351d0",
+  "native_counter_reviewer": "reviewer-3",
+  "native_funding_receipt_sha256": "3195556c56068086573d521c562f8d4a48e24fa822653fdb76af544f36ca3ced",
+  "native_prefix_sha256": "d2e28a2a3a6be791bad339e6c7b926503dba7aff85bfafbea5a7655549eda29d",
+  "registered_parent_implementation_sha256": "c3b7b2a877ead17c676248eb26a6afeacc512475f2f41ee62482c02ebd668535",
+  "reviewer_address": "reviewer-1",
+  "sale_sha256": "SHA-256 of separately referenced genuine native productive sale original",
+  "schema": "sovereign.civilization.successor-arm-lock.v1",
+  "unobserved_arms": {}
+}

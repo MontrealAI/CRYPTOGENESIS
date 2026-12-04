@@ -1,0 +1,38 @@
+{
+  "entrypoint": [
+    "python",
+    "solution.py",
+    "--case",
+    "CASE.json",
+    "--output",
+    "PLAN.json"
+  ],
+  "evaluation_contract_sha256": "ce59336d741e622d31d24bc908eff93bc72e9313ec37e7199e06b1a14498481c",
+  "freeze_utc": "2026-12-03T22:56:49.421262+00:00",
+  "funded_head_sha256": "ab1c97600b627f30bd305be8a59cd71e77132ed212092dd12f0b656990489131",
+  "funding_receipt_sha256": "023e812d88e8b97a385e096f0928c81f282b0363b10b4a2097f893278dd00c98",
+  "in_process_entrypoint": "solution.solve(case)",
+  "invalidation": "Substituted owner head, target/member hash or basis, different audience, different source version and changed holding invalidate reuse.",
+  "maintenance": "Requalify on changes to solver source, representation decoding, solver libraries, native asset/operator permissions or evaluator budget semantics.",
+  "operating_limits": "One receiver, at most 16 targets, 16 sources and 12 nonoverlapping members per source. Real endpoints perform digest checking and decompression. Hard instances go to single-thread HiGHS with 20 s and integer coefficients up to 2**50; an unresolved optimizer is reported as an error.",
+  "public_register_commit": "6ae898ef28f4d5dfa908802445922f11997ab638",
+  "required_runtime": {
+    "case_cores": 1,
+    "case_limit_seconds": 30,
+    "numpy": "2.3.5",
+    "python": "3.12",
+    "scipy": "1.17.0"
+  },
+  "runtime_files": [
+    {
+      "bytes": 9976,
+      "path": "solution.py",
+      "sha256": "c3b7b2a877ead17c676248eb26a6afeacc512475f2f41ee62482c02ebd668535"
+    }
+  ],
+  "schema": "civilization.recovery.parent-capability.v1",
+  "scientific_scope": "one receiver with authenticated prior holdings and raw, Zstandard or raw-content-dictionary ranges",
+  "source_path": "qualification/civilization_instrument/parent/solution.py",
+  "stage": "FC-I",
+  "training_sources_sha256": "d1f787dd5f85354761021b2de214d577a31676388d5526e7c5c656d5fd9c7ba8"
+}

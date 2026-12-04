@@ -1,0 +1,152 @@
+{
+  "edition": "2.0",
+  "original_requirement_count": 140,
+  "original_register_sha256": "ad79c7dfef1960e268f6ed795fd8d7176e0c3a1c8b1314abf02d8b655d22d426",
+  "technical_specification_sha256": "9e2166c04c40e4ce0770c85e144aa2867433d05911c0e74fff9462c494837870",
+  "relationship": "Each campaign decision concerns its named experiment. The edition 2.0 requirements retain their original meaning, evidence and independent commissioning conditions.",
+  "campaign_gates": {
+    "CG-01": {
+      "decision_scope": "Consequential opportunity and alternatives",
+      "related_edition_2_ids": [
+        "PFC-02",
+        "VC-02",
+        "CR-01"
+      ]
+    },
+    "CG-02": {
+      "decision_scope": "Prospectively funded on-chain mission",
+      "related_edition_2_ids": [
+        "PFC-03",
+        "PFC-04",
+        "EC-01"
+      ]
+    },
+    "CG-03": {
+      "decision_scope": "Documented contribution of intelligence",
+      "related_edition_2_ids": [
+        "PFC-06",
+        "PFC-17",
+        "PFC-18"
+      ]
+    },
+    "CG-04": {
+      "decision_scope": "Reproducible technical evaluation",
+      "related_edition_2_ids": [
+        "PFC-09",
+        "PFC-14",
+        "SEC-23"
+      ]
+    },
+    "CG-05": {
+      "decision_scope": "Authorized exactly-once reward",
+      "related_edition_2_ids": [
+        "PFC-10",
+        "PFC-11",
+        "PFC-15",
+        "ECO-02"
+      ]
+    },
+    "CG-06": {
+      "decision_scope": "Qualified asset and enforceable operating rights",
+      "related_edition_2_ids": [
+        "PFC-13",
+        "PFC-16",
+        "EC-01",
+        "ECO-05"
+      ]
+    },
+    "CG-07": {
+      "decision_scope": "Verified useful delivery to the simulated buyer",
+      "related_edition_2_ids": [
+        "EC-02",
+        "PFC-07",
+        "PFC-25"
+      ]
+    },
+    "CG-08": {
+      "decision_scope": "Complete-cost surplus within the named modeled boundary",
+      "related_edition_2_ids": [
+        "EC-03",
+        "ECO-01",
+        "OPS-08"
+      ]
+    },
+    "CG-09": {
+      "decision_scope": "Reinvestment from the specific settled receipt",
+      "related_edition_2_ids": [
+        "EC-03",
+        "PFC-08",
+        "PFC-10",
+        "ECO-02"
+      ]
+    },
+    "CG-10": {
+      "decision_scope": "Construct and operate a fresh successor",
+      "related_edition_2_ids": [
+        "PFC-08",
+        "PFC-17",
+        "PFC-18"
+      ]
+    },
+    "CG-11": {
+      "decision_scope": "Attributable successor benefit against the strongest comparator",
+      "related_edition_2_ids": [
+        "PFC-19",
+        "PFC-28",
+        "ECO-04",
+        "VC-04"
+      ]
+    },
+    "CG-12": {
+      "decision_scope": "Conservation, rights and terminal settlement",
+      "related_edition_2_ids": [
+        "PFC-10",
+        "PFC-11",
+        "PFC-20",
+        "ECO-02"
+      ]
+    },
+    "CG-13": {
+      "decision_scope": "Cold public replay, interrupted recovery and negative controls",
+      "related_edition_2_ids": [
+        "PFC-24",
+        "SEC-23",
+        "OPS-04"
+      ]
+    },
+    "CG-14": {
+      "decision_scope": "Bilingual operating instructions and fully reproducible dossier",
+      "related_edition_2_ids": [
+        "PFC-29",
+        "LA-04",
+        "UP-12",
+        "OPS-09"
+      ]
+    }
+  },
+  "separate_external_decisions": {
+    "external_commercial_receipts": [
+      "PFC-27",
+      "ECO-03",
+      "VC-03"
+    ],
+    "organizational_independence": [
+      "PFC-15",
+      "PFC-32",
+      "OPS-02"
+    ],
+    "recursive_inventor_improvement": [
+      "CR-08",
+      "PFC-19"
+    ],
+    "external_financial_adoption": [
+      "PFC-26",
+      "VC-02"
+    ],
+    "financial_production": [
+      "LA-07",
+      "SEC-24",
+      "OPS-06"
+    ]
+  }
+}

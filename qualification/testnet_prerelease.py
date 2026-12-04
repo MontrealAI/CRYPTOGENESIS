@@ -17,12 +17,14 @@ from urllib.parse import quote
 from zipfile import ZipFile
 
 from qualification.public_evidence import verify_members
-from qualification.published_rc_download import OPERATOR_KIT, predecessor_capture, verify_operator_kit
+from qualification.published_rc_download import (
+    CIVILIZATION_ARTIFACT, CIVILIZATION_PACKET, CIVILIZATION_PUBLIC_RECORDS, OPERATOR_KIT, TAG,
+    predecessor_capture, verify_operator_kit,
+)
 
 REPO = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.7"
 BRANCH = "release/" + TAG
-TITLE = "SOVEREIGN Ω valueless testnet v0.1.0-rc.7"
+TITLE = "SOVEREIGN Ω valueless testnet " + TAG.removeprefix("sovereign-testnet-")
 from qualification.testnet_release_roster import JOBS
 
 WORKFLOWS = tuple(JOBS)
@@ -171,6 +173,9 @@ def layout(sha, attempts):
         "wallet-macos": {macos: ({wallet + "-macos.zip": wallet + "-macos.zip"}, "commit.txt")},
         "wallet-windows": {windows: (
             {wallet + "-windows-x64.zip": wallet + "-windows-x64.zip"}, "commit.txt")},
+        "civilization-genesis": {
+            CIVILIZATION_ARTIFACT: ({"h29.zip": CIVILIZATION_PACKET, **CIVILIZATION_PUBLIC_RECORDS}, "source.txt"),
+        },
         "testnet-lifecycle": {
             "testnet-monetary-arithmetic": ({"monetary-arithmetic.json": "monetary-arithmetic.json"}, "source.txt"),
             "testnet-public-productive-lifecycle": ("productive-and-commercial-testnet.zip", "source.txt"),
@@ -263,6 +268,7 @@ def deployment(sha, output):
              "deploy/sovereign-testnet-backup@.timer", "qualification/testnet_history_ops.py",
              "docs/UBUNTU-TESTNET-SERVICES.md", "docs/UBUNTU-TESTNET-SERVICES-FR.md", "docs/CONTINUUM-NATIVE-DEPLOYMENT.md",
              "docs/SOVEREIGN-RELEASE-OPERATIONS.md", "docs/TESTNET-PRERELEASE.md",
+             "docs/TESTNET-PRERELEASE-RC8.md", "docs/PUBLISHED-RC8-VERIFICATION.md",
              "deploy/OPERATOR-START-HERE.md", "SECURITY.md"]
     source_zip(sha, output / "operator-deployment.zip", paths)
 
@@ -275,7 +281,32 @@ def expected_files(sha, attempts):
     return names
 
 
+def verify_civilization(output, sha):
+    packet = output / CIVILIZATION_PACKET
+    original = subprocess.check_output(["git", "show", sha + ":evidence/civilization-genesis/receivers/h29.zip"])
+    checked(checksum(packet) == hashlib.sha256(original).hexdigest(),
+            "Civilization receiver packet differs from the selected public source")
+    pin = (output / CIVILIZATION_PUBLIC_RECORDS["h29-pin.txt"]).read_text("ascii").strip()
+    with ZipFile(packet) as archive:
+        checked(archive.namelist().count("pins.json") == 1 and archive.getinfo("pins.json").file_size <= 10_000
+                and hashlib.sha256(archive.read("pins.json")).hexdigest() == pin,
+                "Civilization receiver differs from the retained checkpoint pin")
+    report = json.loads((output / CIVILIZATION_PUBLIC_RECORDS["h29.json"]).read_bytes())
+    checked(report["schema"] == "civilization.joined-public-readback.v1" and report["held_manifest_sha256"] == pin
+            and report["certified_height"] == 29 and report["successor_principal_test"] == 3_200
+            and report["journal"]["next_stage"] == "successor" and report["external_commercial_receipts_usd"] == 0
+            and {row["stage"]: row["decision"] for row in report["scientific_stages"]}
+            == {"FC-C": "GO", "FC-D": "GO", "FC-I": "GO", "FC-X": "NO-GO"}
+            and report["cost_dispositions"]["whole_program_complete_cost"]["modeled_net_usd"] < 0,
+            "Civilization readback differs from the funded R01 checkpoint")
+    controls = json.loads((output / CIVILIZATION_PUBLIC_RECORDS["decision-controls.json"]).read_bytes())
+    checked(controls["schema"] == "sovereign.civilization.paired-rule-controls.v1"
+            and controls["data"] == "synthetic only, no protected case opened, no payable authority",
+            "unexpected scope for the Civilization decision controls")
+
+
 def verify_software(output, sha):
+    verify_civilization(output, sha)
     verify_operator_kit(output / OPERATOR_KIT, output / "operator-documentation.zip",
                         subprocess.check_output(["git", "show", sha + ":explorer/" + OPERATOR_KIT]))
     with tempfile.TemporaryDirectory() as directory:
@@ -492,10 +523,14 @@ def publish(output, sha, runs, bundle, selected_id=None):
     notes = (f"**SOVEREIGN Ω · Valueless testnet**\n\nSource revision `{sha}`. "
              "Authenticate SHA256SUMS and check provenance.json before installing. Download the Linux amd64 validator, "
              "wallet packages, worldwide operator kit, portable institutional qualification and certified histories below. "
+             "The Civilization R01 packet covers the certified sale and funded successor through height 29. "
+             "It predates the successor verdict and records a modeled whole-program deficit and zero external receipts. "
              "[Documentation](https://montrealai.github.io/CRYPTOGENESIS/docs.html)\n\n"
              f"**SOVEREIGN Ω · Réseau d’essai sans valeur financière**\n\nRévision source `{sha}`. "
              "Authentifiez SHA256SUMS et vérifiez provenance.json avant l’installation. Téléchargez ci-dessous le validateur "
              "Linux amd64, les portefeuilles, la trousse mondiale, la qualification institutionnelle et les historiques certifiés. "
+             "Le dossier Civilization R01 couvre la vente certifiée et le financement du mandat suivant jusqu’à la hauteur 29. "
+             "Ce point de contrôle précède le verdict scientifique et indique un déficit global modélisé et des recettes externes nulles. "
              "[Documentation française](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html)\n\n"
              f"[Release notes · Notes de version](https://github.com/{REPO}/blob/{sha}/CHANGELOG.md)")
     tag_ref = "git/ref/tags/" + TAG

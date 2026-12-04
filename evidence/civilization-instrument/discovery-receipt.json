@@ -1,0 +1,122 @@
+{
+  "canonical_source": "c28c8b96ee8aed4569fa3cecbda7c47ef7e6b997",
+  "catalogue_module_hashes": {
+    "frontier-artifact-exchange.mjs": "19272bc7c6966085d49ae47616bc4fdabf812d2e3cbf57b58c134803ded93f03",
+    "frontier-retained-instruments.mjs": "cc0ea5fd042fb31b16d0b652e43ffc33e1a0dbb956652a9438132c96e9968505",
+    "frontier-source-discovery.mjs": "733edee1545486efd764f77d1865c9b7773760307c255d3187d0a1cdf639ae0c",
+    "frontier-terminal-core.mjs": "5d68af54057a8a539730abb996d4200faa498ef6bce54d443ea6985e1bcb10d5",
+    "opportunity-portfolio-core.mjs": "1cc9ec3549a5801e8078bfcfbfab58c5128ddbc7a4b2da12b50b086e755c5fbf",
+    "outcome-receipt.mjs": "6d0badd80f543243a9475a0c6f0b255ae62d0d9c01b065a93600c544da12e8bc"
+  },
+  "catalogue_verification": {
+    "budget": 3,
+    "outcomes": [
+      {
+        "accepted": true,
+        "id": "R01",
+        "key": "548d212ad3f918bdec9fa0e8862ff46b038328782155a37c2570a5f3bac9e4e4",
+        "result": {
+          "accepted": true,
+          "outcome_sha256": "d3d1accb0f9cc1c7b4aa29ce7d01a1f6ae7d1fc25aedcf9dafd4f6e003ffb460"
+        },
+        "reused": false,
+        "status": "CHECKED",
+        "verification_calls": 1
+      },
+      {
+        "accepted": true,
+        "id": "R02",
+        "key": "febf65971617ccf696fac8eb8d953016c04b529974bb32bc9f9b8d8413579a4e",
+        "result": {
+          "accepted": true,
+          "outcome_sha256": "31587f128c3d7f8e8c15e8d2977023beb0b8bf3b22e23b0f2230485964c3bfc9"
+        },
+        "reused": false,
+        "status": "CHECKED",
+        "verification_calls": 1
+      },
+      {
+        "accepted": true,
+        "id": "R03",
+        "key": "257b37a5862288dd60c734143d8a2cbc235ee9e4cf4422f4052a5d4b97d24989",
+        "result": {
+          "accepted": true,
+          "outcome_sha256": "f52cd0d297bb67be25e975e643a53d02000118e293a0fdb5f99ebd2d284b6dc7"
+        },
+        "reused": false,
+        "status": "CHECKED",
+        "verification_calls": 1
+      }
+    ],
+    "scope": "Operator-priority selection with exact reusable evidence; no claim of optimal scientific information gain.",
+    "unresolved": [],
+    "verification_calls": 3
+  },
+  "focused": "R01",
+  "harness_provenance": {
+    "flywheel": "flywheel.retention.store/retrieve",
+    "graph": "bridge.workshop._graph",
+    "harness": "bridge.genesis_next.EvidenceIndex",
+    "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+    "sha256": {
+      "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+      "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+      "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+      "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+      "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+    },
+    "successor": "bridge.genesis_next.select_experiments"
+  },
+  "native_portfolio_schema": "frontier/opportunity-portfolio-v1",
+  "portfolio_sha256": "ec32bf4707fd33a0e2443242f11cd82732f5da7c9a3cc582db0c95d9b8c2a6c2",
+  "register_sha256": "542592d5d5f1f79e44727d781dc8b7960f095d66fd6ea54bcbe6e3fcc0aafb07",
+  "schema": "civilization.frontier.discovery.v1",
+  "scope": "A real AI engineer selected the research opportunity. The actual upstream FRONTIER portfolio normalized and committed the entries; HARNESS independently rechecked their dependency binding. No technical outcome or payment is inferred.",
+  "source_families": 3,
+  "source_revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+  "training_sha256": "d1f787dd5f85354761021b2de214d577a31676388d5526e7c5c656d5fd9c7ba8",
+  "unchanged_memo_control": {
+    "budget": 3,
+    "outcomes": [
+      {
+        "accepted": true,
+        "id": "R01",
+        "key": "548d212ad3f918bdec9fa0e8862ff46b038328782155a37c2570a5f3bac9e4e4",
+        "result": {
+          "accepted": true,
+          "outcome_sha256": "d3d1accb0f9cc1c7b4aa29ce7d01a1f6ae7d1fc25aedcf9dafd4f6e003ffb460"
+        },
+        "reused": true,
+        "status": "REUSED_EXACT_CHECK",
+        "verification_calls": 0
+      },
+      {
+        "accepted": true,
+        "id": "R02",
+        "key": "febf65971617ccf696fac8eb8d953016c04b529974bb32bc9f9b8d8413579a4e",
+        "result": {
+          "accepted": true,
+          "outcome_sha256": "31587f128c3d7f8e8c15e8d2977023beb0b8bf3b22e23b0f2230485964c3bfc9"
+        },
+        "reused": true,
+        "status": "REUSED_EXACT_CHECK",
+        "verification_calls": 0
+      },
+      {
+        "accepted": true,
+        "id": "R03",
+        "key": "257b37a5862288dd60c734143d8a2cbc235ee9e4cf4422f4052a5d4b97d24989",
+        "result": {
+          "accepted": true,
+          "outcome_sha256": "f52cd0d297bb67be25e975e643a53d02000118e293a0fdb5f99ebd2d284b6dc7"
+        },
+        "reused": true,
+        "status": "REUSED_EXACT_CHECK",
+        "verification_calls": 0
+      }
+    ],
+    "scope": "Operator-priority selection with exact reusable evidence; no claim of optimal scientific information gain.",
+    "unresolved": [],
+    "verification_calls": 0
+  }
+}

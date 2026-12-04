@@ -1,0 +1,14 @@
+# R01 terminal disposition · Clôture de R01
+
+The original sale-funded Job was submitted at h30 and declined by the enrolled native reviewer at h31 based on the separately signed scientific refusal. A 100 TEST scientific review stipend was paid at h32. Fourteen governed monetary-clock attestations advanced the same original chain through h46. Its original sponsor received the single 3,200 TEST principal refund at h47, less a 3 TEST transaction fee. Success reward and open escrow were both zero. The supply remained 260,544 TEST. The replay identifies one administration and zero financial activation or external commercial receipts.
+
+The terminal pin authenticates a later checkpoint of the same original history. The earlier h29 package remains the recorded funded checkpoint. The release source includes the public reader and its focused clock-authority regression. Obtain the exact recorded public terminal archive from the evidence issuer, obtain the h47 pin through a separately authenticated channel, and run the native and assurance readers described in the archive. The readbacks accompanying this note show the results. The most recent signed complete-cost model remains US$937.25 below break-even and predates the terminal accounting. The TEST refund is returning escrow principal.
+
+Le mandat financé par la vente d’origine a été soumis à h30. L’examinateur natif inscrit a refusé le mandat à h31 à partir du refus scientifique signé séparément. La rémunération d’examen de 100 TEST a été versée à h32. Quatorze attestations de temps régies par le protocole ont fait avancer la même chaîne jusqu’à h46. À h47, le commanditaire d’origine a reçu l’unique remboursement de 3 200 TEST, moins 3 TEST de frais de transaction. Le séquestre et la prime de réussite sont à zéro. Le total de 260 544 TEST a été conservé. Le rejeu indique une administration commune, aucune activation financière et aucune recette commerciale externe.
+
+Le point de contrôle h47 engage la suite exacte de l’historique. Le dossier h29 conserve le point de contrôle antérieur du financement. Le code publié comprend le lecteur public et son test de l’autorité des attestations de temps. Obtenir l’archive terminale exacte auprès du producteur et son empreinte par un canal authentifié distinct. Exécuter ensuite les lecteurs natif et d’assurance décrits dans le dossier. Le dernier modèle signé en coûts complets indique un déficit de 937,25 $ US et précède le compte terminal. Le remboursement en TEST retourne le principal mis sous séquestre.
+
+- [Terminal checkpoint · Point de contrôle terminal](h47-terminal-pin.json)
+- [Native cold readback · Rejeu natif à froid](h47-native-readback.json)
+- [Role readback · Vérification des rôles](h47-role-readback.json)
+- [Terminal account · Compte terminal](h47-economic-readback.json)

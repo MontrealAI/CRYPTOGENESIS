@@ -1,0 +1,65 @@
+name: CIVILIZATION GENESIS public evidence
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/civilization-genesis.yml'
+      - 'qualification/civilization*'
+      - 'qualification/civilization*/**'
+      - 'tests/test_civilization*'
+      - 'evidence/civilization*/**'
+      - 'cryptogenesis/**'
+      - 'sovereign_compute/**'
+      - 'pyproject.toml'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  receipt-reconstruction:
+    name: Reconstruct funded sale, science, accounting and reinvestment
+    runs-on: ubuntu-24.04
+    container:
+      image: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 25
+    env:
+      EXACT_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 libseccomp2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXACT_SOURCE }}
+          persist-credentials: false
+      - name: Install the exact candidate and check public controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXACT_SOURCE"
+          python -m pip install '.[civilization]'
+          python -m pip check
+          python -m unittest -v tests.test_civilization_campaign tests.test_civilization_console \
+            tests.test_civilization_economy tests.test_civilization_evaluation_replay \
+            tests.test_civilization_native tests.test_civilization_reproduce
+          python -m qualification.civilization_evaluation.decision_controls > "$RUNNER_TEMP/decision-controls.json"
+      - name: Recover and authenticate the public campaign without signing credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/civilization-readback"
+          mkdir -p "$out"
+          printf '%s\n' "$EXACT_SOURCE" > "$out/source.txt"
+          printf '%s\n' b70b289a0531baf153f5f6c48dc0cdb98c1dec7d0bdf9d0e8c5b447cce478506 > "$out/h29-pin.txt"
+          cp evidence/civilization-genesis/receivers/h29.zip "$out/h29.zip"
+          cd "$RUNNER_TEMP"
+          printf '%s  %s\n' 49ac387a7a6bd1b2d6604bdda32b193cfc197b38f17c435fa0391dffcf4d1cb2 "$out/h29.zip" | sha256sum --check
+          sovereign-civilization-replay "$out/h29.zip" \
+            --sha256 "$(cat "$out/h29-pin.txt")" --output "$out/h29.json"
+          cp decision-controls.json "$out/"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: civilization-genesis-public-readback
+          path: ${{ runner.temp }}/civilization-readback/
+          if-no-files-found: error

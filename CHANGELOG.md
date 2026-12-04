@@ -1,5 +1,15 @@
 # Release notes · Notes de version
 
+## sovereign-testnet-v0.1.0-rc.8
+
+**English.** RC.8 includes the CIVILIZATION GENESIS R01 public receiver, independently retainable checkpoint pin and installed replay command. The funded checkpoint certifies 29 transitions, a simulated sale and the assignment of 3,200 TEST to the successor. It predates the successor verdict. The original complete-cost estimate records a modeled deficit, and external commercial receipts were zero. Exact-source qualification includes terminal Job archival and its cold replay. [R01 reproduction](docs/CIVILIZATION-GENESIS-R01.md) · [Release verification](docs/PUBLISHED-RC8-VERIFICATION.md)
+
+**Français.** La RC.8 comprend le dossier public CIVILIZATION GENESIS R01, l’empreinte de référence à conserver séparément et la commande de rejeu après installation. Le point de contrôle certifie 29 transitions, une vente simulée et l’affectation de 3 200 TEST au mandat suivant. Il précède le verdict scientifique. Le compte initial en coûts complets indique un déficit modélisé et des recettes commerciales externes nulles. La qualification de la révision exacte comprend l’archivage des mandats terminaux et leur rejeu à froid. [Reproduction de R01](docs/CIVILIZATION-GENESIS-R01-FR.md) · [Vérification de la version](docs/PUBLISHED-RC8-VERIFICATION.md)
+
+**R01 follow-up · Bilan de R01.** The enrolled blind successor completed 1,008 trials. Inheritance was faster in 5 of 18 feasible pairs against the matched constructor, below the required 14. The scientific result is inconclusive and ineligible for a payout. L’expérience a achevé 1 008 essais à l’aveugle. Le seuil fixé à 14 cas sur 18 est demeuré hors d’atteinte avec 5 cas sur 18. Le résultat scientifique demeure non concluant et la prime est inadmissible. [Scientific evidence · Preuves scientifiques](docs/evidence/civilization-r01-successor/README.md)
+
+The separately replayed original h47 terminal history certifies the 3,200 TEST principal refund and zero success reward. The terminal reader checks governed clock attestations and economic review under their respective enrolled authorities. Le rejeu distinct de l’historique terminal à h47 certifie le remboursement du principal de 3 200 TEST sans prime de réussite. Le lecteur vérifie les attestations de temps et l’examen économique selon les autorités inscrites. [Terminal evidence · Preuves de clôture](docs/evidence/civilization-r01-successor/TERMINAL.md)
+
 ## sovereign-testnet-v0.1.0-rc.7
 
 **English.** A fresh valueless genesis can enroll sponsor-bound Frontier Capture Jobs. Each protected Job ID binds the funding signer to the agreed entitlement. Previously finalized Job IDs and independent licences retain their original terms. RC.7 adds canonical qualification for a 25-block campaign and for prospective work through a Prague upgrade, settlement, refund and interrupted recovery on 32,776 accounts. The release distributes a standalone bilingual worldwide operator kit and an offline institutional qualification receipt. [Release verification](docs/PUBLISHED-RC-VERIFICATION.md) · [Frontier Capture](docs/PROOF-OF-FRONTIER-CAPTURE.md)

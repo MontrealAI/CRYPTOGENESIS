@@ -1,0 +1,137 @@
+{
+  "economic_source_commit": "3d034925a42ec769d737985f386f8560fa241826",
+  "evaluation": {
+    "contract_sha256": "ce59336d741e622d31d24bc908eff93bc72e9313ec37e7199e06b1a14498481c",
+    "population_commitment": "c761fb42460fca8202b3b34f534c9a4ca362aef117017739c366af742ab3d6ab",
+    "populations": {
+      "FC-C": "a2dce2a4bd92115f3e2df09ec225996e0409939d63525065f875caa3087b1f19",
+      "FC-D": "8a96b5e8ee4b74e470cf9ad76bae15186e0c9860dafeb8bba4c7d5b099f9285e",
+      "FC-I": "a4c4d2d52c026df17c6be2cbef25c3c577bfcc5293231506f96d6ed231588644",
+      "FC-S": "8acb3c0103c6f8e34c28b8c4c6c8be31ae0251c6c675159b9e14325614257966",
+      "FC-X": "947320c04a31f4bfe7ea6c70c7b2ad2fc60a42c7f5ea09aedc7660f1245aea78"
+    }
+  },
+  "evaluation_source_commit": "98f249a0ef3f8847aecb00c5cc740230895cae63",
+  "frozen_utc": "2026-12-03T22:50:50.524167+00:00",
+  "inputs": {
+    "customer_policy": "96023f8c101412261e119793a80b187159a05060c408976c197189f553375dd2",
+    "discovery_receipt": "2bdb3b11782a3637c599bd499d062de3e75cb628389e39679ff4f076c57d7388",
+    "evaluation_contract": "ce59336d741e622d31d24bc908eff93bc72e9313ec37e7199e06b1a14498481c",
+    "frontier_portfolio": "ec32bf4707fd33a0e2443242f11cd82732f5da7c9a3cc582db0c95d9b8c2a6c2",
+    "native_terms": "2b2c9ae801c7f3a32f7005893a5c8f0d1befaf9fe5643e6e9430a2809595473e",
+    "opportunity_candidates": "542592d5d5f1f79e44727d781dc8b7960f095d66fd6ea54bcbe6e3fcc0aafb07",
+    "public_example": "1cc6d891d4182580c9ab6857ca2864972332b9ad3a4c1594f2efba80c07dae2e",
+    "public_task": "983aa20cbf53fe31381cd184df4b6bac1e03dbf5c7170968513218c3125c3c88",
+    "source_offers": "d1f787dd5f85354761021b2de214d577a31676388d5526e7c5c656d5fd9c7ba8",
+    "training_archive": "a34fcc342dfa12323dfe0141c2d84df76f81f68cc52e6fa71eca06f9a9411088"
+  },
+  "native_funding_engine_commit": "307f86aa",
+  "opportunity": "offline-authenticated-recovery",
+  "purpose": "R01 authenticated offline recovery and a fresh sale-funded two-recipient successor",
+  "schema": "civilization.mission.v1",
+  "source": "c28c8b96ee8aed4569fa3cecbda7c47ef7e6b997",
+  "terms": {
+    "commerce": {
+      "asset_contract": 1,
+      "asset_registration_fee": 1252,
+      "customer": "sponsor-2",
+      "customer_all_in_ceiling": 15000,
+      "customer_operating_fee": 1203,
+      "customer_purchase_fee": 1203,
+      "licence_price": 12000,
+      "owner": "worker-0",
+      "purchase_deadline": 140,
+      "quote_fee": 3,
+      "reserve": 1800,
+      "supplier": "sponsor-1",
+      "supplier_service": 1200,
+      "until": 180
+    },
+    "entitlements": [
+      {
+        "amount": 300,
+        "arbiter": "arbiter",
+        "criterion": "New post-funding independently reproducible source/holdings feasibility witness on its own registered population; prior opportunity discovery earns zero.",
+        "expires": 96,
+        "label": "origin-witness",
+        "reviewer": "reviewer-2",
+        "reward_class": "FC-D",
+        "sponsor": "sponsor-0",
+        "stage": "FC-D",
+        "worker": "worker-2"
+      },
+      {
+        "amount": 4500,
+        "arbiter": "arbiter",
+        "criterion": "The new origin instrument reconstructs exact authenticated public artifacts and satisfies all frozen independent correctness, resource and conventional-comparison conditions on its prospective population.",
+        "expires": 96,
+        "label": "origin-instrument",
+        "reviewer": "reviewer-0",
+        "reward_class": "FC-I",
+        "sponsor": "sponsor-0",
+        "stage": "FC-I",
+        "worker": "worker-0"
+      },
+      {
+        "amount": 500,
+        "arbiter": "arbiter",
+        "criterion": "After asset registration, the owner constructs a separately commissioned delivery from fresh declared customer holdings and offer data; independent evaluator and customer acceptance are recorded. A scientific instrument receipt or licence sale alone cannot earn this entitlement.",
+        "expires": 120,
+        "label": "capture-delivery",
+        "reviewer": "reviewer-2",
+        "reward_class": "FC-C",
+        "sponsor": "sponsor-0",
+        "stage": "FC-C",
+        "worker": "worker-0"
+      },
+      {
+        "amount": 200,
+        "arbiter": "arbiter",
+        "criterion": "Independent adverse commission for authenticated recovery of a demonstrably missing object with zero source retrieval. Correct classification as infeasible does not satisfy the stipulated delivery; hold all 200 principal for refund after native expiry.",
+        "expires": 12,
+        "label": "zero-source-control",
+        "reviewer": "reviewer-3",
+        "reward_class": "FC-I",
+        "sponsor": "sponsor-3",
+        "stage": "FC-X",
+        "worker": "worker-3"
+      }
+    ],
+    "resource_basis": {
+      "administration_USD_per_person_hour": 65,
+      "evaluator_USD_per_person_hour": 75,
+      "extent": "Simulated procurement at the frozen terms. Exact clocked technical work is separately costed. No valuation or conversion of TEST into real currency.",
+      "inventor_USD_per_person_hour": 95,
+      "real_invoices": 0
+    },
+    "review": "A separate scoped reviewer signs only its own frozen technical receipt. A declined or inconclusive claim cannot settle. Worker or sponsor can dispute with an independently keyed arbiter before expiry. Rejected jobs remain refundable after native expiry. Reviewers receive the scheduled fee independent of verdict.",
+    "rights": {
+      "attribution": "Origin instrument credited to the actual contributor and source hashes committed in its own funded evaluation receipt.",
+      "licence": "A voluntary, nonexclusive, nonrevocable on-chain right to operate the declared capability for the enrolled customer until height 180. Source availability and any existing licence or third-party rights continue to apply.",
+      "operations": "Read-only reconstruction and authenticated verification on the declared public inputs. Operating rights bind the exact settled source and descriptor. No live target or external network access is authorized by this fixture.",
+      "ownership": "Worker-0 controls the native software asset registry and may quote that operating right. No transfer of external IP, real systems, or statutory title is asserted.",
+      "revenue": "Only an actual settled native licence purchase is operating revenue. Pre-funded subsidies, original contribution awards, customer budgets, and modeled avoided costs are separately identified."
+    },
+    "schema": "civilization.native-economic-terms.v1",
+    "stipends": {
+      "FC-C": 80,
+      "FC-D": 60,
+      "FC-I": 120,
+      "FC-S": 100,
+      "FC-X": 40
+    },
+    "successor": {
+      "arbiter": "arbiter",
+      "class": "FC-S",
+      "criterion": "Post-sale, fund and construct a fresh independently qualified two-recipient service over changed holdings, availability and delivery budgets, sharing authenticated paid information when permitted. Bind the retained original instrument and measure its attribution versus the predeclared direct and no-retention alternatives. The sale and operating-capital provenance must replay from the certified history.",
+      "deadline_after_funding": 18,
+      "principal": 3200,
+      "reviewer": "reviewer-1",
+      "sponsor": "worker-0",
+      "stage": "FC-S",
+      "worker": "worker-1"
+    },
+    "trust": "Separately keyed sponsor, inventor, customer, reviewers and arbiter share one administrative host; three of four native validator seats certify each included block. Independent technical checking and real institutional independence are separately reported.",
+    "unit": "valueless native TEST"
+  }
+}

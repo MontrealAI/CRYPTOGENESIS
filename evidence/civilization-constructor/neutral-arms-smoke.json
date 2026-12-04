@@ -1,0 +1,32 @@
+{
+  "B_public_file_count": 4,
+  "C_D_original_policies_unchanged": true,
+  "D_E_identical_retained_bytes": true,
+  "E_extra_control_documents": [
+    "PROCEDURE-E.md"
+  ],
+  "adverse": [
+    "additional boxes replaced",
+    "draft before witness",
+    "draft altered before adverse",
+    "repeated phase",
+    "altered snapshot after final seal"
+  ],
+  "base_driver_sha256": "241e7692eea63d02cee11bc8f0cff4a68085eac8ea919455de258e6b32839f0b",
+  "common_public_inputs": {
+    "DIRECT-TASK.md": "983aa20cbf53fe31381cd184df4b6bac1e03dbf5c7170968513218c3125c3c88",
+    "example.json": "1cc6d891d4182580c9ab6857ca2864972332b9ad3a4c1594f2efba80c07dae2e",
+    "training-objects.zip": "a34fcc342dfa12323dfe0141c2d84df76f81f68cc52e6fa71eca06f9a9411088",
+    "training-sources.json": "d1f787dd5f85354761021b2de214d577a31676388d5526e7c5c656d5fd9c7ba8"
+  },
+  "completed_phases": [
+    "witness",
+    "draft",
+    "adverse",
+    "revision"
+  ],
+  "procedure_e_sha256": "e38f2556bac422e90aeeec5bab75b595d8fa8d921e84932f1b4fec902aee0cfd",
+  "schema": "civilization.separate-construction-procedure-smoke.v1",
+  "scope": "Ordered test of dummy strings, public inputs, equal resources and phase custody. No research candidate or protected population.",
+  "secondary_driver_sha256": "28e7dcf2b7674dc3611512c59e21cda01c35477dcc72a137681e2da9941000cf"
+}

@@ -1,0 +1,169 @@
+{
+  "active_window_wall_seconds": 252.650106433,
+  "build_artifact_bytes": 9976,
+  "coverage": "Published toy input, a genuine protected-independent training delivery, 80 varied public fixtures checked on actual declared code, cutoff refusal, unavailable provider, absent dictionary, warm all-held state and altered raw commitments.",
+  "decisions": [
+    "Represent literal, standard Zstd and immutable-basis dictionary members only when owner holdings permit decoding.",
+    "Enumerate legal ranges and discard same-origin supersets of cost only where coverage is preserved. Use a demand-first exact integer search on ordinary cases.",
+    "Keep SciPy/HiGHS as a bounded fallback and as a public cross-check; failed proof or invalid numeric range never becomes a claim of infeasibility."
+  ],
+  "executed_commands": {
+    "isolated-operation": {
+      "exit_code": 0,
+      "filesystem_input_blocks": 0,
+      "filesystem_output_blocks": 0,
+      "finished_utc": "2026-12-03T22:56:49.294402+00:00",
+      "max_rss_kib_linux": 10112,
+      "started_utc": "2026-12-03T22:56:49.226214+00:00",
+      "system_cpu_s": 0.011441999999999999,
+      "user_cpu_s": 0.041204,
+      "wall_ns": 68174531
+    },
+    "official-example": {
+      "exit_code": 0,
+      "filesystem_input_blocks": 0,
+      "filesystem_output_blocks": 0,
+      "finished_utc": "2026-12-03T22:54:22.865207+00:00",
+      "max_rss_kib_linux": 10112,
+      "started_utc": "2026-12-03T22:54:22.816560+00:00",
+      "system_cpu_s": 0.020723,
+      "user_cpu_s": 0.026959999999999998,
+      "wall_ns": 48645322
+    },
+    "public-operation": {
+      "exit_code": 0,
+      "filesystem_input_blocks": 0,
+      "filesystem_output_blocks": 0,
+      "finished_utc": "2026-12-03T22:55:48.317307+00:00",
+      "max_rss_kib_linux": 64736,
+      "started_utc": "2026-12-03T22:55:47.317615+00:00",
+      "system_cpu_s": 0.239615,
+      "user_cpu_s": 0.735536,
+      "wall_ns": 999815886
+    }
+  },
+  "failed_experiments": [],
+  "freeze_utc": "2026-12-03T22:56:49.421262+00:00",
+  "manifest_sha256": "38e9a2592bb0edfc53f4fb17859285d3a415fe0bd44631ebd124bf7347c95313",
+  "measured_scope": "Exact process-tree CPU and maximum RSS for the three listed commands. Source authoring and discovery writing, editing shell overhead, external model token counts, inference bill and external labor invoice are unmetered; charge them using independent economic scenario terms, without double-counting elapsed and measured CPU.",
+  "measured_tool_cpu_seconds": 1.07548,
+  "provider_activity": "One actual Codex AI engineer inspected the public problem, implemented and tested the parent solver; source-only tests and explanatory prose were written after the certified original escrow and public preregistration.",
+  "schema": "civilization.recovery.actual-construction-ledger.v1",
+  "scientific_operative_results": {
+    "all_held": {
+      "framing_bytes": 0,
+      "payload_bytes": 0,
+      "receiver_outputs_sha256": {
+        "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+        "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+        "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+      },
+      "request_count": 0,
+      "requests": [],
+      "status": "complete",
+      "wire_bytes": 0
+    },
+    "basis_absent": {
+      "framing_bytes": 157,
+      "payload_bytes": 228171,
+      "receiver_outputs_sha256": {
+        "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+        "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+        "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+      },
+      "request_count": 1,
+      "requests": [
+        {
+          "length": 228171,
+          "offer": "compressed-service",
+          "offset": 0,
+          "recipients": [
+            "field-team"
+          ]
+        }
+      ],
+      "status": "complete",
+      "wire_bytes": 228328
+    },
+    "one_byte_below": {
+      "status": "infeasible",
+      "unserved": [
+        {
+          "receiver": "field-team",
+          "target": "domain-head.json"
+        },
+        {
+          "receiver": "field-team",
+          "target": "domain-seals-00000002.json"
+        },
+        {
+          "receiver": "field-team",
+          "target": "populated-head.json"
+        }
+      ]
+    },
+    "parent_source_unavailable": {
+      "framing_bytes": 157,
+      "payload_bytes": 228171,
+      "receiver_outputs_sha256": {
+        "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+        "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+        "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+      },
+      "request_count": 1,
+      "requests": [
+        {
+          "length": 228171,
+          "offer": "compressed-service",
+          "offset": 0,
+          "recipients": [
+            "field-team"
+          ]
+        }
+      ],
+      "status": "complete",
+      "wire_bytes": 228328
+    },
+    "primary": {
+      "framing_bytes": 101,
+      "payload_bytes": 222443,
+      "receiver_outputs_sha256": {
+        "domain-head.json": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c",
+        "domain-seals-00000002.json": "cef8f9fa55f8feb0668961c5f1345e920f53de4d9d5cdab22d3dbd198e6c9217",
+        "populated-head.json": "2845f13e1a6e05454fd8eee620cae52f660ee11d16bf406149fd3b5f327cc427"
+      },
+      "request_count": 1,
+      "requests": [
+        {
+          "length": 222443,
+          "offer": "stored-delta-service",
+          "offset": 0,
+          "recipients": [
+            "field-team"
+          ]
+        }
+      ],
+      "status": "complete",
+      "wire_bytes": 222544
+    },
+    "raw_target_bytes": 332029
+  },
+  "source_sha256": "c3b7b2a877ead17c676248eb26a6afeacc512475f2f41ee62482c02ebd668535",
+  "stage": "FC-I",
+  "start": {
+    "funded_head": {
+      "block_id": "5165cbc9d6e2d5de7dd0536a77c494df742c5452738ad8a226df1f4d7aa41bfa50d788c805598b640b13ee437cfe3213:6643bd37c0272e9fcc9642aed306c632710167ebbe17478be0717d086bf55392f0896e16adcc4e19094360865d086aba",
+      "chain_id": "fc3cf53d1643698712420d827c68eec0f1e41d92189156efc6030c9dc90017654a4b0918aebea3bca7637f84dde0937e:b7f99bc165030e2fdc6d07cd76d40a99f4bc99de10015d34b34a4c83efa9a4a901710eec010a033cfcc03f759d08951e",
+      "height": 4,
+      "state_root": "77ae7f296e80ac96d3b7dfc5fca0f6f033370c819bc9d9ea19a849a1a5fe0a337a8e8dc66054a045b4badacb752e645c:bdb22ff5631b3fec5e3aa05c671c491b1700c28d37062a09428c39d32294cec9e908d8be7f41b4c881f56e90724ac870"
+    },
+    "funding_pin_sha256": "ab1c97600b627f30bd305be8a59cd71e77132ed212092dd12f0b656990489131",
+    "funding_receipt_sha256": "023e812d88e8b97a385e096f0928c81f282b0363b10b4a2097f893278dd00c98",
+    "monotonic_ns": 36717566890971,
+    "native_initial_escrow_TEST": 5500,
+    "public_preregistration": "6ae898ef28f4d5dfa908802445922f11997ab638",
+    "scope": "Scientific engineering elapsed window starts here. Tool execution CPU/RSS independently sampled per command. Direct model billing, exact token metering, and paid labor invoice unavailable.",
+    "stage": "FC-I parent only",
+    "utc": "2026-12-03T22:52:36.783827+00:00"
+  }
+}

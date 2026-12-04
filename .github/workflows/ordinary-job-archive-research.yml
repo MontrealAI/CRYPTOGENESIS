@@ -1,5 +1,7 @@
 name: Ordinary Job terminal-page research
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - '.github/workflows/ordinary-job-archive-research.yml'

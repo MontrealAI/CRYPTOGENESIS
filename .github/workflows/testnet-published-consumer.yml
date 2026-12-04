@@ -2,7 +2,7 @@ name: Verify published valueless RC on clean machines
 on:
   create:
   push:
-    branches: [verification/sovereign-testnet-v0.1.0-rc.7]
+    branches: [verification/sovereign-testnet-v0.1.0-rc.8]
   workflow_dispatch:
     inputs:
       source_commit:
@@ -18,7 +18,7 @@ jobs:
   consume:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.7' &&
+      github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.8' &&
       (github.event_name != 'create' || github.event.ref_type == 'branch')
     strategy:
       fail-fast: false
@@ -94,6 +94,25 @@ jobs:
             python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 \
             sh -ec 'apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates openssl libsodium23 libseccomp2
               python -I /verifier/qualification/published_rc_wallet.py --work /consumer'
+      - name: Replay funded Civilization history using the published wheel
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD/consumer:/consumer" \
+            python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 \
+            sh -ec 'apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates openssl libsodium23 libseccomp2
+              cd /tmp
+              python -m pip install "/consumer/assets/cryptogenesis_omega-0.1.0-py3-none-any.whl[civilization]"
+              python -m pip check
+              input=/consumer/assets/civilization-genesis-r01-h29.zip
+              anchors=/consumer/independent-anchors
+              pin=$(cat "$anchors/civilization-genesis-r01-h29-pin.txt")
+              sovereign-civilization-replay "$input" --sha256 "$pin" --output /consumer/civilization-r01-replay.json
+              python -I -m qualification.civilization_evaluation.decision_controls > /consumer/civilization-r01-controls.json
+              cmp /consumer/civilization-r01-replay.json "$anchors/civilization-genesis-r01-h29-readback.json"
+              cmp /consumer/civilization-r01-controls.json "$anchors/civilization-genesis-r01-decision-controls.json"'
       - name: Install the documented macOS wallet prerequisites
         if: runner.os == 'macOS'
         run: brew install openssl@3 libsodium python@3.13
@@ -112,4 +131,6 @@ jobs:
             consumer/portable-verification.json
             consumer/wallet-verification.json
             consumer/workbench-operation.log
+            consumer/civilization-r01-replay.json
+            consumer/civilization-r01-controls.json
           if-no-files-found: error
