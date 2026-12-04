@@ -3,16 +3,17 @@
 from copy import deepcopy
 import re
 
-from cryptogenesis import state_pages, state_proof
+from cryptogenesis import evm_storage_tree, state_pages, state_proof
 from cryptogenesis.sdk import fee_sponsor_reference
 from cryptogenesis.codec import digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
 
-from . import evm, native, prague, prague_resources, prague_temporal_intent
+from . import evm, native, prague_client, prague_state_intent
 
 
 HANDOFF = "sovereign.native-compute-proposal.v1"
 PROOF = "sovereign.native-compute-record.v1"
+STORAGE_PROOF = "sovereign.native-prague-slot-proof.v1"
 MAX_HANDOFF = 64 * 1024
 MAX_PRAGUE_DOCUMENT = 128 * 1024
 
@@ -35,6 +36,9 @@ def simulate(ledger, body):
     if body != expected:
         raise LedgerError("Compute simulation requires an exact current native intent")
     scratch = ledger.state
+    if body["payload"]["input"].get("runtime") == prague_state_intent.PROFILE:
+        time = scratch["certified_time"]
+        scratch["certified_time"] = ledger._block_time(time["timestamp"], time["slot"], ledger.height + 1)
     receipt = native.apply(ledger, scratch, envelope(body), ledger.height + 1, charge=False)
     state_pages.index(scratch)
     review = review_data(body["payload"])
@@ -66,7 +70,7 @@ def review_data(payload):
 def proposal(ledger, actor, action, inputs, *, fee_sponsor=None):
     if type(action) is str and action in evm.ACTIONS:
         profile = (ledger.compute_config() or {}).get("evm")
-        if profile in (prague.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE):
+        if profile in prague_client.PROFILES and profile != evm.PROFILE:
             inputs = {"runtime": profile, **inputs}
     terms = {"action": action, "input": inputs}
     if fee_sponsor is not None:
@@ -107,6 +111,29 @@ def verify_record_proof(proof, trusted_root, section, key):
         ordinary_job_archive.validate_terminal(key, record)
         return record
     return state_proof.verify_record_proof(proof, native.commitment(trusted_root), section, key, PROOF)
+
+
+def storage_proof(ledger, address, slot):
+    """Return a slot witness tied to an application page in certified state."""
+    evm.hex_bytes(address, 20, exact=20, label="EVM address")
+    record = ledger._state.get("compute", {}).get("evm", {}).get(address)
+    if record is None or not isinstance(record["storage"], evm_storage_tree.SlotTree):
+        raise LedgerError("choose an authenticated-storage Prague account")
+    return {"schema": STORAGE_PROOF, "account": record_proof(ledger, "evm", address),
+            "nodes": record["storage"].proof(slot)}
+
+
+def verify_storage_proof(proof, trusted_root, address, slot):
+    _object(proof, {"schema", "account", "nodes"}, "Prague storage proof")
+    if proof["schema"] != STORAGE_PROOF:
+        raise LedgerError("unknown Prague storage proof")
+    evm.hex_bytes(address, 20, exact=20, label="EVM address")
+    record = verify_record_proof(proof["account"], trusted_root, "evm", address)
+    metadata = _object(record["storage"], {"root", "count"}, "Prague storage commitment")
+    try:
+        return evm_storage_tree.verify_proof(metadata["root"], slot, proof["nodes"], count=metadata["count"])
+    except ValueError as exc:
+        raise LedgerError("invalid Prague slot witness") from exc
 
 
 def inspect_application(ledger, section, key):

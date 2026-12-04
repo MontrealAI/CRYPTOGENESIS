@@ -33,6 +33,13 @@ TEMPORAL_READER_FILES = (
     "sovereign_compute/prague_temporal_worker.py",
 )
 DIRECT_TIMED_READER_FILES = ("qualification/direct_timed_round.py",)
+AUTHENTICATED_STORAGE_READER_FILES = (
+    "cryptogenesis/evm_storage.py",
+    "cryptogenesis/evm_storage_tree.py",
+    "sovereign_compute/prague_state_execution.py",
+    "sovereign_compute/prague_state_intent.py",
+    "sovereign_compute/prague_state_worker.py",
+)
 EXTENDED_READER_PROFILES = {
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ("1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d", RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
@@ -45,6 +52,11 @@ EXTENDED_READER_PROFILES = {
     "430b8a185ddfe27d3f2df5be61d973c188807e2f4a40fa7c7082475b2d6a7e0c": (
         "559bdc875f5543794a38cb4b3b952241001dce3cc2189309272c1524cd807ad2",
         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES,
+    ),
+    "f306f9b3957347c2ada4b6c29305244a9f4f686109a7dec7cec6c3ad402c47e5": (
+        "83461f34571c1381f3ade60688d66a3264ed337d9587bc0ed42057d91fc6d26f",
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
+        + AUTHENTICATED_STORAGE_READER_FILES,
     ),
 }
 

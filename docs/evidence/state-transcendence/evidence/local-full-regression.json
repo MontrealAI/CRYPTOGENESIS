@@ -1,0 +1,14 @@
+{
+  "status": "PASS_WITH_DISCLOSED_ENVIRONMENT_SKIP",
+  "local_source_commit": "c100b76c1fb3c32868f7487679f4b3de02ba4944",
+  "tested_tree": "a248428c43a54aaffcfdeb30f71a26cb0b5df70d",
+  "command": "python -B -m unittest discover -v",
+  "wall_seconds": 861.344,
+  "executed": 872,
+  "passed": 872,
+  "failed": 0,
+  "skipped": [
+    "setUpClass (tests.test_pkcs11.SoftHSMCustodyTest) ... skipped 'Debian libsofthsm2 or CRYPTOGENESIS_SOFTHSM_MODULE is required'"
+  ],
+  "full_log_sha256": "957a98780ed0855c861f6d7eb75589018ee99bd83c1aec1b33d28bdd0df586f1"
+}

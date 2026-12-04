@@ -145,14 +145,15 @@ def _validate_state(ledger, state, height):
 
 def _validate_certified_time(ledger, state, height):
     from cryptogenesis import certified_time
-    from sovereign_compute import prague_temporal_intent
+    from sovereign_compute import prague_state_intent, prague_temporal_intent
 
     time = _object(state["certified_time"], {"activation_height", "height", "timestamp", "slot"},
                    "certified-time snapshot")
     policy = ledger._genesis["certified_time"]
     _integer(time["height"], 0, height, "certified-time snapshot height")
     certified_time.body_time(policy, policy["anchor"], time["timestamp"], time["slot"])
-    if not prague_temporal_intent.active(state):
+    storage_active = prague_state_intent.active(state)
+    if not (prague_temporal_intent.active(state) or storage_active):
         if time != ledger._state["certified_time"]:
             raise LedgerError("snapshot changes the unused certified-time anchor")
         return
@@ -165,8 +166,10 @@ def _validate_certified_time(ledger, state, height):
             raise LedgerError("certified-time activation differs from the registry lineage")
     else:
         checkpoint = registry.get("archive", {})
-        if (activation > checkpoint.get("height", 0)
-                or checkpoint.get("active", {}).get("evm") != registry["active"]["evm"]):
+        archived = {"evolution_registry": {"active": checkpoint.get("active", {})}}
+        retained = (prague_temporal_intent.active(archived) or prague_state_intent.active(archived)
+                    if storage_active else checkpoint.get("active", {}).get("evm") == registry["active"]["evm"])
+        if activation > checkpoint.get("height", 0) or not retained:
             raise LedgerError("certified-time activation is absent from the archived registry lineage")
     if height == activation:
         if time != {**ledger._state["certified_time"], "activation_height": activation}:

@@ -1,0 +1,14 @@
+{
+  "primary_raw_trace_sha256": "8173b5156aaa7830a9cf450069f7e28f6dff45676d570625d1d369d7414ee6dd",
+  "raw_difference_reason": "Geth wall-clock timestamps and elapsed diagnostics outside structured EVM records",
+  "raw_differing_lines_zero_based": [
+    0,
+    1,
+    2610,
+    2611
+  ],
+  "repeat_raw_trace_sha256": "ee334e920ef0ea7b8d7be04cd7d7e1a118ebd5f23740c24ce24c5a5146625974",
+  "status": "PASS_REPEATED_EXECUTION_EFFECTS_AND_STRUCTURED_TRACE_IDENTICAL",
+  "structured_records": 2608,
+  "structured_trace_sha256": "a54e0a9e3d8cc30c8e65234460b4742dd7e1ea4d5d681f1454c6980368e7eaec"
+}

@@ -1,0 +1,9 @@
+test_interrupted_dispatch_is_durable_and_repeat_is_refused (test_approval_supervisor.ApprovalFences.test_interrupted_dispatch_is_durable_and_repeat_is_refused) ... ok
+test_original_fence_refuses_second_supervisor (test_approval_supervisor.ApprovalFences.test_original_fence_refuses_second_supervisor) ... ok
+test_predeadline_and_missing_quorum_do_not_reach_application (test_approval_supervisor.ApprovalFences.test_predeadline_and_missing_quorum_do_not_reach_application) ... ok
+test_requires_exact_private_permit (test_approval_supervisor.ApprovalFences.test_requires_exact_private_permit) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK

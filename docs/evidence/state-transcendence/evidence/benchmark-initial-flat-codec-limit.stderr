@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/48fdf7ef44e2/r13/authority-storage/benchmark.py", line 136, in <module>
+    main()
+  File "/workspace/scratch/48fdf7ef44e2/r13/authority-storage/benchmark.py", line 131, in main
+    'rows': [suite(size, shape) for size in SIZES for shape in ('insert_six', 'mixed')]},
+             ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/48fdf7ef44e2/r13/authority-storage/benchmark.py", line 84, in suite
+    warm = {name: operation() for name, operation in algorithms.items()}
+                  ^^^^^^^^^^^
+  File "/workspace/scratch/48fdf7ef44e2/r13/authority-storage/benchmark.py", line 74, in entire_native_row
+    return result, state_pages.page_digest(page)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-state-r13/cryptogenesis/state_pages.py", line 123, in page_digest
+    return digest("ledger-account-page", page)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 111, in digest
+    message = b"CRYPTOGENESIS/digest/v1\x00" + domain.encode("ascii") + b"\x00" + canonical(value)
+                                                                                  ^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 57, in canonical
+    _validate(value)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 43, in _validate
+    _validate(item, depth + 1, budget)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 43, in _validate
+    _validate(item, depth + 1, budget)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 49, in _validate
+    _validate(key, depth + 1, budget)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 29, in _validate
+    raise CodecError("JSON structure exceeds protocol limits")
+cryptogenesis.codec.CodecError: JSON structure exceeds protocol limits

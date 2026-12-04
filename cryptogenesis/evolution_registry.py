@@ -136,7 +136,7 @@ def _edge(component, previous, successor):
         from sovereign_compute.wasm_memory import validate_descriptor as validate_wasm
         validate_wasm(successor)
     if component == "evm":
-        from sovereign_compute import evm, prague, prague_resources, prague_temporal_intent
+        from sovereign_compute import evm, prague, prague_resources, prague_state_intent, prague_temporal_intent
 
         edge = (previous["implementation"], successor["implementation"])
         if edge == (BASE["evm"], evm.PROFILE):
@@ -156,6 +156,13 @@ def _edge(component, previous, successor):
                     or previous["dependencies"] != prague.dependencies()):
                 raise LedgerError("certified-time Prague requires the exact active resource predecessor")
             specification = prague_temporal_execution.specification()
+        elif edge == (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
+            from sovereign_compute import prague_state_execution, prague_temporal_execution
+
+            if (previous["specification"] != prague_temporal_execution.specification()
+                    or previous["dependencies"] != prague.dependencies()):
+                raise LedgerError("authenticated storage requires the exact certified-time predecessor")
+            specification = prague_state_execution.specification()
         else:
             raise LedgerError("execution binary does not support the requested Prague edge")
         if successor["specification"] != specification or successor["dependencies"] != prague.dependencies():
@@ -187,13 +194,21 @@ def requirements(ledger, state, payload):
                         changes=[DOMAINS[role]], action="ordinary")
     _edge(component, previous, validate_descriptor(payload["successor"]))
     if component == "evm":
-        from sovereign_compute import prague_temporal_intent
+        from sovereign_compute import prague_state_intent, prague_temporal_intent
 
-        if payload["successor"]["implementation"] == prague_temporal_intent.PROFILE:
+        implementation = payload["successor"]["implementation"]
+        if implementation in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
             if "certified_time" not in ledger._genesis:
                 raise LedgerError("certified-time execution requires its immutable genesis policy")
+        if implementation == prague_temporal_intent.PROFILE:
             if state.get("compute", {}).get("evm"):
                 raise LedgerError("certified-time admission requires empty legacy EVM state")
+        elif implementation == prague_state_intent.PROFILE:
+            from . import state_pages
+
+            if not ledger.requires_certified_time:
+                raise LedgerError("authenticated storage cannot change a legacy contract clock")
+            state_pages.check_application_reservation(state["compute"], migrating_slots=True)
     if component == application_storage.COMPONENT:
         application_storage.validate_growth(state.get("compute", {}).get("storage"), payload["successor"]["reservation"])
     if component == native_accounts.COMPONENT and payload["successor"]["reservation"]["accounts"] < len(state["accounts"]):
@@ -214,10 +229,15 @@ def activate(state, payload):
     if payload["component"] == application_storage.COMPONENT:
         state["compute"]["storage"] = deepcopy(payload["successor"]["reservation"])
     if payload["component"] == "evm":
-        from sovereign_compute import prague_temporal_intent
+        from sovereign_compute import prague_state_intent, prague_temporal_intent
 
-        if payload["successor"]["implementation"] == prague_temporal_intent.PROFILE:
+        implementation = payload["successor"]["implementation"]
+        if implementation == prague_temporal_intent.PROFILE:
             state["certified_time"]["activation_height"] = payload["height"]
+        elif implementation == prague_state_intent.PROFILE:
+            from . import evm_storage
+
+            evm_storage.migrate(state["compute"], payload["height"])
     if "archive" in record and len(record["transitions"]) == archive.WINDOW:
         record["archive"] = archive.fold(record["archive"], record["transitions"])
         record["transitions"] = []
@@ -265,8 +285,8 @@ def validate_snapshot(genesis, state, height):
         raise LedgerError("active capability slot budget is exhausted")
     if record["active"] != expected:
         raise LedgerError("active registry differs from its lineage")
-    from sovereign_compute import prague_temporal_intent
+    from sovereign_compute import prague_state_intent, prague_temporal_intent
 
-    if (expected["evm"]["implementation"] == prague_temporal_intent.PROFILE
+    if (expected["evm"]["implementation"] in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
             and "certified_time" not in genesis):
         raise LedgerError("certified-time execution requires its immutable genesis policy")

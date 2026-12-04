@@ -44,6 +44,7 @@ HISTORICAL_FILES = "b61c69ef7fea75dc53bd20d1ce94cb1241827b0fc7cb18803a313eab64f9
 RESOURCE_PRODUCER_PROFILE = "51955c44ffe598218d033a3edcdb5bf95564f12b438d495669e0f7ce20886092"
 TEMPORAL_PRODUCER_PROFILE = "33683ced571b6288d83dcfb79ec2dd203f19710118965e8adc3c6a7146078150"
 TIMED_GOVERNANCE_PRODUCER_PROFILE = "5131ae55f805299fa6290144e5af06a1f2132386e5f88b8a35b792d8096ca658"
+AUTHENTICATED_STORAGE_PRODUCER_PROFILE = "334f78ee7cd9bf74e2298e8b95e030f78fb303dc51c571ab9e3a63be888fc019"
 # Successor fa59052194132d47290bc587a0adcbc917cdd053, tree 62742f0a92e91cc908da748f7f780e02de157e11.
 REPLAY_FILE_PROFILES = {
     HISTORICAL_FILES,
@@ -51,6 +52,7 @@ REPLAY_FILE_PROFILES = {
     RESOURCE_PRODUCER_PROFILE,
     TEMPORAL_PRODUCER_PROFILE,
     TIMED_GOVERNANCE_PRODUCER_PROFILE,
+    AUTHENTICATED_STORAGE_PRODUCER_PROFILE,
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -104,6 +106,18 @@ DIRECT_TIMED_REPLAY_PROFILES = {
     "e0d63721cefb01d7360bcedbdc438cd612c2c56e1eae0b4c028bbe1e2a5b7fbb",
 }
 DIRECT_TIMED_REPLAY_EXTRA_FILES = ("qualification/direct_timed_round.py",)
+
+# Authenticated storage adds a separate reader closure. Its admission leaves
+# the historical producer inventory and older replay closures intact.
+AUTHENTICATED_STORAGE_WALLET_PROFILE = "b8b8fe0c25fc3b667c6a9449397e9bcb7abd268de3b1fd13a8361650719aa25c"
+AUTHENTICATED_STORAGE_REPLAY_PROFILE = "6a92ccc81af7f1c1e25b12f04f38fa43436cc5f3119577f48abee70e06b929a2"
+AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
+    "cryptogenesis/evm_storage.py",
+    "cryptogenesis/evm_storage_tree.py",
+    "sovereign_compute/prague_state_execution.py",
+    "sovereign_compute/prague_state_intent.py",
+    "sovereign_compute/prague_state_worker.py",
+)
 
 
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
@@ -249,6 +263,13 @@ def verify_source_files(source, recorded, installed_root):
         )
         installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
         wallet_profile = sha256(canonical(installed)).hexdigest()
+        if wallet_profile == AUTHENTICATED_STORAGE_WALLET_PROFILE:
+            extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
+                      + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES)
+            installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in extras})
+            check(sha256(canonical(installed)).hexdigest() == AUTHENTICATED_STORAGE_REPLAY_PROFILE,
+                  "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+            return
         if wallet_profile == RESOURCE_WALLET_PROFILE:
             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
                               for name in RESOURCE_REPLAY_EXTRA_FILES})
