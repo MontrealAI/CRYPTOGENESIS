@@ -26,6 +26,23 @@ node --max-old-space-size=128 qualification/civilization_100t.mjs --output /tmp/
 
 The first execution of the deterministic model functions was performed in the development JavaScript sandbox; the exact Node CLI is additionally checked by the proposed hosted workflow. No native software behavior changed. The committed report is deterministic, not a wall-time benchmark. Large quantities are decimal strings; preserve exact integers, not binary floating-point. The file contains all scenario rows and adverse results.
 
+## Installed workbench
+
+Install the wheel built from this candidate, then start the workbench with the commands below. Open the loopback URL printed by the second command. The workbench uses browser BigInt and runs offline after its application files load. It uses no credentials and needs no running validator.
+
+```sh
+python -m pip install --no-deps ./cryptogenesis_omega-0.1.0-py3-none-any.whl
+python -I -m qualification.civilization_100t_workbench --port 0
+```
+
+Change the service rate, remote share, distance, link, pending window or duration, then select **Evaluate model**. Use the JSON export to reproduce the exact inputs, decimal totals, model SHA-256 and scenario result. The workbench supports a local run of up to seven simulated days per evaluation. A scenario with work still pending or refused cannot receive the complete-service verdict. The workbench models offered, admitted, completed, pending and refused work. Its simplified service model has no separately modeled terminal execution failures.
+
+Try a steady 2,880-minute run with 1,000,000 assumed actions per second per domain and leave the other defaults unchanged. The remote link cannot sustain the offered demand, and the extended run reveals refusals hidden by the finite pending window in the 24-hour view. The link rate, service rate and activity profile are assumptions. Physical metering and native finality require their own measurements.
+
+### Atelier de simulation
+
+Installez la roue Python construite à partir de cette version candidate, puis exécutez les deux commandes ci-dessus. Ouvrez l’adresse locale affichée et sélectionnez **Français**. Modifiez les paramètres, puis sélectionnez **Évaluer le modèle**. Le fichier JSON contient les paramètres, les résultats entiers décimaux et l’empreinte SHA-256 du modèle. Une évaluation peut couvrir jusqu’à sept jours simulés. Les intentions en attente ou refusées empêchent le verdict de service intégral. Les résultats décrivent le modèle de charge. La capacité native et les contraintes physiques exigent des mesures distinctes.
+
 ## Required next native engineering (not qualified by this model)
 
 Continue PR #40's native signed account/active-wallet/peer tests on isolated Ubuntu or other authorized hardware. Measure real offered vs committed load, latency, fees, signatures, CPU, energy, network, storage and recovery. Introduce a separately governed domain/committee successor where the current wire, seat, state or identifier envelope requires it; preserve older histories. Do not treat the assumed per-domain capacities as actual benchmarks. Test active participant operations beyond registrations, concurrent funding/refunds, and real separately administered domains. Verify exclusive backing across domains and independent checkpoint custody. Local action budgets, grouped proofs and storage/identity expansion must be qualified with full costs and adversarial tests. Apply hierarchical/domain-scoped accounting and netting only where rights, evidence and finality are conserved; do not count batched claims as native transactions.

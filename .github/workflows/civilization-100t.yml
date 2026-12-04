@@ -1,11 +1,16 @@
 name: CIVILIZATION 100T exact population model
 on:
   pull_request:
-    paths:
+    paths: &model-paths
       - 'qualification/civilization_100t.mjs'
+      - 'qualification/civilization_100t_workbench/**'
+      - 'tests/civilization_100t_workbench.test.mjs'
       - 'docs/CIVILIZATION-100T.md'
       - 'docs/evidence/civilization-100t/**'
       - '.github/workflows/civilization-100t.yml'
+  push:
+    branches: [main]
+    paths: *model-paths
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +25,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /qualification/civilization_100t.mjs
+            /qualification/civilization_100t_workbench/model.mjs
+            /tests/civilization_100t_workbench.test.mjs
             /docs/evidence/civilization-100t/model-results.json
           sparse-checkout-cone-mode: false
       - name: Run exact population and interval differential tests
@@ -29,6 +36,7 @@ jobs:
           node --check qualification/civilization_100t.mjs
           test "$(wc -c < docs/evidence/civilization-100t/model-results.json)" -le 1048576
           node --max-old-space-size=128 qualification/civilization_100t.mjs --verify docs/evidence/civilization-100t/model-results.json
+          node --max-old-space-size=128 --test tests/civilization_100t_workbench.test.mjs
           wc -c qualification/civilization_100t.mjs docs/evidence/civilization-100t/model-results.json
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: success()
