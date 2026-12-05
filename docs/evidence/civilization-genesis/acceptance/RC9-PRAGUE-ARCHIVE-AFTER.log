@@ -1,0 +1,10 @@
+test_exact_gas_fee_and_signed_wallet_review (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_exact_gas_fee_and_signed_wallet_review) ... ok
+test_exact_predecessor_and_quorum (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_exact_predecessor_and_quorum) ... ok
+test_snapshot_retains_both_exact_receipt_envelopes (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_snapshot_retains_both_exact_receipt_envelopes) ... ok
+test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles) ... ok
+test_governed_creation_keeps_old_receipts_and_exact_state (tests.test_prague_resource_execution.PragueResourceExecutionTests.test_governed_creation_keeps_old_receipts_and_exact_state) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 50.251s
+
+OK

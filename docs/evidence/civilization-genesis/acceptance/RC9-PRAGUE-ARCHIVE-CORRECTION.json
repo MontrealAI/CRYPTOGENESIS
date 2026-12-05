@@ -1,0 +1,51 @@
+{
+  "schema": "sov.rc9.prague-archive-correction.v1",
+  "github_commit_time_utc": "2026-12-05T11:19:11Z",
+  "status": "exact-source hosted qualification pending",
+  "finding": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#discussion_r4810535551",
+  "before": "RC9-PRAGUE-ARCHIVE-BEFORE.log",
+  "local_logs": [
+    "RC9-PRAGUE-ARCHIVE-AFTER.log",
+    "RC9-PRAGUE-ARCHIVE-SCOPED.log",
+    "RC9-PRAGUE-ARCHIVE-CONTINUITY.log",
+    "RC9-PRAGUE-ARCHIVE-TEMPORAL.log",
+    "RC9-PRAGUE-ARCHIVE-CLOSURES.log"
+  ],
+  "fresh_local_rerun": {
+    "tests": 6,
+    "result": "pass",
+    "elapsed_seconds": 60.921,
+    "scope": "Prague resource governance and execution, and signed transition archival and mixed-format cold replay"
+  },
+  "changes": [
+    "cryptogenesis/evolution_archive.py",
+    "qualification/stellar_domain_reader.py",
+    "qualification/stellar_state_wave_source.py",
+    "tests/test_prague_resource_governance.py"
+  ],
+  "heads": [
+    {
+      "pr": 67,
+      "commit": "93c118b51cb5ca730446a1f3e1a940e55e165689",
+      "tree": "07964d0f638cae4842792540282a128e06a68575",
+      "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "previous_commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+      "previous_ceremony": 47510206968,
+      "current_ceremony": 47513867411,
+      "enrolled_workflows": 17
+    },
+    {
+      "pr": 68,
+      "commit": "cd3c04fa738ca5a0b07126b88cbd23659d28c802",
+      "tree": "c8cd42cd2ce0e4c2cdb5384f07a81ee3f895c560",
+      "base": "93c118b51cb5ca730446a1f3e1a940e55e165689",
+      "previous_commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+      "previous_ceremony": 47510215794,
+      "current_ceremony": 47513887282,
+      "enrolled_workflows": 13
+    }
+  ],
+  "review": "no independent approvals observed before the exact-source transition",
+  "administrator": "live immutability preflight reported missing scoped Actions secret",
+  "historical_hosted_evidence": "RC9-HOSTED-QUALIFICATION.json"
+}

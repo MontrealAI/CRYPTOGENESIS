@@ -1539,5 +1539,35 @@
   "historical_open_inventory": {
     "count": 28,
     "snapshot": "9c6fcbe6412d7370ee4e8b63989af85ba8615d8c"
+  },
+  "live_rc9_archive_correction": {
+    "scope": "Latest exact-head overlay on the full disposition inventory above. The previous hosted observation and repository-wide disposition counts retain their original capture scope.",
+    "record": "RC9-PRAGUE-ARCHIVE-CORRECTION.json",
+    "heads": [
+      {
+        "pr": 67,
+        "commit": "93c118b51cb5ca730446a1f3e1a940e55e165689",
+        "tree": "07964d0f638cae4842792540282a128e06a68575",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "previous_commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+        "previous_ceremony": 47510206968,
+        "current_ceremony": 47513867411,
+        "enrolled_workflows": 17,
+        "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
+        "next_action": "Complete enrolled exact-source hosted qualification and obtain independent GitHub approval before ordered integration."
+      },
+      {
+        "pr": 68,
+        "commit": "cd3c04fa738ca5a0b07126b88cbd23659d28c802",
+        "tree": "c8cd42cd2ce0e4c2cdb5384f07a81ee3f895c560",
+        "base": "93c118b51cb5ca730446a1f3e1a940e55e165689",
+        "previous_commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+        "previous_ceremony": 47510215794,
+        "current_ceremony": 47513887282,
+        "enrolled_workflows": 13,
+        "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
+        "next_action": "Complete enrolled exact-source hosted qualification and obtain independent GitHub approval before ordered integration."
+      }
+    ]
   }
 }

@@ -1,0 +1,6 @@
+test_signed_evolution_archival_and_mixed_format_cold_replay (tests.test_public_protocol_continuity.CertifiedContinuityTest.test_signed_evolution_archival_and_mixed_format_cold_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 10.442s
+
+OK
