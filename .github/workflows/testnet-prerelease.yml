@@ -93,6 +93,7 @@ jobs:
       - name: Recheck all native gates and publish the verified draft
         env:
           GH_TOKEN: ${{ github.token }}
+          IMMUTABILITY_READ_TOKEN: ${{ secrets.IMMUTABILITY_READ_TOKEN }}
           RESUME_RELEASE_ID: ${{ inputs.release_id }}
         run: |
           args=()

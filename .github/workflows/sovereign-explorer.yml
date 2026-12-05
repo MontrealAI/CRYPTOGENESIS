@@ -172,7 +172,6 @@ jobs:
             git fetch --no-tags --depth=1 origin "$pin"
             python3 scripts/verify_published_explorer.py explorer
           else
-            code=$?
-            test "$code" = 1
-            echo "A newer canonical publication has superseded these Explorer inputs."
+            echo "Exact-source Explorer readback unavailable on current main." >&2
+            exit 1
           fi

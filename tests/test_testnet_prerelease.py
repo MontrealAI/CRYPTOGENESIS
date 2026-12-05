@@ -74,6 +74,23 @@ class TestnetPrerelease(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing exact main-push"):
                 release.gate(self.sha)
 
+    def test_publication_refuses_unconfirmed_immutability_before_any_release_mutation(self):
+        with patch.object(release, "verify_directory"), patch.object(release, "check_attestation"), patch.object(
+            release, "api",
+        ) as api, patch.object(release, "gh") as gh, patch.dict(os.environ, {"IMMUTABILITY_READ_TOKEN": ""}):
+            with self.assertRaisesRegex(ValueError, "Administration read credential"):
+                release.publish(Path("."), self.sha, {}, None)
+            gh.assert_not_called()
+            with patch.dict(os.environ, {"IMMUTABILITY_READ_TOKEN": "fixture-read-credential"}):
+                gh.return_value.stdout = '{"enabled":false}'
+                with self.assertRaisesRegex(ValueError, "must be enabled"):
+                    release.publish(Path("."), self.sha, {}, None)
+                self.assertIn(f"repos/{release.REPO}/immutable-releases", gh.call_args.args)
+                gh.side_effect = subprocess.CalledProcessError(1, "fixture immutable setting")
+                with self.assertRaisesRegex(ValueError, "could not verify immutable releases"):
+                    release.publish(Path("."), self.sha, {}, None)
+            api.assert_not_called()
+
     def test_only_declared_complete_receipts(self):
         self.check(self.files)
         for name in ("wallet.json", "../seal.json", ".git/config", "pages/unreviewed.json", "seals/00000001.json/key"):
