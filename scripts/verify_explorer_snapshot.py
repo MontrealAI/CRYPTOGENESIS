@@ -94,7 +94,11 @@ def verify_guides(base, lang, portal, alternate, explorer, revisions):
     require(page.language == lang and {alternate, explorer, "style.css", "docs.css"} <= page.links,
             f"Missing documentation navigation in {portal}")
     require(("worldwide.html" if lang == "en" else "worldwide-fr.html") in page.links, f"Missing deployment center in {portal}")
-    require(page.primary_links == [DOWNLOADS], f"Primary download must open the published releases catalogue in {portal}")
+    require(page.primary_links == [f"{DOWNLOADS}/tag/{FEATURED_RELEASE}"],
+            f"Primary download must open the current immutable release in {portal}")
+    require({FEATURED_CONSUMERS,
+             f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs/WALLET-{lang.upper()}.md"} <= page.links,
+            f"Missing current release installation evidence or wallet guide in {portal}")
     require(page.wordmarks == ["Ω SOVEREIGN"], f"Accessible name must match the visible wordmark in {portal}")
     foundation_pages = {f"{DOWNLOADS}/tag/{FOUNDATION}", f"{REPOSITORY}/blob/{FOUNDATION}/docs/WALLET-{lang.upper()}.md"}
     require(foundation_pages <= page.links, f"Missing published Foundation installation path in {portal}")
@@ -113,7 +117,7 @@ def verify_guides(base, lang, portal, alternate, explorer, revisions):
 
 def verify(base):
     source_pin = json.loads((base.parent / "docs/worldwide/source-checkpoint.json").read_bytes())["source_commit"]
-    revisions = (source_pin, GUIDE_BASE)
+    revisions = (source_pin, GUIDE_BASE, FEATURED_SOURCE)
     files = list(base.iterdir())
     require({p.name for p in files} == FILES and all(
         p.is_file() and not p.is_symlink() for p in files
@@ -150,11 +154,20 @@ def verify(base):
                 {"vision-title", "frontier-title", "breakthrough-title", "engines-title", "protocol-title", "archive"} <= page.ids and
                 f"{DOWNLOADS}/tag/{FEATURED_RELEASE}" in page.links,
                 f"Missing SOVEREIGN public presentation in {filename}")
-        wallet = f"{DOWNLOADS}/download/{FEATURED_RELEASE}/SOVEREIGN-WALLET-{FEATURED_SOURCE[:12]}"
+        downloads = f"{DOWNLOADS}/download/{FEATURED_RELEASE}"
+        wallet = f"{downloads}/SOVEREIGN-WALLET-{FEATURED_SOURCE[:12]}"
+        ubuntu = "UBUNTU-TESTNET-SERVICES.md" if lang == "en" else "UBUNTU-TESTNET-SERVICES-FR.md"
+        operator_links = {f"{downloads}/operator-deployment.zip",
+                          f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs/{ubuntu}"}
         require({f"{wallet}.tar.gz", f"{wallet}-macos.zip", f"{wallet}-windows-x64.zip",
-                 f"{DOWNLOADS}/download/{FEATURED_RELEASE}/SHA256SUMS", FEATURED_CONSUMERS,
+                 f"{downloads}/SHA256SUMS", f"{downloads}/SHA256SUMS.sigstore.json", FEATURED_CONSUMERS,
                  f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs/WALLET-{lang.upper()}.md"} <= page.links,
                 f"Missing exact public wallet, signed manifest, or verification evidence in {filename}")
+        worldwide = "worldwide.html" if lang == "en" else "worldwide-fr.html"
+        operator = Page()
+        operator.feed((base / worldwide).read_text(encoding="utf-8"))
+        require(operator_links <= page.links and operator_links | {FEATURED_CONSUMERS} <= operator.links,
+                f"Missing current operator kit, Ubuntu guide, or installation evidence for {lang}")
         require(page.proofs == expected_proofs, f"Displayed evidence differs from snapshot in {filename}")
         require(page.wordmarks == ["Ω SOVEREIGN"], f"Accessible name must match the visible wordmark in {filename}")
         require(all(url[1:] in page.ids for url in page.links if url.startswith("#")),

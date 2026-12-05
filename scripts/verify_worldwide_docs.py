@@ -59,10 +59,13 @@ ARCHIVED_DOCUMENTATION = {
 }
 
 
-# The public landing pages can evolve; the previously issued operator kit must not.
-# Its homepage inputs were verified on this exact immutable RC.9 source.
-ARCHIVED_HOMEPAGE_INPUTS = {"explorer/index.html", "explorer/fr.html", "explorer/style.css"}
-ARCHIVED_HOMEPAGE_SOURCE = "055de3aea48d240a2f9cda152abfc3b7a31acbed"
+# The public landing pages and guide directory can evolve independently of the issued kit.
+# These archived inputs are bound to the exact immutable RC.9 source.
+ARCHIVED_PORTAL_INPUTS = {
+    "explorer/index.html", "explorer/fr.html", "explorer/style.css",
+    "explorer/docs.html", "explorer/docs-fr.html",
+}
+ARCHIVED_PORTAL_SOURCE = "055de3aea48d240a2f9cda152abfc3b7a31acbed"
 
 
 def checked_input(root, relative, digest, checkpoint):
@@ -70,13 +73,13 @@ def checked_input(root, relative, digest, checkpoint):
     if Path(relative).is_absolute() or ".." in Path(relative).parts or path.resolve() != root.resolve() / relative:
         raise ValueError(f"unsafe documentation source: {relative}")
     raw = path.read_bytes()
-    if relative in ARCHIVED_HOMEPAGE_INPUTS and hashlib.sha256(raw).hexdigest() != digest:
+    if relative in ARCHIVED_PORTAL_INPUTS and hashlib.sha256(raw).hexdigest() != digest:
         result = subprocess.run(
-            ["git", "-C", str(root), "cat-file", "blob", f"{ARCHIVED_HOMEPAGE_SOURCE}:{relative}"],
+            ["git", "-C", str(root), "cat-file", "blob", f"{ARCHIVED_PORTAL_SOURCE}:{relative}"],
             capture_output=True, check=False,
         )
         if result.returncode:
-            raise ValueError(f"missing immutable homepage input; fetch {ARCHIVED_HOMEPAGE_SOURCE} before verification")
+            raise ValueError(f"missing immutable portal input; fetch {ARCHIVED_PORTAL_SOURCE} before verification")
         raw = result.stdout
     if hashlib.sha256(raw).hexdigest() != digest and relative in ARCHIVED_DOCUMENTATION:
         if not re.fullmatch(r"[0-9a-f]{40}", checkpoint):
