@@ -1,0 +1,250 @@
+{
+  "application_manager": "ea15863af7c0166049ce1cd91d436a291c8efffb",
+  "application_roles": {
+    "agent": {
+      "evm_alias": "ffffffffffffffffffffff01000000000000000c",
+      "minimum_families": 2,
+      "native_account": "worker-1",
+      "native_policy_version": 1,
+      "policy_sha256": "06ddb063e604dc4a83d6cec8756ab8d53f5ab1fae03326c913388ae0813e7cc6",
+      "prepared_recovery": false,
+      "required_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ]
+    },
+    "employer": {
+      "evm_alias": "ffffffffffffffffffffff01000000000000000b",
+      "minimum_families": 2,
+      "native_account": "worker-0",
+      "native_policy_version": 1,
+      "policy_sha256": "852a92fbdd95717981f320feb2530cc19a52efb4326ebabe80c367230f9df937",
+      "prepared_recovery": false,
+      "required_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ]
+    },
+    "governor": {
+      "evm_alias": "ffffffffffffffffffffff010000000000000008",
+      "minimum_families": 2,
+      "native_account": "sponsor-1",
+      "native_policy_version": 1,
+      "policy_sha256": "e05c5254622ed49d2aeae7329742bf6613559fad2f8ce67a55d40829827b63aa",
+      "prepared_recovery": false,
+      "required_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ]
+    },
+    "recipient10": {
+      "evm_alias": "ffffffffffffffffffffff01000000000000000a",
+      "minimum_families": 2,
+      "native_account": "sponsor-3",
+      "native_policy_version": 1,
+      "policy_sha256": "3e5537d5bb39d86f2720a11a2301485dd6fd8ba1890e03e34fa5fd50dfeef2c7",
+      "prepared_recovery": false,
+      "required_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ]
+    },
+    "recipient30": {
+      "evm_alias": "ffffffffffffffffffffff010000000000000009",
+      "minimum_families": 2,
+      "native_account": "sponsor-2",
+      "native_policy_version": 1,
+      "policy_sha256": "87223d04e297cf18b2e8cceba76acf4817bf734dd33291475f66d832847675a9",
+      "prepared_recovery": false,
+      "required_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ]
+    },
+    "reviewer1": {
+      "evm_alias": "ffffffffffffffffffffff010000000000000003",
+      "minimum_families": 2,
+      "native_account": "reviewer-0",
+      "native_policy_version": 1,
+      "policy_sha256": "844a7d37908e8317ba8383a4a0cf075398313fedf88b15602727921b89a2b72d",
+      "prepared_recovery": false,
+      "required_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ]
+    },
+    "reviewer2": {
+      "evm_alias": "ffffffffffffffffffffff010000000000000004",
+      "minimum_families": 2,
+      "native_account": "reviewer-1",
+      "native_policy_version": 1,
+      "policy_sha256": "2297b6a75fcbfd079813d985eb7c5e953e1e5a60092806f394e9cf1497a20855",
+      "prepared_recovery": false,
+      "required_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ]
+    },
+    "reviewer3": {
+      "evm_alias": "ffffffffffffffffffffff010000000000000005",
+      "minimum_families": 2,
+      "native_account": "reviewer-2",
+      "native_policy_version": 1,
+      "policy_sha256": "5ef705d7a5bb127b3665cde3982f5728ee66a88a223ee9120a68d755207cb23b",
+      "prepared_recovery": false,
+      "required_algorithms": [
+        "ml-dsa-65",
+        "slh-dsa-sha2-128f"
+      ]
+    }
+  },
+  "archive_seals_individually_rehashed": 1043,
+  "authenticated_opening": {
+    "block_id": "e582c8af6d0ff7348601b33c98f23eab7bf9c74b8efdcf7035a45f35285d2baadf22f14891ed1d8ec2f6ce2a3994cb3b:7259ccf50ac335732229e108a9945e70b5705be4462da6b5d6254b182bce615cd62ca5bc8e4318527f7c01a06cc85467",
+    "chain_id": "1e433e0fa959e83b1a24b346b16efa35a56139dae3bb6593686d3e4a607f6ee3650d909162b65287edf4cc6fe1f0bd19:ddfa62ce82a45ddd1a9b3a46f3b19366a165b49cbfa36fc7c10e25b83852ecaeb1a5c4c4c335a01d17ded951f1d518ee",
+    "height": 43,
+    "state_root": "d82b0fb73935de3e6b5b5d6c360c2cf35c7105e65507448689971ce011198ce555be0b1db4133b47ea93badff7ac2315:3bbfcc39efaa24f4dc86d3ea206c8b0a7373472547973523ff0567502fdf2f125ac8538c679cc4d785e2bd9a6302b9ba"
+  },
+  "canonical": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "chain_identity": "1e433e0fa959e83b1a24b346b16efa35a56139dae3bb6593686d3e4a607f6ee3650d909162b65287edf4cc6fe1f0bd19:ddfa62ce82a45ddd1a9b3a46f3b19366a165b49cbfa36fc7c10e25b83852ecaeb1a5c4c4c335a01d17ded951f1d518ee",
+  "custody_scope": {
+    "durable_signer_custody_evidenced": false,
+    "general_absence_claim": "No filesystem/credential/history secret search was attempted; unobserved external custody is outside the evidence.",
+    "original_signer_process_exit_observed": true,
+    "prepared_application_role_recovery_evidenced": false,
+    "recorded_original_fixture_custody": "Disposable in-memory native signing fixture. No authorized durable original key provider was enrolled or evidenced by retained campaign artifacts.",
+    "signed_terminal_operations": 0
+  },
+  "decision": "Keep original chain, Manager, funded rights and terminal absence unchanged. Original continuation requires verified legitimate custody for existing identities and a normal certified authorization path. A public archive alone cannot satisfy signing.",
+  "elapsed_ns": 10487730541,
+  "fixture_helper_source": "d06f4da7b86c3d790c4906722da629f8c73a7cd5",
+  "fresh_checks": {
+    "application_role_reads_on_opening_then_unchanged_createJob_roster": true,
+    "archive_hashes_verified": true,
+    "authority_changing_native_transactions_observed": 0,
+    "independent_opening_replay_through": 43,
+    "prior_installed_replay_through": 1043,
+    "terminal_validator_and_employer_signatures_verified": true,
+    "verifier_signing_and_key_generation_disabled": true
+  },
+  "funded_jobs": 1000,
+  "linked_certified_funding_calls": 1000,
+  "mock_token": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+  "original_economic_obligations": {
+    "lockedAgentBonds": "0",
+    "lockedClaims": "0",
+    "lockedDisputeBonds": "0",
+    "lockedEscrow": "100003997",
+    "lockedValidatorBonds": "0"
+  },
+  "original_funded_checkpoint": {
+    "block_id": "22f91e99121aaf1eecdae4bff6236ab7710fc06165b63b66dfc1e037f3262381cbea6d6b2e46aa2eed43a297503035cf:034eed7586cf80781b4b67b3614b5674cc0a27edfa950f8164ba9b5a1dd8bf75e989c9f795b8a17a5f5b9048d15d741c",
+    "chain_id": "1e433e0fa959e83b1a24b346b16efa35a56139dae3bb6593686d3e4a607f6ee3650d909162b65287edf4cc6fe1f0bd19:ddfa62ce82a45ddd1a9b3a46f3b19366a165b49cbfa36fc7c10e25b83852ecaeb1a5c4c4c335a01d17ded951f1d518ee",
+    "height": 1043,
+    "state_root": "70091e50a85a8bfb218f88cb1f5730f0cfa2db78aad6cae2f14a68587ec543df6783ec064bac5f9ca707bd6fafc15789:afb0bdf3780f49f216afc463fc9b07a4bf98c3cab428ce46cc1626714932ba7d988ac206888eb5a6499a711b41baf4d7"
+  },
+  "qualification": "PASS original public funded anchor and public authorities; BLOCKED original signing continuity",
+  "runtime": {
+    "execution": "read-only installed opt-in lab broker for opening replay; official RC.9 verifier checks exact terminal signatures",
+    "installed_official_rc9": true,
+    "supervised_exchanges": 122,
+    "supervisor_input_sha256": "8a01d7cac5d3d90b3476e3cf08dcde5b3656c17954eebb55e75939033797aace"
+  },
+  "schema": "sovereign.issue72.h1043-public-authority-readback.v1",
+  "separate_native_governance": {
+    "enrolled": {
+      "governor-0": {
+        "minimum_families": 2,
+        "native_policy_version": 1,
+        "policy_sha256": "e9355a02c641d16a23c11454705b1e73317cd30ddf84d5c852729b8f6ef14917",
+        "required_algorithms": [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ]
+      },
+      "governor-1": {
+        "minimum_families": 2,
+        "native_policy_version": 1,
+        "policy_sha256": "231b1281bcca90832beabeb549b419e48367ddec34b81b6b3483a063c7b0430a",
+        "required_algorithms": [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ]
+      },
+      "governor-2": {
+        "minimum_families": 2,
+        "native_policy_version": 1,
+        "policy_sha256": "3daa47af2423e7b0bc4160695779d5ab4b6fc2666259e0c75abd32018df10698",
+        "required_algorithms": [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ]
+      },
+      "governor-3": {
+        "minimum_families": 2,
+        "native_policy_version": 1,
+        "policy_sha256": "bead68917b28dee97459b415e783a2a91b8c6e16668ddd1842472355d792318f",
+        "required_algorithms": [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ]
+      }
+    },
+    "required": 3
+  },
+  "validator_quorum": {
+    "enrolled": {
+      "validator-0": {
+        "minimum_families": 2,
+        "native_policy_version": 1,
+        "policy_sha256": "f58dd9aa72393c69e4db13862392c92d88016f5a077a0bd09cee6d156cb99795",
+        "required_algorithms": [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ]
+      },
+      "validator-1": {
+        "minimum_families": 2,
+        "native_policy_version": 1,
+        "policy_sha256": "fa0e67b237b794f6390e8b0e597ea1951b3b7b0c884b9ef398ea59f431df4900",
+        "required_algorithms": [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ]
+      },
+      "validator-2": {
+        "minimum_families": 2,
+        "native_policy_version": 1,
+        "policy_sha256": "31c6a256cea9a98afae5929cc56f773ce4d7621e09d95708800ba989e1079013",
+        "required_algorithms": [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ]
+      },
+      "validator-3": {
+        "minimum_families": 2,
+        "native_policy_version": 1,
+        "policy_sha256": "815421511384df2697a0b3a0c38bf1ac7c027261e533bb72a4a159065dd254c2",
+        "required_algorithms": [
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ]
+      }
+    },
+    "required": 3,
+    "verified_terminal_signers": [
+      "validator-0",
+      "validator-1",
+      "validator-2"
+    ]
+  },
+  "verified_input_sha256": {
+    "native-1000-installed-funded-replay/certified-funding-trace.jsonl": "433c75fd2b944b0d50b13ae6c4cfba1d95b6ee3e5f5b0d66ae42c85ca3a3305e",
+    "native-1000-installed-funded-replay/funded-prefix-archive-manifest.json": "79dbc56dd4ea60f20e50961f71c5f1f1142bb1bb52698c0710c1fc4c97681504",
+    "native-1000-installed-funded-replay/native-funded-replay.json": "14454825d13bc9be129c9e99c92e47ca262b2de2d7f1055c7be187fafacc6c11",
+    "native-1000-installed-funded-replay/public/binding.json": "d52e80c5ea94f7f8b5680f5ac0511bac752c4e1be993e2db5de18abae2e4437c",
+    "native-1000-installed-funded-replay/public/genesis.json": "40ea0596f1ef18f5a2cacaa6eeae202077eed75366fbadaa901713a683824254",
+    "native-1000-terminal-stop.json": "f8dbc3bc78ef265a69821369a626b4921673047ad36f776c268d24e09891e51b",
+    "native-1000.log": "671197baaebb42c84963e0698b97f337d952e25f9f8dffded31c1a3937b31caa"
+  }
+}

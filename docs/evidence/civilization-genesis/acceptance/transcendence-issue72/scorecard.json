@@ -43,6 +43,16 @@
         "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606334"
       },
       {
+        "name": "SOVEREIGN Proof of Frontier Capture",
+        "id": 47547606344,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606344"
+      },
+      {
         "name": "CIVILIZATION GENESIS public evidence",
         "id": 47547606332,
         "status": "completed",
@@ -51,6 +61,16 @@
         "event": "pull_request",
         "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
         "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606332"
+      },
+      {
+        "name": "STELLAR funded state expansion",
+        "id": 47547606391,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606391"
       },
       {
         "name": "SOVEREIGN Ω Explorer",
@@ -73,26 +93,6 @@
         "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606319"
       },
       {
-        "name": "STELLAR funded state expansion",
-        "id": 47547606391,
-        "status": "completed",
-        "conclusion": "success",
-        "run_attempt": 1,
-        "event": "pull_request",
-        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606391"
-      },
-      {
-        "name": "SOVEREIGN Proof of Frontier Capture",
-        "id": 47547606344,
-        "status": "completed",
-        "conclusion": "success",
-        "run_attempt": 1,
-        "event": "pull_request",
-        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606344"
-      },
-      {
         "name": "SOVEREIGN wallet on Windows",
         "id": 47547606328,
         "status": "completed",
@@ -101,16 +101,6 @@
         "event": "pull_request",
         "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
         "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606328"
-      },
-      {
-        "name": "SOVEREIGN qualification",
-        "id": 47547606421,
-        "status": "in_progress",
-        "conclusion": null,
-        "run_attempt": 1,
-        "event": "pull_request",
-        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606421"
       },
       {
         "name": "Native Arm64 reserve qualification",
@@ -173,17 +163,27 @@
         "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430"
       },
       {
+        "name": "SOVEREIGN qualification",
+        "id": 47547606421,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606421"
+      },
+      {
         "name": "SOVEREIGN universal programmability",
         "id": 47547606474,
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "run_attempt": 1,
         "event": "pull_request",
         "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
         "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606474"
       }
     ],
-    "exact_hosted_successes": 13,
+    "exact_hosted_successes": 15,
     "eligible_review": "BLOCKED",
     "mergeable": true,
     "ceremony_run": 47547606430,
@@ -194,7 +194,15 @@
       "proof_bundles_replayed": 2,
       "run": 47547606430,
       "evidence": "transcendence-issue72/pr70-live-ceremony.json"
-    }
+    },
+    "exact_hosted_job_counts": {
+      "success": 60,
+      "skipped": 5
+    },
+    "hosted_qualification_status": "PASS",
+    "native_review_count": 0,
+    "review_enrollment_update": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7442650513",
+    "exact_hosted_evidence": "transcendence-issue72/pr70-reconciled-hosted-qualification.json"
   },
   "pilot_match": {
     "complete_cost_superiority": "NOT RUN",
@@ -243,7 +251,19 @@
         "native-1000-economic-audit.json",
         "native-1000-funded-match.json",
         "native-1000-producer-stop.json"
-      ]
+      ],
+      "continuation": {
+        "status": "BLOCKED",
+        "original_signer_exit": true,
+        "enrolled_durable_provider_evidenced": false,
+        "prepared_application_role_recovery_evidenced": false,
+        "terminal_actions": 0,
+        "anchor_seal_sha256": "67d8a07063454abac05bafe85e5433f5a5e246fb3d65602010277dd729f138c3",
+        "evidence": [
+          "native-1000-authority-readback.json",
+          "ORIGINAL-H1043-DECISION.md"
+        ]
+      }
     },
     "geth_1000": {
       "funding": "PASS",
@@ -341,5 +361,6 @@
       "sha256": "a19e260bc702da0d92667d98fc926afe0ca00b10ae4c5afa04367218134b12db",
       "bytes": 25967036
     }
-  ]
+  ],
+  "latest_authority_observed_at_utc": "2026-12-05T18:05:49+00:00"
 }

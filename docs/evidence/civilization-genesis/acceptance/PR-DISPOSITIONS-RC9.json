@@ -1669,8 +1669,13 @@
   ],
   "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
   "final_production_refresh": {
-    "observed_at_utc": "2026-12-05T17:44:43+00:00",
+    "observed_at_utc": "2026-12-05T18:05:49+00:00",
     "open_pull_requests": [
+      {
+        "number": 76,
+        "head": "592032ab7855ce9c7650457662076a1ce5883aa6",
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+      },
       {
         "number": 74,
         "head": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
@@ -1718,8 +1723,8 @@
       },
       {
         "number": 55,
-        "head": "8c6c07ccec94785931eea85172b18dbcc180499c",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+        "head": "d28b6c02725c64f34f0deb44ecdf626f4ec4ad53",
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
       },
       {
         "number": 54,
@@ -1783,14 +1788,17 @@
         "live_head": "62045ec0fb6b939a964849ac395f2793107a404b",
         "status": "BLOCKED",
         "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70#issuecomment-7442145022",
-        "next_action": "Complete exact hosted qualification and obtain a genuine eligible approval.",
+        "next_action": "Genuine eligible GitHub approval on the qualified exact commit, authorized merge and fresh canonical qualification.",
         "retained_prior_qualification": {
           "status": "BLOCKED",
           "source": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
           "hosted_qualification": "PASS",
           "evidence": "decisive-dec6/PR70-HOSTED-AND-CEREMONY.json",
           "next": "Eligible approval of the exact hosted-qualified head."
-        }
+        },
+        "hosted_qualification": "PASS",
+        "current_head": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7442650513"
       },
       "51": {
         "status": "BLOCKED",
@@ -1815,6 +1823,20 @@
         "disposition": "RESEARCH ONLY",
         "head": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
         "next_action": "Complete exact hosted checks and eligible review for the qualification harness."
+      },
+      "55": {
+        "status": "BLOCKED",
+        "head": "d28b6c02725c64f34f0deb44ecdf626f4ec4ad53",
+        "disposition": "RESEARCH ONLY",
+        "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55#issuecomment-7442729192",
+        "next_action": "Finish fresh exact hosted qualification and eligible review."
+      },
+      "76": {
+        "status": "BLOCKED",
+        "head": "592032ab7855ce9c7650457662076a1ce5883aa6",
+        "disposition": "RESEARCH ONLY",
+        "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/75#issuecomment-7442728948",
+        "next_action": "Complete reproduction and hosted review of the contract qualification and bilingual website candidate."
       }
     },
     "current_canonical_main": "1baadb4c84335cd10df88c50a23fff8de58860fd"
