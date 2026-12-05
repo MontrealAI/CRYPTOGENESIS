@@ -45,9 +45,9 @@ class SealingFixture:
         self.ledger, self.roles, self.keys = initial, roles, keys
         self.seals = []
 
-    def include(self, envelope):
+    def include(self, envelope, *, timestamp=None):
         parent = self.ledger
-        body = parent.prepare_block([envelope])
+        body = parent.prepare_block([envelope], timestamp=timestamp) if timestamp is not None else parent.prepare_block([envelope])
         from cryptogenesis.evolution_transitions import CONSENSUS_V2, proposer, uses
         from . import direct_round
 

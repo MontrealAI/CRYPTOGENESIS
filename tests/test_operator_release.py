@@ -26,7 +26,7 @@ class OperatorReleaseTests(unittest.TestCase):
 
     def build_release(self):
         names = list(operator.OPERATOR_ASSETS)
-        if self.tag.endswith((".7", ".8")):
+        if self.tag.endswith((".7", ".8", ".9")):
             names.append(operator.WORLDWIDE)
         self.blobs = {name: f"fixture {name}".encode() for name in names}
         provenance = {
@@ -79,7 +79,9 @@ class OperatorReleaseTests(unittest.TestCase):
     def verify(self):
         return operator.verify(self.tag, self.approval, self.output)
 
-    def test_rc8_verifies_worldwide_kit_and_binds_attestation_to_publisher(self):
+    def test_rc9_verifies_worldwide_kit_and_binds_attestation_to_publisher(self):
+        self.tag = "sovereign-testnet-v0.1.0-rc.9"
+        self.build_release()
         result = self.verify()
         self.assertEqual(set(result["operator_assets"]), {*operator.OPERATOR_ASSETS, operator.WORLDWIDE})
         self.assertEqual(json.loads((self.output / "operator-release.json").read_bytes()), result)
@@ -91,15 +93,15 @@ class OperatorReleaseTests(unittest.TestCase):
         self.assertIn("--deny-self-hosted-runners", command)
 
     def test_predecessor_profiles(self):
-        for version in (5, 6, 7):
+        for version in (5, 6, 7, 8):
             with self.subTest(version=version):
                 self.tag = f"sovereign-testnet-v0.1.0-rc.{version}"
                 self.build_release()
                 receipt = operator.verify(self.tag, self.approval, self.output.with_suffix(f".{version}"))
-                self.assertEqual(operator.WORLDWIDE in receipt["operator_assets"], version == 7)
+                self.assertEqual(operator.WORLDWIDE in receipt["operator_assets"], version >= 7)
 
     def test_unsupported_candidate_never_downloads(self):
-        self.tag = "sovereign-testnet-v0.1.0-rc.9"
+        self.tag = "sovereign-testnet-v0.1.0-rc.10"
         with self.assertRaisesRegex(ValueError, "unsupported operator release tag"):
             self.verify()
         self.network.assert_not_called()

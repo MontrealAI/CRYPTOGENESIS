@@ -1,0 +1,556 @@
+{
+  "schema": "sovereign.omega.ecosystem-evidence.v1",
+  "observedMontreal": "2026-12-04",
+  "canonical": {
+    "agiJobManager": {
+      "head": "d6acab622698e44254f78a5e0b7e1023c223457e",
+      "release": {
+        "tag": "v1.20.2",
+        "published": "2026-10-24T22:39:29Z",
+        "immutable": true,
+        "id": 423021187,
+        "target": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+        "url": "https://github.com/MontrealAI/AGIJobManager/releases/tag/v1.20.2",
+        "assets": [
+          "agijobmanager-usdc.html",
+          "AGIJobManager-v1.20.2-COMPLETE.zip",
+          "My-SUCCESSOR-Omega-en.html",
+          "My-SUCCESSOR-Omega-fr.html",
+          "QUALIFICATION.json",
+          "RELEASE_MANIFEST.json",
+          "SHA256SUMS.txt",
+          "SOURCE_MANIFEST.json",
+          "SUCCESSOR-Omega-editable-source.zip"
+        ],
+        "tagObject": "3f0a92fd7ed0b73aa0a40988ae1e1b18ca0626a7",
+        "commit": "5d5670df9dbbc79da115e0a44b71989f34df58c1"
+      },
+      "historical": {
+        "tag": "v0.9.0",
+        "tagObject": "90df49e2269a27f569409de88ed59b15b55dbc8a",
+        "commit": "ed5369094c6ff277f74b077b3cb26f86afa16a67"
+      },
+      "headContractTree": "bead9da8bdd381bb220ffc72da9cf1ec3104baef",
+      "releaseContractTree": "bead9da8bdd381bb220ffc72da9cf1ec3104baef",
+      "managerBlob": "6dd9afba97f368c8ed964a258323251146c2a8e4",
+      "commitsAheadOfRelease": 7,
+      "hosted": [
+        {
+          "id": 40922734021,
+          "name": "CI",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922734021"
+        },
+        {
+          "id": 40922733840,
+          "name": "Alpha project handoff",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922733840"
+        },
+        {
+          "id": 40922733779,
+          "name": "Security Verification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922733779"
+        },
+        {
+          "id": 40922734046,
+          "name": "Release Candidate Preparation",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922734046"
+        },
+        {
+          "id": 40922734162,
+          "name": "Enterprise receiver source checks",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922734162"
+        },
+        {
+          "id": 40922733838,
+          "name": "Discovery Lab receiver policy",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922733838"
+        },
+        {
+          "id": 40922734187,
+          "name": "GitHub Pages",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922734187"
+        },
+        {
+          "id": 40922734135,
+          "name": "Mainnet USDC Fork Qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922734135"
+        },
+        {
+          "id": 40922734250,
+          "name": "UI CI",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922734250"
+        },
+        {
+          "id": 40922734228,
+          "name": "Docs Integrity",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40922734228"
+        }
+      ]
+    },
+    "flywheel": {
+      "head": "016edc3e4288684514538968bcefb68690bb0082",
+      "matchingPrerelease": {
+        "tag": "connected014-016edc3e4288684514538968bcefb68690bb0082",
+        "commit": "016edc3e4288684514538968bcefb68690bb0082",
+        "releaseId": 469671776,
+        "immutable": false,
+        "assets": [
+          {
+            "name": "COMPOSED_PUBLICATION.json",
+            "digest": "sha256:f479889eb5f18f34f5c0f9e6ca220e80390fd252e79cc0fc27e5371608814f82"
+          },
+          {
+            "name": "connected014-keyfree.zip",
+            "digest": "sha256:de6688a80e650e522609c408d6f75bbf9dba0e76797472689c38416e21659877"
+          },
+          {
+            "name": "connected014-source.zip",
+            "digest": "sha256:dd26cd0e9806b82d6c847574a2499ebbc088e192d0da91ac6eafd95975458ccb"
+          },
+          {
+            "name": "GENESIS_QUALIFICATION.json",
+            "digest": "sha256:2bcf688097cf9439db72c9e34852a7257674e509920eee21905e6171b38cc394"
+          },
+          {
+            "name": "index.html",
+            "digest": "sha256:666f57c3dd7956b0d2278a456c774a814e35184cda1c12171529a997d2a1e509"
+          },
+          {
+            "name": "OMEGA_V4_QUALIFICATION.json",
+            "digest": "sha256:42c9be18496c1fc5f7548c5f91f6176e9ce14ede406140528bfb4d0efe16b8af"
+          },
+          {
+            "name": "PAPER.pdf",
+            "digest": "sha256:c3726ba198621ba1f7b69e6fe87df9e70e0d1e39e1192f65fe60fb71f006bf13"
+          },
+          {
+            "name": "PAPER.tex",
+            "digest": "sha256:f0a211b90150302a3ec160fb6b4d63b2ecc2552c4bd41e751f4c80d9eac5d898"
+          },
+          {
+            "name": "PDF_QA.json",
+            "digest": "sha256:280222804fa4f1a543e0ea67cc284e5c9880c8111fe35cbc857d9e9367446bc0"
+          },
+          {
+            "name": "PUBLICATION.json",
+            "digest": "sha256:cad3eeeb678a7c76a280cfb6a94f095e3eadb2612d0defdd0d9b31fed2c57384"
+          },
+          {
+            "name": "QUALIFICATION.json",
+            "digest": "sha256:61a9be9458c24a9d7d52315e1ef5e1ec7f9c5a0ea87c00e9d922507262ae050b"
+          },
+          {
+            "name": "RELEASE_GATE.json",
+            "digest": "sha256:35a3b30e606efebe9330018da53ed3b65d9c56fb086f858b8ea2f182abcab229"
+          },
+          {
+            "name": "RELEASE_MANIFEST.json",
+            "digest": "sha256:896b2632d975e553d6ffef71bff78fccd3a194ecae59ecc24326a90ebbe3b50e"
+          },
+          {
+            "name": "RELEASE_NOTES.md",
+            "digest": "sha256:02e12376f5046bb2393a2ab05278c37a426c3989ca14b088be6af68090d6847d"
+          },
+          {
+            "name": "REPORT.md",
+            "digest": "sha256:31b4df2007a82c18bd111ef36b39de041bd5e7743a9c7929522d78c70bf14e35"
+          },
+          {
+            "name": "SHA256SUMS.txt",
+            "digest": "sha256:72f5b056c050e52b2513e522898cb11ffbcbb251ca5cbd13dffa8091f7df74d0"
+          }
+        ]
+      },
+      "stablePublication": {
+        "tag": "agi-alpha-flywheel-v1.0.0",
+        "releaseId": 432185895,
+        "immutable": false
+      },
+      "hosted": [
+        {
+          "id": 47445934318,
+          "name": "AGI ALPHA website",
+          "status": "in_progress",
+          "conclusion": null,
+          "event": "schedule",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47445934318"
+        },
+        {
+          "id": 47437274220,
+          "name": "AGI ALPHA website",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "schedule",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47437274220"
+        },
+        {
+          "id": 47427638434,
+          "name": "AGI ALPHA website",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "schedule",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47427638434"
+        },
+        {
+          "id": 47425407627,
+          "name": "Paired acquisition numerical qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_run",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47425407627"
+        },
+        {
+          "id": 47417739974,
+          "name": "AGI ALPHA website",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "schedule",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47417739974"
+        },
+        {
+          "id": 47407284567,
+          "name": "AGI ALPHA website",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "schedule",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47407284567"
+        },
+        {
+          "id": 47406932949,
+          "name": "Genesis offline execution bridge",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932949"
+        },
+        {
+          "id": 47406932947,
+          "name": "Consequential campaign 009 construction and downloaded package",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932947"
+        },
+        {
+          "id": 47406932943,
+          "name": "Industrial engineering 060 and 061",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932943"
+        },
+        {
+          "id": 47406933013,
+          "name": "Blue Sky frontier and historical operating controls",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406933013"
+        },
+        {
+          "id": 47406933017,
+          "name": "Current commerce compatibility and frozen commercial 010 qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406933017"
+        },
+        {
+          "id": 47406932990,
+          "name": "Paired acquisition numerical qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932990"
+        },
+        {
+          "id": 47406934031,
+          "name": "Omega cart-aware economy qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406934031"
+        },
+        {
+          "id": 47406932985,
+          "name": "Bounded campaign qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932985"
+        },
+        {
+          "id": 47406933043,
+          "name": "Connected 014 immutable release and downloaded operation",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406933043"
+        },
+        {
+          "id": 47406932960,
+          "name": "Consequential campaign 007 reproduction",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932960"
+        },
+        {
+          "id": 47406932995,
+          "name": "Adaptive 012 operating and account qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932995"
+        },
+        {
+          "id": 47406932952,
+          "name": "Five-route computational portfolio qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932952"
+        },
+        {
+          "id": 47406933033,
+          "name": "Genesis bridge standalone package qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406933033"
+        }
+      ],
+      "scope": "Independent installed/release lane names do not establish the GitHub immutable flag or a native Sovereign paid lifecycle."
+    },
+    "agent": {
+      "head": "a6b2d869a7736e7c414d7d615d86c616c2f82615",
+      "release": {
+        "tag": "v1.46.1",
+        "tagObject": "8f2eed3d60adba0c8ac1d0f91590a58395693be6",
+        "commit": "3947e4ec8fd74ad40e13e8ff825a149fa98a10e9",
+        "published": "2026-10-28T00:06:32Z",
+        "immutable": false,
+        "assets": 115
+      },
+      "hostedPush": [
+        {
+          "id": 40920698879,
+          "name": "Alpha creator authority v2 candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920698879"
+        },
+        {
+          "id": 40920698922,
+          "name": "🚀 Integration CI — Insight Demo",
+          "status": "completed",
+          "conclusion": "failure",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920698922"
+        },
+        {
+          "id": 40920698964,
+          "name": "Transformational Intelligence acceptance",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920698964"
+        },
+        {
+          "id": 40920698814,
+          "name": "Bounded supplier delivery",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920698814"
+        },
+        {
+          "id": 40920699097,
+          "name": "Invention dynamic qualification",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920699097"
+        },
+        {
+          "id": 40920698838,
+          "name": "Paper site publication",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920698838"
+        },
+        {
+          "id": 40920699065,
+          "name": "Agent release acceptance",
+          "status": "completed",
+          "conclusion": "failure",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920699065"
+        },
+        {
+          "id": 40920699001,
+          "name": "✅ PR CI",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920699001"
+        },
+        {
+          "id": 40920698897,
+          "name": "🔥 Smoke Test",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920698897"
+        },
+        {
+          "id": 40920699214,
+          "name": "SUCCESSOR mission recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920699214"
+        },
+        {
+          "id": 40920699008,
+          "name": "SUCCESSOR capability workspace",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920699008"
+        }
+      ],
+      "watchdog": {
+        "runId": 47443688078,
+        "jobId": 145427612651,
+        "failingStep": "Check merge-surface integration CI health",
+        "message": "ci.yml: failure",
+        "cites": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/47443688078/job/145427612651"
+      }
+    }
+  },
+  "gates": [
+    {
+      "id": "ECOSYSTEM-MANAGER-RELEASE-SOURCE",
+      "decision": "PASS",
+      "scope": "Exact stable immutable v1.20.2 annotated tag and content-addressed contract tree. Main and released contract subtrees are equal. No additional contract port is needed for the difference between those two source revisions; product frontend and distribution remain distinct.",
+      "evidence": [
+        "https://github.com/MontrealAI/AGIJobManager/releases/tag/v1.20.2",
+        "https://github.com/MontrealAI/AGIJobManager/compare/5d5670df9dbbc79da115e0a44b71989f34df58c1...d6acab622698e44254f78a5e0b7e1023c223457e"
+      ]
+    },
+    {
+      "id": "ECOSYSTEM-MANAGER-SAME-INSTANCE-GROWTH",
+      "decision": "BLOCKED",
+      "scope": "R13 preserved the adapted v1.20.2 Manager through h123, with 164 populated words and no outstanding liabilities after bounded valueless procedures. General sustained concurrent production and requested 1K/10K/100K progression remain outside the demonstrated scope.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/STATE-TRANSCENDENCE.md"
+      ]
+    },
+    {
+      "id": "ECOSYSTEM-FLYWHEEL-CURRENT-RUNTIME",
+      "decision": "PASS",
+      "scope": "Exact-head bounded Campaign 007/009, bridge, and current commerce compatibility hosted evidence. Only the stated source-local/downloaded scopes.",
+      "evidence": [
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932960",
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406932947",
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47406933017"
+      ]
+    },
+    {
+      "id": "ECOSYSTEM-FLYWHEEL-IMMUTABILITY",
+      "decision": "FAIL",
+      "scope": "The matching Connected 014 prerelease has GitHub immutable=false. Exact hosted lane names do not change platform metadata.",
+      "evidence": [
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/releases/tag/connected014-016edc3e4288684514538968bcefb68690bb0082"
+      ]
+    },
+    {
+      "id": "ECOSYSTEM-AGENT-HOSTED",
+      "decision": "FAIL",
+      "scope": "Canonical push had 9 successful workflows and 2 failed. Integration CI watchdog continued detecting the recorded failure.",
+      "evidence": [
+        "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920698922",
+        "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/40920699065"
+      ],
+      "failures": [
+        {
+          "jobs": [
+            123637775492,
+            123637775610,
+            123630137612,
+            123630137746
+          ],
+          "cause": "MkDocs 1.6.1 strict output path collision between frozen study README.md and index.html."
+        },
+        {
+          "jobs": [
+            123637775533,
+            123637775611,
+            123630137564
+          ],
+          "cause": "Merge-surface E721 at contrib/enterprise_campaign/catalog_product.py:145; full release quality logs 61 Ruff errors."
+        },
+        {
+          "jobs": [
+            123630137333
+          ],
+          "cause": "Offline regression 4 failed, 6598 passed. Three historical package source hashes for alpha_factory_v1/core/runtime/cli.py and one current Discovery evidence digest mismatch."
+        }
+      ]
+    },
+    {
+      "id": "ECOSYSTEM-AGENT-GALLERY-LOCAL",
+      "decision": "PASS",
+      "scope": "Pinned MkDocs/pathspec resolver and standard post-build file dispatch. Official full hosted build unrun on corrected source. Raw and HTML outputs byte match originals.",
+      "evidence": [
+        "AGENT-GALLERY-REPAIR.patch",
+        "AGENT-GALLERY-QUALIFICATION.log",
+        "test_gallery_collision.py"
+      ]
+    },
+    {
+      "id": "ECOSYSTEM-INDEPENDENT-SUCCESSION",
+      "decision": "BLOCKED",
+      "scope": "Unmerged Agent v0 candidates define useful bounded installed qualification, but the frozen progressive-experience diagnostic refused promotion and commercial independence/complete cost remain open.",
+      "evidence": [
+        "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/pull/5030",
+        "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/pull/5031",
+        "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/pull/5027",
+        "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/647"
+      ]
+    }
+  ]
+}

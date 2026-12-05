@@ -1,8 +1,5 @@
 name: Verify published valueless RC on clean machines
 on:
-  create:
-  push:
-    branches: [verification/sovereign-testnet-v0.1.0-rc.8]
   workflow_dispatch:
     inputs:
       source_commit:
@@ -18,8 +15,8 @@ jobs:
   consume:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.8' &&
-      (github.event_name != 'create' || github.event.ref_type == 'branch')
+      github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.9' &&
+      github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -72,7 +69,13 @@ jobs:
               git config --global --add safe.directory /release
               python -m pip install -r /release/sovereign_compute/prague-requirements.txt -r /release/cryptogenesis/witness-requirements.txt
               python -m pip check
-              python -I /verifier/qualification/published_rc_replay.py --source /release --commit "$EXPECTED_SOURCE" --assets /consumer/assets --anchors /consumer/independent-anchors --predecessor /consumer/rc6 --output /consumer/portable-verification.json'
+              python -I /verifier/qualification/published_rc_replay.py --source /release --commit "$EXPECTED_SOURCE" --assets /consumer/assets --anchors /consumer/independent-anchors --predecessor /consumer/rc6 --output /consumer/portable-verification.json
+              wheel=/consumer/assets/cryptogenesis_omega-0.1.0-py3-none-any.whl
+              cd /tmp
+              python -I -m pip install --no-index --no-deps "$wheel"
+              sha256sum "$wheel" > /consumer/installed-prague-v5.log
+              python -I -B -c "from pathlib import Path; import site; from cryptogenesis import ledger; from qualification import checkpoint_sync; from sovereign_compute import prague_rpc; assert all(any(Path(m.__file__).resolve().is_relative_to(Path(p).resolve()) for p in site.getsitepackages()) for m in (ledger, checkpoint_sync, prague_rpc))"
+              python -I -B /release/tests/test_prague_state_governance.py -v >> /consumer/installed-prague-v5.log 2>&1'
       - name: Operate the verified FRONTIER participant package from the public release
         if: runner.os == 'Linux'
         shell: bash
@@ -129,6 +132,7 @@ jobs:
             consumer/independent-producers.json
             consumer/rc6/
             consumer/portable-verification.json
+            consumer/installed-prague-v5.log
             consumer/wallet-verification.json
             consumer/workbench-operation.log
             consumer/civilization-r01-replay.json

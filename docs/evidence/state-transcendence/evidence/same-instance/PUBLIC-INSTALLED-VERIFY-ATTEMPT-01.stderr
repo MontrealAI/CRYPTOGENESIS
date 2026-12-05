@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/48fdf7ef44e2/r13/evidence/verify_manager_public.py", line 250, in <module>
+    main()
+  File "/workspace/scratch/48fdf7ef44e2/r13/evidence/verify_manager_public.py", line 156, in main
+    historical_receipt = initial.state["compute"]["receipts"][transaction_id(historical_packet)]
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'd87a6c6a1f890e1a380bef4e18835e58eb105761471e92a983390d55183ddede'

@@ -5,8 +5,11 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from cryptogenesis import wallet
+from cryptogenesis.codec import canonical
 from qualification.native_account_expansion import REVIEWED
-from qualification.stellar_state_wave_source import HISTORICAL_PRODUCER, verify_source
+from qualification.stellar_state_wave_source import (
+    EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, verify_source,
+)
 from qualification.stellar_state_waves import Waves
 
 
@@ -37,4 +40,24 @@ class StateWaveSource(TestCase):
             with path.open("ab") as stream:
                 stream.write(b"\n# altered reader storage code\n")
             with self.assertRaisesRegex(ValueError, "installed state reader source"):
+                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+
+    def test_new_reader_digests_enroll_exact_transitive_code(self):
+        historical = wallet.read_json(SAMPLE)["files"]
+        installed = {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in NAMES}
+        profile = EXTENDED_READER_PROFILES.get(sha256(canonical(installed)).hexdigest())
+        self.assertIsNotNone(profile)
+        _, extra_files = profile
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in NAMES + extra_files:
+                path = root / name
+                path.parent.mkdir(exist_ok=True, parents=True)
+                copyfile(ROOT / name, path)
+            verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            # A change outside the original writer's source list still fails
+            # exact enrollment when it affects a newly introduced runtime.
+            with (root / extra_files[-1]).open("ab") as stream:
+                stream.write(b"\n# unreviewed dependency change\n")
+            with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
                 verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)

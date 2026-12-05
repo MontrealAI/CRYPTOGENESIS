@@ -4,6 +4,7 @@ from pathlib import Path
 
 from . import monetary_constitution as civil
 from . import wallet
+from .certified_time import preview_at_head
 from .codec import canonical, digest
 from .ledger import LedgerError, _object, envelope
 from sovereign_compute.proof_bundle import load_history
@@ -44,7 +45,7 @@ def assemble(chain, body, fragments):
             raise LedgerError("clock fragment is repeated or outside this enrolled request")
         signatures[name] = fragment["signatures"]
     packet = envelope(body, signatures.pop(body["actor"], {}), proof=signatures)
-    chain.prepare_block([packet])
+    preview_at_head(chain, [packet])
     return packet
 
 

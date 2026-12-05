@@ -1,0 +1,78 @@
+{
+  "status": "NO_GO_COLD_START_BEFORE_NATIVE_SUBMISSION",
+  "checked_at_toronto": "2026-12-04T17:43:56.007686-05:00",
+  "scope": "one authorized actual-clock expiry continuation, no native disposition submitted",
+  "original_supervisor_lock_exclusively_acquired": true,
+  "original_boot_and_exact_anchors_verified": true,
+  "failure": "peers did not complete independent live peer startup within the qualification budget",
+  "failure_log_sha256": "9de894ddb79dc2fdede62fc32db0d5f7aad8f994ecb52f2a9b295015c7893ce2",
+  "entrypoint_exit_code": 1,
+  "durable_schedule_sha256": "6effc26ae6f564c00995c0884b14e3018e5854832a2b672fb7c6fca9cac2392f",
+  "public_checkpoint": {
+    "chain_id": "1138e311da37e002bc912301b4c6fa31c0f5c974a3628b7d48c879e476a272fe379aadf87fe75b564053c02a37818874:9b4f049439c367c3807b4ae53c4b4ca925147a9ae9397919845130de8ba8c8df668b9f58f615aedbb720c88690350418",
+    "height": 45,
+    "root": "eea8730c50a3ef6f8d785acdb0fd54ed187b881a354aea494a6503c59ab5767bbc5e9dfbbd26c4ebea2142c681fc796c:4f64884ab9aa1cfd5f7f817800bf3b92de82aa238457eaa0b3282fc188581499d7ce362781b73f89ca6d2f6247076fa4",
+    "tip": "68d527167455d7af15de14c1f367e9b436a38838fc1ce26deffbcf820626282f27457ae6aa5757040c30b8ab20a9e6cc:fc5918266d13bb561c962f82ddca3848b5dc90a92513b7f37042ac28786976a81ab34e6c655bf1e5391244edd852a9a8"
+  },
+  "validator_stores": [
+    {
+      "validator": "validator-0",
+      "head": 45,
+      "last_vote": 45,
+      "pending": 0,
+      "exact_h45_tip": true
+    },
+    {
+      "validator": "validator-1",
+      "head": 45,
+      "last_vote": 45,
+      "pending": 0,
+      "exact_h45_tip": true
+    },
+    {
+      "validator": "validator-2",
+      "head": 45,
+      "last_vote": 45,
+      "pending": 0,
+      "exact_h45_tip": true
+    },
+    {
+      "validator": "validator-3",
+      "head": 45,
+      "last_vote": 45,
+      "pending": 0,
+      "exact_h45_tip": true
+    }
+  ],
+  "expiry_operational_stage": {
+    "attempted_at_monotonic_ns": 38193528379269,
+    "attempted_at_unix_seconds": 1796423931,
+    "collection_boot_identity_sha256": "99129c6e0c8bfc4e2eba757c3b0a9b7a534aeea6a05c33e9ffd1f990f43f07bd",
+    "collection_height": 36,
+    "collection_tip": "035b5c9f88309101c299becbc010a6ea9239458f779ce160e2f4b541cfd89479b70c7ada3ef07a5143fa02877eaff620:665b93d1ffb5d23a5a906bce6eeed024d0f9a7c660cdfb6c486e84cb02ba4c33120001371f677f3a46b8237656685104",
+    "eligible_attempt_monotonic_ns": 38128837776233,
+    "eligible_attempt_unix_seconds": 1796423844,
+    "exclusive_cutoff_unix_seconds": 1796423841,
+    "exit_code": 1,
+    "finished_at_unix_seconds": 1796424182,
+    "hold": "expiry",
+    "projected_earliest_wall_unix_ns": 1796423866394790302,
+    "required_same_boot_elapsed_seconds": 3600,
+    "status": "blocked_review_required"
+  },
+  "approval_unchanged": {
+    "collection_boot_identity_sha256": "99129c6e0c8bfc4e2eba757c3b0a9b7a534aeea6a05c33e9ffd1f990f43f07bd",
+    "collection_height": 42,
+    "collection_tip": "90e70ae8c251c1ec3021e97714e6dc8d605b423a7849853585b97786ed71bfaca426bcb5b1c7b3e43ef502cb6186f25d:c77418d873e05a8ab0aeadbf01c6d7148d1ee2bbc5d12ffce4a6f510fab5eac0edd6e9602a52f134a135de2d0489e656",
+    "eligible_attempt_monotonic_ns": 121104453923195,
+    "eligible_attempt_unix_seconds": 1796506817,
+    "exclusive_cutoff_unix_seconds": 1796506814,
+    "hold": "approval",
+    "projected_earliest_wall_unix_ns": 1796506842010937254,
+    "required_same_boot_elapsed_seconds": 86400,
+    "status": "scheduled"
+  },
+  "native_expiry_submission_exists": false,
+  "certified_disposition_exists": false,
+  "external_receipts": 0
+}

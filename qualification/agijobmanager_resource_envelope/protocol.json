@@ -1,0 +1,13 @@
+{
+  "schema": "sovereign.prague-code-deposit-envelope.v1",
+  "native_source": "4c0d79cc1a5766e151ebe001aa6554a8da9dffe5",
+  "preflight_source": "2896a4323f18078534bd74b700800b3cda27c695",
+  "standalone_reference": "ethereum-execution 1.17.0 Prague, isolated message processing",
+  "runtime_bytes": [64, 9950, 10000, 24537],
+  "native_declared_gas": 2000000,
+  "reference_declared_gas": [2000000, 6000000],
+  "native_expected_outcomes": ["success", "success", "reverted", "reverted"],
+  "registered_objective": "Measure code deposit without contract-specific chain or token policy. Independently identify whether successful deployment runtime bytes can exceed the native return limit. Verify exact native signed fees, monetary supply, no EVM state change on revert and cold replay at the retained head.",
+  "candidate_projection": "In an explicitly unadmitted reference prototype, bind successful CREATE receipt to committed runtime bytes by authenticated address, code digest and length instead of embedding whole deployed code; keep ordinary call or revert outputs subject to existing bound.",
+  "qualification_scope": "Harmless STOP-only bytecode with a standard copying constructor. No claim about an AGIJobManager deployment or larger native execution profile. No source policy or custody change."
+}

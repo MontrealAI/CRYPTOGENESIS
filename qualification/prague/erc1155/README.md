@@ -35,8 +35,18 @@ node ethereum_reference.cjs signed native/report.json compiled.json "$qualificat
 
 Expected compile receipt SHA-256 is `4c1ad36c5fd0a40d9a7ff3d8d600d88b0bff5f6a09517c485ca8eaea0bcd65b5`. Each fresh run generates new signing credentials, addresses and commitments. For independent replay of a retained campaign, provide the authenticated pin obtained from an independent channel to `--pins`. The copy in the example is sufficient to exercise local replay. The fixture uses shared test administration and establishes only the registered application behavior.
 
+## Verify a published installation
+
+Authenticate the public wheel and its signed release manifest. Install the wheel with its `prague` extra in a new virtual environment. Copy `verify_installed.py` beside the harness files in the run directory, then activate that environment and run the following command. Keep the historical source checkout for the registration checks. The wrapper loads the verification runtime from the installed package and needs only the public history and its externally retained checkpoint.
+
+```sh
+python -I -B verify_installed.py native --compiled compiled.json --pins replay-pin.json
+```
+
 ## Reproduction en français
 
 Ce banc d’essai compile sans modification `ERC1155` et `ERC1155Holder` d’OpenZeppelin 4.9.6. Le même code binaire est exécuté sur Prague natif et sur deux parcours Anvil. Le premier compare les données binaires à adresses égales. Le second produit des signatures EIP-1559 ordinaires et compare les effets après transposition des adresses. Les cas couvrent les soldes multijetons, les transferts groupés, les identifiants répétés, la délégation, la révocation et les refus usuels.
 
 Installer les dépendances indiquées, puis exécuter les commandes ci-dessus dans un environnement Python virtuel activé. Définir `qualification_anvil` avec le chemin absolu du binaire Anvil et `qualification_libcrypto` avec celui de `libcrypto.so.3`. Vérifier le condensat du fichier compilé et les résultats des deux parcours. Pour vérifier une campagne conservée, fournir à `--pins` un point de contrôle obtenu par un canal indépendant. Les essais utilisent uniquement des actifs fictifs et une administration commune.
+
+Pour vérifier une version publiée, authentifier le fichier wheel et le manifeste signé, puis installer ce fichier avec l’option `prague` dans un nouvel environnement virtuel. Copier `verify_installed.py` à côté des fichiers du banc d’essai, activer cet environnement et exécuter la commande de la section précédente. La copie du code source historique sert à vérifier les paramètres enregistrés. Le programme charge le moteur de vérification depuis le paquet installé. Seuls l’historique public et le point de contrôle conservé séparément sont nécessaires au rejeu.

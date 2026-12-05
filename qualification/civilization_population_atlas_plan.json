@@ -1,0 +1,103 @@
+{
+  "schema": "sovereign.civilization-population-atlas-plan.v1",
+  "status": "prospective simulation specification; no native protocol change",
+  "base": "ba12e55189a9cab53ce326f859250a424ef4c3d6",
+  "populations": [
+    "1000",
+    "10000",
+    "100000",
+    "1000000",
+    "3000000",
+    "10000000",
+    "100000000",
+    "1000000000",
+    "3000000000",
+    "8000000000",
+    "10000000000",
+    "30000000000",
+    "100000000000",
+    "300000000000",
+    "1000000000000",
+    "3000000000000",
+    "10000000000000",
+    "30000000000000",
+    "100000000000000"
+  ],
+  "model": {
+    "regions": [
+      40,
+      30,
+      20,
+      10
+    ],
+    "machine_percent": [
+      50,
+      80,
+      99
+    ],
+    "machine_intents_s": [
+      1,
+      10,
+      100,
+      1000
+    ],
+    "slower_intents_min": 1,
+    "step_s": 600,
+    "horizon_steps": 288,
+    "base_capacity_per_domain_s": 100000,
+    "provisioning": [
+      "fixed: one domain per 100000 residents",
+      "adaptive: enough assumed service for 50% nominal utilization"
+    ],
+    "base_cross_basis_points": 100,
+    "base_distance_au": 1,
+    "base_link_bits_s_per_domain": 1000000000,
+    "request_bytes": 65536,
+    "ack_bytes": 32768,
+    "pending_minutes_of_capacity": 60,
+    "stress": {
+      "burst_multiplier": 8,
+      "burst_steps": [
+        13,
+        14,
+        15
+      ],
+      "temporary_partition_steps": [
+        12,
+        24
+      ],
+      "permanent_partition_after_step": 6,
+      "hot_region": 0
+    },
+    "scope": "Four heterogeneous regional resource pools, ring traffic, destination service charged, request and acknowledgement pipelines, bounded source outstanding work. A pooled model can hide within-pool hotspots; no actual network or consensus."
+  },
+  "explicit": {
+    "populations": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "cross_fractions_pct": [
+      10,
+      50,
+      90
+    ],
+    "seeds": [
+      11,
+      29,
+      71
+    ],
+    "one_intent_per_participant_per_run": true,
+    "states": "explicit per-owner balances, nonces, local payments, remote escrow, remote disposition, acknowledged payment/refund, pending; deterministic independent reference accounting",
+    "scope": "simulated authorization; no keys, native transactions or cryptographic throughput"
+  },
+  "gates": [
+    "Every population counted exactly; exact integer workload flow and capacity per tick",
+    "Remote effects and acknowledgments separately counted; pending and refusal visible; finite queue; no timeout refund",
+    "Compare steady fixed and adaptive resource assumptions, stress cases, service and safety separately",
+    "Explicit individual reference matches; exercise positive, refusal, duplicate and conflicting disposition controls",
+    "Full compact machine-readable report <= 1 MiB, regeneration from source; no wallet allocation beyond 1M; no large native archives"
+  ],
+  "notes": "Case assumptions are illustrative, not forecasts. Actual independent native capacity calibration remains a separate gate. The simulation must be published as research, not a financial or production release."
+}

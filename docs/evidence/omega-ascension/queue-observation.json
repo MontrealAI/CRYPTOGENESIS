@@ -1,0 +1,1063 @@
+{
+  "schema": "sovereign.cross-host-queue-observation.v1",
+  "observed_at_toronto": "2026-12-04T18:29:28-05:00",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "workflow_id": 436227295,
+  "concurrency_group": "sovereign-hosted-ceremony",
+  "candidate_commit": "245e4389d23981fdd517f349fd9758130e8cbe93",
+  "candidate_run": 47445703175,
+  "canonical_main": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+  "latest_immutable": {
+    "tag": "sovereign-testnet-v0.1.0-rc.8",
+    "target": "4c0d79cc1a5766e151ebe001aa6554a8da9dffe5",
+    "asset_count": 38,
+    "immutable": true
+  },
+  "pending_count": 28,
+  "pending": [
+    {
+      "id": 47445703175,
+      "number": 201,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/r13-state-transcendence",
+      "head_sha": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T23:18:49Z",
+      "updated_at": "2026-12-04T23:18:50Z",
+      "pull_requests": [
+        66
+      ]
+    },
+    {
+      "id": 47442050733,
+      "number": 200,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/r13-state-transcendence",
+      "head_sha": "6df22858f0b763bdac8921aac786b6cd9cb1d8b2",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T22:52:52Z",
+      "updated_at": "2026-12-04T22:52:53Z",
+      "pull_requests": [
+        66
+      ]
+    },
+    {
+      "id": 47441544160,
+      "number": 199,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/r13-state-transcendence",
+      "head_sha": "efb200adc58fe25fece518ad1a0e97bf2b8fd451",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T22:49:20Z",
+      "updated_at": "2026-12-04T22:49:21Z",
+      "pull_requests": [
+        66
+      ]
+    },
+    {
+      "id": 47434548752,
+      "number": 198,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/certified-prague-time-r12",
+      "head_sha": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T22:03:37Z",
+      "updated_at": "2026-12-04T22:03:38Z",
+      "pull_requests": [
+        65
+      ]
+    },
+    {
+      "id": 47433681572,
+      "number": 197,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/certified-prague-time-r12",
+      "head_sha": "eb510a344b631b43f9be7a8086b0122b5aa33058",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T21:58:14Z",
+      "updated_at": "2026-12-04T21:58:15Z",
+      "pull_requests": [
+        65
+      ]
+    },
+    {
+      "id": 47433676640,
+      "number": 196,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/prague-authenticated-creation-r12",
+      "head_sha": "777327794e50d033f9f95b120063b308767676cc",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T21:58:12Z",
+      "updated_at": "2026-12-04T21:58:13Z",
+      "pull_requests": [
+        64
+      ]
+    },
+    {
+      "id": 47431456100,
+      "number": 195,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/certified-prague-time-r12",
+      "head_sha": "cff69e0060a24c31afe5f5519215a3517bcd0f51",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T21:43:58Z",
+      "updated_at": "2026-12-04T21:43:59Z",
+      "pull_requests": [
+        65
+      ]
+    },
+    {
+      "id": 47427347293,
+      "number": 194,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/certified-prague-time-r12",
+      "head_sha": "00b2204de6c545deaf33c1363479eb3cf6baf575",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T21:18:44Z",
+      "updated_at": "2026-12-04T21:18:45Z",
+      "pull_requests": [
+        65
+      ]
+    },
+    {
+      "id": 47427312225,
+      "number": 193,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/prague-authenticated-creation-r12",
+      "head_sha": "2d5ff99a1c86396f4a2b4839f45b47dba9693955",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T21:18:31Z",
+      "updated_at": "2026-12-04T21:18:32Z",
+      "pull_requests": [
+        64
+      ]
+    },
+    {
+      "id": 47425617326,
+      "number": 192,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/certified-prague-time-r12",
+      "head_sha": "195fe3fe354faa3ace594886279839cbc6cdbaed",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T21:08:26Z",
+      "updated_at": "2026-12-04T21:08:26Z",
+      "pull_requests": [
+        65
+      ]
+    },
+    {
+      "id": 47423263541,
+      "number": 191,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/prague-authenticated-creation-r12",
+      "head_sha": "293d8145d945a382d878e0b9179a7e017cab404c",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T20:54:13Z",
+      "updated_at": "2026-12-04T20:54:14Z",
+      "pull_requests": [
+        64
+      ]
+    },
+    {
+      "id": 47418401034,
+      "number": 190,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/agijobmanager-prague-resource-envelope-r11",
+      "head_sha": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T20:25:15Z",
+      "updated_at": "2026-12-04T20:25:16Z",
+      "pull_requests": [
+        63
+      ]
+    },
+    {
+      "id": 47418321595,
+      "number": 189,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/certified-token-unit-reads-20261204",
+      "head_sha": "2f4efa092a169130968aa5417ac4187c5d702744",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T20:24:48Z",
+      "updated_at": "2026-12-04T20:24:49Z",
+      "pull_requests": [
+        62
+      ]
+    },
+    {
+      "id": 47415699211,
+      "number": 188,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/agijobmanager-portability-preflight-20261204",
+      "head_sha": "2896a4323f18078534bd74b700800b3cda27c695",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T20:09:34Z",
+      "updated_at": "2026-12-04T20:09:35Z",
+      "pull_requests": [
+        61
+      ]
+    },
+    {
+      "id": 47414704606,
+      "number": 187,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/exact-native-unit-rpc-r10",
+      "head_sha": "a647271c2655c3fc321b2524085e55a78810cb87",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T20:03:48Z",
+      "updated_at": "2026-12-04T20:03:49Z",
+      "pull_requests": [
+        60
+      ]
+    },
+    {
+      "id": 47412912655,
+      "number": 186,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/population-atlas-settlement-20261204",
+      "head_sha": "3fd918e3304fe81d15b50c22179d19e78eb31514",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T19:53:13Z",
+      "updated_at": "2026-12-04T19:53:14Z",
+      "pull_requests": [
+        59
+      ]
+    },
+    {
+      "id": 47410672434,
+      "number": 185,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/civilization-settlement-frontier-20261204",
+      "head_sha": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T19:40:05Z",
+      "updated_at": "2026-12-04T19:40:06Z",
+      "pull_requests": [
+        58
+      ]
+    },
+    {
+      "id": 47410125382,
+      "number": 184,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/restartable-funded-queue-qualification-20261204",
+      "head_sha": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T19:36:50Z",
+      "updated_at": "2026-12-04T19:36:51Z",
+      "pull_requests": [
+        57
+      ]
+    },
+    {
+      "id": 47409735426,
+      "number": 183,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/native-trust-continuity-qualification-20261204",
+      "head_sha": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T19:34:39Z",
+      "updated_at": "2026-12-04T19:34:40Z",
+      "pull_requests": [
+        56
+      ]
+    },
+    {
+      "id": 47409029141,
+      "number": 182,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/prague-checkpoint-selectors-20261204",
+      "head_sha": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T19:30:37Z",
+      "updated_at": "2026-12-04T19:30:38Z",
+      "pull_requests": [
+        53
+      ]
+    },
+    {
+      "id": 47405873241,
+      "number": 181,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/reproducible-advancement-qualifications-20261204",
+      "head_sha": "8c6c07ccec94785931eea85172b18dbcc180499c",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T19:12:33Z",
+      "updated_at": "2026-12-04T19:12:34Z",
+      "pull_requests": [
+        55
+      ]
+    },
+    {
+      "id": 47405385518,
+      "number": 180,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/bounded-snapshot-account-verifier-20261204",
+      "head_sha": "57b37d9eb27378a19e43616746199d32c0b1e158",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T19:09:50Z",
+      "updated_at": "2026-12-04T19:09:51Z",
+      "pull_requests": [
+        54
+      ]
+    },
+    {
+      "id": 47405226304,
+      "number": 179,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/prague-checkpoint-selectors-20261204",
+      "head_sha": "f19b5725a59c38d4d99eedff7a9c47f1a2bfcf82",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T19:08:55Z",
+      "updated_at": "2026-12-04T19:08:56Z",
+      "pull_requests": [
+        53
+      ]
+    },
+    {
+      "id": 47400211646,
+      "number": 178,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/osaka-message-qualification-20261204",
+      "head_sha": "869822174c159d44d0fcadd917e122688a3fa776",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T18:40:24Z",
+      "updated_at": "2026-12-04T18:40:25Z",
+      "pull_requests": [
+        52
+      ]
+    },
+    {
+      "id": 47399402108,
+      "number": 177,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/certified-prague-event-rpc-20261204",
+      "head_sha": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T18:35:44Z",
+      "updated_at": "2026-12-04T18:35:45Z",
+      "pull_requests": [
+        50
+      ]
+    },
+    {
+      "id": 47399393374,
+      "number": 176,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/durable-superiority-campaigns-20261204",
+      "head_sha": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T18:35:41Z",
+      "updated_at": "2026-12-04T18:35:42Z",
+      "pull_requests": [
+        48
+      ]
+    },
+    {
+      "id": 47399388376,
+      "number": 175,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/civilization-quorum-cutover-20261204",
+      "head_sha": "210335fdf01a2a915cb333ad7e685c06eaf6076e",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T18:35:39Z",
+      "updated_at": "2026-12-04T18:35:40Z",
+      "pull_requests": [
+        44
+      ]
+    },
+    {
+      "id": 47399377266,
+      "number": 174,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/civilization-bounded-pages-20261204",
+      "head_sha": "492feeef584a07e0898135e381c7a2a33ca14570",
+      "event": "pull_request",
+      "status": "pending",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T18:35:36Z",
+      "updated_at": "2026-12-04T18:35:37Z",
+      "pull_requests": [
+        45
+      ]
+    }
+  ],
+  "live": [
+    {
+      "id": 47399372703,
+      "number": 173,
+      "workflow_id": 436227295,
+      "repository": "MontrealAI/CRYPTOGENESIS",
+      "head_repository": "MontrealAI/CRYPTOGENESIS",
+      "head_branch": "research/sovereign-superiority-lab-20261204",
+      "head_sha": "bb86e849926b9a11059f538e42849289c835905e",
+      "event": "pull_request",
+      "status": "in_progress",
+      "run_attempt": 1,
+      "created_at": "2026-12-04T18:35:35Z",
+      "updated_at": "2026-12-04T23:26:16Z",
+      "pull_requests": [
+        47
+      ]
+    }
+  ],
+  "selected_candidate_pending_deployments": [],
+  "pull_request_heads": [
+    {
+      "pr": 66,
+      "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "head_branch": "research/r13-state-transcendence",
+      "base": "research/certified-prague-time-r12",
+      "base_sha": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 65,
+      "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "head_branch": "research/certified-prague-time-r12",
+      "base": "research/prague-authenticated-creation-r12",
+      "base_sha": "777327794e50d033f9f95b120063b308767676cc",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 64,
+      "head": "777327794e50d033f9f95b120063b308767676cc",
+      "head_branch": "research/prague-authenticated-creation-r12",
+      "base": "research/agijobmanager-prague-resource-envelope-r11",
+      "base_sha": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 63,
+      "head": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+      "head_branch": "research/agijobmanager-prague-resource-envelope-r11",
+      "base": "research/agijobmanager-portability-preflight-20261204",
+      "base_sha": "2896a4323f18078534bd74b700800b3cda27c695",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 62,
+      "head": "2f4efa092a169130968aa5417ac4187c5d702744",
+      "head_branch": "research/certified-token-unit-reads-20261204",
+      "base": "research/exact-native-unit-rpc-r10",
+      "base_sha": "a647271c2655c3fc321b2524085e55a78810cb87",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 61,
+      "head": "2896a4323f18078534bd74b700800b3cda27c695",
+      "head_branch": "research/agijobmanager-portability-preflight-20261204",
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 60,
+      "head": "a647271c2655c3fc321b2524085e55a78810cb87",
+      "head_branch": "research/exact-native-unit-rpc-r10",
+      "base": "research/sovereign-superiority-lab-20261204",
+      "base_sha": "bb86e849926b9a11059f538e42849289c835905e",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 59,
+      "head": "3fd918e3304fe81d15b50c22179d19e78eb31514",
+      "head_branch": "research/population-atlas-settlement-20261204",
+      "base": "research/sovereign-superiority-lab-20261204",
+      "base_sha": "bb86e849926b9a11059f538e42849289c835905e",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 58,
+      "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+      "head_branch": "research/civilization-settlement-frontier-20261204",
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "state": "open",
+      "draft": false,
+      "mergeable": true
+    },
+    {
+      "pr": 57,
+      "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+      "head_branch": "research/restartable-funded-queue-qualification-20261204",
+      "base": "research/reproducible-advancement-qualifications-20261204",
+      "base_sha": "8c6c07ccec94785931eea85172b18dbcc180499c",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 56,
+      "head": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+      "head_branch": "research/native-trust-continuity-qualification-20261204",
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 53,
+      "head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+      "head_branch": "research/prague-checkpoint-selectors-20261204",
+      "base": "research/certified-prague-event-rpc-20261204",
+      "base_sha": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 55,
+      "head": "8c6c07ccec94785931eea85172b18dbcc180499c",
+      "head_branch": "research/reproducible-advancement-qualifications-20261204",
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 54,
+      "head": "57b37d9eb27378a19e43616746199d32c0b1e158",
+      "head_branch": "research/bounded-snapshot-account-verifier-20261204",
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 52,
+      "head": "869822174c159d44d0fcadd917e122688a3fa776",
+      "head_branch": "research/osaka-message-qualification-20261204",
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 50,
+      "head": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+      "head_branch": "research/certified-prague-event-rpc-20261204",
+      "base": "research/durable-superiority-campaigns-20261204",
+      "base_sha": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 48,
+      "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+      "head_branch": "research/durable-superiority-campaigns-20261204",
+      "base": "research/sovereign-superiority-lab-20261204",
+      "base_sha": "bb86e849926b9a11059f538e42849289c835905e",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 44,
+      "head": "210335fdf01a2a915cb333ad7e685c06eaf6076e",
+      "head_branch": "research/civilization-quorum-cutover-20261204",
+      "base": "research/adaptive-authority-fence-20261204",
+      "base_sha": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 45,
+      "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+      "head_branch": "research/civilization-bounded-pages-20261204",
+      "base": "research/adaptive-range-state-20261204",
+      "base_sha": "a7e0e8362883696e67bc226a1cca88303000860d",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    },
+    {
+      "pr": 47,
+      "head": "bb86e849926b9a11059f538e42849289c835905e",
+      "head_branch": "research/sovereign-superiority-lab-20261204",
+      "base": "research/civilization-population-atlas-20261204",
+      "base_sha": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
+      "state": "open",
+      "draft": true,
+      "mergeable": true
+    }
+  ],
+  "compares": [
+    {
+      "run_id": 47405226304,
+      "base": "f19b5725a59c38d4d99eedff7a9c47f1a2bfcf82",
+      "head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0
+    },
+    {
+      "run_id": 47423263541,
+      "base": "293d8145d945a382d878e0b9179a7e017cab404c",
+      "head": "777327794e50d033f9f95b120063b308767676cc",
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0
+    },
+    {
+      "run_id": 47425617326,
+      "base": "195fe3fe354faa3ace594886279839cbc6cdbaed",
+      "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "status": "ahead",
+      "ahead_by": 6,
+      "behind_by": 0
+    },
+    {
+      "run_id": 47427312225,
+      "base": "2d5ff99a1c86396f4a2b4839f45b47dba9693955",
+      "head": "777327794e50d033f9f95b120063b308767676cc",
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0
+    },
+    {
+      "run_id": 47427347293,
+      "base": "00b2204de6c545deaf33c1363479eb3cf6baf575",
+      "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "status": "ahead",
+      "ahead_by": 4,
+      "behind_by": 0
+    },
+    {
+      "run_id": 47431456100,
+      "base": "cff69e0060a24c31afe5f5519215a3517bcd0f51",
+      "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "status": "ahead",
+      "ahead_by": 3,
+      "behind_by": 0
+    },
+    {
+      "run_id": 47433681572,
+      "base": "eb510a344b631b43f9be7a8086b0122b5aa33058",
+      "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0
+    },
+    {
+      "run_id": 47441544160,
+      "base": "efb200adc58fe25fece518ad1a0e97bf2b8fd451",
+      "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0
+    },
+    {
+      "run_id": 47442050733,
+      "base": "6df22858f0b763bdac8921aac786b6cd9cb1d8b2",
+      "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0
+    }
+  ],
+  "jobs_in_active_ceremony": [
+    {
+      "id": 145435787898,
+      "name": "Four validators and three witnesses / 4 validators / v3",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145435788059,
+      "name": "Four validators and three witnesses / 4 validators / v0",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145435788119,
+      "name": "Four validators and three witnesses / 4 validators / w2",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145435788135,
+      "name": "Four validators and three witnesses / 4 validators / v1",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145435788148,
+      "name": "Four validators and three witnesses / 4 validators / w0",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145435788191,
+      "name": "Four validators and three witnesses / 4 validators / v2",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145435788295,
+      "name": "Four validators and three witnesses / 4 validators / w1",
+      "status": "completed",
+      "conclusion": "success",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898312,
+      "name": "Seven validators and three witnesses / 7 validators / v5",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898322,
+      "name": "Seven validators and three witnesses / 7 validators / v0",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898332,
+      "name": "Seven validators and three witnesses / 7 validators / v1",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898354,
+      "name": "Seven validators and three witnesses / 7 validators / v3",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898368,
+      "name": "Seven validators and three witnesses / 7 validators / v2",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898384,
+      "name": "Seven validators and three witnesses / 7 validators / w0",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898441,
+      "name": "Seven validators and three witnesses / 7 validators / w1",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898453,
+      "name": "Seven validators and three witnesses / 7 validators / v6",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898454,
+      "name": "Seven validators and three witnesses / 7 validators / w2",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04-arm"
+      ],
+      "runner_group": "GitHub Actions"
+    },
+    {
+      "id": 145437898487,
+      "name": "Seven validators and three witnesses / 7 validators / v4",
+      "status": "in_progress",
+      "conclusion": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_group": "GitHub Actions"
+    }
+  ],
+  "candidate_workflow_runs": [
+    {
+      "id": 47445703171,
+      "name": "Ordinary Job terminal-page research",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703175,
+      "name": "SOVEREIGN cross-host ceremony",
+      "status": "pending",
+      "conclusion": null
+    },
+    {
+      "id": 47445703179,
+      "name": "Native Arm64 reserve qualification",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703184,
+      "name": "Sponsor-bound Frontier Capture release qualification",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703191,
+      "name": "SOVEREIGN qualification",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 47445703192,
+      "name": "Public testnet productive and commercial qualification",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703195,
+      "name": "SOVEREIGN wallet on macOS",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 47445703196,
+      "name": "STELLAR funded state expansion",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703220,
+      "name": "STELLAR GENESIS bounded settlement",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703248,
+      "name": "STELLAR SCALE successor campaigns",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703250,
+      "name": "SOVEREIGN wallet on Windows",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703256,
+      "name": "CIVILIZATION GENESIS public evidence",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703287,
+      "name": "SOVEREIGN Ω Explorer",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47445703289,
+      "name": "SOVEREIGN universal programmability",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 47445703358,
+      "name": "SOVEREIGN Proof of Frontier Capture",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "source_urls": [
+    "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs?status=pending&per_page=100",
+    "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs?status=in_progress&per_page=100",
+    "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47399372703/jobs?per_page=100",
+    "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47445703175/pending_deployments",
+    "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/.github/workflows/host-ceremony.yml"
+  ],
+  "scope": "Timestamped read-only API observation. Run numbers do not establish actual queue order. Eligibility requires live revalidation and explicit Actions authorization."
+}

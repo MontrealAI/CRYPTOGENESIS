@@ -1,0 +1,88 @@
+{
+  "result": "PASS",
+  "command_profile": "official scripts/stellar_state_wave_ci.sh small under OpenSSL 3.5.9",
+  "source": "fa40a7aa96b1da91575a3abf2d25d260de0cb770",
+  "tree": "80e612a34e7993c5b299190f917ad5f798ed0666",
+  "installed_source_files_digest": "90904f5f4842bbd673008421389d65b73ae4b6a1afb36d14d283b13f9b8d6cb5",
+  "installed_package_members_verified": 636,
+  "original_capsule_selective_accounts": {
+    "32776": 4684,
+    "40960": 5855,
+    "49152": 7027,
+    "accepted": 7031,
+    "paid": 7032
+  },
+  "historical_domain_source": "ae5d545bee21252937edf42cbe92ed00aa8cbf03",
+  "historical_domain_head": {
+    "block_id": "2a70b8f68763da9023c5b4a4428906e0671681a34eb2640d95242b07ebd681908a1994487382476dae04180c5cc70593:0272234b7babdb3e8489cd2da48bfd8d69da1f65075e251279315fc67c7a58aaca7ad02c84d34b0cbd498777c237d697",
+    "chain_id": "5aa8efd3aa51ab828af7823607d24b1d756c071c3514debd9b7d42d1cf941e5104e6ef150ec496a9189cb575b5ff1a91:a64ca4324af15ef01c2ceb9054f3604f94337a6447fc87fb2a7db861f1472bde6119438f42f4bca7b9588a8b74962069",
+    "height": 5,
+    "state_root": "3a76ef71a91765cd538a77463e175538babf5a0c3fe258d8eb71be3d5dfd915ea1cc03bb593c0b819d3dcb809aae080b:4a97064f3a4deea01bee60a71a170970542139d8de1417c8a262d433b660ce926889b44e5f82479ebebedf0423f33775"
+  },
+  "historical_domain_adverse_controls": 18,
+  "fresh_funded_account_cohorts": [
+    21,
+    35,
+    63
+  ],
+  "fresh_terminal_head": {
+    "block_id": "f3601293bb1304ef5ae37aea89a9a553080c35ea7fcc5c6c1b5778d0324f36e0e0e3a4ee36587b623bda73a7c1e00611:3e54115aecb029ed6e1162b1b8c79e2c71bc8c4293e4f9e9e82d7ab85cdd197c3dc405735f34ac449c62b9d30849bbdd",
+    "chain_id": "ebf4c7eacfd0c17424eb1ebec8c3519f16b99e080d4b718fd720689890bcba37bcc9edd4dc87608d319ac20d8ca65997:bc10c7dee8ccb0155c32c3e53c7acc73f7c78316bb0969d39656a8d6a94ea6277a45ffaaf55743f7af33f8f9acc19e1d",
+    "height": 17,
+    "state_root": "7c673bfc4e312c164647f73f23b736e871aec06181e2c363ccaec99a941fee987bc6b9285abc64ebc330d88068e3ae6a:62afe60bf1bc0337b508198ecccf65d15634ff8c6dd22e3ad7623163342da51a0e2860033567635e2dd25fdabd7eafda"
+  },
+  "fresh_refusal_count": 8,
+  "fresh_terminal_escrow": 0,
+  "fresh_terminal_canonical_bytes": 4206849,
+  "reviewed_binding_files": [
+    "qualification/stellar_domain_reader.py",
+    "qualification/stellar_state_wave_source.py",
+    "tests/test_stellar_domain_escrow.py"
+  ],
+  "files": {
+    "r13/release/stellar-small-fa40a7aa/receipts/fresh-native-cold.json": {
+      "sha256": "2d7ebdb311272ec512a9544a8e3fc9a55081eff92b8e55b3a02630546a69c266",
+      "bytes": 13270
+    },
+    "r13/release/stellar-small-fa40a7aa/receipts/installed-source-profile.json": {
+      "sha256": "463b3483f03cd63b12bcd09d9c241c364e6f15cd7a490467291d99abde08bf31",
+      "bytes": 72635
+    },
+    "r13/release/stellar-small-fa40a7aa/receipts/original-49152-selective.json": {
+      "sha256": "f8e4d20ce58061ca1aded08ed61abf825cf0bf2a24a1ec033ff9fd54e00b46e7",
+      "bytes": 4633
+    },
+    "r13/release/stellar-small-fa40a7aa/receipts/original-domain.json": {
+      "sha256": "5f6b1b05d799dd540d4851c2b360b6aa51d8ec74018e4de1358f6eb78825fb7c",
+      "bytes": 5984
+    },
+    "r13/release/stellar-small-fa40a7aa/receipts/test_frontier_capture.log": {
+      "sha256": "d45b75917a748ed3382d60e0ac9e7ea4264e2ad355ab00b1256129b45e52508d",
+      "bytes": 2626
+    },
+    "r13/release/stellar-small-fa40a7aa/receipts/test_ordinary_job_archive.log": {
+      "sha256": "cb3f00fe48e1111da4c60418678bacef2c63e0ccd4c7d6c4aa7bc2ba7e5dc900",
+      "bytes": 695
+    },
+    "r13/release/stellar-small-fa40a7aa/receipts/test_stellar_domain_escrow.log": {
+      "sha256": "695baf78e657a5c20586701a6a518792c2588c64b098aaabf5014ea479991c12",
+      "bytes": 1567
+    },
+    "r13/release/stellar-small-fa40a7aa/receipts/test_stellar_state_wave_source.log": {
+      "sha256": "89ca8c1690dfb8cbd0c4d1ddc844382c1508046231768b589930dbe199a690bd",
+      "bytes": 676
+    },
+    "r13/release/stellar-small-fa40a7aa/pins/fresh-head.json": {
+      "sha256": "78b879dbce01d9d7791b2b37ec5751f835c2bf2e4e00702c0e9df63c727a5a0e",
+      "bytes": 637
+    },
+    "r13/release/stellar-small-fa40a7aa/build/cryptogenesis_omega-0.1.0-py3-none-any.whl": {
+      "sha256": "90d91dd91687e24dd62bdf41200770a8b964c681ab7d580b37d56f04fd4a2bff",
+      "bytes": 2083868
+    },
+    "r13/release/stellar-small-fa40a7aa.log": {
+      "sha256": "4eff8bbc1fe47efa897b38a22b59adfcef460eb3ddb5d45a8a97ecff39278ea4",
+      "bytes": 6487
+    }
+  }
+}

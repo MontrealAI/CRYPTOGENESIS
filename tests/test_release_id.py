@@ -76,6 +76,10 @@ class NumericReleasePublisher(unittest.TestCase):
         for name,target in (("api",self.server),("upload_asset",self.server.upload),("check_attestation",attest),
                             ("canonical_source",lambda:self.sha),("verify_directory",lambda *args:None),("sleep",lambda n:None)):
             self.stack.enter_context(patch.object(release,name,target))
+        self.immutability_preflight = self.stack.enter_context(patch.object(
+            release, "require_immutable_releases",
+            side_effect=lambda: self.server.calls.append(("immutable-releases", "GET")),
+        ))
         self.stack.enter_context(patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(self.summary)))
 
     def publish(self, selected=None):
@@ -86,6 +90,10 @@ class NumericReleasePublisher(unittest.TestCase):
         self.assertIn("37",self.summary.read_text())
         self.assertTrue(self.server.created["immutable"])
         self.assertEqual(self.server.calls.count(("releases","POST")),1)
+        checks = [i for i, call in enumerate(self.server.calls) if call == ("immutable-releases", "GET")]
+        self.assertEqual(len(checks), 2)
+        self.assertLess(checks[0], self.server.calls.index(("releases", "POST")))
+        self.assertLess(checks[1], self.server.calls.index(("releases/37", "PATCH")))
         self.assertLess(self.server.calls.index(("releases/37","GET")), self.server.calls.index(("git/refs","POST")))
         self.assertTrue({"SHA256SUMS","SHA256SUMS.sigstore.json"} == self.server.assets.keys())
         self.assertTrue(("releases/37","GET") in self.server.calls)
@@ -137,6 +145,13 @@ class NumericReleasePublisher(unittest.TestCase):
         self.server.assets["SHA256SUMS"]["digest"]="sha256:"+("0"*64)
         with self.assertRaisesRegex(ValueError,"differing existing"):
             self.publish()
+
+    def test_immutability_revoked_after_draft_keeps_the_release_private(self):
+        self.immutability_preflight.side_effect = [None, ValueError("immutability disabled")]
+        with self.assertRaisesRegex(ValueError, "immutability disabled"):
+            self.publish()
+        self.assertTrue(self.server.created["draft"])
+        self.assertNotIn(("releases/37", "PATCH"), self.server.calls)
 
 
     def test_upload_uses_numeric_fixed_host_and_verifies_acknowledgement(self):

@@ -1,0 +1,19 @@
+{
+  "schema": "sovereign.population-atlas-extension.v1",
+  "registered_workload": {
+    "step_seconds": 600,
+    "horizon_steps": 288,
+    "region_machine_rate_multipliers": [1, 2, 1, 4],
+    "base_cross_basis_points": 100,
+    "normal_distance_au": 1,
+    "correlated_distance_au": 30,
+    "correlated_failed_edges": [0, 2],
+    "correlated_outage_start_step_inclusive": 12,
+    "correlated_outage_end_step_exclusive": 72,
+    "correlated_higher_demand": {"0": [13, 16, 8], "2": [13, 19, 4]},
+    "capacity_per_domain_per_second": 100000,
+    "link_bits_per_second_per_domain": [1000000000, 250000000, 500000000, 1000000000],
+    "pending_budget_seconds_of_service": 3600
+  },
+  "evidence_level": "Exact pooled workload audit. No real authorization, consensus, physical capacity or generalized service guarantee."
+}

@@ -11,6 +11,7 @@ import sys
 import warnings
 
 from .archive import verify_archive
+from .certified_time import preview_at_head
 from .codec import canonical, digest
 from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
 from .ledger import Ledger, LedgerError, envelope, fee_sponsor_message, proof_message, tx_message
@@ -212,7 +213,7 @@ def combine_fragments(ledger: Ledger, request: dict, approved_request: str, frag
     transaction = envelope(body, signatures=bundles["authorize"], proof=bundles["sponsor"] or bundles["proof"])
     # Use the real state transition for threshold, balance, recovery, proof,
     # and current algorithm admission. The offline helper grants no authority.
-    ledger.prepare_block([transaction])
+    preview_at_head(ledger, [transaction])
     return transaction
 
 

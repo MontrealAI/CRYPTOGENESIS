@@ -1,0 +1,7 @@
+{
+  "status": "PASS_EXACT_INSTALLED_PACKAGE_MEMBERS",
+  "scope": "All package members from the source-bound local wheel matched the R13 checkout. Test and documentation files are external to the wheel.",
+  "installed_wheel_source": "fa40a7aa96b1da91575a3abf2d25d260de0cb770",
+  "wheel_sha256": "90d91dd91687e24dd62bdf41200770a8b964c681ab7d580b37d56f04fd4a2bff",
+  "installed_package_members_compared": 636
+}

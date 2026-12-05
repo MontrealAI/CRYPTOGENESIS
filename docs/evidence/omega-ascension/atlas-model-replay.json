@@ -1,0 +1,28 @@
+{
+  "status": "PASS_ATLAS_MODEL_REPLAY",
+  "source": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
+  "tree": "c7b1ed5d59e6254aa98bff2c2109e7921f458e85",
+  "observed_at_toronto": "2026-12-04T18:36:03.998437-05:00",
+  "node": "v24.22.3",
+  "elapsed_seconds": 7.209,
+  "cpu_count": 1,
+  "nice": 19,
+  "syntax_passed": true,
+  "report_bytes": 217194,
+  "report_sha256": "aebf098bac820b0c9d196cb95bd6378589f49f56290eb73c806f092c1b2b1b7c",
+  "plan_sha256": "45a66b53b04a016968fedb4ef1da617c33ea692723172e741f9604c7c5ff07a7",
+  "model_stdout": "PASS_MODEL_ONLY: population atlas exact replay",
+  "scope": "Exact public model evidence, logical populations and bounded explicit model state. No native scale claim.",
+  "counts": {
+    "population_count": 19,
+    "scenarios": 684,
+    "explicit_cases": 36,
+    "explicit_participant_intents": 9999000,
+    "explicit_field_comparisons": 39996000,
+    "explicit_negative_controls": 3874514,
+    "flow_checks": 3546578,
+    "micro_field_comparisons": 39
+  },
+  "max_logical_population": 100000000000000,
+  "exact_materialized_files": 5
+}
