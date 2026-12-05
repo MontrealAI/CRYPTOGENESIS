@@ -5,20 +5,29 @@ on:
     branches: [release/sovereign-testnet-v0.1.0-rc.9]
   workflow_dispatch:
     inputs:
+      release_tag:
+        description: Exact valueless successor tag (optional for RC.9)
+        type: string
+        required: false
+      approved_source:
+        description: Independently approved canonical source SHA (required for a successor)
+        type: string
+        required: false
       release_id:
         description: Optional numeric release ID from an earlier publish step summary
         type: string
         required: false
 permissions: {}
-concurrency:
-  group: sovereign-testnet-v0.1.0-rc.9
-  cancel-in-progress: false
 jobs:
   assemble:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.ref == 'refs/heads/release/sovereign-testnet-v0.1.0-rc.9' &&
-      (github.event_name != 'create' || github.event.ref_type == 'branch')
+      ((github.ref == 'refs/heads/release/sovereign-testnet-v0.1.0-rc.9' &&
+        (!inputs.release_tag || inputs.release_tag == 'sovereign-testnet-v0.1.0-rc.9') &&
+        (github.event_name != 'create' || github.event.ref_type == 'branch')) ||
+       (github.event_name == 'workflow_dispatch' && inputs.release_tag && inputs.approved_source &&
+        inputs.release_tag != 'sovereign-testnet-v0.1.0-rc.9' &&
+        github.ref == format('refs/heads/release/{0}', inputs.release_tag)))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -35,7 +44,11 @@ jobs:
       - name: Bind release assets to successful canonical qualification
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -m qualification.testnet_prerelease assemble "$RUNNER_TEMP/testnet-release"
+          RELEASE_TAG: ${{ inputs.release_tag || 'sovereign-testnet-v0.1.0-rc.9' }}
+          APPROVED_SOURCE: ${{ inputs.approved_source }}
+        run: |
+          python3 -m qualification.testnet_prerelease assemble "$RUNNER_TEMP/testnet-release" \
+            --release-tag "$RELEASE_TAG" --approved-source "$APPROVED_SOURCE"
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: testnet-release-delivery
@@ -70,6 +83,10 @@ jobs:
           if-no-files-found: error
   publish:
     needs: attest
+    concurrency:
+      group: sovereign-testnet-v0.1.0-rc.9
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -94,8 +111,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           IMMUTABILITY_READ_TOKEN: ${{ secrets.IMMUTABILITY_READ_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag || 'sovereign-testnet-v0.1.0-rc.9' }}
+          APPROVED_SOURCE: ${{ inputs.approved_source }}
           RESUME_RELEASE_ID: ${{ inputs.release_id }}
         run: |
           args=()
           if [[ -n "$RESUME_RELEASE_ID" ]]; then args+=(--release-id "$RESUME_RELEASE_ID"); fi
-          python3 -m qualification.testnet_prerelease publish "$RUNNER_TEMP/testnet-release" --bundle "$RUNNER_TEMP/proof/SHA256SUMS.sigstore.json" "${args[@]}"
+          python3 -m qualification.testnet_prerelease publish "$RUNNER_TEMP/testnet-release" \
+            --release-tag "$RELEASE_TAG" --approved-source "$APPROVED_SOURCE" \
+            --bundle "$RUNNER_TEMP/proof/SHA256SUMS.sigstore.json" "${args[@]}"

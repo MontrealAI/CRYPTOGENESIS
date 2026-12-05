@@ -16,6 +16,7 @@ REAL_UPLOAD = release.upload_asset
 class ReleaseAPI:
     def __init__(self, sha):
         self.sha = sha
+        self.tag = release.TAG
         self.created = None
         self.ref = None
         self.assets = {}
@@ -27,19 +28,20 @@ class ReleaseAPI:
     def __call__(self, path, *, method="GET", fields=(), **kw):
         self.calls.append((path, method))
         data = dict(fields)
-        if path == "releases/tags/" + release.TAG:
+        if path == "releases/tags/" + self.tag:
             return self.created if self.direct else None
         if path == "releases?per_page=100":
             return [self.listed]
-        if path.startswith("git/ref/tags/"):
+        if path == "git/ref/tags/" + self.tag:
             return self.ref
         if path == "git/refs" and method == "POST":
+            assert data["ref"] == "refs/tags/" + self.tag
             self.ref = {"object":{"sha":data["sha"], "type":"commit"}}
             return self.ref
         if path == "releases" and method == "POST":
             assert self.created is None
             self.created = dict(data, id=37, draft=True, prerelease=True,
-                                html_url=f"https://github.com/{release.REPO}/releases/tag/{release.TAG}")
+                                html_url=f"https://github.com/{release.REPO}/releases/tag/{self.tag}")
             return self.created.copy()
         if path == "releases/37/assets?per_page=100":
             return [list(self.assets.values())]
@@ -70,11 +72,12 @@ class NumericReleasePublisher(unittest.TestCase):
         self.sha = "a"*40
         self.server = ReleaseAPI(self.sha)
         self.proofs = []
-        def attest(out, sha, bundle):
-            self.assertEqual((out,sha),(self.output,self.sha))
+        def attest(out, sha, bundle, *, tag):
+            self.assertEqual((out, sha, tag), (self.output, self.sha, self.server.tag))
             self.proofs.append(bundle.read_bytes())
         for name,target in (("api",self.server),("upload_asset",self.server.upload),("check_attestation",attest),
-                            ("canonical_source",lambda:self.sha),("verify_directory",lambda *args:None),("sleep",lambda n:None)):
+                            ("canonical_source",lambda **kwargs:self.sha),
+                            ("verify_directory",lambda *args, **kwargs:None),("sleep",lambda n:None)):
             self.stack.enter_context(patch.object(release,name,target))
         self.immutability_preflight = self.stack.enter_context(patch.object(
             release, "require_immutable_releases",
@@ -83,7 +86,8 @@ class NumericReleasePublisher(unittest.TestCase):
         self.stack.enter_context(patch.dict(os.environ, GITHUB_STEP_SUMMARY=str(self.summary)))
 
     def publish(self, selected=None):
-        release.publish(self.output,self.sha,{},self.bundle,selected)
+        release.publish(self.output, self.sha, {}, self.bundle, selected, tag=self.server.tag,
+                        approved_source=self.sha if self.server.tag != release.TAG else "")
 
     def test_creation_id_is_retained_when_list_and_tag_discovery_omit_draft(self):
         self.publish()
@@ -152,6 +156,23 @@ class NumericReleasePublisher(unittest.TestCase):
             self.publish()
         self.assertTrue(self.server.created["draft"])
         self.assertNotIn(("releases/37", "PATCH"), self.server.calls)
+
+    def test_successor_resume_rejects_a_historical_draft_id(self):
+        self.server.tag = "sovereign-testnet-v0.1.0-rc.24"
+        with patch.object(release, "upload_asset", side_effect=OSError("interrupted transfer")):
+            with self.assertRaises(OSError):
+                self.publish()
+        self.assertIn(self.server.tag, self.summary.read_text())
+        self.assertEqual(self.server.created["tag_name"], self.server.tag)
+        original = self.server.created.copy()
+        self.server.created["tag_name"] = release.TAG
+        with self.assertRaisesRegex(ValueError, "release ID, tag, source"):
+            self.publish(selected=37)
+        self.assertEqual(self.server.assets, {})
+        self.server.created = original
+        self.publish(selected=37)
+        self.assertTrue(self.server.created["immutable"])
+        self.assertEqual(self.server.calls.count(("releases", "POST")), 1)
 
 
     def test_upload_uses_numeric_fixed_host_and_verifies_acknowledgement(self):

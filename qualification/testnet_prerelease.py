@@ -20,14 +20,11 @@ from zipfile import ZipFile
 from qualification.public_evidence import verify_members
 from qualification.published_rc_download import (
     CIVILIZATION_ARTIFACT, CIVILIZATION_PACKET, CIVILIZATION_PUBLIC_RECORDS, OPERATOR_KIT, TAG,
-    predecessor_capture, verify_operator_kit,
+    SUCCESSOR_TAG, predecessor_capture, verify_operator_kit,
 )
-
-REPO = "MontrealAI/CRYPTOGENESIS"
-BRANCH = "release/" + TAG
-TITLE = "SOVEREIGN Ω valueless testnet " + TAG.removeprefix("sovereign-testnet-")
 from qualification.testnet_release_roster import JOBS, SKIPPABLE_MAIN_JOBS
 
+REPO = "MontrealAI/CRYPTOGENESIS"
 WORKFLOWS = tuple(JOBS)
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
 MAX_ASSET = 2 * 1024**3 - 1
@@ -99,13 +96,19 @@ def write_json(path, data):
     path.write_text(json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def canonical_source():
+def canonical_source(*, tag=TAG, approved_source=""):
     sha = os.environ["GITHUB_SHA"]
+    branch = "release/" + tag
+    checked(tag == TAG or SUCCESSOR_TAG.fullmatch(tag), "unsupported valueless release tag")
+    if tag != TAG:
+        checked(os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and approved_source,
+                "a successor requires manual dispatch with an explicitly approved source")
+    checked(not approved_source or approved_source == sha, "approved release source differs from dispatch source")
     checked(re.fullmatch("[0-9a-f]{40}", sha) and os.environ["GITHUB_REPOSITORY"] == REPO
-            and os.environ["GITHUB_REF"] == "refs/heads/" + BRANCH and git("rev-parse", "HEAD") == sha,
+            and os.environ["GITHUB_REF"] == "refs/heads/" + branch and git("rev-parse", "HEAD") == sha,
             "release needs the selected canonical repository, exact release branch and clean checkout identity")
     checked(not git("status", "--porcelain", "--untracked-files=normal"), "unclean release source")
-    ref = api("git/ref/heads/" + BRANCH)
+    ref = api("git/ref/heads/" + branch)
     checked(ref["object"]["type"] == "commit" and ref["object"]["sha"] == sha, "release branch moved")
     main = api("git/ref/heads/main")["object"]["sha"]
     if main != sha:
@@ -385,12 +388,12 @@ def verify_software(output, sha):
 SCHEMA = "sovereign.valueless-source-prerelease.v1"
 
 
-def verify_provenance(info, sha, runs):
+def verify_provenance(info, sha, runs, *, tag=TAG):
     fields = {"schema", "tag", "source", "repository", "source_tree", "financial_activation",
               "qualified_main_runs", "actions_artifacts"}
     checked(set(info) == fields and info["schema"] == SCHEMA and info["financial_activation"] is False,
             "invalid testnet provenance or monetary activation status")
-    checked(info["tag"] == TAG and info["source"] == sha and info["repository"] == REPO
+    checked(info["tag"] == tag and info["source"] == sha and info["repository"] == REPO
             and info["source_tree"] == git("rev-parse", sha + "^{tree}") and info["qualified_main_runs"] == runs,
             "published provenance differs from current canonical qualification")
     plan = layout(sha, artifact_attempts(runs))
@@ -409,9 +412,9 @@ def verify_provenance(info, sha, runs):
         identities.add(row["id"])
 
 
-def verify_directory(output, sha, runs):
+def verify_directory(output, sha, runs, *, tag=TAG):
     info = json.loads((output / "provenance.json").read_text())
-    verify_provenance(info, sha, runs)
+    verify_provenance(info, sha, runs, tag=tag)
     attempts = artifact_attempts(runs)
     names = expected_files(sha, attempts)
     plan = layout(sha, attempts)
@@ -432,7 +435,7 @@ def verify_directory(output, sha, runs):
     checked((output / "SHA256SUMS").read_text() == expected, "release checksum mismatch")
 
 
-def assemble(output, sha, runs):
+def assemble(output, sha, runs, *, tag=TAG):
     with tempfile.TemporaryDirectory() as temporary:
         predecessor_capture(Path.cwd(), sha, Path(temporary) / "rc6")
     output.mkdir(parents=True, exist_ok=False)
@@ -440,11 +443,11 @@ def assemble(output, sha, runs):
     documentation(sha, output)
     deployment(sha, output)
     (output / OPERATOR_KIT).write_bytes(subprocess.check_output(["git", "show", sha + ":explorer/" + OPERATOR_KIT]))
-    write_json(output / "provenance.json", {"schema": SCHEMA, "tag": TAG,
+    write_json(output / "provenance.json", {"schema": SCHEMA, "tag": tag,
                "source": sha, "source_tree": git("rev-parse", sha + "^{tree}"), "repository": REPO,
                "financial_activation": False, "qualified_main_runs": runs, "actions_artifacts": assets})
     (output / "SHA256SUMS").write_text("".join(f"{checksum(p)}  {p.name}\n" for p in sorted(output.iterdir())))
-    verify_directory(output, sha, runs)
+    verify_directory(output, sha, runs, tag=tag)
 
 
 def positive_id(value):
@@ -452,18 +455,18 @@ def positive_id(value):
     return value
 
 
-def release_id_to_resume(selected_id):
+def release_id_to_resume(selected_id, tag, title):
     # Some authenticated list/tag views omit drafts. A saved creation ID is authoritative
     # only after a fresh per-ID read has independently verified its metadata.
     ids = set()
-    direct = api(f"releases/tags/{TAG}", optional=True)
+    direct = api(f"releases/tags/{tag}", optional=True)
     if direct is not None:
-        checked(direct["tag_name"] == TAG, "tag lookup returned another release")
+        checked(direct["tag_name"] == tag, "tag lookup returned another release")
         ids.add(positive_id(direct["id"]))
     for page in api("releases?per_page=100", pages=True):
         for row in page:
-            if row["tag_name"] == TAG or row["name"] == TITLE:
-                checked(row["tag_name"] == TAG and row["name"] == TITLE, "conflicting release tag or title")
+            if row["tag_name"] == tag or row["name"] == title:
+                checked(row["tag_name"] == tag and row["name"] == title, "conflicting release tag or title")
                 ids.add(positive_id(row["id"]))
     if selected_id is not None:
         ids.add(positive_id(selected_id))
@@ -471,8 +474,8 @@ def release_id_to_resume(selected_id):
     return next(iter(ids), None)
 
 
-def remember_release(identifier):
-    message = f"GitHub release ID for {TAG}: {positive_id(identifier)}"
+def remember_release(identifier, tag):
+    message = f"GitHub release ID for {tag}: {positive_id(identifier)}"
     print(message, flush=True)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
@@ -480,9 +483,9 @@ def remember_release(identifier):
             stream.write(message + "\n")
 
 
-def check_release(entry, identifier, sha, notes):
-    checked(isinstance(entry, dict) and positive_id(entry["id"]) == identifier and entry["tag_name"] == TAG
-            and entry["target_commitish"] == sha and entry["name"] == TITLE and entry["prerelease"] is True
+def check_release(entry, identifier, sha, notes, tag, title):
+    checked(isinstance(entry, dict) and positive_id(entry["id"]) == identifier and entry["tag_name"] == tag
+            and entry["target_commitish"] == sha and entry["name"] == title and entry["prerelease"] is True
             and type(entry["draft"]) is bool and isinstance(entry["body"], str)
             and entry["body"].replace("\r\n", "\n") == notes,
             "release ID, tag, source, title, notes or flags differ from this release")
@@ -490,11 +493,11 @@ def check_release(entry, identifier, sha, notes):
     return entry
 
 
-def read_release(identifier, sha, notes):
+def read_release(identifier, sha, notes, tag, title):
     for attempt in range(3):
         entry = api(f"releases/{identifier}", optional=True)
         if entry is not None:
-            return check_release(entry, identifier, sha, notes)
+            return check_release(entry, identifier, sha, notes, tag, title)
         if attempt < 2:
             sleep(1)
     raise ValueError(f"release ID {identifier} is unavailable; resume by this ID after checking access")
@@ -534,11 +537,11 @@ def upload_asset(identifier, name, path, expected_digest):
         conn.close()
 
 
-def check_attestation(output, sha, bundle):
+def check_attestation(output, sha, bundle, *, tag=TAG):
     checked(bundle and bundle.is_file() and not bundle.is_symlink(), "required detached attestation is missing")
     gh("attestation", "verify", str(output / "SHA256SUMS"), "--bundle", str(bundle), "--repo", REPO,
        "--signer-workflow", REPO + "/.github/workflows/testnet-prerelease.yml", "--source-digest", sha,
-       "--source-ref", "refs/heads/" + BRANCH)
+       "--source-ref", "refs/heads/release/" + tag)
 
 
 def require_immutable_releases():
@@ -555,9 +558,9 @@ def require_immutable_releases():
             "immutable releases must be enabled before publication")
 
 
-def publish(output, sha, runs, bundle, selected_id=None):
-    verify_directory(output, sha, runs)
-    check_attestation(output, sha, bundle)
+def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_source=""):
+    verify_directory(output, sha, runs, tag=tag)
+    check_attestation(output, sha, bundle, tag=tag)
     require_immutable_releases()
     files = {file.name: file for file in output.iterdir()}
     proof_name = "SHA256SUMS.sigstore.json"
@@ -576,34 +579,35 @@ def publish(output, sha, runs, bundle, selected_id=None):
              "Ce point de contrôle précède le verdict scientifique et indique un déficit global modélisé et des recettes externes nulles. "
              "[Documentation française](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html)\n\n"
              f"[Release notes · Notes de version](https://github.com/{REPO}/blob/{sha}/CHANGELOG.md)")
-    tag_ref = "git/ref/tags/" + TAG
-    identifier = release_id_to_resume(selected_id)
+    title = "SOVEREIGN Ω valueless testnet " + tag.removeprefix("sovereign-testnet-")
+    tag_ref = "git/ref/tags/" + tag
+    identifier = release_id_to_resume(selected_id, tag, title)
     entry = None
     if identifier is not None:
-        remember_release(identifier)
-        entry = read_release(identifier, sha, notes)
-    tag = api(tag_ref, optional=True)
-    if tag is not None:
-        checked(tag["object"]["type"] == "commit" and tag["object"]["sha"] == sha, "existing tag differs from the qualified commit")
+        remember_release(identifier, tag)
+        entry = read_release(identifier, sha, notes, tag, title)
+    ref = api(tag_ref, optional=True)
+    if ref is not None:
+        checked(ref["object"]["type"] == "commit" and ref["object"]["sha"] == sha, "existing tag differs from the qualified commit")
         checked(identifier is not None, "reserved tag exists without a discoverable release; supply the recorded release ID before retrying")
     if entry is None:
-        new = api("releases", method="POST", fields=[("tag_name", TAG), ("target_commitish", sha), ("name", TITLE),
+        new = api("releases", method="POST", fields=[("tag_name", tag), ("target_commitish", sha), ("name", title),
                   ("body", notes), ("draft", "true"), ("prerelease", "true"), ("make_latest", "false")])
         identifier = positive_id(new["id"])
-        remember_release(identifier)
-        check_release(new, identifier, sha, notes)
+        remember_release(identifier, tag)
+        check_release(new, identifier, sha, notes, tag, title)
         checked(new["draft"] is True, "GitHub did not create a draft")
-        entry = read_release(identifier, sha, notes)
+        entry = read_release(identifier, sha, notes, tag, title)
         checked(entry["draft"] is True, "created release was published concurrently")
-        release_id_to_resume(identifier)  # Reject a visible competing tag or title, even if the created draft is omitted.
+        release_id_to_resume(identifier, tag, title)  # Reject a competing tag or title even if the created draft is omitted.
 
     # Create the tag only after recording a recoverable draft ID. If tag creation
     # fails, the operator can resume the same release without an orphan tag.
-    if tag is None:
+    if ref is None:
         checked(entry["draft"], "published release is missing its reserved tag")
-        api("git/refs", method="POST", fields=[("ref", "refs/tags/" + TAG), ("sha", sha)])
-        tag = api(tag_ref)
-        checked(tag["object"]["type"] == "commit" and tag["object"]["sha"] == sha, "created tag differs from the qualified commit")
+        api("git/refs", method="POST", fields=[("ref", "refs/tags/" + tag), ("sha", sha)])
+        ref = api(tag_ref)
+        checked(ref["object"]["type"] == "commit" and ref["object"]["sha"] == sha, "created tag differs from the qualified commit")
 
     inventory = assets_by_name(identifier)
     present = {name:row["digest"] for name,row in inventory.items()}
@@ -615,20 +619,21 @@ def publish(output, sha, runs, bundle, selected_id=None):
             with prior.open("wb") as stream:
                 gh("api", "-H", "Accept: application/octet-stream", f"repos/{REPO}/releases/assets/{asset_id}", stdout=stream)
             checked(digest_value(prior) == present[proof_name], "prior attestation bytes differ from the recorded asset")
-            check_attestation(output, sha, prior)
+            check_attestation(output, sha, prior, tag=tag)
         names_and_digests[proof_name] = present[proof_name]
     checked(present.items() <= names_and_digests.items(), "unexpected or differing existing release asset")
     for name in sorted(names_and_digests.keys() - present.keys()):
         checked(entry["draft"], "published release lacks expected assets")
         upload_asset(identifier, name, files[name], names_and_digests[name])
     checked({n:r["digest"] for n,r in assets_by_name(identifier).items()} == names_and_digests, "remote asset digest verification failed")
-    checked(canonical_source() == sha and api(tag_ref)["object"] == tag["object"], "source or immutable tag changed")
-    release_id_to_resume(identifier)
-    if read_release(identifier, sha, notes)["draft"]:
+    checked(canonical_source(tag=tag, approved_source=approved_source) == sha and api(tag_ref)["object"] == ref["object"],
+            "source or immutable tag changed")
+    release_id_to_resume(identifier, tag, title)
+    if read_release(identifier, sha, notes, tag, title)["draft"]:
         require_immutable_releases()
         api(f"releases/{identifier}", method="PATCH", fields=[("draft", "false"), ("prerelease", "true"), ("make_latest", "false")])
-    result = read_release(identifier, sha, notes)
-    checked(result["draft"] is False and api(tag_ref)["object"] == tag["object"]
+    result = read_release(identifier, sha, notes, tag, title)
+    checked(result["draft"] is False and api(tag_ref)["object"] == ref["object"]
             and {n:r["digest"] for n,r in assets_by_name(identifier).items()} == names_and_digests,
             "published immutable prerelease, tag or final asset inventory could not be verified")
     print(result["html_url"])
@@ -640,13 +645,16 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--bundle", type=Path, help="GitHub build attestation for the SHA256SUMS manifest")
     parser.add_argument("--release-id", type=int, help="resume the authenticated draft by its recorded numeric release ID")
+    parser.add_argument("--release-tag", default=TAG, help="strict valueless tag for the exact release branch")
+    parser.add_argument("--approved-source", default="", help="full canonical SHA approved for this tag before dispatch")
     args = parser.parse_args()
-    sha = canonical_source()
+    sha = canonical_source(tag=args.release_tag, approved_source=args.approved_source)
     runs = gate(sha)
     if args.operation == "assemble":
-        assemble(args.output, sha, runs)
+        assemble(args.output, sha, runs, tag=args.release_tag)
     else:
-        publish(args.output, sha, runs, args.bundle, args.release_id)
+        publish(args.output, sha, runs, args.bundle, args.release_id,
+                tag=args.release_tag, approved_source=args.approved_source)
 
 
 if __name__ == "__main__":
