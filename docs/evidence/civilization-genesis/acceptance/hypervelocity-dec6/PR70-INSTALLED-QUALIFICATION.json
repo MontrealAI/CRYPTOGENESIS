@@ -1,0 +1,128 @@
+{
+  "hosted_workflows": [
+    {
+      "conclusion": "success",
+      "id": 47538485454,
+      "name": "SOVEREIGN \u03a9 Explorer",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "id": 47538485379,
+      "name": "Native Arm64 reserve qualification",
+      "status": "in_progress"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485358,
+      "name": "CIVILIZATION GENESIS public evidence",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485432,
+      "name": "SOVEREIGN matched research qualification",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "id": 47538485388,
+      "name": "SOVEREIGN universal programmability",
+      "status": "in_progress"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485460,
+      "name": "STELLAR funded state expansion",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485375,
+      "name": "SOVEREIGN wallet on Windows",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485389,
+      "name": "Ordinary Job terminal-page research",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "id": 47538485396,
+      "name": "SOVEREIGN qualification",
+      "status": "in_progress"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485366,
+      "name": "Sponsor-bound Frontier Capture release qualification",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485405,
+      "name": "SOVEREIGN Proof of Frontier Capture",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "id": 47538485404,
+      "name": "SOVEREIGN cross-host ceremony",
+      "status": "in_progress"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485450,
+      "name": "SOVEREIGN wallet on macOS",
+      "status": "completed"
+    },
+    {
+      "conclusion": null,
+      "id": 47538485407,
+      "name": "STELLAR SCALE successor campaigns",
+      "status": "in_progress"
+    },
+    {
+      "conclusion": "success",
+      "id": 47538485367,
+      "name": "Public testnet productive and commercial qualification",
+      "status": "completed"
+    }
+  ],
+  "independent_approval": null,
+  "local_linux_wheel": {
+    "fresh_installed_modules": [
+      "cryptogenesis.certified_fees",
+      "cryptogenesis.sdk",
+      "qualification.native_authority_recovery"
+    ],
+    "name": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+    "reproducible_builds": 2,
+    "status": "PASS",
+    "wheel_sha256": "b4e3ea14f62c9c67eb0e20ffd51e7a1b9d34d1c5648c98213078759675580e04"
+  },
+  "observed_at_utc": "2026-12-05T15:56:20+00:00",
+  "production_commissioning": "BLOCKED",
+  "pull_request": 70,
+  "schema": "sovereign.dec6-integration-verification/v1",
+  "scope": "Exact GitHub pull request head, focused local Linux source tests, reproducible local wheel and installed module imports. Hosted and production decisions are independent.",
+  "source": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+  "source_tests": {
+    "count": 31,
+    "log_sha256": "da85402b1c4f3a583e5ab2ac35d60fc70ecf6e9f1f97b738cd96e04861a8419f",
+    "modules": [
+      "tests.test_prague_state_governance.PragueStateGovernanceTests.test_cold_monetary_reports_reconcile_certified_fees_with_collector_balance",
+      "tests.test_monetary_explorer",
+      "tests.test_prague_rpc_units",
+      "tests.test_native_authority_recovery",
+      "tests.test_ubuntu_testnet_ops",
+      "tests.test_stellar_domain_escrow",
+      "tests.test_stellar_state_wave_source",
+      "tests.test_stellar_explorer"
+    ],
+    "status": "PASS"
+  },
+  "tree": "8a7db649ea4eec0daaef4c660851b33d2e9a83db"
+}

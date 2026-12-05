@@ -3326,8 +3326,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T10:54:15-05:00",
-  "observed_at_utc": "2026-12-05T15:54:15+00:00",
+  "observed_at_montreal": "2026-12-05T10:56:32-05:00",
+  "observed_at_utc": "2026-12-05T15:56:32+00:00",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -4230,94 +4230,94 @@
       "status": "BLOCKED",
       "hosted_qualification_snapshot": [
         {
-          "name": "SOVEREIGN universal programmability",
-          "run_id": 47538485388,
-          "status": "queued",
-          "conclusion": null
-        },
-        {
-          "name": "STELLAR SCALE successor campaigns",
-          "run_id": 47538485407,
-          "status": "queued",
-          "conclusion": null
-        },
-        {
-          "name": "SOVEREIGN wallet on Windows",
-          "run_id": 47538485375,
-          "status": "in_progress",
-          "conclusion": null
-        },
-        {
-          "name": "SOVEREIGN matched research qualification",
-          "run_id": 47538485432,
-          "status": "in_progress",
-          "conclusion": null
-        },
-        {
-          "name": "SOVEREIGN Proof of Frontier Capture",
-          "run_id": 47538485405,
-          "status": "queued",
-          "conclusion": null
-        },
-        {
-          "name": "Ordinary Job terminal-page research",
-          "run_id": 47538485389,
-          "status": "in_progress",
-          "conclusion": null
-        },
-        {
-          "name": "SOVEREIGN cross-host ceremony",
-          "run_id": 47538485404,
-          "status": "pending",
-          "conclusion": null
-        },
-        {
-          "name": "SOVEREIGN qualification",
-          "run_id": 47538485396,
-          "status": "queued",
-          "conclusion": null
-        },
-        {
+          "conclusion": "success",
+          "id": 47538485454,
           "name": "SOVEREIGN Ω Explorer",
-          "run_id": 47538485454,
-          "status": "completed",
-          "conclusion": "success"
+          "status": "completed"
         },
         {
+          "conclusion": null,
+          "id": 47538485379,
           "name": "Native Arm64 reserve qualification",
-          "run_id": 47538485379,
-          "status": "in_progress",
-          "conclusion": null
+          "status": "in_progress"
         },
         {
-          "name": "Public testnet productive and commercial qualification",
-          "run_id": 47538485367,
-          "status": "in_progress",
-          "conclusion": null
-        },
-        {
-          "name": "Sponsor-bound Frontier Capture release qualification",
-          "run_id": 47538485366,
-          "status": "queued",
-          "conclusion": null
-        },
-        {
-          "name": "STELLAR funded state expansion",
-          "run_id": 47538485460,
-          "status": "in_progress",
-          "conclusion": null
-        },
-        {
-          "name": "SOVEREIGN wallet on macOS",
-          "run_id": 47538485450,
-          "status": "in_progress",
-          "conclusion": null
-        },
-        {
+          "conclusion": "success",
+          "id": 47538485358,
           "name": "CIVILIZATION GENESIS public evidence",
-          "run_id": 47538485358,
-          "status": "completed",
-          "conclusion": "success"
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 47538485432,
+          "name": "SOVEREIGN matched research qualification",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "id": 47538485388,
+          "name": "SOVEREIGN universal programmability",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "success",
+          "id": 47538485460,
+          "name": "STELLAR funded state expansion",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 47538485375,
+          "name": "SOVEREIGN wallet on Windows",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 47538485389,
+          "name": "Ordinary Job terminal-page research",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "id": 47538485396,
+          "name": "SOVEREIGN qualification",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "success",
+          "id": 47538485366,
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "status": "completed"
+        },
+        {
+          "conclusion": "success",
+          "id": 47538485405,
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "id": 47538485404,
+          "name": "SOVEREIGN cross-host ceremony",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "success",
+          "id": 47538485450,
+          "name": "SOVEREIGN wallet on macOS",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "id": 47538485407,
+          "name": "STELLAR SCALE successor campaigns",
+          "status": "in_progress"
+        },
+        {
+          "conclusion": "success",
+          "id": 47538485367,
+          "name": "Public testnet productive and commercial qualification",
+          "status": "completed"
         }
       ],
       "review_request": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7440683234",
@@ -4342,7 +4342,11 @@
           ]
         }
       ],
-      "remaining_requirement": "Exact head hosted qualification and eligible review before canonical merge. Bind the final merge tree to actual installed-package qualification."
+      "remaining_requirement": "Exact head hosted qualification and eligible review before canonical merge. Bind the final merge tree to actual installed-package qualification.",
+      "hosted_qualification_observed_at_utc": "2026-12-05T15:56:20+00:00",
+      "local_exact_source_evidence": "hypervelocity-dec6/PR70-INSTALLED-QUALIFICATION.json",
+      "local_exact_source_tests": 31,
+      "local_reproducible_wheel_sha256": "b4e3ea14f62c9c67eb0e20ffd51e7a1b9d34d1c5648c98213078759675580e04"
     },
     "five_breakthroughs": {
       "OUT-EXECUTE": {
