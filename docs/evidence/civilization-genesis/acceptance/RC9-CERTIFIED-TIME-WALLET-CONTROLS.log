@@ -1,0 +1,19 @@
+test_batch_is_signed_genesis_opt_in_with_one_sender_per_slot (tests.test_wallet_final.FinalWalletControls.test_batch_is_signed_genesis_opt_in_with_one_sender_per_slot) ... ok
+test_checkpoint_archive_accepts_only_exact_ancestry_and_commits_complete_pages (tests.test_wallet_final.FinalWalletControls.test_checkpoint_archive_accepts_only_exact_ancestry_and_commits_complete_pages) ... ok
+test_independent_profile_and_renewal_preserve_certified_wallet_activity (tests.test_wallet_final.FinalWalletControls.test_independent_profile_and_renewal_preserve_certified_wallet_activity) ... ok
+test_ledger_adapter_chunks_exact_transcripts_and_checks_returned_signatures (tests.test_wallet_final.FinalWalletControls.test_ledger_adapter_chunks_exact_transcripts_and_checks_returned_signatures) ... ok
+test_named_extensions_cannot_get_wallet_permissions (tests.test_wallet_final.FinalWalletControls.test_named_extensions_cannot_get_wallet_permissions) ... ok
+test_native_display_units_round_trip_without_floating_point (tests.test_wallet_final.FinalWalletControls.test_native_display_units_round_trip_without_floating_point) ... ok
+test_transfer_handoff_rebuilds_a_bounded_unsigned_request (tests.test_wallet_final.FinalWalletControls.test_transfer_handoff_rebuilds_a_bounded_unsigned_request) ... ok
+test_wallet_disconnected_browser_closes_response_without_writing_again (tests.test_wallet_final.FinalWalletControls.test_wallet_disconnected_browser_closes_response_without_writing_again) ... ok
+test_wallet_gateway_can_report_neither_finality_nor_another_id (tests.test_wallet_final.FinalWalletControls.test_wallet_gateway_can_report_neither_finality_nor_another_id) ... ok
+test_wallet_updates_reject_unapproved_packages_and_rollback (tests.test_wallet_final.FinalWalletControls.test_wallet_updates_reject_unapproved_packages_and_rollback) ... ok
+test_wrong_fee_substituted_recipient_stale_request_and_invalid_signature (tests.test_wallet_final.FinalWalletControls.test_wrong_fee_substituted_recipient_stale_request_and_invalid_signature) ... ok
+test_ledger_hid_rejects_cross_channel_reports_and_bounds_multireport_responses (tests.test_wallet_portability.PortableWalletTest.test_ledger_hid_rejects_cross_channel_reports_and_bounds_multireport_responses) ... ok
+test_memory_provider_matches_the_established_transcripts (tests.test_wallet_portability.PortableWalletTest.test_memory_provider_matches_the_established_transcripts) ... ok
+test_private_input_without_a_reopenable_stdin_path (tests.test_wallet_portability.PortableWalletTest.test_private_input_without_a_reopenable_stdin_path) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 13.174s
+
+OK
