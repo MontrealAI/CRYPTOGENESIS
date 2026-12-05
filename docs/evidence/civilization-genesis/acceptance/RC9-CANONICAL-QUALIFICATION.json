@@ -1,0 +1,1091 @@
+{
+  "schema": "sovereign.rc9.canonical-qualification.v1",
+  "source_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "source_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+  "canonical_ref": "refs/heads/main",
+  "event": "push",
+  "observed_at_utc": "2026-12-05T13:59:30Z",
+  "qualification_decision": "PASS",
+  "workflow_count": 25,
+  "job_count": 87,
+  "successful_jobs": 86,
+  "enrolled_conditional_skips": [
+    [
+      "stellar-state-waves",
+      "optional-full-native-history",
+      145690425792
+    ]
+  ],
+  "verification": "Executed the exact publisher qualification gate against raw public GitHub commit checks, workflow runs and job records. Publication credential and live immutability checks are separate.",
+  "exact_publisher_gate": {
+    "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "workflows": {
+      "assurance-routing": {
+        "attempt": 1,
+        "id": 47525164245,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000507,
+            "name": "routing",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164245/job/145690000507"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164245"
+      },
+      "assurance-sodium-compatibility": {
+        "attempt": 1,
+        "id": 47525164297,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000639,
+            "name": "compatibility",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164297/job/145690000639"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164297"
+      },
+      "civilization-genesis": {
+        "attempt": 1,
+        "id": 47525164276,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000648,
+            "name": "Reconstruct funded sale, science, accounting and reinvestment",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164276/job/145690000648"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164276"
+      },
+      "civilization-population-atlas": {
+        "attempt": 1,
+        "id": 47525164246,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000462,
+            "name": "atlas",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164246/job/145690000462"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164246"
+      },
+      "frontier-capture": {
+        "attempt": 1,
+        "id": 47525164258,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000684,
+            "name": "certify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164258/job/145690000684"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145691075847,
+            "name": "replay (ubuntu-24.04)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164258/job/145691075847"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145691075865,
+            "name": "replay (ubuntu-24.04-arm)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164258/job/145691075865"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164258"
+      },
+      "host-ceremony": {
+        "attempt": 1,
+        "id": 47525164194,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695812482,
+            "name": "Admit exact cross-host source",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145695812482"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695857441,
+            "name": "Four validators and three witnesses / 4 validators / v1",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145695857441"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695857446,
+            "name": "Four validators and three witnesses / 4 validators / w2",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145695857446"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695857461,
+            "name": "Four validators and three witnesses / 4 validators / w1",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145695857461"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695857477,
+            "name": "Four validators and three witnesses / 4 validators / v3",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145695857477"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695857484,
+            "name": "Four validators and three witnesses / 4 validators / v2",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145695857484"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695857497,
+            "name": "Four validators and three witnesses / 4 validators / v0",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145695857497"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695857499,
+            "name": "Four validators and three witnesses / 4 validators / w0",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145695857499"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911757,
+            "name": "Seven validators and three witnesses / 7 validators / v2",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911757"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911770,
+            "name": "Seven validators and three witnesses / 7 validators / v0",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911770"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911779,
+            "name": "Seven validators and three witnesses / 7 validators / v5",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911779"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911789,
+            "name": "Seven validators and three witnesses / 7 validators / v4",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911789"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911845,
+            "name": "Seven validators and three witnesses / 7 validators / v1",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911845"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911850,
+            "name": "Seven validators and three witnesses / 7 validators / w1",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911850"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911853,
+            "name": "Seven validators and three witnesses / 7 validators / v6",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911853"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911869,
+            "name": "Seven validators and three witnesses / 7 validators / v3",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911869"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911880,
+            "name": "Seven validators and three witnesses / 7 validators / w0",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911880"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145696911891,
+            "name": "Seven validators and three witnesses / 7 validators / w2",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194/job/145696911891"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164194"
+      },
+      "native-arm-reserves": {
+        "attempt": 1,
+        "id": 47525164223,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690019281,
+            "name": "native-arm64 (sqisign)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164223/job/145690019281"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690019637,
+            "name": "native-arm64 (faest)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164223/job/145690019637"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164223"
+      },
+      "omega-assets": {
+        "attempt": 1,
+        "id": 47525164377,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690001037,
+            "name": "wallet-wheel",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164377/job/145690001037"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690001331,
+            "name": "certify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164377/job/145690001331"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145692158655,
+            "name": "replay (ubuntu-24.04-arm)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164377/job/145692158655"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145692158662,
+            "name": "replay (ubuntu-24.04)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164377/job/145692158662"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164377"
+      },
+      "ordinary-job-archive-research": {
+        "attempt": 1,
+        "id": 47525164214,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000517,
+            "name": "certify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164214/job/145690000517"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690548081,
+            "name": "cold-replay",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164214/job/145690548081"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164214"
+      },
+      "portable-institutional-pilot": {
+        "attempt": 1,
+        "id": 47525164220,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000394,
+            "name": "qualify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164220/job/145690000394"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164220"
+      },
+      "qualification": {
+        "attempt": 1,
+        "id": 47525164247,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690073942,
+            "name": "tests",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247/job/145690073942"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690074175,
+            "name": "image",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247/job/145690074175"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690074194,
+            "name": "qualify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247/job/145690074194"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690074207,
+            "name": "Standard native rounds and recovery (4)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247/job/145690074207"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690074248,
+            "name": "Standard native rounds and recovery (7)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247/job/145690074248"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690074298,
+            "name": "comet / Native ML-DSA-65 ordering and ledger replay (4)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247/job/145690074298"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690074302,
+            "name": "comet / Native ML-DSA-65 ordering and ledger replay (7)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247/job/145690074302"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690074408,
+            "name": "pq-research",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247/job/145690074408"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164247"
+      },
+      "sovereign-compute-research": {
+        "attempt": 1,
+        "id": 47525164237,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000481,
+            "name": "produce",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164237/job/145690000481"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690468922,
+            "name": "replay (ubuntu-24.04-arm)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164237/job/145690468922"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690468941,
+            "name": "replay (ubuntu-24.04)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164237/job/145690468941"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164237"
+      },
+      "sovereign-economic-genesis": {
+        "attempt": 1,
+        "id": 47525164289,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000682,
+            "name": "wallet-wheel",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164289/job/145690000682"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000881,
+            "name": "certify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164289/job/145690000881"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145693178944,
+            "name": "replay (ubuntu-24.04)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164289/job/145693178944"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145693178990,
+            "name": "replay (ubuntu-24.04-arm)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164289/job/145693178990"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164289"
+      },
+      "sovereign-explorer": {
+        "attempt": 1,
+        "id": 47525164236,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000521,
+            "name": "validate",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164236/job/145690000521"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000887,
+            "name": "publishing-source",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164236/job/145690000887"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690098004,
+            "name": "deploy",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164236/job/145690098004"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690350632,
+            "name": "verify-deployment",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164236/job/145690350632"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164236"
+      },
+      "sovereign-native-compute": {
+        "attempt": 1,
+        "id": 47525164277,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000592,
+            "name": "live",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164277/job/145690000592"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690917537,
+            "name": "replay (ubuntu-24.04-arm)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164277/job/145690917537"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690917560,
+            "name": "replay (ubuntu-24.04)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164277/job/145690917560"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164277"
+      },
+      "sovereign-omega": {
+        "attempt": 1,
+        "id": 47525164200,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000453,
+            "name": "certify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164200/job/145690000453"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145691464385,
+            "name": "replay (ubuntu-24.04-arm)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164200/job/145691464385"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145691464387,
+            "name": "replay (ubuntu-24.04)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164200/job/145691464387"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164200"
+      },
+      "sovereign-superiority-research": {
+        "attempt": 1,
+        "id": 47525164210,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000424,
+            "name": "research",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164210/job/145690000424"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164210"
+      },
+      "sponsor-bound-frontier-capture": {
+        "attempt": 1,
+        "id": 47525164294,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000833,
+            "name": "certify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164294/job/145690000833"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690001104,
+            "name": "populated",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164294/job/145690001104"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690345366,
+            "name": "replay (ubuntu-24.04)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164294/job/145690345366"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690345374,
+            "name": "replay (ubuntu-24.04-arm)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164294/job/145690345374"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145694269227,
+            "name": "replay-populated",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164294/job/145694269227"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164294"
+      },
+      "stellar-genesis-formal": {
+        "attempt": 1,
+        "id": 47525164224,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000543,
+            "name": "independent-solvers",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164224/job/145690000543"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164224"
+      },
+      "stellar-scale": {
+        "attempt": 1,
+        "id": 47525164241,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000497,
+            "name": "Native account writer and cold recovery",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145690000497"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000730,
+            "name": "Valueless successor SS-07",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145690000730"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000745,
+            "name": "Valueless successor SS-01",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145690000745"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000776,
+            "name": "Valueless successor SS-06",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145690000776"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000788,
+            "name": "Valueless successor SS-04",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145690000788"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000851,
+            "name": "Valueless successor SS-02",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145690000851"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000852,
+            "name": "Valueless successor SS-03",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145690000852"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000891,
+            "name": "Valueless successor SS-05",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145690000891"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695102055,
+            "name": "register",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145695102055"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695312188,
+            "name": "attest",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241/job/145695312188"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164241"
+      },
+      "stellar-state-waves": {
+        "attempt": 1,
+        "id": 47525164222,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000526,
+            "name": "compact-and-small-wheel",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164222/job/145690000526"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "skipped",
+            "id": 145690425792,
+            "name": "optional-full-native-history",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164222/job/145690425792"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164222"
+      },
+      "testnet-lifecycle": {
+        "attempt": 1,
+        "id": 47525164181,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000258,
+            "name": "evolution",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164181/job/145690000258"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000500,
+            "name": "qualify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164181/job/145690000500"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145692443878,
+            "name": "replay",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164181/job/145692443878"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164181"
+      },
+      "universal-programmability": {
+        "attempt": 1,
+        "id": 47525164242,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000597,
+            "name": "certify",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164242/job/145690000597"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690000708,
+            "name": "Populated governed Prague transition and witnessed recovery",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164242/job/145690000708"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695329068,
+            "name": "replay (ubuntu-24.04-arm)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164242/job/145695329068"
+          },
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145695329099,
+            "name": "replay (ubuntu-24.04)",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164242/job/145695329099"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164242"
+      },
+      "wallet-macos": {
+        "attempt": 1,
+        "id": 47525164308,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690058060,
+            "name": "macos-wallet",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164308/job/145690058060"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164308"
+      },
+      "wallet-windows": {
+        "attempt": 1,
+        "id": 47525164243,
+        "jobs": [
+          {
+            "attempt": 1,
+            "conclusion": "success",
+            "id": 145690027966,
+            "name": "windows-wallet",
+            "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164243/job/145690027966"
+          }
+        ],
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164243"
+      }
+    }
+  },
+  "host_ceremony": {
+    "sequence": 223,
+    "run_id": 47525164194,
+    "admission_job": 145695812482,
+    "admission_receipt": "2026-12-05T13:49:13.0026872Z {\"disposition\": \"ADMITTED\", \"event\": \"push\", \"source\": \"055de3aea48d240a2f9cda152abfc3b7a31acbed\"}",
+    "public_artifacts": [
+      {
+        "id": 15935821830,
+        "name": "sovereign-cross-host-public-7-attempt-1",
+        "digest": "sha256:99c480b69e237c0047d69e5f450b7fd3614c1280ec723f6060f9834fbbb7ee2e",
+        "artifact_uploaded_at": "2026-12-05T13:56:55Z",
+        "head": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+        "offline_replay": {
+          "balances": {
+            "alice": 72,
+            "bob": 28
+          },
+          "chain_id": "ad4f3c30f3bfd213f982d360c4a5fd677016ec2bc56b23c48ed28dd762d14063d53ce694b0f17ee9284b64feeb20baf5:68b75a51d3c717d56c526af1e42299b33aaf7eedc67c73710cc45fd3d86da8a814688cecfc68263d3b6330081703228b",
+          "freshness_mode": "explicit-audit-time",
+          "height": 3,
+          "quorum": 5,
+          "reported_architectures": [
+            "aarch64",
+            "x86_64"
+          ],
+          "retired_families": [
+            "elliptic-curve"
+          ],
+          "session": "47525164194-1-7",
+          "signed_role_receipts": 10,
+          "state_root": "650084e99b4740b8ceab6162bbccdb686f7375a7f85568e6eb230fa73131ef47b43b8bacd2de49479149c6c10d950cac:859e9522457308aa995159d85c74876dd9e3af91619a6dd864493b08490a6a27902425a9e6eba5265d1fa2c8d4401ab3",
+          "tip": "12ea4faeba897b25600d5002d58bf5e9fd917f2e6c296b7a16cdb146e6445c444933a3cb6c481dc13d6ec20c1d3962b3:3418e2ba34864e13744964eee9b702b938c5e0afa840e3df93b4bbcf28af09d665b488f6ceeb0fb77d264a530f242831",
+          "transport": "GitHub Actions CI artifact relay",
+          "valid_until_unix": 1796482575,
+          "validator_count": 7,
+          "verified": true,
+          "verified_at_unix": 1796479015,
+          "voters": [
+            "v0",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "witness_policy_digest": "2fbf0f5ad6808f3cdce6e57f8e05f6ed31e0dd6ef5d61a559297c2c9f1793a825956e7930df9b6fb81bd238588d991d8:50f0c97687848c049e10ad26cf492f7c9ff3c4649ed5b66a6194846e0c81a7fa36138f78c94ecd18d0bc8f232c78a304",
+          "witnesses": [
+            "w0",
+            "w1",
+            "w2"
+          ]
+        }
+      },
+      {
+        "id": 15935244245,
+        "name": "sovereign-cross-host-public-4-attempt-1",
+        "digest": "sha256:fc1112a7c03b188d281ec7adce9e38f39075f8d22cab48b69e30e9d23e689770",
+        "artifact_uploaded_at": "2026-12-05T13:53:01Z",
+        "head": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+        "offline_replay": {
+          "balances": {
+            "alice": 72,
+            "bob": 28
+          },
+          "chain_id": "0ea6aa6b88892dc57e5d305a3f4bb37b45ad9fa325d8f94e5458e60cfa432816a2facc5f22c77adef806a1e373d6095a:a342c402fad046912ce814b7af3da393f39995633a2880c9e79e810b996a2f642a26a0714d88f217c781fdbf3f79565e",
+          "freshness_mode": "explicit-audit-time",
+          "height": 3,
+          "quorum": 3,
+          "reported_architectures": [
+            "aarch64",
+            "x86_64"
+          ],
+          "retired_families": [
+            "elliptic-curve"
+          ],
+          "session": "47525164194-1-4",
+          "signed_role_receipts": 7,
+          "state_root": "e10d6c8322aea5567abf64807547ab15ca4d4040599751d6c7c6802e8e484d100074c6d5de27c47e997ef3819c770152:c626c0bb6e4b1338a6ad1ade6757828ad02812eb53abe5ee65de70c1265befe1b97d6b743cdb06fcaa4ec2d514016047",
+          "tip": "c7ee71b235c5991d6ed9ee9b2b80c3ee09badd9f2fa1cd45173fa2fb8f396f89891ca0c85ef8435d066f01fe30a81b58:b4621f5c9cac06a75ab5387b70ba70d94002dc7a7412896e7358fe7b49ea85ef332e3db45d4113792b43e81a46953d7e",
+          "transport": "GitHub Actions CI artifact relay",
+          "valid_until_unix": 1796482347,
+          "validator_count": 4,
+          "verified": true,
+          "verified_at_unix": 1796478781,
+          "voters": [
+            "v0",
+            "v1",
+            "v2"
+          ],
+          "witness_policy_digest": "d1490fe721a952f7bffa57da3760f8e5473f71f99dbbbe322e28eceacdec3da955125267ada4e35da470e2b5a4af9b74:150a1f81cc485d4264597fc316093d13fa25bc2f242f3e671817003ef03943b961df58c3a15259d6c062b750d19a61cb",
+          "witnesses": [
+            "w0",
+            "w1",
+            "w2"
+          ]
+        }
+      }
+    ]
+  },
+  "publication_inputs": {
+    "artifact_envelopes": {
+      "sovereign-qualified-software": {
+        "run": 47525164247,
+        "id": 15935204159,
+        "digest": "sha256:9927424907a0cd08048db071be03ad83fc7e027f3a652ce4d32a85019f8fc12a",
+        "size": 36454030
+      },
+      "cryptogenesis-validator-image": {
+        "run": 47525164247,
+        "id": 15934114039,
+        "digest": "sha256:4a68696754110386a6d321030fba678ab39ace7ed6ec27b1b9e0c5fa0f5b9a59",
+        "size": 124773807
+      },
+      "sovereign-native-readiness-4-public": {
+        "run": 47525164247,
+        "id": 15935861380,
+        "digest": "sha256:b13190d50d98aebbabf2a9c533733c01b0c93bfee8d4ba3e088e8ee15ce15c41",
+        "size": 10276456
+      },
+      "sovereign-native-readiness-7-public": {
+        "run": 47525164247,
+        "id": 15935353374,
+        "digest": "sha256:43542b0bb5ab8e8cafd8b5bad83ddf033710dcb68ee9be90377755592d8d8850",
+        "size": 15324697
+      },
+      "sovereign-wallet-macos-public-attempt-1": {
+        "run": 47525164308,
+        "id": 15934873567,
+        "digest": "sha256:6dc9e15518f42437430aea4b0f3a830de43b3be2412796c0f03b0316dcdc5a11",
+        "size": 5194496
+      },
+      "sovereign-wallet-windows-x64-public-attempt-1": {
+        "run": 47525164243,
+        "id": 15934597712,
+        "digest": "sha256:1b7a48822d563d512c07263a8ed72c544d41630521b300f81ca40bb01ef4fb3a",
+        "size": 17637632
+      },
+      "civilization-genesis-public-readback": {
+        "run": 47525164276,
+        "id": 15933994080,
+        "digest": "sha256:a901358b5d3ad2394c2dcebd341a05a9b145d1da64847a63e490d074ffe3caf6",
+        "size": 11393132
+      },
+      "testnet-monetary-arithmetic": {
+        "run": 47525164181,
+        "id": 15934942736,
+        "digest": "sha256:ae57a9643ddafc5ddc2a2f461c58d0a5613bc2a69efb3863e9705703648fe60b",
+        "size": 814
+      },
+      "testnet-public-productive-lifecycle": {
+        "run": 47525164181,
+        "id": 15935019017,
+        "digest": "sha256:99b3449df85651a252aea871a68009579b4a092155ddcb6c30a70836e0d843b6",
+        "size": 23938168
+      },
+      "testnet-public-universal-evolution": {
+        "run": 47525164181,
+        "id": 15934134613,
+        "digest": "sha256:893573a3e048eefe26fb48b26c3c8a1789d0f521c744b5b7828d5010a6feb3e4",
+        "size": 1785880
+      },
+      "omega-asset-certified-reference": {
+        "run": 47525164377,
+        "id": 15934044189,
+        "digest": "sha256:70d338fcedbcb8c0d717254c37eb26441335c7c9498d4c6d775297132cdf6a8b",
+        "size": 8968860
+      },
+      "sovereign-native-account-campaign": {
+        "run": 47525164241,
+        "id": 15935372445,
+        "digest": "sha256:c51437c30ad74ef710a8a769aa677dbbbcea257032726854d9d25608f9bc23f1",
+        "size": 1254600841
+      },
+      "sovereign-source-capacity": {
+        "run": 47525164241,
+        "id": 15935571881,
+        "digest": "sha256:e0ca661ad2d96a944ca92375826da89e4c65f76f7b152db8ab14cdd9794dac64",
+        "size": 129527
+      },
+      "sovereign-frontier-capture-history": {
+        "run": 47525164258,
+        "id": 15934023883,
+        "digest": "sha256:907a5321c2d7bf9dbb18744a308e93a9f3fc6a81dd20975a2c9630952124d5bf",
+        "size": 5985774
+      },
+      "sovereign-frontier-capture-workbench": {
+        "run": 47525164258,
+        "id": 15934023892,
+        "digest": "sha256:fbfe22013d3b2ae6100a31204e268420c6ed3d40f4e79b15206a51124fcf34e1",
+        "size": 1269038
+      },
+      "sponsor-bound-frontier-history": {
+        "run": 47525164294,
+        "id": 15934942028,
+        "digest": "sha256:30a29774047b8031dace459cc33c3e2479fb08141d4714e2c3da56ea32ddf3a8",
+        "size": 5984951
+      },
+      "populated-frontier-history-055de3aea48d240a2f9cda152abfc3b7a31acbed": {
+        "run": 47525164294,
+        "id": 15935690424,
+        "digest": "sha256:a4210273a3d81f0eab8f338274427b825f581eabf5237888c2532e5f002a41ba",
+        "size": 1360111516
+      },
+      "cryptogenesis-portable-055de3aea48d240a2f9cda152abfc3b7a31acbed-1": {
+        "run": 47525164220,
+        "id": 15934853020,
+        "digest": "sha256:60f1a533de9d3b41e4e948313df379dc288e4ad669ddac5aab30e104cf0bf8b0",
+        "size": 2399
+      },
+      "sovereign-universal-programmability-history": {
+        "run": 47525164242,
+        "id": 15935362378,
+        "digest": "sha256:b076f948db5394a69110498b5ef6a2c1c76f95b03f050b5854a6ef2184de8a2c",
+        "size": 47870822
+      },
+      "populated-continuity-history-055de3aea48d240a2f9cda152abfc3b7a31acbed": {
+        "run": 47525164242,
+        "id": 15935721530,
+        "digest": "sha256:add52ad77a131c7429413e1e3b499f6bbe242d125633836e02a84b4a30819c46",
+        "size": 1359098185
+      },
+      "sovereign-cross-host-public-4-attempt-1": {
+        "run": 47525164194,
+        "id": 15935244245,
+        "digest": "sha256:fc1112a7c03b188d281ec7adce9e38f39075f8d22cab48b69e30e9d23e689770",
+        "size": 1046325
+      },
+      "sovereign-cross-host-public-7-attempt-1": {
+        "run": 47525164194,
+        "id": 15935821830,
+        "digest": "sha256:99c480b69e237c0047d69e5f450b7fd3614c1280ec723f6060f9834fbbb7ee2e",
+        "size": 1558539
+      }
+    },
+    "expected_public_assets": [
+      "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.bom.json",
+      "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.runtime-lock.json",
+      "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.tar.gz",
+      "SHA256SUMS",
+      "SHA256SUMS.sigstore.json",
+      "SOVEREIGN-WALLET-055de3aea48d-macos.zip",
+      "SOVEREIGN-WALLET-055de3aea48d-windows-x64.zip",
+      "SOVEREIGN-WALLET-055de3aea48d.tar.gz",
+      "civilization-genesis-r01-decision-controls.json",
+      "civilization-genesis-r01-h29-pin.txt",
+      "civilization-genesis-r01-h29-readback.json",
+      "civilization-genesis-r01-h29.zip",
+      "cross-host-4.zip",
+      "cross-host-7.zip",
+      "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+      "frontier-capture-workbench.zip",
+      "frontier-capture.zip",
+      "monetary-arithmetic.json",
+      "native-account-campaign.zip",
+      "native-readiness-4.zip",
+      "native-readiness-7.zip",
+      "omega-assets-certified-reference.zip",
+      "operator-deployment.zip",
+      "operator-documentation.zip",
+      "populated-continuity.zip",
+      "populated-frontier-capture.zip",
+      "portable-institutional-qualification.json",
+      "productive-and-commercial-testnet.zip",
+      "provenance.json",
+      "source-coverage.json",
+      "source-limits.csv",
+      "sovereign-validator-linux-amd64",
+      "sponsor-bound-frontier-capture.zip",
+      "universal-evolution-testnet.zip",
+      "universal-programmability.zip",
+      "validator-image.cdx.json",
+      "validator-linux-amd64.oci.tar.gz",
+      "worldwide-operator-kit.zip"
+    ],
+    "scope": "Exact hosted producer metadata and planned signed release inventory."
+  },
+  "publication": {
+    "status": "BLOCKED",
+    "public_release_observed": false,
+    "publisher_credential_enrolled": false,
+    "publisher_live_immutability_checks": "NOT RUN",
+    "clean_public_installation": "NOT RUN"
+  }
+}
