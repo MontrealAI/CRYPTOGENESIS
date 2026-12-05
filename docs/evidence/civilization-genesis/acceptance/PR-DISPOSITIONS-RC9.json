@@ -645,6 +645,15 @@
           "tests/test_stellar_domain_escrow.py"
         ],
         "scope": "Git tree composition only. Exact combined qualification remains pending."
+      },
+      "latest_observed_disposition": {
+        "github_state": "MERGED",
+        "source": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "merge": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+        "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+        "exact_pr_workflows_passed": 14,
+        "scope": "Routine valueless development integration; prior historical disposition retained; actual combined main qualification pending.",
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51"
       }
     },
     {
@@ -1894,58 +1903,19 @@
     ],
     "historical_dispositions_preserved": true,
     "production_decisions": {
-      "70": {
+      "47": {
         "status": "PASS",
-        "reason": "GitHub confirms the exact head was canonically merged.",
-        "identity": {
-          "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
-          "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153",
-          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
-          "parents": [
-            "62045ec0fb6b939a964849ac395f2793107a404b",
-            "e7f537bb560aee81d74dab0364f0e39cb0b6c65a"
-          ],
-          "changed_from_qualified_historical_head": [
-            "explorer/fr.html",
-            "explorer/index.html",
-            "explorer/style.css"
-          ],
-          "qualified_historical_head": "62045ec0fb6b939a964849ac395f2793107a404b",
-          "fresh_hosted_roster": {
-            "number": 70,
-            "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
-            "counts": {
-              "success": 15
-            },
-            "failures": [],
-            "ceremony": [
-              {
-                "id": 47558149809,
-                "status": "completed",
-                "conclusion": "success"
-              }
-            ]
-          },
-          "eligible_review": "BLOCKED",
-          "review_count": 0,
-          "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7443782815",
-          "exact_source_evidence_sha256": "85a05cb178bb11b9548f894e7dea37df78489ad441e922027f80c9d1f45fe02a"
-        },
-        "actual_merge": {
-          "number": 70,
-          "title": "Integrate certified production-readiness improvements",
-          "state": "closed",
-          "draft": false,
-          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70",
-          "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
-          "head_ref": "production/hypervelocity-dec6",
-          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
-          "base_ref": "main",
-          "merged": true,
-          "merge_commit": "1033f1590e7ee6413eafbc8254cd615811f47867",
-          "merged_at": "2026-12-05T20:30:33Z",
-          "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153"
-        }
+        "disposition": "ALREADY INTEGRATED",
+        "head": "bb86e849926b9a11059f538e42849289c835905e",
+        "branch": "research/sovereign-superiority-lab-20261204",
+        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
+      },
+      "50": {
+        "status": "PASS",
+        "disposition": "SUPERSEDED",
+        "head": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+        "comment_id": 7443443441,
+        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
       },
       "51": {
         "status": "PASS",
@@ -2162,6 +2132,13 @@
           ]
         }
       },
+      "53": {
+        "status": "PASS",
+        "disposition": "SUPERSEDED",
+        "head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+        "comment_id": 7443442894,
+        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
+      },
       "54": {
         "status": "PASS",
         "next": "Included with its bounded scope in #70. Verify canonical inclusion after authorized merge.",
@@ -2185,6 +2162,30 @@
           "exact_bytes": 2,
           "canonical_delta_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
           "disposition": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/54#issuecomment-7445321912"
+        }
+      },
+      "55": {
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
+        "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "exact_workflow_counts": {
+          "success": 10
+        },
+        "github_applicable_approvals": 0,
+        "actual_merge": {
+          "number": 55,
+          "title": "Add reproducible ERC-1155 and funded advancement queue qualifications",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55",
+          "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+          "head_ref": "research/reproducible-advancement-qualifications-20261204",
+          "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "70b1d83ccc198b5df2d8515746635cef130efbb5",
+          "merged_at": "2026-12-05T20:58:47Z",
+          "tree": "1fe957426c54223abc9c88fccf4de214ca3c62c8"
         }
       },
       "56": {
@@ -2237,10 +2238,102 @@
           "disposition": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/56#issuecomment-7445327952"
         }
       },
+      "60": {
+        "status": "PASS",
+        "disposition": "SUPERSEDED",
+        "head": "a647271c2655c3fc321b2524085e55a78810cb87",
+        "comment_id": 7443444592,
+        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
+      },
+      "62": {
+        "status": "PASS",
+        "disposition": "SUPERSEDED",
+        "head": "2f4efa092a169130968aa5417ac4187c5d702744",
+        "comment_id": 7443443938,
+        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
+      },
+      "63": {
+        "status": "PASS",
+        "disposition": "ALREADY INTEGRATED",
+        "head": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+        "branch": "research/agijobmanager-prague-resource-envelope-r11",
+        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
+      },
+      "64": {
+        "status": "PASS",
+        "disposition": "ALREADY INTEGRATED",
+        "head": "777327794e50d033f9f95b120063b308767676cc",
+        "branch": "research/prague-authenticated-creation-r12",
+        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
+      },
+      "65": {
+        "status": "PASS",
+        "disposition": "ALREADY INTEGRATED",
+        "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "branch": "research/certified-prague-time-r12",
+        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
+      },
+      "70": {
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
+        "identity": {
+          "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+          "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153",
+          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+          "parents": [
+            "62045ec0fb6b939a964849ac395f2793107a404b",
+            "e7f537bb560aee81d74dab0364f0e39cb0b6c65a"
+          ],
+          "changed_from_qualified_historical_head": [
+            "explorer/fr.html",
+            "explorer/index.html",
+            "explorer/style.css"
+          ],
+          "qualified_historical_head": "62045ec0fb6b939a964849ac395f2793107a404b",
+          "fresh_hosted_roster": {
+            "number": 70,
+            "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+            "counts": {
+              "success": 15
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47558149809,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          "eligible_review": "BLOCKED",
+          "review_count": 0,
+          "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7443782815",
+          "exact_source_evidence_sha256": "85a05cb178bb11b9548f894e7dea37df78489ad441e922027f80c9d1f45fe02a"
+        },
+        "actual_merge": {
+          "number": 70,
+          "title": "Integrate certified production-readiness improvements",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70",
+          "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+          "head_ref": "production/hypervelocity-dec6",
+          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "1033f1590e7ee6413eafbc8254cd615811f47867",
+          "merged_at": "2026-12-05T20:30:33Z",
+          "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153"
+        }
+      },
       "71": {
         "status": "PASS",
         "disposition": "MERGED",
         "canonical_merge": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+      },
+      "73": {
+        "status": "PASS",
+        "reason": "Merged and independently matched to the actual public Pages deployment."
       },
       "74": {
         "status": "PASS",
@@ -2264,30 +2357,6 @@
           "merge_commit": "57b9e13ee299371972f4aed50763405665cf496e",
           "merged_at": "2026-12-05T20:58:47Z",
           "tree": "52d0d81e5594da3a6db327344194702e7f9bba19"
-        }
-      },
-      "55": {
-        "status": "PASS",
-        "reason": "GitHub confirms the exact head was canonically merged.",
-        "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
-        "exact_workflow_counts": {
-          "success": 10
-        },
-        "github_applicable_approvals": 0,
-        "actual_merge": {
-          "number": 55,
-          "title": "Add reproducible ERC-1155 and funded advancement queue qualifications",
-          "state": "closed",
-          "draft": false,
-          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55",
-          "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
-          "head_ref": "research/reproducible-advancement-qualifications-20261204",
-          "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
-          "base_ref": "main",
-          "merged": true,
-          "merge_commit": "70b1d83ccc198b5df2d8515746635cef130efbb5",
-          "merged_at": "2026-12-05T20:58:47Z",
-          "tree": "1fe957426c54223abc9c88fccf4de214ca3c62c8"
         }
       },
       "76": {
@@ -2314,10 +2383,6 @@
           "merged_at": "2026-12-05T20:58:47Z",
           "tree": "59df706e87a209d5b4a6f60b18fd43abe061691b"
         }
-      },
-      "73": {
-        "status": "PASS",
-        "reason": "Merged and independently matched to the actual public Pages deployment."
       },
       "77": {
         "status": "PASS",
@@ -2394,62 +2459,6 @@
           "merged_at": "2026-12-05T20:31:39Z",
           "tree": "a4ba737f7b47a4f2b649105e7505b6fe75398f1f"
         }
-      },
-      "53": {
-        "status": "PASS",
-        "disposition": "SUPERSEDED",
-        "head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
-        "comment_id": 7443442894,
-        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
-      },
-      "50": {
-        "status": "PASS",
-        "disposition": "SUPERSEDED",
-        "head": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
-        "comment_id": 7443443441,
-        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
-      },
-      "62": {
-        "status": "PASS",
-        "disposition": "SUPERSEDED",
-        "head": "2f4efa092a169130968aa5417ac4187c5d702744",
-        "comment_id": 7443443938,
-        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
-      },
-      "60": {
-        "status": "PASS",
-        "disposition": "SUPERSEDED",
-        "head": "a647271c2655c3fc321b2524085e55a78810cb87",
-        "comment_id": 7443444592,
-        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
-      },
-      "47": {
-        "status": "PASS",
-        "disposition": "ALREADY INTEGRATED",
-        "head": "bb86e849926b9a11059f538e42849289c835905e",
-        "branch": "research/sovereign-superiority-lab-20261204",
-        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
-      },
-      "63": {
-        "status": "PASS",
-        "disposition": "ALREADY INTEGRATED",
-        "head": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
-        "branch": "research/agijobmanager-prague-resource-envelope-r11",
-        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
-      },
-      "64": {
-        "status": "PASS",
-        "disposition": "ALREADY INTEGRATED",
-        "head": "777327794e50d033f9f95b120063b308767676cc",
-        "branch": "research/prague-authenticated-creation-r12",
-        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
-      },
-      "65": {
-        "status": "PASS",
-        "disposition": "ALREADY INTEGRATED",
-        "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
-        "branch": "research/certified-prague-time-r12",
-        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
       },
       "81": {
         "status": "PASS",
@@ -3097,6 +3106,188 @@
       }
     },
     "receipt": "release-transcendence/final-delivery/source-bound-delivery.json",
-    "receipt_sha256": "7563f996cde6e4b274d6dfd3ae869d3e430ff7344246f426d40afcfe735b9229"
+    "receipt_sha256": "7563f996cde6e4b274d6dfd3ae869d3e430ff7344246f426d40afcfe735b9229",
+    "latest_rc10_consumer": {
+      "status": "PASS",
+      "run": 47574554242
+    },
+    "live_successor_candidate": {
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+      "expected_workflows": 25,
+      "observed_workflows": 25,
+      "workflow_counts": {
+        "success": 12,
+        "in_progress": 8,
+        "queued": 5
+      },
+      "workflows": [
+        {
+          "id": 47578269438,
+          "name": "Portable institutional evidence assessment",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269377,
+          "name": "Public testnet productive and commercial qualification",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47578269294,
+          "name": "SOVEREIGN native Compute qualification",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47578269227,
+          "name": "SOVEREIGN universal programmability",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47578269247,
+          "name": "SOVEREIGN wallet on macOS",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47578269451,
+          "name": "STELLAR SCALE successor campaigns",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 47578269532,
+          "name": "CIVILIZATION population atlas",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269229,
+          "name": "STELLAR GENESIS bounded settlement",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269638,
+          "name": "SOVEREIGN qualification",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 47578269260,
+          "name": "SOVEREIGN matched research qualification",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269415,
+          "name": "Public libsodium compatibility replay",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269331,
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 47578269487,
+          "name": "SOVEREIGN cross-host ceremony",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 47578269346,
+          "name": "CIVILIZATION GENESIS public evidence",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269270,
+          "name": "SOVEREIGN Ω Explorer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269244,
+          "name": "Native Arm64 reserve qualification",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47578269347,
+          "name": "Assurance dependency routing",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269367,
+          "name": "SOVEREIGN wallet on Windows",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269463,
+          "name": "STELLAR funded state expansion",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269539,
+          "name": "SOVEREIGN Ω Assets qualification",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 47578269318,
+          "name": "Ordinary Job terminal-page research",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47578269272,
+          "name": "SOVEREIGN Ω valueless integration",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269521,
+          "name": "SOVEREIGN Ω isolated Compute qualification",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "id": 47578269453,
+          "name": "SOVEREIGN COMPUTE detached qualification",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 47578269242,
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "status": "AWAIT_EXACT_QUALIFICATION_AND_RECONCILIATION",
+      "scope": "Current main advanced concurrently; no release tag or frozen RC.10 ref moved by this monitor.",
+      "predecessor_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "pr51_merge": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "website_update": "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
+      "routing_fix": "0fb83d1586d60b1e2c99ea53f74ae96cdbd5e51f"
+    },
+    "pr51_latest_disposition": {
+      "github_state": "MERGED",
+      "source": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+      "merge": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+      "exact_pr_workflows_passed": 14,
+      "scope": "Routine valueless development integration; prior historical disposition retained; actual combined main qualification pending.",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51"
+    }
   }
 }

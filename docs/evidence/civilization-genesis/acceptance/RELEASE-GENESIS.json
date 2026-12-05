@@ -5959,6 +5959,348 @@
           "summary_en": "PRs #77 and #51 are merged. RC.11 includes funded-contract recovery, native wallet handoff and an updated bilingual homepage. All 25 canonical workflows enrolled. The release requires their successful exact-source run and both live immutability checks.",
           "summary_fr": "Les PR nº 77 et nº 51 sont intégrées. La RC.11 comprend la récupération des contrats financés, le relais vers le portefeuille natif et la mise à jour de l’accueil bilingue. Les 25 flux canoniques sont inscrits. La publication exige leur réussite sur la révision exacte et les deux contrôles d’immuabilité en direct."
         }
+      },
+      "consumer": {
+        "id": 47574554242,
+        "source": "edef206466533ef898a833b20ef037af323fb9a8",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "id": 145844787909,
+            "name": "consume (ubuntu-24.04)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47574554242/job/145844787909",
+            "run_attempt": 1,
+            "platform": "Linux",
+            "artifact_id": 15956443930,
+            "artifact_sha256": "sha256:030119d7ec9e348bdefddd80f8f1f6612c7836c6f95a7034a975302103422ed6",
+            "native_replay": {
+              "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+              "height": 2,
+              "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+            },
+            "wallet": {
+              "scope": "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+              "height": 6,
+              "funded": "d529994886017b1e6834de05290ecf13c048561e9c43ee6ded186be0f3c6e69b",
+              "transferred": "1c3978a326f2090c83a59e8fedfb3774f3a25d3180e901878a90af0db341257e",
+              "rotated": "73eb51cf4a357a2f5f97b7dde2b6af975c72c5f3e0eec485fb00c5f2b166e436",
+              "recovered": "6ad0201edf52ac48f8638ecff5baaf58de9432fdb40844202ec5137dbfd6e5cf"
+            },
+            "architecture": "x86_64",
+            "verified_downloads": 38,
+            "civilization_r01_replay_sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e",
+            "downloads_sha256": "c1fee9ae65d923cd82d3219dc1183c5fb7590b21255b1b6acc3441239e97f12b",
+            "wallet_sha256": "adced608f87d7b963ce1d0692995bfdaddeda2a84ded1e59beed1fea17257879",
+            "portable_receipt_sha256": "4a076b8fe49cdce128ef187edce7da99b714f4b8b78fc37b6bbf9fb7393f313e",
+            "installed_prague_tests": 15,
+            "installed_native_clients": [
+              "wheel",
+              "linux_amd64_elf"
+            ],
+            "wallet_height": 6,
+            "native_replay_height": 2,
+            "artifact_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47574554242/artifacts/15956443930"
+          },
+          {
+            "id": 145844787880,
+            "name": "consume (macos-15)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47574554242/job/145844787880",
+            "run_attempt": 1,
+            "platform": "macOS",
+            "artifact_id": 15955597821,
+            "artifact_sha256": "sha256:57deb00424ca7a3bf620ec8149844588d4c9a4f201061ae0f587b47c74c79ccc",
+            "native_replay": {
+              "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+              "height": 2,
+              "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+            },
+            "wallet": {
+              "scope": "Installed macOS application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+              "height": 6,
+              "funded": "abd151559c2fa6877a2ef8b8bfdeb208a195946cb8ebafe369d0487255d1c090",
+              "transferred": "eb1a0414915afd46ce91cd4fc15ad57341cc40f1ba4db8c229760d4d7a1837ba",
+              "rotated": "7cd62b2c8ee3f689ecd90c0f60e46983a626ae81f565cf5e040b218d52586357",
+              "recovered": "ceefb5cb052494a01ee9ce58322966e947a0b71f61aa6a40bcfbcbac06b44b1a"
+            },
+            "architecture": "arm64",
+            "verified_downloads": 7,
+            "downloads_sha256": "ab0d41642cd0963beaa982d51d7241572b55bf6472c5cbc3fd3fd9b054dd3797",
+            "wallet_sha256": "7888463d701e6813787c38d398705709e43e5035cf93e418722b98ba0242dc1a",
+            "wallet_height": 6,
+            "artifact_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47574554242/artifacts/15955597821"
+          },
+          {
+            "id": 145844787488,
+            "name": "consume (windows-2025)",
+            "status": "completed",
+            "conclusion": "success",
+            "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47574554242/job/145844787488",
+            "run_attempt": 1,
+            "platform": "Windows",
+            "artifact_id": 15955576659,
+            "artifact_sha256": "sha256:f3536ee3613cec9c19c3bc5e5c78e77dfb4507cc2967e39fda48ef42aec04f53",
+            "native_replay": {
+              "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+              "height": 2,
+              "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+            },
+            "wallet": {
+              "scope": "Installed Windows x64 application, Chromium desktop and emulated mobile browser, in-process valueless native certificates",
+              "height": 6,
+              "funded": "2e7d4ca55d02743edd976f122aecf719cb40c3cc8ce55bad4230c4f5715f3225",
+              "transferred": "476704ec3830d1298df90870b581692077e180fc028e5cae6048adb8870c33fe",
+              "rotated": "c4ba38431510360f4c3b9c1fa5bdd57aa9f5ac59186715f11f0dc590cbf2381c",
+              "recovered": "80c6ca20016caf4f1a624aea53d02e887f99cff902a5202ea1c41384779c808e"
+            },
+            "architecture": "AMD64",
+            "verified_downloads": 7,
+            "downloads_sha256": "af7cb5c49390d7573b9bbcf24a95e70844b2390cbc9c861dd1ae975ad271a0bd",
+            "wallet_sha256": "34c86a2dbb981872c25fbd865ae4efc0ad1ffccaae4b02fd6114c5c8bd365185",
+            "wallet_height": 6,
+            "artifact_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47574554242/artifacts/15955576659"
+          }
+        ],
+        "manifest_sha256": "c254e3db720b67fc261bc4c6d104030d8c2dca112f317cff44f708e2245d55d4",
+        "receipts_authenticated": true,
+        "completed_at_utc": "2026-12-05T22:27:15Z",
+        "receipt_verification_scope": "All three downloaded artifact ZIPs matched GitHub SHA-256 and ZIP CRC checks. Each receipt bound immutable release ID, source, tag, manifest and attestation; the desktop seven-download subsets matched the Linux 38-download inventory. Linux portable receipt SHA-256 matched hosted log. Not a persistent production installation."
+      },
+      "later_main": {
+        "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+        "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+        "previous": "b8b853da9651f90713b601a441b9026d8d3012c1",
+        "workflow_counts": {
+          "success": 22
+        },
+        "expected_workflows": 25,
+        "observed_workflows": 22,
+        "ceremony": 47578269487,
+        "ceremony_jobs_passed": 18,
+        "qualification_routing_issue": {
+          "missing": [
+            "civilization-population-atlas",
+            "sovereign-explorer",
+            "sovereign-superiority-research"
+          ],
+          "cause": "Path filters skipped three mandatory main-push checks on the two-file recovery delta",
+          "correction": {
+            "source": "0fb83d1586d60b1e2c99ea53f74ae96cdbd5e51f",
+            "tree": "fe5833fe1e1c50d600aee26e19bbb2ce9ac9a98e",
+            "previous": "b8b853da9651f90713b601a441b9026d8d3012c1",
+            "paths": [
+              ".github/workflows/civilization-population-atlas.yml",
+              ".github/workflows/sovereign-explorer.yml",
+              ".github/workflows/sovereign-superiority-research.yml",
+              ".github/workflows/stellar-scale.yml"
+            ],
+            "state": "Integrated by concurrent maintainer; ancestor of later main"
+          },
+          "prior_qualified_runs_retained": 22
+        },
+        "proposed_tag": "sovereign-testnet-v0.1.0-rc.11",
+        "production_launch": "BLOCKED",
+        "expected_job_records": 87,
+        "ceremony_number": 254,
+        "website_run": 47578269270,
+        "qualification": "BLOCKED",
+        "release": "NOT RUN",
+        "consumer": "NOT RUN",
+        "frozen": true,
+        "parents": [
+          "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
+          "952a3c7d9fa9312317b63d0a67f1def98ca914c4"
+        ],
+        "summary_en": "PRs #77 and #51 are merged. RC.11 includes funded-contract recovery, native wallet handoff and an updated bilingual homepage. All 25 canonical workflows enrolled. The release requires their successful exact-source run and both live immutability checks.",
+        "summary_fr": "Les PR nº 77 et nº 51 sont intégrées. La RC.11 comprend la récupération des contrats financés, le relais vers le portefeuille natif et la mise à jour de l’accueil bilingue. Les 25 flux canoniques sont inscrits. La publication exige leur réussite sur la révision exacte et les deux contrôles d’immuabilité en direct.",
+        "observed_jobs": 81,
+        "successful_jobs": 80,
+        "conditional_skips": 1,
+        "qualification_status": "INCOMPLETE_REQUIRED_ROSTER",
+        "ceremony_artifact_readback": [
+          {
+            "id": 15955971410,
+            "sha256": "4d5158cd4548a388e6facc0ed349fc0ad51137111287e02b77a256708a0513e9"
+          },
+          {
+            "id": 15956200621,
+            "sha256": "66477a2a19adef7b478b30e43a8c0f5881104e7030d2f06a4db9e64b0765e036"
+          }
+        ],
+        "ceremony_scope": "Both downloaded ZIPs match registry digest and ZIP CRC; both hosted replays passed. No new independent cryptographic replay claimed."
+      },
+      "live_successor_candidate": {
+        "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+        "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+        "expected_workflows": 25,
+        "observed_workflows": 25,
+        "workflow_counts": {
+          "success": 12,
+          "in_progress": 8,
+          "queued": 5
+        },
+        "workflows": [
+          {
+            "id": 47578269438,
+            "name": "Portable institutional evidence assessment",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269377,
+            "name": "Public testnet productive and commercial qualification",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 47578269294,
+            "name": "SOVEREIGN native Compute qualification",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 47578269227,
+            "name": "SOVEREIGN universal programmability",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 47578269247,
+            "name": "SOVEREIGN wallet on macOS",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 47578269451,
+            "name": "STELLAR SCALE successor campaigns",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 47578269532,
+            "name": "CIVILIZATION population atlas",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269229,
+            "name": "STELLAR GENESIS bounded settlement",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269638,
+            "name": "SOVEREIGN qualification",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 47578269260,
+            "name": "SOVEREIGN matched research qualification",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269415,
+            "name": "Public libsodium compatibility replay",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269331,
+            "name": "Sponsor-bound Frontier Capture release qualification",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 47578269487,
+            "name": "SOVEREIGN cross-host ceremony",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 47578269346,
+            "name": "CIVILIZATION GENESIS public evidence",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269270,
+            "name": "SOVEREIGN Ω Explorer",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269244,
+            "name": "Native Arm64 reserve qualification",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 47578269347,
+            "name": "Assurance dependency routing",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269367,
+            "name": "SOVEREIGN wallet on Windows",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269463,
+            "name": "STELLAR funded state expansion",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269539,
+            "name": "SOVEREIGN Ω Assets qualification",
+            "status": "queued",
+            "conclusion": null
+          },
+          {
+            "id": 47578269318,
+            "name": "Ordinary Job terminal-page research",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 47578269272,
+            "name": "SOVEREIGN Ω valueless integration",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269521,
+            "name": "SOVEREIGN Ω isolated Compute qualification",
+            "status": "in_progress",
+            "conclusion": null
+          },
+          {
+            "id": 47578269453,
+            "name": "SOVEREIGN COMPUTE detached qualification",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "id": 47578269242,
+            "name": "SOVEREIGN Proof of Frontier Capture",
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ],
+        "status": "AWAIT_EXACT_QUALIFICATION_AND_RECONCILIATION",
+        "scope": "Current main advanced concurrently; no release tag or frozen RC.10 ref moved by this monitor.",
+        "predecessor_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+        "pr51_merge": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+        "website_update": "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
+        "routing_fix": "0fb83d1586d60b1e2c99ea53f74ae96cdbd5e51f"
       }
     }
   }
