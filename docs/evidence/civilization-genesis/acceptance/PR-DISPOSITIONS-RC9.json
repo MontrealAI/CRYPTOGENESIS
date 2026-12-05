@@ -1,44 +1,52 @@
 {
   "schema": "sov.rc9.open-pr-dispositions.v2",
   "repository": "MontrealAI/CRYPTOGENESIS",
-  "observed_at_utc": "2026-12-05T11:05:42Z",
-  "observed_at_montreal": "2026-12-05T06:05:42-05:00",
-  "scope": "Open PR dispositions and retained receipts for two closed rejected research policies.",
-  "scope_fr": "État des demandes de fusion ouvertes et reçus conservés pour deux politiques de recherche rejetées.",
+  "observed_at_utc": "2026-12-05T13:30:09Z",
+  "observed_at_montreal": "2026-12-05T08:30:09-05:00",
+  "scope": "Live open PR inventory and retained canonical merge and rejected research evidence.",
+  "scope_fr": "Inventaire des demandes ouvertes, preuves des fusions canoniques et des travaux de recherche rejetés.",
   "enumeration": {
     "endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls?state=open&per_page=100",
-    "count": 26,
+    "count": 22,
     "has_next_page": false,
     "closed_with_preserved_evidence": [
       44,
       59
+    ],
+    "observed_merged_since_previous_capture": [
+      46,
+      61,
+      67,
+      68
     ]
   },
   "canonical_main": {
-    "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-    "tree": "5995d35093508d4a4e08d3a88775a9250a51f48c",
-    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+    "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed"
   },
   "rc9_integration": {
-    "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
-    "tree": "89a8136eb1e0ddc607e81cdc90d506bb32e58b2c",
-    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/05fdc02a45ad007628d4c737dfb45a0cfe968e65"
+    "commit": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+    "tree": "6c2a7395b06a57a8afe08a4f986127c613755ab1",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/d52a448980dcc193442e9ac3ae67a5c20e78cf0e"
   },
   "rc9_packaging": {
-    "commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
-    "tree": "f599ea0fcc3aec6e35282f37320cff762acfc866",
-    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/98a59151ee2f7000e4c41eb28f8de83363aa4ec0"
+    "commit": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+    "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed"
   },
   "exact_ordered_stack": {
     "git_graph_shallow": false,
-    "main_is_ancestor_of_integration": true,
+    "main_is_ancestor_of_integration": false,
     "integration_is_ancestor_of_packaging": true,
     "expected_delta_paths_on_unchanged_main": {
       "pr67": 220,
       "pr68": 14
     },
-    "scope": "The exact tree comparisons hold at the recorded refs. Canonical push qualification, merge authorization and live repository rules retain their own gates.",
-    "packaging_delta_sha256": "502e6aa3e9267b6d40f3b96933cfac0827c20d4f51c554868e610bc1667684af"
+    "scope": "Both pinned inputs are exact ancestors of the resulting canonical merge. The 14-path packaging delta was retained after retargeting #68 to main.",
+    "packaging_delta_sha256": "502e6aa3e9267b6d40f3b96933cfac0827c20d4f51c554868e610bc1667684af",
+    "integration_is_ancestor_of_canonical_main": true,
+    "packaging_is_ancestor_of_canonical_main": true
   },
   "historical_register": {
     "source_commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
@@ -70,11 +78,11 @@
   "disposition_counts": {
     "RESEARCH ONLY": 10,
     "REJECTED WITH EVIDENCE": 2,
-    "ALREADY INTEGRATED": 7,
+    "MERGED": 4,
+    "ALREADY INTEGRATED": 5,
     "SUPERSEDED": 4,
     "REQUIRES CORRECTION": 1,
-    "QUALIFIED FOR NEXT RELEASE": 2,
-    "BLOCKED BY EXTERNAL REQUIREMENT": 2
+    "QUALIFIED FOR NEXT RELEASE": 2
   },
   "fresh_observed_pr_workflows_succeeded": 354,
   "pr_dispositions": [
@@ -93,7 +101,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -140,7 +148,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -324,11 +332,11 @@
     {
       "number": 46,
       "title": "CIVILIZATION Ω — Population Atlas: 684 workloads from 1K to 100T, explicit million-participant trials",
-      "github_state": "OPEN",
+      "github_state": "MERGED",
       "owner_role": "Atlas integration owner",
-      "disposition": "ALREADY INTEGRATED",
+      "disposition": "MERGED",
       "scope": "The exact Population Atlas source is an ancestor. Its bounded model qualification and adverse workload results remain within their registered scope.",
-      "next_action": "Recheck canonical ancestry after #67 and #68 integrate, then record the redundant branch disposition with its original evidence.",
+      "next_action": "Retain the original research and qualification receipts.",
       "head": {
         "ref": "research/civilization-population-atlas-20261204",
         "commit": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
@@ -340,7 +348,7 @@
         "is_ancestor": true
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": true,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": []
@@ -363,7 +371,8 @@
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/pull/46",
         "https://github.com/MontrealAI/CRYPTOGENESIS/commit/ef19e38181cf00ccdf223023ef3e4334d85cdcab/checks",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399273700"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399273700",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/bb86e849926b9a11059f538e42849289c835905e"
       ],
       "existing_review_disposition": "First integration review. It is ready for the repository process, and all observed exact-head workflows succeeded.",
       "workstream": "population-atlas"
@@ -387,7 +396,7 @@
         "is_ancestor": true
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": true,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": [
@@ -482,7 +491,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -596,7 +605,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -653,7 +662,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -763,7 +772,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -816,7 +825,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -863,7 +872,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -965,7 +974,7 @@
       },
       "base": {
         "ref": "main",
-        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -1108,11 +1117,11 @@
     {
       "number": 61,
       "title": "SOVEREIGN Ω — source-pinned AGIJobManager portability preflight",
-      "github_state": "OPEN_DRAFT",
+      "github_state": "MERGED",
       "owner_role": "Application integration owner",
-      "disposition": "ALREADY INTEGRATED",
+      "disposition": "MERGED",
       "scope": "The exact source-pinned AGIJobManager portability preflight is in the app-lifecycle ancestry. The unchanged RC.8 construction evidence remains a historical limitation.",
-      "next_action": "Recheck canonical ancestry after #67 and #68 integrate, then record the redundant branch disposition with its original evidence.",
+      "next_action": "Retain the original research and qualification receipts.",
       "head": {
         "ref": "research/agijobmanager-portability-preflight-20261204",
         "commit": "2896a4323f18078534bd74b700800b3cda27c695",
@@ -1124,7 +1133,7 @@
         "is_ancestor": true
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": true,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": []
@@ -1147,7 +1156,8 @@
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/pull/61",
         "https://github.com/MontrealAI/CRYPTOGENESIS/commit/2896a4323f18078534bd74b700800b3cda27c695/checks",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47415699211"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47415699211",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/2896a4323f18078534bd74b700800b3cda27c695"
       ],
       "existing_review_disposition": "Preserve the source-pinned static incompatibility. Review as the first ancestor of the app lifecycle stack.",
       "workstream": "governed-prague-app-lifecycle"
@@ -1231,7 +1241,7 @@
         "is_ancestor": true
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": true,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": [
@@ -1280,7 +1290,7 @@
         "is_ancestor": true
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": true,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": [
@@ -1330,7 +1340,7 @@
         "is_ancestor": true
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": true,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": [
@@ -1381,7 +1391,7 @@
         "is_ancestor": true
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": true,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": [
@@ -1417,15 +1427,15 @@
     {
       "number": 67,
       "title": "SOVEREIGN Ω — Omega Ascension integrated qualification candidate",
-      "github_state": "OPEN",
-      "owner_role": "Eligible independent engineering and security reviewer",
-      "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
-      "scope": "Frozen RC.9 integration has 17/17 hosted workflows and the exact 18-job ceremony.",
-      "next_action": "Obtain the exact independent review and integrate in dependency order.",
+      "github_state": "MERGED",
+      "owner_role": "Delegated release maintainer",
+      "disposition": "MERGED",
+      "scope": "Exact qualified valueless RC.9 source integrated by merge commit.",
+      "next_action": "Complete qualification of the final canonical push before publication.",
       "head": {
         "ref": "integration/omega-ascension-20261204-r14",
-        "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
-        "tree": "89a8136eb1e0ddc607e81cdc90d506bb32e58b2c"
+        "commit": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+        "tree": "6c2a7395b06a57a8afe08a4f986127c613755ab1"
       },
       "base": {
         "ref": "main",
@@ -1433,7 +1443,7 @@
         "is_ancestor": true
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": true,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": [
@@ -1456,8 +1466,8 @@
           "success": 17
         },
         "ceremony": {
-          "id": 47490359311,
-          "number": 212,
+          "id": 47521539093,
+          "number": 220,
           "conclusion": "success"
         }
       },
@@ -1467,7 +1477,9 @@
         "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47490359311",
         "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls/67/reviews",
         "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510206968"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510206968",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/d52a448980dcc193442e9ac3ae67a5c20e78cf0e",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47521539093"
       ],
       "workstream": "rc9-integration",
       "live_approval_and_change_requests": [],
@@ -1477,23 +1489,23 @@
     {
       "number": 68,
       "title": "Prepare OMEGA ASCENSION RC.9 publication and clean verification",
-      "github_state": "OPEN",
-      "owner_role": "Eligible independent release and provenance reviewer",
-      "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
-      "scope": "Frozen RC.9 packaging has 13/13 hosted workflows and the exact 18-job ceremony.",
-      "next_action": "Obtain the exact independent review and integrate in dependency order.",
+      "github_state": "MERGED",
+      "owner_role": "Delegated release maintainer",
+      "disposition": "MERGED",
+      "scope": "Exact qualified valueless RC.9 source integrated by merge commit.",
+      "next_action": "Complete qualification of the final canonical push before publication.",
       "head": {
         "ref": "integration/omega-ascension-rc9-preparation",
-        "commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
-        "tree": "f599ea0fcc3aec6e35282f37320cff762acfc866"
+        "commit": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+        "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
       "base": {
-        "ref": "integration/omega-ascension-20261204-r14",
-        "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
-        "is_ancestor": true
+        "ref": "main",
+        "commit": "d52a448980dcc193442e9ac3ae67a5c20e78cf0e",
+        "is_ancestor": false
       },
       "exact_ancestry": {
-        "main_contains_head": false,
+        "main_contains_head": true,
         "rc9_integration_contains_head": false,
         "rc9_packaging_contains_head": true,
         "exact_open_pr_ancestors": [
@@ -1517,8 +1529,8 @@
           "success": 13
         },
         "ceremony": {
-          "id": 47490361037,
-          "number": 213,
+          "id": 47521550548,
+          "number": 221,
           "conclusion": "success"
         }
       },
@@ -1528,7 +1540,9 @@
         "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47490361037",
         "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls/68/reviews",
         "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510215794"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510215794",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47521550548"
       ],
       "workstream": "rc9-packaging",
       "live_approval_and_change_requests": [],
@@ -1638,5 +1652,20 @@
         "workflows_enrolled": 13
       }
     ]
-  }
+  },
+  "canonical_merge_receipts": [
+    {
+      "pull_request": 67,
+      "sha": "d52a448980dcc193442e9ac3ae67a5c20e78cf0e",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/d52a448980dcc193442e9ac3ae67a5c20e78cf0e",
+      "tree": "6c2a7395b06a57a8afe08a4f986127c613755ab1"
+    },
+    {
+      "pull_request": 68,
+      "sha": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
+    }
+  ],
+  "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json"
 }
