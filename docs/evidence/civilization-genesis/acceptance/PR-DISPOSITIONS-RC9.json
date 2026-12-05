@@ -1,0 +1,1523 @@
+{
+  "schema": "sov.rc9.open-pr-dispositions.v2",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "observed_at_utc": "2026-12-05T09:57:32+00:00",
+  "observed_at_montreal": "2026-12-05T04:57:32-05:00",
+  "scope": "Complete public open-PR inventory, exact fetched Git ancestry, selected local merge-tree probes and current Actions records. Each captured PR remains open.",
+  "scope_fr": "Inventaire intégral des demandes de fusion ouvertes, filiation Git exacte, essais locaux de composition sélectionnés et relevés Actions actuels. Chaque demande recensée demeure ouverte.",
+  "enumeration": {
+    "endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls?state=open&per_page=100",
+    "count": 28,
+    "has_next_page": false
+  },
+  "canonical_main": {
+    "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+    "tree": "5995d35093508d4a4e08d3a88775a9250a51f48c",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+  },
+  "rc9_integration": {
+    "commit": "ecf8be531443c00cf091953695e32a4a5b3835ce",
+    "tree": "3490b6728b76474f434c593231f469fe7c237e45",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/ecf8be531443c00cf091953695e32a4a5b3835ce"
+  },
+  "rc9_packaging": {
+    "commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+    "tree": "1a1d3643f57619e924005d6840133b14d547a025",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb"
+  },
+  "exact_ordered_stack": {
+    "git_graph_shallow": false,
+    "main_is_ancestor_of_integration": true,
+    "integration_is_ancestor_of_packaging": true,
+    "expected_delta_paths_on_unchanged_main": {
+      "pr67": 220,
+      "pr68": 14
+    },
+    "scope": "The exact tree comparisons hold at the recorded refs. Canonical push qualification, merge authorization and live repository rules retain their own gates."
+  },
+  "historical_register": {
+    "source_commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+    "path": "docs/evidence/omega-ascension/PR-DISPOSITIONS.json",
+    "git_blob": "fe2450289631473b4ec2994abe85e6a883b07f22",
+    "sha256": "d44421080ee447e0e08a32bb04dfebe2bf58b59624cb72997a69e727f830b4ef",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb/docs/evidence/omega-ascension/PR-DISPOSITIONS.json"
+  },
+  "verification_inputs": {
+    "public_open_pull_requests_sha256": "9aca484bb918e3e234670e7e43cd7c78b0a10efbb67651ce56e317056c12d93a",
+    "normalized_observed_workflows_sha256": "989811c628f4c003942d1611388f448e2d949d0347561f0782d7d859970aa042"
+  },
+  "rpc_equivalence_verification": {
+    "tested_commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+    "tests_passed": 12,
+    "test_modules": [
+      "tests.test_prague_certified_events",
+      "tests.test_prague_checkpoint_selectors",
+      "tests.test_prague_rpc_units"
+    ],
+    "composition_commit": "53fbe9fb1ee2fd4187d7486ff365e99d1df8c98c",
+    "affected_original_prs": [
+      50,
+      53,
+      60,
+      62
+    ]
+  },
+  "disposition_counts": {
+    "RESEARCH ONLY": 10,
+    "REJECTED WITH EVIDENCE": 2,
+    "ALREADY INTEGRATED": 7,
+    "SUPERSEDED": 4,
+    "REQUIRES CORRECTION": 1,
+    "QUALIFIED FOR NEXT RELEASE": 2,
+    "BLOCKED BY EXTERNAL REQUIREMENT": 2
+  },
+  "fresh_observed_pr_workflows_succeeded": 354,
+  "pr_dispositions": [
+    {
+      "number": 41,
+      "title": "CIVILIZATION 100T Ω — exact logical population, machine-speed and partition qualification",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Research lead",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Population projection and installed model workbench. Logical populations and bounded model execution govern the stated results.",
+      "next_action": "Preserve the corrected independent oracle and compare measured native resource costs in the separately reviewed scale program.",
+      "head": {
+        "ref": "research/civilization-100t-20261204",
+        "commit": "6263c9e329425708a7fcbb36720b012138cfa53d",
+        "tree": "ee46975c19166c0305233df10c97a03767c0a519"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 13,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 13
+        },
+        "ceremony": {
+          "id": 47388150927,
+          "number": 165,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/41",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/6263c9e329425708a7fcbb36720b012138cfa53d/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47388150927"
+      ],
+      "existing_review_disposition": "Keep as complementary logical population research. No demonstrated native 100 trillion population.",
+      "workstream": "population-projection"
+    },
+    {
+      "number": 42,
+      "title": "CIVILIZATION Ω — adaptive authenticated sparse range-state research",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "State research lead",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Base adaptive sparse-range and exception-checkpoint model.",
+      "next_action": "Retain as the common base of #43 and #45. Compose only with the independently reviewed native proof and authority requirements.",
+      "head": {
+        "ref": "research/adaptive-range-state-20261204",
+        "commit": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "tree": "0b8d556f8206c92c53899c74c8a82727b45b82c9"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 4,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47399276208,
+          "number": 171,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/42",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/a7e0e8362883696e67bc226a1cca88303000860d/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399276208"
+      ],
+      "existing_review_disposition": "Retain as a separately staged native state research root.",
+      "workstream": "adaptive-authenticated-state"
+    },
+    {
+      "number": 43,
+      "title": "CIVILIZATION Ω — dual-PQ authenticated domain authority cutover",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "State and security research leads",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Dual-PQ authority transitions in a single-fence laboratory.",
+      "next_action": "Preserve the stale-anchor result. Establish independent anchor freshness and supported distributed reconfiguration before native admission.",
+      "head": {
+        "ref": "research/adaptive-authority-fence-20261204",
+        "commit": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+        "tree": "c274afceec0805a9f63acc12ff92fba49181b472"
+      },
+      "base": {
+        "ref": "research/adaptive-range-state-20261204",
+        "commit": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          42
+        ]
+      },
+      "declared_delta": {
+        "paths": 4,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47399366132,
+          "number": 172,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/43",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399366132"
+      ],
+      "existing_review_disposition": "Review the authority cutover with #42 first. Keep its dual-PQ claims scoped to the evidence.",
+      "workstream": "adaptive-authenticated-state"
+    },
+    {
+      "number": 44,
+      "title": "CIVILIZATION 100T Ω — quorum-authorized domain cutover and rollback counterexample",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Consensus security lead and independent reviewer",
+      "disposition": "REJECTED WITH EVIDENCE",
+      "scope": "The one-shot quorum-witness policy lacks the demonstrated rollback resistance required for production. The lab result remains valid in its stated scope.",
+      "next_action": "Retain the archived adverse result. Review an independently qualified rollback-resistant authority design before proposing this capability again.",
+      "head": {
+        "ref": "research/civilization-quorum-cutover-20261204",
+        "commit": "210335fdf01a2a915cb333ad7e685c06eaf6076e",
+        "tree": "581a4642fd6edf1a393df1634160ba28c7d666cb"
+      },
+      "base": {
+        "ref": "research/adaptive-authority-fence-20261204",
+        "commit": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          42,
+          43
+        ]
+      },
+      "declared_delta": {
+        "paths": 4,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47399388376,
+          "number": 175,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/44",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/210335fdf01a2a915cb333ad7e685c06eaf6076e/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399388376"
+      ],
+      "existing_review_disposition": "Retain the adverse rollback finding. Handle the authority chain separately from the Prague deployment stack.",
+      "workstream": "adaptive-authenticated-state"
+    },
+    {
+      "number": 45,
+      "title": "CIVILIZATION 100T Ω — bounded authenticated checkpoint pages under divergent state",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "State research lead",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Bounded authenticated checkpoint subdivisions over dense and scattered model fixtures.",
+      "next_action": "Retain the stronger packed-compression comparator. Establish a native admission and complete-cost result on the state profile selected for later commissioning.",
+      "head": {
+        "ref": "research/civilization-bounded-pages-20261204",
+        "commit": "492feeef584a07e0898135e381c7a2a33ca14570",
+        "tree": "7cecd7285996b435f94e4830a3eb3953ec18155e"
+      },
+      "base": {
+        "ref": "research/adaptive-range-state-20261204",
+        "commit": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          42
+        ]
+      },
+      "declared_delta": {
+        "paths": 5,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47399377266,
+          "number": 174,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/45",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/492feeef584a07e0898135e381c7a2a33ca14570/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399377266"
+      ],
+      "existing_review_disposition": "This checkpoint-page arm and #43 are sibling changes over #42.",
+      "workstream": "adaptive-authenticated-state"
+    },
+    {
+      "number": 46,
+      "title": "CIVILIZATION Ω — Population Atlas: 684 workloads from 1K to 100T, explicit million-participant trials",
+      "github_state": "OPEN",
+      "owner_role": "Atlas integration owner",
+      "disposition": "ALREADY INTEGRATED",
+      "scope": "The exact Population Atlas source is an ancestor. Its bounded model qualification and adverse workload results remain within their registered scope.",
+      "next_action": "Recheck canonical ancestry after #67 and #68 integrate, then record the redundant branch disposition with its original evidence.",
+      "head": {
+        "ref": "research/civilization-population-atlas-20261204",
+        "commit": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
+        "tree": "c7b1ed5d59e6254aa98bff2c2109e7921f458e85"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": true,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 5,
+        "exact_head_files_in_rc9_packaging": 4
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 13
+        },
+        "ceremony": {
+          "id": 47399273700,
+          "number": 170,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/46",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/ef19e38181cf00ccdf223023ef3e4334d85cdcab/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399273700"
+      ],
+      "existing_review_disposition": "First integration review. It is ready for the repository process, and all observed exact-head workflows succeeded.",
+      "workstream": "population-atlas"
+    },
+    {
+      "number": 47,
+      "title": "SOVEREIGN Ω — scoped comparative qualification and certified Foundry reads",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "RPC and Atlas integration owner",
+      "disposition": "ALREADY INTEGRATED",
+      "scope": "The exact comparative qualification source is an ancestor. The composed fork-specific read surface and failed eight-shard cost claim stay recorded.",
+      "next_action": "Recheck canonical ancestry after #67 and #68 integrate, then record the redundant branch disposition with its original evidence.",
+      "head": {
+        "ref": "research/sovereign-superiority-lab-20261204",
+        "commit": "bb86e849926b9a11059f538e42849289c835905e",
+        "tree": "b4d1343768b0fae61967f6ee3367ec8eefd9dbd1"
+      },
+      "base": {
+        "ref": "research/civilization-population-atlas-20261204",
+        "commit": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": true,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": [
+          46
+        ]
+      },
+      "declared_delta": {
+        "paths": 13,
+        "exact_head_files_in_rc9_packaging": 10
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 14
+        },
+        "ceremony": {
+          "id": 47399372703,
+          "number": 173,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/47",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/bb86e849926b9a11059f538e42849289c835905e/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399372703"
+      ],
+      "existing_review_disposition": "Separate Atlas research and the certified read surface when composing the adoption stack. Its base is #46.",
+      "workstream": "atlas-comparison-and-rpc"
+    },
+    {
+      "number": 48,
+      "title": "Persist and independently replay registered Sovereign research assessments",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Advancement lead",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Durable superiority-assessment queue and reproducible refusal of an eight-shard cost claim.",
+      "next_action": "Retain its exact installed assessment and unfavorable result. Commission a separate prospective, independently accepted workload before any production or economics claim.",
+      "head": {
+        "ref": "research/durable-superiority-campaigns-20261204",
+        "commit": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+        "tree": "9a6a77de5f9b409eb2f14c682c9fe46855db019b"
+      },
+      "base": {
+        "ref": "research/sovereign-superiority-lab-20261204",
+        "commit": "bb86e849926b9a11059f538e42849289c835905e",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          46,
+          47
+        ]
+      },
+      "declared_delta": {
+        "paths": 5,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47399393374,
+          "number": 176,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/48",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/23f783ce7ce5ddc59839d06a6052c7a5de4ab03e/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399393374"
+      ],
+      "existing_review_disposition": "Retain the completed durable study queue and its refused cost claim. Its base is #47.",
+      "workstream": "atlas-comparison-and-rpc"
+    },
+    {
+      "number": 49,
+      "title": "Qualify bounded dual-PQ certificate transport for larger synthetic committees",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Consensus and distributed commissioning leads",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Bounded dual-PQ vote transport over synthetic committee sizes. The hypothetical composition with RC.9 has a clean tree.",
+      "next_action": "Retain provisioning cost and the 25-seat latency regression. Test independently administered live larger rosters with the selected native consensus and recovery profile.",
+      "head": {
+        "ref": "research/bounded-certificate-transport-20261204",
+        "commit": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+        "tree": "05f1d02c439cedcde3dfbcee1891af4e5ffaec59"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 4,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 10
+        },
+        "ceremony": {
+          "id": 47387600742,
+          "number": 164,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/49",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/ccbef217363591d1258ee37872972ee60b9fe5c1/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47387600742"
+      ],
+      "existing_review_disposition": "Independent qualification candidate with all observed workflows passing. Synthetic committee size does not qualify a live larger roster.",
+      "workstream": "committee-transport-qualification",
+      "isolated_hypothetical_merge_rc9_packaging": {
+        "git_merge_tree_exit": 0,
+        "tree": "eb15e2342d4211f5a6103faed493d3bbd67033bc",
+        "conflicts": [],
+        "scope": "Git tree composition only. Exact combined qualification remains pending."
+      }
+    },
+    {
+      "number": 50,
+      "title": "Serve certified Prague event logs and native receipt evidence",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "RPC compatibility lead",
+      "disposition": "SUPERSEDED",
+      "scope": "The RC.9 read adapter includes the bounded certified event and native receipt interfaces. The predecessor assessment profile remains at this PR's original head.",
+      "next_action": "Keep the distinct research profile and original adverse read evidence reachable. Reconcile the redundant application delta after canonical integration of #67 and #68.",
+      "head": {
+        "ref": "research/certified-prague-event-rpc-20261204",
+        "commit": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+        "tree": "1839d221a17d1302a4e86c4f78b3422490b05824"
+      },
+      "base": {
+        "ref": "research/durable-superiority-campaigns-20261204",
+        "commit": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          46,
+          47,
+          48
+        ]
+      },
+      "declared_delta": {
+        "paths": 5,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 14
+        },
+        "ceremony": {
+          "id": 47399402108,
+          "number": 177,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/50",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/bdc1dc591a478cc9a0099d90a2f4ed8a8377683f/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399402108",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb/docs/ETHEREUM-COMPATIBILITY.md"
+      ],
+      "existing_review_disposition": "Extract or integrate certified event and native-receipt reads with explicit prerequisite accounting. Full ancestry includes #46, #47 and #48.",
+      "workstream": "atlas-comparison-and-rpc",
+      "verified_replacement_surfaces": [
+        "eth_getLogs",
+        "sovereign_getNativeReceipt",
+        "tests/test_prague_certified_events.py"
+      ],
+      "source_comparison": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/bdc1dc591a478cc9a0099d90a2f4ed8a8377683f...60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+      "original_paths_absent_from_rc9": [
+        "qualification/superiority/certified-event-profile.json"
+      ]
+    },
+    {
+      "number": 51,
+      "title": "Qualify an Ethereum-shaped call handoff to the native PQ wallet",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Wallet engineering and independent reviewer",
+      "disposition": "REQUIRES CORRECTION",
+      "scope": "The separately tested unsigned Ethereum-shaped native wallet handoff remains available at its source head. The isolated composition with RC.9 conflicts at the historical reader and its escrow test.",
+      "next_action": "Reconcile qualification/stellar_domain_reader.py and tests/test_stellar_domain_escrow.py on a separate successor. Preserve native dual-PQ authorization and requalify exact integrated wallet, STELLAR source and retained history.",
+      "head": {
+        "ref": "research/native-ethereum-wallet-handoff-20261204",
+        "commit": "9a490d01c115c2b828c820d743d48963f3a4a510",
+        "tree": "5788ac364b716f7d1980e3f126e9ae242d8de5e1"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 6,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 14
+        },
+        "ceremony": {
+          "id": 47392615631,
+          "number": 168,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/9a490d01c115c2b828c820d743d48963f3a4a510/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47392615631"
+      ],
+      "existing_review_disposition": "Independently qualified draft. Restrict scope to the reviewed unsigned call handoff and retained native signing.",
+      "workstream": "ethereum-wallet-handoff",
+      "isolated_hypothetical_merge_rc9_packaging": {
+        "git_merge_tree_exit": 1,
+        "tree": "528358a314a836d25a27ca09912207cbc013ecbd",
+        "conflicts": [
+          "qualification/stellar_domain_reader.py",
+          "tests/test_stellar_domain_escrow.py"
+        ],
+        "scope": "Git tree composition only. Exact combined qualification remains pending."
+      }
+    },
+    {
+      "number": 52,
+      "title": "Qualify an isolated Osaka execution-message candidate",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Universal Compute and governance leads",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Separately installed Osaka bare-message candidate with matched EELS, Geth and EthereumJS evidence.",
+      "next_action": "Preserve the original 12/13 trial and corrected 13/13 outcome. Independently qualify the governed native successor and applicable full fork behavior before admission.",
+      "head": {
+        "ref": "research/osaka-message-qualification-20261204",
+        "commit": "869822174c159d44d0fcadd917e122688a3fa776",
+        "tree": "c76fdf9bff3a57a52df7e546eb8109a864bda542"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 14,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47400211646,
+          "number": 178,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/52",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/869822174c159d44d0fcadd917e122688a3fa776/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47400211646"
+      ],
+      "existing_review_disposition": "Retain isolated Osaka compatibility evidence. Native governance admission and broader compatibility remain separate.",
+      "workstream": "isolated-osaka"
+    },
+    {
+      "number": 53,
+      "title": "Pin Prague state queries with EIP-1898 block selectors",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "RPC compatibility lead",
+      "disposition": "SUPERSEDED",
+      "scope": "RC.9 includes the authenticated checkpoint selectors and byte-identical focused selector test. The prospective comparison harness remains at this PR's head.",
+      "next_action": "Retain the signed comparison harness and records at this exact head. Reconcile the redundant application delta after canonical integration.",
+      "head": {
+        "ref": "research/prague-checkpoint-selectors-20261204",
+        "commit": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+        "tree": "290df3b88a49a33ca91ad79a45393d5cb1d682bd"
+      },
+      "base": {
+        "ref": "research/certified-prague-event-rpc-20261204",
+        "commit": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          46,
+          47,
+          48,
+          50
+        ]
+      },
+      "declared_delta": {
+        "paths": 6,
+        "exact_head_files_in_rc9_packaging": 1
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 14
+        },
+        "ceremony": {
+          "id": 47409029141,
+          "number": 182,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/53",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/9d4011b36f925e5eb3d4736a28fb25c56f020a90/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47409029141",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb/docs/ETHEREUM-COMPATIBILITY.md"
+      ],
+      "existing_review_disposition": "Certified historical selector source builds on #50. Qualify its integration with current governed runtime and #62.",
+      "workstream": "atlas-comparison-and-rpc",
+      "verified_replacement_surfaces": [
+        "blockNumber and blockHash selector objects",
+        "sovereign_getCheckpoint",
+        "tests/test_prague_checkpoint_selectors.py"
+      ],
+      "source_comparison": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/9d4011b36f925e5eb3d4736a28fb25c56f020a90...60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+      "original_paths_absent_from_rc9": [
+        "qualification/prague/checkpoint-selectors.json",
+        "qualification/prague/checkpoint_selectors.py"
+      ]
+    },
+    {
+      "number": 54,
+      "title": "Verify bounded account batches from a pinned native snapshot",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "State-reader engineering and independent release reviewer",
+      "disposition": "QUALIFIED FOR NEXT RELEASE",
+      "scope": "The standalone read-only bounded snapshot account helper has scoped installed and hosted evidence. The separate hypothetical RC.9 composition has a clean tree.",
+      "next_action": "Stage the optional helper on the successor only. Obtain approval and qualify the exact combined read path and historical source binding before release admission.",
+      "head": {
+        "ref": "research/bounded-snapshot-account-verifier-20261204",
+        "commit": "57b37d9eb27378a19e43616746199d32c0b1e158",
+        "tree": "68130ce733002e077c065ab38070b2bc5a66336e"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 2,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47405385518,
+          "number": 180,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/54",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/57b37d9eb27378a19e43616746199d32c0b1e158/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47405385518"
+      ],
+      "existing_review_disposition": "Separate authenticated account-read candidate. Does not authorize an execution or consensus path.",
+      "workstream": "bounded-account-read-qualification",
+      "isolated_hypothetical_merge_rc9_packaging": {
+        "git_merge_tree_exit": 0,
+        "tree": "f68392dd79e14f1c040432eebf8b63a656524fb7",
+        "conflicts": [],
+        "scope": "Git tree composition only. Exact combined qualification remains pending."
+      }
+    },
+    {
+      "number": 55,
+      "title": "Add reproducible ERC-1155 and funded advancement queue qualifications",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Universal Compute and productive commissioning leads",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Distinct ERC-1155 compatibility and funded advancement queue qualification drivers.",
+      "next_action": "Keep the cold replay and conventional exact-memoization tie. Enroll independent operational and economic acceptance before promotion.",
+      "head": {
+        "ref": "research/reproducible-advancement-qualifications-20261204",
+        "commit": "8c6c07ccec94785931eea85172b18dbcc180499c",
+        "tree": "3aae05927d2e15eed3fb81557aa6e4d1b0c76541"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 8,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 10
+        },
+        "ceremony": {
+          "id": 47405873241,
+          "number": 181,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/8c6c07ccec94785931eea85172b18dbcc180499c/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47405873241"
+      ],
+      "existing_review_disposition": "Standalone qualification with no signing or deployment authority. #57 extends its review queue.",
+      "workstream": "advancement-queue-and-erc1155"
+    },
+    {
+      "number": 56,
+      "title": "Observe certified trust changes and qualify interrupted native recovery",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Trust and operator engineering and independent release reviewer",
+      "disposition": "QUALIFIED FOR NEXT RELEASE",
+      "scope": "The read-only trust observer and interrupted follower recovery have scoped installed and hosted evidence. The separate hypothetical RC.9 composition has a clean tree.",
+      "next_action": "Stage the observer on the successor. Qualify the exact integrated install, authorized independently administered trust changes, durable operator recovery and retained checkpoint assurance.",
+      "head": {
+        "ref": "research/native-trust-continuity-qualification-20261204",
+        "commit": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+        "tree": "cd3c35c672fd501bc0876e6deaaed23eda18758c"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 7,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 11
+        },
+        "ceremony": {
+          "id": 47409735426,
+          "number": 183,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/56",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/d3ef705a33536c106a1601e2991ab371e6ac9a70/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47409735426"
+      ],
+      "existing_review_disposition": "Standalone read-only observer candidate. Keep recovery and checkpoint assurance tests on the final integrated source.",
+      "workstream": "native-trust-monitor",
+      "isolated_hypothetical_merge_rc9_packaging": {
+        "git_merge_tree_exit": 0,
+        "tree": "64c5d01247d9851f49c7a77979952a24ab124fdf",
+        "conflicts": [],
+        "scope": "Git tree composition only. Exact combined qualification remains pending."
+      }
+    },
+    {
+      "number": 57,
+      "title": "Qualify a restartable funded review queue",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Productive commissioning lead",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Advisory restartable queue over #55 with scoped native settlement and duplicate-prevention evidence.",
+      "next_action": "Retain the funded checkpoint, restart and zero-escrow reconciliations. Establish independently administered operation and actual commissioned value.",
+      "head": {
+        "ref": "research/restartable-funded-queue-qualification-20261204",
+        "commit": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+        "tree": "6a5e2a0b781e27fb9a0953ebf176c4f43635eccd"
+      },
+      "base": {
+        "ref": "research/reproducible-advancement-qualifications-20261204",
+        "commit": "8c6c07ccec94785931eea85172b18dbcc180499c",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          55
+        ]
+      },
+      "declared_delta": {
+        "paths": 4,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 10
+        },
+        "ceremony": {
+          "id": 47410125382,
+          "number": 184,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/57",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47410125382"
+      ],
+      "existing_review_disposition": "Retain restart and duplicate-prevention proof. Its base is #55.",
+      "workstream": "advancement-queue-and-erc1155"
+    },
+    {
+      "number": 58,
+      "title": "CIVILIZATION Ω — Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
+      "github_state": "OPEN",
+      "owner_role": "Scale research lead",
+      "disposition": "RESEARCH ONLY",
+      "scope": "Registered comparative settlement workloads and explicit simulations through one million participants.",
+      "next_action": "Retain the no-win bandwidth comparator and permanent partition results. Benchmark measured physical transport and cryptographic equivalence before a native policy decision.",
+      "head": {
+        "ref": "research/civilization-settlement-frontier-20261204",
+        "commit": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+        "tree": "5a683adae0bf7197bda3d06116e531da1d53aab5"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 5,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47410672434,
+          "number": 185,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/58",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47410672434"
+      ],
+      "existing_review_disposition": "Second non-draft research candidate. Preserve comparison findings and wait for its exact hosted ceremony.",
+      "workstream": "settlement-frontier"
+    },
+    {
+      "number": 59,
+      "title": "CIVILIZATION Ω — compare shared-link settlement policies",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Settlement policy lead and independent reviewer",
+      "disposition": "REJECTED WITH EVIDENCE",
+      "scope": "The one-third acknowledgement reservation failed the frozen policy acceptance criteria. The comparative evidence remains a research deliverable.",
+      "next_action": "Retain the acknowledgement-first control and failed margins. Require a distinct prospectively qualified policy before adoption.",
+      "head": {
+        "ref": "research/population-atlas-settlement-20261204",
+        "commit": "3fd918e3304fe81d15b50c22179d19e78eb31514",
+        "tree": "33ae3b1e47fba34c1ad80e0da285d12dc7afdfcd"
+      },
+      "base": {
+        "ref": "research/sovereign-superiority-lab-20261204",
+        "commit": "bb86e849926b9a11059f538e42849289c835905e",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          46,
+          47
+        ]
+      },
+      "declared_delta": {
+        "paths": 4,
+        "exact_head_files_in_rc9_packaging": 0
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 12
+        },
+        "ceremony": {
+          "id": 47412912655,
+          "number": 186,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/59",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/3fd918e3304fe81d15b50c22179d19e78eb31514/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47412912655"
+      ],
+      "existing_review_disposition": "Retain the failed one-third acknowledgement-reservation result. Treat this as a sibling of #48 and #60 over #47.",
+      "workstream": "atlas-comparison-and-rpc"
+    },
+    {
+      "number": 60,
+      "title": "SOVEREIGN Ω — exact native unit conversion for Ethereum tooling",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "RPC compatibility lead",
+      "disposition": "SUPERSEDED",
+      "scope": "RC.9 contains the certified native same-asset conversion method and its expanded unit regression.",
+      "next_action": "Preserve the exact native-unit results and reconcile the redundant branch after canonical integration.",
+      "head": {
+        "ref": "research/exact-native-unit-rpc-r10",
+        "commit": "a647271c2655c3fc321b2524085e55a78810cb87",
+        "tree": "9f45a5c6f8186a975ceb840abaa4a3cfa0b1971a"
+      },
+      "base": {
+        "ref": "research/sovereign-superiority-lab-20261204",
+        "commit": "bb86e849926b9a11059f538e42849289c835905e",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          46,
+          47
+        ]
+      },
+      "declared_delta": {
+        "paths": 3,
+        "exact_head_files_in_rc9_packaging": 1
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 14
+        },
+        "ceremony": {
+          "id": 47414704606,
+          "number": 187,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/60",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/a647271c2655c3fc321b2524085e55a78810cb87/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47414704606",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb/docs/ETHEREUM-COMPATIBILITY.md"
+      ],
+      "existing_review_disposition": "Read-only native unit conversion above #47. #62 extends its token precision support.",
+      "workstream": "atlas-comparison-and-rpc",
+      "verified_replacement_surfaces": [
+        "sov_convertUnits",
+        "tests/test_prague_rpc_units.py"
+      ],
+      "source_comparison": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/a647271c2655c3fc321b2524085e55a78810cb87...60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+      "original_paths_absent_from_rc9": []
+    },
+    {
+      "number": 61,
+      "title": "SOVEREIGN Ω — source-pinned AGIJobManager portability preflight",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Application integration owner",
+      "disposition": "ALREADY INTEGRATED",
+      "scope": "The exact source-pinned AGIJobManager portability preflight is in the app-lifecycle ancestry. The unchanged RC.8 construction evidence remains a historical limitation.",
+      "next_action": "Recheck canonical ancestry after #67 and #68 integrate, then record the redundant branch disposition with its original evidence.",
+      "head": {
+        "ref": "research/agijobmanager-portability-preflight-20261204",
+        "commit": "2896a4323f18078534bd74b700800b3cda27c695",
+        "tree": "2c8baca7edea1217020de09318b6ce779cecacc0"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": true,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": []
+      },
+      "declared_delta": {
+        "paths": 1,
+        "exact_head_files_in_rc9_packaging": 1
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 10
+        },
+        "ceremony": {
+          "id": 47415699211,
+          "number": 188,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/61",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/2896a4323f18078534bd74b700800b3cda27c695/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47415699211"
+      ],
+      "existing_review_disposition": "Preserve the source-pinned static incompatibility. Review as the first ancestor of the app lifecycle stack.",
+      "workstream": "governed-prague-app-lifecycle"
+    },
+    {
+      "number": 62,
+      "title": "SOVEREIGN Ω — certified native and ERC-20 balance units",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "RPC compatibility lead",
+      "disposition": "SUPERSEDED",
+      "scope": "RC.9 contains certified native and token unit reads and conversion with byte-identical focused unit tests and documentation.",
+      "next_action": "Preserve the original installed token fixture and retained mint, transfer, fee and supply evidence. Reconcile the redundant branch after canonical integration.",
+      "head": {
+        "ref": "research/certified-token-unit-reads-20261204",
+        "commit": "2f4efa092a169130968aa5417ac4187c5d702744",
+        "tree": "c91141b06466f5ba6944263b83b447f5b6ccee29"
+      },
+      "base": {
+        "ref": "research/exact-native-unit-rpc-r10",
+        "commit": "a647271c2655c3fc321b2524085e55a78810cb87",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": false,
+        "exact_open_pr_ancestors": [
+          46,
+          47,
+          60
+        ]
+      },
+      "declared_delta": {
+        "paths": 4,
+        "exact_head_files_in_rc9_packaging": 2
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 14
+        },
+        "ceremony": {
+          "id": 47418321595,
+          "number": 189,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/62",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/2f4efa092a169130968aa5417ac4187c5d702744/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47418321595",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb/docs/ETHEREUM-COMPATIBILITY.md"
+      ],
+      "existing_review_disposition": "Token and native units depend on #60. Reconcile shared RPC files with #53 using the live runtime dispatcher and qualify the exact union.",
+      "workstream": "atlas-comparison-and-rpc",
+      "verified_replacement_surfaces": [
+        "sov_getBalanceUnits",
+        "sov_getTokenBalanceUnits",
+        "sov_convertTokenUnits",
+        "tests/test_prague_rpc_units.py"
+      ],
+      "source_comparison": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/2f4efa092a169130968aa5417ac4187c5d702744...60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+      "original_paths_absent_from_rc9": []
+    },
+    {
+      "number": 63,
+      "title": "AGIJobManager portability — reproduce the RC.8 deployment resource limits",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Application integration owner",
+      "disposition": "ALREADY INTEGRATED",
+      "scope": "The exact RC.8 deployment-resource investigation is in the app-lifecycle ancestry. Its original adverse compatibility controls are preserved.",
+      "next_action": "Recheck canonical ancestry after #67 and #68 integrate, then record the redundant branch disposition with its original evidence.",
+      "head": {
+        "ref": "research/agijobmanager-prague-resource-envelope-r11",
+        "commit": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+        "tree": "f7329846b6c2b75bf5ad4a6838245fe1fec4c847"
+      },
+      "base": {
+        "ref": "research/agijobmanager-portability-preflight-20261204",
+        "commit": "2896a4323f18078534bd74b700800b3cda27c695",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": true,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": [
+          61
+        ]
+      },
+      "declared_delta": {
+        "paths": 3,
+        "exact_head_files_in_rc9_packaging": 3
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 10
+        },
+        "ceremony": {
+          "id": 47418401034,
+          "number": 190,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/63",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/6d362c7ab53aff466230e085f240e6c76c8c19b2/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47418401034"
+      ],
+      "existing_review_disposition": "Preserve RC.8 deployment boundary evidence and original adverse controls. Its base is #61.",
+      "workstream": "governed-prague-app-lifecycle"
+    },
+    {
+      "number": 64,
+      "title": "R12 — governed Prague creation and authenticated deployment receipts",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Prague integration owner",
+      "disposition": "ALREADY INTEGRATED",
+      "scope": "The exact governed Prague creation and authenticated deployment receipt source is in the app-lifecycle ancestry.",
+      "next_action": "Recheck canonical ancestry after #67 and #68 integrate, then record the redundant branch disposition with its original evidence.",
+      "head": {
+        "ref": "research/prague-authenticated-creation-r12",
+        "commit": "777327794e50d033f9f95b120063b308767676cc",
+        "tree": "5b10c2f7211813928cdb1e1997c2ac4ca04e9dd5"
+      },
+      "base": {
+        "ref": "research/agijobmanager-prague-resource-envelope-r11",
+        "commit": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": true,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": [
+          61,
+          63
+        ]
+      },
+      "declared_delta": {
+        "paths": 22,
+        "exact_head_files_in_rc9_packaging": 10
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 15
+        },
+        "ceremony": {
+          "id": 47433676640,
+          "number": 196,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/64",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/777327794e50d033f9f95b120063b308767676cc/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47433676640"
+      ],
+      "existing_review_disposition": "Deploy-capable Prague V3 is a separately governed upgrade. Its evidence and #63 prerequisites remain part of integration.",
+      "workstream": "governed-prague-app-lifecycle"
+    },
+    {
+      "number": 65,
+      "title": "R12 — govern certified Unix execution time and preserve prior histories",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Prague and original operations owners",
+      "disposition": "ALREADY INTEGRATED",
+      "scope": "The exact governed certified Unix time source is in the app-lifecycle ancestry. The real wall-clock acceptance remains independently scoped.",
+      "next_action": "Recheck canonical ancestry after #67 and #68 integrate, then record the redundant branch disposition with its original evidence.",
+      "head": {
+        "ref": "research/certified-prague-time-r12",
+        "commit": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "tree": "7c6b7a81c08ef5d308879cbd06620a2d61070ac9"
+      },
+      "base": {
+        "ref": "research/prague-authenticated-creation-r12",
+        "commit": "777327794e50d033f9f95b120063b308767676cc",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": true,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": [
+          61,
+          63,
+          64
+        ]
+      },
+      "declared_delta": {
+        "paths": 29,
+        "exact_head_files_in_rc9_packaging": 15
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 15
+        },
+        "ceremony": {
+          "id": 47434548752,
+          "number": 198,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/65",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47434548752"
+      ],
+      "existing_review_disposition": "Source-bound V4 certified time independently anchors the later storage profile. Retain actual elapsed-clock limits.",
+      "workstream": "governed-prague-app-lifecycle"
+    },
+    {
+      "number": 66,
+      "title": "R13: Govern authenticated Prague contract storage",
+      "github_state": "OPEN_DRAFT",
+      "owner_role": "Prague integration and original operations owners",
+      "disposition": "ALREADY INTEGRATED",
+      "scope": "The exact R13 governed authenticated Prague storage source is in the app-lifecycle ancestry. This PR continues as the original h46 operational evidence docket.",
+      "next_action": "Verify the exact ancestry again after authorized canonical integration. Retain the live h46 evidence docket through OPS-05, OPS-06 and OPS-07.",
+      "head": {
+        "ref": "research/r13-state-transcendence",
+        "commit": "245e4389d23981fdd517f349fd9758130e8cbe93",
+        "tree": "21c3fe4c4a0169f44c242cf5312eff09acb54eef"
+      },
+      "base": {
+        "ref": "research/certified-prague-time-r12",
+        "commit": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": true,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": [
+          61,
+          63,
+          64,
+          65
+        ]
+      },
+      "declared_delta": {
+        "paths": 127,
+        "exact_head_files_in_rc9_packaging": 123
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 15
+        },
+        "ceremony": {
+          "id": 47445703175,
+          "number": 201,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/245e4389d23981fdd517f349fd9758130e8cbe93/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47445703175"
+      ],
+      "existing_review_disposition": "Highest product-leverage stack. Qualify the complete #61→#63→#64→#65→#66 result and its integrated RPC variants before promotion.",
+      "workstream": "governed-prague-app-lifecycle"
+    },
+    {
+      "number": 67,
+      "title": "SOVEREIGN Ω — Omega Ascension integrated qualification candidate",
+      "github_state": "OPEN",
+      "owner_role": "Eligible independent engineering and security reviewer",
+      "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
+      "scope": "Frozen RC.9 integration has 17/17 hosted workflows and the exact 18-job ceremony.",
+      "next_action": "Approve ecf8be531443c00cf091953695e32a4a5b3835ce in #67 after independent review. The release owner then merges via the authorized main process.",
+      "head": {
+        "ref": "integration/omega-ascension-20261204-r14",
+        "commit": "ecf8be531443c00cf091953695e32a4a5b3835ce",
+        "tree": "3490b6728b76474f434c593231f469fe7c237e45"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": true,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": [
+          46,
+          47,
+          61,
+          63,
+          64,
+          65,
+          66
+        ]
+      },
+      "declared_delta": {
+        "paths": 220,
+        "exact_head_files_in_rc9_packaging": 217
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 17
+        },
+        "ceremony": {
+          "id": 47490359311,
+          "number": 212,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/ecf8be531443c00cf091953695e32a4a5b3835ce/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47490359311",
+        "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls/67/reviews"
+      ],
+      "workstream": "rc9-integration",
+      "live_approval_and_change_requests": []
+    },
+    {
+      "number": 68,
+      "title": "Prepare OMEGA ASCENSION RC.9 publication and clean verification",
+      "github_state": "OPEN",
+      "owner_role": "Eligible independent release and provenance reviewer",
+      "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
+      "scope": "Frozen RC.9 packaging has 13/13 hosted workflows and the exact 18-job ceremony.",
+      "next_action": "Approve 60aa6ff1ac8005ecbcca39502bd5581cb4861ddb in #68 after independent review. Complete #67 integration and verify the #68 base transition, exact review and applicable qualification before merge.",
+      "head": {
+        "ref": "integration/omega-ascension-rc9-preparation",
+        "commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+        "tree": "1a1d3643f57619e924005d6840133b14d547a025"
+      },
+      "base": {
+        "ref": "integration/omega-ascension-20261204-r14",
+        "commit": "ecf8be531443c00cf091953695e32a4a5b3835ce",
+        "is_ancestor": true
+      },
+      "exact_ancestry": {
+        "main_contains_head": false,
+        "rc9_integration_contains_head": false,
+        "rc9_packaging_contains_head": true,
+        "exact_open_pr_ancestors": [
+          46,
+          47,
+          61,
+          63,
+          64,
+          65,
+          66,
+          67
+        ]
+      },
+      "declared_delta": {
+        "paths": 14,
+        "exact_head_files_in_rc9_packaging": 14
+      },
+      "hosted_at_capture": {
+        "event": "pull_request",
+        "counts": {
+          "success": 13
+        },
+        "ceremony": {
+          "id": 47490361037,
+          "number": 213,
+          "conclusion": "success"
+        }
+      },
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/68",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47490361037",
+        "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls/68/reviews"
+      ],
+      "workstream": "rc9-packaging",
+      "live_approval_and_change_requests": []
+    }
+  ]
+}
