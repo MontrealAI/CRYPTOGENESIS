@@ -1,0 +1,18 @@
+{
+  "verdicts": {
+    "same-original-manager-continuation": true,
+    "bounded-growth-with-governed-activation": true,
+    "closed-original-manager-liabilities": true,
+    "external-commercial-receipt-recorded": false,
+    "v5-fee-and-reservation-reconciled": true,
+    "governance-pivot-exposes-typed-execution-receipt": false,
+    "mock-token-and-native-supply-conserved": true,
+    "strict-deadline-boundary-parity": true,
+    "repeat-refusal-preserves-existing-word-and-supply": true,
+    "narrow-comparator-candidate-linkage": true,
+    "advertised-complete-temporal-and-ethereum-qualification": false,
+    "finite-assurance-controls-without-graduated-authority": true,
+    "approved-causal-inheritance": false,
+    "exact-candidate-immutable-release-and-sustained-commissioning": false
+  }
+}

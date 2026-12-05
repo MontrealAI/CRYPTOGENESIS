@@ -1,0 +1,710 @@
+{
+  "adjudication": "PASS",
+  "costs": {
+    "calibration": {
+      "build": {
+        "cpu_ns": 18946183,
+        "wall_ns": 18947184
+      },
+      "bytes": 619,
+      "independent_full_source_check": {
+        "cpu_ns": 37330232,
+        "wall_ns": 37338397
+      },
+      "receipt": {
+        "header": {
+          "count": 3316,
+          "format": "sovereign.calibrated-json-observation.v1",
+          "root": "9096a4864a75205488d0ba4d28821649c90f7703686f3a17ed158a6cc860edb5",
+          "sources": {
+            "acceptance": "d2f1cf79e84421c7c7253958de7675d2dfc9663dd0b26779999ccc2e23dacd05",
+            "active-assurance": "227b77d02ca85b1811e3c3e8854aa6e51fd4a73b04145a9f1197d007aaa88cea",
+            "deadline": "0dd6630629ea6cd4f2fec0dee026694cf6ec9c3b9c3d5a2f6f07a530db95327f",
+            "history": "520e9d4984a286c1f8ef6a41ba679f061fea7421dcc4d338fff84d429d365860",
+            "reconciliation": "92d06b8a148ddfad52be3e2d83a44e788b0558dcf4faf34d7ba80bc5b19e1bd0"
+          }
+        },
+        "method": "whole-source-observation-calibration-v1"
+      },
+      "receipt_sha256": "a7ace663ddf04a950c7d31d775584f8cae26909bf47ff8b7636f3b14a5d1bebf",
+      "scoped_source_bytes": {
+        "acceptance": 57089,
+        "active-assurance": 3688,
+        "deadline": 9877,
+        "history": 53162,
+        "reconciliation": 23580
+      }
+    },
+    "cap_exclusions": [
+      "request bytes",
+      "receipt/pin bootstrap",
+      "calibration and retained setup"
+    ],
+    "complete_cost_established": false,
+    "execution": {
+      "process_peak_rss_kib": 17720,
+      "wall_ns": 13053933343
+    },
+    "replies": {
+      "initial": [
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 1024,
+          "construction": {
+            "cpu_ns": 203913868,
+            "wall_ns": 204253311
+          },
+          "equipped": false,
+          "planner": "exhaustive",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 1024,
+          "construction": {
+            "cpu_ns": 194470314,
+            "wall_ns": 194643844
+          },
+          "equipped": false,
+          "planner": "compiled",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 1024,
+          "construction": {
+            "cpu_ns": 422500026,
+            "wall_ns": 422505309
+          },
+          "equipped": true,
+          "planner": "exhaustive",
+          "reply_bytes": 974,
+          "verification": {
+            "cpu_ns": 379203,
+            "wall_ns": 378569
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 1024,
+          "construction": {
+            "cpu_ns": 429678140,
+            "wall_ns": 429724172
+          },
+          "equipped": true,
+          "planner": "compiled",
+          "reply_bytes": 974,
+          "verification": {
+            "cpu_ns": 321557,
+            "wall_ns": 321004
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 2048,
+          "construction": {
+            "cpu_ns": 205634210,
+            "wall_ns": 205629082
+          },
+          "equipped": false,
+          "planner": "exhaustive",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 2048,
+          "construction": {
+            "cpu_ns": 202480419,
+            "wall_ns": 203051557
+          },
+          "equipped": false,
+          "planner": "compiled",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 2048,
+          "construction": {
+            "cpu_ns": 445686380,
+            "wall_ns": 446050070
+          },
+          "equipped": true,
+          "planner": "exhaustive",
+          "reply_bytes": 1603,
+          "verification": {
+            "cpu_ns": 389949,
+            "wall_ns": 389185
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 2048,
+          "construction": {
+            "cpu_ns": 443695721,
+            "wall_ns": 443716201
+          },
+          "equipped": true,
+          "planner": "compiled",
+          "reply_bytes": 1603,
+          "verification": {
+            "cpu_ns": 594432,
+            "wall_ns": 593416
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 4096,
+          "construction": {
+            "cpu_ns": 202555410,
+            "wall_ns": 202564748
+          },
+          "equipped": false,
+          "planner": "exhaustive",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 4096,
+          "construction": {
+            "cpu_ns": 197766476,
+            "wall_ns": 197779783
+          },
+          "equipped": false,
+          "planner": "compiled",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 4096,
+          "construction": {
+            "cpu_ns": 435112666,
+            "wall_ns": 435145777
+          },
+          "equipped": true,
+          "planner": "exhaustive",
+          "reply_bytes": 3336,
+          "verification": {
+            "cpu_ns": 927156,
+            "wall_ns": 926168
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 4096,
+          "construction": {
+            "cpu_ns": 466198414,
+            "wall_ns": 469894159
+          },
+          "equipped": true,
+          "planner": "compiled",
+          "reply_bytes": 3336,
+          "verification": {
+            "cpu_ns": 1111840,
+            "wall_ns": 1110811
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 8192,
+          "construction": {
+            "cpu_ns": 211172658,
+            "wall_ns": 211191903
+          },
+          "equipped": false,
+          "planner": "exhaustive",
+          "reply_bytes": 5165,
+          "verification": {
+            "cpu_ns": 1014225,
+            "wall_ns": 1013236
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 8192,
+          "construction": {
+            "cpu_ns": 213064265,
+            "wall_ns": 213066762
+          },
+          "equipped": false,
+          "planner": "compiled",
+          "reply_bytes": 5165,
+          "verification": {
+            "cpu_ns": 956159,
+            "wall_ns": 955281
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 8192,
+          "construction": {
+            "cpu_ns": 442240556,
+            "wall_ns": 442750334
+          },
+          "equipped": true,
+          "planner": "exhaustive",
+          "reply_bytes": 4114,
+          "verification": {
+            "cpu_ns": 619159,
+            "wall_ns": 618524
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 8192,
+          "construction": {
+            "cpu_ns": 436944408,
+            "wall_ns": 436991492
+          },
+          "equipped": true,
+          "planner": "compiled",
+          "reply_bytes": 4114,
+          "verification": {
+            "cpu_ns": 627231,
+            "wall_ns": 626334
+          }
+        }
+      ],
+      "successor": [
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 1024,
+          "construction": {
+            "cpu_ns": 191972809,
+            "wall_ns": 191985495
+          },
+          "equipped": false,
+          "planner": "exhaustive",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 1024,
+          "construction": {
+            "cpu_ns": 232354818,
+            "wall_ns": 232349723
+          },
+          "equipped": false,
+          "planner": "compiled",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 1024,
+          "construction": {
+            "cpu_ns": 773547146,
+            "wall_ns": 777037682
+          },
+          "equipped": true,
+          "planner": "exhaustive",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 1024,
+          "construction": {
+            "cpu_ns": 786872813,
+            "wall_ns": 786946954
+          },
+          "equipped": true,
+          "planner": "compiled",
+          "reply_bytes": 0,
+          "verification": {}
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 2048,
+          "construction": {
+            "cpu_ns": 199878499,
+            "wall_ns": 199881313
+          },
+          "equipped": false,
+          "planner": "exhaustive",
+          "reply_bytes": 1229,
+          "verification": {
+            "cpu_ns": 749662,
+            "wall_ns": 748755
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 2048,
+          "construction": {
+            "cpu_ns": 204197638,
+            "wall_ns": 204191881
+          },
+          "equipped": false,
+          "planner": "compiled",
+          "reply_bytes": 1229,
+          "verification": {
+            "cpu_ns": 451170,
+            "wall_ns": 450194
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 2048,
+          "construction": {
+            "cpu_ns": 785643710,
+            "wall_ns": 785667369
+          },
+          "equipped": true,
+          "planner": "exhaustive",
+          "reply_bytes": 1895,
+          "verification": {
+            "cpu_ns": 472240,
+            "wall_ns": 471506
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 2048,
+          "construction": {
+            "cpu_ns": 776347688,
+            "wall_ns": 778067003
+          },
+          "equipped": true,
+          "planner": "compiled",
+          "reply_bytes": 1895,
+          "verification": {
+            "cpu_ns": 833386,
+            "wall_ns": 832178
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 4096,
+          "construction": {
+            "cpu_ns": 203685323,
+            "wall_ns": 203807404
+          },
+          "equipped": false,
+          "planner": "exhaustive",
+          "reply_bytes": 3289,
+          "verification": {
+            "cpu_ns": 577727,
+            "wall_ns": 576801
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 4096,
+          "construction": {
+            "cpu_ns": 198186739,
+            "wall_ns": 198342911
+          },
+          "equipped": false,
+          "planner": "compiled",
+          "reply_bytes": 3289,
+          "verification": {
+            "cpu_ns": 580251,
+            "wall_ns": 579436
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 4096,
+          "construction": {
+            "cpu_ns": 759299254,
+            "wall_ns": 760082825
+          },
+          "equipped": true,
+          "planner": "exhaustive",
+          "reply_bytes": 4073,
+          "verification": {
+            "cpu_ns": 605208,
+            "wall_ns": 604332
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 4096,
+          "construction": {
+            "cpu_ns": 788938234,
+            "wall_ns": 792912213
+          },
+          "equipped": true,
+          "planner": "compiled",
+          "reply_bytes": 4073,
+          "verification": {
+            "cpu_ns": 1189345,
+            "wall_ns": 1188385
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 8192,
+          "construction": {
+            "cpu_ns": 198219329,
+            "wall_ns": 198379144
+          },
+          "equipped": false,
+          "planner": "exhaustive",
+          "reply_bytes": 3289,
+          "verification": {
+            "cpu_ns": 596044,
+            "wall_ns": 595169
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 8192,
+          "construction": {
+            "cpu_ns": 204047524,
+            "wall_ns": 204164116
+          },
+          "equipped": false,
+          "planner": "compiled",
+          "reply_bytes": 3289,
+          "verification": {
+            "cpu_ns": 555915,
+            "wall_ns": 555230
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 8192,
+          "construction": {
+            "cpu_ns": 747111931,
+            "wall_ns": 747852099
+          },
+          "equipped": true,
+          "planner": "exhaustive",
+          "reply_bytes": 5704,
+          "verification": {
+            "cpu_ns": 721250,
+            "wall_ns": 720424
+          }
+        },
+        {
+          "cache": {
+            "currsize": 128,
+            "hits": 1,
+            "maxsize": null,
+            "misses": 128
+          },
+          "cap": 8192,
+          "construction": {
+            "cpu_ns": 737823278,
+            "wall_ns": 742122353
+          },
+          "equipped": true,
+          "planner": "compiled",
+          "reply_bytes": 5704,
+          "verification": {
+            "cpu_ns": 1144538,
+            "wall_ns": 1143709
+          }
+        }
+      ]
+    },
+    "unpriced": "developer and selector labor, electrical costs, external administration and production adoption",
+    "warm_ordinary_reuse": {
+      "compression": {
+        "cpu_ns": 3550398,
+        "wall_ns": 3586586
+      },
+      "full_catalogue_bytes": 20694,
+      "further_source_bytes": 0,
+      "retained_query": {
+        "cpu_ns": 106488,
+        "wall_ns": 106337
+      },
+      "source_authentication": {
+        "cpu_ns": 1899468,
+        "wall_ns": 1898263
+      }
+    }
+  },
+  "coverage_gains": {
+    "initial": {
+      "1024": 1,
+      "2048": 2,
+      "4096": 6,
+      "8192": 6
+    },
+    "successor": {
+      "1024": 0,
+      "2048": 1,
+      "4096": 2,
+      "8192": 4
+    }
+  },
+  "expected_sha256": "3e0dbbe765c088b44839f451acab87461c95b6bbc02d6e4db1d81f30a408c8ee",
+  "fidelity_sha256": "f6d8a9ca325dc8601c12fdd54d76bab6b894c09449f1a2e10ec231c6b64f3b8b",
+  "frozen_source": "c32a70af001a1e6ceaaa7e66bc1ad581bcb9a6d1",
+  "independent_calibrator_authenticated": false,
+  "planner_superiority": "ABSTAIN",
+  "production_authority": false,
+  "report_sha256": "a2026a8db07e426ca504c4843034f9a9d0112a298439b1565dc02f483ce0ee97",
+  "requirements_sha256": "1faefa49c4b0c5cf8ec56f436955a932f578254f45200df4ffbab389fe61d575",
+  "scope": "Cold compressed reply only; static, complete observation portfolios within the admitted transports.",
+  "shared_caps_with_gains": [
+    2048,
+    4096,
+    8192
+  ]
+}

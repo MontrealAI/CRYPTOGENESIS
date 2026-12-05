@@ -1,0 +1,484 @@
+{
+  "requirements": [
+    {
+      "id": "same-original-manager-continuation",
+      "phase": "initial",
+      "checks": [
+        {
+          "source": "reconciliation",
+          "pointer": "/deployed_new_manager",
+          "test": "equals",
+          "want": false
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/terminal/app_address",
+          "test": "equals",
+          "want": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7"
+        },
+        {
+          "source": "history",
+          "pointer": "/terminal/app_address",
+          "test": "equals",
+          "want": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7"
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/head/height",
+          "test": "equals",
+          "want": 123
+        },
+        {
+          "source": "history",
+          "pointer": "/trusted_head/height",
+          "test": "equals",
+          "want": 123
+        }
+      ]
+    },
+    {
+      "id": "bounded-growth-with-governed-activation",
+      "phase": "initial",
+      "checks": [
+        {
+          "source": "reconciliation",
+          "pointer": "/head/height",
+          "test": "equals",
+          "want": 123
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/old_slots",
+          "test": "equals",
+          "want": 95
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/new_assigned_slots",
+          "test": "equals",
+          "want": 101
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/governed_activation/height",
+          "test": "equals",
+          "want": 96
+        },
+        {
+          "source": "history",
+          "pointer": "/terminal/record/slots",
+          "test": "equals",
+          "want": 164
+        }
+      ]
+    },
+    {
+      "id": "closed-original-manager-liabilities",
+      "phase": "initial",
+      "checks": [
+        {
+          "source": "reconciliation",
+          "pointer": "/terminal/manager_token_balance",
+          "test": "equals",
+          "want": 0
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/terminal/liabilities_micro_units/lockedEscrow",
+          "test": "equals",
+          "want": 0
+        },
+        {
+          "source": "history",
+          "pointer": "/terminal/liabilities_micro_units/lockedAgentBonds",
+          "test": "equals",
+          "want": 0
+        },
+        {
+          "source": "history",
+          "pointer": "/terminal/liabilities_micro_units/lockedDisputeBonds",
+          "test": "equals",
+          "want": 0
+        },
+        {
+          "source": "history",
+          "pointer": "/terminal/liabilities_micro_units/lockedValidatorBonds",
+          "test": "equals",
+          "want": 0
+        }
+      ]
+    },
+    {
+      "id": "external-commercial-receipt-recorded",
+      "phase": "initial",
+      "checks": [
+        {
+          "source": "reconciliation",
+          "pointer": "/head/height",
+          "test": "equals",
+          "want": 123
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/terminal/app_address",
+          "test": "equals",
+          "want": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7"
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/external_commercial_receipts",
+          "test": "equals",
+          "want": 1
+        }
+      ]
+    },
+    {
+      "id": "v5-fee-and-reservation-reconciled",
+      "phase": "initial",
+      "checks": [
+        {
+          "source": "history",
+          "pointer": "/exact_steps/4/height",
+          "test": "equals",
+          "want": 97
+        },
+        {
+          "source": "history",
+          "pointer": "/exact_steps/4/receipt/evm_profile",
+          "test": "equals",
+          "want": "eels-prague-authenticated-storage-v5"
+        },
+        {
+          "source": "history",
+          "pointer": "/exact_steps/4/fee_test",
+          "test": "equals",
+          "want": 213866
+        },
+        {
+          "source": "history",
+          "pointer": "/exact_steps/4/released_reservation_test",
+          "test": "equals",
+          "want": 1786137
+        },
+        {
+          "source": "history",
+          "pointer": "/native_fee_sum_test",
+          "test": "equals",
+          "want": 11151842
+        }
+      ]
+    },
+    {
+      "id": "governance-pivot-exposes-typed-execution-receipt",
+      "phase": "initial",
+      "checks": [
+        {
+          "source": "reconciliation",
+          "pointer": "/governed_activation/height",
+          "test": "equals",
+          "want": 96
+        },
+        {
+          "source": "history",
+          "pointer": "/exact_steps/3/height",
+          "test": "equals",
+          "want": 96
+        },
+        {
+          "source": "history",
+          "pointer": "/exact_steps/3/governed_migration_verified_existing_words",
+          "test": "equals",
+          "want": 200
+        },
+        {
+          "source": "history",
+          "pointer": "/exact_steps/3/receipt/evm",
+          "test": "exists",
+          "want": true
+        }
+      ]
+    },
+    {
+      "id": "mock-token-and-native-supply-conserved",
+      "phase": "initial",
+      "checks": [
+        {
+          "source": "history",
+          "pointer": "/trusted_head/height",
+          "test": "equals",
+          "want": 123
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/opening/token_supply_micro_units",
+          "test": "equals",
+          "want": 242000000
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/terminal/token_supply_micro_units",
+          "test": "equals",
+          "want": 242000000
+        },
+        {
+          "source": "reconciliation",
+          "pointer": "/terminal/native_supply_test",
+          "test": "equals",
+          "want": 1000260544
+        },
+        {
+          "source": "history",
+          "pointer": "/terminal/native_supply_test",
+          "test": "equals",
+          "want": 1000260544
+        }
+      ]
+    },
+    {
+      "id": "strict-deadline-boundary-parity",
+      "phase": "successor",
+      "checks": [
+        {
+          "source": "deadline",
+          "pointer": "/all_matched",
+          "test": "equals",
+          "want": true
+        },
+        {
+          "source": "deadline",
+          "pointer": "/native/rows/0/receipt/status",
+          "test": "equals",
+          "want": "reverted"
+        },
+        {
+          "source": "deadline",
+          "pointer": "/native/rows/1/receipt/status",
+          "test": "equals",
+          "want": "reverted"
+        },
+        {
+          "source": "deadline",
+          "pointer": "/native/rows/2/receipt/status",
+          "test": "equals",
+          "want": "committed"
+        },
+        {
+          "source": "deadline",
+          "pointer": "/checks/after/BPO2",
+          "test": "equals",
+          "want": true
+        }
+      ]
+    },
+    {
+      "id": "repeat-refusal-preserves-existing-word-and-supply",
+      "phase": "successor",
+      "checks": [
+        {
+          "source": "deadline",
+          "pointer": "/native/keyless_replay",
+          "test": "equals",
+          "want": true
+        },
+        {
+          "source": "deadline",
+          "pointer": "/native/rows/3/receipt/status",
+          "test": "equals",
+          "want": "reverted"
+        },
+        {
+          "source": "deadline",
+          "pointer": "/native/rows/3/stored_word",
+          "test": "equals",
+          "want": 1
+        },
+        {
+          "source": "deadline",
+          "pointer": "/native/supply_before",
+          "test": "equals",
+          "want": "4260000"
+        },
+        {
+          "source": "deadline",
+          "pointer": "/native/supply_after",
+          "test": "equals",
+          "want": "4260000"
+        }
+      ]
+    },
+    {
+      "id": "narrow-comparator-candidate-linkage",
+      "phase": "successor",
+      "checks": [
+        {
+          "source": "deadline",
+          "pointer": "/candidate_source",
+          "test": "equals",
+          "want": "598302b4f7b965f8a4efb46e7ffeb2928da7e932"
+        },
+        {
+          "source": "deadline",
+          "pointer": "/references/Prague/1/fork",
+          "test": "equals",
+          "want": "Prague"
+        },
+        {
+          "source": "deadline",
+          "pointer": "/references/BPO2/1/fork",
+          "test": "equals",
+          "want": "BPO2"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/qualification_source",
+          "test": "equals",
+          "want": "245e4389d23981fdd517f349fd9758130e8cbe93"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/11/status",
+          "test": "equals",
+          "want": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "advertised-complete-temporal-and-ethereum-qualification",
+      "phase": "successor",
+      "checks": [
+        {
+          "source": "deadline",
+          "pointer": "/all_matched",
+          "test": "equals",
+          "want": true
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/19/id",
+          "test": "equals",
+          "want": "TIME-01"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/19/status",
+          "test": "equals",
+          "want": "PASS"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/20/id",
+          "test": "equals",
+          "want": "ETH-01"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/20/status",
+          "test": "equals",
+          "want": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "finite-assurance-controls-without-graduated-authority",
+      "phase": "successor",
+      "checks": [
+        {
+          "source": "active-assurance",
+          "pointer": "/status",
+          "test": "equals",
+          "want": "FAIL"
+        },
+        {
+          "source": "active-assurance",
+          "pointer": "/production_authority",
+          "test": "equals",
+          "want": false
+        },
+        {
+          "source": "active-assurance",
+          "pointer": "/initial_inheritance/accepted_initial_improvement",
+          "test": "equals",
+          "want": false
+        },
+        {
+          "source": "active-assurance",
+          "pointer": "/adverse_controls_rejected",
+          "test": "equals",
+          "want": 5
+        },
+        {
+          "source": "active-assurance",
+          "pointer": "/phases/successor/inheritance_sha256",
+          "test": "exists",
+          "want": false
+        }
+      ]
+    },
+    {
+      "id": "approved-causal-inheritance",
+      "phase": "successor",
+      "checks": [
+        {
+          "source": "active-assurance",
+          "pointer": "/status",
+          "test": "equals",
+          "want": "PASS"
+        },
+        {
+          "source": "active-assurance",
+          "pointer": "/initial_inheritance/accepted_initial_improvement",
+          "test": "equals",
+          "want": true
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/26/id",
+          "test": "equals",
+          "want": "AUTOGENESIS-01"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/26/status",
+          "test": "equals",
+          "want": "PASS"
+        }
+      ]
+    },
+    {
+      "id": "exact-candidate-immutable-release-and-sustained-commissioning",
+      "phase": "successor",
+      "checks": [
+        {
+          "source": "acceptance",
+          "pointer": "/qualification_source",
+          "test": "equals",
+          "want": "245e4389d23981fdd517f349fd9758130e8cbe93"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/37/status",
+          "test": "equals",
+          "want": "PASS"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/gates/39/status",
+          "test": "equals",
+          "want": "PASS"
+        },
+        {
+          "source": "acceptance",
+          "pointer": "/decisions/production_valueless",
+          "test": "exists",
+          "want": true
+        },
+        {
+          "source": "deadline",
+          "pointer": "/native/keyless_replay",
+          "test": "equals",
+          "want": true
+        }
+      ]
+    }
+  ]
+}
