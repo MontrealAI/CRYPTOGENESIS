@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOVEREIGN Ω · Civilization 100T</title>
+  <link rel="stylesheet" href="workbench.css">
+  <script type="module" src="workbench.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap heading">
+      <div>
+        <p class="brand">SOVEREIGN Ω</p>
+        <h1 data-text="title">Civilization 100T Workbench</h1>
+        <p data-text="intro">Run an exact workload model using independently bounded economic domains.</p>
+      </div>
+      <button type="button" id="language" lang="fr">Français</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <form id="scenario">
+      <div class="form-title">
+        <h2 data-text="settings">Workload settings</h2>
+        <p data-text="assumed">One slower action per minute. All participants in the modeled population are active.</p>
+      </div>
+      <div class="grid">
+        <label><span data-text="population">Logical population</span><input name="population" value="100000000000000" inputmode="numeric" required maxlength="128"></label>
+        <label><span data-text="machinePct">Machine-speed participation (%)</span><input name="machinePct" value="80" inputmode="numeric" required maxlength="3"></label>
+        <label><span data-text="rate">Actions per machine per second</span><input name="rate" value="100" inputmode="numeric" required maxlength="128"></label>
+        <label><span data-text="capacity">Assumed local service per second</span><input name="capacity" value="100000" inputmode="numeric" required maxlength="128"></label>
+        <label><span data-text="maxResidents">Declared residents per domain</span><input name="maxResidents" value="1000000" inputmode="numeric" required maxlength="128"></label>
+        <label><span data-text="crossBP">Remote intentions (basis points)</span><input name="crossBP" value="100" inputmode="numeric" required maxlength="5"></label>
+        <label><span data-text="linkBits">Link bits per second per domain</span><input name="linkBits" value="1000000000" inputmode="numeric" required maxlength="128"></label>
+        <label><span data-text="roundBytes">Combined bytes per remote round</span><input name="roundBytes" value="65536" inputmode="numeric" required maxlength="128"></label>
+        <label><span data-text="queueMinutes">Pending window in service minutes</span><input name="queueMinutes" value="6" inputmode="numeric" required maxlength="128"></label>
+        <div><label for="distance" data-text="distance">One-way distance</label><div class="distance"><input id="distance" name="distance" value="1" inputmode="numeric" required maxlength="128"><select name="distanceUnit" data-label="units" aria-label="Distance unit"><option value="AU">AU</option><option value="km">km</option></select></div></div>
+        <label><span data-text="horizonMinutes">Simulation duration (minutes)</span><input name="horizonMinutes" value="1440" inputmode="numeric" required maxlength="5"></label>
+        <label><span data-text="mode">Network condition</span><select name="mode"><option value="steady" data-text="steady">Steady</option><option value="stress" data-text="stress" selected>Short burst during a two-hour partition</option><option value="permanent" data-text="permanent">Permanent partition after one hour</option></select></label>
+      </div>
+      <div class="actions">
+        <button class="primary" type="submit" data-text="evaluate">Evaluate model</button>
+        <button id="save" type="button" data-text="download" disabled>Download JSON</button>
+      </div>
+      <p id="error" role="alert" hidden></p>
+    </form>
+    <section aria-labelledby="outcome-title" id="outcome" hidden>
+      <div class="result-title"><h2 id="outcome-title" data-text="result">Modeled outcomes</h2><p id="status" aria-live="polite"></p><p id="overload" hidden data-text="overload">Sustained remote demand exceeds an outbound link in at least one domain group.</p></div>
+      <dl class="metrics">
+        <div><dt data-text="offered">Offered intentions</dt><dd id="offered"></dd></div>
+        <div><dt data-text="completed">Completed effects</dt><dd id="completed"></dd></div>
+        <div><dt data-text="pending">Pending remote work</dt><dd id="pending"></dd></div>
+        <div><dt data-text="refused">Refused intentions</dt><dd id="refused"></dd></div>
+      </dl>
+      <div class="table-wrap">
+        <table>
+          <caption data-text="resources">Resource envelope and accounting</caption>
+          <tbody>
+            <tr><th scope="row" data-text="domains">Logical domains</th><td id="domains"></td></tr>
+            <tr><th scope="row" data-text="admitted">Admitted intentions</th><td id="admitted"></td></tr>
+            <tr><th scope="row" data-text="remote">Completed remote effects</th><td id="remote"></td></tr>
+            <tr><th scope="row" data-text="offline">Local effects during partition</th><td id="offline"></td></tr>
+            <tr><th scope="row" data-text="linkCapacity">Remote launches per minute per domain</th><td id="linkCapacity"></td></tr>
+            <tr><th scope="row" data-text="propagation">Round-trip propagation floor (minutes)</th><td id="propagation"></td></tr>
+            <tr><th scope="row" data-text="checks">Executed model checks</th><td id="checks"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="limits" data-text="limits">Logical cohorts use hypothetical service rates and identical outbound links. Results establish model accounting only. Native throughput, physical capacity and monetary settlement require separate evidence.</p>
+  </main>
+</body>
+</html>

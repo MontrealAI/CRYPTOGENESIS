@@ -212,7 +212,7 @@ def review(output, harness):
             "public_authority": "advisory-only; no wallet or signing interfaces in review subprocess"}
 
 
-def certify(output, harness):
+def certify(output, harness, *, review_script=None):
     output.mkdir(mode=0o700)
     (output / "seals").mkdir()
     write(output / "plan.json", PLAN | {"driver_sha256": file_hash(__file__), "public_policy_sha256": dispatch.POLICY_SHA256})
@@ -251,7 +251,8 @@ def certify(output, harness):
         require = json.loads(run.stdout)
         if require != {"measurement": "complete"}:
             raise ValueError("measurement process did not finish")
-        run = subprocess.run([sys.executable, "-B", __file__, "review", str(output), str(harness)],
+        reviewer = __file__ if review_script is None else str(review_script)
+        run = subprocess.run([sys.executable, "-B", reviewer, "review", str(output), str(harness)],
                              capture_output=True, check=True, timeout=30)
         evaluation = json.loads(run.stdout)
         write(output / "review.json", evaluation)

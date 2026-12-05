@@ -1,0 +1,12 @@
+{
+  "schema": "sovereign.osaka-message-trial.v1",
+  "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+  "scope": "Disposable bounded message projection; no governed admission, transaction envelope, consensus, blob processing or monetary authorization",
+  "candidate": "EELS ethereum-execution 2.20.0, separate pinned worker, Linux CPython 3.12 x86-64",
+  "geth": {"version":"1.17.11-stable-8f1cb155","sha256":"80059f4a313234c29efdf86b3eacb3b8abf20c432cb50a1d867f8e0f37f29ed8"},
+  "ethereumjs": {"vm":"10.1.3","lock_sha256":"3985ee76263adda45178276b35a09697dfd9684dd31d18568ea83ab131d51ed8"},
+  "p256_fixture_sha256": "5173ab621ca43699ee55aaaa5e835271dbce825dfffe84b7090bc9f1bf0e939e",
+  "cases": ["shared-return", "clz-zero", "clz-one", "clz-high-bit", "clz-bounded-gas", "p256-valid", "p256-truncated", "p256-bounded-gas", "modexp-minimum", "modexp-underpriced", "storage-log-commit", "storage-rollback", "create"],
+  "controls": ["changed-code-commitment", "oversized-projection", "value-overdraft", "static-store-no-effect"],
+  "acceptance": "All registered cases must match both references on outcome, return bytes and execution gas. EthereumJS must also match target or created address, ordered logs, and observed predeclared account balance, nonce, code and storage. All four controls must give their registered outcomes. Any mismatch is retained and makes this scope NO-GO."
+}

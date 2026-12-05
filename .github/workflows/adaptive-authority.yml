@@ -1,0 +1,60 @@
+name: CIVILIZATION authenticated authority fence
+on:
+  pull_request:
+    paths:
+      - 'qualification/adaptive_authority.py'
+      - 'docs/CIVILIZATION-ADAPTIVE-AUTHORITY.md'
+      - '.github/workflows/adaptive-authority.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  authority:
+    runs-on: ubuntu-24.04
+    container: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    timeout-minutes: 10
+    steps:
+      - run: apt-get update -qq && apt-get install -y --no-install-recommends git ca-certificates openssl
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /qualification/adaptive_ranges.py
+            /qualification/adaptive_authority.py
+          sparse-checkout-cone-mode: false
+      - name: Fresh signed domain cutover and public replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile qualification/adaptive_ranges.py qualification/adaptive_authority.py
+          openssl version
+          python qualification/adaptive_authority.py --public "$RUNNER_TEMP/authority-public"
+          python - "$RUNNER_TEMP/authority-public" <<'PY'
+          import json, pathlib, subprocess, sys
+          sys.path.insert(0, "qualification")
+          import adaptive_authority as a
+          p=pathlib.Path(sys.argv[1])
+          result=json.loads((p/"report.json").read_bytes())
+          assert result["status"]=="PASS_SINGLE_FENCE_LAB_ONLY"
+          assert [row["population"] for row in result["results"]]==["100000000000000","100000000000000000000"]
+          pins={}
+          for row in result["results"]:
+              assert row["signed_committed_lab_events"]==6 and row["replayed_role_signatures"]==24 and row["refusals"]==11
+              assert row["abrupt_exit_rollback"] and row["stale_restore_refused"] and row["stale_anchor_negative_control_replays"]
+              assert row["conserved_toy_units"]==row["population"]
+              f=p/(row["population"]+".json")
+              assert f.stat().st_size<=1024*1024
+              b=json.loads(f.read_bytes())
+              g=a.pin(b["genesis"]); h=b["final_pin"]
+              pins[row["population"]]={"genesis":g,"final":h}
+              r=subprocess.run([sys.executable,"qualification/adaptive_authority.py","--verify",str(f),g,h],capture_output=True,check=True)
+              (p/(row["population"]+"-readback.json")).write_bytes(r.stdout)
+          (p/"pins.json").write_text(json.dumps(pins,indent=2)+"\n")
+          PY
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: success()
+        with:
+          name: civilization-authority-public-lab-only
+          path: ${{ runner.temp }}/authority-public/
+          if-no-files-found: error
