@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { setupGuard } from './geth-resources.mjs';
 import { streamJobRows } from './geth-stream.mjs';
+import { planCapitalization, verifyRetainedWindow } from './geth-workload.mjs';
 
 const rows = [{id: 2, state: 'funded'}, {id: 3, state: 'funded'}];
 async function* observed(source = rows) { yield* source; }
@@ -53,4 +54,76 @@ test('resource refusal retains the last verified height and keeps the original d
     const anchor = JSON.parse(await readFile(path, 'utf8'));
     await writeFile(path, JSON.stringify({...anchor, boot_id_sha256: 'f'.repeat(64)}));
     await assert.rejects(setupGuard(work, plan, 'verify', envelope), /strictly equal/);
+});
+
+test('funded-only capitalization authorizes only nonzero deficits and preserves excess capacity', () => {
+    for (const fixture of [
+        {balance: 150n, allowance: 140n, mint: 0n, increase: 0n, operations: []},
+        {balance: 90n, allowance: 140n, mint: 10n, increase: 0n, operations: ['mint']},
+        {balance: 150n, allowance: 99n, mint: 0n, increase: 1n, operations: ['increaseAllowance']},
+        {balance: 90n, allowance: 99n, mint: 10n, increase: 1n, operations: ['mint', 'increaseAllowance']},
+    ]) {
+        const opening = {balances: {employer: String(fixture.balance)}, supply: '200'};
+        const actual = planCapitalization(100n, opening, String(fixture.allowance));
+        assert.deepEqual(actual.operations.map(({method}) => method), fixture.operations);
+        assert.equal(actual.descriptor.maximum_new_authorization_transactions, fixture.operations.length);
+        assert.equal(actual.descriptor.governor_mint_to_employer_micro_units, Number(fixture.mint));
+        assert.equal(actual.descriptor.employer_increase_manager_allowance_micro_units, Number(fixture.increase));
+        assert.equal(actual.employerBalance, String(fixture.balance + fixture.mint));
+        assert.equal(actual.employerAllowance, String(fixture.allowance + fixture.increase));
+        assert.equal(actual.descriptor.expected_supply_micro_units, Number(200n + fixture.mint));
+    }
+});
+
+test('capitalization fields stay compatible with the original 10K and 100K two-authorization plans', () => {
+    const opening = {balances: {employer: '399999999'}, supply: '840000000'};
+    for (const [escrow, topup, increase, supply] of [
+        [1000039994n, 600039995, 600039996, 1440039995],
+        [10000399995n, 9600399996, 9600399997, 10440399996],
+    ]) {
+        const actual = planCapitalization(escrow, opening, '399999998');
+        assert.equal(actual.employerBalance, String(escrow));
+        assert.equal(actual.employerAllowance, String(escrow));
+        assert.deepEqual(actual.descriptor, {
+            opening_employer_balance_micro_units: 399999999,
+            opening_employer_allowance_micro_units: 399999998,
+            opening_supply_micro_units: 840000000,
+            required_escrow_micro_units: Number(escrow),
+            governor_mint_to_employer_micro_units: topup,
+            employer_increase_manager_allowance_micro_units: increase,
+            expected_supply_micro_units: supply,
+            additional_roles: [],
+            maximum_new_authorization_transactions: 2,
+        });
+    }
+});
+
+test('interrupted recovery reconciles the signed original window against verified replacements', async () => {
+    const actions = [{method: 'applyForJob', job: 466}, {method: 'applyForJob', job: 467}];
+    const planSha = 'a'.repeat(64);
+    const genesisSha = 'b'.repeat(64);
+    const pending = {plan_sha256: planSha, config_genesis_sha256: genesisSha, phase: 'terminal', index: 588,
+        actions, raw: ['original-success', 'original-revert']};
+    const records = [{action: actions[0], hash: 'original-success'}, {action: actions[1], hash: 'replacement-success'}];
+    let reads = 0;
+    const identity = {planSha, genesisSha, actions, hashRaw: value => value};
+    const recovery = {originalHashes: ['original-success', 'original-revert'], read: async () => {
+        reads++;
+        return records;
+    }};
+    await verifyRetainedWindow(pending, records, {...identity, recovery});
+    assert.equal(reads, 1);
+    await assert.rejects(verifyRetainedWindow({...pending, raw: ['original-success', 'other-intent']},
+        records, {...identity, recovery}));
+    await assert.rejects(verifyRetainedWindow({...pending, config_genesis_sha256: 'other-genesis'},
+        records, {...identity, recovery}));
+    assert.equal(reads, 1);
+    await assert.rejects(verifyRetainedWindow(pending, records, {...identity, recovery: {
+        ...recovery, read: async () => { throw new Error('recovery receipt missing'); },
+    }}), /recovery receipt missing/);
+    await assert.rejects(verifyRetainedWindow(pending, records, {...identity, recovery: {
+        ...recovery, read: async () => [records[0], {...records[1], hash: 'unrelated-success'}],
+    }}));
+    await assert.rejects(verifyRetainedWindow(pending, records, identity));
+    await verifyRetainedWindow({...pending, raw: ['original-success', 'replacement-success']}, records, identity);
 });

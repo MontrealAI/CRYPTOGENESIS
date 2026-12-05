@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { setupGuard } from './geth-resources.mjs';
 import { streamJobRows } from './geth-stream.mjs';
+import { planCapitalization, verifyRetainedWindow } from './geth-workload.mjs';
 
 const [mode, ethersRoot, endpoint, buildPath, planPath, work, count] = process.argv.slice(2);
 assert(['apply', 'verify'].includes(mode));
@@ -383,12 +384,16 @@ async function recoverWindow(plan, actions, wallet, originalPending) {
     }
     const data = token.encodeFunctionData('increaseAllowance', [accounts.manager, delta]);
     const publicResult = await getOptional(recoveryReceiptPath);
+    const canSubmit = mode === 'apply' && originalPending !== null && publicResult === null;
+    if (!canSubmit) assert(publicResult, 'Recovery readback requires a retained receipt');
+    if (originalPending) {
+        assert.deepEqual(originalPending.raw.map(raw => keccak256(raw)), plan.retained_exact_window.map(entry => entry.hash));
+    }
     const intent = join(work, 'allowance-recovery-intents.json');
-    const deferred = mode === 'apply' ? await getOptional(intent) : null;
+    const deferred = canSubmit ? await getOptional(intent) : null;
     let approvalHash = publicResult?.approval.hash || deferred?.approvalHash;
     if (!approvalHash) {
-        assert.equal(mode, 'apply');
-        assert.deepEqual(originalPending.raw.map(raw => keccak256(raw)), plan.retained_exact_window.map(entry => entry.hash));
+        assert(canSubmit);
         for (const role of authRoles) {
             for (const blockTag of ['latest', 'pending']) {
                 const nonce = await rpc('eth_getTransactionCount', [accounts[role], blockTag]);
@@ -400,7 +405,7 @@ async function recoverWindow(plan, actions, wallet, originalPending) {
         approvalHash = keccak256(raw);
         await put(intent, {approvalHash, approvalRaw: raw});
         await broadcast(raw, approvalHash);
-    } else if (mode === 'apply' && deferred?.approvalRaw) {
+    } else if (canSubmit && deferred?.approvalRaw) {
         await broadcast(deferred.approvalRaw, approvalHash);
     }
     const approval = await awaitReceipt(approvalHash);
@@ -419,7 +424,7 @@ async function recoverWindow(plan, actions, wallet, originalPending) {
     assert.equal(event.args.value, outstanding);
     let retryHashes = publicResult?.retries.map(entry => entry.hash) || deferred?.retryHashes;
     if (!retryHashes) {
-        assert.equal(mode, 'apply');
+        assert(canSubmit);
         const nonce = Number(BigInt(await rpc('eth_getTransactionCount', [accounts.agent, 'pending'])));
         assert.equal(nonce, plan.confirmed_nonces.agent + 1);
         const price = BigInt(await rpc('eth_gasPrice'));
@@ -430,9 +435,10 @@ async function recoverWindow(plan, actions, wallet, originalPending) {
         retryHashes = retryRaw.map(raw => keccak256(raw));
         await put(intent, {approvalHash, retryHashes, retryRaw});
         await Promise.all(retryRaw.map((raw, i) => broadcast(raw, retryHashes[i])));
-    } else if (mode === 'apply' && deferred?.retryRaw) {
+    } else if (canSubmit && deferred?.retryRaw) {
         await Promise.all(deferred.retryRaw.map((raw, i) => broadcast(raw, retryHashes[i])));
     }
+    assert.equal(retryHashes.length, retries.length);
     const retryRecords = await Promise.all(retries.map(async ([action, i], index) => {
         const receipt = await awaitReceipt(retryHashes[index]);
         const result = await verifyTx(action, receipt);
@@ -446,7 +452,7 @@ async function recoverWindow(plan, actions, wallet, originalPending) {
         failures, retries: retryRecords, fulfilled_original_actions: existing.length - failures.length};
     if (publicResult) assert.deepEqual(recovered, publicResult);
     else {
-        assert.equal(mode, 'apply');
+        assert(canSubmit);
         await put(recoveryReceiptPath, recovered);
     }
     return existing;
@@ -458,6 +464,7 @@ async function signedWindow(phase, index, actions, wallet) {
     const batchesDir = join(out, 'batches');
     const file = join(batchesDir, phase + '-' + String(index).padStart(8, '0') + '.json');
     const previous = await getOptional(file);
+    const recoveryWindow = phase === 'terminal' && recoveryPlan?.terminal_window === index;
     async function verify(records) {
         return Promise.all(actions.map(async (action, i) => {
             const response = await maybeReceipt(records[i].hash);
@@ -470,14 +477,20 @@ async function signedWindow(phase, index, actions, wallet) {
         assert.deepEqual(observedActions, actions);
         if (mode === 'verify') {
             assert.deepEqual(await verify(previous.records), previous.records);
-            if (phase === 'terminal' && recoveryPlan?.terminal_window === index) {
+            if (recoveryWindow) {
                 assert.deepEqual(await recoverWindow(recoveryPlan, actions, null, null), previous.records);
             }
         }
         if (mode === 'apply') {
             const retained = await getOptional(cache);
             if (retained?.phase === phase && retained.index === index) {
-                assert.deepEqual(retained.raw.map(raw => keccak256(raw)), previous.records.map(row => row.hash));
+                const recovery = recoveryWindow ? {
+                    originalHashes: recoveryPlan.retained_exact_window.map(entry => entry.hash),
+                    read: () => recoverWindow(recoveryPlan, actions, null, null),
+                } : null;
+                await verifyRetainedWindow(retained, previous.records, {
+                    planSha, genesisSha, actions, hashRaw: keccak256, recovery,
+                });
                 await put(cache, {phase: null});
             }
         }
@@ -504,7 +517,7 @@ async function signedWindow(phase, index, actions, wallet) {
         pending = {plan_sha256: planSha, config_genesis_sha256: genesisSha, phase, index, actions, raw};
         await put(cache, pending);
     }
-    if (phase === 'terminal' && recoveryPlan?.terminal_window === index) {
+    if (recoveryWindow) {
         const records = await recoverWindow(recoveryPlan, actions, wallet, pending);
         await put(file, {elapsed_ms: performance.now() - began, records});
         await put(cache, {phase: null});
@@ -548,24 +561,11 @@ async function handleCapitalization(start, wallets) {
     for (let i = 0; i < plan.population; i++) requiredEscrow += BigInt(jobFor(i).payout);
     const original = await snapshot(start);
     const [oldAllowance] = await read(token, opening.token, 'allowance', [accounts.employer, accounts.manager], start);
-    const topup = requiredEscrow - BigInt(original.balances.employer);
-    const increase = requiredEscrow - BigInt(oldAllowance);
-    assert(topup > 0n && increase > 0n);
-    assert.deepEqual(capitalization, {
-        opening_employer_balance_micro_units: Number(original.balances.employer),
-        opening_employer_allowance_micro_units: Number(oldAllowance),
-        opening_supply_micro_units: Number(original.supply),
-        required_escrow_micro_units: Number(requiredEscrow),
-        governor_mint_to_employer_micro_units: Number(topup),
-        employer_increase_manager_allowance_micro_units: Number(increase),
-        expected_supply_micro_units: Number(BigInt(original.supply)+topup),
-        additional_roles: [],
-        maximum_new_authorization_transactions: 2,
-    });
-    const mint = token.encodeFunctionData('mint', [accounts.employer, topup]);
-    const approve = token.encodeFunctionData('increaseAllowance', [accounts.manager, increase]);
-    const operations = ([['governor', mint], ['employer', approve]]);
-    const plannedOperations = await Promise.all(operations.map(async ([role, calldata]) => {
+    const capital = planCapitalization(requiredEscrow, original, oldAllowance);
+    assert.deepEqual(capitalization, capital.descriptor);
+    const plannedOperations = await Promise.all(capital.operations.map(async ({role, method, amount}) => {
+        const target = method === 'mint' ? accounts.employer : accounts.manager;
+        const calldata = token.encodeFunctionData(method, [target, amount]);
         const nonce = await rpc('eth_getTransactionCount', [accounts[role], {blockHash: start.hash, requireCanonical: true}]);
         return {from: accounts[role], role, calldata, nonce: Number(BigInt(nonce))};
     }));
@@ -583,7 +583,7 @@ async function handleCapitalization(start, wallets) {
     const previous = await getOptional(capitalizationPath);
     const intentPath = join(work, 'capitalization-intents.json');
     let intents = mode === 'apply' ? await getOptional(intentPath) : null;
-    if (mode === 'apply' && !previous && !intents) {
+    if (mode === 'apply' && plannedOperations.length && !previous && !intents) {
         for (const action of plannedOperations) {
             for (const state of ['latest', 'pending']) {
                 assert.equal(Number(BigInt(await rpc('eth_getTransactionCount', [action.from,state]))), action.nonce);
@@ -597,7 +597,11 @@ async function handleCapitalization(start, wallets) {
         }));
         await put(intentPath, intents);
     }
-    assert(intents || previous);
+    if (previous) {
+        assert.equal(previous.signed_receipts.length, plannedOperations.length);
+    } else if (plannedOperations.length) {
+        assert.equal(intents?.length, plannedOperations.length);
+    }
     const rows = [];
     for (const [i, action] of plannedOperations.entries()) {
         const hash = previous?.signed_receipts[i].hash || intents[i].hash;
@@ -614,29 +618,29 @@ async function handleCapitalization(start, wallets) {
         assert.equal(anchor.hash, receipt.blockHash);
         const [event] = receipt.logs.filter(log => log.address.toLowerCase() === opening.token.toLowerCase())
             .map(log => token.parseLog(log));
-        if (i === 0) {
+        if (capital.operations[i].method === 'mint') {
             assert.equal(event.name, 'Transfer');
             assert.equal(event.args.from, ZeroAddress);
             assert.equal(event.args.to.toLowerCase(), accounts.employer.toLowerCase());
-            assert.equal(event.args.value, topup);
+            assert.equal(event.args.value, capital.operations[i].amount);
         } else {
             assert.equal(event.name, 'Approval');
             assert.equal(event.args.owner.toLowerCase(), accounts.employer.toLowerCase());
             assert.equal(event.args.spender.toLowerCase(), accounts.manager.toLowerCase());
-            assert.equal(event.args.value, requiredEscrow);
+            assert.equal(event.args.value, BigInt(capital.employerAllowance));
         }
         rows.push({action, hash, anchor, logs: receipt.logs, gas: BigInt(receipt.gasUsed).toString(),
             fee_wei: (BigInt(receipt.gasUsed) * BigInt(receipt.effectiveGasPrice)).toString()});
     }
-    const anchor = rows[1].anchor;
+    const anchor = rows.at(-1)?.anchor ?? start;
     const fundedOpening = await snapshot(anchor);
-    const byRole = {...original.balances, employer: String(requiredEscrow)};
+    const byRole = {...original.balances, employer: capital.employerBalance};
     assert.deepEqual(fundedOpening.balances, byRole);
     assert.equal(fundedOpening.supply, String(capitalization.expected_supply_micro_units));
     assert.equal(fundedOpening.nextJobId, original.nextJobId);
     assert.equal(fundedOpening.nextTokenId, original.nextTokenId);
     assert.deepEqual(fundedOpening.liabilities, original.liabilities);
-    assert.deepEqual(await read(token, opening.token, 'allowance', [accounts.employer, accounts.manager], anchor), [String(requiredEscrow)]);
+    assert.deepEqual(await read(token, opening.token, 'allowance', [accounts.employer, accounts.manager], anchor), [capital.employerAllowance]);
     const checkpoint = {schema: 'sovereign.agijobmanager-transcendence-capitalization-receipt.v1',
         status: 'PASS_BOUNDED_MOCK_CAPITALIZATION_AND_ALLOWANCE', plan_sha256: planSha,
         manager: accounts.manager, token: opening.token, ...fundedOpening, signed_receipts: rows};
@@ -695,7 +699,10 @@ try {
     const fundedElapsed = performance.now() - fundStarted;
     if (fundedOnly) {
         const [remaining] = await read(token, opening.token, 'allowance', [accounts.employer, accounts.manager], funded.anchor);
-        assert.equal(remaining, '0');
+        const expectedRemaining = BigInt(capitalization.opening_employer_allowance_micro_units)
+            + BigInt(capitalization.employer_increase_manager_allowance_micro_units)
+            - BigInt(capitalization.required_escrow_micro_units);
+        assert.equal(remaining, String(expectedRemaining));
         const summary = {schema: 'sovereign.agijobmanager-transcendence-geth-result.v1',
             status: mode === 'apply' ? 'PASS_LOCAL_GETH_FUNDED_ONLY' : 'PASS_FRESH_GETH_FUNDED_ONLY_REPLAY',
             plan_sha256: planSha, application_commit: plan.application_commit, build_sha256: buildSha, opening_sha256: openingSha,
