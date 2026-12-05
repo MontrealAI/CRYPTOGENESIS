@@ -29,6 +29,22 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertNotIn(b'../../qualification/', page)
         self.assertEqual(self.files['worldwide-operator-kit.zip'], (ROOT/'explorer/worldwide-operator-kit.zip').read_bytes())
 
+    def test_bilingual_build_routes_are_pinned_and_have_scope(self):
+        repo = 'https://github.com/MontrealAI/CRYPTOGENESIS'
+        release = repo + '/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/'
+        for name, lang in (('index.html', 'EN'), ('fr.html', 'FR')):
+            page = self.files[name].decode('utf-8')
+            self.assertIn('id="build-on-sovereign"', page)
+            self.assertIn('id="ecosystem-roadmap"', page)
+            self.assertIn('href="#build-on-sovereign"', page)
+            for i in range(1, 9):
+                self.assertEqual(page.count(f'id="build-path-{i}"'), 1)
+            for family, anchor in (('START-HERE', 'quick-start'), ('START-HERE', 'assets'),
+                                   ('BUILD-AND-AGENTS', 'developers'), ('BUILD-AND-AGENTS', 'agents')):
+                self.assertIn(f'href="{release}{family}-{lang}.md#{anchor}"', page)
+            self.assertIn(f'href="{repo}/issues/80"', page)
+            self.assertIn(f'href="{release}agent-interfaces.v1.json"', page)
+
     def test_stage_refuses_missing_extra_replaced_or_linked_public_entries(self):
         with TemporaryDirectory() as tmp:
             output = Path(tmp)/'site'
