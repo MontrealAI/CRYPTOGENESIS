@@ -1,0 +1,38 @@
+{
+  "schema": "sovereign.r19.acceptance/v1",
+  "source_parent": "f686ce82615ec349b6c06896ea9ff8727c9b7c7a",
+  "interpreter_sha256": "51eb386c8483ccde16ecc3a37c6fd5ebd1c0e62fb231f6292b1570fcee26269a",
+  "mission_sha256": "112fdcc7597d7049a8baae77ea18408b9ba5323d5a8298e02b2ab1975c0e7139",
+  "gates": {
+    "R19-MISSION-INTERPRETER": {
+      "decision": "PASS",
+      "scope": "18 focused local tests, offline authoring and evidence checks",
+      "source": "qualification/mission_spec.py",
+      "next": "Obtain independently authorized native mission and exact operating venue."
+    },
+    "R19-CALIBRATION-RECONSTRUCTION": {
+      "decision": "PASS",
+      "scope": "12 prior verdicts and exact snapshot reproduced, 4 mission outcomes passed",
+      "source": "reproduce-calibration.sh",
+      "snapshot_sha256": "5c2d84b405f3f25333d5d6273aa1ddffa7bc700e62e7c48ae5a676863bbf88f6",
+      "next": "Bind the independent adjudicator and the operating terms before native issuance."
+    },
+    "R19-NATIVE-READBACK": {
+      "decision": "PASS",
+      "scope": "Exact official AGIJobManager v1.20.2 source and retained h123 qualified runtime mapping only",
+      "source": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+      "next": "Reconcile the isolated native-compiler recovery attempt."
+    },
+    "R19-NATIVE-COMMISSION": {
+      "decision": "BLOCKED",
+      "scope": "External commission acceptance, funding, signed settlement and inheritance registration required",
+      "next": "Obtain that approval and a qualified native instance without using h46."
+    },
+    "R19-COMPLETE-COST": {
+      "decision": "ABSTAIN",
+      "scope": "Conditional resource comparison with unpriced lifecycle terms.",
+      "next": "Price and independently test the measured lanes under matched sustained conditions."
+    }
+  },
+  "production_authority": false
+}

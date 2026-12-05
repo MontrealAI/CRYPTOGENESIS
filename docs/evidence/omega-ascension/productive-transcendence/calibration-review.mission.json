@@ -1,0 +1,226 @@
+{
+  "adjudication": {
+    "independent_acceptance_required": true,
+    "scope": "The adjudicator checks original normalized evidence, each of the 12 comparative verdicts, the complete snapshot and the warm and cold limitations before native acceptance."
+  },
+  "economics": {
+    "chain": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+    "funding": null,
+    "manager": "0xff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+    "mode": "valueless-native-agijobmanager"
+  },
+  "evidence": {
+    "historical-review": {
+      "max_bytes": 4268,
+      "sha256": "7cfca95afbef354c91c2cc445b7cb5830df37af3b8150050a0b1899ad31f19d6"
+    },
+    "reconstruction": {
+      "max_bytes": 16384,
+      "sha256": null
+    },
+    "restart": {
+      "max_bytes": 360,
+      "sha256": "fbc7ba9bc196999e88ec60e69281d50cf5f75cfc776f2aefb5047ecc7a04faf4"
+    }
+  },
+  "execution": {
+    "max_evidence_bytes": 32768,
+    "profile": "offline-json-evidence/v1"
+  },
+  "id": "r19-calibration-review",
+  "outcomes": {
+    "carry-snapshot-forward": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "full_and_incremental_snapshots_identical"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": true
+          }
+        },
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "snapshot_sha256"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "historical-review",
+            "path": [
+              "snapshot_sha256"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "snapshot_sha256"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "restart",
+            "path": [
+              "successor_snapshot_sha256"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "restart",
+            "path": [
+              "raw_source_files_read"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": [
+              "checkpoint",
+              "reconciliation"
+            ]
+          }
+        }
+      ],
+      "description": "Match the exact full reconstruction and restart snapshot."
+    },
+    "reproduce-all-verdicts": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "adjudication"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "PASS"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "verdicts"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "historical-review",
+            "path": [
+              "verdicts"
+            ]
+          }
+        }
+      ],
+      "description": "Reproduce the 12 exact verdicts including unfavorable answers."
+    },
+    "retain-adverse-warm-result": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "warm_comparison"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "historical-review",
+            "path": [
+              "warm_comparison"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "complete_cost_established"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": false
+          }
+        },
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "production_authority"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": false
+          }
+        }
+      ],
+      "description": "Carry forward identical changed-source bytes and the warm abstention."
+    },
+    "retain-measured-benefits": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "views",
+              "successor",
+              "wire"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": {
+              "proof_and_snapshot": 3828,
+              "whole_sources": 12753
+            }
+          }
+        },
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "measured_costs",
+              "full_work",
+              "source_bytes_recalibrated"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 162251
+          }
+        },
+        {
+          "left": {
+            "evidence": "reconstruction",
+            "path": [
+              "measured_costs",
+              "incremental_work",
+              "source_bytes_recalibrated"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 24207
+          }
+        }
+      ],
+      "description": "Verify declared cold size and changed-source scope."
+    }
+  },
+  "purpose": "Reconstruct the published R18 calibration claim from its authenticated historical source roster and qualify the portable snapshot and delivery advantage with the conventional warm result intact.",
+  "recovery": "Verify the retained mission and evidence pins before restart. After any uncertain native submission, reconcile the certified Job, nonce and escrow before another submission. Route disagreements through the separately authorized Manager process.",
+  "rights": "Existing repository evidence retains its original license and provenance. This draft conveys no additional license, reward entitlement or right to republish third-party material.",
+  "schema": "sovereign.productive-mission/v1",
+  "successor": "Retain the content-addressed assessment, specification and reproduction entry point for a different native verification workload selected after freeze."
+}
