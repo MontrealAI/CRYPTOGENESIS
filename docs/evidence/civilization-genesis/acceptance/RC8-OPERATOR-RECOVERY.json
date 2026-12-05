@@ -1,0 +1,137 @@
+{
+  "environment": {
+    "financial_authority": false,
+    "host": "Debian 13 Linux x86-64",
+    "openssl": "3.5.9",
+    "python": "3.12.16",
+    "scope": "One isolated off-checkout environment, authenticated installed wheel, fresh archives and observer stores on local tmpfs."
+  },
+  "hosted_reference_run": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47257902866",
+  "operational_gate_status": {
+    "COMMISSIONING-01": "BLOCKED",
+    "RECOVERY-01": "BLOCKED"
+  },
+  "profiles": [
+    {
+      "archive_prefix_files_reused": 7,
+      "finished_utc": "2026-12-05T10:27:49Z",
+      "h14_backup_retry_receipt_identical": true,
+      "hosted_artifact_id": 15806205595,
+      "hosted_artifact_matches_public_asset": true,
+      "observation": {
+        "checkpoint": {
+          "chain_id": "88f9cc8a8a588e90bcc58b3eb8f00996111350a8d4b761a60c27042c6d1353dfc33f46c888418f4490fb90d665a41010:bfbea3f50e194a65a7e17822a5bee716d6ce58706f8e4702afed53b19b6624c701f5f1347d13f1369a080d8c6e2f88df",
+          "height": 14,
+          "tip": "701929d65d7801649a208c773ed1ed354495eea6f66a758b843d700496cc06aa97be7f530a2a5b56b462316ea6f09999:04330f10f22ee8f31cdc43548d8ed53834c9c8edd18627b4f95e2b9ce7e6989de2b5e4241db53cd65f3617615be3270a"
+        },
+        "collector_base_units": "29",
+        "financial_authority": false,
+        "keyless": true,
+        "native_supply_base_units": "5000",
+        "persisted_blocks": 14,
+        "persisted_votes": 0,
+        "schema": "sovereign.valueless.reopened-observer-verification.v1",
+        "sqlite_integrity": "ok",
+        "state_root": "73efaa4c72149c1cf568defed97e439ab5c507708813536ace99f6fd4adda3b04857443bcf7fdc388885d15d89c19401:588d4f4ca01093496f6ea2f3d81384579601adfca71bd9bf1e66805ae448f1ff57bb6f36438e6ec615e002af7cf95109"
+      },
+      "pinned_h14": {
+        "chain_id": "88f9cc8a8a588e90bcc58b3eb8f00996111350a8d4b761a60c27042c6d1353dfc33f46c888418f4490fb90d665a41010:bfbea3f50e194a65a7e17822a5bee716d6ce58706f8e4702afed53b19b6624c701f5f1347d13f1369a080d8c6e2f88df",
+        "height": 14,
+        "tip": "701929d65d7801649a208c773ed1ed354495eea6f66a758b843d700496cc06aa97be7f530a2a5b56b462316ea6f09999:04330f10f22ee8f31cdc43548d8ed53834c9c8edd18627b4f95e2b9ce7e6989de2b5e4241db53cd65f3617615be3270a"
+      },
+      "pinned_h7": {
+        "chain_id": "88f9cc8a8a588e90bcc58b3eb8f00996111350a8d4b761a60c27042c6d1353dfc33f46c888418f4490fb90d665a41010:bfbea3f50e194a65a7e17822a5bee716d6ce58706f8e4702afed53b19b6624c701f5f1347d13f1369a080d8c6e2f88df",
+        "height": 7,
+        "tip": "f880a7e72e0f7c8cbbb3ff9bd49efc3a3aa74a3e1aa95b6dd002f97bfb2b3890bcf0fdd71a609fb448121e947e262876:268b636b82ef389231b23df963964bfab7d512a677b72153e08f7fff9f37049513000170fda98e860343c5e7211ba12c"
+      },
+      "receipt_sha256": {
+        "backup-h14-repeat.json": "90f36f990724835ba7449ffbe501eca36dc97985e402df1760ada57840851dcb",
+        "backup-h14.json": "90f36f990724835ba7449ffbe501eca36dc97985e402df1760ada57840851dcb",
+        "backup-h7.json": "ca42a7d4ae47f2b613362c7bda41e77601355c4763e9ceb428d32fefba5ae2d7",
+        "cold-archive-health.json": "b3dd59cec4a7daef802323c980ab3e639a448ae18cbace22055ef93d7975b75f",
+        "observer-reopened.json": "a0cd8e6700e77b04099b394674f3e84655d8a2ce9d72b26367cdf3f23f6bdf68",
+        "preflight.json": "17b377ebac96cf6ea68ae7295c26729aff82568bca021a78fe79ea7f38b34268",
+        "recovery-h14.json": "6cea62e46859d65bd3b096f4fffab915ec204083b812302e1281f5946c2d873f"
+      },
+      "release_history_sha256": "922712e88a1ac9c761ed15411a1d7a3f22a3d805481a3c658e5b44d89fdb4706",
+      "release_history_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.8/native-readiness-4.zip",
+      "retained_checkpoint_source": "h7 predecessor commitment from hosted h8 certificate and h14 tip from original hosted readiness report.",
+      "started_utc": "2026-12-05T10:27:36Z",
+      "validators": 4
+    },
+    {
+      "archive_prefix_files_reused": 7,
+      "finished_utc": "2026-12-05T10:27:56Z",
+      "h14_backup_retry_receipt_identical": true,
+      "hosted_artifact_id": 15805263767,
+      "hosted_artifact_matches_public_asset": true,
+      "observation": {
+        "checkpoint": {
+          "chain_id": "c8d220dad18966b7ce30edef1785793637e76638022aab731a6482335d124ae699ae5610dfa4c83fa6501b4c01f5656d:1f872d3369c29f9d984472046352580d53c1b5030fdccfe8b2404d2e5c9403f4a272788d44d32369397c03f1f2385d52",
+          "height": 14,
+          "tip": "d49fcbc2c9b7fbfdb1fd55ee6082e4b5a21e5178666326f07685652bc2ed0d4556082117f9a8d4162a8a8ecbdcce114c:4a64c1dd1e3fb5ed051989d8e87ffaa3736524f84209b1a4a4ead9f45bb341741e7f96286f6f29ca8011d01eed85fc23"
+        },
+        "collector_base_units": "29",
+        "financial_authority": false,
+        "keyless": true,
+        "native_supply_base_units": "5000",
+        "persisted_blocks": 14,
+        "persisted_votes": 0,
+        "schema": "sovereign.valueless.reopened-observer-verification.v1",
+        "sqlite_integrity": "ok",
+        "state_root": "855ab77b83958c6abe34dfc90f32e0f1c1a5496cc902c3ec664ca31e51c1c14758921b357a018dd6ddee973d1a1469d2:37760516f7ec262dc7f08243804349d33c8915fc78b38f57f3838387b494b25d728657b06c985f3772d954e384a2ec86"
+      },
+      "pinned_h14": {
+        "chain_id": "c8d220dad18966b7ce30edef1785793637e76638022aab731a6482335d124ae699ae5610dfa4c83fa6501b4c01f5656d:1f872d3369c29f9d984472046352580d53c1b5030fdccfe8b2404d2e5c9403f4a272788d44d32369397c03f1f2385d52",
+        "height": 14,
+        "tip": "d49fcbc2c9b7fbfdb1fd55ee6082e4b5a21e5178666326f07685652bc2ed0d4556082117f9a8d4162a8a8ecbdcce114c:4a64c1dd1e3fb5ed051989d8e87ffaa3736524f84209b1a4a4ead9f45bb341741e7f96286f6f29ca8011d01eed85fc23"
+      },
+      "pinned_h7": {
+        "chain_id": "c8d220dad18966b7ce30edef1785793637e76638022aab731a6482335d124ae699ae5610dfa4c83fa6501b4c01f5656d:1f872d3369c29f9d984472046352580d53c1b5030fdccfe8b2404d2e5c9403f4a272788d44d32369397c03f1f2385d52",
+        "height": 7,
+        "tip": "600d30b95eb2635d423741dcd5112422f9d1e1cda75a784cb634947aa046d3a26a4388d16cef21560e37c30a466d2f0b:10bfb235f05fec7781dc1300e3967b069a3592b9a964a392d935deb9df09fb42bb11ce63b1a5195ea0b3bbca19a97631"
+      },
+      "receipt_sha256": {
+        "backup-h14-repeat.json": "dcf0ade34d5afbeb978632b1f5b62473f5d4d713b3359d6739bc20cf2b83b9ca",
+        "backup-h14.json": "dcf0ade34d5afbeb978632b1f5b62473f5d4d713b3359d6739bc20cf2b83b9ca",
+        "backup-h7.json": "6a3c1613b3f6b603b76e472044910141776defb0bce41956b9e611f65cec4078",
+        "cold-archive-health.json": "42e9d3f0f19cb8257e726ec485bbbd2b114d8123850cc1e911ab60f61af110c8",
+        "observer-reopened.json": "969e006e5282456416319f844fb718ca2a672e46c50b67e66683ccd549af9d58",
+        "preflight.json": "de946b0ccc89f027884109bf0fbd98d6288e4fa286ee667f75f87ed7c4d62ccb",
+        "recovery-h14.json": "e953e315a9f7a85b02d8b7e57a1251e3418becaede06d62e31632426175b29d0"
+      },
+      "release_history_sha256": "a77117d876bd8f2a1eb1c371c468a442400e69e7ddfeeb8fa5f3e72781f4d2a0",
+      "release_history_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.8/native-readiness-7.zip",
+      "retained_checkpoint_source": "h7 predecessor commitment from hosted h8 certificate and h14 tip from original hosted readiness report.",
+      "started_utc": "2026-12-05T10:27:36Z",
+      "validators": 7
+    }
+  ],
+  "qualification_scope": "Installed stock operator backup, idempotent archive extension, copy-based cold observer recovery and process reopen.",
+  "release": {
+    "immutable_release_id": 468665808,
+    "manifest_attestation_receipt_sha256": "6f407a6a260163c7281cac29e168f27fb3f16bbfc79c7f4ebd44bdb481ae5ffa",
+    "operator_deployment_sha256": "6616fef5387ee35b2ebd66bedda066f9681860d845967ac5063e8d8d4f12d857",
+    "operator_script_sha256": "d7bc327a2acaae3a70007663235f172842e9d5c88a0cdccc6000360d88e3ce9c",
+    "paired_wheel_sha256": "0440076e363d4c7a50b30e992470901d103d6cb52714709868710e37d9503240",
+    "repository": "MontrealAI/CRYPTOGENESIS",
+    "signed_manifest_sha256": "5c40f6d4c62faa04fa2af602f5cb983be34c7614a20ea1a84ef1c0fd484f2973",
+    "source": "4c0d79cc1a5766e151ebe001aa6554a8da9dffe5",
+    "source_tree": "4c4b2596a1a7f6fbf44ed154da57920f540746dc",
+    "tag": "sovereign-testnet-v0.1.0-rc.8",
+    "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.8",
+    "verified_manifest_publisher": {
+      "issuer": {
+        "issuer": "",
+        "regexp": ".*"
+      },
+      "runnerEnvironment": "github-hosted",
+      "subjectAlternativeName": {
+        "regexp": "^https://github\\.com/MontrealAI/CRYPTOGENESIS/\\.github/workflows/testnet-prerelease\\.yml(@(refs/.*|[0-9a-fA-F]+))?$",
+        "subjectAlternativeName": ""
+      }
+    }
+  },
+  "schema": "sovereign.valueless.rc8-operator-recovery-observation.v1",
+  "status": "PASS"
+}

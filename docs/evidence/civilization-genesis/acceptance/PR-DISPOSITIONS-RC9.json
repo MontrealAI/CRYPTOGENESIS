@@ -1,14 +1,18 @@
 {
   "schema": "sov.rc9.open-pr-dispositions.v2",
   "repository": "MontrealAI/CRYPTOGENESIS",
-  "observed_at_utc": "2026-12-05T09:57:32+00:00",
-  "observed_at_montreal": "2026-12-05T04:57:32-05:00",
-  "scope": "Complete public open-PR inventory, exact fetched Git ancestry, selected local merge-tree probes and current Actions records. Each captured PR remains open.",
-  "scope_fr": "Inventaire intégral des demandes de fusion ouvertes, filiation Git exacte, essais locaux de composition sélectionnés et relevés Actions actuels. Chaque demande recensée demeure ouverte.",
+  "observed_at_utc": "2026-12-05T10:46:17Z",
+  "observed_at_montreal": "2026-12-05T05:46:17-05:00",
+  "scope": "Open PR dispositions and retained receipts for two closed rejected research policies.",
+  "scope_fr": "État des demandes de fusion ouvertes et reçus conservés pour deux politiques de recherche rejetées.",
   "enumeration": {
     "endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls?state=open&per_page=100",
-    "count": 28,
-    "has_next_page": false
+    "count": 26,
+    "has_next_page": false,
+    "closed_with_preserved_evidence": [
+      44,
+      59
+    ]
   },
   "canonical_main": {
     "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
@@ -16,14 +20,14 @@
     "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/3dc9812dacf9587ade1e024d2c55e30bbde80f24"
   },
   "rc9_integration": {
-    "commit": "ecf8be531443c00cf091953695e32a4a5b3835ce",
-    "tree": "3490b6728b76474f434c593231f469fe7c237e45",
-    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/ecf8be531443c00cf091953695e32a4a5b3835ce"
+    "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+    "tree": "89a8136eb1e0ddc607e81cdc90d506bb32e58b2c",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/05fdc02a45ad007628d4c737dfb45a0cfe968e65"
   },
   "rc9_packaging": {
-    "commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
-    "tree": "1a1d3643f57619e924005d6840133b14d547a025",
-    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb"
+    "commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+    "tree": "f599ea0fcc3aec6e35282f37320cff762acfc866",
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/commit/98a59151ee2f7000e4c41eb28f8de83363aa4ec0"
   },
   "exact_ordered_stack": {
     "git_graph_shallow": false,
@@ -33,7 +37,8 @@
       "pr67": 220,
       "pr68": 14
     },
-    "scope": "The exact tree comparisons hold at the recorded refs. Canonical push qualification, merge authorization and live repository rules retain their own gates."
+    "scope": "The exact tree comparisons hold at the recorded refs. Canonical push qualification, merge authorization and live repository rules retain their own gates.",
+    "packaging_delta_sha256": "502e6aa3e9267b6d40f3b96933cfac0827c20d4f51c554868e610bc1667684af"
   },
   "historical_register": {
     "source_commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
@@ -219,11 +224,11 @@
     {
       "number": 44,
       "title": "CIVILIZATION 100T Ω — quorum-authorized domain cutover and rollback counterexample",
-      "github_state": "OPEN_DRAFT",
+      "github_state": "CLOSED",
       "owner_role": "Consensus security lead and independent reviewer",
       "disposition": "REJECTED WITH EVIDENCE",
       "scope": "The one-shot quorum-witness policy lacks the demonstrated rollback resistance required for production. The lab result remains valid in its stated scope.",
-      "next_action": "Retain the archived adverse result. Review an independently qualified rollback-resistant authority design before proposing this capability again.",
+      "next_action": "Retain the exact research branch, adverse result and closure receipt.",
       "head": {
         "ref": "research/civilization-quorum-cutover-20261204",
         "commit": "210335fdf01a2a915cb333ad7e685c06eaf6076e",
@@ -261,7 +266,8 @@
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/pull/44",
         "https://github.com/MontrealAI/CRYPTOGENESIS/commit/210335fdf01a2a915cb333ad7e685c06eaf6076e/checks",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399388376"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399388376",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/44#issuecomment-7436576140"
       ],
       "existing_review_disposition": "Retain the adverse rollback finding. Handle the authority chain separately from the Prague deployment stack.",
       "workstream": "adaptive-authenticated-state"
@@ -993,11 +999,11 @@
     {
       "number": 59,
       "title": "CIVILIZATION Ω — compare shared-link settlement policies",
-      "github_state": "OPEN_DRAFT",
+      "github_state": "CLOSED",
       "owner_role": "Settlement policy lead and independent reviewer",
       "disposition": "REJECTED WITH EVIDENCE",
       "scope": "The one-third acknowledgement reservation failed the frozen policy acceptance criteria. The comparative evidence remains a research deliverable.",
-      "next_action": "Retain the acknowledgement-first control and failed margins. Require a distinct prospectively qualified policy before adoption.",
+      "next_action": "Retain the exact research branch, adverse result and closure receipt.",
       "head": {
         "ref": "research/population-atlas-settlement-20261204",
         "commit": "3fd918e3304fe81d15b50c22179d19e78eb31514",
@@ -1035,7 +1041,8 @@
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/pull/59",
         "https://github.com/MontrealAI/CRYPTOGENESIS/commit/3fd918e3304fe81d15b50c22179d19e78eb31514/checks",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47412912655"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47412912655",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/59#issuecomment-7436575724"
       ],
       "existing_review_disposition": "Retain the failed one-third acknowledgement-reservation result. Treat this as a sibling of #48 and #60 over #47.",
       "workstream": "atlas-comparison-and-rpc"
@@ -1413,11 +1420,11 @@
       "owner_role": "Eligible independent engineering and security reviewer",
       "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
       "scope": "Frozen RC.9 integration has 17/17 hosted workflows and the exact 18-job ceremony.",
-      "next_action": "Approve ecf8be531443c00cf091953695e32a4a5b3835ce in #67 after independent review. The release owner then merges via the authorized main process.",
+      "next_action": "Finish exact hosted qualification and independently approve the live revision before ordered integration.",
       "head": {
         "ref": "integration/omega-ascension-20261204-r14",
-        "commit": "ecf8be531443c00cf091953695e32a4a5b3835ce",
-        "tree": "3490b6728b76474f434c593231f469fe7c237e45"
+        "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+        "tree": "89a8136eb1e0ddc607e81cdc90d506bb32e58b2c"
       },
       "base": {
         "ref": "main",
@@ -1457,10 +1464,14 @@
         "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67",
         "https://github.com/MontrealAI/CRYPTOGENESIS/commit/ecf8be531443c00cf091953695e32a4a5b3835ce/checks",
         "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47490359311",
-        "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls/67/reviews"
+        "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls/67/reviews",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510206968"
       ],
       "workstream": "rc9-integration",
-      "live_approval_and_change_requests": []
+      "live_approval_and_change_requests": [],
+      "current_exact_workflow_count": 13,
+      "historical_qualification_commit": "ecf8be531443c00cf091953695e32a4a5b3835ce"
     },
     {
       "number": 68,
@@ -1469,15 +1480,15 @@
       "owner_role": "Eligible independent release and provenance reviewer",
       "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
       "scope": "Frozen RC.9 packaging has 13/13 hosted workflows and the exact 18-job ceremony.",
-      "next_action": "Approve 60aa6ff1ac8005ecbcca39502bd5581cb4861ddb in #68 after independent review. Complete #67 integration and verify the #68 base transition, exact review and applicable qualification before merge.",
+      "next_action": "Finish exact hosted qualification and independently approve the live revision before ordered integration.",
       "head": {
         "ref": "integration/omega-ascension-rc9-preparation",
-        "commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
-        "tree": "1a1d3643f57619e924005d6840133b14d547a025"
+        "commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+        "tree": "f599ea0fcc3aec6e35282f37320cff762acfc866"
       },
       "base": {
         "ref": "integration/omega-ascension-20261204-r14",
-        "commit": "ecf8be531443c00cf091953695e32a4a5b3835ce",
+        "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
         "is_ancestor": true
       },
       "exact_ancestry": {
@@ -1514,10 +1525,18 @@
         "https://github.com/MontrealAI/CRYPTOGENESIS/pull/68",
         "https://github.com/MontrealAI/CRYPTOGENESIS/commit/60aa6ff1ac8005ecbcca39502bd5581cb4861ddb/checks",
         "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47490361037",
-        "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls/68/reviews"
+        "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/pulls/68/reviews",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510215794"
       ],
       "workstream": "rc9-packaging",
-      "live_approval_and_change_requests": []
+      "live_approval_and_change_requests": [],
+      "current_exact_workflow_count": 9,
+      "historical_qualification_commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb"
     }
-  ]
+  ],
+  "historical_open_inventory": {
+    "count": 28,
+    "snapshot": "9c6fcbe6412d7370ee4e8b63989af85ba8615d8c"
+  }
 }

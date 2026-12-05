@@ -1,0 +1,74 @@
+{
+  "acceptance_authority": "Owner-authorized prospective operational qualification with independent operator and installed-product verifier",
+  "enrollment_conditions": [
+    "Freeze the exact authorized valueless source and installed package, compiler and dependency identities, unchanged application runtime and ABI, prospective constructor admission, unique chain, Manager and Job, terminal economics, and a public independently retained initial checkpoint.",
+    "Enroll a durable operator, four authenticated validators with three required votes, independent elapsed-time and recovery witnesses, and a keyless consumer verifier. Pin qualified supervision, durable peer and journal storage, backup, recovery and authenticated heartbeat evidence before authorizing a live campaign.",
+    "Keep the original R12 campaign in its existing environment. Allocate distinct custody, directories, fence, permit, schedule, dispatch journal and public proof inventory for the fresh campaign."
+  ],
+  "execution": {
+    "campaign_armed": false,
+    "durable_host_verified": false,
+    "exact_rehearsal_preparation_and_installed_replay": {
+      "REAL-CLOCK-SUCCESSOR-CONSTRUCTOR.json": "d345d3e0eb17702228f4ab1b84eb9d69d0936173b405b2ff2582e7699cdf2646",
+      "REAL-CLOCK-SUCCESSOR-HOST-PREFLIGHT.json": "777c08106f03d7bda8ee09ce0e13709220d393b28ff7f28c3d4f764195628c48",
+      "REAL-CLOCK-SUCCESSOR-INSTALLED-REPLAY.json": "faedb995ec8ccee49b253a6546f416a6dac21c68017cede71fef9402c2463f91",
+      "REAL-CLOCK-SUCCESSOR-PREPARED.json": "2afadd51b28dbba59c4a31c299437aeaa59c54748ae4dacb40912af450140642"
+    },
+    "hold_started": false,
+    "keyless_smoke_replay": {
+      "path": "REAL-CLOCK-SUCCESSOR-SMOKE-REPLAY.json",
+      "sha256": "faedb995ec8ccee49b253a6546f416a6dac21c68017cede71fef9402c2463f91"
+    },
+    "latest_operational_result": "A fresh, locally administered four-validator smoke fixture certified two real wall-clock seconds across a controlled validator restart. A keyless process replayed all six certificates.",
+    "smoke": {
+      "path": "REAL-CLOCK-SUCCESSOR-SMOKE.json",
+      "sha256": "4f8e1956b0c3b29692af04bf60a2369ed282fdfc67a1baebacbe77d8958d7e9a"
+    },
+    "terminal_certificate": null
+  },
+  "launch_tool": "qualification/prospective_real_clock/prepare.py",
+  "next_executable_action": "Use the existing authorized Ubuntu operator session or another enrolled durable host to verify systemd service authority, approved runtime, storage and independent observation before a funded campaign begins.",
+  "observed_at_utc": "2026-12-05T10:46:17Z",
+  "production_equivalence": {
+    "original_historical_decisions": {
+      "OPS-05": "BLOCKED",
+      "OPS-06": "NOT RUN",
+      "OPS-07": "BLOCKED"
+    },
+    "rc9_release_dependency": false,
+    "requirement": "Record and independently accept the prospective successor results under production change control before applying the equivalent evidence to commissioning. Retain the original historic gates and the existing 72-hour and 30-day requirements.",
+    "status": "BLOCKED"
+  },
+  "required_gates": {
+    "durable_continuity": {
+      "authority": "Durable operator and independent operational witness",
+      "evidence_required": "Service and custody continuity, independent heartbeats, supervised process interruption and recovery, off-host backups and actual reopen, clock-boundary evidence, and reconciliation of any uncertain dispatch before any further attempt.",
+      "scope": "Authenticated durable operation for the full prospective window.",
+      "status": "BLOCKED"
+    },
+    "economic_replay": {
+      "authority": "Independent keyless consumer verifier",
+      "evidence_required": "Original mock-token supply of 210,000,000 micro-units, approval escrow of 100,000,000 and matching 8,000,000, 30,000,000, 10,000,000 and 52,000,000 role payouts. Reconcile all fees, bonds, principal, escrow, ownership, balances, liabilities and supply under the frozen economic fixture. Publish actual distribution and restoration receipts.",
+      "scope": "Fresh keyless installed-product replay from an independently retained starting checkpoint.",
+      "status": "NOT RUN"
+    },
+    "terminal_certificate": {
+      "authority": "Fresh campaign operator and enrolled validators",
+      "evidence_required": "Certified enrollment and funding, original review and challenge obligations, conservative cutoff and monotonic floor, early and duplicate refusal, authenticated quorum, unique durable dispatch, terminal certificate and reconciled attempt history.",
+      "scope": "Fresh funded Manager Job lifecycle, original temporal rules and genuine 86,400 elapsed seconds on the enrolled boot.",
+      "status": "NOT RUN"
+    }
+  },
+  "schema": "sovereign.real-clock.successor-acceptance.v1",
+  "source": {
+    "new_genesis": null,
+    "new_job": null,
+    "new_manager": null,
+    "original_semantic_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/OPERATIONAL-SOVEREIGNTY.md",
+    "reference_runtime_commit": "70c7108b7dffb8efdaac259c203223412c7e3829",
+    "reference_runtime_tree": "e6c8d637e51f876bf2cbd2cf704eb440ff186c9e",
+    "selected_live_source_and_profile": null
+  },
+  "status": "BLOCKED",
+  "workstream_owner": "Durable valueless operations lead"
+}

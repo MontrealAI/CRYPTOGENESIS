@@ -1,0 +1,43 @@
+{
+  "scope": "opt-in exact sovereign deployment policy; never a default or claimed production admission",
+  "origin": "ed5369094c6ff277f74b077b3cb26f86afa16a67",
+  "source_blob": "790d1c2f1e065ac91a9fd55457578f4164787307",
+  "baseline_source_sha256": "20a64e4f992864594b252586fa82860490f11c3b14acf61353cefcf47113e7fd",
+  "build_source_sha256": "ebef5700c626557abe331560d968d7da6888013f4ddcf85effa028554c3400ba",
+  "sovereign_chain_id": "12617060459770176617",
+  "settlement_token": "0x84c549CA6B822C7f877A02B37d2763f7E1cfCb8f",
+  "existing_ethereum_chain_behaviour_preserved": true,
+  "compiler": "0.8.23+commit.f704f362.Emscripten.clang",
+  "compiler_archive_sha256": "00302e918ed569482d92f9f4c42a340fd3b913c1defd12773ef3c430039f727b",
+  "soljson_sha256": "9745559c347ccd7f9334b5e0aa00e884c23913952d943abdc0c6af85220a6b8e",
+  "openzeppelin": "4.9.6",
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 40
+    },
+    "evmVersion": "shanghai",
+    "viaIR": false,
+    "metadata": {
+      "bytecodeHash": "none"
+    },
+    "debug": {
+      "revertStrings": "strip"
+    },
+    "outputSelection": {
+      "contracts/AGIJobManager.sol": {
+        "AGIJobManager": [
+          "abi",
+          "evm.bytecode",
+          "evm.deployedBytecode"
+        ]
+      }
+    }
+  },
+  "initcode_template_bytes": 27443,
+  "runtime_template_bytes": 24537,
+  "runtime_template_byte_identical": true,
+  "constructor_abi_identical": true,
+  "creation_template_sha256": "253494895271d95072650859ff7e4eff48369132c728528ec10665704c37ecd4",
+  "runtime_template_sha256": "bf49646a26a80c6471f36ebddc1e87327f71d1c0e10c5020c9b46f2a13ab7cf6"
+}

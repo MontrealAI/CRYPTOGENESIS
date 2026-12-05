@@ -1,0 +1,27 @@
+{
+  "expected_head": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+  "observed_at": "2026-12-05T10:40:16+00:00",
+  "pending_requests": {
+    "teams": [],
+    "users": []
+  },
+  "pull_request": {
+    "author": {
+      "id": 24208299,
+      "login": "MontrealAI",
+      "type": "User"
+    },
+    "base": {
+      "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+      "ref": "integration/omega-ascension-20261204-r14"
+    },
+    "head": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+    "number": 68,
+    "state": "open"
+  },
+  "pull_request_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/68",
+  "release_acceptance": "UNVERIFIED",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "reviews": [],
+  "schema": "sovereign.pr-review-audit.v1"
+}

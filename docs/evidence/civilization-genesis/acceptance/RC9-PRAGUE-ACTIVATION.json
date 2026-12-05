@@ -1,0 +1,66 @@
+{
+  "correction": {
+    "adjacent_tests_passed": 80,
+    "confirmed_original_observation": "Both enrolled profiles previewed a signed deployment at activation while the live TransferQueue rejected it with invalid certified elapsed slot.",
+    "direct_profiles_passed": 2,
+    "installed": {
+      "artifact_digests": {
+        "fresh-native-cold.json": "7b19391c606728d47a605acca7950b93d2d2e04d568c9fcf72ca415da84008c1",
+        "original-49152-selective.json": "f8e4d20ce58061ca1aded08ed61abf825cf0bf2a24a1ec033ff9fd54e00b46e7",
+        "original-domain.json": "ed87583d16246965e3106a90dd9ce993f62eaf82e6ebe0a68683c9dcd57b0b54"
+      },
+      "fresh_signed_state_wave_verified": true,
+      "historical_readbacks": 2,
+      "source": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+      "source_inventory_matches": 649,
+      "source_inventory_sha256": "2c68074a0a92ca758fe38f31bfc5496632e5f8c8f4d9db110d1f5bedb7ecfbe9",
+      "tree": "f599ea0fcc3aec6e35282f37320cff762acfc866"
+    },
+    "logs": {
+      "adjacent_suite": {
+        "path": "RC9-PRAGUE-ACTIVATION-ADJACENT.log",
+        "sha256": "7a776efeec7986aae7a5d0ed9f403c55f06412cba61371c33d0b1c8e97e72e2d"
+      },
+      "direct_quorum": {
+        "path": "RC9-PRAGUE-ACTIVATION-DIRECT-QUORUM.log",
+        "sha256": "5895acd920d498741a46b59bd466277b916cff59e1a63812c9bd5e2a6d04795c"
+      },
+      "governance_suite": {
+        "path": "RC9-PRAGUE-ACTIVATION-GOVERNANCE.log",
+        "sha256": "f2245874a001d6543bc80c4aead9c49e097debf7205223be1ab37022a813f6eb"
+      },
+      "installed_fresh_state_wave": {
+        "path": "RC9-PRAGUE-INSTALLED-STATE-WAVE.json",
+        "sha256": "7b19391c606728d47a605acca7950b93d2d2e04d568c9fcf72ca415da84008c1"
+      },
+      "installed_source_profile": {
+        "path": "RC9-PRAGUE-INSTALLED-SOURCE-PROFILE.json",
+        "sha256": "8589023ca6ac4f334966aed4118d1cdbd8a0a8f5876d63fe60de0d289be9d67c"
+      },
+      "original_intake_reproduction": {
+        "path": "RC9-PRAGUE-ACTIVATION-BEFORE.log",
+        "sha256": "a52cb2f6c3150ede0489955f0a08e9c03512075a529e512cdb651ebc7ec45f1c"
+      },
+      "retained_closures": {
+        "path": "RC9-PRAGUE-ACTIVATION-REPLAY-CLOSURES.log",
+        "sha256": "12ab5991322a874e3a89cc49dfbebba723555cb001a3e6f5c1a74ef054308ca1"
+      }
+    },
+    "new_domain_reader_closure_sha256": "30bbc7df6607707b615330d15c734721e8ca7c2c419ac27fc5874067a44341e7",
+    "new_state_reader_closure_sha256": "e5261e8b8f178b5d6caa45c7035f96ffcc070bd0e47e26dcbcfa43be9a258454",
+    "patch_sha256": "2c1d34e2ac3a04deb86bcf90a6cafc2b2645defcdfdd6a66960e1703f406ea4a",
+    "prague_governance_tests_passed": 8,
+    "result": "Both profiles retain the signed intent across admission and queue reopen. Both proposal adapters wait until the conservative clock permits slot one. Three durable approvals certify the same block. Scratch previews preserve the authenticated head, and installed historical readbacks match retained receipts.",
+    "tested_integration_commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+    "tested_integration_tree": "89a8136eb1e0ddc607e81cdc90d506bb32e58b2c",
+    "tested_packaging_commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+    "tested_packaging_tree": "f599ea0fcc3aec6e35282f37320cff762acfc866",
+    "unchanged_packaging_delta_sha256": "502e6aa3e9267b6d40f3b96933cfac0827c20d4f51c554868e610bc1667684af"
+  },
+  "historical_qualified_heads": [
+    "ecf8be531443c00cf091953695e32a4a5b3835ce",
+    "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb"
+  ],
+  "review_authority": "Role-separated implementation review and release-team reproduction",
+  "schema": "sovereign.rc9.prague-activation-intake.v1"
+}

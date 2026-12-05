@@ -1,0 +1,13 @@
+test_checkpoint_rpc_preserves_governed_storage_and_original_receipts (tests.test_prague_state_governance.PragueStateGovernanceTests.test_checkpoint_rpc_preserves_governed_storage_and_original_receipts) ... ok
+test_first_temporal_deployment_survives_live_admission_and_restart (tests.test_prague_state_governance.PragueStateGovernanceTests.test_first_temporal_deployment_survives_live_admission_and_restart) ... ok
+test_governed_migration_preserves_populated_contract_clock_and_receipts (tests.test_prague_state_governance.PragueStateGovernanceTests.test_governed_migration_preserves_populated_contract_clock_and_receipts) ... ok
+test_keyless_replay_and_witnessed_checkpoint_verify_exact_slot_commitment (tests.test_prague_state_governance.PragueStateGovernanceTests.test_keyless_replay_and_witnessed_checkpoint_verify_exact_slot_commitment) ... ok
+test_public_node_state_serializes_authenticated_slot_headers (tests.test_prague_state_governance.PragueStateGovernanceTests.test_public_node_state_serializes_authenticated_slot_headers) ... ok
+test_sponsor_and_actor_pay_actual_use_and_limit_refusal_pays_reserved_fee (tests.test_prague_state_governance.PragueStateGovernanceTests.test_sponsor_and_actor_pay_actual_use_and_limit_refusal_pays_reserved_fee) ... ok
+test_temporal_wallet_previews_preserve_certified_clock_and_state (tests.test_prague_state_governance.PragueStateGovernanceTests.test_temporal_wallet_previews_preserve_certified_clock_and_state) ... ok
+test_wallet_preview_at_the_certified_time_anchor (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_preview_at_the_certified_time_anchor) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 97.172s
+
+OK

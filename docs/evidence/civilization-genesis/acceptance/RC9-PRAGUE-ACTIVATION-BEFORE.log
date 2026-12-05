@@ -1,0 +1,76 @@
+test_first_temporal_deployment_survives_live_admission_and_restart (tests.test_prague_state_governance.PragueStateGovernanceTests.test_first_temporal_deployment_survives_live_admission_and_restart) ... 
+  test_first_temporal_deployment_survives_live_admission_and_restart (tests.test_prague_state_governance.PragueStateGovernanceTests.test_first_temporal_deployment_survives_live_admission_and_restart) (profile='eels-prague-certified-time-v4') ... ERROR
+  test_first_temporal_deployment_survives_live_admission_and_restart (tests.test_prague_state_governance.PragueStateGovernanceTests.test_first_temporal_deployment_survives_live_admission_and_restart) (profile='eels-prague-authenticated-storage-v5') ... ERROR
+
+======================================================================
+ERROR: test_first_temporal_deployment_survives_live_admission_and_restart (tests.test_prague_state_governance.PragueStateGovernanceTests.test_first_temporal_deployment_survives_live_admission_and_restart) (profile='eels-prague-certified-time-v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/sovereign-protocol-review.ivdUpS/tests/test_prague_state_governance.py", line 239, in test_first_temporal_deployment_survives_live_admission_and_restart
+    self.assertTrue(queue.admit(head, packet)["accepted"])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/qualification/live_admission.py", line 100, in admit
+    certified_time.preview_at_head(ledger, [item])
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/certified_time.py", line 80, in preview_at_head
+    return ledger.prepare_block(transactions, timestamp=ledger._state[FIELD]["timestamp"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/ledger.py", line 1417, in prepare_block
+    candidate = self._execute(transactions, self.height + 1, share_payment_rows=True, block_time=block_time)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/ledger.py", line 1372, in _execute
+    self._apply(candidate, item, height)
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/ledger.py", line 1300, in _apply
+    native.apply(self, state, item, height)
+  File "/tmp/sovereign-protocol-review.ivdUpS/sovereign_compute/native.py", line 546, in apply
+    evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, message, height)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/sovereign_compute/prague_temporal_execution.py", line 174, in apply
+    receipt = _execute(ledger, state, actor, action, message, height)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/sovereign_compute/prague_temporal_execution.py", line 91, in _execute
+    timestamp = _certified_timestamp(state, height)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/sovereign_compute/prague_temporal_execution.py", line 43, in _certified_timestamp
+    _integer(head["slot"], 1, label="certified elapsed slot")
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/ledger.py", line 69, in _integer
+    raise LedgerError(f"invalid {label}")
+cryptogenesis.ledger.LedgerError: invalid certified elapsed slot
+
+======================================================================
+ERROR: test_first_temporal_deployment_survives_live_admission_and_restart (tests.test_prague_state_governance.PragueStateGovernanceTests.test_first_temporal_deployment_survives_live_admission_and_restart) (profile='eels-prague-authenticated-storage-v5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/sovereign-protocol-review.ivdUpS/tests/test_prague_state_governance.py", line 239, in test_first_temporal_deployment_survives_live_admission_and_restart
+    self.assertTrue(queue.admit(head, packet)["accepted"])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/qualification/live_admission.py", line 100, in admit
+    certified_time.preview_at_head(ledger, [item])
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/certified_time.py", line 80, in preview_at_head
+    return ledger.prepare_block(transactions, timestamp=ledger._state[FIELD]["timestamp"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/ledger.py", line 1417, in prepare_block
+    candidate = self._execute(transactions, self.height + 1, share_payment_rows=True, block_time=block_time)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/ledger.py", line 1372, in _execute
+    self._apply(candidate, item, height)
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/ledger.py", line 1300, in _apply
+    native.apply(self, state, item, height)
+  File "/tmp/sovereign-protocol-review.ivdUpS/sovereign_compute/native.py", line 546, in apply
+    evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, message, height)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/sovereign_compute/prague_state_execution.py", line 230, in apply
+    receipt = _execute(ledger, state, actor, action, message, height)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/sovereign_compute/prague_state_execution.py", line 145, in _execute
+    timestamp = prague_temporal_execution._certified_timestamp(state, height)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-protocol-review.ivdUpS/sovereign_compute/prague_temporal_execution.py", line 43, in _certified_timestamp
+    _integer(head["slot"], 1, label="certified elapsed slot")
+  File "/tmp/sovereign-protocol-review.ivdUpS/cryptogenesis/ledger.py", line 69, in _integer
+    raise LedgerError(f"invalid {label}")
+cryptogenesis.ledger.LedgerError: invalid certified elapsed slot
+
+----------------------------------------------------------------------
+Ran 1 test in 26.349s
+
+FAILED (errors=2)

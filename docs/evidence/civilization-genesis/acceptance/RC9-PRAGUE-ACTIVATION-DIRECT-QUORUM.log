@@ -1,0 +1,2 @@
+eels-prague-certified-time-v4: clock error preserved; slot 0 deferred with no lock; slot 1 certified by 3 locks; storage and balance verified; queue pruned
+eels-prague-authenticated-storage-v5: clock error preserved; slot 0 deferred with no lock; slot 1 certified by 3 locks; storage and balance verified; queue pruned

@@ -1,0 +1,208 @@
+{
+  "expected_head": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+  "observed_at": "2026-12-05T10:40:15+00:00",
+  "pending_requests": {
+    "teams": [],
+    "users": []
+  },
+  "pull_request": {
+    "author": {
+      "id": 24208299,
+      "login": "MontrealAI",
+      "type": "User"
+    },
+    "base": {
+      "commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "ref": "main"
+    },
+    "head": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+    "number": 67,
+    "state": "open"
+  },
+  "pull_request_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67",
+  "release_acceptance": "UNVERIFIED",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "reviews": [
+    {
+      "author_conflict": false,
+      "commit": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "head_match": "OTHER",
+      "id": 6200525359,
+      "independence": "UNVERIFIED",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 199175422,
+        "login": "chatgpt-codex-connector[bot]",
+        "type": "Bot"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6200525359"
+    },
+    {
+      "author_conflict": true,
+      "commit": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "head_match": "OTHER",
+      "id": 6200598958,
+      "independence": "AUTHOR_CONFLICT",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 24208299,
+        "login": "MontrealAI",
+        "type": "User"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6200598958"
+    },
+    {
+      "author_conflict": false,
+      "commit": "bcf10a319f454329596dee4fb905fc3f0245cdcf",
+      "head_match": "OTHER",
+      "id": 6200820007,
+      "independence": "UNVERIFIED",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 199175422,
+        "login": "chatgpt-codex-connector[bot]",
+        "type": "Bot"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6200820007"
+    },
+    {
+      "author_conflict": true,
+      "commit": "49148277f978830f61cce04ed112ddb40345ed66",
+      "head_match": "OTHER",
+      "id": 6200864538,
+      "independence": "AUTHOR_CONFLICT",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 24208299,
+        "login": "MontrealAI",
+        "type": "User"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6200864538"
+    },
+    {
+      "author_conflict": true,
+      "commit": "49148277f978830f61cce04ed112ddb40345ed66",
+      "head_match": "OTHER",
+      "id": 6200887989,
+      "independence": "AUTHOR_CONFLICT",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 24208299,
+        "login": "MontrealAI",
+        "type": "User"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6200887989"
+    },
+    {
+      "author_conflict": false,
+      "commit": "639669b5968885eb09d4502a937441f910cc4341",
+      "head_match": "OTHER",
+      "id": 6201038313,
+      "independence": "UNVERIFIED",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 199175422,
+        "login": "chatgpt-codex-connector[bot]",
+        "type": "Bot"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6201038313"
+    },
+    {
+      "author_conflict": true,
+      "commit": "639669b5968885eb09d4502a937441f910cc4341",
+      "head_match": "OTHER",
+      "id": 6201059518,
+      "independence": "AUTHOR_CONFLICT",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 24208299,
+        "login": "MontrealAI",
+        "type": "User"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6201059518"
+    },
+    {
+      "author_conflict": true,
+      "commit": "639669b5968885eb09d4502a937441f910cc4341",
+      "head_match": "OTHER",
+      "id": 6201082028,
+      "independence": "AUTHOR_CONFLICT",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 24208299,
+        "login": "MontrealAI",
+        "type": "User"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6201082028"
+    },
+    {
+      "author_conflict": true,
+      "commit": "ecf8be531443c00cf091953695e32a4a5b3835ce",
+      "head_match": "OTHER",
+      "id": 6201156966,
+      "independence": "AUTHOR_CONFLICT",
+      "latest_account_decision": false,
+      "project_authority": "UNVERIFIED",
+      "repository_access": {
+        "status": "NOT_QUERIED"
+      },
+      "reviewer": {
+        "id": 24208299,
+        "login": "MontrealAI",
+        "type": "User"
+      },
+      "stale_approval": false,
+      "state": "COMMENTED",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#pullrequestreview-6201156966"
+    }
+  ],
+  "schema": "sovereign.pr-review-audit.v1"
+}
