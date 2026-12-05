@@ -1,0 +1,149 @@
+{
+  "actual_restored_both": {
+    "balances": {
+      "agent": "92468049",
+      "employer": "399099966",
+      "governor": "0",
+      "manager": "0",
+      "recipient10": "10090000",
+      "recipient30": "30270005",
+      "reviewer1": "102690660",
+      "reviewer2": "102690660",
+      "reviewer3": "102690660"
+    },
+    "completion_nft_owner_and_uri": [
+      {
+        "job": 2,
+        "owner_role": "employer",
+        "token_id": 1,
+        "uri": "ipfs://urn:sov:work:0000002"
+      },
+      {
+        "job": 3,
+        "owner_role": "employer",
+        "token_id": 2,
+        "uri": "ipfs://urn:sov:work:0000003"
+      },
+      {
+        "job": 4,
+        "owner_role": "employer",
+        "token_id": 3,
+        "uri": "ipfs://urn:sov:work:0000004"
+      },
+      {
+        "job": 6,
+        "owner_role": "employer",
+        "token_id": 4,
+        "uri": "ipfs://urn:sov:work:0000006"
+      },
+      {
+        "job": 7,
+        "owner_role": "employer",
+        "token_id": 5,
+        "uri": "ipfs://urn:sov:work:0000007"
+      },
+      {
+        "job": 8,
+        "owner_role": "employer",
+        "token_id": 6,
+        "uri": "ipfs://urn:sov:work:0000008"
+      },
+      {
+        "job": 10,
+        "owner_role": "employer",
+        "token_id": 7,
+        "uri": "ipfs://urn:sov:work:0000010"
+      },
+      {
+        "job": 11,
+        "owner_role": "employer",
+        "token_id": 8,
+        "uri": "ipfs://urn:sov:work:0000011"
+      },
+      {
+        "job": 12,
+        "owner_role": "employer",
+        "token_id": 9,
+        "uri": "ipfs://urn:sov:work:0000012"
+      }
+    ],
+    "funded_job_ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "liabilities": {
+      "lockedAgentBonds": "0",
+      "lockedClaims": "0",
+      "lockedDisputeBonds": "0",
+      "lockedEscrow": "0",
+      "lockedValidatorBonds": "0"
+    },
+    "peak_escrow_micro_units": "1200043",
+    "resolved": {
+      "accepted_paid": 9,
+      "cancelled": 3
+    },
+    "supply_micro_units": "840000000"
+  },
+  "certified_operations": 69,
+  "fees_with_separate_denominations": {
+    "geth_fund_wei": "106551848087520",
+    "geth_settlement_wei": "580862617861956",
+    "native_atomic_units": 16687809
+  },
+  "geth_funded": {
+    "hash": "0x27664c4282bdd925e7eaad772b761d8287b72b0fe79018153d1597659e30645a",
+    "height": 48,
+    "state_root": "0x47c5fcbff05790bba7f924515a3f9864d926154a9da42840632b673b27270c91",
+    "unix_seconds": 1796489694
+  },
+  "geth_terminal": {
+    "hash": "0x8196a80237f7171e3009e35f7c9b4668687546bb79b5d50d1d98192d32b4e419",
+    "height": 64,
+    "state_root": "0x3989670aaa7900b02f56fd69d73167344f689229dda9b1877094d38350103080",
+    "unix_seconds": 1796489710
+  },
+  "identical_total_call_order": false,
+  "interruption_reconciliation": {
+    "height": 56,
+    "transaction": "2afb514c7fb25e2dc8dae05f9fddf4366ef42c270c18cb87075339cb2e8a41e4"
+  },
+  "matched_balance_deltas_micro_units": {
+    "agent": 468046,
+    "employer": -900033,
+    "governor": 0,
+    "manager": 0,
+    "recipient10": 90000,
+    "recipient30": 270005,
+    "reviewer1": 23994,
+    "reviewer2": 23994,
+    "reviewer3": 23994
+  },
+  "native_funded": {
+    "block_id": "b003b85f546e1157e30809446b0994ceb960e67a28d24b0b979dec97b05cfe26ad124964c328690ab4785075a6900c6c:bea2040e4bf946baefcea305f04bf81c59a085eaa203d86c72e776b788d82a61e3832c15353e04e90decafec4c618200",
+    "chain_id": "18cef9155232b9ffd0a0dac8e99b48d523be469c016721bd64ee321d0e45f3202bdf73a8920f5c2e38f5651245ed7ea7:5b40c7780483fad7ec220f0d223df3845d9ac2e1bb8a35c174e091dfa7bb2395c6df7e7740113d7fafd7ef18d97fb359",
+    "height": 55,
+    "state_root": "d508676526abb917a73bddc6049aa7b50109298e9d36401e3ad92b21487e5b65c5ae73b6eefce561c82bd2cc491c9dd1:be4d62e56114e0c7431deacab333bd68d1fd97e6ae9803ea6d4e66b767b4f35001b219bdc2aa9750a2fe5a32170174f9"
+  },
+  "native_issued_stock_receipt_sha256": "cfa03960b911b1f91789329ddfe47ba35d63f84b95c345b4732c409b89bf8f6a",
+  "native_opening_height": 43,
+  "native_terminal": {
+    "block_id": "18b133fdd7a0664a86abbf1267ab91f58738352ca991b0d68247187353d63c879036d883fa97bf8eb2f27621c8fd5251:72afc9669f8800d310779b0a425a44fbb7778f16162903ba460fdca1cce7a7a369cb2ae78970493435c9a7fc89ccc139",
+    "chain_id": "18cef9155232b9ffd0a0dac8e99b48d523be469c016721bd64ee321d0e45f3202bdf73a8920f5c2e38f5651245ed7ea7:5b40c7780483fad7ec220f0d223df3845d9ac2e1bb8a35c174e091dfa7bb2395c6df7e7740113d7fafd7ef18d97fb359",
+    "height": 112,
+    "state_root": "7c55364b6f92c604e86b703166e2266fee9f045b359d51b14f50e3cc553ff870cebd64631997e6359a764af02d274766:9980656cc6ad1e93fa916daafaa6155230fa2e38a2948b5b967a47ecc50e430d8eb7b2f02d683ab902d84c08d573667a"
+  },
+  "plan_sha256": "bb5e583830e43e4ea399f5a40a1ccd376068d99db35f2ff048c8dc512b6180eb",
+  "scope": "Comparable exact calls and mock-token outcomes in local valueless profiles. Native constructor adaptation, logical certified time, different total order and developer Geth sealing limit the comparison.",
+  "status": "PASS_INDEPENDENT_EXACT_12_JOB_ECONOMIC_READBACK"
+}

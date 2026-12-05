@@ -1,0 +1,16 @@
+{
+  "parser": "@actions/workflow-parser@0.3.62",
+  "source": "20726feb57f93ae626bcdccce61e2908b5528905",
+  "patched_workflow_sha256": "553b42228715429324b566aa80cffb70a33580e9149c43c4c7d8125ea46d42cf",
+  "parsed_original": true,
+  "parsed_patch": true,
+  "jobs": [
+    "assemble",
+    "attest",
+    "publish"
+  ],
+  "publish_waits_for": [
+    "attest"
+  ],
+  "only_publisher_serialized": true
+}

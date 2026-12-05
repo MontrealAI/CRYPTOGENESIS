@@ -1,0 +1,40 @@
+{
+  "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+  "committed_funding_operations": 1000,
+  "latest": {
+    "block_id": "fda4c94db9f12e6ec069e4d18fa3482c09e1ecc7deeeab0a410af438d80a71986182086a38fe64ac73b02c93b172bcd9:833b6a51913ce5bb84808b6c65aef52040510f6aac31471a495fb0580857afdcefc1fde688d881184502b967766670cb",
+    "elapsed_ns": 888328743,
+    "evm_outcome": "success",
+    "gas": 188924,
+    "gas_reservation": 2000000,
+    "height": 1043,
+    "job": 1001,
+    "native_fee": 188927,
+    "phase": "fund",
+    "reservation": {
+      "accounts": 10,
+      "evm_reserved_bytes": 4557568,
+      "signed_storage": {
+        "pages": 160,
+        "profile": "sov.application-storage-160-valueless-v1",
+        "reserved_bytes": 21299200
+      },
+      "words": 5081
+    },
+    "role": "employer",
+    "settlement": "execution",
+    "status": "committed",
+    "transaction": "7bb31c604f760a565104d1f6b1346b94635f8fb2ae5479c19547d382c9918234"
+  },
+  "native_fees_paid": 188961200,
+  "native_signed_state_root": "19cd60d2f5e8db74259ab80ee33a727907ecf662f627a7d9a7ebcfd649663ce2378094ff6530970dba549e05d52d6a2d:aa41de6beb66839f4ecad04d54241d24eb74b834c0707e9b9e1cdd484034debbf42dc73934ca0d50a84eed1fa1cae37f",
+  "raw_certificate_file_sha256": "f1863569af174eccb852539bd5bb849e15d54332290ddb08f5502be454326eec",
+  "role": "All enrolled funding actions certified. Complete state inspection and independent funded readback are distinct gates.",
+  "schema": "sovereign.issue72.durable-certified-funding-prefix.v1",
+  "scope_sha256": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+  "warm_mean_ns": 957083142,
+  "warm_p50_ns": 923152281,
+  "warm_p95_ns": 1188934833,
+  "warm_p99_ns": 1342019384,
+  "warm_sum_ns": 957083142001
+}

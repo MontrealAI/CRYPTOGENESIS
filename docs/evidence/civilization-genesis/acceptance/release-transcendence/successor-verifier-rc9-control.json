@@ -1,0 +1,17 @@
+{
+  "immutable_release_id": 470385211,
+  "manifest_sha256": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89",
+  "operator_assets": {
+    "cross-host-4.zip": "fc1112a7c03b188d281ec7adce9e38f39075f8d22cab48b69e30e9d23e689770",
+    "cross-host-7.zip": "99c480b69e237c0047d69e5f450b7fd3614c1280ec723f6060f9834fbbb7ee2e",
+    "cryptogenesis_omega-0.1.0-py3-none-any.whl": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+    "operator-deployment.zip": "29cf2c6e223909c69cb74f7c86a5dff123c7c102244217826ff49db53e47431a",
+    "operator-documentation.zip": "95f19a160e0eed725125f87aef4e83223d8c028c6a994ed3bd7b8ce257bb1587",
+    "provenance.json": "27c94d3db435d9a0a165f7efd376f999cf3961a1618ca33ec5854b48aa47d4d6",
+    "worldwide-operator-kit.zip": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+  },
+  "published_at": "2026-12-05T14:27:09Z",
+  "source_sha": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "status": "downloads-verified-before-installation",
+  "tag": "sovereign-testnet-v0.1.0-rc.9"
+}

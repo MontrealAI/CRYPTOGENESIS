@@ -1,0 +1,27 @@
+{
+  "schema": "sovereign.agijobmanager-transcendence-geth-funding-prefix.v1",
+  "status": "PASS_EXACT_ARCHIVED_GETH_FUNDING_PREFIX",
+  "archive_sha256": "c5bfbbee9219964df739b74114f6bb043833b1ff8a044b7903e09d268db866ff",
+  "restore_receipt_sha256": "9c433c3678ad71c5eb62d8c429a8f9b673e852fb22394e876aca54e5ed748739",
+  "plan_sha256": "435b162a71b4c341bf7ae8d35ed76746593d3bd7d9bd2bccc37c957a2eb9fa46",
+  "opening": {
+    "height": 46,
+    "hash": "0xa3299ae804a9eb92ab7e4648ded62e5ebb4894cd82c6732eff91e59fccd6ba13",
+    "state_root": "0x70223edb438752862ddc03c933e728c3c2661132f7861f746376ea8d1e2730ee",
+    "unix_seconds": 1796489809
+  },
+  "funded": {
+    "height": 169,
+    "hash": "0x11032ba987d132eaa160401c9eb700b1e9b7b8bcd15410c39013df9e30b8a63c",
+    "state_root": "0xda626761a506f7274b0a9acc63438be1a90bf0f4f15a20f5564a9fb43e82c6ec",
+    "unix_seconds": 1796489932
+  },
+  "enrolled_funding_transactions": 1000,
+  "funding_envelope_types": {
+    "0": 1000
+  },
+  "empty_blocks_in_funding_interval": 58,
+  "terminal_calls_in_funding_interval": 0,
+  "signed_funding_trace_sha256": "a52c24e008c76944131d5a2daf7bbf8864cb21decd7370318fbefb06b95fb2da",
+  "scope": "Raw archive header links and exact signed funding envelopes on a local valueless Geth developer chain. The pinned restoration receipt separately verifies historical execution and economics."
+}

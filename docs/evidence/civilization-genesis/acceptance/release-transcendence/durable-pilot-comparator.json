@@ -1,0 +1,85 @@
+{
+  "dispositions": {
+    "cancelled": 3,
+    "settled": 9
+  },
+  "expected_normalized_balance_deltas": {
+    "agent": 468046,
+    "employer": -900033,
+    "governor": 0,
+    "manager": 0,
+    "recipient10": 90000,
+    "recipient30": 270005,
+    "reviewer1": 23994,
+    "reviewer2": 23994,
+    "reviewer3": 23994
+  },
+  "geth_archived_history_sha256": "61504cb380ba9413df86f989c88af0a87c65dd5b73d39020a7ddfdd247fa760a",
+  "geth_funded_pin": {
+    "hash": "0x27664c4282bdd925e7eaad772b761d8287b72b0fe79018153d1597659e30645a",
+    "height": 48,
+    "state_root": "0x47c5fcbff05790bba7f924515a3f9864d926154a9da42840632b673b27270c91",
+    "unix_seconds": 1796489694
+  },
+  "geth_terminal_pin": {
+    "hash": "0x8196a80237f7171e3009e35f7c9b4668687546bb79b5d50d1d98192d32b4e419",
+    "height": 64,
+    "state_root": "0x3989670aaa7900b02f56fd69d73167344f689229dda9b1877094d38350103080",
+    "unix_seconds": 1796489710
+  },
+  "geth_zero_terminal_liabilities": {
+    "lockedAgentBonds": "0",
+    "lockedClaims": "0",
+    "lockedDisputeBonds": "0",
+    "lockedEscrow": "0",
+    "lockedValidatorBonds": "0"
+  },
+  "matched_role_method_and_calldata_calls": 69,
+  "maximum_concurrent_assignments": 3,
+  "native_funded_pin": {
+    "block_id": "b003b85f546e1157e30809446b0994ceb960e67a28d24b0b979dec97b05cfe26ad124964c328690ab4785075a6900c6c:bea2040e4bf946baefcea305f04bf81c59a085eaa203d86c72e776b788d82a61e3832c15353e04e90decafec4c618200",
+    "chain_id": "18cef9155232b9ffd0a0dac8e99b48d523be469c016721bd64ee321d0e45f3202bdf73a8920f5c2e38f5651245ed7ea7:5b40c7780483fad7ec220f0d223df3845d9ac2e1bb8a35c174e091dfa7bb2395c6df7e7740113d7fafd7ef18d97fb359",
+    "height": 55,
+    "state_root": "d508676526abb917a73bddc6049aa7b50109298e9d36401e3ad92b21487e5b65c5ae73b6eefce561c82bd2cc491c9dd1:be4d62e56114e0c7431deacab333bd68d1fd97e6ae9803ea6d4e66b767b4f35001b219bdc2aa9750a2fe5a32170174f9"
+  },
+  "native_journal_native_fee_by_role": {
+    "agent": 2547882,
+    "employer": 8099577,
+    "reviewer1": 2319876,
+    "reviewer2": 1730727,
+    "reviewer3": 1989747
+  },
+  "native_pinned_binding_sha256": "d52e80c5ea94f7f8b5680f5ac0511bac752c4e1be993e2db5de18abae2e4437c",
+  "native_pinned_genesis_sha256": "5cd02fa68eb000ab1bd921c5e454c3fdb8e7867ba16a0822be2a26fbbdac7909",
+  "native_terminal_pin": {
+    "block_id": "18b133fdd7a0664a86abbf1267ab91f58738352ca991b0d68247187353d63c879036d883fa97bf8eb2f27621c8fd5251:72afc9669f8800d310779b0a425a44fbb7778f16162903ba460fdca1cce7a7a369cb2ae78970493435c9a7fc89ccc139",
+    "chain_id": "18cef9155232b9ffd0a0dac8e99b48d523be469c016721bd64ee321d0e45f3202bdf73a8920f5c2e38f5651245ed7ea7:5b40c7780483fad7ec220f0d223df3845d9ac2e1bb8a35c174e091dfa7bb2395c6df7e7740113d7fafd7ef18d97fb359",
+    "height": 112,
+    "state_root": "7c55364b6f92c604e86b703166e2266fee9f045b359d51b14f50e3cc553ff870cebd64631997e6359a764af02d274766:9980656cc6ad1e93fa916daafaa6155230fa2e38a2948b5b967a47ecc50e430d8eb7b2f02d683ab902d84c08d573667a"
+  },
+  "normalized_confirmed_geth_balances": {
+    "agent": "92468049",
+    "employer": "399099966",
+    "governor": "0",
+    "manager": "0",
+    "recipient10": "10090000",
+    "recipient30": "30270005",
+    "reviewer1": "102690660",
+    "reviewer2": "102690660",
+    "reviewer3": "102690660"
+  },
+  "ordering_detail": "Native groups each wave\u2019s three assignments before its three submissions. Geth interleaves each assignment and submission before the review stage. Per-Job obligations and outcomes are matched.",
+  "peak_funded_escrow_micro_units": "1200043",
+  "phase_counts": {
+    "assign": 9,
+    "cancel": 3,
+    "fund": 12,
+    "review": 27,
+    "settle": 9,
+    "submit": 9
+  },
+  "plan_sha256": "bb5e583830e43e4ea399f5a40a1ccd376068d99db35f2ff048c8dc512b6180eb",
+  "same_total_order": false,
+  "scope": "Checks signed raw payload, chain hashes, exact calldata and declared native receipt outcomes. Native state execution, signatures and liabilities also require the issued stock keyless replay result.",
+  "status": "PASS_EXACT_12_JOB_PLAN_CALLS_AND_GETH_ECONOMIC_ORACLE"
+}

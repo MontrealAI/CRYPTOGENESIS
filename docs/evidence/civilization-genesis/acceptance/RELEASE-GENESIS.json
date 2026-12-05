@@ -2369,9 +2369,9 @@
       }
     ],
     "current_tip": {
-      "commit": "1baadb4c84335cd10df88c50a23fff8de58860fd",
-      "tree": "13b82465829df5c9fac5a0ed8e4b1b04f2a57ad0",
-      "integrated_pull_request": 71
+      "commit": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "tree": "43942866b6f99b9a101c2077dd08459760895ba5",
+      "integrated_pull_request": 73
     }
   },
   "master_acceptance": {
@@ -2598,7 +2598,13 @@
         "procedure": "Use the linked procedure and raw records at the indicated identities.",
         "scope": "Comparative production operational superiority",
         "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
-        "status": "ABSTAIN"
+        "status": "ABSTAIN",
+        "signing_continuity_follow_up": {
+          "local_fixture": "PASS",
+          "production": "BLOCKED",
+          "evidence": "release-transcendence/durable-pilot-stock.json",
+          "acceptance": "Reconstruct certified history and recover enrolled signing authority with an exclusive fence and independently authenticated progress for both signature families before persistent activation."
+        }
       },
       {
         "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
@@ -2893,7 +2899,28 @@
         "procedure": "Use the linked procedure and raw records at the indicated identities.",
         "scope": "Historical and current immutable Manager releases on the native network with concurrent persistent Jobs.",
         "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
-        "status": "BLOCKED"
+        "status": "BLOCKED",
+        "durable_successor_follow_up": {
+          "local_12_job_case": "PASS",
+          "independent_distributed_campaign": "NOT RUN",
+          "evidence": "release-transcendence/durable-pilot-economic-reconciliation.json",
+          "original_h1043": "BLOCKED",
+          "current_1000_job_case": {
+            "scope": "Separately enrolled local valueless campaign with logical time",
+            "signed_funding": "PASS",
+            "funded_economic_match": "PASS",
+            "certificates": 1043,
+            "funded_jobs": 1000,
+            "escrow_mock_micro_units": 100003997,
+            "other_liabilities_zero": 4,
+            "complete_funded_state_sha256": "ae85267fc3e127251cb3eae0588c5e6553556107c82adc1249da43c093e316da",
+            "matched_audit_sha256": "c641ffa7f4ae8ce3d929e5c4285b8b5186b982330406b8552054090daae6cc83",
+            "catalogue_sha256": "ab4d5e1d9362d6641522e01ea89a4657a440718bb6a1c9833fab1cb550488ebd",
+            "cold_installed_replay": "BLOCKED",
+            "cold_replay_observation": "Stock and supervised installed observers started on the immutable funded prefix.",
+            "terminal": "NOT RUN"
+          }
+        }
       },
       {
         "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
@@ -3337,8 +3364,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T13:13:12-05:00",
-  "observed_at_utc": "2026-12-05T18:13:12+00:00",
+  "observed_at_montreal": "2026-12-05T14:09:22-05:00",
+  "observed_at_utc": "2026-12-05T19:09:22Z",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3378,7 +3405,7 @@
     "REQUIRES CORRECTION": 1,
     "QUALIFIED FOR NEXT RELEASE": 2
   },
-  "pr_dispositions_sha256": "023db111375e44252a77a7ed2609fbda88e0acad6a8a3e8442f7e55d57cae8ea",
+  "pr_dispositions_sha256": "6b5fb4872c3412b33967e4c1b195575c3e2ba87ea8a57f8bd69d3a2ce475f827",
   "promotion_decisions": {
     "commercial_readiness": "NO-GO",
     "complete_system_superiority": "NO-GO",
@@ -4625,6 +4652,18 @@
         "native_review_count": 0,
         "review_enrollment_update": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7442650513",
         "exact_hosted_evidence": "transcendence-issue72/pr70-reconciled-hosted-qualification.json"
+      },
+      "rehearsal_after_website_merge": {
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+        "exact_qualified_pr_head": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "prospective_tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153",
+        "tree_differences_from_qualified_head": [
+          "explorer/fr.html",
+          "explorer/index.html",
+          "explorer/style.css"
+        ],
+        "eligible_review": "BLOCKED",
+        "canonical_qualification": "NOT RUN"
       }
     },
     "five_breakthroughs": {
@@ -4799,6 +4838,198 @@
       "production": "BLOCKED",
       "live_candidate_source": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
       "portable_vesting_wallet": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8b282fd18d4dec99ab8be84fc21dc5927b1cb023/qualification/openzeppelin_transcendence/vesting-wallet-portable-replay.json"
+    },
+    "release_transcendence": {
+      "website": {
+        "status": "PASS",
+        "canonical": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+        "tree": "43942866b6f99b9a101c2077dd08459760895ba5",
+        "pull_request": 73,
+        "deploy_run": 47555159824,
+        "public_verify_job": 145784418262,
+        "public_files": 29,
+        "public_bytes": 3227649,
+        "browser_scope": "Rendered verified public copies locally after direct Chromium proxy certificate failure."
+      },
+      "pilot": {
+        "status": "PASS",
+        "funded": 12,
+        "settled": 9,
+        "cancelled": 3,
+        "terminal_height": 112,
+        "recovered_height": 56,
+        "application_operations": 69,
+        "terminal_liabilities": 0,
+        "comparison_scope": "Matched economic outcomes under common administration. Intercall order and service assumptions differ.",
+        "public_only_archive_sha256": "62982f911a20e585f4f7dd636b0a3a43cdd38686afa0c380749e5a9b60f78879",
+        "installed_stock_readback": "cfa03960b911b1f91789329ddfe47ba35d63f84b95c345b4732c409b89bf8f6a"
+      },
+      "durable_1000": {
+        "scope": "Separately enrolled local valueless campaign with logical time",
+        "signed_funding": "PASS",
+        "funded_economic_match": "PASS",
+        "certificates": 1043,
+        "funded_jobs": 1000,
+        "escrow_mock_micro_units": 100003997,
+        "other_liabilities_zero": 4,
+        "complete_funded_state_sha256": "ae85267fc3e127251cb3eae0588c5e6553556107c82adc1249da43c093e316da",
+        "matched_audit_sha256": "c641ffa7f4ae8ce3d929e5c4285b8b5186b982330406b8552054090daae6cc83",
+        "catalogue_sha256": "ab4d5e1d9362d6641522e01ea89a4657a440718bb6a1c9833fab1cb550488ebd",
+        "cold_installed_replay": "BLOCKED",
+        "cold_replay_observation": "Stock and supervised installed observers started on the immutable funded prefix.",
+        "terminal": "NOT RUN"
+      },
+      "historical_dependency_refusal": {
+        "status": "FAIL",
+        "head": "724d7b75ee91e64b9f8cf9ccecfba2688f819d00",
+        "workflow_run": 47555688529,
+        "job": 145785267190,
+        "corrected_head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "restored_dependency_git_blob": "912122c61d99f5f631dd68e412bd10d854e262b6",
+        "focused_tests_passed": 17,
+        "scope": "Both existing public genesis documents reproduced byte for byte on the corrected qualification fixture. The lab retains its executing pins."
+      },
+      "contract_recovery": {
+        "status": "PASS",
+        "scope": "Isolated valueless test under common administration",
+        "pull_request": 77,
+        "settled_test": 10,
+        "fees_test": 30,
+        "total_conserved_test": 260544,
+        "unresolved_escrow_test": 0,
+        "installed_official_wheel_receipt": "443e01b69ee2315ae89c31b6e1dd51aa3ae35e1c1c70eaa17ce34ddaa911ec84",
+        "public_only_archive_sha256": "784f7f45a65b2df9691fd6b9fe149afe2232838963a2bc8dc7c5cd7683ce0246"
+      },
+      "successor_publisher": {
+        "status": "BLOCKED",
+        "pull_request": 79,
+        "focused_tests_passed": 42,
+        "actual_RC9_operator_downloads_authenticated": 7,
+        "publisher_dispatch": "NOT RUN",
+        "remaining": "Eligible review and an exact qualified integrated source, then approved dispatch and public consumers under existing gates."
+      },
+      "historical_reviews": {
+        "workflow_snapshots": [
+          {
+            "number": 79,
+            "head": "c06327875e347d4385c9e877a48b1470dd087157",
+            "counts": {
+              "in_progress": 3,
+              "queued": 6,
+              "pending": 1,
+              "success": 1
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47556981718,
+                "status": "pending",
+                "conclusion": null
+              }
+            ]
+          },
+          {
+            "number": 78,
+            "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+            "counts": {
+              "queued": 6,
+              "pending": 1,
+              "success": 3
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47556718177,
+                "status": "pending",
+                "conclusion": null
+              }
+            ]
+          },
+          {
+            "number": 77,
+            "head": "4ff160c03b98320af5c4346d1466011b22dfecaf",
+            "counts": {
+              "pending": 1,
+              "success": 8,
+              "in_progress": 1
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47554994682,
+                "status": "pending",
+                "conclusion": null
+              }
+            ]
+          },
+          {
+            "number": 76,
+            "head": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+            "counts": {
+              "success": 12
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47552231307,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "number": 74,
+            "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+            "counts": {
+              "success": 11
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47552234493,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "number": 70,
+            "head": "62045ec0fb6b939a964849ac395f2793107a404b",
+            "counts": {
+              "success": 15
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47547606430,
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "number": 55,
+            "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+            "counts": {
+              "success": 8,
+              "in_progress": 1,
+              "queued": 1
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47554156180,
+                "status": "queued",
+                "conclusion": null
+              }
+            ]
+          }
+        ],
+        "scope": "Separate eligible reviewer decisions remain external to this evidence."
+      },
+      "persistent_host": "BLOCKED",
+      "production": "BLOCKED",
+      "real_value_activation": "BLOCKED"
     }
   }
 }

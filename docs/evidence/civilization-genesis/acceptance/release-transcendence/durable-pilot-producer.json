@@ -1,0 +1,103 @@
+{
+  "chain_id": "18cef9155232b9ffd0a0dac8e99b48d523be469c016721bd64ee321d0e45f3202bdf73a8920f5c2e38f5651245ed7ea7:5b40c7780483fad7ec220f0d223df3845d9ac2e1bb8a35c174e091dfa7bb2395c6df7e7740113d7fafd7ef18d97fb359",
+  "disposition": {
+    "cancelled": 3,
+    "funded": 0,
+    "settled": 9
+  },
+  "economic_totals": {
+    "balances": {
+      "agent": "92468049",
+      "employer": "399099966",
+      "governor": "0",
+      "manager": "0",
+      "recipient10": "10090000",
+      "recipient30": "30270005",
+      "reviewer1": "102690660",
+      "reviewer2": "102690660",
+      "reviewer3": "102690660"
+    },
+    "liabilities": {
+      "lockedAgentBonds": "0",
+      "lockedClaims": "0",
+      "lockedDisputeBonds": "0",
+      "lockedEscrow": "0",
+      "lockedValidatorBonds": "0"
+    },
+    "next_job_id": 14,
+    "next_token_id": 10,
+    "supply": "840000000"
+  },
+  "funded_checkpoint": {
+    "block_id": "b003b85f546e1157e30809446b0994ceb960e67a28d24b0b979dec97b05cfe26ad124964c328690ab4785075a6900c6c:bea2040e4bf946baefcea305f04bf81c59a085eaa203d86c72e776b788d82a61e3832c15353e04e90decafec4c618200",
+    "chain_id": "18cef9155232b9ffd0a0dac8e99b48d523be469c016721bd64ee321d0e45f3202bdf73a8920f5c2e38f5651245ed7ea7:5b40c7780483fad7ec220f0d223df3845d9ac2e1bb8a35c174e091dfa7bb2395c6df7e7740113d7fafd7ef18d97fb359",
+    "height": 55,
+    "state_root": "d508676526abb917a73bddc6049aa7b50109298e9d36401e3ad92b21487e5b65c5ae73b6eefce561c82bd2cc491c9dd1:be4d62e56114e0c7431deacab333bd68d1fd97e6ae9803ea6d4e66b767b4f35001b219bdc2aa9750a2fe5a32170174f9"
+  },
+  "funded_escrow_micro_units": "1200043",
+  "funded_jobs": 12,
+  "funded_reserved_bytes": 763648,
+  "interruption": {
+    "height": 56,
+    "transaction": "2afb514c7fb25e2dc8dae05f9fddf4366ef42c270c18cb87075339cb2e8a41e4"
+  },
+  "manager": "ea15863af7c0166049ce1cd91d436a291c8efffb",
+  "measured_warm_operation_latency": {
+    "assign": {
+      "count": 9,
+      "mean_ns": 1103133151,
+      "median_ns": 1086610154
+    },
+    "cancel": {
+      "count": 2,
+      "mean_ns": 1125983410,
+      "median_ns": 1125983410
+    },
+    "fund": {
+      "count": 12,
+      "mean_ns": 1090450590,
+      "median_ns": 1042439461
+    },
+    "review": {
+      "count": 27,
+      "mean_ns": 1061920798,
+      "median_ns": 1038168559
+    },
+    "settle": {
+      "count": 9,
+      "mean_ns": 2835745622,
+      "median_ns": 2625461957
+    },
+    "submit": {
+      "count": 9,
+      "mean_ns": 891260346,
+      "median_ns": 866263808
+    }
+  },
+  "resume_replay_elapsed_ns": 20001237567,
+  "schema": "sovereign.issue72.durable-pilot.v1",
+  "scope": "Fresh durable valueless 12-Job successor. The abrupt producer exit occurred after archiving h56 and before writing the outcome. The original pilot Manager, admitted addresses and funded obligations persisted. The separate historical h1043/h46 campaigns were untouched.",
+  "sha256": {
+    "campaign/funded-observation.json": "dfe3c38a8f531b467fb568bebadfcb10e495f75752d13f54cb4003921aed33db",
+    "campaign/journal/outcome/00000013.json": "c50021ae1fc2686b16d2fe98bed9bf120313df30e649d070025ca4dbe4aad079",
+    "campaign/journal/packet/00000013.json": "b14fa7692a2b3efe14f9065427089f2bbbebf1c9f324637d10ff5fbfc75cfc70",
+    "campaign/private-self-test.json": "01edb2a88f3ccc3b167943c11d68a350aebe154500f116897aaf1e7b78b8eaef",
+    "campaign/public/binding.json": "d52e80c5ea94f7f8b5680f5ac0511bac752c4e1be993e2db5de18abae2e4437c",
+    "campaign/public/durable-scope.json": "f3d0797216f3f193752460d93aae117e1284ca7c4de3ded040a749f6773be0a8",
+    "campaign/public/durable-seals/00000056.json.gz": "45702616ae5ee987261ac96715fdc057f7c07634c5e8dafa0fe9d2a58fcd4b71",
+    "campaign/public/genesis.json": "5cd02fa68eb000ab1bd921c5e454c3fdb8e7867ba16a0822be2a26fbbdac7909",
+    "campaign/terminal-observation.json": "ddb3a888344e009a91451468763987033e0349975369f948e3a916a706195c9a",
+    "dedicated-lab-storage-reclaim.json": "4acf01ca04c31b1da310686fee5841170b1ab24213d9bfe2544ebd986f22d17a",
+    "fund.log": "2d9438fce0ff970b4699736122ce45524c7ccb9c70d37be4a49e9bad26765db5",
+    "initial-binding-refusal.txt": "bbc2ead277ae06085dd62fe02f3f451cff478fca82cab1957e37b2a1e7299ebc",
+    "interrupt.log": "324b71ca03937afe065868ccf050d02bfa2f3803cd5ab91d4f000da9c5f5e3e9",
+    "interruption-exit.txt": "84b9bb077be0d8a29d0d01ef350d718b77c2ec5f40c3ab90502b1b4b5016c550",
+    "resume.log": "52935606a2821d1560f8b99bf8812ebf2e2bb11b073e8c1712114c6a65307a6b"
+  },
+  "terminal_checkpoint": {
+    "block_id": "18b133fdd7a0664a86abbf1267ab91f58738352ca991b0d68247187353d63c879036d883fa97bf8eb2f27621c8fd5251:72afc9669f8800d310779b0a425a44fbb7778f16162903ba460fdca1cce7a7a369cb2ae78970493435c9a7fc89ccc139",
+    "chain_id": "18cef9155232b9ffd0a0dac8e99b48d523be469c016721bd64ee321d0e45f3202bdf73a8920f5c2e38f5651245ed7ea7:5b40c7780483fad7ec220f0d223df3845d9ac2e1bb8a35c174e091dfa7bb2395c6df7e7740113d7fafd7ef18d97fb359",
+    "height": 112,
+    "state_root": "7c55364b6f92c604e86b703166e2266fee9f045b359d51b14f50e3cc553ff870cebd64631997e6359a764af02d274766:9980656cc6ad1e93fa916daafaa6155230fa2e38a2948b5b967a47ecc50e430d8eb7b2f02d683ab902d84c08d573667a"
+  }
+}

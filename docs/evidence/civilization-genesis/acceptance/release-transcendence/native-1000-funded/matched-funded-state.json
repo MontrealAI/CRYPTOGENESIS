@@ -1,0 +1,107 @@
+{
+  "distinct_funded_jobs": 1000,
+  "first_job_id": 2,
+  "funded_prefix_canonical_call_count": 1000,
+  "gas_metrics_with_separate_denominations": {
+    "geth_execution_fee_wei": "8449808975038520",
+    "geth_execution_gas": "211394200",
+    "native_journal_charge_gas": 188958200,
+    "native_journal_fees": 188961200
+  },
+  "geth_funded": {
+    "hash": "0x11032ba987d132eaa160401c9eb700b1e9b7b8bcd15410c39013df9e30b8a63c",
+    "height": 169,
+    "state_root": "0xda626761a506f7274b0a9acc63438be1a90bf0f4f15a20f5564a9fb43e82c6ec",
+    "unix_seconds": 1796489932
+  },
+  "geth_opening": {
+    "hash": "0xa3299ae804a9eb92ab7e4648ded62e5ebb4894cd82c6732eff91e59fccd6ba13",
+    "height": 46,
+    "state_root": "0x70223edb438752862ddc03c933e728c3c2661132f7861f746376ea8d1e2730ee",
+    "unix_seconds": 1796489809
+  },
+  "last_job_id": 1001,
+  "limitations": "Matches signed funding inputs, linked native seal IDs, independent raw observations and archived Geth funded state. Does not execute another Native stock replay or qualify terminal settlements, distributed operation, latency or fee superiority.",
+  "matched_liabilities_micro_units": {
+    "lockedAgentBonds": "0",
+    "lockedClaims": "0",
+    "lockedDisputeBonds": "0",
+    "lockedEscrow": "100003997",
+    "lockedValidatorBonds": "0"
+  },
+  "matched_opening_role_balances_micro_units": {
+    "agent": "92000003",
+    "employer": "399999999",
+    "governor": "0",
+    "manager": "0",
+    "recipient10": "10000000",
+    "recipient30": "30000000",
+    "reviewer1": "102666666",
+    "reviewer2": "102666666",
+    "reviewer3": "102666666"
+  },
+  "matched_role_balances_micro_units": {
+    "agent": "92000003",
+    "employer": "299996002",
+    "governor": "0",
+    "manager": "100003997",
+    "recipient10": "10000000",
+    "recipient30": "30000000",
+    "reviewer1": "102666666",
+    "reviewer2": "102666666",
+    "reviewer3": "102666666"
+  },
+  "matched_supply_micro_units": "840000000",
+  "native_funded": {
+    "block_id": "fda4c94db9f12e6ec069e4d18fa3482c09e1ecc7deeeab0a410af438d80a71986182086a38fe64ac73b02c93b172bcd9:833b6a51913ce5bb84808b6c65aef52040510f6aac31471a495fb0580857afdcefc1fde688d881184502b967766670cb",
+    "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+    "height": 1043,
+    "state_root": "19cd60d2f5e8db74259ab80ee33a727907ecf662f627a7d9a7ebcfd649663ce2378094ff6530970dba549e05d52d6a2d:aa41de6beb66839f4ecad04d54241d24eb74b834c0707e9b9e1cdd484034debbf42dc73934ca0d50a84eed1fa1cae37f"
+  },
+  "native_funded_observation_sha256": "ae85267fc3e127251cb3eae0588c5e6553556107c82adc1249da43c093e316da",
+  "native_funding_trace_commitment_sha256": "a3dee86a336874ae5d535ba4db48232691a7588bacd1490ae61f3cceb72c2a99",
+  "native_job_evidence_page_sha256s": [
+    "7d8e452f515d9d5fc5f8e8413d1418bbfd61186f58d4d842dc8fd671fe4b7451",
+    "e1aa537b7db888f2f2a19dbf0a019387fb317d177673f6cb29e571a2aa717089",
+    "ff59b0eb43e7a7a8bfe471e9bfd9077e4ddc4f88cdf504a3131ded77bc19145a",
+    "cbe47bdc22a73a0f30e847af5d2a9fbba9a62d69510ac1264ee56faf2a1f87b5",
+    "925fa5a7ced0575a42dd1b61f7325ddabfe8e05b426b378886eabf5b1b341f26",
+    "363de967f34b6d7ed086501eee9c5d178ef7da4985e8b944dd76b0492aab483b",
+    "8406d17d4154c6bf71a3216009059081d17d6dd2e0f8193b8ada4f0d96968a94",
+    "f72f1494a3644889c22f66a48c487903f3c1d71578f4c3ce5780b93b783115f2",
+    "3438338dc3cab287c44012499d16ee02451fa434e5d1051465702f662e27c7ee",
+    "2ac57dbb5765b78b05f22a5e1d8b85ead3f59498e3aead305cf0c744d201dc51"
+  ],
+  "native_opening": {
+    "block_id": "220db4b0aef1b4ee69c1502a631b74269f4b9bc9a067ffa646ddb33120a53c0b7da203816939e46f35364e187ff22a24:a1ab532a75bb36d8bf22035af13cd8237eadd344d587f399de4556225efe7fe7ba2f9fdd0c72106576ee79d12b68285e",
+    "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+    "height": 43,
+    "state_root": "d8487101a21f88ed1f594143946988134fec9604e0bc2378968414d30b783a54c498b94f874911847f327137f880ba2f:b297d2b901217891d902a9ffe1f97acb05d6c6de379925ce0584b3a7077dae4011eec08ee2fa22b3b31204a2ce5c4f1a"
+  },
+  "native_producer_runtime_scope": "Pinned isolated producer and approved valueless constructor adaptation; official installed stock package is the separately enrolled keyless observer and h43 readiness verifier.",
+  "native_producer_source_base": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
+  "native_producer_source_file_hashes": {
+    "qualification/agijobmanager_transcendence/durable_archive.py": "5c067765a3972bd5844faa227d97295d91d9ad518f09d121f7a2ee2aca4996ac",
+    "qualification/agijobmanager_transcendence/durable_campaign.py": "d96ee01cbbe53d4c5f9a2eaf2f076d71074b001abe7c8fe162ff490319dff9b1",
+    "qualification/agijobmanager_transcendence/native_adapter.py": "eb19e0ff687319ba8aa041eefe7feb32cf6596132b4f5882d69df4cdfb1a106a",
+    "qualification/agijobmanager_transcendence/scale_fixture.py": "c9ca14f271878bc6c6e48dd3e5ed4f80204d4018d896df4537edc0671295b995",
+    "qualification/continuity_lab.py": "65a5489c2cb03030d449bb12cc35b1197ae57a3981353fe3f3789b0089ffa8f6",
+    "sovereign_compute/batch_campaign.py": "51d346df4ab67dab5b80da550a55397bc6c7dc529df3a1287681ebd1a25e62cb",
+    "tests/test_durable_agijob_campaign.py": "b1960a3272e2c6c069bba6a9e7d201b250ec7479cb1ab1318fbff6d334979b7f"
+  },
+  "next_job_id": 1002,
+  "next_nft_token_id": 1,
+  "no_new_workload_terminal_calls_before_funded_peak": true,
+  "plan_sha256": "435b162a71b4c341bf7ae8d35ed76746593d3bd7d9bd2bccc37c957a2eb9fa46",
+  "post_peak_native_terminal_status": "NOT RUN IN THIS AUDIT",
+  "source_hashes": {
+    "installed_h43_readiness": "92b6dd9e289a83260b9e13c1f0f1d7bb5b14543dc56e36ef44bde0fa2cabcc29",
+    "installed_stock_observer_wheel": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+    "matched_geth_funded": "ea80267344a602b379d7267c5fc53bbbfbd4db9fd3dcd9d086293e1736930168",
+    "matched_geth_signed_history": "c5bfbbee9219964df739b74114f6bb043833b1ff8a044b7903e09d268db866ff",
+    "matched_geth_stock_receipt": "9c433c3678ad71c5eb62d8c429a8f9b673e852fb22394e876aca54e5ed748739",
+    "scope": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+    "source_freeze": "eb04b576d4421491b09ba2da90126dbb48602711c2c8176a4549db7262b767fd"
+  },
+  "status": "PASS_INDEPENDENT_EXACT_MATCHED_1K_FUNDED_READBACK"
+}

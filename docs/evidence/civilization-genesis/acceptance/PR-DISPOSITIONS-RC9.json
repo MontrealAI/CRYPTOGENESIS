@@ -1,8 +1,8 @@
 {
   "schema": "sov.rc9.open-pr-dispositions.v2",
   "repository": "MontrealAI/CRYPTOGENESIS",
-  "observed_at_utc": "2026-12-05T13:30:09Z",
-  "observed_at_montreal": "2026-12-05T08:30:09-05:00",
+  "observed_at_utc": "2026-12-05T19:09:22Z",
+  "observed_at_montreal": "2026-12-05T14:09:22-05:00",
   "scope": "Live open PR inventory and retained canonical merge and rejected research evidence.",
   "scope_fr": "Inventaire des demandes ouvertes, preuves des fusions canoniques et des travaux de recherche rejetés.",
   "enumeration": {
@@ -1669,136 +1669,234 @@
   ],
   "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
   "final_production_refresh": {
-    "observed_at_utc": "2026-12-05T18:13:12+00:00",
+    "observed_at_utc": "2026-12-05T19:09:22Z",
     "open_pull_requests": [
+      {
+        "number": 79,
+        "head": "c06327875e347d4385c9e877a48b1470dd087157",
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+        "head_ref": "release-engineering/exact-successor-verification",
+        "base_ref": "main",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": "c65566fa99b2f31a674b97b10170fd61f8a5c73f"
+      },
+      {
+        "number": 78,
+        "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "base": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "head_ref": "qualification/sovereign-continuity",
+        "base_ref": "qualification/agijobmanager-transcendence",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": "a922c2d69a6b85cd4ed0a1c4fabf5b8b91804417"
+      },
+      {
+        "number": 77,
+        "head": "4ff160c03b98320af5c4346d1466011b22dfecaf",
+        "base": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+        "head_ref": "qualification/sovereign-contract-recovery",
+        "base_ref": "qualification/openzeppelin-transcendence",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": "ad431aebb176744d3b25758935c26ffe02fc2376"
+      },
       {
         "number": 76,
         "head": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+        "head_ref": "qualification/openzeppelin-transcendence",
+        "base_ref": "main",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": null
       },
       {
         "number": 74,
         "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
-      },
-      {
-        "number": 73,
-        "head": "3a3aaa7341b7aa58eb51ade20a336600dae710e9",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+        "head_ref": "qualification/agijobmanager-transcendence",
+        "base_ref": "main",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": "a566650e38f97ce7d0525cbecbc0b1a9cd28dbc8"
       },
       {
         "number": 70,
         "head": "62045ec0fb6b939a964849ac395f2793107a404b",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+        "head_ref": "production/hypervelocity-dec6",
+        "base_ref": "main",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": "483000803613c0cea319ea2bee471cc99558c1f9"
       },
       {
         "number": 66,
         "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
-        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51"
-      },
-      {
-        "number": 62,
-        "head": "2f4efa092a169130968aa5417ac4187c5d702744",
-        "base": "a647271c2655c3fc321b2524085e55a78810cb87"
-      },
-      {
-        "number": 60,
-        "head": "a647271c2655c3fc321b2524085e55a78810cb87",
-        "base": "bb86e849926b9a11059f538e42849289c835905e"
+        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "head_ref": "research/r13-state-transcendence",
+        "base_ref": "research/certified-prague-time-r12",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4"
       },
       {
         "number": 58,
         "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "head_ref": "research/civilization-settlement-frontier-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": "9d82fd3577e22a52729e38c25548f3bdf1813c1d"
       },
       {
         "number": 57,
         "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
-        "base": "8c6c07ccec94785931eea85172b18dbcc180499c"
+        "base": "8c6c07ccec94785931eea85172b18dbcc180499c",
+        "head_ref": "research/restartable-funded-queue-qualification-20261204",
+        "base_ref": "research/reproducible-advancement-qualifications-20261204",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "d1d5407ba2cbc21dbcc28437693428f62eb6e43b"
       },
       {
         "number": 56,
         "head": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "head_ref": "research/native-trust-continuity-qualification-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "600e21641d93a3149de375f6d0d01db946e4d890"
       },
       {
         "number": 55,
-        "head": "d28b6c02725c64f34f0deb44ecdf626f4ec4ad53",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+        "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+        "head_ref": "research/reproducible-advancement-qualifications-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": "4041fcf657938714b058f7abf33a56cde6e47211"
       },
       {
         "number": 54,
         "head": "57b37d9eb27378a19e43616746199d32c0b1e158",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
-      },
-      {
-        "number": 53,
-        "head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
-        "base": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f"
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "head_ref": "research/bounded-snapshot-account-verifier-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "df56f988996e0d75f849b48d6928d69f8043a230"
       },
       {
         "number": 52,
         "head": "869822174c159d44d0fcadd917e122688a3fa776",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "head_ref": "research/osaka-message-qualification-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": null
       },
       {
         "number": 51,
         "head": "9a490d01c115c2b828c820d743d48963f3a4a510",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
-      },
-      {
-        "number": 50,
-        "head": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
-        "base": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e"
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "head_ref": "research/native-ethereum-wallet-handoff-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": null
       },
       {
         "number": 49,
         "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "head_ref": "research/bounded-certificate-transport-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "b2ef977effaff7901333d7ab9691445d4a440539"
       },
       {
         "number": 48,
         "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
-        "base": "bb86e849926b9a11059f538e42849289c835905e"
+        "base": "bb86e849926b9a11059f538e42849289c835905e",
+        "head_ref": "research/durable-superiority-campaigns-20261204",
+        "base_ref": "research/sovereign-superiority-lab-20261204",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "99ee7a47774f8533df3fa29114072b9412b4ed8d"
       },
       {
         "number": 45,
         "head": "492feeef584a07e0898135e381c7a2a33ca14570",
-        "base": "a7e0e8362883696e67bc226a1cca88303000860d"
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "head_ref": "research/civilization-bounded-pages-20261204",
+        "base_ref": "research/adaptive-range-state-20261204",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "3930fc8bee55fed15bacdd427fe4b6b1047376bc"
       },
       {
         "number": 43,
         "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
-        "base": "a7e0e8362883696e67bc226a1cca88303000860d"
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "head_ref": "research/adaptive-authority-fence-20261204",
+        "base_ref": "research/adaptive-range-state-20261204",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "53a3461347c3d09416f5bfce1c96c4cc0f4a99fc"
       },
       {
         "number": 42,
         "head": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "head_ref": "research/adaptive-range-state-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "14011a575366f9c50ea3128f794117e6e95a8937"
       },
       {
         "number": 41,
         "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "head_ref": "research/civilization-100t-20261204",
+        "base_ref": "main",
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "merge_commit": "444979d3a11f18d9441acd1030801703121c2c63"
       }
     ],
     "historical_dispositions_preserved": true,
     "production_decisions": {
       "70": {
-        "live_head": "62045ec0fb6b939a964849ac395f2793107a404b",
         "status": "BLOCKED",
-        "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70#issuecomment-7442145022",
-        "next_action": "Genuine eligible GitHub approval on the qualified exact commit, authorized merge and fresh canonical qualification.",
-        "retained_prior_qualification": {
-          "status": "BLOCKED",
-          "source": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
-          "hosted_qualification": "PASS",
-          "evidence": "decisive-dec6/PR70-HOSTED-AND-CEREMONY.json",
-          "next": "Eligible approval of the exact hosted-qualified head."
-        },
-        "hosted_qualification": "PASS",
-        "current_head": "62045ec0fb6b939a964849ac395f2793107a404b",
-        "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7442650513"
+        "reason": "Fifteen exact hosted workflows passed. Eligible exact-head review remains open."
       },
       "51": {
         "status": "BLOCKED",
@@ -1820,27 +1918,218 @@
       },
       "74": {
         "status": "BLOCKED",
-        "disposition": "RESEARCH ONLY",
-        "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
-        "next_action": "Complete fresh exact hosted qualification and applicable review on the corrected head.",
-        "latest_local_correction": "transcendence-issue72/review-corrections.json"
+        "reason": "Eleven exact workflows and both ceremony proof replays passed. Eligible review remains open."
       },
       "55": {
         "status": "BLOCKED",
-        "head": "d28b6c02725c64f34f0deb44ecdf626f4ec4ad53",
-        "disposition": "RESEARCH ONLY",
-        "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55#issuecomment-7442729192",
-        "next_action": "Finish fresh exact hosted qualification and eligible review."
+        "reason": "Exact patched source requires completed qualification and eligible review."
       },
       "76": {
         "status": "BLOCKED",
-        "head": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
-        "disposition": "RESEARCH ONLY",
-        "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/75#issuecomment-7442728948",
-        "next_action": "Complete fresh exact hosted qualification and applicable review on the corrected head.",
-        "latest_local_correction": "transcendence-issue72/review-corrections.json"
+        "reason": "Twelve exact workflows and both ceremony proof replays passed. Eligible review remains open."
+      },
+      "73": {
+        "status": "PASS",
+        "reason": "Merged and independently matched to the actual public Pages deployment."
+      },
+      "77": {
+        "status": "BLOCKED",
+        "reason": "Requires its own hosted qualification, eligible review and ordered integration after #76."
+      },
+      "78": {
+        "status": "BLOCKED",
+        "reason": "Corrected historical dependency mismatch. Fresh hosted qualification and review are required after #74."
+      },
+      "79": {
+        "status": "BLOCKED",
+        "reason": "Prospective publisher/consumer only. Requires hosted qualification and eligible review before integration."
+      },
+      "53": {
+        "status": "PASS",
+        "disposition": "SUPERSEDED",
+        "head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+        "comment_id": 7443442894,
+        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
+      },
+      "50": {
+        "status": "PASS",
+        "disposition": "SUPERSEDED",
+        "head": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+        "comment_id": 7443443441,
+        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
+      },
+      "62": {
+        "status": "PASS",
+        "disposition": "SUPERSEDED",
+        "head": "2f4efa092a169130968aa5417ac4187c5d702744",
+        "comment_id": 7443443938,
+        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
+      },
+      "60": {
+        "status": "PASS",
+        "disposition": "SUPERSEDED",
+        "head": "a647271c2655c3fc321b2524085e55a78810cb87",
+        "comment_id": 7443444592,
+        "reason": "Scoped implementation, tests and guides match the qualified canonical replacement. Historical branch and proof retained."
+      },
+      "47": {
+        "status": "PASS",
+        "disposition": "ALREADY INTEGRATED",
+        "head": "bb86e849926b9a11059f538e42849289c835905e",
+        "branch": "research/sovereign-superiority-lab-20261204",
+        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
+      },
+      "63": {
+        "status": "PASS",
+        "disposition": "ALREADY INTEGRATED",
+        "head": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+        "branch": "research/agijobmanager-prague-resource-envelope-r11",
+        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
+      },
+      "64": {
+        "status": "PASS",
+        "disposition": "ALREADY INTEGRATED",
+        "head": "777327794e50d033f9f95b120063b308767676cc",
+        "branch": "research/prague-authenticated-creation-r12",
+        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
+      },
+      "65": {
+        "status": "PASS",
+        "disposition": "ALREADY INTEGRATED",
+        "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "branch": "research/certified-prague-time-r12",
+        "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
       }
     },
-    "current_canonical_main": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+    "current_canonical_main": {
+      "commit": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "tree": "43942866b6f99b9a101c2077dd08459760895ba5",
+      "integrated_pull_request": 73
+    },
+    "open_count": 20,
+    "website_merge": {
+      "pull_request": 73,
+      "sha": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "tree": "43942866b6f99b9a101c2077dd08459760895ba5",
+      "run_id": 47555159824,
+      "public_verification_job": 145784418262,
+      "status": "PASS"
+    },
+    "hosted_snapshot": [
+      {
+        "number": 79,
+        "head": "c06327875e347d4385c9e877a48b1470dd087157",
+        "counts": {
+          "in_progress": 3,
+          "queued": 6,
+          "pending": 1,
+          "success": 1
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47556981718,
+            "status": "pending",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "number": 78,
+        "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "counts": {
+          "queued": 6,
+          "pending": 1,
+          "success": 3
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47556718177,
+            "status": "pending",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "number": 77,
+        "head": "4ff160c03b98320af5c4346d1466011b22dfecaf",
+        "counts": {
+          "pending": 1,
+          "success": 8,
+          "in_progress": 1
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47554994682,
+            "status": "pending",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "number": 76,
+        "head": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+        "counts": {
+          "success": 12
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47552231307,
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "number": 74,
+        "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "counts": {
+          "success": 11
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47552234493,
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "number": 70,
+        "head": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "counts": {
+          "success": 15
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47547606430,
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "number": 55,
+        "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "counts": {
+          "success": 8,
+          "in_progress": 1,
+          "queued": 1
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47554156180,
+            "status": "queued",
+            "conclusion": null
+          }
+        ]
+      }
+    ]
   }
 }

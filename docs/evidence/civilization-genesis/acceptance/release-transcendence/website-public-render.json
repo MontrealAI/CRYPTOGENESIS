@@ -1,0 +1,399 @@
+{
+  "chromium": "158.0.8127.0",
+  "candidate": "3a3aaa7341b7aa58eb51ade20a336600dae710e9",
+  "views": [
+    {
+      "page": "index.html",
+      "width": 320,
+      "lang": "en",
+      "layout": {
+        "viewport": 320,
+        "scroll_width": 320,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          16,
+          249.671875,
+          304,
+          856.40625
+        ],
+        "artwork": [
+          16,
+          877.203125,
+          304,
+          1040.15625
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "fr.html",
+      "width": 320,
+      "lang": "fr",
+      "layout": {
+        "viewport": 320,
+        "scroll_width": 320,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          16,
+          209.90625,
+          304,
+          841.4375
+        ],
+        "artwork": [
+          16,
+          862.234375,
+          304,
+          1025.1875
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "index.html",
+      "width": 390,
+      "lang": "en",
+      "layout": {
+        "viewport": 390,
+        "scroll_width": 390,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          19.5,
+          209.90625,
+          370.5,
+          719
+        ],
+        "artwork": [
+          19.5,
+          739.796875,
+          370.5,
+          938.203125
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "fr.html",
+      "width": 390,
+      "lang": "fr",
+      "layout": {
+        "viewport": 390,
+        "scroll_width": 390,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          19.5,
+          209.90625,
+          370.5,
+          742.84375
+        ],
+        "artwork": [
+          19.5,
+          763.640625,
+          370.5,
+          962.046875
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "index.html",
+      "width": 768,
+      "lang": "en",
+      "layout": {
+        "viewport": 768,
+        "scroll_width": 768,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          38.390625,
+          171.921875,
+          729.609375,
+          567.15625
+        ],
+        "artwork": [
+          38.390625,
+          590.1875,
+          729.609375,
+          980.078125
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "fr.html",
+      "width": 768,
+      "lang": "fr",
+      "layout": {
+        "viewport": 768,
+        "scroll_width": 768,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          38.390625,
+          171.921875,
+          729.609375,
+          567.15625
+        ],
+        "artwork": [
+          38.390625,
+          590.1875,
+          729.609375,
+          980.078125
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "index.html",
+      "width": 1024,
+      "lang": "en",
+      "layout": {
+        "viewport": 1024,
+        "scroll_width": 1024,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          51.1875,
+          110.046875,
+          972.8125,
+          523.75
+        ],
+        "artwork": [
+          51.1875,
+          554.46875,
+          972.8125,
+          1074.03125
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "fr.html",
+      "width": 1024,
+      "lang": "fr",
+      "layout": {
+        "viewport": 1024,
+        "scroll_width": 1024,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          51.1875,
+          110.046875,
+          972.8125,
+          523.75
+        ],
+        "artwork": [
+          51.1875,
+          554.46875,
+          972.8125,
+          1074.03125
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "index.html",
+      "width": 1440,
+      "lang": "en",
+      "layout": {
+        "viewport": 1440,
+        "scroll_width": 1440,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          67.1875,
+          128.359375,
+          597.40625,
+          646.703125
+        ],
+        "artwork": [
+          640.59375,
+          181.046875,
+          1372.8125,
+          594
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    },
+    {
+      "page": "fr.html",
+      "width": 1440,
+      "lang": "fr",
+      "layout": {
+        "viewport": 1440,
+        "scroll_width": 1440,
+        "headings": 1,
+        "overflow_navigation": [],
+        "unbound_navigation": [],
+        "copy": [
+          67.1875,
+          128.359375,
+          597.40625,
+          763.15625
+        ],
+        "artwork": [
+          640.59375,
+          239.28125,
+          1372.8125,
+          652.234375
+        ],
+        "image_loaded": true,
+        "entry_points": 4,
+        "release_metrics": [
+          "38",
+          "3",
+          "25"
+        ],
+        "artwork_dimensions": [
+          1672,
+          941
+        ],
+        "landmark": "main"
+      },
+      "axe": []
+    }
+  ],
+  "keyboard_and_navigation": [
+    {
+      "page": "index.html",
+      "tab_and_skip": true,
+      "five_anchors": true,
+      "language_switch": true,
+      "documentation_link": true,
+      "deployment_hub_link": true
+    },
+    {
+      "page": "fr.html",
+      "tab_and_skip": true,
+      "five_anchors": true,
+      "language_switch": true,
+      "documentation_link": true,
+      "deployment_hub_link": true
+    }
+  ],
+  "download_sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d",
+  "axe_findings": {},
+  "canonical_main": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+  "explorer_main_push_run": 47555159824,
+  "transport": "Fresh public HTTPS bytes authenticated by canonical readback, rendered in Chromium over loopback"
+}

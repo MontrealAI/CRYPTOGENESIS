@@ -1,0 +1,23 @@
+{
+  "base": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
+  "current_source_sha256": {
+    "qualification/agijobmanager_transcendence/durable_archive.py": "5c067765a3972bd5844faa227d97295d91d9ad518f09d121f7a2ee2aca4996ac",
+    "qualification/agijobmanager_transcendence/durable_campaign.py": "d96ee01cbbe53d4c5f9a2eaf2f076d71074b001abe7c8fe162ff490319dff9b1",
+    "qualification/agijobmanager_transcendence/native_adapter.py": "eb19e0ff687319ba8aa041eefe7feb32cf6596132b4f5882d69df4cdfb1a106a",
+    "qualification/agijobmanager_transcendence/scale_fixture.py": "c9ca14f271878bc6c6e48dd3e5ed4f80204d4018d896df4537edc0671295b995",
+    "qualification/continuity_lab.py": "65a5489c2cb03030d449bb12cc35b1197ae57a3981353fe3f3789b0089ffa8f6",
+    "sovereign_compute/batch_campaign.py": "51d346df4ab67dab5b80da550a55397bc6c7dc529df3a1287681ebd1a25e62cb",
+    "tests/test_durable_agijob_campaign.py": "b1960a3272e2c6c069bba6a9e7d201b250ec7479cb1ab1318fbff6d334979b7f"
+  },
+  "installed_runtime_base": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "pilot_interruption_log_sha256": "324b71ca03937afe065868ccf050d02bfa2f3803cd5ab91d4f000da9c5f5e3e9",
+  "pilot_scope_sha256": "f3d0797216f3f193752460d93aae117e1284ca7c4de3ded040a749f6773be0a8",
+  "pilot_source_provenance": "Helper, provider, journal, archive and protocol sources match the executed workspace. Historical durable_campaign.py phase variants were not snapshotted before all edits. The compile and provider pins and emitted artifacts were reached in the same candidate lineage.",
+  "prepared_1k_scope_sha256": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+  "schema": "sovereign.issue72.durable-source-freeze.v1",
+  "scope": "No private files or signing provider contents are hashed into this public source manifest.",
+  "substantive_source_changes_after_pilot_prepare": [
+    "The exact caller-pinned durable-scope digest became mandatory before pilot self-test/funding. Replay timing logging was added in the same change.",
+    "After the pilot terminal producer had started, the script added the 1K archive-budget admission check, terminal storage reporting and an optional keyless funded-only observer. These are present in the 1K prepared source and independent pilot stock observer. The workload and economic checks are unchanged."
+  ]
+}
