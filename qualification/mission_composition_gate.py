@@ -14,21 +14,23 @@ from .wallet_journey import SealingFixture
 from sovereign_compute import agent, economic_delegation as mandates, mission_tree as missions, service_order
 
 
-def material():
+def material(specifications=None):
     crypto, seats, keys, genesis = stock.genesis_material()
     net = SealingFixture(StandardNativeLedger(genesis, crypto), seats, keys)
     leaves, requests = [], []
     for i, delegate in enumerate((stock.PROCUREMENT, stock.ALTERNATE)):
         job = "delivery-" + str(i)
-        scope = {"kind": "hire", "jobs": [job], "spec": digest("tree-spec", i), "input_commitment": digest("inputs", i),
-                 "service": "inspect", "providers": [stock.PROVIDER], "reviewer": stock.CHECKER,
+        spec, inputs, service = ((digest("tree-spec", i), digest("inputs", i), "inspect")
+                                 if specifications is None else specifications[i])
+        scope = {"kind": "hire", "jobs": [job], "spec": spec, "input_commitment": inputs,
+                 "service": service, "providers": [stock.PROVIDER], "reviewer": stock.CHECKER,
                  "arbiter": stock.ARBITER, "until": 65}
         grant = stock.grant(net, keys, stock.BUYER, delegate, job, scope, 40, 80, 60,
                             max_uses=1, stage_size=1, stage_limit=40)
         leaves.append({"purpose": digest("deliverable", i), "budget": 80, "grant": grant,
                            "scope": missions.scope_id(scope)})
         offer = {"schema": service_order.OFFER, "chain": net.ledger.chain_id, "provider": stock.PROVIDER,
-                 "buyer": stock.BUYER, "job": job, "service": "inspect", "spec": scope["spec"],
+                 "buyer": stock.BUYER, "job": job, "service": service, "spec": scope["spec"],
                  "input_commitment": scope["input_commitment"], "amount": 10+i, "expires": 45}
         signatures = wallet.sign_message(crypto, keys[stock.PROVIDER], service_order.message("offer-v1", offer))
         requests.append({"quote": {"offer": offer, "signatures": signatures}})

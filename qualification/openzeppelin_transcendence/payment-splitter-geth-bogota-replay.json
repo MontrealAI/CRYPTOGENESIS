@@ -1,0 +1,14 @@
+{
+  "archive_sha256": "ae82717e6aa099e2b317ee07e781f17a1b92fb34b26c158986ad8da5061963e9",
+  "elapsed_ns_from_start": 357057082,
+  "head": "0x00d44e760990082741d0c0ce1cb50affc60e589d67b6da1652bf852f4c2007d7",
+  "height": 8,
+  "keyless": true,
+  "payouts": [
+    13,
+    26
+  ],
+  "state_root": "0x96ef4b17741cdfc9515e8254b52f5b6b7461c921ab6f897a2aa334269e61b935",
+  "terminal_escrow": 0,
+  "verified_receipts": 6
+}
