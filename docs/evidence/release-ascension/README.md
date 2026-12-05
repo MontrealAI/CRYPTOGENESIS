@@ -37,6 +37,10 @@ The Prague v4 wallet preview finding was reproduced and a targeted correction pa
 
 Les deux révisions épinglées sont ouvertes à l’examen indépendant. La séquence 197 a réussi et sa demande d’annulation a été retirée. Le correctif du portefeuille Prague v4 a réussi les essais dans les deux arbres de sources et dans un paquet Linux installé. La décision de publication demeure **NO-GO**. [Résultats et correctif](temporal-wallet-preview.md)
 
+## V5 public node state finding
+
+The current exact heads passed the installed historical state and domain checks. A new public-state serialization finding also has a reproduced failure, tested patch and installed-wheel evidence. [Current finding and evidence](v5-node-state-review.md)
+
 ## Completed qualification
 
 - Exact #68 passed all **31 release-control tests**. Two builds from source tree `00aba0a1ccb1da06c4120d877fcc54e641a017c1` gave identical wheel SHA-256 `75b80945af91c9b2a7c2f1d213e5a9631d0278306af4bd05e5da415a19176c59`. A fresh Linux environment installed that local candidate and passed the actual four governed Prague V5 storage, fee, resource-limit and replay tests. [Release tests](rc9-release-tests.log) · [Installed candidate tests](installed-candidate-prague-v5.log)

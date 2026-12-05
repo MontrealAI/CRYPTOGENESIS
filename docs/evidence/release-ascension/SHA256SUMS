@@ -1,4 +1,4 @@
-6e3967f56d2db9195e82b6db55b0b5d62dfa04b0b4548c72d3557b161bf3edda  ./README.md
+288aca71920f820154c7f7d939eca56d1fe612b78335e64bb6243ee4ed48b7b7  ./README.md
 bc3260e54396a2f14246785e3b0f4c22145816c8061996a6e08bf8955859e866  ./final-closure-readback.json
 c9c0b9c7a5a444ac70521327dfc6522ef6418f23a75bdfbb854cfa4924b7d243  ./hosted-gates.json
 2c46e25098f04c94da2514bead9e75afdeefffcc66b016e0ac9ec5630d922c81  ./hosted-refresh.json
@@ -18,3 +18,7 @@ c01d4c882659c0003dee5f3af0a31ef2a849aa7a624c214699d847a10d43a4c4  ./temporal-wal
 1433246571a87c7ffd0d768725509333354db594240212f614eb947c497282fe  ./temporal-wallet-installed-check.log
 0c7c6f843156753dab438ccaca03ecb288384fa15d3911145bbb58341345557e  ./temporal-wallet-preview.md
 dadb2169d0748dcdf18860f8c9f56cfb1d2da76d213ccca20c3424a7b4ab791f  ./temporal-wallet-preview.patch
+13ec01bd770a1e00515fb27ea6ca661cbc8c43ccabd8c700c1b83c950f5bfb53  ./v5-node-state-after.log
+d06f433f68616dd25e752b3c0313540e4fe0463ffc5589b098e7cba57cb8362e  ./v5-node-state-before.log
+20294a0897e43f7e53a186b90a21a3d451b2db1ab6870820f940628accf8cf04  ./v5-node-state-review.json
+207e7760eb98ce33a351ee9086bd0b1eb586966f38c28f21780a92ccca29face  ./v5-node-state-review.md

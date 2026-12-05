@@ -1,0 +1,27 @@
+test_public_node_state_serializes_authenticated_slot_headers (tests.test_prague_state_governance.PragueStateGovernanceTests.test_public_node_state_serializes_authenticated_slot_headers) ...
+  test_public_node_state_serializes_authenticated_slot_headers (tests.test_prague_state_governance.PragueStateGovernanceTests.test_public_node_state_serializes_authenticated_slot_headers) (profile='eels-prague-authenticated-storage-v5') ... ERROR
+
+======================================================================
+ERROR: test_public_node_state_serializes_authenticated_slot_headers (tests.test_prague_state_governance.PragueStateGovernanceTests.test_public_node_state_serializes_authenticated_slot_headers) (profile='eels-prague-authenticated-storage-v5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<review-workspace>/source/tests/test_prague_state_governance.py", line 202, in test_public_node_state_serializes_authenticated_slot_headers
+    public = loads(canonical(store.status()))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<review-workspace>/source/cryptogenesis/codec.py", line 57, in canonical
+    _validate(value)
+  File "<review-workspace>/source/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "<review-workspace>/source/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "<review-workspace>/source/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  [Previous line repeated 2 more times]
+  File "<review-workspace>/source/cryptogenesis/codec.py", line 52, in _validate
+    raise CodecError("unsupported JSON value type")
+cryptogenesis.codec.CodecError: unsupported JSON value type
+
+----------------------------------------------------------------------
+Ran 1 test in 25.707s
+
+FAILED (errors=1)

@@ -1,0 +1,103 @@
+{
+  "schema": "sovereign.rc9-v5-node-state-review.v1",
+  "current_base_pr67": "49148277f978830f61cce04ed112ddb40345ed66",
+  "current_base_pr68": "529181d53f6e7f0d03e0c68501b39c1c20af751a",
+  "local_test_commit": "d4beeb0746ce13535bb25bf2129104d794a603f5",
+  "patch_sha256": "e28fe3763e747bfb595daea8a83abc226ca3f3c48b3af47482c4fe4f5fa06add",
+  "source_regressions_passed": 18,
+  "clean_local_wheel_historical_state_sha256": "f8e4d20ce58061ca1aded08ed61abf825cf0bf2a24a1ec033ff9fd54e00b46e7",
+  "clean_local_wheel_fresh_cohorts": [
+    21,
+    35,
+    63
+  ],
+  "historical_original_pr68": {
+    "source": "f382ebdb4e08bd86d5ac25726ddae378324a2029",
+    "run": 47458711673,
+    "hosted_jobs_passed": 18,
+    "cohorts": {
+      "4": {
+        "archive_sha256": "2add1c1da0a43afd34b3bc2036be8cc8c6f9e1cf0538ba502e85cb10b36643f3",
+        "verified_replay": {
+          "balances": {
+            "alice": 72,
+            "bob": 28
+          },
+          "chain_id": "84a984c6a9e8f9a71028598410970022a52913c50882a2df2cf7f2a5371a0f1d87ea8a56fabf016c09f5f51e049c3cb9:021b752bcd06124e10529bcbb9731bfbf1ce1ba6495b02e171abcb3a5ecd810e5ad743c8d206122f1b2fb8b8146e8498",
+          "freshness_mode": "current-clock",
+          "height": 3,
+          "quorum": 3,
+          "reported_architectures": [
+            "aarch64",
+            "x86_64"
+          ],
+          "retired_families": [
+            "elliptic-curve"
+          ],
+          "session": "47458711673-1-4",
+          "signed_role_receipts": 7,
+          "state_root": "d8d2525ae3c8bfe1bd15cfe1130b13db4710d6cf3bff7c23c3f2233c00f61b7eb63d2fdb442ca3a3f259b67b6654fbcb:3258e92e85e091ce8511f447183d7d84953fbbc64217ae11c96ec01e64635963872492459a31e9dd4bae3f6b28258678",
+          "tip": "4fad6af6194f61287547274f1894ecfaa92dc5f5cf05c6be7becc1df4a867aa42ee8ddb303bf1d878a186a6691340eb3:9ef4285ce496d7a01b7ed900aae44dab336ec2347cbe5528071b19d675a696fc81a30b12c98f119ac8421769877470aa",
+          "transport": "GitHub Actions CI artifact relay",
+          "valid_until_unix": 1796452258,
+          "validator_count": 4,
+          "verified": true,
+          "verified_at_unix": 1796449498,
+          "voters": [
+            "v0",
+            "v1",
+            "v2"
+          ],
+          "witness_policy_digest": "d5f8a988f4756fd441898ee5942ee839e3bcdfd4dfe48e11c09194ac62be7a291c2e09ee681140e6bebdd52a3c944fa4:deaceae9448222804bdf2b1ffc7a0742cb11bbe4e157e7bc494af9c9ef9ea978bc01fffeb33df5c699fe0c3836b1c8ef",
+          "witnesses": [
+            "w0",
+            "w1",
+            "w2"
+          ]
+        }
+      },
+      "7": {
+        "archive_sha256": "18e6023ba822cecaabb1100fe1c017b06713d8d135a2520975189c107c334683",
+        "verified_replay": {
+          "balances": {
+            "alice": 72,
+            "bob": 28
+          },
+          "chain_id": "b609271794ebb87cc96e037aed355ce0bbc50b08e43d07ed9b21ce75b69aef067dd68ae1bce05ecea18e65da6ff23096:4b08cf1bced1fe8842bc22261dd8a24906fa4d50ec8f02c32feae7f077c7fe075eca5de9a7b0290fdfd3aae41d73aded",
+          "freshness_mode": "current-clock",
+          "height": 3,
+          "quorum": 5,
+          "reported_architectures": [
+            "aarch64",
+            "x86_64"
+          ],
+          "retired_families": [
+            "elliptic-curve"
+          ],
+          "session": "47458711673-1-7",
+          "signed_role_receipts": 10,
+          "state_root": "89f2c36eee726362959b588ea69236891d3c8c7026d48eb46fa6d54bde8c559b52e529cbf50bc4c14a8582c512a81d69:dce437cd4de73d3e6230f87c1a0873fb511d4e73befd8fd75251a7aa54d12954034513f14646461eea301b56c1c9b846",
+          "tip": "b3a02a273b8187fa0f54e12850176328e4ac8cbe05d14a44a2fdcf50d86a779adc5b42ae85cd076697743576e9b0176a:01ac46ca871515d08b4ee7c2593a0fc42b9b8102d1ccf26b062bcf80bfb275e7d8d89276d59a87e88fcb48796541199e",
+          "transport": "GitHub Actions CI artifact relay",
+          "valid_until_unix": 1796452948,
+          "validator_count": 7,
+          "verified": true,
+          "verified_at_unix": 1796449498,
+          "voters": [
+            "v0",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "witness_policy_digest": "6ffa5f326b94a7ae13543a1d349053b3c2c765a376a1a41ba5d3fac013a0d3d532a835eb65493ef82386d9406de49b19:a0eccf169873f9ba6a1a68b448f2c1f51200a83f7e7f6296a0e5fb040e9fd924efc383c52b6484a2cc10c1c8ba69ec6d",
+          "witnesses": [
+            "w0",
+            "w1",
+            "w2"
+          ]
+        }
+      }
+    }
+  }
+}

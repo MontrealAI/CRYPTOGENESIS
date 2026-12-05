@@ -1,0 +1,111 @@
+diff --git a/cryptogenesis/node.py b/cryptogenesis/node.py
+index 607ce85..74b669d 100644
+--- a/cryptogenesis/node.py
++++ b/cryptogenesis/node.py
+@@ -16,7 +16,7 @@ import stat
+ import threading
+ from urllib.parse import urlsplit
+ 
+-from . import certified_time
++from . import certified_time, evm_storage
+ from .codec import canonical, loads
+ from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
+ from .ledger import Ledger, _identifier, block_id, block_message
+@@ -181,6 +181,10 @@ class Store:
+     def status(self):
+         with self.mutex:
+             state = self.ledger.state
++            compute = state.get("compute", {})
++            if "evm" in compute and evm_storage.ACTIVATION in compute:
++                compute["evm"] = {address: evm_storage.header(record)
++                                  for address, record in compute["evm"].items()}
+             result = {"version": "0.1.0", "chain_id": self.ledger.chain_id,
+                       "height": self.ledger.height, "tip": self.ledger.tip,
+                       "validator": self.validator, "state": state,
+diff --git a/qualification/stellar_domain_reader.py b/qualification/stellar_domain_reader.py
+index 9edc7c4..8c0b13a 100644
+--- a/qualification/stellar_domain_reader.py
++++ b/qualification/stellar_domain_reader.py
+@@ -110,10 +110,13 @@ DIRECT_TIMED_REPLAY_EXTRA_FILES = ("qualification/direct_timed_round.py",)
+ # Authenticated storage adds a separate reader closure. Its admission leaves
+ # the historical producer inventory and older replay closures intact.
+ AUTHENTICATED_STORAGE_REPLAY_PROFILES = {
+-    "b8b8fe0c25fc3b667c6a9449397e9bcb7abd268de3b1fd13a8361650719aa25c":
++    "b8b8fe0c25fc3b667c6a9449397e9bcb7abd268de3b1fd13a8361650719aa25c": {
+         "6a92ccc81af7f1c1e25b12f04f38fa43436cc5f3119577f48abee70e06b929a2",
+-    "4658bcbfe42f0793b4e0a0075660adff5b3aca19660c3a12e718dcd2d823764a":
++    },
++    "4658bcbfe42f0793b4e0a0075660adff5b3aca19660c3a12e718dcd2d823764a": {
+         "00e7dd84b3ddbc51dcdb28861a3a54347a6b304fce7487f2901f2ba75c313ed6",  # bcf10a3, certified-time wallet preview
++        "7045d171338ba72e135c831704cc4696da65efeec9e8d84085eb9123442b189c",  # Bounded public node state
++    },
+ }
+ AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
+     "cryptogenesis/evm_storage.py",
+@@ -272,7 +275,7 @@ def verify_source_files(source, recorded, installed_root):
+             extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
+                       + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES)
+             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in extras})
+-            check(sha256(canonical(installed)).hexdigest() == authenticated_profile,
++            check(sha256(canonical(installed)).hexdigest() in authenticated_profile,
+                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+             return
+         if wallet_profile == RESOURCE_WALLET_PROFILE:
+diff --git a/qualification/stellar_state_wave_source.py b/qualification/stellar_state_wave_source.py
+index 32fe0f5..9d16b2a 100644
+--- a/qualification/stellar_state_wave_source.py
++++ b/qualification/stellar_state_wave_source.py
+@@ -57,6 +57,7 @@ EXTENDED_READER_PROFILES = {
+         {
+             "83461f34571c1381f3ade60688d66a3264ed337d9587bc0ed42057d91fc6d26f",
+             "28eb5fc4fba5a7cfd567051989b881e1d9138147f1f6e63dbbc719efa9619081",  # bcf10a3, certified-time wallet preview
++            "3619207115532c0768ff20be80fd9586583683c722ba2adb83b4d24f51adcfe7",  # Bounded public node state
+         },
+         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
+         + AUTHENTICATED_STORAGE_READER_FILES,
+diff --git a/tests/test_prague_state_governance.py b/tests/test_prague_state_governance.py
+index 6cb30dd..0cf3876 100644
+--- a/tests/test_prague_state_governance.py
++++ b/tests/test_prague_state_governance.py
+@@ -6,13 +6,13 @@ from tempfile import TemporaryDirectory
+ import unittest
+ 
+ from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
+-from cryptogenesis.codec import canonical, digest
++from cryptogenesis.codec import canonical, digest, loads
+ from cryptogenesis.submission import transaction_id
+ from cryptogenesis.wallet_app import WalletApplication
+ from qualification.checkpoint_sync import page_name, restore_ledger, state_head
+ from qualification.native_history import NativeHistory
+ from qualification.unified_network import StandardCrypto
+-from qualification.unified_rules import StandardNativeLedger
++from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
+ from qualification.wallet_journey import SealingFixture
+ from sovereign_compute import (
+     batch_campaign, evm, native, native_sdk, omega_campaign, prague, prague_resource_execution, prague_rpc,
+@@ -188,6 +188,25 @@ class PragueStateGovernanceTests(unittest.TestCase):
+                 self.assertEqual(state_head(head), retained_head)
+                 self.assertEqual(head.state["certified_time"], retained_clock)
+ 
++    def test_public_node_state_serializes_authenticated_slot_headers(self):
++        legacy = self.v4_deployed.state["compute"]["evm"][self.address]
++        tree = self.migrated._state["compute"]["evm"][self.address]["storage"]
++        expected = {"root": tree.root, "count": len(tree)}
++        with TemporaryDirectory() as temporary, closing(
++            StandardNativeStore(Path(temporary) / "observer", self.genesis, crypto=self.backend)
++        ) as store:
++            for chain, storage in ((self.v4_deployed, legacy["storage"]), (self.migrated, expected)):
++                with self.subTest(profile=chain.compute_config()["evm"]):
++                    store.ledger = chain
++                    before = state_head(chain)
++                    public = loads(canonical(store.status()))
++                    self.assertEqual(public["state"]["compute"]["evm"][self.address],
++                                     {**legacy, "storage": storage})
++                    self.assertEqual(public["state"]["certified_time"], chain.state["certified_time"])
++                    self.assertEqual(state_head(chain), before)
++
++        self.assertIs(self.migrated._state["compute"]["evm"][self.address]["storage"], tree)
++
+     def assert_fee(self, before, after, packet, receipt, payer, settlement, charged_gas):
+         body = packet["body"]
+         cfg = before.compute_config()
