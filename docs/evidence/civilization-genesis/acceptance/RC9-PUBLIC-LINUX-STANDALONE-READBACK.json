@@ -1,0 +1,75 @@
+{
+  "decision": "PASS",
+  "doctor": {
+    "algorithms": [
+      {
+        "algorithm": "ed25519",
+        "family": "elliptic-curve",
+        "ok": true,
+        "public_key_bytes": 44,
+        "signature_bytes": 64
+      },
+      {
+        "algorithm": "ml-dsa-65",
+        "family": "lattice",
+        "ok": true,
+        "public_key_bytes": 1974,
+        "signature_bytes": 3309
+      },
+      {
+        "algorithm": "slh-dsa-sha2-128f",
+        "family": "hash-based",
+        "ok": true,
+        "public_key_bytes": 50,
+        "signature_bytes": 17088
+      }
+    ],
+    "ok": true,
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+  },
+  "historical_replay": {
+    "active_algorithms": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "anchor_freshness_verified": false,
+    "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+    "checkpoint_height": null,
+    "height": 2,
+    "history_anchor_checked": true,
+    "launch_profile": "pq-only-valueless-v1",
+    "supplied_anchor_checked": true,
+    "terminal_tip_checked": true,
+    "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8",
+    "verified": true
+  },
+  "ledger_sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d",
+  "local_set_up_attempts": {
+    "diagnostic_with_read_only_temporary_directory": {
+      "result": "The three ephemeral signature self-tests refused the read-only temporary directory. A scoped writable temporary directory allowed all three checks to pass.",
+      "sha256": "faa2f11e8a5f10035c78b8f961cd1af37618b31d23fd1c454c532ed753ce7c4d"
+    },
+    "full_desktop_journey": {
+      "browser_download_log_sha256": "7f0e3133dc35778f9f724e530b77c9b3d5bec340e8af2e5cca65d557eec53993",
+      "initial_ca_path_log_sha256": "742873d1d5568a5b4e776a7a0ff59087d25b54062874112f4dc34ad5d2472552",
+      "result": "The shipped wallet and wheel installed and the launcher started. Full local browser automation could not complete because the system Chromium wrapper lacked its executable and the browser CDN returned HTTP 403. No successful desktop journey is claimed for this local attempt.",
+      "system_browser_log_sha256": "e1c7290e534465619150db280c0e6e41205406d80d20567db8036499e72ff815"
+    }
+  },
+  "official_consumer_run": 47530818864,
+  "public_asset_sha256": {
+    "sovereign-validator-linux-amd64": "c26222857e8209388d4577efb2a894b59667204e25b78648f8abd2d9d57aba85",
+    "validator-linux-amd64.oci.tar.gz": "b5641e96f79fd0d986f26bce378813262c63304e23ff006248b4c97b63da179a"
+  },
+  "recorded_at": "2026-12-05T15:14:59+00:00",
+  "release_id": 470385211,
+  "release_manifest_sha256": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89",
+  "runtime": {
+    "cpython": "3.14.10 (main, Nov 24 2026, 04:58:47) [GCC 14.2.0]",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+  },
+  "schema": "sovereign.rc9-standalone-linux-local-readback/v1",
+  "scope": "Supplemental Linux x86-64 local readback of published standalone bytes and pinned historical witness replay on Debian, using Python libraries from the authenticated released OCI image in a read-only mount with a writable temporary directory. The official hosted Linux workflow covers additional checks and has its own decision.",
+  "source_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "trusted_checkpoint_sha256": "11da1bd86244f95b7145bb003564dc01b62f0e566ad8bdc2c23644a82b4f9126"
+}
