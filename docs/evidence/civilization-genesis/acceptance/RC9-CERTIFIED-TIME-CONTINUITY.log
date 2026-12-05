@@ -1,0 +1,18 @@
+test_disconnected_intent_conflict_and_certified_inclusion (tests.test_public_protocol_continuity.CertifiedContinuityTest.test_disconnected_intent_conflict_and_certified_inclusion) ... ok
+test_governed_growth_at_129_concurrent_funded_jobs (tests.test_public_protocol_continuity.CertifiedContinuityTest.test_governed_growth_at_129_concurrent_funded_jobs) ... ok
+test_physical_pages_and_implementation_commitments (tests.test_public_protocol_continuity.CertifiedContinuityTest.test_physical_pages_and_implementation_commitments) ... ok
+test_signed_evolution_archival_and_mixed_format_cold_replay (tests.test_public_protocol_continuity.CertifiedContinuityTest.test_signed_evolution_archival_and_mixed_format_cold_replay) ... ok
+test_witnesses_renew_the_same_signed_history_under_new_archive_keys (tests.test_public_protocol_continuity.CertifiedContinuityTest.test_witnesses_renew_the_same_signed_history_under_new_archive_keys) ... ok
+test_finite_programs_use_independent_sparse_reference (tests.test_universal_programmability.UniversalProgrammabilityTests.test_finite_programs_use_independent_sparse_reference) ... ok
+test_prague_call_accepts_only_matching_foundry_metadata (tests.test_universal_programmability.UniversalProgrammabilityTests.test_prague_call_accepts_only_matching_foundry_metadata) ... ok
+test_prague_rpc_boundary_rejects_writes_and_unbounded_requests (tests.test_universal_programmability.UniversalProgrammabilityTests.test_prague_rpc_boundary_rejects_writes_and_unbounded_requests) ... ok
+test_prague_rpc_transaction_count_reads_only_the_certified_checkpoint (tests.test_universal_programmability.UniversalProgrammabilityTests.test_prague_rpc_transaction_count_reads_only_the_certified_checkpoint) ... ok
+test_register_includes_all_obligations_and_resolvable_evidence (tests.test_universal_programmability.UniversalProgrammabilityTests.test_register_includes_all_obligations_and_resolvable_evidence) ... ok
+test_rpc_quantities_and_addresses_are_exact (tests.test_universal_programmability.UniversalProgrammabilityTests.test_rpc_quantities_and_addresses_are_exact) ... ok
+test_command_and_qualified_escrow_read_the_admitted_profile (tests.test_prague_public_clients.PublicSparseClientTests.test_command_and_qualified_escrow_read_the_admitted_profile) ... ok
+test_reservation_reads_only_cardinalities_and_matches_authenticated_layout (tests.test_prague_public_clients.PublicSparseClientTests.test_reservation_reads_only_cardinalities_and_matches_authenticated_layout) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 30.285s
+
+OK

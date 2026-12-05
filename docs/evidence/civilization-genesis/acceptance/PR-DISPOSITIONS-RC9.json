@@ -1597,7 +1597,7 @@
   "prepared_rc9_certified_time_stabilization": {
     "evidence": "RC9-CERTIFIED-TIME-STABILIZATION.json",
     "status": "BLOCKED",
-    "blocking_dependency": "Retained ceremonies 218 and 219 and independent gates",
+    "blocking_dependency": "Fresh exact-source hosted qualification and independent GitHub approvals",
     "heads": [
       {
         "pr": 67,
@@ -1612,6 +1612,30 @@
         "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
         "base": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
         "expected_previous_head": "b5e96bffa1ea7d04fd0cfd71c443a66165f43c1c"
+      }
+    ],
+    "current": [
+      {
+        "pr": 67,
+        "head": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+        "tree": "6c2a7395b06a57a8afe08a4f986127c613755ab1",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "expected_previous_head": "f3ec3bcec3d97251ae19ad063acfde0233a8a84f",
+        "decision": "BLOCKED",
+        "ceremony": 220,
+        "run_id": 47521539093,
+        "workflows_enrolled": 17
+      },
+      {
+        "pr": 68,
+        "head": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+        "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+        "base": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+        "expected_previous_head": "b5e96bffa1ea7d04fd0cfd71c443a66165f43c1c",
+        "decision": "BLOCKED",
+        "ceremony": 221,
+        "run_id": 47521550548,
+        "workflows_enrolled": 13
       }
     ]
   }

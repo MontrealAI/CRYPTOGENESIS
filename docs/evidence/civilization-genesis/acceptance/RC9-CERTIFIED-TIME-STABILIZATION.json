@@ -1,6 +1,6 @@
 {
   "schema": "sov.rc9.certified-time-stabilization.v1",
-  "status": "tested prepared corrections; retained ceremonies must conclude before fast-forward",
+  "status": "Promoted to both exact pull requests after verified ceremonies 218 and 219; fresh CI and independent approval pending",
   "material_finding": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#discussion_r4810960071",
   "source_ancestor_main": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
   "preserved_runs": [
@@ -16,7 +16,9 @@
       "pr": 68,
       "head": "b5e96bffa1ea7d04fd0cfd71c443a66165f43c1c",
       "ceremony": 219,
-      "run_id": 47519415964
+      "run_id": 47519415964,
+      "decision": "PASS",
+      "passed_jobs": 18
     }
   ],
   "prepared": [
@@ -40,7 +42,8 @@
     "prague": 14,
     "adjacent": 19,
     "packaging": 29,
-    "wallet_controls": 14
+    "wallet_controls": 14,
+    "continuity_programmability_rpc": 13
   },
   "installed_linux": {
     "tests": 14,
@@ -53,7 +56,8 @@
     "RC9-CERTIFIED-TIME-ADJACENT.log",
     "RC9-CERTIFIED-TIME-FIRST-FIXTURE.log",
     "RC9-CERTIFIED-TIME-PACKAGING.log",
-    "RC9-CERTIFIED-TIME-WALLET-CONTROLS.log"
+    "RC9-CERTIFIED-TIME-WALLET-CONTROLS.log",
+    "RC9-CERTIFIED-TIME-CONTINUITY.log"
   ],
   "prior_ceremony_proofs": [
     {
@@ -69,8 +73,46 @@
       "sha256": "5697a9c597bf60b2ba1a5e961899a8fb652ce50b5cd946154e15ab5286d59407",
       "receipt": "RC9-ceremony-218-7-replay.json",
       "signed_role_receipts": 10
+    },
+    {
+      "run_id": 47519415964,
+      "artifact": 15933615796,
+      "sha256": "fe8df8fe2e4913aaf4fa602ad5981093f03b429356393ec0a6074db9697b83cc",
+      "receipt": "RC9-ceremony-219-4-replay.json",
+      "signed_role_receipts": 7
+    },
+    {
+      "run_id": 47519415964,
+      "artifact": 15933850757,
+      "sha256": "0bf6a249eb4e128ac7f89cc237eb2916288ef1e0d4aab03a53a0c86a74ee39e7",
+      "receipt": "RC9-ceremony-219-7-replay.json",
+      "signed_role_receipts": 10
     }
   ],
   "review": "role-separated internal review and reproduction; independent GitHub approvals pending",
-  "administrative": "Scoped Actions credential not available in recorded live preflight; GitHub requires administrator reauthentication for collaborator settings"
+  "administrative": "Scoped Actions credential not available in recorded live preflight; GitHub requires administrator reauthentication for collaborator settings",
+  "current": [
+    {
+      "pr": 67,
+      "head": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+      "tree": "6c2a7395b06a57a8afe08a4f986127c613755ab1",
+      "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "expected_previous_head": "f3ec3bcec3d97251ae19ad063acfde0233a8a84f",
+      "decision": "BLOCKED",
+      "ceremony": 220,
+      "run_id": 47521539093,
+      "workflows_enrolled": 17
+    },
+    {
+      "pr": 68,
+      "head": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+      "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+      "base": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+      "expected_previous_head": "b5e96bffa1ea7d04fd0cfd71c443a66165f43c1c",
+      "decision": "BLOCKED",
+      "ceremony": 221,
+      "run_id": 47521550548,
+      "workflows_enrolled": 13
+    }
+  ]
 }
