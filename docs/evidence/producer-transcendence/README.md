@@ -56,6 +56,8 @@ To verify the actual retained histories, check [SHA256SUMS](SHA256SUMS), then un
 
 The [Linux research wheel](preview/cryptogenesis_omega-0.1.0-py3-none-any.whl) contains the supervisor alongside the stock worker. Two builds of the same source payload produced the same SHA-256. The exact source overlay, deterministic epoch and installed replay are recorded in [preview provenance](preview/BUILD.json). The evidence distinguishes the preview wheel, the historical installation and an official public release. Verify the [preview checksum](preview/SHA256SUMS) before installation. The [missing-prefix recovery control](accelerated-v2-recovery-control.json) and [installed local observer restoration](accelerated-v2-installed-restore.json) bind the new accelerated chain separately.
 
+The [public download readback](preview/public-installed-replay.json) installs the exact published wheel into a fresh Linux virtual environment. That installation validated all 43 certified heights and all 28 frozen outcomes in 7.544 s. A fresh checkout of the exact preview source also passed all [seven supervisor tests](preview/public-supervisor-tests.log).
+
 ## Résumé et reproduction en français
 
 Le lot signé de 28 appels a été certifié en **16,762 s**, contre **154,563 s** pour la configuration d'origine. Les deux essais locaux ont utilisé le même cœur, des clés éphémères distinctes et des chaînes TEST sous administration commune. Le rejeu sans clés et le rapprochement économique sont distincts de la production signée. Les mesures ne couvrent ni le transport entre opérateurs indépendants ni les coûts complets d'une exploitation distribuée.

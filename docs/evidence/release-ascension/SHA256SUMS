@@ -1,5 +1,6 @@
-3d1ebe94542def0d63698bdec369073eb1e84c14d4a89565df0735dcaeb67fc1  ./README.md
+8839c57edd61336c65b100931f9d5920c4af09f9713f4a206730417b727971a6  ./README.md
 c9c0b9c7a5a444ac70521327dfc6522ef6418f23a75bdfbb854cfa4924b7d243  ./hosted-gates.json
+2c46e25098f04c94da2514bead9e75afdeefffcc66b016e0ac9ec5630d922c81  ./hosted-refresh.json
 4b00bc588eebe73b408feaf3a485736df42b47b1fc8ede15c8663c38cd3e4095  ./installed-candidate-prague-v5.log
 213529f417cea0870ec0b815fcc136188827c2500bc2ebbf3240a121ae6235c9  ./installed-rc8-linux.log
 bbba6f0008f691614fa694b89aa6dffec4e214d1b752a6e96ef7d434fb94c0e8  ./published-releases.json

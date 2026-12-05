@@ -1,4 +1,4 @@
-fb74127db7f032dd73632a4a933773e5e352d6ce2879a1651b449ff064a876d9  ./README.md
+ce0b5d0a891d2aba354d12954a13a4a8840964707493f021b79be1c75389f72a  ./README.md
 967abba068d6b1df43e72b9499f688189fa22022de8f1cf4e1c3775abc43331f  ./VERIFY.md
 21b1b0a2409c346d4bcbeb93ff602fa1f524360b07e7a22c72ce0ef1e5c1bb97  ./accelerated-producer.json
 8c6f403329fbca7ba622448e413dac13172aa730718365ce6333c49861bb0250  ./accelerated-stock-replay.json
@@ -41,4 +41,6 @@ c53b4a32bf5897f0243bd8a4bcd4e85d94e059b1a175241798b367784323a182  ./histories/ba
 d78b268e0b7a364c61e3ca157950913c6b2a18dc61e377beba3f0b9151f1dd88  ./preview/SHA256SUMS
 cb4b0b5ee136f386eaaf1d83dcfedb1df6a6650be6b6ebf7b85d3cd7b92857ac  ./preview/cryptogenesis_omega-0.1.0-py3-none-any.whl
 9094e37b2fe18108e89682e9755b1b26329224f27beaa069e5a061bfadaf229f  ./preview/installed-worker-replay.json
+fa63d5a2ba656316d4d137419e3f39b5bdd830c8e3e16b0429927787f74c5f39  ./preview/public-installed-replay.json
+4079c981335e813d701d9d76cae5d2ad871a205744cd6893449bbd7ecab4d880  ./preview/public-supervisor-tests.log
 0d25dd65076fbdf440f7d943fcb68636699f020f65fb086d730af15808500c02  ./verified-v2-pair.json
