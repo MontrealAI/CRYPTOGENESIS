@@ -6,9 +6,15 @@ from cryptogenesis import state_pages
 from cryptogenesis.submission import transaction_id
 from qualification.agijobmanager_transcendence.durable_archive import CompressedSeals, Journal
 from qualification.agijobmanager_transcendence.durable_campaign import storage_reservation
+from qualification.agijobmanager_transcendence.native_adapter import enrolled_batch_material
+from sovereign_compute import batch_campaign
 
 
 class DurableAGIJobCampaign(unittest.TestCase):
+    def test_enrolled_provider_reconstructs_the_stock_genesis(self):
+        crypto, seats, keys, expected = batch_campaign.material()
+        self.assertEqual(enrolled_batch_material(crypto, keys.__getitem__), (crypto, seats, keys, expected))
+
     def test_intent_packet_and_outcome_are_reopened_and_cannot_change(self):
         with TemporaryDirectory() as work:
             path = Path(work) / "journal"

@@ -297,6 +297,26 @@ def verify_terminal_economics(opening, terminal, jobs):
             "terminal outcome disagrees with independent balance, reward and bond arithmetic")
 
 
+def enrolled_batch_material(crypto, key_for):
+    """Reproduce the stock valueless policy with already enrolled public handles."""
+    from sovereign_compute.batch_campaign import COUNT
+
+    seats = tuple(f"validator-{index}" for index in range(COUNT))
+    governors = tuple(f"governor-{index}" for index in range(COUNT))
+    accounts = tuple(f"{role}-{index}" for role in ("sponsor", "worker", "reviewer")
+                     for index in range(COUNT)) + ("arbiter", "collector")
+    keys = {role: key_for(role) for role in (*seats, *governors, *accounts)}
+    policies = {role: ledger.make_policy(pair.values()) for role, pair in keys.items()}
+    genesis = ledger.make_genesis(
+        {role: {"balance": 0 if role == "collector" else 20_000, "policy": policies[role]} for role in accounts},
+        {role: policies[role] for role in seats}, "SOVEREIGN Compute qualification",
+        pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
+        governors={role: policies[role] for role in governors},
+        native_fees={"collector": "collector", "registration": 3, "transfer": 2},
+    )
+    return crypto, seats, keys, genesis
+
+
 class Campaign:
     def __init__(self, public, fixture, binding, lane, *, archive=None):
         self.public, self.fixture, self.binding, self.lane = public, fixture, binding, lane

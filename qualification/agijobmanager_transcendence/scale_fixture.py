@@ -22,6 +22,7 @@ from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
 from sovereign_compute import batch_campaign, evm, native_sdk, omega_campaign, prague_resources, prague_state_execution
 from sovereign_compute.native_campaign import AS_OF
+from .native_adapter import enrolled_batch_material
 
 APP_REVISION = audit.RELEASE_COMMIT
 UNADAPTED_INPUT = "39cb338237716ab47f998b199abe26623f2f787049976dbffb94de4729dc0e9a"
@@ -160,7 +161,10 @@ def scenario_material(crypto, arm, fee_envelope, *, key_for=None, reservation=No
     """Assemble prospective policy material without signing or writing campaign state."""
     if not arm or not arm.isascii() or not arm.replace("-", "").isalnum():
         raise ValueError("choose an ASCII alphanumeric lab arm")
-    crypto, seats, keys, genesis = batch_campaign.material(crypto, key_for=key_for)
+    if key_for is None:
+        crypto, seats, keys, genesis = batch_campaign.material(crypto)
+    else:
+        crypto, seats, keys, genesis = enrolled_batch_material(crypto, key_for)
     omega_campaign.policies(genesis)
     if reservation is not None:
         genesis["native_compute"]["storage"] = reservation
