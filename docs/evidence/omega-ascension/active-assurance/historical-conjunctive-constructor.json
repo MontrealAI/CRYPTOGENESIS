@@ -1,0 +1,379 @@
+{
+  "candidate_sha256": "a8141c0bea5eefc2e071b99070169e7cccc66adb643acd2c68e4fdbef7ee1f0a",
+  "closed_strata": [
+    {
+      "cohort": 0,
+      "family": "proof",
+      "old_abstentions": 16,
+      "prior_attempts": [
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay",
+            "scope"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "scope"
+          ],
+          "units": 0
+        }
+      ],
+      "profile": "available",
+      "specialist_units": 28
+    },
+    {
+      "cohort": 0,
+      "family": "proof",
+      "old_abstentions": 16,
+      "prior_attempts": [
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay",
+            "scope"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "scope"
+          ],
+          "units": 0
+        }
+      ],
+      "profile": "delayed",
+      "specialist_units": 28
+    },
+    {
+      "cohort": 0,
+      "family": "proof",
+      "old_abstentions": 16,
+      "prior_attempts": [
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay",
+            "scope"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "scope"
+          ],
+          "units": 0
+        }
+      ],
+      "profile": "shared",
+      "specialist_units": 36
+    },
+    {
+      "cohort": 1,
+      "family": "proof",
+      "old_abstentions": 16,
+      "prior_attempts": [
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay",
+            "scope"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "scope"
+          ],
+          "units": 0
+        }
+      ],
+      "profile": "available",
+      "specialist_units": 28
+    },
+    {
+      "cohort": 1,
+      "family": "proof",
+      "old_abstentions": 16,
+      "prior_attempts": [
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay",
+            "scope"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "scope"
+          ],
+          "units": 0
+        }
+      ],
+      "profile": "delayed",
+      "specialist_units": 28
+    },
+    {
+      "cohort": 1,
+      "family": "proof",
+      "old_abstentions": 16,
+      "prior_attempts": [
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay",
+            "scope"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "replay"
+          ],
+          "units": 0
+        },
+        {
+          "disposition": "insufficient-development-evidence",
+          "fields": [
+            "binding",
+            "scope"
+          ],
+          "units": 0
+        }
+      ],
+      "profile": "shared",
+      "specialist_units": 36
+    }
+  ],
+  "primary_fixture_sha256": "f139b8ee5abf2a9b219ae4031c2ccc4137bcfa6261a0f394ad2e04a139fada32",
+  "primary_repetitions": [
+    {
+      "candidate": {
+        "cpu_ns": 4704331,
+        "peak_rss_kib": 10624,
+        "program_sha256": "661089ca2cc894e65e49343366bd5da5b32dda7444bfa1e95e565671b633e8a5",
+        "summary": {
+          "abstentions": 32,
+          "accepted": 32,
+          "blocked": 0,
+          "correct": 608,
+          "errors": 0,
+          "false_support": 0,
+          "units": 1160
+        },
+        "wall_ns": 4716535
+      },
+      "reference": {
+        "cpu_ns": 55725149,
+        "peak_rss_kib": 11904,
+        "program_sha256": "661089ca2cc894e65e49343366bd5da5b32dda7444bfa1e95e565671b633e8a5",
+        "summary": {
+          "abstentions": 32,
+          "accepted": 32,
+          "blocked": 0,
+          "correct": 608,
+          "errors": 0,
+          "false_support": 0,
+          "units": 1160
+        },
+        "wall_ns": 55943414
+      }
+    },
+    {
+      "candidate": {
+        "cpu_ns": 5432812,
+        "peak_rss_kib": 10624,
+        "program_sha256": "661089ca2cc894e65e49343366bd5da5b32dda7444bfa1e95e565671b633e8a5",
+        "summary": {
+          "abstentions": 32,
+          "accepted": 32,
+          "blocked": 0,
+          "correct": 608,
+          "errors": 0,
+          "false_support": 0,
+          "units": 1160
+        },
+        "wall_ns": 5502836
+      },
+      "reference": {
+        "cpu_ns": 66013243,
+        "peak_rss_kib": 11904,
+        "program_sha256": "661089ca2cc894e65e49343366bd5da5b32dda7444bfa1e95e565671b633e8a5",
+        "summary": {
+          "abstentions": 32,
+          "accepted": 32,
+          "blocked": 0,
+          "correct": 608,
+          "errors": 0,
+          "false_support": 0,
+          "units": 1160
+        },
+        "wall_ns": 66078962
+      }
+    },
+    {
+      "candidate": {
+        "cpu_ns": 4683740,
+        "peak_rss_kib": 10624,
+        "program_sha256": "661089ca2cc894e65e49343366bd5da5b32dda7444bfa1e95e565671b633e8a5",
+        "summary": {
+          "abstentions": 32,
+          "accepted": 32,
+          "blocked": 0,
+          "correct": 608,
+          "errors": 0,
+          "false_support": 0,
+          "units": 1160
+        },
+        "wall_ns": 4723525
+      },
+      "reference": {
+        "cpu_ns": 57829810,
+        "peak_rss_kib": 11904,
+        "program_sha256": "661089ca2cc894e65e49343366bd5da5b32dda7444bfa1e95e565671b633e8a5",
+        "summary": {
+          "abstentions": 32,
+          "accepted": 32,
+          "blocked": 0,
+          "correct": 608,
+          "errors": 0,
+          "false_support": 0,
+          "units": 1160
+        },
+        "wall_ns": 57942196
+      }
+    }
+  ],
+  "retained_transfer_forced_conjunction_negative_control": {
+    "candidate": {
+      "cpu_ns": 18213847,
+      "peak_rss_kib": 11008,
+      "program_sha256": "2c35022824519763f2d92f1910e8e5b921d74fe132f9542f3efbfff71aa7cf74",
+      "summary": {
+        "abstentions": 72,
+        "accepted": 0,
+        "blocked": 0,
+        "correct": 170,
+        "errors": 14,
+        "false_support": 14,
+        "units": 592
+      },
+      "wall_ns": 18246986
+    },
+    "reference": {
+      "cpu_ns": 30272199,
+      "peak_rss_kib": 11136,
+      "program_sha256": "2c35022824519763f2d92f1910e8e5b921d74fe132f9542f3efbfff71aa7cf74",
+      "summary": {
+        "abstentions": 72,
+        "accepted": 0,
+        "blocked": 0,
+        "correct": 170,
+        "errors": 14,
+        "false_support": 14,
+        "units": 592
+      },
+      "wall_ns": 30335778
+    }
+  },
+  "retained_transfer_monotone": {
+    "candidate": {
+      "cpu_ns": 32374397,
+      "peak_rss_kib": 11136,
+      "program_sha256": "2767b9be3d5fcc80e82254a5b57a40d8f64654edba4d3b726ba7a54f52513c43",
+      "summary": {
+        "abstentions": 86,
+        "accepted": 0,
+        "blocked": 0,
+        "correct": 170,
+        "errors": 0,
+        "false_support": 0,
+        "units": 628
+      },
+      "wall_ns": 32431724
+    },
+    "reference": {
+      "cpu_ns": 33887885,
+      "peak_rss_kib": 11136,
+      "program_sha256": "2767b9be3d5fcc80e82254a5b57a40d8f64654edba4d3b726ba7a54f52513c43",
+      "summary": {
+        "abstentions": 86,
+        "accepted": 0,
+        "blocked": 0,
+        "correct": 170,
+        "errors": 0,
+        "false_support": 0,
+        "units": 628
+      },
+      "wall_ns": 33931719
+    }
+  },
+  "scope": "Previously revealed retained public cases. No fresh confirmation was selected or evaluated.",
+  "source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "standard_controls_rejected": {
+    "primary": 4,
+    "transfer": 4
+  },
+  "transfer_fixture_sha256": "49cfe33a68e864347d989ac5006b9cf72bfb811a11eac8eb4260630aedd21565"
+}

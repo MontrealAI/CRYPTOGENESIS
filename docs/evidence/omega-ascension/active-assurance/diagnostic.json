@@ -1,0 +1,34 @@
+{
+  "abstention_partition": {
+    "G2": {
+      "affordable_witness_requires_more_calibration": 4,
+      "an_affordable_witness_not_used_by_the_compiled_tree": 5,
+      "even_complete_rule_has_no_affordable_certificate": 17,
+      "training_underdetermines_even_with_all_observations": 24
+    },
+    "myopic-value": {
+      "affordable_witness_requires_more_calibration": 4,
+      "an_affordable_witness_not_used_by_the_compiled_tree": 5,
+      "even_complete_rule_has_no_affordable_certificate": 17,
+      "training_underdetermines_even_with_all_observations": 24
+    }
+  },
+  "coverage_fee_units_per_definite_correct": {
+    "G2": {
+      "denominator": 46,
+      "numerator": 272
+    },
+    "myopic-value": {
+      "denominator": 46,
+      "numerator": 272
+    },
+    "ordinary-reuse": {
+      "denominator": 40,
+      "numerator": 250
+    }
+  },
+  "matching_probe_histories": 6,
+  "matching_trees": 6,
+  "scope": "Post-hoc diagnostic on the already evaluated successor sample. It changes no frozen verdict.",
+  "successor_cells": 6
+}

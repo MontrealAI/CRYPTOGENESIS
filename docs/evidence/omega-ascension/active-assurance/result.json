@@ -1,0 +1,121 @@
+{
+  "adverse_controls_rejected": 5,
+  "execution": {
+    "controller_cpu_ns": 235214000,
+    "controller_peak_rss_kib": 15664,
+    "elapsed_wall_ns": 2322429652,
+    "scope": "Observed campaign execution only. Engineering, agent service, electricity and external assurance are unpriced.",
+    "worker_cpu_ns": 1072363000,
+    "worker_invocations": 28,
+    "worker_peak_rss_kib": 12928
+  },
+  "freeze_sha256": "df8fe7598a1573ee1ad8fd493494b3f3f761d0d91e241d21595c03997ecc5efc",
+  "initial_inheritance": {
+    "accepted_initial_improvement": false,
+    "initial_review_sha256": "2ad204bc444264f3276342c87e65d037bbb357b982f2eb1b4a2d856196ec8444",
+    "planner_sha256": "764a7f0a20d8966d1ca1298b5c6b476b7a8a15da688ef0d4089910bdf98f3406"
+  },
+  "phases": {
+    "initial": {
+      "arms": {
+        "G0": {
+          "abstentions": 0,
+          "cases": 96,
+          "correct": 94,
+          "errors": 2,
+          "units": 368
+        },
+        "G1": {
+          "abstentions": 46,
+          "cases": 96,
+          "correct": 50,
+          "errors": 0,
+          "units": 196
+        },
+        "G2": {
+          "abstentions": 32,
+          "cases": 96,
+          "correct": 64,
+          "errors": 0,
+          "units": 230
+        },
+        "myopic-value": {
+          "abstentions": 32,
+          "cases": 96,
+          "correct": 64,
+          "errors": 0,
+          "units": 230
+        },
+        "ordinary-reuse": {
+          "abstentions": 32,
+          "cases": 96,
+          "correct": 64,
+          "errors": 0,
+          "units": 233
+        },
+        "specialist": {
+          "abstentions": 18,
+          "cases": 96,
+          "correct": 78,
+          "errors": 0,
+          "units": 221
+        }
+      },
+      "inheritance_sha256": "549e03d027bf0fbffa86e952e1bc4536f3c08273c10f7e7d84d611aef7571815",
+      "programs_sha256": "c836d5afc929c6a758d771dc85de05cf2760989917ed3f7b8d48caab60ddbb2b",
+      "review_sha256": "2ad204bc444264f3276342c87e65d037bbb357b982f2eb1b4a2d856196ec8444"
+    },
+    "successor": {
+      "arms": {
+        "G0": {
+          "abstentions": 32,
+          "cases": 96,
+          "correct": 49,
+          "errors": 15,
+          "units": 336
+        },
+        "G1": {
+          "abstentions": 66,
+          "cases": 96,
+          "correct": 30,
+          "errors": 0,
+          "units": 180
+        },
+        "G2": {
+          "abstentions": 50,
+          "cases": 96,
+          "correct": 46,
+          "errors": 0,
+          "units": 272
+        },
+        "myopic-value": {
+          "abstentions": 50,
+          "cases": 96,
+          "correct": 46,
+          "errors": 0,
+          "units": 272
+        },
+        "ordinary-reuse": {
+          "abstentions": 56,
+          "cases": 96,
+          "correct": 40,
+          "errors": 0,
+          "units": 250
+        },
+        "specialist": {
+          "abstentions": 80,
+          "cases": 96,
+          "correct": 12,
+          "errors": 4,
+          "units": 33
+        }
+      },
+      "programs_sha256": "8a45bfdbb6a3fe65fac981c036e9ad071e138ef54405d1f2827aadc8eaae4702",
+      "review_sha256": "a53c8b7e4fac3c6652f55d120a6dc4295736042d65d817823b20defab3e1f2dc"
+    }
+  },
+  "production_authority": false,
+  "scope": "Five declared binary observations, a finite paired corpus and monotone candidate classes. The requirement selector commits the independently chosen labels and held-out worlds before either phase. Only calibration labels explicitly acquired under the common budget enter the sandbox. Common administration remains. The experiment does not measure general recursive self-improvement or economic return.",
+  "status": "FAIL",
+  "strongest_conventional": "myopic-value"
+}
