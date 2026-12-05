@@ -109,8 +109,12 @@ DIRECT_TIMED_REPLAY_EXTRA_FILES = ("qualification/direct_timed_round.py",)
 
 # Authenticated storage adds a separate reader closure. Its admission leaves
 # the historical producer inventory and older replay closures intact.
-AUTHENTICATED_STORAGE_WALLET_PROFILE = "b8b8fe0c25fc3b667c6a9449397e9bcb7abd268de3b1fd13a8361650719aa25c"
-AUTHENTICATED_STORAGE_REPLAY_PROFILE = "6a92ccc81af7f1c1e25b12f04f38fa43436cc5f3119577f48abee70e06b929a2"
+AUTHENTICATED_STORAGE_REPLAY_PROFILES = {
+    "b8b8fe0c25fc3b667c6a9449397e9bcb7abd268de3b1fd13a8361650719aa25c":
+        "6a92ccc81af7f1c1e25b12f04f38fa43436cc5f3119577f48abee70e06b929a2",
+    "4658bcbfe42f0793b4e0a0075660adff5b3aca19660c3a12e718dcd2d823764a":
+        "00e7dd84b3ddbc51dcdb28861a3a54347a6b304fce7487f2901f2ba75c313ed6",  # bcf10a3, certified-time wallet preview
+}
 AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
     "cryptogenesis/evm_storage.py",
     "cryptogenesis/evm_storage_tree.py",
@@ -263,11 +267,12 @@ def verify_source_files(source, recorded, installed_root):
         )
         installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
         wallet_profile = sha256(canonical(installed)).hexdigest()
-        if wallet_profile == AUTHENTICATED_STORAGE_WALLET_PROFILE:
+        authenticated_profile = AUTHENTICATED_STORAGE_REPLAY_PROFILES.get(wallet_profile)
+        if authenticated_profile is not None:
             extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
                       + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES)
             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in extras})
-            check(sha256(canonical(installed)).hexdigest() == AUTHENTICATED_STORAGE_REPLAY_PROFILE,
+            check(sha256(canonical(installed)).hexdigest() == authenticated_profile,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
             return
         if wallet_profile == RESOURCE_WALLET_PROFILE:
