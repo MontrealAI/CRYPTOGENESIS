@@ -1,0 +1,126 @@
+{
+  "complete_cost_verdict": "ABSTAIN",
+  "economics": {
+    "completion_nft_owner": "employer",
+    "mock_supply_micro_units": 840000000,
+    "native_supply_test_atomic": "390080000",
+    "pending_agent_bond_micro_units": 5001800,
+    "pending_escrow_micro_units": 100000001,
+    "pending_validator_bonds_micro_units": 45000000,
+    "refund_micro_units": 1,
+    "terminal_balances_micro_units": {
+      "agent": 92000003,
+      "employer": 399999999,
+      "governor": 0,
+      "manager": 0,
+      "recipient10": 10000000,
+      "recipient30": 30000000,
+      "reviewer1": 102666666,
+      "reviewer2": 102666666,
+      "reviewer3": 102666666
+    },
+    "terminal_liabilities_micro_units": {
+      "lockedAgentBonds": 0,
+      "lockedClaims": 0,
+      "lockedDisputeBonds": 0,
+      "lockedEscrow": 0,
+      "lockedValidatorBonds": 0
+    }
+  },
+  "families": [
+    "funding",
+    "assignment",
+    "submission",
+    "review",
+    "employer acceptance",
+    "payout",
+    "cancellation",
+    "refund"
+  ],
+  "fixture_review": {
+    "independent_administration": false,
+    "mode": "SIMULATED"
+  },
+  "full_system_superiority_verdict": "ABSTAIN",
+  "genuine_independent_commissioning": "BLOCKED",
+  "geth_prague": {
+    "certified_or_signed_blocks_restored": 46,
+    "fees_dev_wei": "182636572882002",
+    "per_call_wall": {
+      "median_ms": 52.150262,
+      "p95_nearest_rank_ms": 89.942025,
+      "sum_ms": 1403.618817
+    },
+    "raw_transactions_bytes": 5418,
+    "terminal_block": "0x9c15c2ca7e93d6ae2ce66c528bd73456b0f898c8ba5c14bb557a414b565cd0bd",
+    "transaction_gas_sum": 3333651
+  },
+  "matched_postdeployment_calls": 28,
+  "native": {
+    "certificates_restored": 43,
+    "execution_child_cpu_ns": 109320952000,
+    "execution_python_cpu_ns": 2783177722,
+    "execution_wall_ns": 114170801257,
+    "fees_test_atomic": 2920778,
+    "fresh_installed_observer": true,
+    "keyless_application_replay": {
+      "child_cpu_ns": 121221668000,
+      "child_peak_rss_kib": 52392,
+      "elapsed_ns": 126123387806,
+      "python_cpu_ns": 2144570930,
+      "python_peak_rss_kib": 52392
+    },
+    "message_gas_sum": 2920694,
+    "new_observer_restore_wall_seconds": 111.723,
+    "new_public_certificate_bytes": 9292220,
+    "per_call_wall": {
+      "median_ms": 3952.971777,
+      "p95_nearest_rank_ms": 4331.49808,
+      "sum_ms": 113929.080361
+    },
+    "profile": "governed V5",
+    "terminal_checkpoint_sha256": "87fa003f7794a862ca1ca66bc0ff43c734a6e10873cc1e187df8b7ea41b63cee"
+  },
+  "raw_evidence_sha256": {
+    "EXECUTION.json": "0e5051b16d5faea2fcb05dc15e23ab9a3556162983a02e414511e9275f1bcca3",
+    "KEYLESS-REPLAY.json": "df892791c6e06e3a44f02d51f2994b0248e86a0b325e2cc316a32056d6b01c36",
+    "UNSIGNED.json": "eb9654472680cb35abd2884f5e2b572d39b289459c4b4e9376b4ae57af9b68b1",
+    "installed-restored-h43.json": "309c691c827ddaf82928b61cb58c5af683238b88e5890a65e341d3f00f44798e"
+  },
+  "result": "PASS_ADAPTED_FROZEN_LIFECYCLE_LOCAL",
+  "retained_controls": [
+    {
+      "height": 37,
+      "operation": "reviewer1 finalizeJob",
+      "selector": "baf3f0f7"
+    },
+    {
+      "height": 38,
+      "operation": "agent acceptJob",
+      "selector": "ea8e4eb5"
+    },
+    {
+      "height": 40,
+      "operation": "employer acceptJob",
+      "selector": "baf3f0f7"
+    },
+    {
+      "height": 43,
+      "operation": "employer cancelJob",
+      "selector": "c0a85631"
+    }
+  ],
+  "schema": "sovereign.agijobmanager-adapted-matched-lab-comparison/v1",
+  "scope_limits": [
+    "Different local execution, authentication and consensus work per call",
+    "Explicit employer acceptance with the original deadlines and controls",
+    "Full-service comparison requires independently administered networks and comparable security and execution service",
+    "Physical-time automatic finalization remains governed by the separate original campaign",
+    "Infrastructure, power, staffing, peer networking and complete maintenance costs remain unmeasured"
+  ],
+  "unchanged_portability": {
+    "geth_default_bogota_at_8000000_gas": "FAIL retained code storage out of gas",
+    "geth_prague": "PASS in earlier frozen run",
+    "native": "FAIL retains published constructor policy refusal"
+  }
+}
