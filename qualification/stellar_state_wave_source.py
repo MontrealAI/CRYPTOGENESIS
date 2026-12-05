@@ -40,6 +40,10 @@ AUTHENTICATED_STORAGE_READER_FILES = (
     "sovereign_compute/prague_state_intent.py",
     "sovereign_compute/prague_state_worker.py",
 )
+WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
+WALLET_HANDOFF_BASE = "4566ef257d9a5c268d2f1ceaa0209896aed2e0c429e4bd5c07985dadfaffbf59"
+WALLET_HANDOFF_EXTENDED = "b2f2660e0cebad013014be7716397ac52e0505e9e8e540dd78cf4c22ee4e7968"
+WALLET_HANDOFF_CLOSURE = "83c2b76620f5d7879c9f7cc209680145fb86c1de6d98c2a2176feb8f810f1967"
 EXTENDED_READER_PROFILES = {
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
@@ -90,7 +94,15 @@ def verify_source(source, recorded, names, installed_root):
         expected, extras = enrollment
         for name in extras:
             installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
-        if sha256(canonical(installed)).hexdigest() not in expected:
+        closure = sha256(canonical(installed)).hexdigest()
+        if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
+            codec = installed_root / WALLET_HANDOFF_CODEC
+            if not codec.is_file():
+                raise ValueError("installed state reader wallet handoff codec is missing")
+            installed[WALLET_HANDOFF_CODEC] = sha256(codec.read_bytes()).hexdigest()
+            closure = sha256(canonical(installed)).hexdigest()
+            expected = {WALLET_HANDOFF_CLOSURE}
+        if closure not in expected:
             raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
     elif recorded != installed:
         raise ValueError("installed writer source differs")
