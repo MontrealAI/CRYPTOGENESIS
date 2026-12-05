@@ -8,7 +8,7 @@ from cryptogenesis import wallet
 from cryptogenesis.codec import canonical
 from qualification.native_account_expansion import REVIEWED
 from qualification.stellar_state_wave_source import (
-    EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, verify_source,
+    EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, WALLET_HANDOFF_CODEC, verify_source,
 )
 from qualification.stellar_state_waves import Waves
 
@@ -50,7 +50,7 @@ class StateWaveSource(TestCase):
         _, extra_files = profile
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in NAMES + extra_files:
+            for name in NAMES + extra_files + (WALLET_HANDOFF_CODEC,):
                 path = root / name
                 path.parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, path)
@@ -60,4 +60,13 @@ class StateWaveSource(TestCase):
             with (root / extra_files[-1]).open("ab") as stream:
                 stream.write(b"\n# unreviewed dependency change\n")
             with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
+                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            copyfile(ROOT / extra_files[-1], root / extra_files[-1])
+            codec = root / WALLET_HANDOFF_CODEC
+            with codec.open("ab") as stream:
+                stream.write(b"\n# unreviewed wallet handoff codec\n")
+            with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
+                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+            codec.unlink()
+            with self.assertRaisesRegex(ValueError, "wallet handoff codec is missing"):
                 verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)

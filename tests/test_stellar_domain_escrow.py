@@ -16,7 +16,7 @@ from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_inte
 from qualification.stellar_domain_reader import (
     AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
     DIRECT_TIMED_REPLAY_EXTRA_FILES, READER_EXTRA_FILES, RESOURCE_REPLAY_EXTRA_FILES, TEMPORAL_REPLAY_EXTRA_FILES,
-    verify, verify_source_files,
+    WALLET_HANDOFF_CODEC, verify, verify_source_files,
 )
 from qualification.stellar_domain_transport import Wire
 
@@ -150,7 +150,7 @@ class PublicDomainEvidence(TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
-            for name in closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES:
+            for name in closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES + (WALLET_HANDOFF_CODEC,):
                 (root / name).parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, root / name)
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
@@ -162,6 +162,15 @@ class PublicDomainEvidence(TestCase):
             with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                 verify_source_files(PRODUCER, historical, root)
             sdk.write_bytes(original_sdk)
+            codec = root / WALLET_HANDOFF_CODEC
+            original_codec = codec.read_bytes()
+            codec.write_bytes(original_codec + b"\n# substituted an unenrolled wallet codec\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            codec.unlink()
+            with self.assertRaisesRegex(ValueError, "wallet handoff codec is missing"):
+                verify_source_files(PRODUCER, historical, root)
+            codec.write_bytes(original_codec)
             worker = root / "sovereign_compute/prague_resource_worker.py"
             original_worker = worker.read_bytes()
             worker.write_bytes(original_worker + b"\n# substituted unreviewed resource execution code\n")

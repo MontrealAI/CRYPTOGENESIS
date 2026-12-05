@@ -135,6 +135,9 @@ AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
     "sovereign_compute/prague_state_intent.py",
     "sovereign_compute/prague_state_worker.py",
 )
+WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
+WALLET_HANDOFF_BASE = "ec9b374494ed49a1ff9d50a8bb65c951c37afda5b21909da1a9c40a2b0d78592"
+WALLET_HANDOFF_CLOSURE = "854c631247681040cd0677a07a12f9cd1298a78c074c1ec9dac5458a79c5ea75"
 
 
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
@@ -281,9 +284,13 @@ def verify_source_files(source, recorded, installed_root):
         installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
         wallet_profile = sha256(canonical(installed)).hexdigest()
         authenticated_profile = AUTHENTICATED_STORAGE_REPLAY_PROFILES.get(wallet_profile)
-        if authenticated_profile is not None:
+        if authenticated_profile is not None or wallet_profile == WALLET_HANDOFF_BASE:
             extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
                       + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES)
+            if wallet_profile == WALLET_HANDOFF_BASE:
+                check((installed_root / WALLET_HANDOFF_CODEC).is_file(), "installed wallet handoff codec is missing")
+                extras += (WALLET_HANDOFF_CODEC,)
+                authenticated_profile = {WALLET_HANDOFF_CLOSURE}
             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in extras})
             check(sha256(canonical(installed)).hexdigest() in authenticated_profile,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")

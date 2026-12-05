@@ -201,6 +201,34 @@ class PragueStateGovernanceTests(unittest.TestCase):
                 self.assertEqual(state_head(head), retained_head)
                 self.assertEqual(head.state["certified_time"], retained_clock)
 
+    def test_ethereum_wallet_handoff_preserves_governed_execution_and_certified_state(self):
+        for head in (self.v4_deployed, self.migrated):
+            with self.subTest(profile=head.compute_config()["evm"]):
+                retained = state_head(head)
+                clock = head.state[certified_time.FIELD]
+                inputs = {**self.grow, "gas": 100_000, "data": ""}
+                proposal = native_sdk.proposal(head, OWNER, "evm_call", inputs)
+                alias = evm.native_address(head.state["accounts"][OWNER]["compute_id"])
+                handoff = {"schema": native_sdk.ETHEREUM_CALL_HANDOFF, "chain_id": head.chain_id,
+                           "code": inputs["code"], "max_fee": hex(proposal["payload"]["fee"]),
+                           "call": {"from": "0x" + alias, "to": "0x" + self.address, "data": "0x",
+                                    "value": "0x0", "gas": hex(inputs["gas"])}}
+                review = WalletApplication._review_compute(head, OWNER, handoff)
+                self.assertEqual(review, WalletApplication._review_compute(head, OWNER, proposal))
+                self.assertEqual(review["review"]["compute_status"], "committed")
+                self.assertEqual(state_head(head), retained)
+                self.assertEqual(head.state[certified_time.FIELD], clock)
+                intent = native_sdk.read_proposal(head, OWNER, handoff)
+                body = head.transaction("compute", OWNER, intent, valid_for=1)
+                signature = wallet.sign_message(self.backend, self.keys[OWNER], ledger.tx_message(body))
+                packet = ledger.envelope(body, signature)
+                fixture = SealingFixture(head, self.seats, self.keys)
+                fixture.include(packet, timestamp=clock["timestamp"] + 1)
+                receipt = fixture.ledger.state["compute"]["receipts"][transaction_id(packet)]
+                self.assertEqual(receipt["status"], "committed")
+                self.assertEqual(receipt["evm"]["output"], word(1))
+                self.assertEqual(sdk.native_supply(fixture.ledger)["total"], sdk.native_supply(head)["total"])
+
     def test_wallet_preview_at_the_certified_time_anchor(self):
         fixture = SealingFixture(self.v4_activation, self.seats, self.keys)
         admission = self.admission(fixture.ledger, prague_state_intent.PROFILE, prague_state_execution.specification())
