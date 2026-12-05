@@ -1,0 +1,36 @@
+{
+  "schema": "sovereign.erc4626-composability-registration.v1",
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "evm": "prague",
+  "openzeppelin_commit": "5fd1781b1454fd1ef8e722282f86f9293cacf256",
+  "openzeppelin_version": "5.6.1",
+  "native_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "native_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+  "geth_commit": "8f1cb1550562e2066276b9b815af025758e03926",
+  "geth_sha256": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+  "geth_prague_system_alloc_sha256": "5a79b3cfd610218e249892ac3dbcded3ae00621cde308f9779d47faff4f1e6e1",
+  "transaction_gas_limit": 2000000,
+  "roles": {"alice": "sponsor-0", "bob": "sponsor-1", "delegate": "worker-0"},
+  "initial_asset_supply": 1000000,
+  "asset_decimals": 6,
+  "operations": [
+    ["deploy-asset", "alice", "asset", "deploy", [], 1],
+    ["deploy-vault", "alice", "vault", "deploy", ["asset"], 1],
+    ["fund-bob", "alice", "asset", "transfer(address,uint256)", ["bob", 100000], 1],
+    ["approve-alice-assets", "alice", "asset", "approve(address,uint256)", ["vault", 12500], 1],
+    ["seed-vault", "alice", "vault", "deposit(uint256,address)", [10000, "alice"], 1],
+    ["credit-earned-yield", "alice", "asset", "transfer(address,uint256)", ["vault", 500], 1],
+    ["approve-bob-assets", "bob", "asset", "approve(address,uint256)", ["vault", 10000], 1],
+    ["deposit-round-down", "bob", "vault", "deposit(uint256,address)", [2101, "bob"], 1],
+    ["mint-round-up", "bob", "vault", "mint(uint256,address)", [5, "bob"], 1],
+    ["delegate-shares", "alice", "vault", "approve(address,uint256)", ["delegate", 100], 1],
+    ["delegate-withdraw", "delegate", "vault", "withdraw(uint256,address,address)", [100, "bob", "alice"], 1],
+    ["refuse-excess-delegation", "delegate", "vault", "withdraw(uint256,address,address)", [50, "bob", "alice"], 0],
+    ["redeem-bob", "bob", "vault", "redeem(uint256,address,address)", [2005, "bob", "bob"], 1],
+    ["redeem-alice", "alice", "vault", "redeem(uint256,address,address)", [9904, "alice", "alice"], 1]
+  ],
+  "observed_state_at": [
+    "deploy-vault", "seed-vault", "credit-earned-yield", "mint-round-up",
+    "delegate-withdraw", "refuse-excess-delegation", "redeem-bob", "redeem-alice"
+  ]
+}

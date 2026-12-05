@@ -1,0 +1,157 @@
+{
+  "schema": "sovereign.comparative-evidence-scorecard.v1",
+  "observed_at_montreal": "2026-12-05T15:13:56-05:00",
+  "canonical_main": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+  "published_rc9_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "scope": "Observed isolated valueless work. The historical release, research overlays and production gate have separate source identities.",
+  "agijobmanager": {
+    "release": "v1.20.2",
+    "unchanged_contract": {
+      "result": "Geth Prague",
+      "status": "PASS",
+      "receipt": "https://github.com/MontrealAI/CRYPTOGENESIS/tree/45009e6d1cec715566282e60a97d2e3426212fa9/qualification/agijobmanager_head_to_head"
+    },
+    "scales": [
+      {
+        "funded_target": 12,
+        "native_funded": 12,
+        "geth_funded": 12,
+        "native_terminal": "PASS",
+        "geth_terminal": "PASS",
+        "paid_per_ledger": 9,
+        "cancelled_per_ledger": 3,
+        "terminal_liabilities_per_ledger": 0
+      },
+      {
+        "funded_target": 1000,
+        "native_funded": 1000,
+        "geth_funded": 1000,
+        "matched_funding": "PASS",
+        "funded_escrow_micro_units": 100003997,
+        "matched_role_balances": 9,
+        "matched_liability_values": 5,
+        "native_funded_height": 1043,
+        "geth_funded_height": 169,
+        "native_last_observed_height": 1814,
+        "native_settled": 85,
+        "native_cancelled": 250,
+        "native_terminal": "BLOCKED",
+        "native_terminal_liabilities": null,
+        "geth_terminal": "PASS",
+        "geth_settled": 750,
+        "geth_cancelled": 250,
+        "geth_terminal_liabilities": 0,
+        "evidence": [
+          {
+            "path": "docs/evidence/civilization-genesis/acceptance/release-transcendence/victory-through-evidence/h1814-capacity-stop.json",
+            "sha256": "7743c38d3aa0c3a3b782ca1a7e563f445c0d0602a068340811bd8402f0563837"
+          },
+          {
+            "path": "docs/evidence/civilization-genesis/acceptance/release-transcendence/victory-through-evidence/h1814-cold-resume-watchdog.jsonl",
+            "sha256": "0cd6e57be298b9593a06ba66781af67d0b28db81b1afe904835d9a6762c65aea"
+          }
+        ]
+      },
+      {
+        "funded_target": 10000,
+        "native_funded": null,
+        "native_funding": "NOT RUN",
+        "geth_funded": 10000,
+        "geth_funded_height": 1287,
+        "native_terminal": "NOT RUN",
+        "geth_terminal": "NOT RUN"
+      },
+      {
+        "funded_target": 100000,
+        "native_funded": null,
+        "native_funding": "NOT RUN",
+        "geth_funded": 100000,
+        "geth_funded_height": 12401,
+        "native_terminal": "NOT RUN",
+        "geth_terminal": "NOT RUN"
+      },
+      {
+        "funded_target": 1000000,
+        "native_funded": null,
+        "geth_funded": null,
+        "native_funding": "NOT RUN",
+        "geth_funding": "NOT RUN",
+        "native_terminal": "NOT RUN",
+        "geth_terminal": "NOT RUN"
+      }
+    ],
+    "reference": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/74015839d155f22b61144a6f220efb9bb41f86d2/docs/evidence/civilization-genesis/acceptance/transcendence-issue72/README.md",
+    "terminal_pending_packet": {
+      "height": 1815,
+      "intent_sha256": "0b86f5967a4f34cf0f8ce9d2565ede8a5ee74ba26877fcacae4e0b7ae7b6dec4",
+      "packet_sha256": "3721e11859537fd65103a1f0ef8c492befcf08523c8f4d9c8fc89001b1df8c87",
+      "certified": false,
+      "outcome_recorded": false
+    }
+  },
+  "contract_composition": {
+    "family": "ERC-20 and OpenZeppelin ERC-4626",
+    "scope": "Registered local valueless workload and separate clean keyless replay processes under one administration",
+    "decision": "PASS",
+    "native_certificate_count": 19,
+    "per_engine_matching_receipts": 14,
+    "matched_events": 24,
+    "quotes": 7,
+    "state_reads_per_engine": 104,
+    "conserved_mock_assets": 1000000,
+    "outstanding_shares": 0,
+    "rounding_dust_assets": 1,
+    "native_workload_ns": 262077083183,
+    "geth_workload_ns": 716040089,
+    "native_clean_replay_ns": 78631901237,
+    "geth_clean_replay_ns": 601593579,
+    "evidence": {
+      "path": "docs/evidence/civilization-genesis/acceptance/release-transcendence/victory-through-evidence/erc4626-vault-readback.json",
+      "sha256": "3556141d5627ecdef7ac704d1f212a1bb71f2086de29fca86b239b7af578a676"
+    },
+    "scope_limitation": "Same application accounting under distinct local authorization, consensus and verification assumptions."
+  },
+  "local_replay_route": {
+    "decision": "PASS",
+    "trial_pairs": 2,
+    "retained_certificate_commits": 21,
+    "stock_fresh_worker_full_trial": "FAIL",
+    "stock_fresh_worker_timeout_seconds": 240,
+    "evidence": {
+      "path": "docs/evidence/civilization-genesis/acceptance/release-transcendence/victory-through-evidence/replay-route/terminal-replay-supervised.json",
+      "sha256": "8cd9ae4aca2460200e0b452bc4131f857749faed6bc0809d2d857a81f4671866"
+    },
+    "adverse_evidence": {
+      "path": "docs/evidence/civilization-genesis/acceptance/release-transcendence/victory-through-evidence/replay-route/replay.log",
+      "sha256": "ba34e0683821c74ab1e21b2ccf74c15b4e00927620b10017df06eb0759a5aed4"
+    },
+    "subsequent_security_and_production_review": "BLOCKED"
+  },
+  "competitive_targets": {
+    "sustained_finalized_useful_throughput_ratio_minimum": {
+      "threshold": "2",
+      "status": "ABSTAIN"
+    },
+    "end_to_end_p95_finality_ratio_maximum": {
+      "threshold": "1/2",
+      "status": "ABSTAIN"
+    },
+    "complete_cost_per_accepted_outcome_ratio_maximum": {
+      "threshold": "7/10",
+      "status": "ABSTAIN"
+    },
+    "independently_administered_full_service_scope": "BLOCKED",
+    "complete_productive_economic_value": "ABSTAIN",
+    "reason": "No paired, independently operated and prospectively reviewed service histories contain finality, complete cost and recovery receipts for equally scoped work."
+  },
+  "production": {
+    "next_release": "BLOCKED",
+    "independent_security": "BLOCKED",
+    "persistent_operational_acceptance": "BLOCKED",
+    "real_value": "BLOCKED",
+    "hosted_readback": {
+      "path": "docs/evidence/civilization-genesis/acceptance/release-transcendence/victory-through-evidence/hosted-source-readback.json",
+      "sha256": "dbc5590ea60f4b5ac679634f9d6715dbc737d15b84ad6f68d8b8b0ede6a28ef3"
+    }
+  }
+}

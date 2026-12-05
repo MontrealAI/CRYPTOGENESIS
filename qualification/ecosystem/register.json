@@ -1,0 +1,2557 @@
+{
+  "schema": "sovereign.ecosystem-completeness/v1",
+  "scope": "Bounded declared ecosystem baseline for the December 5, 2026 Montréal snapshot. Status applies only to the stated capability and evidence. This register supplies no security approval, deployment mandate, asset backing or financial authority.",
+  "baseline": {
+    "observed_montreal_date": "2026-12-05",
+    "repository": "https://github.com/MontrealAI/CRYPTOGENESIS",
+    "canonical_main": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+    "main_tree": "43942866b6f99b9a101c2077dd08459760895ba5",
+    "immutable_release": {
+      "id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "published_utc": "2026-12-05T14:27:09Z",
+      "asset_count": 38,
+      "manifest": {
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/SHA256SUMS",
+        "size_bytes": 3526,
+        "sha256": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89"
+      },
+      "attestation": {
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/SHA256SUMS.sigstore.json",
+        "size_bytes": 12247,
+        "sha256": "dbbad517a3c9790a8f89679fddfb281da675087a534fe0a4c2287dc56421d17b"
+      }
+    },
+    "source_boundary": "Direct Git blob digests identify bytes. Hosted and local technical reproduction do not establish distinct organizational custody."
+  },
+  "stage_definitions": {
+    "MISSING": "No enrolled implementation and acceptance evidence for this scope in the audited snapshot.",
+    "RESEARCH": "Reference, design work, or bounded prototype with separate outstanding qualification.",
+    "IMPLEMENTED": "Exact source is available for this scope, without scoped executed acceptance recorded in this row.",
+    "QUALIFIED": "Reproducible scoped execution evidence is recorded. No canonical release or independent operation is inferred.",
+    "MERGED": "Available in the exact canonical history. Release packaging and commissioning retain separate evidence.",
+    "PUBLISHED": "Authorized immutable release artifact covers this stated scope. Runtime operation and security commissioning are separate.",
+    "OPERATIONAL": "Actual deployed operation observed in this exact scope. Hosted service identity is explicit.",
+    "INDEPENDENTLY VERIFIED": "External independently administered exact-scope acceptance and evidence are both established."
+  },
+  "references": {
+    "native": {
+      "title": "SOVEREIGN Ω protocol and operating envelope",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/SOVEREIGN.md"
+    },
+    "execution": {
+      "title": "Ethereum execution specifications",
+      "url": "https://github.com/ethereum/execution-specs"
+    },
+    "execution-api": {
+      "title": "Ethereum execution APIs",
+      "url": "https://github.com/ethereum/execution-apis"
+    },
+    "erc20": {
+      "title": "ERC-20 token standard",
+      "url": "https://eips.ethereum.org/EIPS/eip-20"
+    },
+    "erc721": {
+      "title": "ERC-721 non-fungible token standard",
+      "url": "https://eips.ethereum.org/EIPS/eip-721"
+    },
+    "erc1155": {
+      "title": "ERC-1155 multi-token standard",
+      "url": "https://eips.ethereum.org/EIPS/eip-1155"
+    },
+    "erc6909": {
+      "title": "ERC-6909 minimal multi-token interface",
+      "url": "https://eips.ethereum.org/EIPS/eip-6909"
+    },
+    "erc4626": {
+      "title": "ERC-4626 tokenized vaults",
+      "url": "https://eips.ethereum.org/EIPS/eip-4626"
+    },
+    "erc4337": {
+      "title": "ERC-4337 account abstraction",
+      "url": "https://eips.ethereum.org/EIPS/eip-4337"
+    },
+    "erc1271": {
+      "title": "ERC-1271 contract signature validation",
+      "url": "https://eips.ethereum.org/EIPS/eip-1271"
+    },
+    "erc2981": {
+      "title": "ERC-2981 royalty signaling",
+      "url": "https://eips.ethereum.org/EIPS/eip-2981"
+    },
+    "eip1193": {
+      "title": "EIP-1193 Ethereum provider API",
+      "url": "https://eips.ethereum.org/EIPS/eip-1193"
+    },
+    "eip1898": {
+      "title": "EIP-1898 block selectors",
+      "url": "https://eips.ethereum.org/EIPS/eip-1898"
+    },
+    "ens": {
+      "title": "ENS Universal Resolver",
+      "url": "https://docs.ens.domains/resolvers/universal/"
+    },
+    "ensip15": {
+      "title": "ENSIP-15 name normalization",
+      "url": "https://docs.ens.domains/ensip/15/"
+    },
+    "did": {
+      "title": "W3C DID Core",
+      "url": "https://www.w3.org/TR/did-core/"
+    },
+    "vc": {
+      "title": "W3C Verifiable Credentials Data Model 2.0",
+      "url": "https://www.w3.org/TR/vc-data-model-2.0/"
+    },
+    "uniswap": {
+      "title": "Uniswap v4 protocol",
+      "url": "https://developers.uniswap.org/docs/protocols/v4/overview"
+    },
+    "aave": {
+      "title": "Aave protocol documentation",
+      "url": "https://aave.com/docs"
+    },
+    "safe": {
+      "title": "Safe Smart Account",
+      "url": "https://docs.safe.global/"
+    },
+    "chainlink": {
+      "title": "Chainlink Data Feeds",
+      "url": "https://docs.chain.link/data-feeds"
+    },
+    "ibc": {
+      "title": "Inter-Blockchain Communication standards",
+      "url": "https://github.com/cosmos/ibc"
+    },
+    "seaport": {
+      "title": "Seaport marketplace protocol",
+      "url": "https://github.com/ProjectOpenSea/seaport"
+    },
+    "openzeppelin": {
+      "title": "OpenZeppelin Contracts",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts"
+    },
+    "foundry": {
+      "title": "Foundry documentation",
+      "url": "https://getfoundry.sh/"
+    },
+    "hardhat": {
+      "title": "Hardhat documentation",
+      "url": "https://hardhat.org/"
+    },
+    "vyper": {
+      "title": "Vyper documentation",
+      "url": "https://docs.vyperlang.org/"
+    },
+    "wasm": {
+      "title": "WebAssembly core specification",
+      "url": "https://www.w3.org/TR/wasm-core-2/"
+    },
+    "wcag": {
+      "title": "W3C WCAG 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/"
+    },
+    "fips204": {
+      "title": "NIST FIPS 204 ML-DSA",
+      "url": "https://csrc.nist.gov/pubs/fips/204/final"
+    },
+    "fips205": {
+      "title": "NIST FIPS 205 SLH-DSA",
+      "url": "https://csrc.nist.gov/pubs/fips/205/final"
+    },
+    "frontier": {
+      "title": "SOVEREIGN Proof of Frontier Capture",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/PROOF-OF-FRONTIER-CAPTURE.md"
+    },
+    "ipfs": {
+      "title": "IPFS specifications",
+      "url": "https://specs.ipfs.tech/"
+    },
+    "walletconnect": {
+      "title": "WalletConnect specifications",
+      "url": "https://specs.walletconnect.com/"
+    }
+  },
+  "evidence": {
+    "main-tree": {
+      "kind": "baseline",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/tree/e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "source": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "tree": "43942866b6f99b9a101c2077dd08459760895ba5"
+    },
+    "rc9-wheel": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/cryptogenesis_omega-0.1.0-py3-none-any.whl",
+      "size_bytes": 2121261,
+      "sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2"
+    },
+    "validator": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "sovereign-validator-linux-amd64",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/sovereign-validator-linux-amd64",
+      "size_bytes": 1506733,
+      "sha256": "c26222857e8209388d4577efb2a894b59667204e25b78648f8abd2d9d57aba85"
+    },
+    "linux-wallet": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "SOVEREIGN-WALLET-055de3aea48d.tar.gz",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/SOVEREIGN-WALLET-055de3aea48d.tar.gz",
+      "size_bytes": 2069874,
+      "sha256": "8f77cd389e02a7c7cfd0b8d4fcf5c621b4363ac29915e1a85d7e5b93801e2f22"
+    },
+    "macos-wallet": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "SOVEREIGN-WALLET-055de3aea48d-macos.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/SOVEREIGN-WALLET-055de3aea48d-macos.zip",
+      "size_bytes": 2191505,
+      "sha256": "aaafaa50ccff17dff1c25588b9f821d14907778c9c39c82e83a666fdb960cd2a"
+    },
+    "windows-wallet": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "SOVEREIGN-WALLET-055de3aea48d-windows-x64.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/SOVEREIGN-WALLET-055de3aea48d-windows-x64.zip",
+      "size_bytes": 31821448,
+      "sha256": "b7a02ee0b81b5b6968de9328b4351da97e56558fbaa0325aeea761262a4520c3"
+    },
+    "operator-kit": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "worldwide-operator-kit.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/worldwide-operator-kit.zip",
+      "size_bytes": 1460037,
+      "sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+    },
+    "guide-kit": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "operator-documentation.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/operator-documentation.zip",
+      "size_bytes": 9659443,
+      "sha256": "95f19a160e0eed725125f87aef4e83223d8c028c6a994ed3bd7b8ce257bb1587"
+    },
+    "deployment-kit": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "operator-deployment.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/operator-deployment.zip",
+      "size_bytes": 54178,
+      "sha256": "29cf2c6e223909c69cb74f7c86a5dff123c7c102244217826ff49db53e47431a"
+    },
+    "native-ownership": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "omega-assets-certified-reference.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/omega-assets-certified-reference.zip",
+      "size_bytes": 8968860,
+      "sha256": "70d338fcedbcb8c0d717254c37eb26441335c7c9498d4c6d775297132cdf6a8b"
+    },
+    "money": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "monetary-arithmetic.json",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/monetary-arithmetic.json",
+      "size_bytes": 1723,
+      "sha256": "78f907fdd7a5572f8b8fa7d0f549ba01b2060bf3bef5007a07664ce0be6b9dd6"
+    },
+    "productive": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "productive-and-commercial-testnet.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/productive-and-commercial-testnet.zip",
+      "size_bytes": 23938168,
+      "sha256": "99b3449df85651a252aea871a68009579b4a092155ddcb6c30a70836e0d843b6"
+    },
+    "sponsor-bound": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "sponsor-bound-frontier-capture.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/sponsor-bound-frontier-capture.zip",
+      "size_bytes": 5984951,
+      "sha256": "30a29774047b8031dace459cc33c3e2479fb08141d4714e2c3da56ea32ddf3a8"
+    },
+    "compute": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "universal-programmability.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/universal-programmability.zip",
+      "size_bytes": 47870822,
+      "sha256": "b076f948db5394a69110498b5ef6a2c1c76f95b03f050b5854a6ef2184de8a2c"
+    },
+    "evolution": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "universal-evolution-testnet.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/universal-evolution-testnet.zip",
+      "size_bytes": 1785880,
+      "sha256": "893573a3e048eefe26fb48b26c3c8a1789d0f521c744b5b7828d5010a6feb3e4"
+    },
+    "cross-host-four": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "cross-host-4.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/cross-host-4.zip",
+      "size_bytes": 1046325,
+      "sha256": "fc1112a7c03b188d281ec7adce9e38f39075f8d22cab48b69e30e9d23e689770"
+    },
+    "cross-host-seven": {
+      "kind": "artifact",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "release_id": 470385211,
+      "tag": "sovereign-testnet-v0.1.0-rc.9",
+      "asset": "cross-host-7.zip",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.9/cross-host-7.zip",
+      "size_bytes": 1558539,
+      "sha256": "99c480b69e237c0047d69e5f450b7fd3614c1280ec723f6060f9834fbbb7ee2e"
+    },
+    "consumer-run": {
+      "kind": "qualification",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864",
+      "subject": "Three clean RC.9 public consumer jobs succeeded",
+      "scope": "Technical verification on hosted infrastructure under common administration."
+    },
+    "public-site": {
+      "kind": "operation",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47555159824/job/145784418262",
+      "endpoint": "https://montrealai.github.io/CRYPTOGENESIS/",
+      "source": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "scope": "Verified deployed static bilingual website. No validator operation inferred."
+    },
+    "erc1155-readback": {
+      "kind": "qualification",
+      "source": "d28b6c02725c64f34f0deb44ecdf626f4ec4ad53",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55#issuecomment-7442729192",
+      "subject": "Pinned ERC-1155 match across Native Prague and two Anvil Prague arms",
+      "scope": "Disposable valueless fixture with common administration."
+    },
+    "erc1155-current-ci": {
+      "kind": "qualification",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180",
+      "subject": "All ten workflows passed on the corrected review head",
+      "scope": "Technical verification on hosted infrastructure under common administration."
+    },
+    "vesting-readback": {
+      "kind": "qualification",
+      "source": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+      "path": "qualification/openzeppelin_transcendence/vesting-wallet-portable-replay.json",
+      "git_blob": "260e418fbe36e2c2dffa676d2617e0026fc99ce8",
+      "sha256": "f382741bf5996e1497ad9f0ee0f1ce4c07ccd3e1914622e683ee78f3acf237fc",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8b282fd18d4dec99ab8be84fc21dc5927b1cb023/qualification/openzeppelin_transcendence/vesting-wallet-portable-replay.json",
+      "scope": "Disposable valueless fixture with common administration."
+    },
+    "splitter-readback": {
+      "kind": "qualification",
+      "source": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+      "path": "qualification/openzeppelin_transcendence/payment-splitter-matched.json",
+      "git_blob": "f458216c1e97f3d75234767f72c77ceacd249805",
+      "sha256": "6e49c7165602a792f3c7c52b1d1bd413438661e0bf58096a7f29f8890aefbad8",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8b282fd18d4dec99ab8be84fc21dc5927b1cb023/qualification/openzeppelin_transcendence/payment-splitter-matched.json",
+      "scope": "Disposable valueless fixture with common administration."
+    },
+    "contract-closeout": {
+      "kind": "qualification",
+      "source": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+      "path": "qualification/openzeppelin_transcendence/native-scoped-closeout.json",
+      "git_blob": "e1bb400bced101a56f7ee90a58ecc8f47d98d0c7",
+      "sha256": "e8bd3ad7a06cc0abfdcf013c6b6bc2178fd03b209a76d3a020625b42af07dc9e",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8b282fd18d4dec99ab8be84fc21dc5927b1cb023/qualification/openzeppelin_transcendence/native-scoped-closeout.json",
+      "scope": "Disposable valueless fixture with common administration."
+    },
+    "oz-inventory": {
+      "kind": "source",
+      "source": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+      "path": "qualification/openzeppelin_transcendence/inventory-summary.json",
+      "git_blob": "beb560fa653fbe68438a24bb6f3b75599ec1b2a2",
+      "sha256": "32e841af2e1f73c52a67b175834750421cfccedc4392e2875e5108ead70e353a",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8b282fd18d4dec99ab8be84fc21dc5927b1cb023/qualification/openzeppelin_transcendence/inventory-summary.json"
+    },
+    "erc721-and-6909-scope": {
+      "kind": "qualification",
+      "source": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/75",
+      "subject": "The audited inventory and scoped executions do not establish these end-to-end surfaces",
+      "scope": "Disposable valueless fixture with common administration."
+    },
+    "issuer-recovery": {
+      "kind": "qualification",
+      "source": "4ff160c03b98320af5c4346d1466011b22dfecaf",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/75#issuecomment-7443321872",
+      "subject": "Issuer recovery preserved one funded contract and settlement after policy replacement",
+      "scope": "Disposable valueless fixture with common administration.",
+      "receipt_sha256": "4b659d01038a5dc100c2964d5af171e3fcd7f62c6e19fb920692b247e897b252"
+    },
+    "agijob-funded": {
+      "kind": "qualification",
+      "source": "74015839d155f22b61144a6f220efb9bb41f86d2",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/72#issuecomment-7443932237",
+      "subject": "Successor native and Geth funded-only readback",
+      "scope": "Disposable valueless fixture with common administration.",
+      "source_role": "Canonical public evidence snapshot, distinct from both runtime histories"
+    },
+    "agijob-campaign": {
+      "kind": "qualification",
+      "source": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/74",
+      "subject": "Exact funded-job research harness and scoped recovery assessment",
+      "scope": "Disposable valueless fixture with common administration."
+    },
+    "agijob-durable": {
+      "kind": "qualification",
+      "source": "96768d5d78904a16c3b5442793f5b864c273dbde",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/78#issuecomment-7443577161",
+      "subject": "Corrected continuity lab and seventeen focused regression tests",
+      "scope": "Valueless candidate regression scope. This correction is a separate source from the pilot producer."
+    },
+    "commissioning-scope": {
+      "kind": "baseline",
+      "source": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/72#issuecomment-7444079240",
+      "scope": "Deployment, approval, and real-value acceleration retain distinct legitimate gates."
+    },
+    "ethereum-scope": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/ETHEREUM-COMPATIBILITY.md",
+      "git_blob": "618d3b4f2a31e2c12a3a45cd5342f4c5c9685d4a",
+      "sha256": "eb1e67cee303de554a697c0559d8bde847f302e5950d35b235c02f04382ce927",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+    },
+    "certified-time": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/CERTIFIED-PRAGUE-TIME.md",
+      "git_blob": "cfe36d5c43081cd89e46bf2ddca99bd5c1341a53",
+      "sha256": "38afa18d02d611d031c75e54f1d88890da21ee5419070ba65f360fdb1ea56edc",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/CERTIFIED-PRAGUE-TIME.md"
+    },
+    "application-state": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/STATE-TRANSCENDENCE.md",
+      "git_blob": "a2fe520c5a56425d86bc24c4845d4827e53beee4",
+      "sha256": "1c8c7a3131c94bac0cd1de880a5a95344ea3e31e01a077c6a7b5783783fc69fd",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/STATE-TRANSCENDENCE.md"
+    },
+    "unit-rpc": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/PRAGUE-CERTIFIED-TOKEN-UNITS.md",
+      "git_blob": "e8e8fed63e31d070fc2b41e763fc2cb57d0bf21b",
+      "sha256": "39d72fc854d118fb8ed5ec1d6b780a8b9f370fbfd19bd36c517e4725f05dfe11",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/PRAGUE-CERTIFIED-TOKEN-UNITS.md"
+    },
+    "wallet-scope": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/SOVEREIGN-RELEASE-OPERATIONS.md",
+      "git_blob": "2e439987dc3034e38fc19d67ecdaab173735bf5b",
+      "sha256": "de432b7955edebeb89bc1c389481091f117b293715f115d18b01d5ba7313cb73",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/SOVEREIGN-RELEASE-OPERATIONS.md"
+    },
+    "mobile": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "wallet-adapters/mobile/README.md",
+      "git_blob": "5ae08378c1292ce442cb562b09ad37ebeccefa4f",
+      "sha256": "53a4444e26764cbbf33ba86aef732be2f400b646363813a21a6afed2bf65f619",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/wallet-adapters/mobile/README.md"
+    },
+    "metamask": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "wallet-adapters/metamask/README.md",
+      "git_blob": "c7032214639c8009c46c478c03bcef8f9aca6bcb",
+      "sha256": "6b6432229984a0069257968d71431cdc9e9406e6d14db3ef6f208e88ce2f00ba",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/wallet-adapters/metamask/README.md"
+    },
+    "ledger-adapter": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "wallet-adapters/ledger/README.md",
+      "git_blob": "8709461ef717f268f25bbac948c34e2ae1420ace",
+      "sha256": "8a385a48d0c1f72225fbba40f47fd6fb7a28f7b338f39f5669680e49111f45f2",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/wallet-adapters/ledger/README.md"
+    },
+    "wallet-sdk": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/SOVEREIGN-WALLET-SDK.md",
+      "git_blob": "108f2595fa86179f74db6154f85d67187a2dd84f",
+      "sha256": "72ff695c964ec603727183105f8d43e96137fbfa7f544c503e37588410c3862b",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/SOVEREIGN-WALLET-SDK.md"
+    },
+    "native-sdk": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "cryptogenesis/sdk.py",
+      "git_blob": "d90acad5d72d8b00b3901cd6d337f63245d82300",
+      "sha256": "d59b8343b826d87ab3f646e8b793ff7ef163d166f3e87f696ca32cbabfb9383a",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/cryptogenesis/sdk.py"
+    },
+    "keyless-store": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "qualification/native_history.py",
+      "git_blob": "d094740907c0a308cffc2fd24b96b4721f7a479f",
+      "sha256": "049f9b015923ec6c22b8c704fb1ada94b8b466e1e2fe5520915dc5271fdc5c33",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/qualification/native_history.py"
+    },
+    "pin-custody": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "cryptogenesis/pin_floor.py",
+      "git_blob": "5ae6ace1e1bc57cc7385138f83385ba4741269dc",
+      "sha256": "52e37d0091aa2741388ea2d53aed1285e54daaad26f038630ae1f3de346d03f1",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/cryptogenesis/pin_floor.py"
+    },
+    "pin-custody-doc": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/SOVEREIGN-PIN-FLOOR.md",
+      "git_blob": "f7198c7d4002c430bfa5584eaba9a057b53c51f3",
+      "sha256": "727e8c102e30bbd0bd1382cfa90de9cf22138f6563fcfe7cf69c13c27cad3e0a",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/SOVEREIGN-PIN-FLOOR.md"
+    },
+    "continuity": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/NATIVE-PROTOCOL-CONTINUITY.md",
+      "git_blob": "26253f2ac26b2dd412d76697ebe3b68ce6946c2f",
+      "sha256": "4213a78e850944bf597004fa6709b2d1b33638a0d70078f08f5273e8f11dd6ce",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/NATIVE-PROTOCOL-CONTINUITY.md"
+    },
+    "custody": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/SOVEREIGN-CUSTODY.md",
+      "git_blob": "d6fa7f11c07cd3b50b864da54d89c4871d290123",
+      "sha256": "90ef30f103461bea4d440456f7d29b608724ad0d5755aefec364a75742565848",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/SOVEREIGN-CUSTODY.md"
+    },
+    "pkcs11": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/PKCS11-CUSTODY.md",
+      "git_blob": "4c618dd1b5c7e6d84cab89f50d22216199744e20",
+      "sha256": "f49cee31bf5a75b37e422d47fde0f4a70903b1d3d5314b217447003c78346a10",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/PKCS11-CUSTODY.md"
+    },
+    "native-governance": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "cryptogenesis/governance.py",
+      "git_blob": "7f40888e6dcf1317a39bc07ed8eca245292c4916",
+      "sha256": "099e9215e4e633b0ae53d66778ea4913a1b2062d636fa3b3734bf89e6b90e73e",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/cryptogenesis/governance.py"
+    },
+    "treasury": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "cryptogenesis/monetary_treasury.py",
+      "git_blob": "839543a2b393a509489103b9ba89ece814099904",
+      "sha256": "0e5081d5f3e428ac131ed316b2f7a2f6bcc53076b4b873b26c2416447c71ec80",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/cryptogenesis/monetary_treasury.py"
+    },
+    "treasury-tests": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "tests/test_monetary_treasury.py",
+      "git_blob": "c523c3da296cdb38ce4bdaa6a7f672b74e631ee8",
+      "sha256": "3582c55a381e1fabf93b3fca5d304e029c5e24b26ebf24cc9be3e7f4e26ba156",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/tests/test_monetary_treasury.py"
+    },
+    "ownership-guide": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/OMEGA-ASSETS.md",
+      "git_blob": "77a40b4229a683a8db73914c74674f4351b75f5e",
+      "sha256": "1abb2a3751b62618b62d6606fc28d7ee02d66be7823d33c20f1367c58ca7f196",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+    },
+    "escrow-cross-domain": {
+      "kind": "qualification",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/evidence/stellar-domain-escrow/cold-readback.json",
+      "git_blob": "984674fe5326d3960f2a057a56c46e63a204311a",
+      "sha256": "a3792284626e826884ac918a476c0244cdad2983b5f95b99bdcec4932dd4625a",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/evidence/stellar-domain-escrow/cold-readback.json",
+      "scope": "Three funded lots across two co-administered valueless laboratory domains."
+    },
+    "autogenesis": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/AUTOGENESIS-RSI.md",
+      "git_blob": "a6a8d21ff5712ff4344a0df7c9444aecb72996f8",
+      "sha256": "130aa7334fb031e4a87ad01792406982720df9c87110dd4ed7f276beeccd5bff",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/AUTOGENESIS-RSI.md"
+    },
+    "frontier-capture": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/PROOF-OF-FRONTIER-CAPTURE.md",
+      "git_blob": "ecc90e06a8ad64d04e71a370c76fc99d0dc3c228",
+      "sha256": "31342e0666f199611aaa4c244226fe46bf1867f95f197010fc641b964c9bad86",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/PROOF-OF-FRONTIER-CAPTURE.md"
+    },
+    "observer": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/UBUNTU-TESTNET-SERVICES.md",
+      "git_blob": "1d568defb1c58f37d526701edb76d5fa8731f179",
+      "sha256": "007cebe8ab0af16fc5738df3a1a3d85df9fa7032c16d096f18f49604a1527641",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UBUNTU-TESTNET-SERVICES.md"
+    },
+    "account-capacity": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/NATIVE-ACCOUNT-STATE.md",
+      "git_blob": "708705618922599b79a89b792534dab0796ca4a4",
+      "sha256": "52c767e3883a29a3dd9d8e8f150095cd530ac0a9d22d830578b2fd7aee2e2710",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/NATIVE-ACCOUNT-STATE.md"
+    },
+    "contribution": {
+      "kind": "source",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "path": "docs/SOVEREIGN-CONTRIBUTION-GENESIS.md",
+      "git_blob": "5a3457468290f53bde2394c73bc8a2485c055678",
+      "sha256": "12aaa59071ec4a3560725d505d80a8d1b4e7abeaabcdc204bc6d95389cda53f1",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/SOVEREIGN-CONTRIBUTION-GENESIS.md"
+    },
+    "agijob-pilot": {
+      "kind": "qualification",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "source_role": "Published stock wheel used for the separate keyless observer",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/72#issuecomment-7443568547",
+      "subject": "Twelve-Job recovery pilot and keyless replay of 112 certificates",
+      "receipt_sha256": "cfa03960b911b1f91789329ddfe47ba35d63f84b95c345b4732c409b89bf8f6a",
+      "scope": "Common-administration pilot, nine settlements and three cancellations, all five terminal liabilities zero."
+    },
+    "queue-warm-control": {
+      "kind": "qualification",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55",
+      "subject": "Funded advancement-queue comparison with conventional exact memoization",
+      "scope": "Co-administered valueless comparison. Conventional exact memoization tied the selected verified evidence reuse."
+    },
+    "erc4626-vault-cold-replay": {
+      "kind": "qualification",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/research/civilization-genesis-commissioning-r20/docs/evidence/civilization-genesis/acceptance/release-transcendence/victory-through-evidence/erc4626-vault-readback.json",
+      "receipt_sha256": "3556141d5627ecdef7ac704d1f212a1bb71f2086de29fca86b239b7af578a676",
+      "scope": "The registered local valueless vault executed on installed RC.9 and on Geth Prague. Separate keyless replays confirmed all fourteen actions and their economics."
+    }
+  },
+  "capabilities": [
+    {
+      "id": "native-consensus",
+      "category": "core",
+      "accountable_role": "Protocol engineering",
+      "title": "Native validator, finality and governed evolution",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Released Linux validator and witnessed four- and seven-validator valueless ceremonies with public archives.",
+      "references": [
+        "native",
+        "fips204",
+        "fips205"
+      ],
+      "evidence": [
+        "validator",
+        "cross-host-four",
+        "cross-host-seven",
+        "evolution",
+        "continuity",
+        "consumer-run"
+      ],
+      "gaps": [
+        "Independently administered continuous network and sustained finality under fault load"
+      ],
+      "invariants": [
+        "Two distinct admitted signature families",
+        "No conflicting certified history within the declared fault budget"
+      ],
+      "journey": [
+        "Install exact validator",
+        "Enroll valueless quorum",
+        "Certify and witness",
+        "Restore keylessly"
+      ],
+      "acceptance": [
+        "Reproduce signed cohort histories and exact balance conservation",
+        "Run prospectively matched partition and recovery trials"
+      ],
+      "operating_requirements": [
+        "Independent administrative fault domains",
+        "Signer progress custody and separate authenticated checkpoints"
+      ]
+    },
+    {
+      "id": "native-time",
+      "category": "core",
+      "accountable_role": "Protocol engineering",
+      "title": "Certified Unix time and application deadlines",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "RC.9 contains governed certified-time profiles. Signed-time scope differs from terminal evidence for protected original campaigns.",
+      "references": [
+        "native",
+        "execution"
+      ],
+      "evidence": [
+        "rc9-wheel",
+        "certified-time",
+        "compute",
+        "consumer-run"
+      ],
+      "gaps": [
+        "External clock-disagreement, long-duration settlement and legacy deadline migration remain separately scoped"
+      ],
+      "invariants": [
+        "Unix seconds separate from height",
+        "No earlier economic eligibility than the certified contract predicate"
+      ],
+      "journey": [
+        "Import application history",
+        "Verify profile",
+        "Submit after eligibility",
+        "Replay original deadline"
+      ],
+      "acceptance": [
+        "Pass D−1, D and D+1 under the declared schedule",
+        "Preserve required real elapsed time and reject stale or future proposals"
+      ],
+      "operating_requirements": [
+        "Independent clock monitoring",
+        "Retained signed time and profile anchors"
+      ]
+    },
+    {
+      "id": "native-monetary",
+      "category": "monetary",
+      "accountable_role": "Monetary integrity",
+      "title": "Native units, fees, supply and sponsorship",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Issued monetary arithmetic and valueless native transfer, exact-unit, sponsorship and conservation paths.",
+      "references": [
+        "native"
+      ],
+      "evidence": [
+        "money",
+        "rc9-wheel",
+        "unit-rpc",
+        "consumer-run"
+      ],
+      "gaps": [
+        "Real-value issuance, activation and external valuation are separate decisions"
+      ],
+      "invariants": [
+        "Exact integer accounting",
+        "An application token cannot change sovereign native issuance"
+      ],
+      "journey": [
+        "Review fee and principal",
+        "Dual-PQ sign",
+        "Verify receipt",
+        "Reconcile supply"
+      ],
+      "acceptance": [
+        "Reconcile all native effects against an independent integer oracle under transfer, fee and refusal cases"
+      ],
+      "operating_requirements": [
+        "Authorized monetary policy",
+        "Public denominational disclosure"
+      ]
+    },
+    {
+      "id": "treasury",
+      "category": "monetary",
+      "accountable_role": "Monetary integrity",
+      "title": "Native bounded treasury policy",
+      "status": "IMPLEMENTED",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Canonical treasury and governance sources and regression tests establish code availability within native policy.",
+      "references": [
+        "native",
+        "safe"
+      ],
+      "evidence": [
+        "treasury",
+        "treasury-tests",
+        "native-governance"
+      ],
+      "gaps": [
+        "Published independent multisig treasury operating journey and real-value approvals"
+      ],
+      "invariants": [
+        "Spend exactly once within approved budget",
+        "Retain immutable policy transitions and fee records"
+      ],
+      "journey": [
+        "Create valueless treasury",
+        "Approve bounded allocation",
+        "Verify disbursement",
+        "Reconcile accounts"
+      ],
+      "acceptance": [
+        "Exercise insufficient quorum, over-budget and duplicate intent controls",
+        "Reproduce balance totals and recovery"
+      ],
+      "operating_requirements": [
+        "Separated treasury roles",
+        "Independently retained approval and ledger records"
+      ]
+    },
+    {
+      "id": "erc20-read",
+      "category": "tokens",
+      "accountable_role": "Application standards",
+      "title": "Certified ERC-20 denomination and balance readback",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "RC.9 exposes source-pinned bounded reads for native and ERC-20 balances. The unit interface is an extension.",
+      "references": [
+        "erc20",
+        "eip1898",
+        "execution-api"
+      ],
+      "evidence": [
+        "unit-rpc",
+        "ethereum-scope",
+        "rc9-wheel",
+        "consumer-run"
+      ],
+      "gaps": [
+        "Full unchanged ERC-20 administrative and application lifecycle coverage belongs to a separate qualification"
+      ],
+      "invariants": [
+        "Requested token and decimal metadata bind to the certified checkpoint",
+        "Native and contract token units stay distinct"
+      ],
+      "journey": [
+        "Install wheel",
+        "Trust checkpoint",
+        "Read token decimals and balance",
+        "Verify exact atomic conversion"
+      ],
+      "acceptance": [
+        "Replay signed same-asset and token-unit fixtures",
+        "Refuse unknown, malformed, fractional and overflow cases"
+      ],
+      "operating_requirements": [
+        "Authenticated checkpoint supply",
+        "Versioned RPC and unit documentation"
+      ]
+    },
+    {
+      "id": "erc20-lifecycle",
+      "category": "tokens",
+      "accountable_role": "Application standards",
+      "title": "Scoped fungible application token economy",
+      "status": "QUALIFIED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Native and Geth AGIJobManager and payout fixtures exercise scoped valueless token funding, approvals and payouts. This is application evidence for enrolled fixtures.",
+      "references": [
+        "erc20",
+        "openzeppelin"
+      ],
+      "evidence": [
+        "agijob-funded",
+        "agijob-pilot",
+        "splitter-readback"
+      ],
+      "gaps": [
+        "Complete unchanged upstream ERC-20 conformance, administrative functions and portable wallet qualification"
+      ],
+      "invariants": [
+        "Allowance bounds and exact unit conservation",
+        "Test balances make no claim to external assets"
+      ],
+      "journey": [
+        "Obtain valueless token",
+        "Set bounded allowance",
+        "Fund a Job",
+        "Settle and reconcile token balances"
+      ],
+      "acceptance": [
+        "Match ordered effects, approvals and balances on unchanged reference contract semantics and predeclared controls"
+      ],
+      "operating_requirements": [
+        "Versioned token and approval metadata",
+        "Authenticated contract identity and wallet warnings"
+      ]
+    },
+    {
+      "id": "erc20-factory",
+      "category": "tokens",
+      "accountable_role": "Application standards",
+      "title": "Fungible token factory and visual launch experience",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "No enrolled factory release and user journey is established by this snapshot. Published token reads remain separate.",
+      "references": [
+        "erc20",
+        "openzeppelin"
+      ],
+      "evidence": [
+        "main-tree",
+        "unit-rpc"
+      ],
+      "gaps": [
+        "Reviewed token factory, no-code launch, issuance controls, vesting UI and independent security review"
+      ],
+      "invariants": [
+        "Mint and burn authority is explicit",
+        "Preserve supply and allowances under errors and retries"
+      ],
+      "journey": [
+        "Create valueless token",
+        "Mint and transfer",
+        "Approve spending",
+        "Revoke and burn",
+        "Verify supply"
+      ],
+      "acceptance": [
+        "Execute unchanged standards tests and malicious admin or recipient refusal cases"
+      ],
+      "operating_requirements": [
+        "Versioned templates",
+        "Exact-source wallet and explorer integration"
+      ]
+    },
+    {
+      "id": "erc721",
+      "category": "tokens",
+      "accountable_role": "Application standards",
+      "title": "ERC-721 collections and unique NFT operations",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "Published upstream source inventory and generic EVM execution are evidence for adjacent scopes. No enrolled complete native ERC-721 fixture is present in this register.",
+      "references": [
+        "erc721",
+        "erc2981",
+        "openzeppelin"
+      ],
+      "evidence": [
+        "oz-inventory",
+        "erc721-and-6909-scope",
+        "main-tree"
+      ],
+      "gaps": [
+        "Mint, transfer, approval, metadata, royalty signaling, marketplace and wallet verification"
+      ],
+      "invariants": [
+        "One authoritative owner per token",
+        "Metadata and approvals must remain transparent"
+      ],
+      "journey": [
+        "Mint collection",
+        "Verify owner",
+        "Transfer and revoke",
+        "Verify metadata and history"
+      ],
+      "acceptance": [
+        "Qualify actual unchanged release source and adverse receiver behavior against a matched independent execution reference"
+      ],
+      "operating_requirements": [
+        "Metadata isolation",
+        "Verified marketplace and wallet support"
+      ]
+    },
+    {
+      "id": "erc1155",
+      "category": "tokens",
+      "accountable_role": "Application standards",
+      "title": "ERC-1155 scoped multi-token operations",
+      "status": "QUALIFIED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "OpenZeppelin 4.9.6 matched seven successes, four expected refusals, six ordered logs and 28 reads across Native Prague and two Anvil Prague arms. Fresh RC.9 replay authenticated 13 certificates and two proofs.",
+      "references": [
+        "erc1155",
+        "openzeppelin"
+      ],
+      "evidence": [
+        "erc1155-readback",
+        "erc1155-current-ci",
+        "oz-inventory"
+      ],
+      "gaps": [
+        "Full upstream suite, collection UX, metadata security and eligible canonical integration"
+      ],
+      "invariants": [
+        "Batch ownership and supply conservation",
+        "Exact approval and rejection edges"
+      ],
+      "journey": [
+        "Compile unchanged source",
+        "Deploy valueless tokens",
+        "Mint, transfer and refuse",
+        "Replay events and proofs"
+      ],
+      "acceptance": [
+        "Match calls, events and state under the frozen contract",
+        "Extend coverage prospectively to full declared surface"
+      ],
+      "operating_requirements": [
+        "Independent source and security review",
+        "Contract and wallet operator documentation"
+      ]
+    },
+    {
+      "id": "erc6909",
+      "category": "tokens",
+      "accountable_role": "Application standards",
+      "title": "ERC-6909 minimal multi-token operations",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "No enrolled native ERC-6909 installation or application lifecycle is present in this snapshot.",
+      "references": [
+        "erc6909",
+        "openzeppelin"
+      ],
+      "evidence": [
+        "erc721-and-6909-scope",
+        "main-tree"
+      ],
+      "gaps": [
+        "Unchanged implementation tests, multi-token operator controls, metadata and user surfaces"
+      ],
+      "invariants": [
+        "Exact token ID ownership, balances and per-token allowances",
+        "Operator rights remain scoped"
+      ],
+      "journey": [
+        "Deploy valueless tokens",
+        "Approve a specific token ID",
+        "Transfer and revoke",
+        "Verify inventory"
+      ],
+      "acceptance": [
+        "Compare emitted events, balances and allowance edge cases with unchanged reference library source"
+      ],
+      "operating_requirements": [
+        "Versioned API",
+        "Installed wallet acceptance"
+      ]
+    },
+    {
+      "id": "digital-provenance",
+      "category": "ownership",
+      "accountable_role": "Productive assets",
+      "title": "Productive assets, provenance and operating rights",
+      "status": "PUBLISHED",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Released Ω ASSETS experimental native evidence covers signed records and scoped operating authorization. Registration describes digital rights and provenance.",
+      "references": [
+        "native",
+        "frontier"
+      ],
+      "evidence": [
+        "native-ownership",
+        "ownership-guide",
+        "rc9-wheel"
+      ],
+      "gaps": [
+        "Complete asset marketplace, cross-provider operation, legal title, externally paid licenses and economic compounding"
+      ],
+      "invariants": [
+        "Exact immutable artifact commitments",
+        "Rights scope and license remain explicit"
+      ],
+      "journey": [
+        "Register verified capability",
+        "Inspect owner and license",
+        "Delegate operation",
+        "Replay the proof"
+      ],
+      "acceptance": [
+        "Test licensed execution, revocation and attempted overreach on independently held proof inputs"
+      ],
+      "operating_requirements": [
+        "Rights-holder verification",
+        "Evidence retention",
+        "Separate legal and external revenue acceptance"
+      ]
+    },
+    {
+      "id": "names",
+      "category": "naming",
+      "accountable_role": "Naming and identity",
+      "title": "Human-readable names and interoperable resolution",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "No enrolled naming registry or resolution workflow is established. A prospective suffix is not represented as assigned or publicly delegated.",
+      "references": [
+        "ens",
+        "ensip15"
+      ],
+      "evidence": [
+        "main-tree"
+      ],
+      "gaps": [
+        "Registration, transfer, subnames, renewal, expiry, reverse resolution, collision policy and DNS interoperability"
+      ],
+      "invariants": [
+        "Normalization and namespace authority",
+        "Resolve only fresh authorized records"
+      ],
+      "journey": [
+        "Register valueless name",
+        "Delegate subname",
+        "Resolve in wallet",
+        "Renew or expire safely"
+      ],
+      "acceptance": [
+        "Run normalized confusables and conflicting ownership cases",
+        "Verify independently observed forward and reverse records"
+      ],
+      "operating_requirements": [
+        "Namespace governance",
+        "Resolver availability and monitorable expiry"
+      ]
+    },
+    {
+      "id": "native-identity",
+      "category": "identity",
+      "accountable_role": "Naming and identity",
+      "title": "Stable recoverable native account identity",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Scoped RC.9 identity, dual-PQ authorization, recovery and transfer in released wallet journeys.",
+      "references": [
+        "native",
+        "fips204",
+        "fips205"
+      ],
+      "evidence": [
+        "rc9-wheel",
+        "linux-wallet",
+        "consumer-run",
+        "custody"
+      ],
+      "gaps": [
+        "Portable person and organization credentials, hardware custody and independent recovery exercise"
+      ],
+      "invariants": [
+        "Identity survives certified policy rotation",
+        "Stale authority cannot debit the current account"
+      ],
+      "journey": [
+        "Enroll test account",
+        "Prepare recovery",
+        "Rotate keys",
+        "Verify identity and certified balance"
+      ],
+      "acceptance": [
+        "Repeat installed recovery after loss of a disposable old key and prove old authorization refused"
+      ],
+      "operating_requirements": [
+        "Recovery key custody",
+        "User-visible permission and spend review"
+      ]
+    },
+    {
+      "id": "did-credentials",
+      "category": "identity",
+      "accountable_role": "Naming and identity",
+      "title": "Portable DID and verifiable credentials",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "Native account identity and scoped attestations do not establish a W3C DID method or verifiable-credential presentation.",
+      "references": [
+        "did",
+        "vc"
+      ],
+      "evidence": [
+        "main-tree",
+        "custody"
+      ],
+      "gaps": [
+        "Resolver, issuer and holder interoperability, selective disclosure, revocation and privacy qualification"
+      ],
+      "invariants": [
+        "No unnecessary on-chain personal data",
+        "Credentials and delegated capabilities are revocable"
+      ],
+      "journey": [
+        "Issue valueless claim",
+        "Present permitted attributes",
+        "Verify issuer and status",
+        "Revoke"
+      ],
+      "acceptance": [
+        "Pass declared interoperable DID and VC test profiles and independent privacy review"
+      ],
+      "operating_requirements": [
+        "Issuer governance",
+        "Revocation availability",
+        "Data retention controls"
+      ]
+    },
+    {
+      "id": "programmable-accounts",
+      "category": "identity",
+      "accountable_role": "Naming and identity",
+      "title": "Programmable accounts and delegated permissions",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Scoped native mandates and recoverable issuer experiments are available. Ethereum account-abstraction compatibility is a separate target.",
+      "references": [
+        "erc4337",
+        "erc1271",
+        "safe"
+      ],
+      "evidence": [
+        "contract-closeout",
+        "issuer-recovery"
+      ],
+      "gaps": [
+        "Bundler/paymaster and standard contract signature compatibility, full programmable-account wallet lifecycle"
+      ],
+      "invariants": [
+        "Delegates cannot overspend or escalate",
+        "Recovery preserves existing funded obligations"
+      ],
+      "journey": [
+        "Grant bounded test authority",
+        "Commission work",
+        "Revoke",
+        "Recover issuer",
+        "Reconcile"
+      ],
+      "acceptance": [
+        "Verify separate approvals and custody while preventing replay and unexpected collateral authorization"
+      ],
+      "operating_requirements": [
+        "Qualified transaction preview",
+        "Account policy monitoring"
+      ]
+    },
+    {
+      "id": "escrow",
+      "category": "finance",
+      "accountable_role": "Financial application qualification",
+      "title": "Native escrow and recovery-preserving closeout",
+      "status": "QUALIFIED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Two local mandates closed 21 TEST escrow into 10 TEST paid and 11 refunded. The separate issuer-recovery case settled 10 TEST after a policy change.",
+      "references": [
+        "native",
+        "frontier"
+      ],
+      "evidence": [
+        "contract-closeout",
+        "issuer-recovery",
+        "productive"
+      ],
+      "gaps": [
+        "Independent operator fault models, general market arbitration and complete production operating costs"
+      ],
+      "invariants": [
+        "Unique terminal entitlement",
+        "Revocation and recovery preserve already funded obligations"
+      ],
+      "journey": [
+        "Fund test escrow",
+        "Record evidence",
+        "Approve or cancel",
+        "Settle or refund",
+        "Cold restore"
+      ],
+      "acceptance": [
+        "Verify final balances, exact fees and zero applicable liabilities in a fresh keyless process"
+      ],
+      "operating_requirements": [
+        "Authorized reviewers and arbitration",
+        "Independently held public pins"
+      ]
+    },
+    {
+      "id": "vaults",
+      "category": "finance",
+      "accountable_role": "Financial application qualification",
+      "title": "ERC-4626 tokenized vaults and accounting",
+      "status": "QUALIFIED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "One installed local valueless ERC-4626 journey from asset creation to deposit, mint, delegated withdrawal, refusal, redemption, conservation and clean replay.",
+      "references": [
+        "erc4626",
+        "openzeppelin"
+      ],
+      "evidence": [
+        "main-tree",
+        "erc4626-vault-cold-replay"
+      ],
+      "gaps": [
+        "Open user-facing vault integration, product review, wider upstream conformance and independent operational acceptance"
+      ],
+      "invariants": [
+        "Solvent balances",
+        "Exact rounding and protection against unsolicited-asset dilution"
+      ],
+      "journey": [
+        "Deposit valueless tokens",
+        "Verify shares",
+        "Withdraw and redeem",
+        "Verify reserve"
+      ],
+      "acceptance": [
+        "Match standard preview and execution properties",
+        "Analyze adverse accounting without real assets"
+      ],
+      "operating_requirements": [
+        "Independent accounting and economic review",
+        "Authorized oracle policy when applicable"
+      ]
+    },
+    {
+      "id": "credit",
+      "category": "finance",
+      "accountable_role": "Financial application qualification",
+      "title": "Lending, collateral and liquidation",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "This snapshot contains no enrolled credit market product with an independently reviewed risk model.",
+      "references": [
+        "aave",
+        "erc4626",
+        "chainlink"
+      ],
+      "evidence": [
+        "main-tree"
+      ],
+      "gaps": [
+        "Collateral admission, lending, borrowing, liquidation, interest accounting and recovery qualification"
+      ],
+      "invariants": [
+        "No unsupported solvency claim",
+        "Price freshness and settlement guarantees are explicit"
+      ],
+      "journey": [
+        "Fund a valueless market",
+        "Borrow against test collateral",
+        "Trigger bounded liquidation",
+        "Reconcile liabilities"
+      ],
+      "acceptance": [
+        "Run prospective correlated faults and oracle failure controls against exact reference configuration"
+      ],
+      "operating_requirements": [
+        "Independent economic review",
+        "Segregated custody",
+        "Admission fence"
+      ]
+    },
+    {
+      "id": "exchange",
+      "category": "markets",
+      "accountable_role": "Market application qualification",
+      "title": "Swaps, liquidity pools, routing and exchange interface",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "No enrolled sovereign exchange interface, liquidity product or matched settlement benchmark is established by this register.",
+      "references": [
+        "uniswap",
+        "native"
+      ],
+      "evidence": [
+        "main-tree"
+      ],
+      "gaps": [
+        "Wallet flows, AMM or order book, price impact, slippage limits, routed exchange and liquidity withdrawal"
+      ],
+      "invariants": [
+        "Explicit minimum output and maximum spend",
+        "Analyze MEV and unequal trust assumptions"
+      ],
+      "journey": [
+        "Connect test wallet",
+        "Create test pool",
+        "Quote and swap",
+        "Withdraw liquidity",
+        "Verify accounting"
+      ],
+      "acceptance": [
+        "Match accepted swaps and recovery under equal offered load, security, cost and liquidity assumptions"
+      ],
+      "operating_requirements": [
+        "Market monitoring",
+        "Reviewed token admission",
+        "Independent security and economic approval"
+      ]
+    },
+    {
+      "id": "marketplace",
+      "category": "markets",
+      "accountable_role": "Market application qualification",
+      "title": "Open listings, offers, auctions and marketplace composition",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "Funded Jobs and native escrow are reusable foundations. No complete marketplace journey is enrolled.",
+      "references": [
+        "seaport",
+        "erc721",
+        "erc1155",
+        "frontier"
+      ],
+      "evidence": [
+        "productive",
+        "contract-closeout",
+        "main-tree"
+      ],
+      "gaps": [
+        "Listings, discovery, bids, auctions, digital licenses, fees, order cancellation and dispute rules"
+      ],
+      "invariants": [
+        "No unauthorized listing or acquisition",
+        "Royalties disclosed separately from enforceable payouts"
+      ],
+      "journey": [
+        "List test asset",
+        "Inspect provenance and fees",
+        "Submit bounded offer",
+        "Settle or refund"
+      ],
+      "acceptance": [
+        "Compare listing, order replay, expiry, delivery and revocation outcomes on installed clients"
+      ],
+      "operating_requirements": [
+        "Operator transparency",
+        "Independent custody and buyer recovery"
+      ]
+    },
+    {
+      "id": "contract-distributions",
+      "category": "finance",
+      "accountable_role": "Financial application qualification",
+      "title": "Token payout splitting and matured vesting",
+      "status": "QUALIFIED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Unchanged OpenZeppelin PaymentSplitter 4.9.6 and VestingWallet 5.6.1 qualified for enrolled valueless local calls on Native V5 and Geth.",
+      "references": [
+        "erc20",
+        "openzeppelin"
+      ],
+      "evidence": [
+        "vesting-readback",
+        "splitter-readback"
+      ],
+      "gaps": [
+        "Unelapsed deadlines, streaming payroll standards and independently operated production"
+      ],
+      "invariants": [
+        "Payout never exceeds funded principal",
+        "Repeated withdrawal obeys contract state"
+      ],
+      "journey": [
+        "Fund test distribution",
+        "Release accrued amount",
+        "Recheck balances",
+        "Replay unchanged bytecode path"
+      ],
+      "acceptance": [
+        "Match required gas and economic effects under equivalent EVM state",
+        "Report native outer fees separately"
+      ],
+      "operating_requirements": [
+        "Pinned compiler and official source artifacts",
+        "Retained proof and application owner controls"
+      ]
+    },
+    {
+      "id": "asset-backing",
+      "category": "finance",
+      "accountable_role": "Financial application qualification",
+      "title": "Stable-value assets and real-world backing",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "No real stable asset issuance, insurance, collateral backing or asset redemption is commissioned.",
+      "references": [
+        "erc20",
+        "erc4626"
+      ],
+      "evidence": [
+        "main-tree",
+        "commissioning-scope"
+      ],
+      "gaps": [
+        "Lawful custody, liability matching, independent reserve reporting, redemption and operational approval"
+      ],
+      "invariants": [
+        "Every redeemable asset matches individually authorized backing",
+        "Test units carry no claim to external assets"
+      ],
+      "journey": [
+        "Onboard authorized custodian",
+        "Verify backing",
+        "Test matched mint and redemption",
+        "Reconcile"
+      ],
+      "acceptance": [
+        "Independent legal and financial decisions plus full atomicity, recovery and solvency exercise"
+      ],
+      "operating_requirements": [
+        "Independent custody",
+        "Issuance controls",
+        "Real-value authorization"
+      ]
+    },
+    {
+      "id": "native-governance",
+      "category": "governance",
+      "accountable_role": "Governance and formal assurance",
+      "title": "Certified native governance and technological evolution",
+      "status": "PUBLISHED",
+      "assurance": "REPRODUCIBLE",
+      "scope": "RC.9 distributes governed profile and native authority transition evidence, including historical replay.",
+      "references": [
+        "native",
+        "safe"
+      ],
+      "evidence": [
+        "evolution",
+        "native-governance",
+        "continuity",
+        "rc9-wheel"
+      ],
+      "gaps": [
+        "Full distributed transition and independent custody acceptance across failure domains"
+      ],
+      "invariants": [
+        "Exact authorized proposal and successor profile",
+        "Historical rights survive change"
+      ],
+      "journey": [
+        "Prepare proposal",
+        "Obtain distinct approvals",
+        "Certify change",
+        "Restore previous and successor histories"
+      ],
+      "acceptance": [
+        "Test approved transition and refused substitute across mixed outstanding obligations"
+      ],
+      "operating_requirements": [
+        "Separated authority, evaluation and execution",
+        "Durable signing continuity"
+      ]
+    },
+    {
+      "id": "programmable-organizations",
+      "category": "governance",
+      "accountable_role": "Governance and formal assurance",
+      "title": "Programmable organization experience",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "The certified native constitutional authority has a bounded implementation. A general-purpose organization product is not established here.",
+      "references": [
+        "safe",
+        "openzeppelin",
+        "erc4337"
+      ],
+      "evidence": [
+        "native-governance",
+        "main-tree"
+      ],
+      "gaps": [
+        "Proposals, voting, timelocks, delegation, application treasury UX and organization recovery"
+      ],
+      "invariants": [
+        "Application operators cannot grant sovereign privileges",
+        "Emergency authority is bounded and auditable"
+      ],
+      "journey": [
+        "Create valueless organization",
+        "Submit and vote on budget",
+        "Execute after timelock",
+        "Recover"
+      ],
+      "acceptance": [
+        "Verify signed policy changes, roles, funding limits and interrupted upgrades with independent checks"
+      ],
+      "operating_requirements": [
+        "Separate organization administrators",
+        "Transparent emergency procedure"
+      ]
+    },
+    {
+      "id": "oracle-infrastructure",
+      "category": "oracles",
+      "accountable_role": "External information assurance",
+      "title": "Signed attestations and external oracle services",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Native evidence and public witness records authenticate selected statements. General-purpose signed price or external event streams are not qualified.",
+      "references": [
+        "chainlink",
+        "vc"
+      ],
+      "evidence": [
+        "pin-custody-doc",
+        "contribution",
+        "main-tree"
+      ],
+      "gaps": [
+        "Multiple independent sources, confidence, freshness, aggregation, slashing or pause policy and user-readable provenance"
+      ],
+      "invariants": [
+        "A valid signature alone cannot prove factual validity",
+        "Stale or equivocal inputs must fail closed"
+      ],
+      "journey": [
+        "Enroll test feeds",
+        "Submit observations",
+        "Aggregate with explicit uncertainty",
+        "Refuse stale inputs"
+      ],
+      "acceptance": [
+        "Measure independent source disagreement and failure under registered load, accuracy and liveness bands"
+      ],
+      "operating_requirements": [
+        "Independent data custody",
+        "Revocation and audited time"
+      ]
+    },
+    {
+      "id": "ethereum-execution",
+      "category": "interop",
+      "accountable_role": "Interoperability assurance",
+      "title": "Bounded native Prague execution and EIP-1898 reads",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "RC.9 admits bounded native Prague profiles and audited checkpoint RPC. Qualified exact subset and sovereign adaptations are separately documented.",
+      "references": [
+        "execution",
+        "execution-api",
+        "eip1898"
+      ],
+      "evidence": [
+        "compute",
+        "ethereum-scope",
+        "certified-time",
+        "application-state",
+        "consumer-run"
+      ],
+      "gaps": [
+        "Full production-fork admission, all fixtures and standard Ethereum transaction and proof portability"
+      ],
+      "invariants": [
+        "Preserve native dual-PQ authorization and certified checkpoint semantics",
+        "Classify every compatibility difference"
+      ],
+      "journey": [
+        "Compile and deploy test app",
+        "Sign with native keys",
+        "Read certified state",
+        "Verify effects independently"
+      ],
+      "acceptance": [
+        "Run applicable execution fixtures and two independent references on transactions, state, gas, logs and failure cases"
+      ],
+      "operating_requirements": [
+        "Permanently pinned execution profiles",
+        "Governed fork transition and historical replay"
+      ]
+    },
+    {
+      "id": "wallet-interoperability",
+      "category": "interop",
+      "accountable_role": "Interoperability assurance",
+      "title": "Ethereum provider, MetaMask and standards adapters",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Unsigned handoff and Snap preview are separate from native credential custody. No enrolled general provider or WalletConnect signing release is established.",
+      "references": [
+        "eip1193",
+        "walletconnect",
+        "erc1271"
+      ],
+      "evidence": [
+        "metamask",
+        "ethereum-scope",
+        "wallet-scope"
+      ],
+      "gaps": [
+        "Installed JavaScript wallet lifecycle, exact intent and supported standard app connectors"
+      ],
+      "invariants": [
+        "Classical signatures never replace mandatory native dual-PQ authority",
+        "No private keys cross the integration boundary"
+      ],
+      "journey": [
+        "Connect test app",
+        "Review exact native intent",
+        "Authorize under assigned policy",
+        "Reconcile"
+      ],
+      "acceptance": [
+        "Demonstrate end-to-end consent, chain replay and unauthorized credential refusals on enrolled wallet versions"
+      ],
+      "operating_requirements": [
+        "Pinned public integration versions",
+        "Independent wallet security review"
+      ]
+    },
+    {
+      "id": "native-domain-settlement",
+      "category": "interop",
+      "accountable_role": "Interoperability assurance",
+      "title": "Authenticated asynchronous native domain escrow",
+      "status": "QUALIFIED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "A three-lot common-administration lab verified backed payment, refund and continued backing under isolation.",
+      "references": [
+        "native",
+        "ibc"
+      ],
+      "evidence": [
+        "escrow-cross-domain"
+      ],
+      "gaps": [
+        "Independent domain governance, partitions and whole-host custody recovery. External bridges are separate."
+      ],
+      "invariants": [
+        "Unresolved backing stays locked",
+        "Duplicate receipts cannot settle another entitlement"
+      ],
+      "journey": [
+        "Commit destination authority",
+        "Fund three valueless lots",
+        "Pay, refund or hold",
+        "Replay public decisions"
+      ],
+      "acceptance": [
+        "Verify exclusive backing and conservation across interrupted, reordered and duplicated deliveries"
+      ],
+      "operating_requirements": [
+        "Independent domain custody",
+        "Public ancestry and session evidence"
+      ]
+    },
+    {
+      "id": "external-asset-bridges",
+      "category": "interop",
+      "accountable_role": "Interoperability assurance",
+      "title": "External messaging and backed asset settlement",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "No external asset bridge is commissioned or enabled by this register. Native domain escrow has distinct trust assumptions.",
+      "references": [
+        "ibc",
+        "execution"
+      ],
+      "evidence": [
+        "main-tree",
+        "escrow-cross-domain",
+        "commissioning-scope"
+      ],
+      "gaps": [
+        "Independent light-client or custody model, chain finality analysis, backing, replay and resolution"
+      ],
+      "invariants": [
+        "External rights require verifiable backing",
+        "No minting from a copied balance or detached proof alone"
+      ],
+      "journey": [
+        "Exchange valueless messages",
+        "Verify both chains and replay fence",
+        "Reconcile test backing and refusal"
+      ],
+      "acceptance": [
+        "Register inherited trust assumptions and verify conservation across migration, rollback and unavailable counterparty"
+      ],
+      "operating_requirements": [
+        "External custodian acceptance",
+        "Independent security review",
+        "Separate real-value authority"
+      ]
+    },
+    {
+      "id": "native-sdk",
+      "category": "developer",
+      "accountable_role": "Developer tooling",
+      "title": "Native SDK, CLI and verified read and wallet interfaces",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Official RC.9 wheel distributes native wallet and developer SDK modules with installed public verification.",
+      "references": [
+        "native",
+        "execution-api"
+      ],
+      "evidence": [
+        "rc9-wheel",
+        "wallet-sdk",
+        "native-sdk",
+        "consumer-run"
+      ],
+      "gaps": [
+        "Broader JavaScript/Vyper/Hardhat journeys, security review and always-on authenticated public development service"
+      ],
+      "invariants": [
+        "Read responses bind exact chain/checkpoint",
+        "Exact signed requests retain authorized fields and fee policy"
+      ],
+      "journey": [
+        "Install wheel",
+        "Prepare test wallet request",
+        "Obtain signed receipt",
+        "Read archived state"
+      ],
+      "acceptance": [
+        "Reproduce a fresh installed SDK journey and archive proof verification on each enrolled platform"
+      ],
+      "operating_requirements": [
+        "Versioned docs and deprecations",
+        "Pinned packages and read infrastructure"
+      ]
+    },
+    {
+      "id": "foundry",
+      "category": "developer",
+      "accountable_role": "Developer tooling",
+      "title": "Scoped Foundry checkpoint proof driver",
+      "status": "MERGED",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Canonical source integrates Foundry certified checkpoint reads. Current full Foundry deployment workflow remains outside this narrow driver evidence.",
+      "references": [
+        "foundry",
+        "execution-api"
+      ],
+      "evidence": [
+        "ethereum-scope",
+        "compute",
+        "main-tree"
+      ],
+      "gaps": [
+        "Qualified deployment, signing, verification and recovery for ordinary projects beyond frozen read cases"
+      ],
+      "invariants": [
+        "Native checkpoint and exact selector are explicit",
+        "Tool output cannot redefine authority or fees"
+      ],
+      "journey": [
+        "Install pinned Foundry",
+        "Connect loopback certified endpoint",
+        "Confirm log and state",
+        "Compare native receipt"
+      ],
+      "acceptance": [
+        "Match native checkpoint identity, exact event order and application state across a complete reproducible journey"
+      ],
+      "operating_requirements": [
+        "Supported current tools and CI matrix",
+        "Separate beta and release profiles"
+      ]
+    },
+    {
+      "id": "developer-toolchain",
+      "category": "developer",
+      "accountable_role": "Developer tooling",
+      "title": "Full Hardhat, Vyper and portable development journeys",
+      "status": "MISSING",
+      "assurance": "NONE",
+      "scope": "Scoped Solidity and Wasm implementations exist. This row covers the missing complete cross-tool installed qualification.",
+      "references": [
+        "hardhat",
+        "vyper",
+        "foundry",
+        "wasm"
+      ],
+      "evidence": [
+        "compute",
+        "ethereum-scope",
+        "main-tree"
+      ],
+      "gaps": [
+        "Vyper conformance, Hardhat migration and deployment, Remix, contract verification, subscriptions, indexing and debugger"
+      ],
+      "invariants": [
+        "Do not silently emulate missing standard semantics",
+        "Keep native signature generation isolated"
+      ],
+      "journey": [
+        "Install reference tool",
+        "Compile upstream app",
+        "Deploy and inspect",
+        "Upgrade or recover"
+      ],
+      "acceptance": [
+        "Pass mandatory exact-version developer journeys and publish measured integration effort"
+      ],
+      "operating_requirements": [
+        "Versioned plugins",
+        "Contract verification service",
+        "Supported release provenance"
+      ]
+    },
+    {
+      "id": "desktop-linux",
+      "category": "wallet",
+      "accountable_role": "Wallet and platform assurance",
+      "title": "Linux native wallet installation",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Invoked from authenticated RC.9 public downloads in an enrolled x86-64 consumer journey.",
+      "references": [
+        "native",
+        "fips204",
+        "fips205"
+      ],
+      "evidence": [
+        "linux-wallet",
+        "rc9-wheel",
+        "consumer-run"
+      ],
+      "gaps": [
+        "Sustained users and independent production assurance"
+      ],
+      "invariants": [
+        "User reviews exact recipient, amount, fees and policy",
+        "Keys remain under owner custody"
+      ],
+      "journey": [
+        "Authenticate package",
+        "Install",
+        "Enroll test account",
+        "Sign and restore"
+      ],
+      "acceptance": [
+        "Repeat enrolled workflow from an empty environment against certified valueless history"
+      ],
+      "operating_requirements": [
+        "Trusted OS and public update channel",
+        "Independent support and recovery"
+      ]
+    },
+    {
+      "id": "desktop-macos",
+      "category": "wallet",
+      "accountable_role": "Wallet and platform assurance",
+      "title": "macOS native wallet evaluation bundle",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "RC.9 public macOS bundle passed the enrolled Arm64 installed consumer journey.",
+      "references": [
+        "native"
+      ],
+      "evidence": [
+        "macos-wallet",
+        "consumer-run",
+        "wallet-scope"
+      ],
+      "gaps": [
+        "General notarized distribution, arbitrary hardware and independent desktop security review"
+      ],
+      "invariants": [
+        "Publish exact package provenance and limitations",
+        "Preserve native owner custody"
+      ],
+      "journey": [
+        "Authenticate bundle",
+        "Install on enrolled platform",
+        "Review and sign test transfer",
+        "Restore"
+      ],
+      "acceptance": [
+        "Verify exact release identity and complete valueless wallet path on named platform"
+      ],
+      "operating_requirements": [
+        "Apple signing and notarization for appropriate distribution",
+        "Approved update provenance"
+      ]
+    },
+    {
+      "id": "desktop-windows",
+      "category": "wallet",
+      "accountable_role": "Wallet and platform assurance",
+      "title": "Windows x64 native wallet bundle",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "RC.9 Windows public bundle passed the enrolled Windows consumer qualification.",
+      "references": [
+        "native"
+      ],
+      "evidence": [
+        "windows-wallet",
+        "consumer-run",
+        "wallet-scope"
+      ],
+      "gaps": [
+        "Independent desktop and broader platform security review"
+      ],
+      "invariants": [
+        "Native key custody under approved storage permissions",
+        "Exact package release identity"
+      ],
+      "journey": [
+        "Install per user",
+        "Confirm test intent",
+        "Verify finalized receipt",
+        "Recover wallet"
+      ],
+      "acceptance": [
+        "Execute public installer from clean Windows and verify preserved custody, all outputs and restoration"
+      ],
+      "operating_requirements": [
+        "Approved desktop distribution and update process",
+        "Tested recovery documentation"
+      ]
+    },
+    {
+      "id": "mobile-ux",
+      "category": "wallet",
+      "accountable_role": "Wallet and platform assurance",
+      "title": "iOS and Android experience",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Responsive browser adapter and public verification design exist. Native iOS or Android signing, installation and distribution are unqualified.",
+      "references": [
+        "native",
+        "wcag"
+      ],
+      "evidence": [
+        "mobile",
+        "wallet-scope"
+      ],
+      "gaps": [
+        "Native artifacts, device-bound key storage, signing, recovery and platform-store acceptance"
+      ],
+      "invariants": [
+        "Display real permissions and fees",
+        "Control export, backup and restore explicitly"
+      ],
+      "journey": [
+        "Install native app on enrolled devices",
+        "Enroll test wallet",
+        "Sign and recover"
+      ],
+      "acceptance": [
+        "Pass physical platform journeys including recovery and accessibility tests"
+      ],
+      "operating_requirements": [
+        "Authorized store distribution",
+        "Platform hardware and secure updates"
+      ]
+    },
+    {
+      "id": "public-experience",
+      "category": "wallet",
+      "accountable_role": "Wallet and platform assurance",
+      "title": "Public bilingual explorer and verified release navigation",
+      "status": "OPERATIONAL",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "The static website completed deployment and deployed-byte verification on current main. This row covers public read-only navigation.",
+      "references": [
+        "native",
+        "wcag"
+      ],
+      "evidence": [
+        "public-site",
+        "guide-kit",
+        "operator-kit"
+      ],
+      "gaps": [
+        "WCAG 2.2 AA and representative-task user testing, live signed-submission workflow and app discovery"
+      ],
+      "invariants": [
+        "Displayed qualification claims bind exact evidence",
+        "Do not expose custody or protected operation details"
+      ],
+      "journey": [
+        "Open public website",
+        "Read bilingual guide",
+        "Navigate signed release evidence",
+        "Download package"
+      ],
+      "acceptance": [
+        "Verify every enrolled public file and accessibility requirement with actual representative user journeys"
+      ],
+      "operating_requirements": [
+        "Continuous Pages verification",
+        "Independent accessibility, privacy and usability assessment"
+      ]
+    },
+    {
+      "id": "device-custody",
+      "category": "custody",
+      "accountable_role": "Custody and recovery",
+      "title": "Context-bound external signing route and local journal",
+      "status": "IMPLEMENTED",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Source implements PKCS#11 provider pinning, local device authorization and durable progress checks in the established scope.",
+      "references": [
+        "fips204",
+        "fips205",
+        "native"
+      ],
+      "evidence": [
+        "pkcs11",
+        "ledger-adapter",
+        "custody"
+      ],
+      "gaps": [
+        "Physically enrolled independently administered PQ hardware, stale/duplicated store recovery and qualified successor rotation"
+      ],
+      "invariants": [
+        "Only the authorized device signs the exact certified intent",
+        "Missing or obsolete signing continuity must fence"
+      ],
+      "journey": [
+        "Enroll separate test device",
+        "Review and sign",
+        "Restart",
+        "Refuse absent progress",
+        "Recover with governed authority"
+      ],
+      "acceptance": [
+        "Prove nonce and signature continuity across power and storage faults using independent progress witnesses"
+      ],
+      "operating_requirements": [
+        "Device security review",
+        "Isolated signer storage",
+        "Independently administered recovery"
+      ]
+    },
+    {
+      "id": "durable-local-signer",
+      "category": "custody",
+      "accountable_role": "Custody and recovery",
+      "title": "Valueless signing process-loss recovery",
+      "status": "QUALIFIED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Fresh isolated pilot exercised process stop and exact packet reconciliation on intact storage. Coverage is bounded by the lab model.",
+      "references": [
+        "fips204",
+        "fips205",
+        "native"
+      ],
+      "evidence": [
+        "agijob-durable",
+        "pkcs11",
+        "agijob-pilot"
+      ],
+      "gaps": [
+        "Whole-host loss, stale copies, split-brain, independent progress attestation and hardware recovery"
+      ],
+      "invariants": [
+        "Commit exact signed intent before reply",
+        "An already certified action is reconciled before a retry"
+      ],
+      "journey": [
+        "Enroll disposable signers",
+        "Persist exact packet",
+        "Interrupt producer",
+        "Resume against the retained certificate"
+      ],
+      "acceptance": [
+        "Verify exact signature retry and semantic settlement once",
+        "Independently reproduce missing-journal refusal"
+      ],
+      "operating_requirements": [
+        "Exclusive process fence",
+        "No access to production custody",
+        "Independently retained progress before production"
+      ]
+    },
+    {
+      "id": "authenticated-data",
+      "category": "data",
+      "accountable_role": "Independent information verification",
+      "title": "Certified state, archives and keyless restoration",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Published artifacts contain certified state and replay. Keyless restoration uses a separately supplied authenticated checkpoint.",
+      "references": [
+        "native",
+        "ipfs"
+      ],
+      "evidence": [
+        "keyless-store",
+        "pin-custody",
+        "account-capacity",
+        "cross-host-four",
+        "cross-host-seven",
+        "deployment-kit"
+      ],
+      "gaps": [
+        "Offsite independently administered backup, recovery drills, external availability and resource-cost bounds"
+      ],
+      "invariants": [
+        "Public archives contain only allowed evidence",
+        "Retained checkpoint and certified history agree"
+      ],
+      "journey": [
+        "Obtain separate pin",
+        "Read public seals",
+        "Restore new keyless store",
+        "Verify terminal root"
+      ],
+      "acceptance": [
+        "Reject wrong, stale and conflicting public pins and reproduce archive continuity after interruption"
+      ],
+      "operating_requirements": [
+        "Public-only archival identities",
+        "Independently controlled pin custody and offsite copies"
+      ]
+    },
+    {
+      "id": "verified-compute",
+      "category": "autonomous",
+      "accountable_role": "Advancement engines",
+      "title": "Metered native, Wasm and EVM computation",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "RC.9 publishes stored, governed and verified computation qualification artifacts.",
+      "references": [
+        "native",
+        "wasm",
+        "execution"
+      ],
+      "evidence": [
+        "compute",
+        "evolution",
+        "rc9-wheel",
+        "consumer-run"
+      ],
+      "gaps": [
+        "Portable independent compute markets, autonomous resource acquisition and full cross-runtime composability"
+      ],
+      "invariants": [
+        "Resources are bounded per operation",
+        "Cross-runtime effects obey authority and exact economic semantics"
+      ],
+      "journey": [
+        "Compile test workload",
+        "Meter and execute",
+        "Verify persistent state",
+        "Reproduce failure and recovery"
+      ],
+      "acceptance": [
+        "Compare exact outcomes and complete resource cost against matched references"
+      ],
+      "operating_requirements": [
+        "Independent execution verification",
+        "Governor-approved runtime changes"
+      ]
+    },
+    {
+      "id": "ai-agents-enterprises",
+      "category": "autonomous",
+      "accountable_role": "Advancement engines",
+      "title": "Scoped intelligent agents and programmable enterprises",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Funded requests, role scopes and verified outcomes support local workflows. An autonomous enterprise product is not qualified.",
+      "references": [
+        "frontier",
+        "erc4337",
+        "safe"
+      ],
+      "evidence": [
+        "productive",
+        "sponsor-bound",
+        "frontier-capture"
+      ],
+      "gaps": [
+        "Persistent agent operations, accountable budgets, verified organizational accounting and multi-application permissions"
+      ],
+      "invariants": [
+        "Agents cannot expand budgets or approve their own work",
+        "Consequential outcomes require verified distinct acceptance"
+      ],
+      "journey": [
+        "Enroll test agent",
+        "Delegate bounded authority",
+        "Commission reviewed work",
+        "Revoke and reconcile"
+      ],
+      "acceptance": [
+        "Compare accepted output and complete cost against conventional strong workflows with matched access"
+      ],
+      "operating_requirements": [
+        "Human accountable principal",
+        "Bounded operation and independent approval"
+      ]
+    },
+    {
+      "id": "autogenesis",
+      "category": "autonomous",
+      "accountable_role": "Advancement engines",
+      "title": "Autonomous invention and causal successor benefit",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Published research contains workflow and successor comparisons. Positive causal improvement is not inferred from artifact reuse.",
+      "references": [
+        "frontier"
+      ],
+      "evidence": [
+        "autogenesis",
+        "frontier-capture",
+        "sponsor-bound"
+      ],
+      "gaps": [
+        "Persistent autonomous construction, protected confirmation and positive G0–G1–G2 evidence against warm reuse"
+      ],
+      "invariants": [
+        "No self-authorization",
+        "Preserve negative results and complete labor and resource costs"
+      ],
+      "journey": [
+        "Freeze baseline",
+        "Construct candidate",
+        "Verify held-out use",
+        "Measure independently selected successor"
+      ],
+      "acceptance": [
+        "Match access and complete costs and show measured causal improvement within predeclared margins"
+      ],
+      "operating_requirements": [
+        "External qualification and separation from governance authority"
+      ]
+    },
+    {
+      "id": "agijob-manager",
+      "category": "productive",
+      "accountable_role": "Productive economic qualification",
+      "title": "AGIJobManager funded lifecycle and bounded scale",
+      "status": "QUALIFIED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "Qualified scopes include a twelve-Job durable pilot and an independently replayed 1,000 simultaneously funded Job checkpoint. Funding counts are not terminal counts.",
+      "references": [
+        "execution",
+        "frontier"
+      ],
+      "evidence": [
+        "agijob-funded",
+        "agijob-campaign",
+        "agijob-durable",
+        "agijob-pilot"
+      ],
+      "gaps": [
+        "Certified terminal proof for the enrolled 1K successor, original authority holds, stronger sustained distributed comparisons and installed portable deployment"
+      ],
+      "invariants": [
+        "Preserve job, escrow, fee and liability accounting",
+        "All money and job effects occur exactly once"
+      ],
+      "journey": [
+        "Fund test Jobs",
+        "Assign and submit",
+        "Review",
+        "Settle or cancel",
+        "Replay and reconcile all liabilities"
+      ],
+      "acceptance": [
+        "Verify all registered jobs and liabilities against an independent economic oracle with no unexplained balance discrepancies"
+      ],
+      "operating_requirements": [
+        "Exclusive authorized signer",
+        "Public terminal pins",
+        "Actual signed observer and operator acceptance"
+      ]
+    },
+    {
+      "id": "productive-commissioning",
+      "category": "productive",
+      "accountable_role": "Productive economic qualification",
+      "title": "Funded Job and Proof of Frontier Capture evidence",
+      "status": "PUBLISHED",
+      "assurance": "SEPARATE_TECHNICAL",
+      "scope": "RC.9 publishes valueless locally qualified funded work, replay and sponsor-bound acceptance artifacts.",
+      "references": [
+        "frontier",
+        "native"
+      ],
+      "evidence": [
+        "productive",
+        "sponsor-bound",
+        "contribution",
+        "consumer-run"
+      ],
+      "gaps": [
+        "Protected independent customer acceptance, commercial receipts, realized net value and repeatable compounding"
+      ],
+      "invariants": [
+        "Reward only verified outcomes under predeclared authority",
+        "Keep TEST and commercial revenue separate"
+      ],
+      "journey": [
+        "Fund test charter",
+        "Construct outcome",
+        "Verify acceptance",
+        "Settle and scope successor rights"
+      ],
+      "acceptance": [
+        "Measure every failed attempt and capital and labor cost",
+        "Verify independently accepted reinvestment benefit"
+      ],
+      "operating_requirements": [
+        "Qualified customer and evaluator separation",
+        "Real-value authorization remains separate"
+      ]
+    },
+    {
+      "id": "science-knowledge-reputation",
+      "category": "productive",
+      "accountable_role": "Productive economic qualification",
+      "title": "Scientific evidence, reusable knowledge and contribution reputation",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Signed native contribution and capability artifacts support scoped research evidence. No general commercial or privacy-preserving reputation service is commissioned.",
+      "references": [
+        "frontier",
+        "vc"
+      ],
+      "evidence": [
+        "contribution",
+        "ownership-guide",
+        "autogenesis"
+      ],
+      "gaps": [
+        "Portable selective disclosure, context-specific disputes, independent expertise, financial value and integrated knowledge reuse"
+      ],
+      "invariants": [
+        "An authentic record is not proof of competence",
+        "Rights and licenses remain explicit and contestable"
+      ],
+      "journey": [
+        "Acquire qualified public evidence",
+        "Record attribution",
+        "Reuse under license",
+        "Contest or revoke claim"
+      ],
+      "acceptance": [
+        "Independent reviewer verifies provenance, authorized reuse and measured successor contribution"
+      ],
+      "operating_requirements": [
+        "Dispute process",
+        "Privacy and access governance",
+        "Long-term provenance and reproducibility"
+      ]
+    },
+    {
+      "id": "ecosystem-composition",
+      "category": "productive",
+      "accountable_role": "Productive economic qualification",
+      "title": "End-to-end civilizational interoperability",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Individual native and EVM fixtures show scoped interoperability. The complete wallet-to-name-to-market-to-funded-work journey remains unqualified.",
+      "references": [
+        "native",
+        "erc20",
+        "ens",
+        "frontier"
+      ],
+      "evidence": [
+        "productive",
+        "native-ownership",
+        "ethereum-scope",
+        "main-tree"
+      ],
+      "gaps": [
+        "Names, test issuance, market, organization, computing purchase, productive closeout and independent integrated operator proof"
+      ],
+      "invariants": [
+        "Preserve least privilege and provenance across all components",
+        "No duplicate economic effect across separate runtimes"
+      ],
+      "journey": [
+        "Install wallet",
+        "Register name",
+        "Create test assets",
+        "Swap",
+        "Fund and verify work",
+        "Reinvest"
+      ],
+      "acceptance": [
+        "Execute independently selected whole-journey with replay, adverse refusal and complete economic reconciliation"
+      ],
+      "operating_requirements": [
+        "Coordinated independent operators",
+        "Versioned interfaces",
+        "Authenticated custody and workflow obligations"
+      ]
+    },
+    {
+      "id": "ecosystem-superiority",
+      "category": "comparative",
+      "accountable_role": "Comparative and economic research",
+      "title": "Complete comparative superiority and operating economics",
+      "status": "RESEARCH",
+      "assurance": "REPRODUCIBLE",
+      "scope": "Scoped application controls and signed operation pilots are available. Geth acquired local PaymentSplitter receipts faster, and conventional memoization tied tested reuse. The entire ecosystem has no established superiority verdict.",
+      "references": [
+        "execution",
+        "native",
+        "uniswap",
+        "aave",
+        "frontier"
+      ],
+      "evidence": [
+        "commissioning-scope",
+        "agijob-funded",
+        "sponsor-bound",
+        "splitter-readback",
+        "queue-warm-control"
+      ],
+      "gaps": [
+        "Equivalent production L1 and leading L2 qualification, repeated measurements, independent commissions and complete costs"
+      ],
+      "invariants": [
+        "Match useful accepted outcome, trust, external backing and costs",
+        "Do not aggregate away failures"
+      ],
+      "journey": [
+        "Freeze workloads and costs",
+        "Measure accepted finality and adverse cases",
+        "Compare recovery and complete economics"
+      ],
+      "acceptance": [
+        "Test prospective 2× throughput, 50% lower p95 latency and 30% lower complete costs only where scientifically comparable"
+      ],
+      "operating_requirements": [
+        "Durable independent operators",
+        "Repeatable clean testing",
+        "Public evidence register and fault assumptions"
+      ]
+    }
+  ]
+}

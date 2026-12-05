@@ -1,0 +1,127 @@
+{
+  "source": "c06327875e347d4385c9e877a48b1470dd087157",
+  "event": "pull_request",
+  "pr": 79,
+  "counts": {
+    "success": 47,
+    "skipped": 4
+  },
+  "workflows": [
+    {
+      "id": 47556981826,
+      "name": "SOVEREIGN Ω Explorer",
+      "counts": {
+        "success": 1,
+        "skipped": 3
+      },
+      "conditional_or_nonpassing": [
+        [
+          145789394306,
+          "publishing-source",
+          "skipped"
+        ],
+        [
+          145790121200,
+          "deploy",
+          "skipped"
+        ],
+        [
+          145790121544,
+          "verify-deployment",
+          "skipped"
+        ]
+      ]
+    },
+    {
+      "id": 47556981701,
+      "name": "SOVEREIGN wallet on Windows",
+      "counts": {
+        "success": 1
+      },
+      "conditional_or_nonpassing": []
+    },
+    {
+      "id": 47556981693,
+      "name": "SOVEREIGN wallet on macOS",
+      "counts": {
+        "success": 1
+      },
+      "conditional_or_nonpassing": []
+    },
+    {
+      "id": 47556981750,
+      "name": "STELLAR funded state expansion",
+      "counts": {
+        "success": 1,
+        "skipped": 1
+      },
+      "conditional_or_nonpassing": [
+        [
+          145790829017,
+          "optional-full-native-history",
+          "skipped"
+        ]
+      ]
+    },
+    {
+      "id": 47556981717,
+      "name": "SOVEREIGN qualification",
+      "counts": {
+        "success": 8
+      },
+      "conditional_or_nonpassing": []
+    },
+    {
+      "id": 47556981813,
+      "name": "SOVEREIGN universal programmability",
+      "counts": {
+        "success": 4
+      },
+      "conditional_or_nonpassing": []
+    },
+    {
+      "id": 47556981780,
+      "name": "Native Arm64 reserve qualification",
+      "counts": {
+        "success": 2
+      },
+      "conditional_or_nonpassing": []
+    },
+    {
+      "id": 47556981765,
+      "name": "Public testnet productive and commercial qualification",
+      "counts": {
+        "success": 3
+      },
+      "conditional_or_nonpassing": []
+    },
+    {
+      "id": 47556981752,
+      "name": "SOVEREIGN Proof of Frontier Capture",
+      "counts": {
+        "success": 3
+      },
+      "conditional_or_nonpassing": []
+    },
+    {
+      "id": 47556981839,
+      "name": "Sponsor-bound Frontier Capture release qualification",
+      "counts": {
+        "success": 5
+      },
+      "conditional_or_nonpassing": []
+    },
+    {
+      "id": 47556981718,
+      "name": "SOVEREIGN cross-host ceremony",
+      "counts": {
+        "success": 18
+      },
+      "conditional_or_nonpassing": []
+    }
+  ],
+  "conditional_skip_pins": [
+    "https://github.com/MontrealAI/CRYPTOGENESIS/blob/c06327875e347d4385c9e877a48b1470dd087157/.github/workflows/stellar-state-waves.yml#L55-L56",
+    "https://github.com/MontrealAI/CRYPTOGENESIS/blob/c06327875e347d4385c9e877a48b1470dd087157/.github/workflows/sovereign-explorer.yml#L114-L157"
+  ]
+}

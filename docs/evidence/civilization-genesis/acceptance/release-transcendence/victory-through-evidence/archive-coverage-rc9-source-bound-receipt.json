@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "control": "unarchived",
+      "elapsed_seconds": 4.525,
+      "receipt": {
+        "archived_checkpoint": {
+          "chain_id": "cff0a4058380cd3fc4d6cef0369827becffeefe7ea2de8ab276c6b1caf339969cc8563fd495759c481d4880d8355cbd3:2685933a10ef313265582d53a62e7665770f36de0f7d06f9b9aef40c2630d0f6fe9a6e6a252122029ff339f3b9be1f4a",
+          "height": 7,
+          "tip": "9cea32c384a4398a390c9363fbd32dede9404ff00085bf0a5e558f53b144d4f5682f1bb9be4a30fca6bdbccba6513518:5901df4ccd6f42c13eab679cf9119470294fe2734b622dc45d46305db114ab429fabc1cb001436d6ebbca1c54d97a329"
+        },
+        "financial_authority": false,
+        "max_unarchived_blocks": 0,
+        "schema": "sovereign.valueless.archive-coverage.v1",
+        "scope": "Public recovery coverage at the supplied witnessed checkpoint",
+        "unarchived_blocks": 7,
+        "verdict": "FAIL",
+        "witnessed_checkpoint": {
+          "chain_id": "cff0a4058380cd3fc4d6cef0369827becffeefe7ea2de8ab276c6b1caf339969cc8563fd495759c481d4880d8355cbd3:2685933a10ef313265582d53a62e7665770f36de0f7d06f9b9aef40c2630d0f6fe9a6e6a252122029ff339f3b9be1f4a",
+          "height": 14,
+          "tip": "755aeca19a38a2b57948dbb0e6c3e636c48bd83e449e074ff82fe1ae6e4b1270f160ef13663a3baeaec0df8e34150d60:1a94a2eccbfe790b5fad36f24df6d289ab27c24bc6ef7768d6c8ec6e1a6b0731e1494f842740b677ccde49d4bb1a6af2"
+        }
+      },
+      "status": 1,
+      "validators": 4
+    },
+    {
+      "control": "current",
+      "elapsed_seconds": 5.813,
+      "receipt": {
+        "archived_checkpoint": {
+          "chain_id": "cff0a4058380cd3fc4d6cef0369827becffeefe7ea2de8ab276c6b1caf339969cc8563fd495759c481d4880d8355cbd3:2685933a10ef313265582d53a62e7665770f36de0f7d06f9b9aef40c2630d0f6fe9a6e6a252122029ff339f3b9be1f4a",
+          "height": 14,
+          "tip": "755aeca19a38a2b57948dbb0e6c3e636c48bd83e449e074ff82fe1ae6e4b1270f160ef13663a3baeaec0df8e34150d60:1a94a2eccbfe790b5fad36f24df6d289ab27c24bc6ef7768d6c8ec6e1a6b0731e1494f842740b677ccde49d4bb1a6af2"
+        },
+        "financial_authority": false,
+        "max_unarchived_blocks": 0,
+        "schema": "sovereign.valueless.archive-coverage.v1",
+        "scope": "Public recovery coverage at the supplied witnessed checkpoint",
+        "unarchived_blocks": 0,
+        "verdict": "PASS",
+        "witnessed_checkpoint": {
+          "chain_id": "cff0a4058380cd3fc4d6cef0369827becffeefe7ea2de8ab276c6b1caf339969cc8563fd495759c481d4880d8355cbd3:2685933a10ef313265582d53a62e7665770f36de0f7d06f9b9aef40c2630d0f6fe9a6e6a252122029ff339f3b9be1f4a",
+          "height": 14,
+          "tip": "755aeca19a38a2b57948dbb0e6c3e636c48bd83e449e074ff82fe1ae6e4b1270f160ef13663a3baeaec0df8e34150d60:1a94a2eccbfe790b5fad36f24df6d289ab27c24bc6ef7768d6c8ec6e1a6b0731e1494f842740b677ccde49d4bb1a6af2"
+        }
+      },
+      "status": 0,
+      "validators": 4
+    },
+    {
+      "control": "unarchived",
+      "elapsed_seconds": 6.738,
+      "receipt": {
+        "archived_checkpoint": {
+          "chain_id": "16e9b91c39589e2a8e42ac5fbcdbebb28e116f50d1784e80de2976d5e650a0a63331c433d5df6e6b61c6c8d0078d65e8:fc9ba4f983e603b02e26dfd9d20dd09941bd8c2f029bc1e6b205561b9294c8bd16ce38be40c3e7c204f337abf1d69f74",
+          "height": 7,
+          "tip": "5ba271de2f7e0ff1600e0c3634e51e86a3fe43694cb03fb0b762635287182882e983045a289d6b8d08279fc2a1d57290:831735460bbb3488b5a58af16f262baedff07b48c7fc34174c76ef234c92a58f6dd4627b3699ee0ec0299312280f8aca"
+        },
+        "financial_authority": false,
+        "max_unarchived_blocks": 0,
+        "schema": "sovereign.valueless.archive-coverage.v1",
+        "scope": "Public recovery coverage at the supplied witnessed checkpoint",
+        "unarchived_blocks": 7,
+        "verdict": "FAIL",
+        "witnessed_checkpoint": {
+          "chain_id": "16e9b91c39589e2a8e42ac5fbcdbebb28e116f50d1784e80de2976d5e650a0a63331c433d5df6e6b61c6c8d0078d65e8:fc9ba4f983e603b02e26dfd9d20dd09941bd8c2f029bc1e6b205561b9294c8bd16ce38be40c3e7c204f337abf1d69f74",
+          "height": 14,
+          "tip": "08e9a94ac4d3c97fe5534f866ca5c5dc27d5e7622b721bcc48dca57b5c0bef6ee107380a4d477468d538e524e60e5f0c:c5a5951f1d7f297da14978cbe5b2a5adf47a3575c701be73b2a26ad0026eca4b14a9bdeedb45d8f7482c420f9f4a6d99"
+        }
+      },
+      "status": 1,
+      "validators": 7
+    },
+    {
+      "control": "current",
+      "elapsed_seconds": 8.893,
+      "receipt": {
+        "archived_checkpoint": {
+          "chain_id": "16e9b91c39589e2a8e42ac5fbcdbebb28e116f50d1784e80de2976d5e650a0a63331c433d5df6e6b61c6c8d0078d65e8:fc9ba4f983e603b02e26dfd9d20dd09941bd8c2f029bc1e6b205561b9294c8bd16ce38be40c3e7c204f337abf1d69f74",
+          "height": 14,
+          "tip": "08e9a94ac4d3c97fe5534f866ca5c5dc27d5e7622b721bcc48dca57b5c0bef6ee107380a4d477468d538e524e60e5f0c:c5a5951f1d7f297da14978cbe5b2a5adf47a3575c701be73b2a26ad0026eca4b14a9bdeedb45d8f7482c420f9f4a6d99"
+        },
+        "financial_authority": false,
+        "max_unarchived_blocks": 0,
+        "schema": "sovereign.valueless.archive-coverage.v1",
+        "scope": "Public recovery coverage at the supplied witnessed checkpoint",
+        "unarchived_blocks": 0,
+        "verdict": "PASS",
+        "witnessed_checkpoint": {
+          "chain_id": "16e9b91c39589e2a8e42ac5fbcdbebb28e116f50d1784e80de2976d5e650a0a63331c433d5df6e6b61c6c8d0078d65e8:fc9ba4f983e603b02e26dfd9d20dd09941bd8c2f029bc1e6b205561b9294c8bd16ce38be40c3e7c204f337abf1d69f74",
+          "height": 14,
+          "tip": "08e9a94ac4d3c97fe5534f866ca5c5dc27d5e7622b721bcc48dca57b5c0bef6ee107380a4d477468d538e524e60e5f0c:c5a5951f1d7f297da14978cbe5b2a5adf47a3575c701be73b2a26ad0026eca4b14a9bdeedb45d8f7482c420f9f4a6d99"
+        }
+      },
+      "status": 0,
+      "validators": 7
+    }
+  ],
+  "fixture_assets_sha256": {
+    "native-readiness-4.zip": "b13190d50d98aebbabf2a9c533733c01b0c93bfee8d4ba3e088e8ee15ce15c41",
+    "native-readiness-7.zip": "43542b0bb5ab8e8cafd8b5bad83ddf033710dcb68ee9be90377755592d8d8850"
+  },
+  "fixture_manifest_sha256": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89",
+  "focused_test_suite": {
+    "module": "tests.test_ubuntu_testnet_ops",
+    "passed": 7
+  },
+  "rc9_release_id": 470385211,
+  "rc9_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "scope": "Read-only replay of published RC.9 archives on local disposable Linux fixture",
+  "unsealed_raw_receipt_sha256": "0fb673949d65f9708add5c7e2f64b58de921a558a33c4a18d5084cdad6b1be62",
+  "verifier_base": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+  "verifier_source": "357155c8913cd539d865e67b10f01c2b48cda6fd",
+  "verifier_tree": "99056689bd51c01b768ca54d349065650c3f4f47"
+}

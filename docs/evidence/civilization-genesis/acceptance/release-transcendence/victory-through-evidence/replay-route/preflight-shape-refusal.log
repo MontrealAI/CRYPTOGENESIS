@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/1b07bc1d5923/i72-replay-qualification.ntllx1/measure-terminal.py", line 191, in <module>
+    run(args.freeze, args.prefix, args.installed, args.repo, args.output)
+  File "/workspace/scratch/1b07bc1d5923/i72-replay-qualification.ntllx1/measure-terminal.py", line 103, in run
+    assert prior["terminal_reconciled"] and prior["keyless"] and prior["checkpoints"]["funded"] == opening
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

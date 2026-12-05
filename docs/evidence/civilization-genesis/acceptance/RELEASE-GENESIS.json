@@ -2604,6 +2604,11 @@
           "production": "BLOCKED",
           "evidence": "release-transcendence/durable-pilot-stock.json",
           "acceptance": "Reconstruct certified history and recover enrolled signing authority with an exclusive fence and independently authenticated progress for both signature families before persistent activation."
+        },
+        "victory_evidence": {
+          "scope": "Archived h14 backup coverage matched a witnessed tip on both profiles. The zero-lag policy refused h7. Distributed operator acceptance remains open.",
+          "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
+          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
         }
       },
       {
@@ -2874,7 +2879,12 @@
         "release_genesis_observation": "The 12 focused certified-RPC tests passed at frozen #68. The published comparison retains Geth Prague portability evidence.",
         "scope": "Advertised current Ethereum execution and developer compatibility.",
         "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
-        "status": "BLOCKED"
+        "status": "BLOCKED",
+        "victory_evidence": {
+          "scope": "Scoped installed ERC-20/ERC-4626 comparison matched all application outcomes. Unchanged AGIJobManager portability still favors Geth Prague.",
+          "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
+          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
+        }
       },
       {
         "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
@@ -2923,8 +2933,21 @@
             "stock_installed_replay": "BLOCKED",
             "stock_observation": "Separate stock-only replay started.",
             "archive_sha256": "b073005d45d00814f313ac1c527d0af671a15e81dfb55306098cf9756f2f4c7f",
-            "terminal_observation": "Funded-state gate passed, resource envelope checked and terminal producer started cold restoring the funded prefix."
+            "terminal_observation": "The first attempt reached 250 cancellations and 85 settlements at h1814 and fenced on available space. The next attempt fenced on elapsed cold startup with sufficient space. Exact pending packet and intent are unchanged. A custody-free stage readback is running to determine a bounded restart path.",
+            "last_certified_height": 1814,
+            "terminal_pending": {
+              "height": 1815,
+              "intent_sha256": "0b86f5967a4f34cf0f8ce9d2565ede8a5ee74ba26877fcacae4e0b7ae7b6dec4",
+              "packet_sha256": "3721e11859537fd65103a1f0ef8c492befcf08523c8f4d9c8fc89001b1df8c87",
+              "certified": false,
+              "outcome_recorded": false
+            }
           }
+        },
+        "victory_evidence": {
+          "scope": "Matched 1,000 simultaneous funded obligations and new terminal checkpoints. Terminal acceptance remains blocked at h1814.",
+          "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
+          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
         }
       },
       {
@@ -2948,7 +2971,12 @@
         "procedure": "Use the linked procedure and raw records at the indicated identities.",
         "scope": "Resource-bounded, governed persistent state growth at an independently qualified workload.",
         "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
-        "status": "NOT RUN"
+        "status": "NOT RUN",
+        "victory_evidence": {
+          "scope": "Matched 1,000 funded obligations at exact h1043. Distributed growth, cost, capacity and replay gates require their broader service scopes.",
+          "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
+          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
+        }
       },
       {
         "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
@@ -3158,7 +3186,12 @@
         "procedure": "Use the linked procedure and raw records at the indicated identities.",
         "scope": "Complete-system superiority at matched trust assumptions, equivalent accepted outcomes and full cost.",
         "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
-        "status": "ABSTAIN"
+        "status": "ABSTAIN",
+        "victory_evidence": {
+          "scope": "Local 21-transaction replay improved; ERC-4626 saved adverse Geth timings and no matched operational superiority metric qualified.",
+          "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
+          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
+        }
       },
       {
         "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
@@ -3369,8 +3402,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T14:21:12-05:00",
-  "observed_at_utc": "2026-12-05T19:21:12Z",
+  "observed_at_montreal": "2026-12-05T15:13:56-05:00",
+  "observed_at_utc": "2026-12-05T20:13:56Z",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3410,7 +3443,7 @@
     "REQUIRES CORRECTION": 1,
     "QUALIFIED FOR NEXT RELEASE": 2
   },
-  "pr_dispositions_sha256": "ae0beeb2be4e3b4d79a4633379adbeb714b82173b0e60884a0dd6d6810fbd1ed",
+  "pr_dispositions_sha256": "e29a2e45dc2bfece5e30b6c26068aaaae2807a3f27429c576d207cdc0e0932e4",
   "promotion_decisions": {
     "commercial_readiness": "NO-GO",
     "complete_system_superiority": "NO-GO",
@@ -5127,6 +5160,15 @@
         "review_count": 0,
         "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7443782815"
       }
+    },
+    "victory_evidence": {
+      "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
+      "scorecard_sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6",
+      "hosted": "release-transcendence/victory-through-evidence/hosted-source-readback.json",
+      "ecosystem": "qualification/ecosystem/register.json",
+      "main": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "release_candidate_status": "BLOCKED",
+      "website_entry_candidate": "2348a2d43365c91e5ca9ed839c9252cde735b1ba"
     }
   }
 }

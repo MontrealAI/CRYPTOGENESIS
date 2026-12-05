@@ -1,0 +1,23 @@
+{
+  "schema": "sovereign.public-website-entry-readback.v1",
+  "checked_at_utc": "2026-12-05T20:12:39.641175+00:00",
+  "deployed_site_source": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+  "enrolled_pr81_head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+  "entries": [
+    {
+      "file": "index.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/",
+      "status": 200,
+      "sha256": "9ff8fb9468556103f04634fd108ee50db4e0ad85c4fc0d6e07b1bffd24b622da",
+      "size": 16171
+    },
+    {
+      "file": "fr.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/fr.html",
+      "status": 200,
+      "sha256": "f51318198d999887f05e8301900d99ac7a00bfa06caecfa1df3d4c436f184d5e",
+      "size": 17484
+    }
+  ],
+  "scope": "Fresh HTTPS homepage byte comparison with the deployed PR #73 receipt. PR #81 has not been deployed."
+}

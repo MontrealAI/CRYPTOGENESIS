@@ -1,0 +1,364 @@
+From 17e6e5cb9ac908691a3fe8c37ac507dfab38b2cd Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 5 Dec 2026 14:45:56 -0500
+Subject: [PATCH] Certify minimum working capital for staggered native Jobs
+
+---
+ qualification/escrow_working_capital.md |  47 ++++
+ qualification/escrow_working_capital.py | 290 ++++++++++++++++++++++++
+ 2 files changed, 337 insertions(+)
+ create mode 100644 qualification/escrow_working_capital.md
+ create mode 100644 qualification/escrow_working_capital.py
+
+diff --git a/qualification/escrow_working_capital.md b/qualification/escrow_working_capital.md
+new file mode 100644
+index 0000000..9eb6260
+--- /dev/null
++++ b/qualification/escrow_working_capital.md
+@@ -0,0 +1,47 @@
++# Exact working capital for native Job admission
++
++The planner calculates the lowest opening balance per actor for a declared sequence of native Job actions. It accounts for the fee before escrow and credit, tracks peak locked principal, and recognizes a refund after the native cancellation certifies. A conventional SQLite window calculation independently verifies the opening balances and peak escrow. Both computations use the same declared order and terminal outcomes.
++
++## Certified disposable run
++
++Two four-Job histories on exact RC.9 source executed matched specifications, amounts, operators and terminal outcomes. Both completed within the declared height deadline and left no open escrow. The workload permitted just-in-time funding and specified no minimum concurrent prefunding.
++
++| Result | Fund all four first | Conventional just-in-time | Just-in-time, one TEST short |
++| --- | ---: | ---: | ---: |
++| Opening sponsor balance | 157 | 117 | 116 |
++| Peak escrow | 142 | 71 | 43 |
++| TEST paid | 28 | 28 | 28 |
++| TEST refunded | 114 | 114 | 43 |
++| TEST fees charged | 42 | 42 | 36 |
++| Certified actions | 14 | 14 | 12 |
++
++The underfunded arm refused its fourth funding at height 13 with the exact `invalid escrow amount` result. The earlier payments remained certified and the refused funding left no escrow. The same ordering and exact arithmetic are available to an ordinary just-in-time scheduler. The measured advantage is a working-capital reduction compared with prefunding the whole cohort.
++
++## Prospective 10,000-Job model
++
++| Concurrent funding window | Sponsor opening TEST, modeled mixed outcomes | Peak escrow, modeled mixed outcomes |
++| ---: | ---: | ---: |
++| 1 | 250,104 | 87 |
++| 20 | 250,624 | 1,112 |
++| 100 | 253,028 | 5,299 |
++| 10,000 | 549,981 | 519,975 |
++
++The modeled mixed campaign transfers 208,020 TEST permanently, returns 311,955 and charges 96,000 in role-separated fees. Under the prospective all-paid control, both extreme windows require the same 579,975 sponsor TEST. Use a delay-aware funding window sized to the service's declared concurrency. Budget the all-paid or independently accepted adverse floor for an unconditional funding commitment. Treat refundable principal as locked until the certified return actually adds spendable balance.
++
++The 10,000 rows are a resource model. The executable native pilot uses the enrolled native Job workflow with a 256-Job legacy admission bound. A qualifying 10,000-Job campaign needs its own storage reservation and actual certification, restoration and service measurements. The active AGIJobManager V5 1,000-Job campaign remains a separate experiment. This pilot reconciles valueless TEST and reports local per-model CPU and wall time. Independent commercial receipts, external infrastructure costs and net commercial value require other evidence.
++
++## Reproduce
++
++Use the exact RC.9 runtime dependencies and retain the terminal pins separately for verification. The producer creates a new valueless fixture. The consumer works from the public genesis, certificates and refusal envelope.
++
++```sh
++campaign=$(mktemp -d)
++python -m qualification.escrow_working_capital run \
++  --history "$campaign/history" --pins "$campaign/pins.json"
++python -m qualification.escrow_working_capital verify \
++  --history "$campaign/history" --pins "$campaign/pins.json" --output "$campaign/verified.json"
++```
++
++## Français
++
++Dans ces essais natifs sans valeur, les deux variantes ont réglé les mêmes missions, versé 28 TEST, remboursé 114 TEST et payé 42 TEST de frais. Le financement juste à temps a réduit le solde initial requis de 157 à 117 TEST. Avec 116 TEST, le dernier financement a été refusé sans ajouter de séquestre. Le modèle de 10 000 missions montre que cet avantage dépend des remboursements effectifs. Lorsque toutes les missions sont payées, les deux calendriers exigent le même capital d'ouverture. La capacité native à cette échelle et la rentabilité commerciale exigent leurs propres preuves.
+diff --git a/qualification/escrow_working_capital.py b/qualification/escrow_working_capital.py
+new file mode 100644
+index 0000000..23a734d
+--- /dev/null
++++ b/qualification/escrow_working_capital.py
+@@ -0,0 +1,290 @@
++"""Measure exact valueless working capital for staggered native Job admission."""
++
++from argparse import ArgumentParser
++from collections import Counter
++from contextlib import closing
++from copy import deepcopy
++from pathlib import Path
++import sqlite3
++from time import perf_counter_ns, process_time_ns
++
++from cryptogenesis import ledger, sdk, wallet
++from cryptogenesis.codec import digest
++from cryptogenesis.submission import transaction_id
++from sovereign_compute import native_jobs, native_sdk
++from . import institution_fixture, public_commerce as stock
++from .native_history import seal_reader
++from .unified_network import StandardCrypto, verify_certified
++from .unified_rules import StandardNativeLedger
++from .wallet_journey import SealingFixture
++
++
++SOURCE = "055de3aea48d240a2f9cda152abfc3b7a31acbed"
++OWNER, WORKER, REVIEWER, ARBITER, COLLECTOR = stock.BUYER, stock.PROVIDER, stock.CHECKER, stock.ARBITER, "collector"
++FEE = 3
++FIXTURE = ((11, "paid"), (43, "refunded"), (17, "paid"), (71, "refunded"))
++CASES = (("prefund", 4, 0), ("just_in_time", 1, 0), ("one_unit_short", 1, 1))
++
++
++def plan():
++    return {"source": SOURCE, "jobs": [list(job) for job in FIXTURE], "case_windows_and_shortfall": [list(case) for case in CASES],
++            "modeled_jobs": 10_000, "modeled_windows": [1, 20, 100, 10_000], "deadline_height": 120,
++            "fees_test_per_action": FEE, "authority": "isolated valueless native lifecycle research",
++            "accepted_workload": "same Job order, specifications, amounts and payable/refundable dispositions; no minimum concurrency",
++            "held_out": "a one-TEST undercapitalized instrument and a hypothetical portfolio with zero refunds",
++            "admission_rule": "do not spend contingent refunds before a certified release"}
++
++
++def schedule(jobs, window):
++    for start in range(0, len(jobs), window):
++        end = min(len(jobs), start + window)
++        for index in range(start, end):
++            yield index, "fund", OWNER, jobs[index][0]
++        for index in range(start, end):
++            principal, outcome = jobs[index]
++            if outcome == "paid":
++                yield index, "submit", WORKER, principal
++                yield index, "review", REVIEWER, principal
++                yield index, "accept", OWNER, principal
++                yield index, "pay", WORKER, principal
++            else:
++                yield index, "cancel", WORKER, principal
++
++
++def movements(event):
++    _, phase, actor, principal = event
++    yield actor, -FEE
++    if phase == "fund":
++        yield OWNER, -principal
++    elif phase == "pay":
++        yield WORKER, principal
++    elif phase == "cancel":
++        yield OWNER, principal
++    yield COLLECTOR, FEE
++
++
++def escrow_change(event):
++    _, phase, _, principal = event
++    if phase == "fund":
++        return principal
++    return -principal if phase in ("pay", "cancel") else 0
++
++
++def python_floor(events):
++    net, opening = Counter(), Counter()
++    outstanding = peak = 0
++    for event in events:
++        for actor, value in movements(event):
++            net[actor] += value
++            opening[actor] = max(opening[actor], -net[actor])
++        outstanding += escrow_change(event)
++        peak = max(peak, outstanding)
++    return {"opening_test_by_role": dict(opening), "peak_escrow_test": peak}
++
++
++def sqlite_floor(events):
++    with closing(sqlite3.connect(":memory:")) as db:
++        db.execute("CREATE TABLE cash (seq INTEGER PRIMARY KEY, actor TEXT, change INTEGER)")
++        changes = [(actor, delta) for event in events for actor, delta in movements(event)]
++        db.executemany("INSERT INTO cash VALUES(?,?,?)", ((seq, role, delta) for seq, (role, delta) in enumerate(changes)))
++        opening = dict(db.execute("""SELECT actor, MAX(0, -MIN(balance)) FROM
++            (SELECT actor, SUM(change) OVER (PARTITION BY actor ORDER BY seq) AS balance FROM cash) GROUP BY actor"""))
++        db.execute("CREATE TABLE escrow (seq INTEGER PRIMARY KEY, change INTEGER)")
++        db.executemany("INSERT INTO escrow VALUES(?,?)", ((seq, escrow_change(event)) for seq, event in enumerate(events)))
++        peak, = db.execute("SELECT MAX(balance) FROM (SELECT SUM(change) OVER (ORDER BY seq) AS balance FROM escrow)").fetchone()
++    return {"opening_test_by_role": opening, "peak_escrow_test": peak}
++
++
++def analysis(jobs, window):
++    events = list(schedule(jobs, window))
++    measurements = {}
++    results = []
++    for method in (python_floor, sqlite_floor):
++        start, cpu = perf_counter_ns(), process_time_ns()
++        results.append(method(events))
++        measurements[method.__name__] = {"wall_ns": perf_counter_ns() - start, "cpu_ns": process_time_ns() - cpu}
++    if results[0] != results[1]:
++        raise ValueError("capital streaming and conventional SQLite window reconciliation disagree")
++    return {**results[0], "funding_window": window, "jobs": len(jobs), "operations": len(events),
++            "permanently_paid_test": sum(amount for amount, outcome in jobs if outcome == "paid"),
++            "refunded_test": sum(amount for amount, outcome in jobs if outcome == "refunded"),
++            "transaction_fees_test": FEE * len(events), "local_model_cost": measurements}
++
++
++def terms(index, value):
++    name = f"capital-job-{index:06d}"
++    specification = digest("escrow-capital-spec-v1", [name, value])
++    result = digest("escrow-capital-work-v1", [name, value, value * value])
++    verdict = digest("escrow-capital-review-v1", [specification, result])
++    return {"job": name, "spec": specification}, result, verdict
++
++
++def action(event):
++    index, phase, actor, principal = event
++    common, result, verdict = terms(index, principal)
++    if phase == "fund":
++        fields = {**common, "worker": WORKER, "reviewer": REVIEWER, "arbiter": ARBITER, "amount": principal,
++                  "expires": plan()["deadline_height"]}
++        return actor, "job_commission", fields
++    if phase == "submit":
++        return actor, "job_submit", {**common, "evidence": result}
++    if phase == "review":
++        return actor, "job_review", {**common, "evidence": result, "verdict": verdict, "approve": True}
++    if phase == "accept":
++        return actor, "job_accept", {**common, "evidence": result, "verdict": verdict}
++    return actor, "job_settle" if phase == "pay" else "job_cancel", {"job": common["job"]}
++
++
++def material(base, window, shortfall):
++    genesis = deepcopy(base)
++    accounts = genesis["accounts"]
++    floor = python_floor(schedule(FIXTURE, window))["opening_test_by_role"]
++    for actor in (OWNER, WORKER, REVIEWER):
++        required = floor[actor] - (shortfall if actor == OWNER else 0)
++        accounts["sponsor-3"]["balance"] += accounts[actor]["balance"] - required
++        accounts[actor]["balance"] = required
++    return genesis
++
++
++def expected_body(chain, event):
++    actor, operation, fields = action(event)
++    return chain.transaction("compute", actor, {"action": operation, "input": fields})
++
++
++def refusal(chain, packet, event):
++    if packet["body"] != expected_body(chain, event):
++        raise ValueError("the capacity refusal targets a different intent")
++    before = stock.pins(chain)
++    try:
++        chain.prepare_block([packet])
++    except ledger.LedgerError as error:
++        if not any(message in str(error) for message in ("escrow amount", "insufficient native balance")) or stock.pins(chain) != before:
++            raise ValueError("shortfall did not refuse for the exact admitted economic boundary") from error
++        return str(error)
++    raise ValueError("underfunded native request was admitted")
++
++
++def produce_case(folder, crypto, seats, keys, base, window, shortfall):
++    genesis = material(base, window, shortfall)
++    fixture = SealingFixture(StandardNativeLedger(genesis, crypto), seats, keys)
++    wallet.write_json(folder / "genesis.json", genesis)
++    for event in schedule(FIXTURE, window):
++        chain = fixture.ledger
++        actor, operation, fields = action(event)
++        packet = institution_fixture.signed(chain, keys, "compute", actor, {"action": operation, "input": fields})
++        try:
++            fixture.include(packet)
++        except ledger.LedgerError:
++            if not shortfall:
++                raise
++            wallet.write_json(folder / "refusal.json", {"height": chain.height + 1, "packet": packet,
++                              "reason": refusal(chain, packet, event)})
++            break
++        wallet.write_json(folder / "seals" / f"{fixture.ledger.height:08d}.json", fixture.seals.pop())
++    return stock.pins(fixture.ledger)
++
++
++def audit_case(folder, window, shortfall, pin):
++    genesis = wallet.read_json(folder / "genesis.json")
++    chain = StandardNativeLedger(genesis, StandardCrypto())
++    events = list(schedule(FIXTURE, window))
++    expected = analysis(FIXTURE, window)
++    opening = genesis["accounts"][OWNER]["balance"]
++    if opening != expected["opening_test_by_role"][OWNER] - shortfall:
++        raise ValueError("frozen issuer capital differs from the required exact-boundary test")
++    balances = {role: info["balance"] for role, info in genesis["accounts"].items()}
++    supply = sdk.native_supply(chain)["total"]
++    escrow = peak = fees = 0
++    read = seal_reader(folder / "seals")
++    paid = refunded = 0
++    for height, event in enumerate(events[:pin["height"]], 1):
++        seal = read(height)
++        packet, = seal["native_block"]["body"]["transactions"]
++        if packet["body"] != expected_body(chain, event) or set(packet["signatures"]) != set(ledger.PQ_ONLY_ALGORITHMS):
++            raise ValueError("certified action is not the exact frozen economic command and authorization")
++        chain = verify_certified(chain, seal)
++        state = chain.state
++        receipt = state["compute"]["receipts"][transaction_id(packet)]
++        if (receipt["status"], receipt["fee"]) != ("committed", FEE):
++            raise ValueError("a native fee or acceptance differs from the capital assumptions")
++        for actor, change in movements(event):
++            balances[actor] += change
++        escrow += escrow_change(event)
++        peak = max(peak, escrow)
++        fees += receipt["fee"]
++        paid += event[3] if event[1] == "pay" else 0
++        refunded += event[3] if event[1] == "cancel" else 0
++        custody = sdk.native_supply(chain)
++        if (balances != {name: record["balance"] for name, record in state["accounts"].items()}
++                or int(custody["job_escrow"]) != escrow or custody["total"] != supply):
++            raise ValueError("an authenticated checkpoint disagrees with the independent cash-flow ledger")
++    if stock.pins(chain) != pin:
++        raise ValueError("job history does not match the externally retained state and certificate pin")
++    if shortfall:
++        control = wallet.read_json(folder / "refusal.json")
++        if chain.height >= len(events):
++            raise ValueError("the undercapitalized run unexpectedly finished")
++        blocked = events[chain.height]
++        unfunded = balances[OWNER] - FEE - blocked[3]
++        if (control["height"] != chain.height + 1 or blocked[1] != "fund" or unfunded != -shortfall
++                or refusal(chain, control["packet"], blocked) != control["reason"]):
++            raise ValueError("the undercapitalized run did not close on its exact intended refusal")
++        failure = {"height": control["height"], "reason": control["reason"], "shortfall_test": -unfunded}
++    else:
++        rows = chain.state["compute"]["jobs"]
++        measured = [rows[terms(index, amount)[0]["job"]] for index, (amount, _) in enumerate(FIXTURE)]
++        outcomes = [(row["amount"], "paid" if row["status"] == "settled" else row["status"]) for row in measured]
++        if (len(rows) != len(FIXTURE) or outcomes != list(FIXTURE) or fees != expected["transaction_fees_test"]
++                or len(events) != chain.height or escrow or peak != expected["peak_escrow_test"]):
++            raise ValueError("settlement or minimum capital did not match the two independent models")
++        failure = None
++    return {"pin": pin, "sponsor_opening_test": opening, "paid_test": paid, "refunded_test": refunded,
++            "terminal_escrow_test": escrow, "peak_escrow_test": peak, "charged_test": fees, "supply_test": int(supply),
++            "control_refusal": failure}
++
++
++def run(directory):
++    directory.mkdir(mode=0o700, parents=True)
++    wallet.write_json(directory / "plan.json", plan())
++    crypto, seats, keys, base = stock.genesis_material()
++    return {name: produce_case(directory / name, crypto, seats, keys, base, size, shortage) for name, size, shortage in CASES}
++
++
++def verify(directory, trusted):
++    if wallet.read_json(directory / "plan.json") != plan():
++        raise ValueError("history differs from the prospectively chosen capital model")
++    actual = {name: audit_case(directory / name, window, shortage, trusted[name]) for name, window, shortage in CASES}
++    standard, jit = (actual[name] for name in ("prefund", "just_in_time"))
++    if any(standard[field] != jit[field] for field in ("paid_test", "refunded_test", "charged_test", "supply_test")):
++        raise ValueError("funded arms differ in terminal economic services or fees")
++    count = plan()["modeled_jobs"]
++    modeled = [(17 + (11 * item) % 71, "paid" if item % 5 in (0, 1) else "refunded") for item in range(count)]
++    all_paid = [(amount, "paid") for amount, _ in modeled]
++    limits = [analysis(modeled, window) for window in plan()["modeled_windows"]]
++    downside = [analysis(all_paid, window) for window in (1, count)]
++    if downside[0]["opening_test_by_role"][OWNER] != downside[1]["opening_test_by_role"][OWNER]:
++        raise ValueError("ordinary funding schedules must cover the same permanently transferred all-pay capital")
++    return {"decision": "PASS", "source": SOURCE, "actual_certified": actual,
++            "conditional_10k_model": limits, "held_out_all_pay_10k_model": downside,
++            "native_legacy_job_capacity": native_jobs.MAX_JOBS, "actual_10k_native_qualification": False,
++            "conventional_jit": "same admissible order and exact opening capital as the measured just_in_time arm",
++            "commercial_receipts": 0, "total_external_cost": None, "net_commercial_value": None}
++
++
++def main():
++    parser = ArgumentParser(description=__doc__)
++    parser.add_argument("action", choices=("run", "verify"))
++    parser.add_argument("--history", type=Path, required=True)
++    parser.add_argument("--pins", type=Path, required=True)
++    parser.add_argument("--output", type=Path)
++    args = parser.parse_args()
++    if args.action == "run":
++        wallet.write_json(args.pins, run(args.history))
++    elif args.output:
++        wallet.write_json(args.output, verify(args.history, wallet.read_json(args.pins)))
++    else:
++        parser.error("verify requires --output")
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.56.1
+

@@ -1,0 +1,951 @@
+{
+  "schema": "sovereign.exact-hosted-evidence.v1",
+  "recorded_at_utc": "2026-12-05T20:13:56Z",
+  "canonical_main": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+  "qualifying_event": "pull_request",
+  "observations": [
+    {
+      "number": 55,
+      "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+      "head_ref": "research/reproducible-advancement-qualifications-20261204",
+      "base_ref": "main",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_commit": "4041fcf657938714b058f7abf33a56cde6e47211",
+      "mergeable": true,
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "author": "chatgpt-codex-connector",
+          "submitted_at": "2026-12-05T18:04:02Z"
+        },
+        {
+          "state": "COMMENTED",
+          "author": "MontrealAI",
+          "submitted_at": "2026-12-05T19:59:58Z"
+        }
+      ],
+      "requested": [],
+      "threads": [
+        {
+          "id": "PRRT_kwDOWB5jos7AJn5D",
+          "path": "qualification/engine_queue.py",
+          "resolved": true,
+          "outdated": true
+        }
+      ],
+      "workflows": [
+        {
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "id": 47554156127,
+          "sequence": 148,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on macOS",
+          "id": 47554156085,
+          "sequence": 215,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "id": 47554156025,
+          "sequence": 111,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR funded state expansion",
+          "id": 47554156043,
+          "sequence": 103,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on Windows",
+          "id": 47554156086,
+          "sequence": 214,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Public testnet productive and commercial qualification",
+          "id": 47554156049,
+          "sequence": 177,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47554156020,
+          "sequence": 222,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47554156038,
+          "sequence": 248,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47554156095,
+          "sequence": 153,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47554156180,
+          "sequence": 237,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        }
+      ]
+    },
+    {
+      "number": 70,
+      "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+      "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "head_ref": "production/hypervelocity-dec6",
+      "base_ref": "main",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_commit": "0d6e498b21d9aa709de7b4fc76e5487c6f3d997b",
+      "mergeable": true,
+      "reviews": [],
+      "requested": [],
+      "threads": [],
+      "workflows": [
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47558149584,
+          "sequence": 160,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47558149684,
+          "sequence": 255,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on macOS",
+          "id": 47558149559,
+          "sequence": 222,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on Windows",
+          "id": 47558149598,
+          "sequence": 221,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN matched research qualification",
+          "id": 47558149546,
+          "sequence": 38,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Public testnet productive and commercial qualification",
+          "id": 47558149583,
+          "sequence": 184,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR SCALE successor campaigns",
+          "id": 47558149561,
+          "sequence": 80,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "CIVILIZATION GENESIS public evidence",
+          "id": 47558149563,
+          "sequence": 63,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR funded state expansion",
+          "id": 47558149547,
+          "sequence": 110,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Ordinary Job terminal-page research",
+          "id": 47558149571,
+          "sequence": 53,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "id": 47558149577,
+          "sequence": 118,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "id": 47558149568,
+          "sequence": 155,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47558149539,
+          "sequence": 229,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Ω Explorer",
+          "id": 47558149549,
+          "sequence": 127,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47558149809,
+          "sequence": 244,
+          "result": null,
+          "state": "in_progress",
+          "attempt": null
+        }
+      ]
+    },
+    {
+      "number": 74,
+      "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+      "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+      "head_ref": "qualification/agijobmanager-transcendence",
+      "base_ref": "main",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_commit": "a566650e38f97ce7d0525cbecbc0b1a9cd28dbc8",
+      "mergeable": true,
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "author": "chatgpt-codex-connector",
+          "submitted_at": "2026-12-05T17:36:20Z"
+        },
+        {
+          "state": "COMMENTED",
+          "author": "MontrealAI",
+          "submitted_at": "2026-12-05T19:12:39Z"
+        },
+        {
+          "state": "COMMENTED",
+          "author": "MontrealAI",
+          "submitted_at": "2026-12-05T19:12:43Z"
+        }
+      ],
+      "requested": [],
+      "threads": [
+        {
+          "id": "PRRT_kwDOWB5jos7AJMWn",
+          "path": "qualification/agijobmanager_transcendence/geth.mjs",
+          "resolved": true,
+          "outdated": true
+        },
+        {
+          "id": "PRRT_kwDOWB5jos7AJMWr",
+          "path": "qualification/agijobmanager_transcendence/geth.mjs",
+          "resolved": true,
+          "outdated": false
+        }
+      ],
+      "workflows": [
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47552234855,
+          "sequence": 247,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Ω Explorer",
+          "id": 47552234627,
+          "sequence": 123,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "id": 47552234369,
+          "sequence": 147,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on Windows",
+          "id": 47552234459,
+          "sequence": 213,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on macOS",
+          "id": 47552234360,
+          "sequence": 214,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "id": 47552234427,
+          "sequence": 110,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR funded state expansion",
+          "id": 47552234429,
+          "sequence": 102,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Public testnet productive and commercial qualification",
+          "id": 47552234471,
+          "sequence": 176,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47552234420,
+          "sequence": 221,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47552234418,
+          "sequence": 152,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47552234493,
+          "sequence": 236,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        }
+      ]
+    },
+    {
+      "number": 76,
+      "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+      "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "head_ref": "qualification/openzeppelin-transcendence",
+      "base_ref": "main",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_commit": "4f579a39a7aa6d1712152a6f259efd9b72dc0189",
+      "mergeable": true,
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "author": "chatgpt-codex-connector",
+          "submitted_at": "2026-12-05T18:02:17Z"
+        },
+        {
+          "state": "COMMENTED",
+          "author": "MontrealAI",
+          "submitted_at": "2026-12-05T19:59:57Z"
+        }
+      ],
+      "requested": [],
+      "threads": [
+        {
+          "id": "PRRT_kwDOWB5jos7AJmVR",
+          "path": "qualification/openzeppelin_transcendence/vesting-wallet-reproduction.md",
+          "resolved": true,
+          "outdated": true
+        }
+      ],
+      "workflows": [
+        {
+          "name": "STELLAR funded state expansion",
+          "id": 47561298411,
+          "sequence": 111,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Public testnet productive and commercial qualification",
+          "id": 47561298379,
+          "sequence": 185,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47561298578,
+          "sequence": 245,
+          "result": null,
+          "state": "pending",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Ω Explorer",
+          "id": 47561298364,
+          "sequence": 128,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on Windows",
+          "id": 47561298395,
+          "sequence": 222,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on macOS",
+          "id": 47561298445,
+          "sequence": 223,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47561298403,
+          "sequence": 256,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR SCALE successor campaigns",
+          "id": 47561298432,
+          "sequence": 81,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47561298509,
+          "sequence": 230,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "id": 47561298367,
+          "sequence": 119,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "id": 47561298484,
+          "sequence": 156,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47561298349,
+          "sequence": 161,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        }
+      ]
+    },
+    {
+      "number": 77,
+      "head": "03a8aa295b0876bc6a23a556f2ac88d3e70e7d64",
+      "base": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+      "head_ref": "qualification/sovereign-contract-recovery",
+      "base_ref": "qualification/openzeppelin-transcendence",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_commit": "9036a7f69eede80b4ccc263cab253bc0acb0e65e",
+      "mergeable": true,
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "author": "chatgpt-codex-connector",
+          "submitted_at": "2026-12-05T19:45:58Z"
+        }
+      ],
+      "requested": [],
+      "threads": [
+        {
+          "id": "PRRT_kwDOWB5jos7AKu-O",
+          "path": "qualification/sovereign_contract_recovery.py",
+          "resolved": false,
+          "outdated": false
+        }
+      ],
+      "workflows": [
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47561304092,
+          "sequence": 246,
+          "result": null,
+          "state": "pending",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR funded state expansion",
+          "id": 47561303878,
+          "sequence": 112,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on Windows",
+          "id": 47561303978,
+          "sequence": 223,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on macOS",
+          "id": 47561303870,
+          "sequence": 224,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "id": 47561303905,
+          "sequence": 120,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47561303919,
+          "sequence": 231,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "id": 47561303875,
+          "sequence": 157,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Public testnet productive and commercial qualification",
+          "id": 47561303885,
+          "sequence": 186,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47561303894,
+          "sequence": 257,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47561303862,
+          "sequence": 162,
+          "result": null,
+          "state": "in_progress",
+          "attempt": null
+        }
+      ]
+    },
+    {
+      "number": 78,
+      "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+      "base": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+      "head_ref": "qualification/sovereign-continuity",
+      "base_ref": "qualification/agijobmanager-transcendence",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_commit": "a922c2d69a6b85cd4ed0a1c4fabf5b8b91804417",
+      "mergeable": true,
+      "reviews": [],
+      "requested": [],
+      "threads": [],
+      "workflows": [
+        {
+          "name": "SOVEREIGN wallet on Windows",
+          "id": 47556718130,
+          "sequence": 219,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on macOS",
+          "id": 47556718120,
+          "sequence": 220,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR funded state expansion",
+          "id": 47556718135,
+          "sequence": 108,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47556718177,
+          "sequence": 242,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Public testnet productive and commercial qualification",
+          "id": 47556718240,
+          "sequence": 182,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47556718129,
+          "sequence": 227,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47556718146,
+          "sequence": 158,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47556718174,
+          "sequence": 253,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "id": 47556718225,
+          "sequence": 116,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "id": 47556718204,
+          "sequence": 153,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        }
+      ]
+    },
+    {
+      "number": 79,
+      "head": "c06327875e347d4385c9e877a48b1470dd087157",
+      "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "head_ref": "release-engineering/exact-successor-verification",
+      "base_ref": "main",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_commit": "c65566fa99b2f31a674b97b10170fd61f8a5c73f",
+      "mergeable": true,
+      "reviews": [],
+      "requested": [],
+      "threads": [],
+      "workflows": [
+        {
+          "name": "SOVEREIGN Ω Explorer",
+          "id": 47556981826,
+          "sequence": 126,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on Windows",
+          "id": 47556981701,
+          "sequence": 220,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on macOS",
+          "id": 47556981693,
+          "sequence": 221,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR funded state expansion",
+          "id": 47556981750,
+          "sequence": 109,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47556981717,
+          "sequence": 254,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47556981813,
+          "sequence": 159,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47556981780,
+          "sequence": 228,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Public testnet productive and commercial qualification",
+          "id": 47556981765,
+          "sequence": 183,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "id": 47556981752,
+          "sequence": 154,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "id": 47556981839,
+          "sequence": 117,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47556981718,
+          "sequence": 243,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        }
+      ]
+    },
+    {
+      "number": 81,
+      "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+      "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "head_ref": "website/universal-ecosystem-entry",
+      "base_ref": "main",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merge_commit": "43406e6683a97d05a8f2766785b5e8fda7fbbc23",
+      "mergeable": true,
+      "reviews": [],
+      "requested": [],
+      "threads": [],
+      "workflows": [
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47562686426,
+          "sequence": 247,
+          "result": null,
+          "state": "pending",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR funded state expansion",
+          "id": 47562686335,
+          "sequence": 113,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47562686303,
+          "sequence": 163,
+          "result": null,
+          "state": "in_progress",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Ω Explorer",
+          "id": 47562686529,
+          "sequence": 129,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on Windows",
+          "id": 47562686429,
+          "sequence": 224,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47562686465,
+          "sequence": 258,
+          "result": null,
+          "state": "in_progress",
+          "attempt": null
+        },
+        {
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "id": 47562686402,
+          "sequence": 121,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "id": 47562686354,
+          "sequence": 158,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Public testnet productive and commercial qualification",
+          "id": 47562686364,
+          "sequence": 187,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47562686451,
+          "sequence": 232,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "SOVEREIGN wallet on macOS",
+          "id": 47562686378,
+          "sequence": 225,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        },
+        {
+          "name": "STELLAR SCALE successor campaigns",
+          "id": 47562686350,
+          "sequence": 82,
+          "result": "success",
+          "state": "completed",
+          "attempt": null
+        }
+      ]
+    }
+  ],
+  "scope": "The GitHub connector filters each workflow roster by the exact head and pull_request event. PR qualification does not establish canonical main-push qualification or final acceptance."
+}

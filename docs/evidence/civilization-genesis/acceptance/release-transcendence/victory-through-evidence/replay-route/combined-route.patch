@@ -1,0 +1,57 @@
+diff --git a/qualification/round_transcript.py b/qualification/round_transcript.py
+index 60136826..a4cc4113 100644
+--- a/qualification/round_transcript.py
++++ b/qualification/round_transcript.py
+@@ -34,7 +34,7 @@ class _Rules:
+         rules._configure(ledger, proposals, ledger.validator_count, (1,))
+         return rules
+ 
+-    def _configure(self, ledger, proposals, validator_count, proposal_counts):
++    def _configure(self, ledger, proposals, validator_count, proposal_counts, *, validate=None):
+         self.ledger = ledger
+         self.state = {name: deepcopy(ledger._state[name]) for name in
+                       ("validators", "retired_families", "epoch", "admitted_reserves") if name in ledger._state}
+@@ -42,8 +42,9 @@ class _Rules:
+                 or self.ledger.genesis.get("launch_profile") != self.profile
+                 or type(proposals) is not list or len(proposals) not in proposal_counts):
+             raise LedgerError("the transcript requires the declared fixed PQ-only validator roster")
+-        for proposal in proposals:
+-            self.ledger.validate_proposal(proposal)
++        if validate is None:
++            validate = self.ledger.validate_proposal
++        validated = tuple(validate(proposal) for proposal in proposals)
+         self.proposals = tuple(block_id(proposal) for proposal in proposals)
+         if len(set(self.proposals)) != len(proposals):
+             raise LedgerError("fixture proposals must be distinct")
+@@ -54,6 +55,7 @@ class _Rules:
+                 "validators": self.state["validators"], "retired_families": self.state["retired_families"],
+             }),
+         }
++        return validated
+ 
+     def body(self, number, phase, proposal):
+         _integer(number, label="round")
+diff --git a/qualification/unified_rules.py b/qualification/unified_rules.py
+index 40367acb..a4606655 100644
+--- a/qualification/unified_rules.py
++++ b/qualification/unified_rules.py
+@@ -83,13 +83,16 @@ class Routes(_Rules):
+         if self.sustained:
+             # A timeout at the greatest representable round cannot be advanced.
+             self.round_limit = MAX_INT - 1
+-        self._configure(ledger, proposals, ledger.validator_count, (1, 2))
++        # Derive the exact retirement route during proposal validation. Native
++        # certificate commit still independently executes against the parent.
++        excluded = self._configure(ledger, proposals, ledger.validator_count, (1, 2),
++                                   validate=ledger.finality_retired_families)
+         self.anchor["roster"] = digest("unified-round-roster-v1", {
+             "validators": self.state["validators"], "retired_families": self.state["retired_families"],
+             "admitted_reserves": self.state.get("admitted_reserves", []),
+         })
+-        self.routes = {commitment: self.route(ledger.finality_retired_families(proposal))
+-                       for commitment, proposal in zip(self.proposals, proposals, strict=True)}
++        self.routes = {commitment: self.route(families)
++                       for commitment, families in zip(self.proposals, excluded, strict=True)}
+         self.prepared_timeouts = self._prepared_timeout_routes() if prepared_timeouts else ()
+         self.outages = frozenset(outages)
+         if self.outages - ledger._SIGNATURE_SUITES.keys():

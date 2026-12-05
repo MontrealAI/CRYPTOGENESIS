@@ -1,0 +1,177 @@
+diff --git a/docs/UBUNTU-TESTNET-SERVICES-FR.md b/docs/UBUNTU-TESTNET-SERVICES-FR.md
+index ce5458b2..6c095127 100644
+--- a/docs/UBUNTU-TESTNET-SERVICES-FR.md
++++ b/docs/UBUNTU-TESTNET-SERVICES-FR.md
+@@ -89,6 +89,18 @@ Après la première sauvegarde, obtenez un reçu ponctuel de disponibilité à p
+ 
+ La vérification exige une horloge UTC synchronisée, des services de validation et d’observation actifs et une minuterie de sauvegarde active. Elle rejoue les certificats publics jusqu’au dernier bloc annoncé par l’observateur, confirme le point de contrôle indépendant dans cet historique, puis rejoue la sauvegarde jusqu’au même point. Une mise en quarantaine ou une donnée manquante, périmée ou incohérente bloque le reçu. Le résultat décrit l’état local au moment de la vérification. Consignez séparément l’accessibilité des pairs indépendants, le traitement des charges, les exercices de reprise et l’exploitation soutenue.
+ 
++Pour vérifier la couverture de reprise, conservez le point de contrôle de la sauvegarde et le plus récent point de contrôle certifié retenu par un observateur indépendant. Définissez `MAX_UNARCHIVED_BLOCKS` selon la tolérance approuvée du site. Utilisez la trousse authentifiée avec un accès en lecture aux deux historiques publics.
++
++```sh
++: "${BACKUP_PIN:?}" "${WITNESS_PIN:?}" "${MAX_UNARCHIVED_BLOCKS:?}"
++"$PYTHON" -IB qualification/testnet_history_ops.py archive-coverage \
++  --backup-pin "$BACKUP_PIN" --witness-pin "$WITNESS_PIN" \
++  --genesis "$INPUT/genesis.json" --directory "/var/lib/sovereign-history-input/$ROLE" \
++  --archive-root "$ARCHIVE_ROOT" --max-unarchived-blocks "$MAX_UNARCHIVED_BLOCKS"
++```
++
++La commande rejoue les deux historiques et confirme que le point sauvegardé précède le point attesté dans la même chaîne. Si l’écart vérifié dépasse la tolérance approuvée, elle affiche `FAIL` et renvoie le code 1. Conservez le reçu avec les deux points de contrôle de confiance. L’écart est exprimé en blocs certifiés au point attesté fourni. Mesurez la durée réelle de reprise lors de l’exercice de restauration du site.
++
+ Pour la maintenance locale, arrêtez dans l’ordre la minuterie, l’observateur puis le validateur. Pour que l’arrêt d’urgence persiste après redémarrage, utilisez `sudo systemctl disable --now "sovereign-testnet-backup@$ROLE.timer" "sovereign-testnet-watch@$ROLE.service" "cryptogenesis-native-peer@$ROLE.service"`. Arrêtez aussi toute sauvegarde en cours. Avant une mise à niveau planifiée, approuvez la nouvelle source signée, préparez-la dans un répertoire distinct, rejouez la sauvegarde publique conservée et comparez le résultat aux engagements obtenus indépendamment. Avant tout remplacement, mettez l’ancien signataire hors service et empêchez-le de signer de nouveau. Ne restaurez jamais un ancien journal de signature sous une clé de validateur encore active. La réinscription, la rotation de clé et le remplacement autorisé passent par le protocole natif. [Garde et migration](CONTINUUM-NATIVE-DEPLOYMENT.md)
+ 
+ La trousse permet un exercice local contrôlé sans valeur financière. La mise en service du poste exige un accès autorisé à l’hôte, la qualification de sa version d’Ubuntu, du stockage et du pare-feu, des points de contrôle indépendants et une garde opérationnelle des clés. Consignez les contrôles réellement effectués par l’opérateur sur cet hôte avant de le déclarer qualifié.
+diff --git a/docs/UBUNTU-TESTNET-SERVICES.md b/docs/UBUNTU-TESTNET-SERVICES.md
+index 7d26dc50..7f5ae4de 100644
+--- a/docs/UBUNTU-TESTNET-SERVICES.md
++++ b/docs/UBUNTU-TESTNET-SERVICES.md
+@@ -89,6 +89,18 @@ After the first backup completes, collect a point-in-time readiness receipt usin
+ 
+ The check requires synchronized UTC, active validator and observer services, and an active backup timer. It verifies a fresh observer poll by replaying public certificates through its reported tip and confirming the independent checkpoint in that history. It also replays the retained backup to the same checkpoint. A quarantine marker or a missing, stale, or inconsistent input blocks the receipt. This is evidence about the local site at the time of inspection. Record independent peer reachability, workload progress, recovery drills and sustained operation separately.
+ 
++For a recovery coverage check, retain the selected backup pin and the latest checkpoint certified and held by an independent observer. Set `MAX_UNARCHIVED_BLOCKS` to the site's approved tolerance. Run from the authenticated kit with read access to both public histories.
++
++```sh
++: "${BACKUP_PIN:?}" "${WITNESS_PIN:?}" "${MAX_UNARCHIVED_BLOCKS:?}"
++"$PYTHON" -IB qualification/testnet_history_ops.py archive-coverage \
++  --backup-pin "$BACKUP_PIN" --witness-pin "$WITNESS_PIN" \
++  --genesis "$INPUT/genesis.json" --directory "/var/lib/sovereign-history-input/$ROLE" \
++  --archive-root "$ARCHIVE_ROOT" --max-unarchived-blocks "$MAX_UNARCHIVED_BLOCKS"
++```
++
++The command replays both histories and confirms the backup pin is an ancestor of the witnessed head. When the verified gap exceeds the approved tolerance it prints `FAIL` and exits with status 1. Retain the receipt with the two trusted pins. The measured gap is a number of certified blocks at the supplied head. Continue to measure elapsed recovery time in the site's restoration exercise.
++
+ For local maintenance stop the timer, observer and validator in order. For persistent emergency shutdown use `sudo systemctl disable --now "sovereign-testnet-backup@$ROLE.timer" "sovereign-testnet-watch@$ROLE.service" "cryptogenesis-native-peer@$ROLE.service"` and stop any backup currently running. Approve a new signed source, stage it into a separate directory, replay the retained public backup and compare independently retained pins before a planned upgrade. Fence the old signer before any replacement. Never restore an old signing journal under an active validator key. Re-enrollment, key rotation and a governed replacement use the native protocol. [Custody and migration](CONTINUUM-NATIVE-DEPLOYMENT.md)
+ 
+ The operator package supports a locally controlled valueless rehearsal. Workstation commissioning requires authorized host access, the particular Ubuntu runtime, storage, firewall, independent checkpoints and custody. Record the real host and operator checks before describing an installed site as qualified.
+diff --git a/qualification/testnet_history_ops.py b/qualification/testnet_history_ops.py
+index 16abbfea..ad16c303 100644
+--- a/qualification/testnet_history_ops.py
++++ b/qualification/testnet_history_ops.py
+@@ -112,6 +112,34 @@ class Quarantined(LedgerError):
+     """A conflicting certificate pair requires operator review."""
+ 
+ 
++def require_clear_mirror(directory):
++    quarantine = directory / "conflict.json"
++    if quarantine.exists() or quarantine.is_symlink():
++        raise Quarantined("keyless monitor quarantined competing certificates")
++
++
++def archive_coverage(genesis, directory, archive_root, backup_pin, witness_pin, max_unarchived_blocks):
++    """Measure recovery coverage against a separately witnessed current checkpoint."""
++    _integer(max_unarchived_blocks, label="maximum unarchived blocks")
++    require_clear_mirror(directory)
++    if witness_pin["chain_id"] != backup_pin["chain_id"]:
++        raise LedgerError("backup and witness checkpoints belong to different chains")
++    if witness_pin["height"] < backup_pin["height"]:
++        raise LedgerError("witness checkpoint is older than the selected backup")
++    with closing(native(genesis, witness_pin, seal_reader(directory / "seals"))) as history:
++        history.advance(witness_pin["height"], witness_pin["tip"],
++                        checkpoint={**backup_pin, "block_id": backup_pin["tip"]})
++    backup_genesis, reader = read_backup(archive_root, backup_pin)
++    with closing(native(backup_genesis, backup_pin, reader)) as history:
++        history.advance(backup_pin["height"], backup_pin["tip"])
++    require_clear_mirror(directory)
++    unarchived = witness_pin["height"] - backup_pin["height"]
++    return {"schema": "sovereign.valueless.archive-coverage.v1", "archived_checkpoint": backup_pin,
++            "witnessed_checkpoint": witness_pin, "unarchived_blocks": unarchived,
++            "max_unarchived_blocks": max_unarchived_blocks, "verdict": "PASS" if unarchived <= max_unarchived_blocks else "FAIL",
++            "financial_authority": False, "scope": "Public recovery coverage at the supplied witnessed checkpoint"}
++
++
+ def service_readiness(role):
+     if not re.fullmatch(r"[a-z][a-z0-9-]{0,17}", role):
+         raise LedgerError("invalid enrolled service role")
+@@ -139,9 +167,7 @@ def service_readiness(role):
+ def readiness(genesis, mirror_root, archive_root, pin, role, max_poll_age):
+     """Recheck current local observation and recoverable public evidence without signing."""
+     _integer(max_poll_age, 1, label="maximum observer poll age")
+-    quarantine = mirror_root / "conflict.json"
+-    if quarantine.exists() or quarantine.is_symlink():
+-        raise Quarantined("keyless monitor quarantined competing certificates")
++    require_clear_mirror(mirror_root)
+     poll = read_json(mirror_root / "health.json")
+     if poll["chain_id"] != pin["chain_id"]:
+         raise LedgerError("observer poll belongs to a different chain")
+@@ -161,8 +187,7 @@ def readiness(genesis, mirror_root, archive_root, pin, role, max_poll_age):
+     with closing(native(backup_genesis, pin, reader)) as history:
+         history.advance(pin["height"], pin["tip"])
+     services = service_readiness(role)
+-    if quarantine.exists() or quarantine.is_symlink():
+-        raise Quarantined("keyless monitor quarantined competing certificates")
++    require_clear_mirror(mirror_root)
+     return {"schema": "sovereign.valueless.operator-readiness.v1", "role": role,
+             "active_units": services, "verified_checkpoint": pin,
+             "observer": {key: poll[key] for key in ("height", "tip", "observed_unix")},
+@@ -247,7 +272,21 @@ def main(argv=None):
+         ready.add_argument("--" + name, type=Path, required=True)
+     ready.add_argument("--role", required=True)
+     ready.add_argument("--max-poll-age", type=int, default=120, help="maximum age in seconds")
++    coverage = sub.add_parser("archive-coverage", help="verify the archived prefix and measure its gap to a witnessed checkpoint")
++    for name in ("backup-pin", "witness-pin", "genesis", "directory", "archive-root"):
++        coverage.add_argument("--" + name, type=Path, required=True)
++    coverage.add_argument("--max-unarchived-blocks", type=int, required=True)
+     args = parser.parse_args(argv)
++    if args.action == "archive-coverage":
++        try:
++            result = archive_coverage(read_json(args.genesis), args.directory, args.archive_root, load_pin(args.backup_pin),
++                                      load_pin(args.witness_pin), args.max_unarchived_blocks)
++        except Quarantined:
++            raise
++        except (KeyError, OSError, TypeError, ValueError) as exc:
++            parser.exit(1, f"archive coverage refused: {exc}\n")
++        print(json.dumps(result, sort_keys=True))
++        return int(result["verdict"] == "FAIL")
+     if args.action == "readiness":
+         try:
+             result = readiness(read_json(args.genesis), args.directory, args.archive_root, load_pin(args.pin),
+@@ -279,7 +318,7 @@ def main(argv=None):
+ 
+ if __name__ == "__main__":
+     try:
+-        main()
++        sys.exit(main())
+     except Quarantined as exc:
+         print(str(exc), file=sys.stderr)
+         sys.exit(2)
+diff --git a/tests/test_ubuntu_testnet_ops.py b/tests/test_ubuntu_testnet_ops.py
+index 2d73fca1..6a50c2ad 100644
+--- a/tests/test_ubuntu_testnet_ops.py
++++ b/tests/test_ubuntu_testnet_ops.py
+@@ -257,6 +257,22 @@ class UbuntuOperatorTests(unittest.TestCase):
+             self.assertFalse(report["financial_authority"])
+             units.assert_called_once_with("validator-1")
+ 
++            witnessed = {key: poll[key] for key in pin}
++            coverage = ops.archive_coverage(genesis, mirror, archive, pin, witnessed, 1)
++            self.assertEqual(coverage["archived_checkpoint"], pin)
++            self.assertEqual(coverage["witnessed_checkpoint"], witnessed)
++            self.assertEqual((coverage["unarchived_blocks"], coverage["verdict"]), (1, "PASS"))
++            zero_budget = ops.archive_coverage(genesis, mirror, archive, pin, witnessed, 0)
++            self.assertEqual((zero_budget["unarchived_blocks"], zero_budget["verdict"]), (1, "FAIL"))
++            with self.assertRaisesRegex(ledger.LedgerError, "maximum unarchived blocks"):
++                ops.archive_coverage(genesis, mirror, archive, pin, witnessed, -1)
++            with self.assertRaisesRegex(ledger.LedgerError, "different chains"):
++                ops.archive_coverage(genesis, mirror, archive, pin, {**witnessed, "chain_id": "foreign"}, 1)
++            with self.assertRaisesRegex(ledger.LedgerError, "older than the selected backup"):
++                ops.archive_coverage(genesis, mirror, archive, pin, {**witnessed, "height": 0}, 1)
++            with self.assertRaisesRegex(ledger.LedgerError, "required terminal commitment"):
++                ops.archive_coverage(genesis, mirror, archive, pin, {**witnessed, "tip": digest("wrong", 2)}, 1)
++
+             for changed, message in (({"observed_unix": 979}, "poll is stale"),
+                                      ({"observed_unix": 1011}, "from the future"),
+                                      ({"chain_id": "foreign"}, "different chain"),
+@@ -272,8 +288,12 @@ class UbuntuOperatorTests(unittest.TestCase):
+             stored_seal.unlink()
+             with self.assertRaisesRegex(wallet.WalletError, "cannot open a regular local JSON file"):
+                 check()
++            with self.assertRaisesRegex(wallet.WalletError, "cannot open a regular local JSON file"):
++                ops.archive_coverage(genesis, mirror, archive, pin, witnessed, 1)
+             ops.write(stored_seal, fixture.seals[0])
+             (mirror / "conflict.json").symlink_to("unavailable-quarantine")
+             with self.assertRaises(ops.Quarantined):
+                 check()
++            with self.assertRaises(ops.Quarantined):
++                ops.archive_coverage(genesis, mirror, archive, pin, witnessed, 1)
+             units.assert_called_once_with("validator-1")

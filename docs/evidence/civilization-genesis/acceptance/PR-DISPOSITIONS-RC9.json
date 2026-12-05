@@ -1,8 +1,8 @@
 {
   "schema": "sov.rc9.open-pr-dispositions.v2",
   "repository": "MontrealAI/CRYPTOGENESIS",
-  "observed_at_utc": "2026-12-05T19:21:12Z",
-  "observed_at_montreal": "2026-12-05T14:21:12-05:00",
+  "observed_at_utc": "2026-12-05T20:13:56Z",
+  "observed_at_montreal": "2026-12-05T15:13:56-05:00",
   "scope": "Live open PR inventory and retained canonical merge and rejected research evidence.",
   "scope_fr": "Inventaire des demandes ouvertes, preuves des fusions canoniques et des travaux de recherche rejetés.",
   "enumeration": {
@@ -1669,8 +1669,20 @@
   ],
   "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
   "final_production_refresh": {
-    "observed_at_utc": "2026-12-05T19:21:12Z",
+    "observed_at_utc": "2026-12-05T20:13:56Z",
     "open_pull_requests": [
+      {
+        "number": 81,
+        "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+        "head_ref": "website/universal-ecosystem-entry",
+        "base_ref": "main",
+        "state": "open",
+        "draft": false,
+        "merged": false,
+        "merge_commit": "43406e6683a97d05a8f2766785b5e8fda7fbbc23",
+        "mergeable": true
+      },
       {
         "number": 79,
         "head": "c06327875e347d4385c9e877a48b1470dd087157",
@@ -1680,7 +1692,8 @@
         "state": "open",
         "draft": false,
         "merged": false,
-        "merge_commit": "c65566fa99b2f31a674b97b10170fd61f8a5c73f"
+        "merge_commit": "c65566fa99b2f31a674b97b10170fd61f8a5c73f",
+        "mergeable": true
       },
       {
         "number": 78,
@@ -1691,29 +1704,32 @@
         "state": "open",
         "draft": false,
         "merged": false,
-        "merge_commit": "a922c2d69a6b85cd4ed0a1c4fabf5b8b91804417"
+        "merge_commit": "a922c2d69a6b85cd4ed0a1c4fabf5b8b91804417",
+        "mergeable": true
       },
       {
         "number": 77,
-        "head": "4ff160c03b98320af5c4346d1466011b22dfecaf",
-        "base": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+        "head": "03a8aa295b0876bc6a23a556f2ac88d3e70e7d64",
+        "base": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
         "head_ref": "qualification/sovereign-contract-recovery",
         "base_ref": "qualification/openzeppelin-transcendence",
         "state": "open",
         "draft": false,
         "merged": false,
-        "merge_commit": "ad431aebb176744d3b25758935c26ffe02fc2376"
+        "merge_commit": "9036a7f69eede80b4ccc263cab253bc0acb0e65e",
+        "mergeable": true
       },
       {
         "number": 76,
-        "head": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+        "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
         "head_ref": "qualification/openzeppelin-transcendence",
         "base_ref": "main",
         "state": "open",
         "draft": false,
         "merged": false,
-        "merge_commit": null
+        "merge_commit": "4f579a39a7aa6d1712152a6f259efd9b72dc0189",
+        "mergeable": true
       },
       {
         "number": 74,
@@ -1724,7 +1740,8 @@
         "state": "open",
         "draft": false,
         "merged": false,
-        "merge_commit": "a566650e38f97ce7d0525cbecbc0b1a9cd28dbc8"
+        "merge_commit": "a566650e38f97ce7d0525cbecbc0b1a9cd28dbc8",
+        "mergeable": true
       },
       {
         "number": 70,
@@ -1735,7 +1752,8 @@
         "state": "open",
         "draft": false,
         "merged": false,
-        "merge_commit": "483000803613c0cea319ea2bee471cc99558c1f9"
+        "merge_commit": "0d6e498b21d9aa709de7b4fc76e5487c6f3d997b",
+        "mergeable": true
       },
       {
         "number": 66,
@@ -1790,7 +1808,8 @@
         "state": "open",
         "draft": false,
         "merged": false,
-        "merge_commit": "4041fcf657938714b058f7abf33a56cde6e47211"
+        "merge_commit": "4041fcf657938714b058f7abf33a56cde6e47211",
+        "mergeable": true
       },
       {
         "number": 54,
@@ -1896,7 +1915,7 @@
     "production_decisions": {
       "70": {
         "status": "BLOCKED",
-        "reason": "New forward merge after the deployed website needs its own 15-workflow qualification and eligible approval. The exact earlier hosted qualification is retained.",
+        "reason": "Exact-head hosted qualification and eligible review are required. The earlier 15-workflow qualification stays bound to its earlier head.",
         "identity": {
           "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
           "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153",
@@ -1915,15 +1934,14 @@
             "number": 70,
             "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
             "counts": {
-              "queued": 11,
-              "pending": 1,
-              "success": 3
+              "success": 14,
+              "in_progress": 1
             },
             "failures": [],
             "ceremony": [
               {
                 "id": 47558149809,
-                "status": "pending",
+                "status": "in_progress",
                 "conclusion": null
               }
             ]
@@ -1953,15 +1971,31 @@
       },
       "74": {
         "status": "BLOCKED",
-        "reason": "Eleven exact workflows and both ceremony proof replays passed. Eligible review remains open."
+        "reason": "Eleven exact workflows and both ceremony proof replays passed. Eligible approval remains open.",
+        "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "exact_workflow_counts": {
+          "success": 11
+        },
+        "github_applicable_approvals": 0
       },
       "55": {
         "status": "BLOCKED",
-        "reason": "Exact patched source requires completed qualification and eligible review."
+        "reason": "All 10 workflows and both pinned ceremony replays passed. The historical bot finding is resolved. Eligible approval remains open.",
+        "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "exact_workflow_counts": {
+          "success": 10
+        },
+        "github_applicable_approvals": 0
       },
       "76": {
         "status": "BLOCKED",
-        "reason": "Twelve exact workflows and both ceremony proof replays passed. Eligible review remains open."
+        "reason": "The forward-merged presentation and contract evidence are mergeable. The historical VestingWallet finding is resolved. Fresh qualification and eligible approval remain open.",
+        "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "exact_workflow_counts": {
+          "success": 11,
+          "pending": 1
+        },
+        "github_applicable_approvals": 0
       },
       "73": {
         "status": "PASS",
@@ -1969,15 +2003,32 @@
       },
       "77": {
         "status": "BLOCKED",
-        "reason": "Requires its own hosted qualification, eligible review and ordered integration after #76."
+        "reason": "The recovery replay control requires the tested certified-envelope binding correction. Preserve enrolled ceremony 246 and confirm the live stack before applying the prepared source.",
+        "head": "03a8aa295b0876bc6a23a556f2ac88d3e70e7d64",
+        "exact_workflow_counts": {
+          "pending": 1,
+          "success": 8,
+          "in_progress": 1
+        },
+        "github_applicable_approvals": 0
       },
       "78": {
         "status": "BLOCKED",
-        "reason": "Corrected historical dependency mismatch. Fresh hosted qualification and review are required after #74."
+        "reason": "All 10 workflows and both pinned ceremony replays passed. Eligible review and ordered integration after #74 remain open.",
+        "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "exact_workflow_counts": {
+          "success": 10
+        },
+        "github_applicable_approvals": 0
       },
       "79": {
         "status": "BLOCKED",
-        "reason": "Prospective publisher/consumer only. Requires hosted qualification and eligible review before integration."
+        "reason": "Prospective publisher and consumer require exact-source qualification and eligible review.",
+        "head": "c06327875e347d4385c9e877a48b1470dd087157",
+        "exact_workflow_counts": {
+          "success": 11
+        },
+        "github_applicable_approvals": 0
       },
       "53": {
         "status": "PASS",
@@ -2034,6 +2085,17 @@
         "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
         "branch": "research/certified-prague-time-r12",
         "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
+      },
+      "81": {
+        "status": "BLOCKED",
+        "reason": "Bilingual first ecosystem entry is in exact hosted qualification. Integrate after eligible review and production-base reconciliation, then verify the public tree.",
+        "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "exact_workflow_counts": {
+          "pending": 1,
+          "success": 9,
+          "in_progress": 2
+        },
+        "github_applicable_approvals": 0
       }
     },
     "current_canonical_main": {
@@ -2041,7 +2103,7 @@
       "tree": "43942866b6f99b9a101c2077dd08459760895ba5",
       "integrated_pull_request": 73
     },
-    "open_count": 20,
+    "open_count": 21,
     "website_merge": {
       "pull_request": 73,
       "sha": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
@@ -2055,17 +2117,14 @@
         "number": 79,
         "head": "c06327875e347d4385c9e877a48b1470dd087157",
         "counts": {
-          "in_progress": 3,
-          "queued": 6,
-          "pending": 1,
-          "success": 1
+          "success": 11
         },
         "failures": [],
         "ceremony": [
           {
             "id": 47556981718,
-            "status": "pending",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           }
         ]
       },
@@ -2073,16 +2132,14 @@
         "number": 78,
         "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
         "counts": {
-          "queued": 6,
-          "pending": 1,
-          "success": 3
+          "success": 10
         },
         "failures": [],
         "ceremony": [
           {
             "id": 47556718177,
-            "status": "pending",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           }
         ]
       },
@@ -2152,16 +2209,14 @@
         "number": 55,
         "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
         "counts": {
-          "success": 8,
-          "in_progress": 1,
-          "queued": 1
+          "success": 10
         },
         "failures": [],
         "ceremony": [
           {
             "id": 47554156180,
-            "status": "queued",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           }
         ]
       },
@@ -2169,14 +2224,63 @@
         "number": 70,
         "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
         "counts": {
-          "queued": 11,
-          "pending": 1,
-          "success": 3
+          "success": 14,
+          "in_progress": 1
         },
         "failures": [],
         "ceremony": [
           {
             "id": 47558149809,
+            "status": "in_progress",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "number": 76,
+        "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "counts": {
+          "success": 11,
+          "pending": 1
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47561298578,
+            "status": "pending",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "number": 77,
+        "head": "03a8aa295b0876bc6a23a556f2ac88d3e70e7d64",
+        "counts": {
+          "pending": 1,
+          "success": 8,
+          "in_progress": 1
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47561304092,
+            "status": "pending",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "number": 81,
+        "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "counts": {
+          "pending": 1,
+          "success": 9,
+          "in_progress": 2
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47562686426,
             "status": "pending",
             "conclusion": null
           }

@@ -1,0 +1,64 @@
+{
+  "absolute_wall_time_budget_seconds": 240,
+  "archive_manifest_sha256": "dbd7b168534b1d52fd9b41c00d45a71d3ef5deaf030cefeb7317dfea4babb74e",
+  "archive_sha256": "4127812b9ef6483eb5e2415d74685b6086f6f4fba88d0c71ae4560bf6775d4b1",
+  "archived_phases": [
+    "cancel",
+    "cancel",
+    "cancel",
+    "assign",
+    "assign",
+    "assign",
+    "submit",
+    "submit",
+    "submit",
+    "review",
+    "review",
+    "review",
+    "review",
+    "review",
+    "review",
+    "review",
+    "review",
+    "review",
+    "settle",
+    "settle",
+    "settle"
+  ],
+  "baseline_files": {
+    "cryptogenesis/ledger.py": "758b43d6c2fc2570d8a1843a841a60cfa639feba29633a932a4eb74951f4768d",
+    "qualification/round_transcript.py": "f0ac7abb49e30154955cf0fdafb1345caf0e203f1194b693eaad59d6f68af75a",
+    "qualification/unified_network.py": "4eb2531f40b01bbf8de83e916aeb94d3041c9b7d338ff5cf628317b727001e4b",
+    "qualification/unified_rules.py": "46df6d0e12b062c555a6c90ebd19c7de17104f79853ad28a1d75f3d3bdbc1a08",
+    "sovereign_compute/prague_state_execution.py": "4393f36dfca48ee26ca8d71f1a093650bc53def2a154ea369b9b59feae9501d7"
+  },
+  "benchmark_sha256": "ce9f4245724df7fee3058b15c070566aa0ccbf5a6a7916351a92bb64df399260",
+  "candidate_files": {
+    "qualification/round_transcript.py": "7eacfa61c9fac71d04eed9c5ca18da0f5337b073ddc6272aeed0c13039032070",
+    "qualification/unified_rules.py": "0963afcdb900a0f56f024c89eae0c4b4b699c1b6684ffb35c7a27a7b9458a46f"
+  },
+  "change": "Controlled secondary comparison with the same archived scope, baseline and change. Both arms use the pinned opt-in supervisor and include its whole-process CPU and wall costs.",
+  "claims_accepted_when": "Identical archived terminal-wave outcomes and refusal, actual repeated-stage measurements, and explicit accounting of CPU, wall and unchanged required validations.",
+  "execution_dependencies": "2388928b81ee7939815ef8a7846aa2482d8258ee3264cfa43f517cad1068ea0ea701251ed33154ca02e6aa18bad8731e:0d4cb22cf519fd0c36764af51214ca078954c22b229c5f9db6537586d763bd538d15935720555ad827e23e6bf34c4155",
+  "execution_specification": "a0910ebb52d271dac6e878c753bcf14b75d72931d390b3e24d9bf4dfe61de4304c4953c73c250b93087f60e64e2047c1:3d328ee45b275a37bb7fe2936a6b43c25ccf797f36ccfc4ac72b20fe1c92aec4f596bdeb27c58a42120150804f79ac39",
+  "installed_release_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+  "libcrypto_path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+  "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+  "measured_heights": [
+    56,
+    76
+  ],
+  "release_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "same_unoptimized_run_descriptor_sha256": "fed1696d0565498a972efb4b74a0c77f8a521a662d3bb5e4e85b35251c15ca38",
+  "schema": "sovereign.governed-replay-route-comparison-freeze.v1",
+  "selection_rule": "Opening funded h55, all original unassigned cancellations and the first full three-Job terminal wave. Bounds fixed before timing either arm.",
+  "supersedes_descriptor_sha256": "a16a3ea50189bc239c6e109e165bd46b9dcca787abf2644ea1e79bdaccc92838",
+  "supervisor_sha256": "0c5dacd2322fdfd66332f0358e02c60ff63069f6dec29da04728e49fc4ed6f22",
+  "supervisor_source_commit": "d06f4da7b86c3d790c4906722da629f8c73a7cd5",
+  "trial_order": [
+    "existing_route",
+    "combined_route",
+    "combined_route",
+    "existing_route"
+  ]
+}

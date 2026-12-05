@@ -1,0 +1,320 @@
+{
+  "benchmark_sha256": "ce9f4245724df7fee3058b15c070566aa0ccbf5a6a7916351a92bb64df399260",
+  "descriptor_sha256": "07601956ec655b6694bbdd11b01c7e030a9f6fd428f6b44b160e8c32b4e9265e",
+  "missing_predecessor_controls": {
+    "combined_route": "block does not extend the current head",
+    "existing_route": "block does not extend the current head"
+  },
+  "opening": {
+    "block_id": "16629a1b44a6fcf26eebc81945a6ce693b794f543816ed6dafa38fbc8f795b3f4b7836c504d174e8aede4d77dbc56cd1:aea41b26ec5129b77762afbf99084df6995f67be3206c601c3eee0a23317af52a53a413463144ff7ced2c11f25ce4c79",
+    "chain_id": "1a1e6693a08afa9a33615b4c83243da645f8e33a4dd4a3118e4fc4bb9e91abde34199792b1e52537f162fb54d57c93d0:98f8090b37927ae19936f81b45f800dfd6fe4b5587cb5ad45c5dab351bbb715dadf0f48cccec433c57f1b09cbc421046",
+    "height": 55,
+    "state_root": "1ed6996ae72516070c3824b8dba96700fa76cbe52f44bdbe5eb0d017daf42ec6b1aa0cc2af0b5e7df7c0915726db6ec3:efa7c8f2547dfb8fb754cd39d8c70bb7f03d8c7338b17d9d9c438833ed011255422822e7992ff70554e27c22767a97bc"
+  },
+  "opening_cpu_and_worker_wall_ns": 22128410290,
+  "outcomes": [
+    {
+      "height": 56,
+      "job": 5,
+      "phase": "cancel",
+      "receipt_sha256": "b644d8ac6ec52038cb9c23cd56b0c64b005d1278826acc9a5794c75da9f3004d",
+      "state_root": "51db37fd0bfc5367599af784880cea6582db81d4279fe5b80a8fa4d9c4099c309b5d7d65738ce6fc15a7a2ed82eed22d:b8f44deb7f405f6861652a8e16a9b1492a775d619a9e9c6a88b1db9202a676cbf7904bf19955ac23a7ee4b18dcd16ced",
+      "tip": "536131b18b8de205567d1fba6adbe87437d96f96e44426838a36498095f7de3ad40df571c696c06ab5238228d3aaf00a:6fce4e08ca35f4c671ba7473aa42c339de40b0439f8d008eca07291cef5da4210793fa2e170c47c09a0e0b6de3fe4ac7",
+      "transaction": "e002448517c879d506957a32297b95cceeb27ad07b5a78e62c6273107862da9d"
+    },
+    {
+      "height": 57,
+      "job": 9,
+      "phase": "cancel",
+      "receipt_sha256": "384e4e699d82b4055c55903d3a80d3d84c7606b02ffccc386ad25360728ef2ca",
+      "state_root": "17f5e33935093be4b33048e06f634e993321c27921482eb6e4d7be699fa2c7081b6203038b179ce663af555d1746e6da:3379213b0f0e337b9dbd30c8d774b6c30cecf7e560a97004992a97c12a7c0f9b1f1a72b9eadcad7ec938b8e2008bf90e",
+      "tip": "e0f57c5669219ad629cddbae357dfca31e24896bd3f6f28db8453330d43997336f972d8fb6196b1ccf3c66eac5bd8910:2ffd334139726f0d8d45945dc9c1c7fe12849f61178d9ae36090858df27f16ac015fe6f4c2b5376422cbec5554035374",
+      "transaction": "ab83171b996638ac8d383a406dd61601ccd3e7f2a0a4f566e1d94d89fff8b637"
+    },
+    {
+      "height": 58,
+      "job": 13,
+      "phase": "cancel",
+      "receipt_sha256": "13fb8c9ee10908cbe6e7a3216315cfdef0983085b3028e9232a8d60a6ba21fff",
+      "state_root": "4805a8cab9ea158c72942c161656417b3ec51a1af8b6506e1399e8a0f58483b834e58c6b5110d056153572a10d46e184:6e129efe772d071ec267e018a7fadc0220c9d26f72deb743988f8c53554884855acb4ccf122eb461f3fb5c4fb82c9e70",
+      "tip": "82da0c98a12bb90c46f8e92d868fcd322e8bd5235a1e74b16da9408144517a6231f53b74cd0b2a3949c734a552256a9c:26b596622e314619d082b7a2faf4873adca9e186ebe3dd364bdd46c21ce3dcf655df207006ca78a27cb14f3b306a717c",
+      "transaction": "607ddc54213a7779250611a67d0c103feb6714d006894a50a804918c67ffddbd"
+    },
+    {
+      "height": 59,
+      "job": 2,
+      "phase": "assign",
+      "receipt_sha256": "fd4c09447d47fdf0b38037189d1374ac241606e5c4ab923a0c0f409c73ae54c1",
+      "state_root": "0b048d0e762ceeed20af5f681a4fd31b3b49d416b62c2701ae66398ab3dd5c98d5c934c9a1d70601b9ade3d1dd0b2d08:5f89d0cea887949605af8cfa2c22860305feabde1ac188c3ae4a77dcd87241610fbd62903f7d8e21cb998ba5ffd6c6dd",
+      "tip": "09f8f54f92e35054a292357acb398734c3499bdfe19d11f904edcfb4f5c4f00ed1cac0d79119bef7fe15354df2fc9e84:50269ec9de74221a182e240c8212ee119a581e94c498ac333d55f0097d219621f2e38ec3bd5f62e99729f9775a472bf2",
+      "transaction": "2b80ea41f43cfc99efb7174f46f98026169d9f1e24176da842fe36d0dda4b0a4"
+    },
+    {
+      "height": 60,
+      "job": 3,
+      "phase": "assign",
+      "receipt_sha256": "87ac9560e5537db324291da46985a7d4a9f718d8561fb0b238f359bcc33a4391",
+      "state_root": "a888381756b1bb819b8a9ef7ac2abaafdb5b8562790cd55c4b2ed894544b4cae308a6c267df12d297d33c1d00daf3235:4d45db3239538eed1a47fe64e1c8c9f02a741ca162cb284ee7b27402c7c78fa26b5595c1107d919244c5e923c608906d",
+      "tip": "1263d2ce0ce912a62c41f0f21ba5e420273ade3dbf24cfbdcb6b4942ce39fbfae57c4e5b148b21436899502974b2e3b4:9a55727724254c82d6c6dbbc452071e3c65d1b302de72ce90eba1d36a1cda649049b6287584d81848926d651711c6685",
+      "transaction": "39b22997fa07dfcf2260d580a51ce1db7c79ec1ac0c6671b60f24ea70587f371"
+    },
+    {
+      "height": 61,
+      "job": 4,
+      "phase": "assign",
+      "receipt_sha256": "0bc85c879fe3cd7cc7c3f4f641169aab106ab64a6927a53a0e259283a2efd439",
+      "state_root": "e7379060998d5fd7b3db19323868559c1ce915be9c03b09c49b236521591ed171eb2e21f5885e72119df207f8d9250e6:c5b8646f4a87f9c1ce7a31c05f738c650cb1ea6220449a6bb0fc05291dd80f7ce27b0c8ddb40a3a0c87f9dc976f4cfb6",
+      "tip": "9dd02b417c059e80ec3fe94c0f75fc30e37daeaccf891c00a8988958988b7433002ff7d6bea4c9412260b29c59d6fd95:6a6fb18c5bb7754234aefdc427b7be302f518f87301a1d6a9f2a80e01737fcd4c03842e5982cba4123d851934ea1a65b",
+      "transaction": "31f1b24d1921bd8df7864e9c69494ecaab3594a5c6c287c4589c47299ea332df"
+    },
+    {
+      "height": 62,
+      "job": 2,
+      "phase": "submit",
+      "receipt_sha256": "6fcc29579fee7d3f6953b48d78d3b10bf967a04cd5927f94c2f1ab511c9e640c",
+      "state_root": "d55157370792241e25850815dbea2d29aaf0610ad753d28b20bceaa6fb15b20d906700155e3b6855aa97fe6171935ab4:3302700a943b2cbec9293db69d117b8de416db1fa1e90bda5527a3def729e8d67965797bd07d6d2f577fb525458dcfb2",
+      "tip": "0882e7df631c1ed375455cd5d0d94001269c287bae3e56f37d5fd81b4c13c36ee2014803fc31dedf1c96fb18d698c95e:7031552f40ef9b06efaa6ee5e1371d2769bb0180c8317f1952f049afc7655fcea5a5ea3948b40c1a4aa02d26ca7909f4",
+      "transaction": "7ddc7317ccadf38b452af26247b41fdd760aa68ba9e00e7a7aac1890ec55b55a"
+    },
+    {
+      "height": 63,
+      "job": 3,
+      "phase": "submit",
+      "receipt_sha256": "699f3d9cb86fb15c372a3683900ef4aa27d4b72a971650b078132e01aa724501",
+      "state_root": "520b1b2116d1a6ac236f4e7d933b7759c85da7cfe5096f1c5185a6d221c4725018cf9342ea83923700503a40670def8b:a6b5051e85125161990aeafe667f30f09a0f73f86963bd1aee7052ba714e9cde1409c89b9c9f06ce9fa1c73dbbab0fdb",
+      "tip": "63e5012161d7a86c56e943d6e61dfe03a95d0c84bda11764929735dc221b0a8a662062a3525b4eec625eada6eba7121f:fd54c62eefa89a9d864a599faf8d62c82127e6a0a28a556cbc79f56ad3c50fcc502abbde44bd7dc9379e7b74ee780355",
+      "transaction": "1eec40ed0e1dfc4b8f6fdcf0690269a45a3387ab1e65f27e444ccbd84279c984"
+    },
+    {
+      "height": 64,
+      "job": 4,
+      "phase": "submit",
+      "receipt_sha256": "b8550eeff73898e9290d04f5d0508654008eed57c0c61e67d59d448f4edab878",
+      "state_root": "0829f7a2002ef53d5a8827a033db64d718897b7129aff66ea436c045f02d8551653e5599445f3cedb644b66354133646:0ac92b7eceb840fe74231fbaa50d0d01ad716887eb2715ca39fba9eb0283d2e5f8c1ed027b34c9867490e295ad31f252",
+      "tip": "7e87be059dd74205f8329e563e8a9c69e7ad3fb82b992487f3c582e65def78b2ffff1a6d88535052ed37babc7dec4578:e30ddb128d23f6868baf5255bfc88c1a4dca7e612519bc8e121d8401b11a5c041a58e69e6fd05d7d986ce0c512e924e9",
+      "transaction": "3122f20a36e3a3bc953a5329cb48323caf14fbd52cbefca01fafed72d80ebb70"
+    },
+    {
+      "height": 65,
+      "job": 2,
+      "phase": "review",
+      "receipt_sha256": "26ad88071db5759dd33f0d99e7932b6e979359dffc6cb5f5a354d86980655470",
+      "state_root": "8256d37ebea930b0a33167d42a1c844e0d1df20bce56bfb430bbca785eab370e27cabc0794096a965a9a358f08c30a4d:f5b683f6a8af94cf30f4478421f3320736d6437cd564d173a50507727564a141015f1d0bfd137f7e8831f74475573808",
+      "tip": "38e36bc0602bf727f6d387c49b6a8277fc9a056d3df7bf8290586fae24d552e9c81ca649e56fae05041c1e8589982773:4332a76956ee9dac3e0de29256fb80d5d9383df5ddfa5cceee6dbba5e71e21542071ba177812bb4c03c9ff75e67f310f",
+      "transaction": "fb31b97b2af960356109f4f7ca1bdb66a3d5645695080944dc0b4eac71fb161b"
+    },
+    {
+      "height": 66,
+      "job": 3,
+      "phase": "review",
+      "receipt_sha256": "b552c2e43d75fa01f58001ffe4aac1c3d279745b76e57a1e4367099e835e9a91",
+      "state_root": "b487ff638604215edce7197392455b61494a533baec811dfb20a864a5cd7b963beda387005a371a9763564843383a042:d25b6ffb207f8fedf7dc736a71b65c322b25def20b5368fe6efe85641cb8998ffc2d3218c674b7efbf1e1ad30d09e879",
+      "tip": "ca3eac56bad27d4d7bad20a92cbb9eb477a154ca20d8355ffe7f75a9688742c35c006620deecacae7aad7b4899583827:80ba1717550f2269e0603c95da2c713ccda7f9736bfefa36b4c34e2210b7b980966de0f8289776cad11e952ce7fa5fd6",
+      "transaction": "2a3409d54c9c5e36782faa4550e77e2c2b4e892361ac7582e57535680e2be601"
+    },
+    {
+      "height": 67,
+      "job": 4,
+      "phase": "review",
+      "receipt_sha256": "7cc5f372efe8269b591eda7c0dd4b5c2e7850999c36f56e9998af0afe7f60274",
+      "state_root": "8f44b330b3869c2446dd2ea5264b72383e19ee09d6a35445e9e67c35aaa70519be251726ad075e8430a3cbc8c7453765:cef85b4664231e1040ce81830a64c74167bdbd139dd06b03685f93fbef9e1d297f9df6658a369074f68a3d5c1bdb5240",
+      "tip": "71ca3143bff08e85842ac9262dcf715897a81453c38df77c93ad11fa75249d96f94f00911a690270fcf78cf2a3ac2107:04ede561fe6b141984b7210153928a1d70cf7c4257340d916ddc6e629b2433fab0d960eb4dff8551014858982901d5c3",
+      "transaction": "3f7c291c7c5846c6a7f5a182ced575e759ba522c75622eafe7b554dab4f353ae"
+    },
+    {
+      "height": 68,
+      "job": 2,
+      "phase": "review",
+      "receipt_sha256": "e0d76af7d630c893e0e249ce221d7059eac4f0ac40dc147d3d126575483d31c1",
+      "state_root": "926a800ffa14f744895a28a7d1b2570139f8b309c3b0df902c9f882578e5288fdf3e217b600eed59e82601c276fd6e68:03180085beeec0d5e460ffb2e656d0ae67f001fd3295096aa7662677e91e313e2d77464b4b906b0b313c0e04a044e930",
+      "tip": "cfc0a69dc5493f572d7938179da9872026fee6baec90b2056f861a503d9efcef92d70ca5bfa0045af4b6e684446aeb11:2c49de3d573672c40f76d047352fd7b7f04846f4ac36bdd91a3acdfe936dcfeaf0522caf69aae9d75f3d09c7aa76f6af",
+      "transaction": "5dafb5ea4d6e420c1edc0a1f4e455cb6fe0bc74eef8870bfd9a27befbdec32f6"
+    },
+    {
+      "height": 69,
+      "job": 3,
+      "phase": "review",
+      "receipt_sha256": "2ca66477be486aa601844678b86f9958f0978831992ee896b7e1ca732f55c3e5",
+      "state_root": "e6e332a317d6659ff8d1d89c17fcea011c69271154157cb1297cc44f5e3ec5c808784b97ae2bb3c6b18f09d3cc6b3aa9:e162222f7a119ebd683e0f32e5c73eeb71009a5f6fdcbc5fe9d4d824db44d7ebae507a60b0f2f976412152f7adc7fa80",
+      "tip": "a8dbfa0f86c54412ae078803e3ebe5a2db9d926296a07b265a18815426971cab1149006f072878e384c83f19cc8c1ab1:a848e8c53c26bb40639510c61460a66ec8eb34ab094c3d3e582f5b46c9b9e6dd4f3a0a0fa678723f58a17999a25082b0",
+      "transaction": "fc779f24c4c57c3bc4255a1226eee5d742e43fd133bfa67b702e0d7afbfdae75"
+    },
+    {
+      "height": 70,
+      "job": 4,
+      "phase": "review",
+      "receipt_sha256": "93f262af3735a287dd005eb24ff56090884a8f134daa20c1eac5b7dc4c9e51cf",
+      "state_root": "1c413eda430fea0367e2ce0e2b828b7521d944739f042c5b26147d8c94e844c3e63fdac4b1452defeaa5819b609f98c2:c59291ba65eef42aaf5d63175e0b2dc151137b3643654eddf2f1d59f3ceb6b5dc3ffcf1411dac6180f29a0aea8354935",
+      "tip": "b246da1a0e579c6931f05f1aca9a2c42d0323856ed5a7c4a97f03d30751c6bfec8d288417b62140211b2998e10d2706b:d0cbcc16b867124295810f272514825659e5e3eb222369de8c0cd3dda22db8a72ee505329570520d8dbdea456b19122d",
+      "transaction": "88446ac64e8ba1801261559fc80e086b62cf866a1f8eef4eea41842bef89861b"
+    },
+    {
+      "height": 71,
+      "job": 2,
+      "phase": "review",
+      "receipt_sha256": "2df54d80eb7111242a5228ebf6a3d571e44d237c15ae39dbfd4854c0a452ad7a",
+      "state_root": "41d14c8291df13ed7c610a425e6d518c540031a07e28cb952e57c500fe9e55b2de8f20c650665d4d21e3bc825683145e:65f7e9bf6a5d47ea54bda2d62ab45d025913e53f6ccc83a8a563a7ead3eed96679083d2c16d11c0351fd74449939367a",
+      "tip": "d7574badd36e2a089f3ca2b555dbed979d3a97f35e2001606951ebe88e74cdaabb27e5106485a1755a9c8e8f9788e406:246164249033f1f76a021c9c1ed2350db34b66aa1a80e900c097e5d55c60e872b33217c0a31a79eea610343f96d0fda7",
+      "transaction": "a92ce7ce4142ab05d08216c60741d288257f5919929d1d968b730b7bc6a31fcd"
+    },
+    {
+      "height": 72,
+      "job": 3,
+      "phase": "review",
+      "receipt_sha256": "5b8f33af832ab4f7dcbad692ebe1b7dab04bb964444d5a5da12512c852e3a9d5",
+      "state_root": "877fa17ae0b3130c9196d699427b429d64caaa845933a4f36d8c0278f8ab43393ef5eb4e9d61eedec61d221e07b98897:9267c0c76d5c13e507c01cb8eed78204d685b7aea490d386ddf964022ac4c6b3fd82383845dbfc8c0d5f35dc26f641a5",
+      "tip": "05fa1160a0ea07a8554c8cf99adc50aa4ab9fec44cf495a3923a3a4b727267b5920a4c8bb22b645a9abc1f8da50e8dad:d7fa2c6b3a51108b6975774aa528e94b8a1ca2b66a7b398535e5780dcab20cd4cdbef9da32168cf61dd4ea1fca372fda",
+      "transaction": "8dc57bce4b33a35177787860da343929861eff45c6283269384b0eeda5f9c6ba"
+    },
+    {
+      "height": 73,
+      "job": 4,
+      "phase": "review",
+      "receipt_sha256": "ed2c6851f878e5c556925093182a27fe4a53be84a59bc4077fead01e3a9ffd69",
+      "state_root": "6b01df4fac9c462d5da4de1331ccbb15fcb32b094bc71db4b91ab7f809b56796353d56276cec83d5d2f7faeb40206583:3ede39b8c9cadfb9edc2c141a5670ad16e3c6c1fc00ea772d8388a624552da139eaf30639a342489d69e059208923b9f",
+      "tip": "8db1cdd09872692ef606fbe8bf68fd710e292c02f7f19ebf9ea6602466960b158f5894856af476b458ad9a3d7ccbfbf4:ec10ec1be9702ad4cb9712eadf9077dfea9933d12bb8770d39b46e6191aad60949052d13f1831e9c6cf2c61e737ddf82",
+      "transaction": "d7db419cd23aa8afdaaf345b83c555c521b87a4c92916a65470329bbb1fde33a"
+    },
+    {
+      "height": 74,
+      "job": 2,
+      "phase": "settle",
+      "receipt_sha256": "530b7c5c0676c8c63f5710c0ef3f93ae7a2d76a37d5cb50fe2bb8367aa362c21",
+      "state_root": "ea02abebfd3e64f1beb782d3aa64315d5fd6f329df599addc2619f00ab9c0cd581cd3281944a24d205afb14a727b8bc6:7baadcfe2ec89e2b5127f6cdc2f2f17866399df4aaadc33be6dac37def7273d56a7b4f949231d13bffd3f81e47c67a88",
+      "tip": "ebfef46eb014755b97a6e67da558c4f11e1e783e7db4646b5d5c568938b19c944ae225ba49a6bae1e7ec38de22b6c85d:ef372fb5169abfc92fc573f2fd8e92e2fcda2815543a1cdc941d4dbc0246c751bf231dbd6e52ee2b9a1d684055300db5",
+      "transaction": "2e46dffca59182854d760764ea0c8028cdf13403d452fe347ccab01373a689f3"
+    },
+    {
+      "height": 75,
+      "job": 3,
+      "phase": "settle",
+      "receipt_sha256": "cdbf1001b8c449871d80e8ec9457462d8f910c44dcc90bac7dd6064ce4f9744f",
+      "state_root": "53cda25e8be97599ef70cb11238fa33dbecd9ba73e6be2c70c9b9f952473c08d5a62e55498180315908a5d0a4f2ef433:65ee80788f28363d4f5178738fee723bab368c4c1f0707ceb4df5ac60e8f52d17e6c624264fea3a2b5bfd320798562f9",
+      "tip": "8f061e4c4f80da96ed5c838d4a34b68234c89a867d803676b9645819216e834c2fa09e79605096bf4c9bc49077511081:28190612e2239fcd5c455ff834251816ca7ee68a906a772ea8caf5017714a199ff2e21a6c240a9d2d83c91e54ff6db50",
+      "transaction": "9c4191a0f707fb2183380b7cb282a18d34804d53539178de071519e1d92aec52"
+    },
+    {
+      "height": 76,
+      "job": 4,
+      "phase": "settle",
+      "receipt_sha256": "bdb98932b513c8578630b76ed0d1c35fbe18fa89b68721ea9d6c5b07f37b809c",
+      "state_root": "12f8db28a7c1f163f0de73da99e0c4e80baf2f50b8c5eed0178ac708a9cca4a85635539cb16cfcd981e98db35aaf069c:d26ab0146d86803369485f5cc1d9109f5db2a842bd564326f14a57f97538986d6c1aea0ac0075152e6a739627799782d",
+      "tip": "5af62e03ade38cb920e0e88f3e87e4d1cc9a2e7b85b44a7198dfbdeffa4cbf6227d3523bbbd52814100378b5ec156671:7099b00005d61368783cd2343f59180e8b426b013f5c6ef062fb292b7873161d43c5aef6eee918c14fc13d0d4ba9e808",
+      "transaction": "2621bf33860ff1fb7df8230b1123a82352efebb1980a9892ad1653480fe934ca"
+    }
+  ],
+  "schema": "sovereign.governed-replay-route-comparison.v1",
+  "scope": "Archive-to-state replay of a local valueless pilot terminal wave, with independently compiled installed runtime, explicit same OpenSSL EVP provider and identical opt-in supervised fresh workers in both arms. Timings include supervisor startup and reaping. Stage wall times overlap. Full deployment, signer performance and distributed costs are separate.",
+  "status": "PASS_EXACT_TERMINAL_WAVE_REPLAY",
+  "terminal": {
+    "height": 76,
+    "job": 4,
+    "phase": "settle",
+    "receipt_sha256": "bdb98932b513c8578630b76ed0d1c35fbe18fa89b68721ea9d6c5b07f37b809c",
+    "state_root": "12f8db28a7c1f163f0de73da99e0c4e80baf2f50b8c5eed0178ac708a9cca4a85635539cb16cfcd981e98db35aaf069c:d26ab0146d86803369485f5cc1d9109f5db2a842bd564326f14a57f97538986d6c1aea0ac0075152e6a739627799782d",
+    "tip": "5af62e03ade38cb920e0e88f3e87e4d1cc9a2e7b85b44a7198dfbdeffa4cbf6227d3523bbbd52814100378b5ec156671:7099b00005d61368783cd2343f59180e8b426b013f5c6ef062fb292b7873161d43c5aef6eee918c14fc13d0d4ba9e808",
+    "transaction": "2621bf33860ff1fb7df8230b1123a82352efebb1980a9892ad1653480fe934ca"
+  },
+  "trials": [
+    {
+      "arm": "existing_route",
+      "outcomes_sha256": "d5ef4abaee53394071374d7aa200a54349c206e052cb3a828ac4a042f1e684b1",
+      "process_cpu_seconds": 3.638374,
+      "stages_inclusive": {
+        "final_native_commit": {
+          "calls": 21,
+          "wall_ns": 4946537766
+        },
+        "ledger_preview": {
+          "calls": 63,
+          "wall_ns": 13493447937
+        },
+        "post_quantum_verification": {
+          "calls": 546,
+          "wall_ns": 1072613691
+        },
+        "prague_worker_and_ipc": {
+          "calls": 63,
+          "wall_ns": 11715716255
+        }
+      },
+      "wall_ns": 15734493136,
+      "worker_child_cpu_seconds": 11.808952000000001
+    },
+    {
+      "arm": "combined_route",
+      "outcomes_sha256": "d5ef4abaee53394071374d7aa200a54349c206e052cb3a828ac4a042f1e684b1",
+      "process_cpu_seconds": 2.5554740000000002,
+      "stages_inclusive": {
+        "final_native_commit": {
+          "calls": 21,
+          "wall_ns": 5319287100
+        },
+        "ledger_preview": {
+          "calls": 42,
+          "wall_ns": 9845846820
+        },
+        "post_quantum_verification": {
+          "calls": 504,
+          "wall_ns": 892461912
+        },
+        "prague_worker_and_ipc": {
+          "calls": 42,
+          "wall_ns": 8827612692
+        }
+      },
+      "wall_ns": 12226376425,
+      "worker_child_cpu_seconds": 9.400461999999997
+    },
+    {
+      "arm": "combined_route",
+      "outcomes_sha256": "d5ef4abaee53394071374d7aa200a54349c206e052cb3a828ac4a042f1e684b1",
+      "process_cpu_seconds": 1.3144399999999983,
+      "stages_inclusive": {
+        "final_native_commit": {
+          "calls": 21,
+          "wall_ns": 5285704777
+        },
+        "ledger_preview": {
+          "calls": 42,
+          "wall_ns": 11519416633
+        },
+        "post_quantum_verification": {
+          "calls": 504,
+          "wall_ns": 467866476
+        },
+        "prague_worker_and_ipc": {
+          "calls": 42,
+          "wall_ns": 11018969759
+        }
+      },
+      "wall_ns": 13295878146,
+      "worker_child_cpu_seconds": 11.697140000000001
+    },
+    {
+      "arm": "existing_route",
+      "outcomes_sha256": "d5ef4abaee53394071374d7aa200a54349c206e052cb3a828ac4a042f1e684b1",
+      "process_cpu_seconds": 3.1770570000000005,
+      "stages_inclusive": {
+        "final_native_commit": {
+          "calls": 21,
+          "wall_ns": 6195683316
+        },
+        "ledger_preview": {
+          "calls": 63,
+          "wall_ns": 16848229876
+        },
+        "post_quantum_verification": {
+          "calls": 546,
+          "wall_ns": 885875080
+        },
+        "prague_worker_and_ipc": {
+          "calls": 63,
+          "wall_ns": 15296689895
+        }
+      },
+      "wall_ns": 19202018827,
+      "worker_child_cpu_seconds": 15.364737000000009
+    }
+  ]
+}

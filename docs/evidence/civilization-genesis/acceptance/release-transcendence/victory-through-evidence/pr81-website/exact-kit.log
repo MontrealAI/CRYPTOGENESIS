@@ -1,0 +1,30 @@
+{
+  "archive_sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d",
+  "blockchain_tests": 8,
+  "candidate_public_checks": [
+    "compatibility",
+    "custody",
+    "governance",
+    "performance",
+    "recovery"
+  ],
+  "continuity_controls": {
+    "altered": {
+      "changes": 3,
+      "exit": 2,
+      "status": "different"
+    },
+    "recovered": {
+      "changes": 0,
+      "exit": 0,
+      "status": "equal"
+    }
+  },
+  "inventory_rows": 6,
+  "members": 218,
+  "public_genesis": {
+    "bitcoin-mainnet": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+    "ethereum-mainnet": "0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3",
+    "solana-mainnet": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"
+  }
+}

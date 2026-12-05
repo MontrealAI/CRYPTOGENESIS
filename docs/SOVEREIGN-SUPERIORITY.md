@@ -12,6 +12,8 @@
 
 Fusaka is the production reference for Ethereum on December 4, 2026. Glamsterdam is undergoing testnet qualification. The same-fork Prague comparison is a common-subset experiment. A global Ethereum comparison needs matched authorization, economic finality, state availability, topology and full costs. [Ethereum roadmap](https://ethereum.org/roadmap/) · [Foundation status](https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule) · [Geth v1.17.11](https://github.com/ethereum/go-ethereum/releases/tag/v1.17.11)
 
+Register and assess matched finalized services using the [paired measurement procedure / procédure de mesure par paires](COMPETITIVE-MEASUREMENT.md).
+
 ## Reproduce · Reproduire
 
 Verify the exact Git source and run from the project root. Use fresh output directories so existing measurements remain intact.

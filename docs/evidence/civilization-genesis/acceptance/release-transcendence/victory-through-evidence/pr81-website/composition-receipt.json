@@ -1,0 +1,17 @@
+{
+  "candidate81_tree": "04b82d4fd44cac84260772340d8fd2dd03e6a147",
+  "heads": {
+    "70": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+    "76": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+    "81": "2348a2d43365c91e5ca9ed839c9252cde735b1ba"
+  },
+  "local_conflict_free_merge_trees": {
+    "70-76": "55921cf59907afe1c33436feb3bcac2eead2c349",
+    "70-76-81": "3ebde4b615996bcbb88a076373df995ad97fef8d",
+    "70-81": "3007912ad78831e455e338e921fec242097efaec",
+    "70-81-76": "3ebde4b615996bcbb88a076373df995ad97fef8d",
+    "81-76": "5cb72368764e78744f9153d8e83437b893d5b705"
+  },
+  "main": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+  "source_guarantee": "Read-only local git merge-tree with exact enrolled heads, both integration orders verified; the three existing branch refs were preserved."
+}

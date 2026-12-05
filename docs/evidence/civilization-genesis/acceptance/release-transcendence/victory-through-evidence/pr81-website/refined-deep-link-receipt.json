@@ -1,0 +1,18 @@
+[
+  {
+    "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#verify-and-install-the-public-assets",
+    "status": 200,
+    "requested_fragment": "verify-and-install-the-public-assets",
+    "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#verify-and-install-the-public-assets",
+    "git_blob_sha256": "dfd366c1f3f4b4e37c5d63690bfea4250e4ea31069708d2a914e4e161bc6d69b",
+    "rendered_anchor_present": true
+  },
+  {
+    "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#vérifier-et-installer-les-fichiers-publics",
+    "status": 200,
+    "requested_fragment": "vérifier-et-installer-les-fichiers-publics",
+    "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#vérifier-et-installer-les-fichiers-publics",
+    "git_blob_sha256": "dfd366c1f3f4b4e37c5d63690bfea4250e4ea31069708d2a914e4e161bc6d69b",
+    "rendered_anchor_present": true
+  }
+]

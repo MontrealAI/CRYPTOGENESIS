@@ -1,0 +1,235 @@
+{
+  "adverse_findings": [
+    "The first Geth fixture omitted enrolled Prague system allocations and could not seal the payload.",
+    "The first native fixture requested ordinary call gas beyond the RC.9 resource ceiling.",
+    "The successful native and Geth runs used different authorization, finality and verification boundaries. Native wall time in this laboratory was longer."
+  ],
+  "base_commit": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+  "candidate_tree": "1fc4b06aa520248ba4d2832a1b69b7796d5b170e",
+  "checkpoint_state_checks_per_engine": 104,
+  "compiled_sha256": "2b15902b96eea10cc5c23487ae69e3a970c57a00faca37f63a9da71206a3e524",
+  "decision": "PASS",
+  "evidence_files": {
+    "adverse/geth-command.log": {
+      "bytes": 962,
+      "sha256": "11342d38c084c4545bc4696babf4725cc52613d74f1db0d9200d45f5548ea7bb"
+    },
+    "adverse/geth-genesis.json": {
+      "bytes": 1208,
+      "sha256": "62a5ef0f4da511d98eea5a46d05e2081b731188a855db5d1c900142ceab6b685"
+    },
+    "adverse/geth-producer.log": {
+      "bytes": 14271660,
+      "sha256": "dcdb3ab8070f5e999acc9f288005eda4f9308c509ba6714a0b13e77fd7a1d680"
+    },
+    "adverse/geth-template.log": {
+      "bytes": 1918,
+      "sha256": "f5be70a95d290f23ad51c24f426f29aa793dca74ffc0305e20efabedfe357591"
+    },
+    "adverse/native-command.log": {
+      "bytes": 2704,
+      "sha256": "fd000ca3ef42ab83a77742f4e7d27b3a5fbc3fe0d182c0caec0199888c04add9"
+    },
+    "adverse/native-public/genesis.json": {
+      "bytes": 83050,
+      "sha256": "464445542f4c25255c8f7ae89856a02331936a1df4026e8a651a03a32a563dd5"
+    },
+    "adverse/native-public/seals/00000001.json": {
+      "bytes": 499377,
+      "sha256": "f1a34376ef2436e129c3585af5b1dc04118887354b89e14a6331fe564b497204"
+    },
+    "adverse/native-public/seals/00000002.json": {
+      "bytes": 499377,
+      "sha256": "d9e69180021533e9370b0efa6805c6b6e2543292711b1a6965ab68785b5218a9"
+    },
+    "adverse/native-public/seals/00000003.json": {
+      "bytes": 499381,
+      "sha256": "7e4242a676321aa9102050715ad09b73cfd88e1b5dc49803884930cc03bd5dbb"
+    },
+    "adverse/native-public/seals/00000004.json": {
+      "bytes": 499377,
+      "sha256": "244b97515d825781b8f0aaf6ffcd6637edf9690ce432d22d763bc457ba4a359c"
+    },
+    "adverse/native-public/seals/00000005.json": {
+      "bytes": 499487,
+      "sha256": "f469dbfdbb1cb0e85fb6296949ac41dbf10445a3405b51d22117a58ed5c8d0fa"
+    },
+    "adverse/native-public/seals/00000006.json": {
+      "bytes": 343107,
+      "sha256": "26247023b9d333e3b05e71d58a1b5e98c9b4013cc17e64eeecf92190f5bb8170"
+    },
+    "adverse/native-public/seals/00000007.json": {
+      "bytes": 353787,
+      "sha256": "c07d76aed260553f939c39c1a6a048af08f4d38c2a94b4ba60796c596b923318"
+    },
+    "adverse/original-protocol.json": {
+      "bytes": 2161,
+      "sha256": "5642cbaa0d4c5a0286299d0e9f2d449d93ce94574f3b4da691e8fa682cdcca13"
+    },
+    "adverse/stock-geth-genesis.json": {
+      "bytes": 130,
+      "sha256": "673ea829ac661bf0bd3049fe8b091328e8940fbb725a03aa62a13b4837ccad2a"
+    },
+    "evidence/geth-execution.json": {
+      "bytes": 51761,
+      "sha256": "a9ca6514b4a4c4677821ea94d5ebbb884cdd05eba0db152ef8f9c44183c92989"
+    },
+    "evidence/geth-genesis.json": {
+      "bytes": 3990,
+      "sha256": "39b876452c3692ee352a064082382a56f900167071139870887f64a721ecfb34"
+    },
+    "evidence/geth-history.rlp": {
+      "bytes": 19987,
+      "sha256": "5e2f37be163d11c82a8ca998610684d337eded34c793e40758e0945cac0c9f50"
+    },
+    "evidence/geth-keyless.json": {
+      "bytes": 2681,
+      "sha256": "c8412fddf752cb34b2ca24f67963c35da78c31a80475870513c0f9fa876344a5"
+    },
+    "evidence/geth-producer.log": {
+      "bytes": 29685,
+      "sha256": "867fb7b84d0c189b073623f08eee3648df749d5431770b9c53189d8e331a2088"
+    },
+    "evidence/geth-receiver.log": {
+      "bytes": 15658,
+      "sha256": "6204b3624308392ef61631d57d4302abe0c0a97e6267a473694de5b6b78cac53"
+    },
+    "evidence/matched-result.json": {
+      "bytes": 13561,
+      "sha256": "aa78e5d2a02d37db4bf139d069e92aaa1d5f3be45d596f25b6749ab2a8e7a2e2"
+    },
+    "evidence/native-keyless.json": {
+      "bytes": 1353,
+      "sha256": "16247fa179185958707a9e3351e37e13514d7768b7bae9329042ae6fb50c8b6d"
+    },
+    "evidence/native-public/genesis.json": {
+      "bytes": 83050,
+      "sha256": "73381e7054f18191e8f7074932ca004bc2e0f7a7f8fdca2f1c7fb30ddeda160f"
+    },
+    "evidence/native-public/report.json": {
+      "bytes": 45215,
+      "sha256": "23b873e971fa1787b3df9e9cbd3c8f205d61defc283971168c4a9d7c365b95b3"
+    },
+    "evidence/native-public/seals/00000001.json": {
+      "bytes": 499377,
+      "sha256": "86a6cab66ead46e6c3ae40f71255cf6b7c10bbab8471c02f4ee40a601dd1e5d4"
+    },
+    "evidence/native-public/seals/00000002.json": {
+      "bytes": 499377,
+      "sha256": "8fa99faf8beb55e033f6a695fdb1e7e9074f5c88edf45d0ded74dc199754da0a"
+    },
+    "evidence/native-public/seals/00000003.json": {
+      "bytes": 499381,
+      "sha256": "121ae177bf97ba870a4bac69fd7c84de4e3e2f9a09cadf16047ebeeee8e0695a"
+    },
+    "evidence/native-public/seals/00000004.json": {
+      "bytes": 499377,
+      "sha256": "8ceb3dd5d0da6895bab88ece78237aa3f84d5a550b1cb529f763ec8db2ede82d"
+    },
+    "evidence/native-public/seals/00000005.json": {
+      "bytes": 499487,
+      "sha256": "7b61ca0462e8f614c6fd5105d6fa83539c8573b2c08522775890334c2e3b7925"
+    },
+    "evidence/native-public/seals/00000006.json": {
+      "bytes": 343107,
+      "sha256": "cda2d1c8753f79e985bda35f67e26fdc83d56ab62482d64e00c84662bd2309b9"
+    },
+    "evidence/native-public/seals/00000007.json": {
+      "bytes": 353787,
+      "sha256": "c946bb0806993cd2157f7dc0d5736fa13dc5896be7393c861aeaed5d9fbc893a"
+    },
+    "evidence/native-public/seals/00000008.json": {
+      "bytes": 333309,
+      "sha256": "83096922ea5db993fad1a2b132fac5a36850977f5210e5f3b436d1f7c7d3c1ce"
+    },
+    "evidence/native-public/seals/00000009.json": {
+      "bytes": 333309,
+      "sha256": "95e6495a335d19564f65659d0b9f6cb99e9bce8084409a04148a4c58a128fc73"
+    },
+    "evidence/native-public/seals/00000010.json": {
+      "bytes": 333314,
+      "sha256": "952e2c6237d1ce57c70cd2907cc56b7cf6cfef649132eb67c5e78d2518640a8e"
+    },
+    "evidence/native-public/seals/00000011.json": {
+      "bytes": 333314,
+      "sha256": "6a4d76efff2bcf86f78357f53497f7dd737275cd96e6b41258e9ec7a0dc83c16"
+    },
+    "evidence/native-public/seals/00000012.json": {
+      "bytes": 333314,
+      "sha256": "36721cb2721ba0f141c9efdce94b4a9e5ac80eb57617e66a5deba1cf80746879"
+    },
+    "evidence/native-public/seals/00000013.json": {
+      "bytes": 333314,
+      "sha256": "c5ae312e63b513be7b4e9a8378472c51737d2cc7ad4c9193535ee2acf3a9c665"
+    },
+    "evidence/native-public/seals/00000014.json": {
+      "bytes": 333316,
+      "sha256": "d691c9b1c0514e091a8aeaf853bda0b12e192af9939ed52ac5195c77df637cba"
+    },
+    "evidence/native-public/seals/00000015.json": {
+      "bytes": 333316,
+      "sha256": "e6367189aa8445daeb0daf04edc154f7c8460aa5407bf433f678cb5d67b0ba50"
+    },
+    "evidence/native-public/seals/00000016.json": {
+      "bytes": 333442,
+      "sha256": "06ac4980bb6cab9804a17006334c76f7460ecebdc08bff348cb19f4386d0b6e9"
+    },
+    "evidence/native-public/seals/00000017.json": {
+      "bytes": 333442,
+      "sha256": "2971fe6390c4b29d50c28e3f1ea6a09c1d9a2f298dc721939b721fd1daf25c49"
+    },
+    "evidence/native-public/seals/00000018.json": {
+      "bytes": 333444,
+      "sha256": "f8a2e41f0e79e10823574f555efd54363f9096e2a9a8d38e0b24e4a89fae2ae2"
+    },
+    "evidence/native-public/seals/00000019.json": {
+      "bytes": 333444,
+      "sha256": "34b240253c996677343478b5919a32b643347ced0d543e8a01b2eb995d7edb71"
+    },
+    "evidence/native-recipient-pin.json": {
+      "bytes": 654,
+      "sha256": "c780d621eb459aa04af02b534ce7eb503a1028f37517da64e4f648f512c00122"
+    },
+    "identity-negative.log": {
+      "bytes": 908,
+      "sha256": "725fc5a37cdf348e4531a5ef8191d969e8c020b0eb339122823275c0bd9e0f6a"
+    }
+  },
+  "geth_commit": "8f1cb1550562e2066276b9b815af025758e03926",
+  "geth_local_replay_ns": 601593579,
+  "geth_local_workload_ns": 716040089,
+  "geth_max_datastore_bytes": 2293760,
+  "geth_sha256": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+  "native_certificates": 19,
+  "native_local_replay_ns": 78631901237,
+  "native_local_workload_ns": 262077083183,
+  "observation_time_montreal": "2026-12-05T15:00:45.622525-05:00",
+  "ordered_events": 24,
+  "patch_sha256": "e342627f3a9ee901cf588870b0371eac5a865f0d7dca2824951514bce48ee323",
+  "preview_quotes": 7,
+  "protocol_sha256": "9cd9854d1ed023e52ff3ba9f91ef361cc7d0352ac7af56eada13cce98cefdada",
+  "rc9_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "rc9_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+  "recompilation_byte_identical": true,
+  "restored_receipts_per_engine": 14,
+  "schema": "sovereign.erc4626-composability-receipt/v1",
+  "scope": "Registered local valueless workload and separate clean keyless replay processes under one administration",
+  "successes": 13,
+  "terminal": {
+    "asset/allowance(address,address)/alice/vault": 2500,
+    "asset/allowance(address,address)/bob/vault": 7893,
+    "asset/balanceOf(address)/alice": 899901,
+    "asset/balanceOf(address)/bob": 100098,
+    "asset/balanceOf(address)/delegate": 0,
+    "asset/balanceOf(address)/vault": 1,
+    "asset/totalSupply()": 1000000,
+    "vault/allowance(address,address)/alice/delegate": 4,
+    "vault/balanceOf(address)/alice": 0,
+    "vault/balanceOf(address)/bob": 0,
+    "vault/balanceOf(address)/delegate": 0,
+    "vault/totalAssets()": 1,
+    "vault/totalSupply()": 0
+  },
+  "transactions": 14,
+  "wrong_upstream_identity_refused": true
+}

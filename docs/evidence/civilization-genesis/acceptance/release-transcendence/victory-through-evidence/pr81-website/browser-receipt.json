@@ -1,0 +1,1466 @@
+{
+  "views": [
+    {
+      "scroll_width": 320,
+      "viewport": 320,
+      "lang": "en",
+      "headings": 1,
+      "title": "What becomes possible for you now?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Make your first payment",
+          "status": "LOCAL TEST",
+          "links": [
+            {
+              "name": "Start a local transaction →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+            },
+            {
+              "name": "Wallet guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Build your first application",
+          "status": "LOCAL DEVELOPMENT",
+          "links": [
+            {
+              "name": "Follow the developer quick start →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+            },
+            {
+              "name": "Technical documentation",
+              "href": "docs.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Deploy a smart contract",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Run the contract examples →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+            },
+            {
+              "name": "Compatibility boundaries",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Authorize an intelligent agent",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Follow the agent guide →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+            },
+            {
+              "name": "Machine-readable interfaces",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Own and license an Ω Asset",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Try the asset workflow →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+            },
+            {
+              "name": "Rights and operating model",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Operate a node",
+          "status": "OPERATOR EVALUATION",
+          "links": [
+            {
+              "name": "Open the deployment center →",
+              "href": "worldwide.html"
+            },
+            {
+              "name": "Operating guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Verify a result yourself",
+          "status": "PUBLIC EVIDENCE",
+          "links": [
+            {
+              "name": "Verify RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+            },
+            {
+              "name": "Historical explorer",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Extend the ecosystem",
+          "status": "OPEN DEVELOPMENT",
+          "links": [
+            {
+              "name": "Explore the ecosystem mandate →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Open the source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "index.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 320,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 320,
+      "viewport": 320,
+      "lang": "fr",
+      "headings": 1,
+      "title": "Que pouvez-vous réaliser dès maintenant ?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Effectuer un premier paiement",
+          "status": "ESSAI LOCAL",
+          "links": [
+            {
+              "name": "Effectuer une transaction locale →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+            },
+            {
+              "name": "Guide du portefeuille",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Créer une première application",
+          "status": "DÉVELOPPEMENT LOCAL",
+          "links": [
+            {
+              "name": "Suivre le démarrage développeur →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+            },
+            {
+              "name": "Documentation technique",
+              "href": "docs-fr.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Déployer un contrat intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Exécuter les exemples de contrats →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+            },
+            {
+              "name": "Limites de compatibilité",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Autoriser un agent intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Suivre le guide des agents →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+            },
+            {
+              "name": "Interfaces lisibles par machine",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Détenir et licencier un actif Ω",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Essayer le parcours des actifs →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+            },
+            {
+              "name": "Modèle de droits et d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Exploiter un nœud",
+          "status": "ÉVALUATION OPÉRATEUR",
+          "links": [
+            {
+              "name": "Ouvrir le centre de déploiement →",
+              "href": "worldwide-fr.html"
+            },
+            {
+              "name": "Guide d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Vérifier un résultat vous-même",
+          "status": "PREUVES PUBLIQUES",
+          "links": [
+            {
+              "name": "Vérifier la RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+            },
+            {
+              "name": "Explorateur historique",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Enrichir l’écosystème",
+          "status": "DÉVELOPPEMENT OUVERT",
+          "links": [
+            {
+              "name": "Découvrir le mandat de l’écosystème →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Consulter le code source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "fr.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 320,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 390,
+      "viewport": 390,
+      "lang": "en",
+      "headings": 1,
+      "title": "What becomes possible for you now?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Make your first payment",
+          "status": "LOCAL TEST",
+          "links": [
+            {
+              "name": "Start a local transaction →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+            },
+            {
+              "name": "Wallet guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Build your first application",
+          "status": "LOCAL DEVELOPMENT",
+          "links": [
+            {
+              "name": "Follow the developer quick start →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+            },
+            {
+              "name": "Technical documentation",
+              "href": "docs.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Deploy a smart contract",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Run the contract examples →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+            },
+            {
+              "name": "Compatibility boundaries",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Authorize an intelligent agent",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Follow the agent guide →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+            },
+            {
+              "name": "Machine-readable interfaces",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Own and license an Ω Asset",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Try the asset workflow →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+            },
+            {
+              "name": "Rights and operating model",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Operate a node",
+          "status": "OPERATOR EVALUATION",
+          "links": [
+            {
+              "name": "Open the deployment center →",
+              "href": "worldwide.html"
+            },
+            {
+              "name": "Operating guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Verify a result yourself",
+          "status": "PUBLIC EVIDENCE",
+          "links": [
+            {
+              "name": "Verify RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+            },
+            {
+              "name": "Historical explorer",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Extend the ecosystem",
+          "status": "OPEN DEVELOPMENT",
+          "links": [
+            {
+              "name": "Explore the ecosystem mandate →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Open the source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "index.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 390,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 390,
+      "viewport": 390,
+      "lang": "fr",
+      "headings": 1,
+      "title": "Que pouvez-vous réaliser dès maintenant ?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Effectuer un premier paiement",
+          "status": "ESSAI LOCAL",
+          "links": [
+            {
+              "name": "Effectuer une transaction locale →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+            },
+            {
+              "name": "Guide du portefeuille",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Créer une première application",
+          "status": "DÉVELOPPEMENT LOCAL",
+          "links": [
+            {
+              "name": "Suivre le démarrage développeur →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+            },
+            {
+              "name": "Documentation technique",
+              "href": "docs-fr.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Déployer un contrat intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Exécuter les exemples de contrats →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+            },
+            {
+              "name": "Limites de compatibilité",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Autoriser un agent intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Suivre le guide des agents →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+            },
+            {
+              "name": "Interfaces lisibles par machine",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Détenir et licencier un actif Ω",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Essayer le parcours des actifs →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+            },
+            {
+              "name": "Modèle de droits et d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Exploiter un nœud",
+          "status": "ÉVALUATION OPÉRATEUR",
+          "links": [
+            {
+              "name": "Ouvrir le centre de déploiement →",
+              "href": "worldwide-fr.html"
+            },
+            {
+              "name": "Guide d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Vérifier un résultat vous-même",
+          "status": "PREUVES PUBLIQUES",
+          "links": [
+            {
+              "name": "Vérifier la RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+            },
+            {
+              "name": "Explorateur historique",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Enrichir l’écosystème",
+          "status": "DÉVELOPPEMENT OUVERT",
+          "links": [
+            {
+              "name": "Découvrir le mandat de l’écosystème →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Consulter le code source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "fr.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 390,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 768,
+      "viewport": 768,
+      "lang": "en",
+      "headings": 1,
+      "title": "What becomes possible for you now?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Make your first payment",
+          "status": "LOCAL TEST",
+          "links": [
+            {
+              "name": "Start a local transaction →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+            },
+            {
+              "name": "Wallet guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Build your first application",
+          "status": "LOCAL DEVELOPMENT",
+          "links": [
+            {
+              "name": "Follow the developer quick start →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+            },
+            {
+              "name": "Technical documentation",
+              "href": "docs.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Deploy a smart contract",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Run the contract examples →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+            },
+            {
+              "name": "Compatibility boundaries",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Authorize an intelligent agent",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Follow the agent guide →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+            },
+            {
+              "name": "Machine-readable interfaces",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Own and license an Ω Asset",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Try the asset workflow →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+            },
+            {
+              "name": "Rights and operating model",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Operate a node",
+          "status": "OPERATOR EVALUATION",
+          "links": [
+            {
+              "name": "Open the deployment center →",
+              "href": "worldwide.html"
+            },
+            {
+              "name": "Operating guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Verify a result yourself",
+          "status": "PUBLIC EVIDENCE",
+          "links": [
+            {
+              "name": "Verify RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+            },
+            {
+              "name": "Historical explorer",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Extend the ecosystem",
+          "status": "OPEN DEVELOPMENT",
+          "links": [
+            {
+              "name": "Explore the ecosystem mandate →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Open the source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "index.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 768,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 768,
+      "viewport": 768,
+      "lang": "fr",
+      "headings": 1,
+      "title": "Que pouvez-vous réaliser dès maintenant ?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Effectuer un premier paiement",
+          "status": "ESSAI LOCAL",
+          "links": [
+            {
+              "name": "Effectuer une transaction locale →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+            },
+            {
+              "name": "Guide du portefeuille",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Créer une première application",
+          "status": "DÉVELOPPEMENT LOCAL",
+          "links": [
+            {
+              "name": "Suivre le démarrage développeur →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+            },
+            {
+              "name": "Documentation technique",
+              "href": "docs-fr.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Déployer un contrat intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Exécuter les exemples de contrats →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+            },
+            {
+              "name": "Limites de compatibilité",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Autoriser un agent intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Suivre le guide des agents →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+            },
+            {
+              "name": "Interfaces lisibles par machine",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Détenir et licencier un actif Ω",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Essayer le parcours des actifs →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+            },
+            {
+              "name": "Modèle de droits et d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Exploiter un nœud",
+          "status": "ÉVALUATION OPÉRATEUR",
+          "links": [
+            {
+              "name": "Ouvrir le centre de déploiement →",
+              "href": "worldwide-fr.html"
+            },
+            {
+              "name": "Guide d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Vérifier un résultat vous-même",
+          "status": "PREUVES PUBLIQUES",
+          "links": [
+            {
+              "name": "Vérifier la RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+            },
+            {
+              "name": "Explorateur historique",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Enrichir l’écosystème",
+          "status": "DÉVELOPPEMENT OUVERT",
+          "links": [
+            {
+              "name": "Découvrir le mandat de l’écosystème →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Consulter le code source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "fr.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 768,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 1024,
+      "viewport": 1024,
+      "lang": "en",
+      "headings": 1,
+      "title": "What becomes possible for you now?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Make your first payment",
+          "status": "LOCAL TEST",
+          "links": [
+            {
+              "name": "Start a local transaction →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+            },
+            {
+              "name": "Wallet guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Build your first application",
+          "status": "LOCAL DEVELOPMENT",
+          "links": [
+            {
+              "name": "Follow the developer quick start →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+            },
+            {
+              "name": "Technical documentation",
+              "href": "docs.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Deploy a smart contract",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Run the contract examples →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+            },
+            {
+              "name": "Compatibility boundaries",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Authorize an intelligent agent",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Follow the agent guide →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+            },
+            {
+              "name": "Machine-readable interfaces",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Own and license an Ω Asset",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Try the asset workflow →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+            },
+            {
+              "name": "Rights and operating model",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Operate a node",
+          "status": "OPERATOR EVALUATION",
+          "links": [
+            {
+              "name": "Open the deployment center →",
+              "href": "worldwide.html"
+            },
+            {
+              "name": "Operating guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Verify a result yourself",
+          "status": "PUBLIC EVIDENCE",
+          "links": [
+            {
+              "name": "Verify RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+            },
+            {
+              "name": "Historical explorer",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Extend the ecosystem",
+          "status": "OPEN DEVELOPMENT",
+          "links": [
+            {
+              "name": "Explore the ecosystem mandate →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Open the source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "index.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 1024,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 1024,
+      "viewport": 1024,
+      "lang": "fr",
+      "headings": 1,
+      "title": "Que pouvez-vous réaliser dès maintenant ?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Effectuer un premier paiement",
+          "status": "ESSAI LOCAL",
+          "links": [
+            {
+              "name": "Effectuer une transaction locale →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+            },
+            {
+              "name": "Guide du portefeuille",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Créer une première application",
+          "status": "DÉVELOPPEMENT LOCAL",
+          "links": [
+            {
+              "name": "Suivre le démarrage développeur →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+            },
+            {
+              "name": "Documentation technique",
+              "href": "docs-fr.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Déployer un contrat intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Exécuter les exemples de contrats →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+            },
+            {
+              "name": "Limites de compatibilité",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Autoriser un agent intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Suivre le guide des agents →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+            },
+            {
+              "name": "Interfaces lisibles par machine",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Détenir et licencier un actif Ω",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Essayer le parcours des actifs →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+            },
+            {
+              "name": "Modèle de droits et d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Exploiter un nœud",
+          "status": "ÉVALUATION OPÉRATEUR",
+          "links": [
+            {
+              "name": "Ouvrir le centre de déploiement →",
+              "href": "worldwide-fr.html"
+            },
+            {
+              "name": "Guide d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Vérifier un résultat vous-même",
+          "status": "PREUVES PUBLIQUES",
+          "links": [
+            {
+              "name": "Vérifier la RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+            },
+            {
+              "name": "Explorateur historique",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Enrichir l’écosystème",
+          "status": "DÉVELOPPEMENT OUVERT",
+          "links": [
+            {
+              "name": "Découvrir le mandat de l’écosystème →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Consulter le code source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "fr.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 1024,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 1440,
+      "viewport": 1440,
+      "lang": "en",
+      "headings": 1,
+      "title": "What becomes possible for you now?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Make your first payment",
+          "status": "LOCAL TEST",
+          "links": [
+            {
+              "name": "Start a local transaction →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+            },
+            {
+              "name": "Wallet guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Build your first application",
+          "status": "LOCAL DEVELOPMENT",
+          "links": [
+            {
+              "name": "Follow the developer quick start →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+            },
+            {
+              "name": "Technical documentation",
+              "href": "docs.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Deploy a smart contract",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Run the contract examples →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+            },
+            {
+              "name": "Compatibility boundaries",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Authorize an intelligent agent",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Follow the agent guide →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+            },
+            {
+              "name": "Machine-readable interfaces",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Own and license an Ω Asset",
+          "status": "LOCAL QUALIFICATION",
+          "links": [
+            {
+              "name": "Try the asset workflow →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+            },
+            {
+              "name": "Rights and operating model",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Operate a node",
+          "status": "OPERATOR EVALUATION",
+          "links": [
+            {
+              "name": "Open the deployment center →",
+              "href": "worldwide.html"
+            },
+            {
+              "name": "Operating guide",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Verify a result yourself",
+          "status": "PUBLIC EVIDENCE",
+          "links": [
+            {
+              "name": "Verify RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+            },
+            {
+              "name": "Historical explorer",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Extend the ecosystem",
+          "status": "OPEN DEVELOPMENT",
+          "links": [
+            {
+              "name": "Explore the ecosystem mandate →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Open the source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "index.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 1440,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    },
+    {
+      "scroll_width": 1440,
+      "viewport": 1440,
+      "lang": "fr",
+      "headings": 1,
+      "title": "Que pouvez-vous réaliser dès maintenant ?",
+      "duplicates": 0,
+      "forms_or_scripts": 0,
+      "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+      "horizontal_overflow": [],
+      "unresolved_internal_links": [],
+      "routes": [
+        {
+          "id": "build-path-1",
+          "title": "Effectuer un premier paiement",
+          "status": "ESSAI LOCAL",
+          "links": [
+            {
+              "name": "Effectuer une transaction locale →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+            },
+            {
+              "name": "Guide du portefeuille",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+            }
+          ]
+        },
+        {
+          "id": "build-path-2",
+          "title": "Créer une première application",
+          "status": "DÉVELOPPEMENT LOCAL",
+          "links": [
+            {
+              "name": "Suivre le démarrage développeur →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+            },
+            {
+              "name": "Documentation technique",
+              "href": "docs-fr.html"
+            }
+          ]
+        },
+        {
+          "id": "build-path-3",
+          "title": "Déployer un contrat intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Exécuter les exemples de contrats →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+            },
+            {
+              "name": "Limites de compatibilité",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-4",
+          "title": "Autoriser un agent intelligent",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Suivre le guide des agents →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+            },
+            {
+              "name": "Interfaces lisibles par machine",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+            }
+          ]
+        },
+        {
+          "id": "build-path-5",
+          "title": "Détenir et licencier un actif Ω",
+          "status": "QUALIFICATION LOCALE",
+          "links": [
+            {
+              "name": "Essayer le parcours des actifs →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+            },
+            {
+              "name": "Modèle de droits et d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+            }
+          ]
+        },
+        {
+          "id": "build-path-6",
+          "title": "Exploiter un nœud",
+          "status": "ÉVALUATION OPÉRATEUR",
+          "links": [
+            {
+              "name": "Ouvrir le centre de déploiement →",
+              "href": "worldwide-fr.html"
+            },
+            {
+              "name": "Guide d’exploitation",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+            }
+          ]
+        },
+        {
+          "id": "build-path-7",
+          "title": "Vérifier un résultat vous-même",
+          "status": "PREUVES PUBLIQUES",
+          "links": [
+            {
+              "name": "Vérifier la RC.9 →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+            },
+            {
+              "name": "Explorateur historique",
+              "href": "#archive"
+            }
+          ]
+        },
+        {
+          "id": "build-path-8",
+          "title": "Enrichir l’écosystème",
+          "status": "DÉVELOPPEMENT OUVERT",
+          "links": [
+            {
+              "name": "Découvrir le mandat de l’écosystème →",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+            },
+            {
+              "name": "Consulter le code source",
+              "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+            }
+          ]
+        }
+      ],
+      "static_requests": [
+        "fr.html",
+        "sovereign-civilization.webp",
+        "style.css"
+      ],
+      "width": 1440,
+      "axe": {
+        "candidate": [],
+        "canonical": []
+      }
+    }
+  ],
+  "journeys": [
+    {
+      "lang": "en",
+      "keyboard_links": 19,
+      "entry_routes": 3,
+      "technical_docs": "docs.html",
+      "archive_heading": "Historical network explorer",
+      "language_switch": "fr.html",
+      "operator_kit_from_mobile": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+    },
+    {
+      "lang": "fr",
+      "keyboard_links": 19,
+      "entry_routes": 3,
+      "technical_docs": "docs-fr.html",
+      "archive_heading": "Explorateur historique du réseau",
+      "language_switch": "index.html",
+      "operator_kit_from_mobile": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+    }
+  ],
+  "failures": [],
+  "browser": "158.0.8127.0"
+}

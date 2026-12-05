@@ -1,0 +1,62 @@
+{
+  "cohorts": [
+    {
+      "archive_size_delta_bytes": -132,
+      "count": 4,
+      "distinct_receipt_fields": [
+        "chain_id",
+        "session",
+        "state_root",
+        "tip",
+        "valid_until_unix",
+        "verified_at_unix",
+        "witness_policy_digest"
+      ],
+      "same_receipt_fields": [
+        "balances",
+        "freshness_mode",
+        "height",
+        "quorum",
+        "reported_architectures",
+        "retired_families",
+        "signed_role_receipts",
+        "transport",
+        "validator_count",
+        "verified",
+        "voters",
+        "witnesses"
+      ]
+    },
+    {
+      "archive_size_delta_bytes": 15,
+      "count": 7,
+      "distinct_receipt_fields": [
+        "chain_id",
+        "session",
+        "state_root",
+        "tip",
+        "valid_until_unix",
+        "verified_at_unix",
+        "witness_policy_digest"
+      ],
+      "same_receipt_fields": [
+        "balances",
+        "freshness_mode",
+        "height",
+        "quorum",
+        "reported_architectures",
+        "retired_families",
+        "signed_role_receipts",
+        "transport",
+        "validator_count",
+        "verified",
+        "voters",
+        "witnesses"
+      ]
+    }
+  ],
+  "current_summary_sha256": "afc93e9974f59bc2081a4ea31d97ab6efea5278cf9206841d89610726f25193d",
+  "previous_summary_sha256": "5880b6dce21f30c9ef6c547f939c8c4da3b435919da1ca93d8aed08bec425d18",
+  "same_authenticated_verifier_modules": 20,
+  "same_named_roster": true
+}

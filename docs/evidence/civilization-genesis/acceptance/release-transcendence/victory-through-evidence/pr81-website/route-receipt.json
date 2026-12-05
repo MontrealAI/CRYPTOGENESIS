@@ -1,0 +1,374 @@
+{
+  "observation_time": "2026-12-05T15:15:03.665322-05:00",
+  "exact_public_base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+  "candidate": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+  "archive_tail_sha256": {
+    "index.html": "bc15b39ecf5035b8557ff874a0284e4a5ea3f737aed8f4f1319981a656d12350",
+    "fr.html": "068bc8c7200944147c775572991ae7dd733041c3dfe4153944f757f895ab1f00"
+  },
+  "public_files": [
+    {
+      "path": "docs-fr.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html",
+      "sha256": "bd934b246dc76bc3869e03e2fcd458275695889152a71fccea13ca7996849513",
+      "size": 9151
+    },
+    {
+      "path": "docs-search.js",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/docs-search.js",
+      "sha256": "4cb5b81d2743729e938397902c4abe3f0ffeabb880ffe83ee3b84f3ef9f3f8e2",
+      "size": 1024
+    },
+    {
+      "path": "docs.css",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/docs.css",
+      "sha256": "7be3c8c3a0565b93192d092762f0a5375575be927a529d04c33e6c7f42edaadd",
+      "size": 2763
+    },
+    {
+      "path": "docs.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/docs.html",
+      "sha256": "67f6b04f708fbb7a5f005dca7baff4ae70d140228cebeb110fed5a31827f75d2",
+      "size": 8658
+    },
+    {
+      "path": "fr.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/fr.html",
+      "sha256": "f51318198d999887f05e8301900d99ac7a00bfa06caecfa1df3d4c436f184d5e",
+      "size": 17484
+    },
+    {
+      "path": "index.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/index.html",
+      "sha256": "9ff8fb9468556103f04634fd108ee50db4e0ad85c4fc0d6e07b1bffd24b622da",
+      "size": 16171
+    },
+    {
+      "path": "interface-en.webp",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/interface-en.webp",
+      "sha256": "799aef11714c755ac35f9e992f7b448c14c502d1a50e412c8c59416de858ad0b",
+      "size": 67860
+    },
+    {
+      "path": "interface-fr.webp",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/interface-fr.webp",
+      "sha256": "55595843907e70e45c020855bb22f8bdef302c90aa50f42f3a6c473da3a338f8",
+      "size": 73196
+    },
+    {
+      "path": "ledger.jsonl",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/ledger.jsonl",
+      "sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d",
+      "size": 292077
+    },
+    {
+      "path": "snapshot.json",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/snapshot.json",
+      "sha256": "8c097f69fdd1f28c7e0c609f454e1756bc9bd78300d3e85e6e2f9ae896ee7565",
+      "size": 1550
+    },
+    {
+      "path": "sovereign-civilization.webp",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/sovereign-civilization.webp",
+      "sha256": "f64ce951f796c4219f57e7f2e0c180480d6fec9d7605d556788af148306b4be8",
+      "size": 627446
+    },
+    {
+      "path": "stellar/capacity-en.png",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/capacity-en.png",
+      "sha256": "bf55065c6e04a0f837c80a18e437965da4ef6a940a172f8bfbbe699431b54c14",
+      "size": 100133
+    },
+    {
+      "path": "stellar/capacity-fr.png",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/capacity-fr.png",
+      "sha256": "408fc70a31932b63ec5aac4a815d7b2e9b13350a3f1f971ab4c18dd8c3385738",
+      "size": 103799
+    },
+    {
+      "path": "stellar/criteria-en.md",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/criteria-en.md",
+      "sha256": "fd3dae9c592d97c8c74e2b30178934c23d17b0fb344f2fe6dc115240fa9beec4",
+      "size": 3396
+    },
+    {
+      "path": "stellar/criteria-fr.md",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/criteria-fr.md",
+      "sha256": "e5653c302c97b2a8419919d98bceca3d5a4ceb3aeba7043ef58b18946e06dbd5",
+      "size": 4169
+    },
+    {
+      "path": "stellar/model-en.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/model-en.html",
+      "sha256": "70827efdbc6cfcdb7408e86e6601228305c9aaafab9ef5f011ada0061771f28c",
+      "size": 44889
+    },
+    {
+      "path": "stellar/model-fr.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/model-fr.html",
+      "sha256": "32e76152165a5816ffb4a11564fd967a39dccfdd6f3621fbd77e752fb81e2926",
+      "size": 46344
+    },
+    {
+      "path": "stellar/model-theme.css",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/model-theme.css",
+      "sha256": "40cf87e1a3c21b1ab49e11fb3304a731c27805d01530cb63291b81d2731e5449",
+      "size": 2684
+    },
+    {
+      "path": "stellar/model-ui.js",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/model-ui.js",
+      "sha256": "3659df0acacde911d940619040783ca2cfdd4616714bbfdaea9aca4818e73746",
+      "size": 6386
+    },
+    {
+      "path": "stellar/model-verification.json",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/model-verification.json",
+      "sha256": "5f4f964b76e25142ca0f71cca45cc0c7683adc9f1569a17a3e729138f04a1629",
+      "size": 756
+    },
+    {
+      "path": "stellar/scenario-results.csv",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/scenario-results.csv",
+      "sha256": "42035cbb57cb3d4985ecffc72aa57d9f0bea8396c7f653e804592e0463c8b6b7",
+      "size": 5619
+    },
+    {
+      "path": "stellar/scenario-results.json",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/scenario-results.json",
+      "sha256": "c1ba306f3c8d27776dc40f85373a80e241d43e18f3345b4b842eb6e60bd57c78",
+      "size": 38002
+    },
+    {
+      "path": "stellar/scenarios.json",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/stellar/scenarios.json",
+      "sha256": "ab1d05c8a6ede5ffe12e8cc739b52d255b05fd074116d78bb00bc4a70d199104",
+      "size": 5534
+    },
+    {
+      "path": "style.css",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/style.css",
+      "sha256": "fc6ac6b69cc36b5dd476621b17168629acdeeaf2e5d72da76b7a13730c8893a5",
+      "size": 13748
+    },
+    {
+      "path": "worldwide-fr.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/worldwide-fr.html",
+      "sha256": "ca11b237cbc9e17b146d86dfcf3291cd52da66f7106db8738f0b616c53283b36",
+      "size": 89549
+    },
+    {
+      "path": "worldwide-operator-field-guide.pdf",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/worldwide-operator-field-guide.pdf",
+      "sha256": "a5a29e6bff892fb46447f195a5fe6a9022d09606de5df762cf37d07161ab5024",
+      "size": 100686
+    },
+    {
+      "path": "worldwide-operator-kit.zip",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/worldwide-operator-kit.zip",
+      "sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d",
+      "size": 1460037
+    },
+    {
+      "path": "worldwide.css",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/worldwide.css",
+      "sha256": "c8067e72eb9da19986eea8ec7ca8252f40ebb87469cb8820ee46b62a618b6997",
+      "size": 1949
+    },
+    {
+      "path": "worldwide.html",
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/worldwide.html",
+      "sha256": "303665d9dc0bc0b98cf2ae5d1f29bb076c5ee4ac567cbfb3cadefee715cef51d",
+      "size": 82589
+    }
+  ],
+  "actual_guide_routes": [
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents",
+      "status": 200,
+      "requested_fragment": "agents",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents",
+      "git_blob_sha256": "4f66508bf4fc83f6914867af48a4d5b810bde69b37df04bc91b177f344fe73c9",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers",
+      "status": 200,
+      "requested_fragment": "developers",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers",
+      "git_blob_sha256": "4f66508bf4fc83f6914867af48a4d5b810bde69b37df04bc91b177f344fe73c9",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents",
+      "status": 200,
+      "requested_fragment": "agents",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents",
+      "git_blob_sha256": "da67ac581f8e903b6dbd74d918b264cc5b1edc48c75c87d74a1c46461d8a9103",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers",
+      "status": 200,
+      "requested_fragment": "developers",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers",
+      "git_blob_sha256": "da67ac581f8e903b6dbd74d918b264cc5b1edc48c75c87d74a1c46461d8a9103",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md",
+      "git_blob_sha256": "eb1e67cee303de554a697c0559d8bde847f302e5950d35b235c02f04382ce927"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français",
+      "status": 200,
+      "requested_fragment": "français",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français",
+      "git_blob_sha256": "eb1e67cee303de554a697c0559d8bde847f302e5950d35b235c02f04382ce927",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md",
+      "git_blob_sha256": "1abb2a3751b62618b62d6606fc28d7ee02d66be7823d33c20f1367c58ca7f196"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français",
+      "status": 200,
+      "requested_fragment": "français",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français",
+      "git_blob_sha256": "1abb2a3751b62618b62d6606fc28d7ee02d66be7823d33c20f1367c58ca7f196",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets",
+      "status": 200,
+      "requested_fragment": "assets",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets",
+      "git_blob_sha256": "2a70fcd1ab07ba7b8b4dc0ab21051af903156e6516122d024b6e3c7d2333db0a",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate",
+      "status": 200,
+      "requested_fragment": "operate",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate",
+      "git_blob_sha256": "2a70fcd1ab07ba7b8b4dc0ab21051af903156e6516122d024b6e3c7d2333db0a",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start",
+      "status": 200,
+      "requested_fragment": "quick-start",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start",
+      "git_blob_sha256": "2a70fcd1ab07ba7b8b4dc0ab21051af903156e6516122d024b6e3c7d2333db0a",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets",
+      "status": 200,
+      "requested_fragment": "assets",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets",
+      "git_blob_sha256": "1e277b1475cf9de6c06a4feb32bf20955ef77781a3fd1b4d510ea0f630fb4243",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate",
+      "status": 200,
+      "requested_fragment": "operate",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate",
+      "git_blob_sha256": "1e277b1475cf9de6c06a4feb32bf20955ef77781a3fd1b4d510ea0f630fb4243",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start",
+      "status": 200,
+      "requested_fragment": "quick-start",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start",
+      "git_blob_sha256": "1e277b1475cf9de6c06a4feb32bf20955ef77781a3fd1b4d510ea0f630fb4243",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english",
+      "status": 200,
+      "requested_fragment": "english",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english",
+      "git_blob_sha256": "dfd366c1f3f4b4e37c5d63690bfea4250e4ea31069708d2a914e4e161bc6d69b",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français",
+      "status": 200,
+      "requested_fragment": "français",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français",
+      "git_blob_sha256": "dfd366c1f3f4b4e37c5d63690bfea4250e4ea31069708d2a914e4e161bc6d69b",
+      "rendered_anchor_present": true
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md",
+      "git_blob_sha256": "ba6fd887312f6e0e4f7210de94f0f13167ddf63844fa8970197454f95707cbdf"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md",
+      "git_blob_sha256": "c9fca8b2577679ffa042c928d8f623d2c11860af9eb95e0558c0b816772a0368"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md",
+      "git_blob_sha256": "da8bb6d9ebdcdc4fbce75ccae2e0c89e0e42005b4032c6b3a43764c6d839bc67"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md",
+      "git_blob_sha256": "8f5a7127912b8dc22c93710cec060de09f26b2f3e58059cd3a641f4beab6a36a"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json",
+      "git_blob_sha256": "eac1f72968505ade006079d1afe38cc5a3c8bbce275eb384683d6e803ac98d59"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+    },
+    {
+      "route": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9",
+      "status": 200,
+      "requested_fragment": "",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9"
+    }
+  ],
+  "immutable_release": {
+    "id": 470385211,
+    "sha": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "tag": "sovereign-testnet-v0.1.0-rc.9",
+    "assets": 38,
+    "manifest_sha256": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89",
+    "published_at": "2026-12-05T14:27:09Z"
+  }
+}

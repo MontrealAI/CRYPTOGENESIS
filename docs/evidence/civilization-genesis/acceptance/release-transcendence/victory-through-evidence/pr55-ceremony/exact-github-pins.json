@@ -1,0 +1,260 @@
+{
+  "schema": "sovereign.hosted-ceremony-independent-technical-replay/v1",
+  "scope": "Read-only technical replay of the hosted valueless ceremony under common administration.",
+  "pull_request": 55,
+  "source": {
+    "commit": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+    "tree": "da7b100f74548a76ffe52945268f87f97ac14879"
+  },
+  "run": {
+    "id": 47554156180,
+    "attempt": 1,
+    "number": 237,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180"
+  },
+  "formal_review": {
+    "approvals": 0,
+    "requested_reviewers": 0,
+    "prior_head_bot_comments": 1
+  },
+  "admitted": {
+    "disposition": "ADMITTED",
+    "event": "pull_request",
+    "fork": false,
+    "pull_request": 55,
+    "source": "b24499557b60f35de4f44889edcdd55a0296c8ac"
+  },
+  "jobs": [
+    {
+      "id": 145783370512,
+      "name": "Admit exact cross-host source",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145783370512"
+    },
+    {
+      "id": 145784055218,
+      "name": "Four validators and three witnesses / 4 validators / v2",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145784055218"
+    },
+    {
+      "id": 145784055250,
+      "name": "Four validators and three witnesses / 4 validators / v1",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145784055250"
+    },
+    {
+      "id": 145784055282,
+      "name": "Four validators and three witnesses / 4 validators / v3",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145784055282"
+    },
+    {
+      "id": 145784055283,
+      "name": "Four validators and three witnesses / 4 validators / v0",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145784055283"
+    },
+    {
+      "id": 145784055297,
+      "name": "Four validators and three witnesses / 4 validators / w1",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145784055297"
+    },
+    {
+      "id": 145784055312,
+      "name": "Four validators and three witnesses / 4 validators / w0",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145784055312"
+    },
+    {
+      "id": 145784055476,
+      "name": "Four validators and three witnesses / 4 validators / w2",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145784055476"
+    },
+    {
+      "id": 145788988523,
+      "name": "Seven validators and three witnesses / 7 validators / v0",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988523"
+    },
+    {
+      "id": 145788988556,
+      "name": "Seven validators and three witnesses / 7 validators / v2",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988556"
+    },
+    {
+      "id": 145788988574,
+      "name": "Seven validators and three witnesses / 7 validators / v1",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988574"
+    },
+    {
+      "id": 145788988584,
+      "name": "Seven validators and three witnesses / 7 validators / v6",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988584"
+    },
+    {
+      "id": 145788988592,
+      "name": "Seven validators and three witnesses / 7 validators / v5",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988592"
+    },
+    {
+      "id": 145788988600,
+      "name": "Seven validators and three witnesses / 7 validators / v3",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988600"
+    },
+    {
+      "id": 145788988604,
+      "name": "Seven validators and three witnesses / 7 validators / v4",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988604"
+    },
+    {
+      "id": 145788988611,
+      "name": "Seven validators and three witnesses / 7 validators / w1",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988611"
+    },
+    {
+      "id": 145788988658,
+      "name": "Seven validators and three witnesses / 7 validators / w0",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988658"
+    },
+    {
+      "id": 145788988667,
+      "name": "Seven validators and three witnesses / 7 validators / w2",
+      "source": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "conclusion": "success",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988667"
+    }
+  ],
+  "cohorts": [
+    {
+      "count": 4,
+      "archive": {
+        "id": 15948610278,
+        "size_bytes": 1046504,
+        "digest": "sha256:caad0487abcd76869bd888753059e28dd5d616428c725ab5b7c76358d5a4c827"
+      },
+      "returning_job": {
+        "id": 145784055282,
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145784055282"
+      },
+      "expected": {
+        "balances": {
+          "alice": 72,
+          "bob": 28
+        },
+        "chain_id": "de2b025d5ed2857d45ce145ec988bb430b2adb3ba731a191ce07dc6a1af854b8242ab7eb7fabc251e51d436d7bd5a005:29a03777a808011cbd9cad9d853f28619bb73133ba02ef9c0bd2b75f7829a8e005ca485f82abb6bc5e1d3d7446ab2073",
+        "freshness_mode": "current-clock",
+        "height": 3,
+        "quorum": 3,
+        "reported_architectures": [
+          "aarch64",
+          "x86_64"
+        ],
+        "retired_families": [
+          "elliptic-curve"
+        ],
+        "session": "47554156180-1-4",
+        "signed_role_receipts": 7,
+        "state_root": "b4cf798a9c53d6bba121b27952896f893d3761b47cfd4c8f167bdfe2b1081d761dac3faa06004ce825dd59edd41af5d3:edee0b70803c618e9aa902ad21ac381d1c384bc30cb91f64989cc6ffa70a142587277da5d002035ad656e7d75fe34b98",
+        "tip": "7242ddd4255d71ea874a82dfccca1714374ae9e0097e0f239e4b23aa2e2132b420fc276098dc01757a45391ad0ff5901:9290c2f1f56755301af86362120758ade47d038def8bc6592003b892d0e78e3ef017a0de543616abefa4984851abb81e",
+        "transport": "GitHub Actions CI artifact relay",
+        "valid_until_unix": 1796500686,
+        "validator_count": 4,
+        "verified": true,
+        "verified_at_unix": 1796497119,
+        "voters": [
+          "v0",
+          "v1",
+          "v2"
+        ],
+        "witness_policy_digest": "cd062a742aebab408961f45889cad273782841c68134b6d4cc909c02826a6408d75560262055f61460c0c70f1cd1030e:dc47a05125f212e51de0b719d4f376912f4dba803dcb620d5383ea9e38e0eae99a94c9e54e43391f4726d4b87ddd5342",
+        "witnesses": [
+          "w0",
+          "w1",
+          "w2"
+        ]
+      }
+    },
+    {
+      "count": 7,
+      "archive": {
+        "id": 15948864288,
+        "size_bytes": 1558519,
+        "digest": "sha256:f680df56e69235fc110d6a2ad7c0124917d31df2f0031dfaf38206d145d8d27f"
+      },
+      "returning_job": {
+        "id": 145788988584,
+        "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180/job/145788988584"
+      },
+      "expected": {
+        "balances": {
+          "alice": 72,
+          "bob": 28
+        },
+        "chain_id": "84b3e4c9ccd4f31e2b3da2493bd4c3b6356ae174cde5b5310bedc6035ad2a87149b998bd98e4440dcdbee61d34ede17e:9bcbf5c5f1919d675963b1864a82b63144cd431ec284138065b332a5444fa46a269bdace7553b1c891ee0480b6496b9f",
+        "freshness_mode": "current-clock",
+        "height": 3,
+        "quorum": 5,
+        "reported_architectures": [
+          "aarch64",
+          "x86_64"
+        ],
+        "retired_families": [
+          "elliptic-curve"
+        ],
+        "session": "47554156180-1-7",
+        "signed_role_receipts": 10,
+        "state_root": "1322b7559f37076d005567286e053fa6dc405180657760da0851119374f79e6289b4d79d0f9028204d3dab33f8db5abb:ab9c601003d4f0186af04c90990a7fef808b0c9c9571f38a39e2ff99a434f12bfdde937b68b26c95c657fc4cf54cb354",
+        "tip": "cdb1bf38c0156f25b024a511250005093bb9b892aa58ccd1ba6e7590f4354d1c01c03ff23bd10094dd3d32971d700f8d:ca3f26e5b450e230e3de86ce7caf8105e22df0cc642fb13b75f3ddf85fe4a3f914c49e477489509df117e428f2574529",
+        "transport": "GitHub Actions CI artifact relay",
+        "valid_until_unix": 1796502148,
+        "validator_count": 7,
+        "verified": true,
+        "verified_at_unix": 1796498600,
+        "voters": [
+          "v0",
+          "v1",
+          "v2",
+          "v3",
+          "v4"
+        ],
+        "witness_policy_digest": "76b9ab28d8a1f9cbc907af20e2abbfce0a8542f0496f88bb8acd5f8e94260f4e159409a60eda22805910de85432288af:7a89307e258fe20da08d3045435d28d64bb3ceef1255b249028a9898a904bc95d4aac2c5091a922db6419422848fed42",
+        "witnesses": [
+          "w0",
+          "w1",
+          "w2"
+        ]
+      }
+    }
+  ]
+}

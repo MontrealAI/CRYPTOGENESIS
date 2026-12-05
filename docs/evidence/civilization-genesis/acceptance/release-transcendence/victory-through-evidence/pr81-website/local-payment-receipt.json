@@ -1,0 +1,15 @@
+{
+  "decision": "PASS",
+  "scope": "Disposable local RC.9 reference network and command-line transfer",
+  "release": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+  "height": 1,
+  "recipient_increment": 1,
+  "verified": true,
+  "terminal_tip_checked": true,
+  "identical_after_restart": true,
+  "chain_id": "952547af0b6daf0c1a1c2b8092913d7b06772739495c19ea0e297cfaa63905dbda9102eddb4230c2df1f89ecb9de5420:abce6a284c52e820a224a3b2515caf7ec4e5e08a25171615185c56b206a168dd09472a0ba3731d217d9770d4549c5436",
+  "terminal_tip": "051fc917a1dd520c43984de364bb320132f699592b7dedcdcec1292cb16b7f7aaaac734af1879b730733508ab7ec3783:a9e88d9a63eec0bf382ee2ff5a08044961d87da43899c94542e4d25d2ab328d741ccbd0fb9f58bcaecf6cef31a242087",
+  "archive_sha256": "40312649fde36db9364bb12c5660b2aa35da15b0853357a2db6e9a85f323916d",
+  "elapsed_seconds": 6.400294
+}

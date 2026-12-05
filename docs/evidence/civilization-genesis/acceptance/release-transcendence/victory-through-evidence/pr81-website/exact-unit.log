@@ -1,0 +1,13 @@
+test_directory_links_match_the_tracked_subtree (tests.test_worldwide_source_links.SourceLinkTests.test_directory_links_match_the_tracked_subtree) ... ok
+test_mutable_absolute_project_links_are_recognized (tests.test_worldwide_source_links.SourceLinkTests.test_mutable_absolute_project_links_are_recognized) ... ok
+test_new_and_changed_file_link_to_matching_checkpoint (tests.test_worldwide_source_links.SourceLinkTests.test_new_and_changed_file_link_to_matching_checkpoint) ... ok
+test_removed_file_requires_matching_historical_referrer (tests.test_worldwide_source_links.SourceLinkTests.test_removed_file_requires_matching_historical_referrer) ... ok
+test_bilingual_build_routes_are_pinned_and_have_scope (tests.test_stellar_explorer.StellarExplorerTests.test_bilingual_build_routes_are_pinned_and_have_scope) ... ok
+test_bilingual_routes_match_the_registered_source_and_freeze (tests.test_stellar_explorer.StellarExplorerTests.test_bilingual_routes_match_the_registered_source_and_freeze) ... ok
+test_evolving_readme_still_requires_the_exact_immutable_blob (tests.test_stellar_explorer.StellarExplorerTests.test_evolving_readme_still_requires_the_exact_immutable_blob) ... ok
+test_stage_refuses_missing_extra_replaced_or_linked_public_entries (tests.test_stellar_explorer.StellarExplorerTests.test_stage_refuses_missing_extra_replaced_or_linked_public_entries) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.385s
+
+OK
