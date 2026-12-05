@@ -1,0 +1,16 @@
+{
+  "verdicts": {
+    "initial-reconciliation-binds-checkpoint-tip": true,
+    "initial-checkpoint-already-matches-full-history-root": false,
+    "initial-slot-count-already-matches-terminal-replay": false,
+    "initial-token-supply-agrees-with-later-replay": true,
+    "initial-runtime-agrees-with-calibrated-deadline-profile": true,
+    "initial-stale-dispute-control-absent": true,
+    "successor-checkpoint-matches-fixed-history-root": true,
+    "successor-reconciliation-slots-match-fixed-terminal-replay": true,
+    "successor-token-supply-agrees-with-fixed-replay": true,
+    "successor-runtime-agrees-with-calibrated-deadline-profile": true,
+    "successor-deadline-fixture-and-history-have-same-chain-id": false,
+    "successor-still-omits-stale-dispute-control": false
+  }
+}

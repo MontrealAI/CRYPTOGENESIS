@@ -1,0 +1,178 @@
+{
+  "requirements": [
+    {
+      "id": "initial-reconciliation-binds-checkpoint-tip",
+      "phase": "initial",
+      "check": {
+        "op": "equal",
+        "left": [
+          "checkpoint",
+          "/tip"
+        ],
+        "right": [
+          "reconciliation",
+          "/head/tip"
+        ]
+      }
+    },
+    {
+      "id": "initial-checkpoint-already-matches-full-history-root",
+      "phase": "initial",
+      "check": {
+        "op": "equal",
+        "left": [
+          "checkpoint",
+          "/root"
+        ],
+        "right": [
+          "full-history",
+          "/trusted_head/root"
+        ]
+      }
+    },
+    {
+      "id": "initial-slot-count-already-matches-terminal-replay",
+      "phase": "initial",
+      "check": {
+        "op": "equal",
+        "left": [
+          "reconciliation",
+          "/terminal/record/slots"
+        ],
+        "right": [
+          "full-history",
+          "/terminal/record/slots"
+        ]
+      }
+    },
+    {
+      "id": "initial-token-supply-agrees-with-later-replay",
+      "phase": "initial",
+      "check": {
+        "op": "equal",
+        "left": [
+          "reconciliation",
+          "/terminal/token_supply_micro_units"
+        ],
+        "right": [
+          "full-history",
+          "/terminal/token_supply_micro_units"
+        ]
+      }
+    },
+    {
+      "id": "initial-runtime-agrees-with-calibrated-deadline-profile",
+      "phase": "initial",
+      "check": {
+        "op": "equal",
+        "left": [
+          "reconciliation",
+          "/runtime_profile"
+        ],
+        "right": [
+          "deadline",
+          "/native/profile"
+        ]
+      }
+    },
+    {
+      "id": "initial-stale-dispute-control-absent",
+      "phase": "initial",
+      "check": {
+        "op": "present",
+        "left": [
+          "reconciliation",
+          "/optional_lifecycle_controls/stale_dispute"
+        ],
+        "want": false
+      }
+    },
+    {
+      "id": "successor-checkpoint-matches-fixed-history-root",
+      "phase": "successor",
+      "check": {
+        "op": "equal",
+        "left": [
+          "checkpoint",
+          "/root"
+        ],
+        "right": [
+          "full-history",
+          "/trusted_head/root"
+        ]
+      }
+    },
+    {
+      "id": "successor-reconciliation-slots-match-fixed-terminal-replay",
+      "phase": "successor",
+      "check": {
+        "op": "equal",
+        "left": [
+          "reconciliation",
+          "/terminal/record/slots"
+        ],
+        "right": [
+          "full-history",
+          "/terminal/record/slots"
+        ]
+      }
+    },
+    {
+      "id": "successor-token-supply-agrees-with-fixed-replay",
+      "phase": "successor",
+      "check": {
+        "op": "equal",
+        "left": [
+          "reconciliation",
+          "/terminal/token_supply_micro_units"
+        ],
+        "right": [
+          "full-history",
+          "/terminal/token_supply_micro_units"
+        ]
+      }
+    },
+    {
+      "id": "successor-runtime-agrees-with-calibrated-deadline-profile",
+      "phase": "successor",
+      "check": {
+        "op": "equal",
+        "left": [
+          "reconciliation",
+          "/runtime_profile"
+        ],
+        "right": [
+          "deadline",
+          "/native/profile"
+        ]
+      }
+    },
+    {
+      "id": "successor-deadline-fixture-and-history-have-same-chain-id",
+      "phase": "successor",
+      "check": {
+        "op": "equal",
+        "left": [
+          "checkpoint",
+          "/chain_id"
+        ],
+        "right": [
+          "deadline",
+          "/native/head/chain_id"
+        ]
+      }
+    },
+    {
+      "id": "successor-still-omits-stale-dispute-control",
+      "phase": "successor",
+      "check": {
+        "op": "present",
+        "left": [
+          "reconciliation",
+          "/optional_lifecycle_controls/stale_dispute"
+        ],
+        "want": false
+      }
+    }
+  ]
+}

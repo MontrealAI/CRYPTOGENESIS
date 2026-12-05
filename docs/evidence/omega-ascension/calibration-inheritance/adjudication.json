@@ -1,0 +1,141 @@
+{
+  "adjudication": "PASS",
+  "complete_cost_established": false,
+  "controls_sha256": "04d9a66304969e4306f46200370dbb4b4ef44f527661302aeca24ade3b18eee2",
+  "expected_sha256": "bd2f5242f3ad1f25e28520c8d2d26b256de57b33393f0598429b5a33d4bdc7ad",
+  "frozen_source": "a8ddcb2e73d6e1bfc4dcd6f615d36f811bc27bcd",
+  "full_and_incremental_snapshots_identical": true,
+  "measured_costs": {
+    "full_successor_calibration": {
+      "cpu_ns": 64318989,
+      "wall_ns": 64313429
+    },
+    "full_successor_fetch": {
+      "cpu_ns": 227928,
+      "wall_ns": 227597
+    },
+    "full_work": {
+      "recalibrated": [
+        "checkpoint",
+        "deadline",
+        "full-history",
+        "reconciliation",
+        "release-gates",
+        "trial-review"
+      ],
+      "retired": [],
+      "reused": [],
+      "source_bytes_recalibrated": 162251
+    },
+    "incremental_successor_calibration": {
+      "cpu_ns": 7919922,
+      "wall_ns": 7917545
+    },
+    "incremental_successor_fetch": {
+      "cpu_ns": 138135,
+      "wall_ns": 137963
+    },
+    "incremental_work": {
+      "recalibrated": [
+        "checkpoint",
+        "reconciliation"
+      ],
+      "retired": [],
+      "reused": [
+        "deadline",
+        "full-history",
+        "release-gates",
+        "trial-review"
+      ],
+      "source_bytes_recalibrated": 24207
+    },
+    "initial_calibration": {
+      "cpu_ns": 63930093,
+      "wall_ns": 63929142
+    },
+    "ordinary_warm_changed_source_bytes": 24207,
+    "ordinary_warm_raw_bytes": 159254,
+    "ordinary_warm_receiver_authentication": {
+      "cpu_ns": 2329136,
+      "wall_ns": 2327959
+    },
+    "restore": {
+      "cpu_ns": 29178166,
+      "wall_ns": 29175375
+    },
+    "retain": {
+      "cpu_ns": 4590972,
+      "wall_ns": 4589479
+    },
+    "retained_index_bytes": 336353
+  },
+  "production_authority": false,
+  "report_sha256": "263ddb5867ef1e4f853c74b61037e5a6d167ab7818de888a5e8f635318aa2e81",
+  "requirements_sha256": "3f3d876fffbb3aa8a659683a9ffc728653a7ac8910912eb7c4c6e1e460776eca",
+  "scope": "Pinned historical observations. Cold replies exclude request and catalogue authentication. Reported timing is from the measured trial, and personnel, electricity and external assurance remain unpriced.",
+  "snapshot_sha256": "5c2d84b405f3f25333d5d6273aa1ddffa7bc700e62e7c48ae5a676863bbf88f6",
+  "verdicts": {
+    "initial": {
+      "initial-checkpoint-already-matches-full-history-root": false,
+      "initial-reconciliation-binds-checkpoint-tip": true,
+      "initial-runtime-agrees-with-calibrated-deadline-profile": true,
+      "initial-slot-count-already-matches-terminal-replay": false,
+      "initial-stale-dispute-control-absent": true,
+      "initial-token-supply-agrees-with-later-replay": true
+    },
+    "successor": {
+      "successor-checkpoint-matches-fixed-history-root": true,
+      "successor-deadline-fixture-and-history-have-same-chain-id": false,
+      "successor-reconciliation-slots-match-fixed-terminal-replay": true,
+      "successor-runtime-agrees-with-calibrated-deadline-profile": true,
+      "successor-still-omits-stale-dispute-control": false,
+      "successor-token-supply-agrees-with-fixed-replay": true
+    }
+  },
+  "views": {
+    "initial": {
+      "construction": {
+        "cpu_ns": 164775,
+        "wall_ns": 165374
+      },
+      "direct_receiver_verification": {
+        "cpu_ns": 967025,
+        "wall_ns": 966167
+      },
+      "proof_minus_direct_reply_bytes": -8822,
+      "receiver_verification": {
+        "cpu_ns": 458961,
+        "wall_ns": 457997
+      },
+      "wire": {
+        "proof_and_snapshot": 3609,
+        "whole_sources": 12431
+      }
+    },
+    "successor": {
+      "construction": {
+        "cpu_ns": 147229,
+        "wall_ns": 147588
+      },
+      "direct_receiver_verification": {
+        "cpu_ns": 916750,
+        "wall_ns": 916013
+      },
+      "proof_minus_direct_reply_bytes": -8925,
+      "receiver_verification": {
+        "cpu_ns": 414025,
+        "wall_ns": 413781
+      },
+      "wire": {
+        "proof_and_snapshot": 3828,
+        "whole_sources": 12753
+      }
+    }
+  },
+  "warm_comparison": {
+    "calibrated_changed_source_bytes": 24207,
+    "index_minus_raw_persisted_bytes": 177099,
+    "ordinary_changed_source_bytes": 24207,
+    "superiority": "ABSTAIN"
+  }
+}

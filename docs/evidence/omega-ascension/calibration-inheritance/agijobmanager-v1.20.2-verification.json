@@ -1,0 +1,67 @@
+{
+  "all_nine_downloads_match_signed_subjects": true,
+  "archive_member_count": 1938,
+  "archive_sha256": "922e5e3cb1a6d6242fcfd81f00dde8b7704ec2537137c4c4feaed4e74a7ae814",
+  "candidate_review": {
+    "authority": "none",
+    "decision": "BLOCKED",
+    "draft_emitted": false,
+    "evidence_source": "095d1a30670046792936bc27bc421b662a9c45a9",
+    "freeze_source": "c32a70af001a1e6ceaaa7e66bc1ad581bcb9a6d1",
+    "operator_receipt_emitted": false,
+    "reason": "Released Discovery authoring validates only its declared finite charter and public integer-affine task family. The CRYPTOGENESIS source, calibration and comparison review has no matching supported installed campaign or request."
+  },
+  "detached_checksums_verified": true,
+  "immutable_release_id": 423021187,
+  "operator_sha256": "4cc5856223cd6c66016dde6cd470e39f730720547d0d8f7593cdca242f1b543e",
+  "published_release": "v1.20.2",
+  "publisher": {
+    "run": "https://github.com/MontrealAI/AGIJobManager/actions/runs/40139094096/attempts/1",
+    "runner": "github-hosted",
+    "slsa_verification_sha256": "674516fa9a4ba054f20717f561a956d2894987c4c3386733ae683ff8727f9e54",
+    "workflow": "https://github.com/MontrealAI/AGIJobManager/.github/workflows/publish-discovery-v1.yml@refs/heads/main"
+  },
+  "receiver_capability_probe": {
+    "node": "v24.22.3",
+    "probe": "public capability enumeration only",
+    "realTask": {
+      "family": "public-integer-affine-module/v1",
+      "schema": "successor-discovery-real-task/v1"
+    },
+    "receiver": {
+      "admission": "local-inspection-only",
+      "authority": "none",
+      "currency": "USDC6",
+      "executionMode": "synthetic-local",
+      "externalExecution": "unprovisioned",
+      "route": "manager-usdc",
+      "schema": "successor-discovery-work-request/v1",
+      "source": {
+        "adapterSha256": "da307c2d0621a2f323d60c56dfec01d2fda2b72b753939657ea303d619d68e43",
+        "contractSha256": "98c8de8ce2774b7650bf4ee11eeedfb0a69b75fa6d1b080ef823637d77d0ab47"
+      },
+      "stages": [
+        "learn",
+        "think",
+        "design",
+        "strategise",
+        "execute",
+        "evolve"
+      ],
+      "submission": "unsupported"
+    }
+  },
+  "source_commit": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+  "source_tree": "c880b32db076bd7a1d41bf344a1cd7cf8ecef5bc",
+  "subjects": {
+    "AGIJobManager-v1.20.2-COMPLETE.zip": "922e5e3cb1a6d6242fcfd81f00dde8b7704ec2537137c4c4feaed4e74a7ae814",
+    "My-SUCCESSOR-Omega-en.html": "52cdba3a407e582d791c0efdd7f76083ef0317ad75a339786de4fa7fe88875eb",
+    "My-SUCCESSOR-Omega-fr.html": "baad311922848b3957062ce4268a7155c5a33cdbad9a7dff806b33ab87f299c7",
+    "QUALIFICATION.json": "bf5ae1a10784b5f3be3f437ccf083c59f629ab703692e6a18d4a32e082bddd7b",
+    "RELEASE_MANIFEST.json": "5c307cef110499d56f66c5a2db5fcd1b6af7fc1c25934d4d436cedfb571f5527",
+    "SHA256SUMS.txt": "8d005950af83d021038cdde9a5017668d067277b874eb26d1502683b459697f7",
+    "SOURCE_MANIFEST.json": "f3babcae57288f0840c47e811e6f27a66fe5c4b52893690d2c1007d72ea89f32",
+    "SUCCESSOR-Omega-editable-source.zip": "a5c81e27976c7f3dc13e25cea5871d311720840560af00157216646f6b7fddbd",
+    "agijobmanager-usdc.html": "b046e208085bb14c05a5d7b110338383bd451055252afd9622cdf2930e9f1b8c"
+  }
+}
