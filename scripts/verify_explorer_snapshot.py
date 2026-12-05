@@ -14,7 +14,7 @@ from verify_worldwide_docs import verify as verify_worldwide
 FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
          "docs.html", "docs-fr.html", "docs.css", "docs-search.js", "interface-en.webp", "interface-fr.webp",
          "worldwide.html", "worldwide-fr.html", "worldwide.css", "worldwide-operator-kit.zip",
-         "worldwide-operator-field-guide.pdf"}
+         "worldwide-operator-field-guide.pdf", "sovereign-civilization.webp"}
 REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
 DOWNLOADS = REPOSITORY + "/releases"
 FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
@@ -115,6 +115,10 @@ def verify(base):
     require({p.name for p in files} == FILES and all(
         p.is_file() and not p.is_symlink() for p in files
     ), "Explorer and documentation must contain only the explicitly listed public regular files.")
+    artwork = (base / "sovereign-civilization.webp").read_bytes()
+    require(artwork[:4] == b"RIFF" and artwork[8:12] == b"WEBP" and
+            hashlib.sha256(artwork).hexdigest() == "f64ce951f796c4219f57e7f2e0c180480d6fec9d7605d556788af148306b4be8",
+            "SOVEREIGN public hero must match the owner-provided artwork.")
     snapshot = json.loads((base / "snapshot.json").read_bytes())
     require(snapshot.get("schema") == "sovereign-network-001/snapshot/1", "Unexpected snapshot schema")
     require(snapshot.get("valueless") is True and snapshot.get("single_host") is True,
@@ -139,6 +143,10 @@ def verify(base):
         other_portal = "docs-fr.html" if lang == "en" else "docs.html"
         require(page.language == lang and {"snapshot.json", "ledger.jsonl", "style.css", alternate, portal} <= page.links,
                 f"Missing language or public file links in {filename}")
+        require(page.resources == {"sovereign-civilization.webp"} and
+                {"vision-title", "frontier-title", "breakthrough-title", "engines-title", "protocol-title", "archive"} <= page.ids and
+                f"{DOWNLOADS}/tag/sovereign-testnet-v0.1.0-rc.9" in page.links,
+                f"Missing SOVEREIGN public presentation in {filename}")
         require(page.proofs == expected_proofs, f"Displayed evidence differs from snapshot in {filename}")
         require(page.wordmarks == ["Ω SOVEREIGN"], f"Accessible name must match the visible wordmark in {filename}")
         require(all(url[1:] in page.ids for url in page.links if url.startswith("#")),
