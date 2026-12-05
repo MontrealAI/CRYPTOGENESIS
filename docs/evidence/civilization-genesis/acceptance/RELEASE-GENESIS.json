@@ -5489,7 +5489,7 @@
         "all_public_bytes": 4239389649
       },
       "publisher_dispatch": "PASS",
-      "clean_public_consumers": "BLOCKED",
+      "clean_public_consumers": "PASS",
       "persistent_successor_operation": "BLOCKED",
       "public_website": "PASS",
       "owner_prelaunch_acceptance": "BLOCKED",
@@ -5506,11 +5506,11 @@
         ]
       },
       "evidence": "release-transcendence/final-delivery/source-bound-delivery.json",
-      "evidence_sha256": "4f4df2ed7f56725ab54b8fa6c958f959b9baedd7955fa60bac887be88a02cd44",
+      "evidence_sha256": "7563f996cde6e4b274d6dfd3ae869d3e430ff7344246f426d40afcfe735b9229",
       "current_workflow_counts": {
         "success": 25
       },
-      "observed_at_utc": "2026-12-05T22:13:23.167Z",
+      "observed_at_utc": "2026-12-05T22:42:26.444Z",
       "verified_exact_main_ceremony": 47568505232,
       "latest_publisher_readback": {
         "publisher": {
@@ -5824,17 +5824,35 @@
         "consumer": {
           "id": 47574554242,
           "source": "edef206466533ef898a833b20ef037af323fb9a8",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "jobs": [
             {
               "id": 145844787909,
               "name": "consume (ubuntu-24.04)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47574554242/job/145844787909",
               "run_attempt": 1,
-              "platform": "Linux"
+              "platform": "Linux",
+              "artifact_id": 15956443930,
+              "artifact_sha256": "sha256:030119d7ec9e348bdefddd80f8f1f6612c7836c6f95a7034a975302103422ed6",
+              "native_replay": {
+                "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+                "height": 2,
+                "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+              },
+              "wallet": {
+                "scope": "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+                "height": 6,
+                "funded": "d529994886017b1e6834de05290ecf13c048561e9c43ee6ded186be0f3c6e69b",
+                "transferred": "1c3978a326f2090c83a59e8fedfb3774f3a25d3180e901878a90af0db341257e",
+                "rotated": "73eb51cf4a357a2f5f97b7dde2b6af975c72c5f3e0eec485fb00c5f2b166e436",
+                "recovered": "6ad0201edf52ac48f8638ecff5baaf58de9432fdb40844202ec5137dbfd6e5cf"
+              },
+              "architecture": "x86_64",
+              "verified_downloads": 38,
+              "civilization_r01_replay_sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e"
             },
             {
               "id": 145844787880,
@@ -5890,20 +5908,20 @@
             }
           ],
           "manifest_sha256": "c254e3db720b67fc261bc4c6d104030d8c2dca112f317cff44f708e2245d55d4",
-          "receipts_authenticated": false
+          "receipts_authenticated": true
         },
         "later_main": {
-          "source": "b8b853da9651f90713b601a441b9026d8d3012c1",
-          "tree": "b59c56db996bf49d14e25efeeb7a14fd327cc229",
-          "previous": "edef206466533ef898a833b20ef037af323fb9a8",
+          "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+          "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+          "previous": "b8b853da9651f90713b601a441b9026d8d3012c1",
           "workflow_counts": {
-            "success": 21,
-            "in_progress": 1
+            "in_progress": 12,
+            "queued": 13
           },
           "expected_workflows": 25,
-          "observed_workflows": 22,
-          "ceremony": 47573514627,
-          "ceremony_jobs_passed": 18,
+          "observed_workflows": 25,
+          "ceremony": 47578269487,
+          "ceremony_jobs_passed": 0,
           "qualification_routing_issue": {
             "missing": [
               "civilization-population-atlas",
@@ -5921,9 +5939,25 @@
                 ".github/workflows/sovereign-superiority-research.yml",
                 ".github/workflows/stellar-scale.yml"
               ],
-              "state": "Prepared; retain admitted predecessor work before updating main."
-            }
-          }
+              "state": "Integrated in the selected main source. All 25 canonical push workflows enrolled; job definitions unchanged."
+            },
+            "prior_qualified_runs_retained": 22
+          },
+          "proposed_tag": "sovereign-testnet-v0.1.0-rc.11",
+          "production_launch": "BLOCKED",
+          "expected_job_records": 87,
+          "ceremony_number": 254,
+          "website_run": 47578269270,
+          "qualification": "BLOCKED",
+          "release": "NOT RUN",
+          "consumer": "NOT RUN",
+          "frozen": true,
+          "parents": [
+            "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
+            "952a3c7d9fa9312317b63d0a67f1def98ca914c4"
+          ],
+          "summary_en": "PRs #77 and #51 are merged. RC.11 includes funded-contract recovery, native wallet handoff and an updated bilingual homepage. All 25 canonical workflows enrolled. The release requires their successful exact-source run and both live immutability checks.",
+          "summary_fr": "Les PR nº 77 et nº 51 sont intégrées. La RC.11 comprend la récupération des contrats financés, le relais vers le portefeuille natif et la mise à jour de l’accueil bilingue. Les 25 flux canoniques sont inscrits. La publication exige leur réussite sur la révision exacte et les deux contrôles d’immuabilité en direct."
         }
       }
     }

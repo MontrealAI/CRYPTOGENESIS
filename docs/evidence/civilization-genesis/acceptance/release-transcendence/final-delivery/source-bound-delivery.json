@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.final-delivery.source-bound-readback.v1",
-  "observed_at_utc": "2026-12-05T22:13:23.167Z",
-  "observed_at_montreal": "2026-12-05T17:13:23.167000-05:00",
+  "observed_at_utc": "2026-12-05T22:42:26.444Z",
+  "observed_at_montreal": "2026-12-05T17:42:26.444000-05:00",
   "freeze": {
     "tag": "sovereign-testnet-v0.1.0-rc.10",
     "selection": "frozen",
@@ -296,7 +296,7 @@
       "all_public_bytes": 4239389649
     },
     "publisher_dispatch": "PASS",
-    "clean_public_consumers": "BLOCKED",
+    "clean_public_consumers": "PASS",
     "persistent_successor_operation": "BLOCKED",
     "public_website": "PASS",
     "owner_prelaunch_acceptance": "BLOCKED",
@@ -4224,11 +4224,28 @@
         }
       ],
       "browser": "158.0.8127.0"
-    }
+    },
+    "latest_verified_release": "RC.10",
+    "release_source": "edef206466533ef898a833b20ef037af323fb9a8",
+    "rc10_candidate_source": "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
+    "rc10_candidate_tree": "b30102a619e3f94879c8fae7ab3237c7731202cb",
+    "staged_public_files": 29,
+    "bilingual_journeys": 8,
+    "local_browser": {
+      "viewports": 10,
+      "keyboard_and_mobile_journeys": 2,
+      "automated_accessibility_findings": 0,
+      "receipt_sha256": "f4b42af16f0a6e2926943e349052dad719c93eaf4e636effaddd192a68c25e57"
+    },
+    "summary_en": "The RC.10 homepage update passed pre-deployment checks with eight bilingual journeys and 29 public files. The exact canonical Pages workflow is running.",
+    "summary_fr": "La mise à jour de l’accueil pour la RC.10 a réussi les essais avant déploiement, avec huit parcours bilingues et 29 fichiers publics. Le flux Pages de la révision canonique est en cours.",
+    "canonical_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+    "deployment_run": 47578269270,
+    "deployed_rc10_status": "BLOCKED"
   },
   "economic_campaign": {
     "status": "BLOCKED",
-    "producer_state": "interrupted",
+    "producer_state": "Fenced keyless restore running before guarded continuation",
     "observed_at_utc": "2026-12-05T21:09:39+00:00",
     "funded_population_established": 1000,
     "height_observed_by_guarded_producer": 3505,
@@ -4288,7 +4305,73 @@
       "outcome_present": false,
       "certified_packet_sha256": null,
       "signed_packet_sha256": "e64cdf8206870bad1d60f403b8a214b31cf76406e606e0a7c17086eb71953719"
-    }
+    },
+    "retained_prefix_replay": "PASS",
+    "retained_prefix_readback_sha256": "14f3891b2616694d476271ffd68d41e9a7a6095a4740c9c044b164c73daee22b",
+    "retained_prefix_readback": {
+      "application": {
+        "balances": {
+          "agent": "110885935",
+          "employer": "324997000",
+          "governor": "0",
+          "manager": "39101564",
+          "recipient10": "13670000",
+          "recipient30": "41010261",
+          "reviewer1": "103445080",
+          "reviewer2": "103445080",
+          "reviewer3": "103445080"
+        },
+        "liabilities": {
+          "lockedAgentBonds": "200008",
+          "lockedClaims": "0",
+          "lockedDisputeBonds": "0",
+          "lockedEscrow": "38301532",
+          "lockedValidatorBonds": "600024"
+        },
+        "next_job_id": 1002,
+        "next_token_id": 368,
+        "supply": "840000000"
+      },
+      "committed": {
+        "approve_allowance": 1,
+        "assign": 369,
+        "cancel": 250,
+        "fund": 1000,
+        "review": 1107,
+        "settle": 367,
+        "submit": 369
+      },
+      "elapsed_ns": 1762639310139,
+      "head": {
+        "block_id": "390c388ca271015def6465c0e5cafb7a5718206acd8a87a115e5a33990841e84488a6a4e29d4e5f3acec02cab28cefdd:7bed9378e502e753bfca88caba6b5a4b6b01defe985598f71e42b207203d9ba9c12a5d4be06a833c2db53f7bf37c3524",
+        "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+        "height": 3506,
+        "state_root": "a95a8c5106585dec9c0ce56de50f99fe48c8b6d201e4ea04516f876427d29168eb0f5426ff556860fc5267585013503e:ef6ccbfb1697f5f05507af2efc14b2e727018434cc25f55f32cd147af556a0700bdadce67f9fc88623f8e277cc1ccc2a"
+      },
+      "keyless": true,
+      "opening": {
+        "block_id": "220db4b0aef1b4ee69c1502a631b74269f4b9bc9a067ffa646ddb33120a53c0b7da203816939e46f35364e187ff22a24:a1ab532a75bb36d8bf22035af13cd8237eadd344d587f399de4556225efe7fe7ba2f9fdd0c72106576ee79d12b68285e",
+        "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+        "height": 43,
+        "state_root": "d8487101a21f88ed1f594143946988134fec9604e0bc2378968414d30b783a54c498b94f874911847f327137f880ba2f:b297d2b901217891d902a9ffe1f97acb05d6c6de379925ce0584b3a7077dae4011eec08ee2fa22b3b31204a2ce5c4f1a"
+      },
+      "pending": {
+        "certified": false,
+        "height": 3507,
+        "job": 491,
+        "phase": "settle",
+        "sha256": "e64cdf8206870bad1d60f403b8a214b31cf76406e606e0a7c17086eb71953719",
+        "transaction": "93b9fe7511874826a99a531d75877ed3393974d51f0e0f0f173fa787d30145fc"
+      },
+      "plan_sha256": "435b162a71b4c341bf7ae8d35ed76746593d3bd7d9bd2bccc37c957a2eb9fa46",
+      "scope_sha256": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+      "status": "VERIFIED_INTERRUPTED_PREFIX",
+      "worker": {
+        "supervised_exchanges": 12560
+      }
+    },
+    "summary_en": "The separate 1,000-Job campaign’s keyless replay authenticated h3506 with 367 settlements and 250 cancellations. The single guarded continuation is restoring that prefix before processing its retained h3507 packet.",
+    "summary_fr": "Le rejeu sans clés de la campagne distincte de 1 000 mandats a authentifié h3506, avec 367 règlements et 250 annulations. La reprise sous verrou restaure ce préfixe avant de traiter l’enveloppe conservée pour h3507."
   },
   "operations": {
     "status": "BLOCKED",
@@ -4829,17 +4912,35 @@
   "consumer": {
     "id": 47574554242,
     "source": "edef206466533ef898a833b20ef037af323fb9a8",
-    "status": "in_progress",
-    "conclusion": null,
+    "status": "completed",
+    "conclusion": "success",
     "jobs": [
       {
         "id": 145844787909,
         "name": "consume (ubuntu-24.04)",
-        "status": "in_progress",
-        "conclusion": null,
+        "status": "completed",
+        "conclusion": "success",
         "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47574554242/job/145844787909",
         "run_attempt": 1,
-        "platform": "Linux"
+        "platform": "Linux",
+        "artifact_id": 15956443930,
+        "artifact_sha256": "sha256:030119d7ec9e348bdefddd80f8f1f6612c7836c6f95a7034a975302103422ed6",
+        "native_replay": {
+          "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+          "height": 2,
+          "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+        },
+        "wallet": {
+          "scope": "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+          "height": 6,
+          "funded": "d529994886017b1e6834de05290ecf13c048561e9c43ee6ded186be0f3c6e69b",
+          "transferred": "1c3978a326f2090c83a59e8fedfb3774f3a25d3180e901878a90af0db341257e",
+          "rotated": "73eb51cf4a357a2f5f97b7dde2b6af975c72c5f3e0eec485fb00c5f2b166e436",
+          "recovered": "6ad0201edf52ac48f8638ecff5baaf58de9432fdb40844202ec5137dbfd6e5cf"
+        },
+        "architecture": "x86_64",
+        "verified_downloads": 38,
+        "civilization_r01_replay_sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e"
       },
       {
         "id": 145844787880,
@@ -4895,20 +4996,20 @@
       }
     ],
     "manifest_sha256": "c254e3db720b67fc261bc4c6d104030d8c2dca112f317cff44f708e2245d55d4",
-    "receipts_authenticated": false
+    "receipts_authenticated": true
   },
   "canonical_successor": {
-    "source": "b8b853da9651f90713b601a441b9026d8d3012c1",
-    "tree": "b59c56db996bf49d14e25efeeb7a14fd327cc229",
-    "previous": "edef206466533ef898a833b20ef037af323fb9a8",
+    "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+    "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+    "previous": "b8b853da9651f90713b601a441b9026d8d3012c1",
     "workflow_counts": {
-      "success": 21,
-      "in_progress": 1
+      "in_progress": 12,
+      "queued": 13
     },
     "expected_workflows": 25,
-    "observed_workflows": 22,
-    "ceremony": 47573514627,
-    "ceremony_jobs_passed": 18,
+    "observed_workflows": 25,
+    "ceremony": 47578269487,
+    "ceremony_jobs_passed": 0,
     "qualification_routing_issue": {
       "missing": [
         "civilization-population-atlas",
@@ -4926,17 +5027,233 @@
           ".github/workflows/sovereign-superiority-research.yml",
           ".github/workflows/stellar-scale.yml"
         ],
-        "state": "Prepared; retain admitted predecessor work before updating main."
-      }
-    }
+        "state": "Integrated in the selected main source. All 25 canonical push workflows enrolled; job definitions unchanged."
+      },
+      "prior_qualified_runs_retained": 22
+    },
+    "proposed_tag": "sovereign-testnet-v0.1.0-rc.11",
+    "production_launch": "BLOCKED",
+    "expected_job_records": 87,
+    "ceremony_number": 254,
+    "website_run": 47578269270,
+    "qualification": "BLOCKED",
+    "release": "NOT RUN",
+    "consumer": "NOT RUN",
+    "frozen": true,
+    "parents": [
+      "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
+      "952a3c7d9fa9312317b63d0a67f1def98ca914c4"
+    ],
+    "summary_en": "PRs #77 and #51 are merged. RC.11 includes funded-contract recovery, native wallet handoff and an updated bilingual homepage. All 25 canonical workflows enrolled. The release requires their successful exact-source run and both live immutability checks.",
+    "summary_fr": "Les PR nº 77 et nº 51 sont intégrées. La RC.11 comprend la récupération des contrats financés, le relais vers le portefeuille natif et la mise à jour de l’accueil bilingue. Les 25 flux canoniques sont inscrits. La publication exige leur réussite sur la révision exacte et les deux contrôles d’immuabilité en direct."
   },
   "pr51": {
     "sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
     "tree": "5277194b5d6e990ce8ae3da153a0e9a0f1377aa8",
     "old_head": "9a490d01c115c2b828c820d743d48963f3a4a510",
     "base": "b8b853da9651f90713b601a441b9026d8d3012c1",
-    "status": "Local focused suite passed 30. Fresh hosted qualification required.",
+    "status": "All 14 workflows passed. Both exact cross-host archives replayed after ceremony 253. GitHub records the ancestry-preserving merge.",
     "hosted_ceremony": 47574997949,
-    "local_tests_passed": 30
+    "local_tests_passed": 30,
+    "cross_host_replayed_proofs": {
+      "archive": 47574997949,
+      "roster": 18,
+      "cohorts": [
+        {
+          "count": 4,
+          "archive": {
+            "digest": "sha256:72ff6abd13451f7c5417da1ce45f3163af011d0996051bc763bd1465248a6bdd",
+            "id": 15956187608,
+            "name": "sovereign-cross-host-public-4-attempt-1",
+            "size_bytes": 1046338
+          },
+          "receipt": {
+            "path": "cohort-4.replay.json",
+            "sha256": "e995d56f980979a08a88a43606a2a9e2136ddff9d6310cef96df1ce3b6bf6ad8"
+          },
+          "signed_role_receipts": 7
+        },
+        {
+          "count": 7,
+          "archive": {
+            "digest": "sha256:83e2189fd0dc118fee1f118e7cc0c56765108c843f07d1d3a2bb8c634eddab88",
+            "id": 15956515851,
+            "name": "sovereign-cross-host-public-7-attempt-1",
+            "size_bytes": 1558571
+          },
+          "receipt": {
+            "path": "cohort-7.replay.json",
+            "sha256": "a6a6826dafdd35aef5a25eda83bd0baaa16396b62a127858f57dc5e66e98d8de"
+          },
+          "signed_role_receipts": 10
+        }
+      ]
+    },
+    "cross_host_replay_manifest_sha256": "e99a975e3ddc61f4103e23632821a863c8dd0d3e461625f1bd1a28f4d1fc732c",
+    "number": 51,
+    "state": "closed",
+    "draft": false,
+    "merged": true,
+    "head": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+    "merge_commit": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+    "merged_at": "2026-12-05T22:41:05Z",
+    "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51",
+    "qualification": "PASS",
+    "qualified_workflows": [
+      {
+        "name": "STELLAR SCALE successor campaigns",
+        "path": ".github/workflows/stellar-scale.yml",
+        "id": 47574997994,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "SOVEREIGN cross-host ceremony",
+        "path": ".github/workflows/host-ceremony.yml",
+        "id": 47574997949,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "SOVEREIGN qualification",
+        "path": ".github/workflows/qualification.yml",
+        "id": 47574998084,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "STELLAR GENESIS bounded settlement",
+        "path": ".github/workflows/stellar-genesis-formal.yml",
+        "id": 47574997997,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "CIVILIZATION GENESIS public evidence",
+        "path": ".github/workflows/civilization-genesis.yml",
+        "id": 47574997987,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "SOVEREIGN wallet on Windows",
+        "path": ".github/workflows/wallet-windows.yml",
+        "id": 47574997989,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "STELLAR funded state expansion",
+        "path": ".github/workflows/stellar-state-waves.yml",
+        "id": 47574997946,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "SOVEREIGN Proof of Frontier Capture",
+        "path": ".github/workflows/frontier-capture.yml",
+        "id": 47574997959,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "Sponsor-bound Frontier Capture release qualification",
+        "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+        "id": 47574998071,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "Ordinary Job terminal-page research",
+        "path": ".github/workflows/ordinary-job-archive-research.yml",
+        "id": 47574997957,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "Public testnet productive and commercial qualification",
+        "path": ".github/workflows/testnet-lifecycle.yml",
+        "id": 47574998022,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "SOVEREIGN wallet on macOS",
+        "path": ".github/workflows/wallet-macos.yml",
+        "id": 47574997963,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "Native Arm64 reserve qualification",
+        "path": ".github/workflows/native-arm-reserves.yml",
+        "id": 47574998000,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      },
+      {
+        "name": "SOVEREIGN universal programmability",
+        "path": ".github/workflows/universal-programmability.yml",
+        "id": 47574998002,
+        "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "conclusion": "success",
+        "status": "completed",
+        "event": "pull_request",
+        "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+        "run_attempt": 1
+      }
+    ]
   }
 }

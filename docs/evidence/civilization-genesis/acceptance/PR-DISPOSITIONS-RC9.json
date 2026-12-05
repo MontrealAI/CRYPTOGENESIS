@@ -1669,83 +1669,8 @@
   ],
   "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
   "final_production_refresh": {
-    "observed_at_utc": "2026-12-05T22:13:23.167Z",
+    "observed_at_utc": "2026-12-05T22:42:26.444Z",
     "open_pull_requests": [
-      {
-        "number": 66,
-        "title": "R13: Govern authenticated Prague contract storage",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
-        "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
-        "head_ref": "research/r13-state-transcendence",
-        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
-        "base_ref": "research/certified-prague-time-r12",
-        "merged": false,
-        "merge_commit": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4",
-        "merged_at": null,
-        "disposition": "PROTECTED OPERATIONAL EVIDENCE"
-      },
-      {
-        "number": 58,
-        "title": "CIVILIZATION Ω — Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
-        "state": "open",
-        "draft": false,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/58",
-        "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
-        "head_ref": "research/civilization-settlement-frontier-20261204",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": "0950a5cb45880981ae2537075f9b807758a238f5",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY"
-      },
-      {
-        "number": 57,
-        "title": "Qualify a restartable funded review queue",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/57",
-        "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
-        "head_ref": "research/restartable-funded-queue-qualification-20261204",
-        "base": "8c6c07ccec94785931eea85172b18dbcc180499c",
-        "base_ref": "research/reproducible-advancement-qualifications-20261204",
-        "merged": false,
-        "merge_commit": "f588887b00bbc07051c5713d7c012dcfbaf6a508",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY"
-      },
-      {
-        "number": 52,
-        "title": "Qualify an isolated Osaka execution-message candidate",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/52",
-        "head": "869822174c159d44d0fcadd917e122688a3fa776",
-        "head_ref": "research/osaka-message-qualification-20261204",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": null,
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY"
-      },
-      {
-        "number": 51,
-        "title": "Qualify an Ethereum-shaped call handoff to the native PQ wallet",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51",
-        "head": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
-        "head_ref": "research/native-ethereum-wallet-handoff-20261204",
-        "base": "b8b853da9651f90713b601a441b9026d8d3012c1",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": "836ab5b3d60a34952cc9bfa136d997f2a7be9e98",
-        "merged_at": null,
-        "disposition": "REQUIRES CORRECTION"
-      },
       {
         "number": 49,
         "title": "Qualify bounded dual-PQ certificate transport for larger synthetic committees",
@@ -1759,67 +1684,14 @@
         "merged": false,
         "merge_commit": "c74dc17f2c22489e0a62c4aff374fa984d2353aa",
         "merged_at": null,
-        "disposition": "RESEARCH ONLY"
-      },
-      {
-        "number": 48,
-        "title": "Persist and independently replay registered Sovereign research assessments",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/48",
-        "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
-        "head_ref": "research/durable-superiority-campaigns-20261204",
-        "base": "bb86e849926b9a11059f538e42849289c835905e",
-        "base_ref": "research/sovereign-superiority-lab-20261204",
-        "merged": false,
-        "merge_commit": "99ee7a47774f8533df3fa29114072b9412b4ed8d",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY"
-      },
-      {
-        "number": 45,
-        "title": "CIVILIZATION 100T Ω — bounded authenticated checkpoint pages under divergent state",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/45",
-        "head": "492feeef584a07e0898135e381c7a2a33ca14570",
-        "head_ref": "research/civilization-bounded-pages-20261204",
-        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "base_ref": "research/adaptive-range-state-20261204",
-        "merged": false,
-        "merge_commit": "3930fc8bee55fed15bacdd427fe4b6b1047376bc",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY"
-      },
-      {
-        "number": 43,
-        "title": "CIVILIZATION Ω — dual-PQ authenticated domain authority cutover",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/43",
-        "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
-        "head_ref": "research/adaptive-authority-fence-20261204",
-        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "base_ref": "research/adaptive-range-state-20261204",
-        "merged": false,
-        "merge_commit": "53a3461347c3d09416f5bfce1c96c4cc0f4a99fc",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY"
-      },
-      {
-        "number": 42,
-        "title": "CIVILIZATION Ω — adaptive authenticated sparse range-state research",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/42",
-        "head": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "head_ref": "research/adaptive-range-state-20261204",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": "84776636e15a21eabc475ced7db0d8ac0607e7b2",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY"
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 49,
+          "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 4,
+          "paths_differing_from_prospective_source": 4
+        }
       },
       {
         "number": 41,
@@ -1834,7 +1706,190 @@
         "merged": false,
         "merge_commit": "7105dd90e175762a8eea8ff7c9e3b7e2e15e7cd8",
         "merged_at": null,
-        "disposition": "RESEARCH ONLY"
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 41,
+          "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 13,
+          "paths_differing_from_prospective_source": 13
+        }
+      },
+      {
+        "number": 42,
+        "title": "CIVILIZATION Ω — adaptive authenticated sparse range-state research",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/42",
+        "head": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "head_ref": "research/adaptive-range-state-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
+        "merged": false,
+        "merge_commit": "84776636e15a21eabc475ced7db0d8ac0607e7b2",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 42,
+          "head": "a7e0e8362883696e67bc226a1cca88303000860d",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 4,
+          "paths_differing_from_prospective_source": 4
+        }
+      },
+      {
+        "number": 43,
+        "title": "CIVILIZATION Ω — dual-PQ authenticated domain authority cutover",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/43",
+        "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+        "head_ref": "research/adaptive-authority-fence-20261204",
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "base_ref": "research/adaptive-range-state-20261204",
+        "merged": false,
+        "merge_commit": "53a3461347c3d09416f5bfce1c96c4cc0f4a99fc",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 43,
+          "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 8,
+          "paths_differing_from_prospective_source": 8
+        }
+      },
+      {
+        "number": 45,
+        "title": "CIVILIZATION 100T Ω — bounded authenticated checkpoint pages under divergent state",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/45",
+        "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+        "head_ref": "research/civilization-bounded-pages-20261204",
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "base_ref": "research/adaptive-range-state-20261204",
+        "merged": false,
+        "merge_commit": "3930fc8bee55fed15bacdd427fe4b6b1047376bc",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 45,
+          "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 9,
+          "paths_differing_from_prospective_source": 9
+        }
+      },
+      {
+        "number": 48,
+        "title": "Persist and independently replay registered Sovereign research assessments",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/48",
+        "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+        "head_ref": "research/durable-superiority-campaigns-20261204",
+        "base": "bb86e849926b9a11059f538e42849289c835905e",
+        "base_ref": "research/sovereign-superiority-lab-20261204",
+        "merged": false,
+        "merge_commit": "99ee7a47774f8533df3fa29114072b9412b4ed8d",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 48,
+          "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 5,
+          "paths_differing_from_prospective_source": 5
+        }
+      },
+      {
+        "number": 52,
+        "title": "Qualify an isolated Osaka execution-message candidate",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/52",
+        "head": "869822174c159d44d0fcadd917e122688a3fa776",
+        "head_ref": "research/osaka-message-qualification-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
+        "merged": false,
+        "merge_commit": null,
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 52,
+          "head": "869822174c159d44d0fcadd917e122688a3fa776",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 14,
+          "paths_differing_from_prospective_source": 14
+        }
+      },
+      {
+        "number": 57,
+        "title": "Qualify a restartable funded review queue",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/57",
+        "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+        "head_ref": "research/restartable-funded-queue-qualification-20261204",
+        "base": "8c6c07ccec94785931eea85172b18dbcc180499c",
+        "base_ref": "research/reproducible-advancement-qualifications-20261204",
+        "merged": false,
+        "merge_commit": "f588887b00bbc07051c5713d7c012dcfbaf6a508",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 57,
+          "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 4,
+          "paths_differing_from_prospective_source": 4
+        }
+      },
+      {
+        "number": 58,
+        "title": "CIVILIZATION Ω — Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
+        "state": "open",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/58",
+        "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+        "head_ref": "research/civilization-settlement-frontier-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
+        "merged": false,
+        "merge_commit": "0950a5cb45880981ae2537075f9b807758a238f5",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 58,
+          "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 5,
+          "paths_differing_from_prospective_source": 5
+        }
+      },
+      {
+        "number": 66,
+        "title": "R13: Govern authenticated Prague contract storage",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
+        "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+        "head_ref": "research/r13-state-transcendence",
+        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "base_ref": "research/certified-prague-time-r12",
+        "merged": false,
+        "merge_commit": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4",
+        "merged_at": null,
+        "disposition": "PROTECTED OPERATIONAL EVIDENCE",
+        "ancestry_evidence": {
+          "number": 66,
+          "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+          "ancestor_of_prospective_source": true,
+          "scoped_paths": 0,
+          "paths_differing_from_prospective_source": 0
+        }
       }
     ],
     "historical_dispositions_preserved": true,
@@ -1893,18 +1948,218 @@
         }
       },
       "51": {
-        "status": "BLOCKED",
+        "status": "PASS",
         "evidence": "decisive-dec6/wallet-handoff-composition.json",
         "next": "Locally verified against exact #70. Requalify the eventual canonical composition and obtain independent review.",
-        "reason": "Corrected draft needs fresh hosted qualification.",
+        "reason": "All 14 workflows passed. Both exact cross-host archives replayed after ceremony 253. GitHub records the ancestry-preserving merge.",
         "receipt": {
           "sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
           "tree": "5277194b5d6e990ce8ae3da153a0e9a0f1377aa8",
           "old_head": "9a490d01c115c2b828c820d743d48963f3a4a510",
           "base": "b8b853da9651f90713b601a441b9026d8d3012c1",
-          "status": "Local focused suite passed 30. Fresh hosted qualification required.",
+          "status": "All 14 workflows passed. Both exact cross-host archives replayed after ceremony 253. GitHub records the ancestry-preserving merge.",
           "hosted_ceremony": 47574997949,
-          "local_tests_passed": 30
+          "local_tests_passed": 30,
+          "cross_host_replayed_proofs": {
+            "archive": 47574997949,
+            "roster": 18,
+            "cohorts": [
+              {
+                "count": 4,
+                "archive": {
+                  "digest": "sha256:72ff6abd13451f7c5417da1ce45f3163af011d0996051bc763bd1465248a6bdd",
+                  "id": 15956187608,
+                  "name": "sovereign-cross-host-public-4-attempt-1",
+                  "size_bytes": 1046338
+                },
+                "receipt": {
+                  "path": "cohort-4.replay.json",
+                  "sha256": "e995d56f980979a08a88a43606a2a9e2136ddff9d6310cef96df1ce3b6bf6ad8"
+                },
+                "signed_role_receipts": 7
+              },
+              {
+                "count": 7,
+                "archive": {
+                  "digest": "sha256:83e2189fd0dc118fee1f118e7cc0c56765108c843f07d1d3a2bb8c634eddab88",
+                  "id": 15956515851,
+                  "name": "sovereign-cross-host-public-7-attempt-1",
+                  "size_bytes": 1558571
+                },
+                "receipt": {
+                  "path": "cohort-7.replay.json",
+                  "sha256": "a6a6826dafdd35aef5a25eda83bd0baaa16396b62a127858f57dc5e66e98d8de"
+                },
+                "signed_role_receipts": 10
+              }
+            ]
+          },
+          "cross_host_replay_manifest_sha256": "e99a975e3ddc61f4103e23632821a863c8dd0d3e461625f1bd1a28f4d1fc732c",
+          "number": 51,
+          "state": "closed",
+          "draft": false,
+          "merged": true,
+          "head": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+          "merge_commit": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+          "merged_at": "2026-12-05T22:41:05Z",
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51",
+          "qualification": "PASS",
+          "qualified_workflows": [
+            {
+              "name": "STELLAR SCALE successor campaigns",
+              "path": ".github/workflows/stellar-scale.yml",
+              "id": 47574997994,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "SOVEREIGN cross-host ceremony",
+              "path": ".github/workflows/host-ceremony.yml",
+              "id": 47574997949,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "SOVEREIGN qualification",
+              "path": ".github/workflows/qualification.yml",
+              "id": 47574998084,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "STELLAR GENESIS bounded settlement",
+              "path": ".github/workflows/stellar-genesis-formal.yml",
+              "id": 47574997997,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "CIVILIZATION GENESIS public evidence",
+              "path": ".github/workflows/civilization-genesis.yml",
+              "id": 47574997987,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "SOVEREIGN wallet on Windows",
+              "path": ".github/workflows/wallet-windows.yml",
+              "id": 47574997989,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "STELLAR funded state expansion",
+              "path": ".github/workflows/stellar-state-waves.yml",
+              "id": 47574997946,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "SOVEREIGN Proof of Frontier Capture",
+              "path": ".github/workflows/frontier-capture.yml",
+              "id": 47574997959,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "Sponsor-bound Frontier Capture release qualification",
+              "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+              "id": 47574998071,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "Ordinary Job terminal-page research",
+              "path": ".github/workflows/ordinary-job-archive-research.yml",
+              "id": 47574997957,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "Public testnet productive and commercial qualification",
+              "path": ".github/workflows/testnet-lifecycle.yml",
+              "id": 47574998022,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "SOVEREIGN wallet on macOS",
+              "path": ".github/workflows/wallet-macos.yml",
+              "id": 47574997963,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "Native Arm64 reserve qualification",
+              "path": ".github/workflows/native-arm-reserves.yml",
+              "id": 47574998000,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            },
+            {
+              "name": "SOVEREIGN universal programmability",
+              "path": ".github/workflows/universal-programmability.yml",
+              "id": 47574998002,
+              "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+              "conclusion": "success",
+              "status": "completed",
+              "event": "pull_request",
+              "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+              "run_attempt": 1
+            }
+          ]
         }
       },
       "54": {
@@ -2222,8 +2477,8 @@
         }
       }
     },
-    "current_canonical_main": "b8b853da9651f90713b601a441b9026d8d3012c1",
-    "open_count": 11,
+    "current_canonical_main": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+    "open_count": 10,
     "website_merge": {
       "pull_request": 73,
       "sha": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
@@ -2527,6 +2782,215 @@
         "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/77",
         "title": "Verify funded Sovereign Contract settlement after issuer recovery",
         "tree": "b59c56db996bf49d14e25efeeb7a14fd327cc229"
+      },
+      {
+        "number": 51,
+        "sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "tree": "5277194b5d6e990ce8ae3da153a0e9a0f1377aa8",
+        "old_head": "9a490d01c115c2b828c820d743d48963f3a4a510",
+        "base": "b8b853da9651f90713b601a441b9026d8d3012c1",
+        "status": "All 14 workflows passed. Both exact cross-host archives replayed after ceremony 253. GitHub records the ancestry-preserving merge.",
+        "hosted_ceremony": 47574997949,
+        "local_tests_passed": 30,
+        "cross_host_replayed_proofs": {
+          "archive": 47574997949,
+          "roster": 18,
+          "cohorts": [
+            {
+              "count": 4,
+              "archive": {
+                "digest": "sha256:72ff6abd13451f7c5417da1ce45f3163af011d0996051bc763bd1465248a6bdd",
+                "id": 15956187608,
+                "name": "sovereign-cross-host-public-4-attempt-1",
+                "size_bytes": 1046338
+              },
+              "receipt": {
+                "path": "cohort-4.replay.json",
+                "sha256": "e995d56f980979a08a88a43606a2a9e2136ddff9d6310cef96df1ce3b6bf6ad8"
+              },
+              "signed_role_receipts": 7
+            },
+            {
+              "count": 7,
+              "archive": {
+                "digest": "sha256:83e2189fd0dc118fee1f118e7cc0c56765108c843f07d1d3a2bb8c634eddab88",
+                "id": 15956515851,
+                "name": "sovereign-cross-host-public-7-attempt-1",
+                "size_bytes": 1558571
+              },
+              "receipt": {
+                "path": "cohort-7.replay.json",
+                "sha256": "a6a6826dafdd35aef5a25eda83bd0baaa16396b62a127858f57dc5e66e98d8de"
+              },
+              "signed_role_receipts": 10
+            }
+          ]
+        },
+        "cross_host_replay_manifest_sha256": "e99a975e3ddc61f4103e23632821a863c8dd0d3e461625f1bd1a28f4d1fc732c",
+        "state": "closed",
+        "draft": false,
+        "merged": true,
+        "head": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+        "merge_commit": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+        "merged_at": "2026-12-05T22:41:05Z",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51",
+        "qualification": "PASS",
+        "qualified_workflows": [
+          {
+            "name": "STELLAR SCALE successor campaigns",
+            "path": ".github/workflows/stellar-scale.yml",
+            "id": 47574997994,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "SOVEREIGN cross-host ceremony",
+            "path": ".github/workflows/host-ceremony.yml",
+            "id": 47574997949,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "SOVEREIGN qualification",
+            "path": ".github/workflows/qualification.yml",
+            "id": 47574998084,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "STELLAR GENESIS bounded settlement",
+            "path": ".github/workflows/stellar-genesis-formal.yml",
+            "id": 47574997997,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "CIVILIZATION GENESIS public evidence",
+            "path": ".github/workflows/civilization-genesis.yml",
+            "id": 47574997987,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "SOVEREIGN wallet on Windows",
+            "path": ".github/workflows/wallet-windows.yml",
+            "id": 47574997989,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "STELLAR funded state expansion",
+            "path": ".github/workflows/stellar-state-waves.yml",
+            "id": 47574997946,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "SOVEREIGN Proof of Frontier Capture",
+            "path": ".github/workflows/frontier-capture.yml",
+            "id": 47574997959,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "Sponsor-bound Frontier Capture release qualification",
+            "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+            "id": 47574998071,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "Ordinary Job terminal-page research",
+            "path": ".github/workflows/ordinary-job-archive-research.yml",
+            "id": 47574997957,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "Public testnet productive and commercial qualification",
+            "path": ".github/workflows/testnet-lifecycle.yml",
+            "id": 47574998022,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "SOVEREIGN wallet on macOS",
+            "path": ".github/workflows/wallet-macos.yml",
+            "id": 47574997963,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "Native Arm64 reserve qualification",
+            "path": ".github/workflows/native-arm-reserves.yml",
+            "id": 47574998000,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          },
+          {
+            "name": "SOVEREIGN universal programmability",
+            "path": ".github/workflows/universal-programmability.yml",
+            "id": 47574998002,
+            "head_sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
+            "conclusion": "success",
+            "status": "completed",
+            "event": "pull_request",
+            "head_branch": "research/native-ethereum-wallet-handoff-20261204",
+            "run_attempt": 1
+          }
+        ]
       }
     ],
     "closed_already_incorporated": {
@@ -2633,6 +3097,6 @@
       }
     },
     "receipt": "release-transcendence/final-delivery/source-bound-delivery.json",
-    "receipt_sha256": "4f4df2ed7f56725ab54b8fa6c958f959b9baedd7955fa60bac887be88a02cd44"
+    "receipt_sha256": "7563f996cde6e4b274d6dfd3ae869d3e430ff7344246f426d40afcfe735b9229"
   }
 }
