@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "canonical_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+  "scope": "Hosted producer artifact checks. Public release consumer verification is pending.",
+  "wallets": [
+    {
+      "artifact": 15934873567,
+      "platform": "macos",
+      "package_sha256": "aaafaa50ccff17dff1c25588b9f821d14907778c9c39c82e83a666fdb960cd2a",
+      "height": 6
+    },
+    {
+      "artifact": 15934597712,
+      "platform": "windows-x64",
+      "package_sha256": "b7a02ee0b81b5b6968de9328b4351da97e56558fbaa0325aeea761262a4520c3",
+      "height": 6
+    }
+  ],
+  "stellar": {
+    "artifact": 15934533873,
+    "file_count": 649,
+    "files_sha256": "84bff5b966e94edd5e2bc22fdc21367040e5aa21a00db3194d3d877b06098aba"
+  },
+  "observed_at_utc": "2026-12-05T13:43:34Z",
+  "local_canonical_linux": {
+    "source_method": "Clean git archive of exact canonical commit, with SOURCE_DATE_EPOCH from the same commit.",
+    "reproducible_wheels": 2,
+    "byte_identical": true,
+    "wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+    "installed_files_digest_matched": 649,
+    "installed_certified_time_and_prague_tests_passed": 14,
+    "installed_prague_elapsed_seconds": 250.44,
+    "installed_prague_log_sha256": "bd2e5408270af32383322a9dae752127286c37cf555f8b4a9387b79b8c1815c7",
+    "publisher_and_consumer_unit_tests_passed": 29,
+    "ubuntu_dry_staging_and_native_deployment_preflight_tests_passed": 11,
+    "guide_checks": {
+      "guides": 4,
+      "sections_per_language": 15,
+      "local_links": 104,
+      "checked_shell_examples": 9
+    }
+  },
+  "artifact_links": {
+    "macos": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164308/artifacts/15934873567",
+    "windows": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164243/artifacts/15934597712",
+    "stellar": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47525164222/artifacts/15934533873"
+  },
+  "credential": {
+    "administrator_ui_setting_previously_confirmed": true,
+    "authenticated_actions_settings_secret_enrolled": false,
+    "existing_connector_repository_permissions": {
+      "read": [
+        "checks",
+        "commit statuses",
+        "metadata"
+      ],
+      "write": [
+        "actions",
+        "code",
+        "issues",
+        "pull requests",
+        "workflows"
+      ],
+      "administration_read": false
+    },
+    "latest_preflight": {
+      "run": 47509731971,
+      "job": 145642037477,
+      "conclusion": "failure",
+      "reason": "Required Actions secret unavailable"
+    },
+    "scope": "The approved publisher must consume a repository-scoped Administration: read credential.",
+    "publication_live_readbacks": "BLOCKED"
+  },
+  "production": {
+    "public_rc9_release": "BLOCKED",
+    "public_consumers": "NOT RUN",
+    "persistent_operation": "BLOCKED",
+    "local_systemd": "offline"
+  }
+}
