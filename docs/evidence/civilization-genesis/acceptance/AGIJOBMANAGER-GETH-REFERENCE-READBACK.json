@@ -1,0 +1,65 @@
+{
+  "application": {
+    "compiled_output_identical_to_frozen_build": true,
+    "compiler_sha256": "5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a",
+    "editable_builder_source_commit": "2478198819227d4414e17fe90a04e8137d543241",
+    "release_commit": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+    "release_id": 423021187,
+    "release_tree": "c880b32db076bd7a1d41bf344a1cd7cf8ecef5bc",
+    "standard_input_sha256": "39cb338237716ab47f998b199abe26623f2f787049976dbffb94de4729dc0e9a",
+    "standard_output_sha256": "f90a00162aedd8f3f591fa19cea7726ff7f01a42d37f7ee433df78245399977c",
+    "tag": "v1.20.2",
+    "tag_object": "3f0a92fd7ed0b73aa0a40988ae1e1b18ca0626a7",
+    "verified_public_metadata_sha256": {
+      "QUALIFICATION.json": "bf5ae1a10784b5f3be3f437ccf083c59f629ab703692e6a18d4a32e082bddd7b",
+      "RELEASE_MANIFEST.json": "5c307cef110499d56f66c5a2db5fcd1b6af7fc1c25934d4d436cedfb571f5527",
+      "SHA256SUMS.txt": "8d005950af83d021038cdde9a5017668d067277b874eb26d1502683b459697f7",
+      "SOURCE_MANIFEST.json": "f3babcae57288f0840c47e811e6f27a66fe5c4b52893690d2c1007d72ea89f32"
+    }
+  },
+  "decision": "PASS",
+  "negative_control": {
+    "decision": "PASS",
+    "economic_acceptance_receipt_written": false,
+    "log_sha256": "c7618e806b37edcb5aff4000d2df74fa648d7ec011aa6c8b1b9bf8a65900d5b4",
+    "observed_error": "wrong retained terminal block",
+    "substituted_terminal_block": "0x8c15c2ca7e93d6ae2ce66c528bd73456b0f898c8ba5c14bb557a414b565cd0bd"
+  },
+  "recorded_at": "2026-12-05T15:09:42+00:00",
+  "remaining": [
+    "Equivalent finality, availability, trust, load, recovery and independently operated topologies for distributed comparison.",
+    "Separately measured application variants and explicit preservation of the native unchanged-constructor refusal.",
+    "Actual physical hold and new real-clock settlement.",
+    "Full economic, production and real-value acceptance."
+  ],
+  "restoration": {
+    "burned_wei": "1448791148950425",
+    "challenge_seconds": 86400,
+    "completion_nft_owner": "0x1b1ce48fd8e898d7d055e3411974c1c3a0281ce6",
+    "economic_receipt_byte_identical": true,
+    "economic_receipt_sha256": "2f70f8faf890788941e490794a38b3fa466cbfa876b73127e02fba89aa7fa4ea",
+    "exact_qualification_source": "d06f4da7b86c3d790c4906722da629f8c73a7cd5",
+    "expected_refusals": 4,
+    "frozen_execution_sha256": "8a8cfecc0477d869270835f922f70c5e4807a9ad5cb859c551f06f7e099c0b52",
+    "frozen_genesis_sha256": "b6bd9bef766b28da46e795de9f47e0857dca81758b142a89f516a155eca3b7db",
+    "frozen_rlp_sha256": "774c3c349564c186003463ba8467ce702128e5dcc2b999ecd832544c4f3adba0",
+    "geth": "v1.17.11 / 8f1cb1550562e2066276b9b815af025758e03926",
+    "geth_linux_amd64_sha256": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+    "mock_token_supply_micro_units": "840000000",
+    "proposer_tips_wei": "447327543385544",
+    "receipt_count": 46,
+    "restored_height": 46,
+    "restored_receipt_sha256": "2707a32401a98b57e07f8dde4764aaed054da236b37a2db51126c84505a25ddb",
+    "review_seconds": 604800,
+    "signed_application_outcomes": 28,
+    "single_local_restore_seconds": 2.953,
+    "single_local_rpc_readback_ms": 329.620672,
+    "state_root": "0xc28598d0c7e4bc63e93f71ac0bcb5250059fcd79837f57c50af98a8de2263340",
+    "terminal_liabilities_micro_units": "0",
+    "total_fees_wei": "1896118692335969",
+    "trusted_terminal_block": "0x9c15c2ca7e93d6ae2ce66c528bd73456b0f898c8ba5c14bb557a414b565cd0bd",
+    "wei_balances_reconciled": 9
+  },
+  "schema": "sovereign.agijobmanager.reference-readback/v1",
+  "scope": "Fresh valueless Geth Prague development-chain reimport on one local executor with empty database and no keystore, pinned checkpoint and frozen written workload. Common administration and no distributed service or elapsed-time settlement qualification."
+}
