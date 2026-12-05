@@ -3452,7 +3452,7 @@
     "REQUIRES CORRECTION": 1,
     "QUALIFIED FOR NEXT RELEASE": 2
   },
-  "pr_dispositions_sha256": "50e83acd19c7566cf46dac0077bbcaea58a582163cb10f3df5a12df09cdad37b",
+  "pr_dispositions_sha256": "43a80e764c922af33f61cbacdde4c91ccdbaf42d696ee6d75af4ea10425457d4",
   "promotion_decisions": {
     "commercial_readiness": "NO-GO",
     "complete_system_superiority": "NO-GO",
@@ -5506,7 +5506,7 @@
         ]
       },
       "evidence": "release-transcendence/final-delivery/source-bound-delivery.json",
-      "evidence_sha256": "7563f996cde6e4b274d6dfd3ae869d3e430ff7344246f426d40afcfe735b9229",
+      "evidence_sha256": "87b84f43bff84b1819ffa451008c38deb31bddb74fd6226a4ea6f52d8b4d83b2",
       "current_workflow_counts": {
         "success": 25
       },
