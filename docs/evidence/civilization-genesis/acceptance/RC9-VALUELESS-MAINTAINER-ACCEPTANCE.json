@@ -1,0 +1,611 @@
+{
+  "schema": 1,
+  "adopted_at_utc": "2026-12-05T13:26:32Z",
+  "release": "sovereign-testnet-v0.1.0-rc.9",
+  "scope": "Single owner-authorized, strictly valueless testnet release. This decision applies to the pinned source trees and identical ordered integration below.",
+  "authority": {
+    "owner": "MontrealAI",
+    "delegation": [
+      "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#issuecomment-7436276266",
+      "https://github.com/MontrealAI/CRYPTOGENESIS/pull/68#issuecomment-7436276676"
+    ],
+    "change_control": "The repository owner explicitly authorized a prospective RC.9 valueless maintainer-acceptance procedure in Launch Ascension, section IV.B.",
+    "public_execution_order": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/68#issuecomment-7438497673",
+    "accepting_role": "Delegated MontrealAI release maintainer",
+    "previous_procedure": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/9103aa68c298ee5e86ec0a2385651a50d88ad9fe/docs/TESTNET-PRERELEASE-RC9.md#publication-gate"
+  },
+  "policy": {
+    "project_maintainer_acceptance": "PASS",
+    "previous_independent_github_approval_gate": "BLOCKED",
+    "github_protection_changes": false,
+    "github_native_approval_created": false,
+    "github_policy_observation": {
+      "main_is_protected": false,
+      "active_main_rules": [],
+      "repository_rulesets_including_parents": [],
+      "merge_method": "merge",
+      "enforcement": "Use ordinary GitHub PR merges. An enforced rule or required approval stops integration."
+    },
+    "publisher_review_check": "The exact publisher does not query PR reviews. Canonical main-push 25 workflows and 87 job records, enrolled skips, signed provenance, authenticated assets and live immutability checks before draft and before public promotion remain mandatory.",
+    "invalidated_by": "Any source head or tree change, a material finding, an unexpected base transition, or an applicable enforced approval rule.",
+    "independent_production_security_assurance": "BLOCKED",
+    "real_value_activation": "BLOCKED"
+  },
+  "internal_review": {
+    "role": "Separately tasked wallet/security and release review agent under common MontrealAI administration",
+    "scope": "Certified-time previews, signed envelopes, native quorum, archived reader closure, packaging and official publisher gates",
+    "source_review": {
+      "exact_integration_and_packaging": true,
+      "focused_tests_passed": 6,
+      "publisher_and_consumer_tests_passed": 29,
+      "material_unresolved_findings": 0,
+      "verified_policy_workflows": 25,
+      "verified_policy_jobs": 87
+    },
+    "authorities": "Internal role separation and independently reproduced technical evidence under shared administration.",
+    "local_installed_reproduction": "RC9-PACKAGING-EXACT-LOCAL.json",
+    "wallet_wheel_inventory_files_verified": 649,
+    "installed_prague_tests_passed": 14,
+    "local_wheel_reproducibility_sha256": "fa5ba32ab2fb0b470915d62c932266d480613d9bafb06f8e16ee64d7bb98f543",
+    "reviewer_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69",
+    "residual_scope": "No genuinely independent native GitHub approval or organizational security assurance. Timed installed Prague evidence is Linux-scoped. The desktop smoke is untimed. CI cross-host proof uses Actions artifact relay."
+  },
+  "candidates": [
+    {
+      "pull_request": 67,
+      "head": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "tree": "6c2a7395b06a57a8afe08a4f986127c613755ab1",
+      "independent_github_approvals": 0,
+      "workflows": [
+        {
+          "id": 47521538996,
+          "name": "STELLAR funded state expansion",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521539063,
+          "name": "CIVILIZATION GENESIS public evidence",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521539011,
+          "name": "Ordinary Job terminal-page research",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521539030,
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521539033,
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521539015,
+          "name": "SOVEREIGN wallet on macOS",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521538972,
+          "name": "Native Arm64 reserve qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521539025,
+          "name": "STELLAR SCALE successor campaigns",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521539051,
+          "name": "SOVEREIGN qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521538997,
+          "name": "SOVEREIGN universal programmability",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521539093,
+          "name": "SOVEREIGN cross-host ceremony",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521538932,
+          "name": "SOVEREIGN Ω Explorer",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521538933,
+          "name": "STELLAR GENESIS bounded settlement",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521538953,
+          "name": "CIVILIZATION population atlas",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521538947,
+          "name": "SOVEREIGN matched research qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521538950,
+          "name": "SOVEREIGN wallet on Windows",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521538955,
+          "name": "Public testnet productive and commercial qualification",
+          "conclusion": "success"
+        }
+      ],
+      "ceremony": {
+        "id": 47521539093,
+        "sequence": 220,
+        "admission_job": 145678784557,
+        "admission_log_record": "2026-12-05T12:47:53.8735033Z {\"disposition\": \"ADMITTED\", \"event\": \"pull_request\", \"fork\": false, \"pull_request\": 67, \"source\": \"71cd5afc9c0f679dcca485d21961dd2d9838d7cd\"}",
+        "jobs": [
+          {
+            "id": 145678784557,
+            "name": "Admit exact cross-host source",
+            "conclusion": "success"
+          },
+          {
+            "id": 145678840610,
+            "name": "Four validators and three witnesses / 4 validators / v0",
+            "conclusion": "success"
+          },
+          {
+            "id": 145678840617,
+            "name": "Four validators and three witnesses / 4 validators / w2",
+            "conclusion": "success"
+          },
+          {
+            "id": 145678840631,
+            "name": "Four validators and three witnesses / 4 validators / w0",
+            "conclusion": "success"
+          },
+          {
+            "id": 145678840635,
+            "name": "Four validators and three witnesses / 4 validators / w1",
+            "conclusion": "success"
+          },
+          {
+            "id": 145678840638,
+            "name": "Four validators and three witnesses / 4 validators / v2",
+            "conclusion": "success"
+          },
+          {
+            "id": 145678840653,
+            "name": "Four validators and three witnesses / 4 validators / v1",
+            "conclusion": "success"
+          },
+          {
+            "id": 145678840740,
+            "name": "Four validators and three witnesses / 4 validators / v3",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087046,
+            "name": "Seven validators and three witnesses / 7 validators / v3",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087051,
+            "name": "Seven validators and three witnesses / 7 validators / w0",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087061,
+            "name": "Seven validators and three witnesses / 7 validators / v0",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087063,
+            "name": "Seven validators and three witnesses / 7 validators / v1",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087066,
+            "name": "Seven validators and three witnesses / 7 validators / v2",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087068,
+            "name": "Seven validators and three witnesses / 7 validators / v4",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087073,
+            "name": "Seven validators and three witnesses / 7 validators / v5",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087081,
+            "name": "Seven validators and three witnesses / 7 validators / w2",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087090,
+            "name": "Seven validators and three witnesses / 7 validators / v6",
+            "conclusion": "success"
+          },
+          {
+            "id": 145681087091,
+            "name": "Seven validators and three witnesses / 7 validators / w1",
+            "conclusion": "success"
+          }
+        ],
+        "bundles": [
+          {
+            "id": 15933722443,
+            "name": "sovereign-cross-host-public-4-attempt-1",
+            "github_digest": "sha256:1fa95c8c69c1488bb8573eaa45d4cea6c13325cb0d902ebf1737da2298a7f5f8",
+            "created_at": "2026-12-05T12:56:22Z",
+            "artifact_head": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+            "replay": {
+              "balances": {
+                "alice": 72,
+                "bob": 28
+              },
+              "chain_id": "56cfc683e379c79783348c58da0f6820e87d511730457f1161dff539916ce6364b87d0de6680e5da101852282d6cc431:e644af518d6889950b45ac045913933cbb816dddab096dcd9570fc9821a85dc8a710e27bd453b3b03595ab6f13034e04",
+              "freshness_mode": "explicit-audit-time",
+              "height": 3,
+              "quorum": 3,
+              "reported_architectures": [
+                "aarch64",
+                "x86_64"
+              ],
+              "retired_families": [
+                "elliptic-curve"
+              ],
+              "session": "47521539093-1-4",
+              "signed_role_receipts": 7,
+              "state_root": "a12c77c1b20c4c3ce39e453685ef86ef20e40b874e34643f8a83378c09b3538404714146bbc3d0bf63af2c658eff9ec7:075f62e1c504fffd761fadc0a9d6258e28fa6cb85e538198e56cf69f8a6ecc2882cc92a155771e5763d9e97edfa10ed6",
+              "tip": "eae0376ecbcfa6267a24dd91f0ba435750313b590e226b1bed4befd21f9901dbcf405164eab5c3bde201d8ef536378f8:fbc991d5e1c4bd46cd6ce8737bbca3bcfcc29db442049603ee7d51d028da4f9951d0e7f087c7d07f24603b61f8a85ce9",
+              "transport": "GitHub Actions CI artifact relay",
+              "valid_until_unix": 1796478938,
+              "validator_count": 4,
+              "verified": true,
+              "verified_at_unix": 1796475382,
+              "voters": [
+                "v0",
+                "v1",
+                "v2"
+              ],
+              "witness_policy_digest": "477e3e95bf88a10ba0b9a8f0a7290dfffcb0322c299ae988cc282e0d73e9f16a2a043cb1fb1469b498ffcdabe7b14417:c4538f065b993871c58ddf14c779122eed3f0f0021612ceddd2d8fa26353ac3b3d6f8dd8be0485f7f88c09bdb65bdc9a",
+              "witnesses": [
+                "w0",
+                "w1",
+                "w2"
+              ]
+            }
+          },
+          {
+            "id": 15933414405,
+            "name": "sovereign-cross-host-public-7-attempt-1",
+            "github_digest": "sha256:f7e9ee3b3e0ab186a86182b176da3e4ea377869ac80eb89eeb2cf0ecb0bb231e",
+            "created_at": "2026-12-05T13:01:34Z",
+            "artifact_head": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+            "replay": {
+              "balances": {
+                "alice": 72,
+                "bob": 28
+              },
+              "chain_id": "c942627aead2e5fcab4cf4cc65ad1e8fa8dc81c6169d46d91c2f49b256cc5735bf8ba5912e22c3dd634ad0a2c938fb24:60010b7e89d8bf15a285a8434cb51bac829f5d7c8cd0a7f4bbd91e5f8831baa5bacd4693ad4ea1ca6b0637e3697e420f",
+              "freshness_mode": "explicit-audit-time",
+              "height": 3,
+              "quorum": 5,
+              "reported_architectures": [
+                "aarch64",
+                "x86_64"
+              ],
+              "retired_families": [
+                "elliptic-curve"
+              ],
+              "session": "47521539093-1-7",
+              "signed_role_receipts": 10,
+              "state_root": "0890d3d3eab4a5c29b40c4e89f4c7fe870d5334fdfab55414ee7bdfe5031901914e7b1ad69a70f499adcb4248e3b0ba7:7b0cf3b5be6063b4b51a06485a7a29c3ded2ff1ea7451e2b73b818d36bfbb8cb10da14b305dd28a3007a914a3acd2fce",
+              "tip": "338ff9587aa693cabf94d24c0de67281db9d3c410382c1dc1c9e987a0d2802aabd9959c832c9d4805416478232177383:56bb8ae3105faf0e5dea7f7db85d7288c59ab8a0a0589a282bc6c126c26d7a551c6f609d377ab6c16d129694ddc1989b",
+              "transport": "GitHub Actions CI artifact relay",
+              "valid_until_unix": 1796479250,
+              "validator_count": 7,
+              "verified": true,
+              "verified_at_unix": 1796475694,
+              "voters": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ],
+              "witness_policy_digest": "20bfa2905fc837669af7cc16fd739ed9e3c49d163c7fc932a280a828b553e810215253092cb49676137a4e959ff3a4bb:21d25fe0482870ab15901bde7313047ba714f8267fc76e922e07bf778f2e320a781e72da1251d9f986f4035f1139c08d",
+              "witnesses": [
+                "w0",
+                "w1",
+                "w2"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "pull_request": 68,
+      "head": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+      "base": "integration/omega-ascension-20261204-r14",
+      "base_sha": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+      "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+      "independent_github_approvals": 0,
+      "workflows": [
+        {
+          "id": 47521550470,
+          "name": "SOVEREIGN Ω Explorer",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550463,
+          "name": "CIVILIZATION population atlas",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550456,
+          "name": "SOVEREIGN wallet on Windows",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550447,
+          "name": "SOVEREIGN matched research qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550442,
+          "name": "STELLAR funded state expansion",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550490,
+          "name": "SOVEREIGN wallet on macOS",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550482,
+          "name": "Native Arm64 reserve qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550498,
+          "name": "Public testnet productive and commercial qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550474,
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550493,
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550548,
+          "name": "SOVEREIGN cross-host ceremony",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550566,
+          "name": "SOVEREIGN universal programmability",
+          "conclusion": "success"
+        },
+        {
+          "id": 47521550594,
+          "name": "SOVEREIGN qualification",
+          "conclusion": "success"
+        }
+      ],
+      "ceremony": {
+        "id": 47521550548,
+        "sequence": 221,
+        "admission_job": 145682472351,
+        "admission_log_record": "2026-12-05T13:01:45.6698915Z {\"disposition\": \"ADMITTED\", \"event\": \"pull_request\", \"fork\": false, \"pull_request\": 68, \"source\": \"9103aa68c298ee5e86ec0a2385651a50d88ad9fe\"}",
+        "jobs": [
+          {
+            "id": 145682472351,
+            "name": "Admit exact cross-host source",
+            "conclusion": "success"
+          },
+          {
+            "id": 145682516525,
+            "name": "Four validators and three witnesses / 4 validators / v2",
+            "conclusion": "success"
+          },
+          {
+            "id": 145682516554,
+            "name": "Four validators and three witnesses / 4 validators / v0",
+            "conclusion": "success"
+          },
+          {
+            "id": 145682516555,
+            "name": "Four validators and three witnesses / 4 validators / v1",
+            "conclusion": "success"
+          },
+          {
+            "id": 145682516570,
+            "name": "Four validators and three witnesses / 4 validators / v3",
+            "conclusion": "success"
+          },
+          {
+            "id": 145682516571,
+            "name": "Four validators and three witnesses / 4 validators / w0",
+            "conclusion": "success"
+          },
+          {
+            "id": 145682516594,
+            "name": "Four validators and three witnesses / 4 validators / w1",
+            "conclusion": "success"
+          },
+          {
+            "id": 145682516632,
+            "name": "Four validators and three witnesses / 4 validators / w2",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362244,
+            "name": "Seven validators and three witnesses / 7 validators / v5",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362260,
+            "name": "Seven validators and three witnesses / 7 validators / v1",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362266,
+            "name": "Seven validators and three witnesses / 7 validators / v0",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362276,
+            "name": "Seven validators and three witnesses / 7 validators / v4",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362289,
+            "name": "Seven validators and three witnesses / 7 validators / v3",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362302,
+            "name": "Seven validators and three witnesses / 7 validators / w1",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362315,
+            "name": "Seven validators and three witnesses / 7 validators / w0",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362317,
+            "name": "Seven validators and three witnesses / 7 validators / v6",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362320,
+            "name": "Seven validators and three witnesses / 7 validators / w2",
+            "conclusion": "success"
+          },
+          {
+            "id": 145683362335,
+            "name": "Seven validators and three witnesses / 7 validators / v2",
+            "conclusion": "success"
+          }
+        ],
+        "bundles": [
+          {
+            "id": 15933873937,
+            "name": "sovereign-cross-host-public-4-attempt-1",
+            "github_digest": "sha256:5591cb35b6cdab9b7646132ce6d51578d933549e9bf46769cecb9b9dd078d39c",
+            "created_at": "2026-12-05T13:04:49Z",
+            "artifact_head": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+            "replay": {
+              "balances": {
+                "alice": 72,
+                "bob": 28
+              },
+              "chain_id": "2277200a959f07765a43b1dd49dda7eed852d52767ec7a9f1d8ee267b129b16287e2994e39b4e5ed8d83c48409538380:9102b605faff2caaceeff169c1a51236d5971af2706b9384b20ba01a055bc54a0b7f5b76719500fc997daa1fbc418654",
+              "freshness_mode": "explicit-audit-time",
+              "height": 3,
+              "quorum": 3,
+              "reported_architectures": [
+                "aarch64",
+                "x86_64"
+              ],
+              "retired_families": [
+                "elliptic-curve"
+              ],
+              "session": "47521550548-1-4",
+              "signed_role_receipts": 7,
+              "state_root": "1e9849f2f300dc6cae498d630aef5e49474f03ca8488b48775f727adbc555e5c046f09f6f56ca1846f4068e26d46bccf:d05eb02e54e77a9ecbb41158faddd7baa89bbcc321a148b3e01b4be196aff49bab83ce29c6809ae3a653c600c3e02dc9",
+              "tip": "ea8fb6407dd92ff6fdc0d673e2a01f3036929131978fe8b98ec6c4437800d0bcedaa92b2d6ace34a6fabb8900e838476:1b5e8dd1e2cb188fb5b85721ac57d11e29c7b3c88a9245671e13ec57ff79214316412f07eb9560d3b6b7e16ad369d474",
+              "transport": "GitHub Actions CI artifact relay",
+              "valid_until_unix": 1796479456,
+              "validator_count": 4,
+              "verified": true,
+              "verified_at_unix": 1796475889,
+              "voters": [
+                "v0",
+                "v1",
+                "v2"
+              ],
+              "witness_policy_digest": "bc4f1b1adf7b8820d66a0210374fbdcf4d30578f29ab9cba972ecba8fba7b559e2458264fbdd5ba3b957ce5616acb046:e5425cd67ecb0e1c2cd415f089e94dcb06ed594a259e2038f642d0163bf99a59f62957648add48dea6a5ca47cedf91a9",
+              "witnesses": [
+                "w0",
+                "w1",
+                "w2"
+              ]
+            }
+          },
+          {
+            "id": 15933014667,
+            "name": "sovereign-cross-host-public-7-attempt-1",
+            "github_digest": "sha256:5dea5b66f67af7244da47563b2cb47ebc5c6a00eb0542923837365287d394059",
+            "created_at": "2026-12-05T13:08:48Z",
+            "artifact_head": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+            "replay": {
+              "balances": {
+                "alice": 72,
+                "bob": 28
+              },
+              "chain_id": "05c53a4998b63248863dcc7cac8c1a90908a7de4b355896784edeb6f7006e0e71d9dc7aff15469eeaa49565911677d3b:abbec00e9fea9b0acb2ad8c06df0c65439a5c71afeb97f2d3adeb787beadfa15c9cddfb51304334de31452c5f9b1f3fb",
+              "freshness_mode": "explicit-audit-time",
+              "height": 3,
+              "quorum": 5,
+              "reported_architectures": [
+                "aarch64",
+                "x86_64"
+              ],
+              "retired_families": [
+                "elliptic-curve"
+              ],
+              "session": "47521550548-1-7",
+              "signed_role_receipts": 10,
+              "state_root": "f4289c104e74c5925efd423781f9439274abbd25ad0009781712972a5658bb5e585b85b1bcaac0d6ac920e4e9cb8ba25:81ccc40fd09182b4081ed2aa3fcead63e846639246e206c59bb47075283ca2fcf6458435f97b54338bf1992a4516293d",
+              "tip": "bb13427b0c4bf2cb6d2820a112b300a71c87b5516516bae368b9cee54585f3d9de492fbffb1ffbf162b2359b7a7a05da:5ee4c904e3bd807db34a8b0481f377b80ddba7c4c1742537376928d8f703b7f3bf683337d21d8267cc1a4973731ecb26",
+              "transport": "GitHub Actions CI artifact relay",
+              "valid_until_unix": 1796479688,
+              "validator_count": 7,
+              "verified": true,
+              "verified_at_unix": 1796476128,
+              "voters": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ],
+              "witness_policy_digest": "558a79fa0bec5b399747b792f552eacd31835632598d626ca0ef2b2a08cd63553edb5522b5d0f1b31511a4c4d9ff2899:4dc6aab77336fb0cf8b0933f33704048e981baa8801d6282f6e266ab2289e3a45e7c2b8ab00e3495194b58fae9076fe6",
+              "witnesses": [
+                "w0",
+                "w1",
+                "w2"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "post_merge": {
+    "final_main_qualification": "NOT RUN",
+    "publisher_live_immutability": "BLOCKED",
+    "public_consumer_installs": "NOT RUN",
+    "persistent_operation": "BLOCKED"
+  }
+}
