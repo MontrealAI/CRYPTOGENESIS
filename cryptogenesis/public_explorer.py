@@ -10,7 +10,8 @@ import tempfile
 import time
 
 from . import archive, history_renewal
-from .sdk import certified_transaction_fee, monetary_inspection, native_supply
+from .certified_fees import certified_transaction_fee
+from .sdk import monetary_inspection, native_supply
 from .submission import transaction_id
 from .threat_graph import INCIDENTS, ThreatGraph
 

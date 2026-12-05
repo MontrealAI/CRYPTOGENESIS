@@ -12,7 +12,7 @@ from .codec import MAX_BYTES, loads
 from .research_storage import read_bounded
 from .custody import _commitment
 from .ledger import LedgerError, _identifier, _integer, _object
-from .sdk import certified_transaction_fee
+from .certified_fees import certified_transaction_fee
 from .submission import transaction_id
 
 PROOFS = {"buyer-control", "seller-control", "funding", "invoice", "delivery", "adjustments"}
