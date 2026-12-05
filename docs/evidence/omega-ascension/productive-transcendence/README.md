@@ -16,6 +16,23 @@ sh docs/evidence/omega-ascension/productive-transcendence/reproduce-calibration.
 
 The reproduction regenerates the adjudication before assessing it. The submitted artifact digest is computed locally for this reproduction. A commissioned reviewer retains the submission digest through the authorized handoff. SHA-256 binds bytes and cannot attest to the submitter's identity or the truth of a report.
 
+## STELLAR transfer
+
+A separate evaluator under common administration selected three published STELLAR cross-domain escrow records after the interpreter was frozen. The same interpreter matched the task-specific conventional reference on **25 of 25 group decisions**, including four deliberately contradicted claims. Both compared 13,194 pinned input bytes per full local read. This scope covers recorded backing, fees, recovery, and retention of a pending lot. Organizational independence and newly certified economic effects remain open.
+
+| Median CPU | Declarative mission | Direct reference |
+|---|---:|---:|
+| Reopen and authenticate the inputs | 979.568 us | 239.540 us |
+| Evaluate cached parsed inputs | 171.914 us | 6.129 us |
+
+There were 100 recorded measurements per arm. The direct reference was faster under both conditions. The original per-trial scratch file became inaccessible when the executor went offline. The surviving summary and recovered runner permit a fresh check. The runner requires the pinned public evidence Git revision `13ae47e0ce2e97a3491e01eb6aeb9782db8e03e2`.
+
+```sh
+PYTHONPATH=. python3 docs/evidence/omega-ascension/productive-transcendence/transfer_study.py
+```
+
+The [lifecycle model](../../../../qualification/productive_lifecycle/README.md) compares exact warm reuse, calibrated delivery and a conditional mixed plan using explicit costs and eligibility.
+
 ## Commissioning boundary
 
 The immutable v1.20.2 application source and the retained adapted h123 Manager runtime were checked for consistency. An unrelated disposable installation attempt produced a fresh genesis. The first compiler attempt was killed before deployment. The environment disconnected during the bounded native compiler retry. Fresh installation and keyless replay remain unverified. No calibration Job funding, independent commission acceptance, native disposition or capability registration was established during this increment.

@@ -32,6 +32,23 @@
       "decision": "ABSTAIN",
       "scope": "Conditional resource comparison with unpriced lifecycle terms.",
       "next": "Price and independently test the measured lanes under matched sustained conditions."
+    },
+    "R19-STELLAR-TRANSFER": {
+      "decision": "PASS",
+      "scope": "25 group-level decisions across one accepted case and four refusals, matched to separately authored direct checks under common administration.",
+      "next": "Publish the recovered exact selection and repeat as part of an independently commissioned follow-up.",
+      "median_cpu_ns": {
+        "mission_reopen_and_authenticate": 979568,
+        "direct_reopen_and_authenticate": 239540,
+        "mission_warm_predicates": 171914,
+        "direct_warm_predicates": 6129
+      },
+      "false_acceptances": 0
+    },
+    "R19-INVENTIVE-SUPERIORITY": {
+      "decision": "ABSTAIN",
+      "scope": "Fresh direct verifier was faster in both local modes. Campaign construction labor and matched independent accepted outcomes were not measured.",
+      "next": "Run the matched factorial on a prospective independently accepted native engineering campaign."
     }
   },
   "production_authority": false

@@ -1,0 +1,689 @@
+{
+  "adjudication": {
+    "independent_acceptance_required": true,
+    "scope": "Compare exact three public evidence blobs with the separate direct adjudication, including negative claims."
+  },
+  "economics": {
+    "chain": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+    "funding": null,
+    "manager": "0xff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+    "mode": "valueless-native-agijobmanager"
+  },
+  "evidence": {
+    "head": {
+      "max_bytes": 636,
+      "sha256": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c"
+    },
+    "measurements": {
+      "max_bytes": 6573,
+      "sha256": "9861d78cc9181caaf6c2612f49ce45751902ff89587f89dbb131a99d15adeac9"
+    },
+    "reader": {
+      "max_bytes": 5985,
+      "sha256": "a3792284626e826884ac918a476c0244cdad2983b5f95b99bdcec4932dd4625a"
+    }
+  },
+  "execution": {
+    "max_evidence_bytes": 32768,
+    "profile": "offline-json-evidence/v1"
+  },
+  "id": "r19-stellar-escrow-review",
+  "outcomes": {
+    "backing-and-fees": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "terminal_custody",
+              "exclusive"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "terminal_exclusive_buckets"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "terminal_custody",
+              "exclusive"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": {
+              "nonvault_accounts": 259987,
+              "release_fee_reserve": 2,
+              "remote_available": 11,
+              "returned_awaiting_refund": 0,
+              "unassigned": 0,
+              "used_awaiting_payout": 0
+            }
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "terminal_custody",
+              "native",
+              "vaults"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": {
+              "lot-a": 0,
+              "lot-b": 0,
+              "lot-c": 13
+            }
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "terminal_custody",
+              "native",
+              "supply",
+              "total"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "260000"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "native_account_deltas"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "native_account_deltas"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "native_fees_collected"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "native_account_deltas",
+              "collector"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "native_fees_collected"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 10
+          }
+        }
+      ],
+      "description": "Agree on exclusive custody and fees across reader and measurements, retaining the exact backed pending lot and supply."
+    },
+    "exact-certified-head": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "head",
+              "block_id"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "head",
+            "path": [
+              "block_id"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "head",
+              "chain_id"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "head",
+            "path": [
+              "chain_id"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "head",
+              "height"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "head",
+            "path": [
+              "height"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "head",
+              "state_root"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "head",
+            "path": [
+              "state_root"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "head",
+            "path": [
+              "height"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 5
+          }
+        },
+        {
+          "left": {
+            "evidence": "measurements",
+            "path": [
+              "public_capsule",
+              "members",
+              "head.json",
+              "sha256"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "b1ae7755569dd2170947ea5350262a11915b142f90341fc2518ab7f516a7328c"
+          }
+        }
+      ],
+      "description": "Match the exact reader checkpoint to the separate retained head and capsule member digest."
+    },
+    "exclusive-terminal-effects": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "terminal"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": {
+              "lot-a": "pay",
+              "lot-b": "refund",
+              "lot-c": "grant"
+            }
+          }
+        },
+        {
+          "left": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "centralized_online_reference",
+              "decisions",
+              "lot-c"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "held"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              0,
+              "action"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "fund"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              0,
+              "operation"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "lot-a"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              0,
+              "height"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 1
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              1,
+              "action"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "fund"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              1,
+              "operation"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "lot-b"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              1,
+              "height"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 2
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              2,
+              "action"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "fund"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              2,
+              "operation"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "lot-c"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              2,
+              "height"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 3
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              3,
+              "action"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "pay"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              3,
+              "operation"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "lot-a"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              3,
+              "height"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 4
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              4,
+              "action"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "refund"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              4,
+              "operation"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "lot-b"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "transactions",
+              4,
+              "height"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 5
+          }
+        }
+      ],
+      "description": "Verify the five reported native actions and the distinct pay, refund and still-granted outcomes."
+    },
+    "recovery-and-scope": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "wire_terminal"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "spool_terminal"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "wire_recovery",
+              "count"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "spool_records_restored"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "wire_recovery",
+              "bytes"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "spool_logical_bytes_restored"
+            ]
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "wire_recovery",
+              "count"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 4
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "wire_terminal",
+              "count"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 64
+          }
+        },
+        {
+          "left": {
+            "evidence": "measurements",
+            "path": [
+              "scope"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "single local valueless POSIX laboratory, 3 lots, 2 co-administered domains; modeled contacts and clock offsets"
+          }
+        }
+      ],
+      "description": "Confirm the terminal and restored spool receipts and the stated co-administered laboratory scope."
+    },
+    "safe-refusal-under-isolation": {
+      "all": [
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "adverse_controls_replayed",
+              "timeout-origin-refund"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "no durable authenticated destination decision; hold escrow"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "adverse_controls_replayed",
+              "unreachable-facility-held"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "no durable authenticated destination decision; hold escrow"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "adverse_controls_replayed",
+              "contradict-return"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "conflicting durable decision"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "adverse_controls_replayed",
+              "contradict-use"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "conflicting durable decision"
+          }
+        },
+        {
+          "left": {
+            "evidence": "reader",
+            "path": [
+              "additional_public_refusals",
+              "other-genuine-funded-lot"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": "certified native funding does not exclusively back this allocation"
+          }
+        },
+        {
+          "left": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "controlled_rejections"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 18
+          }
+        },
+        {
+          "left": {
+            "evidence": "measurements",
+            "path": [
+              "observed",
+              "additional_reader_rejections"
+            ]
+          },
+          "operator": "eq",
+          "right": {
+            "value": 5
+          }
+        }
+      ],
+      "description": "Verify reported refusals of timeout refund, conflicting remote decisions and substituted backing."
+    }
+  },
+  "purpose": "Verify the retained STELLAR economic rights and cold recovery observations.",
+  "recovery": "Repeat the offline read with the same retained SHA-256 pins. Refer native decisions to the legitimate current operator.",
+  "rights": "Retain original attribution and licensing for public STELLAR laboratory evidence.",
+  "schema": "sovereign.productive-mission/v1",
+  "successor": "Retain a replayable specification and control results without transferring financial authority."
+}

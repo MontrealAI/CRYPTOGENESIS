@@ -2,7 +2,7 @@
 """Compare exact warm and calibrated portable R18 evidence over an explicit lifecycle."""
 
 import argparse
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
@@ -204,6 +204,48 @@ def evaluate(data, workload, supplied_rates=None):
     }
 
 
+def select_portfolio(data, workload, rates, allowances):
+    """Choose only when one admissible delivery plan wins across supplied cost bounds."""
+    names = {"ordinary_exact", "calibrated_portable", "cold_portable_warm_exact"}
+    if rates is None or set(allowances) != names:
+        raise ValueError("selection requires rates and an explicit allowance for each plan")
+    complete = comparison(data, workload, workload.fresh_per_revision)
+    common = total(complete, "shared")
+    warm_only = comparison(data, replace(workload, fresh_per_revision=0), 0)
+    cold_only = comparison(data, replace(workload, warm_readers=0), workload.fresh_per_revision)
+    resources = {
+        "ordinary_exact": common + total(complete, "ordinary_exact"),
+        "calibrated_portable": common + total(complete, "calibrated_portable"),
+        "cold_portable_warm_exact": common + total(warm_only, "ordinary_exact")
+                                          + total(cold_only, "calibrated_portable"),
+    }
+    intervals = {}
+    for name, allowance in sorted(allowances.items()):
+        if allowance is None:
+            continue
+        if type(allowance) is not list or len(allowance) != 2:
+            raise ValueError("each eligible plan requires a lower and upper additional cost")
+        low, high = map(number, allowance)
+        if low < 0 or high < low:
+            raise ValueError("invalid additional cost bounds")
+        cost = price(resources[name], rates)
+        intervals[name] = {"low": cost + low, "high": cost + high,
+                           "resources": asdict(resources[name])}
+    winners = [
+        name for name, estimate in intervals.items()
+        if all(name == other or estimate["high"] < competing["low"]
+               for other, competing in intervals.items())
+    ]
+    return {
+        "decision": winners[0] if winners else "ABSTAIN",
+        "eligible_cost_intervals": intervals,
+        "scope": "Conditional model only. External eligibility must already cover exact delivery scope, "
+                 "current evidence and trust. Additional cost bounds include all omitted costs per plan. "
+                 "The comparison baseline's signed delta is replaced by these per-plan bounds.",
+        "execution_authority": False,
+    }
+
+
 def nonnegative(value):
     result = int(value)
     if result < 0:
@@ -234,6 +276,8 @@ def main():
     parser.add_argument("--measurements", type=Path, default=Path(__file__).with_name("measurements.json"))
     parser.add_argument("--measurements-sha256", help="Verify an independently retained measurement-file digest.")
     parser.add_argument("--rates", type=Path, help="Explicit user-supplied scenario unit rates in JSON.")
+    parser.add_argument("--portfolio", type=Path,
+                        help="Eligible plans and explicit per-plan omitted cost intervals in JSON.")
     numeric = ("revisions", "fresh-per-revision", "warm-readers", "warm-batches", "catalogue-extra-bytes",
                "request-bytes", "catalogue-auth-cpu-ns", "warm-refresh-cpu-ns", "warm-lookup-cpu-ns",
                "successor-persist-cpu-ns", "exact-reply-encode-cpu-ns", "portable-reply-encode-cpu-ns")
@@ -246,6 +290,7 @@ def main():
     values = vars(parser.parse_args())
     measurements, rates_path = values.pop("measurements"), values.pop("rates")
     measurement_pin = values.pop("measurements_sha256")
+    portfolio = values.pop("portfolio")
     workload = Workload(**values)
     if workload.revisions < 1 or workload.warm_batches < 1 or workload.months_per_revision < 0:
         parser.error("require at least one revision, one warm batch, and nonnegative retained months")
@@ -255,7 +300,13 @@ def main():
         observed_pin = sha256(raw).hexdigest()
         if measurement_pin is not None and measurement_pin != observed_pin:
             raise ValueError("lifecycle measurement digest differs")
-        result = evaluate(json.loads(raw), workload, supplied)
+        data = json.loads(raw)
+        result = evaluate(data, workload, supplied)
+        if portfolio is not None:
+            allowances = json.loads(portfolio.read_bytes(), parse_float=Decimal)
+            if type(allowances) is not dict:
+                raise ValueError("portfolio must be an object keyed by plan")
+            result["conditional_portfolio"] = select_portfolio(data, workload, supplied, allowances)
         result["measurements_sha256"] = observed_pin
     except (OSError, KeyError, ValueError, ArithmeticError) as error:
         print(str(error), file=sys.stderr)
