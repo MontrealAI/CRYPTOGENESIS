@@ -1,0 +1,45 @@
+name: RC.9 administrator immutability readback
+on:
+  push:
+    branches: [ops/rc9-immutability-readback]
+    paths: [.github/workflows/rc9-immutability-readback.yml]
+permissions: {}
+jobs:
+  read-setting:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/ops/rc9-immutability-readback'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Observe the live immutable releases setting
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.IMMUTABILITY_READ_TOKEN }}
+          GH_PROMPT_DISABLED: "1"
+          GH_NO_UPDATE_NOTIFIER: "1"
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            printf '%s\n' '::error::IMMUTABILITY_READ_TOKEN is unavailable to this repository settings job.'
+            exit 1
+          fi
+          settings="$(gh api --hostname github.com --method GET \
+            -H 'Accept: application/vnd.github+json' \
+            -H 'X-GitHub-Api-Version: 2026-03-10' \
+            repos/MontrealAI/CRYPTOGENESIS/immutable-releases)"
+          safe_settings="$(jq -ce '
+            if (.enabled | type) == "boolean" and (.enforced_by_owner | type) == "boolean"
+            then {enabled, enforced_by_owner}
+            else error("Unexpected immutable releases settings response")
+            end' <<< "$settings")"
+          receipt="$(jq -cn \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg probe_commit "$GITHUB_SHA" \
+            --arg candidate_at_preparation '60aa6ff1ac8005ecbcca39502bd5581cb4861ddb' \
+            --arg observed_at "$(date -u +%FT%TZ)" \
+            --argjson settings "$safe_settings" \
+            '{repository:$repository, probe_commit:$probe_commit, candidate_at_preparation:$candidate_at_preparation, observed_at_utc:$observed_at} + $settings')"
+          printf '%s\n' "$receipt"
+          if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            printf '```json\n%s\n```\n' "$receipt" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          jq -e '.enabled == true' <<< "$safe_settings" >/dev/null
