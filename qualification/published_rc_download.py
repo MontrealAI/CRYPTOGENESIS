@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 PROJECT = "MontrealAI/CRYPTOGENESIS"
 TAG = "sovereign-testnet-v0.1.0-rc.9"
+SUCCESSOR_TAG = re.compile(r"sovereign-testnet-v0\.1\.0-rc\.[1-9][0-9]+")
 PREDECESSOR = "sovereign-testnet-v0.1.0-rc.6"
 FAILED_RC6_CANDIDATE = "046fca484aa338ad7519d51bca67866159226ccf"
 PREDECESSOR_PINS = "published-rc6-frontier-pins.json"
@@ -77,11 +78,11 @@ def verify_operator_kit(kit, documentation, expected):
     return {"sha256": kit_digest, "verified_members": len(sums), "git_and_documentation_match": True}
 
 
-def source_pin(repo, requested):
+def source_pin(repo, requested, *, tag=TAG):
     pin = output("git", "merge-base", "HEAD", "origin/main", cwd=repo).decode().strip()
     check(re.fullmatch(r"[0-9a-f]{40}", pin) and (not requested or requested == pin),
           "verification branch must fork from the independently selected release source")
-    ref = api("git/ref/tags/" + TAG)["object"]
+    ref = api("git/ref/tags/" + tag)["object"]
     check(ref.get("sha") == pin and ref.get("type") == "commit", "public release tag differs from verification branch source")
     return pin
 
@@ -97,8 +98,8 @@ def registry_rows(data, tag, commit):
     return rows
 
 
-def select_rows(data, system, commit):
-    rows = registry_rows(data, TAG, commit)
+def select_rows(data, system, commit, *, tag=TAG):
+    rows = registry_rows(data, tag, commit)
     suffix = {"macOS": "-macos.zip", "Windows": "-windows-x64.zip", "Linux": ".tar.gz"}[system]
     wallet = f"SOVEREIGN-WALLET-{commit[:12]}{suffix}"
     subset = {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", "operator-documentation.zip",
@@ -133,23 +134,32 @@ def authenticate_files(assets, names, rows, tag, sha):
     return authenticated_inventory(sums.read_text("ascii"), rows)
 
 
-def download(repo, work, system, requested):
-    sha = source_pin(repo, requested)
-    release = api("releases/tags/" + TAG)
-    rows, names = select_rows(release, system, sha)
+def download(repo, work, system, requested, *, tag=TAG, manifest_sha256=""):
+    check(tag == TAG or SUCCESSOR_TAG.fullmatch(tag), "unsupported published consumer tag")
+    check(tag == TAG or (re.fullmatch(r"[0-9a-f]{40}", requested) and manifest_sha256),
+          "successor verification requires independently retained source and manifest pins")
+    check(not manifest_sha256 or re.fullmatch(r"[0-9a-f]{64}", manifest_sha256),
+          "manifest pin must be a full SHA-256")
+    sha = source_pin(repo, requested, tag=tag)
+    release = api("releases/tags/" + tag)
+    rows, names = select_rows(release, system, sha, tag=tag)
+    manifest_digest = rows["SHA256SUMS"]["digest"]
+    check(not manifest_sha256 or manifest_digest == "sha256:" + manifest_sha256,
+          "public manifest differs from the independently retained pin")
     work.mkdir(parents=True, exist_ok=False)
     assets = work / "assets"
     assets.mkdir()
-    cmd = ["gh", "release", "download", TAG, "--repo", PROJECT, "--dir", str(assets)]
+    cmd = ["gh", "release", "download", tag, "--repo", PROJECT, "--dir", str(assets)]
     if system != "Linux":
         for name in names:
             cmd.extend(["--pattern", name])
     subprocess.run(cmd, check=True)
-    expected = authenticate_files(assets, names, rows, TAG, sha)
+    expected = authenticate_files(assets, names, rows, tag, sha)
     kit = verify_operator_kit(assets / OPERATOR_KIT, assets / "operator-documentation.zip",
                               output("git", "show", sha + ":explorer/" + OPERATOR_KIT, cwd=repo))
     origin = json.loads((assets / "provenance.json").read_bytes())
-    check(origin["tag"] == TAG and origin["repository"] == PROJECT and origin["source"] == sha
+    check(origin["schema"] == "sovereign.valueless-source-prerelease.v1"
+          and origin["tag"] == tag and origin["repository"] == PROJECT and origin["source"] == sha
           and origin["financial_activation"] is False, "unexpected release provenance or authority")
     snapshot = json.loads(output("git", "show", HISTORY_SOURCE + ":explorer/snapshot.json", cwd=repo))
     with ZipFile(assets / "operator-documentation.zip") as archive:
@@ -158,9 +168,10 @@ def download(repo, work, system, requested):
           and sha256(history).hexdigest() == snapshot["archive_sha256"], "published portable archive differs from witness")
     (work / "ledger.jsonl").write_bytes(history)
     record(work / "historical-checkpoint.json", {k: snapshot[k] for k in ("chain_id", "tip", "height")})
-    report = {"repository": PROJECT, "tag": TAG, "source_commit": sha, "history_source": HISTORY_SOURCE,
+    report = {"repository": PROJECT, "tag": tag, "source_commit": sha, "history_source": HISTORY_SOURCE,
               "release_id": release["id"], "published_at": release["published_at"], "release_url": release["html_url"],
               "runner_os": system, "attestation_verified": True, "immutable": True,
+              "manifest_sha256": manifest_digest.removeprefix("sha256:"),
               "downloaded": {n: rows[n]["digest"] for n in names}, "manifest_entries": len(expected),
               "worldwide_operator_kit": kit}
     record(work / "downloads.json", report)
@@ -277,7 +288,10 @@ def original_anchors(source, work):
     from qualification import image_inventory
     from qualification import testnet_prerelease as publisher
 
-    sha = json.loads((work / "downloads.json").read_text())["source_commit"]
+    downloads = json.loads((work / "downloads.json").read_text())
+    sha = downloads["source_commit"]
+    tag = downloads["tag"]
+    check(tag == TAG or SUCCESSOR_TAG.fullmatch(tag), "unsupported published consumer tag")
     check(output("git", "rev-parse", "HEAD", cwd=source).decode().strip() == sha, "independent checkout differs")
     os.chdir(source)
     runs = publisher.gate(sha)
@@ -288,7 +302,11 @@ def original_anchors(source, work):
         for path in assets.iterdir():
             if path.name != "SHA256SUMS.sigstore.json":
                 os.link(path, selected / path.name)
-        publisher.verify_directory(selected, sha, runs)
+        if tag == TAG:
+            # The immutable RC.9 producer predates the tag parameter.
+            publisher.verify_directory(selected, sha, runs)
+        else:
+            publisher.verify_directory(selected, sha, runs, tag=tag)
     with tempfile.TemporaryDirectory(dir=work) as temporary:
         publisher.documentation(sha, Path(temporary))
         check(digest(Path(temporary) / "operator-documentation.zip") == digest(assets / "operator-documentation.zip"),
@@ -358,11 +376,14 @@ def main():
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--source", default="")
+    parser.add_argument("--tag", default=TAG)
+    parser.add_argument("--manifest-sha256", default="")
     args = parser.parse_args()
     if args.action == "anchors":
         original_anchors(args.repo.resolve(), args.work.resolve())
     else:
-        sha = download(args.repo.resolve(), args.work.resolve(), os.environ["RUNNER_OS"], args.source)
+        sha = download(args.repo.resolve(), args.work.resolve(), os.environ["RUNNER_OS"], args.source,
+                       tag=args.tag, manifest_sha256=args.manifest_sha256)
         if "GITHUB_OUTPUT" in os.environ:
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
                 print("source=" + sha, file=out)

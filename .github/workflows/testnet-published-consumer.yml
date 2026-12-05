@@ -6,6 +6,15 @@ on:
         description: Independently retained full release commit
         required: true
         type: string
+      release_tag:
+        description: Exact immutable valueless tag (required for a successor)
+        required: false
+        type: string
+        default: sovereign-testnet-v0.1.0-rc.9
+      manifest_sha256:
+        description: Independently retained signed manifest SHA-256 (required for a successor)
+        required: false
+        type: string
 permissions:
   contents: read
   actions: read
@@ -15,7 +24,7 @@ jobs:
   consume:
     if: >-
       github.repository == 'MontrealAI/CRYPTOGENESIS' &&
-      github.ref == 'refs/heads/verification/sovereign-testnet-v0.1.0-rc.9' &&
+      github.ref == format('refs/heads/verification/{0}', inputs.release_tag || 'sovereign-testnet-v0.1.0-rc.9') &&
       github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
@@ -38,10 +47,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_SOURCE: ${{ inputs.source_commit }}
+          EXPECTED_TAG: ${{ inputs.release_tag || 'sovereign-testnet-v0.1.0-rc.9' }}
+          EXPECTED_MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
-          python -I verifier/qualification/published_rc_download.py download --repo verifier --work consumer --source "$EXPECTED_SOURCE"
+          python -I verifier/qualification/published_rc_download.py download --repo verifier --work consumer \
+            --source "$EXPECTED_SOURCE" --tag "$EXPECTED_TAG" --manifest-sha256 "$EXPECTED_MANIFEST_SHA256"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         if: runner.os == 'Linux'
         with:
