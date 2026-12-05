@@ -1,0 +1,74 @@
+{
+  "schema": "sovereign.agijobmanager-head-to-head/v1",
+  "app": {
+    "tag": "v1.20.2",
+    "release_id": 423021187,
+    "commit": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+    "source_sha256": "3c0cfc462cc815bd8a432243c221eb6fd210880ec6178509a489265db18f7962",
+    "mock_source_sha256": "7710c6e658d39b8707d515a05902fb985572ff639b44a941aa70efe01f396504",
+    "foundry_config_sha256": "283659a21215380cb53b958f807c1c50832aff92a4fb98b1efc0e44e1d580940",
+    "package_lock_sha256": "f71fa9622c8aa9e5a7da22e94cbdd7083041c696427b3ddd5b2de2a8f52b0bcf",
+    "compiler": {
+      "version": "0.8.37+commit.f401782d",
+      "linux_amd64_sha256": "5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a",
+      "settings": {
+        "evmVersion": "shanghai",
+        "viaIR": true,
+        "optimizer": {
+          "enabled": true,
+          "runs": 40,
+          "details": {
+            "yulDetails": {
+              "optimizerSteps": "dfDvulfnTUtnIfxa[r]scMVcul[j]Trpeulxa[r]cvifMCTUca[r]SsTFOtfDnca[r]IulcscCTUtvifMx[scCTUt]TOntnfDIulvifMjmul[jul]VcTOculjmul:fDnTOcmuO"
+            }
+          }
+        },
+        "metadata": {"bytecodeHash": "none"},
+        "debug": {"revertStrings": "strip"}
+      }
+    }
+  },
+  "native": {
+    "source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+    "profile": "governed V5 authenticated storage and certified time",
+    "roles": "Disposable valueless genesis. Actual dual-PQ signatures and four-seat native certificate rules under common administration. No original real-clock history, keys, or endpoints.",
+    "unchanged_policy": "Do not alias the native chain ID to a constructor allow-listed ID. Record the actual signed deployment receipt and all state and fee effects.",
+    "adapted_policy": "Separate lane. Require exact chain and token configuration authorization, and preserve every other byte of source before rebuilding. Never count this lane as unchanged portability."
+  },
+  "ethereum": {
+    "execution_client": "Geth v1.17.11",
+    "source": "8f1cb1550562e2066276b9b815af025758e03926",
+    "linux_amd64_sha256": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+    "local_control": "Isolated developer chain ID 1337, actual ECDSA transactions, fresh data directory. Local dev finality is not Ethereum public finality and cannot support security-equivalent superiority.",
+    "final_comparator_gate": "Record comparable service and security before measuring an independently operated Ethereum execution and consensus topology. Keep the dev lane separate."
+  },
+  "workload": {
+    "test_token_decimals": 6,
+    "initial_micro_units": {"employer": 500000000, "agent": 40000000, "reviewer1": 100000000, "reviewer2": 100000000, "reviewer3": 100000000},
+    "setup": "Use the exact release MockERC20. Manager constructor receives fixture token, an ipfs:// prefix, zero ENS addresses and roots, two distinct recipients, and a separate governor. Owner explicitly approves one agent and three reviewers, then opens intake. Users approve only their initial fixture balance. Keep application defaults for reviews, challenge and bonds.",
+    "assignment_timeout_seconds": 3600,
+    "completion_review_seconds": 604800,
+    "post_approval_challenge_seconds": 86400,
+    "accepted_job": {
+      "payout_micro_units": 100000001,
+      "spec": "ipfs://sovereign-matched-work-v1",
+      "details": "Verify and attest the pinned calibration continuation.",
+      "delivery": "ipfs://sovereign-matched-delivery-v1",
+      "steps": ["fund", "assign", "submit", "review x3", "premature autonomous finalization refused", "non-employer acceptance refused", "explicit employer acceptance", "duplicate acceptance refused"],
+      "terminal_delta_micro_units": {"employer": -100000001, "agent": 52000003, "reviewer1": 2666666, "reviewer2": 2666666, "reviewer3": 2666666, "recipient30": 30000000, "recipient10": 10000000}
+    },
+    "refund_job": {
+      "payout_micro_units": 1,
+      "spec": "ipfs://sovereign-matched-refund-v1",
+      "details": "One micro-unit cancellation control.",
+      "steps": ["fund", "employer cancellation", "duplicate cancellation refused"]
+    }
+  },
+  "acceptance": {
+    "deployment": "Exact release source and pinned settings, full build and link identities, constructor arguments and immutable patches. Require unchanged result or explicit incompatibility without hidden retries.",
+    "economics": "Owner, both job states, accepted NFT ownership, exact role-normalized balance deltas, restored bonds, zero manager token balance and all five liabilities, conserved supply and reconciled platform fees. Keep gas semantics and fee denomination distinct.",
+    "recovery": "Restore from public genesis and certified blocks or exported chain into entirely new datadirs, then redo comparisons from fresh reader. No signer keys, old mutable database, or author-generated economic receipt used as proof.",
+    "comparison": "Meter build/install, signed transaction execution, peer verification/wire/store, operations staffing and infrastructure, failed attempts, and full restore. Keep missing costs null. Only compare overall performance when workload, deadlines and the declared security/service envelope are actually matched.",
+    "control_scope": "Employer acceptance is a separate original contract path. Premature finalization refusal does not qualify later automatic settlement; the original real-clock campaign remains separate."
+  }
+}
