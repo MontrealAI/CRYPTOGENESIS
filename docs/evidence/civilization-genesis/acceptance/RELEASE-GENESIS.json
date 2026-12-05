@@ -4,25 +4,30 @@
       "before draft creation",
       "before public promotion"
     ],
-    "credential_available_to_job": false,
+    "credential_available_to_job": true,
     "credential_permission": "Administration: read",
     "credential_setting": "IMMUTABILITY_READ_TOKEN",
-    "current_setting_status": "BLOCKED",
-    "diagnostic": "Immutable Releases was enabled in authenticated settings. The Actions secret was absent on the latest inspection and the available connector lacks repository Administration read.",
+    "current_setting_status": "PASS",
+    "diagnostic": "The authenticated preflight observed enabled=true. The exact publisher passed both live assertions and promoted the immutable release.",
     "isolated_readback_run": 47509731971,
     "live_endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/immutable-releases",
-    "observed_enabled": null,
-    "readback_completed_utc": "2026-12-05T10:30:47Z",
-    "readback_job": 145642037477,
+    "observed_enabled": true,
+    "readback_completed_utc": "2026-12-05T14:15:28Z",
+    "readback_job": 145703243905,
     "readback_source": "1df764d507a58b46b9994c22511d41aa63814475",
-    "readback_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47509731971/job/145642037477",
+    "readback_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47509731971/job/145703243905",
     "receipt_required": true,
     "unauthed_status": 401,
     "authenticated_ui_enabled": true,
     "authenticated_ui_observed_utc": "2026-12-05T13:00:00Z",
     "authenticated_ui_url": "https://github.com/MontrealAI/CRYPTOGENESIS/settings",
-    "publisher_live_api_status": "BLOCKED",
-    "latest_authenticated_secret_enrolled": false
+    "publisher_live_api_status": "PASS",
+    "latest_authenticated_secret_enrolled": true,
+    "previous_readback": {
+      "job": 145642037477,
+      "diagnostic": "Immutable Releases was enabled in authenticated settings. The Actions secret was absent on the latest inspection and the available connector lacks repository Administration read."
+    },
+    "publisher_publish_job": 145705332898
   },
   "advancement_execution": {
     "independent_operators_enrolled": false,
@@ -3261,7 +3266,9 @@
           "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
           "https://github.com/MontrealAI/CRYPTOGENESIS/blob/c966638654050f1df417582e71224f2d860092f2/docs/evidence/civilization-genesis/acceptance/RC9-VALUELESS-MAINTAINER-ACCEPTANCE.json",
           "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed/checks",
-          "https://github.com/MontrealAI/CRYPTOGENESIS/blob/5189bdf25dd0b1ec7cb215e421a51b0f122a93bd/docs/evidence/civilization-genesis/acceptance/RC9-CANONICAL-QUALIFICATION.json"
+          "https://github.com/MontrealAI/CRYPTOGENESIS/blob/5189bdf25dd0b1ec7cb215e421a51b0f122a93bd/docs/evidence/civilization-genesis/acceptance/RC9-CANONICAL-QUALIFICATION.json",
+          "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json",
+          "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864"
         ],
         "family": "RELEASE",
         "id": "RELEASE-01",
@@ -3271,8 +3278,8 @@
         "next_action": "Complete exact cross-host, mandatory CI and approvals; run exact main-push qualification before staging immutable release.",
         "owner": "Authorized release owner",
         "procedure": "Use the linked procedure and raw records at the indicated identities.",
-        "release_genesis_next_action": "Enroll the scoped read-only credential, run the official immutable publisher, and verify the actual public assets on all three platforms.",
-        "release_genesis_observation": "Ordered integration and canonical qualification passed. The publisher credential and both live immutability checks are pending. RC.9 remains unpublished.",
+        "release_genesis_next_action": "Retain the successful hosted Linux consumer receipts before promoting end-to-end release qualification.",
+        "release_genesis_observation": "Immutable RC.9 published. All 38 downloads and signed provenance authenticated. Windows and macOS consumer receipts passed; official Linux remains in progress.",
         "scope": "Exact published candidate and canonical main qualification, reproducible authenticated artifacts and fresh installed replay.",
         "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
         "status": "BLOCKED"
@@ -3320,8 +3327,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T08:59:30-05:00",
-  "observed_at_utc": "2026-12-05T13:59:30Z",
+  "observed_at_montreal": "2026-12-05T09:36:38-05:00",
+  "observed_at_utc": "2026-12-05T14:36:38Z",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3376,10 +3383,240 @@
     "technical_completion": "NO-GO",
     "ordered_integration": "GO",
     "exact_source_valueless_maintainer_acceptance": "GO",
-    "exact_canonical_rc9_qualification": "GO"
+    "exact_canonical_rc9_qualification": "GO",
+    "immutable_rc9_publication": "GO"
   },
   "publication": {
-    "actual_assets": null,
+    "actual_assets": [
+      {
+        "asset_id": 836976854,
+        "name": "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.bom.json",
+        "sha256": "54d579d91fc9818d14045e3a22a2b52cf4c65bee7feae8a30f6f0e03b107b2e9",
+        "size": 1554
+      },
+      {
+        "asset_id": 836976885,
+        "name": "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.runtime-lock.json",
+        "sha256": "10a274f2f580b08c6bb6d1905017b0b5b88e3e0f388614bf3f032b3331710b52",
+        "size": 19767
+      },
+      {
+        "asset_id": 836976934,
+        "name": "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.tar.gz",
+        "sha256": "9311483e5ce44631566ad7a4fdf5b89bfa0ca059ec7bdc54fc7bd5e34a3c5a57",
+        "size": 31934933
+      },
+      {
+        "asset_id": 836977030,
+        "name": "SHA256SUMS",
+        "sha256": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89",
+        "size": 3526
+      },
+      {
+        "asset_id": 836977066,
+        "name": "SHA256SUMS.sigstore.json",
+        "sha256": "dbbad517a3c9790a8f89679fddfb281da675087a534fe0a4c2287dc56421d17b",
+        "size": 12247
+      },
+      {
+        "asset_id": 836977097,
+        "name": "SOVEREIGN-WALLET-055de3aea48d-macos.zip",
+        "sha256": "aaafaa50ccff17dff1c25588b9f821d14907778c9c39c82e83a666fdb960cd2a",
+        "size": 2191505
+      },
+      {
+        "asset_id": 836977146,
+        "name": "SOVEREIGN-WALLET-055de3aea48d-windows-x64.zip",
+        "sha256": "b7a02ee0b81b5b6968de9328b4351da97e56558fbaa0325aeea761262a4520c3",
+        "size": 31821448
+      },
+      {
+        "asset_id": 836977247,
+        "name": "SOVEREIGN-WALLET-055de3aea48d.tar.gz",
+        "sha256": "8f77cd389e02a7c7cfd0b8d4fcf5c621b4363ac29915e1a85d7e5b93801e2f22",
+        "size": 2069874
+      },
+      {
+        "asset_id": 836977289,
+        "name": "civilization-genesis-r01-decision-controls.json",
+        "sha256": "7dc1d86063a71edf0e47ea11f45ec6fd2508419d60bb4cd1e7dcf692c22866d8",
+        "size": 1348
+      },
+      {
+        "asset_id": 836977326,
+        "name": "civilization-genesis-r01-h29-pin.txt",
+        "sha256": "e908577dc6faad973bce37d71b0015d19922862c770837b64e633d0a8c5f0f50",
+        "size": 65
+      },
+      {
+        "asset_id": 836977358,
+        "name": "civilization-genesis-r01-h29-readback.json",
+        "sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e",
+        "size": 5376
+      },
+      {
+        "asset_id": 836977403,
+        "name": "civilization-genesis-r01-h29.zip",
+        "sha256": "49ac387a7a6bd1b2d6604bdda32b193cfc197b38f17c435fa0391dffcf4d1cb2",
+        "size": 11429050
+      },
+      {
+        "asset_id": 836977463,
+        "name": "cross-host-4.zip",
+        "sha256": "fc1112a7c03b188d281ec7adce9e38f39075f8d22cab48b69e30e9d23e689770",
+        "size": 1046325
+      },
+      {
+        "asset_id": 836977500,
+        "name": "cross-host-7.zip",
+        "sha256": "99c480b69e237c0047d69e5f450b7fd3614c1280ec723f6060f9834fbbb7ee2e",
+        "size": 1558539
+      },
+      {
+        "asset_id": 836977532,
+        "name": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+        "sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+        "size": 2121261
+      },
+      {
+        "asset_id": 836977565,
+        "name": "frontier-capture-workbench.zip",
+        "sha256": "811332ebf2222f6096c02828de7d2ab2f6c26ba4669ca17ac66ee48ebed3a2a7",
+        "size": 1313134
+      },
+      {
+        "asset_id": 836977598,
+        "name": "frontier-capture.zip",
+        "sha256": "907a5321c2d7bf9dbb18744a308e93a9f3fc6a81dd20975a2c9630952124d5bf",
+        "size": 5985774
+      },
+      {
+        "asset_id": 836977652,
+        "name": "monetary-arithmetic.json",
+        "sha256": "78f907fdd7a5572f8b8fa7d0f549ba01b2060bf3bef5007a07664ce0be6b9dd6",
+        "size": 1723
+      },
+      {
+        "asset_id": 836977683,
+        "name": "native-account-campaign.zip",
+        "sha256": "c51437c30ad74ef710a8a769aa677dbbbcea257032726854d9d25608f9bc23f1",
+        "size": 1254600841
+      },
+      {
+        "asset_id": 836979218,
+        "name": "native-readiness-4.zip",
+        "sha256": "b13190d50d98aebbabf2a9c533733c01b0c93bfee8d4ba3e088e8ee15ce15c41",
+        "size": 10276456
+      },
+      {
+        "asset_id": 836979297,
+        "name": "native-readiness-7.zip",
+        "sha256": "43542b0bb5ab8e8cafd8b5bad83ddf033710dcb68ee9be90377755592d8d8850",
+        "size": 15324697
+      },
+      {
+        "asset_id": 836979352,
+        "name": "omega-assets-certified-reference.zip",
+        "sha256": "70d338fcedbcb8c0d717254c37eb26441335c7c9498d4c6d775297132cdf6a8b",
+        "size": 8968860
+      },
+      {
+        "asset_id": 836979385,
+        "name": "operator-deployment.zip",
+        "sha256": "29cf2c6e223909c69cb74f7c86a5dff123c7c102244217826ff49db53e47431a",
+        "size": 54178
+      },
+      {
+        "asset_id": 836979420,
+        "name": "operator-documentation.zip",
+        "sha256": "95f19a160e0eed725125f87aef4e83223d8c028c6a994ed3bd7b8ce257bb1587",
+        "size": 9659443
+      },
+      {
+        "asset_id": 836979460,
+        "name": "populated-continuity.zip",
+        "sha256": "add52ad77a131c7429413e1e3b499f6bbe242d125633836e02a84b4a30819c46",
+        "size": 1359098185
+      },
+      {
+        "asset_id": 836981351,
+        "name": "populated-frontier-capture.zip",
+        "sha256": "a4210273a3d81f0eab8f338274427b825f581eabf5237888c2532e5f002a41ba",
+        "size": 1360111516
+      },
+      {
+        "asset_id": 836983084,
+        "name": "portable-institutional-qualification.json",
+        "sha256": "ad95ad673061aa1e8ef72c958470b9aded409e4e2ebe50e5f0edc21c4ec06fee",
+        "size": 3743
+      },
+      {
+        "asset_id": 836983115,
+        "name": "productive-and-commercial-testnet.zip",
+        "sha256": "99b3449df85651a252aea871a68009579b4a092155ddcb6c30a70836e0d843b6",
+        "size": 23938168
+      },
+      {
+        "asset_id": 836983208,
+        "name": "provenance.json",
+        "sha256": "27c94d3db435d9a0a165f7efd376f999cf3961a1618ca33ec5854b48aa47d4d6",
+        "size": 34058
+      },
+      {
+        "asset_id": 836983233,
+        "name": "source-coverage.json",
+        "sha256": "73fb5f1c5a5eecf410276c88abcd6a1b6294d3399e4a62245de6bbd0f826ac23",
+        "size": 401873
+      },
+      {
+        "asset_id": 836983252,
+        "name": "source-limits.csv",
+        "sha256": "4be3741f9d2e25296e19d5e517fe93669143b20b4b2a808fd12fc12fdac17d52",
+        "size": 380433
+      },
+      {
+        "asset_id": 836983288,
+        "name": "sovereign-validator-linux-amd64",
+        "sha256": "c26222857e8209388d4577efb2a894b59667204e25b78648f8abd2d9d57aba85",
+        "size": 1506733
+      },
+      {
+        "asset_id": 836983326,
+        "name": "sponsor-bound-frontier-capture.zip",
+        "sha256": "30a29774047b8031dace459cc33c3e2479fb08141d4714e2c3da56ea32ddf3a8",
+        "size": 5984951
+      },
+      {
+        "asset_id": 836983379,
+        "name": "universal-evolution-testnet.zip",
+        "sha256": "893573a3e048eefe26fb48b26c3c8a1789d0f521c744b5b7828d5010a6feb3e4",
+        "size": 1785880
+      },
+      {
+        "asset_id": 836983412,
+        "name": "universal-programmability.zip",
+        "sha256": "b076f948db5394a69110498b5ef6a2c1c76f95b03f050b5854a6ef2184de8a2c",
+        "size": 47870822
+      },
+      {
+        "asset_id": 836983524,
+        "name": "validator-image.cdx.json",
+        "sha256": "15962634919aa6db0c084dad532445bf28f18311d72e96eeda7c0e8f0045c37c",
+        "size": 39018
+      },
+      {
+        "asset_id": 836983557,
+        "name": "validator-linux-amd64.oci.tar.gz",
+        "sha256": "b5641e96f79fd0d986f26bce378813262c63304e23ff006248b4c97b63da179a",
+        "size": 43913489
+      },
+      {
+        "asset_id": 836983648,
+        "name": "worldwide-operator-kit.zip",
+        "sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d",
+        "size": 1460037
+      }
+    ],
     "asset_inventory_basis": "Illustrative source-named packaging inventory. The final manifest binds the actual final main revision.",
     "expected_asset_count": 38,
     "expected_asset_names_at_packaging_head": [
@@ -3430,10 +3667,10 @@
       "tag": "sovereign-testnet-v0.1.0-rc.8",
       "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.8"
     },
-    "release_branch_created": false,
-    "release_manifest_sha256": null,
-    "released_source": null,
-    "tag_published": false,
+    "release_branch_created": true,
+    "release_manifest_sha256": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89",
+    "released_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "tag_published": true,
     "expected_asset_names_on_canonical": [
       "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.bom.json",
       "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.runtime-lock.json",
@@ -3473,13 +3710,20 @@
       "validator-image.cdx.json",
       "validator-linux-amd64.oci.tar.gz",
       "worldwide-operator-kit.zip"
-    ]
+    ],
+    "release_id": 470385211,
+    "release_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9",
+    "published_at": "2026-12-05T14:27:09Z",
+    "immutable": true,
+    "actual_public_downloads_status": "PASS",
+    "asset_bytes_verified": 4236930830,
+    "attestation_verified": true
   },
   "published_consumers": {
     "exact_source_input": "source_commit",
     "qualified_packaging_workflow_sha256": "9da9fa61b98c33dbbca17d51318a1aafe0385882c0bc6a48d8d151ebed1761cd",
     "ref": "refs/heads/verification/sovereign-testnet-v0.1.0-rc.9",
-    "run_id": null,
+    "run_id": 47530818864,
     "runner_matrix": [
       "ubuntu-24.04",
       "macos-15",
@@ -3490,7 +3734,48 @@
       "source_sha",
       "manifest_sha256"
     ],
-    "workflow": ".github/workflows/testnet-published-consumer.yml"
+    "workflow": ".github/workflows/testnet-published-consumer.yml",
+    "exact_input": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "windows_receipt": {
+      "platform": "Windows",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "registry_and_attestation": true,
+      "artifact_id": 15937486036,
+      "artifact_sha256": "fe45e712403eff65d3ecf3f6af98ff49d4eefb1c8c9550d636669a00b1cb17cf",
+      "download_count": 7,
+      "native_replay_height": 2,
+      "wallet_workload_height": 6,
+      "wallet_funded_transferred_rotated_recovered": true
+    },
+    "macos_receipt": {
+      "platform": "macOS",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "registry_and_attestation": true,
+      "artifact_id": 15937890012,
+      "artifact_sha256": "3ef41e4a1222fddec15db56f9d8e5ec0e4d85ce23fea7f48157ccbd9f03d0ed4",
+      "download_count": 7,
+      "native_replay_height": 2,
+      "wallet_workload_height": 6,
+      "wallet_funded_transferred_rotated_recovered": true
+    },
+    "linux_job_id": 145707390237,
+    "linux_hosted_status": "IN PROGRESS",
+    "linux_local_scope": {
+      "scope": "Local installed public Linux PyPI-compatible wheel and wallet launcher on Debian plus keyless replay",
+      "release_id": 470385211,
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "wallet_launcher": true,
+      "wheel": {
+        "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+        "algorithms": [
+          "ed25519",
+          "ml-dsa-65",
+          "slh-dsa-sha2-128f"
+        ],
+        "height": 2
+      },
+      "native_elf_local_constraint": "The scratch host lacks the complete expected CPython 3.14 installation. The isolated ELF ignores the relocated PYTHONHOME for its standard library. The hosted consumer uses the pinned runtime image."
+    }
   },
   "release_closure_gates": {
     "acceleration": {
@@ -3542,19 +3827,20 @@
       "evidence": [
         "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/immutable-releases",
         "https://github.com/MontrealAI/CRYPTOGENESIS/settings/secrets/actions",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47509731971/job/145642037477"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47509731971/job/145642037477",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json"
       ],
       "exact_source": {
         "selected_rc9_main_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "expected_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
-      "next_action": "After enrollment, rerun the isolated settings preflight. Require both checks in the approved publisher.",
+      "next_action": "Retain exact publisher and immutable registry receipts.",
       "objective": "Verify the live Immutable Releases setting",
-      "observed_operational_result": "Authenticated repository settings confirm enabled. The last isolated Actions preflight found the scoped credential unavailable.",
+      "observed_operational_result": "The authenticated preflight observed enabled=true. The exact publisher passed both live assertions and promoted the immutable release.",
       "owner": "Repository administrator",
-      "remaining_requirement": "Secret enrollment and two successful live publisher readbacks.",
+      "remaining_requirement": "Both publisher immutability checks passed.",
       "required_authority": "Authenticated repository administrator with Actions secret configuration authority and Administration: read",
-      "status": "BLOCKED"
+      "status": "PASS"
     },
     "independent_approval": {
       "dependencies": [
@@ -3636,17 +3922,18 @@
         "isolated original settlement"
       ],
       "evidence": [
-        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json"
       ],
       "exact_source": {
         "selected_rc9_main_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "expected_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
-      "next_action": "Verify the authorized host preflight and enrollment after public consumer verification.",
+      "next_action": "Enroll a safe persistent site and start the duration clocks when actual observations begin. https://github.com/MontrealAI/CRYPTOGENESIS/blob/a6620f38fcd81fab60d970e12316f0cb4454788c/docs/CONTROLLED-VALUELESS-LAUNCH.md",
       "objective": "Commission a separate durable valueless network",
-      "observed_operational_result": "Persistent RC.9 operation awaits verified public assets and qualified host access.",
+      "observed_operational_result": "Controlled 24-hour procedure published and local controls executed. Operator enrollment requested in #13. The available executor has no active systemd manager.",
       "owner": "Authorized Ubuntu operator",
-      "remaining_requirement": "Reachable durable systemd host, authorized enrollment and verified RC.9 public product.",
+      "remaining_requirement": "Authorized durable service access, enrolled validator topology and independently enrolled observer.",
       "required_authority": "MONTREAL.AI workstation operator and independently administered peer operators",
       "status": "BLOCKED"
     },
@@ -3700,19 +3987,20 @@
         "independent manifest pin"
       ],
       "evidence": [
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/testnet-published-consumer.yml"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/testnet-published-consumer.yml",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json"
       ],
       "exact_source": {
         "selected_rc9_main_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "expected_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
-      "next_action": "Verify downloaded Linux, macOS and Windows assets.",
+      "next_action": "Monitor the exact run https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864.",
       "objective": "Verify downloaded public assets and clean installations",
-      "observed_operational_result": "RC.9 public assets are pending.",
+      "observed_operational_result": "Official Windows and macOS jobs passed; both downloaded receipts matched. The hosted Linux job remains active. The local public Linux wheel and wallet launcher smoke passed.",
       "owner": "Independent consumer verification lead",
-      "remaining_requirement": "Published immutable release, signed manifest and clean actual consumer receipts.",
+      "remaining_requirement": "Final hosted Linux clean-machine receipt.",
       "required_authority": "Authorized Actions dispatcher and independent consumer verifier",
-      "status": "NOT RUN"
+      "status": "BLOCKED"
     },
     "publish": {
       "dependencies": [
@@ -3723,19 +4011,20 @@
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/testnet-prerelease.yml",
         "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed/checks",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/5189bdf25dd0b1ec7cb215e421a51b0f122a93bd/docs/evidence/civilization-genesis/acceptance/RC9-CANONICAL-QUALIFICATION.json"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/5189bdf25dd0b1ec7cb215e421a51b0f122a93bd/docs/evidence/civilization-genesis/acceptance/RC9-CANONICAL-QUALIFICATION.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json"
       ],
       "exact_source": {
         "selected_rc9_main_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "expected_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
-      "next_action": "Use the official publisher on the qualified canonical commit after credential enrollment.",
+      "next_action": "Complete the separate public consumer and operational gates.",
       "objective": "Publish the authenticated immutable valueless RC.9",
-      "observed_operational_result": "Exact canonical qualification passed. All 22 signed-release producer artifact envelopes are present for the 38-asset publication inventory. The public release and release branch remained absent.",
+      "observed_operational_result": "Published immutable RC.9 as release 470385211. Independently verified all 38 public downloads and the exact signed manifest.",
       "owner": "Authorized publisher",
-      "remaining_requirement": "Authenticated immutability credential and both publisher live checks.",
+      "remaining_requirement": "No outstanding publication requirement.",
       "required_authority": "Authorized publisher and repository administrator",
-      "status": "BLOCKED"
+      "status": "PASS"
     },
     "successor_settlement": {
       "dependencies": [
@@ -3804,5 +4093,30 @@
     "status": "BLOCKED",
     "terminal_certificate": null
   },
-  "tag": "sovereign-testnet-v0.1.0-rc.9"
+  "tag": "sovereign-testnet-v0.1.0-rc.9",
+  "controlled_valueless_qualification": {
+    "procedure": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/a6620f38fcd81fab60d970e12316f0cb4454788c/docs/CONTROLLED-VALUELESS-LAUNCH.md",
+    "decision": "NO-GO",
+    "duration_hours": 24,
+    "target_hour_96_montreal": "2026-12-09T09:27:09-05:00",
+    "started": false,
+    "verified_local_preflight_tests": 19,
+    "missing": [
+      "Authorized durable service host and service identity",
+      "Signed persistent validator enrollment and transport topology",
+      "Separately administered enrolled observer with independent checkpoint",
+      "Complete official public consumer matrix and signed bounded valueless acceptance"
+    ],
+    "parallel_production_durations_hours": [
+      72,
+      720
+    ],
+    "retained_production_gates": [
+      "OPS-07",
+      "RECOVERY-01",
+      "SECURITY-01",
+      "COMMISSIONING-01",
+      "COMMISSIONING-02"
+    ]
+  }
 }
