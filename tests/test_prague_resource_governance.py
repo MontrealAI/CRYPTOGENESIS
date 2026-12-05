@@ -1,11 +1,15 @@
 """Certify the explicit Prague execution edge and exact native resource accounting."""
 
 from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
+from cryptogenesis import evolution_archive, evolution_constitution, evolution_registry as registry
+from cryptogenesis import evolution_transitions, ledger, sdk, state_pages, wallet
 from cryptogenesis.codec import digest
 from cryptogenesis.submission import transaction_id
+from qualification.checkpoint_sync import page_name, restore_ledger, state_head
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
@@ -13,6 +17,7 @@ from sovereign_compute import (
     batch_campaign, evm, evm_review, native, native_sdk, omega_campaign, prague,
     prague_resource_execution, prague_resources,
 )
+from sovereign_compute.native_campaign import AS_OF, _snapshot
 
 
 SOURCE = "6d362c7ab53aff466230e085f240e6c76c8c19b2"
@@ -38,7 +43,7 @@ class PragueResourceGovernanceTests(unittest.TestCase):
                        for name, profile in registry.BASE.items()},
             "reviewers": {name: ledger.make_policy(pair.values()) for name, pair in reviewers.items()},
         }
-        cls.backend, cls.keys, cls.reviewer = backend, keys, reviewers["evm"]
+        cls.backend, cls.seats, cls.keys, cls.reviewers = backend, seats, keys, reviewers
         fixture = SealingFixture(StandardNativeLedger(genesis, backend), seats, keys)
         fixture.include(cls.admission(fixture.ledger, evm.PROFILE, evm.specification()))
         cls.legacy = fixture.ledger
@@ -51,9 +56,9 @@ class PragueResourceGovernanceTests(unittest.TestCase):
         cls.terminal = fixture.ledger
 
     @classmethod
-    def admission(cls, chain, profile, specification, *, dependencies=None, count=None, review=True):
-        active = registry.active(chain.state, "evm")
-        terms = {"component": "evm", "successor": registry.descriptor(
+    def admission(cls, chain, profile, specification, *, component="evm", dependencies=None, count=None, review=True):
+        active = registry.active(chain.state, component)
+        terms = {"component": component, "successor": registry.descriptor(
             profile, SOURCE, dependencies or prague.dependencies(), specification, cls.evidence),
             "previous": digest("evolution-capability-v1", active), "constitution": evolution_constitution.pin(),
             "parent": chain.tip, "state_root": chain.state_commitment(), "height": chain.height + 1}
@@ -61,7 +66,7 @@ class PragueResourceGovernanceTests(unittest.TestCase):
         approvers = sorted(chain.state["governors"])[:chain.quorum if count is None else count]
         approvals = {member: wallet.sign_message(cls.backend, cls.keys[member], ledger.tx_message(body))
                      for member in approvers}
-        proof = wallet.sign_message(cls.backend, cls.reviewer, ledger.proof_message(body)) if review else {}
+        proof = wallet.sign_message(cls.backend, cls.reviewers[component], ledger.proof_message(body)) if review else {}
         return ledger.envelope(body, approvals=approvals, proof=proof)
 
     @classmethod
@@ -133,3 +138,49 @@ class PragueResourceGovernanceTests(unittest.TestCase):
                 del receipt["evm_profile"]
         with self.assertRaisesRegex(ledger.LedgerError, "activation height"):
             native.validate_snapshot(self.terminal, altered, self.terminal.height)
+
+    def test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles(self):
+        genesis = self.successor.genesis
+        genesis[registry.FIELD]["history"] = evolution_archive.PROFILE
+        fixture = SealingFixture(StandardNativeLedger(genesis, self.backend), self.seats, self.keys)
+        fixture.include(self.admission(fixture.ledger, evolution_transitions.CONSENSUS_V2,
+                                       evolution_transitions.specification("consensus"), component="consensus"))
+        fixture.include(self.admission(fixture.ledger, evm.PROFILE, evm.specification()))
+
+        for segment, (profile, spec) in enumerate(((prague.PROFILE, prague.specification()),
+                                                   (prague_resources.PROFILE, prague_resource_execution.specification())), 1):
+            fixture.include(self.admission(fixture.ledger, profile, spec))
+            journal = fixture.ledger.state[registry.FIELD]["transitions"]
+            for _ in range(evolution_archive.WINDOW - len(journal) + 1):
+                chain = fixture.ledger
+                fixture.include(self.admission(chain, f"archive-review-{chain.height + 1}", self.evidence,
+                                               component="verification"))
+            receipt = self.include_creation(fixture, copying_constructor(1), 100_000)
+            head = fixture.ledger
+            with self.subTest(profile=profile), TemporaryDirectory() as temporary:
+                retained = head.state[registry.FIELD]
+                checkpoint = retained["archive"]
+                self.assertEqual(checkpoint["count"], segment * evolution_archive.WINDOW)
+                self.assertEqual(checkpoint["active"]["evm"], retained["active"]["evm"])
+                path = Path(temporary)
+                policy_pin = _snapshot(head, fixture.seals, path)
+                policy = wallet.read_json(path / "witness-policy.json")
+                bundle = wallet.read_json(path / "checkpoint.json")
+                manifest = wallet.read_json(path / "snapshot" / "manifest.json")
+
+                def fetch(commitment):
+                    return wallet.read_json(path / "snapshot" / "pages" / page_name(commitment))
+
+                restored, _ = restore_ledger(genesis, head.chain_id, policy, policy_pin, bundle,
+                                             manifest, fetch, at_unix=AS_OF, backend=self.backend)
+                self.assertEqual(state_head(restored), state_head(head))
+                self.assertEqual(restored.compute_config()["evm"], profile)
+                self.assertEqual(restored.state[registry.FIELD], retained)
+                self.assertIn(receipt, restored.state["compute"]["receipts"].values())
+
+                for field, value in (("specification", self.evidence), ("dependencies", self.evidence),
+                                     ("interpreter", "AA==")):
+                    with self.subTest(descriptor_field=field), self.assertRaises(ledger.LedgerError):
+                        altered = deepcopy(checkpoint)
+                        altered["active"]["evm"][field] = value
+                        evolution_archive.validate_anchor(genesis, altered, head.height)

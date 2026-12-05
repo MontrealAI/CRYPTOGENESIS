@@ -122,6 +122,7 @@ AUTHENTICATED_STORAGE_REPLAY_PROFILES = {
     },
     "a13b849ed8dbfa69724bf8184dd140995244dbd0b93752dda0c01fa1694c5b4c": {
         "30bbc7df6607707b615330d15c734721e8ca7c2c419ac27fc5874067a44341e7",  # Temporal live admission at activation
+        "66aa81c25cc07e7b49c62a523a6c55e664a7af58fa7ffb211a6deaf2c0988599",  # Archived Prague V2 and V3 verification
     },
 }
 AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
