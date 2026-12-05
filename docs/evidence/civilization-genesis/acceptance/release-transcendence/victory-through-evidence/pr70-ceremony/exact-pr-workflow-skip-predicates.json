@@ -1,0 +1,31 @@
+{
+  "event": "pull_request",
+  "skipped_jobs": {
+    "attest": {
+      "condition": "Push or manual dispatch on main",
+      "exact_source": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/f10c9f3548b63fd14998b04b8c492d722778a0d9/.github/workflows/stellar-scale.yml#L175-L179",
+      "id": 145798933171
+    },
+    "deploy": {
+      "condition": "Requires successful publishing-source job",
+      "exact_source": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/f10c9f3548b63fd14998b04b8c492d722778a0d9/.github/workflows/sovereign-explorer.yml#L134-L136",
+      "id": 145793408109
+    },
+    "optional-full-native-history": {
+      "condition": "Manual dispatch with a nonempty full_source",
+      "exact_source": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/f10c9f3548b63fd14998b04b8c492d722778a0d9/.github/workflows/stellar-state-waves.yml#L55-L58",
+      "id": 145796757249
+    },
+    "publishing-source": {
+      "condition": "Canonical main and an event other than pull_request",
+      "exact_source": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/f10c9f3548b63fd14998b04b8c492d722778a0d9/.github/workflows/sovereign-explorer.yml#L114-L117",
+      "id": 145793018324
+    },
+    "verify-deployment": {
+      "condition": "Requires successful publishing-source and deploy jobs",
+      "exact_source": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/f10c9f3548b63fd14998b04b8c492d722778a0d9/.github/workflows/sovereign-explorer.yml#L151-L152",
+      "id": 145793408801
+    }
+  },
+  "source": "f10c9f3548b63fd14998b04b8c492d722778a0d9"
+}

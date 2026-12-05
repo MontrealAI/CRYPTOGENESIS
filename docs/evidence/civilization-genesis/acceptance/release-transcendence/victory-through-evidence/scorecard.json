@@ -87,6 +87,17 @@
       "packet_sha256": "3721e11859537fd65103a1f0ef8c492befcf08523c8f4d9c8fc89001b1df8c87",
       "certified": false,
       "outcome_recorded": false
+    },
+    "recovery_at_h1814": {
+      "diagnosis": "PASS",
+      "terminal": "BLOCKED",
+      "verified_height": 1814,
+      "keyless_elapsed_ns": 962190074907,
+      "staged_cold_continuation": "STARTED",
+      "signed_packet_pending_at_observation": true,
+      "diagnosis_sha256": "cc98e0d944f3c0c7eb36bdd9e22e0b0b3b7310410c901723365cd364377df07f",
+      "continuation_log_sha256": "d889dbfc2bb60838c57215db52e456b78329f12392e1b2be47ba504957b62115",
+      "custody_free_supplement_manifest": "b7e91411a4fa0987b14ab7fd408861bf1c3802c3b02707d090a2ad1e3cb2ea6f"
     }
   },
   "contract_composition": {
@@ -152,6 +163,13 @@
     "hosted_readback": {
       "path": "docs/evidence/civilization-genesis/acceptance/release-transcendence/victory-through-evidence/hosted-source-readback.json",
       "sha256": "dbc5590ea60f4b5ac679634f9d6715dbc737d15b84ad6f68d8b8b0ede6a28ef3"
+    },
+    "pr70_current": {
+      "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+      "hosted": "PASS",
+      "eligible_approvals": 0,
+      "exact_source_commitment": "85a05cb178bb11b9548f894e7dea37df78489ad441e922027f80c9d1f45fe02a"
     }
-  }
+  },
+  "latest_observation_montreal": "2026-12-05T15:26:39-05:00"
 }

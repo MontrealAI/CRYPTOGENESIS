@@ -1,8 +1,8 @@
 {
   "schema": "sov.rc9.open-pr-dispositions.v2",
   "repository": "MontrealAI/CRYPTOGENESIS",
-  "observed_at_utc": "2026-12-05T20:13:56Z",
-  "observed_at_montreal": "2026-12-05T15:13:56-05:00",
+  "observed_at_utc": "2026-12-05T20:26:39Z",
+  "observed_at_montreal": "2026-12-05T15:26:39-05:00",
   "scope": "Live open PR inventory and retained canonical merge and rejected research evidence.",
   "scope_fr": "Inventaire des demandes ouvertes, preuves des fusions canoniques et des travaux de recherche rejetés.",
   "enumeration": {
@@ -1669,7 +1669,7 @@
   ],
   "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
   "final_production_refresh": {
-    "observed_at_utc": "2026-12-05T20:13:56Z",
+    "observed_at_utc": "2026-12-05T20:26:39Z",
     "open_pull_requests": [
       {
         "number": 81,
@@ -1915,7 +1915,7 @@
     "production_decisions": {
       "70": {
         "status": "BLOCKED",
-        "reason": "Exact-head hosted qualification and eligible review are required. The earlier 15-workflow qualification stays bound to its earlier head.",
+        "reason": "15/15 exact workflows and both proof replays passed. No eligible approval is recorded.",
         "identity": {
           "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
           "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153",
@@ -1934,21 +1934,21 @@
             "number": 70,
             "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
             "counts": {
-              "success": 14,
-              "in_progress": 1
+              "success": 15
             },
             "failures": [],
             "ceremony": [
               {
                 "id": 47558149809,
-                "status": "in_progress",
-                "conclusion": null
+                "status": "completed",
+                "conclusion": "success"
               }
             ]
           },
           "eligible_review": "BLOCKED",
           "review_count": 0,
-          "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7443782815"
+          "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7443782815",
+          "exact_source_evidence_sha256": "85a05cb178bb11b9548f894e7dea37df78489ad441e922027f80c9d1f45fe02a"
         }
       },
       "51": {
@@ -2091,9 +2091,8 @@
         "reason": "Bilingual first ecosystem entry is in exact hosted qualification. Integrate after eligible review and production-base reconciliation, then verify the public tree.",
         "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
         "exact_workflow_counts": {
-          "pending": 1,
-          "success": 9,
-          "in_progress": 2
+          "success": 11,
+          "pending": 1
         },
         "github_applicable_approvals": 0
       }
@@ -2224,15 +2223,14 @@
         "number": 70,
         "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
         "counts": {
-          "success": 14,
-          "in_progress": 1
+          "success": 15
         },
         "failures": [],
         "ceremony": [
           {
             "id": 47558149809,
-            "status": "in_progress",
-            "conclusion": null
+            "status": "completed",
+            "conclusion": "success"
           }
         ]
       },

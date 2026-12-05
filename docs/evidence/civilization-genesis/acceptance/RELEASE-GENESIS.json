@@ -2608,7 +2608,7 @@
         "victory_evidence": {
           "scope": "Archived h14 backup coverage matched a witnessed tip on both profiles. The zero-lag policy refused h7. Distributed operator acceptance remains open.",
           "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
-          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
+          "sha256": "c47042452ce8047c47f72c878d4fe49cbbab1d228f260295d50c7e64d3f83558"
         }
       },
       {
@@ -2883,7 +2883,7 @@
         "victory_evidence": {
           "scope": "Scoped installed ERC-20/ERC-4626 comparison matched all application outcomes. Unchanged AGIJobManager portability still favors Geth Prague.",
           "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
-          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
+          "sha256": "c47042452ce8047c47f72c878d4fe49cbbab1d228f260295d50c7e64d3f83558"
         }
       },
       {
@@ -2933,7 +2933,7 @@
             "stock_installed_replay": "BLOCKED",
             "stock_observation": "Separate stock-only replay started.",
             "archive_sha256": "b073005d45d00814f313ac1c527d0af671a15e81dfb55306098cf9756f2f4c7f",
-            "terminal_observation": "The first attempt reached 250 cancellations and 85 settlements at h1814 and fenced on available space. The next attempt fenced on elapsed cold startup with sufficient space. Exact pending packet and intent are unchanged. A custody-free stage readback is running to determine a bounded restart path.",
+            "terminal_observation": "Both actual fences preserved. Keyless replay verified h1814, all nine balances, five liabilities and the unchanged uncertified h1815 packet. One staged continuation started custody-free under the same scope.",
             "last_certified_height": 1814,
             "terminal_pending": {
               "height": 1815,
@@ -2941,13 +2941,14 @@
               "packet_sha256": "3721e11859537fd65103a1f0ef8c492befcf08523c8f4d9c8fc89001b1df8c87",
               "certified": false,
               "outcome_recorded": false
-            }
+            },
+            "h1814_keyless_readback_sha256": "cc98e0d944f3c0c7eb36bdd9e22e0b0b3b7310410c901723365cd364377df07f"
           }
         },
         "victory_evidence": {
           "scope": "Matched 1,000 simultaneous funded obligations and new terminal checkpoints. Terminal acceptance remains blocked at h1814.",
           "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
-          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
+          "sha256": "c47042452ce8047c47f72c878d4fe49cbbab1d228f260295d50c7e64d3f83558"
         }
       },
       {
@@ -2975,7 +2976,7 @@
         "victory_evidence": {
           "scope": "Matched 1,000 funded obligations at exact h1043. Distributed growth, cost, capacity and replay gates require their broader service scopes.",
           "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
-          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
+          "sha256": "c47042452ce8047c47f72c878d4fe49cbbab1d228f260295d50c7e64d3f83558"
         }
       },
       {
@@ -3190,7 +3191,7 @@
         "victory_evidence": {
           "scope": "Local 21-transaction replay improved; ERC-4626 saved adverse Geth timings and no matched operational superiority metric qualified.",
           "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
-          "sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6"
+          "sha256": "c47042452ce8047c47f72c878d4fe49cbbab1d228f260295d50c7e64d3f83558"
         }
       },
       {
@@ -3402,8 +3403,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T15:13:56-05:00",
-  "observed_at_utc": "2026-12-05T20:13:56Z",
+  "observed_at_montreal": "2026-12-05T15:26:39-05:00",
+  "observed_at_utc": "2026-12-05T20:26:39Z",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3443,7 +3444,7 @@
     "REQUIRES CORRECTION": 1,
     "QUALIFIED FOR NEXT RELEASE": 2
   },
-  "pr_dispositions_sha256": "e29a2e45dc2bfece5e30b6c26068aaaae2807a3f27429c576d207cdc0e0932e4",
+  "pr_dispositions_sha256": "4059702b4dc61ceb33893bc8fe9fca4110ed416e52616fe21b298a6b207ef21a",
   "promotion_decisions": {
     "commercial_readiness": "NO-GO",
     "complete_system_superiority": "NO-GO",
@@ -5163,12 +5164,24 @@
     },
     "victory_evidence": {
       "scorecard": "release-transcendence/victory-through-evidence/scorecard.json",
-      "scorecard_sha256": "2c85f7098e8d42c3af687cbac87e0ecfb80356a4214b7e40f02e46621df07cf6",
+      "scorecard_sha256": "c47042452ce8047c47f72c878d4fe49cbbab1d228f260295d50c7e64d3f83558",
       "hosted": "release-transcendence/victory-through-evidence/hosted-source-readback.json",
       "ecosystem": "qualification/ecosystem/register.json",
       "main": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
       "release_candidate_status": "BLOCKED",
-      "website_entry_candidate": "2348a2d43365c91e5ca9ed839c9252cde735b1ba"
+      "website_entry_candidate": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+      "production_exact_current": {
+        "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+        "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153",
+        "hosted": "PASS",
+        "jobs_passed": 60,
+        "conditional_skips": 5,
+        "ceremony_passed": 18,
+        "eligible_approvals": 0,
+        "canonical_main_push_qualification": "NOT RUN",
+        "qualification_receipt": "release-transcendence/victory-through-evidence/pr70-ceremony/summary.json",
+        "receipt_sha256": "85a05cb178bb11b9548f894e7dea37df78489ad441e922027f80c9d1f45fe02a"
+      }
     }
   }
 }

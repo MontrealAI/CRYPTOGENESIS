@@ -1,0 +1,212 @@
+{
+  "application": {
+    "balances": {
+      "agent": "96220445",
+      "employer": "324997000",
+      "governor": "0",
+      "manager": "67302682",
+      "recipient10": "10850000",
+      "recipient30": "32550060",
+      "reviewer1": "102693271",
+      "reviewer2": "102693271",
+      "reviewer3": "102693271"
+    },
+    "liabilities": {
+      "lockedAgentBonds": "200005",
+      "lockedClaims": "0",
+      "lockedDisputeBonds": "0",
+      "lockedEscrow": "66502662",
+      "lockedValidatorBonds": "600015"
+    },
+    "next_job_id": 1002,
+    "next_token_id": 86,
+    "supply": "840000000"
+  },
+  "authorized_workload_change": false,
+  "elapsed_ns": 962190074907,
+  "keyless": true,
+  "observed_original_first_certificate_budget_seconds": 1200,
+  "official_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+  "pending_certified": false,
+  "plan_sha256": "435b162a71b4c341bf7ae8d35ed76746593d3bd7d9bd2bccc37c957a2eb9fa46",
+  "schema": "sovereign.issue72.durable-h1814-cold-diagnosis.v1",
+  "scope_sha256": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+  "signed": false,
+  "stages": [
+    {
+      "elapsed_ns": 311808015,
+      "event": "start",
+      "keyless": true,
+      "scope_sha256": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+      "worker": "opt-in-supervised-laboratory-overlay"
+    },
+    {
+      "block_id": "220db4b0aef1b4ee69c1502a631b74269f4b9bc9a067ffa646ddb33120a53c0b7da203816939e46f35364e187ff22a24:a1ab532a75bb36d8bf22035af13cd8237eadd344d587f399de4556225efe7fe7ba2f9fdd0c72106576ee79d12b68285e",
+      "elapsed_ns": 9895458649,
+      "event": "opening-certificate-verified",
+      "height": 43
+    },
+    {
+      "block_id": "125e7782b610e0bc2c4ca35933e1c973a0bd85eab8701cfaf11d78dadd16ce1541d9e2bd3594523dd36f034c1246507a:a8570ba8651f559e1fdcff647b1d8c6e98e92829c0415992c0050d42ee85a97874c50bf0a26ce1525e490d37576c90d6",
+      "elapsed_ns": 49273089941,
+      "event": "verified-prefix",
+      "height": 143,
+      "phase": "fund"
+    },
+    {
+      "block_id": "9ab7db5de3e5f4c2c45a0cc8091b7495e471d656601bec43fe7f96afdae25e08d3cae1f0a8c8a330d8d517e0ff2e4cbe:53c34fcb27bf2a5c82c7a30fa4b3bcb91fe35a7b8cf5a38deb2053b5a5e5638e5127a0054fb2010f3423dc3fe69d6159",
+      "elapsed_ns": 90273354734,
+      "event": "verified-prefix",
+      "height": 243,
+      "phase": "fund"
+    },
+    {
+      "block_id": "e8cea74b09d7e8605d90612178c81cd7ab203820978cc3d6926f2b490cb8877092957b561029705509ced49128876776:fa5918f4c5abdd40f0e2b63aaacdf245da13564eef33c57635807fbfc7570723af4d3210ce8c65aa254443180e829e23",
+      "elapsed_ns": 134260965722,
+      "event": "verified-prefix",
+      "height": 343,
+      "phase": "fund"
+    },
+    {
+      "block_id": "8848b095b89bfeb918cfbc1738b718dc25c51aa4cc2f26f7d4a1cda6dce011b274b1caa0f6224f3876a4232393170c9a:1d38903bd4b72093c2ac1998fc5d029c7207fc71856c9edbfc162bb6a49f4d44ea1b31c1c413fce2d935bccf7069390a",
+      "elapsed_ns": 173766642341,
+      "event": "verified-prefix",
+      "height": 443,
+      "phase": "fund"
+    },
+    {
+      "block_id": "881c78186242437777271cc5ecfa0047e0bac35c64c36c2239300301c434f4bd47ac7722c6f8362885106fc9248e8612:a98ef13d8fb0b24872149995d4d75c05b711894a8a99d08851a0e8e81a231f72244b424e128f6c614667a0ac4f66ca27",
+      "elapsed_ns": 213237621421,
+      "event": "verified-prefix",
+      "height": 543,
+      "phase": "fund"
+    },
+    {
+      "block_id": "d198f70ef05577cebd151a9846a8bbb9360967caf3a14fd59512e96909bbcc4e3b0c63e3b32a06dac2f893f538bc6734:8efc4303dc08a562f788d98cf7009cce562f71fb0492941aa05a0c6b5d4c78e651e0479d6410415eaedc24613e574a25",
+      "elapsed_ns": 254540955696,
+      "event": "verified-prefix",
+      "height": 643,
+      "phase": "fund"
+    },
+    {
+      "block_id": "3edeab0705599e9b2bc50efd256667e64b2647fd750b1b349a9eb93d9924ed26ab315427815d5c642d11cf03fd9bc887:595b37c673461fb0ca10109ddafbfd527a0d74ea718ac1b3b77626edd6a6c9a57d4e318c263e92adda30c0bc52464fc2",
+      "elapsed_ns": 298143635330,
+      "event": "verified-prefix",
+      "height": 743,
+      "phase": "fund"
+    },
+    {
+      "block_id": "9257e0916db63e28acf24ae8ef536a8c178b2b601d305c869a6768a555adb808c8f9d7e206516c5df76427c761842c17:4acf4879c58306bcd540e890a4e7f73747916eda57c076170e6686ba2617877d2e0fbb3eafb406ff002b7162b1a7f5fb",
+      "elapsed_ns": 340267963778,
+      "event": "verified-prefix",
+      "height": 843,
+      "phase": "fund"
+    },
+    {
+      "block_id": "4eca4ef41d8392f49687fae1ba8094fdcd7f886f6d57ca0c9610c0cf6b9b1149e72db63574206faf6eba5084fc83640b:f4901f68c1bf6d3894cfa75adda1d57c7191ffea0377d611f624f092ec3ec0e1ff4f68d6ef8d8364e7ae7fe7562bc854",
+      "elapsed_ns": 384520046175,
+      "event": "verified-prefix",
+      "height": 943,
+      "phase": "fund"
+    },
+    {
+      "block_id": "fda4c94db9f12e6ec069e4d18fa3482c09e1ecc7deeeab0a410af438d80a71986182086a38fe64ac73b02c93b172bcd9:833b6a51913ce5bb84808b6c65aef52040510f6aac31471a495fb0580857afdcefc1fde688d881184502b967766670cb",
+      "elapsed_ns": 426081172323,
+      "event": "verified-prefix",
+      "height": 1043,
+      "phase": "fund"
+    },
+    {
+      "block_id": "fda4c94db9f12e6ec069e4d18fa3482c09e1ecc7deeeab0a410af438d80a71986182086a38fe64ac73b02c93b172bcd9:833b6a51913ce5bb84808b6c65aef52040510f6aac31471a495fb0580857afdcefc1fde688d881184502b967766670cb",
+      "elapsed_ns": 426081235786,
+      "event": "funded-application-read-start",
+      "height": 1043
+    },
+    {
+      "block_id": "fda4c94db9f12e6ec069e4d18fa3482c09e1ecc7deeeab0a410af438d80a71986182086a38fe64ac73b02c93b172bcd9:833b6a51913ce5bb84808b6c65aef52040510f6aac31471a495fb0580857afdcefc1fde688d881184502b967766670cb",
+      "elapsed_ns": 563301854453,
+      "event": "funded-application-read-verified",
+      "height": 1043
+    },
+    {
+      "block_id": "51556d9e06c61aa85cbf78d1267387ab0bcde7e2ada18e9e6cda26323168171c74006a8bca7302f8169a148b7cd6f7c3:eda9d73d8bc56115919bb0ceb181f6be5fc7f38f92fa4a2300883fef74da15130db0610f17ad191e7f913b676d75ca4a",
+      "elapsed_ns": 615804155369,
+      "event": "verified-prefix",
+      "height": 1143,
+      "phase": "cancel"
+    },
+    {
+      "block_id": "993af41e367f6d3a63fff730d26e4fafd56747cd7963b9134a4f3940d4f0fcf0cf80f69cc2ceeb95e6c3a9faaa58a3f4:ca187626336e040fb16c9eae1b8d27197659512bced133db6c6c4a3546f65fb66295c7e3d341ea6e21dbd6002314834a",
+      "elapsed_ns": 661591452347,
+      "event": "verified-prefix",
+      "height": 1243,
+      "phase": "cancel"
+    },
+    {
+      "block_id": "50ac9cddd39d650b7fc676ad31fd32f4f1ecff5d9c1c56580e71071d3e8296f427bcdac0e3e9087677c275e200278d69:00fc3a4660f92634fcdccce58c7f13b69777775c3a6c018548196fa3446af73db2b4fa1900e402a37c41d8932d8241bf",
+      "elapsed_ns": 710202645849,
+      "event": "verified-prefix",
+      "height": 1343,
+      "phase": "review"
+    },
+    {
+      "block_id": "14af41526b1af3a8be3ea7850d719b8a10104ef0786798f796febb728550d8bfcd9c865f195bd16cf98f797eabf7691d:eb7f570e0741a27c624c4c9475dac514861a51d69d5dd6543a18104767c4e8fc19c6e7fbcc22e207d0568d085aece515",
+      "elapsed_ns": 764767382632,
+      "event": "verified-prefix",
+      "height": 1443,
+      "phase": "submit"
+    },
+    {
+      "block_id": "19ca3daa6fd1a645ba2b6ce58e3fe937fc49e8394325e6f78e4cfe02a0a6681fced876503a208f50bb83d5d281e8c563:a85d96991f5692ba02c48cf5f8a28998d3a6bab08253d0af33d7d8eff06f8292c8b8b4f0f59047b166ae5d7d9db1e417",
+      "elapsed_ns": 816567331123,
+      "event": "verified-prefix",
+      "height": 1543,
+      "phase": "review"
+    },
+    {
+      "block_id": "1b034fb7ee5f85b70ccf4c3145a3c5ed8997370e051089a25981804972bb92f53ed6212a387dc0514ad9a3332a6a23e6:7ee9db9fe270aae9e68cd4581ec88b6e2bf79277cc854d636b5197cf8b86c9c1d8d1512de8bbf8ba26fff95e4cc53631",
+      "elapsed_ns": 870520585811,
+      "event": "verified-prefix",
+      "height": 1643,
+      "phase": "review"
+    },
+    {
+      "block_id": "b618e56b12d42b6aa69c3f45582025c5e473f92c83817734f3ba3ece10d0a4098070d8bc6f38f0edd99a3336c9da7d96:a1defb4453d96142ac5343e10a008877c72f8e655ba13044d7601ac611e1c36e7019232cd705ad4f84eaec49e4d534bc",
+      "elapsed_ns": 924046963635,
+      "event": "verified-prefix",
+      "height": 1743,
+      "phase": "settle"
+    },
+    {
+      "block_id": "b6c57a9baeaac4961e7d5c54ec1f65355b836503e34a5acc87536d9ec11ff7718116ee3a8cc5eec9866168f13a1a74ff:51ef18ce5dbcf497c19fd5132ef419c9d1ac999acecaf47e24ebcce0bb7dedd5808d26201c43e2db7ff5ca21f55a99a6",
+      "elapsed_ns": 961183933639,
+      "event": "fenced-prefix-verified",
+      "height": 1814
+    },
+    {
+      "certified": false,
+      "elapsed_ns": 961201251741,
+      "event": "pending-packet-compared",
+      "height": 1815,
+      "packet_sha256": "3721e11859537fd65103a1f0ef8c492befcf08523c8f4d9c8fc89001b1df8c87"
+    },
+    {
+      "elapsed_ns": 961972583092,
+      "event": "application-custody-readback",
+      "height": 1814,
+      "liabilities": {
+        "lockedAgentBonds": "200005",
+        "lockedClaims": "0",
+        "lockedDisputeBonds": "0",
+        "lockedEscrow": "66502662",
+        "lockedValidatorBonds": "600015"
+      },
+      "supply": "840000000"
+    }
+  ],
+  "supervised_exchanges": 7461,
+  "verified_block_id": "b6c57a9baeaac4961e7d5c54ec1f65355b836503e34a5acc87536d9ec11ff7718116ee3a8cc5eec9866168f13a1a74ff:51ef18ce5dbcf497c19fd5132ef419c9d1ac999acecaf47e24ebcce0bb7dedd5808d26201c43e2db7ff5ca21f55a99a6",
+  "verified_height": 1814,
+  "worker": "opt-in-supervised-laboratory-overlay",
+  "worker_pin_sha256": "8a01d7cac5d3d90b3476e3cf08dcde5b3656c17954eebb55e75939033797aace"
+}

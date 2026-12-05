@@ -1,0 +1,9 @@
+{
+  "bytes": 180889600,
+  "sha256": "e271ae8bb2702cb594147ba6396748d607166d207bec4f68ab87afad752ab267",
+  "sealed_extension_certificates": 771,
+  "verified_entries": 776,
+  "includes_custody": false,
+  "includes_pending_packet_bytes": false,
+  "file_name": "agijobmanager-durable-h1044-h1814-public.tar"
+}
