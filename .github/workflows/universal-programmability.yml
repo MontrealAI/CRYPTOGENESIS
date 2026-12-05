@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 24.22.3
           package-manager-cache: false
+      - name: Check bounded AGIJobManager checkpoint export and recovery
+        run: node --test qualification/agijobmanager_transcendence/geth-checkpoint.test.mjs
       - name: Rebuild Solidity, C/Wasm and Vyper application bytes
         run: |
           set -eu
