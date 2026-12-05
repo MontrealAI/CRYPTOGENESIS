@@ -2373,11 +2373,10 @@
     "base_blob": "14b5b4bc9c2befd2b163a374382ce5b778300579",
     "changed_acceptance_decisions": 0,
     "decision_counts": {
-      "ABSTAIN": 3,
-      "BLOCKED": 19,
-      "FAIL": 0,
+      "PASS": 11,
+      "BLOCKED": 18,
       "NOT RUN": 9,
-      "PASS": 10
+      "ABSTAIN": 3
     },
     "decision_dependencies": {
       "commercial_readiness": [
@@ -3156,8 +3155,8 @@
         "next_action": "Complete platform journeys for the exact integrated build and keep historical hosted failures in the audit trail.",
         "owner": "Cross-platform qualification owners",
         "procedure": "Use the linked procedure and raw records at the indicated identities.",
-        "release_genesis_next_action": "Download the actual immutable RC.9 assets and preserve Linux, macOS, and Windows consumer receipts.",
-        "release_genesis_observation": "Hosted desktop jobs passed on both exact PRs. The qualified wheel passed the v4/V5 scratch-state tests. Fresh issued RC.8 Linux fallback was exercised.",
+        "release_genesis_next_action": "Qualify remaining custody and interoperability coverage against the production target.",
+        "release_genesis_observation": "Verified installed RC.9 desktop wallet on Linux x86-64, macOS Arm64 and Windows x64. The broader interoperability gate retains its own criteria.",
         "scope": "Installed wallet lifecycle, custody, recovery and Ethereum interoperability across advertised operating systems.",
         "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
         "status": "BLOCKED"
@@ -3278,11 +3277,11 @@
         "next_action": "Complete exact cross-host, mandatory CI and approvals; run exact main-push qualification before staging immutable release.",
         "owner": "Authorized release owner",
         "procedure": "Use the linked procedure and raw records at the indicated identities.",
-        "release_genesis_next_action": "Retain the successful hosted Linux consumer receipts before promoting end-to-end release qualification.",
-        "release_genesis_observation": "Immutable RC.9 published. All 38 downloads and signed provenance authenticated. Windows and macOS consumer receipts passed; official Linux remains in progress.",
+        "release_genesis_next_action": "Preserve RC.9 release and receipts. Require separate evidence for persistent and production operation.",
+        "release_genesis_observation": "Verified all three hosted clean-machine receipts. Linux authenticated all 38 published downloads and replayed the proofs, 14 installed Prague tests, wallet journey, standalone validator, and the funded h29 valueless history.",
         "scope": "Exact published candidate and canonical main qualification, reproducible authenticated artifacts and fresh installed replay.",
         "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
-        "status": "BLOCKED"
+        "status": "PASS"
       },
       {
         "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
@@ -3327,8 +3326,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T09:36:38-05:00",
-  "observed_at_utc": "2026-12-05T14:36:38Z",
+  "observed_at_montreal": "2026-12-05T10:19:42-05:00",
+  "observed_at_utc": "2026-12-05T15:19:42+00:00",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3373,7 +3372,7 @@
     "commercial_readiness": "NO-GO",
     "complete_system_superiority": "NO-GO",
     "frozen_rc9_hosted_pr_qualification": "GO",
-    "immutable_valueless_release": "NO-GO",
+    "immutable_valueless_release": "GO",
     "independent_security": "NO-GO",
     "ordered_integration_rehearsal": "GO",
     "production_valueless": "NO-GO",
@@ -3384,7 +3383,8 @@
     "ordered_integration": "GO",
     "exact_source_valueless_maintainer_acceptance": "GO",
     "exact_canonical_rc9_qualification": "GO",
-    "immutable_rc9_publication": "GO"
+    "immutable_rc9_publication": "GO",
+    "exact_rc9_public_installation": "GO"
   },
   "publication": {
     "actual_assets": [
@@ -3738,28 +3738,34 @@
     "exact_input": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
     "windows_receipt": {
       "platform": "Windows",
-      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
-      "registry_and_attestation": true,
+      "architecture": "AMD64",
       "artifact_id": 15937486036,
       "artifact_sha256": "fe45e712403eff65d3ecf3f6af98ff49d4eefb1c8c9550d636669a00b1cb17cf",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "registry_and_attestation": true,
       "download_count": 7,
       "native_replay_height": 2,
       "wallet_workload_height": 6,
-      "wallet_funded_transferred_rotated_recovered": true
+      "wallet_funded_transferred_rotated_recovered": true,
+      "job_id": 145714235584,
+      "completed_at_utc": "2026-12-05T14:31:12Z"
     },
     "macos_receipt": {
       "platform": "macOS",
-      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
-      "registry_and_attestation": true,
+      "architecture": "arm64",
       "artifact_id": 15937890012,
       "artifact_sha256": "3ef41e4a1222fddec15db56f9d8e5ec0e4d85ce23fea7f48157ccbd9f03d0ed4",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "registry_and_attestation": true,
       "download_count": 7,
       "native_replay_height": 2,
       "wallet_workload_height": 6,
-      "wallet_funded_transferred_rotated_recovered": true
+      "wallet_funded_transferred_rotated_recovered": true,
+      "job_id": 145714208988,
+      "completed_at_utc": "2026-12-05T14:33:59Z"
     },
-    "linux_job_id": 145707390237,
-    "linux_hosted_status": "IN PROGRESS",
+    "linux_job_id": 145714208055,
+    "linux_hosted_status": "PASS",
     "linux_local_scope": {
       "scope": "Local installed public Linux PyPI-compatible wheel and wallet launcher on Debian plus keyless replay",
       "release_id": 470385211,
@@ -3775,7 +3781,71 @@
         "height": 2
       },
       "native_elf_local_constraint": "The scratch host lacks the complete expected CPython 3.14 installation. The isolated ELF ignores the relocated PYTHONHOME for its standard library. The hosted consumer uses the pinned runtime image."
-    }
+    },
+    "linux_receipt": {
+      "platform": "Linux",
+      "architecture": "x86_64",
+      "artifact_id": 15938997987,
+      "artifact_sha256": "5d4e5533da3909b83df4f866f2c95536382a9a290db5648c2aa4c7b565f30e61",
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "registry_and_attestation": true,
+      "download_count": 38,
+      "native_replay_height": 2,
+      "wallet_workload_height": 6,
+      "wallet_funded_transferred_rotated_recovered": true,
+      "source_anchors_verified": true,
+      "native_clients": [
+        "linux_amd64_elf",
+        "wheel"
+      ],
+      "portable_proofs": [
+        "account_expansion",
+        "asset_ownership_and_revocation",
+        "asset_sale_and_reversion",
+        "commercial",
+        "evolution",
+        "frontier_capture",
+        "frontier_capture_handoff",
+        "frontier_capture_workbench",
+        "historical_dispatch",
+        "installed_frontier_certificates",
+        "installed_rc6_frontier_certificates",
+        "licensed_instrument_execution",
+        "monetary",
+        "partitioned_account_recovery",
+        "populated_continuity",
+        "populated_frontier_capture",
+        "populated_process_recovery",
+        "prague_runtime_transition",
+        "productive",
+        "program_storage",
+        "sponsor_bound_and_historical_capture",
+        "universal_programs"
+      ],
+      "receipt_file_sha256": {
+        "downloads.json": "7002102071be1c91b4d662e2fd21fc1b61db167eaa8dbb742c06e2fbeb43a4f7",
+        "historical-checkpoint.json": "d84d974bacbe75ab826fb494df37a2686c8b98aaea115bfe7ea09f63e5b890f4",
+        "wallet-verification.json": "cd2ac2ebd92dad4795a788136eade099b6ae4683492237aba171989621cdf0b1",
+        "portable-verification.json": "47428292900b43987ff8ca8a30da15f4df2e39a92a6501a6b36eb560fef99eb2",
+        "independent-producers.json": "f7f07c6d3354ee0e4adc7b9087e00723aaf752e9bc398ac644e7d08bb43437fe",
+        "civilization-r01-replay.json": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e",
+        "civilization-r01-controls.json": "7dc1d86063a71edf0e47ea11f45ec6fd2508419d60bb4cd1e7dcf692c22866d8",
+        "installed-prague-v5.log": "9a07bb2d183343e99d8a9eb368b74fd2f3a0e07a88cb765f905a763a861dbaab",
+        "workbench-operation.log": "642c5fb9a03db4a6e56ea670f91bf1a61a314d8dc1acabdbaf839c4a5868d516"
+      },
+      "job_id": 145714208055,
+      "completed_at_utc": "2026-12-05T15:17:12Z"
+    },
+    "historical_failed_linux_attempt": {
+      "attempt": 1,
+      "job_id": 145707390237,
+      "status": "FAIL",
+      "artifact_id": 15937756932,
+      "artifact_sha256": "d0586eee99d1a40bf736ed1d7c982de8b3bea7fe5689861d9f42ebe863dcd2b2",
+      "cause": "A GitHub API TCP read timeout while fetching the canonical main-push producer run 47525164210. Partial archive contains only downloads and the historical checkpoint.",
+      "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864/job/145707390237"
+    },
+    "supplemental_local_standalone_receipt": "RC9-PUBLIC-LINUX-STANDALONE-READBACK.json"
   },
   "release_closure_gates": {
     "acceleration": {
@@ -3988,19 +4058,22 @@
       ],
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/testnet-published-consumer.yml",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864/attempts/2",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864/job/145714208055",
+        "RC9-PUBLISHED-VERIFICATION.json"
       ],
       "exact_source": {
         "selected_rc9_main_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "expected_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
-      "next_action": "Monitor the exact run https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864.",
+      "next_action": "Use the verified public release for the separate durable site preflight and enrolled recovery exercise.",
       "objective": "Verify downloaded public assets and clean installations",
-      "observed_operational_result": "Official Windows and macOS jobs passed; both downloaded receipts matched. The hosted Linux job remains active. The local public Linux wheel and wallet launcher smoke passed.",
+      "observed_operational_result": "Verified all three hosted clean-machine receipts. Linux authenticated all 38 published downloads and replayed the proofs, 14 installed Prague tests, wallet journey, standalone validator, and the funded h29 valueless history.",
       "owner": "Independent consumer verification lead",
-      "remaining_requirement": "Final hosted Linux clean-machine receipt.",
+      "remaining_requirement": "No outstanding RC.9 public consumer requirement.",
       "required_authority": "Authorized Actions dispatcher and independent consumer verifier",
-      "status": "BLOCKED"
+      "status": "PASS"
     },
     "publish": {
       "dependencies": [
@@ -4105,7 +4178,7 @@
       "Authorized durable service host and service identity",
       "Signed persistent validator enrollment and transport topology",
       "Separately administered enrolled observer with independent checkpoint",
-      "Complete official public consumer matrix and signed bounded valueless acceptance"
+      "Signed bounded valueless acceptance for that historical procedure"
     ],
     "parallel_production_durations_hours": [
       72,
@@ -4117,6 +4190,7 @@
       "SECURITY-01",
       "COMMISSIONING-01",
       "COMMISSIONING-02"
-    ]
+    ],
+    "production_sequence_note": "Owner directed that the separate 24-hour trial have no role as a production delivery objective or prerequisite. Retain its historical procedure and completed supporting controls. Changes to the actual 72-hour and 30-day acceptance criteria require prospective qualified approval."
   }
 }

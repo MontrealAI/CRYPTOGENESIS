@@ -294,8 +294,10 @@
     "native_elf_local_constraint": "The scratch host lacks the complete expected CPython 3.14 installation. The isolated ELF ignores the relocated PYTHONHOME for its standard library. The hosted consumer uses the pinned runtime image."
   },
   "official_linux_job": {
-    "id": 145707390237,
-    "status": "in_progress"
+    "id": 145714208055,
+    "attempt": 2,
+    "status": "completed",
+    "conclusion": "success"
   },
   "local_rehearsal": {
     "elapsed_seconds": 114.078,
@@ -333,5 +335,113 @@
     "decision": "PASS",
     "persistent_deployment": "BLOCKED",
     "financial_activation": false
+  },
+  "previous_consumer_observation": {
+    "official_linux_job": {
+      "id": 145707390237,
+      "status": "in_progress"
+    }
+  },
+  "public_consumer_qualification": {
+    "decision": "PASS",
+    "verified_at_utc": "2026-12-05T15:19:42+00:00",
+    "run": 47530818864,
+    "exact_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "final_attempt": 2,
+    "receipt_by_platform": {
+      "macOS": {
+        "platform": "macOS",
+        "architecture": "arm64",
+        "artifact_id": 15937890012,
+        "artifact_sha256": "3ef41e4a1222fddec15db56f9d8e5ec0e4d85ce23fea7f48157ccbd9f03d0ed4",
+        "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+        "registry_and_attestation": true,
+        "download_count": 7,
+        "native_replay_height": 2,
+        "wallet_workload_height": 6,
+        "wallet_funded_transferred_rotated_recovered": true,
+        "job_id": 145714208988,
+        "completed_at_utc": "2026-12-05T14:33:59Z"
+      },
+      "Windows": {
+        "platform": "Windows",
+        "architecture": "AMD64",
+        "artifact_id": 15937486036,
+        "artifact_sha256": "fe45e712403eff65d3ecf3f6af98ff49d4eefb1c8c9550d636669a00b1cb17cf",
+        "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+        "registry_and_attestation": true,
+        "download_count": 7,
+        "native_replay_height": 2,
+        "wallet_workload_height": 6,
+        "wallet_funded_transferred_rotated_recovered": true,
+        "job_id": 145714235584,
+        "completed_at_utc": "2026-12-05T14:31:12Z"
+      },
+      "Linux": {
+        "platform": "Linux",
+        "architecture": "x86_64",
+        "artifact_id": 15938997987,
+        "artifact_sha256": "5d4e5533da3909b83df4f866f2c95536382a9a290db5648c2aa4c7b565f30e61",
+        "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+        "registry_and_attestation": true,
+        "download_count": 38,
+        "native_replay_height": 2,
+        "wallet_workload_height": 6,
+        "wallet_funded_transferred_rotated_recovered": true,
+        "source_anchors_verified": true,
+        "native_clients": [
+          "linux_amd64_elf",
+          "wheel"
+        ],
+        "portable_proofs": [
+          "account_expansion",
+          "asset_ownership_and_revocation",
+          "asset_sale_and_reversion",
+          "commercial",
+          "evolution",
+          "frontier_capture",
+          "frontier_capture_handoff",
+          "frontier_capture_workbench",
+          "historical_dispatch",
+          "installed_frontier_certificates",
+          "installed_rc6_frontier_certificates",
+          "licensed_instrument_execution",
+          "monetary",
+          "partitioned_account_recovery",
+          "populated_continuity",
+          "populated_frontier_capture",
+          "populated_process_recovery",
+          "prague_runtime_transition",
+          "productive",
+          "program_storage",
+          "sponsor_bound_and_historical_capture",
+          "universal_programs"
+        ],
+        "receipt_file_sha256": {
+          "downloads.json": "7002102071be1c91b4d662e2fd21fc1b61db167eaa8dbb742c06e2fbeb43a4f7",
+          "historical-checkpoint.json": "d84d974bacbe75ab826fb494df37a2686c8b98aaea115bfe7ea09f63e5b890f4",
+          "wallet-verification.json": "cd2ac2ebd92dad4795a788136eade099b6ae4683492237aba171989621cdf0b1",
+          "portable-verification.json": "47428292900b43987ff8ca8a30da15f4df2e39a92a6501a6b36eb560fef99eb2",
+          "independent-producers.json": "f7f07c6d3354ee0e4adc7b9087e00723aaf752e9bc398ac644e7d08bb43437fe",
+          "civilization-r01-replay.json": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e",
+          "civilization-r01-controls.json": "7dc1d86063a71edf0e47ea11f45ec6fd2508419d60bb4cd1e7dcf692c22866d8",
+          "installed-prague-v5.log": "9a07bb2d183343e99d8a9eb368b74fd2f3a0e07a88cb765f905a763a861dbaab",
+          "workbench-operation.log": "642c5fb9a03db4a6e56ea670f91bf1a61a314d8dc1acabdbaf839c4a5868d516"
+        },
+        "job_id": 145714208055,
+        "completed_at_utc": "2026-12-05T15:17:12Z"
+      }
+    },
+    "historical_failed_attempt": {
+      "attempt": 1,
+      "job_id": 145707390237,
+      "status": "FAIL",
+      "artifact_id": 15937756932,
+      "artifact_sha256": "d0586eee99d1a40bf736ed1d7c982de8b3bea7fe5689861d9f42ebe863dcd2b2",
+      "cause": "A GitHub API TCP read timeout while fetching the canonical main-push producer run 47525164210. Partial archive contains only downloads and the historical checkpoint.",
+      "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864/job/145707390237"
+    },
+    "supplemental_local_standalone_receipt": "RC9-PUBLIC-LINUX-STANDALONE-READBACK.json",
+    "scope": "Published RC.9 valueless platform journey, authenticated history and installed verification. Persistent operation and production commissioning have separate decisions."
   }
 }
