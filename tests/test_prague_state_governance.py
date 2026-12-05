@@ -729,7 +729,11 @@ class PragueStateGovernanceTests(unittest.TestCase):
         self.assertEqual(count, hex(self.terminal.state["accounts"][OWNER]["nonce"]))
         balance = request("eth_getBalance", caller, selector)["result"]
         self.assertEqual(balance, hex(self.terminal.state["accounts"][OWNER]["balance"]))
-        self.assertEqual(request("sov_getBalanceUnits", caller, selector)["error"]["code"], -32000)
+        units = request("sov_getBalanceUnits", caller, selector)["result"]
+        self.assertEqual((units["asset_symbol"], units["native_decimals"], units["native_atomic_amount"]),
+                         ("TEST", 2, balance))
+        self.assertEqual(int(units["display_amount"], 16), int(balance, 16) * 10**16)
+        self.assertEqual(units["checkpoint"]["block_id"], expected["block_id"])
 
         for transaction, receipt, chain in ((self.deployment, self.deployment_receipt, self.v4_deployed),
                                             (self.growth, self.growth_receipt, self.grown)):
