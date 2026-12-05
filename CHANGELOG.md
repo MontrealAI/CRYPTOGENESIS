@@ -1,5 +1,11 @@
 # Release notes · Notes de version
 
+## sovereign-testnet-v0.1.0-rc.9
+
+**English.** RC.9 adds governed Prague V5 contract storage and certified reads of execution time, native units, receipts and logs. Wallet previews for Prague v4 and V5 use the next block height with the last certified timestamp and slot. A preview leaves the certified ledger and balances intact. The V5 node status reports each contract’s authenticated storage root and populated-slot count. [Release verification](docs/TESTNET-PRERELEASE-RC9.md) · [Governed storage](docs/STATE-TRANSCENDENCE.md)
+
+**Français.** La RC.9 ajoute le stockage de contrats gouverné de Prague V5 et la lecture certifiée du temps d’exécution, des unités natives, des reçus et des journaux. Les aperçus du portefeuille pour Prague v4 et V5 utilisent la hauteur du bloc suivant et conservent l’horodatage et le créneau certifiés. Un aperçu laisse intacts le registre certifié et les soldes. L’état du nœud V5 expose la racine de stockage authentifiée et le nombre de cases occupées de chaque contrat. [Vérification de la version](docs/TESTNET-PRERELEASE-RC9.md) · [Stockage gouverné](docs/STATE-TRANSCENDENCE.md)
+
 ## sovereign-testnet-v0.1.0-rc.8
 
 **English.** RC.8 includes the CIVILIZATION GENESIS R01 public receiver, independently retainable checkpoint pin and installed replay command. The funded checkpoint certifies 29 transitions, a simulated sale and the assignment of 3,200 TEST to the successor. It predates the successor verdict. The original complete-cost estimate records a modeled deficit, and external commercial receipts were zero. Exact-source qualification includes terminal Job archival and its cold replay. [R01 reproduction](docs/CIVILIZATION-GENESIS-R01.md) · [Release verification](docs/PUBLISHED-RC8-VERIFICATION.md)

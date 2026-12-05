@@ -6,13 +6,13 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
-from cryptogenesis.codec import canonical, digest
+from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet_app import WalletApplication
 from qualification.checkpoint_sync import page_name, restore_ledger, state_head
 from qualification.native_history import NativeHistory
 from qualification.unified_network import StandardCrypto
-from qualification.unified_rules import StandardNativeLedger
+from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
 from qualification.wallet_journey import SealingFixture
 from sovereign_compute import (
     batch_campaign, evm, native, native_sdk, omega_campaign, prague, prague_resource_execution, prague_rpc,
@@ -187,6 +187,25 @@ class PragueStateGovernanceTests(unittest.TestCase):
                 self.assertEqual(reviewed["compute_status"], "committed")
                 self.assertEqual(state_head(head), retained_head)
                 self.assertEqual(head.state["certified_time"], retained_clock)
+
+    def test_public_node_state_serializes_authenticated_slot_headers(self):
+        legacy = self.v4_deployed.state["compute"]["evm"][self.address]
+        tree = self.migrated._state["compute"]["evm"][self.address]["storage"]
+        expected = {"root": tree.root, "count": len(tree)}
+        with TemporaryDirectory() as temporary, closing(
+            StandardNativeStore(Path(temporary) / "observer", self.genesis, crypto=self.backend)
+        ) as store:
+            for chain, storage in ((self.v4_deployed, legacy["storage"]), (self.migrated, expected)):
+                with self.subTest(profile=chain.compute_config()["evm"]):
+                    store.ledger = chain
+                    before = state_head(chain)
+                    public = loads(canonical(store.status()))
+                    self.assertEqual(public["state"]["compute"]["evm"][self.address],
+                                     {**legacy, "storage": storage})
+                    self.assertEqual(public["state"]["certified_time"], chain.state["certified_time"])
+                    self.assertEqual(state_head(chain), before)
+
+        self.assertIs(self.migrated._state["compute"]["evm"][self.address]["storage"], tree)
 
     def assert_fee(self, before, after, packet, receipt, payer, settlement, charged_gas):
         body = packet["body"]
