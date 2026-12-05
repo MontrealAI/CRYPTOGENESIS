@@ -1,0 +1,158 @@
+{
+  "limits": {
+    "bytes": "Reply, storage and unsigned catalogue byte counts derived from exact source files. Local read bytes are not observed network traffic.",
+    "cpu": "Only R18 timings quoted as measurements."
+  },
+  "measured_calibration": {
+    "full_successor_calibration": {
+      "cpu_ns": 64318989,
+      "wall_ns": 64313429
+    },
+    "full_successor_fetch": {
+      "cpu_ns": 227928,
+      "wall_ns": 227597
+    },
+    "full_work": {
+      "recalibrated": [
+        "checkpoint",
+        "deadline",
+        "full-history",
+        "reconciliation",
+        "release-gates",
+        "trial-review"
+      ],
+      "retired": [],
+      "reused": [],
+      "source_bytes_recalibrated": 162251
+    },
+    "incremental_successor_calibration": {
+      "cpu_ns": 7919922,
+      "wall_ns": 7917545
+    },
+    "incremental_successor_fetch": {
+      "cpu_ns": 138135,
+      "wall_ns": 137963
+    },
+    "incremental_work": {
+      "recalibrated": [
+        "checkpoint",
+        "reconciliation"
+      ],
+      "retired": [],
+      "reused": [
+        "deadline",
+        "full-history",
+        "release-gates",
+        "trial-review"
+      ],
+      "source_bytes_recalibrated": 24207
+    },
+    "initial_calibration": {
+      "cpu_ns": 63930093,
+      "wall_ns": 63929142
+    },
+    "ordinary_warm_changed_source_bytes": 24207,
+    "ordinary_warm_raw_bytes": 159254,
+    "ordinary_warm_receiver_authentication": {
+      "cpu_ns": 2329136,
+      "wall_ns": 2327959
+    },
+    "restore": {
+      "cpu_ns": 29178166,
+      "wall_ns": 29175375
+    },
+    "retain": {
+      "cpu_ns": 4590972,
+      "wall_ns": 4589479
+    },
+    "retained_index_bytes": 336353
+  },
+  "ordinary_warm_transition": {
+    "all_changed_raw_bytes": 24207,
+    "changed_source_ids": [
+      "checkpoint",
+      "reconciliation"
+    ],
+    "needed_compressed_bytes": 6384,
+    "needed_raw_bytes": 24207,
+    "needed_source_ids": [
+      "checkpoint",
+      "reconciliation"
+    ]
+  },
+  "phases": {
+    "initial": {
+      "authority_index_bytes": 336353,
+      "authority_raw_bytes": 159254,
+      "catalogue_payload_bytes": 636,
+      "cold_reply": {
+        "proof_and_snapshot": 3609,
+        "whole_sources": 12431
+      },
+      "measured_query": {
+        "construction": {
+          "cpu_ns": 164775,
+          "wall_ns": 165374
+        },
+        "direct_receiver_verification": {
+          "cpu_ns": 967025,
+          "wall_ns": 966167
+        },
+        "receiver_verification": {
+          "cpu_ns": 458961,
+          "wall_ns": 457997
+        }
+      },
+      "requested_compressed_bytes": 12431,
+      "requested_raw_bytes": 84249,
+      "requested_source_ids": [
+        "checkpoint",
+        "deadline",
+        "full-history",
+        "reconciliation"
+      ],
+      "snapshot_bytes": 1285
+    },
+    "successor": {
+      "authority_index_bytes": 346545,
+      "authority_raw_bytes": 162251,
+      "catalogue_payload_bytes": 700,
+      "cold_reply": {
+        "proof_and_snapshot": 3828,
+        "whole_sources": 12753
+      },
+      "measured_query": {
+        "construction": {
+          "cpu_ns": 147229,
+          "wall_ns": 147588
+        },
+        "direct_receiver_verification": {
+          "cpu_ns": 916750,
+          "wall_ns": 916013
+        },
+        "receiver_verification": {
+          "cpu_ns": 414025,
+          "wall_ns": 413781
+        }
+      },
+      "requested_compressed_bytes": 12753,
+      "requested_raw_bytes": 87246,
+      "requested_source_ids": [
+        "checkpoint",
+        "deadline",
+        "full-history",
+        "reconciliation"
+      ],
+      "snapshot_bytes": 1347
+    }
+  },
+  "pins": {
+    "calibration/adjudicate.py": "3c2de57813b67afd35e17352a86a714e6053a71eee8e6653931c95f5d0dfa59c",
+    "calibration/adjudication.json": "7cfca95afbef354c91c2cc445b7cb5830df37af3b8150050a0b1899ad31f19d6",
+    "calibration/results.json": "263ddb5867ef1e4f853c74b61037e5a6d167ab7818de888a5e8f635318aa2e81",
+    "selector/requirements.json": "3f3d876fffbb3aa8a659683a9ffc728653a7ac8910912eb7c4c6e1e460776eca"
+  },
+  "r18_freeze_sha256": "a38fa006827ef8ac0e4c1d168988874fa05fb560ca9bdb55f846b3623f8a75c7",
+  "r18_snapshot_sha256": "5c2d84b405f3f25333d5d6273aa1ddffa7bc700e62e7c48ae5a676863bbf88f6",
+  "schema": "sovereign.r19.lifecycle-measurements.v1"
+}
