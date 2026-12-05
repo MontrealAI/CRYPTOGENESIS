@@ -2369,9 +2369,17 @@
       }
     ],
     "current_tip": {
-      "commit": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
-      "tree": "43942866b6f99b9a101c2077dd08459760895ba5",
-      "integrated_pull_request": 73
+      "commit": "edef206466533ef898a833b20ef037af323fb9a8",
+      "tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3",
+      "verified_integrated_pull_requests": [
+        70,
+        79,
+        55,
+        74,
+        78,
+        76,
+        81
+      ]
     }
   },
   "master_acceptance": {
@@ -3403,8 +3411,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T15:26:39-05:00",
-  "observed_at_utc": "2026-12-05T20:26:39Z",
+  "observed_at_montreal": "2026-12-05T16:09:39-05:00",
+  "observed_at_utc": "2026-12-05T21:09:39+00:00",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3444,7 +3452,7 @@
     "REQUIRES CORRECTION": 1,
     "QUALIFIED FOR NEXT RELEASE": 2
   },
-  "pr_dispositions_sha256": "4059702b4dc61ceb33893bc8fe9fca4110ed416e52616fe21b298a6b207ef21a",
+  "pr_dispositions_sha256": "50e83acd19c7566cf46dac0077bbcaea58a582163cb10f3df5a12df09cdad37b",
   "promotion_decisions": {
     "commercial_readiness": "NO-GO",
     "complete_system_superiority": "NO-GO",
@@ -4232,7 +4240,11 @@
     "authenticated_pending_invitations": 0,
     "maintainer_acceptance_status": "PASS",
     "native_independent_approval_status": "BLOCKED",
-    "scope": "Prospective owner-authorized alternate acceptance for the exact RC.9 valueless sources. Independent production approval remains outstanding."
+    "scope": "Prospective owner-authorized alternate acceptance for the exact RC.9 valueless sources. Independent production approval remains outstanding.",
+    "current_owner_clarification": {
+      "source": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7444875598",
+      "scope": "Staff may merge qualified development work and publish valueless releases under actual repository rules. The integrated final version receives the owner pre-launch review."
+    }
   },
   "schema": "sovereign.release-genesis.control.v1",
   "settlement_authority": "Existing original operator and separate independent keyless replay witness",
@@ -5182,6 +5194,52 @@
         "qualification_receipt": "release-transcendence/victory-through-evidence/pr70-ceremony/summary.json",
         "receipt_sha256": "85a05cb178bb11b9548f894e7dea37df78489ad441e922027f80c9d1f45fe02a"
       }
+    },
+    "launch_convergence": {
+      "tag": "sovereign-testnet-v0.1.0-rc.10",
+      "selection": "frozen",
+      "source": "edef206466533ef898a833b20ef037af323fb9a8",
+      "tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3",
+      "accountable_role": "SOVEREIGN production release coordination",
+      "owner_authority": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7444875598",
+      "routine_development_integration_gate": "PASS",
+      "protected_main": false,
+      "enforced_rules_observed": [],
+      "canonical_qualification": "BLOCKED",
+      "current_immutable_release": {
+        "id": 470385211,
+        "tag_name": "sovereign-testnet-v0.1.0-rc.9",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9",
+        "immutable": true,
+        "published_at": "2026-12-05T14:27:09Z"
+      },
+      "publisher_dispatch": "NOT RUN",
+      "clean_public_consumers": "NOT RUN",
+      "persistent_successor_operation": "BLOCKED",
+      "public_website": "PASS",
+      "owner_prelaunch_acceptance": "BLOCKED",
+      "launch": "BLOCKED",
+      "real_value_activation": "ABSTAIN",
+      "requires": {
+        "workflows": 25,
+        "job_records": 87,
+        "live_immutability_reads": 2,
+        "fresh_public_consumer_os": [
+          "Linux",
+          "macOS",
+          "Windows"
+        ]
+      },
+      "evidence": "release-transcendence/final-delivery/source-bound-delivery.json",
+      "evidence_sha256": "55761b3f0489286dc298b1dd2b7387eb8e1dda0b7178683fa95045ad82debcdf",
+      "current_workflow_counts": {
+        "success": 14,
+        "in_progress": 8,
+        "queued": 2,
+        "pending": 1
+      },
+      "observed_at_utc": "2026-12-05T21:09:39+00:00",
+      "verified_exact_main_ceremony": 47568505232
     }
   }
 }

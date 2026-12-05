@@ -1669,253 +1669,194 @@
   ],
   "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
   "final_production_refresh": {
-    "observed_at_utc": "2026-12-05T20:26:39Z",
+    "observed_at_utc": "2026-12-05T21:09:39+00:00",
     "open_pull_requests": [
       {
-        "number": 81,
-        "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
-        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
-        "head_ref": "website/universal-ecosystem-entry",
-        "base_ref": "main",
-        "state": "open",
-        "draft": false,
-        "merged": false,
-        "merge_commit": "43406e6683a97d05a8f2766785b5e8fda7fbbc23",
-        "mergeable": true
-      },
-      {
-        "number": 79,
-        "head": "c06327875e347d4385c9e877a48b1470dd087157",
-        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
-        "head_ref": "release-engineering/exact-successor-verification",
-        "base_ref": "main",
-        "state": "open",
-        "draft": false,
-        "merged": false,
-        "merge_commit": "c65566fa99b2f31a674b97b10170fd61f8a5c73f",
-        "mergeable": true
-      },
-      {
-        "number": 78,
-        "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
-        "base": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
-        "head_ref": "qualification/sovereign-continuity",
-        "base_ref": "qualification/agijobmanager-transcendence",
-        "state": "open",
-        "draft": false,
-        "merged": false,
-        "merge_commit": "a922c2d69a6b85cd4ed0a1c4fabf5b8b91804417",
-        "mergeable": true
-      },
-      {
         "number": 77,
-        "head": "03a8aa295b0876bc6a23a556f2ac88d3e70e7d64",
-        "base": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "title": "Verify funded Sovereign Contract settlement after issuer recovery",
+        "state": "open",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/77",
+        "head": "a82dbdaa9eccca1bdd8e6796232edf8cbe10600d",
         "head_ref": "qualification/sovereign-contract-recovery",
+        "base": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
         "base_ref": "qualification/openzeppelin-transcendence",
-        "state": "open",
-        "draft": false,
         "merged": false,
-        "merge_commit": "9036a7f69eede80b4ccc263cab253bc0acb0e65e",
-        "mergeable": true
-      },
-      {
-        "number": 76,
-        "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
-        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
-        "head_ref": "qualification/openzeppelin-transcendence",
-        "base_ref": "main",
-        "state": "open",
-        "draft": false,
-        "merged": false,
-        "merge_commit": "4f579a39a7aa6d1712152a6f259efd9b72dc0189",
-        "mergeable": true
-      },
-      {
-        "number": 74,
-        "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
-        "head_ref": "qualification/agijobmanager-transcendence",
-        "base_ref": "main",
-        "state": "open",
-        "draft": false,
-        "merged": false,
-        "merge_commit": "a566650e38f97ce7d0525cbecbc0b1a9cd28dbc8",
-        "mergeable": true
-      },
-      {
-        "number": 70,
-        "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
-        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
-        "head_ref": "production/hypervelocity-dec6",
-        "base_ref": "main",
-        "state": "open",
-        "draft": false,
-        "merged": false,
-        "merge_commit": "0d6e498b21d9aa709de7b4fc76e5487c6f3d997b",
-        "mergeable": true
+        "merge_commit": "d89c649e24076bcc63a368507df83593a1786252",
+        "merged_at": null,
+        "disposition": "NEXT RELEASE"
       },
       {
         "number": 66,
-        "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
-        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
-        "head_ref": "research/r13-state-transcendence",
-        "base_ref": "research/certified-prague-time-r12",
+        "title": "R13: Govern authenticated Prague contract storage",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
+        "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+        "head_ref": "research/r13-state-transcendence",
+        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "base_ref": "research/certified-prague-time-r12",
         "merged": false,
-        "merge_commit": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4"
+        "merge_commit": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4",
+        "merged_at": null,
+        "disposition": "PROTECTED OPERATIONAL EVIDENCE"
       },
       {
         "number": 58,
-        "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "head_ref": "research/civilization-settlement-frontier-20261204",
-        "base_ref": "main",
+        "title": "CIVILIZATION Ω — Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
         "state": "open",
         "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/58",
+        "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+        "head_ref": "research/civilization-settlement-frontier-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
         "merged": false,
-        "merge_commit": "9d82fd3577e22a52729e38c25548f3bdf1813c1d"
+        "merge_commit": "0950a5cb45880981ae2537075f9b807758a238f5",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       },
       {
         "number": 57,
+        "title": "Qualify a restartable funded review queue",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/57",
         "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
-        "base": "8c6c07ccec94785931eea85172b18dbcc180499c",
         "head_ref": "research/restartable-funded-queue-qualification-20261204",
+        "base": "8c6c07ccec94785931eea85172b18dbcc180499c",
         "base_ref": "research/reproducible-advancement-qualifications-20261204",
-        "state": "open",
-        "draft": true,
         "merged": false,
-        "merge_commit": "d1d5407ba2cbc21dbcc28437693428f62eb6e43b"
-      },
-      {
-        "number": 56,
-        "head": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "head_ref": "research/native-trust-continuity-qualification-20261204",
-        "base_ref": "main",
-        "state": "open",
-        "draft": true,
-        "merged": false,
-        "merge_commit": "600e21641d93a3149de375f6d0d01db946e4d890"
-      },
-      {
-        "number": 55,
-        "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
-        "head_ref": "research/reproducible-advancement-qualifications-20261204",
-        "base_ref": "main",
-        "state": "open",
-        "draft": false,
-        "merged": false,
-        "merge_commit": "4041fcf657938714b058f7abf33a56cde6e47211",
-        "mergeable": true
-      },
-      {
-        "number": 54,
-        "head": "57b37d9eb27378a19e43616746199d32c0b1e158",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "head_ref": "research/bounded-snapshot-account-verifier-20261204",
-        "base_ref": "main",
-        "state": "open",
-        "draft": true,
-        "merged": false,
-        "merge_commit": "df56f988996e0d75f849b48d6928d69f8043a230"
+        "merge_commit": "f588887b00bbc07051c5713d7c012dcfbaf6a508",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       },
       {
         "number": 52,
-        "head": "869822174c159d44d0fcadd917e122688a3fa776",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "head_ref": "research/osaka-message-qualification-20261204",
-        "base_ref": "main",
+        "title": "Qualify an isolated Osaka execution-message candidate",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/52",
+        "head": "869822174c159d44d0fcadd917e122688a3fa776",
+        "head_ref": "research/osaka-message-qualification-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
         "merged": false,
-        "merge_commit": null
+        "merge_commit": null,
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       },
       {
         "number": 51,
-        "head": "9a490d01c115c2b828c820d743d48963f3a4a510",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "head_ref": "research/native-ethereum-wallet-handoff-20261204",
-        "base_ref": "main",
+        "title": "Qualify an Ethereum-shaped call handoff to the native PQ wallet",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51",
+        "head": "9a490d01c115c2b828c820d743d48963f3a4a510",
+        "head_ref": "research/native-ethereum-wallet-handoff-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
         "merged": false,
-        "merge_commit": null
+        "merge_commit": null,
+        "merged_at": null,
+        "disposition": "REQUIRES CORRECTION"
       },
       {
         "number": 49,
-        "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "head_ref": "research/bounded-certificate-transport-20261204",
-        "base_ref": "main",
+        "title": "Qualify bounded dual-PQ certificate transport for larger synthetic committees",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/49",
+        "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+        "head_ref": "research/bounded-certificate-transport-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
         "merged": false,
-        "merge_commit": "b2ef977effaff7901333d7ab9691445d4a440539"
+        "merge_commit": "c74dc17f2c22489e0a62c4aff374fa984d2353aa",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       },
       {
         "number": 48,
-        "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
-        "base": "bb86e849926b9a11059f538e42849289c835905e",
-        "head_ref": "research/durable-superiority-campaigns-20261204",
-        "base_ref": "research/sovereign-superiority-lab-20261204",
+        "title": "Persist and independently replay registered Sovereign research assessments",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/48",
+        "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+        "head_ref": "research/durable-superiority-campaigns-20261204",
+        "base": "bb86e849926b9a11059f538e42849289c835905e",
+        "base_ref": "research/sovereign-superiority-lab-20261204",
         "merged": false,
-        "merge_commit": "99ee7a47774f8533df3fa29114072b9412b4ed8d"
+        "merge_commit": "99ee7a47774f8533df3fa29114072b9412b4ed8d",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       },
       {
         "number": 45,
-        "head": "492feeef584a07e0898135e381c7a2a33ca14570",
-        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "head_ref": "research/civilization-bounded-pages-20261204",
-        "base_ref": "research/adaptive-range-state-20261204",
+        "title": "CIVILIZATION 100T Ω — bounded authenticated checkpoint pages under divergent state",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/45",
+        "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+        "head_ref": "research/civilization-bounded-pages-20261204",
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "base_ref": "research/adaptive-range-state-20261204",
         "merged": false,
-        "merge_commit": "3930fc8bee55fed15bacdd427fe4b6b1047376bc"
+        "merge_commit": "3930fc8bee55fed15bacdd427fe4b6b1047376bc",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       },
       {
         "number": 43,
-        "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
-        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "head_ref": "research/adaptive-authority-fence-20261204",
-        "base_ref": "research/adaptive-range-state-20261204",
+        "title": "CIVILIZATION Ω — dual-PQ authenticated domain authority cutover",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/43",
+        "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+        "head_ref": "research/adaptive-authority-fence-20261204",
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "base_ref": "research/adaptive-range-state-20261204",
         "merged": false,
-        "merge_commit": "53a3461347c3d09416f5bfce1c96c4cc0f4a99fc"
+        "merge_commit": "53a3461347c3d09416f5bfce1c96c4cc0f4a99fc",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       },
       {
         "number": 42,
-        "head": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "head_ref": "research/adaptive-range-state-20261204",
-        "base_ref": "main",
+        "title": "CIVILIZATION Ω — adaptive authenticated sparse range-state research",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/42",
+        "head": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "head_ref": "research/adaptive-range-state-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
         "merged": false,
-        "merge_commit": "14011a575366f9c50ea3128f794117e6e95a8937"
+        "merge_commit": "84776636e15a21eabc475ced7db0d8ac0607e7b2",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       },
       {
         "number": 41,
-        "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "head_ref": "research/civilization-100t-20261204",
-        "base_ref": "main",
+        "title": "CIVILIZATION 100T Ω — exact logical population, machine-speed and partition qualification",
         "state": "open",
         "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/41",
+        "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
+        "head_ref": "research/civilization-100t-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
         "merged": false,
-        "merge_commit": "444979d3a11f18d9441acd1030801703121c2c63"
+        "merge_commit": "7105dd90e175762a8eea8ff7c9e3b7e2e15e7cd8",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY"
       }
     ],
     "historical_dispositions_preserved": true,
     "production_decisions": {
       "70": {
-        "status": "BLOCKED",
-        "reason": "15/15 exact workflows and both proof replays passed. No eligible approval is recorded.",
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
         "identity": {
           "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
           "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153",
@@ -1949,6 +1890,21 @@
           "review_count": 0,
           "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7443782815",
           "exact_source_evidence_sha256": "85a05cb178bb11b9548f894e7dea37df78489ad441e922027f80c9d1f45fe02a"
+        },
+        "actual_merge": {
+          "number": 70,
+          "title": "Integrate certified production-readiness improvements",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70",
+          "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+          "head_ref": "production/hypervelocity-dec6",
+          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "1033f1590e7ee6413eafbc8254cd615811f47867",
+          "merged_at": "2026-12-05T20:30:33Z",
+          "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153"
         }
       },
       "51": {
@@ -1957,12 +1913,79 @@
         "next": "Locally verified against exact #70. Requalify the eventual canonical composition and obtain independent review."
       },
       "54": {
-        "status": "BLOCKED",
-        "next": "Included with its bounded scope in #70. Verify canonical inclusion after authorized merge."
+        "status": "PASS",
+        "next": "Included with its bounded scope in #70. Verify canonical inclusion after authorized merge.",
+        "reason": "Already incorporated; exact path comparison and closure receipt retained.",
+        "compatibility": {
+          "source": "57b37d9eb27378a19e43616746199d32c0b1e158",
+          "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+          "canonical": "edef206466533ef898a833b20ef037af323fb9a8",
+          "paths": [
+            {
+              "path": "cryptogenesis/snapshot_account_queries.py",
+              "head_blob": "1981ffd56dfa98b024d64aec4d58835533a5cc67",
+              "canonical_blob": "1981ffd56dfa98b024d64aec4d58835533a5cc67"
+            },
+            {
+              "path": "tests/test_snapshot_account_queries.py",
+              "head_blob": "c67989c4daa5bc3f077e506c9e672f0d3a1b0d7b",
+              "canonical_blob": "c67989c4daa5bc3f077e506c9e672f0d3a1b0d7b"
+            }
+          ],
+          "exact_bytes": 2,
+          "canonical_delta_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+          "disposition": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/54#issuecomment-7445321912"
+        }
       },
       "56": {
-        "status": "BLOCKED",
-        "next": "Included with its trust recovery scope in #70. Verify canonical inclusion after authorized merge."
+        "status": "PASS",
+        "next": "Included with its trust recovery scope in #70. Verify canonical inclusion after authorized merge.",
+        "reason": "Already incorporated; exact path comparison and closure receipt retained.",
+        "compatibility": {
+          "source": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+          "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+          "canonical": "edef206466533ef898a833b20ef037af323fb9a8",
+          "paths": [
+            {
+              "path": "docs/NATIVE-TRUST-WATCH.md",
+              "head_blob": "6986df2f4410ed08495eae5582a45b534d3a829a",
+              "canonical_blob": "6986df2f4410ed08495eae5582a45b534d3a829a"
+            },
+            {
+              "path": "qualification/native-trust-watch-contract.json",
+              "head_blob": "12423a5e7a5f33bb19fe013b4199ed6b26ab3740",
+              "canonical_blob": "12423a5e7a5f33bb19fe013b4199ed6b26ab3740"
+            },
+            {
+              "path": "qualification/native_authority_recovery/README.md",
+              "head_blob": "40035e06c4700455745d5ff06d948cd53a7618e8",
+              "canonical_blob": "51f384956d46cf9b0d25a7a55210cb13a389cf37"
+            },
+            {
+              "path": "qualification/native_authority_recovery/protocol.json",
+              "head_blob": "ad35796c8c6cab9f2f8db69a38ebcfcd00ff8fff",
+              "canonical_blob": "ad35796c8c6cab9f2f8db69a38ebcfcd00ff8fff"
+            },
+            {
+              "path": "qualification/native_authority_recovery/recovery.py",
+              "head_blob": "341df3e88e859916c66ee4ef466dd101d584f5aa",
+              "canonical_blob": "56e650c1af5448558e453bd50be10d8bec2a819a"
+            },
+            {
+              "path": "qualification/native_trust_watch.py",
+              "head_blob": "97e82481130a81a03e9a3e3372c17ce439dc3f39",
+              "canonical_blob": "97e82481130a81a03e9a3e3372c17ce439dc3f39"
+            },
+            {
+              "path": "tests/test_native_trust_watch.py",
+              "head_blob": "f14f54142887816f53fb8e442f52b58685a861d3",
+              "canonical_blob": "f14f54142887816f53fb8e442f52b58685a861d3"
+            }
+          ],
+          "exact_bytes": 5,
+          "canonical_delta_sha256": "798867a79168376f919abbbe32fc4486519c1406cdcaa4dcb0fa8f759208ad61",
+          "disposition": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/56#issuecomment-7445327952"
+        }
       },
       "71": {
         "status": "PASS",
@@ -1970,32 +1993,77 @@
         "canonical_merge": "1baadb4c84335cd10df88c50a23fff8de58860fd"
       },
       "74": {
-        "status": "BLOCKED",
-        "reason": "Eleven exact workflows and both ceremony proof replays passed. Eligible approval remains open.",
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
         "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
         "exact_workflow_counts": {
           "success": 11
         },
-        "github_applicable_approvals": 0
+        "github_applicable_approvals": 0,
+        "actual_merge": {
+          "number": 74,
+          "title": "Add AGIJobManager funded-job qualification and recovery harness",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/74",
+          "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+          "head_ref": "qualification/agijobmanager-transcendence",
+          "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "57b9e13ee299371972f4aed50763405665cf496e",
+          "merged_at": "2026-12-05T20:58:47Z",
+          "tree": "52d0d81e5594da3a6db327344194702e7f9bba19"
+        }
       },
       "55": {
-        "status": "BLOCKED",
-        "reason": "All 10 workflows and both pinned ceremony replays passed. The historical bot finding is resolved. Eligible approval remains open.",
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
         "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
         "exact_workflow_counts": {
           "success": 10
         },
-        "github_applicable_approvals": 0
+        "github_applicable_approvals": 0,
+        "actual_merge": {
+          "number": 55,
+          "title": "Add reproducible ERC-1155 and funded advancement queue qualifications",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55",
+          "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+          "head_ref": "research/reproducible-advancement-qualifications-20261204",
+          "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "70b1d83ccc198b5df2d8515746635cef130efbb5",
+          "merged_at": "2026-12-05T20:58:47Z",
+          "tree": "1fe957426c54223abc9c88fccf4de214ca3c62c8"
+        }
       },
       "76": {
-        "status": "BLOCKED",
-        "reason": "The forward-merged presentation and contract evidence are mergeable. The historical VestingWallet finding is resolved. Fresh qualification and eligible approval remain open.",
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
         "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
         "exact_workflow_counts": {
           "success": 11,
           "pending": 1
         },
-        "github_applicable_approvals": 0
+        "github_applicable_approvals": 0,
+        "actual_merge": {
+          "number": 76,
+          "title": "Qualify OpenZeppelin contract surfaces and native delegated closeout",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/76",
+          "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+          "head_ref": "qualification/openzeppelin-transcendence",
+          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "6bb0894f984e80030b27e0de49ebaada5c10129f",
+          "merged_at": "2026-12-05T20:58:47Z",
+          "tree": "59df706e87a209d5b4a6f60b18fd43abe061691b"
+        }
       },
       "73": {
         "status": "PASS",
@@ -2003,32 +2071,64 @@
       },
       "77": {
         "status": "BLOCKED",
-        "reason": "The recovery replay control requires the tested certified-envelope binding correction. Preserve enrolled ceremony 246 and confirm the live stack before applying the prepared source.",
+        "reason": "Separate funded recovery qualification. Preserve the exact correction and ceremony 250 for a subsequent release.",
         "head": "03a8aa295b0876bc6a23a556f2ac88d3e70e7d64",
         "exact_workflow_counts": {
           "pending": 1,
           "success": 8,
           "in_progress": 1
         },
-        "github_applicable_approvals": 0
+        "github_applicable_approvals": 0,
+        "source": "a82dbdaa9eccca1bdd8e6796232edf8cbe10600d",
+        "ceremony": 47566995162
       },
       "78": {
-        "status": "BLOCKED",
-        "reason": "All 10 workflows and both pinned ceremony replays passed. Eligible review and ordered integration after #74 remain open.",
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
         "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
         "exact_workflow_counts": {
           "success": 10
         },
-        "github_applicable_approvals": 0
+        "github_applicable_approvals": 0,
+        "actual_merge": {
+          "number": 78,
+          "title": "Qualify valueless AGIJobManager restart with durable signing",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/78",
+          "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+          "head_ref": "qualification/sovereign-continuity",
+          "base": "d69e9257070d4b85ed77a864a66d49d1273fa90b",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "f1c779603166b68a8117c7e5c161a596471d62ff",
+          "merged_at": "2026-12-05T20:58:47Z",
+          "tree": "0e41285c2b680618e222d6e85d84e89e55bb0410"
+        }
       },
       "79": {
-        "status": "BLOCKED",
-        "reason": "Prospective publisher and consumer require exact-source qualification and eligible review.",
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
         "head": "c06327875e347d4385c9e877a48b1470dd087157",
         "exact_workflow_counts": {
           "success": 11
         },
-        "github_applicable_approvals": 0
+        "github_applicable_approvals": 0,
+        "actual_merge": {
+          "number": 79,
+          "title": "Bind successor testnet publication and verification to exact source",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/79",
+          "head": "c06327875e347d4385c9e877a48b1470dd087157",
+          "head_ref": "release-engineering/exact-successor-verification",
+          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "d69e9257070d4b85ed77a864a66d49d1273fa90b",
+          "merged_at": "2026-12-05T20:31:39Z",
+          "tree": "a4ba737f7b47a4f2b649105e7505b6fe75398f1f"
+        }
       },
       "53": {
         "status": "PASS",
@@ -2087,22 +2187,36 @@
         "reason": "Already closed by the maintainer. Exact branch head remains a canonical ancestor."
       },
       "81": {
-        "status": "BLOCKED",
-        "reason": "Bilingual first ecosystem entry is in exact hosted qualification. Integrate after eligible review and production-base reconciliation, then verify the public tree.",
+        "status": "PASS",
+        "reason": "GitHub confirms the exact head was canonically merged.",
         "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
         "exact_workflow_counts": {
           "success": 11,
           "pending": 1
         },
-        "github_applicable_approvals": 0
+        "github_applicable_approvals": 0,
+        "actual_merge": {
+          "number": 81,
+          "title": "🌌♾️ Build on SOVEREIGN Ω — bilingual ecosystem entry points",
+          "state": "closed",
+          "draft": false,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/81",
+          "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+          "head_ref": "website/universal-ecosystem-entry",
+          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+          "base_ref": "main",
+          "merged": true,
+          "merge_commit": "a6139d2d7a9b7d4e87c811fb0353cdbdd4b4f8f2",
+          "merged_at": "2026-12-05T20:58:47Z",
+          "tree": "f9d7dacd40d570f44250201c571b5a1a3a5db7e5"
+        }
       }
     },
     "current_canonical_main": {
-      "commit": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
-      "tree": "43942866b6f99b9a101c2077dd08459760895ba5",
-      "integrated_pull_request": 73
+      "commit": "edef206466533ef898a833b20ef037af323fb9a8",
+      "tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3"
     },
-    "open_count": 21,
+    "open_count": 12,
     "website_merge": {
       "pull_request": 73,
       "sha": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
@@ -2284,6 +2398,219 @@
           }
         ]
       }
-    ]
+    ],
+    "previous_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/e41d381e35c8124a8ba4cc06ecaf55dc118a76a0/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
+    "completed_merges": [
+      {
+        "number": 70,
+        "title": "Integrate certified production-readiness improvements",
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70",
+        "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+        "head_ref": "production/hypervelocity-dec6",
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+        "base_ref": "main",
+        "merged": true,
+        "merge_commit": "1033f1590e7ee6413eafbc8254cd615811f47867",
+        "merged_at": "2026-12-05T20:30:33Z",
+        "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153"
+      },
+      {
+        "number": 79,
+        "title": "Bind successor testnet publication and verification to exact source",
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/79",
+        "head": "c06327875e347d4385c9e877a48b1470dd087157",
+        "head_ref": "release-engineering/exact-successor-verification",
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+        "base_ref": "main",
+        "merged": true,
+        "merge_commit": "d69e9257070d4b85ed77a864a66d49d1273fa90b",
+        "merged_at": "2026-12-05T20:31:39Z",
+        "tree": "a4ba737f7b47a4f2b649105e7505b6fe75398f1f"
+      },
+      {
+        "number": 55,
+        "title": "Add reproducible ERC-1155 and funded advancement queue qualifications",
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55",
+        "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "head_ref": "research/reproducible-advancement-qualifications-20261204",
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+        "base_ref": "main",
+        "merged": true,
+        "merge_commit": "70b1d83ccc198b5df2d8515746635cef130efbb5",
+        "merged_at": "2026-12-05T20:58:47Z",
+        "tree": "1fe957426c54223abc9c88fccf4de214ca3c62c8"
+      },
+      {
+        "number": 74,
+        "title": "Add AGIJobManager funded-job qualification and recovery harness",
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/74",
+        "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "head_ref": "qualification/agijobmanager-transcendence",
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+        "base_ref": "main",
+        "merged": true,
+        "merge_commit": "57b9e13ee299371972f4aed50763405665cf496e",
+        "merged_at": "2026-12-05T20:58:47Z",
+        "tree": "52d0d81e5594da3a6db327344194702e7f9bba19"
+      },
+      {
+        "number": 78,
+        "title": "Qualify valueless AGIJobManager restart with durable signing",
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/78",
+        "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "head_ref": "qualification/sovereign-continuity",
+        "base": "d69e9257070d4b85ed77a864a66d49d1273fa90b",
+        "base_ref": "main",
+        "merged": true,
+        "merge_commit": "f1c779603166b68a8117c7e5c161a596471d62ff",
+        "merged_at": "2026-12-05T20:58:47Z",
+        "tree": "0e41285c2b680618e222d6e85d84e89e55bb0410"
+      },
+      {
+        "number": 76,
+        "title": "Qualify OpenZeppelin contract surfaces and native delegated closeout",
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/76",
+        "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "head_ref": "qualification/openzeppelin-transcendence",
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+        "base_ref": "main",
+        "merged": true,
+        "merge_commit": "6bb0894f984e80030b27e0de49ebaada5c10129f",
+        "merged_at": "2026-12-05T20:58:47Z",
+        "tree": "59df706e87a209d5b4a6f60b18fd43abe061691b"
+      },
+      {
+        "number": 81,
+        "title": "🌌♾️ Build on SOVEREIGN Ω — bilingual ecosystem entry points",
+        "state": "closed",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/81",
+        "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "head_ref": "website/universal-ecosystem-entry",
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+        "base_ref": "main",
+        "merged": true,
+        "merge_commit": "a6139d2d7a9b7d4e87c811fb0353cdbdd4b4f8f2",
+        "merged_at": "2026-12-05T20:58:47Z",
+        "tree": "f9d7dacd40d570f44250201c571b5a1a3a5db7e5"
+      }
+    ],
+    "closed_already_incorporated": {
+      "54": {
+        "source": "57b37d9eb27378a19e43616746199d32c0b1e158",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "canonical": "edef206466533ef898a833b20ef037af323fb9a8",
+        "paths": [
+          {
+            "path": "cryptogenesis/snapshot_account_queries.py",
+            "head_blob": "1981ffd56dfa98b024d64aec4d58835533a5cc67",
+            "canonical_blob": "1981ffd56dfa98b024d64aec4d58835533a5cc67"
+          },
+          {
+            "path": "tests/test_snapshot_account_queries.py",
+            "head_blob": "c67989c4daa5bc3f077e506c9e672f0d3a1b0d7b",
+            "canonical_blob": "c67989c4daa5bc3f077e506c9e672f0d3a1b0d7b"
+          }
+        ],
+        "exact_bytes": 2,
+        "canonical_delta_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "disposition": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/54#issuecomment-7445321912"
+      },
+      "56": {
+        "source": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "canonical": "edef206466533ef898a833b20ef037af323fb9a8",
+        "paths": [
+          {
+            "path": "docs/NATIVE-TRUST-WATCH.md",
+            "head_blob": "6986df2f4410ed08495eae5582a45b534d3a829a",
+            "canonical_blob": "6986df2f4410ed08495eae5582a45b534d3a829a"
+          },
+          {
+            "path": "qualification/native-trust-watch-contract.json",
+            "head_blob": "12423a5e7a5f33bb19fe013b4199ed6b26ab3740",
+            "canonical_blob": "12423a5e7a5f33bb19fe013b4199ed6b26ab3740"
+          },
+          {
+            "path": "qualification/native_authority_recovery/README.md",
+            "head_blob": "40035e06c4700455745d5ff06d948cd53a7618e8",
+            "canonical_blob": "51f384956d46cf9b0d25a7a55210cb13a389cf37"
+          },
+          {
+            "path": "qualification/native_authority_recovery/protocol.json",
+            "head_blob": "ad35796c8c6cab9f2f8db69a38ebcfcd00ff8fff",
+            "canonical_blob": "ad35796c8c6cab9f2f8db69a38ebcfcd00ff8fff"
+          },
+          {
+            "path": "qualification/native_authority_recovery/recovery.py",
+            "head_blob": "341df3e88e859916c66ee4ef466dd101d584f5aa",
+            "canonical_blob": "56e650c1af5448558e453bd50be10d8bec2a819a"
+          },
+          {
+            "path": "qualification/native_trust_watch.py",
+            "head_blob": "97e82481130a81a03e9a3e3372c17ce439dc3f39",
+            "canonical_blob": "97e82481130a81a03e9a3e3372c17ce439dc3f39"
+          },
+          {
+            "path": "tests/test_native_trust_watch.py",
+            "head_blob": "f14f54142887816f53fb8e442f52b58685a861d3",
+            "canonical_blob": "f14f54142887816f53fb8e442f52b58685a861d3"
+          }
+        ],
+        "exact_bytes": 5,
+        "canonical_delta_sha256": "798867a79168376f919abbbe32fc4486519c1406cdcaa4dcb0fa8f759208ad61",
+        "disposition": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/56#issuecomment-7445327952"
+      }
+    },
+    "release_freeze": {
+      "tag": "sovereign-testnet-v0.1.0-rc.10",
+      "selection": "frozen",
+      "source": "edef206466533ef898a833b20ef037af323fb9a8",
+      "tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3",
+      "accountable_role": "SOVEREIGN production release coordination",
+      "owner_authority": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7444875598",
+      "routine_development_integration_gate": "PASS",
+      "protected_main": false,
+      "enforced_rules_observed": [],
+      "canonical_qualification": "BLOCKED",
+      "current_immutable_release": {
+        "id": 470385211,
+        "tag_name": "sovereign-testnet-v0.1.0-rc.9",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9",
+        "immutable": true,
+        "published_at": "2026-12-05T14:27:09Z"
+      },
+      "publisher_dispatch": "NOT RUN",
+      "clean_public_consumers": "NOT RUN",
+      "persistent_successor_operation": "BLOCKED",
+      "public_website": "PASS",
+      "owner_prelaunch_acceptance": "BLOCKED",
+      "launch": "BLOCKED",
+      "real_value_activation": "ABSTAIN",
+      "requires": {
+        "workflows": 25,
+        "job_records": 87,
+        "live_immutability_reads": 2,
+        "fresh_public_consumer_os": [
+          "Linux",
+          "macOS",
+          "Windows"
+        ]
+      }
+    },
+    "receipt": "release-transcendence/final-delivery/source-bound-delivery.json",
+    "receipt_sha256": "55761b3f0489286dc298b1dd2b7387eb8e1dda0b7178683fa95045ad82debcdf"
   }
 }

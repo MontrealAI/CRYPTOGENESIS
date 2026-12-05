@@ -1,0 +1,3054 @@
+{
+  "schema": "sovereign.final-delivery.source-bound-readback.v1",
+  "observed_at_utc": "2026-12-05T21:09:39+00:00",
+  "observed_at_montreal": "2026-12-05T16:09:39-05:00",
+  "freeze": {
+    "tag": "sovereign-testnet-v0.1.0-rc.10",
+    "selection": "frozen",
+    "source": "edef206466533ef898a833b20ef037af323fb9a8",
+    "tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3",
+    "accountable_role": "SOVEREIGN production release coordination",
+    "owner_authority": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7444875598",
+    "routine_development_integration_gate": "PASS",
+    "protected_main": false,
+    "enforced_rules_observed": [],
+    "canonical_qualification": "BLOCKED",
+    "current_immutable_release": {
+      "id": 470385211,
+      "tag_name": "sovereign-testnet-v0.1.0-rc.9",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9",
+      "immutable": true,
+      "published_at": "2026-12-05T14:27:09Z"
+    },
+    "publisher_dispatch": "NOT RUN",
+    "clean_public_consumers": "NOT RUN",
+    "persistent_successor_operation": "BLOCKED",
+    "public_website": "PASS",
+    "owner_prelaunch_acceptance": "BLOCKED",
+    "launch": "BLOCKED",
+    "real_value_activation": "ABSTAIN",
+    "requires": {
+      "workflows": 25,
+      "job_records": 87,
+      "live_immutability_reads": 2,
+      "fresh_public_consumer_os": [
+        "Linux",
+        "macOS",
+        "Windows"
+      ]
+    }
+  },
+  "merges": [
+    {
+      "number": 70,
+      "title": "Integrate certified production-readiness improvements",
+      "state": "closed",
+      "draft": false,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70",
+      "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+      "head_ref": "production/hypervelocity-dec6",
+      "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "base_ref": "main",
+      "merged": true,
+      "merge_commit": "1033f1590e7ee6413eafbc8254cd615811f47867",
+      "merged_at": "2026-12-05T20:30:33Z",
+      "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153"
+    },
+    {
+      "number": 79,
+      "title": "Bind successor testnet publication and verification to exact source",
+      "state": "closed",
+      "draft": false,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/79",
+      "head": "c06327875e347d4385c9e877a48b1470dd087157",
+      "head_ref": "release-engineering/exact-successor-verification",
+      "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "base_ref": "main",
+      "merged": true,
+      "merge_commit": "d69e9257070d4b85ed77a864a66d49d1273fa90b",
+      "merged_at": "2026-12-05T20:31:39Z",
+      "tree": "a4ba737f7b47a4f2b649105e7505b6fe75398f1f"
+    },
+    {
+      "number": 55,
+      "title": "Add reproducible ERC-1155 and funded advancement queue qualifications",
+      "state": "closed",
+      "draft": false,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55",
+      "head": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+      "head_ref": "research/reproducible-advancement-qualifications-20261204",
+      "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+      "base_ref": "main",
+      "merged": true,
+      "merge_commit": "70b1d83ccc198b5df2d8515746635cef130efbb5",
+      "merged_at": "2026-12-05T20:58:47Z",
+      "tree": "1fe957426c54223abc9c88fccf4de214ca3c62c8"
+    },
+    {
+      "number": 74,
+      "title": "Add AGIJobManager funded-job qualification and recovery harness",
+      "state": "closed",
+      "draft": false,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/74",
+      "head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+      "head_ref": "qualification/agijobmanager-transcendence",
+      "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+      "base_ref": "main",
+      "merged": true,
+      "merge_commit": "57b9e13ee299371972f4aed50763405665cf496e",
+      "merged_at": "2026-12-05T20:58:47Z",
+      "tree": "52d0d81e5594da3a6db327344194702e7f9bba19"
+    },
+    {
+      "number": 78,
+      "title": "Qualify valueless AGIJobManager restart with durable signing",
+      "state": "closed",
+      "draft": false,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/78",
+      "head": "96768d5d78904a16c3b5442793f5b864c273dbde",
+      "head_ref": "qualification/sovereign-continuity",
+      "base": "d69e9257070d4b85ed77a864a66d49d1273fa90b",
+      "base_ref": "main",
+      "merged": true,
+      "merge_commit": "f1c779603166b68a8117c7e5c161a596471d62ff",
+      "merged_at": "2026-12-05T20:58:47Z",
+      "tree": "0e41285c2b680618e222d6e85d84e89e55bb0410"
+    },
+    {
+      "number": 76,
+      "title": "Qualify OpenZeppelin contract surfaces and native delegated closeout",
+      "state": "closed",
+      "draft": false,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/76",
+      "head": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+      "head_ref": "qualification/openzeppelin-transcendence",
+      "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "base_ref": "main",
+      "merged": true,
+      "merge_commit": "6bb0894f984e80030b27e0de49ebaada5c10129f",
+      "merged_at": "2026-12-05T20:58:47Z",
+      "tree": "59df706e87a209d5b4a6f60b18fd43abe061691b"
+    },
+    {
+      "number": 81,
+      "title": "🌌♾️ Build on SOVEREIGN Ω — bilingual ecosystem entry points",
+      "state": "closed",
+      "draft": false,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/81",
+      "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+      "head_ref": "website/universal-ecosystem-entry",
+      "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+      "base_ref": "main",
+      "merged": true,
+      "merge_commit": "a6139d2d7a9b7d4e87c811fb0353cdbdd4b4f8f2",
+      "merged_at": "2026-12-05T20:58:47Z",
+      "tree": "f9d7dacd40d570f44250201c571b5a1a3a5db7e5"
+    }
+  ],
+  "already_incorporated": {
+    "54": {
+      "source": "57b37d9eb27378a19e43616746199d32c0b1e158",
+      "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "canonical": "edef206466533ef898a833b20ef037af323fb9a8",
+      "paths": [
+        {
+          "path": "cryptogenesis/snapshot_account_queries.py",
+          "head_blob": "1981ffd56dfa98b024d64aec4d58835533a5cc67",
+          "canonical_blob": "1981ffd56dfa98b024d64aec4d58835533a5cc67"
+        },
+        {
+          "path": "tests/test_snapshot_account_queries.py",
+          "head_blob": "c67989c4daa5bc3f077e506c9e672f0d3a1b0d7b",
+          "canonical_blob": "c67989c4daa5bc3f077e506c9e672f0d3a1b0d7b"
+        }
+      ],
+      "exact_bytes": 2,
+      "canonical_delta_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "disposition": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/54#issuecomment-7445321912"
+    },
+    "56": {
+      "source": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+      "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "canonical": "edef206466533ef898a833b20ef037af323fb9a8",
+      "paths": [
+        {
+          "path": "docs/NATIVE-TRUST-WATCH.md",
+          "head_blob": "6986df2f4410ed08495eae5582a45b534d3a829a",
+          "canonical_blob": "6986df2f4410ed08495eae5582a45b534d3a829a"
+        },
+        {
+          "path": "qualification/native-trust-watch-contract.json",
+          "head_blob": "12423a5e7a5f33bb19fe013b4199ed6b26ab3740",
+          "canonical_blob": "12423a5e7a5f33bb19fe013b4199ed6b26ab3740"
+        },
+        {
+          "path": "qualification/native_authority_recovery/README.md",
+          "head_blob": "40035e06c4700455745d5ff06d948cd53a7618e8",
+          "canonical_blob": "51f384956d46cf9b0d25a7a55210cb13a389cf37"
+        },
+        {
+          "path": "qualification/native_authority_recovery/protocol.json",
+          "head_blob": "ad35796c8c6cab9f2f8db69a38ebcfcd00ff8fff",
+          "canonical_blob": "ad35796c8c6cab9f2f8db69a38ebcfcd00ff8fff"
+        },
+        {
+          "path": "qualification/native_authority_recovery/recovery.py",
+          "head_blob": "341df3e88e859916c66ee4ef466dd101d584f5aa",
+          "canonical_blob": "56e650c1af5448558e453bd50be10d8bec2a819a"
+        },
+        {
+          "path": "qualification/native_trust_watch.py",
+          "head_blob": "97e82481130a81a03e9a3e3372c17ce439dc3f39",
+          "canonical_blob": "97e82481130a81a03e9a3e3372c17ce439dc3f39"
+        },
+        {
+          "path": "tests/test_native_trust_watch.py",
+          "head_blob": "f14f54142887816f53fb8e442f52b58685a861d3",
+          "canonical_blob": "f14f54142887816f53fb8e442f52b58685a861d3"
+        }
+      ],
+      "exact_bytes": 5,
+      "canonical_delta_sha256": "798867a79168376f919abbbe32fc4486519c1406cdcaa4dcb0fa8f759208ad61",
+      "disposition": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/56#issuecomment-7445327952"
+    }
+  },
+  "pr_checks": {
+    "55": [
+      {
+        "id": 47554156127,
+        "name": "SOVEREIGN Proof of Frontier Capture",
+        "path": ".github/workflows/frontier-capture.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156127"
+      },
+      {
+        "id": 47554156085,
+        "name": "SOVEREIGN wallet on macOS",
+        "path": ".github/workflows/wallet-macos.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156085"
+      },
+      {
+        "id": 47554156025,
+        "name": "Sponsor-bound Frontier Capture release qualification",
+        "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156025"
+      },
+      {
+        "id": 47554156043,
+        "name": "STELLAR funded state expansion",
+        "path": ".github/workflows/stellar-state-waves.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156043"
+      },
+      {
+        "id": 47554156086,
+        "name": "SOVEREIGN wallet on Windows",
+        "path": ".github/workflows/wallet-windows.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156086"
+      },
+      {
+        "id": 47554156049,
+        "name": "Public testnet productive and commercial qualification",
+        "path": ".github/workflows/testnet-lifecycle.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156049"
+      },
+      {
+        "id": 47554156020,
+        "name": "Native Arm64 reserve qualification",
+        "path": ".github/workflows/native-arm-reserves.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156020"
+      },
+      {
+        "id": 47554156038,
+        "name": "SOVEREIGN qualification",
+        "path": ".github/workflows/qualification.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156038"
+      },
+      {
+        "id": 47554156095,
+        "name": "SOVEREIGN universal programmability",
+        "path": ".github/workflows/universal-programmability.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156095"
+      },
+      {
+        "id": 47554156180,
+        "name": "SOVEREIGN cross-host ceremony",
+        "path": ".github/workflows/host-ceremony.yml",
+        "head_sha": "b24499557b60f35de4f44889edcdd55a0296c8ac",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47554156180"
+      }
+    ],
+    "74": [
+      {
+        "id": 47552234855,
+        "name": "SOVEREIGN qualification",
+        "path": ".github/workflows/qualification.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234855"
+      },
+      {
+        "id": 47552234627,
+        "name": "SOVEREIGN Ω Explorer",
+        "path": ".github/workflows/sovereign-explorer.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234627"
+      },
+      {
+        "id": 47552234369,
+        "name": "SOVEREIGN Proof of Frontier Capture",
+        "path": ".github/workflows/frontier-capture.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234369"
+      },
+      {
+        "id": 47552234459,
+        "name": "SOVEREIGN wallet on Windows",
+        "path": ".github/workflows/wallet-windows.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234459"
+      },
+      {
+        "id": 47552234360,
+        "name": "SOVEREIGN wallet on macOS",
+        "path": ".github/workflows/wallet-macos.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234360"
+      },
+      {
+        "id": 47552234427,
+        "name": "Sponsor-bound Frontier Capture release qualification",
+        "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234427"
+      },
+      {
+        "id": 47552234429,
+        "name": "STELLAR funded state expansion",
+        "path": ".github/workflows/stellar-state-waves.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234429"
+      },
+      {
+        "id": 47552234471,
+        "name": "Public testnet productive and commercial qualification",
+        "path": ".github/workflows/testnet-lifecycle.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234471"
+      },
+      {
+        "id": 47552234420,
+        "name": "Native Arm64 reserve qualification",
+        "path": ".github/workflows/native-arm-reserves.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234420"
+      },
+      {
+        "id": 47552234418,
+        "name": "SOVEREIGN universal programmability",
+        "path": ".github/workflows/universal-programmability.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234418"
+      },
+      {
+        "id": 47552234493,
+        "name": "SOVEREIGN cross-host ceremony",
+        "path": ".github/workflows/host-ceremony.yml",
+        "head_sha": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47552234493"
+      }
+    ],
+    "78": [
+      {
+        "id": 47556718130,
+        "name": "SOVEREIGN wallet on Windows",
+        "path": ".github/workflows/wallet-windows.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718130"
+      },
+      {
+        "id": 47556718120,
+        "name": "SOVEREIGN wallet on macOS",
+        "path": ".github/workflows/wallet-macos.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718120"
+      },
+      {
+        "id": 47556718135,
+        "name": "STELLAR funded state expansion",
+        "path": ".github/workflows/stellar-state-waves.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718135"
+      },
+      {
+        "id": 47556718177,
+        "name": "SOVEREIGN cross-host ceremony",
+        "path": ".github/workflows/host-ceremony.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718177"
+      },
+      {
+        "id": 47556718240,
+        "name": "Public testnet productive and commercial qualification",
+        "path": ".github/workflows/testnet-lifecycle.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718240"
+      },
+      {
+        "id": 47556718129,
+        "name": "Native Arm64 reserve qualification",
+        "path": ".github/workflows/native-arm-reserves.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718129"
+      },
+      {
+        "id": 47556718146,
+        "name": "SOVEREIGN universal programmability",
+        "path": ".github/workflows/universal-programmability.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718146"
+      },
+      {
+        "id": 47556718174,
+        "name": "SOVEREIGN qualification",
+        "path": ".github/workflows/qualification.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718174"
+      },
+      {
+        "id": 47556718225,
+        "name": "Sponsor-bound Frontier Capture release qualification",
+        "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718225"
+      },
+      {
+        "id": 47556718204,
+        "name": "SOVEREIGN Proof of Frontier Capture",
+        "path": ".github/workflows/frontier-capture.yml",
+        "head_sha": "96768d5d78904a16c3b5442793f5b864c273dbde",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47556718204"
+      }
+    ],
+    "76": [
+      {
+        "id": 47561298411,
+        "name": "STELLAR funded state expansion",
+        "path": ".github/workflows/stellar-state-waves.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298411"
+      },
+      {
+        "id": 47561298379,
+        "name": "Public testnet productive and commercial qualification",
+        "path": ".github/workflows/testnet-lifecycle.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298379"
+      },
+      {
+        "id": 47561298364,
+        "name": "SOVEREIGN Ω Explorer",
+        "path": ".github/workflows/sovereign-explorer.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298364"
+      },
+      {
+        "id": 47561298395,
+        "name": "SOVEREIGN wallet on Windows",
+        "path": ".github/workflows/wallet-windows.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298395"
+      },
+      {
+        "id": 47561298445,
+        "name": "SOVEREIGN wallet on macOS",
+        "path": ".github/workflows/wallet-macos.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298445"
+      },
+      {
+        "id": 47561298403,
+        "name": "SOVEREIGN qualification",
+        "path": ".github/workflows/qualification.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298403"
+      },
+      {
+        "id": 47561298432,
+        "name": "STELLAR SCALE successor campaigns",
+        "path": ".github/workflows/stellar-scale.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298432"
+      },
+      {
+        "id": 47561298509,
+        "name": "Native Arm64 reserve qualification",
+        "path": ".github/workflows/native-arm-reserves.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298509"
+      },
+      {
+        "id": 47561298367,
+        "name": "Sponsor-bound Frontier Capture release qualification",
+        "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298367"
+      },
+      {
+        "id": 47561298484,
+        "name": "SOVEREIGN Proof of Frontier Capture",
+        "path": ".github/workflows/frontier-capture.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298484"
+      },
+      {
+        "id": 47561298578,
+        "name": "SOVEREIGN cross-host ceremony",
+        "path": ".github/workflows/host-ceremony.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298578"
+      },
+      {
+        "id": 47561298349,
+        "name": "SOVEREIGN universal programmability",
+        "path": ".github/workflows/universal-programmability.yml",
+        "head_sha": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47561298349"
+      }
+    ],
+    "81": [
+      {
+        "id": 47562686335,
+        "name": "STELLAR funded state expansion",
+        "path": ".github/workflows/stellar-state-waves.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686335"
+      },
+      {
+        "id": 47562686529,
+        "name": "SOVEREIGN Ω Explorer",
+        "path": ".github/workflows/sovereign-explorer.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686529"
+      },
+      {
+        "id": 47562686429,
+        "name": "SOVEREIGN wallet on Windows",
+        "path": ".github/workflows/wallet-windows.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686429"
+      },
+      {
+        "id": 47562686465,
+        "name": "SOVEREIGN qualification",
+        "path": ".github/workflows/qualification.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686465"
+      },
+      {
+        "id": 47562686402,
+        "name": "Sponsor-bound Frontier Capture release qualification",
+        "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686402"
+      },
+      {
+        "id": 47562686354,
+        "name": "SOVEREIGN Proof of Frontier Capture",
+        "path": ".github/workflows/frontier-capture.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686354"
+      },
+      {
+        "id": 47562686364,
+        "name": "Public testnet productive and commercial qualification",
+        "path": ".github/workflows/testnet-lifecycle.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686364"
+      },
+      {
+        "id": 47562686451,
+        "name": "Native Arm64 reserve qualification",
+        "path": ".github/workflows/native-arm-reserves.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686451"
+      },
+      {
+        "id": 47562686378,
+        "name": "SOVEREIGN wallet on macOS",
+        "path": ".github/workflows/wallet-macos.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686378"
+      },
+      {
+        "id": 47562686303,
+        "name": "SOVEREIGN universal programmability",
+        "path": ".github/workflows/universal-programmability.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686303"
+      },
+      {
+        "id": 47562686350,
+        "name": "STELLAR SCALE successor campaigns",
+        "path": ".github/workflows/stellar-scale.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686350"
+      },
+      {
+        "id": 47562686426,
+        "name": "SOVEREIGN cross-host ceremony",
+        "path": ".github/workflows/host-ceremony.yml",
+        "head_sha": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47562686426"
+      }
+    ]
+  },
+  "composed_local_tests": {
+    "passed": 43,
+    "snapshot_account_regression_passed": 6,
+    "tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3"
+  },
+  "pr81_ceremony_247": {
+    "cohorts": [
+      {
+        "archive": {
+          "digest": "sha256:e0eb270c61f4aaa22a4d3678328ca98dba14211e5724f06e2e8ebb3b740c0edc",
+          "id": 15953076585,
+          "name": "sovereign-cross-host-public-4-attempt-1",
+          "size_bytes": 1046416
+        },
+        "count": 4,
+        "expected": {
+          "balances": {
+            "alice": 72,
+            "bob": 28
+          },
+          "chain_id": "dded10fcc675f2a88fdc42ef50fa6af13328d7d2cb4e400606a8311691f7cd7949cfc1364faa71e53f3fb428c400e6b5:37980cd2375ab322f9c1e36f769705cac949f228c9f2db0bbac6795a256d287de54ddce7e1ca58f3df58fd1e8bffcdde",
+          "freshness_mode": "current-clock",
+          "height": 3,
+          "quorum": 3,
+          "reported_architectures": [
+            "aarch64",
+            "x86_64"
+          ],
+          "retired_families": [
+            "elliptic-curve"
+          ],
+          "session": "47562686426-1-4",
+          "signed_role_receipts": 7,
+          "state_root": "caa795290d88dbfc42c143fb0a3322f059a1c92e4c361621ff0c13d001f5410f5b9cebbb51c7a80e0b8161f770c6f5ea:64783d125895aad6cc77333b56146e9893f1c06837bbda7d45062bbf69fc63c142963605684ae911baa36ef3076e4ecb",
+          "tip": "50ce21944e34511edee9112900f67f49700de5c0419f164127df0d23a1228c1a391050f145893aca766b4f97fe963f41:e68eda4764132d992a7162fd8aec2795571b4d4d77d87d7c222f021acdf9f977c4ad711242518cc179383087e5523610",
+          "transport": "GitHub Actions CI artifact relay",
+          "valid_until_unix": 1796507506,
+          "validator_count": 4,
+          "verified": true,
+          "verified_at_unix": 1796503941,
+          "voters": [
+            "v0",
+            "v1",
+            "v2"
+          ],
+          "witness_policy_digest": "be2f586f17be64e1fa74067e48579d17abfe2fea882b6a9db22e8f09b85a00ced0b6d31a16b77fbe796021ff0883f138:43e20bf126133627af6589de97b9869846c3775a2a121a49e1350eb83e567ddf971ab1effc87d2edcb8342720d4faa29",
+          "witnesses": [
+            "w0",
+            "w1",
+            "w2"
+          ]
+        },
+        "receipt": {
+          "path": "cohort-4.replay.json",
+          "sha256": "1a1cc7aac211f3c39a993cb222f737a60ba2866a10d769086a90e5002b575bc7"
+        },
+        "returning_job": {
+          "id": 145820749562
+        },
+        "substituted_chain_pin_refused": true
+      },
+      {
+        "archive": {
+          "digest": "sha256:997813ad563881c8ca565f4216dfec664a82df129b2a34a3439c8f2229d998e2",
+          "id": 15953236865,
+          "name": "sovereign-cross-host-public-7-attempt-1",
+          "size_bytes": 1558445
+        },
+        "count": 7,
+        "expected": {
+          "balances": {
+            "alice": 72,
+            "bob": 28
+          },
+          "chain_id": "00f3a88ea2f0add1485924442dbd6266210c9006d99af5e500f34e321e26151a703c1fee1ea479129951b76b025ffb19:9876fe7b02661b1d6d8e5881515cec0bc155209bd2601c5941c0e778816ff8f0caa03196ec42eaad86e20ea2fcd3494f",
+          "freshness_mode": "current-clock",
+          "height": 3,
+          "quorum": 5,
+          "reported_architectures": [
+            "aarch64",
+            "x86_64"
+          ],
+          "retired_families": [
+            "elliptic-curve"
+          ],
+          "session": "47562686426-1-7",
+          "signed_role_receipts": 10,
+          "state_root": "95b83073db5f6d7774048938f9dbd9ca74836943a90ee4db2b9508c453ccc5a6c5fce201658111342de74ca7729450bf:aa43550e5d31a08ee9870ad4f465f7a08aa15e4235a5d8c5155b99e40875aa9eba1c22f275a3a383cf6d1ec06d83b043",
+          "tip": "7f658667359ca648c3f9a44f04659a74953d918fb6f30e5c1c28093e6bba42f8a067fb1f2a3d4690a85c61cf50e50475:17111358149536a8f8242be22a3cf57e1f2f618198992b33b991e193635d035d83030395ec528f0fabdc524a7958cb23",
+          "transport": "GitHub Actions CI artifact relay",
+          "valid_until_unix": 1796507736,
+          "validator_count": 7,
+          "verified": true,
+          "verified_at_unix": 1796504177,
+          "voters": [
+            "v0",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "witness_policy_digest": "a861cbe1f6215c25a7b49ffdde4e1765eca20f05c2420559aeee9167c700f00ae90492af8ce92f35614057dcf7ccd22a:5b62649419000025f5fef6c8b1059b4c563df3ebf79db0742058e6ba668e4e37644eb8e8f61fa8bfd6fddf638757c904",
+          "witnesses": [
+            "w0",
+            "w1",
+            "w2"
+          ]
+        },
+        "receipt": {
+          "path": "cohort-7.replay.json",
+          "sha256": "6c5b7b24b22929d7bb26f52369d52a35d03acd911edef3d1257211bad58b27cd"
+        },
+        "returning_job": {
+          "id": 145823819931
+        },
+        "substituted_chain_pin_refused": true
+      }
+    ],
+    "consumer": {
+      "installed_modules_matching_wheel_and_exact_pr": {
+        "cryptogenesis/__init__.py": {
+          "git_blob": "62fe964e2f39865582fbdab05e73bbcdbd695d6e",
+          "sha256": "07560e9ca0649f51b078beb8bafd160543b548f4157841fdac1cf691ddeb22e8"
+        },
+        "cryptogenesis/archive.py": {
+          "git_blob": "18a1ee18d360b69feb34560ab3c95c66c222ab36",
+          "sha256": "9b3164d4d53143475bc9e89f955b272fdd82fd51847aad2018764722de8888ab"
+        },
+        "cryptogenesis/certified_time.py": {
+          "git_blob": "4d09324a7bbb114e0ae9ba58cd1d4ae922c3c4f3",
+          "sha256": "638257484a7d2ad16b2f5fb571a585da9a245fd1d53351e1e2a2eebd43aa1141"
+        },
+        "cryptogenesis/codec.py": {
+          "git_blob": "0a96b35e780185850bde14b955b5fe0d222d5e40",
+          "sha256": "e4dc3ac573e276feb63143e6deea061e672b63fe4cedf76802e139cd769a90f9"
+        },
+        "cryptogenesis/crypto.py": {
+          "git_blob": "c4850a6c94b86b300502c4093e943981019eac0a",
+          "sha256": "c8b7087027a5169dcdcd1b6737630906d6fd0820f2d783a6163750d7b630dfc1"
+        },
+        "cryptogenesis/custody.py": {
+          "git_blob": "5ab8c2cbaec7fddce38c1f4872d864ed1e4c3e65",
+          "sha256": "11f2c82b54d968a27f090e47d898cd2c3a99ce25df119ef2f2b55a7d908d1633"
+        },
+        "cryptogenesis/evm_storage.py": {
+          "git_blob": "771781a01e517b2bedceb7ff8ff0cd97824fe1a8",
+          "sha256": "bea48074914d081674b86fcc58ecd0dd4e9882b983cd54eddbb234617ece06f6"
+        },
+        "cryptogenesis/evm_storage_tree.py": {
+          "git_blob": "4063f7f28b2a4c5cd632336bdd2c7f7a9833985d",
+          "sha256": "2d3d4547569a163092cc156df87b47a1b9d78110dc0c210cdbddf6f5ce8f9b65"
+        },
+        "cryptogenesis/history.py": {
+          "git_blob": "9399a7cd740e69f307e4dbb5109ab82c4afc2795",
+          "sha256": "b25e09486da9bf2299862dd56aea10ca0903c1a51ef5479fee3a60908c1abb1c"
+        },
+        "cryptogenesis/ledger.py": {
+          "git_blob": "0cb5207d15e73633f9b005ff0815938316167b84",
+          "sha256": "758b43d6c2fc2570d8a1843a841a60cfa639feba29633a932a4eb74951f4768d"
+        },
+        "cryptogenesis/monetary_treasury.py": {
+          "git_blob": "839543a2b393a509489103b9ba89ece814099904",
+          "sha256": "0e5081d5f3e428ac131ed316b2f7a2f6bcc53076b4b873b26c2416447c71ec80"
+        },
+        "cryptogenesis/native_accounts.py": {
+          "git_blob": "5595d995dd2d3eab0d0a1e75a5c24e51a662b32a",
+          "sha256": "e065c160d29f98660e9c780956f2cc6d5f038670306ad56a996ecd9155c91794"
+        },
+        "cryptogenesis/node.py": {
+          "git_blob": "74b669def10cdf5c4d6c3ff409e83c068a12e555",
+          "sha256": "58e4ff3d062049f05a06dc28a7cda990299e2899bbbd6b5e6713c0d113f34651"
+        },
+        "cryptogenesis/state_pages.py": {
+          "git_blob": "b743efef9c0a22847a8590640d36b7ae9eed5ba2",
+          "sha256": "48d7f7be11fefb11d025c87c4b852d585578c699c0254f38aa6200551d7dd84c"
+        },
+        "cryptogenesis/wallet.py": {
+          "git_blob": "4ffdce990da748f6365089416c545a056f806fbc",
+          "sha256": "93f8eba3cfccacfa898289923fcf92191fe34d18b2fa38dac376fe4914964cbe"
+        },
+        "cryptogenesis/wallet_storage.py": {
+          "git_blob": "7ac128c6998991af4b3f528b02f16ff56005edc1",
+          "sha256": "686b7d7d5a7b8898c1b5e716d2cc8f58aa1330477d9e08d8fc6c508c65f924fc"
+        },
+        "qualification/artifact_relay.py": {
+          "git_blob": "65e9b1242658b2004bc09d79aae43b469556c65c",
+          "sha256": "d10e065835e7092531ebb1c7aae8dd48a174470ee47a420140bc3493ecb80f0d"
+        },
+        "qualification/hosted_replay.py": {
+          "git_blob": "880f1b235fc2884860dae1d75c5cf5a653f27e94",
+          "sha256": "4a0f51fcfcc3bed27287e3064decb2c4214b8e00b8b957fd8e4fe3d3e04d5861"
+        },
+        "qualification/relay_admission.py": {
+          "git_blob": "351df75ec3b3207dcdcb785e21097cd3cb689990",
+          "sha256": "9a6a77f1a26311e775c334dc450bc037afa1a85dd1164bb214438165d6d0c404"
+        },
+        "qualification/runner_ceremony.py": {
+          "git_blob": "853876645862e7923e0f63d57451f729f960988c",
+          "sha256": "70110b0e5bb80e64edf72f687866371e95f2edc1b327517b79d616b807ce722e"
+        }
+      },
+      "isolated": true,
+      "published_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2"
+    },
+    "independent_operator_commissioning": "NOT ESTABLISHED",
+    "run": {
+      "id": 47562686426,
+      "number": 247
+    },
+    "source": {
+      "head": "2348a2d43365c91e5ca9ed839c9252cde735b1ba",
+      "tree": "04b82d4fd44cac84260772340d8fd2dd03e6a147"
+    }
+  },
+  "main_push": {
+    "source": "edef206466533ef898a833b20ef037af323fb9a8",
+    "tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3",
+    "checked_utc": "2026-12-05T21:07:38+00:00",
+    "workflow_counts": {
+      "success": 14,
+      "in_progress": 8,
+      "queued": 2,
+      "pending": 1
+    },
+    "missing_workflows": [],
+    "roster": {
+      "sovereign-compute-research": {
+        "id": 47568505059,
+        "path": ".github/workflows/sovereign-compute-research.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505059",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "stellar-state-waves": {
+        "id": 47568505062,
+        "path": ".github/workflows/stellar-state-waves.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505062",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "wallet-windows": {
+        "id": 47568505066,
+        "path": ".github/workflows/wallet-windows.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505066",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "sovereign-native-compute": {
+        "id": 47568505067,
+        "path": ".github/workflows/sovereign-native-compute.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505067",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "testnet-lifecycle": {
+        "id": 47568505070,
+        "path": ".github/workflows/testnet-lifecycle.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505070",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "assurance-routing": {
+        "id": 47568505092,
+        "path": ".github/workflows/assurance-routing.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505092",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "civilization-genesis": {
+        "id": 47568505096,
+        "path": ".github/workflows/civilization-genesis.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505096",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "stellar-genesis-formal": {
+        "id": 47568505097,
+        "path": ".github/workflows/stellar-genesis-formal.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505097",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "sovereign-economic-genesis": {
+        "id": 47568505098,
+        "path": ".github/workflows/sovereign-economic-genesis.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505098",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "sponsor-bound-frontier-capture": {
+        "id": 47568505099,
+        "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505099",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "civilization-population-atlas": {
+        "id": 47568505100,
+        "path": ".github/workflows/civilization-population-atlas.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505100",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "stellar-scale": {
+        "id": 47568505101,
+        "path": ".github/workflows/stellar-scale.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505101",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "universal-programmability": {
+        "id": 47568505111,
+        "path": ".github/workflows/universal-programmability.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505111",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "sovereign-omega": {
+        "id": 47568505116,
+        "path": ".github/workflows/sovereign-omega.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505116",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "frontier-capture": {
+        "id": 47568505123,
+        "path": ".github/workflows/frontier-capture.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505123",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "assurance-sodium-compatibility": {
+        "id": 47568505135,
+        "path": ".github/workflows/assurance-sodium-compatibility.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505135",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "sovereign-superiority-research": {
+        "id": 47568505139,
+        "path": ".github/workflows/sovereign-superiority-research.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505139",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "ordinary-job-archive-research": {
+        "id": 47568505143,
+        "path": ".github/workflows/ordinary-job-archive-research.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505143",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "omega-assets": {
+        "id": 47568505169,
+        "path": ".github/workflows/omega-assets.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505169",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "qualification": {
+        "id": 47568505215,
+        "path": ".github/workflows/qualification.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505215",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "native-arm-reserves": {
+        "id": 47568505225,
+        "path": ".github/workflows/native-arm-reserves.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505225",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "host-ceremony": {
+        "id": 47568505232,
+        "path": ".github/workflows/host-ceremony.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505232",
+        "status": "pending",
+        "conclusion": null,
+        "run_attempt": 1
+      },
+      "sovereign-explorer": {
+        "id": 47568505234,
+        "path": ".github/workflows/sovereign-explorer.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505234",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "wallet-macos": {
+        "id": 47568505309,
+        "path": ".github/workflows/wallet-macos.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505309",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      },
+      "portable-institutional-pilot": {
+        "id": 47568505323,
+        "path": ".github/workflows/portable-institutional-pilot.yml",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47568505323",
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1
+      }
+    },
+    "canonical_push_qualification": "BLOCKED"
+  },
+  "historical_ancestor_ceremony": {
+    "id": 47565923917,
+    "head_sha": "d69e9257070d4b85ed77a864a66d49d1273fa90b",
+    "status": "in_progress",
+    "conclusion": null,
+    "run_number": 249,
+    "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47565923917"
+  },
+  "obsolete_queue_receipt": {
+    "commit": "1033f1590e7ee6413eafbc8254cd615811f47867",
+    "run_id": 47565807772,
+    "conclusion": "cancelled",
+    "jobs_before_cancellation": 0,
+    "reason": "The exact source lacked the successor publisher and four main checks had been cancelled after #79. Run 248 had no active jobs."
+  },
+  "pr77": {
+    "pr": {
+      "number": 77,
+      "title": "Verify funded Sovereign Contract settlement after issuer recovery",
+      "state": "open",
+      "draft": false,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/77",
+      "head": "a82dbdaa9eccca1bdd8e6796232edf8cbe10600d",
+      "head_ref": "qualification/sovereign-contract-recovery",
+      "base": "a5597515ce19f10ae600d2f93668ca3cb7269fd7",
+      "base_ref": "qualification/openzeppelin-transcendence",
+      "merged": false,
+      "merge_commit": "d89c649e24076bcc63a368507df83593a1786252",
+      "merged_at": null
+    },
+    "status": "BLOCKED",
+    "scope": "Subsequent funded-contract recovery qualification",
+    "active_ceremony": {
+      "id": 47566995162,
+      "head_sha": "a82dbdaa9eccca1bdd8e6796232edf8cbe10600d",
+      "status": "pending",
+      "conclusion": null,
+      "run_number": 250,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47566995162"
+    },
+    "historical_passing_ceremony": 47561304092,
+    "changed_paths": [
+      "qualification/sovereign_contract_recovery.md",
+      "qualification/sovereign_contract_recovery.py"
+    ],
+    "reason": "The PR adds a separately scoped qualification driver and its runbook. The frozen release includes the applicable canonical backup and recovery checks."
+  },
+  "website": {
+    "source": "edef206466533ef898a833b20ef037af323fb9a8",
+    "staged_tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3",
+    "observed_utc": "2026-12-05T21:02:47.948627+00:00",
+    "url": "https://montrealai.github.io/CRYPTOGENESIS/",
+    "files": [
+      {
+        "path": "docs-fr.html",
+        "expected_sha256": "bd934b246dc76bc3869e03e2fcd458275695889152a71fccea13ca7996849513",
+        "sha256": "bd934b246dc76bc3869e03e2fcd458275695889152a71fccea13ca7996849513",
+        "bytes": 9151,
+        "identical": true
+      },
+      {
+        "path": "docs-search.js",
+        "expected_sha256": "4cb5b81d2743729e938397902c4abe3f0ffeabb880ffe83ee3b84f3ef9f3f8e2",
+        "sha256": "4cb5b81d2743729e938397902c4abe3f0ffeabb880ffe83ee3b84f3ef9f3f8e2",
+        "bytes": 1024,
+        "identical": true
+      },
+      {
+        "path": "docs.css",
+        "expected_sha256": "7be3c8c3a0565b93192d092762f0a5375575be927a529d04c33e6c7f42edaadd",
+        "sha256": "7be3c8c3a0565b93192d092762f0a5375575be927a529d04c33e6c7f42edaadd",
+        "bytes": 2763,
+        "identical": true
+      },
+      {
+        "path": "docs.html",
+        "expected_sha256": "67f6b04f708fbb7a5f005dca7baff4ae70d140228cebeb110fed5a31827f75d2",
+        "sha256": "67f6b04f708fbb7a5f005dca7baff4ae70d140228cebeb110fed5a31827f75d2",
+        "bytes": 8658,
+        "identical": true
+      },
+      {
+        "path": "fr.html",
+        "expected_sha256": "d88dce1fee183ac3b618a8e0ad6e7f3e003b642a77fe92c37ac213272e25902a",
+        "sha256": "d88dce1fee183ac3b618a8e0ad6e7f3e003b642a77fe92c37ac213272e25902a",
+        "bytes": 26196,
+        "identical": true
+      },
+      {
+        "path": "index.html",
+        "expected_sha256": "9986f77bcbdc17d8d30924384eb45d3d9bf7368192b9460b6ab5ef47d3c32c44",
+        "sha256": "9986f77bcbdc17d8d30924384eb45d3d9bf7368192b9460b6ab5ef47d3c32c44",
+        "bytes": 24009,
+        "identical": true
+      },
+      {
+        "path": "interface-en.webp",
+        "expected_sha256": "799aef11714c755ac35f9e992f7b448c14c502d1a50e412c8c59416de858ad0b",
+        "sha256": "799aef11714c755ac35f9e992f7b448c14c502d1a50e412c8c59416de858ad0b",
+        "bytes": 67860,
+        "identical": true
+      },
+      {
+        "path": "interface-fr.webp",
+        "expected_sha256": "55595843907e70e45c020855bb22f8bdef302c90aa50f42f3a6c473da3a338f8",
+        "sha256": "55595843907e70e45c020855bb22f8bdef302c90aa50f42f3a6c473da3a338f8",
+        "bytes": 73196,
+        "identical": true
+      },
+      {
+        "path": "ledger.jsonl",
+        "expected_sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d",
+        "sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d",
+        "bytes": 292077,
+        "identical": true
+      },
+      {
+        "path": "snapshot.json",
+        "expected_sha256": "8c097f69fdd1f28c7e0c609f454e1756bc9bd78300d3e85e6e2f9ae896ee7565",
+        "sha256": "8c097f69fdd1f28c7e0c609f454e1756bc9bd78300d3e85e6e2f9ae896ee7565",
+        "bytes": 1550,
+        "identical": true
+      },
+      {
+        "path": "sovereign-civilization.webp",
+        "expected_sha256": "f64ce951f796c4219f57e7f2e0c180480d6fec9d7605d556788af148306b4be8",
+        "sha256": "f64ce951f796c4219f57e7f2e0c180480d6fec9d7605d556788af148306b4be8",
+        "bytes": 627446,
+        "identical": true
+      },
+      {
+        "path": "stellar/capacity-en.png",
+        "expected_sha256": "bf55065c6e04a0f837c80a18e437965da4ef6a940a172f8bfbbe699431b54c14",
+        "sha256": "bf55065c6e04a0f837c80a18e437965da4ef6a940a172f8bfbbe699431b54c14",
+        "bytes": 100133,
+        "identical": true
+      },
+      {
+        "path": "stellar/capacity-fr.png",
+        "expected_sha256": "408fc70a31932b63ec5aac4a815d7b2e9b13350a3f1f971ab4c18dd8c3385738",
+        "sha256": "408fc70a31932b63ec5aac4a815d7b2e9b13350a3f1f971ab4c18dd8c3385738",
+        "bytes": 103799,
+        "identical": true
+      },
+      {
+        "path": "stellar/criteria-en.md",
+        "expected_sha256": "fd3dae9c592d97c8c74e2b30178934c23d17b0fb344f2fe6dc115240fa9beec4",
+        "sha256": "fd3dae9c592d97c8c74e2b30178934c23d17b0fb344f2fe6dc115240fa9beec4",
+        "bytes": 3396,
+        "identical": true
+      },
+      {
+        "path": "stellar/criteria-fr.md",
+        "expected_sha256": "e5653c302c97b2a8419919d98bceca3d5a4ceb3aeba7043ef58b18946e06dbd5",
+        "sha256": "e5653c302c97b2a8419919d98bceca3d5a4ceb3aeba7043ef58b18946e06dbd5",
+        "bytes": 4169,
+        "identical": true
+      },
+      {
+        "path": "stellar/model-en.html",
+        "expected_sha256": "70827efdbc6cfcdb7408e86e6601228305c9aaafab9ef5f011ada0061771f28c",
+        "sha256": "70827efdbc6cfcdb7408e86e6601228305c9aaafab9ef5f011ada0061771f28c",
+        "bytes": 44889,
+        "identical": true
+      },
+      {
+        "path": "stellar/model-fr.html",
+        "expected_sha256": "32e76152165a5816ffb4a11564fd967a39dccfdd6f3621fbd77e752fb81e2926",
+        "sha256": "32e76152165a5816ffb4a11564fd967a39dccfdd6f3621fbd77e752fb81e2926",
+        "bytes": 46344,
+        "identical": true
+      },
+      {
+        "path": "stellar/model-theme.css",
+        "expected_sha256": "40cf87e1a3c21b1ab49e11fb3304a731c27805d01530cb63291b81d2731e5449",
+        "sha256": "40cf87e1a3c21b1ab49e11fb3304a731c27805d01530cb63291b81d2731e5449",
+        "bytes": 2684,
+        "identical": true
+      },
+      {
+        "path": "stellar/model-ui.js",
+        "expected_sha256": "3659df0acacde911d940619040783ca2cfdd4616714bbfdaea9aca4818e73746",
+        "sha256": "3659df0acacde911d940619040783ca2cfdd4616714bbfdaea9aca4818e73746",
+        "bytes": 6386,
+        "identical": true
+      },
+      {
+        "path": "stellar/model-verification.json",
+        "expected_sha256": "5f4f964b76e25142ca0f71cca45cc0c7683adc9f1569a17a3e729138f04a1629",
+        "sha256": "5f4f964b76e25142ca0f71cca45cc0c7683adc9f1569a17a3e729138f04a1629",
+        "bytes": 756,
+        "identical": true
+      },
+      {
+        "path": "stellar/scenario-results.csv",
+        "expected_sha256": "42035cbb57cb3d4985ecffc72aa57d9f0bea8396c7f653e804592e0463c8b6b7",
+        "sha256": "42035cbb57cb3d4985ecffc72aa57d9f0bea8396c7f653e804592e0463c8b6b7",
+        "bytes": 5619,
+        "identical": true
+      },
+      {
+        "path": "stellar/scenario-results.json",
+        "expected_sha256": "c1ba306f3c8d27776dc40f85373a80e241d43e18f3345b4b842eb6e60bd57c78",
+        "sha256": "c1ba306f3c8d27776dc40f85373a80e241d43e18f3345b4b842eb6e60bd57c78",
+        "bytes": 38002,
+        "identical": true
+      },
+      {
+        "path": "stellar/scenarios.json",
+        "expected_sha256": "ab1d05c8a6ede5ffe12e8cc739b52d255b05fd074116d78bb00bc4a70d199104",
+        "sha256": "ab1d05c8a6ede5ffe12e8cc739b52d255b05fd074116d78bb00bc4a70d199104",
+        "bytes": 5534,
+        "identical": true
+      },
+      {
+        "path": "style.css",
+        "expected_sha256": "fc6ac6b69cc36b5dd476621b17168629acdeeaf2e5d72da76b7a13730c8893a5",
+        "sha256": "fc6ac6b69cc36b5dd476621b17168629acdeeaf2e5d72da76b7a13730c8893a5",
+        "bytes": 13748,
+        "identical": true
+      },
+      {
+        "path": "worldwide-fr.html",
+        "expected_sha256": "ca11b237cbc9e17b146d86dfcf3291cd52da66f7106db8738f0b616c53283b36",
+        "sha256": "ca11b237cbc9e17b146d86dfcf3291cd52da66f7106db8738f0b616c53283b36",
+        "bytes": 89549,
+        "identical": true
+      },
+      {
+        "path": "worldwide-operator-field-guide.pdf",
+        "expected_sha256": "a5a29e6bff892fb46447f195a5fe6a9022d09606de5df762cf37d07161ab5024",
+        "sha256": "a5a29e6bff892fb46447f195a5fe6a9022d09606de5df762cf37d07161ab5024",
+        "bytes": 100686,
+        "identical": true
+      },
+      {
+        "path": "worldwide-operator-kit.zip",
+        "expected_sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d",
+        "sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d",
+        "bytes": 1460037,
+        "identical": true
+      },
+      {
+        "path": "worldwide.css",
+        "expected_sha256": "c8067e72eb9da19986eea8ec7ca8252f40ebb87469cb8820ee46b62a618b6997",
+        "sha256": "c8067e72eb9da19986eea8ec7ca8252f40ebb87469cb8820ee46b62a618b6997",
+        "bytes": 1949,
+        "identical": true
+      },
+      {
+        "path": "worldwide.html",
+        "expected_sha256": "303665d9dc0bc0b98cf2ae5d1f29bb076c5ee4ac567cbfb3cadefee715cef51d",
+        "sha256": "303665d9dc0bc0b98cf2ae5d1f29bb076c5ee4ac567cbfb3cadefee715cef51d",
+        "bytes": 82589,
+        "identical": true
+      }
+    ],
+    "matching": 29,
+    "browser": {
+      "mode": "Fresh HTTPS copies rendered locally",
+      "views": [
+        {
+          "scroll_width": 320,
+          "viewport": 320,
+          "lang": "en",
+          "headings": 1,
+          "title": "What becomes possible for you now?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Make your first payment",
+              "status": "LOCAL TEST",
+              "links": [
+                {
+                  "name": "Start a local transaction →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+                },
+                {
+                  "name": "Wallet guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Build your first application",
+              "status": "LOCAL DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Follow the developer quick start →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+                },
+                {
+                  "name": "Technical documentation",
+                  "href": "docs.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Deploy a smart contract",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Run the contract examples →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+                },
+                {
+                  "name": "Compatibility boundaries",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Authorize an intelligent agent",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Follow the agent guide →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+                },
+                {
+                  "name": "Machine-readable interfaces",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Own and license an Ω Asset",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Try the asset workflow →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+                },
+                {
+                  "name": "Rights and operating model",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Operate a node",
+              "status": "OPERATOR EVALUATION",
+              "links": [
+                {
+                  "name": "Open the deployment center →",
+                  "href": "worldwide.html"
+                },
+                {
+                  "name": "Operating guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Verify a result yourself",
+              "status": "PUBLIC EVIDENCE",
+              "links": [
+                {
+                  "name": "Verify RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+                },
+                {
+                  "name": "Historical explorer",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Extend the ecosystem",
+              "status": "OPEN DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Explore the ecosystem mandate →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Open the source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "index.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 320,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 320,
+          "viewport": 320,
+          "lang": "fr",
+          "headings": 1,
+          "title": "Que pouvez-vous réaliser dès maintenant ?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Effectuer un premier paiement",
+              "status": "ESSAI LOCAL",
+              "links": [
+                {
+                  "name": "Effectuer une transaction locale →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+                },
+                {
+                  "name": "Guide du portefeuille",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Créer une première application",
+              "status": "DÉVELOPPEMENT LOCAL",
+              "links": [
+                {
+                  "name": "Suivre le démarrage développeur →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+                },
+                {
+                  "name": "Documentation technique",
+                  "href": "docs-fr.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Déployer un contrat intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Exécuter les exemples de contrats →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+                },
+                {
+                  "name": "Limites de compatibilité",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Autoriser un agent intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Suivre le guide des agents →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+                },
+                {
+                  "name": "Interfaces lisibles par machine",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Détenir et licencier un actif Ω",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Essayer le parcours des actifs →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+                },
+                {
+                  "name": "Modèle de droits et d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Exploiter un nœud",
+              "status": "ÉVALUATION OPÉRATEUR",
+              "links": [
+                {
+                  "name": "Ouvrir le centre de déploiement →",
+                  "href": "worldwide-fr.html"
+                },
+                {
+                  "name": "Guide d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Vérifier un résultat vous-même",
+              "status": "PREUVES PUBLIQUES",
+              "links": [
+                {
+                  "name": "Vérifier la RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+                },
+                {
+                  "name": "Explorateur historique",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Enrichir l’écosystème",
+              "status": "DÉVELOPPEMENT OUVERT",
+              "links": [
+                {
+                  "name": "Découvrir le mandat de l’écosystème →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Consulter le code source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "fr.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 320,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 390,
+          "viewport": 390,
+          "lang": "en",
+          "headings": 1,
+          "title": "What becomes possible for you now?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Make your first payment",
+              "status": "LOCAL TEST",
+              "links": [
+                {
+                  "name": "Start a local transaction →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+                },
+                {
+                  "name": "Wallet guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Build your first application",
+              "status": "LOCAL DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Follow the developer quick start →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+                },
+                {
+                  "name": "Technical documentation",
+                  "href": "docs.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Deploy a smart contract",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Run the contract examples →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+                },
+                {
+                  "name": "Compatibility boundaries",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Authorize an intelligent agent",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Follow the agent guide →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+                },
+                {
+                  "name": "Machine-readable interfaces",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Own and license an Ω Asset",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Try the asset workflow →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+                },
+                {
+                  "name": "Rights and operating model",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Operate a node",
+              "status": "OPERATOR EVALUATION",
+              "links": [
+                {
+                  "name": "Open the deployment center →",
+                  "href": "worldwide.html"
+                },
+                {
+                  "name": "Operating guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Verify a result yourself",
+              "status": "PUBLIC EVIDENCE",
+              "links": [
+                {
+                  "name": "Verify RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+                },
+                {
+                  "name": "Historical explorer",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Extend the ecosystem",
+              "status": "OPEN DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Explore the ecosystem mandate →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Open the source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "index.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 390,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 390,
+          "viewport": 390,
+          "lang": "fr",
+          "headings": 1,
+          "title": "Que pouvez-vous réaliser dès maintenant ?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Effectuer un premier paiement",
+              "status": "ESSAI LOCAL",
+              "links": [
+                {
+                  "name": "Effectuer une transaction locale →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+                },
+                {
+                  "name": "Guide du portefeuille",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Créer une première application",
+              "status": "DÉVELOPPEMENT LOCAL",
+              "links": [
+                {
+                  "name": "Suivre le démarrage développeur →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+                },
+                {
+                  "name": "Documentation technique",
+                  "href": "docs-fr.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Déployer un contrat intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Exécuter les exemples de contrats →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+                },
+                {
+                  "name": "Limites de compatibilité",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Autoriser un agent intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Suivre le guide des agents →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+                },
+                {
+                  "name": "Interfaces lisibles par machine",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Détenir et licencier un actif Ω",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Essayer le parcours des actifs →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+                },
+                {
+                  "name": "Modèle de droits et d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Exploiter un nœud",
+              "status": "ÉVALUATION OPÉRATEUR",
+              "links": [
+                {
+                  "name": "Ouvrir le centre de déploiement →",
+                  "href": "worldwide-fr.html"
+                },
+                {
+                  "name": "Guide d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Vérifier un résultat vous-même",
+              "status": "PREUVES PUBLIQUES",
+              "links": [
+                {
+                  "name": "Vérifier la RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+                },
+                {
+                  "name": "Explorateur historique",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Enrichir l’écosystème",
+              "status": "DÉVELOPPEMENT OUVERT",
+              "links": [
+                {
+                  "name": "Découvrir le mandat de l’écosystème →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Consulter le code source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "fr.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 390,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 768,
+          "viewport": 768,
+          "lang": "en",
+          "headings": 1,
+          "title": "What becomes possible for you now?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Make your first payment",
+              "status": "LOCAL TEST",
+              "links": [
+                {
+                  "name": "Start a local transaction →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+                },
+                {
+                  "name": "Wallet guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Build your first application",
+              "status": "LOCAL DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Follow the developer quick start →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+                },
+                {
+                  "name": "Technical documentation",
+                  "href": "docs.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Deploy a smart contract",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Run the contract examples →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+                },
+                {
+                  "name": "Compatibility boundaries",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Authorize an intelligent agent",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Follow the agent guide →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+                },
+                {
+                  "name": "Machine-readable interfaces",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Own and license an Ω Asset",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Try the asset workflow →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+                },
+                {
+                  "name": "Rights and operating model",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Operate a node",
+              "status": "OPERATOR EVALUATION",
+              "links": [
+                {
+                  "name": "Open the deployment center →",
+                  "href": "worldwide.html"
+                },
+                {
+                  "name": "Operating guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Verify a result yourself",
+              "status": "PUBLIC EVIDENCE",
+              "links": [
+                {
+                  "name": "Verify RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+                },
+                {
+                  "name": "Historical explorer",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Extend the ecosystem",
+              "status": "OPEN DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Explore the ecosystem mandate →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Open the source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "index.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 768,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 768,
+          "viewport": 768,
+          "lang": "fr",
+          "headings": 1,
+          "title": "Que pouvez-vous réaliser dès maintenant ?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Effectuer un premier paiement",
+              "status": "ESSAI LOCAL",
+              "links": [
+                {
+                  "name": "Effectuer une transaction locale →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+                },
+                {
+                  "name": "Guide du portefeuille",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Créer une première application",
+              "status": "DÉVELOPPEMENT LOCAL",
+              "links": [
+                {
+                  "name": "Suivre le démarrage développeur →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+                },
+                {
+                  "name": "Documentation technique",
+                  "href": "docs-fr.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Déployer un contrat intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Exécuter les exemples de contrats →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+                },
+                {
+                  "name": "Limites de compatibilité",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Autoriser un agent intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Suivre le guide des agents →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+                },
+                {
+                  "name": "Interfaces lisibles par machine",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Détenir et licencier un actif Ω",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Essayer le parcours des actifs →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+                },
+                {
+                  "name": "Modèle de droits et d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Exploiter un nœud",
+              "status": "ÉVALUATION OPÉRATEUR",
+              "links": [
+                {
+                  "name": "Ouvrir le centre de déploiement →",
+                  "href": "worldwide-fr.html"
+                },
+                {
+                  "name": "Guide d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Vérifier un résultat vous-même",
+              "status": "PREUVES PUBLIQUES",
+              "links": [
+                {
+                  "name": "Vérifier la RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+                },
+                {
+                  "name": "Explorateur historique",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Enrichir l’écosystème",
+              "status": "DÉVELOPPEMENT OUVERT",
+              "links": [
+                {
+                  "name": "Découvrir le mandat de l’écosystème →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Consulter le code source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "fr.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 768,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 1024,
+          "viewport": 1024,
+          "lang": "en",
+          "headings": 1,
+          "title": "What becomes possible for you now?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Make your first payment",
+              "status": "LOCAL TEST",
+              "links": [
+                {
+                  "name": "Start a local transaction →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+                },
+                {
+                  "name": "Wallet guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Build your first application",
+              "status": "LOCAL DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Follow the developer quick start →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+                },
+                {
+                  "name": "Technical documentation",
+                  "href": "docs.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Deploy a smart contract",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Run the contract examples →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+                },
+                {
+                  "name": "Compatibility boundaries",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Authorize an intelligent agent",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Follow the agent guide →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+                },
+                {
+                  "name": "Machine-readable interfaces",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Own and license an Ω Asset",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Try the asset workflow →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+                },
+                {
+                  "name": "Rights and operating model",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Operate a node",
+              "status": "OPERATOR EVALUATION",
+              "links": [
+                {
+                  "name": "Open the deployment center →",
+                  "href": "worldwide.html"
+                },
+                {
+                  "name": "Operating guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Verify a result yourself",
+              "status": "PUBLIC EVIDENCE",
+              "links": [
+                {
+                  "name": "Verify RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+                },
+                {
+                  "name": "Historical explorer",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Extend the ecosystem",
+              "status": "OPEN DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Explore the ecosystem mandate →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Open the source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "index.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 1024,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 1024,
+          "viewport": 1024,
+          "lang": "fr",
+          "headings": 1,
+          "title": "Que pouvez-vous réaliser dès maintenant ?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Effectuer un premier paiement",
+              "status": "ESSAI LOCAL",
+              "links": [
+                {
+                  "name": "Effectuer une transaction locale →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+                },
+                {
+                  "name": "Guide du portefeuille",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Créer une première application",
+              "status": "DÉVELOPPEMENT LOCAL",
+              "links": [
+                {
+                  "name": "Suivre le démarrage développeur →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+                },
+                {
+                  "name": "Documentation technique",
+                  "href": "docs-fr.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Déployer un contrat intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Exécuter les exemples de contrats →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+                },
+                {
+                  "name": "Limites de compatibilité",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Autoriser un agent intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Suivre le guide des agents →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+                },
+                {
+                  "name": "Interfaces lisibles par machine",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Détenir et licencier un actif Ω",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Essayer le parcours des actifs →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+                },
+                {
+                  "name": "Modèle de droits et d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Exploiter un nœud",
+              "status": "ÉVALUATION OPÉRATEUR",
+              "links": [
+                {
+                  "name": "Ouvrir le centre de déploiement →",
+                  "href": "worldwide-fr.html"
+                },
+                {
+                  "name": "Guide d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Vérifier un résultat vous-même",
+              "status": "PREUVES PUBLIQUES",
+              "links": [
+                {
+                  "name": "Vérifier la RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+                },
+                {
+                  "name": "Explorateur historique",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Enrichir l’écosystème",
+              "status": "DÉVELOPPEMENT OUVERT",
+              "links": [
+                {
+                  "name": "Découvrir le mandat de l’écosystème →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Consulter le code source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "fr.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 1024,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 1440,
+          "viewport": 1440,
+          "lang": "en",
+          "headings": 1,
+          "title": "What becomes possible for you now?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Make your first payment",
+              "status": "LOCAL TEST",
+              "links": [
+                {
+                  "name": "Start a local transaction →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#quick-start"
+                },
+                {
+                  "name": "Wallet guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-EN.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Build your first application",
+              "status": "LOCAL DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Follow the developer quick start →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#developers"
+                },
+                {
+                  "name": "Technical documentation",
+                  "href": "docs.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Deploy a smart contract",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Run the contract examples →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY.md"
+                },
+                {
+                  "name": "Compatibility boundaries",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Authorize an intelligent agent",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Follow the agent guide →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-EN.md#agents"
+                },
+                {
+                  "name": "Machine-readable interfaces",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Own and license an Ω Asset",
+              "status": "LOCAL QUALIFICATION",
+              "links": [
+                {
+                  "name": "Try the asset workflow →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#assets"
+                },
+                {
+                  "name": "Rights and operating model",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Operate a node",
+              "status": "OPERATOR EVALUATION",
+              "links": [
+                {
+                  "name": "Open the deployment center →",
+                  "href": "worldwide.html"
+                },
+                {
+                  "name": "Operating guide",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-EN.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Verify a result yourself",
+              "status": "PUBLIC EVIDENCE",
+              "links": [
+                {
+                  "name": "Verify RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#english"
+                },
+                {
+                  "name": "Historical explorer",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Extend the ecosystem",
+              "status": "OPEN DEVELOPMENT",
+              "links": [
+                {
+                  "name": "Explore the ecosystem mandate →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Open the source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "index.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 1440,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        },
+        {
+          "scroll_width": 1440,
+          "viewport": 1440,
+          "lang": "fr",
+          "headings": 1,
+          "title": "Que pouvez-vous réaliser dès maintenant ?",
+          "duplicates": 0,
+          "forms_or_scripts": 0,
+          "csp": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'",
+          "horizontal_overflow": [],
+          "unresolved_internal_links": [],
+          "routes": [
+            {
+              "id": "build-path-1",
+              "title": "Effectuer un premier paiement",
+              "status": "ESSAI LOCAL",
+              "links": [
+                {
+                  "name": "Effectuer une transaction locale →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#quick-start"
+                },
+                {
+                  "name": "Guide du portefeuille",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/WALLET-FR.md"
+                }
+              ]
+            },
+            {
+              "id": "build-path-2",
+              "title": "Créer une première application",
+              "status": "DÉVELOPPEMENT LOCAL",
+              "links": [
+                {
+                  "name": "Suivre le démarrage développeur →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#developers"
+                },
+                {
+                  "name": "Documentation technique",
+                  "href": "docs-fr.html"
+                }
+              ]
+            },
+            {
+              "id": "build-path-3",
+              "title": "Déployer un contrat intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Exécuter les exemples de contrats →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/UNIVERSAL-PROGRAMMABILITY-FR.md"
+                },
+                {
+                  "name": "Limites de compatibilité",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/ETHEREUM-COMPATIBILITY.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-4",
+              "title": "Autoriser un agent intelligent",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Suivre le guide des agents →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/BUILD-AND-AGENTS-FR.md#agents"
+                },
+                {
+                  "name": "Interfaces lisibles par machine",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/agent-interfaces.v1.json"
+                }
+              ]
+            },
+            {
+              "id": "build-path-5",
+              "title": "Détenir et licencier un actif Ω",
+              "status": "QUALIFICATION LOCALE",
+              "links": [
+                {
+                  "name": "Essayer le parcours des actifs →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#assets"
+                },
+                {
+                  "name": "Modèle de droits et d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/OMEGA-ASSETS.md#français"
+                }
+              ]
+            },
+            {
+              "id": "build-path-6",
+              "title": "Exploiter un nœud",
+              "status": "ÉVALUATION OPÉRATEUR",
+              "links": [
+                {
+                  "name": "Ouvrir le centre de déploiement →",
+                  "href": "worldwide-fr.html"
+                },
+                {
+                  "name": "Guide d’exploitation",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/START-HERE-FR.md#operate"
+                }
+              ]
+            },
+            {
+              "id": "build-path-7",
+              "title": "Vérifier un résultat vous-même",
+              "status": "PREUVES PUBLIQUES",
+              "links": [
+                {
+                  "name": "Vérifier la RC.9 →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/TESTNET-PRERELEASE-RC9.md#français"
+                },
+                {
+                  "name": "Explorateur historique",
+                  "href": "#archive"
+                }
+              ]
+            },
+            {
+              "id": "build-path-8",
+              "title": "Enrichir l’écosystème",
+              "status": "DÉVELOPPEMENT OUVERT",
+              "links": [
+                {
+                  "name": "Découvrir le mandat de l’écosystème →",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80"
+                },
+                {
+                  "name": "Consulter le code source",
+                  "href": "https://github.com/MontrealAI/CRYPTOGENESIS"
+                }
+              ]
+            }
+          ],
+          "static_requests": [
+            "fr.html",
+            "sovereign-civilization.webp",
+            "style.css"
+          ],
+          "width": 1440,
+          "axe": {
+            "candidate": [],
+            "canonical": []
+          }
+        }
+      ],
+      "journeys": [
+        {
+          "lang": "en",
+          "keyboard_links": 19,
+          "entry_routes": 3,
+          "technical_docs": "docs.html",
+          "archive_heading": "Historical network explorer",
+          "language_switch": "fr.html",
+          "operator_kit_from_mobile": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+        },
+        {
+          "lang": "fr",
+          "keyboard_links": 19,
+          "entry_routes": 3,
+          "technical_docs": "docs-fr.html",
+          "archive_heading": "Explorateur historique du réseau",
+          "language_switch": "index.html",
+          "operator_kit_from_mobile": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+        }
+      ],
+      "browser": "158.0.8127.0"
+    }
+  },
+  "economic_campaign": {
+    "status": "BLOCKED",
+    "producer_state": "active",
+    "observed_at_utc": "2026-12-05T21:09:39+00:00",
+    "funded_population_established": 1000,
+    "height_observed_by_guarded_producer": 2220,
+    "committed_journal_counts": {
+      "fund": 1000,
+      "approve_allowance": 1,
+      "cancel": 250,
+      "assign": 156,
+      "submit": 156,
+      "review": 461,
+      "settle": 153
+    },
+    "settlements_remaining_at_observation": 597,
+    "independent_linked_certificate": {
+      "block_id": "c670f635d3fe72923b371a8cefea592cfa1c31e38436f1507eea3a39c6e34e2084b2b877ec8394913428001e966ac09e:41aa124cd5e8c519229d9eb81003d6b2e0e05c92e8dcd4842d248422f7c63390605787262b795588041ff99bcee281bc",
+      "certificate_sha256": "079a82713758871678b648256c1f15d267bdcb4596f5f88d98795e1830355826",
+      "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+      "elapsed_ns_for_opening_and_signature_checks": 119112395628,
+      "full_terminal_replay_completed": false,
+      "height": 1815,
+      "job": 115,
+      "keyless": true,
+      "native_fee": 593314,
+      "official_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+      "outcome": "committed",
+      "outcome_sha256": "bbca96e5563c16722320c4657d48a1bf53b09c67377ffdad7ec5eb23d301e3e0",
+      "parent": "b6c57a9baeaac4961e7d5c54ec1f65355b836503e34a5acc87536d9ec11ff7718116ee3a8cc5eec9866168f13a1a74ff:51ef18ce5dbcf497c19fd5132ef419c9d1ac999acecaf47e24ebcce0bb7dedd5808d26201c43e2db7ff5ca21f55a99a6",
+      "parent_height": 1814,
+      "retained_packet_sha256": "3721e11859537fd65103a1f0ef8c492befcf08523c8f4d9c8fc89001b1df8c87",
+      "schema": "sovereign.issue72.durable-h1815-linked-certificate.v1",
+      "scope_sha256": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+      "sender_and_native_quorum_verified_from_opening_policy": true,
+      "signatures_per_family": {
+        "ml-dsa-65": 3,
+        "slh-dsa-sha2-128f": 3
+      },
+      "stock_opening_replay_completed": true,
+      "transaction": "8fa8edac10e1d7b33d1c504e759551dd69c9677d89e8466c7e61e38ad11a581a"
+    },
+    "complete_independent_terminal_replay": "NOT RUN",
+    "first_staged_retry": {
+      "status": "FAIL",
+      "height": 1814,
+      "cause": "The signer child started outside the frozen source checkout and could not import qualification.",
+      "log_sha256": "7c1520952b95c40ff8defb4d6221f5b9775aeab659f7fd674ea09b88e37b7e95",
+      "retained_pending_packet": "3721e11859537fd65103a1f0ef8c492befcf08523c8f4d9c8fc89001b1df8c87"
+    },
+    "corrected_guarded_producer": {
+      "status": "PASS",
+      "scope": "Restart on existing enrolled provider and continued exact signed history",
+      "orchestrator_sha256": "89918cb0d4a898e2e7b0d4125d7614b6f951be1b763e733949db75180e0aec7c",
+      "exclusive_producer_count": 1
+    },
+    "next_action": "Retain the guarded producer until terminal. Verify 750 settlements, 250 cancellations, conservation, no terminal liabilities and full keyless replay."
+  },
+  "operations": {
+    "status": "BLOCKED",
+    "requirement": "Authorized persistent successor operator and service access, enrolled on-host signer custody and a separately administered observer.",
+    "prior_working_validators_to_protect": 4,
+    "existing_backup_interval_hours": 1,
+    "verified_successor_start": false,
+    "stress_or_sustained_replacement_accepted": false,
+    "enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13"
+  }
+}
