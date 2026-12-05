@@ -20,6 +20,8 @@
 
 ### Certified-time stabilization
 
+Two local Linux builds from exact packaging head `9103aa68c298ee5e86ec0a2385651a50d88ad9fe` produced byte-identical wheels. The installed wheel matched all 649 enrolled source files and passed all 14 Prague tests. A separate technical review passed six focused tests and matched the historical reader hashes. This is source-bound local installation and role-separated review. Public desktop consumers use the untimed wallet journey, with timed Prague exercised by the enrolled Linux provider lane. [Exact packaging evidence](evidence/civilization-genesis/acceptance/RC9-PACKAGING-EXACT-LOCAL.json)
+
 The repository-wide audit inventoried 253 direct block-preparation calls in 87 tracked Python files. It found the same missing timestamp assumption in detached governance, public intake, native relay, disconnected payments, and offline monetary assembly. The tested correction uses certified-head preview on those validation paths. It leaves the proposer’s live timestamp selection, durable voting, and exact historical replay in their existing authority paths.
 
 | Tested current candidate | Commit | Tree |
@@ -83,6 +85,8 @@ The separate acceleration evidence retains 9.22× signed production, 16.5× keyl
 **La publication de RC.9 demeure bloquée.** Le portefeuille utilise maintenant l’aperçu à l’heure certifiée pour assembler et soumettre les opérations signées. Les essais locaux et les deux rejeux historiques à partir du paquet installé ont réussi. Les révisions exactes sont inscrites à une nouvelle qualification hébergée. Les approbations indépendantes et la vérification administrative de l’immuabilité restent requises. [Version RC.8](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.8)
 
 ### Stabilisation de l’heure certifiée
+
+Deux compilations Linux de la révision exacte de publication ont produit des paquets identiques. Le paquet installé correspond aux 649 fichiers inscrits et a réussi les 14 essais Prague. Une révision technique distincte a réussi six essais ciblés. Cette preuve porte sur l’installation locale. Le parcours de vérification des portefeuilles publics utilise le profil sans heure certifiée, et les essais Prague avec heure certifiée sont effectués dans le flux Linux inscrit. [Preuves du paquet exact](evidence/civilization-genesis/acceptance/RC9-PACKAGING-EXACT-LOCAL.json)
 
 L’audit a inventorié 253 appels directs dans 87 fichiers Python. Le correctif emploie l’aperçu à l’heure certifiée pour la validation hors ligne, l’admission publique et le relais natif. Le proposeur conserve le choix de l’heure de certification. Les 14 essais Prague et les 19 essais connexes ont réussi. Le paquet Linux installé a réussi les 14 essais Prague et les deux rejeux historiques STELLAR. Les deux révisions actuelles figurent dans le tableau anglais. Les cérémonies 218 et 219 ont réussi leurs 18 travaux chacune. Leurs quatre archives ont authentifié 17 reçus signés par cérémonie. Les branches ont été avancées après vérification. Les révisions actuelles ont inscrit les cérémonies 220 et 221. [Audit, révisions et résultats bruts](evidence/civilization-genesis/acceptance/RC9-CERTIFIED-TIME-STABILIZATION.json)
 

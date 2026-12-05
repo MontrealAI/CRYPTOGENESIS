@@ -1,0 +1,30 @@
+{
+  "schema": "sov.rc9.packaging-exact-local.v1",
+  "source": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+  "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+  "platform": "Linux x86-64",
+  "local_builds": 2,
+  "package_sha256": "fa5ba32ab2fb0b470915d62c932266d480613d9bafb06f8e16ee64d7bb98f543",
+  "source_binding": {
+    "file": "RC9-PACKAGING-EXACT-BINDING.json",
+    "sha256": "0f12326250173d219cc1d1ddef0bc2c6442b66c29a950555afbcfe4fb2d2ea12",
+    "paths": 649,
+    "files_sha256": "84bff5b966e94edd5e2bc22fdc21367040e5aa21a00db3194d3d877b06098aba"
+  },
+  "installed_regression": {
+    "tests": 14,
+    "elapsed_seconds": 226.375,
+    "log": "RC9-PACKAGING-EXACT-PRAGUE.log"
+  },
+  "separate_review": {
+    "role": "role-separated internal technical reviewer",
+    "scope": "offline preview, public native relay, durable vote and safety boundary, and historical reader enrollment",
+    "integration": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+    "tests": 6,
+    "elapsed_seconds": 119.352,
+    "result": "No additional material defect found in the reviewed scope.",
+    "qualifies_as_github_approval": false
+  },
+  "public_release": false,
+  "canonical_main_push": false
+}
