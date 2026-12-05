@@ -57,7 +57,11 @@ On an independent clean installation of the pinned R12 wheel and locked dependen
 On the host of the new campaign, audit the unattempted terminal plan with the independently retained funded receipt digest and start pin. The audit holds a shared read-only fence and invokes the verified stock `schedule_live.py --plan`. It replays the funded prefix and checks both the 3,600-second and the 86,400-second conservative wall and same-boot monotonic floors.
 
 ```bash
-PYTHONPATH="$R12_SOURCE" "$PYTHON" -B "$TERMINAL_PLAN_TOOL" +  --root "$NEW_CAMPAIGN" --source "$R12_SOURCE" --kit "$R12_KIT" +  --prepared-sha256 "$APPROVED_PREPARED_SHA256" +  --funded-start-sha256 "$INDEPENDENT_FUNDED_RECEIPT_SHA256" +  --start-pin "$INDEPENDENT_START_PIN" --start-pin-sha256 "$INDEPENDENT_START_PIN_SHA256"
+PYTHONPATH="$R12_SOURCE" "$PYTHON" -B "$TERMINAL_PLAN_TOOL" \
+  --root "$NEW_CAMPAIGN" --source "$R12_SOURCE" --kit "$R12_KIT" \
+  --prepared-sha256 "$APPROVED_PREPARED_SHA256" \
+  --funded-start-sha256 "$INDEPENDENT_FUNDED_RECEIPT_SHA256" \
+  --start-pin "$INDEPENDENT_START_PIN" --start-pin-sha256 "$INDEPENDENT_START_PIN_SHA256"
 ```
 
 `TERMINAL_PLAN_TOOL` is the absolute path to `terminal_plan.py`. If an unattempted schedule already exists, add its independently retained `--schedule-sha256`. A spent or ambiguous journal, an advanced head or a competing supervisor blocks the audit. The resulting plan provides no dispatch authorization and records signer journal and live quorum verification as outstanding.
