@@ -86,3 +86,54 @@ footer { padding: 1.5rem 0; font-size: .8rem; letter-spacing: .08em; }
 @media(max-width:48rem){.vision-history,.vision-engines,.vision-breakthroughs,.vision-protocol ol{grid-template-columns:repeat(2,minmax(0,1fr));}.vision-history .history-final{grid-column:1/-1;}}
 @media(max-width:30rem){.vision-history,.vision-engines,.vision-breakthroughs,.vision-protocol ol,.vision-pillars{grid-template-columns:1fr;}.vision-art{border-radius:.5rem;}}
 @media print{.sovereign-home{--gold:#473016;--muted:#333;--paper:white;background:white;color:#111;}.vision-card,.vision-history article,.vision-status,.vision-protocol li{background:white;color:#111;}.vision-mission,.vision-tagline,.vision-close p,.vision-protocol li{color:#111;}}
+
+/* Website ascension: premium responsive presentation and evidence-backed entry points. */
+.sovereign-home .topbar {max-width:88rem;gap:.8rem;padding-block:.75rem}
+.sovereign-home header nav {font-size:.88rem;gap:.7rem 1.1rem}
+.sovereign-home header nav a {text-decoration:none;color:var(--muted);padding-block:.25rem}
+.sovereign-home header nav a:hover,.sovereign-home header nav a:focus-visible {color:var(--gold);text-decoration:underline}
+.sovereign-home .wordmark {white-space:nowrap}
+.sovereign-home .vision-hero {padding-block:clamp(2rem,4.4vw,4rem) 2rem}
+.vision-hero-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.3rem,3vw,2.8rem);align-items:center}
+.vision-copy {min-width:0}
+.vision-copy h1 {font-size:clamp(2.5rem,5.2vw,5rem);letter-spacing:-.02em;line-height:1.02;overflow-wrap:normal}
+.vision-copy h1 small {display:block;font:500 clamp(.92rem,1.4vw,1.25rem)/1.5 system-ui,sans-serif;letter-spacing:.29em;color:var(--gold);margin:.65rem 0}
+.vision-copy .vision-subtitle {font-size:clamp(1.65rem,3vw,2.85rem);margin:.65rem auto 1.2rem;line-height:1.15;text-wrap:balance}
+.vision-copy .vision-tagline {font-size:clamp(1.05rem,1.6vw,1.3rem);margin:.6rem auto;line-height:1.42}
+.vision-copy .vision-security {font-size:.94rem;margin:1.1rem auto;color:var(--muted);line-height:1.55}
+.vision-copy .vision-intro {color:var(--muted);margin:1.2rem auto 0}
+.vision-copy .actions {margin-top:1.35rem}
+.vision-hero-grid .vision-art {margin:0;align-self:center;background:#160e23;box-shadow:0 20px 80px #08041099,0 0 30px #ca9b3f18}
+.vision-hero-grid .vision-art img {width:100%;height:auto}
+.vision-status {display:grid;gap:1.5rem;max-width:none;padding:clamp(1rem,2.2vw,1.8rem);margin:clamp(1.5rem,3vw,2.8rem) auto 0;align-items:center;border-color:#66516e;background:linear-gradient(125deg,#231732,#1b122b)}
+.vision-release .eyebrow {font-size:.72rem;margin:0 0 .35rem}
+.vision-release h2 {font-size:clamp(1.6rem,3vw,2.3rem);margin:0}
+.vision-release p {font-size:.92rem;line-height:1.55}
+.vision-release-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0}
+.vision-release-metrics div {display:flex;flex-direction:column-reverse;justify-content:flex-end;border-top:1px solid #6a5075;padding-top:.7rem;min-width:0}
+.vision-release-metrics dd {font:clamp(1.7rem,3.6vw,2.8rem)/1.2 Georgia,serif;color:var(--gold);margin:0 0 .3rem}
+.vision-release-metrics dt {font-size:.82rem;color:var(--muted);overflow-wrap:anywhere;line-height:1.4}
+.vision-entry-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;text-align:left;margin-top:1.7rem}
+.vision-entry {display:flex;flex-direction:column;align-items:flex-start}
+.vision-index {font-size:.72rem;letter-spacing:.15em;color:var(--gold)}
+.vision-entry h3 {font:400 1.35rem/1.25 Georgia,serif}
+.vision-entry p {flex:1}
+.vision-entry-link {display:inline-block;margin-top:1rem;font-size:.9rem;font-weight:650}
+.vision-research-panel {border:1px solid #816447;background:linear-gradient(125deg,#2e1c40,#1a1326);border-radius:.8rem;padding:clamp(1rem,3vw,2.25rem);margin-top:1.7rem;text-align:left}
+.vision-research-panel h3 {font:400 clamp(1.45rem,3vw,2.1rem)/1.2 Georgia,serif;color:var(--gold);margin:0 0 .5rem}
+.vision-research-panel p {margin:.6rem 0;max-width:90ch}
+.vision-research-lead {font-size:1.1rem;color:#f3e1bb}
+.vision-research-scope {color:var(--muted);line-height:1.65}
+.vision-research-panel h4 {font-size:.87rem;color:#f3e1bb;margin:1.7rem 0 .9rem}
+.vision-roadmap {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;list-style:none;padding:0;margin:1rem 0}
+.vision-roadmap li {min-width:0;border-top:1px solid #ae8b53;padding:.8rem .4rem}
+.vision-roadmap li strong {display:block;font:400 clamp(1.45rem,2.6vw,2.3rem)/1.2 Georgia,serif;color:var(--gold);margin-bottom:.45rem}
+.vision-roadmap li span {display:block;font-size:.9rem;color:var(--muted)}
+.vision-research-panel .vision-goals {padding:.85rem 1rem;background:#1c1428;border-left:2px solid #b58c54;border-radius:.15rem;font-size:.91rem;color:var(--muted);max-width:none}
+.vision-research-panel .actions {justify-content:flex-start}
+.vision-footer {max-width:88rem;display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap;letter-spacing:0}
+.vision-footer p {margin:.35rem 0 0}
+@media(min-width:76rem){.vision-hero-grid{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);text-align:left}.vision-copy p{margin-inline:0}.vision-copy .actions{justify-content:flex-start}.vision-copy .vision-subtitle{margin-inline:0}.vision-status{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.vision-entry-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:48rem){.vision-roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}.vision-status{gap:1rem}.vision-release-metrics{gap:.65rem}.sovereign-home header nav{font-size:.83rem}}
+@media(max-width:30rem){.vision-entry-grid{grid-template-columns:1fr}.vision-copy .actions{flex-direction:column;align-items:stretch}.vision-release-metrics dt{font-size:.75rem}.vision-copy h1{font-size:clamp(2.15rem,10vw,3rem)}}
+@media print{.vision-research-panel,.vision-research-panel .vision-goals,.vision-status{background:white;color:#111}.vision-copy .vision-security,.vision-copy .vision-intro,.vision-research-scope,.vision-roadmap li span,.vision-release-metrics dt{color:#333}.vision-research-lead,.vision-research-panel h4,.vision-research-panel .vision-goals{color:#111}}
