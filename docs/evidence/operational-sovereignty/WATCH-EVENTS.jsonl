@@ -1,0 +1,2 @@
+{"heartbeat_age_seconds": 58, "monotonic_ns": 40244267308633, "schema": "sovereign.r13.independent-heartbeat-watch.v1", "status": "FRESH_PREWARMING_VALIDATORS", "wall_unix_ns": 1796425981824322170}
+{"heartbeat_age_seconds": 5, "monotonic_ns": 40424301448937, "schema": "sovereign.r13.independent-heartbeat-watch.v1", "status": "FRESH_WAITING_ORIGINAL_DEADLINE", "wall_unix_ns": 1796426161858462505}

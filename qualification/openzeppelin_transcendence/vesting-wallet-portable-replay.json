@@ -1,0 +1,64 @@
+{
+  "base": "592032ab7855ce9c7650457662076a1ce5883aa6",
+  "environmental_failure_preserved": "The first restored Geth startup shut down on its low-disk safeguard. The stopped restore database used the exact already-imported public archive. Only WAL extents beyond EOF were freed and the before/after logical contents were checked byte-for-byte by SHA-256. The same restored history then passed the original readback code with the safeguard in place.",
+  "exact_archived_compiled_fixture_matching": true,
+  "exact_archived_helpers_matching": true,
+  "fresh_certified_actions": 5,
+  "geth_keyless_restore": {
+    "archive_sha256": "b4f81be15347c3ab0a2c099604661686276dabff16df22ef0a747c2073a5e171",
+    "elapsed_ns_from_start": 402662061,
+    "head": "0xf49557c0a301cc9412d58a46347bdb6ef523697fc126ce2fe2404eef74f17c57",
+    "height": 7,
+    "keyless": true,
+    "payouts": [
+      39,
+      0
+    ],
+    "state_root": "0x6fe54b44a493b91652fc62120dec76fab0e4d5048d2869b2980935a681e19682",
+    "terminal_escrow": 0,
+    "verified_receipts": 5
+  },
+  "geth_later_forks_unscheduled": true,
+  "native_keyless_restore": {
+    "application_receipts_verified": 5,
+    "certificate_count": 10,
+    "elapsed_ns": 17410791107,
+    "head": {
+      "block_id": "08e9dd1c092c7c9677203b8a367f9f0b8b12339634602cd98be07c9b6a35c19075c96adc5f367738d8073df762babc2a:7c7e833d2110ddad81219b02aee974fb1d348b3e080a5bf6a420b0cc9a2c619b3d03de8f222e2addca454f1a5f0ebce9",
+      "chain_id": "c264960af681a16df56d60c9d152942dc75702a3b650dffe41aa7cfd86a8a04f46b7b27c12ce81fce7aafaf5023b75f3:bd6440c30e8fd102fde1a9495932492b0231524bab0b5036105e46e69c678cb6b74e760cd75fe368054486c10d9a5a58",
+      "height": 10,
+      "state_root": "1e579476cbfdd44554fdf9f230e08c3276eb1a8dab78670e64b06b6bf6b01c61e4a9e71cb9096963c5b6adabb366a766:53412a8d647a189caf8b3e93dba009381708f6cb55cc7ae28792dca38701fa6e56b78f36271421110f83134eea81acd4"
+    },
+    "keyless": true,
+    "payouts": [
+      39,
+      0
+    ],
+    "public_input_sha256": "3b42f958b7cce3ad726f7a2e417c5c43db9ef26383f6cd3acf020a1e30e874ab",
+    "terminal_escrow": 0,
+    "wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2"
+  },
+  "same_prague_execution_gas_each_action": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "schema": "sovereign.issue75.vesting-wallet-portable-review-correction.v1",
+  "scope": "OpenZeppelin 5.6.1 VestingWallet, already-mature native payment on RC.9 V5 and Geth Prague.",
+  "sha256": {
+    "geth-prague-genesis.json": "26d0d0a711b348d72f9617c0f9ed6acd93c0c80a0ebcef1e5ff8349a204ac107",
+    "geth-prague-keyless-live.disk-guard.log": "824ca52f11a19cdbfdd9a01eb55d44061137670a5cd591b7b5e72796c60b4861",
+    "geth-prague-keyless-readback.retry.log": "389622ff7aade6f2daf7df199389688ce9e2705940dda305a408dd3970c7391e",
+    "geth-prague-keyless-restoration.json": "81508f8ea45fe36864543f41d57f930631bfda692e32a1d57137e360de17b436",
+    "geth-prague-public-history.rlp": "b4f81be15347c3ab0a2c099604661686276dabff16df22ef0a747c2073a5e171",
+    "issue75-pr76-vesting-fix.MSIziN-clean-run.log": "97f932ec3ebe83fcfe1a66340c015dda68aefedfa1c99e6b42eb4360d287dc0d",
+    "issue75-pr76-vesting-fix.MSIziN-sha256-check.log": "d51a0f1b366b777c295fdc42311dd2ef602c07c124a3eb001261f1a8fe01ecf3",
+    "issue75-pr76-vesting-fix.MSIziN.patch": "6d4fae5f60aeaf908c1cf9d098dcda7484f57dcda7501e6c74d1c71c3287214b",
+    "matched-result.json": "5dd0ba1f2aeb9f1c07dbbc24217008e6dadbaba8082ef5dfcf9a5014022e2bb2",
+    "native-keyless-restoration.json": "140ffcbae11245e68a3a2a584fee1c2224e9b7acae9cbc90f590723c455b0bb6",
+    "retained-storage-recovery.json": "d6d44ab6d461e7d72ddc208a5a6f8c21ec7905bbafe484703893ac49a6af6c55",
+    "vesting-wallet-solidity.json": "249942ad8ee45e2587e46b7bb91e1187e1053b1ace3a24ffb06439b69522e3f9"
+  }
+}

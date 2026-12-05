@@ -1,0 +1,53 @@
+{
+  "schema": "sovereign.cross-host-queue-follow-up.v1",
+  "observation_toronto": "2026-12-04T18:31:52-05:00",
+  "released": {
+    "id": 47399372703,
+    "head_sha": "bb86e849926b9a11059f538e42849289c835905e",
+    "status": "completed",
+    "conclusion": "success",
+    "pr": [
+      47
+    ],
+    "created_at": "2026-12-04T18:35:35Z",
+    "updated_at": "2026-12-04T23:30:10Z",
+    "href": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399372703"
+  },
+  "entered": {
+    "id": 47399377266,
+    "head_sha": "492feeef584a07e0898135e381c7a2a33ca14570",
+    "status": "in_progress",
+    "conclusion": null,
+    "pr": [
+      45
+    ],
+    "created_at": "2026-12-04T18:35:36Z",
+    "updated_at": "2026-12-04T23:30:16Z",
+    "href": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399377266"
+  },
+  "completed_ceremony_artifacts": [
+    {
+      "id": 15900446014,
+      "name": "sovereign-cross-host-public-4-attempt-1",
+      "size_in_bytes": 1046355,
+      "digest": "sha256:4de672cf648f3bce247513d080ad413fdf07da1fe3e1d7084ba68b1b2b8de47d",
+      "expired": false,
+      "archive_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15900446014/zip"
+    },
+    {
+      "id": 15901011972,
+      "name": "sovereign-cross-host-public-7-attempt-1",
+      "size_in_bytes": 1558676,
+      "digest": "sha256:83bd14a06bc85be28c70a4c5ed55a9ea211b999001e0a93f8c93530968a7a2ee",
+      "expired": false,
+      "archive_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/artifacts/15901011972/zip"
+    }
+  ],
+  "candidate": {
+    "id": 47445703175,
+    "head_sha": "245e4389d23981fdd517f349fd9758130e8cbe93",
+    "status": "pending",
+    "conclusion": null
+  },
+  "scope": "Completed prior PR artifacts authenticate their own source only. Exact release candidate is still pending."
+}

@@ -8,6 +8,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from qualification import published_rc_download as consumer
+from qualification import testnet_prerelease as publisher
 
 
 class PublishedConsumer(unittest.TestCase):
@@ -45,6 +46,98 @@ class PublishedConsumer(unittest.TestCase):
         for modified in (content + "\n" + content, content.split("\n", 1)[1], content.replace(self.digest, "b" * 64, 1)):
             with self.subTest(modified=modified[:70]), self.assertRaises(ValueError):
                 consumer.authenticated_inventory(modified, rows)
+
+    def test_successor_refuses_incomplete_external_pins_before_access(self):
+        with patch.object(consumer, "api") as api:
+            for source, manifest, error in ((self.commit, "", "source and manifest pins"),
+                                             ("", self.digest, "source and manifest pins"),
+                                             (self.commit, "garbage", "full SHA-256")):
+                with self.subTest(source=source, manifest=manifest), self.assertRaisesRegex(ValueError, error):
+                    consumer.download(Path("unused"), Path("unused"), "Linux", source,
+                                      tag="sovereign-testnet-v0.1.0-rc.24", manifest_sha256=manifest)
+            api.assert_not_called()
+
+    def test_original_anchors_verify_with_the_selected_publisher_contract(self):
+        successor = "sovereign-testnet-v0.1.0-rc.24"
+        with TemporaryDirectory() as temporary, patch.object(consumer.os, "chdir"), \
+                patch.object(consumer.sys, "path", consumer.sys.path.copy()), \
+                patch.object(consumer, "output", return_value=self.commit.encode()), \
+                patch.object(publisher, "gate", return_value={}) as gate, \
+                patch.object(publisher, "verify_directory", side_effect=ValueError("stop after manifest check")) as verify:
+            work = Path(temporary)
+            (work / "assets").mkdir()
+            for tag, expected in ((consumer.TAG, {}), (successor, {"tag": successor})):
+                with self.subTest(tag=tag):
+                    consumer.record(work / "downloads.json", {"tag": tag, "source_commit": self.commit})
+                    with self.assertRaisesRegex(ValueError, "stop after manifest check"):
+                        consumer.original_anchors(work, work)
+                    self.assertEqual(verify.call_args.args[1:], (self.commit, {}))
+                    self.assertEqual(verify.call_args.kwargs, expected)
+            self.assertEqual(gate.call_count, 2)
+
+    def test_successor_download_binds_selected_tag_source_and_manifest(self):
+        tag = "sovereign-testnet-v0.1.0-rc.24"
+        history = b"retained witness history"
+        stored = {}
+        for name in self.names - {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", consumer.OPERATOR_KIT}:
+            stored[name] = b"fixture"
+        kit = BytesIO()
+        with ZipFile(kit, "w") as archive:
+            archive.writestr("guide.txt", b"operator")
+            archive.writestr("SHA256SUMS", sha256(b"operator").hexdigest() + "  guide.txt\n")
+        stored[consumer.OPERATOR_KIT] = kit.getvalue()
+        docs = BytesIO()
+        with ZipFile(docs, "w") as archive:
+            archive.writestr("SOVEREIGN/explorer/" + consumer.OPERATOR_KIT, stored[consumer.OPERATOR_KIT])
+            archive.writestr("SOVEREIGN/explorer/ledger.jsonl", history)
+        stored["operator-documentation.zip"] = docs.getvalue()
+        stored["provenance.json"] = json.dumps({"schema": "sovereign.valueless-source-prerelease.v1",
+                                                 "tag": tag, "repository": consumer.PROJECT,
+                                                 "source": self.commit, "financial_activation": False}).encode()
+        stored["SHA256SUMS"] = "".join(sha256(body).hexdigest() + "  " + name + "\n"
+                                            for name, body in sorted(stored.items())).encode()
+        stored["SHA256SUMS.sigstore.json"] = b"detached attestation fixture"
+        manifest = sha256(stored["SHA256SUMS"]).hexdigest()
+        release = {**self.data, "tag_name": tag, "id": 61, "html_url": "https://example.invalid/release",
+                   "assets": [{"name": name, "digest": "sha256:" + sha256(body).hexdigest(),
+                               "state": "uploaded", "size": len(body)} for name, body in stored.items()]}
+        paths = {"git/ref/tags/" + tag: {"object": {"type": "commit", "sha": self.commit}},
+                 "releases/tags/" + tag: release}
+        snapshot = {"chain_id": "fixture", "tip": "fixture-tip", "height": 1,
+                    "archive_sha256": sha256(history).hexdigest()}
+
+        def command(*args, cwd=None):
+            if args[:2] == ("git", "merge-base"):
+                return self.commit.encode()
+            if args[:2] == ("gh", "attestation"):
+                return b"[{}]"
+            item = args[-1].split(":", 1)[1]
+            return {"explorer/" + consumer.OPERATOR_KIT: kit.getvalue(),
+                    "explorer/snapshot.json": json.dumps(snapshot).encode(), "explorer/ledger.jsonl": history}[item]
+
+        def fetch(args, check):
+            self.assertEqual(args[:4], ["gh", "release", "download", tag])
+            output_dir = Path(args[args.index("--dir") + 1])
+            for name, body in stored.items():
+                (output_dir / name).write_bytes(body)
+
+        with TemporaryDirectory() as temporary, patch.object(consumer, "api", side_effect=paths.__getitem__), \
+                patch.object(consumer, "output", side_effect=command) as cli, \
+                patch.object(consumer.subprocess, "run", side_effect=fetch) as acquisition:
+            output_dir = Path(temporary) / "verified"
+            with self.assertRaisesRegex(ValueError, "independently retained pin"):
+                consumer.download(Path(temporary), output_dir, "Linux", self.commit, tag=tag, manifest_sha256="e" * 64)
+            self.assertFalse(output_dir.exists())
+            acquisition.assert_not_called()
+            self.assertEqual(consumer.download(Path(temporary), output_dir, "Linux", self.commit,
+                                               tag=tag, manifest_sha256=manifest), self.commit)
+            receipt = json.loads((output_dir / "downloads.json").read_text())
+            self.assertEqual((receipt["tag"], receipt["source_commit"], receipt["manifest_sha256"]),
+                             (tag, self.commit, manifest))
+            attestation, = (call.args for call in cli.call_args_list if call.args[0] == "gh")
+            self.assertEqual(attestation[attestation.index("--source-ref") + 1], "refs/heads/release/" + tag)
+            self.assertEqual(attestation[attestation.index("--source-digest") + 1], self.commit)
+            self.assertIn("--deny-self-hosted-runners", attestation)
 
     def test_worldwide_kit_matches_git_documentation_and_each_internal_member(self):
         with TemporaryDirectory() as temporary:

@@ -1,0 +1,173 @@
+{
+  "schema": "sovereign.openzeppelin-coverage.v1",
+  "source_identity": "PASS",
+  "execution": "NOT RUN",
+  "upstream_pins_sha256": "1a2dc5fe64d1ca01c085cffee75a3203d1e4d933baca038e331f3f75a01c989b",
+  "packages": [
+    {
+      "pin": {
+        "channel": "historical",
+        "commit": "dc44c9f1a4c3b10af99492eed84f83ed244203f6",
+        "family": "contracts",
+        "npm_integrity": "sha512-xSmezSupL+y9VkHZJGDoCBpmnB2ogM13ccaYDWqJTfS3dbuHkgjuwDFUmaFauBCboQMGB/S5UqUl2y54X99BmA==",
+        "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts.git",
+        "tag": "v4.9.6",
+        "tarball": "https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-4.9.6.tgz",
+        "version": "4.9.6"
+      },
+      "git_tree": "1d42ef7df358c9b98b72351de6934ca4754d2741",
+      "denominators": {
+        "published_abi_artifacts": 166,
+        "run_by_inventory": 0,
+        "shipped_solidity": 187,
+        "tagged_solidity": 263,
+        "tagged_test_tree_files": 140
+      },
+      "source_relations": {
+        "EXACT": 187
+      }
+    },
+    {
+      "pin": {
+        "channel": "npm-latest",
+        "commit": "5fd1781b1454fd1ef8e722282f86f9293cacf256",
+        "family": "contracts",
+        "npm_integrity": "sha512-Ly6SlsVJ3mj+b18W3R8gNufB7dTICT105fJhodGAGgyC2oqnBAhqSiNDJ8V8DLY05cCz81GLI0CU5vNYA1EC/w==",
+        "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts.git",
+        "tag": "v5.6.1",
+        "tarball": "https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-5.6.1.tgz",
+        "version": "5.6.1"
+      },
+      "git_tree": "871470132a61cda3f1822f9b540cd5fcfae21f62",
+      "denominators": {
+        "published_abi_artifacts": 234,
+        "run_by_inventory": 0,
+        "shipped_solidity": 226,
+        "tagged_solidity": 338,
+        "tagged_test_tree_files": 226
+      },
+      "source_relations": {
+        "EXACT": 226
+      }
+    },
+    {
+      "pin": {
+        "channel": "npm-dev",
+        "commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
+        "family": "contracts",
+        "npm_integrity": "sha512-IL2AZpI+7THMzt1u6Cxmc1zLwVnudtUGvrqXQ/HnbLKfQ/8dIWMMQPDwPIjRQzNrlAo4cxZaCGRB/XvwPo9ILA==",
+        "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts.git",
+        "tag": "v5.7.0",
+        "tarball": "https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-5.7.0.tgz",
+        "version": "5.7.0"
+      },
+      "git_tree": "100e2f29731e557bbf35a1d2fb85028caa6a4dfe",
+      "denominators": {
+        "published_abi_artifacts": 257,
+        "run_by_inventory": 0,
+        "shipped_solidity": 248,
+        "tagged_solidity": 368,
+        "tagged_test_tree_files": 248
+      },
+      "source_relations": {
+        "EXACT": 248
+      }
+    },
+    {
+      "pin": {
+        "channel": "historical",
+        "commit": "2d081f24cac1a867f6f73d512f2022e1fa987854",
+        "family": "contracts-upgradeable",
+        "npm_integrity": "sha512-m4iHazOsOCv1DgM7eD7GupTJ+NFVujRZt1wzddDPSVGpWdKq1SKkla5htKG7+IS4d2XOCtzkUNwRZ7Vq5aEUMA==",
+        "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable.git",
+        "tag": "v4.9.6",
+        "tarball": "https://registry.npmjs.org/@openzeppelin/contracts-upgradeable/-/contracts-upgradeable-4.9.6.tgz",
+        "version": "4.9.6"
+      },
+      "git_tree": "e5166206eb9f9d012553d058064a73a697d056f2",
+      "denominators": {
+        "published_abi_artifacts": 160,
+        "run_by_inventory": 0,
+        "shipped_solidity": 182,
+        "tagged_solidity": 259,
+        "tagged_test_tree_files": 140
+      },
+      "source_relations": {
+        "EXACT": 182
+      }
+    },
+    {
+      "pin": {
+        "channel": "npm-latest",
+        "commit": "7bf4727aacdbfaa0f36cbd664654d0c9e1dc52bf",
+        "family": "contracts-upgradeable",
+        "npm_integrity": "sha512-n4a/vfRs114lXyUdYg7pyY8LvFKWvCDF5lEcRRAVxap8g6ZEdLqm+9tmt2zTtRHcNMxTYp9y5t6KBof4tHp7Og==",
+        "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable.git",
+        "tag": "v5.6.1",
+        "tarball": "https://registry.npmjs.org/@openzeppelin/contracts-upgradeable/-/contracts-upgradeable-5.6.1.tgz",
+        "version": "5.6.1"
+      },
+      "git_tree": "ec6e04016592306245754609eb094c7cabc407ab",
+      "denominators": {
+        "published_abi_artifacts": 84,
+        "run_by_inventory": 0,
+        "shipped_solidity": 86,
+        "tagged_solidity": 198,
+        "tagged_test_tree_files": 226
+      },
+      "source_relations": {
+        "EXACT": 86
+      }
+    },
+    {
+      "pin": {
+        "channel": "npm-dev",
+        "commit": "14f52c54d3a1eefbda3d4071efba24d3c1e07e8a",
+        "family": "contracts-upgradeable",
+        "npm_integrity": "sha512-dHA/P3AFsnNXcv82Kge/v35kK0ByNe1EFv4vvOnl//lc8svwRcj5i/bdXd5mdMolD4rjSKy6EWOwc6+7h1gjaQ==",
+        "repository": "https://github.com/OpenZeppelin/openzeppelin-contracts-upgradeable.git",
+        "tag": "v5.7.0",
+        "tarball": "https://registry.npmjs.org/@openzeppelin/contracts-upgradeable/-/contracts-upgradeable-5.7.0.tgz",
+        "version": "5.7.0"
+      },
+      "git_tree": "f08f8f26b4fc10142e30188c87217148a514cd7c",
+      "denominators": {
+        "published_abi_artifacts": 99,
+        "run_by_inventory": 0,
+        "shipped_solidity": 101,
+        "tagged_solidity": 221,
+        "tagged_test_tree_files": 248
+      },
+      "source_relations": {
+        "EXACT": 101
+      }
+    }
+  ],
+  "tooling": [
+    {
+      "execution": "NOT RUN",
+      "name": "@openzeppelin/hardhat-upgrades",
+      "npm_integrity": "sha512-2e6ll4y4DEYVky2CEksgGtpoVtPLH+GPIWsXX8c4uZSfk+e9X2nFSCKY8+IpM+bH1csM0i0rV7Xa15YJ4KAIEA==",
+      "package_integrity": "PASS",
+      "peer_dependencies": {
+        "@nomicfoundation/hardhat-ethers": "^4.0.0",
+        "@nomicfoundation/hardhat-verify": "^3.0.10",
+        "@nomicfoundation/hardhat-viem": "^3.0.0",
+        "ethers": "^6.14.0",
+        "hardhat": "^3.6.0",
+        "viem": "^2.30.0"
+      },
+      "tarball": "https://registry.npmjs.org/@openzeppelin/hardhat-upgrades/-/hardhat-upgrades-4.1.0.tgz",
+      "version": "4.1.0"
+    },
+    {
+      "execution": "NOT RUN",
+      "name": "@openzeppelin/upgrades-core",
+      "npm_integrity": "sha512-mlrCU9MtXy3wgpQZj1MaAAu59slktjtFRQeiu91rpWRKg+e8KDJlzpE4zuIxXbdP0sE5voNeCiKch5IsPn/PWA==",
+      "package_integrity": "PASS",
+      "peer_dependencies": {},
+      "tarball": "https://registry.npmjs.org/@openzeppelin/upgrades-core/-/upgrades-core-1.48.0.tgz",
+      "version": "1.48.0"
+    }
+  ]
+}

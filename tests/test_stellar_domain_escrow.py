@@ -13,7 +13,11 @@ from cryptogenesis import wallet
 from cryptogenesis.codec import canonical
 from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
-from qualification.stellar_domain_reader import READER_EXTRA_FILES, WALLET_HANDOFF_CODEC, verify, verify_source_files
+from qualification.stellar_domain_reader import (
+    AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
+    DIRECT_TIMED_REPLAY_EXTRA_FILES, READER_EXTRA_FILES, RESOURCE_REPLAY_EXTRA_FILES, TEMPORAL_REPLAY_EXTRA_FILES,
+    WALLET_HANDOFF_CODEC, verify, verify_source_files,
+)
 from qualification.stellar_domain_transport import Wire
 
 
@@ -145,7 +149,8 @@ class PublicDomainEvidence(TestCase):
         historical = wallet.read_json(self.captured / "trace.json")["source_files"]
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in FILES + READER_EXTRA_FILES + (WALLET_HANDOFF_CODEC,):
+            closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
+            for name in closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES + (WALLET_HANDOFF_CODEC,):
                 (root / name).parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, root / name)
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
@@ -160,12 +165,36 @@ class PublicDomainEvidence(TestCase):
             codec = root / WALLET_HANDOFF_CODEC
             original_codec = codec.read_bytes()
             codec.write_bytes(original_codec + b"\n# substituted an unenrolled wallet codec\n")
-            with self.assertRaisesRegex(ValueError, "wallet handoff dependencies"):
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                 verify_source_files(PRODUCER, historical, root)
             codec.unlink()
             with self.assertRaisesRegex(ValueError, "wallet handoff codec is missing"):
                 verify_source_files(PRODUCER, historical, root)
             codec.write_bytes(original_codec)
+            worker = root / "sovereign_compute/prague_resource_worker.py"
+            original_worker = worker.read_bytes()
+            worker.write_bytes(original_worker + b"\n# substituted unreviewed resource execution code\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            worker.write_bytes(original_worker)
+            clock = root / "cryptogenesis/certified_time.py"
+            original_clock = clock.read_bytes()
+            clock.write_bytes(original_clock + b"\n# substituted unreviewed clock code\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            clock.write_bytes(original_clock)
+            adapter = root / "qualification/direct_timed_round.py"
+            original_adapter = adapter.read_bytes()
+            adapter.write_bytes(original_adapter + b"\n# substituted unreviewed timed proposer\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            adapter.write_bytes(original_adapter)
+            storage_tree = root / "cryptogenesis/evm_storage_tree.py"
+            original_storage_tree = storage_tree.read_bytes()
+            storage_tree.write_bytes(original_storage_tree + b"\n# substituted unreviewed contract storage code\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            storage_tree.write_bytes(original_storage_tree)
             with (root / "cryptogenesis/ledger.py").open("ab") as writer:
                 writer.write(b"\n# changed installed source\n")
             with self.assertRaisesRegex(ValueError, "enrolled historical replay profiles"):

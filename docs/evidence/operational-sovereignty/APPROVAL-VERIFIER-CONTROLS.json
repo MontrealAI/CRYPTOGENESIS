@@ -1,0 +1,36 @@
+{
+  "accelerated_case_height": 47,
+  "accelerated_receipt_sha256": "18187e728cfc2dd6f795641b9f69c2f48645834749e64005bc0ee63eb03419dc",
+  "clock_scope": "original physically elapsed h46 expiry only",
+  "fixture_credits_micro_units": {
+    "reviewer-0": 17000000,
+    "reviewer-1": 17000000,
+    "reviewer-2": 17000000,
+    "reviewer-3": 17000000,
+    "sponsor-1": 0,
+    "sponsor-2": 30000000,
+    "sponsor-3": 10000000,
+    "worker-0": 57001800
+  },
+  "h46_certifying_seat_clock_samples": {
+    "validator-0": {
+      "clock_sample_sha256": "d7f3a2083e82446c981d34f03bbee90663c1eab9f064acb6e5a72005192b0e30",
+      "monotonic_ns": 38943881929331,
+      "unix_seconds": 1796424681
+    },
+    "validator-1": {
+      "clock_sample_sha256": "12b637a16487162b7bb25d77fad076185f3d81336864ec20d0cca93266471486",
+      "monotonic_ns": 38945907135575,
+      "unix_seconds": 1796424683
+    },
+    "validator-2": {
+      "clock_sample_sha256": "55016b3be10d97e761011072013f2afec0f824e008ccae958831f3105b612e74",
+      "monotonic_ns": 38943615302136,
+      "unix_seconds": 1796424681
+    }
+  },
+  "payout_scope": "accelerated original manager proof fixture only",
+  "removed_completion_and_duplicate_token_event_refused": true,
+  "status": "PASS_VERIFIER_CONTROLS",
+  "verifier_source_sha256": "446e49bef6637d6049dfbc3996c1cc2272588c72518a379cd844135ae0536e03"
+}

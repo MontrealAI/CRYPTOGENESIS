@@ -1,0 +1,76 @@
+{
+  "actor": "worker-0",
+  "exact_native_height": 97,
+  "exact_timestamp": 1740013468,
+  "geth_error": null,
+  "geth_evm_sha256": "80059f4a313234c29efdf86b3eacb3b8abf20c432cb50a1d867f8e0f37f29ed8",
+  "geth_execution_genesis_number": 0,
+  "geth_gas": 213863,
+  "geth_logs": [
+    {
+      "address": "84c549ca6b822c7f877a02b37d2763f7e1cfcb8f",
+      "data": "0000000000000000000000000000000000000000000000000000000000c65368",
+      "topics": [
+        "8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+        "000000000000000000000000ffffffffffffffffffffff010000000000000013",
+        "000000000000000000000000ff5bb544a4b8ae23d82f80611d948cfbff64b2b7"
+      ]
+    },
+    {
+      "address": "84c549ca6b822c7f877a02b37d2763f7e1cfcb8f",
+      "data": "00000000000000000000000000000000000000000000000000000000000f43a8",
+      "topics": [
+        "ddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+        "000000000000000000000000ffffffffffffffffffffff010000000000000013",
+        "000000000000000000000000ff5bb544a4b8ae23d82f80611d948cfbff64b2b7"
+      ]
+    },
+    {
+      "address": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+      "data": "",
+      "topics": [
+        "ffa837d183240a5f25cbd643a8eade702c0c9c3e186c59c7d929e4f1a3438d86",
+        "0000000000000000000000000000000000000000000000000000000000000003",
+        "000000000000000000000000ffffffffffffffffffffff010000000000000013"
+      ]
+    }
+  ],
+  "geth_output": "",
+  "geth_state_sha256": "97166104fe596274ef752459c4c96929cf25d855dd43650c752015762c564fb8",
+  "h96": {
+    "chain_id": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+    "height": 96,
+    "root": "dd9b01db7b1edf94f84768dff911cb24753b4023d452e9e76e4a0247a827c423a0c2b81e3dc66e5e61e7f297db8d2f31:930cfc5128b7cee38f20880dd428d815c1d2c0ddc6a1c173635c04e18112df46b4a558847947892969a86e289c4b3b0e",
+    "tip": "2deba68c706dbc7187691e551c98d82958b4a0f1a486c5f977474fd6e9acb4c7019a4b10b6e51618acf0522afb767b8a:d5ef577e71c308f31b641824db42fe07788bf0f1cc0cf62398a569a01951ab0043561bb2ebee9e1fdc325271b136cdc3"
+  },
+  "h96_manager_slots": 95,
+  "h97": {
+    "chain_id": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+    "height": 97,
+    "root": "7106ea537ba7e96129ba6d9a193ee51b91c3b8d1cfa8f559a745ca18dc6019b4aff79def9bce6fd2857e38f705ddc94a:8e7ba8fec387ca5f7b08bf5976aedae4baf5d49ff9a3cb179ad035cba7d0053a54acb889562487809d3b30f5670305ff",
+    "tip": "762eb187fa73169e037ada653f0127a085b2162fef65347a89f052f3fe524a09a67996a980842ade284d666217df26a3:84200caed24d0cdbdb34479fca506c66ba46504d1369b05cae4432d9bf29de999846d990e67a6270b3410c863b320e85"
+  },
+  "h97_manager_slots": 101,
+  "native_fee": 213866,
+  "native_gas": 213863,
+  "native_gas_reservation": {
+    "charged_gas": 213863,
+    "gas_limit": 2000000,
+    "reserved_fee": 2000003,
+    "settlement": "execution"
+  },
+  "native_projection_sha256": "404eac0266961f9f8740f15dca1f25e3eedd0063e67ebf15ab2d44f300d4e125",
+  "native_state_sha256": "97166104fe596274ef752459c4c96929cf25d855dd43650c752015762c564fb8",
+  "observed_context_opcodes": [
+    "TIMESTAMP"
+  ],
+  "origin": "ffffffffffffffffffffff010000000000000013",
+  "raw_geth_dump_sha256": "04b33b9144bbb19de2ce5a737c1f63563cce44c28e82eadb28a26cb11303b835",
+  "raw_geth_trace_sha256": "8173b5156aaa7830a9cf450069f7e28f6dff45676d570625d1d369d7414ee6dd",
+  "raw_prestate_sha256": "aafda36eeb5a823cb54597cde31913a7f48330ca4ecb0d496bf55ebbed412762",
+  "same_exact_signed_transaction": "99281e2477e8aeb9e2cb60f964d13be77e895ad76ee5b98e144a182a5fc3b50f",
+  "scope": "Offline Geth Prague message; native finality, watchdog and currency are outside this comparator.",
+  "signed_gas": 2000000,
+  "source": "ad1c1aa2cb9262182dee5054029baaf8cae14c08",
+  "status": "PASS_EXACT_H97_V5_GETH_EQUALITY"
+}

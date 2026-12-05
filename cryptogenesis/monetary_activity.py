@@ -12,6 +12,7 @@ from .codec import MAX_BYTES, loads
 from .research_storage import read_bounded
 from .custody import _commitment
 from .ledger import LedgerError, _identifier, _integer, _object
+from .certified_fees import certified_transaction_fee
 from .submission import transaction_id
 
 PROOFS = {"buyer-control", "seller-control", "funding", "invoice", "delivery", "adjustments"}
@@ -323,7 +324,7 @@ def report(directory, pins, *, review_directory=None, registry_pin=None, at_unix
             body = packet["body"]
             action = body["payload"].get("action", body["kind"])
             counts[action] += 1
-            fee_units += body["payload"].get("fee", 0)
+            fee_units += certified_transaction_fee(packet, state, ledger.height)
             settlement = trace.observe(before, state, packet, flow(ledger, state, packet, before=before))
             if settlement is None:
                 continue

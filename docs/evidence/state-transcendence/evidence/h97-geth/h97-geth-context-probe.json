@@ -1,0 +1,11 @@
+{
+  "exact_number_supported_by_run": false,
+  "observed_refusal": "panic: can't commit genesis block with number > 0",
+  "positive_scope": "Synthetic public adapter probe; independent from certified h97 contract comparison.",
+  "probe_values": {
+    "CHAINID": 2071252864087569271,
+    "NUMBER": 0,
+    "TIMESTAMP": 1736384607
+  },
+  "requested_non_genesis_block_number": 97
+}

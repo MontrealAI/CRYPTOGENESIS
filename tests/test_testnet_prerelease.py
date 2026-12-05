@@ -37,6 +37,122 @@ class TestnetPrerelease(unittest.TestCase):
         with ZipFile(stream) as archive:
             evidence.verify_members(archive, self.profile, **requirements)
 
+    def test_release_ref_and_source_match_before_successor_qualification(self):
+        tag = "sovereign-testnet-v0.1.0-rc.24"
+        branch = "release/" + tag
+        env = {"GITHUB_SHA": self.sha, "GITHUB_REPOSITORY": release.REPO, "GITHUB_REF": "refs/heads/" + branch,
+               "GITHUB_EVENT_NAME": "workflow_dispatch"}
+        ref = {"object": {"type": "commit", "sha": self.sha}}
+        with patch.dict(os.environ, env), patch.object(release, "api", return_value=ref) as api, patch.object(
+            release, "git", side_effect=lambda *args: self.sha if args == ("rev-parse", "HEAD") else "",
+        ):
+            self.assertEqual(release.canonical_source(tag=tag, approved_source=self.sha), self.sha)
+            self.assertEqual([call.args[0] for call in api.call_args_list], ["git/ref/heads/" + branch, "git/ref/heads/main"])
+            api.reset_mock()
+            for settings, selected, approved, message in (
+                ({}, tag, "", "explicitly approved source"),
+                ({}, tag, self.sha[:12], "approved release source differs"),
+                ({"GITHUB_EVENT_NAME": "push"}, tag, self.sha, "manual dispatch"),
+                ({"GITHUB_EVENT_NAME": "create"}, tag, self.sha, "manual dispatch"),
+                ({"GITHUB_REF": "refs/heads/main"}, tag, self.sha, "exact release branch"),
+                ({"GITHUB_REF": "refs/tags/" + tag}, tag, self.sha, "exact release branch"),
+                ({"GITHUB_REPOSITORY": "other/CRYPTOGENESIS"}, tag, self.sha, "canonical repository"),
+                ({}, "sovereign-testnet-v0.1.0-rc.024", self.sha, "unsupported valueless release tag"),
+                ({}, "sovereign-testnet-v0.1.0-rc.8", self.sha, "unsupported valueless release tag"),
+                ({}, "sovereign-testnet-v0.1.0", self.sha, "unsupported valueless release tag"),
+            ):
+                with self.subTest(settings=settings, selected=selected, approved=approved), patch.dict(os.environ, settings):
+                    with self.assertRaisesRegex(ValueError, message):
+                        release.canonical_source(tag=selected, approved_source=approved)
+            api.assert_not_called()
+            ref["object"]["sha"] = "b" * 40
+            with self.assertRaisesRegex(ValueError, "release branch moved"):
+                release.canonical_source(tag=tag, approved_source=self.sha)
+            ref["object"]["sha"] = self.sha
+            with patch.dict(os.environ, GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/release/" + release.TAG):
+                self.assertEqual(release.canonical_source(), self.sha)
+
+    def test_attestation_requires_successor_issuer_ref_and_full_source(self):
+        tag = "sovereign-testnet-v0.1.0-rc.24"
+        with TemporaryDirectory() as directory, patch.object(release, "gh") as cli:
+            root = Path(directory)
+            proof = root / "proof.json"
+            proof.write_text("{}")
+            release.check_attestation(root, self.sha, proof, tag=tag)
+            cli.assert_called_once_with("attestation", "verify", str(root / "SHA256SUMS"), "--bundle", str(proof),
+                                        "--repo", release.REPO, "--signer-workflow",
+                                        release.REPO + "/.github/workflows/testnet-prerelease.yml", "--source-digest", self.sha,
+                                        "--source-ref", "refs/heads/release/" + tag)
+
+    def test_cli_refuses_incomplete_exact_qualification_before_assembly_or_publication(self):
+        self.assertEqual((len(release.JOBS), sum(map(len, release.JOBS.values()))), (25, 87))
+        tag = "sovereign-testnet-v0.1.0-rc.24"
+        for operation in ("assemble", "publish"):
+            with self.subTest(operation=operation), patch.object(release, "canonical_source", return_value=self.sha) as source, \
+                    patch.object(release, "gate", side_effect=ValueError("missing exact main-push qualification")) as gate, \
+                    patch.object(release, "assemble") as assemble, patch.object(release, "publish") as publish, \
+                    patch("sys.argv", ["testnet_prerelease", operation, "out", "--release-tag", tag, "--approved-source", self.sha]):
+                with self.assertRaisesRegex(ValueError, "missing exact main-push qualification"):
+                    release.main()
+                source.assert_called_once_with(tag=tag, approved_source=self.sha)
+                gate.assert_called_once_with(self.sha)
+                assemble.assert_not_called()
+                publish.assert_not_called()
+
+    def test_main_push_roster_retains_but_does_not_credit_conditional_skips(self):
+        workflow = "stellar-state-waves"
+        required, conditional = release.JOBS[workflow]
+        run_id = 11
+        url = f"https://github.com/{release.REPO}/actions/runs/{run_id}"
+        jobs = [
+            {"name": name, "id": number, "run_id": run_id, "html_url": f"{url}/job/{number}",
+             "head_sha": self.sha, "status": "completed", "conclusion": verdict, "run_attempt": 1}
+            for number, (name, verdict) in enumerate(((required, "success"), (conditional, "skipped")), 1)
+        ]
+        repository = {"full_name": release.REPO}
+        run = {"id": run_id, "html_url": url, "path": f".github/workflows/{workflow}.yml",
+               "head_sha": self.sha, "head_branch": "main", "event": "push", "head_repository": repository,
+               "repository": repository, "status": "completed", "conclusion": "success", "run_attempt": 1}
+        responses = {
+            f"commits/{self.sha}/check-runs?filter=all&per_page=100": [{"check_runs": [
+                {"head_sha": self.sha, "details_url": jobs[0]["html_url"], "app": {"slug": "github-actions"}},
+            ]}],
+            f"actions/runs/{run_id}": run,
+            f"actions/runs/{run_id}/jobs?filter=latest&per_page=100": [{"jobs": jobs}],
+        }
+        with patch.object(release, "WORKFLOWS", (workflow,)), patch.object(
+            release, "api", side_effect=lambda path, **_: responses[path],
+        ):
+            self.assertEqual([job["conclusion"] for job in release.gate(self.sha)[workflow]["jobs"]],
+                             ["success", "skipped"])
+            jobs[0]["conclusion"] = "skipped"
+            with self.assertRaisesRegex(ValueError, "unsuccessful required job"):
+                release.gate(self.sha)
+            jobs[0]["conclusion"] = "success"
+            jobs[1]["conclusion"] = "failure"
+            with self.assertRaisesRegex(ValueError, "unsuccessful required job"):
+                release.gate(self.sha)
+            run["event"] = "pull_request"
+            with self.assertRaisesRegex(ValueError, "missing exact main-push"):
+                release.gate(self.sha)
+
+    def test_publication_refuses_unconfirmed_immutability_before_any_release_mutation(self):
+        with patch.object(release, "verify_directory"), patch.object(release, "check_attestation"), patch.object(
+            release, "api",
+        ) as api, patch.object(release, "gh") as gh, patch.dict(os.environ, {"IMMUTABILITY_READ_TOKEN": ""}):
+            with self.assertRaisesRegex(ValueError, "Administration read credential"):
+                release.publish(Path("."), self.sha, {}, None)
+            gh.assert_not_called()
+            with patch.dict(os.environ, {"IMMUTABILITY_READ_TOKEN": "fixture-read-credential"}):
+                gh.return_value.stdout = '{"enabled":false}'
+                with self.assertRaisesRegex(ValueError, "must be enabled"):
+                    release.publish(Path("."), self.sha, {}, None)
+                self.assertIn(f"repos/{release.REPO}/immutable-releases", gh.call_args.args)
+                gh.side_effect = subprocess.CalledProcessError(1, "fixture immutable setting")
+                with self.assertRaisesRegex(ValueError, "could not verify immutable releases"):
+                    release.publish(Path("."), self.sha, {}, None)
+            api.assert_not_called()
+
     def test_only_declared_complete_receipts(self):
         self.check(self.files)
         for name in ("wallet.json", "../seal.json", ".git/config", "pages/unreviewed.json", "seals/00000001.json/key"):
@@ -155,6 +271,10 @@ class TestnetPrerelease(unittest.TestCase):
                 "actions_artifacts": rows}
         with patch.object(release, "git", return_value="b" * 40):
             release.verify_provenance(info, self.sha, runs)
+            tag = "sovereign-testnet-v0.1.0-rc.24"
+            release.verify_provenance(dict(info, tag=tag), self.sha, runs, tag=tag)
+            with self.assertRaisesRegex(ValueError, "provenance differs"):
+                release.verify_provenance(info, self.sha, runs, tag=tag)
             for name in ("sovereign-wallet-macos-public-attempt-1", "sovereign-wallet-macos-diagnostics-attempt-2"):
                 bad = copy.deepcopy(info)
                 wallet = next(row for row in bad["actions_artifacts"] if row["workflow"] == "wallet-macos")

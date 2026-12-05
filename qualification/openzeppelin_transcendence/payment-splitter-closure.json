@@ -1,0 +1,99 @@
+{
+  "bogota_total_transaction_gas": 1880222,
+  "failed_setup_attempt": "Geth Prague first setup exposed transaction-indexing lag while polling its first prefunding receipt. Kept the adverse trace and enrolled a fresh isolated setup with bounded read-only receipt polling.",
+  "geth_fresh_keyless_restores": {
+    "geth": {
+      "archive_sha256": "ae82717e6aa099e2b317ee07e781f17a1b92fb34b26c158986ad8da5061963e9",
+      "elapsed_ns_from_start": 357057082,
+      "head": "0x00d44e760990082741d0c0ce1cb50affc60e589d67b6da1652bf852f4c2007d7",
+      "height": 8,
+      "keyless": true,
+      "payouts": [
+        13,
+        26
+      ],
+      "state_root": "0x96ef4b17741cdfc9515e8254b52f5b6b7461c921ab6f897a2aa334269e61b935",
+      "terminal_escrow": 0,
+      "verified_receipts": 6
+    },
+    "geth-prague": {
+      "archive_sha256": "683108c06f8b984adef641cfacfed1bc8c9231c752e80e0b0163f3785ae66094",
+      "elapsed_ns_from_start": 436715062,
+      "head": "0x0d9be2faa2a661eac36cccec4d68fc14a2e50d788f0726f45d7cb291816f2288",
+      "height": 8,
+      "keyless": true,
+      "payouts": [
+        13,
+        26
+      ],
+      "state_root": "0x097e961c1c760663a962c77f3838cc84b987f4c4aa072c0fcbdd65fc83eb9fdf",
+      "terminal_escrow": 0,
+      "verified_receipts": 6
+    }
+  },
+  "matched_actions": 6,
+  "matched_prague_execution_gas_per_action": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "matching_ordered_log_events": 5,
+  "native_public_archive_bytes": 4574414,
+  "native_stock_restore": {
+    "application_receipts_verified": 6,
+    "certificate_count": 11,
+    "elapsed_ns": 20579159478,
+    "head": {
+      "block_id": "d65780bb8d3474a971b5c5acd3f2455dc5143deff64ba9483e1dce68f3395a4091b60d0470b09ed04fba7b79a01d33f9:9a96734d36c3ce2fa2d041f798f2fbe1f8244289e760165e59e28dc381dd50a4d96876599c169d0819079d12999947f2",
+      "chain_id": "9b7e27c83c2c0cb88452dba1da43305b2cf8485f6c487714cb9ff4189c9fd3086b5716e75f66e01f9f6663d8b4cf0748:846c843baec5f519d004c8d76b431a1a1fd98d1a63ff48fb055c3766c0aedd5df03864e5a647c8110895131407279d9f",
+      "height": 11,
+      "state_root": "e6406a67aeebe5ee3e48e8fc435353fcbe6ca0b0046e19e6e2a5f16c00f0ce7ef3c64a033492c7a500de2ea1a810e4bb:a03b903d5d54be86729fb9c476a9898b869d732e2b9aa8d7be974094f65f1a39851a7a9eef2eb8e066a73c5ccd06d92d"
+    },
+    "keyless": true,
+    "payouts": [
+      13,
+      26
+    ],
+    "public_input_sha256": "99aa008c6700e82ad06c0ba8db02c66231a2fa4f9bef38f0216464bf1a9298e5",
+    "terminal_escrow": 0,
+    "wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2"
+  },
+  "prague_execution_gas": 846608,
+  "prague_intrinsic_gas": 228834,
+  "reproduction_smoke": "Parameterised harness reproduced the original comparison artifact byte-for-byte.",
+  "schema": "sovereign.issue75.payment-splitter-closeout.v1",
+  "sha256": {
+    "geth-execution.json": "c37b403964c9ca53db6b0551be7c9eedccf31e058c42cebd43f7a050cf22118c",
+    "geth-genesis.json": "2287e3ee39e5454d2e4f1e4b1cfd85a53fd5ad5cfc9a3294626b9d3a1a5129c9",
+    "geth-keyless-restoration.json": "dfe7b123b380b9fa439b533e6306c9d932cc67715ad648d5c4c3c4e5c7324bd5",
+    "geth-prague-execution.json": "7dd92df428cf41a9c8d71f754e331f24771124c916e8907c1852117ed260f81d",
+    "geth-prague-genesis.json": "2914a9f769af94945b5ee7b374f00f4a3cd93d434fa5b50855712b24d81c0bf9",
+    "geth-prague-keyless-restoration.json": "1d4796f18511a4e66c585bbd06338c8d81a0dc1cbf7a3ea11438f09897f53fc0",
+    "geth-prague-public-history.rlp": "683108c06f8b984adef641cfacfed1bc8c9231c752e80e0b0163f3785ae66094",
+    "geth-prague-run.attempt-1.log": "d4ed1ab51065d94f367a46707eb2834e99c291e7e287d7210fad03f2924dcd4a",
+    "geth-public-history.rlp": "ae82717e6aa099e2b317ee07e781f17a1b92fb34b26c158986ad8da5061963e9",
+    "matched-result.json": "6e49c7165602a792f3c7c52b1d1bd413438661e0bf58096a7f29f8890aefbad8",
+    "native-execution.json": "99aa008c6700e82ad06c0ba8db02c66231a2fa4f9bef38f0216464bf1a9298e5",
+    "native-keyless-restoration.json": "458785fde5c5c56317251c37b3df240d02e2f4aa79604ca44afd6594e60752ab",
+    "native-public/genesis.json": "5a08a4b093b42ac9ef423b51812b98a994ce711484e24f0b4ede02d39324783b",
+    "native-public/seals/00000001.json": "78f1f228162a8c3f1cacca7974ba6c4142ef47849016144c14da979932e91cae",
+    "native-public/seals/00000002.json": "86401f6740d1da62d75cbfa6f78e6143876c5848306bb1a45c9a30c45cc3dc17",
+    "native-public/seals/00000003.json": "9f1d65f21daec16a28c31eae63255d53d3bb3d30850a6854496924512f62795e",
+    "native-public/seals/00000004.json": "ea246b2e54f946c763b10c82a32df3ca947bf98d384e4ccc998004056ec31cb6",
+    "native-public/seals/00000005.json": "7b57ae91579ef9180144fedbc729464578feb035d7787443579adc9dfcc84034",
+    "native-public/seals/00000006.json": "c92c71f6d8a56a9d96094099160e8a95e3361d3fc02047ee027e5042c221101f",
+    "native-public/seals/00000007.json": "885aa9f7ffa09d416e2524a4f26cf153de15939c1b843c286fbec40c89090357",
+    "native-public/seals/00000008.json": "84e3ec45f0324ec9662c0ab0edad9eb12134183c1e880830ead4f328b108d97c",
+    "native-public/seals/00000009.json": "53f5d4b38c8f6093d417ac6fa14f1071fd2920dc32d0952a4d5843a565807f8a",
+    "native-public/seals/00000010.json": "b5a92badd09a09c38ff8a6106369b4a9c4f87ce3bff51b14b08ea13a29aeb349",
+    "native-public/seals/00000011.json": "5a8a27276e58de638536b773601fb9c143e5c04f0efa5ccda62fcb5c2cff6f6c",
+    "payment-splitter-solidity.json": "7b0b9c172caa946c1234fbca22e575b4cf7cde223a3dd1cc8672909d3292d370",
+    "reproduction/REPRODUCTION.md": "bda523d42a52c046de7765ee264f1919d9b69a6a3ef20f74b6219ffbaa75de34",
+    "reproduction/compare.py": "e28c2950d2a7e79f8161849721c10797ad8392ca09073392646165baacba8475",
+    "reproduction/restore_geth.py": "272841c318112643249a78a9bffbf99e382b60a10c495c5750fa10081811c886",
+    "reproduction/run.sh": "4456d04f65525c5e53abca686e4d85ef02e11dbaf0caa0e5cb89544171af43c1"
+  }
+}

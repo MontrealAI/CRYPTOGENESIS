@@ -1,0 +1,334 @@
+{
+  "arms": {
+    "bogota": {
+      "geth_total_gas_used": 1880222,
+      "geth_total_operation_ns": 54290463,
+      "native_total_charged_gas": 846608,
+      "native_total_operation_ns": 34285927677,
+      "rows": [
+        {
+          "escrow": 30,
+          "geth_fee_wei": 924518190421170,
+          "geth_gas_used": 1378602,
+          "geth_prague_classic_intrinsic": null,
+          "geth_prague_eip7623_floor": null,
+          "geth_wall_ns": 9818297,
+          "native_charged_gas": 728376,
+          "native_fee": 732868,
+          "native_wall_ns": 6008693576,
+          "ordered_normalized_events": [
+            {
+              "data": [
+                "first",
+                "0000000000000000000000000000000000000000000000000000000000000001"
+              ],
+              "topics": [
+                "40c340f65e17194d14ddddb073d3c9f888e3cb52b5aae0c6c7706b4fbc905fac"
+              ]
+            },
+            {
+              "data": [
+                "second",
+                "0000000000000000000000000000000000000000000000000000000000000002"
+              ],
+              "topics": [
+                "40c340f65e17194d14ddddb073d3c9f888e3cb52b5aae0c6c7706b4fbc905fac"
+              ]
+            }
+          ],
+          "paid": [
+            0,
+            0
+          ],
+          "phase": "create"
+        },
+        {
+          "escrow": 39,
+          "geth_fee_wei": 13596071788985,
+          "geth_gas_used": 22405,
+          "geth_prague_classic_intrinsic": null,
+          "geth_prague_eip7623_floor": null,
+          "geth_wall_ns": 10163830,
+          "native_charged_gas": 1405,
+          "native_fee": 1408,
+          "native_wall_ns": 5908551428,
+          "ordered_normalized_events": [
+            {
+              "data": [
+                "sender",
+                "0000000000000000000000000000000000000000000000000000000000000009"
+              ],
+              "topics": [
+                "6ef95f06320e7a25a04a175ca677b7052bdd97131872c2192525a629f51be770"
+              ]
+            }
+          ],
+          "paid": [
+            0,
+            0
+          ],
+          "phase": "deposit"
+        },
+        {
+          "escrow": 39,
+          "geth_fee_wei": 12794103092736,
+          "geth_gas_used": 24082,
+          "geth_prague_classic_intrinsic": null,
+          "geth_prague_eip7623_floor": null,
+          "geth_wall_ns": 8390555,
+          "native_charged_gas": 2650,
+          "native_fee": 2653,
+          "native_wall_ns": 6134580275,
+          "ordered_normalized_events": [],
+          "paid": [
+            0,
+            0
+          ],
+          "phase": "unlisted"
+        },
+        {
+          "escrow": 26,
+          "geth_fee_wei": 121384839584844,
+          "geth_gas_used": 260964,
+          "geth_prague_classic_intrinsic": null,
+          "geth_prague_eip7623_floor": null,
+          "geth_wall_ns": 8606355,
+          "native_charged_gas": 60792,
+          "native_fee": 60795,
+          "native_wall_ns": 5635993671,
+          "ordered_normalized_events": [
+            {
+              "data": [
+                "first",
+                "000000000000000000000000000000000000000000000000000000000000000d"
+              ],
+              "topics": [
+                "df20fd1e76bc69d672e4814fafb2c449bba3a5369d8359adf9e05e6fde87b056"
+              ]
+            }
+          ],
+          "paid": [
+            13,
+            0
+          ],
+          "phase": "release_one"
+        },
+        {
+          "escrow": 0,
+          "geth_fee_wei": 66786253497936,
+          "geth_gas_used": 163044,
+          "geth_prague_classic_intrinsic": null,
+          "geth_prague_eip7623_floor": null,
+          "geth_wall_ns": 5916065,
+          "native_charged_gas": 43692,
+          "native_fee": 43695,
+          "native_wall_ns": 5351514766,
+          "ordered_normalized_events": [
+            {
+              "data": [
+                "second",
+                "000000000000000000000000000000000000000000000000000000000000001a"
+              ],
+              "topics": [
+                "df20fd1e76bc69d672e4814fafb2c449bba3a5369d8359adf9e05e6fde87b056"
+              ]
+            }
+          ],
+          "paid": [
+            13,
+            26
+          ],
+          "phase": "release_two"
+        },
+        {
+          "escrow": 0,
+          "geth_fee_wei": 11200655074500,
+          "geth_gas_used": 31125,
+          "geth_prague_classic_intrinsic": null,
+          "geth_prague_eip7623_floor": null,
+          "geth_wall_ns": 11395361,
+          "native_charged_gas": 9693,
+          "native_fee": 9696,
+          "native_wall_ns": 5246593961,
+          "ordered_normalized_events": [],
+          "paid": [
+            13,
+            26
+          ],
+          "phase": "duplicate"
+        }
+      ]
+    },
+    "prague": {
+      "geth_total_gas_used": 1075442,
+      "geth_total_operation_ns": 61463832,
+      "native_total_charged_gas": 846608,
+      "native_total_operation_ns": 34285927677,
+      "rows": [
+        {
+          "escrow": 30,
+          "geth_fee_wei": 570350311130970,
+          "geth_gas_used": 850482,
+          "geth_prague_classic_intrinsic": 122106,
+          "geth_prague_eip7623_floor": 193060,
+          "geth_wall_ns": 15768767,
+          "native_charged_gas": 728376,
+          "native_fee": 732868,
+          "native_wall_ns": 6008693576,
+          "ordered_normalized_events": [
+            {
+              "data": [
+                "first",
+                "0000000000000000000000000000000000000000000000000000000000000001"
+              ],
+              "topics": [
+                "40c340f65e17194d14ddddb073d3c9f888e3cb52b5aae0c6c7706b4fbc905fac"
+              ]
+            },
+            {
+              "data": [
+                "second",
+                "0000000000000000000000000000000000000000000000000000000000000002"
+              ],
+              "topics": [
+                "40c340f65e17194d14ddddb073d3c9f888e3cb52b5aae0c6c7706b4fbc905fac"
+              ]
+            }
+          ],
+          "paid": [
+            0,
+            0
+          ],
+          "phase": "create"
+        },
+        {
+          "escrow": 39,
+          "geth_fee_wei": 13424073264225,
+          "geth_gas_used": 22405,
+          "geth_prague_classic_intrinsic": 21000,
+          "geth_prague_eip7623_floor": 21000,
+          "geth_wall_ns": 6423612,
+          "native_charged_gas": 1405,
+          "native_fee": 1408,
+          "native_wall_ns": 5908551428,
+          "ordered_normalized_events": [
+            {
+              "data": [
+                "sender",
+                "0000000000000000000000000000000000000000000000000000000000000009"
+              ],
+              "topics": [
+                "6ef95f06320e7a25a04a175ca677b7052bdd97131872c2192525a629f51be770"
+              ]
+            }
+          ],
+          "paid": [
+            0,
+            0
+          ],
+          "phase": "deposit"
+        },
+        {
+          "escrow": 39,
+          "geth_fee_wei": 12632249969542,
+          "geth_gas_used": 24082,
+          "geth_prague_classic_intrinsic": 21432,
+          "geth_prague_eip7623_floor": 22080,
+          "geth_wall_ns": 10213192,
+          "native_charged_gas": 2650,
+          "native_fee": 2653,
+          "native_wall_ns": 6134580275,
+          "ordered_normalized_events": [],
+          "paid": [
+            0,
+            0
+          ],
+          "phase": "unlisted"
+        },
+        {
+          "escrow": 26,
+          "geth_fee_wei": 37761854490432,
+          "geth_gas_used": 82224,
+          "geth_prague_classic_intrinsic": 21432,
+          "geth_prague_eip7623_floor": 22080,
+          "geth_wall_ns": 10460907,
+          "native_charged_gas": 60792,
+          "native_fee": 60795,
+          "native_wall_ns": 5635993671,
+          "ordered_normalized_events": [
+            {
+              "data": [
+                "first",
+                "000000000000000000000000000000000000000000000000000000000000000d"
+              ],
+              "topics": [
+                "df20fd1e76bc69d672e4814fafb2c449bba3a5369d8359adf9e05e6fde87b056"
+              ]
+            }
+          ],
+          "paid": [
+            13,
+            0
+          ],
+          "phase": "release_one"
+        },
+        {
+          "escrow": 0,
+          "geth_fee_wei": 26223155590248,
+          "geth_gas_used": 65124,
+          "geth_prague_classic_intrinsic": 21432,
+          "geth_prague_eip7623_floor": 22080,
+          "geth_wall_ns": 9868446,
+          "native_charged_gas": 43692,
+          "native_fee": 43695,
+          "native_wall_ns": 5351514766,
+          "ordered_normalized_events": [
+            {
+              "data": [
+                "second",
+                "000000000000000000000000000000000000000000000000000000000000001a"
+              ],
+              "topics": [
+                "df20fd1e76bc69d672e4814fafb2c449bba3a5369d8359adf9e05e6fde87b056"
+              ]
+            }
+          ],
+          "paid": [
+            13,
+            26
+          ],
+          "phase": "release_two"
+        },
+        {
+          "escrow": 0,
+          "geth_fee_wei": 10983952273125,
+          "geth_gas_used": 31125,
+          "geth_prague_classic_intrinsic": 21432,
+          "geth_prague_eip7623_floor": 22080,
+          "geth_wall_ns": 8728908,
+          "native_charged_gas": 9693,
+          "native_fee": 9696,
+          "native_wall_ns": 5246593961,
+          "ordered_normalized_events": [],
+          "paid": [
+            13,
+            26
+          ],
+          "phase": "duplicate"
+        }
+      ]
+    }
+  },
+  "fixture_sha256": "7b0b9c172caa946c1234fbca22e575b4cf7cde223a3dd1cc8672909d3292d370",
+  "geth_binary_sha256": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+  "native_rc9": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "restored_native_certificates": 11,
+  "scope": "Local single-host settlement, disparate authorization and consensus services. Fee denominations are distinct.",
+  "source": "OpenZeppelin Contracts 4.9.6 PaymentSplitter.sol",
+  "terminal_escrow": 0,
+  "threshold_payouts": [
+    13,
+    26
+  ],
+  "unchanged_source_and_runtime": true
+}

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from cryptogenesis import ledger, omega_reserve as reserve, wallet
+from cryptogenesis.certified_time import preview_at_head
 from cryptogenesis.codec import digest
 
 from . import proof_bundle
@@ -121,7 +122,7 @@ def assemble(chain, view, fragments, *, archive_index=None):
             raise ValueError('archived reward assembly requires a current public archive index')
         order = state[reserve.FIELD]['commissions'][view['body']['payload']['job']]
         packet['proof']['archive_paths'] = archive_index.reward_proof(view['body'], order, signatures, chain.height + 1)
-    chain.prepare_block([packet])
+    preview_at_head(chain, [packet])
     return packet
 
 

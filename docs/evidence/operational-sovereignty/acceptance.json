@@ -1,0 +1,90 @@
+{
+  "schema": "sovereign.r13.operational-acceptance.v1",
+  "operational_gate": "ARMED_WAITING_ORIGINAL_DEADLINE",
+  "overall_release": "NO-GO",
+  "actual_observation_toronto": "2026-12-04T18:17:26-05:00",
+  "exact_native_source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+  "approval_exclusive_certified_cutoff_toronto": "2026-12-05T16:40:14-05:00",
+  "projected_earliest_approval_toronto": "2026-12-05T16:40:42.010937254-05:00",
+  "certificate_height": 46,
+  "gates": [
+    {
+      "id": "OPS-01",
+      "status": "PASS",
+      "claim": "Original chain, Manager, same-boot anchors and expiry continuity",
+      "evidence": [
+        "INDEPENDENT-H46-PIN.json",
+        "INDEPENDENT-H46-KEYLESS.json",
+        "H46-ORIGINAL-SCHEDULE.json"
+      ]
+    },
+    {
+      "id": "OPS-02",
+      "status": "PASS",
+      "claim": "Observed original startup limited by retained verification",
+      "evidence": [
+        "EXPIRY-COLD-START-NO-GO.json",
+        "SUPERVISOR.stdout",
+        "DISPOSABLE-READINESS.json"
+      ]
+    },
+    {
+      "id": "OPS-03",
+      "status": "PASS",
+      "claim": "Four current valueless peers serve the exact h46 proof over loopback",
+      "evidence": [
+        "LIVE-HEALTH-SAMPLE.json",
+        "WATCH-SAMPLE.json"
+      ]
+    },
+    {
+      "id": "OPS-04",
+      "status": "PASS",
+      "claim": "Original approval prepared and armed under exclusive operator fence",
+      "evidence": [
+        "OPERATOR-ARMED.json",
+        "SUPERVISOR-UNIT-TESTS.log",
+        "REPLAY-WATCH-SAMPLE.json"
+      ]
+    },
+    {
+      "id": "OPS-05",
+      "status": "BLOCKED",
+      "claim": "Original one-day settlement terminal certificate",
+      "reason": "86,400-second same-boot interval has not elapsed at observation, so no approval was submitted.",
+      "evidence": [
+        "PENDING-KEYLESS.json",
+        "PENDING-INSTALLED-VERIFY.json"
+      ]
+    },
+    {
+      "id": "OPS-06",
+      "status": "NOT RUN",
+      "claim": "Installed keyless replay of terminal approval, actual distributions and liabilities",
+      "reason": "No terminal approval certificate exists as of the retained observation.",
+      "evidence": [
+        "APPROVAL-VERIFIER-CONTROLS.json",
+        "verify_approval.py"
+      ]
+    },
+    {
+      "id": "OPS-07",
+      "status": "BLOCKED",
+      "claim": "Independent durable operation through the entire window",
+      "reason": "Original same-host executor and observers are live now. Survival across the deadline and distributed administration are unverified.",
+      "evidence": [
+        "WATCH-EVENTS.jsonl",
+        "DISPOSABLE-READINESS.json"
+      ]
+    },
+    {
+      "id": "OPS-08",
+      "status": "ABSTAIN",
+      "claim": "Comparative production operational superiority",
+      "reason": "No equivalent independently operated Ethereum and SOVEREIGN recovery campaign was run.",
+      "evidence": [
+        "DISPOSABLE-READINESS.json"
+      ]
+    }
+  ]
+}

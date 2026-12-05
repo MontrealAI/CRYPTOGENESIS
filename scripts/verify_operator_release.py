@@ -52,7 +52,7 @@ def curl(url, output=None):
 
 
 def verify(tag, approval, directory):
-    candidate = re.fullmatch(r"sovereign-testnet-v0\.1\.0-rc\.([5-8])", tag)
+    candidate = re.fullmatch(r"sovereign-testnet-v0\.1\.0-rc\.([5-9]|[1-9][0-9]+)", tag)
     require(candidate, "unsupported operator release tag")
     require(approval.get("tag") == tag, "requested tag differs from the independently approved tag")
     source = approval.get("source_sha", "")
@@ -76,7 +76,7 @@ def verify(tag, approval, directory):
         json.loads(curl(f"{api}/commits/{tag}")).get("sha") == source, "tag resolved to another source"
     )
     registry = {row["name"]: row for row in release["assets"]}
-    names = (*OPERATOR_ASSETS, WORLDWIDE) if candidate[1] in {"7", "8"} else OPERATOR_ASSETS
+    names = OPERATOR_ASSETS if candidate[1] in {"5", "6"} else (*OPERATOR_ASSETS, WORLDWIDE)
     require(
         len(registry) == len(release["assets"]) and {*names, SUMS, BUNDLE} <= registry.keys(),
         "duplicate registry entries or missing required operator assets",

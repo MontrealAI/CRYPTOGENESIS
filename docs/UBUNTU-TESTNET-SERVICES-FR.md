@@ -77,6 +77,18 @@ test -d "$RESTORE_PARENT" && test ! -e "$RESTORE_PARENT/observer"
 
 Exécutez ces commandes depuis la trousse authentifiée, avec son wheel vérifié et les dépendances facultatives approuvées. Pour une sauvegarde manuelle, utilisez `backup --genesis "$INPUT/genesis.json" --seals "$PUBLIC_SEALS" --pin "$PIN_FILE" --archive-root "$ARCHIVE_ROOT"`. Le système refuse tout point de contrôle antérieur ou contradictoire, vérifie chaque ronde certifiée et l’état terminal restauré, puis publie l’instantané complet en une seule opération atomique. Le répertoire de destination de la restauration doit être neuf.
 
+Après la première sauvegarde, obtenez un reçu ponctuel de disponibilité à partir du point de contrôle conservé indépendamment et du répertoire réel de sauvegarde. Choisissez `MAX_POLL_AGE_SECONDS` selon l’objectif de fraîcheur du site et la durée prévue du rejeu. La commande exige un accès en lecture à l’archive.
+
+```sh
+: "${MAX_POLL_AGE_SECONDS:?}"
+"$PYTHON" -IB qualification/testnet_history_ops.py readiness \
+  --role "$ROLE" --directory "/var/lib/sovereign-history-input/$ROLE" \
+  --genesis "$INPUT/genesis.json" --archive-root "$ARCHIVE_ROOT" --pin "$PIN_FILE" \
+  --max-poll-age "$MAX_POLL_AGE_SECONDS"
+```
+
+La vérification exige une horloge UTC synchronisée, des services de validation et d’observation actifs et une minuterie de sauvegarde active. Elle rejoue les certificats publics jusqu’au dernier bloc annoncé par l’observateur, confirme le point de contrôle indépendant dans cet historique, puis rejoue la sauvegarde jusqu’au même point. Une mise en quarantaine ou une donnée manquante, périmée ou incohérente bloque le reçu. Le résultat décrit l’état local au moment de la vérification. Consignez séparément l’accessibilité des pairs indépendants, le traitement des charges, les exercices de reprise et l’exploitation soutenue.
+
 Pour la maintenance locale, arrêtez dans l’ordre la minuterie, l’observateur puis le validateur. Pour que l’arrêt d’urgence persiste après redémarrage, utilisez `sudo systemctl disable --now "sovereign-testnet-backup@$ROLE.timer" "sovereign-testnet-watch@$ROLE.service" "cryptogenesis-native-peer@$ROLE.service"`. Arrêtez aussi toute sauvegarde en cours. Avant une mise à niveau planifiée, approuvez la nouvelle source signée, préparez-la dans un répertoire distinct, rejouez la sauvegarde publique conservée et comparez le résultat aux engagements obtenus indépendamment. Avant tout remplacement, mettez l’ancien signataire hors service et empêchez-le de signer de nouveau. Ne restaurez jamais un ancien journal de signature sous une clé de validateur encore active. La réinscription, la rotation de clé et le remplacement autorisé passent par le protocole natif. [Garde et migration](CONTINUUM-NATIVE-DEPLOYMENT.md)
 
 La trousse permet un exercice local contrôlé sans valeur financière. La mise en service du poste exige un accès autorisé à l’hôte, la qualification de sa version d’Ubuntu, du stockage et du pare-feu, des points de contrôle indépendants et une garde opérationnelle des clés. Consignez les contrôles réellement effectués par l’opérateur sur cet hôte avant de le déclarer qualifié.

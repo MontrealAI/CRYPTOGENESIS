@@ -1,0 +1,455 @@
+{
+  "schema": "sov.r13.readiness-disposable-recovery.v1",
+  "status": "PASS",
+  "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+  "scope": "four disposable processes on one host; ordinary transfer only; no original custody or campaign writes",
+  "observations": [
+    {
+      "operation": "cold_seeded_signed_prefix",
+      "duration_ns": 2612102473,
+      "report": {
+        "schema": "cryptogenesis.valueless-live-readiness.v1",
+        "checkpoint": {
+          "chain_id": "fb1d8903068ce0c74ad91eb9e95085de508d165ebba09d29042294775e372a9a9b475f4d73656c2e690b91c7dcdd10d2:0055012035d8567e8faf018d163003b1f8f3e82a1f2682556543d8fd4148ade077305e4a5ef852b04445e647edd90e87",
+          "height": 7,
+          "tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+          "root": "beae9b2e09e60a4788fbb311f0b9bd3be555553cb706054e6daeab4374eb5cc791884c871cc7a720ec3d4a507a96b124:071e3f7abda753f862ec220a4cecd9b00a6baa6541c62535339ff2888546182df3fe6a80444201a172b6b95dc040987a"
+        },
+        "peers": [
+          {
+            "identity": "validator-0",
+            "ready": true,
+            "pid": 763,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-1",
+            "ready": true,
+            "pid": 764,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-2",
+            "ready": true,
+            "pid": 813,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-3",
+            "ready": true,
+            "pid": 889,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          }
+        ],
+        "expected_peers": 4,
+        "distinct_ready_processes": 4,
+        "required_quorum": 3,
+        "observed_quorum_capacity": true,
+        "network_ready": true,
+        "clock_ready": true,
+        "temporally_eligible": false,
+        "observed_unix_seconds": 1796425894,
+        "observed_monotonic_ns": 40157207380683,
+        "conservative_candidate_unix_seconds": 1796425892,
+        "exclusive_certified_cutoff_unix_seconds": 1796512285,
+        "earliest_wall_unix_seconds": 1796512289,
+        "earliest_monotonic_ns": 126554296497981,
+        "preconditions_met": false,
+        "transport": "local_loopback",
+        "observation_duration_ns": 33034890,
+        "scope": "read-only observer-to-peer readiness on the exact existing certified checkpoint",
+        "new_quorum_certificate_observed": false,
+        "submits_economic_operations": false
+      }
+    },
+    {
+      "operation": "cold_reopened_durable_prefix",
+      "duration_ns": 2566542975,
+      "report": {
+        "schema": "cryptogenesis.valueless-live-readiness.v1",
+        "checkpoint": {
+          "chain_id": "fb1d8903068ce0c74ad91eb9e95085de508d165ebba09d29042294775e372a9a9b475f4d73656c2e690b91c7dcdd10d2:0055012035d8567e8faf018d163003b1f8f3e82a1f2682556543d8fd4148ade077305e4a5ef852b04445e647edd90e87",
+          "height": 7,
+          "tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+          "root": "beae9b2e09e60a4788fbb311f0b9bd3be555553cb706054e6daeab4374eb5cc791884c871cc7a720ec3d4a507a96b124:071e3f7abda753f862ec220a4cecd9b00a6baa6541c62535339ff2888546182df3fe6a80444201a172b6b95dc040987a"
+        },
+        "peers": [
+          {
+            "identity": "validator-0",
+            "ready": true,
+            "pid": 1835,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-1",
+            "ready": true,
+            "pid": 1836,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-2",
+            "ready": true,
+            "pid": 1882,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-3",
+            "ready": true,
+            "pid": 1947,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          }
+        ],
+        "expected_peers": 4,
+        "distinct_ready_processes": 4,
+        "required_quorum": 3,
+        "observed_quorum_capacity": true,
+        "network_ready": true,
+        "clock_ready": true,
+        "temporally_eligible": false,
+        "observed_unix_seconds": 1796425897,
+        "observed_monotonic_ns": 40160325324861,
+        "conservative_candidate_unix_seconds": 1796425895,
+        "exclusive_certified_cutoff_unix_seconds": 1796512285,
+        "earliest_wall_unix_seconds": 1796512289,
+        "earliest_monotonic_ns": 126554296497981,
+        "preconditions_met": false,
+        "transport": "local_loopback",
+        "observation_duration_ns": 26635617,
+        "scope": "read-only observer-to-peer readiness on the exact existing certified checkpoint",
+        "new_quorum_certificate_observed": false,
+        "submits_economic_operations": false
+      }
+    },
+    {
+      "operation": "controlled_interrupt_and_warm_restart",
+      "role": "validator-0",
+      "duration_ns": 1792922983,
+      "after_stop": {
+        "schema": "cryptogenesis.valueless-live-readiness.v1",
+        "checkpoint": {
+          "chain_id": "fb1d8903068ce0c74ad91eb9e95085de508d165ebba09d29042294775e372a9a9b475f4d73656c2e690b91c7dcdd10d2:0055012035d8567e8faf018d163003b1f8f3e82a1f2682556543d8fd4148ade077305e4a5ef852b04445e647edd90e87",
+          "height": 7,
+          "tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+          "root": "beae9b2e09e60a4788fbb311f0b9bd3be555553cb706054e6daeab4374eb5cc791884c871cc7a720ec3d4a507a96b124:071e3f7abda753f862ec220a4cecd9b00a6baa6541c62535339ff2888546182df3fe6a80444201a172b6b95dc040987a"
+        },
+        "peers": [
+          {
+            "identity": "validator-0",
+            "ready": false,
+            "reason": "current process status unavailable"
+          },
+          {
+            "identity": "validator-1",
+            "ready": true,
+            "pid": 1836,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-2",
+            "ready": true,
+            "pid": 1882,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-3",
+            "ready": true,
+            "pid": 1947,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          }
+        ],
+        "expected_peers": 4,
+        "distinct_ready_processes": 3,
+        "required_quorum": 3,
+        "observed_quorum_capacity": true,
+        "network_ready": false,
+        "clock_ready": true,
+        "temporally_eligible": false,
+        "observed_unix_seconds": 1796425897,
+        "observed_monotonic_ns": 40160347044508,
+        "conservative_candidate_unix_seconds": 1796425895,
+        "exclusive_certified_cutoff_unix_seconds": 1796512285,
+        "earliest_wall_unix_seconds": 1796512289,
+        "earliest_monotonic_ns": 126554296497981,
+        "preconditions_met": false,
+        "transport": "local_loopback",
+        "observation_duration_ns": 18347497,
+        "scope": "read-only observer-to-peer readiness on the exact existing certified checkpoint",
+        "new_quorum_certificate_observed": false,
+        "submits_economic_operations": false
+      },
+      "report": {
+        "schema": "cryptogenesis.valueless-live-readiness.v1",
+        "checkpoint": {
+          "chain_id": "fb1d8903068ce0c74ad91eb9e95085de508d165ebba09d29042294775e372a9a9b475f4d73656c2e690b91c7dcdd10d2:0055012035d8567e8faf018d163003b1f8f3e82a1f2682556543d8fd4148ade077305e4a5ef852b04445e647edd90e87",
+          "height": 7,
+          "tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+          "root": "beae9b2e09e60a4788fbb311f0b9bd3be555553cb706054e6daeab4374eb5cc791884c871cc7a720ec3d4a507a96b124:071e3f7abda753f862ec220a4cecd9b00a6baa6541c62535339ff2888546182df3fe6a80444201a172b6b95dc040987a"
+        },
+        "peers": [
+          {
+            "identity": "validator-0",
+            "ready": true,
+            "pid": 2827,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-1",
+            "ready": true,
+            "pid": 1836,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-2",
+            "ready": true,
+            "pid": 1882,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-3",
+            "ready": true,
+            "pid": 1947,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          }
+        ],
+        "expected_peers": 4,
+        "distinct_ready_processes": 4,
+        "required_quorum": 3,
+        "observed_quorum_capacity": true,
+        "network_ready": true,
+        "clock_ready": true,
+        "temporally_eligible": false,
+        "observed_unix_seconds": 1796425899,
+        "observed_monotonic_ns": 40162139854435,
+        "conservative_candidate_unix_seconds": 1796425897,
+        "exclusive_certified_cutoff_unix_seconds": 1796512285,
+        "earliest_wall_unix_seconds": 1796512289,
+        "earliest_monotonic_ns": 126554296497981,
+        "preconditions_met": false,
+        "transport": "local_loopback",
+        "observation_duration_ns": 26670239,
+        "scope": "read-only observer-to-peer readiness on the exact existing certified checkpoint",
+        "new_quorum_certificate_observed": false,
+        "submits_economic_operations": false
+      }
+    },
+    {
+      "operation": "controlled_interrupt_and_warm_restart",
+      "role": "validator-1",
+      "duration_ns": 1736139717,
+      "after_stop": {
+        "schema": "cryptogenesis.valueless-live-readiness.v1",
+        "checkpoint": {
+          "chain_id": "fb1d8903068ce0c74ad91eb9e95085de508d165ebba09d29042294775e372a9a9b475f4d73656c2e690b91c7dcdd10d2:0055012035d8567e8faf018d163003b1f8f3e82a1f2682556543d8fd4148ade077305e4a5ef852b04445e647edd90e87",
+          "height": 7,
+          "tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+          "root": "beae9b2e09e60a4788fbb311f0b9bd3be555553cb706054e6daeab4374eb5cc791884c871cc7a720ec3d4a507a96b124:071e3f7abda753f862ec220a4cecd9b00a6baa6541c62535339ff2888546182df3fe6a80444201a172b6b95dc040987a"
+        },
+        "peers": [
+          {
+            "identity": "validator-0",
+            "ready": true,
+            "pid": 2827,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-1",
+            "ready": false,
+            "reason": "current process status unavailable"
+          },
+          {
+            "identity": "validator-2",
+            "ready": true,
+            "pid": 1882,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-3",
+            "ready": true,
+            "pid": 1947,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          }
+        ],
+        "expected_peers": 4,
+        "distinct_ready_processes": 3,
+        "required_quorum": 3,
+        "observed_quorum_capacity": true,
+        "network_ready": false,
+        "clock_ready": true,
+        "temporally_eligible": false,
+        "observed_unix_seconds": 1796425899,
+        "observed_monotonic_ns": 40162160254233,
+        "conservative_candidate_unix_seconds": 1796425897,
+        "exclusive_certified_cutoff_unix_seconds": 1796512285,
+        "earliest_wall_unix_seconds": 1796512289,
+        "earliest_monotonic_ns": 126554296497981,
+        "preconditions_met": false,
+        "transport": "local_loopback",
+        "observation_duration_ns": 17402732,
+        "scope": "read-only observer-to-peer readiness on the exact existing certified checkpoint",
+        "new_quorum_certificate_observed": false,
+        "submits_economic_operations": false
+      },
+      "report": {
+        "schema": "cryptogenesis.valueless-live-readiness.v1",
+        "checkpoint": {
+          "chain_id": "fb1d8903068ce0c74ad91eb9e95085de508d165ebba09d29042294775e372a9a9b475f4d73656c2e690b91c7dcdd10d2:0055012035d8567e8faf018d163003b1f8f3e82a1f2682556543d8fd4148ade077305e4a5ef852b04445e647edd90e87",
+          "height": 7,
+          "tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+          "root": "beae9b2e09e60a4788fbb311f0b9bd3be555553cb706054e6daeab4374eb5cc791884c871cc7a720ec3d4a507a96b124:071e3f7abda753f862ec220a4cecd9b00a6baa6541c62535339ff2888546182df3fe6a80444201a172b6b95dc040987a"
+        },
+        "peers": [
+          {
+            "identity": "validator-0",
+            "ready": true,
+            "pid": 2827,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-1",
+            "ready": true,
+            "pid": 3081,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-2",
+            "ready": true,
+            "pid": 1882,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          },
+          {
+            "identity": "validator-3",
+            "ready": true,
+            "pid": 1947,
+            "reported_height": 7,
+            "reported_tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+            "durable_height": 7,
+            "verified_seal_sha256": "ce75dfd65cb9f60ab964fd9bdfb9b1eca62a44678e740cda74b1b02e899ce84d",
+            "visible_intake_count": 0
+          }
+        ],
+        "expected_peers": 4,
+        "distinct_ready_processes": 4,
+        "required_quorum": 3,
+        "observed_quorum_capacity": true,
+        "network_ready": true,
+        "clock_ready": true,
+        "temporally_eligible": false,
+        "observed_unix_seconds": 1796425901,
+        "observed_monotonic_ns": 40163896470883,
+        "conservative_candidate_unix_seconds": 1796425899,
+        "exclusive_certified_cutoff_unix_seconds": 1796512285,
+        "earliest_wall_unix_seconds": 1796512289,
+        "earliest_monotonic_ns": 126554296497981,
+        "preconditions_met": false,
+        "transport": "local_loopback",
+        "observation_duration_ns": 24452944,
+        "scope": "read-only observer-to-peer readiness on the exact existing certified checkpoint",
+        "new_quorum_certificate_observed": false,
+        "submits_economic_operations": false
+      }
+    },
+    {
+      "operation": "one_disposable_transfer_after_recovery",
+      "checkpoint": {
+        "chain_id": "fb1d8903068ce0c74ad91eb9e95085de508d165ebba09d29042294775e372a9a9b475f4d73656c2e690b91c7dcdd10d2:0055012035d8567e8faf018d163003b1f8f3e82a1f2682556543d8fd4148ade077305e4a5ef852b04445e647edd90e87",
+        "height": 8,
+        "tip": "9f89516d735dd67cc3b50bdd2262e60145adec5f4bc611e561ffd74847c98ef61cd1f6d0db04a8f3cf79fc6742d651ca:1ca362f72bc0f28eedfab8c6543b250f5ca8066c4bef34e3e1a07919896da0d10501c0ca58f956199af2e7a5962cebc5",
+        "root": "7bd2ff6e12a5bb8f75bf5264bb78eac130d85c5851116eec4e0f050aafaee76c5d9fc670ad1bcab23e330db49bfddb79:a9ecccfb784a4aea0757a84fd4477c41d737942c2cda41ac98e6346160f375b3e6510a2d39d1bd7f673000ee0f11f56b"
+      },
+      "previous_checkpoint": {
+        "chain_id": "fb1d8903068ce0c74ad91eb9e95085de508d165ebba09d29042294775e372a9a9b475f4d73656c2e690b91c7dcdd10d2:0055012035d8567e8faf018d163003b1f8f3e82a1f2682556543d8fd4148ade077305e4a5ef852b04445e647edd90e87",
+        "height": 7,
+        "tip": "593257af23ad31188c67baf2e7e30cbeb1062f2bbe1f393c56f7063fb18fd2e687a1f8f7fbaab7885105ddc0a4d29efb:310e1ae8a4349c3693eec64cc7a6c89c9b0b71d95ec86d0dedbe5f42a90202bd31ae78f91a2aec7e90b6d69eff561352",
+        "root": "beae9b2e09e60a4788fbb311f0b9bd3be555553cb706054e6daeab4374eb5cc791884c871cc7a720ec3d4a507a96b124:071e3f7abda753f862ec220a4cecd9b00a6baa6541c62535339ff2888546182df3fe6a80444201a172b6b95dc040987a"
+      },
+      "replayed": true
+    }
+  ],
+  "children_user_cpu_seconds": 17.764105999999998,
+  "children_system_cpu_seconds": 7.314801999999999,
+  "children_max_rss_kib": 49356
+}

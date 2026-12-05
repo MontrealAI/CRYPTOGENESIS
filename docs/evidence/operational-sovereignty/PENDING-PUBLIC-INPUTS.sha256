@@ -1,0 +1,11 @@
+92dcac9cbfbd58def9f3bf444af97656c6456ad70d8cdb89744798b2da49cab5  r12/real-clock/HOLD-START-PIN.json
+cd9d43aa9e33edf2ca4a3a5131a8a2c971a61968db9ad62ed6eb592180da80ae  r13/real-clock/INDEPENDENT-H46-PIN.json
+7cbf664ec61996fe470f0466bdc8ea0be6d1d21d2ab35bf55c3bd30c16185193  r12/real-clock/history/genesis.json
+27626b1de9c1d90d9abf4b6c9ec96c3d0664c8ce41fe06e4de502c821b75b826  r12/real-clock/history/HOLD-START.json
+d321e69472504f891772da9f9aa4fb421f0c74c76bd20300bea32583426abb63  r12/real-clock/history/HOLD-COLLECTION-ANCHORS.json
+08b23853ddfd3737d4fd12e659951f1f783007bc36ca1a597b306559684aa196  r12/real-clock/history/HOLD-SCHEDULE.json
+30dedbe02f8ca79a3e7a58a5159e1ac1dcadc389f9843f0397911e516c58ed16  r12/real-clock/history/HOLD-FINISH-EXPIRY.json
+cd9d43aa9e33edf2ca4a3a5131a8a2c971a61968db9ad62ed6eb592180da80ae  r12/real-clock/history/pins.json
+0e5baef6cf30ab404cc1d28d9527446a995c6dc4f1b3e6b37dcd833e7af6006d  r12/real-clock/history/seals/certified-v2.sqlite3
+876cdfc14c56568db83ad0639eb7ac5465a840e511b8006098591397ec3d4e0b  r12/real-clock/history/live-rounds/00000042.json
+446e49bef6637d6049dfbc3996c1cc2272588c72518a379cd844135ae0536e03  r13/live-operations/verify_approval.py

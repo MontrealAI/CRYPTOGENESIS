@@ -1,0 +1,22 @@
+{
+  "schema": "sovereign.native-authority-recovery-registration.v1",
+  "sources": {
+    "r08-integrated": "ff25ac190249190725da2e5c56e8d9c93b07903d",
+    "canonical-main": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+  },
+  "profile": "Standard native sustained rounds, four validator seats, three-member quorum, two PQ signature families, one administrative host, valueless",
+  "design": [
+    "Construct an exact certified native Job commission with sponsor, worker, reviewer, arbiter, specification, 15 test units of escrow and bounded expiry.",
+    "Use incumbent finality, three separate governors and the incoming validator's two possession signatures for same-chain native membership replacement.",
+    "Continue the exact Job with worker evidence, reviewer approval, sponsor acceptance and one worker settlement under a finality quorum containing the incoming validator.",
+    "Use the same public certified history in an uninterrupted follower arm and a second arm stopped at the checkpoint SQL pruning boundary, after staging the base and before COMMIT.",
+    "After the stopped process exits, observe in a new process that the prior committed checkpoint and certified suffix remain available. Restore the witnessed base, apply the suffix, and compare every public state result with the uninterrupted arm.",
+    "Independently reconstruct the six seals and check the open Job and settled Job proofs and worker balance from exact retained public heads."
+  ],
+  "acceptance": [
+    "No economic side effect at membership handover. Exact Job fields, account rights, amounts, owner policies and total native supply survive.",
+    "Both checkpoint arms converge to the independently pinned terminal head. An interrupted checkpoint promotion produces no mixed durable state.",
+    "The original named worker receives one 15-unit escrow settlement. Report measured signed native fees separately from nominal payout and conserved supply.",
+    "Qualify observer recovery and one governed native seat change. No domain split, merge, concurrent cross-domain atomicity, live signing-service failover, physical custody or independent administration is asserted."
+  ]
+}

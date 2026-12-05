@@ -2,6 +2,7 @@
 import importlib.util
 import os
 from pathlib import Path
+from subprocess import CompletedProcess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -185,3 +186,94 @@ class UbuntuOperatorTests(unittest.TestCase):
         self.assertEqual(os.fstat(prefix.file.fileno()).st_size, len(tip) * 2 * len(prefix))
         for position in (0, 4096, 8191):
             self.assertEqual(prefix.tip(position), tip)
+
+    def test_operator_readiness_checks_service_state_and_clock(self):
+        from cryptogenesis.ledger import LedgerError
+        from qualification import testnet_history_ops as ops
+
+        def states(command, **_kwargs):
+            if command[0] == "timedatectl":
+                return CompletedProcess(command, 0, "yes\n")
+            substate = "waiting" if command[-1].endswith(".timer") else "running"
+            return CompletedProcess(command, 0, f"LoadState=loaded\nActiveState=active\nSubState={substate}\n")
+
+        with patch.object(ops.subprocess, "run", side_effect=states) as run:
+            self.assertEqual(ops.service_readiness("validator-1"), [
+                "cryptogenesis-native-peer@validator-1.service",
+                "sovereign-testnet-watch@validator-1.service",
+                "sovereign-testnet-backup@validator-1.timer",
+            ])
+            with self.assertRaisesRegex(LedgerError, "invalid enrolled service role"):
+                ops.service_readiness("--other")
+            self.assertEqual(run.call_count, 4)
+        with patch.object(ops.subprocess, "run", return_value=CompletedProcess([], 1, "")):
+            with self.assertRaisesRegex(LedgerError, "unit is not ready"):
+                ops.service_readiness("validator-1")
+        with patch.object(ops.subprocess, "run", side_effect=lambda cmd, **kwargs:
+                          CompletedProcess(cmd, 0, "no\n") if cmd[0] == "timedatectl" else states(cmd, **kwargs)):
+            with self.assertRaisesRegex(LedgerError, "clock synchronization is unverified"):
+                ops.service_readiness("validator-1")
+
+    def test_operator_readiness_replays_observer_and_backup_at_independent_pin(self):
+        from cryptogenesis import ledger, wallet
+        from cryptogenesis.codec import digest
+        from qualification import testnet_history_ops as ops
+        from qualification.unified_rules import StandardNativeLedger
+        from qualification.wallet_journey import SealingFixture
+        from sovereign_compute.batch_campaign import material
+
+        backend, roles, keys, genesis = material()
+        initial = StandardNativeLedger(genesis, backend)
+        fixture = SealingFixture(initial, roles, keys)
+        for _ in range(2):
+            body = fixture.ledger.transaction("transfer", "sponsor-0", {"to": "worker-0", "amount": 1})
+            signature = wallet.sign_message(backend, keys["sponsor-0"], ledger.tx_message(body))
+            fixture.include(ledger.envelope(body, signature))
+        pin = {"chain_id": initial.chain_id, "height": 1,
+               "tip": ledger.block_id(fixture.seals[0]["native_block"]["body"])}
+        poll = {**pin, "height": 2, "tip": fixture.ledger.tip, "observed_unix": 1000}
+
+        with TemporaryDirectory() as folder, patch.object(ops.time, "time", return_value=1010), \
+                patch.object(ops, "service_readiness", return_value=["enrolled units"]) as units:
+            mirror = Path(folder) / "mirror"
+            seals = mirror / "seals"
+            seals.mkdir(parents=True)
+            archive = Path(folder) / "backup"
+            seal = seals / "00000001.json"
+            ops.write(seal, fixture.seals[0])
+            ops.write(seals / "00000002.json", fixture.seals[1])
+            ops.backup(genesis, lambda height: fixture.seals[height - 1], pin, archive)
+            health = mirror / "health.json"
+            wallet.write_json(health, poll)
+
+            def check():
+                return ops.readiness(genesis, mirror, archive, pin, "validator-1", 30)
+
+            report = check()
+            self.assertEqual(report["verified_checkpoint"], pin)
+            self.assertEqual(report["observer"]["height"], 2)
+            self.assertEqual(report["observer_poll_age_seconds"], 10)
+            self.assertTrue(report["backup_verified"])
+            self.assertFalse(report["financial_authority"])
+            units.assert_called_once_with("validator-1")
+
+            for changed, message in (({"observed_unix": 979}, "poll is stale"),
+                                     ({"observed_unix": 1011}, "from the future"),
+                                     ({"chain_id": "foreign"}, "different chain"),
+                                     ({"height": 0}, "invalid observer poll height at retained checkpoint")):
+                with self.subTest(changed=changed):
+                    wallet.write_json(health, {**poll, **changed}, replace=True)
+                    with self.assertRaisesRegex(ledger.LedgerError, message):
+                        check()
+            wallet.write_json(health, poll, replace=True)
+            with self.assertRaisesRegex(ledger.LedgerError, "does not extend the retained witness checkpoint"):
+                ops.readiness(genesis, mirror, archive, {**pin, "tip": digest("wrong-pin", 1)}, "validator-1", 30)
+            stored_seal = ops.snapshot(archive, pin) / "seals" / seal.name
+            stored_seal.unlink()
+            with self.assertRaisesRegex(wallet.WalletError, "cannot open a regular local JSON file"):
+                check()
+            ops.write(stored_seal, fixture.seals[0])
+            (mirror / "conflict.json").symlink_to("unavailable-quarantine")
+            with self.assertRaises(ops.Quarantined):
+                check()
+            units.assert_called_once_with("validator-1")

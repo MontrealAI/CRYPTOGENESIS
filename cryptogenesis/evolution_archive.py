@@ -29,6 +29,30 @@ def fold(anchor, rows):
     return checkpoint
 
 
+def _validate_archived_evm(genesis, previous, successor):
+    from . import evolution_registry as ev
+    from sovereign_compute import prague, prague_resource_execution, prague_resources
+    from sovereign_compute import prague_state_intent, prague_temporal_intent
+
+    implementation = successor["implementation"]
+    # The archive commits the earlier edges and retains the final exact descriptor.
+    reviewed = {prague.PROFILE: prague.specification,
+                prague_resources.PROFILE: prague_resource_execution.specification}.get(implementation)
+    if reviewed is not None:
+        if ("interpreter" in successor or successor["specification"] != reviewed()
+                or successor["dependencies"] != prague.dependencies()):
+            raise LedgerError("unsupported archived Prague execution")
+        return
+    if "certified_time" in genesis:
+        for profile in (prague_temporal_intent, prague_state_intent):
+            if implementation == profile.PROFILE:
+                archived = {ev.FIELD: {"active": {"evm": successor}}}
+                if "interpreter" in successor or not profile.active(archived):
+                    raise LedgerError("unsupported archived certified-time execution")
+                return
+    ev._edge("evm", previous, successor)
+
+
 def validate_anchor(genesis, checkpoint, height):
     from . import evolution_registry as ev
     from sovereign_compute.native import commitment
@@ -51,7 +75,10 @@ def validate_anchor(genesis, checkpoint, height):
         successor = ev.validate_descriptor(item)
         if name in baseline:
             if successor != baseline[name]:
-                ev._edge(name, baseline[name], successor)
+                if name == "evm":
+                    _validate_archived_evm(genesis, baseline[name], successor)
+                else:
+                    ev._edge(name, baseline[name], successor)
                 if name == ev.application_storage.COMPONENT:
                     ev.application_storage.validate_growth(genesis["native_compute"]["storage"], successor["reservation"])
                 ev._validate_approved_code(name, successor)

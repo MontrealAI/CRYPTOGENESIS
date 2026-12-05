@@ -1,8 +1,59 @@
 from copy import deepcopy
+from subprocess import CalledProcessError, CompletedProcess, TimeoutExpired
 import unittest
 from unittest.mock import patch
 
 from qualification import testnet_prerelease as release
+
+
+class ReleaseMetadataReadTests(unittest.TestCase):
+    route = "actions/runs/47525164210"
+    timeout_error = (f'Get "https://api.github.com/repos/{release.REPO}/{route}": '
+                     "read tcp 192.0.2.1:1234->192.0.2.2:443: read: connection timed out")
+
+    def test_reads_repeat_the_exact_request_after_transport_failure(self):
+        failure = CalledProcessError(1, ["gh"], output='[{"partial":', stderr=self.timeout_error)
+        result = CompletedProcess(["gh"], 0, stdout='[{"id":47525164210}]')
+        with patch.object(release, "gh", side_effect=[failure, result]) as gh, patch.object(release, "sleep") as sleep:
+            self.assertEqual(release.api(self.route, pages=True), [{"id": 47525164210}])
+        self.assertEqual(gh.call_count, 2)
+        first, second = gh.call_args_list
+        self.assertEqual(first, second)
+        self.assertEqual(first.args[-3:], (f"repos/{release.REPO}/{self.route}", "--paginate", "--slurp"))
+        self.assertEqual(first.kwargs["timeout"], release.API_READ_TIMEOUT_SECONDS)
+        sleep.assert_called_once_with(1)
+
+    def test_read_has_a_bounded_timeout_and_retry_budget(self):
+        with patch.object(release, "gh", side_effect=TimeoutExpired(["gh"], 45)) as gh, \
+                patch.object(release, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "time budget"):
+            release.api(self.route)
+        self.assertEqual(gh.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [1, 2])
+
+    def test_http_errors_and_mutations_do_not_repeat(self):
+        for method, issue in (("GET", "gh: API rate limit exceeded (HTTP 429)"),
+                              ("GET", "gh: permission denied (HTTP 403)"),
+                              ("GET", "gh: service unavailable (HTTP 503)"),
+                              ("POST", self.timeout_error), ("PATCH", self.timeout_error)):
+            with self.subTest(method=method, issue=issue), patch.object(release, "gh", side_effect=(
+                CalledProcessError(1, ["gh"], stderr=issue)
+            )) as gh, patch.object(release, "sleep") as sleep, self.assertRaises(RuntimeError):
+                release.api(self.route, method=method)
+                gh.assert_called_once()
+                sleep.assert_not_called()
+
+    def test_missing_optional_response_and_invalid_json_do_not_repeat(self):
+        with patch.object(release, "gh", side_effect=CalledProcessError(
+            1, ["gh"], stderr="gh: not found (HTTP 404)"
+        )) as gh, patch.object(release, "sleep") as sleep:
+            self.assertIsNone(release.api(self.route, optional=True))
+            gh.assert_called_once()
+            sleep.assert_not_called()
+        with patch.object(release, "gh", return_value=CompletedProcess(["gh"], 0, stdout="{")) as gh, \
+                patch.object(release, "sleep") as sleep, self.assertRaises(ValueError):
+            release.api(self.route)
+        gh.assert_called_once()
+        sleep.assert_not_called()
 
 
 class OriginalCanonicalWorkflowTests(unittest.TestCase):

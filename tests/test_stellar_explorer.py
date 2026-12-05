@@ -29,6 +29,22 @@ class StellarExplorerTests(unittest.TestCase):
             self.assertNotIn(b'../../qualification/', page)
         self.assertEqual(self.files['worldwide-operator-kit.zip'], (ROOT/'explorer/worldwide-operator-kit.zip').read_bytes())
 
+    def test_bilingual_build_routes_are_pinned_and_have_scope(self):
+        repo = 'https://github.com/MontrealAI/CRYPTOGENESIS'
+        release = repo + '/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/'
+        for name, lang in (('index.html', 'EN'), ('fr.html', 'FR')):
+            page = self.files[name].decode('utf-8')
+            self.assertIn('id="build-on-sovereign"', page)
+            self.assertIn('id="ecosystem-roadmap"', page)
+            self.assertIn('href="#build-on-sovereign"', page)
+            for i in range(1, 9):
+                self.assertEqual(page.count(f'id="build-path-{i}"'), 1)
+            for family, anchor in (('START-HERE', 'quick-start'), ('START-HERE', 'assets'),
+                                   ('BUILD-AND-AGENTS', 'developers'), ('BUILD-AND-AGENTS', 'agents')):
+                self.assertIn(f'href="{release}{family}-{lang}.md#{anchor}"', page)
+            self.assertIn(f'href="{repo}/issues/80"', page)
+            self.assertIn(f'href="{release}agent-interfaces.v1.json"', page)
+
     def test_stage_refuses_missing_extra_replaced_or_linked_public_entries(self):
         with TemporaryDirectory() as tmp:
             output = Path(tmp)/'site'
@@ -56,21 +72,26 @@ class StellarExplorerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'stellar publication entry'):
                 publication.verify_tree(output, self.files)
 
-    def test_evolving_readme_still_requires_the_exact_immutable_blob(self):
+    def test_evolving_guides_still_require_the_exact_immutable_blob(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             subprocess.run(['git','init','-q',str(root)],check=True)
             old = b'original packaged documentation\n'
-            (root/'README.md').write_bytes(old)
-            (root/'settings.json').write_bytes(old)
+            guides = ('README.md', 'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md')
+            names = (*guides, 'settings.json')
+            (root/'docs').mkdir()
+            for name in names:
+                (root/name).write_bytes(old)
             subprocess.run(['git','-C',str(root),'add','.'],check=True)
             subprocess.run(['git','-C',str(root),'-c','user.name=Test','-c','user.email=check@example.invalid','commit','-qm','archive'],check=True)
             revision = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
-            for name in ('README.md','settings.json'):
+            for name in names:
                 (root/name).write_bytes(b'changed currently\n')
             digest = sha256(old).hexdigest()
-            self.assertEqual(checked_input(root,'README.md',digest,revision),old)
-            with self.assertRaisesRegex(ValueError, 'generation input changed'):
-                checked_input(root,'README.md',sha256(b'substitution').hexdigest(),revision)
+            for name in guides:
+                with self.subTest(name=name):
+                    self.assertEqual(checked_input(root, name, digest, revision), old)
+                    with self.assertRaisesRegex(ValueError, 'generation input changed'):
+                        checked_input(root, name, sha256(b'substitution').hexdigest(), revision)
             with self.assertRaisesRegex(ValueError, 'generation input changed'):
                 checked_input(root,'settings.json',digest,revision)

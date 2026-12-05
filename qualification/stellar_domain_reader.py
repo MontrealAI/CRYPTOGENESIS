@@ -41,10 +41,18 @@ from qualification.unified_network import StandardCrypto
 HISTORICAL_PRODUCER = "ae5d545bee21252937edf42cbe92ed00aa8cbf03"
 # Historical tree 25d724418f567c8d04a40cc17127dcaacc446cb0.
 HISTORICAL_FILES = "b61c69ef7fea75dc53bd20d1ce94cb1241827b0fc7cb18803a313eab64f9d2a4"
+RESOURCE_PRODUCER_PROFILE = "51955c44ffe598218d033a3edcdb5bf95564f12b438d495669e0f7ce20886092"
+TEMPORAL_PRODUCER_PROFILE = "33683ced571b6288d83dcfb79ec2dd203f19710118965e8adc3c6a7146078150"
+TIMED_GOVERNANCE_PRODUCER_PROFILE = "5131ae55f805299fa6290144e5af06a1f2132386e5f88b8a35b792d8096ca658"
+AUTHENTICATED_STORAGE_PRODUCER_PROFILE = "334f78ee7cd9bf74e2298e8b95e030f78fb303dc51c571ab9e3a63be888fc019"
 # Successor fa59052194132d47290bc587a0adcbc917cdd053, tree 62742f0a92e91cc908da748f7f780e02de157e11.
 REPLAY_FILE_PROFILES = {
     HISTORICAL_FILES,
     "ff7b99de4eca9a84a473f16d981aef43b21ce18a2c1a3230c48b17d0ec6cb7ec",
+    RESOURCE_PRODUCER_PROFILE,
+    TEMPORAL_PRODUCER_PROFILE,
+    TIMED_GOVERNANCE_PRODUCER_PROFILE,
+    AUTHENTICATED_STORAGE_PRODUCER_PROFILE,
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -64,11 +72,72 @@ WALLET_REPLAY_PROFILES = {
     "71e73afc74a0d77458f8653d3417bf9b785178bbe0c33005f2b89e14d677d914",  # fe807b6, SDK from d12f9ff
     "521d0d8259df2fa2b38b13cb8075c7df1024dcc7c466aa47a8af0872f0d11fff",  # 028a1b9, opt-in terminal Jobs
 }
-# The Ethereum handoff SDK adds a dependency. Only its replay profile includes
-# the wallet codec, so all earlier profile commitments keep their original scope.
+# The resource reader adds an execution route. Bind its exact transitive code
+# for this enrollment while retaining all earlier producer and wallet digests.
+RESOURCE_WALLET_PROFILE = "15947044b126b4728945a8b88e0a126c8821611b8b543ee6915c817df15a77be"
+RESOURCE_REPLAY_PROFILE = "9edfe7d003f4e3b31c2d5cb5fd65daa167b3afa2e620aeb7cb9769b009aa52fd"
+RESOURCE_REPLAY_EXTRA_FILES = (
+    "cryptogenesis/evolution_registry.py",
+    "sovereign_compute/evm_review.py",
+    "sovereign_compute/prague_client.py",
+    "sovereign_compute/prague_resource_execution.py",
+    "sovereign_compute/prague_resource_worker.py",
+    "sovereign_compute/prague_resources.py",
+)
+TEMPORAL_WALLET_PROFILE = "7739b2d7222d51732465b4f15198773087156c76f48da4c29cde3d18afdb8ed8"
+TIMED_GOVERNANCE_WALLET_PROFILE = "be9e2c98cc4818dc7863c44b27477860aa3cf5e1eef7e21489841728e0dfc763"
+TEMPORAL_REPLAY_PROFILE = "1827a66dc39c889aecbadee3e99683c379c9747a9fbc0545dac19848692b5f72"
+TEMPORAL_REPLAY_EXTRA_FILES = (
+    "cryptogenesis/certified_time.py",
+    "cryptogenesis/evolution_archive.py",
+    "cryptogenesis/node.py",
+    "qualification/direct_round.py",
+    "qualification/distributed_peer.py",
+    "qualification/live_admission.py",
+    "sovereign_compute/prague_temporal_execution.py",
+    "sovereign_compute/prague_temporal_intent.py",
+    "sovereign_compute/prague_temporal_worker.py",
+)
+# Bind the exact extra proposer in both readers that use restored direct transport.
+DIRECT_TIMED_REPLAY_PROFILES = {
+    "2d34ed86bb32a4e3be53bff063cba83eab8909b29523e7fbddc2d27a14002f68":
+    "7151b260a7381a0a326563515e2c7625ec25d87847e4b0f48f794f47874e5331",
+    "4266b32b3c338ad7d37dc610893bcb8bfd33646d51c20e5272be5efb85e009d2":
+    "e0d63721cefb01d7360bcedbdc438cd612c2c56e1eae0b4c028bbe1e2a5b7fbb",
+}
+DIRECT_TIMED_REPLAY_EXTRA_FILES = ("qualification/direct_timed_round.py",)
+
+# Authenticated storage adds a separate reader closure. Its admission leaves
+# the historical producer inventory and older replay closures intact.
+AUTHENTICATED_STORAGE_REPLAY_PROFILES = {
+    "b8b8fe0c25fc3b667c6a9449397e9bcb7abd268de3b1fd13a8361650719aa25c": {
+        "6a92ccc81af7f1c1e25b12f04f38fa43436cc5f3119577f48abee70e06b929a2",
+    },
+    "4658bcbfe42f0793b4e0a0075660adff5b3aca19660c3a12e718dcd2d823764a": {
+        "00e7dd84b3ddbc51dcdb28861a3a54347a6b304fce7487f2901f2ba75c313ed6",  # bcf10a3, certified-time wallet preview
+        "7045d171338ba72e135c831704cc4696da65efeec9e8d84085eb9123442b189c",  # Bounded public node state
+    },
+    "2d5c9fec59a8b3c9bdfb55b6f0456ac4b2ea1c14094e747e9b06784c86ffb027": {
+        "cc247159d11be03fe2f590b6aa34f0b37a21e68a9812a9c8757df8f4a0860b4d",  # Wallet preview at clock activation
+    },
+    "a13b849ed8dbfa69724bf8184dd140995244dbd0b93752dda0c01fa1694c5b4c": {
+        "30bbc7df6607707b615330d15c734721e8ca7c2c419ac27fc5874067a44341e7",  # Temporal live admission at activation
+        "66aa81c25cc07e7b49c62a523a6c55e664a7af58fa7ffb211a6deaf2c0988599",  # Archived Prague V2 and V3 verification
+    },
+    "6581367cc5e2a6df0639670abb3c99201754899d663ebb0b4fac34c374b17d71": {
+        "347d1109f5c95af91c85dfdd5564ebae4c9827db6678068fb63d083106491644",  # Certified-time wallet assembly and outbox
+    },
+}
+AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
+    "cryptogenesis/evm_storage.py",
+    "cryptogenesis/evm_storage_tree.py",
+    "sovereign_compute/prague_state_execution.py",
+    "sovereign_compute/prague_state_intent.py",
+    "sovereign_compute/prague_state_worker.py",
+)
 WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
-WALLET_HANDOFF_BASE = "b1a71132df61f25d1b314923c230eb11afbee66f36cef66d1896ea37396d643b"
-WALLET_HANDOFF_PROFILE = "eb9cb44868fdb48f4d657d10df5b3149d705ec340e78c2a85462f14c21cd833a"
+WALLET_HANDOFF_BASE = "ec9b374494ed49a1ff9d50a8bb65c951c37afda5b21909da1a9c40a2b0d78592"
+WALLET_HANDOFF_CLOSURE = "854c631247681040cd0677a07a12f9cd1298a78c074c1ec9dac5458a79c5ea75"
 
 
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
@@ -214,15 +283,38 @@ def verify_source_files(source, recorded, installed_root):
         )
         installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
         wallet_profile = sha256(canonical(installed)).hexdigest()
-        if wallet_profile == WALLET_HANDOFF_BASE:
-            codec = installed_root / WALLET_HANDOFF_CODEC
-            check(codec.is_file(), "installed wallet handoff codec is missing")
-            installed[WALLET_HANDOFF_CODEC] = sha256(codec.read_bytes()).hexdigest()
-            check(sha256(canonical(installed)).hexdigest() == WALLET_HANDOFF_PROFILE,
-                  "installed wallet handoff dependencies differ from the enrolled replay profile")
-        else:
-            check(wallet_profile in WALLET_REPLAY_PROFILES,
+        authenticated_profile = AUTHENTICATED_STORAGE_REPLAY_PROFILES.get(wallet_profile)
+        if authenticated_profile is not None or wallet_profile == WALLET_HANDOFF_BASE:
+            extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
+                      + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES)
+            if wallet_profile == WALLET_HANDOFF_BASE:
+                check((installed_root / WALLET_HANDOFF_CODEC).is_file(), "installed wallet handoff codec is missing")
+                extras += (WALLET_HANDOFF_CODEC,)
+                authenticated_profile = {WALLET_HANDOFF_CLOSURE}
+            installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in extras})
+            check(sha256(canonical(installed)).hexdigest() in authenticated_profile,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+            return
+        if wallet_profile == RESOURCE_WALLET_PROFILE:
+            installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
+                              for name in RESOURCE_REPLAY_EXTRA_FILES})
+            wallet_profile = sha256(canonical(installed)).hexdigest()
+        elif wallet_profile in (TEMPORAL_WALLET_PROFILE, TIMED_GOVERNANCE_WALLET_PROFILE):
+            installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
+                              for name in RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES})
+            wallet_profile = sha256(canonical(installed)).hexdigest()
+            extended = DIRECT_TIMED_REPLAY_PROFILES.get(wallet_profile)
+            if extended is not None:
+                installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest()
+                                  for name in DIRECT_TIMED_REPLAY_EXTRA_FILES})
+                check(sha256(canonical(installed)).hexdigest() == extended,
+                      "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                return
+        check(
+            wallet_profile in WALLET_REPLAY_PROFILES
+            or wallet_profile in (RESOURCE_REPLAY_PROFILE, TEMPORAL_REPLAY_PROFILE),
+            "installed wallet and native inspection dependencies differ from the enrolled replay profiles",
+        )
     else:
         check(installed == recorded, "installed producer dependencies differ from the qualified source")
 

@@ -1,0 +1,126 @@
+{
+  "boundaries": [
+    {
+      "account_reads": 2,
+      "dimension": "authenticated_word_reads",
+      "requested": 512,
+      "resource_refusal": false,
+      "slot_reads": 512,
+      "wire_bytes": 106926
+    },
+    {
+      "account_reads": 2,
+      "dimension": "authenticated_word_reads",
+      "requested": 513,
+      "resource_refusal": true,
+      "slot_reads": 512,
+      "wire_bytes": 106796
+    },
+    {
+      "account_reads": 2,
+      "dimension": "net_persistent_word_writes",
+      "requested": 256,
+      "resource_refusal": false,
+      "slot_reads": 256,
+      "wire_bytes": 73430
+    },
+    {
+      "account_reads": 2,
+      "dimension": "net_persistent_word_writes",
+      "requested": 257,
+      "resource_refusal": true,
+      "slot_reads": 257,
+      "wire_bytes": 38802
+    }
+  ],
+  "scope": "Detached sandboxed worker and exact local message wire lengths. No finality, operating-cost or latency claim.",
+  "shared_workload": "Read slot zero and return its exact value through the same native code.",
+  "status": "PASS_DECLARED_SPARSE_WIRE_AND_EFFECT_BOUNDARIES",
+  "sweep": [
+    {
+      "initial_populated_slots": 1,
+      "v4": {
+        "account_reads": 2,
+        "gas": 2115,
+        "outcome": "exact-read",
+        "slot_reads": 0,
+        "wire_bytes": 1143
+      },
+      "v5": {
+        "account_reads": 2,
+        "gas": 2115,
+        "outcome": "exact-read",
+        "slot_reads": 1,
+        "wire_bytes": 1212
+      }
+    },
+    {
+      "initial_populated_slots": 16,
+      "v4": {
+        "account_reads": 2,
+        "gas": 2115,
+        "outcome": "exact-read",
+        "slot_reads": 0,
+        "wire_bytes": 3153
+      },
+      "v5": {
+        "account_reads": 2,
+        "gas": 2115,
+        "outcome": "exact-read",
+        "slot_reads": 1,
+        "wire_bytes": 1213
+      }
+    },
+    {
+      "initial_populated_slots": 96,
+      "v4": {
+        "account_reads": 2,
+        "gas": 2115,
+        "outcome": "exact-read",
+        "slot_reads": 0,
+        "wire_bytes": 13873
+      },
+      "v5": {
+        "account_reads": 2,
+        "gas": 2115,
+        "outcome": "exact-read",
+        "slot_reads": 1,
+        "wire_bytes": 1213
+      }
+    },
+    {
+      "initial_populated_slots": 1000,
+      "v4": {
+        "account_reads": 2,
+        "outcome": "bounded-refusal",
+        "slot_reads": 0,
+        "wire_bytes": 134808
+      },
+      "v5": {
+        "account_reads": 2,
+        "gas": 2115,
+        "outcome": "exact-read",
+        "slot_reads": 1,
+        "wire_bytes": 1215
+      }
+    },
+    {
+      "initial_populated_slots": 10000,
+      "v4": {
+        "outcome": "full-row-codec-refusal",
+        "reason": "JSON structure exceeds protocol limits"
+      },
+      "v5": {
+        "account_reads": 2,
+        "gas": 2115,
+        "outcome": "exact-read",
+        "slot_reads": 1,
+        "wire_bytes": 1216
+      }
+    }
+  ],
+  "worker_sha256": {
+    "v4": "7e1ca063bdcffb569ad72a5810e65de8db72c805db06301edb70ba0d08b0d057",
+    "v5": "895544917ca9786f5c71cfabd4de7a13ef1fbeae9aec9b019de9d9ebd9ba0186"
+  }
+}

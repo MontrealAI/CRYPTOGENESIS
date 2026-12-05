@@ -9,6 +9,7 @@ import sqlite3
 import stat
 from time import monotonic, sleep
 
+from cryptogenesis import certified_time
 from cryptogenesis.codec import MAX_BYTES, canonical, digest, loads
 from cryptogenesis.ledger import (
     MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS, LedgerError, NATIVE_ROUND_PROFILES, SUSTAINED_ROUND_PROFILE,
@@ -96,7 +97,7 @@ class TransferQueue:
             return {"accepted": True, "duplicate": True, "id": identity}
         body = item["body"]
         # This runs the ledger's real current policy, signatures, balance, and nonce checks.
-        ledger.prepare_block([item])
+        certified_time.preview_at_head(ledger, [item])
         try:
             with self.db:
                 self.db.execute("BEGIN IMMEDIATE")
@@ -140,7 +141,7 @@ class TransferQueue:
                     if (digest("unified-live-transfer-v1", item) != identity
                             or item["body"].get("actor") != actor or item["body"].get("nonce") != nonce):
                         raise LedgerError("stored transfer commitment differs from its bytes")
-                    ledger.prepare_block([item])
+                    certified_time.preview_at_head(ledger, [item])
                 except ValueError:
                     self.db.execute("DELETE FROM pending WHERE id=?", (identity,))
 
@@ -198,7 +199,7 @@ class LiveRoutes(Routes):
     """Learn authorized bodies without changing the certified-parent round anchor."""
 
     def __init__(self, ledger, *, governed=False, outages=()):
-        empty = ledger.prepare_block([])
+        empty = certified_time.preview_at_head(ledger, [])
         super().__init__(ledger, [empty], outages=outages, prepared_timeouts=governed)
         self.governed = governed
         self.standard = isinstance(ledger, StandardNativeLedger)
@@ -341,7 +342,7 @@ class LivePeer(Peer):
                     return None
                 while len(selected) > 1:
                     try:
-                        proposal = ledger.prepare_block(selected)
+                        proposal = self.store.prepare_live_block(selected)
                     except ValueError:
                         # Individually admitted intents may conflict when ordered.
                         selected = selected[:len(selected) // 2]
@@ -365,13 +366,16 @@ class LivePeer(Peer):
             collecting = monotonic() - self.started < ledger.native_batch_collection_seconds
             if len(transfers) < ledger.native_batch_limit and collecting:
                 return None
-            proposal = ledger.prepare_block(transfers)
+            proposal = self.store.prepare_live_block(transfers)
             commitment = self.rules.add(proposal)
             self.proposals[commitment] = proposal
             if self.rules.can_sign_proposal(self.keys, commitment):
                 return commitment
         for intent in pending:
-            proposal = self.rules.ledger.prepare_block([intent])
+            try:
+                proposal = self.store.prepare_live_block([intent])
+            except certified_time.AwaitingElapsedSlot:
+                continue
             commitment = self.rules.add(proposal)
             self.proposals[commitment] = proposal
             if self.rules.can_sign_proposal(self.keys, commitment):
@@ -548,7 +552,12 @@ class LiveNode(_Node):
             if uses(self.ledger._state, "consensus", CONSENSUS_V2):
                 if self.external_signing:
                     raise LedgerError("direct quorum device custody requires separate qualification")
-                direct_round.poll(self, remote_peers)
+                if self.ledger.requires_certified_time:
+                    from . import direct_timed_round
+
+                    direct_timed_round.poll(self, remote_peers)
+                else:
+                    direct_round.poll(self, remote_peers)
                 return
         frames = []
         if self.sustained:

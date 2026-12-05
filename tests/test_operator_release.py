@@ -26,7 +26,7 @@ class OperatorReleaseTests(unittest.TestCase):
 
     def build_release(self):
         names = list(operator.OPERATOR_ASSETS)
-        if self.tag.endswith((".7", ".8")):
+        if int(self.tag.rsplit(".", 1)[1]) >= 7:
             names.append(operator.WORLDWIDE)
         self.blobs = {name: f"fixture {name}".encode() for name in names}
         provenance = {
@@ -79,7 +79,9 @@ class OperatorReleaseTests(unittest.TestCase):
     def verify(self):
         return operator.verify(self.tag, self.approval, self.output)
 
-    def test_rc8_verifies_worldwide_kit_and_binds_attestation_to_publisher(self):
+    def test_rc9_verifies_worldwide_kit_and_binds_attestation_to_publisher(self):
+        self.tag = "sovereign-testnet-v0.1.0-rc.9"
+        self.build_release()
         result = self.verify()
         self.assertEqual(set(result["operator_assets"]), {*operator.OPERATOR_ASSETS, operator.WORLDWIDE})
         self.assertEqual(json.loads((self.output / "operator-release.json").read_bytes()), result)
@@ -91,18 +93,35 @@ class OperatorReleaseTests(unittest.TestCase):
         self.assertIn("--deny-self-hosted-runners", command)
 
     def test_predecessor_profiles(self):
-        for version in (5, 6, 7):
+        for version in (5, 6, 7, 8):
             with self.subTest(version=version):
                 self.tag = f"sovereign-testnet-v0.1.0-rc.{version}"
                 self.build_release()
                 receipt = operator.verify(self.tag, self.approval, self.output.with_suffix(f".{version}"))
-                self.assertEqual(operator.WORLDWIDE in receipt["operator_assets"], version == 7)
+                self.assertEqual(operator.WORLDWIDE in receipt["operator_assets"], version >= 7)
 
     def test_unsupported_candidate_never_downloads(self):
-        self.tag = "sovereign-testnet-v0.1.0-rc.9"
-        with self.assertRaisesRegex(ValueError, "unsupported operator release tag"):
-            self.verify()
+        for tag in ("sovereign-testnet-v0.1.0-rc.4", "sovereign-testnet-v0.1.0-rc.010", "production"):
+            with self.subTest(tag=tag), self.assertRaisesRegex(ValueError, "unsupported operator release tag"):
+                operator.verify(tag, self.approval, self.output)
         self.network.assert_not_called()
+
+    def test_successor_retains_approved_tag_scope_and_operator_kit_requirement(self):
+        self.tag = "sovereign-testnet-v0.1.0-rc.24"
+        self.build_release()
+        world = next(row for row in self.release["assets"] if row["name"] == operator.WORLDWIDE)
+        self.release["assets"].remove(world)
+        with self.assertRaisesRegex(ValueError, "missing required operator assets"):
+            self.verify()
+        self.assertFalse(self.output.exists())
+        self.release["assets"].append(world)
+        result = self.verify()
+        self.assertEqual(result["tag"], self.tag)
+        self.assertEqual(result["manifest_sha256"], self.approval["manifest_sha256"])
+        command = self.attest.call_args.args[0]
+        self.assertEqual(command[command.index("--source-ref") + 1], f"refs/heads/release/{self.tag}")
+        self.assertEqual(command[command.index("--source-digest") + 1], self.source)
+        self.assertIn("--deny-self-hosted-runners", command)
 
     def test_mismatched_manifest_pin_never_downloads_assets(self):
         self.approval["manifest_sha256"] = "b" * 64

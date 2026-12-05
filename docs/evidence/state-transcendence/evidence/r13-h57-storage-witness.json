@@ -1,0 +1,50 @@
+{
+  "manager": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+  "manager_row_sha256": "6b39e03b8518413a16461b91802af7e445d39bb446e56cf70ba7c366b7364147",
+  "native_slots": [
+    95,
+    95
+  ],
+  "parent": {
+    "chain_id": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+    "height": 56,
+    "root": "1daf1bdc69d3901cc73bdd34175a6e14a9545ef7d50fc7ff0888c576083ba37c7f7cad1f9f8857f971061b1885664a73:d734e9b18b2f2cda4784a051793447a686aac0ee9e8632a452dfe2c74588caccb2e1dc9c486b7f13d34d4e2e1a35cd5f",
+    "tip": "05b777f7b555fa6e63a185a11a4792f3a2d9e9fe0df138ecd5ce32b6457feb51c431b5b7bafbe2a3983d507bb270272f:0a4744e8f12927a8a3ed9c627c524125246268e7fc82afd175d26fe0037e289d55df86a73a6e61a9f71615801a142f33"
+  },
+  "receipt": {
+    "action": "evm_call",
+    "events": [],
+    "fee": 2000003,
+    "fuel_used": null,
+    "height": 57,
+    "result": -1,
+    "status": "reverted"
+  },
+  "standalone_geth": {
+    "contract_slots_after_geth": 101,
+    "contract_slots_before": 95,
+    "contract_state_match": false,
+    "gas_match": false,
+    "geth_error": null,
+    "geth_message_gas": 216363,
+    "geth_runtime_keccak256": null,
+    "geth_state_sha256": "8a0e9d6b9f0ec2d1f7b4531e9bb357cca032720dc84564707b83d845ea647c1c",
+    "geth_worker_wall_ns": 39966244,
+    "height": 57,
+    "native_message_gas": null,
+    "native_profile_only_receipt": true,
+    "native_state_sha256": "fab95c0a358d047602b3f8fa1e90a3453d7a6ad420aa77e660a60aea4f7a7157",
+    "outcome_match": false,
+    "output_match": false,
+    "signed_message_gas_limit": 2000000,
+    "timestamp": 1736384615
+  },
+  "terminal": {
+    "chain_id": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+    "height": 57,
+    "root": "708c33d607cf65775c4d638c93314b1b05076f83c04752f7f8a4631f7ca070786ec5d53ed53d7a88866a365a339e6958:511329ada4128bb28773ce5a8c54d9cf2d23b0bd24ec3d4f9636d0d7bdd90acb3615998993a3bfbd90f05af58df00991",
+    "tip": "61db81e7e09cfdb351307a9b95296da91eb90f0d2033307eb867c2d5a284cc6958091ef3f66094b6eb897c496575d6be:0adda2cef3676288c443a033a0599c377cb9110e2ceed20632a90d6d951d45a39ef655351be6bf59d89f7fd4eb2b1d03"
+  },
+  "tx_id": "d87a6c6a1f890e1a380bef4e18835e58eb105761471e92a983390d55183ddede",
+  "verified_receipt_proof_bytes": 41122
+}

@@ -16,6 +16,7 @@ import stat
 import threading
 from urllib.parse import urlsplit
 
+from . import certified_time, evm_storage
 from .codec import canonical, loads
 from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
 from .ledger import Ledger, _identifier, block_id, block_message
@@ -54,6 +55,7 @@ class Store:
         if not stat.S_ISDIR(directory_info.st_mode) or directory_info.st_mode & 0o077:
             raise NodeError("node directory must be private with mode 0700")
         self.crypto = crypto if crypto is not None else OpenSSLCrypto()
+        self.live_clock = certified_time.LiveClock()
         # Validate the trust anchor before writing metadata or accepting paths
         # derived from its identity fields.
         self.ledger = self._ledger_type(genesis, crypto=self.crypto)
@@ -179,6 +181,10 @@ class Store:
     def status(self):
         with self.mutex:
             state = self.ledger.state
+            compute = state.get("compute", {})
+            if "evm" in compute and evm_storage.ACTIVATION in compute:
+                compute["evm"] = {address: evm_storage.header(record)
+                                  for address, record in compute["evm"].items()}
             result = {"version": "0.1.0", "chain_id": self.ledger.chain_id,
                       "height": self.ledger.height, "tip": self.ledger.tip,
                       "validator": self.validator, "state": state,
@@ -305,6 +311,11 @@ class Store:
             saved = self.db.execute("SELECT id, data FROM votes WHERE height=?", (height,)).fetchone()
             return {"record": self._read_vote_lock(self.ledger, height, *saved) if saved else None}
 
+    def prepare_live_block(self, transactions):
+        """Select a timestamp locally for a new live candidate when time is admitted."""
+        with self.mutex:
+            return certified_time.propose(self.ledger, transactions, self.live_clock)
+
     def vote(self, body):
         with self.mutex:
             if self.validator is None or (self.keys is None and self.wallet_resolver is None):
@@ -320,6 +331,7 @@ class Store:
                 if record["proposal"] != body:
                     raise NodeError("persisted proposal differs from requested proposal")
                 return record["vote"]
+            certified_time.check_vote(self.ledger, body, self.live_clock)
             policy = deepcopy(self.ledger._state["validators"][self.validator])
             signatures = self._sign_vote(body, policy, retired)
             vote = {"validator": self.validator, "block_id": identifier, "signatures": signatures}

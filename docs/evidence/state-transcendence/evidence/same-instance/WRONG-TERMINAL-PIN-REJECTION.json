@@ -1,0 +1,8 @@
+{
+  "status": "PASS_WRONG_TERMINAL_PIN_REJECTED",
+  "profile": "frozen installed wheel",
+  "given_checkpoint_digest": "c487ee652ace74a191ab5aedfae46beeb04b2016f68c7d5a41d016a9614298ff",
+  "actual_checkpoint_digest": "c387ee652ace74a191ab5aedfae46beeb04b2016f68c7d5a41d016a9614298ff",
+  "validated_message": "checkpoint checksum differs: pins.json",
+  "verification_receipt_created": false
+}

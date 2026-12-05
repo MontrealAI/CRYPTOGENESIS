@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/48fdf7ef44e2/r13/science/sparse-worker-bounds.py", line 92, in <module>
+    main()
+  File "/workspace/scratch/48fdf7ef44e2/r13/science/sparse-worker-bounds.py", line 44, in main
+    result, observations = observed(mode,count,"5f545f5260205ff3")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/48fdf7ef44e2/r13/science/sparse-worker-bounds.py", line 37, in observed
+    result, counts = helper.worker_session(versions[name],request|{"message":intent},records,canonical)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/48fdf7ef44e2/r13/science/sparse-worker-parity.py", line 52, in worker_session
+    outgoing = canonical(message) + b"\n"
+               ^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 57, in canonical
+    _validate(value)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/tmp/sovereign-state-r13/cryptogenesis/codec.py", line 29, in _validate
+    raise CodecError("JSON structure exceeds protocol limits")
+cryptogenesis.codec.CodecError: JSON structure exceeds protocol limits

@@ -51,10 +51,18 @@ class Page(HTMLParser):
             self.routes.append(1)
 
 
-# The immutable kit retains the entry points and checkers supported at release.
-ARCHIVED_ENTRY_POINTS = {
+# These published guides and entry points retain their exact checkpoint bytes in the offline kit.
+ARCHIVED_DOCUMENTATION = {
     "README.md", "README.fr.md", "scripts/verify_worldwide_docs.py", "scripts/verify_operator_release.py",
+    "docs/UBUNTU-TESTNET-SERVICES.md", "docs/UBUNTU-TESTNET-SERVICES-FR.md",
+    "docs/UNIVERSAL-PROGRAMMABILITY.md", "docs/UNIVERSAL-PROGRAMMABILITY-FR.md",
 }
+
+
+# The public landing pages can evolve; the previously issued operator kit must not.
+# Its homepage inputs were verified on this exact immutable RC.9 source.
+ARCHIVED_HOMEPAGE_INPUTS = {"explorer/index.html", "explorer/fr.html", "explorer/style.css"}
+ARCHIVED_HOMEPAGE_SOURCE = "055de3aea48d240a2f9cda152abfc3b7a31acbed"
 
 
 def checked_input(root, relative, digest, checkpoint):
@@ -62,7 +70,15 @@ def checked_input(root, relative, digest, checkpoint):
     if Path(relative).is_absolute() or ".." in Path(relative).parts or path.resolve() != root.resolve() / relative:
         raise ValueError(f"unsafe documentation source: {relative}")
     raw = path.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != digest and relative in ARCHIVED_ENTRY_POINTS:
+    if relative in ARCHIVED_HOMEPAGE_INPUTS and hashlib.sha256(raw).hexdigest() != digest:
+        result = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "blob", f"{ARCHIVED_HOMEPAGE_SOURCE}:{relative}"],
+            capture_output=True, check=False,
+        )
+        if result.returncode:
+            raise ValueError(f"missing immutable homepage input; fetch {ARCHIVED_HOMEPAGE_SOURCE} before verification")
+        raw = result.stdout
+    if hashlib.sha256(raw).hexdigest() != digest and relative in ARCHIVED_DOCUMENTATION:
         if not re.fullmatch(r"[0-9a-f]{40}", checkpoint):
             raise ValueError("invalid documentation checkpoint")
         result = subprocess.run(["git", "-C", str(root), "cat-file", "blob", f"{checkpoint}:{relative}"],

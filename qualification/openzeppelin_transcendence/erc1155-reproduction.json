@@ -1,0 +1,133 @@
+{
+  "checks": {
+    "byte_identical_cold_receipts": true,
+    "expected_refusals": 4,
+    "intermediate_reads": 14,
+    "native_certificates": 13,
+    "ordered_logs": 6,
+    "portable_state_proofs": 2,
+    "registered_cases": 11,
+    "successful": 7,
+    "terminal_reads": 14,
+    "unchanged_upstream_imports": 10
+  },
+  "decision": "PASS_REGISTERED_ERC1155_VALUELESS",
+  "evidence_sha256": {
+    "anvil-aliases.json": "898902207e8f59f8429d4b6ef4fd77f0b3176fd783f9acd5766e0b7a63b0eb3e",
+    "anvil-signed.json": "711cf537d8aeec682df9d7a3ba52cdc129d7bf7b360dfadaffb9e6f106108d07",
+    "cold-pin.json": "ccaad73aeb91ee63c6a95c1d890e5666638c54df75e66c4965076c41e01cdfe0",
+    "cold.stdout.json": "fd8131289d180a1b008987ae477748bd6c1d636153bbc5c12f351155b857ff02",
+    "cold/genesis.json": "96c494b5212c877ded47affb6cc0fec2989497955b5a8b9c42205a0305a32386",
+    "cold/proof-receiver.json": "90e2dc4db7d3fa8354569195ff3b8cc87062d6c550d73a2f534ef27a3675c5f0",
+    "cold/proof-token.json": "170e3db5c086a312230d8fba2bb14241a5c1900ac50578ee18dabf986f1e01c7",
+    "cold/report.json": "d7c86357add7a74758d29816e7963000f07c84fbe63a3f7a2c6dded24a04410e",
+    "cold/seals/00000001.json": "fee9c8a3d8cd6a55a59de94a4a3d5dd0472940a15de819b3b40cf68012dd2724",
+    "cold/seals/00000002.json": "4e71afc57f6849d4a3e59a80d61879330a73a3a569fea136e28261038066eea1",
+    "cold/seals/00000003.json": "8678bbda6e8d61673c2cd37e420938f3e8a0a4a846ce8e00f09846354c9b0aff",
+    "cold/seals/00000004.json": "c140a713d06c7a598a292e80e2faa5ee69750f265e02b2d5c4d09aa7dc6fd174",
+    "cold/seals/00000005.json": "d05be7697cfcae0b4195076baa4322c4ff3972f3186b57bb73ad7b5e074d7d66",
+    "cold/seals/00000006.json": "622e6203aac35bf4aaad2345296c6075450bea68d6268b985b4b0611d7296a3b",
+    "cold/seals/00000007.json": "2194149908e16a163fd6c584ac4c1e232183d0321d42fac1b7cea8b5307257be",
+    "cold/seals/00000008.json": "7acfd43147d8a7625a5f1d3331690f6f58ce9e07082fd08ed2627f50dd621667",
+    "cold/seals/00000009.json": "b40213b8f199f2fa3817ce0226b651c1c6e59ed4bb4396fdef3838dd17b02072",
+    "cold/seals/00000010.json": "2274b066288eaf60b74797ef7aa29675570e7d220cb83c3ae00dc6493f38507f",
+    "cold/seals/00000011.json": "668f2462591f5a2e7fe253910dc3c1f061031c827b301883c6b5bfa3b11c8355",
+    "cold/seals/00000012.json": "65c1ce40c587667cc0bb28b64dae0a06d982ff78fdbeeca1417784e5a78e5fc3",
+    "cold/seals/00000013.json": "aa05fa55e3fa6f55e58b705e50e77018903cca97ef81f7fca53987bbce43a2ba",
+    "compiled.json": "4c1ad36c5fd0a40d9a7ff3d8d600d88b0bff5f6a09517c485ca8eaea0bcd65b5",
+    "protocol.json": "42777eed3e2d1655a17d8a1a252ce9ce85bb521913f981559af9e5f49bd7bc66",
+    "rc9-public/SHA256SUMS": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89",
+    "rc9-public/cold.stdout.json": "fd8131289d180a1b008987ae477748bd6c1d636153bbc5c12f351155b857ff02",
+    "rc9-public/wrapper.stdout.json": "fd8131289d180a1b008987ae477748bd6c1d636153bbc5c12f351155b857ff02",
+    "verify-installed-erc1155.patch": "a149ca2c5922503d1bbd3e36e0744298fdee1c62b551f5c6e58f8edd1f45ff64"
+  },
+  "gas_observations": [
+    {
+      "anvil_alias_receipt_gas": 1249436,
+      "anvil_signed_receipt_gas": 1249436,
+      "name": "deploy-token",
+      "native_evm_gas": 1084924
+    },
+    {
+      "anvil_alias_receipt_gas": 256348,
+      "anvil_signed_receipt_gas": 256348,
+      "name": "deploy-receiver",
+      "native_evm_gas": 188030
+    },
+    {
+      "anvil_alias_receipt_gas": 56654,
+      "anvil_signed_receipt_gas": 56822,
+      "name": "single-transfer",
+      "native_evm_gas": 34310
+    },
+    {
+      "anvil_alias_receipt_gas": 46089,
+      "anvil_signed_receipt_gas": 46173,
+      "name": "approve-operator",
+      "native_evm_gas": 24601
+    },
+    {
+      "anvil_alias_receipt_gas": 94299,
+      "anvil_signed_receipt_gas": 94383,
+      "name": "batch-to-holder",
+      "native_evm_gas": 71019
+    },
+    {
+      "anvil_alias_receipt_gas": 61406,
+      "anvil_signed_receipt_gas": 61574,
+      "name": "repeat-token-id",
+      "native_evm_gas": 38374
+    },
+    {
+      "anvil_alias_receipt_gas": 24177,
+      "anvil_signed_receipt_gas": 24261,
+      "name": "revoke-operator",
+      "native_evm_gas": 7501
+    },
+    {
+      "anvil_alias_receipt_gas": 27580,
+      "anvil_signed_receipt_gas": 27748,
+      "name": "revoked-operator-refused",
+      "native_evm_gas": 4548
+    },
+    {
+      "anvil_alias_receipt_gas": 38541,
+      "anvil_signed_receipt_gas": 38709,
+      "name": "insufficient-second-leg-refused",
+      "native_evm_gas": 15497
+    },
+    {
+      "anvil_alias_receipt_gas": 25730,
+      "anvil_signed_receipt_gas": 26150,
+      "name": "unequal-vectors-refused",
+      "native_evm_gas": 2204
+    },
+    {
+      "anvil_alias_receipt_gas": 58280,
+      "anvil_signed_receipt_gas": 58364,
+      "name": "nonreceiver-refused",
+      "native_evm_gas": 35444
+    }
+  ],
+  "gas_scope": "Native EVM execution gas and conventional Ethereum transaction receipt gas are different observations.",
+  "runtimes": {
+    "anvil": "anvil Version: 1.3.1-v1.3.1\nCommit SHA: 08d3a4ad4d78b62bcb897350803bf96fc2cf6cc9\nBuild Timestamp: 2025-08-12T07:39:41.778340577Z (1754984381)\nBuild Profile: maxperf",
+    "anvil_executable_sha256": "9c2a7370a788ea175e37f7958f164991c9eae612f6c965dd85d1b5392eef6ac2",
+    "ethers": "6.15.0",
+    "public_wheel": {
+      "asset_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+      "release_id": 470385211,
+      "signed_manifest_sha256": "160e8318ff56ac563938d0f79d68c18b695a639b88ab9241150548ad30fa4e89"
+    },
+    "solc": "0.8.30+commit.73712a01.Emscripten.clang"
+  },
+  "schema": "sovereign.erc1155-openzeppelin-reproduction.v1",
+  "scope": "Single-administration, localhost, valueless ERC-1155 interoperability within the prospectively registered cases. The retained checkpoint originated in this experiment.",
+  "source": {
+    "harness": "8c6c07ccec94785931eea85172b18dbcc180499c",
+    "historical_native_producer": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+    "openzeppelin_version": "4.9.6",
+    "release_consumer": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "upstream_openzeppelin_contracts": "dc44c9f1a4c3b10af99492eed84f83ed244203f6"
+  }
+}
