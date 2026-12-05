@@ -47,19 +47,23 @@ def sha256(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def identify(args):
+def identify_runtime(source, kit):
     runtime = Path(wallet.__file__).resolve().parents[1]
-    require(runtime == args.source, "run with the exact R12 checkout on PYTHONPATH")
+    require(runtime == source, "run with the exact R12 checkout on PYTHONPATH")
     git = ["git", "-C", str(runtime)]
     result = check_output([*git, "rev-parse", "HEAD", "HEAD^{tree}"], text=True, timeout=15).splitlines()
     require(result == [SOURCE, TREE], "R12 Git source or tree differs from the retained profile")
     require(not check_output([*git, "status", "--porcelain"], timeout=15),
             "use a clean exact-source checkout")
     for name, digest in KIT_PINS.items():
-        require(sha256(args.kit / name) == digest, f"retained kit input differs: {name}")
+        require(sha256(kit / name) == digest, f"retained kit input differs: {name}")
     for line in (runtime / "sovereign_compute/prague-requirements.txt").read_text().splitlines():
         name, expected = line.split("==")
         require(version(name) == expected, f"installed dependency differs: {name}")
+
+
+def identify(args):
+    identify_runtime(args.source, args.kit)
     require(sha256(args.legacy_artifact) == LEGACY_ARTIFACT_SHA, "original standard artifact differs")
     require(sha256(args.solc) == SOLC_ARCHIVE_SHA, "original Solidity compiler archive differs")
     for name, expected in (("ethers", "6.15.0"), ("@openzeppelin/contracts", "4.9.6")):
@@ -160,31 +164,32 @@ def prepare(args, host):
 
 
 @contextmanager
-def campaign_fence(custody):
+def campaign_fence(custody, *, read_only=False):
     path = custody / "live-supervisor.lock"
-    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    access = os.O_RDONLY if read_only else os.O_RDWR | os.O_CREAT
+    fd = os.open(path, access | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     with os.fdopen(fd, "rb") as lock:
         info = os.fstat(lock.fileno())
         require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.getuid()
                 and info.st_mode & 0o077 == 0, "campaign fence requires one private operator-owned regular file")
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        operation = fcntl.LOCK_SH if read_only else fcntl.LOCK_EX
+        fcntl.flock(lock.fileno(), operation | fcntl.LOCK_NB)
         require(os.path.samestat(info, path.stat(follow_symlinks=False)), "campaign fence changed during acquisition")
-        sync_directory(custody)
+        if not read_only:
+            sync_directory(custody)
         yield
 
 
-def launch(args, host):
-    require(not args.rehearsal and host["local_host_preflight"] == "PASS",
-            "live startup requires the prepared durable host")
-    require(args.root == args.root.resolve(), "campaign directory must use its real path")
-    evidence, custody = args.root / "evidence", args.root / "custody"
-    for item in (args.root, evidence, custody):
+def prepared_campaign(root, retained_sha256):
+    require(root == root.resolve(), "campaign directory must use its real path")
+    evidence, custody = root / "evidence", root / "custody"
+    for item in (root, evidence, custody):
         info = item.stat(follow_symlinks=False)
         require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and info.st_mode & 0o077 == 0,
                 "launch directories must be separate, private and operator-owned")
     prepared = evidence / "PREPARED.json"
-    require(re.fullmatch(r"[0-9a-f]{64}", args.prepared_sha256 or "")
-            and sha256(prepared) == args.prepared_sha256, "independently retained preparation digest differs")
+    require(re.fullmatch(r"[0-9a-f]{64}", retained_sha256 or "")
+            and sha256(prepared) == retained_sha256, "independently retained preparation digest differs")
     record = wallet.read_json(prepared)
     require(record["schema"] == SCHEMA and record["status"] == "PREPARED_UNFUNDED"
             and record["source"] == SOURCE and record["source_tree"] == TREE
@@ -199,6 +204,13 @@ def launch(args, host):
     ):
         require(path.is_file() and not path.is_symlink() and sha256(path) == digest,
                 f"retained campaign input differs: {path.name}")
+    return evidence, custody, artifacts, record
+
+
+def launch(args, host):
+    require(not args.rehearsal and host["local_host_preflight"] == "PASS",
+            "live startup requires the prepared durable host")
+    evidence, custody, artifacts, record = prepared_campaign(args.root, args.prepared_sha256)
     history = evidence / "history"
     boundary = evidence / "STARTUP-INTENT.json"
     physical = args.kit / "real-clock" / "physical_hold.py"

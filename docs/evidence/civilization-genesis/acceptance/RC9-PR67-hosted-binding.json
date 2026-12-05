@@ -1,0 +1,14 @@
+{
+  "historical_readbacks_matched": 2,
+  "installed_files_matched": 649,
+  "installed_source_inventory_sha256": "d0b4950106fe157ef99a863e8547c86796a29fed4a64bc0c0dbcc9693d47fd01",
+  "pull_request": 67,
+  "reported_fresh_head": {
+    "block_id": "ca26f806b3aa2bc2eca61a971276dc77b1021a3d0ad3888fa6e7131036391acec844c15f3fff3cafefdb5d63284af836:8ff06060448fe615e7bc6f889b645f9f3c8e1fdd5f8fda94a7c3cb9f436145ab87505858482c236c0e4ce3e633c88274",
+    "chain_id": "b63e59495842ddebd9f880358615c8da32672fd9f595475cd43e3830521cdc2d8d3ee3bb6354ea1a98b8d74a920bfd24:7efd9b20eec5dbf88128532ab5176f297edda314a3dd50f2a42f8f641c38bbded8d9890a93f1f03ebce519076c8a6023",
+    "height": 17,
+    "state_root": "ad646e4e35e07c25bc98162f85df9d8a16ca35273ff4201804ea9a7d4e5614285d6d6686551ba0be732e7c0a88743fb6:bacc5e5424451ae1bc3309cc27fdbd64ff6c3eb7a10251340260256c805556109865c173b6ffac36553976e7c5bfc4d5"
+  },
+  "source": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+  "tree": "89a8136eb1e0ddc607e81cdc90d506bb32e58b2c"
+}

@@ -1,0 +1,1 @@
+{"durable_startup_intent_refused_repeated_launch": true, "exact_stock_start_argv_executed": true, "prepared_genesis_and_application_pins_matched": true, "scope": "non-signing fixture, test-only host disposition", "status": "PASS_GUARDED_ARGUMENT_CONTROL", "stock_refused_before_history_or_validators": true}

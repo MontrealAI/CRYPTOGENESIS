@@ -1,0 +1,790 @@
+{
+  "heads": [
+    {
+      "approving_reviews": [],
+      "base_branch": "main",
+      "base_commit": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "ceremony": {
+        "conclusion": "success",
+        "job_records": [
+          {
+            "conclusion": "success",
+            "id": 145643493123,
+            "name": "Admit exact cross-host source",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145643538976,
+            "name": "Four validators and three witnesses / 4 validators / w1",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145643538985,
+            "name": "Four validators and three witnesses / 4 validators / v0",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145643538987,
+            "name": "Four validators and three witnesses / 4 validators / v3",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145643538990,
+            "name": "Four validators and three witnesses / 4 validators / w2",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145643539003,
+            "name": "Four validators and three witnesses / 4 validators / w0",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145643539015,
+            "name": "Four validators and three witnesses / 4 validators / v2",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145643539080,
+            "name": "Four validators and three witnesses / 4 validators / v1",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020877,
+            "name": "Seven validators and three witnesses / 7 validators / v3",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020898,
+            "name": "Seven validators and three witnesses / 7 validators / v4",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020914,
+            "name": "Seven validators and three witnesses / 7 validators / w1",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020917,
+            "name": "Seven validators and three witnesses / 7 validators / v1",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020923,
+            "name": "Seven validators and three witnesses / 7 validators / v5",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020926,
+            "name": "Seven validators and three witnesses / 7 validators / v6",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020931,
+            "name": "Seven validators and three witnesses / 7 validators / w0",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020933,
+            "name": "Seven validators and three witnesses / 7 validators / v0",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020941,
+            "name": "Seven validators and three witnesses / 7 validators / w2",
+            "run_id": 47510206968,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145646020960,
+            "name": "Seven validators and three witnesses / 7 validators / v2",
+            "run_id": 47510206968,
+            "status": "completed"
+          }
+        ],
+        "passed_jobs": 18,
+        "public_proofs": [
+          {
+            "artifact": {
+              "digest": "sha256:582fda826ad1415a284b74930c1677ce84848c082d0a69cb84a64227e750389c",
+              "id": 15928917552,
+              "name": "RC9-ceremony-214-4.zip",
+              "size_in_bytes": 1046472,
+              "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510206968/artifacts/15928917552"
+            },
+            "receipt": {
+              "path": "RC9-ceremony-214-4-replay.json",
+              "sha256": "9cac8b9b1f0cf071100b1cc7bc84c34fdd56f870c44b9ba3cbaefb5104ffb8ab"
+            },
+            "verified": {
+              "architectures": [
+                "aarch64",
+                "x86_64"
+              ],
+              "archive_sha256": "582fda826ad1415a284b74930c1677ce84848c082d0a69cb84a64227e750389c",
+              "height": 3,
+              "session": "47510206968-1-4",
+              "signed_role_receipts": 7
+            }
+          },
+          {
+            "artifact": {
+              "digest": "sha256:42266d010a794f803a226fe813696a4f94dbb21976fe84d261bc3cb54fda954b",
+              "id": 15928613668,
+              "name": "RC9-ceremony-214-7.zip",
+              "size_in_bytes": 1558599,
+              "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510206968/artifacts/15928613668"
+            },
+            "receipt": {
+              "path": "RC9-ceremony-214-7-replay.json",
+              "sha256": "7f9bbb4cdb52f382d62cca0b3d1db70e9a5cd4365cfed82c93b62495f46d2eb8"
+            },
+            "verified": {
+              "architectures": [
+                "aarch64",
+                "x86_64"
+              ],
+              "archive_sha256": "42266d010a794f803a226fe813696a4f94dbb21976fe84d261bc3cb54fda954b",
+              "height": 3,
+              "session": "47510206968-1-7",
+              "signed_role_receipts": 10
+            }
+          }
+        ],
+        "recorded_jobs": 18,
+        "required_jobs": 18,
+        "run_id": 47510206968,
+        "sequence": 214,
+        "status": "completed"
+      },
+      "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+      "exact_diff": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/3dc9812dacf9587ade1e024d2c55e30bbde80f24...05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+      "head_branch": "integration/omega-ascension-20261204-r14",
+      "hosted_qualification_status": "PASS",
+      "installed_readback": {
+        "artifact": {
+          "digest": "sha256:170c300426d620cd377c97ef805bd528913d4f924b3c16a823f9e6cf9452429c",
+          "id": 15928019856,
+          "name": "stellar-state-committed-and-fresh-receipts",
+          "size_in_bytes": 41822,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510206983/artifacts/15928019856"
+        },
+        "exact_binding": {
+          "path": "RC9-PR67-hosted-binding.json",
+          "sha256": "e711d767c47b27362cf00a498c4b6c80d4bc18f476cc32b34fded9f3b8bdbf81"
+        },
+        "fresh_keyless_replay": {
+          "path": "RC9-PR67-hosted-state-replay.json",
+          "sha256": "4a904472356244176fe07534f8abc5547156ca0b05c31bc6cb10a2ab866f0a39"
+        },
+        "head_artifact": {
+          "digest": "sha256:3422f09b65cd814144d49927d7562fbdcee1d09ddaabd2d9995e5e7fc1b15839",
+          "id": 15928801381,
+          "name": "stellar-state-fresh-small-head",
+          "size_in_bytes": 523,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510206983/artifacts/15928801381"
+        },
+        "history_artifact": {
+          "digest": "sha256:733684e7d2aebf4c947ee43484df968db9e48d90334737728a3771ca7c16dfa2",
+          "id": 15928791307,
+          "name": "stellar-state-fresh-small-history",
+          "size_in_bytes": 4088910,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510206983/artifacts/15928791307"
+        },
+        "source_inventory_matches": 649,
+        "verified_historical_readbacks": 2
+      },
+      "intake_regression_evidence": "RC9-PRAGUE-ACTIVATION.json",
+      "previous_qualified_commit": "ecf8be531443c00cf091953695e32a4a5b3835ce",
+      "pull_request": 67,
+      "pull_request_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67",
+      "recorded_workflows": [
+        {
+          "conclusion": "success",
+          "id": 47510206961,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206961/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206961/logs",
+          "name": "Native Arm64 reserve qualification",
+          "run_number": 199,
+          "status": "completed",
+          "workflow_id": 436390682
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206984,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206984/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206984/logs",
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "run_number": 88,
+          "status": "completed",
+          "workflow_id": 439949019
+        },
+        {
+          "conclusion": "success",
+          "id": 47510207019,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207019/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207019/logs",
+          "name": "Public testnet productive and commercial qualification",
+          "run_number": 154,
+          "status": "completed",
+          "workflow_id": 438636897
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206911,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206911/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206911/logs",
+          "name": "CIVILIZATION population atlas",
+          "run_number": 15,
+          "status": "completed",
+          "workflow_id": 441115436
+        },
+        {
+          "conclusion": "success",
+          "id": 47510207060,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207060/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207060/logs",
+          "name": "STELLAR GENESIS bounded settlement",
+          "run_number": 27,
+          "status": "completed",
+          "workflow_id": 439962213
+        },
+        {
+          "conclusion": "success",
+          "id": 47510207002,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207002/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207002/logs",
+          "name": "SOVEREIGN Ω Explorer",
+          "run_number": 102,
+          "status": "completed",
+          "workflow_id": 437024054
+        },
+        {
+          "conclusion": "success",
+          "id": 47510207139,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207139/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207139/logs",
+          "name": "CIVILIZATION GENESIS public evidence",
+          "run_number": 50,
+          "status": "completed",
+          "workflow_id": 440266583
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206964,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206964/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206964/logs",
+          "name": "SOVEREIGN matched research qualification",
+          "run_number": 25,
+          "status": "completed",
+          "workflow_id": 441151713
+        },
+        {
+          "conclusion": "success",
+          "id": 47510207028,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207028/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207028/logs",
+          "name": "Ordinary Job terminal-page research",
+          "run_number": 40,
+          "status": "completed",
+          "workflow_id": 440000766
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206983,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206983/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206983/logs",
+          "name": "STELLAR funded state expansion",
+          "run_number": 80,
+          "status": "completed",
+          "workflow_id": 440007943
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206935,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206935/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206935/logs",
+          "name": "SOVEREIGN wallet on Windows",
+          "run_number": 191,
+          "status": "completed",
+          "workflow_id": 437470720
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206900,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206900/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206900/logs",
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "run_number": 125,
+          "status": "completed",
+          "workflow_id": 439019688
+        },
+        {
+          "conclusion": "success",
+          "id": 47510207138,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207138/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207138/logs",
+          "name": "SOVEREIGN wallet on macOS",
+          "run_number": 192,
+          "status": "completed",
+          "workflow_id": 437427443
+        },
+        {
+          "conclusion": "success",
+          "id": 47510207126,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207126/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510207126/logs",
+          "name": "STELLAR SCALE successor campaigns",
+          "run_number": 69,
+          "status": "completed",
+          "workflow_id": 438751499
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206968,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206968/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206968/logs",
+          "name": "SOVEREIGN cross-host ceremony",
+          "run_number": 214,
+          "status": "completed",
+          "workflow_id": 436227295
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206982,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206982/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206982/logs",
+          "name": "SOVEREIGN qualification",
+          "run_number": 225,
+          "status": "completed",
+          "workflow_id": 436181323
+        },
+        {
+          "conclusion": "success",
+          "id": 47510206913,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206913/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510206913/logs",
+          "name": "SOVEREIGN universal programmability",
+          "run_number": 130,
+          "status": "completed",
+          "workflow_id": 438954043
+        }
+      ],
+      "required_workflows": 17,
+      "resolved_historical_review_findings": 3,
+      "review_requests": {
+        "teams": [],
+        "users": []
+      },
+      "successful_workflow_count": 17,
+      "tree": "89a8136eb1e0ddc607e81cdc90d506bb32e58b2c"
+    },
+    {
+      "approving_reviews": [],
+      "base_branch": "integration/omega-ascension-20261204-r14",
+      "base_commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
+      "ceremony": {
+        "conclusion": "success",
+        "job_records": [
+          {
+            "conclusion": "success",
+            "id": 145647355929,
+            "name": "Admit exact cross-host source",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145647393810,
+            "name": "Four validators and three witnesses / 4 validators / v2",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145647393814,
+            "name": "Four validators and three witnesses / 4 validators / v3",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145647393815,
+            "name": "Four validators and three witnesses / 4 validators / w1",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145647393825,
+            "name": "Four validators and three witnesses / 4 validators / w2",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145647393835,
+            "name": "Four validators and three witnesses / 4 validators / v0",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145647393855,
+            "name": "Four validators and three witnesses / 4 validators / w0",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145647393868,
+            "name": "Four validators and three witnesses / 4 validators / v1",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274897,
+            "name": "Seven validators and three witnesses / 7 validators / v1",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274908,
+            "name": "Seven validators and three witnesses / 7 validators / v0",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274919,
+            "name": "Seven validators and three witnesses / 7 validators / w2",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274924,
+            "name": "Seven validators and three witnesses / 7 validators / w1",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274927,
+            "name": "Seven validators and three witnesses / 7 validators / v5",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274932,
+            "name": "Seven validators and three witnesses / 7 validators / v6",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274935,
+            "name": "Seven validators and three witnesses / 7 validators / w0",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274936,
+            "name": "Seven validators and three witnesses / 7 validators / v4",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274944,
+            "name": "Seven validators and three witnesses / 7 validators / v3",
+            "run_id": 47510215794,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "id": 145648274953,
+            "name": "Seven validators and three witnesses / 7 validators / v2",
+            "run_id": 47510215794,
+            "status": "completed"
+          }
+        ],
+        "passed_jobs": 18,
+        "public_proofs": [
+          {
+            "artifact": {
+              "digest": "sha256:a06ab9ad80c93b60ea012a8010843d3d759cca28bef9454cc6eb687f3533059c",
+              "id": 15928209625,
+              "name": "RC9-ceremony-215-4.zip",
+              "size_in_bytes": 1046325,
+              "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510215794/artifacts/15928209625"
+            },
+            "receipt": {
+              "path": "RC9-ceremony-215-4-replay.json",
+              "sha256": "cf388c561b07fc67dbba4d2e5a57818bbdf6799c21f9f2e63c283089d99a3d74"
+            },
+            "verified": {
+              "architectures": [
+                "aarch64",
+                "x86_64"
+              ],
+              "archive_sha256": "a06ab9ad80c93b60ea012a8010843d3d759cca28bef9454cc6eb687f3533059c",
+              "height": 3,
+              "session": "47510215794-1-4",
+              "signed_role_receipts": 7
+            }
+          },
+          {
+            "artifact": {
+              "digest": "sha256:ac2e4b2e77e1e557e54891f91f90c73ad48492455e1dbde3e5fb660f693d3f86",
+              "id": 15929138953,
+              "name": "RC9-ceremony-215-7.zip",
+              "size_in_bytes": 1558498,
+              "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510215794/artifacts/15929138953"
+            },
+            "receipt": {
+              "path": "RC9-ceremony-215-7-replay.json",
+              "sha256": "592c48fcc0478b7b28671406163c12b14204db82d7e733533d3d0082e6faa42b"
+            },
+            "verified": {
+              "architectures": [
+                "aarch64",
+                "x86_64"
+              ],
+              "archive_sha256": "ac2e4b2e77e1e557e54891f91f90c73ad48492455e1dbde3e5fb660f693d3f86",
+              "height": 3,
+              "session": "47510215794-1-7",
+              "signed_role_receipts": 10
+            }
+          }
+        ],
+        "recorded_jobs": 18,
+        "required_jobs": 18,
+        "run_id": 47510215794,
+        "sequence": 215,
+        "status": "completed"
+      },
+      "commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+      "exact_diff": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/05fdc02a45ad007628d4c737dfb45a0cfe968e65...98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+      "head_branch": "integration/omega-ascension-rc9-preparation",
+      "hosted_qualification_status": "PASS",
+      "installed_readback": {
+        "artifact": {
+          "digest": "sha256:f318c48fb97a6c1f44621a8d0e67169edfdc0edf9f0b168296d47d4d672b39a3",
+          "id": 15928571596,
+          "name": "stellar-state-committed-and-fresh-receipts",
+          "size_in_bytes": 41815,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510215666/artifacts/15928571596"
+        },
+        "exact_binding": {
+          "path": "RC9-PR68-hosted-binding.json",
+          "sha256": "d8408e6d4bb056dabd66fb194bde24905bda9c2beca37913ce8ac44e46a849d7"
+        },
+        "fresh_keyless_replay": {
+          "path": "RC9-PR68-hosted-state-replay.json",
+          "sha256": "bb8463666cf701ebfd8520928e7583177af8917830a60bb8b461152752dd8688"
+        },
+        "head_artifact": {
+          "digest": "sha256:92f0c7f5ff9c65f101b42e5a5732cd94451245ea6bd32c92b4446aaea7c28fc5",
+          "id": 15928955814,
+          "name": "stellar-state-fresh-small-head",
+          "size_in_bytes": 524,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510215666/artifacts/15928955814"
+        },
+        "history_artifact": {
+          "digest": "sha256:910d68206a328fbed285e718e55f6b2a7f35a1588014cba69532b7ef19f7d34f",
+          "id": 15928382288,
+          "name": "stellar-state-fresh-small-history",
+          "size_in_bytes": 4089102,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47510215666/artifacts/15928382288"
+        },
+        "source_inventory_matches": 649,
+        "verified_historical_readbacks": 2
+      },
+      "intake_regression_evidence": "RC9-PRAGUE-ACTIVATION.json",
+      "previous_qualified_commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb",
+      "pull_request": 68,
+      "pull_request_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/68",
+      "recorded_workflows": [
+        {
+          "conclusion": "success",
+          "id": 47510215713,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215713/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215713/logs",
+          "name": "Native Arm64 reserve qualification",
+          "run_number": 200,
+          "status": "completed",
+          "workflow_id": 436390682
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215640,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215640/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215640/logs",
+          "name": "Public testnet productive and commercial qualification",
+          "run_number": 155,
+          "status": "completed",
+          "workflow_id": 438636897
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215672,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215672/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215672/logs",
+          "name": "SOVEREIGN Proof of Frontier Capture",
+          "run_number": 126,
+          "status": "completed",
+          "workflow_id": 439019688
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215634,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215634/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215634/logs",
+          "name": "Sponsor-bound Frontier Capture release qualification",
+          "run_number": 89,
+          "status": "completed",
+          "workflow_id": 439949019
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215662,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215662/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215662/logs",
+          "name": "SOVEREIGN Ω Explorer",
+          "run_number": 103,
+          "status": "completed",
+          "workflow_id": 437024054
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215767,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215767/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215767/logs",
+          "name": "SOVEREIGN wallet on Windows",
+          "run_number": 192,
+          "status": "completed",
+          "workflow_id": 437470720
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215646,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215646/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215646/logs",
+          "name": "CIVILIZATION population atlas",
+          "run_number": 16,
+          "status": "completed",
+          "workflow_id": 441115436
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215777,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215777/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215777/logs",
+          "name": "SOVEREIGN matched research qualification",
+          "run_number": 26,
+          "status": "completed",
+          "workflow_id": 441151713
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215666,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215666/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215666/logs",
+          "name": "STELLAR funded state expansion",
+          "run_number": 81,
+          "status": "completed",
+          "workflow_id": 440007943
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215718,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215718/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215718/logs",
+          "name": "SOVEREIGN wallet on macOS",
+          "run_number": 193,
+          "status": "completed",
+          "workflow_id": 437427443
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215687,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215687/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215687/logs",
+          "name": "SOVEREIGN qualification",
+          "run_number": 226,
+          "status": "completed",
+          "workflow_id": 436181323
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215794,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215794/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215794/logs",
+          "name": "SOVEREIGN cross-host ceremony",
+          "run_number": 215,
+          "status": "completed",
+          "workflow_id": 436227295
+        },
+        {
+          "conclusion": "success",
+          "id": 47510215623,
+          "jobs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215623/jobs",
+          "logs_url": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/actions/runs/47510215623/logs",
+          "name": "SOVEREIGN universal programmability",
+          "run_number": 131,
+          "status": "completed",
+          "workflow_id": 438954043
+        }
+      ],
+      "required_workflows": 13,
+      "resolved_historical_review_findings": 3,
+      "review_requests": {
+        "teams": [],
+        "users": []
+      },
+      "successful_workflow_count": 13,
+      "tree": "f599ea0fcc3aec6e35282f37320cff762acfc866"
+    }
+  ],
+  "observed_at_utc": "2026-12-05T11:05:42Z",
+  "qualification_scope": "Exact PR-side qualification with replay and signed participant receipt verification. Canonical main and publication retain separate acceptance.",
+  "schema": "sovereign.rc9.corrected-hosted-qualification.v1",
+  "status": "PASS"
+}

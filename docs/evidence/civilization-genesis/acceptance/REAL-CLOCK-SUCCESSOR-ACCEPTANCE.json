@@ -39,6 +39,14 @@
     "requirement": "Record and independently accept the prospective successor results under production change control before applying the equivalent evidence to commissioning. Retain the original historic gates and the existing 72-hour and 30-day requirements.",
     "status": "BLOCKED"
   },
+  "read_only_terminal_planner": {
+    "authority_granted": false,
+    "controls_receipt": "REAL-CLOCK-SUCCESSOR-TERMINAL-CONTROLS.json",
+    "path": "qualification/prospective_real_clock/terminal_plan.py",
+    "remaining_actual_requirements": "Accessible durable host, independent source and start attestations, live signer journals and quorum, and a separately qualified terminal supervisor.",
+    "startup_receipt": "REAL-CLOCK-SUCCESSOR-STARTUP-CONTROL.json",
+    "tested_disposable_controls": 8
+  },
   "required_gates": {
     "durable_continuity": {
       "authority": "Durable operator and independent operational witness",

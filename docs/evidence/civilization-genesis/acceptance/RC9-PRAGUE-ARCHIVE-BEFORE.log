@@ -1,0 +1,46 @@
+test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles) ... 
+  test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles) (profile='eels-prague-sparse-message-v2') ... ERROR
+  test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles) (profile='eels-prague-resource-message-v3') ... ERROR
+
+======================================================================
+ERROR: test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles) (profile='eels-prague-sparse-message-v2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/tests/test_prague_resource_governance.py", line 174, in test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles
+    restored, _ = restore_ledger(genesis, head.chain_id, policy, policy_pin, bundle,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/qualification/checkpoint_sync.py", line 69, in restore_ledger
+    _validate_state(ledger, state, head["height"])
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/qualification/checkpoint_sync.py", line 80, in _validate_state
+    evolution_registry.validate_snapshot(ledger.genesis, state, height)
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/cryptogenesis/evolution_registry.py", line 262, in validate_snapshot
+    archive.validate_anchor(genesis, checkpoint, height)
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/cryptogenesis/evolution_archive.py", line 68, in validate_anchor
+    ev._edge(name, baseline[name], successor)
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/cryptogenesis/evolution_registry.py", line 167, in _edge
+    raise LedgerError("execution binary does not support the requested Prague edge")
+cryptogenesis.ledger.LedgerError: execution binary does not support the requested Prague edge
+
+======================================================================
+ERROR: test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles (tests.test_prague_resource_governance.PragueResourceGovernanceTests.test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles) (profile='eels-prague-resource-message-v3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/tests/test_prague_resource_governance.py", line 174, in test_witnessed_checkpoint_retains_archived_sparse_and_resource_profiles
+    restored, _ = restore_ledger(genesis, head.chain_id, policy, policy_pin, bundle,
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/qualification/checkpoint_sync.py", line 69, in restore_ledger
+    _validate_state(ledger, state, head["height"])
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/qualification/checkpoint_sync.py", line 80, in _validate_state
+    evolution_registry.validate_snapshot(ledger.genesis, state, height)
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/cryptogenesis/evolution_registry.py", line 262, in validate_snapshot
+    archive.validate_anchor(genesis, checkpoint, height)
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/cryptogenesis/evolution_archive.py", line 68, in validate_anchor
+    ev._edge(name, baseline[name], successor)
+  File "/tmp/sovereign-archive-v3-review.JcVSqd/cryptogenesis/evolution_registry.py", line 167, in _edge
+    raise LedgerError("execution binary does not support the requested Prague edge")
+cryptogenesis.ledger.LedgerError: execution binary does not support the requested Prague edge
+
+----------------------------------------------------------------------
+Ran 1 test in 38.605s
+
+FAILED (errors=2)

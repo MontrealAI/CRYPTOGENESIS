@@ -41,7 +41,7 @@ sudo systemd-run --unit="$CAMPAIGN_START_UNIT" --uid="$OPERATOR" \
   --legacy-artifact "$AGI_LEGACY_ARTIFACT" --prepared-sha256 "$APPROVED_PREPARED_SHA256"
 ```
 
-The launcher verifies the artifact, exact Git tree, clean source, attested preparation inputs and host profile. It acquires the private `live-supervisor.lock`, records a durable startup intent, runs the retained certified-time launcher and retains actual same-boot observations of the assignment and threshold-approval collections. A fresh funded start needs an independently retained certificate pin.
+The launcher verifies the artifact, exact Git tree, clean source, independently pinned preparation inputs and host profile. It acquires the private `live-supervisor.lock`, records a durable startup intent, runs the retained certified-time launcher and retains actual same-boot observations of the assignment and threshold-approval collections. A fresh funded start needs an independently retained certificate pin.
 
 A completion failure after an intent or ambiguous process exit requires review of the same startup intent, public seals, each signer journal and pending intake. If the original one-shot stage might have submitted, the exact transaction ID and certified state must be reconciled before another action. Preserve all captured anchors. A reboot requires a new protected decision about continuity of the affected campaign.
 
@@ -54,7 +54,15 @@ On an independent clean installation of the pinned R12 wheel and locked dependen
   --evidence "$PUBLIC_HISTORY" --pin "$INDEPENDENT_START_PIN" --hold
 ```
 
-On the original host **of this new campaign**, use the stock `schedule_live.py --plan` with the authenticated start pin, same retained custody and exact new application artifact. It replays the start and derives conservative wall and same-boot monotonic floors. Have the operator retain and approve the plan. Assign the exact unspent stage authorization and run under durable supervision. The previous campaign measured roughly 225 seconds for cold verification of a comparable prefix, so prewarm and measure the new signer-store and quorum readiness before requesting any terminal operation. The archived cold-start instrumentation and heartbeat watcher are separately source-pinned. Validate the selected prospective supervisor on this exact pilot before depending on unattended expiry or finalization.
+On the host of the new campaign, audit the unattempted terminal plan with the independently retained funded receipt digest and start pin. The audit holds a shared read-only fence and invokes the verified stock `schedule_live.py --plan`. It replays the funded prefix and checks both the 3,600-second and the 86,400-second conservative wall and same-boot monotonic floors.
+
+```bash
+PYTHONPATH="$R12_SOURCE" "$PYTHON" -B "$TERMINAL_PLAN_TOOL" +  --root "$NEW_CAMPAIGN" --source "$R12_SOURCE" --kit "$R12_KIT" +  --prepared-sha256 "$APPROVED_PREPARED_SHA256" +  --funded-start-sha256 "$INDEPENDENT_FUNDED_RECEIPT_SHA256" +  --start-pin "$INDEPENDENT_START_PIN" --start-pin-sha256 "$INDEPENDENT_START_PIN_SHA256"
+```
+
+`TERMINAL_PLAN_TOOL` is the absolute path to `terminal_plan.py`. If an unattempted schedule already exists, add its independently retained `--schedule-sha256`. A spent or ambiguous journal, an advanced head or a competing supervisor blocks the audit. The resulting plan provides no dispatch authorization and records signer journal and live quorum verification as outstanding.
+
+Have the operator retain and approve the plan, assign the exact unspent stage authorization and use durable supervision. The previous campaign measured roughly 225 seconds for cold verification of a comparable prefix, so prewarm and measure the new signer-store and quorum readiness before requesting any terminal operation. The archived cold-start instrumentation and heartbeat watcher are separately source-pinned. Validate the selected prospective supervisor on this exact pilot before depending on unattended expiry or finalization.
 
 Retain the distinct expiry and approval certificates, signed packet identities, peer time readings, attempt boundaries, terminal commitment and complete economic reconciliation. The independent witness should verify the 210,000,000 mock-unit supply, 10,000,000 principal and 1,000,360 forfeited bond on expiry, the 8/30/10/52 allocation and released bonds at approval, the employer's completion NFT, fees, balances, and zero remaining liabilities. The historical approval verifier binds the original h46 and its scheduled block. New campaign acceptance needs independent review of the new terminal inputs.
 
@@ -64,4 +72,4 @@ La préparation crée une genèse, des clés et des magasins distincts pour un e
 
 L'administrateur rattache l'environnement autorisé, confirme le stockage durable et l'horloge UTC, puis exécute les commandes ci-dessus sous un service système et un compte dédié. Un témoin indépendant conserve les engagements de préparation, de départ et de règlement. Le service pose un verrou exclusif et enregistre une intention durable avant l'ouverture de la campagne. Un arrêt incertain exige la conciliation des certificats, du journal de signature et des intentions en attente.
 
-Le rejeu initial vérifie les certificats et les refus avant l'échéance. Les attestations terminales et le rapprochement indépendant des soldes, paiements, cautions, frais, droits et passifs conditionnent l'acceptation.
+Le rejeu initial vérifie les certificats et les refus avant l'échéance. `terminal_plan.py` reproduit en lecture seule les deux seuils et exige les empreintes indépendantes de la préparation, du départ financé et du certificat de départ. Une tentative enregistrée ou une certification plus récente exige une conciliation. Les attestations terminales et le rapprochement indépendant des soldes, paiements, cautions, frais, droits et passifs conditionnent l'acceptation.

@@ -1,8 +1,8 @@
 {
   "schema": "sov.rc9.open-pr-dispositions.v2",
   "repository": "MontrealAI/CRYPTOGENESIS",
-  "observed_at_utc": "2026-12-05T10:46:17Z",
-  "observed_at_montreal": "2026-12-05T05:46:17-05:00",
+  "observed_at_utc": "2026-12-05T11:05:42Z",
+  "observed_at_montreal": "2026-12-05T06:05:42-05:00",
   "scope": "Open PR dispositions and retained receipts for two closed rejected research policies.",
   "scope_fr": "État des demandes de fusion ouvertes et reçus conservés pour deux politiques de recherche rejetées.",
   "enumeration": {
@@ -588,7 +588,7 @@
       "owner_role": "Wallet engineering and independent reviewer",
       "disposition": "REQUIRES CORRECTION",
       "scope": "The separately tested unsigned Ethereum-shaped native wallet handoff remains available at its source head. The isolated composition with RC.9 conflicts at the historical reader and its escrow test.",
-      "next_action": "Reconcile qualification/stellar_domain_reader.py and tests/test_stellar_domain_escrow.py on a separate successor. Preserve native dual-PQ authorization and requalify exact integrated wallet, STELLAR source and retained history.",
+      "next_action": "The staged six-path successor passed 59 local tests and an installed dual-PQ handoff and keyless replay. Carry the staged correction onto the final canonical base for hosted qualification and independent review.",
       "head": {
         "ref": "research/native-ethereum-wallet-handoff-20261204",
         "commit": "9a490d01c115c2b828c820d743d48963f3a4a510",
@@ -623,7 +623,8 @@
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51",
         "https://github.com/MontrealAI/CRYPTOGENESIS/commit/9a490d01c115c2b828c820d743d48963f3a4a510/checks",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47392615631"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47392615631",
+        "PR51-SUCCESSOR-LOCAL.json"
       ],
       "existing_review_disposition": "Independently qualified draft. Restrict scope to the reviewed unsigned call handoff and retained native signing.",
       "workstream": "ethereum-wallet-handoff",
@@ -1420,7 +1421,7 @@
       "owner_role": "Eligible independent engineering and security reviewer",
       "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
       "scope": "Frozen RC.9 integration has 17/17 hosted workflows and the exact 18-job ceremony.",
-      "next_action": "Finish exact hosted qualification and independently approve the live revision before ordered integration.",
+      "next_action": "Obtain the exact independent review and integrate in dependency order.",
       "head": {
         "ref": "integration/omega-ascension-20261204-r14",
         "commit": "05fdc02a45ad007628d4c737dfb45a0cfe968e65",
@@ -1470,7 +1471,7 @@
       ],
       "workstream": "rc9-integration",
       "live_approval_and_change_requests": [],
-      "current_exact_workflow_count": 13,
+      "current_exact_workflow_count": 17,
       "historical_qualification_commit": "ecf8be531443c00cf091953695e32a4a5b3835ce"
     },
     {
@@ -1480,7 +1481,7 @@
       "owner_role": "Eligible independent release and provenance reviewer",
       "disposition": "BLOCKED BY EXTERNAL REQUIREMENT",
       "scope": "Frozen RC.9 packaging has 13/13 hosted workflows and the exact 18-job ceremony.",
-      "next_action": "Finish exact hosted qualification and independently approve the live revision before ordered integration.",
+      "next_action": "Obtain the exact independent review and integrate in dependency order.",
       "head": {
         "ref": "integration/omega-ascension-rc9-preparation",
         "commit": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
@@ -1531,7 +1532,7 @@
       ],
       "workstream": "rc9-packaging",
       "live_approval_and_change_requests": [],
-      "current_exact_workflow_count": 9,
+      "current_exact_workflow_count": 13,
       "historical_qualification_commit": "60aa6ff1ac8005ecbcca39502bd5581cb4861ddb"
     }
   ],

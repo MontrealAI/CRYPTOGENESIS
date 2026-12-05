@@ -1,0 +1,116 @@
+{
+  "authenticated_time_previews": {
+    "evidence": {
+      "path": "wallet-handoff-temporal-previews.jsonl",
+      "sha256": "0cbe6b7b1f40e7f6cae9bf996ef5d1bfdb0562846446f74c1b24f992c1b4627a"
+    },
+    "profiles": [
+      {
+        "certified_head_clock_and_balances_unchanged": true,
+        "certified_timestamp_used": 1800000001,
+        "native_intent_and_wallet_review_match": true,
+        "profile": "eels-prague-certified-time-v4",
+        "projected_height": 7
+      },
+      {
+        "certified_head_clock_and_balances_unchanged": true,
+        "certified_timestamp_used": 1800000003,
+        "native_intent_and_wallet_review_match": true,
+        "profile": "eels-prague-authenticated-storage-v5",
+        "projected_height": 9
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "848fbe83b376f9b449292a573d614038b710ac49",
+    "parents": [
+      "98a59151ee2f7000e4c41eb28f8de83363aa4ec0",
+      "9a490d01c115c2b828c820d743d48963f3a4a510"
+    ],
+    "tree": "3b3ea72959f9e19680e92ce6e4a32ebd5853af1b"
+  },
+  "foundry_archive_sha256": "baad3e1b06d6f310d210c93e95258a03d923fe610f8d0742138f2245f94abd7c",
+  "historical_source_admission": {
+    "evidence": {
+      "path": "parent-closure-exact.jsonl",
+      "sha256": "2bd8586657bd52634c14084f2d35bb8d030651c9be3929cba33e20be2a260f42"
+    },
+    "profiles": [
+      {
+        "closure_files": 44,
+        "historical_source_admission": "PASS",
+        "source": "98a59151ee2f7000e4c41eb28f8de83363aa4ec0"
+      },
+      {
+        "closure_files": 24,
+        "historical_source_admission": "PASS",
+        "source": "9a490d01c115c2b828c820d743d48963f3a4a510"
+      }
+    ]
+  },
+  "hosted_qualification": "NOT_RUN",
+  "independent_review": "NOT_RUN",
+  "local_qualification": "PASS",
+  "patch": {
+    "path": "pr51-successor.patch",
+    "sha256": "ab81a7dd5349fb8ebdded0b8bf0149299e89ba11ce4d6c30892f7b3917319e2a"
+  },
+  "recorded_at": "2026-12-05T11:04:44+00:00",
+  "release_acceptance": "UNVERIFIED",
+  "schema": "sovereign.pr51-successor-local-qualification.v1",
+  "signed_wallet_journey": {
+    "algorithms": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "conserved_native_supply": "28260544",
+    "deposit_readback": [
+      0,
+      19,
+      12
+    ],
+    "expected_refusals": [
+      "ambiguous calldata",
+      "different certified code",
+      "different selected owner",
+      "fee above limit",
+      "foreign native chain",
+      "one-family-approval",
+      "stale approved request"
+    ],
+    "journey": {
+      "path": "signed-wallet-handoff/report.json",
+      "sha256": "56d7f293216af40fc4f1d78b1edfe62470c86805d79625529396653c3060d0ce"
+    },
+    "matching_keyless_replay": {
+      "path": "signed-wallet-handoff-keyless-replay.json",
+      "sha256": "3e127722db461c74ba982977e435d1a98bef27c81a102568ff7d5a1972ff940c"
+    },
+    "opening_height": 2,
+    "recipient_credit": 7,
+    "scope": "One local administration with real owner and finality signatures, a real loopback admission gateway and native receipt proof. No public or financial network.",
+    "status": "PASS_VALUELESS_NATIVE_HANDOFF",
+    "terminal_certificate": "a6dac39942412d9f947c67d04e8e9aa367f5c5ada260c292d3f10359e47d27456796b3b9aa6a2ff9abd58842291b67e0:9e485b09d7aef9b1ec74458a8d22e5c51102ce58de2cd58d70cf486ac1aef21266e358be82902488b4416a441da4eae8",
+    "terminal_height": 4
+  },
+  "tests": [
+    {
+      "path": "historical-handoff-tests.log",
+      "sha256": "120989247b702172d40090cff7732fdc2a8631db39221089f7da44f34d6ee2d7",
+      "skips": 0,
+      "tests": 13
+    },
+    {
+      "path": "wallet-pq-tests.log",
+      "sha256": "e0c335b0af2a4afe076a564b12980dc143d8566fd2e0ba6b88e5aa65b2ea3959",
+      "skips": 0,
+      "tests": 30
+    },
+    {
+      "path": "prague-regressions.log",
+      "sha256": "0ddb9eea70d513ca84d5c4b908984e3871fbe8783c3b4fe2400752eac7797d7c",
+      "skips": 0,
+      "tests": 16
+    }
+  ]
+}
