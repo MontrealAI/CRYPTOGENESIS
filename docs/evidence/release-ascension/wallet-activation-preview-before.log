@@ -1,0 +1,58 @@
+test_wallet_preview_at_the_certified_time_anchor (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_preview_at_the_certified_time_anchor) ... 
+  test_wallet_preview_at_the_certified_time_anchor (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_preview_at_the_certified_time_anchor) (profile='eels-prague-certified-time-v4') ... ERROR
+  test_wallet_preview_at_the_certified_time_anchor (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_preview_at_the_certified_time_anchor) (profile='eels-prague-authenticated-storage-v5') ... ERROR
+
+======================================================================
+ERROR: test_wallet_preview_at_the_certified_time_anchor (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_preview_at_the_certified_time_anchor) (profile='eels-prague-certified-time-v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_prague_state_governance.py", line 207, in test_wallet_preview_at_the_certified_time_anchor
+    preview = native_sdk.simulate(head, body)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/native_sdk.py", line 43, in simulate
+    receipt = native.apply(ledger, scratch, envelope(body), height, charge=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/native.py", line 546, in apply
+    evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, message, height)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/prague_temporal_execution.py", line 174, in apply
+    receipt = _execute(ledger, state, actor, action, message, height)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/prague_temporal_execution.py", line 91, in _execute
+    timestamp = _certified_timestamp(state, height)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/prague_temporal_execution.py", line 43, in _certified_timestamp
+    _integer(head["slot"], 1, label="certified elapsed slot")
+  File "cryptogenesis/ledger.py", line 69, in _integer
+    raise LedgerError(f"invalid {label}")
+cryptogenesis.ledger.LedgerError: invalid certified elapsed slot
+
+======================================================================
+ERROR: test_wallet_preview_at_the_certified_time_anchor (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_preview_at_the_certified_time_anchor) (profile='eels-prague-authenticated-storage-v5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_prague_state_governance.py", line 207, in test_wallet_preview_at_the_certified_time_anchor
+    preview = native_sdk.simulate(head, body)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/native_sdk.py", line 43, in simulate
+    receipt = native.apply(ledger, scratch, envelope(body), height, charge=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/native.py", line 546, in apply
+    evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, message, height)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/prague_state_execution.py", line 230, in apply
+    receipt = _execute(ledger, state, actor, action, message, height)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/prague_state_execution.py", line 145, in _execute
+    timestamp = prague_temporal_execution._certified_timestamp(state, height)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "sovereign_compute/prague_temporal_execution.py", line 43, in _certified_timestamp
+    _integer(head["slot"], 1, label="certified elapsed slot")
+  File "cryptogenesis/ledger.py", line 69, in _integer
+    raise LedgerError(f"invalid {label}")
+cryptogenesis.ledger.LedgerError: invalid certified elapsed slot
+
+----------------------------------------------------------------------
+Ran 1 test in 27.863s
+
+FAILED (errors=2)

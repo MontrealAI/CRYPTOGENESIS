@@ -1,0 +1,156 @@
+diff --git a/cryptogenesis/wallet_app.py b/cryptogenesis/wallet_app.py
+index 18b8217..d07a10b 100644
+--- a/cryptogenesis/wallet_app.py
++++ b/cryptogenesis/wallet_app.py
+@@ -429,6 +429,8 @@ class WalletApplication:
+         preview = simulate(ledger, planned["review"]["transaction"])
+         review = _review(planned["review"])
+         review["compute_status"] = preview["execution"]["status"]
++        if "evm_preview_time" in preview["input"]:
++            review["evm_preview_time"] = preview["input"]["evm_preview_time"]
+         if review["compute_status"] != "committed":
+             raise ValueError("Compute simulation reverted at the verified height")
+         review.update(omega_assets.review(ledger, payload))
+diff --git a/cryptogenesis/wallet_web/wallet.js b/cryptogenesis/wallet_web/wallet.js
+index d1880c0..ae384b0 100644
+--- a/cryptogenesis/wallet_web/wallet.js
++++ b/cryptogenesis/wallet_web/wallet.js
+@@ -42,6 +42,7 @@ const fr = {
+   computeContracts:"Contrats",computeJobs:"Mandats et fonds sous séquestre",computeGrants:"Autorisations des agents",
+   computeReceipts:"Reçus d’exécution récents",computeKey:"Identifiant de la fiche",
+   viewCompute:"Vérifier la fiche",computeDetails:"Paramètres de la transaction simulée",
++  evmPreviewTime:"Premier horodatage possible de l’aperçu EVM (UTC)",
+   skip:"Accéder au portefeuille",wallet:"Portefeuille",overview:"Vue d’ensemble",send:"Envoyer",receive:"Recevoir",
+   activity:"Vérifier",vault:"Coffre et récupération",navVault:"Coffre",local:"Autogarde locale",connecting:"Lecture de l’historique vérifié",
+   balance:"Solde vérifié",units:"unités natives",selectAccount:"Choisir un compte",
+@@ -103,6 +104,7 @@ Object.assign(fr, {workTitle:"Mandats et séquestre",workUnavailable:"Connectez
+   job_dispute:"Contester le mandat",job_accept:"Accepter le travail vérifié",job_settle:"Régler le séquestre",
+   job_cancel:"Annuler le mandat admissible",job_refund:"Rembourser le séquestre admissible"});
+ en.computeDetails = "Simulated transaction parameters";
++en.evmPreviewTime = "Earliest EVM preview time (UTC)";
+ en.reviewQueued = "Review";
+ en.dismissQueued = "Dismiss";
+ en.milestoneCount = "Milestones";
+@@ -461,6 +463,9 @@ function action(id, effect) {
+ }
+ function reviewFields() {
+   const r = draft.review;
++  const previewTime = r.evm_preview_time
++    ? new Date(r.evm_preview_time.timestamp * 1000).toISOString()
++    : null;
+   const rows = [["operation",translate(r.omega_action ? "omega_" + r.omega_action : r.asset_action || r.application_action || r.operation)],
+     ["account",r.actor],["recipient",r.recipient],
+     ["omegaId",r.omega_identity],["omegaDigest",r.omega_commitment],["omegaPrior",r.omega_from],
+@@ -489,7 +494,8 @@ function reviewFields() {
+     ["grantPerUse",r.grant_per_use === undefined ? null : units(r.grant_per_use)],
+     ["grantRemaining",r.grant_remaining === undefined ? null : units(r.grant_remaining)],
+     ["grantExpires",r.grant_expires === undefined ? null : number(r.grant_expires)],
+-    ["computeDetails",r.compute],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
++    ["computeDetails",r.compute],["evmPreviewTime",previewTime],
++    ["newKeys",r.new_keys],["chainCommitment",r.chain_id],
+     ["anchor",r.tip],["approval",r.approval]];
+   const facts = get("review-facts");
+   facts.replaceChildren();
+diff --git a/qualification/stellar_domain_reader.py b/qualification/stellar_domain_reader.py
+index 8c0b13a..bc00c64 100644
+--- a/qualification/stellar_domain_reader.py
++++ b/qualification/stellar_domain_reader.py
+@@ -117,6 +117,9 @@ AUTHENTICATED_STORAGE_REPLAY_PROFILES = {
+         "00e7dd84b3ddbc51dcdb28861a3a54347a6b304fce7487f2901f2ba75c313ed6",  # bcf10a3, certified-time wallet preview
+         "7045d171338ba72e135c831704cc4696da65efeec9e8d84085eb9123442b189c",  # Bounded public node state
+     },
++    "2d5c9fec59a8b3c9bdfb55b6f0456ac4b2ea1c14094e747e9b06784c86ffb027": {
++        "cc247159d11be03fe2f590b6aa34f0b37a21e68a9812a9c8757df8f4a0860b4d",  # Wallet preview at clock activation
++    },
+ }
+ AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
+     "cryptogenesis/evm_storage.py",
+diff --git a/qualification/stellar_state_wave_source.py b/qualification/stellar_state_wave_source.py
+index 9d16b2a..abd2fd3 100644
+--- a/qualification/stellar_state_wave_source.py
++++ b/qualification/stellar_state_wave_source.py
+@@ -58,6 +58,7 @@ EXTENDED_READER_PROFILES = {
+             "83461f34571c1381f3ade60688d66a3264ed337d9587bc0ed42057d91fc6d26f",
+             "28eb5fc4fba5a7cfd567051989b881e1d9138147f1f6e63dbbc719efa9619081",  # bcf10a3, certified-time wallet preview
+             "3619207115532c0768ff20be80fd9586583683c722ba2adb83b4d24f51adcfe7",  # Bounded public node state
++            "1bbd3068b7c45c1988ceb92a870f87009dcd69addd3f0bc20f05864ca2859f84",  # Wallet preview at clock activation
+         },
+         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
+         + AUTHENTICATED_STORAGE_READER_FILES,
+diff --git a/sovereign_compute/native_sdk.py b/sovereign_compute/native_sdk.py
+index 5d1dd64..492c5d8 100644
+--- a/sovereign_compute/native_sdk.py
++++ b/sovereign_compute/native_sdk.py
+@@ -37,12 +37,18 @@ def simulate(ledger, body):
+         raise LedgerError("Compute simulation requires an exact current native intent")
+     scratch = ledger.state
+     height = ledger.height + 1
++    review = review_data(body["payload"])
+     if body["payload"]["input"].get("runtime") in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
+         time = scratch["certified_time"]
+-        scratch["certified_time"] = ledger._block_time(time["timestamp"], time["slot"], height)
++        timestamp, slot = time["timestamp"], time["slot"]
++        if slot == 0:
++            # The enrolled EVM profiles first execute at slot one.
++            timestamp += 1
++            slot = 1
++            review["evm_preview_time"] = {"height": height, "timestamp": timestamp, "slot": slot}
++        scratch["certified_time"] = ledger._block_time(timestamp, slot, height)
+     receipt = native.apply(ledger, scratch, envelope(body), height, charge=False)
+     state_pages.index(scratch)
+-    review = review_data(body["payload"])
+     if receipt["status"] == "committed" and receipt["action"] in ("deploy", "upgrade"):
+         target = scratch["compute"]["contracts"][str(body["payload"]["input"]["contract"])]
+         if "runtime" in target:
+diff --git a/tests/test_prague_state_governance.py b/tests/test_prague_state_governance.py
+index 0cf3876..b14faf4 100644
+--- a/tests/test_prague_state_governance.py
++++ b/tests/test_prague_state_governance.py
+@@ -78,6 +78,8 @@ class PragueStateGovernanceTests(unittest.TestCase):
+         ):
+             fixture.include(cls.admission(fixture.ledger, implementation, specification))
+ 
++        cls.v4_activation = fixture.ledger
++
+         runtime = growing_runtime()
+         cls.deployment, cls.deployment_receipt = cls.execute(
+             fixture, "evm_create", {"gas": 3_000_000, "value": 0, "data": constructor(96, runtime)}, AS_OF + 1,
+@@ -188,6 +190,38 @@ class PragueStateGovernanceTests(unittest.TestCase):
+                 self.assertEqual(state_head(head), retained_head)
+                 self.assertEqual(head.state["certified_time"], retained_clock)
+ 
++    def test_wallet_preview_at_the_certified_time_anchor(self):
++        fixture = SealingFixture(self.v4_activation, self.seats, self.keys)
++        admission = self.admission(fixture.ledger, prague_state_intent.PROFILE, prague_state_execution.specification())
++        fixture.include(admission, timestamp=AS_OF)
++        for head in (self.v4_activation, fixture.ledger):
++            with self.subTest(profile=head.compute_config()["evm"]):
++                retained_head = state_head(head)
++                retained_clock = head.state["certified_time"]
++                self.assertEqual((retained_clock["timestamp"], retained_clock["slot"]), (AS_OF, 0))
++                # Use TIMESTAMP and NUMBER to construct the returned contract code.
++                handoff = native_sdk.proposal(head, OWNER, "evm_create", {
++                    "gas": 150_000, "value": 1, "data": "425f524360205260405ff3",
++                })
++                body = head.transaction("compute", OWNER, handoff["payload"], valid_for=1)
++                preview = native_sdk.simulate(head, body)
++                self.assertEqual(preview["execution"]["status"], "committed")
++                returned_code = word(AS_OF + 1) + word(head.height + 1)
++                self.assertEqual(preview["execution"]["evm"]["creation"]["code_commitment"],
++                                 evm.code_commitment(returned_code))
++                context = {"height": head.height + 1, "timestamp": AS_OF + 1, "slot": 1}
++                self.assertEqual(preview["input"]["evm_preview_time"], context)
++                review = WalletApplication._review_compute(head, OWNER, handoff)["review"]
++                self.assertEqual(review["evm_preview_time"], context)
++                item = self.packet(head, "evm_create", {
++                    "gas": 150_000, "value": 1, "data": "425f524360205260405ff3",
++                })
++                with self.assertRaisesRegex(ledger.LedgerError, "invalid certified elapsed slot"):
++                    head.prepare_block([item], timestamp=AS_OF)
++                self.assertEqual(head.prepare_block([item], timestamp=AS_OF + 1)["slot"], 1)
++                self.assertEqual(state_head(head), retained_head)
++                self.assertEqual(head.state["certified_time"], retained_clock)
++
+     def test_public_node_state_serializes_authenticated_slot_headers(self):
+         legacy = self.v4_deployed.state["compute"]["evm"][self.address]
+         tree = self.migrated._state["compute"]["evm"][self.address]["storage"]
