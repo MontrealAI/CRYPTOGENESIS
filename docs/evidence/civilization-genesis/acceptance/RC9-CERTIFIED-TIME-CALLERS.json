@@ -1,0 +1,1459 @@
+{
+  "base_calls": 253,
+  "baseline": "f3ec3bcec3d97251ae19ad063acfde0233a8a84f",
+  "baseline_calls": {
+    "cryptogenesis/benchmark.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 61,
+        "source": "ledger.prepare_block([transaction])"
+      }
+    ],
+    "cryptogenesis/certified_time.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 72,
+        "source": "return ledger.prepare_block(transactions)"
+      },
+      {
+        "explicit_timestamp": true,
+        "line": 79,
+        "source": "return ledger.prepare_block(transactions, timestamp=timestamp)"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 121,
+        "source": "return ledger.prepare_block(transactions)"
+      },
+      {
+        "explicit_timestamp": true,
+        "line": 122,
+        "source": "return ledger.prepare_block(transactions, timestamp=_preview_timestamp(ledger, transactions))"
+      }
+    ],
+    "cryptogenesis/comet_orderer.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 240,
+        "source": "body = chain.prepare_block([transaction])"
+      }
+    ],
+    "cryptogenesis/custody_drill.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 210,
+        "source": "_rejected(lambda: recovered.prepare_block([recovery_tx]), (LedgerError,)))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 217,
+        "source": "_rejected(lambda: recovered.prepare_block([envelope(body, former)]), (LedgerError,)))"
+      }
+    ],
+    "cryptogenesis/delayed_settlement.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 26,
+        "source": "origin.prepare_block([packet])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 74,
+        "source": "current.prepare_block([bundle[\"packet\"]])"
+      }
+    ],
+    "cryptogenesis/git_approval.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 150,
+        "source": "block = updated.prepare_block([ledger.envelope(retirement, approvals=approvals)])"
+      }
+    ],
+    "cryptogenesis/governance.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 131,
+        "source": "ledger.prepare_block([transaction])"
+      }
+    ],
+    "cryptogenesis/lab.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 36,
+        "source": "body = ledger.prepare_block([transaction])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 65,
+        "source": "record(f\"single_family_forgery_{family}_rejected\", lambda c=chain, t=attack: c.prepare_block([t]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 68,
+        "source": "record(f\"single_family_governance_forgery_{family}_rejected\", lambda c=chain, t=attack: c.prepare_block([t]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 70,
+        "source": "proposal = chain.prepare_block([legitimate])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 94,
+        "source": "record(\"substituted_recovery_key_rejected\", lambda: chain.prepare_block([substituted]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 96,
+        "source": "record(\"rotation_replay_rejected\", lambda: chain.prepare_block([rotation]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 99,
+        "source": "record(\"old_keys_rejected_after_rotation\", lambda: chain.prepare_block([stale]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 101,
+        "source": "record(\"missing_surviving_key_stops_authorization\", lambda: chain.prepare_block([missing]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 106,
+        "source": "lambda: chain.prepare_block([active_attack]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 109,
+        "source": "record(\"both_remaining_families_broken_negative_control\", lambda: chain.prepare_block([attack]), should_accept=True)"
+      }
+    ],
+    "cryptogenesis/membership_qualification.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 52,
+        "source": "initial = block(chain.prepare_block([transfer(7)]), old_quorum)"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 74,
+        "source": "_rejected(lambda: chain.prepare_block([tx, transfer(1)])))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 75,
+        "source": "body = chain.prepare_block([tx])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 95,
+        "source": "post = chain.prepare_block([transfer(10)])"
+      }
+    ],
+    "cryptogenesis/monetary_clock.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 47,
+        "source": "chain.prepare_block([packet])"
+      }
+    ],
+    "cryptogenesis/network.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 403,
+        "source": "body = ledger.prepare_block([transaction])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 425,
+        "source": "return self._coordinate(ledger.prepare_block([saved]), ledger, blocks)"
+      }
+    ],
+    "cryptogenesis/oci_approval.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 376,
+        "source": "block = ledger.prepare_block([envelope(retirement, approvals=quorum(tx_message(retirement)))])"
+      }
+    ],
+    "cryptogenesis/operations.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 123,
+        "source": "ledger.prepare_block([transaction])"
+      }
+    ],
+    "cryptogenesis/operator.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 168,
+        "source": "chain.prepare_block([tx])"
+      }
+    ],
+    "cryptogenesis/quantum_catastrophe.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 127,
+        "source": "proposal = chain.prepare_block([_transfer(chain, wallets[\"alice\"], PQ_FAMILIES, 53)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 204,
+        "source": "_reject(LedgerError, lambda: final.prepare_block([partial]), \"insufficient distinct active\"))"
+      }
+    ],
+    "cryptogenesis/submission.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 161,
+        "source": "ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 264,
+        "source": "proposal = ledger.prepare_block([item])"
+      }
+    ],
+    "docs/evidence/operational-sovereignty/verify_approval.py": [
+      {
+        "explicit_timestamp": true,
+        "line": 211,
+        "source": "after.prepare_block([packet], timestamp=timestamp)"
+      },
+      {
+        "explicit_timestamp": true,
+        "line": 222,
+        "source": "after.prepare_block([unsigned], timestamp=timestamp)"
+      }
+    ],
+    "qualification/account_capacity.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 49,
+        "source": "body = chain.prepare_block([packet])"
+      }
+    ],
+    "qualification/chained_peer.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 134,
+        "source": "return [self.ledger.prepare_block([self.schedule[self.ledger.height]])]"
+      }
+    ],
+    "qualification/chained_round.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 188,
+        "source": "proposed = ledger.prepare_block([body])"
+      }
+    ],
+    "qualification/civilization_assurance_controls.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 59,
+        "source": "lambda: original.ledger.prepare_block([unauthorized]),"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 68,
+        "source": "lambda: original.ledger.prepare_block([wrong]),"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 198,
+        "source": "lambda: original.ledger.prepare_block([first_packet]),"
+      }
+    ],
+    "qualification/civilization_native.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 280,
+        "source": "chain.prepare_block([packet])"
+      }
+    ],
+    "qualification/civilization_scale_ramp.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 105,
+        "source": "chain.prepare_block([item[\"input\"]])"
+      }
+    ],
+    "qualification/direct_round.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 47,
+        "source": "body = ledger.prepare_block([pending[0]])"
+      }
+    ],
+    "qualification/frontier_capture_campaign.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 92,
+        "source": "chain.prepare_block([packet])"
+      }
+    ],
+    "qualification/institution_fixture.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 67,
+        "source": "body = chain.prepare_block([packet])"
+      }
+    ],
+    "qualification/native_account_expansion.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 124,
+        "source": "body = chain.prepare_block([envelope])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 168,
+        "source": "chain.prepare_block([packet])"
+      }
+    ],
+    "qualification/populated_continuity.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 136,
+        "source": "chain.prepare_block([signed])"
+      }
+    ],
+    "qualification/pq_only_gate.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 146,
+        "source": "proposal = chain.prepare_block([signed_tx])"
+      }
+    ],
+    "qualification/pq_regeneration.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 99,
+        "source": "proposal = self.chain.prepare_block(transactions)"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 127,
+        "source": "declines(lambda: self.chain.prepare_block([envelope(first, classical)]), \"not registered\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 130,
+        "source": "declines(lambda: self.chain.prepare_block([envelope(first, alternate)]), \"reserve is dormant\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 149,
+        "source": "declines(lambda: self.chain.prepare_block([compromised]), \"insufficient distinct\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 151,
+        "source": "declines(lambda: self.chain.prepare_block([unavailable]), \"insufficient distinct\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 154,
+        "source": "declines(lambda: self.chain.prepare_block([envelope(retirement, approvals=compromised_approval)]),"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 158,
+        "source": "declines(lambda: self.chain.prepare_block([envelope(retirement, approvals=shared_outage)]),"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 164,
+        "source": "proposal = self.chain.prepare_block([authorized])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 166,
+        "source": "declines(lambda: self.chain.prepare_block([authorized, unavailable]), \"own block\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 208,
+        "source": "proposal = self.chain.prepare_block([])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 222,
+        "source": "declines(lambda: self.chain.prepare_block([envelope(admission, approvals=approvals)]),"
+      }
+    ],
+    "qualification/pq_restoration.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 51,
+        "source": "declines(lambda: self.chain.prepare_block([envelope(body, approvals, old_proofs)]),"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 55,
+        "source": "declines(lambda: self.chain.prepare_block([envelope(body, reserve_alone, proofs)]),"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 94,
+        "source": "declines(lambda: self.chain.prepare_block([failed_only]), \"insufficient distinct\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 97,
+        "source": "declines(lambda: self.chain.prepare_block([reserved]), \"replacement remains dormant\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 102,
+        "source": "declines(lambda: self.chain.prepare_block([incomplete]), \"insufficient distinct\")"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 107,
+        "source": "proposal = self.chain.prepare_block([envelope(body, approvals=approvals)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 130,
+        "source": "proposal = self.chain.prepare_block([])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 142,
+        "source": "declines(lambda: self.chain.prepare_block([signed]), \"requires one retired\"))"
+      }
+    ],
+    "qualification/prague_scale.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 90,
+        "source": "refusal(\"foreign runtime reviewer\", lambda: chain.prepare_block(["
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 93,
+        "source": "refusal(\"insufficient governor quorum\", lambda: chain.prepare_block(["
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 139,
+        "source": "refusal(\"predecessor intent crossing activation\", lambda: activated.prepare_block([stale]))"
+      }
+    ],
+    "qualification/productive_native.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 102,
+        "source": "chain.prepare_block([packet])"
+      }
+    ],
+    "qualification/round_transcript.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 174,
+        "source": "proposals.append(ledger.prepare_block([envelope(transaction, signatures)]))"
+      }
+    ],
+    "qualification/runner_ceremony.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 310,
+        "source": "self.send(f\"proposal-{round_name}\", {\"body\": ledger.prepare_block([tx]), \"time\": int(time.time())})"
+      }
+    ],
+    "qualification/sponsor_bound_capacity.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 204,
+        "source": "chain.prepare_block([packet])"
+      }
+    ],
+    "qualification/stellar_domain_campaign.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 389,
+        "source": "lambda: fixture.ledger.prepare_block([ledger.envelope(body, parts[SOURCE])]),"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 394,
+        "source": "refuse(\"repeated-native-\" + op, lambda: fixture.ledger.prepare_block([tx]))"
+      }
+    ],
+    "qualification/stellar_domain_reader.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 408,
+        "source": "chains[h].prepare_block([ledger.envelope(tx[\"body\"], {one: tx[\"signatures\"][one]})])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 412,
+        "source": "chains[h].prepare_block([tx])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 649,
+        "source": "lambda: chains[height - 1].prepare_block([one]),"
+      }
+    ],
+    "qualification/stellar_state_waves.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 222,
+        "source": "chain.prepare_block([item[\"input\"]])"
+      }
+    ],
+    "qualification/storage_reservation.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 99,
+        "source": "refusal(\"one above initial contract capacity\", lambda: expected.prepare_block([register(initial + 1)]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 109,
+        "source": "refusal(\"wrong independent domain key\", lambda: expected.prepare_block([authorize(approvals, wrong)]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 111,
+        "source": "refusal(\"insufficient governor quorum\", lambda: expected.prepare_block([authorize(minority, review)]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 123,
+        "source": "refusal(\"replayed predecessor motion\", lambda: activated.prepare_block([signed]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 127,
+        "source": "refusal(\"one above expanded capacity\", lambda: fixture.ledger.prepare_block([register(expanded + 1)]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 145,
+        "source": "refusal(\"duplicate canonical payment\", lambda: fixture.ledger.prepare_block([bundles[0][\"packet\"]]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 146,
+        "source": "refusal(\"conflicting payment with same nonce\", lambda: fixture.ledger.prepare_block([bundles[1][\"packet\"]]))"
+      }
+    ],
+    "qualification/unified_campaign.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 142,
+        "source": "declines(lambda: self.ledger.prepare_block([sole_reserve]), \"replacement remains dormant\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 208,
+        "source": "declines(lambda: self.ledger.prepare_block([failed_signatures]), \"insufficient distinct\")"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 209,
+        "source": "and declines(lambda: self.ledger.prepare_block([survivor_only]), \"insufficient distinct\"))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 211,
+        "source": "desired = block_id(self.ledger.prepare_block([transaction]))"
+      }
+    ],
+    "qualification/unified_network.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 350,
+        "source": "proposals = [self.ledger.prepare_block(transactions) for transactions in plan[\"transactions\"]]"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 598,
+        "source": "proposals = [self.ledger.prepare_block(candidate) for candidate in candidates]"
+      }
+    ],
+    "qualification/wallet_journey.py": [
+      {
+        "explicit_timestamp": true,
+        "line": 50,
+        "source": "body = parent.prepare_block([envelope], timestamp=timestamp) if timestamp is not None else parent.prepare_block([envelope])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 50,
+        "source": "body = parent.prepare_block([envelope], timestamp=timestamp) if timestamp is not None else parent.prepare_block([envelope])"
+      }
+    ],
+    "sovereign_compute/monetary_review.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 124,
+        "source": "chain.prepare_block([packet])"
+      }
+    ],
+    "tests/test_certified_time_governance.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 91,
+        "source": "self.activation.prepare_block([self.payment(self.activation)])"
+      },
+      {
+        "explicit_timestamp": true,
+        "line": 93,
+        "source": "self.resource.prepare_block([self.payment(self.resource)], timestamp=ANCHOR)"
+      },
+      {
+        "explicit_timestamp": true,
+        "line": 95,
+        "source": "self.terminal.prepare_block([self.payment(self.terminal)], timestamp=ANCHOR + 56)"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 115,
+        "source": "fixture.ledger.prepare_block([transition])"
+      }
+    ],
+    "tests/test_certified_time_policy.py": [
+      {
+        "explicit_timestamp": true,
+        "line": 106,
+        "source": "future = parent.prepare_block([intent], timestamp=start + 1)"
+      }
+    ],
+    "tests/test_cli_evidence.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 30,
+        "source": "body = ledger.prepare_block([envelope(tx, sign_message(cls.crypto, cls.keys[\"alice\"], tx_message(tx)))])"
+      }
+    ],
+    "tests/test_completion_profile.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 44,
+        "source": "block = self.chain.prepare_block([packet])"
+      }
+    ],
+    "tests/test_compute_fee_sponsorship.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 42,
+        "source": "self.chain.prepare_block([{**signed, \"proof\": proof}])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 47,
+        "source": "self.chain.prepare_block([altered])"
+      }
+    ],
+    "tests/test_compute_v2.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 37,
+        "source": "body = self.local.prepare_block(envelopes)"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 50,
+        "source": "self.local.prepare_block([first, without_consent])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 52,
+        "source": "self.local.prepare_block([first, first])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 54,
+        "source": "self.local.prepare_block([first, conflict])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 105,
+        "source": "self.local.prepare_block(both)"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 108,
+        "source": "self.assertIsNotNone(self.local.prepare_block(both[:1]))"
+      }
+    ],
+    "tests/test_continuation.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 54,
+        "source": "return ledger.prepare_block([transaction])"
+      }
+    ],
+    "tests/test_custody.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 51,
+        "source": "body = self.ledger.prepare_block(txs)"
+      }
+    ],
+    "tests/test_deployment_preflight.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 50,
+        "source": "body = chain.prepare_block([ledger.envelope(transfer, signatures)])"
+      }
+    ],
+    "tests/test_economic_genesis.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 45,
+        "source": "block = self.chain.prepare_block([envelope])"
+      }
+    ],
+    "tests/test_fee_sponsorship.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 48,
+        "source": "self.network.prepare_block([altered])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 55,
+        "source": "self.network.prepare_block([signed])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 85,
+        "source": "self.network.prepare_block([sponsored])"
+      }
+    ],
+    "tests/test_history.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 36,
+        "source": "body = chain.prepare_block([tx])"
+      }
+    ],
+    "tests/test_history_renewal.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 29,
+        "source": "body = chain.prepare_block([ledger.envelope(intent, signature)])"
+      }
+    ],
+    "tests/test_ledger.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 95,
+        "source": "block = self.certify(ledger.prepare_block(items))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 128,
+        "source": "body = self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 134,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 141,
+        "source": "ledger.prepare_block([self.transfer()])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 147,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 149,
+        "source": "self.ledger.prepare_block([self.transfer(True)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 155,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 159,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 165,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 173,
+        "source": "ledger.prepare_block([envelope(body, {algorithm: \"simulated-forgery\"})])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 178,
+        "source": "self.assertEqual(ledger.prepare_block([authorized])[\"height\"], 1)"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 184,
+        "source": "candidate = ledger.prepare_block([attack])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 187,
+        "source": "self.ledger.prepare_block([attack])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 196,
+        "source": "ledger.prepare_block([envelope(body, {\"ed25519\": \"simulated-forgery\", \"ml-dsa-65\": \"simulated-forgery\"})])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 217,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 226,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 233,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 236,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 242,
+        "source": "self.ledger.prepare_block([envelope(body, self.sign(\"alice\", tx_message(body)), proof)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 250,
+        "source": "ledger.prepare_block([envelope(body, self.sign(\"alice\", tx_message(body)), self.sign(\"new\", proof_message(body)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 266,
+        "source": "body = self.ledger.prepare_block([self.transfer()])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 282,
+        "source": "self.ledger.prepare_block([envelope(body, approvals=self.approvals(body, (\"v1\", \"v2\")))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 286,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 294,
+        "source": "candidate = self.ledger.prepare_block([])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 314,
+        "source": "self.ledger.prepare_block([envelope(body, self.sign(\"alice\", tx_message(body)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 317,
+        "source": "body = self.ledger.prepare_block([self.transfer()])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 333,
+        "source": "self.ledger.prepare_block([first, second])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 338,
+        "source": "body = self.ledger.prepare_block([self.transfer()])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 344,
+        "source": "body = self.ledger.prepare_block([])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 360,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 363,
+        "source": "body = self.ledger.prepare_block([self.transfer(10)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 374,
+        "source": "body = self.ledger.prepare_block([])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 389,
+        "source": "body = self.ledger.prepare_block([])"
+      }
+    ],
+    "tests/test_lot_settlement.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 45,
+        "source": "block = self.chain.prepare_block([packet])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 139,
+        "source": "self.chain.prepare_block([ledger.envelope(body, actor_proof)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 141,
+        "source": "block = self.chain.prepare_block([packet])"
+      }
+    ],
+    "tests/test_mainnet_readiness.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 54,
+        "source": "body = chain.prepare_block(transactions)"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 66,
+        "source": "chain.prepare_block([ledger.envelope(wrong, self.sign(\"alice\", ledger.tx_message(wrong)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 70,
+        "source": "chain.prepare_block([ledger.envelope(unbacked, self.sign(\"new\", ledger.tx_message(unbacked)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 115,
+        "source": "chain.prepare_block([ledger.envelope(body, proof=proof, approvals=wrong)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 126,
+        "source": "proposal = chain.prepare_block([transaction])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 174,
+        "source": "relay._coordinate(before.prepare_block([]), before, blocks)"
+      }
+    ],
+    "tests/test_monetary_institution.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 46,
+        "source": "self.chain.prepare_block([self.request(\"too-large\", 11, True)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 49,
+        "source": "self.chain.prepare_block([{**sponsored, \"proof\": {}}])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 53,
+        "source": "self.chain.prepare_block([self.request(\"excess\", 1)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 56,
+        "source": "self.chain.prepare_block([{**award, \"proof\": {**award[\"proof\"], \"beneficiary\": {}}}])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 98,
+        "source": "self.chain.prepare_block([invalid])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 101,
+        "source": "self.chain.prepare_block([invalid])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 109,
+        "source": "self.chain.prepare_block([refund(\"first\")])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 169,
+        "source": "self.chain.prepare_block([before])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 176,
+        "source": "self.chain.prepare_block([ledger.envelope(body, primary, proof={})])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 189,
+        "source": "self.chain.prepare_block([invalid])"
+      }
+    ],
+    "tests/test_monetary_omega_fees.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 35,
+        "source": "chain.prepare_block([packet, bad])"
+      }
+    ],
+    "tests/test_monetary_treasury.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 41,
+        "source": "network.ledger.prepare_block([entry])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 51,
+        "source": "self.chain.prepare_block([{**entry, **bad}])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 64,
+        "source": "self.chain.prepare_block([self.spend({**self.payload, **changes})])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 77,
+        "source": "self.chain.prepare_block([ledger.envelope(body, self.sign(\"collector\", ledger.tx_message(body)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 83,
+        "source": "self.chain.prepare_block([entry])"
+      }
+    ],
+    "tests/test_multi_asset.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 29,
+        "source": "block = self.chain.prepare_block([signed])"
+      }
+    ],
+    "tests/test_native_compute.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 117,
+        "source": "self.chain.prepare_block([self.sign(self.body(\"member\", \"job_cancel\", job))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 124,
+        "source": "self.chain.prepare_block([self.sign(self.body(\"worker\", action, job))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 131,
+        "source": "self.chain.prepare_block([self.sign(bad_fee)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 135,
+        "source": "self.chain.prepare_block([missing])"
+      }
+    ],
+    "tests/test_network_components.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 125,
+        "source": "body = ledger.prepare_block([transaction or self.transaction(25, ledger)])"
+      }
+    ],
+    "tests/test_node_security.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 53,
+        "source": "cls.empty = ledger.prepare_block([])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 56,
+        "source": "cls.other = ledger.prepare_block([signed])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 242,
+        "source": "proposal = ledger.prepare_block([transaction])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 246,
+        "source": "self.store.vote(self.store.ledger.prepare_block([]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 251,
+        "source": "vote = restarted.vote(restarted.ledger.prepare_block([]))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 261,
+        "source": "proposal = ledger.prepare_block([transaction])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 269,
+        "source": "ledger.prepare_block([envelope(transfer, signatures=insufficient)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 271,
+        "source": "proposal = ledger.prepare_block([envelope(transfer, signatures=healthy)])"
+      }
+    ],
+    "tests/test_oci_approval.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 74,
+        "source": "proposal = self.ledger.prepare_block([envelope(retirement, approvals=quorum(tx_message(retirement)))])"
+      }
+    ],
+    "tests/test_omega_assets.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 39,
+        "source": "block = self.chain.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 129,
+        "source": "block = self.chain.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 138,
+        "source": "self.chain.prepare_block([ledger.envelope(body, self.sign(\"member\", ledger.tx_message(body)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 139,
+        "source": "self.chain.prepare_block([ledger.envelope(body, wallet.sign_message(self.crypto, replacement, ledger.tx_message(body)))])"
+      }
+    ],
+    "tests/test_omega_native_usage.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 217,
+        "source": "block = self.chain.prepare_block([packet])"
+      }
+    ],
+    "tests/test_omega_reserve.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 46,
+        "source": "block = self.chain.prepare_block(list(entries))"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 54,
+        "source": "self.chain.prepare_block([entry])"
+      }
+    ],
+    "tests/test_pin_floor.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 40,
+        "source": "body = chain.prepare_block([ledger.envelope(tx, wallet.sign_message(backend, keys[\"alice\"],"
+      }
+    ],
+    "tests/test_pkcs11.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 218,
+        "source": "body = chain.prepare_block([transaction])"
+      }
+    ],
+    "tests/test_prague_resource_governance.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 86,
+        "source": "self.legacy.prepare_block(["
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 91,
+        "source": "self.sparse.prepare_block([self.admission(self.sparse, prague_resources.PROFILE, **{"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 97,
+        "source": "self.sparse.prepare_block([self.admission(self.sparse, prague_resources.PROFILE, active, **incomplete)])"
+      }
+    ],
+    "tests/test_prague_state_governance.py": [
+      {
+        "explicit_timestamp": true,
+        "line": 222,
+        "source": "head.prepare_block([item], timestamp=AS_OF)"
+      },
+      {
+        "explicit_timestamp": true,
+        "line": 223,
+        "source": "self.assertEqual(head.prepare_block([item], timestamp=AS_OF + 1)[\"slot\"], 1)"
+      },
+      {
+        "explicit_timestamp": true,
+        "line": 361,
+        "source": "self.migrated.prepare_block([self.no_sponsor_proof], timestamp=AS_OF + 4)"
+      }
+    ],
+    "tests/test_profile_progression.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 73,
+        "source": "self.chain.prepare_block([self.permit(\"commerce\")])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 81,
+        "source": "self.chain.prepare_block([broken])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 83,
+        "source": "self.chain.prepare_block([core, core])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 108,
+        "source": "block = self.chain.prepare_block([packet])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 114,
+        "source": "self.chain.prepare_block([self.permit(\"compute\")])"
+      }
+    ],
+    "tests/test_public_execution.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 60,
+        "source": "chain.prepare_block([ledger.envelope(tx,approvals=votes)])"
+      }
+    ],
+    "tests/test_public_protocol_continuity.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 59,
+        "source": "chain.prepare_block([packet | change])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 164,
+        "source": "net.ledger.prepare_block([instrument(128, 129)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 167,
+        "source": "net.ledger.prepare_block([grow | {\"approvals\": {}}])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 177,
+        "source": "chain.prepare_block([instrument(129, 130)])"
+      }
+    ],
+    "tests/test_recovery.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 35,
+        "source": "body = self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 58,
+        "source": "self.ledger.prepare_block([envelope(recover, sigs, proof)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 71,
+        "source": "self.ledger.prepare_block([self.prepare(owner)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 78,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 84,
+        "source": "self.ledger.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 92,
+        "source": "strict.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 99,
+        "source": "self.ledger.prepare_block([envelope(body, self.sign(\"prepared\", tx_message(body)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 102,
+        "source": "self.ledger.prepare_block([envelope(body, self.sign(\"prepared\", tx_message(body)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 116,
+        "source": "self.ledger.prepare_block([envelope("
+      }
+    ],
+    "tests/test_reserve_protocol.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 45,
+        "source": "body = self.ledger.prepare_block([transaction])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 76,
+        "source": "self.ledger.prepare_block([admission])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 86,
+        "source": "self.ledger.prepare_block([unauthorized])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 92,
+        "source": "legacy.prepare_block([envelope(body, approvals=self.quorum_sign(tx_message(body)))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 101,
+        "source": "self.ledger.prepare_block([short])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 106,
+        "source": "self.ledger.prepare_block([admission, transfer])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 113,
+        "source": "self.ledger.prepare_block([admission])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 134,
+        "source": "self.ledger.prepare_block([envelope(body, {RESEARCH_RESERVE_ALGORITHM: signatures[RESEARCH_RESERVE_ALGORITHM]})])"
+      }
+    ],
+    "tests/test_sovereign_completion.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 69,
+        "source": "body = chain.prepare_block([item])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 280,
+        "source": "advanced.prepare_block([ledger.envelope(body, approvals=approvals)])"
+      }
+    ],
+    "tests/test_sovereign_research.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 27,
+        "source": "body = state.prepare_block([])"
+      }
+    ],
+    "tests/test_sovereign_workbench.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 28,
+        "source": "block = chain.prepare_block([item])"
+      }
+    ],
+    "tests/test_survivor_retirement.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 37,
+        "source": "proposal = old.prepare_block([envelope(transaction, approvals=approvals)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 50,
+        "source": "ledger.prepare_block([envelope(transaction, approvals=self.signatures(message))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 56,
+        "source": "ledger.prepare_block([envelope(transaction, approvals=partial)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 57,
+        "source": "proposal = ledger.prepare_block([envelope(transaction, approvals=approvals)])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 76,
+        "source": "ledger.prepare_block([envelope(second, approvals=self.signatures(tx_message(second), [family]))])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 80,
+        "source": "successor = ledger.prepare_block([envelope(transfer, signatures=authorization)])"
+      }
+    ],
+    "tests/test_wallet_final.py": [
+      {
+        "explicit_timestamp": false,
+        "line": 74,
+        "source": "chain.prepare_block([unsigned])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 183,
+        "source": "chain.prepare_block([first, second])"
+      },
+      {
+        "explicit_timestamp": false,
+        "line": 191,
+        "source": "chain.prepare_block([first, ledger.envelope(body)])"
+      }
+    ]
+  },
+  "candidate_calls": 247,
+  "format": "sov.certified-time.prepare-block-inventory.v1",
+  "prepared_tree": "6c2a7395b06a57a8afe08a4f986127c613755ab1",
+  "product_corrections": {
+    "cryptogenesis/delayed_settlement.py": "Validate pinned disconnected payment origin and forwarding eligibility",
+    "cryptogenesis/governance.py": "Detached approvals and proof validation",
+    "cryptogenesis/monetary_clock.py": "Validate detached calendar observation",
+    "cryptogenesis/submission.py": "Public account intake and native envelope-only relay; legacy coordinator prepares authoritative proposals",
+    "sovereign_compute/monetary_review.py": "Validate separately endorsed reward assembly"
+  },
+  "scope": {
+    "authoritative_live": "certified_time.propose, StandardNativeStore.prepare_live_block and vote, live round paths; validate exact timestamp and vote without consumer preview authority",
+    "historical": "Ledger.validate_proposal and commit reconstruct each authenticated body; explicit timestamp is preserved",
+    "legacy_authority": "network Coordinator rejects round_protocol. Its operator, operations and Comet delivery cannot run on sustained certified-time genesis",
+    "qualification_only": "Remaining standalone ceremony, laboratory and campaign callers own their enrolled fixtures or deliberately exercise timed and untimed refusal boundaries",
+    "sdk_wallet_rpc": "Existing custody and desktop submit call preview_at_head; native SDK simulates on scratch state; RPC uses certified requested block and no local wall clock"
+  },
+  "tracked_python_files_reviewed": 87
+}

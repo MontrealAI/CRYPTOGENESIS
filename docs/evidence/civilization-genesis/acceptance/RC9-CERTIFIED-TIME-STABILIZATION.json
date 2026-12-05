@@ -1,0 +1,63 @@
+{
+  "schema": "sov.rc9.certified-time-stabilization.v1",
+  "status": "tested prepared corrections; retained ceremonies must conclude before fast-forward",
+  "material_finding": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#discussion_r4810960071",
+  "source_ancestor_main": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+  "preserved_runs": [
+    {
+      "pr": 67,
+      "head": "f3ec3bcec3d97251ae19ad063acfde0233a8a84f",
+      "ceremony": 218,
+      "run_id": 47519402548
+    },
+    {
+      "pr": 68,
+      "head": "b5e96bffa1ea7d04fd0cfd71c443a66165f43c1c",
+      "ceremony": 219,
+      "run_id": 47519415964
+    }
+  ],
+  "prepared": [
+    {
+      "pr": 67,
+      "head": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+      "tree": "6c2a7395b06a57a8afe08a4f986127c613755ab1",
+      "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "expected_previous_head": "f3ec3bcec3d97251ae19ad063acfde0233a8a84f"
+    },
+    {
+      "pr": 68,
+      "head": "9103aa68c298ee5e86ec0a2385651a50d88ad9fe",
+      "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+      "base": "71cd5afc9c0f679dcca485d21961dd2d9838d7cd",
+      "expected_previous_head": "b5e96bffa1ea7d04fd0cfd71c443a66165f43c1c"
+    }
+  ],
+  "packaging_delta_sha256": "502e6aa3e9267b6d40f3b96933cfac0827c20d4f51c554868e610bc1667684af",
+  "source_tests": {
+    "prague": 14,
+    "adjacent": 19
+  },
+  "installed_linux": {
+    "tests": 14,
+    "wheel_sha256": "43503f597711b3731013379b2ecc620b11c74236db31a30e9dc3f9507a9c3302",
+    "historical_stellar_readbacks": 2
+  },
+  "audit": "RC9-CERTIFIED-TIME-CALLERS.json",
+  "logs": [
+    "RC9-CERTIFIED-TIME-PRAGUE.log",
+    "RC9-CERTIFIED-TIME-ADJACENT.log",
+    "RC9-CERTIFIED-TIME-FIRST-FIXTURE.log"
+  ],
+  "prior_ceremony_proofs": [
+    {
+      "run_id": 47519402548,
+      "artifact": 15933115027,
+      "sha256": "6717792169c21b05a86dd3c70dc1e66483e440b85763d82c42bd408d7b01701a",
+      "receipt": "RC9-ceremony-218-4-replay.json",
+      "signed_role_receipts": 7
+    }
+  ],
+  "review": "role-separated internal review and reproduction; independent GitHub approvals pending",
+  "administrative": "Scoped Actions credential not available in recorded live preflight; GitHub requires administrator reauthentication for collaborator settings"
+}
