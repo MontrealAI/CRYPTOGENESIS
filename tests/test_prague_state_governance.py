@@ -78,6 +78,8 @@ class PragueStateGovernanceTests(unittest.TestCase):
         ):
             fixture.include(cls.admission(fixture.ledger, implementation, specification))
 
+        cls.v4_activation = fixture.ledger
+
         runtime = growing_runtime()
         cls.deployment, cls.deployment_receipt = cls.execute(
             fixture, "evm_create", {"gas": 3_000_000, "value": 0, "data": constructor(96, runtime)}, AS_OF + 1,
@@ -185,6 +187,38 @@ class PragueStateGovernanceTests(unittest.TestCase):
                 self.assertEqual(preview["status"], "committed")
                 self.assertEqual(preview["evm"]["output"], word(certified_timestamp) + word(head.height + 1))
                 self.assertEqual(reviewed["compute_status"], "committed")
+                self.assertEqual(state_head(head), retained_head)
+                self.assertEqual(head.state["certified_time"], retained_clock)
+
+    def test_wallet_preview_at_the_certified_time_anchor(self):
+        fixture = SealingFixture(self.v4_activation, self.seats, self.keys)
+        admission = self.admission(fixture.ledger, prague_state_intent.PROFILE, prague_state_execution.specification())
+        fixture.include(admission, timestamp=AS_OF)
+        for head in (self.v4_activation, fixture.ledger):
+            with self.subTest(profile=head.compute_config()["evm"]):
+                retained_head = state_head(head)
+                retained_clock = head.state["certified_time"]
+                self.assertEqual((retained_clock["timestamp"], retained_clock["slot"]), (AS_OF, 0))
+                # Use TIMESTAMP and NUMBER to construct the returned contract code.
+                handoff = native_sdk.proposal(head, OWNER, "evm_create", {
+                    "gas": 150_000, "value": 1, "data": "425f524360205260405ff3",
+                })
+                body = head.transaction("compute", OWNER, handoff["payload"], valid_for=1)
+                preview = native_sdk.simulate(head, body)
+                self.assertEqual(preview["execution"]["status"], "committed")
+                returned_code = word(AS_OF + 1) + word(head.height + 1)
+                self.assertEqual(preview["execution"]["evm"]["creation"]["code_commitment"],
+                                 evm.code_commitment(returned_code))
+                context = {"height": head.height + 1, "timestamp": AS_OF + 1, "slot": 1}
+                self.assertEqual(preview["input"]["evm_preview_time"], context)
+                review = WalletApplication._review_compute(head, OWNER, handoff)["review"]
+                self.assertEqual(review["evm_preview_time"], context)
+                item = self.packet(head, "evm_create", {
+                    "gas": 150_000, "value": 1, "data": "425f524360205260405ff3",
+                })
+                with self.assertRaisesRegex(ledger.LedgerError, "invalid certified elapsed slot"):
+                    head.prepare_block([item], timestamp=AS_OF)
+                self.assertEqual(head.prepare_block([item], timestamp=AS_OF + 1)["slot"], 1)
                 self.assertEqual(state_head(head), retained_head)
                 self.assertEqual(head.state["certified_time"], retained_clock)
 
