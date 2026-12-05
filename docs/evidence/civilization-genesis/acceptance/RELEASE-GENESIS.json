@@ -5205,7 +5205,7 @@
       "routine_development_integration_gate": "PASS",
       "protected_main": false,
       "enforced_rules_observed": [],
-      "canonical_qualification": "BLOCKED",
+      "canonical_qualification": "PASS — hosted roster; artifact-byte and release gates checked by publisher, independent replay not performed here",
       "current_immutable_release": {
         "id": 470385211,
         "tag_name": "sovereign-testnet-v0.1.0-rc.9",
@@ -5213,7 +5213,7 @@
         "immutable": true,
         "published_at": "2026-12-05T14:27:09Z"
       },
-      "publisher_dispatch": "NOT RUN",
+      "publisher_dispatch": "IN PROGRESS",
       "clean_public_consumers": "NOT RUN",
       "persistent_successor_operation": "BLOCKED",
       "public_website": "PASS",
@@ -5233,13 +5233,78 @@
       "evidence": "release-transcendence/final-delivery/source-bound-delivery.json",
       "evidence_sha256": "55761b3f0489286dc298b1dd2b7387eb8e1dda0b7178683fa95045ad82debcdf",
       "current_workflow_counts": {
-        "success": 14,
-        "in_progress": 8,
-        "queued": 2,
-        "pending": 1
+        "success": 25
       },
       "observed_at_utc": "2026-12-05T21:09:39+00:00",
-      "verified_exact_main_ceremony": 47568505232
+      "verified_exact_main_ceremony": 47568505232,
+      "latest_publisher_readback": {
+        "source": "edef206466533ef898a833b20ef037af323fb9a8",
+        "tree": "c587fe5eda1846e85146f7066b73f56243a6a7c3",
+        "tag": "sovereign-testnet-v0.1.0-rc.10",
+        "workflow_count": 25,
+        "success_count": 86,
+        "enrolled_job_records": 87,
+        "conditional_skips": [
+          {
+            "workflow": "stellar-state-waves",
+            "job": "optional-full-native-history",
+            "id": 145827706275
+          }
+        ],
+        "ceremony": {
+          "run": 47568505232,
+          "attempt": 1,
+          "jobs_passed": 18,
+          "public_artifacts": [
+            {
+              "id": 15954272867,
+              "cohort": 4,
+              "sha256": "c873b6d98933328488f89944eee387554c630120b146481346536d0d202ec89b"
+            },
+            {
+              "id": 15953727712,
+              "cohort": 7,
+              "sha256": "da37fda77b06759bcc47c3a4bba85d6a49357792c0c9bcbcc44fd62a5eadb944"
+            }
+          ],
+          "scope": "GitHub artifact registry readback; not independent byte replay in this monitor."
+        },
+        "publisher": {
+          "run": 47572921886,
+          "branch": "release/sovereign-testnet-v0.1.0-rc.10",
+          "actor": "MontrealAI",
+          "status": "in_progress",
+          "conclusion": null,
+          "assemble_job": 145839652157,
+          "attest_job": 145840992414,
+          "publish_job": 145842215771,
+          "manifest_sha256": "c254e3db720b67fc261bc4c6d104030d8c2dca112f317cff44f708e2245d55d4",
+          "attestation_id": 76927088,
+          "assembly_artifact_id": 15955296139,
+          "assembly_artifact_sha256": "ff59eba8dc80ae620d16ae6a106e2cca082bb5708ef66e5d8f48d360904c21ac",
+          "release_id": 470686553,
+          "draft": true,
+          "immutable": false,
+          "observed_asset_count": 24,
+          "published_at": null
+        },
+        "later_main": {
+          "sha": "b8b853da9651f90713b601a441b9026d8d3012c1",
+          "tree": "b59c56db996bf49d14e25efeeb7a14fd327cc229",
+          "pr": 77,
+          "ceremony": 47566995162,
+          "head": "a82dbdaa9eccca1bdd8e6796232edf8cbe10600d",
+          "ceremony_status": "success",
+          "delta": [
+            "qualification/sovereign_contract_recovery.md",
+            "qualification/sovereign_contract_recovery.py"
+          ],
+          "included_in_frozen_rc10": false
+        },
+        "consumer": "NOT RUN / not verified",
+        "production": "BLOCKED",
+        "observed_at_utc": "2026-12-05T21:54:23Z"
+      }
     }
   }
 }
