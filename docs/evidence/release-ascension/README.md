@@ -29,6 +29,14 @@ At 23:15 Montréal time on December 4, 2026, the exact RC.9 candidates still had
 
 Les deux révisions RC.9 totalisent **28 procédures réussies sur 30**. Leur cérémonie respective attend encore dans la file, sans tâche lancée ni artefact. Aucune revue indépendante n'a été demandée ou soumise. La séquence 195 a réussi avec les deux cohortes et la séquence 196 est en cours. Un responsable Actions peut annuler la séquence 197 après avoir confirmé qu'aucune tâche n'a commencé et que la séquence 198 couvre toujours la révision actuelle de la PR nº 65. Les contrôles d'admission locaux ont refusé les anciennes révisions des PR nº 67 et nº 68. La décision de publication et d'installation de RC.9 demeure **NO-GO**. [Données vérifiables](final-closure-readback.json)
 
+## Independent review opened on the pinned heads
+
+At 23:45 Montréal time on December 4, both pinned PRs were ready for review and their ceremonies remained enrolled. Sequence 197 passed all 17 jobs, closing its cancellation handoff. Sequence 198 passed its own 17 jobs, and a local offline replay of its downloaded proof bundles authenticated 7 and 10 signed participant receipts and each three-block archive. [Current source and queue record](review-open-readback.json) · [PR #67 review brief](https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#issuecomment-7431734317) · [PR #68 review brief](https://github.com/MontrealAI/CRYPTOGENESIS/pull/68#issuecomment-7431943388)
+
+The Prague v4 wallet preview finding was reproduced and a targeted correction passed source and installed-wheel regression checks. The correction awaits integration and renewed hosted qualification on its exact source. [Review finding, tested patch and reproduction](temporal-wallet-preview.md)
+
+Les deux révisions épinglées sont ouvertes à l’examen indépendant. La séquence 197 a réussi et sa demande d’annulation a été retirée. Le correctif du portefeuille Prague v4 a réussi les essais dans les deux arbres de sources et dans un paquet Linux installé. La décision de publication demeure **NO-GO**. [Résultats et correctif](temporal-wallet-preview.md)
+
 ## Completed qualification
 
 - Exact #68 passed all **31 release-control tests**. Two builds from source tree `00aba0a1ccb1da06c4120d877fcc54e641a017c1` gave identical wheel SHA-256 `75b80945af91c9b2a7c2f1d213e5a9631d0278306af4bd05e5da415a19176c59`. A fresh Linux environment installed that local candidate and passed the actual four governed Prague V5 storage, fee, resource-limit and replay tests. [Release tests](rc9-release-tests.log) · [Installed candidate tests](installed-candidate-prague-v5.log)

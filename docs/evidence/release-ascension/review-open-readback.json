@@ -1,0 +1,260 @@
+{
+  "schema": "sovereign.rc9-review-closure.v1",
+  "observed_at_utc": "2026-12-05T04:45:14.032527+00:00",
+  "observed_at_montreal": "2026-12-04T23:45:14.032527-05:00",
+  "canonical_main": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+  "public_rc9_release_http": 404,
+  "candidates": {
+    "67": {
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "ready_for_review": true,
+      "review_note": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#issuecomment-7431734317",
+      "review_requests": [],
+      "team_review_requests": [],
+      "submitted_reviews": [
+        {
+          "state": "COMMENTED",
+          "commit_id": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+          "submitted_at": "2026-12-05T04:37:08Z",
+          "reviewer": "chatgpt-codex-connector[bot]"
+        }
+      ],
+      "independent_approval_verified": false,
+      "hosted_workflows": 17,
+      "hosted_workflows_success": 16,
+      "ceremony": {
+        "run_id": 47449689504,
+        "job_count": 0,
+        "artifacts": 0,
+        "status": "pending"
+      }
+    },
+    "68": {
+      "head": "f382ebdb4e08bd86d5ac25726ddae378324a2029",
+      "base": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "ready_for_review": true,
+      "review_note": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/68#issuecomment-7431943388",
+      "review_requests": [],
+      "team_review_requests": [],
+      "submitted_reviews": [],
+      "independent_approval_verified": false,
+      "hosted_workflows": 13,
+      "hosted_workflows_success": 12,
+      "ceremony": {
+        "run_id": 47458711673,
+        "job_count": 0,
+        "artifacts": 0,
+        "status": "pending"
+      }
+    }
+  },
+  "queue": [
+    {
+      "id": 47458711673,
+      "run_number": 205,
+      "head_sha": "f382ebdb4e08bd86d5ac25726ddae378324a2029",
+      "run_attempt": 1,
+      "status": "pending",
+      "conclusion": null,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47458711673"
+    },
+    {
+      "id": 47456056163,
+      "run_number": 204,
+      "head_sha": "ef6583a6f35d2b26c5c93e6882d607384f27a909",
+      "run_attempt": 1,
+      "status": "pending",
+      "conclusion": null,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47456056163"
+    },
+    {
+      "id": 47449689504,
+      "run_number": 203,
+      "head_sha": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "run_attempt": 1,
+      "status": "pending",
+      "conclusion": null,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689504"
+    },
+    {
+      "id": 47448576263,
+      "run_number": 202,
+      "head_sha": "53fbe9fb1ee2fd4187d7486ff365e99d1df8c98c",
+      "run_attempt": 1,
+      "status": "pending",
+      "conclusion": null,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47448576263"
+    },
+    {
+      "id": 47445703175,
+      "run_number": 201,
+      "head_sha": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "run_attempt": 1,
+      "status": "pending",
+      "conclusion": null,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47445703175"
+    },
+    {
+      "id": 47442050733,
+      "run_number": 200,
+      "head_sha": "6df22858f0b763bdac8921aac786b6cd9cb1d8b2",
+      "run_attempt": 1,
+      "status": "pending",
+      "conclusion": null,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47442050733"
+    },
+    {
+      "id": 47441544160,
+      "run_number": 199,
+      "head_sha": "efb200adc58fe25fece518ad1a0e97bf2b8fd451",
+      "run_attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47441544160"
+    },
+    {
+      "id": 47434548752,
+      "run_number": 198,
+      "head_sha": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47434548752"
+    },
+    {
+      "id": 47433681572,
+      "run_number": 197,
+      "head_sha": "eb510a344b631b43f9be7a8086b0122b5aa33058",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47433681572"
+    }
+  ],
+  "preceding_run_198_replay": {
+    "run_id": 47434548752,
+    "scope": "Rehearsal on the completed PR #65 predecessor ceremony",
+    "cohorts": {
+      "4": {
+        "artifact_id": 15914573276,
+        "count": 4,
+        "archive_sha256": "f8c3631c9476ef30a545b67a4ae4f979d889ab04bce512a5e8e92ec4512198df",
+        "readonly_source": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "replay": {
+          "balances": {
+            "alice": 72,
+            "bob": 28
+          },
+          "chain_id": "d6129045fe3ee9e970e6a2f14dda9292f5874a57f604b9e26ef59a92ee32628de3637099f7365a353c2a9a98f5d33586:78cdc8174ae06f4dbda2ec31d9c14e544cab57c8527fa1130251dac1843c1e629ff7c6c9245d554a004a3ce77dd6255d",
+          "freshness_mode": "current-clock",
+          "height": 3,
+          "quorum": 3,
+          "reported_architectures": [
+            "aarch64",
+            "x86_64"
+          ],
+          "retired_families": [
+            "elliptic-curve"
+          ],
+          "session": "47434548752-1-4",
+          "signed_role_receipts": 7,
+          "state_root": "fc0f1fc82f7ae1bd9c0be6d35be129a98e168f59bd2aea5f2131cabc77f14fbdcd18989ed6198a39629579f2ffecfae4:5f3df89fc022661466de7f0de00df3abc4eaf6a72aa8c8f3927064c4b9bc0f44aab707449075429410b39842ebbd9348",
+          "tip": "1250c71e497ebb0ae8e53533cc4d19666b69da11493e83397d48e68f7b6c93df1bd0fc4bc8448390307d598e0c5dde0f:8a995a263806704641d7a62dc51fe69d7c4229babf8af02433d341509d63ff2d7791b775f688066144625d864a15d9cd",
+          "transport": "GitHub Actions CI artifact relay",
+          "valid_until_unix": 1796448639,
+          "validator_count": 4,
+          "verified": true,
+          "verified_at_unix": 1796445482,
+          "voters": [
+            "v0",
+            "v1",
+            "v2"
+          ],
+          "witness_policy_digest": "aa4865638e55f5c1214d124c6a16abec3aacb5a81cfabbf436288472267725d2f4aacca9980c300944d2dd8952b1a272:0cd6b91e3cb43010fac6a40310b0ee77c68e130f304b4904870c823cc5f2daa0307ed4195f1fe9bb0833f079cd42322d",
+          "witnesses": [
+            "w0",
+            "w1",
+            "w2"
+          ]
+        }
+      },
+      "7": {
+        "artifact_id": 15914419483,
+        "count": 7,
+        "archive_sha256": "8100304afe3986e7d1824195d666740846c2831b4d6e9b4fb8aa1690a963fa4b",
+        "readonly_source": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "replay": {
+          "balances": {
+            "alice": 72,
+            "bob": 28
+          },
+          "chain_id": "c3c1f528bc93f05a6aff2696bb56a2e0405a31fac8f8723b8ca4527785c4cd5d43ad75821504c4fdd1d6711528f4c855:b660765b5114f3ca9e8c41db5739d68a359be47183471ed574c792d30fd8fdb80bc83a51f4931e796ff9ab2f2e0e27f5",
+          "freshness_mode": "current-clock",
+          "height": 3,
+          "quorum": 5,
+          "reported_architectures": [
+            "aarch64",
+            "x86_64"
+          ],
+          "retired_families": [
+            "elliptic-curve"
+          ],
+          "session": "47434548752-1-7",
+          "signed_role_receipts": 10,
+          "state_root": "da274e3ccfcc88444d66ecca6769c7f2607bdd2409b163eadaf3ecd9e6fd8dbcdee7c45ae9484be4753958eff73f7a65:b7823a7a87e4324039f5da8763afba097fc26320cc22fc860660cf3edf0a83dd5df12e384ccb014f58319fe44dc2d986",
+          "tip": "1a939fe92733fa8f3846c875a6e4b169e69508372bbbd62a8771a47a7d19cc5e8a64c69357fca864845466801c79f60e:2ca5cc8ee3c949ef152d6dc6b01c936bc40bf1e5f215f2787b46535a8685d2fa10899ee2fb03138f978756877a8d447a",
+          "transport": "GitHub Actions CI artifact relay",
+          "valid_until_unix": 1796448893,
+          "validator_count": 7,
+          "verified": true,
+          "verified_at_unix": 1796445482,
+          "voters": [
+            "v0",
+            "v1",
+            "v2",
+            "v3",
+            "v4"
+          ],
+          "witness_policy_digest": "e6a99abfab872e0ab44e1894fd1aebdaca4d9e1065da10d73b2c1218674df1a09e1fb052323c8f545f81a3f28cc6c55a:efab053868f147a80144c5fa84179a89ba0a36c668568a768fe690d06ffa80df4eab5fcb07c57097c70f25676c26ac22",
+          "witnesses": [
+            "w0",
+            "w1",
+            "w2"
+          ]
+        }
+      }
+    }
+  },
+  "rc9_wallet_review_finding": {
+    "source_review_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#discussion_r4809087064",
+    "finding": "Prague v4 wallet simulation uses next block height with the old scratch height.",
+    "before_negative_control_error": "invalid matching certified temporal height",
+    "patch_sha256": "dadb2169d0748dcdf18860f8c9f56cfb1d2da76d213ccca20c3424a7b4ab791f",
+    "patch_scope": "Wallet preview and its regression. Both pinned branches preserve their enrolled hosted runs.",
+    "tested_application_bases": [
+      "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "f382ebdb4e08bd86d5ac25726ddae378324a2029"
+    ],
+    "patched_integration_source_tests": 16,
+    "patched_stacked_source_tests": 36,
+    "local_installed_regressions": 1,
+    "local_installed_wheel_sha256": "6beedca13b7eeb1890e2174b87af531a30c412d5fe8248d6d6dd7c932cdfd0a6",
+    "conditions_checked": [
+      "V4 and V5",
+      "correct TIMESTAMP and NUMBER output",
+      "wallet review committed",
+      "retained certified clock and state preserved"
+    ],
+    "qualification": "Local regression passed. Corrected source needs exact-head hosted qualification and genuine independent review."
+  },
+  "rc9_decision": "BLOCKED",
+  "canonical_release_roster": {
+    "workflows": 25,
+    "jobs": 87
+  },
+  "administrator_immutability": {
+    "public_read_http": 401,
+    "required": "Administrator-authorized live enabled result and repository-scoped Actions secret"
+  }
+}

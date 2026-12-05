@@ -1,0 +1,20 @@
+{
+  "schema": "sovereign.installed-history-pressure-plan.v1",
+  "source": "8a0e719270a9486f5c112fd793d838e74e87ee75",
+  "wheel_source": "c09f20ce0b7e48dec613d5390db16534c681515d",
+  "wheel_sha256": "cb4b0b5ee136f386eaaf1d83dcfedb1df6a6650be6b6ebf7b85d3cd7b92857ac",
+  "reference_result_sha256": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d",
+  "scope": "Two local keyless cold verifier lanes using the installed research wheel and one pinned valueless AGIJobManager history",
+  "cpus": [0, 1],
+  "cold_replays_per_lane": 24,
+  "expected_certified_heights_per_replay": 43,
+  "expected_application_outcomes_per_replay": 28,
+  "expected_fresh_children_per_replay": 135,
+  "lane_zero_interruptions": {"2": 9, "12": 66, "22": 115},
+  "trial_timeout_seconds": 45,
+  "criteria": [
+    "Each completed replay must match the published canonical full outcome, including exact terminal checkpoint.",
+    "Every scheduled interruption must terminate the guest and refuse verification before writing a completion report.",
+    "The next fresh invocation in the interrupted lane must verify the complete pinned history."
+  ]
+}

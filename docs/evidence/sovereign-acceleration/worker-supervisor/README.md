@@ -31,6 +31,10 @@ The published research source at `ec94c32f326b3463de549c3435415b021f11dbad` ran 
 
 Le contrôle de trois minutes sur deux processeurs a vérifié **21 340** écritures et enregistré **85 149** refus de capacité attendus, sans autre erreur. L'exécution après la charge correspond au moteur d'origine. La qualification de production requiert toujours une revue indépendante et une exploitation prolongée sur les hôtes pris en charge.
 
+## Installed history recovery under sustained verification
+
+The installed research wheel completed 48 cold replays of the full certified application history in a little over three minutes. The two lanes checked 2,064 certified heights and 1,344 outcomes across the repeated replays. All three planned supervisor interruptions terminated their guests, refused completion without publishing a result, and recovered on the next verified replay. [Complete local pressure and recovery control](history-pressure/README.md)
+
 ## Reproduce
 
 Run from a source checkout and a clean virtual environment with the pinned Prague requirements. The preserved historical replay inputs, opening, terminal and economic report pins come from the earlier qualification. [Original frozen evidence](https://github.com/MontrealAI/CRYPTOGENESIS/tree/710ff5ea71ebc87a085f023d7dc6755618514c09/docs/evidence/sovereign-acceleration)

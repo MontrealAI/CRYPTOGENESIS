@@ -1,0 +1,61 @@
+{
+  "schema": "sovereign.installed-history-pressure.v1",
+  "plan_sha256": "a4868d3b64134003197e8402031474286242fd07204b041b190c96c2ae05ac73",
+  "trial_source_sha256": "5e2ed302d0805a12d2b220228cd7e74c5d7db200df94e2fb1b2e37d565a2834c",
+  "started_at_utc": "2026-12-05T04:36:55.177320+00:00",
+  "completed_at_utc": "2026-12-05T04:40:04.684572+00:00",
+  "wall_ns": 189507667673,
+  "successful_cold_replays": 48,
+  "refused_interruptions_recovered": 3,
+  "certified_height_checks": 2064,
+  "application_outcome_checks": 1344,
+  "fresh_prague_children_in_completed_replays": 6480,
+  "completed_replay_elapsed_ns": {
+    "minimum": 6557899654,
+    "median": 7057128826,
+    "maximum": 7709664057
+  },
+  "total_replay_cpu_ns": {
+    "python_cpu_ns": 75216065139,
+    "child_cpu_ns": 261618727006
+  },
+  "interruption_controls": [
+    {
+      "cpu": 0,
+      "cycle": 2,
+      "guest_launch": 9,
+      "supervisor_exit": -9,
+      "child_exit_confirmed": true,
+      "fault_cleanup_ns": 1517930,
+      "worker_refused": "isolated authenticated Prague worker unavailable",
+      "complete_verification_report_committed": false,
+      "wall_ns": 1267303803,
+      "recovered_result": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d"
+    },
+    {
+      "cpu": 0,
+      "cycle": 12,
+      "guest_launch": 66,
+      "supervisor_exit": -9,
+      "child_exit_confirmed": true,
+      "fault_cleanup_ns": 2252821,
+      "worker_refused": "isolated authenticated Prague worker unavailable",
+      "complete_verification_report_committed": false,
+      "wall_ns": 3322822882,
+      "recovered_result": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d"
+    },
+    {
+      "cpu": 0,
+      "cycle": 22,
+      "guest_launch": 115,
+      "supervisor_exit": -9,
+      "child_exit_confirmed": true,
+      "fault_cleanup_ns": 3735687,
+      "worker_refused": "isolated authenticated Prague worker unavailable",
+      "complete_verification_report_committed": false,
+      "wall_ns": 6883089066,
+      "recovered_result": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d"
+    }
+  ],
+  "uncompressed_record_sha256": "e517191629ae80cf1f19d01e64e1b3fc682eac65b6d23313c1ecf0b1cb497311"
+}

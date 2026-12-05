@@ -1,0 +1,57 @@
+test_checkpoint_rpc_preserves_governed_storage_and_original_receipts (tests.test_prague_state_governance.PragueStateGovernanceTests.test_checkpoint_rpc_preserves_governed_storage_and_original_receipts) ... ok
+test_governed_migration_preserves_populated_contract_clock_and_receipts (tests.test_prague_state_governance.PragueStateGovernanceTests.test_governed_migration_preserves_populated_contract_clock_and_receipts) ... ok
+test_keyless_replay_and_witnessed_checkpoint_verify_exact_slot_commitment (tests.test_prague_state_governance.PragueStateGovernanceTests.test_keyless_replay_and_witnessed_checkpoint_verify_exact_slot_commitment) ... ok
+test_sponsor_and_actor_pay_actual_use_and_limit_refusal_pays_reserved_fee (tests.test_prague_state_governance.PragueStateGovernanceTests.test_sponsor_and_actor_pay_actual_use_and_limit_refusal_pays_reserved_fee) ... ok
+test_temporal_wallet_previews_preserve_certified_clock_and_state (tests.test_prague_state_governance.PragueStateGovernanceTests.test_temporal_wallet_previews_preserve_certified_clock_and_state) ... ok
+test_civilization_release_preserves_funded_checkpoint_scope (tests.test_testnet_prerelease.TestnetPrerelease.test_civilization_release_preserves_funded_checkpoint_scope) ... ok
+test_credential_or_symlink_in_expected_path (tests.test_testnet_prerelease.TestnetPrerelease.test_credential_or_symlink_in_expected_path) ... ok
+test_cross_host_cannot_include_operator_credentials (tests.test_testnet_prerelease.TestnetPrerelease.test_cross_host_cannot_include_operator_credentials) ... ok
+test_evolution_export_contains_only_the_nine_public_records (tests.test_testnet_prerelease.TestnetPrerelease.test_evolution_export_contains_only_the_nine_public_records) ... ok
+test_main_push_roster_retains_but_does_not_credit_conditional_skips (tests.test_testnet_prerelease.TestnetPrerelease.test_main_push_roster_retains_but_does_not_credit_conditional_skips) ... ok
+test_native_account_release_inspects_compressed_certificate_records (tests.test_testnet_prerelease.TestnetPrerelease.test_native_account_release_inspects_compressed_certificate_records) ... ok
+test_only_declared_complete_receipts (tests.test_testnet_prerelease.TestnetPrerelease.test_only_declared_complete_receipts) ... ok
+test_operator_documentation_reproduces_across_timezones (tests.test_testnet_prerelease.TestnetPrerelease.test_operator_documentation_reproduces_across_timezones) ... ok
+test_partitioned_receipt_is_scoped_to_the_replayed_public_campaign (tests.test_testnet_prerelease.TestnetPrerelease.test_partitioned_receipt_is_scoped_to_the_replayed_public_campaign) ... ok
+test_productive_source_must_match_reviewed_upstream (tests.test_testnet_prerelease.TestnetPrerelease.test_productive_source_must_match_reviewed_upstream) ... ok
+test_publication_refuses_unconfirmed_immutability_before_any_release_mutation (tests.test_testnet_prerelease.TestnetPrerelease.test_publication_refuses_unconfirmed_immutability_before_any_release_mutation) ... ok
+test_reject_unbound_evidence_or_financial_authority (tests.test_testnet_prerelease.TestnetPrerelease.test_reject_unbound_evidence_or_financial_authority) ... ok
+test_source_marker_must_match_before_delivery (tests.test_testnet_prerelease.TestnetPrerelease.test_source_marker_must_match_before_delivery) ... ok
+test_creation_id_is_retained_when_list_and_tag_discovery_omit_draft (tests.test_release_id.NumericReleasePublisher.test_creation_id_is_retained_when_list_and_tag_discovery_omit_draft) ... GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+ok
+test_immutability_revoked_after_draft_keeps_the_release_private (tests.test_release_id.NumericReleasePublisher.test_immutability_revoked_after_draft_keeps_the_release_private) ... https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+ok
+test_metadata_and_collision_checks_precede_any_resume_upload (tests.test_release_id.NumericReleasePublisher.test_metadata_and_collision_checks_precede_any_resume_upload) ... GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+ok
+test_mutable_or_mismatched_published_assets_refused (tests.test_release_id.NumericReleasePublisher.test_mutable_or_mismatched_published_assets_refused) ... GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+ok
+test_retry_by_id_recovers_after_creation_and_verifies_old_attestation_by_asset_id (tests.test_release_id.NumericReleasePublisher.test_retry_by_id_recovers_after_creation_and_verifies_old_attestation_by_asset_id) ... GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9
+GitHub release ID for sovereign-testnet-v0.1.0-rc.9: 37
+ok
+test_upload_uses_numeric_fixed_host_and_verifies_acknowledgement (tests.test_release_id.NumericReleasePublisher.test_upload_uses_numeric_fixed_host_and_verifies_acknowledgement) ... ok
+test_mismatched_manifest_pin_never_downloads_assets (tests.test_operator_release.OperatorReleaseTests.test_mismatched_manifest_pin_never_downloads_assets) ... ok
+test_missing_worldwide_kit_is_refused_before_asset_download (tests.test_operator_release.OperatorReleaseTests.test_missing_worldwide_kit_is_refused_before_asset_download) ... ok
+test_modified_kit_yields_no_success_receipt (tests.test_operator_release.OperatorReleaseTests.test_modified_kit_yields_no_success_receipt) ... ok
+test_mutable_release_is_refused (tests.test_operator_release.OperatorReleaseTests.test_mutable_release_is_refused) ... ok
+test_negative_attestation_yields_no_success_receipt (tests.test_operator_release.OperatorReleaseTests.test_negative_attestation_yields_no_success_receipt) ... ok
+test_predecessor_profiles (tests.test_operator_release.OperatorReleaseTests.test_predecessor_profiles) ... ok
+test_provenance_with_different_authority_or_source_is_refused (tests.test_operator_release.OperatorReleaseTests.test_provenance_with_different_authority_or_source_is_refused) ... ok
+test_rc9_verifies_worldwide_kit_and_binds_attestation_to_publisher (tests.test_operator_release.OperatorReleaseTests.test_rc9_verifies_worldwide_kit_and_binds_attestation_to_publisher) ... ok
+test_resolved_git_source_is_required (tests.test_operator_release.OperatorReleaseTests.test_resolved_git_source_is_required) ... ok
+test_unsupported_candidate_never_downloads (tests.test_operator_release.OperatorReleaseTests.test_unsupported_candidate_never_downloads) ... ok
+test_exact_original_push_without_workflow_search_index (tests.test_release_run_discovery.OriginalCanonicalWorkflowTests.test_exact_original_push_without_workflow_search_index) ... ok
+test_reject_wrong_source_control_and_partial_or_failed_rosters (tests.test_release_run_discovery.OriginalCanonicalWorkflowTests.test_reject_wrong_source_control_and_partial_or_failed_rosters) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 73.559s
+
+OK
+https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9

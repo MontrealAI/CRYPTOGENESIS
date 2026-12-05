@@ -1,0 +1,32 @@
+test_temporal_wallet_previews_preserve_certified_clock_and_state (tests.test_prague_state_governance.PragueStateGovernanceTests.test_temporal_wallet_previews_preserve_certified_clock_and_state) ...
+  test_temporal_wallet_previews_preserve_certified_clock_and_state (tests.test_prague_state_governance.PragueStateGovernanceTests.test_temporal_wallet_previews_preserve_certified_clock_and_state) (profile='eels-prague-certified-time-v4') ... ERROR
+
+======================================================================
+ERROR: test_temporal_wallet_previews_preserve_certified_clock_and_state (tests.test_prague_state_governance.PragueStateGovernanceTests.test_temporal_wallet_previews_preserve_certified_clock_and_state) (profile='eels-prague-certified-time-v4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<qualification-workspace>/temporal-wallet-review/tests/test_prague_state_governance.py", line 183, in test_temporal_wallet_previews_preserve_certified_clock_and_state
+    preview = native_sdk.simulate(head, body)["execution"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<qualification-workspace>/temporal-wallet-review/sovereign_compute/native_sdk.py", line 42, in simulate
+    receipt = native.apply(ledger, scratch, envelope(body), ledger.height + 1, charge=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<qualification-workspace>/temporal-wallet-review/sovereign_compute/native.py", line 546, in apply
+    evm_receipt, used, events = adapter.apply(ledger, staged, actor, action, message, height)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<qualification-workspace>/temporal-wallet-review/sovereign_compute/prague_temporal_execution.py", line 174, in apply
+    receipt = _execute(ledger, state, actor, action, message, height)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<qualification-workspace>/temporal-wallet-review/sovereign_compute/prague_temporal_execution.py", line 91, in _execute
+    timestamp = _certified_timestamp(state, height)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<qualification-workspace>/temporal-wallet-review/sovereign_compute/prague_temporal_execution.py", line 42, in _certified_timestamp
+    _integer(head["height"], height, height, "matching certified temporal height")
+  File "<qualification-workspace>/temporal-wallet-review/cryptogenesis/ledger.py", line 69, in _integer
+    raise LedgerError(f"invalid {label}")
+cryptogenesis.ledger.LedgerError: invalid matching certified temporal height
+
+----------------------------------------------------------------------
+Ran 1 test in 36.110s
+
+FAILED (errors=1)
