@@ -1,0 +1,82 @@
+{
+  "adverse_fixture_result": "First Geth installed archive reader used the previous fixture artifact key. Corrected the lookup to VestingWallet and reran the same unchanged keyless import. The first failure log is retained.",
+  "contract_source_sha256": "c795793ef77d7f0e4a42b8e20c6ddd2be510171b831b4959a36f02c479124001",
+  "current_distribution_sha256": "bd202ef9a2fd09f6005edc18437b4d3090841d0f676c01c814ee9608581d2e63",
+  "geth_local_operation_ns": 50209445,
+  "geth_replay": {
+    "archive_sha256": "10ec1eb067d2d3bb39fd1bc19535f732cb414c00e5edf265bc8b5d76f9d3a16b",
+    "elapsed_ns_from_start": 768293877,
+    "head": "0xa812546fd33bd94e41d9ee65b4968790a915d4d23e8dddfc63fc23138f1a5761",
+    "height": 7,
+    "keyless": true,
+    "payouts": [
+      39,
+      0
+    ],
+    "state_root": "0x723a34ad6cac89eefa1270bf0ff94858b46138d42d2b6524e3869082310bf2b2",
+    "terminal_escrow": 0,
+    "verified_receipts": 5
+  },
+  "geth_total_transaction_gas": 706409,
+  "matched_gas_after_prague_transaction_intrinsic": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "native_local_operation_ns": 27491471744,
+  "native_replay": {
+    "application_receipts_verified": 5,
+    "certificate_count": 10,
+    "elapsed_ns": 19490059141,
+    "head": {
+      "block_id": "30a0629351539b9b2d0f4cd7fe3d93827604d734845780479a8df21512b1d482c7160e7e3d34d534fcac81523f4de585:e27fdf036adf2f81dc3b64876c99ac9dd41102c22c5be1a7de8aea9f78cff435d77acd1e9aba65fda2a93e93193d10ea",
+      "chain_id": "319cfdd00737b55abf6e0e2968fcd3fd0154d408f51041fd97d5ebac4a7a76c1ba939acca1721d4029feb487f00b2203:36207f878e58fb97976d9e800861f08b44102533d06d347d85c5a9144f2026110636b371d2b60705d89ed1113c49871a",
+      "height": 10,
+      "state_root": "bb7af441e1f181a86a120b113f1858ac4adabcb4047c5b1dc47f173d6b0c7e8ba762229219397adc78196407dbae8d22:8b5d7cba9f857833abc5aa5dae9060880647fbf4461541809f3b26cc95c3b97835a7104a5ef5742f2f3939c59a78f758"
+    },
+    "keyless": true,
+    "payouts": [
+      39,
+      0
+    ],
+    "public_input_sha256": "2911797c83a488366b0e3d3af15c1bb82f8c96540eb3001b8af79a60d49d648e",
+    "terminal_escrow": 0,
+    "wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2"
+  },
+  "native_transaction_execution_gas": 527871,
+  "schedule": {
+    "duration": 1,
+    "start": 1
+  },
+  "schema": "sovereign.issue75.vesting-wallet-mature-closeout.v1",
+  "scope": "Unchanged OpenZeppelin 5.6.1 VestingWallet mature native-currency release in local RC.9 V5 and Geth Prague fixtures. No elapsed-boundary or distributed-service conclusion.",
+  "sha256": {
+    "REPRODUCTION.md": "68e7fc11ba3d37fe4a729a68e0b463873338433377dcaf4584520980174da0c3",
+    "build.cjs": "acbc72e4f20fb905ff8cd0c446213a9a468b5851a6d055a1c0e1e18ec2603409",
+    "compare.py": "191512c5063a930458af3baaf4d4646a625d0affd2bdbade47ccbc2067c83dec",
+    "geth-prague-execution.json": "9056b2a34ac2baadcfb342199e82ebdda91102b3f999f59c6616908c1ed18adf",
+    "geth-prague-genesis.json": "09dfa8efcecdf3c1c8039f1885cc50d068c50e0776382b7f7c66223d028e9096",
+    "geth-prague-keyless-restoration.json": "c854e52318871f94096781f2da9e423a2d8afc579b58c5f0f643990868d42180",
+    "geth-prague-keyless-verify.attempt-1.log": "ea170b3d02436633faebe5bc512bba13778f1eb7093598d44b7b52b68c3d9a66",
+    "geth-prague-public-history.rlp": "10ec1eb067d2d3bb39fd1bc19535f732cb414c00e5edf265bc8b5d76f9d3a16b",
+    "matched-result.json": "c830ad15ba600a2df51a7a455d091b59d8ad8d7d9169e4f54267f7eaa196a0b2",
+    "native-execution.json": "2911797c83a488366b0e3d3af15c1bb82f8c96540eb3001b8af79a60d49d648e",
+    "native-keyless-restoration.json": "70ae3234df00f57481aedb350dafee5655a817bc032b9cf4685b29450bf7651a",
+    "native-public/genesis.json": "f0d4a7b18fd8c13803a33bda0c4a3405348d6aebd7268e73c22b375657410e53",
+    "native-public/seals/00000001.json": "3986cb054bf3769b15c3220b0cdbe0a44906ccbbacb728aa468f6ec5fd7ef751",
+    "native-public/seals/00000002.json": "a7c32ffec927d39d095b487394a611790a8d4008d0833c9d83c93d5afd4f1e19",
+    "native-public/seals/00000003.json": "1c7988f2c338e2d56c6bb9cb4f8a76d8a6ae4359f8a8856019a4ce581edd3240",
+    "native-public/seals/00000004.json": "e9e1817a4b4e069944e489734a7ffff4d2cc46addb578f8b64c076f46b8970c7",
+    "native-public/seals/00000005.json": "e2a8d167e8b39ad29e4ae6b0682f543b9b41650a8a41cee986701838b924fac4",
+    "native-public/seals/00000006.json": "b32d20bc83bc03cc93ef5c40836c9409ee72f0f503c972d523bad4703a38922b",
+    "native-public/seals/00000007.json": "3983cedf71d3346bb35a301ba62b9318e5e58c81f419e98c9fa1e63b0be45a06",
+    "native-public/seals/00000008.json": "68b1f439bcb525e256792a95469325742e3a05a94d075ac66f31fba809767c32",
+    "native-public/seals/00000009.json": "3c288a56370658f07b834f8655b3b56f5efb32ad3d8b10afaaa5ea65553041a1",
+    "native-public/seals/00000010.json": "89eaaa67f74f50d1618690ccf8d1301cfdb40ce66aed2fa2c07292d62f4f5d49",
+    "restore_geth.py": "bedb09c1fd6d5454c50d9e55cfefecd8f6a82fbd610db7e9cadf985858ce5e77",
+    "vesting-wallet-harness.patch": "ef715eed0e2a50382d9170187d2733808d55abc265ede3b5621e3e90f0775c34",
+    "vesting-wallet-solidity.json": "249942ad8ee45e2587e46b7bb91e1187e1053b1ace3a24ffb06439b69522e3f9"
+  }
+}
