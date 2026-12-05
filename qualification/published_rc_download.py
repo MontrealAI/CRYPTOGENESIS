@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 
 PROJECT = "MontrealAI/CRYPTOGENESIS"
-TAG = "sovereign-testnet-v0.1.0-rc.8"
+TAG = "sovereign-testnet-v0.1.0-rc.9"
 PREDECESSOR = "sovereign-testnet-v0.1.0-rc.6"
 FAILED_RC6_CANDIDATE = "046fca484aa338ad7519d51bca67866159226ccf"
 PREDECESSOR_PINS = "published-rc6-frontier-pins.json"
@@ -149,7 +149,8 @@ def download(repo, work, system, requested):
     kit = verify_operator_kit(assets / OPERATOR_KIT, assets / "operator-documentation.zip",
                               output("git", "show", sha + ":explorer/" + OPERATOR_KIT, cwd=repo))
     origin = json.loads((assets / "provenance.json").read_bytes())
-    check(origin["source"] == sha and origin["financial_activation"] is False, "unexpected source or authority")
+    check(origin["tag"] == TAG and origin["repository"] == PROJECT and origin["source"] == sha
+          and origin["financial_activation"] is False, "unexpected release provenance or authority")
     snapshot = json.loads(output("git", "show", HISTORY_SOURCE + ":explorer/snapshot.json", cwd=repo))
     with ZipFile(assets / "operator-documentation.zip") as archive:
         history = archive.read("SOVEREIGN/explorer/ledger.jsonl")
@@ -157,7 +158,7 @@ def download(repo, work, system, requested):
           and sha256(history).hexdigest() == snapshot["archive_sha256"], "published portable archive differs from witness")
     (work / "ledger.jsonl").write_bytes(history)
     record(work / "historical-checkpoint.json", {k: snapshot[k] for k in ("chain_id", "tip", "height")})
-    report = {"repository": PROJECT, "source_commit": sha, "history_source": HISTORY_SOURCE,
+    report = {"repository": PROJECT, "tag": TAG, "source_commit": sha, "history_source": HISTORY_SOURCE,
               "release_id": release["id"], "published_at": release["published_at"], "release_url": release["html_url"],
               "runner_os": system, "attestation_verified": True, "immutable": True,
               "downloaded": {n: rows[n]["digest"] for n in names}, "manifest_entries": len(expected),

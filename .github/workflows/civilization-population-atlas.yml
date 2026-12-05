@@ -12,6 +12,7 @@ on:
       - 'qualification/civilization_population_atlas*'
       - 'docs/evidence/population-atlas/**'
       - '.github/workflows/civilization-population-atlas.yml'
+      - '.github/workflows/testnet-prerelease.yml'
   workflow_dispatch:
 permissions:
   contents: read
