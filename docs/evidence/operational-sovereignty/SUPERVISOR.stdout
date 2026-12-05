@@ -1,0 +1,4 @@
+original startup deadline observed replay progress: {'validator-0': {'phase': 'sustained_certificate_replay', 'verified_height': 14}, 'validator-1': {'phase': 'sustained_certificate_replay', 'verified_height': 14}, 'validator-2': {'phase': 'sustained_certificate_replay', 'verified_height': 14}, 'validator-3': {'phase': 'sustained_certificate_replay', 'verified_height': 13}}
+cold startup ready after 225.492 seconds: {'validator-0': {'phase': 'peer_ready', 'verified_height': 46}, 'validator-1': {'phase': 'peer_ready', 'verified_height': 46}, 'validator-2': {'phase': 'peer_ready', 'verified_height': 46}, 'validator-3': {'phase': 'peer_ready', 'verified_height': 46}}
+WAITING_ORIGINAL_DEADLINE
+WAITING_ORIGINAL_DEADLINE

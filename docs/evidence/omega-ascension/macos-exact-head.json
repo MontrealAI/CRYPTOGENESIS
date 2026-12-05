@@ -1,0 +1,78 @@
+{
+  "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+  "source_tree": "21c3fe4c4a0169f44c242cf5312eff09acb54eef",
+  "workflow_blob": "c4132335d16c3bc8a1d0f5498f30ea0c4e3e7968",
+  "workflow": "SOVEREIGN wallet on macOS",
+  "run_id": 47445703195,
+  "issue_scope": "GitHub-hosted macOS runner PyPI DNS during pinned dependency installation",
+  "attempts": [
+    {
+      "attempt": 1,
+      "job_id": 145434490119,
+      "conclusion": "failure",
+      "failed_step": "Build the exact-head wallet bundle twice",
+      "failed_command": "python -m pip install setuptools==84.2.1 playwright==1.62.0",
+      "observed_at_utc": "2026-12-04T23:20:11.8174040Z",
+      "error": "NameResolutionError for pypi.org: Failed to resolve 'pypi.org' ([Errno 8] nodename nor servname provided, or not known)",
+      "dns_attempts": 5,
+      "wallet_build_executed": false,
+      "installed_wallet_journey_executed": false,
+      "diagnostics_artifact_id": 15899149642,
+      "diagnostics_artifact_sha256": "88dfc185fb29d4de7ee0ea30297b1132a641bc22d318f8881385e154dff5b0c7"
+    },
+    {
+      "attempt": 2,
+      "job_id": 145438829729,
+      "conclusion": "success",
+      "runner_image": "macos-15-arm64",
+      "runner_image_version": "20261130.0572.1",
+      "dependency_install_at_utc": "2026-12-04T23:28:34.0212420Z",
+      "setuptools": "84.2.1",
+      "playwright": "1.62.0",
+      "two_wallet_bundles_identical": true,
+      "info_plist_lint_passed": true,
+      "wallet_tests_passed": 14,
+      "installed_wallet_journey": {
+        "completed_at_utc": "2026-12-04T23:30:54.6904570Z",
+        "scope": "Installed macOS application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+        "height": 6,
+        "exact_retry_replayed": true,
+        "pre_checkpoint_activity_verified": true,
+        "qr_read_verified": true,
+        "exact_transfer_handoff_review": true,
+        "french_mobile_qr_and_finality": true,
+        "existing_private_session_reopened": true,
+        "checkpoint": "601914803fb348b0cee59fa45c47ca7731785a6708c858514568ceb3334ebfd72290a1f6d7669543c4ed908d04af21fb:2c60322ce8d6f38dd9055bae193bf0257edd1af5dc32761caa6a59563ac04a544747c5eaa4567d9156bf4b19c444fefd"
+      },
+      "public_artifact_id": 15900586436,
+      "public_artifact_size_bytes": 5161009,
+      "reported_public_artifact_sha256": "a95f0c1102f61efbb00eba35907d7dfe6ecf5f1da5fffd3c9ccacf1082c8de9b",
+      "artifact": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47445703195/artifacts/15900586436"
+    }
+  ],
+  "contemporaneous_controls": [
+    {
+      "source": "6df22858f0b763bdac8921aac786b6cd9cb1d8b2",
+      "run_id": 47442050823,
+      "job_id": 145422020079,
+      "runner_image": "macos-15-arm64",
+      "runner_image_version": "20261130.0572.1",
+      "conclusion": "success",
+      "wallet_tests_passed": 14,
+      "note": "Same workflow blob, runner image version, pinned Python dependencies and wallet packaging, journey and test paths. Earlier source differs."
+    },
+    {
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "run_id": 47445703250,
+      "job_id": 145434490308,
+      "runner_image": "windows-2025-vs2026",
+      "conclusion": "success",
+      "wallet_tests_passed": 14,
+      "note": "Same exact source and pinned Python dependencies downloaded on Windows. This is a dependency availability control, not macOS qualification."
+    }
+  ],
+  "action": "One targeted exact-source rerun on a new hosted runner with unchanged gates and tests",
+  "gate": "PASS",
+  "limitations": "Scoped to the exact PR SHA, unsigned macOS Arm64 hosted artifact, and its valueless fixture. Earlier failure preserved. Integrated release revision and macOS signing are separate gates.",
+  "production_approval": false
+}

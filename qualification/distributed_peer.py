@@ -9,6 +9,7 @@ import sqlite3
 from threading import Thread
 import time
 
+from cryptogenesis import certified_time
 from cryptogenesis.codec import MAX_BYTES, canonical, loads
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import LedgerError, _integer, _object, block_id
@@ -253,6 +254,11 @@ class Peer:
     def cast(self, phase, proposal, proof=None):
         key = (phase, self.number)
         if key not in self.own and self.rules.can_sign_proposal(self.keys, proposal):
+            if proposal in self.proposals and self.rules.ledger.requires_certified_time:
+                try:
+                    certified_time.check_vote(self.rules.ledger, self.proposals[proposal], self.store.live_clock)
+                except LedgerError:
+                    return
             signatures = self.signer.vote(self.number, phase, proposal, proof)
             self.remember_own(self.vote_packet(phase, self.number, proposal, signatures))
 

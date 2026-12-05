@@ -1,0 +1,230 @@
+{
+  "rows": [
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "46376375799950033124dfac85d14c992855cf3289fc862a829c6493f9b79e21",
+      "gas_compatibility": true,
+      "geth_gas": 33504,
+      "name": "latest-review-dominates",
+      "timestamp": 605101,
+      "v4": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33504,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 59405
+      },
+      "v5": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33504,
+        "net_slot_writes": 0,
+        "slot_reads": 13,
+        "wire_bytes": 52417
+      }
+    },
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "46376375799950033124dfac85d14c992855cf3289fc862a829c6493f9b79e21",
+      "gas_compatibility": true,
+      "geth_gas": 33504,
+      "name": "latest-review-dominates",
+      "timestamp": 605102,
+      "v4": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33504,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 59405
+      },
+      "v5": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33504,
+        "net_slot_writes": 0,
+        "slot_reads": 13,
+        "wire_bytes": 52417
+      }
+    },
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "b19e7ed324942a5e9ca21c3b16bca8fa5d34726c8938ba3ce37b7d6a1d755869",
+      "gas_compatibility": true,
+      "geth_gas": 850482,
+      "name": "latest-review-dominates",
+      "timestamp": 605103,
+      "v4": {
+        "account_reads": 8,
+        "delta_records": 2,
+        "gas": 852982,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 148066
+      },
+      "v5": {
+        "account_reads": 8,
+        "delta_records": 2,
+        "gas": 850482,
+        "net_slot_writes": 25,
+        "slot_reads": 69,
+        "wire_bytes": 140027
+      }
+    },
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "c4292b3f7cf9290c35c146abc8adaea623e12573ad4dbbb775da1ef3931e0783",
+      "gas_compatibility": true,
+      "geth_gas": 33508,
+      "name": "latest-challenge-dominates",
+      "timestamp": 691483,
+      "v4": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33508,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 59405
+      },
+      "v5": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33508,
+        "net_slot_writes": 0,
+        "slot_reads": 13,
+        "wire_bytes": 52417
+      }
+    },
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "c4292b3f7cf9290c35c146abc8adaea623e12573ad4dbbb775da1ef3931e0783",
+      "gas_compatibility": true,
+      "geth_gas": 33508,
+      "name": "latest-challenge-dominates",
+      "timestamp": 691484,
+      "v4": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33508,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 59405
+      },
+      "v5": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33508,
+        "net_slot_writes": 0,
+        "slot_reads": 13,
+        "wire_bytes": 52417
+      }
+    },
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "c47098f5390075b8f9c44d0ea1b78146268c21538c313364a314beb9547b29dd",
+      "gas_compatibility": true,
+      "geth_gas": 850486,
+      "name": "latest-challenge-dominates",
+      "timestamp": 691485,
+      "v4": {
+        "account_reads": 8,
+        "delta_records": 2,
+        "gas": 852986,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 148066
+      },
+      "v5": {
+        "account_reads": 8,
+        "delta_records": 2,
+        "gas": 850486,
+        "net_slot_writes": 25,
+        "slot_reads": 69,
+        "wire_bytes": 140027
+      }
+    },
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "90ac9c6af77410eff731322172cdbcf2bcadc2f0546492b960800d459146d5a9",
+      "gas_compatibility": true,
+      "geth_gas": 33504,
+      "name": "latest-pause-extends",
+      "timestamp": 605278,
+      "v4": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33504,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 59539
+      },
+      "v5": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33504,
+        "net_slot_writes": 0,
+        "slot_reads": 13,
+        "wire_bytes": 52479
+      }
+    },
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "90ac9c6af77410eff731322172cdbcf2bcadc2f0546492b960800d459146d5a9",
+      "gas_compatibility": true,
+      "geth_gas": 33504,
+      "name": "latest-pause-extends",
+      "timestamp": 605279,
+      "v4": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33504,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 59539
+      },
+      "v5": {
+        "account_reads": 2,
+        "delta_records": 0,
+        "gas": 33504,
+        "net_slot_writes": 0,
+        "slot_reads": 13,
+        "wire_bytes": 52479
+      }
+    },
+    {
+      "effect_compatibility": true,
+      "expected_application_state": "57ff31a7693855bb29cb82d3381ee1ef7b498a5482dbae0cb2b870ba76032b49",
+      "gas_compatibility": true,
+      "geth_gas": 850482,
+      "name": "latest-pause-extends",
+      "timestamp": 605280,
+      "v4": {
+        "account_reads": 8,
+        "delta_records": 2,
+        "gas": 852982,
+        "net_slot_writes": null,
+        "slot_reads": 0,
+        "wire_bytes": 148334
+      },
+      "v5": {
+        "account_reads": 8,
+        "delta_records": 2,
+        "gas": 850482,
+        "net_slot_writes": 25,
+        "slot_reads": 69,
+        "wire_bytes": 140089
+      }
+    }
+  ],
+  "scope": "Previously retained public v1.20.2 fixture, detached research workers, native height constant at 27.",
+  "status": "PASS_DETACHED_V5_EXACT_GETH_BOUNDARY_EFFECTS_AND_GAS",
+  "versions": {
+    "prague_state_worker.py": "895544917ca9786f5c71cfabd4de7a13ef1fbeae9aec9b019de9d9ebd9ba0186",
+    "prague_temporal_worker.py": "7e1ca063bdcffb569ad72a5810e65de8db72c805db06301edb70ba0d08b0d057"
+  },
+  "wire_totals": {
+    "v4": 801164,
+    "v5": 734769
+  }
+}

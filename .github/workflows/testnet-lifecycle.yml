@@ -29,7 +29,7 @@ jobs:
           python -m pip install -r sovereign_compute/requirements.txt -r sovereign_compute/prague-requirements.txt -r cryptogenesis/witness-requirements.txt
           python -m pip check
           python -c 'import sovereign_compute.evm_worker; import wasmtime'
-          python -m unittest -v tests.test_public_execution tests.test_public_economic_authority tests.test_public_protocol_continuity
+          python -m unittest -v tests.test_public_execution tests.test_public_economic_authority tests.test_public_protocol_continuity tests.test_direct_timed_round
       - name: Prove the public monetary arithmetic and deliberate negative controls
         run: |
           set -eu

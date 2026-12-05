@@ -1,0 +1,422 @@
+{
+  "eels_source_sha256": "6a8fb0b4669c362b55c860254b17fb18369e84e13d676d27d6b215a020363d85",
+  "eels_version": "1.17.0",
+  "flat_native_source_sha256": "23a7f4ebed2d4c0c199fa0fbb789c4b58e40efdf5f50ac8bcc065363651a31a0",
+  "operation": "warm copy/update and commit",
+  "platform": "Linux-x86_64",
+  "python": "3.12.16",
+  "rows": [
+    {
+      "commitments": {
+        "eels_secured_trie_reference": "a83df7e3931c75523d52f9e316c589e6c6b1a1e07194f7799985b441d3f8cd4b",
+        "flat_native_row": "09eeffb3ef999b74ae356d832194e509c4484965da5d935b5a6a940425748fda83ee428df8f99b969c0cf004ba306373:1fa6faf627c3324c54fea829dfad8b32fb449a18c5924b01a18a0507c7b33b562eb9045a8445bcc518168e8021e82a4f",
+        "persistent_native_slots": "abe3aa5a27ef9b4adbd858e97a9b5946c8ab3225f2348ccdcf30b466de0b2d19c34523036c66d590ed0c6f7592f381c5:63c83381e365bdd661c1e76513bab3cb04ecd25f754d49daa416710c8b80aec13eb99b240bf4547c320bc86c761702f2"
+      },
+      "measurements": {
+        "eels_secured_trie_reference": {
+          "median_ns": 3641108,
+          "samples_ns": [
+            3618835,
+            3641108,
+            3874863,
+            3627457,
+            3958056,
+            3985857,
+            3556241
+          ]
+        },
+        "flat_native_row": {
+          "median_ns": 151945,
+          "samples_ns": [
+            144704,
+            151945,
+            160848,
+            136422,
+            222810,
+            169601,
+            151945
+          ]
+        },
+        "persistent_native_slots": {
+          "median_ns": 624564,
+          "samples_ns": [
+            594189,
+            624564,
+            605465,
+            660657,
+            748848,
+            727957,
+            565407
+          ]
+        }
+      },
+      "mutated_keys": 6,
+      "native_largest_proof_bytes": 3869,
+      "native_longest_proof_objects": 9,
+      "predecessor_slots": 95,
+      "representation_refusals": {},
+      "result_slots": 101,
+      "shape": "insert_six",
+      "v4_validation": "EVM contract storage capacity exhausted",
+      "vector_sha256": "1a95e598cc3b78c97f20419087f44c8f4b1046074015c5eadd745463957db334"
+    },
+    {
+      "commitments": {
+        "eels_secured_trie_reference": "8cf9da6e57cb3010a660eaf51c2ee81c3e63c2d3286a1cff348676ef643e53ba",
+        "flat_native_row": "da715aa73510b550280746f45d547311bcb3873ced339cdc0bacf8ca692a18974dd76cc0305a798655130b111b66b773:973a0003d15a9b2c36d12a9df4e2da1a0494f286510b01a4aee8827e611cae41c9b79294966bae40f79111e1aeffd16a",
+        "persistent_native_slots": "3e9867a8c90e1339534672ffb8e6531543d5032dae7844bcecbc99e6de4212b50d7cbdc922cc1eed8effdc1c76959b8d:3c997d122e2484666e227083403c7fef5a8f9e443eaacb0ff4a39d1005a23ca0e199ef570bad0bac2c2d804aa7dc0d57"
+      },
+      "measurements": {
+        "eels_secured_trie_reference": {
+          "median_ns": 4032696,
+          "samples_ns": [
+            3862776,
+            4032696,
+            3340082,
+            4260794,
+            3564774,
+            5132804,
+            5830416
+          ]
+        },
+        "flat_native_row": {
+          "median_ns": 145635,
+          "samples_ns": [
+            145635,
+            207357,
+            140958,
+            129141,
+            155249,
+            172335,
+            137524
+          ]
+        },
+        "persistent_native_slots": {
+          "median_ns": 542883,
+          "samples_ns": [
+            493390,
+            542883,
+            527641,
+            492409,
+            585847,
+            628480,
+            715889
+          ]
+        }
+      },
+      "mutated_keys": 6,
+      "native_largest_proof_bytes": 3868,
+      "native_longest_proof_objects": 9,
+      "predecessor_slots": 95,
+      "representation_refusals": {},
+      "result_slots": 96,
+      "shape": "mixed",
+      "v4_validation": "admitted account storage size",
+      "vector_sha256": "69b4dfd1a54f9c6d2697802e67beae48088e4f2452e9a8d7d6ae0f5669233d95"
+    },
+    {
+      "commitments": {
+        "eels_secured_trie_reference": "5fb53c9d5b925cce149a2634d53ab33b6a0fad5e8cd7a473582f87f59f5025f8",
+        "flat_native_row": "cf218e805fcc555dd4a08d3f8d368b249af622fb67ff514e8befa821df9c08a42051e41f425c9f248da1074ed3726e05:e2a0d39d1e94215c0b016fbd33eab4733fd9d872a3ff2656e3b726906b605505ad4694bef084401dc71d1b7f6afe8f48",
+        "persistent_native_slots": "00b6223005dfb00de0ce81bda99877932ca47a5fec2a768db20f7add0808f9ba7696dfaf2e93463ee0cdc088ad52851a:a1aebd04863ded402e4251312579299ff18fd0c86b79aa89c921dae3eb3a803504a6f9bdf7ccbecd04de0ea6209309ca"
+      },
+      "measurements": {
+        "eels_secured_trie_reference": {
+          "median_ns": 38553991,
+          "samples_ns": [
+            42433361,
+            39771712,
+            38553991,
+            41194628,
+            35708030,
+            36657195,
+            35257146
+          ]
+        },
+        "flat_native_row": {
+          "median_ns": 1525958,
+          "samples_ns": [
+            1556322,
+            1558205,
+            1432279,
+            1539929,
+            1480841,
+            1453461,
+            1525958
+          ]
+        },
+        "persistent_native_slots": {
+          "median_ns": 983395,
+          "samples_ns": [
+            979870,
+            1137083,
+            1004717,
+            1007741,
+            983395,
+            958888,
+            865220
+          ]
+        }
+      },
+      "mutated_keys": 6,
+      "native_largest_proof_bytes": 5718,
+      "native_longest_proof_objects": 13,
+      "predecessor_slots": 1024,
+      "representation_refusals": {},
+      "result_slots": 1030,
+      "shape": "insert_six",
+      "v4_validation": "EVM contract storage capacity exhausted",
+      "vector_sha256": "6725760196b263750c7991b80755b7861debe3cae9c2dd9d97b286316f2c9b54"
+    },
+    {
+      "commitments": {
+        "eels_secured_trie_reference": "e903a01f85da854fcfa706aea6eb460fdd34b549cbe4a62c6d05a8638bc1dac9",
+        "flat_native_row": "520a5c667c5048e4e7c014c97165449c471d0dd25e8546c676c4b5df99774552081a15d5aef97a8320cc5ddca47dc0dc:8958fdcfe2ef7c5a3ee0e19ecdbe7eba8951c87c92c01b5de606755f04d3bdeb9f76bdf94fb3612e881ed37897b6617c",
+        "persistent_native_slots": "929bc3d194fb9a05d98937c7e8d94b6a14216a3eb23ebd8c5901ded5ead63a99602f9b8122e7850a89b4e444ad635e86:ff434d79b06fe47f6577d3157f8700fd431604a1700c9e48c9cbfeb454c2fe195f586547a1237a0f33b1a3cb52c7ac5d"
+      },
+      "measurements": {
+        "eels_secured_trie_reference": {
+          "median_ns": 35272280,
+          "samples_ns": [
+            35016663,
+            34720966,
+            35217360,
+            36762792,
+            35942310,
+            35272280,
+            35308785
+          ]
+        },
+        "flat_native_row": {
+          "median_ns": 1453016,
+          "samples_ns": [
+            1403102,
+            1823423,
+            1566954,
+            1329633,
+            1510461,
+            1453016,
+            1381660
+          ]
+        },
+        "persistent_native_slots": {
+          "median_ns": 934471,
+          "samples_ns": [
+            833131,
+            948531,
+            1006186,
+            908812,
+            945416,
+            934471,
+            847372
+          ]
+        }
+      },
+      "mutated_keys": 6,
+      "native_largest_proof_bytes": 5718,
+      "native_longest_proof_objects": 13,
+      "predecessor_slots": 1024,
+      "representation_refusals": {},
+      "result_slots": 1025,
+      "shape": "mixed",
+      "v4_validation": "EVM contract storage capacity exhausted",
+      "vector_sha256": "ad1a06597ec8a1096571e649cb9c2a1d3f635013f12f2ab3675a5c049d421004"
+    },
+    {
+      "commitments": {
+        "eels_secured_trie_reference": "48a47479eea61afd265990dc2965a76ebe4314bcdb8b2d11944523fcccc341a9",
+        "flat_native_row": "180efd05a1588470195a57be23b4d681e1c832ade1a80dd2a36590400ac5e0cadeffe7036ee2f63220800b521bb440a8:3afa78f523915cc73b39dc1008c7c314128392a9bd80456ec2c3b0ba53af663f46b7097364f55d36195f2840ef552aa8",
+        "persistent_native_slots": "a48b86c8afa35445921de71f7b2055f80c0c1e5f512e5c0218aee89b56fed0d77a63425d1a41568afccafc2bb43e97e1:923cc41f99f96c72bc96985470b7e2a632279b981413498ff0f8c89ce3fc9d7f31ceb4043d38963aa1de71c8cfff509c"
+      },
+      "measurements": {
+        "eels_secured_trie_reference": {
+          "median_ns": 157970735,
+          "samples_ns": [
+            165931592,
+            143137774,
+            156723609,
+            157970735,
+            160075177,
+            145836855,
+            215742914
+          ]
+        },
+        "flat_native_row": {
+          "median_ns": 6522302,
+          "samples_ns": [
+            6254658,
+            6522302,
+            6735407,
+            6637633,
+            6490205,
+            6423867,
+            18727938
+          ]
+        },
+        "persistent_native_slots": {
+          "median_ns": 1111542,
+          "samples_ns": [
+            951445,
+            1111542,
+            1311647,
+            1011624,
+            1145131,
+            1151160,
+            994309
+          ]
+        }
+      },
+      "mutated_keys": 6,
+      "native_largest_proof_bytes": 6645,
+      "native_longest_proof_objects": 15,
+      "predecessor_slots": 4096,
+      "representation_refusals": {},
+      "result_slots": 4102,
+      "shape": "insert_six",
+      "v4_validation": "EVM contract storage capacity exhausted",
+      "vector_sha256": "947f03f2ed52ea220c269cb2435079bc55e6f0b2ebbcca61787aa0a3d84f0e16"
+    },
+    {
+      "commitments": {
+        "eels_secured_trie_reference": "175eea0ecfb3e62fe8aab28e9410512bd2cc85c610dc3f86e6cf6540ade32d7e",
+        "flat_native_row": "1b357f55223c2ce8c5069819f0f943cca874518deefe03069ea677bc850ecf7bc3ae83827730892a027ef92063a96224:41d4f2bec2286bc110d51a97823be2d776b27ad74f5d9894f9c458a579eb2a11474ab5a5d170cfe72d532a0d1a913f64",
+        "persistent_native_slots": "a50e6ada877736313db4dfbb979d8a177fc1e912b9f5232a636e3601847e0160dde91159eee343eff3644cfd16ce6cf6:0f086a27846768468fbcd83fc956dcd37cbf81a6979266a728ee6982d26ac4c062b673a01165d91f7cb193191556f772"
+      },
+      "measurements": {
+        "eels_secured_trie_reference": {
+          "median_ns": 176395323,
+          "samples_ns": [
+            226308006,
+            219546126,
+            169688647,
+            154453659,
+            176395323,
+            148943568,
+            212860837
+          ]
+        },
+        "flat_native_row": {
+          "median_ns": 6933595,
+          "samples_ns": [
+            7912245,
+            6887331,
+            7910311,
+            7256702,
+            6870040,
+            6933595,
+            6347699
+          ]
+        },
+        "persistent_native_slots": {
+          "median_ns": 1158003,
+          "samples_ns": [
+            990273,
+            2764593,
+            1219033,
+            1158003,
+            1096281,
+            1113527,
+            1164943
+          ]
+        }
+      },
+      "mutated_keys": 6,
+      "native_largest_proof_bytes": 6646,
+      "native_longest_proof_objects": 15,
+      "predecessor_slots": 4096,
+      "representation_refusals": {},
+      "result_slots": 4097,
+      "shape": "mixed",
+      "v4_validation": "EVM contract storage capacity exhausted",
+      "vector_sha256": "54e500ba0cdd8116fefea1ef31f3ea359b4b3fe1cf0faf70db1fa2e2ee9b1741"
+    },
+    {
+      "commitments": {
+        "eels_secured_trie_reference": "4094fc84503084c47b5779ef07748c1802373520bf5a7f792c27fc2091a199a7",
+        "persistent_native_slots": "81f4ca1a298f06639d146adc21b600937b422d4683fe4b1e42e03edc7642f7939c20254cb1ccbbdcc90dc8d9e7dbd663:fe45d336c90ffab46f468606c0d95148017687f042ba05124f12aaaaa8b5fc7fbb0db93053332fb78d7c22321a161379"
+      },
+      "measurements": {
+        "eels_secured_trie_reference": {
+          "median_ns": 571172458,
+          "samples_ns": [
+            680276021,
+            571172458,
+            542198194,
+            590631683,
+            519114550,
+            537758931,
+            628515677
+          ]
+        },
+        "persistent_native_slots": {
+          "median_ns": 1255834,
+          "samples_ns": [
+            1858946,
+            1255834,
+            994939,
+            1461480,
+            1026627,
+            1305710,
+            1196799
+          ]
+        }
+      },
+      "mutated_keys": 6,
+      "native_largest_proof_bytes": 6651,
+      "native_longest_proof_objects": 15,
+      "predecessor_slots": 12000,
+      "representation_refusals": {
+        "flat_native_row": "JSON structure exceeds protocol limits"
+      },
+      "result_slots": 12006,
+      "shape": "insert_six",
+      "v4_validation": "EVM contract storage capacity exhausted",
+      "vector_sha256": "b1004f16cdf61f5c593c96f617e1e3911f0f1e0029d782d5546c50ae973c1278"
+    },
+    {
+      "commitments": {
+        "eels_secured_trie_reference": "7669bc60a72cd9bf36b7f979b205182015d5c9daa7b14781dee5cb2924bfd92d",
+        "persistent_native_slots": "547dda74577b356d777d00eabc5dbedf0dd11b1cf79bdb6b88b8c6844980d41c97a7dd79126c6531bcc71b6232a9131c:96d2c1d8f4b1eda7e1b757441752b2c57047e0b7a7cb4fb11be84df4fafa6ad80d47c949c05bd9ba94fb1f11c02da876"
+      },
+      "measurements": {
+        "eels_secured_trie_reference": {
+          "median_ns": 454968691,
+          "samples_ns": [
+            472614101,
+            450637599,
+            522159763,
+            454968691,
+            439612087,
+            450309640,
+            455827259
+          ]
+        },
+        "persistent_native_slots": {
+          "median_ns": 1250988,
+          "samples_ns": [
+            1540585,
+            1393309,
+            1250988,
+            3972799,
+            961350,
+            1178010,
+            976192
+          ]
+        }
+      },
+      "mutated_keys": 6,
+      "native_largest_proof_bytes": 6651,
+      "native_longest_proof_objects": 15,
+      "predecessor_slots": 12000,
+      "representation_refusals": {
+        "flat_native_row": "JSON structure exceeds protocol limits"
+      },
+      "result_slots": 12001,
+      "shape": "mixed",
+      "v4_validation": "EVM contract storage capacity exhausted",
+      "vector_sha256": "0b669cce3989d470cb379be0e75872ca3aef381bf97e3c7f12036d84a9cc98fb"
+    }
+  ],
+  "schema": "sovereign.evm-slot-update-benchmark.v1",
+  "slot_tree_source_sha256": "2d3d4547569a163092cc156df87b47a1b9d78110dc0c210cdbddf6f5ce8f9b65"
+}

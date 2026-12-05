@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/48fdf7ef44e2/r13/evidence/verify_manager_public.py", line 252, in <module>
+    main()
+  File "/workspace/scratch/48fdf7ef44e2/r13/evidence/verify_manager_public.py", line 242, in main
+    wallet.write_json(args.output, {"status": "PASS_INDEPENDENT_PUBLIC_SAME_MANAGER", "trusted": trusted,
+  File "/dev/shm/sov-r13-installed.firfwN0g/lib/python3.12/site-packages/cryptogenesis/wallet.py", line 29, in write_json
+    stream.write(canonical(data) + b"\n")
+                 ^^^^^^^^^^^^^^^
+  File "/dev/shm/sov-r13-installed.firfwN0g/lib/python3.12/site-packages/cryptogenesis/codec.py", line 57, in canonical
+    _validate(value)
+  File "/dev/shm/sov-r13-installed.firfwN0g/lib/python3.12/site-packages/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/dev/shm/sov-r13-installed.firfwN0g/lib/python3.12/site-packages/cryptogenesis/codec.py", line 43, in _validate
+    _validate(item, depth + 1, budget)
+  File "/dev/shm/sov-r13-installed.firfwN0g/lib/python3.12/site-packages/cryptogenesis/codec.py", line 52, in _validate
+    raise CodecError("unsupported JSON value type")
+cryptogenesis.codec.CodecError: unsupported JSON value type

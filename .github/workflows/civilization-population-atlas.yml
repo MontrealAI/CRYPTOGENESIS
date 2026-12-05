@@ -1,0 +1,44 @@
+name: CIVILIZATION population atlas
+on:
+  pull_request:
+    paths:
+      - 'qualification/civilization_population_atlas*'
+      - 'docs/CIVILIZATION-POPULATION-ATLAS.md'
+      - 'docs/evidence/population-atlas/**'
+      - '.github/workflows/civilization-population-atlas.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'qualification/civilization_population_atlas*'
+      - 'docs/evidence/population-atlas/**'
+      - '.github/workflows/civilization-population-atlas.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  atlas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /qualification/civilization_population_atlas.mjs
+            /qualification/civilization_population_atlas_plan.json
+            /docs/evidence/population-atlas/results.json
+          sparse-checkout-cone-mode: false
+      - name: Verify exact simulation and explicit-state differential cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          node --check qualification/civilization_population_atlas.mjs
+          test "$(wc -c < docs/evidence/population-atlas/results.json)" -le 1048576
+          node --max-old-space-size=128 qualification/civilization_population_atlas.mjs --verify docs/evidence/population-atlas/results.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: civilization-population-atlas-model-only
+          path: docs/evidence/population-atlas/results.json
+          if-no-files-found: error

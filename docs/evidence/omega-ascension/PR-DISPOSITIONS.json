@@ -1,0 +1,1743 @@
+{
+  "schema": "sov.r14.public-pr-dispositions.v1",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "assembled_at_toronto": "2026-12-04T18:33:25.654900-05:00",
+  "pr_interval": [
+    41,
+    66
+  ],
+  "canonical_main": {
+    "sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+    "observed_push_workflow_status": "OBSERVED_RUNS_ALL_SUCCESS",
+    "observed_counts": {
+      "success": 23
+    }
+  },
+  "scope": "Public GitHub metadata and exact Git ancestry, plus local hypothetical merges. No repository, release, or host changes.",
+  "input_sha256": {
+    "PR-METADATA.json": "ff91183ac9e7f419341438ca63b3480c9b853004385a94cd8717e2dd1f1105a7",
+    "HOSTED-WORKFLOW-RUNS-FINAL.json": "7d4c092ecf458e7f8c8ce9c71bd4fafb0297d8b8bb5378d30c76fe4fee046c3f",
+    "REMOTE-HEADS.tsv": "baae3ccc61ffbd525b4935772cc0c76e44fde18de56077c8963de839249d042d"
+  },
+  "workflow_snapshot": "HOSTED-WORKFLOW-RUNS-FINAL.json",
+  "last_workflow_observation_utc": "2026-12-04T23:32:30.044Z",
+  "pr_count": 26,
+  "open_non_drafts": [
+    46,
+    58
+  ],
+  "observed_run_status_totals": {
+    "OBSERVED_RUNS_ALL_SUCCESS": 7,
+    "OBSERVED_RUNS_NOT_ALL_SUCCESS": 19
+  },
+  "pr_dispositions": [
+    {
+      "number": 41,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/41",
+      "title": "CIVILIZATION 100T \u03a9 \u2014 exact logical population, machine-speed and partition qualification",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/civilization-100t-20261204",
+      "head_sha": "6263c9e329425708a7fcbb36720b012138cfa53d",
+      "merge_commit_sha": "444979d3a11f18d9441acd1030801703121c2c63",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "population-projection",
+      "review_disposition": "Keep as complementary logical population research. No demonstrated native 100 trillion population.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "ee46975c19166c0305233df10c97a03767c0a519",
+      "parents": [
+        "d34b104cf3143eca4309409240b81f60078611be",
+        "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      ],
+      "commits_ahead_of_main": 5,
+      "commits_behind_main": 0,
+      "delta_file_count": 13,
+      "delta_files": [
+        ".github/workflows/civilization-100t.yml",
+        "docs/CIVILIZATION-100T.md",
+        "docs/evidence/civilization-100t/model-results.json",
+        "pyproject.toml",
+        "qualification/civilization_100t.mjs",
+        "qualification/civilization_100t_workbench/__init__.py",
+        "qualification/civilization_100t_workbench/__main__.py",
+        "qualification/civilization_100t_workbench/index.html",
+        "qualification/civilization_100t_workbench/model.mjs",
+        "qualification/civilization_100t_workbench/workbench.css",
+        "qualification/civilization_100t_workbench/workbench.mjs",
+        "tests/civilization_100t_workbench.test.mjs",
+        "tests/test_civilization_100t_workbench.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 13
+      },
+      "non_successful_observed_workflows": []
+    },
+    {
+      "number": 42,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/42",
+      "title": "CIVILIZATION \u03a9 \u2014 adaptive authenticated sparse range-state research",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/adaptive-range-state-20261204",
+      "head_sha": "a7e0e8362883696e67bc226a1cca88303000860d",
+      "merge_commit_sha": "14011a575366f9c50ea3128f794117e6e95a8937",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "adaptive-authenticated-state",
+      "review_disposition": "Retain as a separately staged native state research root.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "0b8d556f8206c92c53899c74c8a82727b45b82c9",
+      "parents": [
+        "16c046aa04c0916664fd61ceaee117d0bc4dcdbb",
+        "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      ],
+      "commits_ahead_of_main": 2,
+      "commits_behind_main": 0,
+      "delta_file_count": 4,
+      "delta_files": [
+        ".github/workflows/adaptive-range-state.yml",
+        "docs/CIVILIZATION-ADAPTIVE-STATE.md",
+        "docs/evidence/adaptive-range-state/results.json",
+        "qualification/adaptive_ranges.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 12
+      },
+      "non_successful_observed_workflows": []
+    },
+    {
+      "number": 43,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/43",
+      "title": "CIVILIZATION \u03a9 \u2014 dual-PQ authenticated domain authority cutover",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/adaptive-range-state-20261204",
+      "base_sha": "a7e0e8362883696e67bc226a1cca88303000860d",
+      "head": "research/adaptive-authority-fence-20261204",
+      "head_sha": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+      "merge_commit_sha": "53a3461347c3d09416f5bfce1c96c4cc0f4a99fc",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "adaptive-authenticated-state",
+      "review_disposition": "Review the authority cutover with #42 first. Keep its dual-PQ claims scoped to the evidence.",
+      "declared_parent_pr": 42,
+      "fetched_ancestor_prs": [
+        42
+      ],
+      "actual_merge_base": "a7e0e8362883696e67bc226a1cca88303000860d",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "c274afceec0805a9f63acc12ff92fba49181b472",
+      "parents": [
+        "955d6860ac00fcd441b51d94a6ef08ad5567f109",
+        "a7e0e8362883696e67bc226a1cca88303000860d"
+      ],
+      "commits_ahead_of_main": 4,
+      "commits_behind_main": 0,
+      "delta_file_count": 4,
+      "delta_files": [
+        ".github/workflows/adaptive-authority.yml",
+        "docs/CIVILIZATION-ADAPTIVE-AUTHORITY.md",
+        "docs/evidence/adaptive-authority/local-results.json",
+        "qualification/adaptive_authority.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 12
+      },
+      "non_successful_observed_workflows": []
+    },
+    {
+      "number": 44,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/44",
+      "title": "CIVILIZATION 100T \u03a9 \u2014 quorum-authorized domain cutover and rollback counterexample",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/adaptive-authority-fence-20261204",
+      "base_sha": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+      "head": "research/civilization-quorum-cutover-20261204",
+      "head_sha": "210335fdf01a2a915cb333ad7e685c06eaf6076e",
+      "merge_commit_sha": "0cdb38586ce0dbc21ed83d2bebfc14bd5cf185a2",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "adaptive-authenticated-state",
+      "review_disposition": "Retain the adverse rollback finding. Handle the authority chain separately from the Prague deployment stack.",
+      "declared_parent_pr": 43,
+      "fetched_ancestor_prs": [
+        42,
+        43
+      ],
+      "actual_merge_base": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "581a4642fd6edf1a393df1634160ba28c7d666cb",
+      "parents": [
+        "2b270a3be37503b690b69efdf2aee07a578d4943",
+        "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8"
+      ],
+      "commits_ahead_of_main": 6,
+      "commits_behind_main": 0,
+      "delta_file_count": 4,
+      "delta_files": [
+        ".github/workflows/quorum-cutover.yml",
+        "docs/CIVILIZATION-QUORUM-CUTOVER.md",
+        "docs/evidence/quorum-cutover/local-results.json",
+        "qualification/quorum_cutover.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 11,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47399388376,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 175,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399388376"
+        }
+      ]
+    },
+    {
+      "number": 45,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/45",
+      "title": "CIVILIZATION 100T \u03a9 \u2014 bounded authenticated checkpoint pages under divergent state",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/adaptive-range-state-20261204",
+      "base_sha": "a7e0e8362883696e67bc226a1cca88303000860d",
+      "head": "research/civilization-bounded-pages-20261204",
+      "head_sha": "492feeef584a07e0898135e381c7a2a33ca14570",
+      "merge_commit_sha": "3930fc8bee55fed15bacdd427fe4b6b1047376bc",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "adaptive-authenticated-state",
+      "review_disposition": "This checkpoint-page arm and #43 are sibling changes over #42.",
+      "declared_parent_pr": 42,
+      "fetched_ancestor_prs": [
+        42
+      ],
+      "actual_merge_base": "a7e0e8362883696e67bc226a1cca88303000860d",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "7cecd7285996b435f94e4830a3eb3953ec18155e",
+      "parents": [
+        "fdaf2a94f2031db8388304a46fdcf4cf63abe5e0",
+        "a7e0e8362883696e67bc226a1cca88303000860d"
+      ],
+      "commits_ahead_of_main": 5,
+      "commits_behind_main": 0,
+      "delta_file_count": 5,
+      "delta_files": [
+        ".github/workflows/bounded-pages.yml",
+        "docs/CIVILIZATION-BOUNDED-PAGES.md",
+        "docs/evidence/bounded-pages/results.json",
+        "qualification/bounded_pages.py",
+        "tests/test_bounded_pages.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 11,
+        "in_progress": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47399377266,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "in_progress",
+          "conclusion": null,
+          "run_number": 174,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399377266"
+        }
+      ]
+    },
+    {
+      "number": 46,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/46",
+      "title": "CIVILIZATION \u03a9 \u2014 Population Atlas: 684 workloads from 1K to 100T, explicit million-participant trials",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/civilization-population-atlas-20261204",
+      "head_sha": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
+      "merge_commit_sha": "93908f70fef1a313a56139056fcbf7eceb659046",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "population-atlas",
+      "review_disposition": "First integration review. It is ready for the repository process, and all observed exact-head workflows succeeded.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "c7b1ed5d59e6254aa98bff2c2109e7921f458e85",
+      "parents": [
+        "f295983cbeff7aa7abcf0d30ba873b8a09999c7d",
+        "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      ],
+      "commits_ahead_of_main": 3,
+      "commits_behind_main": 0,
+      "delta_file_count": 5,
+      "delta_files": [
+        ".github/workflows/civilization-population-atlas.yml",
+        "docs/CIVILIZATION-POPULATION-ATLAS.md",
+        "docs/evidence/population-atlas/results.json",
+        "qualification/civilization_population_atlas.mjs",
+        "qualification/civilization_population_atlas_plan.json"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 13
+      },
+      "non_successful_observed_workflows": []
+    },
+    {
+      "number": 47,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/47",
+      "title": "SOVEREIGN \u03a9 \u2014 scoped comparative qualification and certified Foundry reads",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/civilization-population-atlas-20261204",
+      "base_sha": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
+      "head": "research/sovereign-superiority-lab-20261204",
+      "head_sha": "bb86e849926b9a11059f538e42849289c835905e",
+      "merge_commit_sha": "8bb368135dc6074eea82a8081c7137f63acbe27d",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "atlas-comparison-and-rpc",
+      "review_disposition": "Separate Atlas research and the certified read surface when composing the adoption stack. Its base is #46.",
+      "declared_parent_pr": 46,
+      "fetched_ancestor_prs": [
+        46
+      ],
+      "actual_merge_base": "ef19e38181cf00ccdf223023ef3e4334d85cdcab",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "b4d1343768b0fae61967f6ee3367ec8eefd9dbd1",
+      "parents": [
+        "446bbcd804f868f2c65ef38210e8fde7872f2c1a",
+        "ef19e38181cf00ccdf223023ef3e4334d85cdcab"
+      ],
+      "commits_ahead_of_main": 8,
+      "commits_behind_main": 0,
+      "delta_file_count": 13,
+      "delta_files": [
+        ".github/workflows/sovereign-superiority-research.yml",
+        "docs/SOVEREIGN-SUPERIORITY.md",
+        "pyproject.toml",
+        "qualification/superiority/__init__.py",
+        "qualification/superiority/atlas-profile.json",
+        "qualification/superiority/atlas.py",
+        "qualification/superiority/contract.json",
+        "qualification/superiority/foundry.py",
+        "qualification/superiority/prague_geth.py",
+        "qualification/superiority/readiness.py",
+        "qualification/superiority/storage.py",
+        "sovereign_compute/prague_rpc.py",
+        "tests/test_universal_programmability.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 14
+      },
+      "non_successful_observed_workflows": []
+    },
+    {
+      "number": 48,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/48",
+      "title": "Persist and independently replay registered Sovereign research assessments",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/sovereign-superiority-lab-20261204",
+      "base_sha": "bb86e849926b9a11059f538e42849289c835905e",
+      "head": "research/durable-superiority-campaigns-20261204",
+      "head_sha": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+      "merge_commit_sha": "99ee7a47774f8533df3fa29114072b9412b4ed8d",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "atlas-comparison-and-rpc",
+      "review_disposition": "Retain the completed durable study queue and its refused cost claim. Its base is #47.",
+      "declared_parent_pr": 47,
+      "fetched_ancestor_prs": [
+        46,
+        47
+      ],
+      "actual_merge_base": "bb86e849926b9a11059f538e42849289c835905e",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "9a6a77de5f9b409eb2f14c682c9fe46855db019b",
+      "parents": [
+        "a34a05900df425ba5d32625b9953a7c747907341",
+        "bb86e849926b9a11059f538e42849289c835905e"
+      ],
+      "commits_ahead_of_main": 11,
+      "commits_behind_main": 0,
+      "delta_file_count": 5,
+      "delta_files": [
+        ".github/workflows/sovereign-superiority-research.yml",
+        "docs/SOVEREIGN-SUPERIORITY.md",
+        "qualification/superiority/campaign-service-profile.json",
+        "qualification/superiority/campaigns.py",
+        "tests/test_superiority_campaigns.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 11,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47399393374,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 176,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399393374"
+        }
+      ]
+    },
+    {
+      "number": 49,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/49",
+      "title": "Qualify bounded dual-PQ certificate transport for larger synthetic committees",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/bounded-certificate-transport-20261204",
+      "head_sha": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+      "merge_commit_sha": "b2ef977effaff7901333d7ab9691445d4a440539",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "committee-transport-qualification",
+      "review_disposition": "Independent qualification candidate with all observed workflows passing. Synthetic committee size does not qualify a live larger roster.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "05f1d02c439cedcde3dfbcee1891af4e5ffaec59",
+      "parents": [
+        "239565427c7f068b728e73a8d29eff26eefb0bb3"
+      ],
+      "commits_ahead_of_main": 2,
+      "commits_behind_main": 0,
+      "delta_file_count": 4,
+      "delta_files": [
+        "qualification/certificate_transport.py",
+        "qualification/certificate_transport_readback.py",
+        "qualification/certificate_transport_registration.json",
+        "tests/test_certificate_transport.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 10
+      },
+      "non_successful_observed_workflows": []
+    },
+    {
+      "number": 50,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/50",
+      "title": "Serve certified Prague event logs and native receipt evidence",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/durable-superiority-campaigns-20261204",
+      "base_sha": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+      "head": "research/certified-prague-event-rpc-20261204",
+      "head_sha": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+      "merge_commit_sha": "73d5bc92498087d6231a6cda1bbba60f0e35608d",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "atlas-comparison-and-rpc",
+      "review_disposition": "Extract or integrate certified event and native-receipt reads with explicit prerequisite accounting. Full ancestry includes #46, #47 and #48.",
+      "declared_parent_pr": 48,
+      "fetched_ancestor_prs": [
+        46,
+        47,
+        48
+      ],
+      "actual_merge_base": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "1839d221a17d1302a4e86c4f78b3422490b05824",
+      "parents": [
+        "faa9386efc513e300b05f7863c95c3ec9157bde0",
+        "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e"
+      ],
+      "commits_ahead_of_main": 14,
+      "commits_behind_main": 0,
+      "delta_file_count": 5,
+      "delta_files": [
+        ".github/workflows/sovereign-superiority-research.yml",
+        "docs/ETHEREUM-COMPATIBILITY.md",
+        "qualification/superiority/certified-event-profile.json",
+        "sovereign_compute/prague_rpc.py",
+        "tests/test_prague_certified_events.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 13,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47399402108,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 177,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47399402108"
+        }
+      ]
+    },
+    {
+      "number": 51,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51",
+      "title": "Qualify an Ethereum-shaped call handoff to the native PQ wallet",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/native-ethereum-wallet-handoff-20261204",
+      "head_sha": "9a490d01c115c2b828c820d743d48963f3a4a510",
+      "merge_commit_sha": "192beb50dea7058a093373b47c2c015da72d384d",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "ethereum-wallet-handoff",
+      "review_disposition": "Independently qualified draft. Restrict scope to the reviewed unsigned call handoff and retained native signing.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "5788ac364b716f7d1980e3f126e9ae242d8de5e1",
+      "parents": [
+        "36b3bed682548ceae763d3c9f353d812b4f7dcd8"
+      ],
+      "commits_ahead_of_main": 2,
+      "commits_behind_main": 0,
+      "delta_file_count": 6,
+      "delta_files": [
+        "qualification/ethereum_wallet_handoff.py",
+        "qualification/stellar_domain_reader.py",
+        "sovereign_compute/native_sdk.py",
+        "sovereign_compute/wallet_ethereum_codec.py",
+        "tests/test_ethereum_wallet_handoff.py",
+        "tests/test_stellar_domain_escrow.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 14
+      },
+      "non_successful_observed_workflows": []
+    },
+    {
+      "number": 52,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/52",
+      "title": "Qualify an isolated Osaka execution-message candidate",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/osaka-message-qualification-20261204",
+      "head_sha": "869822174c159d44d0fcadd917e122688a3fa776",
+      "merge_commit_sha": "c7a39abbf12b3522f35abcaf265ae2cb95ec0312",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "isolated-osaka",
+      "review_disposition": "Retain isolated Osaka compatibility evidence. Native governance admission and broader compatibility remain separate.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "c76fdf9bff3a57a52df7e546eb8109a864bda542",
+      "parents": [
+        "9e879c780a5f61acfbb70affb4bc39e63a5a2727"
+      ],
+      "commits_ahead_of_main": 5,
+      "commits_behind_main": 0,
+      "delta_file_count": 14,
+      "delta_files": [
+        ".github/workflows/osaka-message-candidate.yml",
+        "pyproject.toml",
+        "qualification/osaka_candidate/README.md",
+        "qualification/osaka_candidate/__init__.py",
+        "qualification/osaka_candidate/authenticate-geth.sh",
+        "qualification/osaka_candidate/compare.py",
+        "qualification/osaka_candidate/contract.json",
+        "qualification/osaka_candidate/geth-linux-builder.asc",
+        "qualification/osaka_candidate/linux-x86_64-cp312.lock.txt",
+        "qualification/osaka_candidate/p256-entry-fixture.json",
+        "qualification/osaka_candidate/package-lock.json",
+        "qualification/osaka_candidate/package.json",
+        "qualification/osaka_candidate/reference.mjs",
+        "qualification/osaka_candidate/worker.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 11,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47400211646,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 178,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47400211646"
+        }
+      ]
+    },
+    {
+      "number": 53,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/53",
+      "title": "Pin Prague state queries with EIP-1898 block selectors",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/certified-prague-event-rpc-20261204",
+      "base_sha": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+      "head": "research/prague-checkpoint-selectors-20261204",
+      "head_sha": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+      "merge_commit_sha": "6f15f469b4699abf2ba3ba592b0fda5666e74015",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "atlas-comparison-and-rpc",
+      "review_disposition": "Certified historical selector source builds on #50. Qualify its integration with current governed runtime and #62.",
+      "declared_parent_pr": 50,
+      "fetched_ancestor_prs": [
+        46,
+        47,
+        48,
+        50
+      ],
+      "actual_merge_base": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "290df3b88a49a33ca91ad79a45393d5cb1d682bd",
+      "parents": [
+        "f19b5725a59c38d4d99eedff7a9c47f1a2bfcf82"
+      ],
+      "commits_ahead_of_main": 17,
+      "commits_behind_main": 0,
+      "delta_file_count": 6,
+      "delta_files": [
+        ".github/workflows/universal-programmability.yml",
+        "docs/SOVEREIGN-SUPERIORITY.md",
+        "qualification/prague/checkpoint-selectors.json",
+        "qualification/prague/checkpoint_selectors.py",
+        "sovereign_compute/prague_rpc.py",
+        "tests/test_prague_checkpoint_selectors.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 13,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47409029141,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 182,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47409029141"
+        }
+      ]
+    },
+    {
+      "number": 54,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/54",
+      "title": "Verify bounded account batches from a pinned native snapshot",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/bounded-snapshot-account-verifier-20261204",
+      "head_sha": "57b37d9eb27378a19e43616746199d32c0b1e158",
+      "merge_commit_sha": "96ef72dc923a65c2faa1621003081b2b30501a26",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "bounded-account-read-qualification",
+      "review_disposition": "Separate authenticated account-read candidate. Does not authorize an execution or consensus path.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "68130ce733002e077c065ab38070b2bc5a66336e",
+      "parents": [
+        "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      ],
+      "commits_ahead_of_main": 1,
+      "commits_behind_main": 0,
+      "delta_file_count": 2,
+      "delta_files": [
+        "cryptogenesis/snapshot_account_queries.py",
+        "tests/test_snapshot_account_queries.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 11,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47405385518,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 180,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47405385518"
+        }
+      ]
+    },
+    {
+      "number": 55,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/55",
+      "title": "Add reproducible ERC-1155 and funded advancement queue qualifications",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/reproducible-advancement-qualifications-20261204",
+      "head_sha": "8c6c07ccec94785931eea85172b18dbcc180499c",
+      "merge_commit_sha": "a682f7eed264b7a194dd242f17e9ca8052fe56fc",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "advancement-queue-and-erc1155",
+      "review_disposition": "Standalone qualification with no signing or deployment authority. #57 extends its review queue.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "3aae05927d2e15eed3fb81557aa6e4d1b0c76541",
+      "parents": [
+        "daac7826fdbc11ab1b4d271e1b993836d4d79667"
+      ],
+      "commits_ahead_of_main": 2,
+      "commits_behind_main": 0,
+      "delta_file_count": 8,
+      "delta_files": [
+        "qualification/ENGINE-QUEUE.md",
+        "qualification/engine_queue.py",
+        "qualification/prague/erc1155/QualificationMultiToken.sol",
+        "qualification/prague/erc1155/README.md",
+        "qualification/prague/erc1155/compile.cjs",
+        "qualification/prague/erc1155/ethereum_reference.cjs",
+        "qualification/prague/erc1155/native_port.py",
+        "qualification/prague/erc1155/protocol.json"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 9,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47405873241,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 181,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47405873241"
+        }
+      ]
+    },
+    {
+      "number": 56,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/56",
+      "title": "Observe certified trust changes and qualify interrupted native recovery",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/native-trust-continuity-qualification-20261204",
+      "head_sha": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+      "merge_commit_sha": "600e21641d93a3149de375f6d0d01db946e4d890",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "native-trust-monitor",
+      "review_disposition": "Standalone read-only observer candidate. Keep recovery and checkpoint assurance tests on the final integrated source.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "cd3c35c672fd501bc0876e6deaaed23eda18758c",
+      "parents": [
+        "05b56ce1c0e595fc7ad3fc7bb2a4f25462c9f8d3"
+      ],
+      "commits_ahead_of_main": 3,
+      "commits_behind_main": 0,
+      "delta_file_count": 7,
+      "delta_files": [
+        "docs/NATIVE-TRUST-WATCH.md",
+        "qualification/native-trust-watch-contract.json",
+        "qualification/native_authority_recovery/README.md",
+        "qualification/native_authority_recovery/protocol.json",
+        "qualification/native_authority_recovery/recovery.py",
+        "qualification/native_trust_watch.py",
+        "tests/test_native_trust_watch.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "pending": 1,
+        "success": 10
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47409735426,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 183,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47409735426"
+        }
+      ]
+    },
+    {
+      "number": 57,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/57",
+      "title": "Qualify a restartable funded review queue",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/reproducible-advancement-qualifications-20261204",
+      "base_sha": "8c6c07ccec94785931eea85172b18dbcc180499c",
+      "head": "research/restartable-funded-queue-qualification-20261204",
+      "head_sha": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+      "merge_commit_sha": "d1d5407ba2cbc21dbcc28437693428f62eb6e43b",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "advancement-queue-and-erc1155",
+      "review_disposition": "Retain restart and duplicate-prevention proof. Its base is #55.",
+      "declared_parent_pr": 55,
+      "fetched_ancestor_prs": [
+        55
+      ],
+      "actual_merge_base": "8c6c07ccec94785931eea85172b18dbcc180499c",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "6a5e2a0b781e27fb9a0953ebf176c4f43635eccd",
+      "parents": [
+        "8c6c07ccec94785931eea85172b18dbcc180499c"
+      ],
+      "commits_ahead_of_main": 3,
+      "commits_behind_main": 0,
+      "delta_file_count": 4,
+      "delta_files": [
+        "qualification/ENGINE-QUEUE-RESTART.md",
+        "qualification/engine_queue.py",
+        "qualification/engine_queue_journal.py",
+        "qualification/engine_queue_restart.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 9,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47410125382,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 184,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47410125382"
+        }
+      ]
+    },
+    {
+      "number": 58,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/58",
+      "title": "CIVILIZATION \u03a9 \u2014 Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/civilization-settlement-frontier-20261204",
+      "head_sha": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+      "merge_commit_sha": "9d82fd3577e22a52729e38c25548f3bdf1813c1d",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "settlement-frontier",
+      "review_disposition": "Second non-draft research candidate. Preserve comparison findings and wait for its exact hosted ceremony.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "5a683adae0bf7197bda3d06116e531da1d53aab5",
+      "parents": [
+        "f1c755df0a54ed21f3a11102e8b4696c65470322"
+      ],
+      "commits_ahead_of_main": 2,
+      "commits_behind_main": 0,
+      "delta_file_count": 5,
+      "delta_files": [
+        ".github/workflows/settlement-frontier.yml",
+        "docs/CIVILIZATION-SETTLEMENT-FRONTIER.md",
+        "docs/evidence/settlement-frontier/results.json",
+        "qualification/settlement_frontier.mjs",
+        "qualification/settlement_frontier_plan.json"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 11,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47410672434,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 185,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47410672434"
+        }
+      ]
+    },
+    {
+      "number": 59,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/59",
+      "title": "CIVILIZATION \u03a9 \u2014 compare shared-link settlement policies",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/sovereign-superiority-lab-20261204",
+      "base_sha": "bb86e849926b9a11059f538e42849289c835905e",
+      "head": "research/population-atlas-settlement-20261204",
+      "head_sha": "3fd918e3304fe81d15b50c22179d19e78eb31514",
+      "merge_commit_sha": "8d2bfaf5ad6c063c1ffe2742d66dd61944b143d5",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "atlas-comparison-and-rpc",
+      "review_disposition": "Retain the failed one-third acknowledgement-reservation result. Treat this as a sibling of #48 and #60 over #47.",
+      "declared_parent_pr": 47,
+      "fetched_ancestor_prs": [
+        46,
+        47
+      ],
+      "actual_merge_base": "bb86e849926b9a11059f538e42849289c835905e",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "33ae3b1e47fba34c1ad80e0da285d12dc7afdfcd",
+      "parents": [
+        "9faa734d69c4986ce3c563f0eb45b2296ae65907"
+      ],
+      "commits_ahead_of_main": 10,
+      "commits_behind_main": 0,
+      "delta_file_count": 4,
+      "delta_files": [
+        "docs/CIVILIZATION-SETTLEMENT-ATLAS.md",
+        "qualification/superiority/settlement-atlas-plan.json",
+        "qualification/superiority/settlement_atlas.py",
+        "tests/test_settlement_atlas.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 11,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47412912655,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 186,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47412912655"
+        }
+      ]
+    },
+    {
+      "number": 60,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/60",
+      "title": "SOVEREIGN \u03a9 \u2014 exact native unit conversion for Ethereum tooling",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/sovereign-superiority-lab-20261204",
+      "base_sha": "bb86e849926b9a11059f538e42849289c835905e",
+      "head": "research/exact-native-unit-rpc-r10",
+      "head_sha": "a647271c2655c3fc321b2524085e55a78810cb87",
+      "merge_commit_sha": "311bba35cb934ce77c13ebc2ffa7859f988502b7",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "atlas-comparison-and-rpc",
+      "review_disposition": "Read-only native unit conversion above #47. #62 extends its token precision support.",
+      "declared_parent_pr": 47,
+      "fetched_ancestor_prs": [
+        46,
+        47
+      ],
+      "actual_merge_base": "bb86e849926b9a11059f538e42849289c835905e",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "9f45a5c6f8186a975ceb840abaa4a3cfa0b1971a",
+      "parents": [
+        "bb86e849926b9a11059f538e42849289c835905e"
+      ],
+      "commits_ahead_of_main": 9,
+      "commits_behind_main": 0,
+      "delta_file_count": 3,
+      "delta_files": [
+        "docs/PRAGUE-NATIVE-UNITS.md",
+        "sovereign_compute/prague_rpc.py",
+        "tests/test_prague_rpc_units.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 13,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47414704606,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 187,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47414704606"
+        }
+      ]
+    },
+    {
+      "number": 61,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/61",
+      "title": "SOVEREIGN \u03a9 \u2014 source-pinned AGIJobManager portability preflight",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "main",
+      "base_sha": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "head": "research/agijobmanager-portability-preflight-20261204",
+      "head_sha": "2896a4323f18078534bd74b700800b3cda27c695",
+      "merge_commit_sha": "6d2f33f06368d5645faf9dc2a151445064460695",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "governed-prague-app-lifecycle",
+      "review_disposition": "Preserve the source-pinned static incompatibility. Review as the first ancestor of the app lifecycle stack.",
+      "declared_parent_pr": null,
+      "fetched_ancestor_prs": [],
+      "actual_merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "2c8baca7edea1217020de09318b6ce779cecacc0",
+      "parents": [
+        "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      ],
+      "commits_ahead_of_main": 1,
+      "commits_behind_main": 0,
+      "delta_file_count": 1,
+      "delta_files": [
+        "qualification/agijobmanager_portability_preflight.mjs"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 9,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47415699211,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 188,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47415699211"
+        }
+      ]
+    },
+    {
+      "number": 62,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/62",
+      "title": "SOVEREIGN \u03a9 \u2014 certified native and ERC-20 balance units",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/exact-native-unit-rpc-r10",
+      "base_sha": "a647271c2655c3fc321b2524085e55a78810cb87",
+      "head": "research/certified-token-unit-reads-20261204",
+      "head_sha": "2f4efa092a169130968aa5417ac4187c5d702744",
+      "merge_commit_sha": "03d39c0bc7de08edb52e132b68e0ae019e5e1a4d",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "atlas-comparison-and-rpc",
+      "review_disposition": "Token and native units depend on #60. Reconcile shared RPC files with #53 using the live runtime dispatcher and qualify the exact union.",
+      "declared_parent_pr": 60,
+      "fetched_ancestor_prs": [
+        46,
+        47,
+        60
+      ],
+      "actual_merge_base": "a647271c2655c3fc321b2524085e55a78810cb87",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "c91141b06466f5ba6944263b83b447f5b6ccee29",
+      "parents": [
+        "a647271c2655c3fc321b2524085e55a78810cb87"
+      ],
+      "commits_ahead_of_main": 10,
+      "commits_behind_main": 0,
+      "delta_file_count": 4,
+      "delta_files": [
+        ".github/workflows/universal-programmability.yml",
+        "docs/PRAGUE-CERTIFIED-TOKEN-UNITS.md",
+        "sovereign_compute/prague_rpc.py",
+        "tests/test_prague_rpc_units.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 13,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47418321595,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 189,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47418321595"
+        }
+      ]
+    },
+    {
+      "number": 63,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/63",
+      "title": "AGIJobManager portability \u2014 reproduce the RC.8 deployment resource limits",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/agijobmanager-portability-preflight-20261204",
+      "base_sha": "2896a4323f18078534bd74b700800b3cda27c695",
+      "head": "research/agijobmanager-prague-resource-envelope-r11",
+      "head_sha": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+      "merge_commit_sha": "dfaedac07f98ce8601a258a8e7edc61987c639ad",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "governed-prague-app-lifecycle",
+      "review_disposition": "Preserve RC.8 deployment boundary evidence and original adverse controls. Its base is #61.",
+      "declared_parent_pr": 61,
+      "fetched_ancestor_prs": [
+        61
+      ],
+      "actual_merge_base": "2896a4323f18078534bd74b700800b3cda27c695",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "f7329846b6c2b75bf5ad4a6838245fe1fec4c847",
+      "parents": [
+        "2896a4323f18078534bd74b700800b3cda27c695"
+      ],
+      "commits_ahead_of_main": 2,
+      "commits_behind_main": 0,
+      "delta_file_count": 3,
+      "delta_files": [
+        "qualification/agijobmanager_resource_envelope/README.md",
+        "qualification/agijobmanager_resource_envelope/protocol.json",
+        "qualification/agijobmanager_resource_envelope/qualify.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 9,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47418401034,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 190,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47418401034"
+        }
+      ]
+    },
+    {
+      "number": 64,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/64",
+      "title": "R12 \u2014 governed Prague creation and authenticated deployment receipts",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/agijobmanager-prague-resource-envelope-r11",
+      "base_sha": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+      "head": "research/prague-authenticated-creation-r12",
+      "head_sha": "777327794e50d033f9f95b120063b308767676cc",
+      "merge_commit_sha": "b3de94754e39ab1ce9a668da1d00857dd07d6a4b",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "governed-prague-app-lifecycle",
+      "review_disposition": "Deploy-capable Prague V3 is a separately governed upgrade. Its evidence and #63 prerequisites remain part of integration.",
+      "declared_parent_pr": 63,
+      "fetched_ancestor_prs": [
+        61,
+        63
+      ],
+      "actual_merge_base": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "5b10c2f7211813928cdb1e1997c2ac4ca04e9dd5",
+      "parents": [
+        "2d5ff99a1c86396f4a2b4839f45b47dba9693955"
+      ],
+      "commits_ahead_of_main": 5,
+      "commits_behind_main": 0,
+      "delta_file_count": 22,
+      "delta_files": [
+        ".github/workflows/qualification.yml",
+        ".github/workflows/universal-programmability.yml",
+        "cryptogenesis/evolution_registry.py",
+        "cryptogenesis/ledger.py",
+        "cryptogenesis/state_pages.py",
+        "docs/PRAGUE-RESOURCE-PROFILE.md",
+        "qualification/stellar_domain_reader.py",
+        "qualification/stellar_state_wave_source.py",
+        "sovereign_compute/evm_review.py",
+        "sovereign_compute/native.py",
+        "sovereign_compute/native_cli.py",
+        "sovereign_compute/native_sdk.py",
+        "sovereign_compute/omega_evm.py",
+        "sovereign_compute/prague_client.py",
+        "sovereign_compute/prague_resource_execution.py",
+        "sovereign_compute/prague_resource_worker.py",
+        "sovereign_compute/prague_resources.py",
+        "sovereign_compute/prague_rpc.py",
+        "tests/test_prague_resource_execution.py",
+        "tests/test_prague_resource_governance.py",
+        "tests/test_stellar_domain_escrow.py",
+        "tests/test_stellar_state_wave_source.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 14,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47433676640,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 196,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47433676640"
+        }
+      ]
+    },
+    {
+      "number": 65,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/65",
+      "title": "R12 \u2014 govern certified Unix execution time and preserve prior histories",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/prague-authenticated-creation-r12",
+      "base_sha": "777327794e50d033f9f95b120063b308767676cc",
+      "head": "research/certified-prague-time-r12",
+      "head_sha": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "merge_commit_sha": "d1f5a9df256329019c11c2b2fc64baf149fa57d7",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "governed-prague-app-lifecycle",
+      "review_disposition": "Source-bound V4 certified time independently anchors the later storage profile. Retain actual elapsed-clock limits.",
+      "declared_parent_pr": 64,
+      "fetched_ancestor_prs": [
+        61,
+        63,
+        64
+      ],
+      "actual_merge_base": "777327794e50d033f9f95b120063b308767676cc",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "7c6b7a81c08ef5d308879cbd06620a2d61070ac9",
+      "parents": [
+        "eb510a344b631b43f9be7a8086b0122b5aa33058"
+      ],
+      "commits_ahead_of_main": 10,
+      "commits_behind_main": 0,
+      "delta_file_count": 29,
+      "delta_files": [
+        ".github/workflows/testnet-lifecycle.yml",
+        ".github/workflows/universal-programmability.yml",
+        "cryptogenesis/certified_time.py",
+        "cryptogenesis/evolution_archive.py",
+        "cryptogenesis/evolution_registry.py",
+        "cryptogenesis/ledger.py",
+        "cryptogenesis/node.py",
+        "cryptogenesis/state_pages.py",
+        "docs/CERTIFIED-PRAGUE-TIME.md",
+        "qualification/checkpoint_sync.py",
+        "qualification/direct_timed_round.py",
+        "qualification/distributed_peer.py",
+        "qualification/live_admission.py",
+        "qualification/stellar_domain_reader.py",
+        "qualification/stellar_state_wave_source.py",
+        "qualification/wallet_journey.py",
+        "sovereign_compute/evm_review.py",
+        "sovereign_compute/native.py",
+        "sovereign_compute/native_sdk.py",
+        "sovereign_compute/prague_client.py",
+        "sovereign_compute/prague_temporal_execution.py",
+        "sovereign_compute/prague_temporal_intent.py",
+        "sovereign_compute/prague_temporal_worker.py",
+        "tests/test_certified_time_governance.py",
+        "tests/test_certified_time_policy.py",
+        "tests/test_direct_timed_round.py",
+        "tests/test_live_admission.py",
+        "tests/test_prague_certified_time.py",
+        "tests/test_stellar_domain_escrow.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "success": 14,
+        "pending": 1
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47434548752,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 198,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47434548752"
+        }
+      ]
+    },
+    {
+      "number": 66,
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
+      "title": "R13: Govern authenticated Prague contract storage",
+      "state": "open",
+      "merged": false,
+      "draft": true,
+      "mergeable": true,
+      "base": "research/certified-prague-time-r12",
+      "base_sha": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "head": "research/r13-state-transcendence",
+      "head_sha": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "merge_commit_sha": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4",
+      "head_repo_full_name": "MontrealAI/CRYPTOGENESIS",
+      "workstream": "governed-prague-app-lifecycle",
+      "review_disposition": "Highest product-leverage stack. Qualify the complete #61\u2192#63\u2192#64\u2192#65\u2192#66 result and its integrated RPC variants before promotion.",
+      "declared_parent_pr": 65,
+      "fetched_ancestor_prs": [
+        61,
+        63,
+        64,
+        65
+      ],
+      "actual_merge_base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "exact_declared_base_is_ancestor": true,
+      "tree": "21c3fe4c4a0169f44c242cf5312eff09acb54eef",
+      "parents": [
+        "6df22858f0b763bdac8921aac786b6cd9cb1d8b2"
+      ],
+      "commits_ahead_of_main": 13,
+      "commits_behind_main": 0,
+      "delta_file_count": 127,
+      "delta_files": [
+        "cryptogenesis/evm_storage.py",
+        "cryptogenesis/evm_storage_tree.py",
+        "cryptogenesis/evolution_archive.py",
+        "cryptogenesis/evolution_registry.py",
+        "cryptogenesis/ledger.py",
+        "cryptogenesis/state_pages.py",
+        "docs/OPERATIONAL-SOVEREIGNTY.md",
+        "docs/STATE-TRANSCENDENCE.md",
+        "docs/evidence/operational-sovereignty/APPROVAL-VERIFIER-CONTROLS.json",
+        "docs/evidence/operational-sovereignty/DISPOSABLE-READINESS.json",
+        "docs/evidence/operational-sovereignty/EXPIRY-COLD-START-NO-GO.json",
+        "docs/evidence/operational-sovereignty/H45-INDEPENDENT-PIN.json",
+        "docs/evidence/operational-sovereignty/H46-ORIGINAL-SCHEDULE.json",
+        "docs/evidence/operational-sovereignty/HEALTH-EVENTS.jsonl",
+        "docs/evidence/operational-sovereignty/INDEPENDENT-H46-CLOCK-CONSISTENCY.json",
+        "docs/evidence/operational-sovereignty/INDEPENDENT-H46-KEYLESS.json",
+        "docs/evidence/operational-sovereignty/INDEPENDENT-H46-PIN.json",
+        "docs/evidence/operational-sovereignty/LIVE-HEALTH-SAMPLE.json",
+        "docs/evidence/operational-sovereignty/OPERATOR-ARMED.json",
+        "docs/evidence/operational-sovereignty/PENDING-INSTALLED-VERIFY.json",
+        "docs/evidence/operational-sovereignty/PENDING-KEYLESS.json",
+        "docs/evidence/operational-sovereignty/PENDING-PUBLIC-INPUTS.sha256",
+        "docs/evidence/operational-sovereignty/REPLAY-WATCH-SAMPLE.json",
+        "docs/evidence/operational-sovereignty/SHA256SUMS",
+        "docs/evidence/operational-sovereignty/START-HERE.md",
+        "docs/evidence/operational-sovereignty/SUPERVISOR-UNIT-TESTS.log",
+        "docs/evidence/operational-sovereignty/SUPERVISOR.stderr",
+        "docs/evidence/operational-sovereignty/SUPERVISOR.stdout",
+        "docs/evidence/operational-sovereignty/WATCH-EVENTS.jsonl",
+        "docs/evidence/operational-sovereignty/WATCH-SAMPLE.json",
+        "docs/evidence/operational-sovereignty/WATCH-UNIT-TESTS.log",
+        "docs/evidence/operational-sovereignty/acceptance.json",
+        "docs/evidence/operational-sovereignty/approval_supervisor.py",
+        "docs/evidence/operational-sovereignty/heartbeat_watch.py",
+        "docs/evidence/operational-sovereignty/observed_cold_finish.py",
+        "docs/evidence/operational-sovereignty/readiness-lab.py",
+        "docs/evidence/operational-sovereignty/test_approval_supervisor.py",
+        "docs/evidence/operational-sovereignty/test_heartbeat_watch.py",
+        "docs/evidence/operational-sovereignty/verify-approval-controls.py",
+        "docs/evidence/operational-sovereignty/verify_approval.py",
+        "docs/evidence/operational-sovereignty/watch_approval_replay.py",
+        "docs/evidence/state-transcendence/SHA256SUMS",
+        "docs/evidence/state-transcendence/acceptance.json",
+        "docs/evidence/state-transcendence/evidence/EXPIRY-COLD-START-NO-GO.json",
+        "docs/evidence/state-transcendence/evidence/GETH-EXACT-LATEST-H57-RESOURCE.json",
+        "docs/evidence/state-transcendence/evidence/H57-H92-KEYLESS.json",
+        "docs/evidence/state-transcendence/evidence/H57-SIGNED-INPUT-READBACK.json",
+        "docs/evidence/state-transcendence/evidence/benchmark-initial-flat-codec-limit.stderr",
+        "docs/evidence/state-transcendence/evidence/benchmark-results.json",
+        "docs/evidence/state-transcendence/evidence/benchmark.py",
+        "docs/evidence/state-transcendence/evidence/bounds-first-wrapper.stderr",
+        "docs/evidence/state-transcendence/evidence/checkpoint-composition.json",
+        "docs/evidence/state-transcendence/evidence/checkpoint_composition.py",
+        "docs/evidence/state-transcendence/evidence/h97-geth/H97-GETH-REPRODUCE.md",
+        "docs/evidence/state-transcendence/evidence/h97-geth/h96-geth-prestate.json.gz",
+        "docs/evidence/state-transcendence/evidence/h97-geth/h96-h97-native-projection.json",
+        "docs/evidence/state-transcendence/evidence/h97-geth/h97-geth-compare.py",
+        "docs/evidence/state-transcendence/evidence/h97-geth/h97-geth-context-probe.json",
+        "docs/evidence/state-transcendence/evidence/h97-geth/h97-geth-repeat-check.json",
+        "docs/evidence/state-transcendence/evidence/h97-geth/h97-geth.state.json.gz",
+        "docs/evidence/state-transcendence/evidence/h97-geth/h97-geth.trace.jsonl.gz",
+        "docs/evidence/state-transcendence/evidence/h97-geth/project-h96.py",
+        "docs/evidence/state-transcendence/evidence/h97-geth/summary.json",
+        "docs/evidence/state-transcendence/evidence/installed-wheel-source-parity.json",
+        "docs/evidence/state-transcendence/evidence/keyless_h57.py",
+        "docs/evidence/state-transcendence/evidence/local-full-regression.json",
+        "docs/evidence/state-transcendence/evidence/r13-h57-readback.py",
+        "docs/evidence/state-transcendence/evidence/r13-h57-storage-witness.json",
+        "docs/evidence/state-transcendence/evidence/real-clock/EXPIRY-COLD-RECOVERY-ARMED.json",
+        "docs/evidence/state-transcendence/evidence/real-clock/EXPIRY-COLD-RECOVERY.stdout",
+        "docs/evidence/state-transcendence/evidence/real-clock/EXPIRY-COLD-START-ORIGINAL-SCHEDULE.json",
+        "docs/evidence/state-transcendence/evidence/real-clock/EXPIRY-CONTINUATION.stderr",
+        "docs/evidence/state-transcendence/evidence/real-clock/EXPIRY-CONTINUATION.stdout",
+        "docs/evidence/state-transcendence/evidence/real-clock/H46-CERTIFIED-NATIVE-SEAL.json.gz",
+        "docs/evidence/state-transcendence/evidence/real-clock/HOLD-START-PIN.json",
+        "docs/evidence/state-transcendence/evidence/real-clock/INDEPENDENT-H46-CLOCK-CONSISTENCY.json",
+        "docs/evidence/state-transcendence/evidence/real-clock/INDEPENDENT-H46-KEYLESS.json",
+        "docs/evidence/state-transcendence/evidence/real-clock/INDEPENDENT-H46-PACKET-CHECK.json",
+        "docs/evidence/state-transcendence/evidence/real-clock/INDEPENDENT-H46-PIN.json",
+        "docs/evidence/state-transcendence/evidence/real-clock/verify_expiry.py",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000095.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000097.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000098.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000099.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000107.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000110.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000113.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000114.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000115.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000121.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000122.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/00000123.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/FORWARD-KEYLESS.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/KEY-TRANSITIONS.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/PAYMENT-RIGHTS-AND-ORDINARY-METER.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/PUBLIC-INSTALLED-VERIFICATION.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/PUBLIC-INSTALLED-VERIFY-ATTEMPT-01.stderr",
+        "docs/evidence/state-transcendence/evidence/same-instance/PUBLIC-INSTALLED-VERIFY-ATTEMPT-02.stderr",
+        "docs/evidence/state-transcendence/evidence/same-instance/PUBLIC-WHEEL-MEMBER-READBACK.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/VERIFY-PUBLIC.md",
+        "docs/evidence/state-transcendence/evidence/same-instance/WRONG-TERMINAL-PIN-REJECTION.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/h107-pins.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/h107-reconciliation.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/h123-pins.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/h123-reconciliation.json",
+        "docs/evidence/state-transcendence/evidence/same-instance/verify_manager_public.py",
+        "docs/evidence/state-transcendence/evidence/sparse-worker-bounds.json",
+        "docs/evidence/state-transcendence/evidence/sparse-worker-bounds.py",
+        "docs/evidence/state-transcendence/evidence/sparse-worker-parity.json",
+        "docs/evidence/state-transcendence/evidence/sparse-worker-parity.py",
+        "docs/evidence/state-transcendence/evidence/stellar-binding-exact-evidence.json",
+        "qualification/checkpoint_sync.py",
+        "qualification/live_readiness.py",
+        "qualification/stellar_domain_reader.py",
+        "qualification/stellar_state_wave_source.py",
+        "sovereign_compute/evm_review.py",
+        "sovereign_compute/native.py",
+        "sovereign_compute/native_sdk.py",
+        "sovereign_compute/prague_client.py",
+        "sovereign_compute/prague_state_execution.py",
+        "sovereign_compute/prague_state_intent.py",
+        "sovereign_compute/prague_state_worker.py",
+        "tests/test_evm_storage_tree.py",
+        "tests/test_live_readiness.py",
+        "tests/test_prague_state_governance.py",
+        "tests/test_prague_state_worker.py",
+        "tests/test_stellar_domain_escrow.py"
+      ],
+      "hosted_status_at_capture": "OBSERVED_RUNS_NOT_ALL_SUCCESS",
+      "observed_workflow_counts": {
+        "pending": 1,
+        "success": 12,
+        "in_progress": 2
+      },
+      "non_successful_observed_workflows": [
+        {
+          "id": 47445703175,
+          "name": "SOVEREIGN cross-host ceremony",
+          "workflow_id": 436227295,
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 201,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47445703175"
+        },
+        {
+          "id": 47445703289,
+          "name": "SOVEREIGN universal programmability",
+          "workflow_id": 438954043,
+          "status": "in_progress",
+          "conclusion": null,
+          "run_number": 117,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47445703289"
+        },
+        {
+          "id": 47445703191,
+          "name": "SOVEREIGN qualification",
+          "workflow_id": 436181323,
+          "status": "in_progress",
+          "conclusion": null,
+          "run_number": 212,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47445703191"
+        }
+      ]
+    }
+  ],
+  "selected_integration_pairs": [
+    {
+      "left_pr": 46,
+      "right_pr": 58,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "57197af8a51a479881e41e7813dbf89d4ba7e9dd",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 46,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "b5ace3cadce52cd640abf18f5da2bcc162f3f69a",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 41,
+      "right_pr": 46,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "d69cd86dc002933ce05c69c8e99a2e3f4b2e89b7",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 41,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "0619c8cc1eb877795ae0092010fd5745f3dd9ac3",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 42,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "a50210cef5d784ac65187874ece0b19ebb599594",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 43,
+      "right_pr": 45,
+      "merge_base": "a7e0e8362883696e67bc226a1cca88303000860d",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "a764ea8de148d7a62c61948e7229488032186d6f",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 49,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "3f9c7d8c65020dde01ff018023eadc7b00ca88c5",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 51,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [
+        "qualification/stellar_domain_reader.py",
+        "sovereign_compute/native_sdk.py",
+        "tests/test_stellar_domain_escrow.py"
+      ],
+      "hypothetical_merge": {
+        "outcome": "CONFLICT",
+        "tree": "ea702a86cc1af82ea67bfc1ce59b1c0a4bb632c9",
+        "conflicts": [
+          "CONFLICT (content): Merge conflict in qualification/stellar_domain_reader.py",
+          "CONFLICT (content): Merge conflict in tests/test_stellar_domain_escrow.py"
+        ],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 53,
+      "right_pr": 62,
+      "merge_base": "bb86e849926b9a11059f538e42849289c835905e",
+      "paths_changed_in_both_since_merge_base": [
+        ".github/workflows/universal-programmability.yml",
+        "sovereign_compute/prague_rpc.py"
+      ],
+      "hypothetical_merge": {
+        "outcome": "CONFLICT",
+        "tree": "b43eaf631f284d7a54a90e471e6a3585cff23d67",
+        "conflicts": [
+          "CONFLICT (content): Merge conflict in .github/workflows/universal-programmability.yml",
+          "CONFLICT (content): Merge conflict in sovereign_compute/prague_rpc.py"
+        ],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 53,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [
+        ".github/workflows/universal-programmability.yml",
+        "sovereign_compute/prague_rpc.py"
+      ],
+      "hypothetical_merge": {
+        "outcome": "CONFLICT",
+        "tree": "e736e4928853f2f0f8137d8482ed5d86289fd252",
+        "conflicts": [
+          "CONFLICT (content): Merge conflict in .github/workflows/universal-programmability.yml",
+          "CONFLICT (content): Merge conflict in sovereign_compute/prague_rpc.py"
+        ],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 54,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "838cff1a250cbf64f1dfd407f8fc3ff890be51b2",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 55,
+      "right_pr": 56,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "5645be5520033e883fa912df9d1f2352105119a6",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 56,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "bd8ab1889d57620539137b07273a58b57fdb94e1",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 57,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [],
+      "hypothetical_merge": {
+        "outcome": "CLEAN_TREE",
+        "tree": "ccf998aa0c1f3a581f629c349dedee2b67da74bd",
+        "conflicts": [],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    },
+    {
+      "left_pr": 62,
+      "right_pr": 66,
+      "merge_base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "paths_changed_in_both_since_merge_base": [
+        ".github/workflows/universal-programmability.yml",
+        "sovereign_compute/prague_rpc.py"
+      ],
+      "hypothetical_merge": {
+        "outcome": "CONFLICT",
+        "tree": "6fe8f31b755946d2dcbe11f8dfc831aead2fe1ff",
+        "conflicts": [
+          "CONFLICT (content): Merge conflict in .github/workflows/universal-programmability.yml",
+          "CONFLICT (content): Merge conflict in sovereign_compute/prague_rpc.py"
+        ],
+        "execution": "Git merge-tree only; no workflows run on this hypothetical tree"
+      }
+    }
+  ]
+}

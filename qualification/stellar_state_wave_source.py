@@ -12,13 +12,85 @@ READER_PROFILES = {
     "054b6ed22a52b3ba2cdd9ed6081702e9b322fa3cad183d4057c3ea17de92d771",  # 40762b2, terminal Jobs
 }
 
+# The original writer's file list remains fixed. The two newer reader profiles
+# additionally bind the introduced execution, receipt and live-clock paths.
+RESOURCE_READER_FILES = (
+    "qualification/wallet_journey.py",
+    "sovereign_compute/evm_review.py",
+    "sovereign_compute/native.py",
+    "sovereign_compute/native_sdk.py",
+    "sovereign_compute/prague_client.py",
+    "sovereign_compute/prague_resource_execution.py",
+    "sovereign_compute/prague_resource_worker.py",
+    "sovereign_compute/prague_resources.py",
+)
+TEMPORAL_READER_FILES = (
+    "cryptogenesis/certified_time.py",
+    "cryptogenesis/node.py",
+    "qualification/distributed_peer.py",
+    "sovereign_compute/prague_temporal_execution.py",
+    "sovereign_compute/prague_temporal_intent.py",
+    "sovereign_compute/prague_temporal_worker.py",
+)
+DIRECT_TIMED_READER_FILES = ("qualification/direct_timed_round.py",)
+AUTHENTICATED_STORAGE_READER_FILES = (
+    "cryptogenesis/evm_storage.py",
+    "cryptogenesis/evm_storage_tree.py",
+    "sovereign_compute/prague_state_execution.py",
+    "sovereign_compute/prague_state_intent.py",
+    "sovereign_compute/prague_state_worker.py",
+)
+EXTENDED_READER_PROFILES = {
+    "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
+    "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
+        {"37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645"}, RESOURCE_READER_FILES + TEMPORAL_READER_FILES,
+    ),  # 195fe3f
+    "8decd2ed29fee7a0e0ceec1447aa65d0eec56fd8cf97fdfcb5e47e2aa65a2c2e": (
+        {"b1c3f5b122af458c9bb1677a8be8043ca444edfa641d051f22e26071d53c3384"},
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES,
+    ),
+    "430b8a185ddfe27d3f2df5be61d973c188807e2f4a40fa7c7082475b2d6a7e0c": (
+        {"559bdc875f5543794a38cb4b3b952241001dce3cc2189309272c1524cd807ad2"},
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES,
+    ),
+    "f306f9b3957347c2ada4b6c29305244a9f4f686109a7dec7cec6c3ad402c47e5": (
+        {
+            "83461f34571c1381f3ade60688d66a3264ed337d9587bc0ed42057d91fc6d26f",
+            "28eb5fc4fba5a7cfd567051989b881e1d9138147f1f6e63dbbc719efa9619081",  # bcf10a3, certified-time wallet preview
+            "3619207115532c0768ff20be80fd9586583683c722ba2adb83b4d24f51adcfe7",  # Bounded public node state
+            "1bbd3068b7c45c1988ceb92a870f87009dcd69addd3f0bc20f05864ca2859f84",  # Wallet preview at clock activation
+        },
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
+        + AUTHENTICATED_STORAGE_READER_FILES,
+    ),
+    "a32b31a9fb93ef0040dc7785c452c1ad88ef8d1c47db4737f0306f681a8034d9": (
+        {"e5261e8b8f178b5d6caa45c7035f96ffcc070bd0e47e26dcbcfa43be9a258454"},  # Temporal live admission at activation
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
+        + AUTHENTICATED_STORAGE_READER_FILES,
+    ),
+    "4566ef257d9a5c268d2f1ceaa0209896aed2e0c429e4bd5c07985dadfaffbf59": (
+        {"20e2ec67d6dc7f9994fa85f5cdfd112c7a6bfec40c947ff4fb3a74b82937ff5d"},  # Archived Prague V2 and V3 verification
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
+        + AUTHENTICATED_STORAGE_READER_FILES,
+    ),
+}
+
 
 def verify_source(source, recorded, names, installed_root):
     installed = {name: sha256((installed_root / name).read_bytes()).hexdigest() for name in names}
     if source == HISTORICAL_PRODUCER:
         if sha256(canonical(recorded)).hexdigest() != HISTORICAL_FILES:
             raise ValueError("historical state producer source differs from the enrolled Git tree")
-        if sha256(canonical(installed)).hexdigest() not in READER_PROFILES:
+        reviewed = sha256(canonical(installed)).hexdigest()
+        if reviewed in READER_PROFILES:
+            return
+        enrollment = EXTENDED_READER_PROFILES.get(reviewed)
+        if enrollment is None:
             raise ValueError("installed state reader source differs from the enrolled replay profiles")
+        expected, extras = enrollment
+        for name in extras:
+            installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
+        if sha256(canonical(installed)).hexdigest() not in expected:
+            raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
     elif recorded != installed:
         raise ValueError("installed writer source differs")

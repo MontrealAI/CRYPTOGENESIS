@@ -11,6 +11,7 @@ COMPUTE_SCHEMA = "cryptogenesis.paged-state.v2"
 POOLED_COMPUTE_SCHEMA = "cryptogenesis.paged-state.v3"
 EVM_COMPUTE_SCHEMA = "cryptogenesis.paged-state.prague.v1"
 SPARSE_EVM_COMPUTE_SCHEMA = "cryptogenesis.paged-state.prague.v2"
+SLOT_EVM_COMPUTE_SCHEMA = "cryptogenesis.paged-state.prague-slots.v1"
 # Contract words can use a full page. The smaller records are packed by section.
 JOB_PAGE_SIZE = 16
 COMPUTE_SECTIONS = (("contracts", 1, 48), ("jobs", JOB_PAGE_SIZE, 256), ("grants", 16, 256),
@@ -20,7 +21,8 @@ PAGE_SIZE = 16
 # The three existing schemas and their encodings remain byte-identical.
 TERMINAL_SCHEMAS = {POOLED_COMPUTE_SCHEMA: "cryptogenesis.paged-state.terminal.v1",
                     EVM_COMPUTE_SCHEMA: "cryptogenesis.paged-state.prague-terminal.v1",
-                    SPARSE_EVM_COMPUTE_SCHEMA: "cryptogenesis.paged-state.prague-terminal.v2"}
+                    SPARSE_EVM_COMPUTE_SCHEMA: "cryptogenesis.paged-state.prague-terminal.v2",
+                    SLOT_EVM_COMPUTE_SCHEMA: "cryptogenesis.paged-state.prague-slots-terminal.v1"}
 TERMINAL_BASE = {value: key for key, value in TERMINAL_SCHEMAS.items()}
 TERMINAL_SECTION = ("retired_jobs", PAGE_SIZE, 0)
 MAX_ACCOUNTS = 32_768
@@ -44,12 +46,18 @@ def validate_storage(storage):
         raise ValueError("application storage exceeds the qualification envelope")
 
 
-def _usage(counts, storage, terminal_bytes=0):
+def _usage(counts, storage, terminal_bytes=0, *, evm_words=None):
     validate_storage(storage)
     occupied = sum((counts[name] + size - 1) // size for name, size, _ in APP_SECTIONS)
     reserved = sum(counts[name] * RECORD_RESERVES[name] for name, _, _ in APP_SECTIONS)
     occupied += counts.get("evm", 0)
     reserved += counts.get("evm", 0) * EVM_RECORD_RESERVE
+    if evm_words is not None:
+        from .evm_storage import WORD_RESERVE
+
+        if type(evm_words) is not int or not 0 <= evm_words <= storage["reserved_bytes"] // WORD_RESERVE:
+            raise ValueError("authenticated EVM word count exceeds the signed byte reservation")
+        reserved += evm_words * WORD_RESERVE
     terminal_pages = (counts.get("retired_jobs", 0) + PAGE_SIZE - 1) // PAGE_SIZE
     if type(terminal_bytes) is not int or terminal_bytes < 0:
         raise ValueError("invalid terminal Job byte reservation")
@@ -59,7 +67,7 @@ def _usage(counts, storage, terminal_bytes=0):
         raise ValueError("application storage reservation exceeds signed genesis limits")
 
 
-def check_application_reservation(compute, *, retiring_bytes=None):
+def check_application_reservation(compute, *, retiring_bytes=None, migrating_slots=False):
     """Check occupied application pages and reserved bytes without building their commitments."""
     counts = {name: len(compute[name]) for name, _, _ in APP_SECTIONS}
     counts["evm"] = len(compute.get("evm", {}))
@@ -69,7 +77,12 @@ def check_application_reservation(compute, *, retiring_bytes=None):
         counts["jobs"] -= 1
         counts["retired_jobs"] += 1
         terminal_bytes += retiring_bytes
-    _usage(counts, compute["storage"], terminal_bytes)
+    words = _evm_words(compute) if migrating_slots or "evm_storage_activation" in compute else None
+    _usage(counts, compute["storage"], terminal_bytes, evm_words=words)
+
+
+def _evm_words(compute):
+    return sum(len(record["storage"]) for record in compute.get("evm", {}).values())
 
 
 def batches(records, size=PAGE_SIZE):
@@ -96,7 +109,14 @@ def _other_contents(state):
         if "retired_jobs" in state["compute"]:
             sections = (*sections, TERMINAL_SECTION)
         for name, size, _ in sections:
-            yield from batches(state["compute"][name], size)
+            if name == "evm" and "evm_storage_activation" in state["compute"]:
+                from .evm_storage import header
+
+                records = state["compute"][name]
+                for address in sorted(records):
+                    yield [[address, header(records[address])]]
+            else:
+                yield from batches(state["compute"][name], size)
 
 
 def page_digest(page):
@@ -152,8 +172,13 @@ def _index(state, account_digests):
         if "storage" in state["compute"]:
             storage = state["compute"]["storage"]
             terminal_bytes = state["compute"].get("retired_job_bytes", 0)
-            _usage(manifest["compute_counts"], storage, terminal_bytes)
-            manifest["schema"] = _pooled_schema(state)
+            schema = _pooled_schema(state)
+            words = None
+            if schema == SLOT_EVM_COMPUTE_SCHEMA:
+                manifest["evm_storage_activation"] = state["compute"]["evm_storage_activation"]
+                words = manifest["evm_storage_words"] = _evm_words(state["compute"])
+            _usage(manifest["compute_counts"], storage, terminal_bytes, evm_words=words)
+            manifest["schema"] = schema
             if "retired_jobs" in state["compute"]:
                 manifest["schema"] = TERMINAL_SCHEMAS[manifest["schema"]]
                 manifest["retired_job_bytes"] = terminal_bytes
@@ -164,10 +189,14 @@ def _index(state, account_digests):
 def _pooled_schema(state):
     if "evm" not in state["compute"]:
         return POOLED_COMPUTE_SCHEMA
-    from sovereign_compute import prague
+    from sovereign_compute import prague, prague_resources, prague_state_intent, prague_temporal_intent
 
     descriptor = state.get("evolution_registry", {}).get("active", {}).get("evm", {})
-    return SPARSE_EVM_COMPUTE_SCHEMA if descriptor.get("implementation") == prague.PROFILE else EVM_COMPUTE_SCHEMA
+    if descriptor.get("implementation") == prague_state_intent.PROFILE:
+        return SLOT_EVM_COMPUTE_SCHEMA
+    sparse = (prague.PROFILE, prague_resources.PROFILE, prague_temporal_intent.PROFILE)
+    return (SPARSE_EVM_COMPUTE_SCHEMA if descriptor.get("implementation") in sparse
+            else EVM_COMPUTE_SCHEMA)
 
 
 def root(manifest):
@@ -175,18 +204,31 @@ def root(manifest):
 
 
 def object_digest(content):
-    return page_digest(content) if type(content) is list else native_accounts.node_digest(content)
+    if type(content) is list:
+        return page_digest(content)
+    from . import evm_storage_tree
+
+    if evm_storage_tree.is_node(content):
+        return evm_storage_tree.node_digest(content)
+    return native_accounts.node_digest(content)
 
 
 def snapshot_objects(state, manifest):
     yield from zip(manifest["pages"], contents(state), strict=True)
     if "account_tree" in manifest:
         yield from native_accounts.indexed(state["accounts"]).objects()
+    if "evm_storage_words" in manifest:
+        seen = set()
+        for address in sorted(state["compute"]["evm"]):
+            for commitment, content in state["compute"]["evm"][address]["storage"].objects():
+                if commitment not in seen:
+                    seen.add(commitment)
+                    yield commitment, content
 
 
 def layout(manifest):
     """Return flat section sizes in page order. The account tree is separate."""
-    evm_schemas = (EVM_COMPUTE_SCHEMA, SPARSE_EVM_COMPUTE_SCHEMA)
+    evm_schemas = (EVM_COMPUTE_SCHEMA, SPARSE_EVM_COMPUTE_SCHEMA, SLOT_EVM_COMPUTE_SCHEMA)
     pooled_schemas = (POOLED_COMPUTE_SCHEMA, *evm_schemas)
     if type(manifest) is not dict:
         raise ValueError("invalid authenticated state page schema")
@@ -206,6 +248,13 @@ def layout(manifest):
         fields.add("compute_counts")
     if pooled:
         fields.add("compute_storage")
+    if schema == SLOT_EVM_COMPUTE_SCHEMA:
+        fields.update({"evm_storage_activation", "evm_storage_words"})
+        activation = manifest.get("evm_storage_activation")
+        from .codec import MAX_INT
+
+        if type(activation) is not int or not 1 <= activation <= MAX_INT:
+            raise ValueError("invalid authenticated EVM storage activation height")
     metadata = manifest.get("metadata")
     try:
         reservation = native_accounts.reservation(metadata) if type(metadata) is dict else None
@@ -244,14 +293,17 @@ def layout(manifest):
         for name, size, capacity in layout_sections:
             if pooled and (name in RECORD_RESERVES or name == "retired_jobs"):
                 capacity = manifest["compute_storage"]["pages"] * size
-            if name == "evm" and schema == SPARSE_EVM_COMPUTE_SCHEMA:
+            if name == "evm" and schema in (SPARSE_EVM_COMPUTE_SCHEMA, SLOT_EVM_COMPUTE_SCHEMA):
                 capacity = manifest["compute_storage"]["pages"]
             count = sections[name]
             if type(count) is not int or not 0 <= count <= capacity:
                 raise ValueError("invalid authenticated Compute section size")
             counts.append((name, size, count))
         if pooled:
-            _usage(sections, manifest["compute_storage"], manifest.get("retired_job_bytes", 0))
+            words = manifest["evm_storage_words"] if schema == SLOT_EVM_COMPUTE_SCHEMA else None
+            if schema == SLOT_EVM_COMPUTE_SCHEMA and words is None:
+                raise ValueError("missing authenticated EVM storage count")
+            _usage(sections, manifest["compute_storage"], manifest.get("retired_job_bytes", 0), evm_words=words)
     if len(manifest["pages"]) != sum((count + size - 1) // size for _, size, count in counts):
         raise ValueError("page count differs from the authenticated section sizes")
     return counts
@@ -279,6 +331,12 @@ def restore(manifest, fetch):
                             for name, size, count in remaining}
         if "compute_storage" in manifest:
             state["compute"]["storage"] = dict(manifest["compute_storage"])
+        if "evm_storage_words" in manifest:
+            from . import evm_storage
+
+            state["compute"]["evm"] = evm_storage.restore(state["compute"]["evm"],
+                                                          manifest["evm_storage_words"], fetch)
+            state["compute"][evm_storage.ACTIVATION] = manifest["evm_storage_activation"]
     if "retired_job_bytes" in manifest:
         from sovereign_compute import ordinary_job_archive
         state["compute"]["retired_job_bytes"] = manifest["retired_job_bytes"]

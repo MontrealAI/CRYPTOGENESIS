@@ -1,0 +1,32 @@
+{
+  "anchor_sha256": "cd9d43aa9e33edf2ca4a3a5131a8a2c971a61968db9ad62ed6eb592180da80ae",
+  "canonical_seal_sha256": "51e47c25314ef50958146933363c771ba7edf0a6807b096686892bb041a10326",
+  "certifiers": {
+    "validator-0": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "validator-1": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ],
+    "validator-2": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ]
+  },
+  "fee_test": 900003,
+  "gas_used": 98967,
+  "recorded_token_event_amounts": [
+    1000360,
+    10000000
+  ],
+  "recorded_total_credit": 11000360,
+  "same_boot_elapsed_ns_observed": 4178861910907,
+  "scope": "standalone seal, pin and signed-intent consistency and recorded event amounts",
+  "sealed_producer_source": "local-quorum",
+  "seconds_after_cutoff": 833,
+  "timestamp_toronto": "2026-12-04T17:51:14-05:00",
+  "timestamp_utc": "2026-12-04T22:51:14+00:00",
+  "transaction_id": "3ec79d44fad71ef97ce73119fdd9d4b5b2ff4632e98b99cd997ad87039f0fe97"
+}

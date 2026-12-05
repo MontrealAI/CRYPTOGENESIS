@@ -16,6 +16,7 @@ JOBS = {
         "replay (ubuntu-24.04-arm)",
     ),
     "host-ceremony": (
+        "Admit exact cross-host source",
         "Four validators and three witnesses / 4 validators / v0",
         "Four validators and three witnesses / 4 validators / v1",
         "Four validators and three witnesses / 4 validators / v2",

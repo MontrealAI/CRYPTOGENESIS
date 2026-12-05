@@ -69,8 +69,8 @@ def main():
             else:
                 result = omega_evm.prepare_operation(*position, args.amount, args.capability, gas=args.gas)
         elif args.command == "query-evm":
-            from . import prague
-            view = prague.query(current, args.actor, args.address, args.code, args.data, gas=args.gas)
+            from . import prague_client
+            view = prague_client.query(current, args.actor, args.address, args.code, args.data, gas=args.gas)
             result = {"chain_id": current.chain_id, "height": current.height, "tip": current.tip,
                       "state_root": current.state_commitment(), "address": args.address, "code": args.code, "result": view}
         elif args.command == "proof":

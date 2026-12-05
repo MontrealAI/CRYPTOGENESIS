@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from . import wallet
+from .certified_time import preview_at_head
 from .codec import canonical, loads
 from .ledger import LedgerError, _object, block_id
 from .research_storage import read_bounded
@@ -23,7 +24,7 @@ def _content(origin, packet):
     body = packet["body"]
     if body["kind"] != "transfer" or "fee_sponsor" in body["payload"]:
         raise LedgerError("portable payment requires a direct native transfer signed by its owner")
-    origin.prepare_block([packet])
+    preview_at_head(origin, [packet])
     return {"schema": SCHEMA, "origin": pins(origin), "payment": transaction_id(packet)}
 
 
@@ -71,7 +72,7 @@ def reconcile(origin, current, bundle, *, ancestor_tip, inclusion=None):
     if current.state["accounts"][view["actor"]]["nonce"] != view["nonce"]:
         return {**view, "status": "nonce-consumed"}
     try:
-        current.prepare_block([bundle["packet"]])
+        preview_at_head(current, [bundle["packet"]])
     except ValueError:
         return {**view, "status": "invalid-at-current-head"}
     return {**view, "status": "eligible-to-forward"}

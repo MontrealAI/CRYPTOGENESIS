@@ -1,0 +1,11 @@
+test_changed_candidate_head_requires_new_candidate (test_observe_queue.QueueObservationTests.test_changed_candidate_head_requires_new_candidate) ... ok
+test_complete_observation_preserves_current_and_active_runs (test_observe_queue.QueueObservationTests.test_complete_observation_preserves_current_and_active_runs) ... ok
+test_incomplete_queue_is_rejected (test_observe_queue.QueueObservationTests.test_incomplete_queue_is_rejected) ... ok
+test_missing_or_inconsistent_ancestry_requires_review (test_observe_queue.QueueObservationTests.test_missing_or_inconsistent_ancestry_requires_review) ... ok
+test_run_that_advanced_is_rejected_as_pending (test_observe_queue.QueueObservationTests.test_run_that_advanced_is_rejected_as_pending) ... ok
+test_wrong_workflow_cannot_enter_queue (test_observe_queue.QueueObservationTests.test_wrong_workflow_cannot_enter_queue) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK

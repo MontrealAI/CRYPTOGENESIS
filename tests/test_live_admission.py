@@ -16,6 +16,7 @@ from qualification.live_peer import _listener
 
 class IntakeLedger:
     chain_id = "fixture-chain"
+    requires_certified_time = False
 
     def __init__(self):
         self.next_nonce = 0
@@ -102,6 +103,22 @@ class TransferAdmissionTests(unittest.TestCase):
         with self.assertRaisesRegex(LedgerError, "transfers only"):
             queue.admit(self.ledger, envelope(kind="retire-family"))
         self.assertFalse(any(item["body"]["kind"] != "transfer" for item in self.ledger.checked))
+
+    def test_timed_intake_previews_at_the_certified_head(self):
+        self.ledger.requires_certified_time = True
+        self.ledger._state["certified_time"] = {"timestamp": 1_735_689_601}
+        prepare = self.ledger.prepare_block
+
+        def prepare_timed(transactions, *, timestamp):
+            self.assertEqual(timestamp, 1_735_689_601)
+            return prepare(transactions)
+
+        queue = TransferQueue(self.path, self.ledger)
+        self.addCleanup(queue.close)
+        item = envelope()
+        with patch.object(self.ledger, "prepare_block", side_effect=prepare_timed) as checked:
+            self.assertTrue(queue.admit(self.ledger, item)["accepted"])
+        checked.assert_called_once_with([item], timestamp=1_735_689_601)
 
     def test_mailbox_repairs_interrupted_receipt_without_resubmitting(self):
         queue = TransferQueue(self.path, self.ledger)

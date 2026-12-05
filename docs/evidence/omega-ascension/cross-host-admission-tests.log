@@ -1,0 +1,32 @@
+test_admits_current_exact_head_without_using_the_merge_sha (test_host_ceremony_source_admission.CeremonySourceAdmission.test_admits_current_exact_head_without_using_the_merge_sha) ... ok
+test_fork_uses_base_repo_read_only_metadata (test_host_ceremony_source_admission.CeremonySourceAdmission.test_fork_uses_base_repo_read_only_metadata) ... ok
+test_only_canonical_provider_get_and_http_failures_fail_closed (test_host_ceremony_source_admission.CeremonySourceAdmission.test_only_canonical_provider_get_and_http_failures_fail_closed) ... ok
+test_push_and_manual_use_starting_sha_without_pr_api_access (test_host_ceremony_source_admission.CeremonySourceAdmission.test_push_and_manual_use_starting_sha_without_pr_api_access) ... ok
+test_ref_mismatch_is_not_evidence_of_a_superseded_source (test_host_ceremony_source_admission.CeremonySourceAdmission.test_ref_mismatch_is_not_evidence_of_a_superseded_source) ... ok
+test_rejects_changed_checkout_or_event_before_network (test_host_ceremony_source_admission.CeremonySourceAdmission.test_rejects_changed_checkout_or_event_before_network) ... ok
+test_release_roster_requires_admission_and_all_seventeen_old_jobs (test_host_ceremony_source_admission.CeremonySourceAdmission.test_release_roster_requires_admission_and_all_seventeen_old_jobs) ... ok
+test_superseded_and_closed_are_distinct_from_unavailable_metadata (test_host_ceremony_source_admission.CeremonySourceAdmission.test_superseded_and_closed_are_distinct_from_unavailable_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.005s
+
+OK
+test_exact_original_push_without_workflow_search_index (tests.test_release_run_discovery.OriginalCanonicalWorkflowTests.test_exact_original_push_without_workflow_search_index) ... ok
+test_reject_wrong_source_control_and_partial_or_failed_rosters (tests.test_release_run_discovery.OriginalCanonicalWorkflowTests.test_reject_wrong_source_control_and_partial_or_failed_rosters) ... ok
+test_civilization_release_preserves_funded_checkpoint_scope (tests.test_testnet_prerelease.TestnetPrerelease.test_civilization_release_preserves_funded_checkpoint_scope) ... ok
+test_credential_or_symlink_in_expected_path (tests.test_testnet_prerelease.TestnetPrerelease.test_credential_or_symlink_in_expected_path) ... ok
+test_cross_host_cannot_include_operator_credentials (tests.test_testnet_prerelease.TestnetPrerelease.test_cross_host_cannot_include_operator_credentials) ... ok
+test_evolution_export_contains_only_the_nine_public_records (tests.test_testnet_prerelease.TestnetPrerelease.test_evolution_export_contains_only_the_nine_public_records) ... ok
+test_native_account_release_inspects_compressed_certificate_records (tests.test_testnet_prerelease.TestnetPrerelease.test_native_account_release_inspects_compressed_certificate_records) ... ok
+test_only_declared_complete_receipts (tests.test_testnet_prerelease.TestnetPrerelease.test_only_declared_complete_receipts) ... ok
+test_operator_documentation_reproduces_across_timezones (tests.test_testnet_prerelease.TestnetPrerelease.test_operator_documentation_reproduces_across_timezones) ... ok
+test_partitioned_receipt_is_scoped_to_the_replayed_public_campaign (tests.test_testnet_prerelease.TestnetPrerelease.test_partitioned_receipt_is_scoped_to_the_replayed_public_campaign) ... ok
+test_productive_source_must_match_reviewed_upstream (tests.test_testnet_prerelease.TestnetPrerelease.test_productive_source_must_match_reviewed_upstream) ... ok
+test_reject_unbound_evidence_or_financial_authority (tests.test_testnet_prerelease.TestnetPrerelease.test_reject_unbound_evidence_or_financial_authority) ... ok
+test_source_marker_must_match_before_delivery (tests.test_testnet_prerelease.TestnetPrerelease.test_source_marker_must_match_before_delivery) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.041s
+
+OK
+PASS unchanged triggers, queue, cohort sizes, signing/recovery steps and read-only privileges

@@ -1,0 +1,16 @@
+{
+  "authenticated_active_words": 514,
+  "checks": [
+    "same committed root cold restore",
+    "shared slot objects deduplicated",
+    "present and absent slot proofs",
+    "altered content refused"
+  ],
+  "flat_pages": 3,
+  "header_proof_bytes": 1511,
+  "manifest_bytes": 1055,
+  "schema": "cryptogenesis.paged-state.prague-slots-terminal.v1",
+  "scope": "synthetic state-page composition without a finality claim",
+  "state_pages_source_sha256": "48d7f7be11fefb11d025c87c4b852d585578c699c0254f38aa6200551d7dd84c",
+  "unique_objects": 516
+}

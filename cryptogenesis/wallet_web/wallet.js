@@ -42,6 +42,7 @@ const fr = {
   computeContracts:"Contrats",computeJobs:"Mandats et fonds sous séquestre",computeGrants:"Autorisations des agents",
   computeReceipts:"Reçus d’exécution récents",computeKey:"Identifiant de la fiche",
   viewCompute:"Vérifier la fiche",computeDetails:"Paramètres de la transaction simulée",
+  evmPreviewTime:"Premier horodatage possible de l’aperçu EVM (UTC)",
   skip:"Accéder au portefeuille",wallet:"Portefeuille",overview:"Vue d’ensemble",send:"Envoyer",receive:"Recevoir",
   activity:"Vérifier",vault:"Coffre et récupération",navVault:"Coffre",local:"Autogarde locale",connecting:"Lecture de l’historique vérifié",
   balance:"Solde vérifié",units:"unités natives",selectAccount:"Choisir un compte",
@@ -103,6 +104,7 @@ Object.assign(fr, {workTitle:"Mandats et séquestre",workUnavailable:"Connectez 
   job_dispute:"Contester le mandat",job_accept:"Accepter le travail vérifié",job_settle:"Régler le séquestre",
   job_cancel:"Annuler le mandat admissible",job_refund:"Rembourser le séquestre admissible"});
 en.computeDetails = "Simulated transaction parameters";
+en.evmPreviewTime = "Earliest EVM preview time (UTC)";
 en.reviewQueued = "Review";
 en.dismissQueued = "Dismiss";
 en.milestoneCount = "Milestones";
@@ -461,6 +463,9 @@ function action(id, effect) {
 }
 function reviewFields() {
   const r = draft.review;
+  const previewTime = r.evm_preview_time
+    ? new Date(r.evm_preview_time.timestamp * 1000).toISOString()
+    : null;
   const rows = [["operation",translate(r.omega_action ? "omega_" + r.omega_action : r.asset_action || r.application_action || r.operation)],
     ["account",r.actor],["recipient",r.recipient],
     ["omegaId",r.omega_identity],["omegaDigest",r.omega_commitment],["omegaPrior",r.omega_from],
@@ -489,7 +494,8 @@ function reviewFields() {
     ["grantPerUse",r.grant_per_use === undefined ? null : units(r.grant_per_use)],
     ["grantRemaining",r.grant_remaining === undefined ? null : units(r.grant_remaining)],
     ["grantExpires",r.grant_expires === undefined ? null : number(r.grant_expires)],
-    ["computeDetails",r.compute],["newKeys",r.new_keys],["chainCommitment",r.chain_id],
+    ["computeDetails",r.compute],["evmPreviewTime",previewTime],
+    ["newKeys",r.new_keys],["chainCommitment",r.chain_id],
     ["anchor",r.tip],["approval",r.approval]];
   const facts = get("review-facts");
   facts.replaceChildren();

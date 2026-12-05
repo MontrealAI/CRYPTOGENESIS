@@ -1,0 +1,902 @@
+{
+  "schema": "sovereign.omega-ascension.register.v1",
+  "qualification_source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+  "decisions": {
+    "technical_completion": [
+      "TIME-01",
+      "ETH-01",
+      "AGIJOB-01",
+      "STATE-01",
+      "COMPUTE-01",
+      "EVOLUTION-01",
+      "INTEGRATION-01",
+      "DEVELOPER-01"
+    ],
+    "immutable_valueless_release": [
+      "RELEASE-01",
+      "DOCUMENTATION-01"
+    ],
+    "production_valueless": [
+      "COMMISSIONING-01",
+      "OPS-05",
+      "OPS-06",
+      "OPS-07",
+      "RELEASE-01"
+    ],
+    "independent_security": [
+      "SECURITY-01"
+    ],
+    "sustained_operation": [
+      "OPS-07",
+      "COMMISSIONING-01"
+    ],
+    "commercial_readiness": [
+      "ECONOMICS-01",
+      "AGIJOB-01"
+    ],
+    "real_value_commissioning": [
+      "COMMISSIONING-02"
+    ],
+    "complete_system_superiority": [
+      "SUPERIORITY-01"
+    ],
+    "recursive_advancement": [
+      "AUTOGENESIS-01",
+      "INTEGRATION-01"
+    ]
+  },
+  "gates": [
+    {
+      "id": "OPS-01",
+      "family": "OPS",
+      "status": "PASS",
+      "owner": "Original settlement operator",
+      "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+      "scope": "Original chain, Manager, same-boot anchors and expiry continuity",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/INDEPENDENT-H46-PIN.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/INDEPENDENT-H46-KEYLESS.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/H46-ORIGINAL-SCHEDULE.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Installed-product keyless replay of h1–h46 passed.",
+      "limitations": "This archived observation has its original scope; fresh liveness is separate.",
+      "next_action": "Preserve the h46 pin and retained valueless schedule."
+    },
+    {
+      "id": "OPS-02",
+      "family": "OPS",
+      "status": "PASS",
+      "owner": "Original settlement operator",
+      "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+      "scope": "Observed original startup limited by retained verification",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/EXPIRY-COLD-START-NO-GO.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/SUPERVISOR.stdout",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/DISPOSABLE-READINESS.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Historical scope recorded in docs/evidence/operational-sovereignty/acceptance.json.",
+      "limitations": "This archived observation has its original scope; fresh liveness is separate.",
+      "next_action": "Keep observed retained-history recovery staged away from the scheduled transaction."
+    },
+    {
+      "id": "OPS-03",
+      "family": "OPS",
+      "status": "PASS",
+      "owner": "Original settlement operator",
+      "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+      "scope": "Four current valueless peers serve the exact h46 proof over loopback",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/LIVE-HEALTH-SAMPLE.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/WATCH-SAMPLE.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Historical scope recorded in docs/evidence/operational-sovereignty/acceptance.json.",
+      "limitations": "This archived observation has its original scope; fresh liveness is separate.",
+      "next_action": "Refresh the authenticated four-peer readback under the original boot before authorization."
+    },
+    {
+      "id": "OPS-04",
+      "family": "OPS",
+      "status": "PASS",
+      "owner": "Original settlement operator",
+      "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+      "scope": "Original approval prepared and armed under exclusive operator fence",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/OPERATOR-ARMED.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/SUPERVISOR-UNIT-TESTS.log",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/REPLAY-WATCH-SAMPLE.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Historical scope recorded in docs/evidence/operational-sovereignty/acceptance.json.",
+      "limitations": "This archived observation has its original scope; fresh liveness is separate.",
+      "next_action": "Keep the original one-shot fence and preserve the earlier failed startup."
+    },
+    {
+      "id": "OPS-05",
+      "family": "OPS",
+      "status": "BLOCKED",
+      "owner": "Original settlement operator",
+      "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+      "scope": "Original one-day settlement terminal certificate",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/PENDING-KEYLESS.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/PENDING-INSTALLED-VERIFY.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Historical scope recorded in docs/evidence/operational-sovereignty/acceptance.json.",
+      "limitations": "86,400-second same-boot interval has not elapsed at observation, so no approval was submitted.",
+      "next_action": "Wait for both original clocks and quorum, then let the authorized guarded supervisor submit the one transaction."
+    },
+    {
+      "id": "OPS-06",
+      "family": "OPS",
+      "status": "NOT RUN",
+      "owner": "Original settlement operator",
+      "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+      "scope": "Installed keyless replay of terminal approval, actual distributions and liabilities",
+      "dependencies": [
+        "OPS-05"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/APPROVAL-VERIFIER-CONTROLS.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/verify_approval.py"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Historical scope recorded in docs/evidence/operational-sovereignty/acceptance.json.",
+      "limitations": "No terminal approval certificate exists as of the retained observation.",
+      "next_action": "Independently install the pinned verifier and reconcile the terminal h47 certificate, fees, distributions and liabilities."
+    },
+    {
+      "id": "OPS-07",
+      "family": "OPS",
+      "status": "BLOCKED",
+      "owner": "Original settlement operator",
+      "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+      "scope": "Independent durable operation through the entire window",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/WATCH-EVENTS.jsonl",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/DISPOSABLE-READINESS.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Historical scope recorded in docs/evidence/operational-sovereignty/acceptance.json.",
+      "limitations": "Original same-boot supervisor recovered after stale observations. Continuity through terminal settlement remains unestablished.",
+      "next_action": "Collect durable continuity and interruption evidence on the exact original host through terminal replay."
+    },
+    {
+      "id": "OPS-08",
+      "family": "OPS",
+      "status": "ABSTAIN",
+      "owner": "Original settlement operator",
+      "source": "70c7108b7dffb8efdaac259c203223412c7e3829",
+      "scope": "Comparative production operational superiority",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/operational-sovereignty/DISPOSABLE-READINESS.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Historical scope recorded in docs/evidence/operational-sovereignty/acceptance.json.",
+      "limitations": "No equivalent independently operated Ethereum and SOVEREIGN recovery campaign was run.",
+      "next_action": "Register and execute a matched operational comparison with a fully qualified comparator."
+    },
+    {
+      "id": "R13-01",
+      "family": "AGIJOB",
+      "status": "PASS",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Exact historic Manager h57 refusal and h92 continuity",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/r13-h57-storage-witness.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/H57-H92-KEYLESS.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Keyless replay and existing Geth readback",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-02",
+      "family": "STATE",
+      "status": "PASS",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Governed slot migration and bounded independently verifiable storage",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/../../../tests/test_prague_state_governance.py",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/checkpoint-composition.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/sparse-worker-bounds.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Synthetic same-instance certified contract testcase, checkpoint recovery and storage operation controls",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-03",
+      "family": "AGIJOB",
+      "status": "PASS",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Independent installed verification of certified same original Manager continuation",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/same-instance/KEY-TRANSITIONS.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/same-instance/h123-reconciliation.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/same-instance/PUBLIC-INSTALLED-VERIFICATION.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/same-instance/PUBLIC-WHEEL-MEMBER-READBACK.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/same-instance/WRONG-TERMINAL-PIN-REJECTION.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Fresh isolated installed-wheel replay authenticated h1–123, three payouts, exact deadline controls, terminal liabilities and gas accounting. Common administration and accelerated certified time.",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-04",
+      "family": "ETH",
+      "status": "PASS",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Scoped gas settlement and Geth comparison",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/sparse-worker-parity.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/../../../tests/test_prague_state_governance.py",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/h97-geth/summary.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Exact gas parity in nine worker cases and actor, sponsor and operation-limit accounting in certified fixtures",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-05",
+      "family": "TIME",
+      "status": "BLOCKED",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Complete temporal commissioning, elapsed day and legacy height-clock migration",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/EXPIRY-COLD-START-NO-GO.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/H57-H92-KEYLESS.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Original elapsed hold and exact R12 replay remain separately anchored. A populated legacy clock has no approved application-specific migration.",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-06",
+      "family": "RECOVERY",
+      "status": "PASS",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Installed STELLAR historical and fresh-campaign regression",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/stellar-binding-exact-evidence.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/installed-wheel-source-parity.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/local-full-regression.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Clean source-bound local Linux wheel and keyless replay. Target platform and full exact hosted matrix require separate qualification.",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-07",
+      "family": "SUPERIORITY",
+      "status": "ABSTAIN",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Complete-resource superiority against a mature Ethereum storage operator",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/benchmark-results.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/sparse-worker-parity.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/h97-geth/summary.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Isolated update benchmark and Geth effect parity are published. Matched full node economic and resource trial is missing.",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-08",
+      "family": "INTEGRATION",
+      "status": "NOT RUN",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Persistent integrated advancement engines and independent fresh successor application",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Reusable storage, migration and proof code is present. No independent operating and causal campaign is certified.",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-09",
+      "family": "RELEASE",
+      "status": "BLOCKED",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Authorized integration, independent commissioning and immutable publication",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/65"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Draft PR 66, existing R12 predecessor qualification, exact final hosted checks and independent commissioning",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-10",
+      "family": "CIVILIZATION",
+      "status": "NOT RUN",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Sustained concurrent population growth across jobs, agents and validators",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/same-instance/h123-reconciliation.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Three sequential paid Jobs and subsequently certified adversarial deadline controls are documented. An independent sustained multi-agent campaign remains unqualified.",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "R13-11",
+      "family": "AGIJOB",
+      "status": "PASS",
+      "owner": "R13 qualification owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Genuine elapsed-time assigned-job expiry and keyless terminal reconciliation",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/real-clock/INDEPENDENT-H46-KEYLESS.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/evidence/state-transcendence/evidence/real-clock/INDEPENDENT-H46-CLOCK-CONSISTENCY.json"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "See exact installed and independent replay evidence in the archived R13 gate.",
+      "limitations": "Independent installed-product evidence through h46, one observed host and an original 3,600-second assignment duration.",
+      "next_action": "Retain exact scope and run the next unpassed acceptance in the R13 register."
+    },
+    {
+      "id": "TIME-01",
+      "family": "TIME",
+      "status": "BLOCKED",
+      "owner": "Certified-time maintainers",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Complete temporal integrity, legacy height-deadline migration and unaffected economic rights.",
+      "dependencies": [
+        "OPS-05",
+        "OPS-06"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/CERTIFIED-PRAGUE-TIME.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Replay the original terminal event and independently qualify an explicit legacy-deadline migration under clock, partition and restart controls.",
+      "next_action": "Replay the original terminal event and independently qualify an explicit legacy-deadline migration under clock, partition and restart controls."
+    },
+    {
+      "id": "ETH-01",
+      "family": "ETH",
+      "status": "BLOCKED",
+      "owner": "Execution and RPC maintainers",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Advertised current Ethereum execution and developer compatibility.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/UNIVERSAL-PROGRAMMABILITY.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "Deployed Ethereum Fusaka/Osaka profile, official fixtures and independent clients.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Qualify the exact integrated RPC surface and the current execution fork against official fixtures and independent clients.",
+      "next_action": "Qualify the exact integrated RPC surface and the current execution fork against official fixtures and independent clients."
+    },
+    {
+      "id": "AGIJOB-01",
+      "family": "AGIJOB",
+      "status": "BLOCKED",
+      "owner": "Application integration owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Historical and current immutable Manager releases on the native network with concurrent persistent Jobs.",
+      "dependencies": [
+        "OPS-05",
+        "OPS-06",
+        "TIME-01"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/STATE-TRANSCENDENCE.md",
+        "https://github.com/MontrealAI/AGIJobManager/releases/tag/v1.20.2"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Measure 1K same-instance Jobs before controlled 10K and 100K ramps; preserve deadlines, authorization, liabilities and throughput evidence.",
+      "next_action": "Measure 1K same-instance Jobs before controlled 10K and 100K ramps; preserve deadlines, authorization, liabilities and throughput evidence."
+    },
+    {
+      "id": "STATE-01",
+      "family": "STATE",
+      "status": "NOT RUN",
+      "owner": "Authenticated-state maintainers",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Resource-bounded, governed persistent state growth at an independently qualified workload.",
+      "dependencies": [
+        "R13-02",
+        "R13-03"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/STATE-TRANSCENDENCE.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Run progressively larger same-instance growth against the unchanged storage profile and measure finality, storage and recovery.",
+      "next_action": "Run progressively larger same-instance growth against the unchanged storage profile and measure finality, storage and recovery."
+    },
+    {
+      "id": "COMPUTE-01",
+      "family": "COMPUTE",
+      "status": "BLOCKED",
+      "owner": "Universal Compute maintainers",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Advertised meter, historical profiles and deterministic cross-runtime monetary conservation.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/UNIVERSAL-PROGRAMMABILITY.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Complete the exact integrated universal-programmability workflow and admit only qualified runtime profiles.",
+      "next_action": "Complete the exact integrated universal-programmability workflow and admit only qualified runtime profiles."
+    },
+    {
+      "id": "TRANSCENDENCE-01",
+      "family": "TRANSCENDENCE",
+      "status": "NOT RUN",
+      "owner": "Scaling advancement owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Persistent scaling discovery and independently qualified governed deployment.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/STELLAR-SCALE.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/STATE-TRANSCENDENCE.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Complete the integrated workload-to-governed-activation loop while replaying existing Jobs.",
+      "next_action": "Complete the integrated workload-to-governed-activation loop while replaying existing Jobs."
+    },
+    {
+      "id": "CRYPTOGENESIS-01",
+      "family": "CRYPTOGENESIS",
+      "status": "BLOCKED",
+      "owner": "Defensive qualification owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Continuously operated defensive discovery, custody continuity, and independently accepted evolution.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/SOVEREIGN-EXTERNAL-REVIEW.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/EVOLUTION.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Stage role-bound signer recovery and verify retired authority refusal with external reviewers.",
+      "next_action": "Stage role-bound signer recovery and verify retired authority refusal with external reviewers."
+    },
+    {
+      "id": "AUTOGENESIS-01",
+      "family": "AUTOGENESIS",
+      "status": "NOT RUN",
+      "owner": "Invention and independent qualification owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Prospective causal G₀ → G₁ → G₂ on a freshly selected, materially different successor.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/AUTOGENESIS-VERIFICATION-ARCHITECTURES.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "Conventional engineering, specialist, coding agent, evolutionary search and transparent artifact reuse.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Freeze matched budgets and baselines, accept a real improvement and qualify a fresh successor using retained capabilities.",
+      "next_action": "Freeze matched budgets and baselines, accept a real improvement and qualify a fresh successor using retained capabilities."
+    },
+    {
+      "id": "TRANSFORMATIONAL-01",
+      "family": "TRANSFORMATIONAL",
+      "status": "BLOCKED",
+      "owner": "Transformational research owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Six implemented mechanisms at natural workloads with independent measurement and adverse controls.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/SOVEREIGN-RESEARCH.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "All six supplied manuscripts were pinned and mapped. Exact h97 applicability checker qualifies one retained boundary.",
+      "next_action": "Map each supplied manuscript to reproducible constructs and independent checkers, then qualify on the integrated campaign."
+    },
+    {
+      "id": "EVOLUTION-01",
+      "family": "EVOLUTION",
+      "status": "BLOCKED",
+      "owner": "Governance and native runtime owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Authenticated evolution without rewriting original history or outstanding economic rights.",
+      "dependencies": [
+        "TIME-01"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/UNIVERSAL-EVOLUTION.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/CERTIFIED-PRAGUE-TIME.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Run a representative authorized transition and recover during controlled interruption while verifying finality and liabilities.",
+      "next_action": "Run a representative authorized transition and recover during controlled interruption while verifying finality and liabilities."
+    },
+    {
+      "id": "INTEGRATION-01",
+      "family": "INTEGRATION",
+      "status": "NOT RUN",
+      "owner": "Integrated qualification owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Two repeated end-to-end commissioned advancement cycles with independent acceptance and causal inheritance.",
+      "dependencies": [
+        "AGIJOB-01",
+        "TRANSCENDENCE-01",
+        "CRYPTOGENESIS-01",
+        "AUTOGENESIS-01",
+        "TRANSFORMATIONAL-01",
+        "EVOLUTION-01"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/PRODUCTIVE-FRONTIER.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Commission a valueless improvement with the actual Manager, govern it and repeat for a materially different improvement.",
+      "next_action": "Commission a valueless improvement with the actual Manager, govern it and repeat for a materially different improvement."
+    },
+    {
+      "id": "CIVILIZATION-01",
+      "family": "CIVILIZATION",
+      "status": "NOT RUN",
+      "owner": "Scale and measurement owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Native workload ramp and calibrated logical populations with distinct claims.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/CIVILIZATION-SCALE-RAMP.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Exact Atlas model replay passed 684 scenarios and 36 explicit trials; native civilization-scale acceptance is open.",
+      "next_action": "Measure real wallet, validator and contract workloads and separately model civilization-scale populations."
+    },
+    {
+      "id": "ECONOMICS-01",
+      "family": "ECONOMICS",
+      "status": "NOT RUN",
+      "owner": "Economic review owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Positive complete-cost economics with real external acceptance and separately authorized paid outcomes.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/PRODUCTIVE-FRONTIER.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/SOVEREIGN-ECONOMIC-GATES.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Run independent cost accounting including failed candidates and obtain genuine paid acceptance through separate authority.",
+      "next_action": "Run independent cost accounting including failed candidates and obtain genuine paid acceptance through separate authority."
+    },
+    {
+      "id": "SUPERIORITY-01",
+      "family": "SUPERIORITY",
+      "status": "ABSTAIN",
+      "owner": "Independent comparative laboratory",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Complete-system superiority at matched trust assumptions, equivalent accepted outcomes and full cost.",
+      "dependencies": [
+        "OPS-08",
+        "INTEGRATION-01",
+        "ECONOMICS-01"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/SOVEREIGN-GATES.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "Current L1, independent execution and consensus clients, mature optimistic and validity rollups, and a strong conventional system.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Preregister the full comparator suite and required margins, then measure at equal resources and equal service.",
+      "next_action": "Preregister the full comparator suite and required margins, then measure at equal resources and equal service."
+    },
+    {
+      "id": "SECURITY-01",
+      "family": "SECURITY",
+      "status": "BLOCKED",
+      "owner": "Independent protocol, cryptography and custody reviewers",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Declared fault, signer, transport, recovery, governance and supply-chain assumptions independently accepted.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/SOVEREIGN-EXTERNAL-REVIEW.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Obtain genuine independent review on the exact integrated source and resolve consequential findings.",
+      "next_action": "Obtain genuine independent review on the exact integrated source and resolve consequential findings."
+    },
+    {
+      "id": "WALLET-01",
+      "family": "WALLET",
+      "status": "BLOCKED",
+      "owner": "Cross-platform qualification owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Installed wallet lifecycle, custody, recovery and Ethereum interoperability across advertised operating systems.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/SOVEREIGN-WALLET-SDK.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47445703195",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47445703195/artifacts/15900586436"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Exact R13 macOS rerun passed on an unchanged source; complete supported-platform qualification is pending.",
+      "next_action": "Complete platform journeys for the exact integrated build and keep historical hosted failures in the audit trail."
+    },
+    {
+      "id": "DEVELOPER-01",
+      "family": "DEVELOPER",
+      "status": "BLOCKED",
+      "owner": "SDK, tooling and application owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Installed developer journeys for RPC, contract deploy, verification, debugging and mainstream tools.",
+      "dependencies": [
+        "ETH-01"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/UNIVERSAL-PROGRAMMABILITY.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Independently run the compiled-contract and wallet workflows against the exact integrated historical and current profiles.",
+      "next_action": "Independently run the compiled-contract and wallet workflows against the exact integrated historical and current profiles."
+    },
+    {
+      "id": "RECOVERY-01",
+      "family": "RECOVERY",
+      "status": "BLOCKED",
+      "owner": "Operator recovery owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Independent persistent backup and restoration with preserved signing authority and economic state.",
+      "dependencies": [
+        "OPS-07"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/OPERATIONAL-SOVEREIGNTY.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Measure authenticated cold and warm recovery on independent durable hosts; include signer refusal and original archive replay.",
+      "next_action": "Measure authenticated cold and warm recovery on independent durable hosts; include signer refusal and original archive replay."
+    },
+    {
+      "id": "COMMISSIONING-01",
+      "family": "COMMISSIONING",
+      "status": "BLOCKED",
+      "owner": "Authorized independent operators",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Production-grade valueless 72-hour stress, 30-day sustained operation and incident recovery.",
+      "dependencies": [
+        "OPS-07",
+        "RECOVERY-01",
+        "SECURITY-01"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/worldwide/PRODUCTION-COMMISSIONING-EN.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Enroll independent operators and run both duration requirements against the exact intended profile.",
+      "next_action": "Enroll independent operators and run both duration requirements against the exact intended profile."
+    },
+    {
+      "id": "COMMISSIONING-02",
+      "family": "COMMISSIONING",
+      "status": "BLOCKED",
+      "owner": "Network owner and independent legal, custody and governance roles",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Separate real-value financial authority and legal commissioning.",
+      "dependencies": [
+        "COMMISSIONING-01",
+        "ECONOMICS-01"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/worldwide/PRODUCTION-COMMISSIONING-EN.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Obtain documented legitimate approvals and custody acceptance through the separate owner process.",
+      "next_action": "Obtain documented legitimate approvals and custody acceptance through the separate owner process."
+    },
+    {
+      "id": "RELEASE-01",
+      "family": "RELEASE",
+      "status": "BLOCKED",
+      "owner": "Authorized release owner",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "Exact published candidate and canonical main qualification, reproducible authenticated artifacts and fresh installed replay.",
+      "dependencies": [
+        "R13-09",
+        "WALLET-01",
+        "COMPUTE-01"
+      ],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/SOVEREIGN-RELEASE-OPERATIONS.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Complete exact cross-host, mandatory CI and approvals; run exact main-push qualification before staging immutable release.",
+      "next_action": "Complete exact cross-host, mandatory CI and approvals; run exact main-push qualification before staging immutable release."
+    },
+    {
+      "id": "DOCUMENTATION-01",
+      "family": "DOCUMENTATION",
+      "status": "BLOCKED",
+      "owner": "Bilingual commissioning documentation owners",
+      "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "scope": "English and French installed setup, recovery, developer and operator journeys bound to published assets.",
+      "dependencies": [],
+      "acceptance": "Require reproducible evidence for the stated scope on the exact source before PASS.",
+      "procedure": "Use the linked procedure and raw records at the indicated identities.",
+      "evidence": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/worldwide/RELEASE-AND-SUPPORT-MATRIX-EN.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/worldwide/RELEASE-AND-SUPPORT-MATRIX-FR.md"
+      ],
+      "negative_controls": "Retain the adverse and incomplete cases in the linked evidence.",
+      "comparator": "No comparative claim at this scope.",
+      "independent_acceptance": "Independent acceptance of the full gate remains outstanding.",
+      "limitations": "Reproduce exact authenticated install and upgrade instructions on the actual candidate packages.",
+      "next_action": "Reproduce exact authenticated install and upgrade instructions on the actual candidate packages."
+    }
+  ]
+}

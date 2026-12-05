@@ -1,0 +1,302 @@
+{
+  "schema": "sovereign.cross-host-queue-receipt.v1",
+  "observed_at_toronto": "2026-12-04T18:29:28-05:00",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "candidate_commit": "245e4389d23981fdd517f349fd9758130e8cbe93",
+  "candidate_run": 47445703175,
+  "candidate_status": "pending",
+  "active_run_ids": [
+    47399372703
+  ],
+  "pending_counts": {
+    "CURRENT_HEAD": 19,
+    "SUPERSEDED_PENDING": 9,
+    "MANUAL_REVIEW": 0
+  },
+  "current_pending_earlier_by_run_number": [
+    47399377266,
+    47399388376,
+    47399393374,
+    47399402108,
+    47400211646,
+    47405385518,
+    47405873241,
+    47409029141,
+    47409735426,
+    47410125382,
+    47410672434,
+    47412912655,
+    47414704606,
+    47415699211,
+    47418321595,
+    47418401034,
+    47433676640,
+    47434548752
+  ],
+  "superseded_pending_run_ids_for_operator_review": [
+    47405226304,
+    47423263541,
+    47425617326,
+    47427312225,
+    47427347293,
+    47431456100,
+    47433681572,
+    47441544160,
+    47442050733
+  ],
+  "pending": [
+    {
+      "run_id": 47399377266,
+      "run_number": 174,
+      "pr": 45,
+      "queued_head": "492feeef584a07e0898135e381c7a2a33ca14570",
+      "current_head": "492feeef584a07e0898135e381c7a2a33ca14570",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47399388376,
+      "run_number": 175,
+      "pr": 44,
+      "queued_head": "210335fdf01a2a915cb333ad7e685c06eaf6076e",
+      "current_head": "210335fdf01a2a915cb333ad7e685c06eaf6076e",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47399393374,
+      "run_number": 176,
+      "pr": 48,
+      "queued_head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+      "current_head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47399402108,
+      "run_number": 177,
+      "pr": 50,
+      "queued_head": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+      "current_head": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47400211646,
+      "run_number": 178,
+      "pr": 52,
+      "queued_head": "869822174c159d44d0fcadd917e122688a3fa776",
+      "current_head": "869822174c159d44d0fcadd917e122688a3fa776",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47405226304,
+      "run_number": 179,
+      "pr": 53,
+      "queued_head": "f19b5725a59c38d4d99eedff7a9c47f1a2bfcf82",
+      "current_head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47405385518,
+      "run_number": 180,
+      "pr": 54,
+      "queued_head": "57b37d9eb27378a19e43616746199d32c0b1e158",
+      "current_head": "57b37d9eb27378a19e43616746199d32c0b1e158",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47405873241,
+      "run_number": 181,
+      "pr": 55,
+      "queued_head": "8c6c07ccec94785931eea85172b18dbcc180499c",
+      "current_head": "8c6c07ccec94785931eea85172b18dbcc180499c",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47409029141,
+      "run_number": 182,
+      "pr": 53,
+      "queued_head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+      "current_head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47409735426,
+      "run_number": 183,
+      "pr": 56,
+      "queued_head": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+      "current_head": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47410125382,
+      "run_number": 184,
+      "pr": 57,
+      "queued_head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+      "current_head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47410672434,
+      "run_number": 185,
+      "pr": 58,
+      "queued_head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+      "current_head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47412912655,
+      "run_number": 186,
+      "pr": 59,
+      "queued_head": "3fd918e3304fe81d15b50c22179d19e78eb31514",
+      "current_head": "3fd918e3304fe81d15b50c22179d19e78eb31514",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47414704606,
+      "run_number": 187,
+      "pr": 60,
+      "queued_head": "a647271c2655c3fc321b2524085e55a78810cb87",
+      "current_head": "a647271c2655c3fc321b2524085e55a78810cb87",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47415699211,
+      "run_number": 188,
+      "pr": 61,
+      "queued_head": "2896a4323f18078534bd74b700800b3cda27c695",
+      "current_head": "2896a4323f18078534bd74b700800b3cda27c695",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47418321595,
+      "run_number": 189,
+      "pr": 62,
+      "queued_head": "2f4efa092a169130968aa5417ac4187c5d702744",
+      "current_head": "2f4efa092a169130968aa5417ac4187c5d702744",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47418401034,
+      "run_number": 190,
+      "pr": 63,
+      "queued_head": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+      "current_head": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47423263541,
+      "run_number": 191,
+      "pr": 64,
+      "queued_head": "293d8145d945a382d878e0b9179a7e017cab404c",
+      "current_head": "777327794e50d033f9f95b120063b308767676cc",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47425617326,
+      "run_number": 192,
+      "pr": 65,
+      "queued_head": "195fe3fe354faa3ace594886279839cbc6cdbaed",
+      "current_head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47427312225,
+      "run_number": 193,
+      "pr": 64,
+      "queued_head": "2d5ff99a1c86396f4a2b4839f45b47dba9693955",
+      "current_head": "777327794e50d033f9f95b120063b308767676cc",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47427347293,
+      "run_number": 194,
+      "pr": 65,
+      "queued_head": "00b2204de6c545deaf33c1363479eb3cf6baf575",
+      "current_head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47431456100,
+      "run_number": 195,
+      "pr": 65,
+      "queued_head": "cff69e0060a24c31afe5f5519215a3517bcd0f51",
+      "current_head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47433676640,
+      "run_number": 196,
+      "pr": 64,
+      "queued_head": "777327794e50d033f9f95b120063b308767676cc",
+      "current_head": "777327794e50d033f9f95b120063b308767676cc",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47433681572,
+      "run_number": 197,
+      "pr": 65,
+      "queued_head": "eb510a344b631b43f9be7a8086b0122b5aa33058",
+      "current_head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47434548752,
+      "run_number": 198,
+      "pr": 65,
+      "queued_head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "current_head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    },
+    {
+      "run_id": 47441544160,
+      "run_number": 199,
+      "pr": 66,
+      "queued_head": "efb200adc58fe25fece518ad1a0e97bf2b8fd451",
+      "current_head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47442050733,
+      "run_number": 200,
+      "pr": 66,
+      "queued_head": "6df22858f0b763bdac8921aac786b6cd9cb1d8b2",
+      "current_head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "category": "SUPERSEDED_PENDING",
+      "reason": "the queued SHA is a strict ancestor of the current PR head"
+    },
+    {
+      "run_id": 47445703175,
+      "run_number": 201,
+      "pr": 66,
+      "queued_head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "current_head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "category": "CURRENT_HEAD",
+      "reason": "the queued run matches the current PR head"
+    }
+  ],
+  "scope": "Read-only decision support. Run number is an observation, not a guarantee of execution order."
+}
