@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/tmp/civilization-genesis-check/qualification/application_portability/manager/deploy_simulated_fixture.py", line 216, in <module>
+    perform(parser.parse_args())
+  File "/tmp/civilization-genesis-check/qualification/application_portability/manager/deploy_simulated_fixture.py", line 167, in perform
+    deploy_library(path, name)
+  File "/tmp/civilization-genesis-check/qualification/application_portability/manager/deploy_simulated_fixture.py", line 162, in deploy_library
+    libraries[pair] = certified_create(name, data)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/civilization-genesis-check/qualification/application_portability/manager/deploy_simulated_fixture.py", line 150, in certified_create
+    wallet.write_json(args.output / "deployment-attempts.json", rows)
+  File "/dev/shm/agi-matched/cryptogenesis/wallet.py", line 39, in write_json
+    os.link(temporary, path)
+FileExistsError: [Errno 17] File exists: '/tmp/cg-simulated-manager-deployment/.cryptogenesis-25dkku0r' -> '/tmp/cg-simulated-manager-deployment/deployment-attempts.json'
+
+real	0m11.650s
+user	0m9.763s
+sys	0m1.714s

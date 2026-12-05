@@ -1,0 +1,9 @@
+{
+  "schema": "sovereign.exact-source-installed-reader/v1",
+  "native_source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "built_wheel": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+  "wheel_sha256": "9088b1136c9c0b7ec944a276b423d3d25fa6d0c93c3fee6b5aad430ea2e697a2",
+  "method": "Archive exact native source, build a wheel, install into an empty virtual environment with pinned Prague and witness extras and isolated eth-abi 5.2.0.",
+  "import_verification": "python -I loaded native history, ledger and V5 runtime from the new virtual environment site-packages.",
+  "scope": "Locally built exact-source research product for cold restoration. RC.9 public installed-consumer qualification remains separate."
+}
