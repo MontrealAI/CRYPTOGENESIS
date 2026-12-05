@@ -18,6 +18,9 @@ FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
 REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
 DOWNLOADS = REPOSITORY + "/releases"
 FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
+FEATURED_RELEASE = "sovereign-testnet-v0.1.0-rc.10"
+FEATURED_SOURCE = "edef206466533ef898a833b20ef037af323fb9a8"
+FEATURED_CONSUMERS = REPOSITORY + "/actions/runs/47574554242"
 TOPICS = {"start", "quick-start", "install", "wallet", "operate", "deploy", "developers", "agents", "assets",
           "money", "evolution", "security", "verify", "troubleshooting", "release"}
 
@@ -145,8 +148,13 @@ def verify(base):
                 f"Missing language or public file links in {filename}")
         require(page.resources == {"sovereign-civilization.webp"} and
                 {"vision-title", "frontier-title", "breakthrough-title", "engines-title", "protocol-title", "archive"} <= page.ids and
-                f"{DOWNLOADS}/tag/sovereign-testnet-v0.1.0-rc.9" in page.links,
+                f"{DOWNLOADS}/tag/{FEATURED_RELEASE}" in page.links,
                 f"Missing SOVEREIGN public presentation in {filename}")
+        wallet = f"{DOWNLOADS}/download/{FEATURED_RELEASE}/SOVEREIGN-WALLET-{FEATURED_SOURCE[:12]}"
+        require({f"{wallet}.tar.gz", f"{wallet}-macos.zip", f"{wallet}-windows-x64.zip",
+                 f"{DOWNLOADS}/download/{FEATURED_RELEASE}/SHA256SUMS", FEATURED_CONSUMERS,
+                 f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs/WALLET-{lang.upper()}.md"} <= page.links,
+                f"Missing exact public wallet, signed manifest, or verification evidence in {filename}")
         require(page.proofs == expected_proofs, f"Displayed evidence differs from snapshot in {filename}")
         require(page.wordmarks == ["Ω SOVEREIGN"], f"Accessible name must match the visible wordmark in {filename}")
         require(all(url[1:] in page.ids for url in page.links if url.startswith("#")),
