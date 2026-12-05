@@ -1,0 +1,20 @@
+{
+  "schema": "cryptogenesis.autogenesis-active-assurance.v1",
+  "question": "Can a reusable acquisition compiler choose calibration experiments that improve bounded, accepted assurance decisions on independently selected successor requirements?",
+  "authority": "Synthetic passive-assurance assay. No live evidence acquisition, signing, deployment, provider call or financial authority.",
+  "acquisition_budget_per_decision": 4,
+  "calibration_budget_per_cell": 2,
+  "cost_per_calibration": 1,
+  "required_improvement_basis_points": 500,
+  "acceptance": "Initial G1 must improve correct-definitive coverage over G0 by at least 500 basis points with no more errors. On successor cells G2 must beat the strongest matched conventional comparator's coverage by at least 500 basis points, make no more errors than the least erroneous conventional comparator, use no more modeled acquisition units per correct decision than the strongest one, and pass all controls. Equal outcomes never clear the superiority gate.",
+  "arms": {
+    "G0": "Adapt the inherited first affordable nominated recipe and development-signature lookup.",
+    "G1": "Compile a complete vocabulary, version-space-safe adaptive acquisition program without calibration.",
+    "specialist": "Use the complete conjunction class, balanced active calibration and the same optimal bounded observation compiler.",
+    "ordinary-reuse": "Use complete monotone inference and balanced calibration with the same retained G1 observation compiler.",
+    "myopic-value": "Use the same G1 observation compiler and select each calibration label by its one-step decision usefulness.",
+    "G2": "Use the exact retained G1 observation compiler to optimize a two-step calibration policy for decision usefulness. Recompile only under the permitted answers."
+  },
+  "strong_comparators": ["specialist", "ordinary-reuse", "myopic-value"],
+  "scope": "Five declared binary observations, a finite paired corpus and monotone candidate classes. The requirement selector commits the independently chosen labels and held-out worlds before either phase. Only calibration labels explicitly acquired under the common budget enter the sandbox. Common administration remains. The experiment does not measure general recursive self-improvement or economic return."
+}

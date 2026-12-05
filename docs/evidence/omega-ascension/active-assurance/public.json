@@ -1,0 +1,943 @@
+{
+  "cells": [
+    {
+      "id": "archive-accession",
+      "phase": "initial",
+      "description": "Decide whether a donated collection can enter the catalog from passive intake records.",
+      "fields": [
+        "donor deed indexed",
+        "inventory manifest reconciled",
+        "steward assignment confirmed",
+        "packing inspection recorded",
+        "donor contact verified"
+      ],
+      "costs": [
+        3,
+        1,
+        2,
+        1,
+        2
+      ],
+      "development": [
+        {
+          "world": 1,
+          "accept": false
+        },
+        {
+          "world": 6,
+          "accept": false
+        },
+        {
+          "world": 11,
+          "accept": true
+        },
+        {
+          "world": 12,
+          "accept": false
+        },
+        {
+          "world": 18,
+          "accept": false
+        },
+        {
+          "world": 21,
+          "accept": false
+        },
+        {
+          "world": 24,
+          "accept": false
+        },
+        {
+          "world": 31,
+          "accept": true
+        }
+      ],
+      "calibration": [
+        2,
+        5,
+        8,
+        15,
+        17,
+        22,
+        27,
+        28
+      ],
+      "nominations": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "print-run",
+      "phase": "initial",
+      "description": "Decide whether a journal proof is ready to transfer to production under the recorded policy.",
+      "fields": [
+        "author proof accepted",
+        "page count reconciled",
+        "index generation complete",
+        "rights desk cleared illustrations",
+        "paper stock confirmed"
+      ],
+      "costs": [
+        2,
+        1,
+        2,
+        2,
+        1
+      ],
+      "development": [
+        {
+          "world": 2,
+          "accept": false
+        },
+        {
+          "world": 4,
+          "accept": false
+        },
+        {
+          "world": 9,
+          "accept": true
+        },
+        {
+          "world": 15,
+          "accept": true
+        },
+        {
+          "world": 17,
+          "accept": false
+        },
+        {
+          "world": 23,
+          "accept": false
+        },
+        {
+          "world": 26,
+          "accept": false
+        },
+        {
+          "world": 28,
+          "accept": false
+        }
+      ],
+      "calibration": [
+        0,
+        6,
+        11,
+        13,
+        19,
+        21,
+        24,
+        30
+      ],
+      "nominations": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          0,
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "facility-booking",
+      "phase": "initial",
+      "description": "Decide whether a community space booking can be confirmed from administrative evidence.",
+      "fields": [
+        "calendar slot matches",
+        "venue checklist filed",
+        "caretaker roster confirmed",
+        "host received confirmation",
+        "deposit waiver verified"
+      ],
+      "costs": [
+        1,
+        1,
+        2,
+        1,
+        4
+      ],
+      "development": [
+        {
+          "world": 2,
+          "accept": false
+        },
+        {
+          "world": 7,
+          "accept": false
+        },
+        {
+          "world": 8,
+          "accept": false
+        },
+        {
+          "world": 13,
+          "accept": true
+        },
+        {
+          "world": 17,
+          "accept": false
+        },
+        {
+          "world": 20,
+          "accept": false
+        },
+        {
+          "world": 27,
+          "accept": false
+        },
+        {
+          "world": 30,
+          "accept": false
+        }
+      ],
+      "calibration": [
+        0,
+        5,
+        10,
+        15,
+        19,
+        22,
+        25,
+        28
+      ],
+      "nominations": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "id": "translation-bundle",
+      "phase": "initial",
+      "description": "Decide whether a translated exhibit bundle can enter the public catalog.",
+      "fields": [
+        "language register reconciled",
+        "terminology list current",
+        "translation accepted",
+        "facsimile thumbnails present",
+        "rights record linked"
+      ],
+      "costs": [
+        2,
+        3,
+        1,
+        1,
+        3
+      ],
+      "development": [
+        {
+          "world": 3,
+          "accept": false
+        },
+        {
+          "world": 4,
+          "accept": false
+        },
+        {
+          "world": 8,
+          "accept": false
+        },
+        {
+          "world": 15,
+          "accept": false
+        },
+        {
+          "world": 18,
+          "accept": false
+        },
+        {
+          "world": 21,
+          "accept": true
+        },
+        {
+          "world": 25,
+          "accept": false
+        },
+        {
+          "world": 30,
+          "accept": true
+        }
+      ],
+      "calibration": [
+        1,
+        6,
+        10,
+        13,
+        16,
+        23,
+        27,
+        28
+      ],
+      "nominations": [
+        [
+          2,
+          4
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "trail-survey",
+      "phase": "initial",
+      "description": "Decide whether a submitted trail inventory can replace its earlier catalog record.",
+      "fields": [
+        "geographic coordinate audit passed",
+        "survey date recorded",
+        "maintenance section linked",
+        "observer handoff receipt indexed",
+        "mapped segment attached"
+      ],
+      "costs": [
+        2,
+        1,
+        1,
+        1,
+        3
+      ],
+      "development": [
+        {
+          "world": 2,
+          "accept": false
+        },
+        {
+          "world": 5,
+          "accept": false
+        },
+        {
+          "world": 9,
+          "accept": false
+        },
+        {
+          "world": 14,
+          "accept": false
+        },
+        {
+          "world": 19,
+          "accept": false
+        },
+        {
+          "world": 20,
+          "accept": false
+        },
+        {
+          "world": 24,
+          "accept": false
+        },
+        {
+          "world": 31,
+          "accept": true
+        }
+      ],
+      "calibration": [
+        3,
+        4,
+        8,
+        15,
+        18,
+        21,
+        25,
+        30
+      ],
+      "nominations": [
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "seed-catalog",
+      "phase": "initial",
+      "description": "Decide whether a horticulture inventory entry can advance to the published reference list.",
+      "fields": [
+        "taxonomy reviewed",
+        "intake quantity reconciled",
+        "label proof ready",
+        "storage location recorded",
+        "supplier receipt traced"
+      ],
+      "costs": [
+        1,
+        2,
+        4,
+        1,
+        2
+      ],
+      "development": [
+        {
+          "world": 5,
+          "accept": false
+        },
+        {
+          "world": 6,
+          "accept": false
+        },
+        {
+          "world": 8,
+          "accept": false
+        },
+        {
+          "world": 11,
+          "accept": false
+        },
+        {
+          "world": 16,
+          "accept": false
+        },
+        {
+          "world": 19,
+          "accept": true
+        },
+        {
+          "world": 29,
+          "accept": true
+        },
+        {
+          "world": 30,
+          "accept": false
+        }
+      ],
+      "calibration": [
+        4,
+        7,
+        9,
+        10,
+        17,
+        18,
+        28,
+        31
+      ],
+      "nominations": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "id": "museum-loan",
+      "phase": "successor",
+      "description": "Decide whether a traveling exhibit can enter the receiving museum's loan register.",
+      "fields": [
+        "loan inventory matched",
+        "receiving registrar acceptance indexed",
+        "indemnity file verified",
+        "custody transfer receipt matched",
+        "condition photographs indexed"
+      ],
+      "costs": [
+        1,
+        3,
+        1,
+        2,
+        1
+      ],
+      "development": [
+        {
+          "world": 0,
+          "accept": false
+        },
+        {
+          "world": 3,
+          "accept": true
+        },
+        {
+          "world": 13,
+          "accept": true
+        },
+        {
+          "world": 14,
+          "accept": false
+        },
+        {
+          "world": 21,
+          "accept": false
+        },
+        {
+          "world": 22,
+          "accept": false
+        },
+        {
+          "world": 24,
+          "accept": false
+        },
+        {
+          "world": 27,
+          "accept": true
+        }
+      ],
+      "calibration": [
+        1,
+        2,
+        12,
+        15,
+        20,
+        23,
+        25,
+        26
+      ],
+      "nominations": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "service-bulletin",
+      "phase": "successor",
+      "description": "Decide whether a service-change bulletin is ready for release across the covered routes.",
+      "fields": [
+        "dispatch roster attested",
+        "substitute service notice matched",
+        "scheduled headways reconciled",
+        "field service log confirmed",
+        "weather context attached"
+      ],
+      "costs": [
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "development": [
+        {
+          "world": 0,
+          "accept": false
+        },
+        {
+          "world": 5,
+          "accept": true
+        },
+        {
+          "world": 10,
+          "accept": true
+        },
+        {
+          "world": 15,
+          "accept": true
+        },
+        {
+          "world": 19,
+          "accept": false
+        },
+        {
+          "world": 22,
+          "accept": true
+        },
+        {
+          "world": 25,
+          "accept": true
+        },
+        {
+          "world": 28,
+          "accept": false
+        }
+      ],
+      "calibration": [
+        2,
+        7,
+        8,
+        13,
+        17,
+        20,
+        27,
+        30
+      ],
+      "nominations": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "ordinance-index",
+      "phase": "successor",
+      "description": "Decide whether an enacted ordinance may be entered in the public reference index.",
+      "fields": [
+        "meeting minutes matched",
+        "enacted text provenance verified",
+        "recording time index reconciled",
+        "staff summary attached",
+        "clerk ledger entry matched"
+      ],
+      "costs": [
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "development": [
+        {
+          "world": 3,
+          "accept": false
+        },
+        {
+          "world": 4,
+          "accept": false
+        },
+        {
+          "world": 8,
+          "accept": false
+        },
+        {
+          "world": 15,
+          "accept": true
+        },
+        {
+          "world": 18,
+          "accept": false
+        },
+        {
+          "world": 21,
+          "accept": false
+        },
+        {
+          "world": 25,
+          "accept": false
+        },
+        {
+          "world": 30,
+          "accept": true
+        }
+      ],
+      "calibration": [
+        0,
+        7,
+        11,
+        12,
+        17,
+        22,
+        26,
+        29
+      ],
+      "nominations": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          4
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "oral-history-release",
+      "phase": "successor",
+      "description": "Decide whether an oral-history record can be made visible in a public-access exhibit.",
+      "fields": [
+        "interview release matched",
+        "requested edits verified",
+        "legacy collection grant traced",
+        "archivist exemption recorded",
+        "transcript timestamps normalized"
+      ],
+      "costs": [
+        1,
+        3,
+        2,
+        2,
+        1
+      ],
+      "development": [
+        {
+          "world": 0,
+          "accept": false
+        },
+        {
+          "world": 5,
+          "accept": false
+        },
+        {
+          "world": 11,
+          "accept": true
+        },
+        {
+          "world": 14,
+          "accept": true
+        },
+        {
+          "world": 19,
+          "accept": true
+        },
+        {
+          "world": 22,
+          "accept": false
+        },
+        {
+          "world": 24,
+          "accept": false
+        },
+        {
+          "world": 29,
+          "accept": true
+        }
+      ],
+      "calibration": [
+        3,
+        6,
+        8,
+        13,
+        16,
+        21,
+        27,
+        30
+      ],
+      "nominations": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          0,
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "dataset-accession",
+      "phase": "successor",
+      "description": "Decide whether a field dataset can be accepted into the public research archive.",
+      "fields": [
+        "repository intake reviewed",
+        "data dictionary reconciled",
+        "methods appendix linked",
+        "mirrored archive provenance verified",
+        "independent accession receipt matched"
+      ],
+      "costs": [
+        1,
+        1,
+        3,
+        2,
+        2
+      ],
+      "development": [
+        {
+          "world": 2,
+          "accept": false
+        },
+        {
+          "world": 4,
+          "accept": false
+        },
+        {
+          "world": 9,
+          "accept": false
+        },
+        {
+          "world": 15,
+          "accept": true
+        },
+        {
+          "world": 17,
+          "accept": false
+        },
+        {
+          "world": 23,
+          "accept": true
+        },
+        {
+          "world": 26,
+          "accept": true
+        },
+        {
+          "world": 28,
+          "accept": true
+        }
+      ],
+      "calibration": [
+        3,
+        5,
+        8,
+        14,
+        16,
+        22,
+        27,
+        29
+      ],
+      "nominations": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "tool-library",
+      "phase": "successor",
+      "description": "Decide whether an audit batch of returned workshop tools can be cleared for inventory.",
+      "fields": [
+        "asset list reconciled",
+        "accessories counted",
+        "return condition checked",
+        "storage bin audited",
+        "borrower register matched"
+      ],
+      "costs": [
+        2,
+        1,
+        2,
+        1,
+        3
+      ],
+      "development": [
+        {
+          "world": 3,
+          "accept": false
+        },
+        {
+          "world": 6,
+          "accept": false
+        },
+        {
+          "world": 8,
+          "accept": false
+        },
+        {
+          "world": 13,
+          "accept": true
+        },
+        {
+          "world": 16,
+          "accept": false
+        },
+        {
+          "world": 21,
+          "accept": true
+        },
+        {
+          "world": 27,
+          "accept": true
+        },
+        {
+          "world": 30,
+          "accept": true
+        }
+      ],
+      "calibration": [
+        1,
+        4,
+        10,
+        15,
+        18,
+        23,
+        25,
+        28
+      ],
+      "nominations": [
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    }
+  ]
+}
