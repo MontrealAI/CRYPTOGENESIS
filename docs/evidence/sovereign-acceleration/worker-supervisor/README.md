@@ -25,6 +25,12 @@ The earlier control correctly refused supervisor loss. Its first test harness as
 
 The maintained candidate is opt-in. Production qualification still requires genuine independent security review, verified deployment artifacts and host support, a long-duration operations run and governed integration. Linux supervision depends on pidfds, seccomp, procfs and a process reaper for hard-kill orphans. Initial readiness verifies pinned profile inputs and installed version metadata. The full software supply-chain proof includes independently authenticated distribution binaries and deployment controls.
 
+## Extended overload control
+
+The published research source at `ec94c32f326b3463de549c3435415b021f11dbad` ran its existing authenticated-write control for 180 seconds on two CPUs with two slots and eight offerers. The offer limit was 20,000 per caller. All **21,340** admitted exchanges matched the expected authenticated updates. The pool refused **85,149** offers through the capacity check and recorded **zero** other failures. A post-load exchange matched the stock worker. Accepted p50, p95 and p99 were **14.09 ms**, **20.57 ms** and **29.21 ms**, respectively. The scope is local Prague V5 broker exchanges. [Measured counts, latency, CPU, memory and source hashes](sustained-180s.json)
+
+Le contrôle de trois minutes sur deux processeurs a vérifié **21 340** écritures et enregistré **85 149** refus de capacité attendus, sans autre erreur. L'exécution après la charge correspond au moteur d'origine. La qualification de production requiert toujours une revue indépendante et une exploitation prolongée sur les hôtes pris en charge.
+
 ## Reproduce
 
 Run from a source checkout and a clean virtual environment with the pinned Prague requirements. The preserved historical replay inputs, opening, terminal and economic report pins come from the earlier qualification. [Original frozen evidence](https://github.com/MontrealAI/CRYPTOGENESIS/tree/710ff5ea71ebc87a085f023d7dc6755618514c09/docs/evidence/sovereign-acceleration)
@@ -36,6 +42,18 @@ suite=qualification/agijobmanager_head_to_head/acceleration
 python -m unittest tests.test_prague_worker_supervisor -v
 python "$suite/supervisor_capacity_control.py" --output "$OUT/capacity.json"
 taskset -c 0,1 python "$suite/supervisor_sustained_control.py" --output "$OUT/sustained.json"
+```
+
+Repeat the three-minute control with the following invocation from the same verified source checkout.
+
+```shell
+taskset -c 0,1 python - --output "$OUT/sustained-180s-result.json" <<'PYTHON'
+from qualification.agijobmanager_head_to_head.acceleration import supervisor_sustained_control as control
+
+control._DURATION_NS = 180_000_000_000
+control._MAX_PER_CALLER = 20_000
+control.main()
+PYTHON
 ```
 
 For the historical replay, pass the previous `profile_replay.py` input and report pin arguments to `supervised_replay.py`. Supply `--specification` and `--dependencies` from the trusted V5 profile plus the explicit signature provider and output path. The exact values are recorded in [the replay record](frozen-history-replay.json). Repeat the same pinned inputs using `profile_replay.py` and the default one-shot worker for the fallback.

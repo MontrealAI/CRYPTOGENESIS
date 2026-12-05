@@ -1,0 +1,45 @@
+{
+  "schema": "sovereign.preview-sustained-readback.v1",
+  "source": "ec94c32f326b3463de549c3435415b021f11dbad",
+  "supervisor_sha256": "4523b9dedec52882c3e48bfbacf2e771583f8aebe6cbc28b3c297251cac0eb2d",
+  "control_sha256": "3462014f1e457a8917483b41ecc7ae6d84024bf86830ffc84cb63b6702721b9b",
+  "started_at_utc": "2026-12-05T04:09:33.032001+00:00",
+  "completed_at_utc": "2026-12-05T04:12:35.885851+00:00",
+  "parameters": {
+    "duration_seconds": 180,
+    "offer_limit_per_caller": 20000,
+    "offerers": 8,
+    "slots": 2
+  },
+  "result": {
+    "schema": "sovereign.prague-supervisor-sustained-control/v1",
+    "scope": "local isolated authenticated V5 exchanges, no consensus or certificate generation",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "configured_slots": 2,
+    "concurrent_offerers": 8,
+    "scheduled_duration_ns": 180000000000,
+    "observed_duration_ns": 180022363320,
+    "offers": 106489,
+    "exact_updates": 21340,
+    "capacity_refusals": 85149,
+    "other_failures": 0,
+    "accepted_latency_ns": {
+      "p50": 14086547,
+      "p95": 20573964,
+      "p99": 29206085
+    },
+    "refusal_latency_ns": {
+      "p50": 80759,
+      "p95": 209459,
+      "p99": 1243466
+    },
+    "broker_cpu_seconds": 21.225467,
+    "child_cpu_seconds": 283.681457,
+    "broker_peak_rss_kib": 30336,
+    "children_peak_rss_kib": 49388,
+    "followup_matches_stock": true
+  }
+}

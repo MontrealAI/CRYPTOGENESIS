@@ -17,6 +17,18 @@
 
 The 22:46 Montréal readback on December 4 verified both exact heads again. Each ceremony was pending with zero started jobs and no submitted review. [Fresh hosted readback](hosted-refresh.json)
 
+## Final Release Closure readback
+
+At 23:15 Montréal time on December 4, 2026, the exact RC.9 candidates still had 28 of 30 successful hosted workflows. Both ceremonies were pending with zero jobs and zero artifacts. Both PRs remained drafts with no review submissions or requests. Sequence 195 passed both cohorts. Sequence 196, the exact PR #64 source, was running. [Exact-source run and review record](final-closure-readback.json)
+
+- Run 197 was pending with zero jobs. Its cross-host inputs match successful run 195. The intervening change is confined to the separate qualification workflow, and run 198 covers the current PR #65 head. An Actions maintainer can cancel [run 197](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47433681572) after verifying it is still pending with zero jobs and that [run 198](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47434548752) still matches PR #65. Use GitHub's Cancel workflow action and retain the run records.
+- Local execution of the exact admission checks rejected the old #67 and #68 revisions at sequences 202 and 204. The same tests admitted the pinned revisions at sequences 203 and 205. Those local results verify the admission logic. Hosted jobs and artifacts remain the basis of the ceremony gate. The h123 archive source at sequence 199 and the cold-start evidence source at sequence 200 were preserved.
+- The release remains **NO-GO**. Both pinned heads still need independent approval and successful completion of their enrolled ceremonies. After ordered integration, the final canonical main push must complete its 25-workflow, 87-job roster. The administrator immutability check, signed provenance, public release and clean verification across the supported environments remain open.
+
+### Vérification du 4 décembre 2026 à 23 h 15, heure de Montréal
+
+Les deux révisions RC.9 totalisent **28 procédures réussies sur 30**. Leur cérémonie respective attend encore dans la file, sans tâche lancée ni artefact. Aucune revue indépendante n'a été demandée ou soumise. La séquence 195 a réussi avec les deux cohortes et la séquence 196 est en cours. Un responsable Actions peut annuler la séquence 197 après avoir confirmé qu'aucune tâche n'a commencé et que la séquence 198 couvre toujours la révision actuelle de la PR nº 65. Les contrôles d'admission locaux ont refusé les anciennes révisions des PR nº 67 et nº 68. La décision de publication et d'installation de RC.9 demeure **NO-GO**. [Données vérifiables](final-closure-readback.json)
+
 ## Completed qualification
 
 - Exact #68 passed all **31 release-control tests**. Two builds from source tree `00aba0a1ccb1da06c4120d877fcc54e641a017c1` gave identical wheel SHA-256 `75b80945af91c9b2a7c2f1d213e5a9631d0278306af4bd05e5da415a19176c59`. A fresh Linux environment installed that local candidate and passed the actual four governed Prague V5 storage, fee, resource-limit and replay tests. [Release tests](rc9-release-tests.log) · [Installed candidate tests](installed-candidate-prague-v5.log)
