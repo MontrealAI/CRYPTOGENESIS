@@ -77,6 +77,18 @@ test -d "$RESTORE_PARENT" && test ! -e "$RESTORE_PARENT/observer"
 
 Run these commands from the authenticated kit using an environment containing its paired, verified wheel and reviewed optional dependencies. For a manual backup use `backup --genesis "$INPUT/genesis.json" --seals "$PUBLIC_SEALS" --pin "$PIN_FILE" --archive-root "$ARCHIVE_ROOT"`. The archive refuses a lower or conflicting checkpoint, verifies every certified round and restored terminal state, and publishes the completed snapshot atomically. A recovery destination must be new.
 
+After the first backup completes, collect a point-in-time readiness receipt using the independently retained checkpoint and the real backup directory. Choose `MAX_POLL_AGE_SECONDS` to match the site's observer freshness objective and expected history verification time. Run with read access to the backup archive.
+
+```sh
+: "${MAX_POLL_AGE_SECONDS:?}"
+"$PYTHON" -IB qualification/testnet_history_ops.py readiness \
+  --role "$ROLE" --directory "/var/lib/sovereign-history-input/$ROLE" \
+  --genesis "$INPUT/genesis.json" --archive-root "$ARCHIVE_ROOT" --pin "$PIN_FILE" \
+  --max-poll-age "$MAX_POLL_AGE_SECONDS"
+```
+
+The check requires synchronized UTC, active validator and observer services, and an active backup timer. It verifies a fresh observer poll by replaying public certificates through its reported tip and confirming the independent checkpoint in that history. It also replays the retained backup to the same checkpoint. A quarantine marker or a missing, stale, or inconsistent input blocks the receipt. This is evidence about the local site at the time of inspection. Record independent peer reachability, workload progress, recovery drills and sustained operation separately.
+
 For local maintenance stop the timer, observer and validator in order. For persistent emergency shutdown use `sudo systemctl disable --now "sovereign-testnet-backup@$ROLE.timer" "sovereign-testnet-watch@$ROLE.service" "cryptogenesis-native-peer@$ROLE.service"` and stop any backup currently running. Approve a new signed source, stage it into a separate directory, replay the retained public backup and compare independently retained pins before a planned upgrade. Fence the old signer before any replacement. Never restore an old signing journal under an active validator key. Re-enrollment, key rotation and a governed replacement use the native protocol. [Custody and migration](CONTINUUM-NATIVE-DEPLOYMENT.md)
 
 The operator package supports a locally controlled valueless rehearsal. Workstation commissioning requires authorized host access, the particular Ubuntu runtime, storage, firewall, independent checkpoints and custody. Record the real host and operator checks before describing an installed site as qualified.

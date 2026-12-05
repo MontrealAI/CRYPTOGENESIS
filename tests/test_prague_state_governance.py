@@ -10,7 +10,8 @@ from types import SimpleNamespace
 import unittest
 
 from cryptogenesis import archive, certified_time, custody, delayed_settlement, evolution_constitution, governance
-from cryptogenesis import evolution_registry as registry, history, history_renewal, ledger, monetary_clock, sdk, state_pages, wallet
+from cryptogenesis import evolution_registry as registry, history, history_renewal, ledger, monetary_activity, monetary_clock
+from cryptogenesis import public_explorer, sdk, state_pages, wallet
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.submission import AdmissionServer, NativeWitnessedView, TransactionPool, transaction_id
 from cryptogenesis.wallet_app import WalletApplication
@@ -65,6 +66,7 @@ class PragueStateGovernanceTests(unittest.TestCase):
         cls.backend, cls.seats, cls.keys, cls.genesis = batch_campaign.material(StandardCrypto())
         genesis = cls.genesis
         omega_campaign.policies(genesis)
+        genesis["native_asset"] = {"symbol": "TEST", "decimals": 2}
         genesis["accounts"][OWNER]["balance"] += 50_000_000
         genesis["accounts"][SPONSOR]["balance"] += 5_000_000
         genesis["native_fees"]["sponsorship"] = ledger.FEE_SPONSORSHIP
@@ -621,6 +623,46 @@ class PragueStateGovernanceTests(unittest.TestCase):
         self.assert_fee(self.after_revert, self.terminal, self.limit, self.limit_receipt, OWNER, "operation-limit", 8_000_000)
         self.assertEqual(self.grown.state["compute"]["evm"], self.terminal.state["compute"]["evm"])
 
+    def test_cold_monetary_reports_reconcile_certified_fees_with_collector_balance(self):
+        terminal = self.terminal
+        head = state_head(terminal)
+        pins = {"chain_id": head["chain_id"], "height": head["height"], "tip": head["block_id"],
+                "root": head["state_root"]}
+        collected = terminal.state["accounts"]["collector"]["balance"] - self.genesis["accounts"]["collector"]["balance"]
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            genesis = root / "genesis.json"
+            wallet.write_json(genesis, self.genesis)
+            seals = root / "seals"
+            for height, seal in enumerate(self.seals, 1):
+                wallet.write_json(seals / f"{height:08d}.json", seal)
+            activity = monetary_activity.report(root, pins)
+            self.assertEqual(activity["fee_units_separate"], str(collected))
+
+            archive_path, trust = root / "ledger.jsonl", root / "trust"
+            archive.write_archive(archive_path, self.genesis, [seal["native_block"] for seal in self.seals],
+                                  crypto=self.backend)
+            policy, keys = history_renewal._fixture_policy(terminal.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, self.backend)
+            policy_pin = history.policy_digest(policy)
+            now = int(time())
+            statement = history.create_statement(archive_path, policy, policy_pin, expected_tip=terminal.tip,
+                                                 issued_at=now, valid_until=now + 900, backend=self.backend)
+            checkpoint = history.assemble([history._sign(name, keys[name], statement, policy, self.backend)
+                                           for name in tuple(keys)[:policy["witness_threshold"]]])
+            history_renewal.bootstrap(trust, archive_path, policy, policy_pin, checkpoint, at_unix=now)
+            snapshot = public_explorer.publish(genesis, trust, root / "explorer", now=now, seals=seals)
+
+        self.assertEqual(snapshot["fees_paid_base_units"], str(collected))
+        by_transaction = {event["id"]: event for event in snapshot["events"]}
+        for packet, receipt, payer in ((self.old_growth, self.old_growth_receipt, OWNER),
+                                      (self.growth, self.growth_receipt, SPONSOR),
+                                      (self.revert, self.revert_receipt, OWNER), (self.limit, self.limit_receipt, OWNER)):
+            event = by_transaction[transaction_id(packet)]
+            self.assertEqual((event["fee"], event["fee_payer"], event["execution"]),
+                             (str(receipt["fee"]), payer, receipt["status"]))
+        self.assertEqual((snapshot["tip"], snapshot["state_root"]), (head["block_id"], head["state_root"]))
+        self.assertEqual(state_head(terminal), head)
+
     def test_keyless_replay_and_witnessed_checkpoint_verify_exact_slot_commitment(self):
         expected = state_head(self.terminal)
         with closing(NativeHistory(self.genesis, expected["chain_id"], lambda height: self.seals[height - 1])) as history:
@@ -687,7 +729,11 @@ class PragueStateGovernanceTests(unittest.TestCase):
         self.assertEqual(count, hex(self.terminal.state["accounts"][OWNER]["nonce"]))
         balance = request("eth_getBalance", caller, selector)["result"]
         self.assertEqual(balance, hex(self.terminal.state["accounts"][OWNER]["balance"]))
-        self.assertEqual(request("sov_getBalanceUnits", caller, selector)["error"]["code"], -32000)
+        units = request("sov_getBalanceUnits", caller, selector)["result"]
+        self.assertEqual((units["asset_symbol"], units["native_decimals"], units["native_atomic_amount"]),
+                         ("TEST", 2, balance))
+        self.assertEqual(int(units["display_amount"], 16), int(balance, 16) * 10**16)
+        self.assertEqual(units["checkpoint"]["block_id"], expected["block_id"])
 
         for transaction, receipt, chain in ((self.deployment, self.deployment_receipt, self.v4_deployed),
                                             (self.growth, self.growth_receipt, self.grown)):

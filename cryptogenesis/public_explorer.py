@@ -10,6 +10,7 @@ import tempfile
 import time
 
 from . import archive, history_renewal
+from .certified_fees import certified_transaction_fee
 from .sdk import monetary_inspection, native_supply
 from .submission import transaction_id
 from .threat_graph import INCIDENTS, ThreatGraph
@@ -99,7 +100,7 @@ def snapshot(archive_path, state, *, now, seals=None):
             body = tx["body"]
             payload = body["payload"]
             identity = transaction_id(tx)
-            fee = payload.get("fee", 0)
+            fee = certified_transaction_fee(tx, state, ledger.height)
             paid_fees += fee
             payer = payload.get("fee_sponsor", {}).get("account", body["actor"])
             event = {"height": ledger.height, "block_id": ledger.tip, "id": identity, "kind": body["kind"],

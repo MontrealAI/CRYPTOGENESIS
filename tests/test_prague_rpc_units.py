@@ -153,6 +153,9 @@ class PragueNativeUnitTests(unittest.TestCase):
         reply = self.convert("native_to_display", "0x1", "absent")
         self.assertEqual(reply["error"]["code"], -32000)
         self.assertNotIn("result", reply)
+        absent = self.views["absent"]
+        holder = "0x" + next(key for key, owner in absent.accounts.items() if owner == "sponsor-0")
+        self.assertEqual(self.request(absent, "sov_getBalanceUnits", [holder, "latest"])["error"]["code"], -32000)
         largest = hex((1 << 256) - 1)
         unchanged = self.convert("display_to_native", largest, "TEST")["result"]
         self.assertEqual((unchanged["display_amount"], unchanged["native_atomic_amount"]), (largest, largest))

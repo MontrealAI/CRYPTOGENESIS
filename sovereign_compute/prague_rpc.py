@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sys
 
-from cryptogenesis.codec import canonical, loads
+from cryptogenesis.codec import CodecError, canonical, loads
 from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet import read_json
 from . import evm, prague_client
@@ -15,6 +15,10 @@ from .isolated_vm import WorkerUnavailable
 
 
 MAX_REQUEST = 128 * 1024
+MAX_BATCH_REQUESTS = 16
+MAX_BATCH_EXECUTIONS = 2
+# Token balance reads execute both decimals() and balanceOf().
+BATCH_EXECUTION_COST = {"eth_call": 1, "sov_convertTokenUnits": 1, "sov_getTokenBalanceUnits": 2}
 MAX_EVENTS_RESPONSE = 512 * 1024
 MAX_RESPONSE_LOGS = 512
 EVENT_BLOCKS = 32
@@ -30,6 +34,13 @@ class RpcError(ValueError):
     def __init__(self, code, message, data=None):
         super().__init__(message)
         self.code, self.data = code, data
+
+
+def error_response(request_id, error):
+    result = {"code": error.code, "message": str(error)}
+    if error.data is not None:
+        result["data"] = error.data
+    return {"jsonrpc": "2.0", "id": request_id, "error": result}
 
 
 def quantity(value):
@@ -325,12 +336,31 @@ class CheckpointView:
         return result
 
     def dispatch(self, raw):
+        try:
+            data = loads(raw) if len(raw) <= MAX_REQUEST else None
+        except ValueError:
+            return error_response(None, RpcError(-32700, "Parse error"))
+        if type(data) is not list:
+            return self._dispatch_request(data)
+        if not data:
+            return error_response(None, RpcError(-32600, "Provide at least one request in a batch"))
+        if len(data) > MAX_BATCH_REQUESTS:
+            return error_response(None, RpcError(-32005, "Read batch request limit exceeded"))
+        executions = sum(BATCH_EXECUTION_COST.get(item["method"], 0) for item in data
+                         if type(item) is dict and type(item.get("method")) is str)
+        if executions > MAX_BATCH_EXECUTIONS:
+            return error_response(None, RpcError(-32005, "Read batch execution budget exceeded"))
+        responses = [self._dispatch_request(item) for item in data]
+        try:
+            # Several individually bounded responses can exceed the wire limits together.
+            canonical(responses)
+        except CodecError:
+            return error_response(None, RpcError(-32005, "Read batch response is too large"))
+        return responses
+
+    def _dispatch_request(self, data):
         request_id = None
         try:
-            try:
-                data = loads(raw) if len(raw) <= MAX_REQUEST else None
-            except ValueError:
-                raise RpcError(-32700, "Parse error") from None
             if (type(data) is not dict or set(data) - {"id", "jsonrpc", "method", "params"}
                     or data.get("jsonrpc") != "2.0" or type(data.get("method")) is not str
                     or type(data.get("id")) not in (str, int)):
@@ -359,12 +389,9 @@ class CheckpointView:
                 raise RpcError(-32601, "Method not found")
             return {"jsonrpc": "2.0", "id": request_id, "result": value}
         except RpcError as error:
-            result = {"code": error.code, "message": str(error)}
-            if error.data is not None:
-                result["data"] = error.data
+            return error_response(request_id, error)
         except (ValueError, WorkerUnavailable):
-            result = {"code": -32000, "message": "The certified execution view is unavailable"}
-        return {"jsonrpc": "2.0", "id": request_id, "error": result}
+            return error_response(request_id, RpcError(-32000, "The certified execution view is unavailable"))
 
 
 class Handler(BaseHTTPRequestHandler):

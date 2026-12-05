@@ -56,21 +56,26 @@ class StellarExplorerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'stellar publication entry'):
                 publication.verify_tree(output, self.files)
 
-    def test_evolving_readme_still_requires_the_exact_immutable_blob(self):
+    def test_evolving_guides_still_require_the_exact_immutable_blob(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             subprocess.run(['git','init','-q',str(root)],check=True)
             old = b'original packaged documentation\n'
-            (root/'README.md').write_bytes(old)
-            (root/'settings.json').write_bytes(old)
+            guides = ('README.md', 'docs/UBUNTU-TESTNET-SERVICES-FR.md', 'docs/UNIVERSAL-PROGRAMMABILITY.md')
+            names = (*guides, 'settings.json')
+            (root/'docs').mkdir()
+            for name in names:
+                (root/name).write_bytes(old)
             subprocess.run(['git','-C',str(root),'add','.'],check=True)
             subprocess.run(['git','-C',str(root),'-c','user.name=Test','-c','user.email=check@example.invalid','commit','-qm','archive'],check=True)
             revision = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
-            for name in ('README.md','settings.json'):
+            for name in names:
                 (root/name).write_bytes(b'changed currently\n')
             digest = sha256(old).hexdigest()
-            self.assertEqual(checked_input(root,'README.md',digest,revision),old)
-            with self.assertRaisesRegex(ValueError, 'generation input changed'):
-                checked_input(root,'README.md',sha256(b'substitution').hexdigest(),revision)
+            for name in guides:
+                with self.subTest(name=name):
+                    self.assertEqual(checked_input(root, name, digest, revision), old)
+                    with self.assertRaisesRegex(ValueError, 'generation input changed'):
+                        checked_input(root, name, sha256(b'substitution').hexdigest(), revision)
             with self.assertRaisesRegex(ValueError, 'generation input changed'):
                 checked_input(root,'settings.json',digest,revision)
