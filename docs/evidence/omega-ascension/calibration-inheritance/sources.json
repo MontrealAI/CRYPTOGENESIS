@@ -1,0 +1,54 @@
+{
+  "initial": {
+    "checkpoint": {
+      "path": "docs/evidence/state-transcendence/evidence/same-instance/h107-pins.json",
+      "sha256": "4938b20bcf97f09ae1659fc29a67a89899673824cb10498cfb16ecfead6a0156"
+    },
+    "deadline": {
+      "path": "docs/evidence/omega-ascension/prague-v5-deadline.json",
+      "sha256": "0dd6630629ea6cd4f2fec0dee026694cf6ec9c3b9c3d5a2f6f07a530db95327f"
+    },
+    "full-history": {
+      "path": "docs/evidence/state-transcendence/evidence/same-instance/FORWARD-KEYLESS.json",
+      "sha256": "520e9d4984a286c1f8ef6a41ba679f061fea7421dcc4d338fff84d429d365860"
+    },
+    "reconciliation": {
+      "path": "docs/evidence/state-transcendence/evidence/same-instance/h107-reconciliation.json",
+      "sha256": "eb4d68b1a9bd9b0a0a6e82456579ae8fdff4c2d879e36cf85fa9d9f224c6ff75"
+    },
+    "release-gates": {
+      "path": "docs/evidence/omega-ascension/acceptance.json",
+      "sha256": "d2f1cf79e84421c7c7253958de7675d2dfc9663dd0b26779999ccc2e23dacd05"
+    },
+    "trial-review": {
+      "path": "docs/evidence/omega-ascension/observation-frontier/adjudication.json",
+      "sha256": "bc05d6cab3e5c2463115470e49007976ca38ef7915060be1907d124fb075fc6d"
+    }
+  },
+  "successor": {
+    "checkpoint": {
+      "path": "docs/evidence/state-transcendence/evidence/same-instance/h123-pins.json",
+      "sha256": "c387ee652ace74a191ab5aedfae46beeb04b2016f68c7d5a41d016a9614298ff"
+    },
+    "deadline": {
+      "path": "docs/evidence/omega-ascension/prague-v5-deadline.json",
+      "sha256": "0dd6630629ea6cd4f2fec0dee026694cf6ec9c3b9c3d5a2f6f07a530db95327f"
+    },
+    "full-history": {
+      "path": "docs/evidence/state-transcendence/evidence/same-instance/FORWARD-KEYLESS.json",
+      "sha256": "520e9d4984a286c1f8ef6a41ba679f061fea7421dcc4d338fff84d429d365860"
+    },
+    "reconciliation": {
+      "path": "docs/evidence/state-transcendence/evidence/same-instance/h123-reconciliation.json",
+      "sha256": "92d06b8a148ddfad52be3e2d83a44e788b0558dcf4faf34d7ba80bc5b19e1bd0"
+    },
+    "release-gates": {
+      "path": "docs/evidence/omega-ascension/acceptance.json",
+      "sha256": "d2f1cf79e84421c7c7253958de7675d2dfc9663dd0b26779999ccc2e23dacd05"
+    },
+    "trial-review": {
+      "path": "docs/evidence/omega-ascension/observation-frontier/adjudication.json",
+      "sha256": "bc05d6cab3e5c2463115470e49007976ca38ef7915060be1907d124fb075fc6d"
+    }
+  }
+}
