@@ -16,7 +16,7 @@ import stat
 import threading
 from urllib.parse import urlsplit
 
-from . import certified_time
+from . import certified_time, evm_storage
 from .codec import canonical, loads
 from .crypto import SUPPORTED_ALGORITHMS, OpenSSLCrypto
 from .ledger import Ledger, _identifier, block_id, block_message
@@ -181,6 +181,10 @@ class Store:
     def status(self):
         with self.mutex:
             state = self.ledger.state
+            compute = state.get("compute", {})
+            if "evm" in compute and evm_storage.ACTIVATION in compute:
+                compute["evm"] = {address: evm_storage.header(record)
+                                  for address, record in compute["evm"].items()}
             result = {"version": "0.1.0", "chain_id": self.ledger.chain_id,
                       "height": self.ledger.height, "tip": self.ledger.tip,
                       "validator": self.validator, "state": state,
