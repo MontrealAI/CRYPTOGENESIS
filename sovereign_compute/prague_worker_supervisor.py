@@ -5,6 +5,7 @@ A supervisor receives a socket descriptor, forks one child and returns a
 pidfd and exit status. The child runs the stock one-shot worker.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from ctypes import CDLL, c_int, c_ulong
 from errno import EBADF
 from importlib.metadata import version
@@ -307,19 +308,33 @@ class PragueWorkerSupervisor:
         self.workers = workers
         self.slots = []
         self.preload_ns = 0
+        self._lifecycle = Lock()
+        self._owner = None
 
     def __enter__(self):
-        if self.slots:
-            raise OSError("Prague supervisor is already open")
-        start = monotonic()
+        with self._lifecycle:
+            if self._owner is not None:
+                raise OSError("Prague supervisor is already open")
+            start = monotonic()
+            # Linux delivers the parent-death signal when the launching thread exits.
+            self._owner = ThreadPoolExecutor(max_workers=1, thread_name_prefix="prague-supervisor")
+            try:
+                self._owner.submit(self._open_slots).result()
+            except BaseException:
+                self._shutdown()
+                raise
+            self.preload_ns = int((monotonic() - start) * 1_000_000_000)
+            return self
+
+    def _open_slots(self):
+        slots = []
         try:
             for _ in range(self.workers):
-                self.slots.append(_Slot(self.source, self.specification, self.dependencies))
+                slots.append(_Slot(self.source, self.specification, self.dependencies))
         except BaseException:
-            self.close()
+            self._close_slots(slots)
             raise
-        self.preload_ns = int((monotonic() - start) * 1_000_000_000)
-        return self
+        self.slots = slots
 
     def start_guest(self, command, *, stdin, stdout, stderr, close_fds, env):
         expected = [sys.executable, "-I", "-B", str(self.worker)]
@@ -334,8 +349,8 @@ class PragueWorkerSupervisor:
                 return guest
         raise OSError("Prague supervisor capacity unavailable")
 
-    def close(self):
-        slots, self.slots = self.slots, []
+    @staticmethod
+    def _close_slots(slots):
         try:
             for slot in slots:
                 slot.close()
@@ -344,6 +359,24 @@ class PragueWorkerSupervisor:
                 if slot.channel is not None:
                     with slot.lock:
                         slot.stop()
+
+    def _close_owned_slots(self):
+        slots, self.slots = self.slots, []
+        self._close_slots(slots)
+
+    def _shutdown(self):
+        owner = self._owner
+        if owner is None:
+            return
+        try:
+            owner.submit(self._close_owned_slots).result()
+        finally:
+            owner.shutdown(wait=True)
+            self._owner = None
+
+    def close(self):
+        with self._lifecycle:
+            self._shutdown()
 
     def __exit__(self, *_error):
         self.close()

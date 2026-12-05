@@ -134,6 +134,19 @@ class PragueWorkerSupervisorTests(unittest.TestCase):
             for pidfd in identities:
                 os.close(pidfd)
 
+    def test_pool_survives_the_shutdown_of_the_startup_executor(self):
+        original = _fixture(37)
+        pool = _pool()
+        self.addCleanup(pool.close)
+        with ThreadPoolExecutor(1) as startup:
+            self.assertIs(startup.submit(pool.__enter__).result(timeout=10), pool)
+        supervisor = pool.slots[0].process
+        with patch.object(execution, "Popen", pool.start_guest):
+            self.assertEqual(_fixture(37), original)
+        pool.close()
+        self.assertIsNotNone(supervisor.poll())
+        self.assertEqual(_fixture(37), original)
+
     def test_broker_exit_terminates_supervisor_and_blocked_guest(self):
         script = """
 import socket
