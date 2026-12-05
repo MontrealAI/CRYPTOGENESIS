@@ -1,12 +1,14 @@
 """Real-signature retirement rules under both genesis commitments."""
 
 import unittest
+from types import SimpleNamespace
 
 from cryptogenesis.crypto import ALGORITHMS, OpenSSLCrypto
 from cryptogenesis.ledger import (
     Ledger, LedgerError, block_id, block_message, envelope, make_genesis, make_policy, tx_message,
 )
 from cryptogenesis.wallet import new_keys, sign_message
+from qualification.unified_rules import Routes
 
 
 class SurvivorRetirementTests(unittest.TestCase):
@@ -56,6 +58,10 @@ class SurvivorRetirementTests(unittest.TestCase):
                     ledger.prepare_block([envelope(transaction, approvals=partial)])
                 proposal = ledger.prepare_block([envelope(transaction, approvals=approvals)])
                 self.assertEqual(ledger.finality_retired_families(proposal), [family])
+                receipt = Routes._inspect_proposal(SimpleNamespace(ledger=ledger, state=ledger.state), proposal)
+                self.assertEqual(receipt["block_hash"], block_id(proposal))
+                self.assertEqual(receipt["retired_families"], [family])
+                self.assertEqual(ledger.state["retired_families"], [])
 
                 signed = self.signatures(block_message(proposal))
                 vote = {"validator": "v1", "block_id": block_id(proposal), "signatures": signed["v1"]}

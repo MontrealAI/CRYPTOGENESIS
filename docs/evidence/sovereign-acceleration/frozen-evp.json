@@ -1,0 +1,458 @@
+{
+  "schema": "sovereign.agijobmanager-keyless-replay-profile/v1",
+  "backend": "explicit-evp",
+  "profiled": true,
+  "provider": {
+    "version": "OpenSSL 3.5.9 29 Sep 2026",
+    "name": "libcrypto.so.3",
+    "sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805"
+  },
+  "result_sha256": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d",
+  "status": "PASS_EXACT_FROZEN_REPLAY",
+  "calls": 28,
+  "terminal": {
+    "block_id": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1",
+    "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+    "height": 43,
+    "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1"
+  },
+  "resources": {
+    "python_cpu_ns": 2097306260,
+    "child_cpu_ns": 117017447000,
+    "python_peak_rss_kib": 58660,
+    "child_peak_rss_kib": 58660,
+    "elapsed_ns": 122081915690
+  },
+  "stages": [
+    {
+      "phase": "initialization",
+      "name": "pq.public-key-validation",
+      "calls": 54,
+      "errors": 0,
+      "inclusive_ns": 6045163,
+      "exclusive_ns": 6045163,
+      "maximum_ns": 2396518
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.live-intent",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 92127,
+      "exclusive_ns": 92127,
+      "maximum_ns": 8222
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.phases",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 133526514,
+      "exclusive_ns": 4059035,
+      "maximum_ns": 10765364
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.route",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 14085280025,
+      "exclusive_ns": 15981293,
+      "maximum_ns": 1555815835
+    },
+    {
+      "phase": "opening",
+      "name": "evm.worker-and-ipc",
+      "calls": 50,
+      "errors": 0,
+      "inclusive_ns": 33714194293,
+      "exclusive_ns": 33694046854,
+      "maximum_ns": 845058311
+    },
+    {
+      "phase": "opening",
+      "name": "evm.worker-spawn",
+      "calls": 50,
+      "errors": 0,
+      "inclusive_ns": 20147439,
+      "exclusive_ns": 20147439,
+      "maximum_ns": 832925
+    },
+    {
+      "phase": "opening",
+      "name": "history.certificate",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 20830228873,
+      "exclusive_ns": 18061472,
+      "maximum_ns": 2246785622
+    },
+    {
+      "phase": "opening",
+      "name": "pq.verify.ml-dsa-65",
+      "calls": 180,
+      "errors": 0,
+      "inclusive_ns": 60100630,
+      "exclusive_ns": 60100630,
+      "maximum_ns": 842364
+    },
+    {
+      "phase": "opening",
+      "name": "pq.verify.slh-dsa-sha2-128f",
+      "calls": 180,
+      "errors": 0,
+      "inclusive_ns": 177485265,
+      "exclusive_ns": 177485265,
+      "maximum_ns": 1520430
+    },
+    {
+      "phase": "opening",
+      "name": "state.commit",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 6593268735,
+      "exclusive_ns": 10846358,
+      "maximum_ns": 704895138
+    },
+    {
+      "phase": "opening",
+      "name": "state.commitment",
+      "calls": 16,
+      "errors": 0,
+      "inclusive_ns": 10514834,
+      "exclusive_ns": 10514834,
+      "maximum_ns": 1250315
+    },
+    {
+      "phase": "opening",
+      "name": "state.execute",
+      "calls": 45,
+      "errors": 0,
+      "inclusive_ns": 20503082137,
+      "exclusive_ns": 82025987,
+      "maximum_ns": 846810380
+    },
+    {
+      "phase": "opening",
+      "name": "state.preview",
+      "calls": 45,
+      "errors": 0,
+      "inclusive_ns": 20582011085,
+      "exclusive_ns": 78928948,
+      "maximum_ns": 848206002
+    },
+    {
+      "phase": "workload",
+      "name": "application.receipt-check",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 99761202,
+      "exclusive_ns": 99761202,
+      "maximum_ns": 4897883
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.live-intent",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 183158,
+      "exclusive_ns": 183158,
+      "maximum_ns": 28963
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.phases",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 269819378,
+      "exclusive_ns": 8212083,
+      "maximum_ns": 13457804
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.route",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 40320778605,
+      "exclusive_ns": 25775844,
+      "maximum_ns": 1982647665
+    },
+    {
+      "phase": "workload",
+      "name": "evm.worker-and-ipc",
+      "calls": 123,
+      "errors": 0,
+      "inclusive_ns": 86547263045,
+      "exclusive_ns": 86499989395,
+      "maximum_ns": 1014397214
+    },
+    {
+      "phase": "workload",
+      "name": "evm.worker-spawn",
+      "calls": 123,
+      "errors": 0,
+      "inclusive_ns": 47273650,
+      "exclusive_ns": 47273650,
+      "maximum_ns": 1714812
+    },
+    {
+      "phase": "workload",
+      "name": "history.certificate",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 60908851050,
+      "exclusive_ns": 33793682,
+      "maximum_ns": 2939662988
+    },
+    {
+      "phase": "workload",
+      "name": "pq.verify.ml-dsa-65",
+      "calls": 308,
+      "errors": 0,
+      "inclusive_ns": 105789188,
+      "exclusive_ns": 105789188,
+      "maximum_ns": 1814840
+    },
+    {
+      "phase": "workload",
+      "name": "pq.verify.slh-dsa-sha2-128f",
+      "calls": 308,
+      "errors": 0,
+      "inclusive_ns": 315150180,
+      "exclusive_ns": 315150180,
+      "maximum_ns": 2566425
+    },
+    {
+      "phase": "workload",
+      "name": "state.commit",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 20284276227,
+      "exclusive_ns": 16078571,
+      "maximum_ns": 947272032
+    },
+    {
+      "phase": "workload",
+      "name": "state.commitment",
+      "calls": 2,
+      "errors": 0,
+      "inclusive_ns": 4626153,
+      "exclusive_ns": 4626153,
+      "maximum_ns": 2962297
+    },
+    {
+      "phase": "workload",
+      "name": "state.execute",
+      "calls": 84,
+      "errors": 0,
+      "inclusive_ns": 60212940381,
+      "exclusive_ns": 249212080,
+      "maximum_ns": 1023680613
+    },
+    {
+      "phase": "workload",
+      "name": "state.preview",
+      "calls": 84,
+      "errors": 0,
+      "inclusive_ns": 60441508182,
+      "exclusive_ns": 228567801,
+      "maximum_ns": 1027674211
+    }
+  ],
+  "observations": [
+    {
+      "phase": "opening",
+      "name": "account_reads",
+      "count": 103
+    },
+    {
+      "phase": "opening",
+      "name": "slot_reads",
+      "count": 102
+    },
+    {
+      "phase": "workload",
+      "name": "account_reads",
+      "count": 348
+    },
+    {
+      "phase": "workload",
+      "name": "slot_reads",
+      "count": 1033
+    }
+  ],
+  "certificates": [
+    {
+      "height": 1,
+      "replay_ns": 32383301
+    },
+    {
+      "height": 2,
+      "replay_ns": 30779281
+    },
+    {
+      "height": 3,
+      "replay_ns": 34229726
+    },
+    {
+      "height": 4,
+      "replay_ns": 29123668
+    },
+    {
+      "height": 5,
+      "replay_ns": 33379451
+    },
+    {
+      "height": 6,
+      "replay_ns": 2246783879
+    },
+    {
+      "height": 7,
+      "replay_ns": 2090255157
+    },
+    {
+      "height": 8,
+      "replay_ns": 2011347886
+    },
+    {
+      "height": 9,
+      "replay_ns": 1996152972
+    },
+    {
+      "height": 10,
+      "replay_ns": 2058140041
+    },
+    {
+      "height": 11,
+      "replay_ns": 2159482700
+    },
+    {
+      "height": 12,
+      "replay_ns": 2063670172
+    },
+    {
+      "height": 13,
+      "replay_ns": 1982762256
+    },
+    {
+      "height": 14,
+      "replay_ns": 1883664529
+    },
+    {
+      "height": 15,
+      "replay_ns": 2178040035
+    },
+    {
+      "height": 16,
+      "replay_ns": 1984965646
+    },
+    {
+      "height": 17,
+      "replay_ns": 2021540732
+    },
+    {
+      "height": 18,
+      "replay_ns": 2023508564
+    },
+    {
+      "height": 19,
+      "replay_ns": 2061447270
+    },
+    {
+      "height": 20,
+      "replay_ns": 2030382424
+    },
+    {
+      "height": 21,
+      "replay_ns": 2169238236
+    },
+    {
+      "height": 22,
+      "replay_ns": 2139802517
+    },
+    {
+      "height": 23,
+      "replay_ns": 2257910465
+    },
+    {
+      "height": 24,
+      "replay_ns": 2070847546
+    },
+    {
+      "height": 25,
+      "replay_ns": 2086866360
+    },
+    {
+      "height": 26,
+      "replay_ns": 2207983355
+    },
+    {
+      "height": 27,
+      "replay_ns": 2160517322
+    },
+    {
+      "height": 28,
+      "replay_ns": 2142505930
+    },
+    {
+      "height": 29,
+      "replay_ns": 2005117515
+    },
+    {
+      "height": 30,
+      "replay_ns": 2094962689
+    },
+    {
+      "height": 31,
+      "replay_ns": 2163262456
+    },
+    {
+      "height": 32,
+      "replay_ns": 2319920191
+    },
+    {
+      "height": 33,
+      "replay_ns": 2287067556
+    },
+    {
+      "height": 34,
+      "replay_ns": 2371642515
+    },
+    {
+      "height": 35,
+      "replay_ns": 2205909546
+    },
+    {
+      "height": 36,
+      "replay_ns": 2339433453
+    },
+    {
+      "height": 37,
+      "replay_ns": 2029632609
+    },
+    {
+      "height": 38,
+      "replay_ns": 2089960404
+    },
+    {
+      "height": 39,
+      "replay_ns": 2939660815
+    },
+    {
+      "height": 40,
+      "replay_ns": 2156635835
+    },
+    {
+      "height": 41,
+      "replay_ns": 2191312464
+    },
+    {
+      "height": 42,
+      "replay_ns": 2309918166
+    },
+    {
+      "height": 43,
+      "replay_ns": 2046841393
+    }
+  ]
+}

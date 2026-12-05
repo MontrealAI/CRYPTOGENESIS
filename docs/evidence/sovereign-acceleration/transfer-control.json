@@ -1,0 +1,299 @@
+{
+  "schema": "sovereign.acceleration-transfer-control/v1",
+  "scope": "fresh 12-certificate valueless transfers; common administration; no EVM or network peers",
+  "amounts": [
+    1,
+    17,
+    140,
+    2,
+    56,
+    190,
+    33,
+    4,
+    57,
+    21,
+    81,
+    23
+  ],
+  "public_genesis_sha256": "ea74f61ca46187940edc67447d66c5ce8e05106bd362b726b4372b903c3357bd",
+  "producer": {
+    "sign_and_seal": {
+      "python_cpu_ns": 557075296,
+      "child_cpu_ns": 6324248000,
+      "python_peak_rss_kib": 48508,
+      "child_peak_rss_kib": 47996,
+      "elapsed_ns": 6847002612
+    },
+    "stages": [
+      {
+        "phase": "sign-and-seal",
+        "name": "block.prepare",
+        "calls": 24,
+        "errors": 0,
+        "inclusive_ns": 163333002,
+        "exclusive_ns": 12027880,
+        "maximum_ns": 22291242
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "consensus.live-intent",
+        "calls": 12,
+        "errors": 0,
+        "inclusive_ns": 141998,
+        "exclusive_ns": 141998,
+        "maximum_ns": 63724
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "consensus.phases",
+        "calls": 12,
+        "errors": 0,
+        "inclusive_ns": 950181460,
+        "exclusive_ns": 5886574,
+        "maximum_ns": 112770971
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "consensus.route",
+        "calls": 24,
+        "errors": 0,
+        "inclusive_ns": 24587797,
+        "exclusive_ns": 10668676,
+        "maximum_ns": 2112500
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "openssl-cli.other-pkeyutl",
+        "calls": 264,
+        "errors": 0,
+        "inclusive_ns": 3625872563,
+        "exclusive_ns": 3625872563,
+        "maximum_ns": 43170404
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "openssl-cli.pkey",
+        "calls": 264,
+        "errors": 0,
+        "inclusive_ns": 1541903864,
+        "exclusive_ns": 1541903864,
+        "maximum_ns": 12411953
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "openssl-cli.verify",
+        "calls": 264,
+        "errors": 0,
+        "inclusive_ns": 1424153687,
+        "exclusive_ns": 1424153687,
+        "maximum_ns": 27507440
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "pq.sign",
+        "calls": 264,
+        "errors": 0,
+        "inclusive_ns": 5235015872,
+        "exclusive_ns": 67239445,
+        "maximum_ns": 48577487
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "pq.verify.ml-dsa-65",
+        "calls": 132,
+        "errors": 0,
+        "inclusive_ns": 709610505,
+        "exclusive_ns": 34422529,
+        "maximum_ns": 29513932
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "pq.verify.slh-dsa-sha2-128f",
+        "calls": 132,
+        "errors": 0,
+        "inclusive_ns": 788346905,
+        "exclusive_ns": 39381194,
+        "maximum_ns": 13439920
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "signature-bundle",
+        "calls": 132,
+        "errors": 0,
+        "inclusive_ns": 5238263587,
+        "exclusive_ns": 3247715,
+        "maximum_ns": 65083760
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "state.commit",
+        "calls": 12,
+        "errors": 0,
+        "inclusive_ns": 423979091,
+        "exclusive_ns": 6497766,
+        "maximum_ns": 41462405
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "state.execute",
+        "calls": 72,
+        "errors": 0,
+        "inclusive_ns": 155708916,
+        "exclusive_ns": 9942793,
+        "maximum_ns": 20868211
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "state.preview",
+        "calls": 48,
+        "errors": 0,
+        "inclusive_ns": 32223642,
+        "exclusive_ns": 27819848,
+        "maximum_ns": 1129268
+      },
+      {
+        "phase": "sign-and-seal",
+        "name": "storage.seal-write",
+        "calls": 12,
+        "errors": 0,
+        "inclusive_ns": 13381808,
+        "exclusive_ns": 13381808,
+        "maximum_ns": 1511642
+      }
+    ],
+    "observations": [],
+    "certificates": []
+  },
+  "terminal": {
+    "block_id": "148ea6a50f162fd8cc745687b42b6cbb323a5ea3aaaaee7be1a64e8c9234dc258fe39d8543e175a59da9e1371433c06d:d09bac3aeb8e04ca1feb99b03bf9d7c8723ec7ada226fd7252dab3af49dd38b40324f607bd3b60017ea61dad85475588",
+    "chain_id": "ad5db22f337bb04acd4011116e7c5163eb131273eb579285e66e8c0a950d73f1f8fe30ad65f4eb2e77221b1cea06b867:526368ca973c2155505cf3b4b50c932341029433d8dbb14cfe070220fca57e6d64efb90bef4fee0a77cb9bae6e1cb9c2",
+    "height": 12,
+    "state_root": "94f52ed5616e3d424d7ed68e726a252e1bc5be92805e3795e518f798fea27f61d528849394c5935230e34836806361ab:0b20c5119842b62e3916a92542517f1fbdd88c6b753f7ec069b27c60fa629c8ff70b2e400a1d9f1b588e0ec692d7ab18"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "backend": "stock",
+      "python_cpu_ns": 236477192,
+      "child_cpu_ns": 1408534000,
+      "python_peak_rss_kib": 49028,
+      "child_peak_rss_kib": 49028,
+      "elapsed_ns": 1719436848
+    },
+    {
+      "round": 1,
+      "backend": "evp",
+      "python_cpu_ns": 227226981,
+      "child_cpu_ns": 0,
+      "python_peak_rss_kib": 51752,
+      "child_peak_rss_kib": 49028,
+      "elapsed_ns": 227243648
+    },
+    {
+      "round": 2,
+      "backend": "evp",
+      "python_cpu_ns": 214287119,
+      "child_cpu_ns": 0,
+      "python_peak_rss_kib": 51760,
+      "child_peak_rss_kib": 49028,
+      "elapsed_ns": 214290119
+    },
+    {
+      "round": 2,
+      "backend": "stock",
+      "python_cpu_ns": 221006247,
+      "child_cpu_ns": 1383300000,
+      "python_peak_rss_kib": 51788,
+      "child_peak_rss_kib": 51788,
+      "elapsed_ns": 1674257525
+    },
+    {
+      "round": 3,
+      "backend": "stock",
+      "python_cpu_ns": 231008466,
+      "child_cpu_ns": 1411809000,
+      "python_peak_rss_kib": 51792,
+      "child_peak_rss_kib": 51792,
+      "elapsed_ns": 1704699295
+    },
+    {
+      "round": 3,
+      "backend": "evp",
+      "python_cpu_ns": 224043477,
+      "child_cpu_ns": 0,
+      "python_peak_rss_kib": 51796,
+      "child_peak_rss_kib": 51792,
+      "elapsed_ns": 224170111
+    },
+    {
+      "round": 4,
+      "backend": "evp",
+      "python_cpu_ns": 224069470,
+      "child_cpu_ns": 0,
+      "python_peak_rss_kib": 51832,
+      "child_peak_rss_kib": 51792,
+      "elapsed_ns": 224078081
+    },
+    {
+      "round": 4,
+      "backend": "stock",
+      "python_cpu_ns": 208820427,
+      "child_cpu_ns": 1360860000,
+      "python_peak_rss_kib": 53400,
+      "child_peak_rss_kib": 53400,
+      "elapsed_ns": 1549027905
+    },
+    {
+      "round": 5,
+      "backend": "stock",
+      "python_cpu_ns": 222169435,
+      "child_cpu_ns": 1376996000,
+      "python_peak_rss_kib": 53400,
+      "child_peak_rss_kib": 53400,
+      "elapsed_ns": 1648024686
+    },
+    {
+      "round": 5,
+      "backend": "evp",
+      "python_cpu_ns": 210085193,
+      "child_cpu_ns": 0,
+      "python_peak_rss_kib": 53400,
+      "child_peak_rss_kib": 53400,
+      "elapsed_ns": 210100679
+    }
+  ],
+  "restoration": {
+    "stock": {
+      "python_cpu_ns": 237794851,
+      "child_cpu_ns": 1390969999,
+      "python_peak_rss_kib": 53916,
+      "child_peak_rss_kib": 53916,
+      "elapsed_ns": 1613105709
+    },
+    "evp": {
+      "python_cpu_ns": 245895992,
+      "child_cpu_ns": 0,
+      "python_peak_rss_kib": 54056,
+      "child_peak_rss_kib": 53916,
+      "elapsed_ns": 253168953
+    }
+  },
+  "median_ns": {
+    "stock": 1674257525,
+    "evp": 224078081
+  },
+  "negative_controls": {
+    "insufficient_precommits": {
+      "stock": "3 distinct validator approvals are required",
+      "evp": "3 distinct validator approvals are required"
+    },
+    "missing_pq_family": {
+      "stock": "insufficient distinct active signature families",
+      "evp": "insufficient distinct active signature families"
+    },
+    "modified_state_root": {
+      "stock": "the round proposal differs from the native block",
+      "evp": "the round proposal differs from the native block"
+    }
+  }
+}

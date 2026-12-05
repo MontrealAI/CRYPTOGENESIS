@@ -1,0 +1,615 @@
+{
+  "schema": "sovereign.agijobmanager-keyless-replay-profile/v3",
+  "backend": "stock-cli",
+  "profiler_sha256": "41c1f57f70db1859fff244a567006e3e0f0ca47c548bf1862ff652e99bc205fa",
+  "profiled": true,
+  "provider": {
+    "version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "name": "openssl",
+    "sha256": "238d03b1d3a7f5aa3c9cf8171d483a32c227df0f5a606a55ab31f154c8aa60be"
+  },
+  "result_sha256": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d",
+  "status": "PASS_EXACT_FROZEN_REPLAY",
+  "calls": 28,
+  "terminal": {
+    "block_id": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1",
+    "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+    "height": 43,
+    "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1"
+  },
+  "resources": {
+    "python_cpu_ns": 2245867065,
+    "child_cpu_ns": 123075213000,
+    "python_peak_rss_kib": 55928,
+    "child_peak_rss_kib": 55928,
+    "elapsed_ns": 128171296964
+  },
+  "stages": [
+    {
+      "phase": "initialization",
+      "name": "openssl-cli.list",
+      "calls": 1,
+      "errors": 0,
+      "inclusive_ns": 3470711,
+      "exclusive_ns": 3470711,
+      "maximum_ns": 3470711
+    },
+    {
+      "phase": "initialization",
+      "name": "openssl-cli.pkey",
+      "calls": 54,
+      "errors": 0,
+      "inclusive_ns": 225737552,
+      "exclusive_ns": 225737552,
+      "maximum_ns": 14707619
+    },
+    {
+      "phase": "initialization",
+      "name": "openssl-cli.version",
+      "calls": 1,
+      "errors": 0,
+      "inclusive_ns": 3856279,
+      "exclusive_ns": 3856279,
+      "maximum_ns": 3856279
+    },
+    {
+      "phase": "initialization",
+      "name": "pq.public-key-validation",
+      "calls": 54,
+      "errors": 0,
+      "inclusive_ns": 234530014,
+      "exclusive_ns": 8792462,
+      "maximum_ns": 14932090
+    },
+    {
+      "phase": "opening",
+      "name": "authorization.policy",
+      "calls": 240,
+      "errors": 0,
+      "inclusive_ns": 1952502587,
+      "exclusive_ns": 7413390,
+      "maximum_ns": 16285615
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.live-intent",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 103222,
+      "exclusive_ns": 103222,
+      "maximum_ns": 10546
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.phases",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 1120683465,
+      "exclusive_ns": 3320765,
+      "maximum_ns": 88355062
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.route",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 13895742237,
+      "exclusive_ns": 18211389,
+      "maximum_ns": 1558338362
+    },
+    {
+      "phase": "opening",
+      "name": "evm.wire-encode",
+      "calls": 255,
+      "errors": 0,
+      "inclusive_ns": 7584293,
+      "exclusive_ns": 7584293,
+      "maximum_ns": 413291
+    },
+    {
+      "phase": "opening",
+      "name": "evm.worker-and-ipc",
+      "calls": 50,
+      "errors": 0,
+      "inclusive_ns": 33952704208,
+      "exclusive_ns": 33920136279,
+      "maximum_ns": 857743428
+    },
+    {
+      "phase": "opening",
+      "name": "evm.worker-spawn",
+      "calls": 50,
+      "errors": 0,
+      "inclusive_ns": 24818363,
+      "exclusive_ns": 24818363,
+      "maximum_ns": 3222687
+    },
+    {
+      "phase": "opening",
+      "name": "history.certificate",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 22523750119,
+      "exclusive_ns": 19145035,
+      "maximum_ns": 2449430889
+    },
+    {
+      "phase": "opening",
+      "name": "openssl-cli.verify",
+      "calls": 360,
+      "errors": 0,
+      "inclusive_ns": 1848300021,
+      "exclusive_ns": 1848300021,
+      "maximum_ns": 9442816
+    },
+    {
+      "phase": "opening",
+      "name": "pq.verify.ml-dsa-65",
+      "calls": 180,
+      "errors": 0,
+      "inclusive_ns": 917690080,
+      "exclusive_ns": 42223537,
+      "maximum_ns": 9050702
+    },
+    {
+      "phase": "opening",
+      "name": "pq.verify.slh-dsa-sha2-128f",
+      "calls": 180,
+      "errors": 0,
+      "inclusive_ns": 1027399117,
+      "exclusive_ns": 54565639,
+      "maximum_ns": 9912530
+    },
+    {
+      "phase": "opening",
+      "name": "state.authenticated-delta",
+      "calls": 30,
+      "errors": 0,
+      "inclusive_ns": 13117508,
+      "exclusive_ns": 9093392,
+      "maximum_ns": 3011513
+    },
+    {
+      "phase": "opening",
+      "name": "state.commit",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 7488076160,
+      "exclusive_ns": 9332122,
+      "maximum_ns": 813946553
+    },
+    {
+      "phase": "opening",
+      "name": "state.commitment",
+      "calls": 46,
+      "errors": 0,
+      "inclusive_ns": 45136854,
+      "exclusive_ns": 45136854,
+      "maximum_ns": 1635825
+    },
+    {
+      "phase": "opening",
+      "name": "state.execute",
+      "calls": 45,
+      "errors": 0,
+      "inclusive_ns": 20765707644,
+      "exclusive_ns": 78545082,
+      "maximum_ns": 875779907
+    },
+    {
+      "phase": "opening",
+      "name": "state.preview",
+      "calls": 45,
+      "errors": 0,
+      "inclusive_ns": 20846155056,
+      "exclusive_ns": 36508577,
+      "maximum_ns": 876932377
+    },
+    {
+      "phase": "opening",
+      "name": "state.slot-read",
+      "calls": 102,
+      "errors": 0,
+      "inclusive_ns": 295522,
+      "exclusive_ns": 295522,
+      "maximum_ns": 11807
+    },
+    {
+      "phase": "opening",
+      "name": "state.slot-write",
+      "calls": 84,
+      "errors": 0,
+      "inclusive_ns": 3893867,
+      "exclusive_ns": 3893867,
+      "maximum_ns": 208499
+    },
+    {
+      "phase": "opening",
+      "name": "storage.seal-read-and-decode",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 25808489,
+      "exclusive_ns": 25808489,
+      "maximum_ns": 5739687
+    },
+    {
+      "phase": "workload",
+      "name": "application.receipt-check",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 101908477,
+      "exclusive_ns": 101908477,
+      "maximum_ns": 6095058
+    },
+    {
+      "phase": "workload",
+      "name": "authorization.policy",
+      "calls": 364,
+      "errors": 0,
+      "inclusive_ns": 3591125753,
+      "exclusive_ns": 19023325,
+      "maximum_ns": 97051071
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.live-intent",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 250400,
+      "exclusive_ns": 250400,
+      "maximum_ns": 90183
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.phases",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 2321076060,
+      "exclusive_ns": 7232947,
+      "maximum_ns": 176489154
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.route",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 40619839656,
+      "exclusive_ns": 25659830,
+      "maximum_ns": 2036958395
+    },
+    {
+      "phase": "workload",
+      "name": "evm.wire-encode",
+      "calls": 1504,
+      "errors": 0,
+      "inclusive_ns": 29990123,
+      "exclusive_ns": 29990123,
+      "maximum_ns": 1011882
+    },
+    {
+      "phase": "workload",
+      "name": "evm.worker-and-ipc",
+      "calls": 123,
+      "errors": 0,
+      "inclusive_ns": 87240891757,
+      "exclusive_ns": 87150762656,
+      "maximum_ns": 1121268671
+    },
+    {
+      "phase": "workload",
+      "name": "evm.worker-spawn",
+      "calls": 123,
+      "errors": 0,
+      "inclusive_ns": 54481893,
+      "exclusive_ns": 54481893,
+      "maximum_ns": 4121074
+    },
+    {
+      "phase": "workload",
+      "name": "history.certificate",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 64194216924,
+      "exclusive_ns": 40763079,
+      "maximum_ns": 3299850534
+    },
+    {
+      "phase": "workload",
+      "name": "openssl-cli.verify",
+      "calls": 616,
+      "errors": 0,
+      "inclusive_ns": 3366064768,
+      "exclusive_ns": 3366064768,
+      "maximum_ns": 67338396
+    },
+    {
+      "phase": "workload",
+      "name": "pq.verify.ml-dsa-65",
+      "calls": 308,
+      "errors": 0,
+      "inclusive_ns": 1665020664,
+      "exclusive_ns": 83749452,
+      "maximum_ns": 34640275
+    },
+    {
+      "phase": "workload",
+      "name": "pq.verify.slh-dsa-sha2-128f",
+      "calls": 308,
+      "errors": 0,
+      "inclusive_ns": 1907081764,
+      "exclusive_ns": 122288208,
+      "maximum_ns": 72087762
+    },
+    {
+      "phase": "workload",
+      "name": "state.authenticated-delta",
+      "calls": 72,
+      "errors": 0,
+      "inclusive_ns": 120868004,
+      "exclusive_ns": 76757104,
+      "maximum_ns": 7200805
+    },
+    {
+      "phase": "workload",
+      "name": "state.commit",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 21212287729,
+      "exclusive_ns": 18014242,
+      "maximum_ns": 1187338728
+    },
+    {
+      "phase": "workload",
+      "name": "state.commitment",
+      "calls": 86,
+      "errors": 0,
+      "inclusive_ns": 192422577,
+      "exclusive_ns": 192422577,
+      "maximum_ns": 15250710
+    },
+    {
+      "phase": "workload",
+      "name": "state.execute",
+      "calls": 84,
+      "errors": 0,
+      "inclusive_ns": 60594871881,
+      "exclusive_ns": 155143081,
+      "maximum_ns": 1130721769
+    },
+    {
+      "phase": "workload",
+      "name": "state.preview",
+      "calls": 84,
+      "errors": 0,
+      "inclusive_ns": 60821077544,
+      "exclusive_ns": 37522304,
+      "maximum_ns": 1134538241
+    },
+    {
+      "phase": "workload",
+      "name": "state.slot-read",
+      "calls": 1393,
+      "errors": 0,
+      "inclusive_ns": 8430896,
+      "exclusive_ns": 8430896,
+      "maximum_ns": 878728
+    },
+    {
+      "phase": "workload",
+      "name": "state.slot-write",
+      "calls": 360,
+      "errors": 0,
+      "inclusive_ns": 41337089,
+      "exclusive_ns": 41337089,
+      "maximum_ns": 3519078
+    },
+    {
+      "phase": "workload",
+      "name": "storage.seal-read-and-decode",
+      "calls": 56,
+      "errors": 0,
+      "inclusive_ns": 49506256,
+      "exclusive_ns": 49506256,
+      "maximum_ns": 1762957
+    }
+  ],
+  "observations": [
+    {
+      "phase": "opening",
+      "name": "account_reads",
+      "count": 103
+    },
+    {
+      "phase": "opening",
+      "name": "slot_reads",
+      "count": 102
+    },
+    {
+      "phase": "workload",
+      "name": "account_reads",
+      "count": 348
+    },
+    {
+      "phase": "workload",
+      "name": "slot_reads",
+      "count": 1033
+    }
+  ],
+  "certificates": [
+    {
+      "height": 1,
+      "replay_ns": 161315997
+    },
+    {
+      "height": 2,
+      "replay_ns": 186434349
+    },
+    {
+      "height": 3,
+      "replay_ns": 182310414
+    },
+    {
+      "height": 4,
+      "replay_ns": 164964313
+    },
+    {
+      "height": 5,
+      "replay_ns": 186673382
+    },
+    {
+      "height": 6,
+      "replay_ns": 2449429307
+    },
+    {
+      "height": 7,
+      "replay_ns": 2032080955
+    },
+    {
+      "height": 8,
+      "replay_ns": 2120072399
+    },
+    {
+      "height": 9,
+      "replay_ns": 2071214948
+    },
+    {
+      "height": 10,
+      "replay_ns": 2229878904
+    },
+    {
+      "height": 11,
+      "replay_ns": 2111546899
+    },
+    {
+      "height": 12,
+      "replay_ns": 2098059693
+    },
+    {
+      "height": 13,
+      "replay_ns": 2091164845
+    },
+    {
+      "height": 14,
+      "replay_ns": 2190758426
+    },
+    {
+      "height": 15,
+      "replay_ns": 2247760924
+    },
+    {
+      "height": 16,
+      "replay_ns": 2215592240
+    },
+    {
+      "height": 17,
+      "replay_ns": 2151603381
+    },
+    {
+      "height": 18,
+      "replay_ns": 2249353090
+    },
+    {
+      "height": 19,
+      "replay_ns": 2268034939
+    },
+    {
+      "height": 20,
+      "replay_ns": 2325256577
+    },
+    {
+      "height": 21,
+      "replay_ns": 2184811844
+    },
+    {
+      "height": 22,
+      "replay_ns": 2248755053
+    },
+    {
+      "height": 23,
+      "replay_ns": 2210623164
+    },
+    {
+      "height": 24,
+      "replay_ns": 2162234623
+    },
+    {
+      "height": 25,
+      "replay_ns": 2132874945
+    },
+    {
+      "height": 26,
+      "replay_ns": 2320332803
+    },
+    {
+      "height": 27,
+      "replay_ns": 2459457716
+    },
+    {
+      "height": 28,
+      "replay_ns": 2252193250
+    },
+    {
+      "height": 29,
+      "replay_ns": 2348781419
+    },
+    {
+      "height": 30,
+      "replay_ns": 2351948259
+    },
+    {
+      "height": 31,
+      "replay_ns": 2221728559
+    },
+    {
+      "height": 32,
+      "replay_ns": 2185326881
+    },
+    {
+      "height": 33,
+      "replay_ns": 2332018272
+    },
+    {
+      "height": 34,
+      "replay_ns": 2219768966
+    },
+    {
+      "height": 35,
+      "replay_ns": 2203825004
+    },
+    {
+      "height": 36,
+      "replay_ns": 2378040435
+    },
+    {
+      "height": 37,
+      "replay_ns": 2263716233
+    },
+    {
+      "height": 38,
+      "replay_ns": 2157053822
+    },
+    {
+      "height": 39,
+      "replay_ns": 3299848451
+    },
+    {
+      "height": 40,
+      "replay_ns": 2254685981
+    },
+    {
+      "height": 41,
+      "replay_ns": 2290349087
+    },
+    {
+      "height": 42,
+      "replay_ns": 2305763718
+    },
+    {
+      "height": 43,
+      "replay_ns": 2200184826
+    }
+  ],
+  "worker_launch": {
+    "mode": "stock-one-shot"
+  }
+}

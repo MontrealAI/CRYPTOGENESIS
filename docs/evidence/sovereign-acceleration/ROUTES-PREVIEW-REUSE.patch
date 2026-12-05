@@ -1,0 +1,141 @@
+diff --git a/qualification/round_transcript.py b/qualification/round_transcript.py
+index 6013682..c5fdfdf 100644
+--- a/qualification/round_transcript.py
++++ b/qualification/round_transcript.py
+@@ -42,9 +42,8 @@ class _Rules:
+                 or self.ledger.genesis.get("launch_profile") != self.profile
+                 or type(proposals) is not list or len(proposals) not in proposal_counts):
+             raise LedgerError("the transcript requires the declared fixed PQ-only validator roster")
+-        for proposal in proposals:
+-            self.ledger.validate_proposal(proposal)
+-        self.proposals = tuple(block_id(proposal) for proposal in proposals)
++        inspected = [self._inspect_proposal(proposal) for proposal in proposals]
++        self.proposals = tuple(receipt["block_hash"] for receipt in inspected)
+         if len(set(self.proposals)) != len(proposals):
+             raise LedgerError("fixture proposals must be distinct")
+         self.anchor = {
+@@ -54,6 +53,10 @@ class _Rules:
+                 "validators": self.state["validators"], "retired_families": self.state["retired_families"],
+             }),
+         }
++        return inspected
++
++    def _inspect_proposal(self, proposal):
++        return self.ledger.validate_proposal(proposal)
+ 
+     def body(self, number, phase, proposal):
+         _integer(number, label="round")
+diff --git a/qualification/unified_rules.py b/qualification/unified_rules.py
+index 40367ac..56716f8 100644
+--- a/qualification/unified_rules.py
++++ b/qualification/unified_rules.py
+@@ -83,18 +83,25 @@ class Routes(_Rules):
+         if self.sustained:
+             # A timeout at the greatest representable round cannot be advanced.
+             self.round_limit = MAX_INT - 1
+-        self._configure(ledger, proposals, ledger.validator_count, (1, 2))
++        inspected = self._configure(ledger, proposals, ledger.validator_count, (1, 2))
+         self.anchor["roster"] = digest("unified-round-roster-v1", {
+             "validators": self.state["validators"], "retired_families": self.state["retired_families"],
+             "admitted_reserves": self.state.get("admitted_reserves", []),
+         })
+-        self.routes = {commitment: self.route(ledger.finality_retired_families(proposal))
+-                       for commitment, proposal in zip(self.proposals, proposals, strict=True)}
++        self.routes = {receipt["block_hash"]: self.route(receipt["retired_families"]) for receipt in inspected}
+         self.prepared_timeouts = self._prepared_timeout_routes() if prepared_timeouts else ()
+         self.outages = frozenset(outages)
+         if self.outages - ledger._SIGNATURE_SUITES.keys():
+             raise LedgerError("an outage must identify an exact supported suite")
+ 
++    def _inspect_proposal(self, proposal):
++        # The route and commitment must come from the same validated preview.
++        # Final native acceptance still independently validates the block and certificate.
++        candidate, receipt = self.ledger._preview(proposal)
++        retired = self.ledger._certificate_retirement(candidate)
++        receipt["retired_families"] = list(self.state["retired_families"] if retired is None else retired)
++        return receipt
++
+     def route(self, excluded):
+         pair = self.ledger.authorization_suites(excluded)
+         if len(pair) != 2 or len({self.ledger._family(suite) for suite in pair}) != 2:
+diff --git a/tests/test_sovereign_completion.py b/tests/test_sovereign_completion.py
+index 75dec11..4f7472e 100644
+--- a/tests/test_sovereign_completion.py
++++ b/tests/test_sovereign_completion.py
+@@ -24,7 +24,7 @@ from qualification.intake_bridge import SCHEMA as INTAKE, process
+ from qualification.live_admission import LiveRoutes
+ from qualification.sustained_peer import PROGRESS, SustainedPeer
+ from qualification.unified_network import SUSTAINED_SEAL_FORMAT, StandardCrypto, verify_certified
+-from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
++from qualification.unified_rules import Routes, StandardNativeLedger, StandardNativeStore
+ 
+ 
+ class CompletionTests(unittest.TestCase):
+@@ -86,6 +86,37 @@ class CompletionTests(unittest.TestCase):
+     def witnesses(self, chain):
+         return history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, self.backend)
+ 
++    def test_routes_validate_each_alternative_once_and_preserve_candidate_identity(self):
++        chain = self.chain()
++        bodies = [chain.prepare_block([self.transfer(chain, value)]) for value in (11, 12)]
++        commitments = tuple(ledger.block_id(body) for body in bodies)
++        with patch.object(chain, "_preview", wraps=chain._preview) as preview:
++            routes = Routes(chain, bodies, prepared_timeouts=True)
++        self.assertEqual([request.args[0] for request in preview.call_args_list], bodies)
++        self.assertEqual(routes.proposals, commitments)
++        expected = {commitment: routes.route(chain.finality_retired_families(body))
++                    for commitment, body in zip(commitments, bodies, strict=True)}
++        self.assertEqual(routes.routes, expected)
++        with self.assertRaisesRegex(ledger.LedgerError, "must be distinct"):
++            Routes(chain, [bodies[0], bodies[0]])
++        damaged = {**bodies[1], "state_root": "wrong state"}
++        with self.assertRaisesRegex(ledger.LedgerError, "state commitment mismatch"):
++            Routes(chain, [bodies[0], damaged])
++
++    def test_early_preview_reuse_does_not_accept_incomplete_native_certificates(self):
++        chain = self.chain()
++        seal = self.seal(chain, self.transfer(chain), 1)
++        terminal = verify_certified(chain, seal)
++        self.assertEqual(terminal.tip, ledger.block_id(seal["native_block"]["body"]))
++        signer = self.validators[0]
++        for subpath in (("prevotes", "signatures"), ("native_block", "certificate")):
++            with self.subTest(proof=subpath[0]):
++                incomplete = deepcopy(seal)
++                del incomplete[subpath[0]][subpath[1]][signer]["ml-dsa-65"]
++                with self.assertRaises(ledger.LedgerError):
++                    verify_certified(chain, incomplete)
++        self.assertEqual(chain.height, 0)
++
+     def witness_bundle(self, chain, policy, keys, now):
+         statement = {"schema": history.STATEMENT, "chain_id": chain.chain_id,
+                      "policy_digest": history.policy_digest(policy), "policy_version": policy["version"],
+diff --git a/tests/test_survivor_retirement.py b/tests/test_survivor_retirement.py
+index de4ba6d..f01f62b 100644
+--- a/tests/test_survivor_retirement.py
++++ b/tests/test_survivor_retirement.py
+@@ -1,12 +1,14 @@
+ """Real-signature retirement rules under both genesis commitments."""
+ 
+ import unittest
++from types import SimpleNamespace
+ 
+ from cryptogenesis.crypto import ALGORITHMS, OpenSSLCrypto
+ from cryptogenesis.ledger import (
+     Ledger, LedgerError, block_id, block_message, envelope, make_genesis, make_policy, tx_message,
+ )
+ from cryptogenesis.wallet import new_keys, sign_message
++from qualification.unified_rules import Routes
+ 
+ 
+ class SurvivorRetirementTests(unittest.TestCase):
+@@ -56,6 +58,10 @@ class SurvivorRetirementTests(unittest.TestCase):
+                     ledger.prepare_block([envelope(transaction, approvals=partial)])
+                 proposal = ledger.prepare_block([envelope(transaction, approvals=approvals)])
+                 self.assertEqual(ledger.finality_retired_families(proposal), [family])
++                receipt = Routes._inspect_proposal(SimpleNamespace(ledger=ledger, state=ledger.state), proposal)
++                self.assertEqual(receipt["block_hash"], block_id(proposal))
++                self.assertEqual(receipt["retired_families"], [family])
++                self.assertEqual(ledger.state["retired_families"], [])
+ 
+                 signed = self.signatures(block_message(proposal))
+                 vote = {"validator": "v1", "block_id": block_id(proposal), "signatures": signed["v1"]}

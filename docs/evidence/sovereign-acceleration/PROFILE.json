@@ -1,0 +1,181 @@
+{
+  "duplicate_state_changing_workers_by_height": {
+    "6": 2,
+    "7": 2,
+    "8": 2,
+    "9": 2,
+    "10": 2,
+    "11": 2,
+    "12": 2,
+    "13": 2,
+    "14": 2,
+    "15": 2,
+    "16": 2,
+    "17": 2,
+    "18": 2,
+    "19": 2,
+    "20": 2,
+    "21": 2,
+    "22": 2,
+    "23": 2,
+    "24": 2,
+    "25": 2,
+    "26": 2,
+    "27": 2,
+    "28": 2,
+    "29": 2,
+    "30": 2,
+    "31": 2,
+    "32": 2,
+    "33": 2,
+    "34": 2,
+    "35": 2,
+    "36": 2,
+    "37": 2,
+    "38": 2,
+    "39": 2,
+    "40": 2,
+    "41": 2,
+    "42": 2,
+    "43": 2
+  },
+  "exact_duplicate_state_changing_workers": {
+    "aggregation": "exclusive per spawned worker",
+    "calls": 76,
+    "child_cpu_ns": 50518103000,
+    "python_cpu_ns": 150488422,
+    "wall_ns": 51682807946
+  },
+  "opening_and_plan": {
+    "child_cpu_ns": 35044849000,
+    "python_cpu_ns": 613214181,
+    "wall_ns": 36359241073
+  },
+  "profiling": {
+    "child_cpu_ns": 121624847000,
+    "python_cpu_ns": 2019994123,
+    "wall_ns": 126226481751
+  },
+  "standard_signature_cache": {
+    "currsize": 256,
+    "hits": 232,
+    "maxsize": 256,
+    "misses": 976
+  },
+  "state_changing_workers": {
+    "aggregation": "exclusive per spawned worker",
+    "calls": 114,
+    "child_cpu_ns": 76265851000,
+    "python_cpu_ns": 216037763,
+    "wall_ns": 78074402696
+  },
+  "state_changing_workers_by_height": {
+    "6": 3,
+    "7": 3,
+    "8": 3,
+    "9": 3,
+    "10": 3,
+    "11": 3,
+    "12": 3,
+    "13": 3,
+    "14": 3,
+    "15": 3,
+    "16": 3,
+    "17": 3,
+    "18": 3,
+    "19": 3,
+    "20": 3,
+    "21": 3,
+    "22": 3,
+    "23": 3,
+    "24": 3,
+    "25": 3,
+    "26": 3,
+    "27": 3,
+    "28": 3,
+    "29": 3,
+    "30": 3,
+    "31": 3,
+    "32": 3,
+    "33": 3,
+    "34": 3,
+    "35": 3,
+    "36": 3,
+    "37": 3,
+    "38": 3,
+    "39": 3,
+    "40": 3,
+    "41": 3,
+    "42": 3,
+    "43": 3
+  },
+  "static_workers": {
+    "aggregation": "exclusive per spawned worker",
+    "calls": 59,
+    "child_cpu_ns": 40594857000,
+    "python_cpu_ns": 86234599,
+    "wall_ns": 41734859842
+  },
+  "status": "PASS_NATIVE_V5_MATCHED_LIFECYCLE_KEYLESS",
+  "subsystems": {
+    "certification": {
+      "aggregation": "inclusive",
+      "calls": 43,
+      "child_cpu_ns": 81029990000,
+      "python_cpu_ns": 1603055554,
+      "wall_ns": 84155848426
+    },
+    "ledger_execute": {
+      "aggregation": "inclusive",
+      "calls": 129,
+      "child_cpu_ns": 76848754000,
+      "python_cpu_ns": 648586162,
+      "wall_ns": 79082871355
+    },
+    "openssl_subprocess": {
+      "aggregation": "inclusive",
+      "calls": 1032,
+      "child_cpu_ns": 4978595000,
+      "python_cpu_ns": 334322343,
+      "wall_ns": 5237635645
+    },
+    "prague_worker": {
+      "aggregation": "exclusive per spawned worker",
+      "calls": 173,
+      "child_cpu_ns": 116860708000,
+      "python_cpu_ns": 302272362,
+      "wall_ns": 119809262538
+    },
+    "proposal_preview": {
+      "aggregation": "inclusive",
+      "calls": 129,
+      "child_cpu_ns": 76848754000,
+      "python_cpu_ns": 928732581,
+      "wall_ns": 79363341908
+    },
+    "uncached_signature": {
+      "aggregation": "inclusive",
+      "calls": 976,
+      "child_cpu_ns": 4764139000,
+      "python_cpu_ns": 595082224,
+      "wall_ns": 5288538681
+    }
+  },
+  "terminal": {
+    "block_id": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1",
+    "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+    "height": 43,
+    "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1"
+  },
+  "workers_state_reads": {
+    "accounts_max": 8,
+    "accounts_total": 451,
+    "slots_max": 58,
+    "slots_total": 1135
+  },
+  "workload_replay_and_check": {
+    "child_cpu_ns": 86579998000,
+    "python_cpu_ns": 1406763748,
+    "wall_ns": 89867221660
+  }
+}

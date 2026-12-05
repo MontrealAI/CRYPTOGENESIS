@@ -1,0 +1,18 @@
+test_device_journal_verifies_phase_proofs_and_retains_exact_lock (tests.test_sovereign_completion.CompletionTests.test_device_journal_verifies_phase_proofs_and_retains_exact_lock) ... ok
+test_early_preview_reuse_does_not_accept_incomplete_native_certificates (tests.test_sovereign_completion.CompletionTests.test_early_preview_reuse_does_not_accept_incomplete_native_certificates) ... ok
+test_encrypted_wallet_signs_exact_large_amount_and_local_routes_are_origin_bound (tests.test_sovereign_completion.CompletionTests.test_encrypted_wallet_signs_exact_large_amount_and_local_routes_are_origin_bound) ... ok
+test_extension_docket_is_non_privileged_and_replay_checked (tests.test_sovereign_completion.CompletionTests.test_extension_docket_is_non_privileged_and_replay_checked) ... ok
+test_financial_scope_requires_an_exact_independent_release_approval (tests.test_sovereign_completion.CompletionTests.test_financial_scope_requires_an_exact_independent_release_approval) ... ok
+test_interrupted_checkpoint_replacement_and_same_height_writer_recovery (tests.test_sovereign_completion.CompletionTests.test_interrupted_checkpoint_replacement_and_same_height_writer_recovery) ... ok
+test_native_checkpoint_bootstrap_verified_suffix_and_atomic_pruning (tests.test_sovereign_completion.CompletionTests.test_native_checkpoint_bootstrap_verified_suffix_and_atomic_pruning) ... ok
+test_pacemaker_crosses_six_rounds_and_catches_up_after_reopen (tests.test_sovereign_completion.CompletionTests.test_pacemaker_crosses_six_rounds_and_catches_up_after_reopen) ... ok
+test_public_intake_bridge_cannot_route_governance_to_the_peer (tests.test_sovereign_completion.CompletionTests.test_public_intake_bridge_cannot_route_governance_to_the_peer) ... ok
+test_routes_validate_each_alternative_once_and_preserve_candidate_identity (tests.test_sovereign_completion.CompletionTests.test_routes_validate_each_alternative_once_and_preserve_candidate_identity) ... ok
+test_validator_fee_rounding_and_owner_authorized_payee_change (tests.test_sovereign_completion.CompletionTests.test_validator_fee_rounding_and_owner_authorized_payee_change) ... ok
+test_all_three_retirement_transitions_require_both_survivors (tests.test_survivor_retirement.SurvivorRetirementTests.test_all_three_retirement_transitions_require_both_survivors) ... ok
+test_new_genesis_binds_survivors_while_legacy_replays (tests.test_survivor_retirement.SurvivorRetirementTests.test_new_genesis_binds_survivors_while_legacy_replays) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 19.838s
+
+OK

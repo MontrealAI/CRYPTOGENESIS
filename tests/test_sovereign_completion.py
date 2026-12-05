@@ -24,7 +24,7 @@ from qualification.intake_bridge import SCHEMA as INTAKE, process
 from qualification.live_admission import LiveRoutes
 from qualification.sustained_peer import PROGRESS, SustainedPeer
 from qualification.unified_network import SUSTAINED_SEAL_FORMAT, StandardCrypto, verify_certified
-from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
+from qualification.unified_rules import Routes, StandardNativeLedger, StandardNativeStore
 
 
 class CompletionTests(unittest.TestCase):
@@ -85,6 +85,37 @@ class CompletionTests(unittest.TestCase):
 
     def witnesses(self, chain):
         return history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, self.backend)
+
+    def test_routes_validate_each_alternative_once_and_preserve_candidate_identity(self):
+        chain = self.chain()
+        bodies = [chain.prepare_block([self.transfer(chain, value)]) for value in (11, 12)]
+        commitments = tuple(ledger.block_id(body) for body in bodies)
+        with patch.object(chain, "_preview", wraps=chain._preview) as preview:
+            routes = Routes(chain, bodies, prepared_timeouts=True)
+        self.assertEqual([request.args[0] for request in preview.call_args_list], bodies)
+        self.assertEqual(routes.proposals, commitments)
+        expected = {commitment: routes.route(chain.finality_retired_families(body))
+                    for commitment, body in zip(commitments, bodies, strict=True)}
+        self.assertEqual(routes.routes, expected)
+        with self.assertRaisesRegex(ledger.LedgerError, "must be distinct"):
+            Routes(chain, [bodies[0], bodies[0]])
+        damaged = {**bodies[1], "state_root": "wrong state"}
+        with self.assertRaisesRegex(ledger.LedgerError, "state commitment mismatch"):
+            Routes(chain, [bodies[0], damaged])
+
+    def test_early_preview_reuse_does_not_accept_incomplete_native_certificates(self):
+        chain = self.chain()
+        seal = self.seal(chain, self.transfer(chain), 1)
+        terminal = verify_certified(chain, seal)
+        self.assertEqual(terminal.tip, ledger.block_id(seal["native_block"]["body"]))
+        signer = self.validators[0]
+        for subpath in (("prevotes", "signatures"), ("native_block", "certificate")):
+            with self.subTest(proof=subpath[0]):
+                incomplete = deepcopy(seal)
+                del incomplete[subpath[0]][subpath[1]][signer]["ml-dsa-65"]
+                with self.assertRaises(ledger.LedgerError):
+                    verify_certified(chain, incomplete)
+        self.assertEqual(chain.height, 0)
 
     def witness_bundle(self, chain, policy, keys, now):
         statement = {"schema": history.STATEMENT, "chain_id": chain.chain_id,

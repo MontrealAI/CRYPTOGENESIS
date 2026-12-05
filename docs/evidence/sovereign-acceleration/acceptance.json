@@ -1,0 +1,79 @@
+{
+  "schema": "sovereign.acceleration.acceptance/v1",
+  "frozen_comparison_source": "f4900cee901fb209f21a15240bfb5b0ee905a37c",
+  "stock_native_source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "review_scope": "One common-admin local research environment. Organizational independence was not exercised.",
+  "economic_report_sha256": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d",
+  "gates": [
+    {
+      "id": "ACC-01",
+      "decision": "PASS",
+      "scope": "Local exact frozen application replay",
+      "evidence": [
+        "frozen-stock-repeat.json",
+        "frozen-combined.json",
+        "frozen-combined-repeat.json"
+      ],
+      "procedure_or_next_gate": "Authenticate all 43 original certificates and reproduce the complete pinned 28-call economic report."
+    },
+    {
+      "id": "ACC-02",
+      "decision": "PASS",
+      "scope": "Research-package installed restoration",
+      "evidence": [
+        "installed-replay.json",
+        "installed-restore.json",
+        "installed-wheel.sha256",
+        "installed-requirements.txt"
+      ],
+      "procedure_or_next_gate": "Install into a fresh local environment, restore a new keyless store and reopen at the original h43 pin."
+    },
+    {
+      "id": "ACC-03",
+      "decision": "PASS",
+      "scope": "Fresh governed storage and transfer controls",
+      "evidence": [
+        "governed-state-control.json",
+        "transfer-control.json",
+        "worker-h16.json",
+        "FULL-NATIVE-TESTS.log"
+      ],
+      "procedure_or_next_gate": "Preserve signed state and resource outcomes, verify both PQ signature families and refuse the tested invalid cases."
+    },
+    {
+      "id": "ACC-04",
+      "decision": "NOT RUN",
+      "scope": "Optimized signed AGIJobManager producer",
+      "evidence": [],
+      "procedure_or_next_gate": "Run the exact frozen application calls with new isolated valueless signer custody, stage-level profiling and full terminal reconciliation."
+    },
+    {
+      "id": "ACC-05",
+      "decision": "NOT RUN",
+      "scope": "Production worker adoption",
+      "evidence": [],
+      "procedure_or_next_gate": "Obtain independent review and run fatal supervisor loss, sustained overload and supported-host controls."
+    },
+    {
+      "id": "ACC-06",
+      "decision": "NOT RUN",
+      "scope": "Independent distributed superiority",
+      "evidence": [],
+      "procedure_or_next_gate": "Preregister matched service and trust requirements, bring up independently administered peers, run both production-representative histories and account for full costs."
+    },
+    {
+      "id": "ACC-07",
+      "decision": "NOT RUN",
+      "scope": "Integrated productive advancement",
+      "evidence": [],
+      "procedure_or_next_gate": "Govern and fund the native commission, establish independent acceptance, settle the accepted work and measure its causal influence on a different successor."
+    },
+    {
+      "id": "ACC-08",
+      "decision": "BLOCKED",
+      "scope": "Independent RC.9 release qualification",
+      "evidence": [],
+      "procedure_or_next_gate": "Retain the exact ceremony queues and complete independent review, canonical qualification, administrator immutability verification and public installed-product checks."
+    }
+  ]
+}

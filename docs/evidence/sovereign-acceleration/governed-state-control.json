@@ -1,0 +1,101 @@
+{
+  "schema": "sovereign.acceleration-governed-state-control/v1",
+  "scope": "fresh signed governed storage/sponsorship fixture, one run per arm",
+  "stock": {
+    "output": {
+      "state": {
+        "chain_id": "3e26ffef0e7691f1663a2dfe388a02b62dcb3fdd239ff24427ae00d916b82f2cfde4af484a9708844ab65c85e7f3a28d:e125a830bf995915f3745ee7ad0793c53ae1c75800f15af95080ea5251caf81a1b7dc93c394b6df838e9b15527ac2827",
+        "height": 10,
+        "block_id": "8ea2e5fb27a583350b793c67954eb72eb818fa22e70cb796416570762876254cd254e547d2d4fa8eb58d6220bb593a33:12fca0db15f7c6c5c77c02df51c93b1a91441bf944cd5f4723afeef3ef208a71598e85e0c5853c0fdbeb955cf6099312",
+        "state_root": "516a2b8a8af03827e86f84ece2d01b4ec76e72b939248a1d840882b7436d63535be743962f9f5e214edf33e50fdc25f7:e28932bb73b882f36251fb6746405a4bbc3b092dd35d59232102d429f8a241eadb20b9838d8f55c9918b5d03e275a296"
+      },
+      "contract": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+      "storage_words": 121,
+      "receipt_sha256": "dac21e932de83f15272e3d3000dc2f8b696f944a99c185704aa250dbffbfba67",
+      "native_supply": {
+        "accounts": "55260000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "55260000",
+        "evm_contracts": "0"
+      }
+    },
+    "resources": {
+      "python_cpu_ns": 309201786,
+      "child_cpu_ns": 7721891000,
+      "python_peak_rss_kib": 60932,
+      "child_peak_rss_kib": 60932,
+      "elapsed_ns": 8185091138
+    },
+    "fresh_worker_processes": null
+  },
+  "preloaded": {
+    "output": {
+      "state": {
+        "chain_id": "3e26ffef0e7691f1663a2dfe388a02b62dcb3fdd239ff24427ae00d916b82f2cfde4af484a9708844ab65c85e7f3a28d:e125a830bf995915f3745ee7ad0793c53ae1c75800f15af95080ea5251caf81a1b7dc93c394b6df838e9b15527ac2827",
+        "height": 10,
+        "block_id": "8ea2e5fb27a583350b793c67954eb72eb818fa22e70cb796416570762876254cd254e547d2d4fa8eb58d6220bb593a33:12fca0db15f7c6c5c77c02df51c93b1a91441bf944cd5f4723afeef3ef208a71598e85e0c5853c0fdbeb955cf6099312",
+        "state_root": "516a2b8a8af03827e86f84ece2d01b4ec76e72b939248a1d840882b7436d63535be743962f9f5e214edf33e50fdc25f7:e28932bb73b882f36251fb6746405a4bbc3b092dd35d59232102d429f8a241eadb20b9838d8f55c9918b5d03e275a296"
+      },
+      "contract": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+      "storage_words": 121,
+      "receipt_sha256": "dac21e932de83f15272e3d3000dc2f8b696f944a99c185704aa250dbffbfba67",
+      "native_supply": {
+        "accounts": "55260000",
+        "contracts": "0",
+        "job_escrow": "0",
+        "total": "55260000",
+        "evm_contracts": "0"
+      }
+    },
+    "resources": {
+      "python_cpu_ns": 318661629,
+      "child_cpu_ns": 4663947000,
+      "python_peak_rss_kib": 62516,
+      "child_peak_rss_kib": 62516,
+      "elapsed_ns": 5077490704
+    },
+    "fresh_worker_processes": 6
+  },
+  "storage_words_before": 96,
+  "successful_transition": {
+    "height": 8,
+    "action": "evm_call",
+    "status": "committed",
+    "fee": 552669,
+    "result": 1,
+    "fuel_used": 552666,
+    "events": [],
+    "evm": {
+      "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+      "gas_used": 552666,
+      "logs": [],
+      "outcome": "success",
+      "output": ""
+    },
+    "evm_profile": "eels-prague-authenticated-storage-v5",
+    "evm_meter": {
+      "reserved_fee": 900003,
+      "gas_limit": 900000,
+      "charged_gas": 552666,
+      "settlement": "execution"
+    },
+    "fee_sponsor": "sponsor-1"
+  },
+  "resource_bound_refusal": {
+    "height": 10,
+    "action": "evm_create",
+    "status": "reverted",
+    "fee": 8001816,
+    "result": -1,
+    "fuel_used": null,
+    "events": [],
+    "evm_profile": "eels-prague-authenticated-storage-v5",
+    "evm_meter": {
+      "reserved_fee": 8001816,
+      "gas_limit": 8000000,
+      "charged_gas": 8000000,
+      "settlement": "operation-limit"
+    }
+  }
+}

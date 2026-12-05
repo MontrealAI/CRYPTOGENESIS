@@ -83,17 +83,24 @@ class Routes(_Rules):
         if self.sustained:
             # A timeout at the greatest representable round cannot be advanced.
             self.round_limit = MAX_INT - 1
-        self._configure(ledger, proposals, ledger.validator_count, (1, 2))
+        inspected = self._configure(ledger, proposals, ledger.validator_count, (1, 2))
         self.anchor["roster"] = digest("unified-round-roster-v1", {
             "validators": self.state["validators"], "retired_families": self.state["retired_families"],
             "admitted_reserves": self.state.get("admitted_reserves", []),
         })
-        self.routes = {commitment: self.route(ledger.finality_retired_families(proposal))
-                       for commitment, proposal in zip(self.proposals, proposals, strict=True)}
+        self.routes = {receipt["block_hash"]: self.route(receipt["retired_families"]) for receipt in inspected}
         self.prepared_timeouts = self._prepared_timeout_routes() if prepared_timeouts else ()
         self.outages = frozenset(outages)
         if self.outages - ledger._SIGNATURE_SUITES.keys():
             raise LedgerError("an outage must identify an exact supported suite")
+
+    def _inspect_proposal(self, proposal):
+        # The route and commitment must come from the same validated preview.
+        # Final native acceptance still independently validates the block and certificate.
+        candidate, receipt = self.ledger._preview(proposal)
+        retired = self.ledger._certificate_retirement(candidate)
+        receipt["retired_families"] = list(self.state["retired_families"] if retired is None else retired)
+        return receipt
 
     def route(self, excluded):
         pair = self.ledger.authorization_suites(excluded)

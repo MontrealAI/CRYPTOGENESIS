@@ -1,0 +1,572 @@
+{
+  "schema": "sovereign.agijobmanager-keyless-replay-profile/v3",
+  "backend": "explicit-evp",
+  "profiler_sha256": "41c1f57f70db1859fff244a567006e3e0f0ca47c548bf1862ff652e99bc205fa",
+  "profiled": true,
+  "provider": {
+    "version": "OpenSSL 3.5.9 29 Sep 2026",
+    "name": "libcrypto.so.3",
+    "sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805"
+  },
+  "result_sha256": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d",
+  "status": "PASS_EXACT_FROZEN_REPLAY",
+  "calls": 28,
+  "terminal": {
+    "block_id": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1",
+    "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+    "height": 43,
+    "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1"
+  },
+  "resources": {
+    "python_cpu_ns": 1810319093,
+    "child_cpu_ns": 6147783000,
+    "python_peak_rss_kib": 58676,
+    "child_peak_rss_kib": 50148,
+    "elapsed_ns": 7920421978
+  },
+  "stages": [
+    {
+      "phase": "initialization",
+      "name": "pq.public-key-validation",
+      "calls": 54,
+      "errors": 0,
+      "inclusive_ns": 4737828,
+      "exclusive_ns": 4737828,
+      "maximum_ns": 1785029
+    },
+    {
+      "phase": "opening",
+      "name": "authorization.policy",
+      "calls": 210,
+      "errors": 0,
+      "inclusive_ns": 278584740,
+      "exclusive_ns": 5508509,
+      "maximum_ns": 2789012
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.live-intent",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 86025,
+      "exclusive_ns": 86025,
+      "maximum_ns": 8132
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.phases",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 155284970,
+      "exclusive_ns": 2069844,
+      "maximum_ns": 12830156
+    },
+    {
+      "phase": "opening",
+      "name": "consensus.route",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 327991537,
+      "exclusive_ns": 11402087,
+      "maximum_ns": 66645664
+    },
+    {
+      "phase": "opening",
+      "name": "evm.wire-encode",
+      "calls": 196,
+      "errors": 0,
+      "inclusive_ns": 5854679,
+      "exclusive_ns": 5854679,
+      "maximum_ns": 793676
+    },
+    {
+      "phase": "opening",
+      "name": "evm.worker-and-ipc",
+      "calls": 40,
+      "errors": 0,
+      "inclusive_ns": 1249087231,
+      "exclusive_ns": 1176451470,
+      "maximum_ns": 77715482
+    },
+    {
+      "phase": "opening",
+      "name": "evm.worker-spawn",
+      "calls": 40,
+      "errors": 0,
+      "inclusive_ns": 66637330,
+      "exclusive_ns": 66637330,
+      "maximum_ns": 2480302
+    },
+    {
+      "phase": "opening",
+      "name": "history.certificate",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 847709195,
+      "exclusive_ns": 18348251,
+      "maximum_ns": 146732190
+    },
+    {
+      "phase": "opening",
+      "name": "pq.verify.ml-dsa-65",
+      "calls": 180,
+      "errors": 0,
+      "inclusive_ns": 68368579,
+      "exclusive_ns": 68368579,
+      "maximum_ns": 1013406
+    },
+    {
+      "phase": "opening",
+      "name": "pq.verify.slh-dsa-sha2-128f",
+      "calls": 180,
+      "errors": 0,
+      "inclusive_ns": 204707652,
+      "exclusive_ns": 204707652,
+      "maximum_ns": 2059810
+    },
+    {
+      "phase": "opening",
+      "name": "state.authenticated-delta",
+      "calls": 20,
+      "errors": 0,
+      "inclusive_ns": 8944710,
+      "exclusive_ns": 6020553,
+      "maximum_ns": 3031556
+    },
+    {
+      "phase": "opening",
+      "name": "state.commit",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 345998412,
+      "exclusive_ns": 9241422,
+      "maximum_ns": 70403663
+    },
+    {
+      "phase": "opening",
+      "name": "state.commitment",
+      "calls": 31,
+      "errors": 0,
+      "inclusive_ns": 32028878,
+      "exclusive_ns": 32028878,
+      "maximum_ns": 1577477
+    },
+    {
+      "phase": "opening",
+      "name": "state.execute",
+      "calls": 30,
+      "errors": 0,
+      "inclusive_ns": 518460320,
+      "exclusive_ns": 55400217,
+      "maximum_ns": 63692423
+    },
+    {
+      "phase": "opening",
+      "name": "state.preview",
+      "calls": 30,
+      "errors": 0,
+      "inclusive_ns": 574654419,
+      "exclusive_ns": 25298461,
+      "maximum_ns": 66056195
+    },
+    {
+      "phase": "opening",
+      "name": "state.slot-read",
+      "calls": 74,
+      "errors": 0,
+      "inclusive_ns": 235063,
+      "exclusive_ns": 235063,
+      "maximum_ns": 10155
+    },
+    {
+      "phase": "opening",
+      "name": "state.slot-write",
+      "calls": 56,
+      "errors": 0,
+      "inclusive_ns": 2832846,
+      "exclusive_ns": 2832846,
+      "maximum_ns": 206601
+    },
+    {
+      "phase": "opening",
+      "name": "storage.seal-read-and-decode",
+      "calls": 15,
+      "errors": 0,
+      "inclusive_ns": 16730737,
+      "exclusive_ns": 16730737,
+      "maximum_ns": 1677564
+    },
+    {
+      "phase": "workload",
+      "name": "application.receipt-check",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 106927650,
+      "exclusive_ns": 106927650,
+      "maximum_ns": 6683755
+    },
+    {
+      "phase": "workload",
+      "name": "authorization.policy",
+      "calls": 336,
+      "errors": 0,
+      "inclusive_ns": 442367493,
+      "exclusive_ns": 9794188,
+      "maximum_ns": 2356703
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.live-intent",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 158264,
+      "exclusive_ns": 158264,
+      "maximum_ns": 7111
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.phases",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 273036119,
+      "exclusive_ns": 3942238,
+      "maximum_ns": 12952286
+    },
+    {
+      "phase": "workload",
+      "name": "consensus.route",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 1743762660,
+      "exclusive_ns": 19856805,
+      "maximum_ns": 375697533
+    },
+    {
+      "phase": "workload",
+      "name": "evm.wire-encode",
+      "calls": 1072,
+      "errors": 0,
+      "inclusive_ns": 21066147,
+      "exclusive_ns": 21066147,
+      "maximum_ns": 829104
+    },
+    {
+      "phase": "workload",
+      "name": "evm.worker-and-ipc",
+      "calls": 95,
+      "errors": 0,
+      "inclusive_ns": 4329566026,
+      "exclusive_ns": 4117756832,
+      "maximum_ns": 364921499
+    },
+    {
+      "phase": "workload",
+      "name": "evm.worker-spawn",
+      "calls": 95,
+      "errors": 0,
+      "inclusive_ns": 187071551,
+      "exclusive_ns": 187071551,
+      "maximum_ns": 33987201
+    },
+    {
+      "phase": "workload",
+      "name": "history.certificate",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 3801646874,
+      "exclusive_ns": 34762216,
+      "maximum_ns": 698942326
+    },
+    {
+      "phase": "workload",
+      "name": "pq.verify.ml-dsa-65",
+      "calls": 308,
+      "errors": 0,
+      "inclusive_ns": 106804099,
+      "exclusive_ns": 106804099,
+      "maximum_ns": 948691
+    },
+    {
+      "phase": "workload",
+      "name": "pq.verify.slh-dsa-sha2-128f",
+      "calls": 308,
+      "errors": 0,
+      "inclusive_ns": 325769206,
+      "exclusive_ns": 325769206,
+      "maximum_ns": 1960295
+    },
+    {
+      "phase": "workload",
+      "name": "state.authenticated-delta",
+      "calls": 48,
+      "errors": 0,
+      "inclusive_ns": 79819974,
+      "exclusive_ns": 52820747,
+      "maximum_ns": 4532870
+    },
+    {
+      "phase": "workload",
+      "name": "state.commit",
+      "calls": 28,
+      "errors": 0,
+      "inclusive_ns": 1749927615,
+      "exclusive_ns": 13310139,
+      "maximum_ns": 312402562
+    },
+    {
+      "phase": "workload",
+      "name": "state.commitment",
+      "calls": 58,
+      "errors": 0,
+      "inclusive_ns": 126930288,
+      "exclusive_ns": 126930288,
+      "maximum_ns": 4109205
+    },
+    {
+      "phase": "workload",
+      "name": "state.execute",
+      "calls": 56,
+      "errors": 0,
+      "inclusive_ns": 3180934521,
+      "exclusive_ns": 84664391,
+      "maximum_ns": 371954910
+    },
+    {
+      "phase": "workload",
+      "name": "state.preview",
+      "calls": 56,
+      "errors": 0,
+      "inclusive_ns": 3329861760,
+      "exclusive_ns": 26076439,
+      "maximum_ns": 375079311
+    },
+    {
+      "phase": "workload",
+      "name": "state.slot-read",
+      "calls": 959,
+      "errors": 0,
+      "inclusive_ns": 4464461,
+      "exclusive_ns": 4464461,
+      "maximum_ns": 60880
+    },
+    {
+      "phase": "workload",
+      "name": "state.slot-write",
+      "calls": 240,
+      "errors": 0,
+      "inclusive_ns": 26206262,
+      "exclusive_ns": 26206262,
+      "maximum_ns": 1381129
+    },
+    {
+      "phase": "workload",
+      "name": "storage.seal-read-and-decode",
+      "calls": 56,
+      "errors": 0,
+      "inclusive_ns": 44424069,
+      "exclusive_ns": 44424069,
+      "maximum_ns": 2030287
+    }
+  ],
+  "observations": [
+    {
+      "phase": "opening",
+      "name": "account_reads",
+      "count": 82
+    },
+    {
+      "phase": "opening",
+      "name": "slot_reads",
+      "count": 74
+    },
+    {
+      "phase": "workload",
+      "name": "account_reads",
+      "count": 258
+    },
+    {
+      "phase": "workload",
+      "name": "slot_reads",
+      "count": 719
+    }
+  ],
+  "certificates": [
+    {
+      "height": 1,
+      "replay_ns": 30950253
+    },
+    {
+      "height": 2,
+      "replay_ns": 30230298
+    },
+    {
+      "height": 3,
+      "replay_ns": 31596763
+    },
+    {
+      "height": 4,
+      "replay_ns": 40071702
+    },
+    {
+      "height": 5,
+      "replay_ns": 40227479
+    },
+    {
+      "height": 6,
+      "replay_ns": 74837375
+    },
+    {
+      "height": 7,
+      "replay_ns": 55079329
+    },
+    {
+      "height": 8,
+      "replay_ns": 67801187
+    },
+    {
+      "height": 9,
+      "replay_ns": 52653380
+    },
+    {
+      "height": 10,
+      "replay_ns": 53270875
+    },
+    {
+      "height": 11,
+      "replay_ns": 59719166
+    },
+    {
+      "height": 12,
+      "replay_ns": 55940523
+    },
+    {
+      "height": 13,
+      "replay_ns": 54495429
+    },
+    {
+      "height": 14,
+      "replay_ns": 54076989
+    },
+    {
+      "height": 15,
+      "replay_ns": 146730427
+    },
+    {
+      "height": 16,
+      "replay_ns": 67627064
+    },
+    {
+      "height": 17,
+      "replay_ns": 58496336
+    },
+    {
+      "height": 18,
+      "replay_ns": 56857368
+    },
+    {
+      "height": 19,
+      "replay_ns": 59413711
+    },
+    {
+      "height": 20,
+      "replay_ns": 63725402
+    },
+    {
+      "height": 21,
+      "replay_ns": 63799249
+    },
+    {
+      "height": 22,
+      "replay_ns": 71051612
+    },
+    {
+      "height": 23,
+      "replay_ns": 58501854
+    },
+    {
+      "height": 24,
+      "replay_ns": 59461451
+    },
+    {
+      "height": 25,
+      "replay_ns": 53720830
+    },
+    {
+      "height": 26,
+      "replay_ns": 105680035
+    },
+    {
+      "height": 27,
+      "replay_ns": 110415212
+    },
+    {
+      "height": 28,
+      "replay_ns": 104206690
+    },
+    {
+      "height": 29,
+      "replay_ns": 109075402
+    },
+    {
+      "height": 30,
+      "replay_ns": 104402175
+    },
+    {
+      "height": 31,
+      "replay_ns": 236720977
+    },
+    {
+      "height": 32,
+      "replay_ns": 143188409
+    },
+    {
+      "height": 33,
+      "replay_ns": 176433705
+    },
+    {
+      "height": 34,
+      "replay_ns": 175207356
+    },
+    {
+      "height": 35,
+      "replay_ns": 173687712
+    },
+    {
+      "height": 36,
+      "replay_ns": 168261244
+    },
+    {
+      "height": 37,
+      "replay_ns": 124882807
+    },
+    {
+      "height": 38,
+      "replay_ns": 127510796
+    },
+    {
+      "height": 39,
+      "replay_ns": 698940594
+    },
+    {
+      "height": 40,
+      "replay_ns": 114423067
+    },
+    {
+      "height": 41,
+      "replay_ns": 206160483
+    },
+    {
+      "height": 42,
+      "replay_ns": 188177333
+    },
+    {
+      "height": 43,
+      "replay_ns": 121565489
+    }
+  ],
+  "worker_launch": {
+    "mode": "preloaded-fresh-child",
+    "fresh_children": 135,
+    "preload_ns": 590686421
+  }
+}

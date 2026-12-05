@@ -42,9 +42,8 @@ class _Rules:
                 or self.ledger.genesis.get("launch_profile") != self.profile
                 or type(proposals) is not list or len(proposals) not in proposal_counts):
             raise LedgerError("the transcript requires the declared fixed PQ-only validator roster")
-        for proposal in proposals:
-            self.ledger.validate_proposal(proposal)
-        self.proposals = tuple(block_id(proposal) for proposal in proposals)
+        inspected = [self._inspect_proposal(proposal) for proposal in proposals]
+        self.proposals = tuple(receipt["block_hash"] for receipt in inspected)
         if len(set(self.proposals)) != len(proposals):
             raise LedgerError("fixture proposals must be distinct")
         self.anchor = {
@@ -54,6 +53,10 @@ class _Rules:
                 "validators": self.state["validators"], "retired_families": self.state["retired_families"],
             }),
         }
+        return inspected
+
+    def _inspect_proposal(self, proposal):
+        return self.ledger.validate_proposal(proposal)
 
     def body(self, number, phase, proposal):
         _integer(number, label="round")

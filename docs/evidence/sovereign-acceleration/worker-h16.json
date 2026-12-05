@@ -1,0 +1,57 @@
+{
+  "scope": "isolated Linux h16 proposal preview, no ledger commit or transport",
+  "opening": {
+    "block_id": "7d19d4c091dcb3a8947b17912df9444e56aaba3eef3259d93cb6b271de1e290a57c90f762d1af19329138b1358f6a82c:a928263b0b78f5650cc98fa78697cb38d818d9b155210c1723fd955ba6febe24b98a54bcec677a47c5c3229f3351ee3a",
+    "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+    "height": 15,
+    "state_root": "997302e096328524dfdf8930a332368285fcf9b29453b1e7ef05c781dcdadc0c2878d458970d7ad7fd6a3fc722ee48ae:2319196564f4be7b5c15a9a8a3bbace270cffdf31855deb05630830d178b6735bfa860e3d1ff54c24cc2c6ea32a63852"
+  },
+  "height": 16,
+  "worker_source_sha256": "895544917ca9786f5c71cfabd4de7a13ef1fbeae9aec9b019de9d9ebd9ba0186",
+  "broker_source_sha256": "4393f36dfca48ee26ca8d71f1a093650bc53def2a154ea369b9b59feae9501d7",
+  "preload_wall_ns": 617341712,
+  "fresh_children_count": 5,
+  "samples": {
+    "stock": [
+      {
+        "wall_ns": 605089145,
+        "transcript_sha256": "38c3d851fe27e39fc3d9859aabf59b15675abea63e88560cd87283ad754880fd"
+      },
+      {
+        "wall_ns": 642129082,
+        "transcript_sha256": "38c3d851fe27e39fc3d9859aabf59b15675abea63e88560cd87283ad754880fd"
+      },
+      {
+        "wall_ns": 731302665,
+        "transcript_sha256": "38c3d851fe27e39fc3d9859aabf59b15675abea63e88560cd87283ad754880fd"
+      }
+    ],
+    "preloaded": [
+      {
+        "wall_ns": 19450078,
+        "transcript_sha256": "38c3d851fe27e39fc3d9859aabf59b15675abea63e88560cd87283ad754880fd"
+      },
+      {
+        "wall_ns": 18366269,
+        "transcript_sha256": "38c3d851fe27e39fc3d9859aabf59b15675abea63e88560cd87283ad754880fd"
+      },
+      {
+        "wall_ns": 18002526,
+        "transcript_sha256": "38c3d851fe27e39fc3d9859aabf59b15675abea63e88560cd87283ad754880fd"
+      }
+    ]
+  },
+  "median_wall_ns": {
+    "stock": 642129082,
+    "preloaded": 18366269
+  },
+  "controls": {
+    "stock_interrupt": "worker unavailable and certified parent unchanged",
+    "preloaded_interrupt": "worker unavailable and certified parent unchanged",
+    "interrupted_child_exit": -9,
+    "next_child_sandbox_and_recovery": {
+      "wall_ns": 16652674,
+      "transcript_sha256": "38c3d851fe27e39fc3d9859aabf59b15675abea63e88560cd87283ad754880fd"
+    }
+  }
+}
