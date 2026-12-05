@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.final-delivery.source-bound-readback.v1",
-  "observed_at_utc": "2026-12-05T23:05:36.560259+00:00",
-  "observed_at_montreal": "2026-12-05T18:05:36.560259-05:00",
+  "observed_at_utc": "2026-12-05T23:26:23.841572+00:00",
+  "observed_at_montreal": "2026-12-05T18:26:23.841572-05:00",
   "freeze": {
     "tag": "sovereign-testnet-v0.1.0-rc.10",
     "selection": "frozen",
@@ -4567,6 +4567,17 @@
       "test_count": 7,
       "status": "PASS",
       "scope": "Public RC.10 wheel and kit in disposable Linux staging and keyless recovery fixtures"
+    },
+    "rc11_installed_staging_receipt": {
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "release_id": 470730555,
+      "status": "PASS",
+      "test_count": 7,
+      "wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8",
+      "operator_kit_sha256": "892f7190f8b8afc83da0e4de3f8df89c2687d16e46fd1e3e8e1907e303724e16",
+      "scope": "Disposable Linux fixture using published release bytes and fresh wheel installation",
+      "persistent_service_started": false,
+      "organization_independent_observer": false
     }
   },
   "main_ceremony_replayed_proofs": {
@@ -5237,8 +5248,8 @@
     "ceremony_number": 254,
     "website_run": 47578269270,
     "qualification": "PASS",
-    "release": "NOT RUN",
-    "consumer": "NOT RUN",
+    "release": "PASS",
+    "consumer": "BLOCKED",
     "frozen": true,
     "parents": [
       "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
@@ -6379,7 +6390,387 @@
     },
     "approved_release_tag": "sovereign-testnet-v0.1.0-rc.11",
     "approved_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
-    "owner_delegation": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7444875598"
+    "owner_delegation": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7444875598",
+    "publisher": {
+      "id": 47580716526,
+      "release_id": 470730555,
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "tag": "sovereign-testnet-v0.1.0-rc.11",
+      "conclusion": "success",
+      "live_immutability_checks_passed": 2,
+      "initial_dispatch": true,
+      "promotion_receipt_at_utc": "2026-12-05T23:18:32.5809703Z",
+      "jobs": [
+        {
+          "id": 145864286600,
+          "name": "assemble",
+          "conclusion": "success"
+        },
+        {
+          "id": 145865351207,
+          "name": "attest",
+          "conclusion": "success"
+        },
+        {
+          "id": 145865664177,
+          "name": "publish",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "public_release": {
+      "verified_at_utc": "2026-12-05T23:19:57+00:00",
+      "release_id": 470730555,
+      "release_url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.11",
+      "published_at": "2026-12-05T23:18:31Z",
+      "immutable": true,
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+      "tag": "sovereign-testnet-v0.1.0-rc.11",
+      "manifest_sha256": "36a9124a5e1c2e5aca7330f799b27a7025ff0315488918cb6b711115fdedfe92",
+      "artifact_count": 38,
+      "publisher_attestation": "PASS",
+      "assets": [
+        {
+          "asset_id": 838623959,
+          "name": "SHA256SUMS",
+          "sha256": "36a9124a5e1c2e5aca7330f799b27a7025ff0315488918cb6b711115fdedfe92",
+          "size": 3526,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SHA256SUMS"
+        },
+        {
+          "asset_id": 838623982,
+          "name": "SHA256SUMS.sigstore.json",
+          "sha256": "c6264fbad635053b3786bfd9090d515d245984364b06a8a8aed4eff50e71c8b2",
+          "size": 12038,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SHA256SUMS.sigstore.json"
+        },
+        {
+          "asset_id": 838630670,
+          "name": "provenance.json",
+          "sha256": "3cf63b0d5883034d667225cda37f83557ce44ef0a3d949b6c09591781b7c4ccc",
+          "size": 34059,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/provenance.json"
+        },
+        {
+          "asset_id": 838623824,
+          "name": "CRYPTOGENESIS-SOVEREIGN-812eb31e81fd.bom.json",
+          "sha256": "b3384eec4c19178d8fd50aef899570a3f2d40bcf37cb96e7d3a16ab996eccd63",
+          "size": 1554,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/CRYPTOGENESIS-SOVEREIGN-812eb31e81fd.bom.json"
+        },
+        {
+          "asset_id": 838623844,
+          "name": "CRYPTOGENESIS-SOVEREIGN-812eb31e81fd.runtime-lock.json",
+          "sha256": "1e05783d9357d55d6ffdc71905b8c90fbc059612fa63eeb34e4a106d4b9e09ab",
+          "size": 19767,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/CRYPTOGENESIS-SOVEREIGN-812eb31e81fd.runtime-lock.json"
+        },
+        {
+          "asset_id": 838623861,
+          "name": "CRYPTOGENESIS-SOVEREIGN-812eb31e81fd.tar.gz",
+          "sha256": "16372dc477ad73cfe8687dcbaa6116db9cf69ee7ec9b7c1edfc7440ccdfd5316",
+          "size": 33008857,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/CRYPTOGENESIS-SOVEREIGN-812eb31e81fd.tar.gz"
+        },
+        {
+          "asset_id": 838624010,
+          "name": "SOVEREIGN-WALLET-812eb31e81fd-macos.zip",
+          "sha256": "0e8be13090557fac0378ccab34a955b9f2f7c09d9424aa136eaacceea15d89cf",
+          "size": 2326994,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SOVEREIGN-WALLET-812eb31e81fd-macos.zip"
+        },
+        {
+          "asset_id": 838624038,
+          "name": "SOVEREIGN-WALLET-812eb31e81fd-windows-x64.zip",
+          "sha256": "a4acac4211fee6b78d23d72985ebd6040d0fff0b54a3848da2035d9e0be3f602",
+          "size": 32242082,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SOVEREIGN-WALLET-812eb31e81fd-windows-x64.zip"
+        },
+        {
+          "asset_id": 838624123,
+          "name": "SOVEREIGN-WALLET-812eb31e81fd.tar.gz",
+          "sha256": "9546a9320310127c89eac11b06ded7d5248bce9a901647be6dbee51c0edd6ede",
+          "size": 2199293,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SOVEREIGN-WALLET-812eb31e81fd.tar.gz"
+        },
+        {
+          "asset_id": 838624172,
+          "name": "civilization-genesis-r01-decision-controls.json",
+          "sha256": "7dc1d86063a71edf0e47ea11f45ec6fd2508419d60bb4cd1e7dcf692c22866d8",
+          "size": 1348,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/civilization-genesis-r01-decision-controls.json"
+        },
+        {
+          "asset_id": 838624205,
+          "name": "civilization-genesis-r01-h29-pin.txt",
+          "sha256": "e908577dc6faad973bce37d71b0015d19922862c770837b64e633d0a8c5f0f50",
+          "size": 65,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/civilization-genesis-r01-h29-pin.txt"
+        },
+        {
+          "asset_id": 838624234,
+          "name": "civilization-genesis-r01-h29-readback.json",
+          "sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e",
+          "size": 5376,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/civilization-genesis-r01-h29-readback.json"
+        },
+        {
+          "asset_id": 838624285,
+          "name": "civilization-genesis-r01-h29.zip",
+          "sha256": "49ac387a7a6bd1b2d6604bdda32b193cfc197b38f17c435fa0391dffcf4d1cb2",
+          "size": 11429050,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/civilization-genesis-r01-h29.zip"
+        },
+        {
+          "asset_id": 838624315,
+          "name": "cross-host-4.zip",
+          "sha256": "a78726d5da958a87895359939350ed488373ae592ef58fd848d36ff9c9dd83dc",
+          "size": 1046363,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/cross-host-4.zip"
+        },
+        {
+          "asset_id": 838624346,
+          "name": "cross-host-7.zip",
+          "sha256": "16efbff226bee78a727b02b98b899a4fa1de430cfd57e668d8d1fbb9634f05a5",
+          "size": 1558567,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/cross-host-7.zip"
+        },
+        {
+          "asset_id": 838624404,
+          "name": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+          "sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8",
+          "size": 2253746,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+        },
+        {
+          "asset_id": 838624427,
+          "name": "frontier-capture-workbench.zip",
+          "sha256": "811332ebf2222f6096c02828de7d2ab2f6c26ba4669ca17ac66ee48ebed3a2a7",
+          "size": 1313134,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/frontier-capture-workbench.zip"
+        },
+        {
+          "asset_id": 838624452,
+          "name": "frontier-capture.zip",
+          "sha256": "64c9cd0b6278d002242ac2a1b79b2f39101259fd0f3bc29f9c828ddc6a35b1b0",
+          "size": 5986095,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/frontier-capture.zip"
+        },
+        {
+          "asset_id": 838624497,
+          "name": "monetary-arithmetic.json",
+          "sha256": "78f907fdd7a5572f8b8fa7d0f549ba01b2060bf3bef5007a07664ce0be6b9dd6",
+          "size": 1723,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/monetary-arithmetic.json"
+        },
+        {
+          "asset_id": 838624530,
+          "name": "native-account-campaign.zip",
+          "sha256": "4b37165ad8f71fb5573e09a602a7adc011466b4a1eadd8462333fa060827bfe4",
+          "size": 1254600808,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/native-account-campaign.zip"
+        },
+        {
+          "asset_id": 838626599,
+          "name": "native-readiness-4.zip",
+          "sha256": "c01aae2c11e164e2a1e5585c96352cd1d68f12edfb72c6cb26ce762fb3cd73d1",
+          "size": 10277257,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/native-readiness-4.zip"
+        },
+        {
+          "asset_id": 838626654,
+          "name": "native-readiness-7.zip",
+          "sha256": "e9a20ed6fd3f5ce8c866054b242854735b9c8704c840f4a0dae2d2cd490b14c7",
+          "size": 15324493,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/native-readiness-7.zip"
+        },
+        {
+          "asset_id": 838626742,
+          "name": "omega-assets-certified-reference.zip",
+          "sha256": "1e6e9aa7eec1bfd546a7319e422975d4f645bfb93b52ec5b684cab086c4468d3",
+          "size": 8968958,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/omega-assets-certified-reference.zip"
+        },
+        {
+          "asset_id": 838626787,
+          "name": "operator-deployment.zip",
+          "sha256": "892f7190f8b8afc83da0e4de3f8df89c2687d16e46fd1e3e8e1907e303724e16",
+          "size": 56957,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/operator-deployment.zip"
+        },
+        {
+          "asset_id": 838626824,
+          "name": "operator-documentation.zip",
+          "sha256": "25afaaa51aa037d237396792b8ffcf1eb5f616bfe8d645ebdd3636ff4b938d72",
+          "size": 10305336,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/operator-documentation.zip"
+        },
+        {
+          "asset_id": 838626882,
+          "name": "populated-continuity.zip",
+          "sha256": "1457de1d39a6f8685a18de2984d0ebe222888c0047738e4a0ee22c79a300eff7",
+          "size": 1359092271,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/populated-continuity.zip"
+        },
+        {
+          "asset_id": 838628477,
+          "name": "populated-frontier-capture.zip",
+          "sha256": "ea9e59e8f22c63b16c755f8961fe91b5a7d0a29ea42f96696e9a4dfffcf21b31",
+          "size": 1360114291,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/populated-frontier-capture.zip"
+        },
+        {
+          "asset_id": 838630535,
+          "name": "portable-institutional-qualification.json",
+          "sha256": "a65c4934a0ea80029a66072b9c07a778f5c494e44979273214a59eaa5f0185e2",
+          "size": 3745,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/portable-institutional-qualification.json"
+        },
+        {
+          "asset_id": 838630564,
+          "name": "productive-and-commercial-testnet.zip",
+          "sha256": "091558b4b3354d3d7ea312d37faa85b07070af720115b4bda200e022241d581b",
+          "size": 23933763,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/productive-and-commercial-testnet.zip"
+        },
+        {
+          "asset_id": 838630710,
+          "name": "source-coverage.json",
+          "sha256": "36d05862be21ccd46bedc26d9527cad0ca10f88b9970d18c17adb813e4065730",
+          "size": 424423,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/source-coverage.json"
+        },
+        {
+          "asset_id": 838630763,
+          "name": "source-limits.csv",
+          "sha256": "445c0030e80d8e598edd73cccbbd00052fc9796aa994e4e3e07c8bf195fe07d8",
+          "size": 408304,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/source-limits.csv"
+        },
+        {
+          "asset_id": 838630815,
+          "name": "sovereign-validator-linux-amd64",
+          "sha256": "842df2489b48251ac33a7b43113e5d2dd64348fef625663d2bebb715baf689c6",
+          "size": 1511974,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/sovereign-validator-linux-amd64"
+        },
+        {
+          "asset_id": 838630854,
+          "name": "sponsor-bound-frontier-capture.zip",
+          "sha256": "3e4ffa9c2a45bd488484350c64847caf9c81d617c641ff3acaea39fde981066d",
+          "size": 5985113,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/sponsor-bound-frontier-capture.zip"
+        },
+        {
+          "asset_id": 838630909,
+          "name": "universal-evolution-testnet.zip",
+          "sha256": "fd1bcb1ac4e178540e1457b44c7779604d4b9a4cc67e131949a7344e1b3c4e94",
+          "size": 1765583,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/universal-evolution-testnet.zip"
+        },
+        {
+          "asset_id": 838630946,
+          "name": "universal-programmability.zip",
+          "sha256": "d4d3b346ff28e5ee3cc0d6f0dc67328317e724b8d436e926aff1ed4403f16ac2",
+          "size": 47873169,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/universal-programmability.zip"
+        },
+        {
+          "asset_id": 838631084,
+          "name": "validator-image.cdx.json",
+          "sha256": "0dee712d05a81f21199c324d5150602a01765495947d7ffb112f8ea942506943",
+          "size": 39018,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/validator-image.cdx.json"
+        },
+        {
+          "asset_id": 838631106,
+          "name": "validator-linux-amd64.oci.tar.gz",
+          "sha256": "b853d8f037ff9b20eaf108d76b6d1a32b73d93b02e26f2ebc1dbc093c9fe7bb6",
+          "size": 43915920,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/validator-linux-amd64.oci.tar.gz"
+        },
+        {
+          "asset_id": 838631201,
+          "name": "worldwide-operator-kit.zip",
+          "sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d",
+          "size": 1460037,
+          "url": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/worldwide-operator-kit.zip"
+        }
+      ],
+      "all_public_bytes": 4239505057
+    },
+    "consumer_evidence": {
+      "id": 47581915426,
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "status": "in_progress",
+      "conclusion": null,
+      "jobs": [
+        {
+          "id": 145868060009,
+          "name": "consume (ubuntu-24.04)",
+          "status": "in_progress",
+          "conclusion": null,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47581915426/job/145868060009",
+          "run_attempt": 1,
+          "platform": "Linux"
+        },
+        {
+          "id": 145868059655,
+          "name": "consume (macos-15)",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47581915426/job/145868059655",
+          "run_attempt": 1,
+          "platform": "macOS",
+          "artifact_id": 15959175040,
+          "artifact_sha256": "sha256:7bd44026753bc4ff6fa30a3c36dd49e46b6e17504a3abd97c0fe63d7f3a557fb",
+          "native_replay": {
+            "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+            "height": 2,
+            "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+          },
+          "wallet": {
+            "scope": "Installed macOS application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+            "height": 6,
+            "funded": "ede9f2a00c59d06f2fc4bc77c9e29c46b7dfd0ffe381b8c39656ddb925acc258",
+            "transferred": "ea3701c4ce900720a5089aa438e66b4313efe351310e4dd5539220b5e110a666",
+            "rotated": "1107e720337853658a80ca467d8f80936d3ccda5a3e6b07b8118f25915c2dd53",
+            "recovered": "5aa84c0d63960f424c957835f5dacd00e90e4ddf8d7ce531e623a14656e7da67"
+          },
+          "architecture": "arm64",
+          "verified_downloads": 7
+        },
+        {
+          "id": 145868059953,
+          "name": "consume (windows-2025)",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47581915426/job/145868059953",
+          "run_attempt": 1,
+          "platform": "Windows",
+          "artifact_id": 15958955826,
+          "artifact_sha256": "sha256:ab6714283c0254290beeb63c4830760259ed04298230af10a0069522e4550989",
+          "native_replay": {
+            "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+            "height": 2,
+            "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+          },
+          "wallet": {
+            "scope": "Installed Windows x64 application, Chromium desktop and emulated mobile browser, in-process valueless native certificates",
+            "height": 6,
+            "funded": "69ab36a6b59b6782953e14acf41174388412b85e0b7a5884b5f2854804a8ca41",
+            "transferred": "d2156989cf36933730fd6211b91129363e7c6951624ce63356438812e65f393e",
+            "rotated": "5e9c8f019981efe7a75cae175d9a0bee418a1cc4dc6a805b915b6b4bcd87f8a7",
+            "recovered": "81c58e0d4c070ccd421ba3a09abf847b4a2d00e05610c7f41a13bf2530b0e4eb"
+          },
+          "architecture": "AMD64",
+          "verified_downloads": 7
+        }
+      ],
+      "manifest_sha256": "36a9124a5e1c2e5aca7330f799b27a7025ff0315488918cb6b711115fdedfe92",
+      "receipts_authenticated": false
+    }
   },
   "pr51": {
     "sha": "952a3c7d9fa9312317b63d0a67f1def98ca914c4",
