@@ -1,0 +1,9 @@
+{
+  "commit": "bcee45a0cc19ee99a8fabeead2b2ab763a14c26a",
+  "tree": "ee92675c8a1d7bb00f0dc36f671d704d25c47fc0",
+  "source_date_epoch": 1796487660,
+  "linux_wheel_sha256": "cdd745cb575bbbf310126cb8273a1a65e8d84d49bcfd5f8098147a6fa3724559",
+  "identical_fresh_builds": 2,
+  "enrolled_source_members_verified": 658,
+  "scope": "Two fresh local Linux builds of the composition only."
+}

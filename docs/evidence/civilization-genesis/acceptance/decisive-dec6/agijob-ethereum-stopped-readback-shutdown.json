@@ -1,0 +1,18 @@
+{
+  "beacon-observer-0": {
+    "exit_code": 0,
+    "required_sigkill": false
+  },
+  "beacon-observer-1": {
+    "exit_code": 0,
+    "required_sigkill": false
+  },
+  "geth-observer-0": {
+    "exit_code": 0,
+    "required_sigkill": false
+  },
+  "geth-observer-1": {
+    "exit_code": 0,
+    "required_sigkill": false
+  }
+}

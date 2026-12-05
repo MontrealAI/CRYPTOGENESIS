@@ -3326,8 +3326,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T11:28:03-05:00",
-  "observed_at_utc": "2026-12-05T16:28:03+00:00",
+  "observed_at_montreal": "2026-12-05T11:41:15-05:00",
+  "observed_at_utc": "2026-12-05T16:41:15+00:00",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -4456,10 +4456,11 @@
           "decisive-dec6/wallet-handoff-composition.json",
           "decisive-dec6/wallet-handoff-v5-charged-fees.json",
           "decisive-dec6/agijob-concurrent-native.json",
-          "decisive-dec6/agijob-concurrent-geth-replay.json"
+          "decisive-dec6/agijob-concurrent-geth-replay.json",
+          "decisive-dec6/AGIJOBMANAGER-PAIRED-CONSENSUS-READBACK.json"
         ],
         "acceptance": "Governed integrated acceleration preserves exact state and fees, then exceeds a matched independently operated alternative on measured service.",
-        "residual_gap": "Local same-instance compatibility advanced through three additional overlapping Jobs and 360 matched values per ledger. Independent operators, matched consensus finality and complete costs remain unverified.",
+        "residual_gap": "Paired local Geth and Lighthouse agreed on the finalized exact application checkpoint; stock RC.9 cold replay authenticated 67 native certificates. Independent administration, matched service, sustained load, security assumptions and complete costs remain outstanding.",
         "next_action": "Review explicit launch interface and admitted successor profile, then benchmark with independent native and Ethereum execution and consensus operators."
       },
       "OUT-SCALE": {
@@ -4569,7 +4570,8 @@
       "next_action": "Renew installed and hosted qualification on the eventual canonical base and obtain applicable review.",
       "fresh_installed_linux_wheel_sha256": "cdd745cb575bbbf310126cb8273a1a65e8d84d49bcfd5f8098147a6fa3724559",
       "installed_recovery": "decisive-dec6/composed-wheel-interrupted-recovery.json",
-      "build_setup": "Initial build environment had no setuptools backend. Rebuilt from the same Git archive with the enrolled setuptools 84.2.1."
+      "build_setup": "Initial build environment had no setuptools backend. Rebuilt from the same Git archive with the enrolled setuptools 84.2.1.",
+      "reproducible_linux_builds": "decisive-dec6/composed-wheel-reproducibility.json"
     }
   }
 }

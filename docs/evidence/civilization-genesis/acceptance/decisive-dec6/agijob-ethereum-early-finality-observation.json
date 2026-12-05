@@ -1,0 +1,40 @@
+{
+  "application_terminal_block": {
+    "hash": "0xdd72ad88d04e0d96606c661c8e6b07ae343deefe1410e71119c5b729e19ed04c",
+    "height": "64",
+    "state_root": "0x913c32d9e324738fc4b9c4f9db6a2bd1d41f962d2407726e6eaf4d03c60a5c6c"
+  },
+  "observed_at_unix": 1796488586,
+  "paired_execution_consensus": [
+    {
+      "consensus_finalized": {
+        "epoch": "0",
+        "root": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "finalized_execution_hash": "0xdd72ad88d04e0d96606c661c8e6b07ae343deefe1410e71119c5b729e19ed04c",
+      "finalized_execution_height": 64,
+      "peer_count": {
+        "connected": "1",
+        "connecting": "0",
+        "disconnected": "0",
+        "disconnecting": "0"
+      }
+    },
+    {
+      "consensus_finalized": {
+        "epoch": "0",
+        "root": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "finalized_execution_hash": "0xdd72ad88d04e0d96606c661c8e6b07ae343deefe1410e71119c5b729e19ed04c",
+      "finalized_execution_height": 64,
+      "peer_count": {
+        "connected": "1",
+        "connecting": "0",
+        "disconnected": "0",
+        "disconnecting": "0"
+      }
+    }
+  ],
+  "scope": "Two Geth and two Lighthouse processes, 64 disposable BLS validator identities split across two signer processes, common local administration. Shortened test slot duration. No mainnet, distributed custody, production performance, or cost equivalence.",
+  "status": "PASS_LOCAL_ETHEREUM_APPLICATION_CONSENSUS_FINALITY"
+}

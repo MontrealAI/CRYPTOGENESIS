@@ -1,0 +1,53 @@
+{
+  "schema": "sovereign.agijobmanager-paired-consensus-readback.v1",
+  "scope": "One laboratory host and common administration. Shortened three-second slots. Valueless workload only.",
+  "ethereum": {
+    "preregistration": "agijob-ethereum-beacon-plan.json",
+    "application": "agijob-ethereum-beacon-application.json.gz",
+    "status": "PASS",
+    "original_producer_receipts": 38,
+    "overlap_receipts_compared_at_both_execution_peers": 24,
+    "overlap_state_fields_per_checkpoint": 15,
+    "additional_jobs": 3,
+    "expected_refusals": 3,
+    "terminal_block": {
+      "hash": "0xdd72ad88d04e0d96606c661c8e6b07ae343deefe1410e71119c5b729e19ed04c",
+      "height": "64",
+      "state_root": "0x913c32d9e324738fc4b9c4f9db6a2bd1d41f962d2407726e6eaf4d03c60a5c6c"
+    },
+    "early_finality": {
+      "raw": "agijob-ethereum-early-finality-observation.json",
+      "status": "FAIL",
+      "reason": "Both execution endpoints named h64 as finalized while both contemporaneous consensus head-state queries still returned epoch 0 and the zero checkpoint. The producer verdict in the raw file was premature."
+    },
+    "exact_cross_layer_finality": {
+      "status": "PASS",
+      "scope": "Stored checkpoint readback on two loopback peers under common administration",
+      "epoch": 2,
+      "slot": 64,
+      "beacon_root": "0xa726d61a973d815869c7342d1bd728f31332cfcd225e69d6f16459898712933b",
+      "execution_height": 64,
+      "receipt": "agijob-ethereum-finalized-h64.json",
+      "raw_peer_captures": [
+        "agijob-ethereum-finalized-peer0.json",
+        "agijob-ethereum-finalized-peer1.json"
+      ],
+      "shutdown": "agijob-ethereum-stopped-readback-shutdown.json",
+      "first_post_restart_control": "The restarted execution endpoint lacked the transient finalized tag. Use the stored canonical Lighthouse checkpoint and direct signed EL history together with the live tag observation."
+    },
+    "cold_execution_restore": {
+      "status": "PASS",
+      "receipt": "agijob-ethereum-beacon-cold-replay.json",
+      "matching_signed_producer_archive": "agijob-ethereum-beacon-h0-h64.rlp.gz",
+      "receipts_verified": 62,
+      "scope": "New execution storage and keyless readback"
+    }
+  },
+  "native": {
+    "stock_readback": "agijob-native-stock-h67.json",
+    "status": "PASS",
+    "certificates": 67,
+    "completion_nfts": 4
+  },
+  "distributed_independence": "BLOCKED"
+}

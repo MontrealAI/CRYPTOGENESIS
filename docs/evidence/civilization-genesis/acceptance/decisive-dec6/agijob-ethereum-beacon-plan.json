@@ -1,0 +1,23 @@
+{
+  "consensus_client": "Lighthouse v8.3.3-57c2abc",
+  "consensus_config_sha256": "cb4ba9bd4d2ba37ac841c1adcc4420230a2e0825671fd57c2bcc7a43612eed0d",
+  "consensus_fork": "Fulu",
+  "criteria": [
+    "peer connection on both beacon instances",
+    "launch proof root and 64 registered validators",
+    "original frozen application outcome and economics witnessed by both execution clients",
+    "finalized checkpoint agreement and application-block ancestry on both pairs"
+  ],
+  "execution_client": "Geth v1.17.11-stable-8f1cb155",
+  "execution_fork": "Osaka",
+  "execution_genesis_sha256": "599cbf06517294b220fb7881456e648605d41a7120d5c1cd1ef331997a59cb4b",
+  "genesis_ssz_sha256": "cecd7140411b76f5ffce2fb02c52d4f65143deca3478381c70c8f8c4ebcb94fd",
+  "genesis_time": 1796488203,
+  "geth_sha256": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+  "scope": "Two execution clients and two consensus peers over loopback under common administration. Interop keys and balances are valueless.",
+  "slot_seconds": 3,
+  "slots_per_epoch": 32,
+  "validator_a": 32,
+  "validator_b": 32,
+  "validator_client": "Prysm v7.3.3/5b7e5119654a6eab8c2e90a55a43207aa517e092"
+}

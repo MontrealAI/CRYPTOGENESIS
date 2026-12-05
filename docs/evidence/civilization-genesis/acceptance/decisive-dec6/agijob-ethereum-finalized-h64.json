@@ -1,0 +1,31 @@
+{
+  "application_terminal_block": {
+    "hash": "0xdd72ad88d04e0d96606c661c8e6b07ae343deefe1410e71119c5b729e19ed04c",
+    "height": "64",
+    "state_root": "0x913c32d9e324738fc4b9c4f9db6a2bd1d41f962d2407726e6eaf4d03c60a5c6c"
+  },
+  "checkpoint": {
+    "epoch": "2",
+    "root": "0xa726d61a973d815869c7342d1bd728f31332cfcd225e69d6f16459898712933b"
+  },
+  "live_execution_finality": [
+    {
+      "hash": "0xdd72ad88d04e0d96606c661c8e6b07ae343deefe1410e71119c5b729e19ed04c",
+      "height": 64
+    },
+    {
+      "hash": "0xdd72ad88d04e0d96606c661c8e6b07ae343deefe1410e71119c5b729e19ed04c",
+      "height": 64
+    }
+  ],
+  "original_stale_receipt_sha256": "653b27051ff3c7898afa9d1f7dd2bf5abb48d92ae31d4b10267d4448f5f95b20",
+  "per_peer_capture_sha256": [
+    "f64a6a4a9a925bc5f64c18205879bd994d0e92663f8e77ef8a94c3e72d73b89e",
+    "f64a6a4a9a925bc5f64c18205879bd994d0e92663f8e77ef8a94c3e72d73b89e"
+  ],
+  "preregistered_lab_sha256": "7538a3b38190662323a7eb78d917b2dc37a0797f0b1e4a7c5a0d8748f5a34bd9",
+  "read_at_unix": 1796488790,
+  "scope": "Signers were stopped. Readback used separately copied local persisted consensus and execution histories. Same host and administration, private short slots, no independent custody, cold consensus restoration or service/cost equivalence.",
+  "source_capture_epoch": 2,
+  "status": "PASS_PAIRED_LOCAL_ETHEREUM_FINALIZED_CHECKPOINT_READBACK"
+}
