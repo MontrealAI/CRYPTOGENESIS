@@ -10,7 +10,7 @@ on:
         type: string
         required: false
       approved_source:
-        description: Independently approved canonical source SHA (required for a successor)
+        description: Authorized qualified canonical source SHA (required for a successor)
         type: string
         required: false
       release_id:
