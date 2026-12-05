@@ -1,0 +1,99 @@
+{
+  "evaluation_date_toronto": "2026-12-04",
+  "freeze": "71e831d08a4970f67d57a14afee6ff91f7624ba2",
+  "gates": {
+    "authorized_adapted_native_lane": "NOT RUN",
+    "complete_cost": "ABSTAIN",
+    "complete_system_superiority": "ABSTAIN",
+    "equivalent_security_and_service": "NOT RUN",
+    "geth_empty_datadir_signed_chain_import": "PASS",
+    "immutable_application_release": "PASS",
+    "native_public_history_keyless_replay": "PASS",
+    "organizational_independence": "NOT RUN",
+    "unchanged_latest_geth_dev_constructor_at_8000000": "FAIL",
+    "unchanged_native_constructor": "FAIL",
+    "unchanged_prague_geth_signed_workload": "PASS"
+  },
+  "geth": {
+    "all_receipts_fee_wei": "1896118692335969",
+    "all_receipts_gas_used": 13192340,
+    "constructor_gas_used": 6002118,
+    "fresh_genesis_initialization_wall_seconds": 0.051,
+    "fresh_readback_wall_seconds": 0.576,
+    "fresh_signed_block_import_wall_seconds": 0.114,
+    "height": 46,
+    "live_chain_data_bytes_after_stop": 2120951,
+    "pending": {
+      "agentBonds": "5001800",
+      "deadlines": [
+        "1796440219",
+        "1797041420",
+        "1797041420",
+        "0",
+        "0"
+      ],
+      "escrow": "100000001",
+      "validatorBonds": "45000000"
+    },
+    "receipts": 46,
+    "refusals": [
+      "reviewer1 finalizeJob",
+      "agent acceptJob",
+      "employer acceptJob",
+      "employer cancelJob"
+    ],
+    "restored_chain_data_bytes_after_stop": 2007892,
+    "runtime_bytes": 24477,
+    "signed_block_rlp_bytes": 80853,
+    "signed_workload_client_wall_seconds": 2.916,
+    "state_root": "0xc28598d0c7e4bc63e93f71ac0bcb5250059fcd79837f57c50af98a8de2263340",
+    "terminal_block": "0x9c15c2ca7e93d6ae2ce66c528bd73456b0f898c8ba5c14bb557a414b565cd0bd",
+    "terminal_liabilities": {
+      "lockedAgentBonds": "0",
+      "lockedClaims": "0",
+      "lockedDisputeBonds": "0",
+      "lockedEscrow": "0",
+      "lockedValidatorBonds": "0"
+    }
+  },
+  "native": {
+    "aggregate_certification_wall_seconds": 39.13094038,
+    "cold_reader_peak_rss_kib": 54320,
+    "cold_replay_wall_seconds": 22.358581000000413,
+    "evm_chain_id": "1235972242977711357",
+    "height": 15,
+    "jobs_executed": 0,
+    "public_genesis_and_certificates_bytes": 6051767,
+    "refusal": {
+      "application_effects": false,
+      "fee_test": 531635,
+      "gas_used": 503874,
+      "hash": "df88b227d45343fa50b3fc3814e95b77fb5fa7dd34e10b3f7d6fba7621dc5cf4",
+      "selector": "e5239090",
+      "signature": "InvalidParameters()"
+    },
+    "terminal_pin": {
+      "block_id": "2808104bc76bd6c4ccb2db3a64cec667aba9f0497e9605b5f95a843aeb5847bda098ac59f041b006dade013767b1ad89:37905d3c662fedb8f760da2286a08b769fc34078fb288a204aef1c0a7f892b82407a6f3bfbff2a33f7a44c0a7fa0bd31",
+      "chain_id": "11270e34deede4fdad0980b80e1f1393daa941b5e673bd50fe1807158cae717c44a215a0b9bdf08fc08239f511f3dd71:af478347110562deb38607fd5c5dbb9eeda9d51ab1e7603f49d4748c071158c347e72cb591099e3775b43bf26751fe9b",
+      "height": 15,
+      "state_root": "afd92adc957b0b8cf7168199fa2b474139de9b7a928d04f0dafec759e1a657233a477b8af45e91203f5e84b9f72cc64e:d13b3c6ad1333ba10e5e8c1f2080c25c0833a73fb8072fdf64ed907ed38357d3694812a6a1b588c71ea8433a0126e5d1"
+    },
+    "total_creation_execution_and_refusal_fees_test": 3511970
+  },
+  "schema": "sovereign.agijobmanager.comparative-result/v1",
+  "scope": "Valueless isolated execution under common administration. The unchanged portability result favors Geth Prague in this fixture. No equivalent complete-system cost or security verdict.",
+  "source_and_build": {
+    "inputs": "build.json",
+    "runtime_template_bytes": 24477,
+    "unchanged_manager_both_lanes": true
+  },
+  "unpriced_or_unqualified": [
+    "peer network and independently administered node service",
+    "infrastructure and energy",
+    "operator cost",
+    "external security and adjudication",
+    "elapsed autonomous finalization of this workload",
+    "exchange or production fee equivalence",
+    "same native application work because deployment refused"
+  ]
+}

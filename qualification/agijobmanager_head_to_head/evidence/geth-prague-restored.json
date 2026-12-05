@@ -1,0 +1,76 @@
+{
+  "status": "PASS_CLEAN_GETH_READBACK",
+  "head": "0x9c15c2ca7e93d6ae2ce66c528bd73456b0f898c8ba5c14bb557a414b565cd0bd",
+  "stateRoot": "0xc28598d0c7e4bc63e93f71ac0bcb5250059fcd79837f57c50af98a8de2263340",
+  "receiptsVerified": 46,
+  "readbackWallMs": 213.39774500000001,
+  "terminal": {
+    "managerOwner": "0xaD62922959bb5F9832720b54fA2215C9538FCf2a",
+    "tokenAddress": "0xB35FD63D138FB7B79FF889603a72c5a84a6D39B7",
+    "ownerOfCompletion0": "0x1B1cE48FD8E898d7D055e3411974c1C3a0281ce6",
+    "tokenURI0": "ipfs://sovereign-matched-delivery-v1",
+    "acceptedJob": [
+      "0x1B1cE48FD8E898d7D055e3411974c1C3a0281ce6",
+      "0xE4D37b39b880dE6C74c981773589bc9660cd0707",
+      "100000001",
+      "3600",
+      "1796436619",
+      true,
+      false,
+      false,
+      "52"
+    ],
+    "refundedJob": {
+      "id": 1,
+      "state": "deleted as required by the release"
+    },
+    "validation": [
+      true,
+      "3",
+      "0",
+      "1796436620",
+      "0"
+    ],
+    "acceptedJobBonds": [
+      "0",
+      "0",
+      false,
+      "0"
+    ],
+    "balances": {
+      "governor": "0",
+      "employer": "399999999",
+      "agent": "92000003",
+      "reviewer1": "102666666",
+      "reviewer2": "102666666",
+      "reviewer3": "102666666",
+      "recipient30": "30000000",
+      "recipient10": "10000000",
+      "manager": "0"
+    },
+    "liabilities": {
+      "lockedEscrow": "0",
+      "lockedAgentBonds": "0",
+      "lockedValidatorBonds": "0",
+      "lockedDisputeBonds": "0",
+      "lockedClaims": "0"
+    },
+    "totalSupply": "840000000",
+    "deadlines": {
+      "accepted": [
+        "1796440219",
+        "1797041420",
+        "1797041420",
+        "0",
+        "0"
+      ],
+      "challenge": "86400",
+      "review": "604800"
+    },
+    "codeSha256": "bf9a7bca26bf033c31d35ba31d83204b3f0e4d0829dcc38e22273a57238462db",
+    "runtimeChecked": {
+      "verified": true,
+      "bytes": 24477
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "result": {
+    "type": "CREATE",
+    "error": "contract creation code storage out of gas",
+    "gas": "0x7a1200",
+    "gasUsed": "0x7a1200"
+  }
+}
