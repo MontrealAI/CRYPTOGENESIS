@@ -25,7 +25,7 @@ from qualification.published_rc_download import (
 REPO = "MontrealAI/CRYPTOGENESIS"
 BRANCH = "release/" + TAG
 TITLE = "SOVEREIGN Ω valueless testnet " + TAG.removeprefix("sovereign-testnet-")
-from qualification.testnet_release_roster import JOBS
+from qualification.testnet_release_roster import JOBS, SKIPPABLE_MAIN_JOBS
 
 WORKFLOWS = tuple(JOBS)
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
@@ -124,13 +124,15 @@ def gate(sha):
         jobs = [job for page in pages for job in page["jobs"]]
         checked(sorted(job["name"] for job in jobs) == sorted(JOBS[name]) and
                 len({job["id"] for job in jobs}) == len(jobs), f"qualification job roster differs: {name}")
+        skippable = SKIPPABLE_MAIN_JOBS.get(name, ())
         checked(all(job["head_sha"] == sha and job["run_id"] == rid and
                     job["html_url"] == f"{prefix}{rid}/job/{job['id']}" and
-                    job["status"] == "completed" and job["conclusion"] == "success" for job in jobs),
+                    job["status"] == "completed" and (job["conclusion"] == "success" or
+                    job["name"] in skippable and job["conclusion"] == "skipped") for job in jobs),
                 f"wrong source or unsuccessful required job: {name}")
         runs[name] = {"id": rid, "attempt": run["run_attempt"], "url": run["html_url"],
                       "jobs": sorted([{"id": j["id"], "name": j["name"], "url": j["html_url"],
-                                       "attempt": j["run_attempt"]} for j in jobs],
+                                       "attempt": j["run_attempt"], "conclusion": j["conclusion"]} for j in jobs],
                                      key=lambda row: row["id"])}
     return runs
 
@@ -268,7 +270,8 @@ def deployment(sha, output):
              "deploy/sovereign-testnet-backup@.timer", "qualification/testnet_history_ops.py",
              "docs/UBUNTU-TESTNET-SERVICES.md", "docs/UBUNTU-TESTNET-SERVICES-FR.md", "docs/CONTINUUM-NATIVE-DEPLOYMENT.md",
              "docs/SOVEREIGN-RELEASE-OPERATIONS.md", "docs/TESTNET-PRERELEASE.md",
-             "docs/TESTNET-PRERELEASE-RC8.md", "docs/PUBLISHED-RC8-VERIFICATION.md",
+             "docs/TESTNET-PRERELEASE-RC9.md", "docs/TESTNET-PRERELEASE-RC8.md",
+             "docs/PUBLISHED-RC8-VERIFICATION.md",
              "deploy/OPERATOR-START-HERE.md", "SECURITY.md"]
     source_zip(sha, output / "operator-deployment.zip", paths)
 

@@ -36,6 +36,7 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/testnet-prerelease.yml'
       - 'explorer/**'
       - 'docs/**'
       - 'portable/**'

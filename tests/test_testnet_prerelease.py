@@ -37,6 +37,43 @@ class TestnetPrerelease(unittest.TestCase):
         with ZipFile(stream) as archive:
             evidence.verify_members(archive, self.profile, **requirements)
 
+    def test_main_push_roster_retains_but_does_not_credit_conditional_skips(self):
+        workflow = "stellar-state-waves"
+        required, conditional = release.JOBS[workflow]
+        run_id = 11
+        url = f"https://github.com/{release.REPO}/actions/runs/{run_id}"
+        jobs = [
+            {"name": name, "id": number, "run_id": run_id, "html_url": f"{url}/job/{number}",
+             "head_sha": self.sha, "status": "completed", "conclusion": verdict, "run_attempt": 1}
+            for number, (name, verdict) in enumerate(((required, "success"), (conditional, "skipped")), 1)
+        ]
+        repository = {"full_name": release.REPO}
+        run = {"id": run_id, "html_url": url, "path": f".github/workflows/{workflow}.yml",
+               "head_sha": self.sha, "head_branch": "main", "event": "push", "head_repository": repository,
+               "repository": repository, "status": "completed", "conclusion": "success", "run_attempt": 1}
+        responses = {
+            f"commits/{self.sha}/check-runs?filter=all&per_page=100": [{"check_runs": [
+                {"head_sha": self.sha, "details_url": jobs[0]["html_url"], "app": {"slug": "github-actions"}},
+            ]}],
+            f"actions/runs/{run_id}": run,
+            f"actions/runs/{run_id}/jobs?filter=latest&per_page=100": [{"jobs": jobs}],
+        }
+        with patch.object(release, "WORKFLOWS", (workflow,)), patch.object(
+            release, "api", side_effect=lambda path, **_: responses[path],
+        ):
+            self.assertEqual([job["conclusion"] for job in release.gate(self.sha)[workflow]["jobs"]],
+                             ["success", "skipped"])
+            jobs[0]["conclusion"] = "skipped"
+            with self.assertRaisesRegex(ValueError, "unsuccessful required job"):
+                release.gate(self.sha)
+            jobs[0]["conclusion"] = "success"
+            jobs[1]["conclusion"] = "failure"
+            with self.assertRaisesRegex(ValueError, "unsuccessful required job"):
+                release.gate(self.sha)
+            run["event"] = "pull_request"
+            with self.assertRaisesRegex(ValueError, "missing exact main-push"):
+                release.gate(self.sha)
+
     def test_only_declared_complete_receipts(self):
         self.check(self.files)
         for name in ("wallet.json", "../seal.json", ".git/config", "pages/unreviewed.json", "seals/00000001.json/key"):

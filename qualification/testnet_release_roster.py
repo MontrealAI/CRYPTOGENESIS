@@ -10,6 +10,7 @@ JOBS = {
     "civilization-genesis": (
         "Reconstruct funded sale, science, accounting and reinvestment",
     ),
+    "civilization-population-atlas": ("atlas",),
     "frontier-capture": (
         "certify",
         "replay (ubuntu-24.04)",
@@ -75,6 +76,7 @@ JOBS = {
         "replay (ubuntu-24.04-arm)",
         "wallet-wheel",
     ),
+    "sovereign-explorer": ("validate", "publishing-source", "deploy", "verify-deployment"),
     "sovereign-native-compute": (
         "live",
         "replay (ubuntu-24.04)",
@@ -85,12 +87,15 @@ JOBS = {
         "replay (ubuntu-24.04)",
         "replay (ubuntu-24.04-arm)",
     ),
+    "sovereign-superiority-research": ("research",),
+    "stellar-genesis-formal": ("independent-solvers",),
     "stellar-scale": (
         "Native account writer and cold recovery",
         "Valueless successor SS-01", "Valueless successor SS-02", "Valueless successor SS-03",
         "Valueless successor SS-04", "Valueless successor SS-05", "Valueless successor SS-06",
         "Valueless successor SS-07", "register", "attest",
     ),
+    "stellar-state-waves": ("compact-and-small-wheel", "optional-full-native-history"),
     "testnet-lifecycle": (
         "evolution",
         "qualify",
@@ -108,4 +113,12 @@ JOBS = {
     "wallet-windows": (
         "windows-wallet",
     ),
+}
+
+# Both jobs remain enrolled and their actual conclusions remain visible.
+# The full history is dispatch-only. Pages deployment can be skipped in legacy
+# mode only when the workflow's required verify-deployment job succeeds.
+SKIPPABLE_MAIN_JOBS = {
+    "sovereign-explorer": {"deploy"},
+    "stellar-state-waves": {"optional-full-native-history"},
 }
