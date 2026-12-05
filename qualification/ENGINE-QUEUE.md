@@ -15,7 +15,7 @@ python3 -B -m qualification.engine_queue verify \
   --pins /path/to/recipient-checkpoint.json
 ```
 
-A successful replay reports `PASS_CONTROLLED_PUBLIC_VALUELESS_QUEUE`. The driver SHA-256 for the retained run is `b36c4847a6fe06147a6ac1de4ca673ebf77ee46b728bf36d76800198033484d4`. The archive retains the recorded measurements, certifications and negative controls in addition to the expected checkpoint.
+A successful replay reports `PASS_CONTROLLED_PUBLIC_VALUELESS_QUEUE`. The driver SHA-256 for the retained producer is `b36c4847a6fe06147a6ac1de4ca673ebf77ee46b728bf36d76800198033484d4`. The verifier requires each of the five original refusal cases once and reconstructs its exact signed intent from its certified checkpoint. The archive retains the recorded measurements, certifications and negative controls in addition to the expected checkpoint.
 
 To execute a new testnet rehearsal on a supported local Linux host, set the module import path for its worker subprocesses and use a fresh output path. This operation creates four disposable local mTLS validators and produces a different checkpoint with its own resource measurements.
 
@@ -28,4 +28,4 @@ PYTHONPATH="$PWD" python3 -B -m qualification.engine_queue live \
 
 Le scénario combine des relevés historiques publics, le réemploi de preuve avec HARNESS et le règlement de mandats natifs. Deux résultats vérifiés ont obtenu 22 TEST. Le résultat altéré a été rejeté et ses 12 TEST ont été remboursés. Une méthode classique de mise en cache exacte obtient les mêmes décisions. Les participants relevaient d’une administration commune et les unités TEST étaient sans valeur.
 
-Obtenez le répertoire `run01` et vérifiez les engagements du point de contrôle par un canal de confiance distinct. Téléchargez l’archive HARNESS 0.3.0, comparez son empreinte SHA-256 puis extrayez-la. À la racine du dépôt, exécutez la commande `verify` ci-dessus. Le rejeu reconstitue les 14 blocs, vérifie les cinq refus ainsi que les frais, les paiements et le remboursement.
+Obtenez le répertoire `run01` et vérifiez les engagements du point de contrôle par un canal de confiance distinct. Téléchargez l’archive HARNESS 0.3.0, comparez son empreinte SHA-256 puis extrayez-la. À la racine du dépôt, exécutez la commande `verify` ci-dessus. Le rejeu reconstitue les 14 blocs ainsi que les frais, les paiements et le remboursement. Il exige exactement un exemplaire de chacun des cinq refus prévus et reconstitue son intention signée à partir du point de contrôle certifié.

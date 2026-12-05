@@ -59,6 +59,57 @@ def workloads():
     return {"primary": first, "altered": first, "successor": followup}
 
 
+def job_specs(output):
+    plan = wallet.read_json(output / "plan.json")
+    return {name: digest("engine-queue-spec-v1", {"plan": plan, "job": name, "queue": queue})
+            for name, queue in workloads().items()}
+
+
+def job_submissions(output, specs):
+    return {name: {"job": name, "spec": specs[name],
+                   "evidence": digest("engine-queue-output-v1", wallet.read_json(output / f"{name}.json"))}
+            for name in LABELS}
+
+
+def refusal_cases(submissions, verdicts):
+    review = submissions["primary"] | {"verdict": verdicts["primary"], "approve": True}
+    altered_review = review | {"evidence": submissions["altered"]["evidence"]}
+    rejected_accept = submissions["altered"] | {"verdict": verdicts["altered"]}
+    return {
+        "worker-cannot-review": (6, WORKER, "job_review", review, "named reviewer"),
+        "changed-evidence-cannot-be-reviewed": (6, REVIEWER, "job_review", altered_review, "exact Job evidence"),
+        "rejected-job-cannot-be-accepted": (9, SPONSOR, "job_accept", rejected_accept, "exact approved evidence"),
+        "rejected-escrow-refund-too-early": (9, SPONSOR, "job_refund", {"job": "altered"}, "not eligible"),
+        "settled-reward-cannot-repeat": (12, WORKER, "job_settle", {"job": "primary"}, "already resolved"),
+    }
+
+
+def verify_refusals(history, controls, registered):
+    if type(controls) is not list or len(controls) != len(registered):
+        raise ValueError("all five registered queue refusal controls are required")
+    by_case = {}
+    for control in controls:
+        if type(control) is not dict or set(control) != {"case", "height", "packet", "reason"}:
+            raise ValueError("invalid queue refusal record")
+        case = control["case"]
+        if type(case) is not str or case not in registered or case in by_case:
+            raise ValueError("unexpected or repeated queue refusal case")
+        by_case[case] = control
+    for case, (height, actor, action, data, reason) in registered.items():
+        control = by_case[case]
+        if type(control["height"]) is not int or control["height"] != height or control["reason"] != reason:
+            raise ValueError(f"queue refusal checkpoint or reason differs for {case}")
+        tip = ledger.block_id(history.read_seal(height)["native_block"]["body"])
+        current, _ = history.advance(height, tip)
+        payload = native_sdk.proposal(current, actor, action, data)["payload"]
+        expected = current.transaction("compute", actor, payload, valid_for=1)
+        packet = control["packet"]
+        if type(packet) is not dict or canonical(packet.get("body")) != canonical(expected):
+            raise ValueError(f"queue refusal intent differs for {case}")
+        prove_refusal(current, packet, reason)
+    return list(registered)
+
+
 def decisions(measurement):
     return {date: {key: row[key] for key in ("source_sha256", "schedule", "declined")}
             for date, row in measurement["days"].items()}
@@ -165,8 +216,7 @@ def certify(output, harness):
     output.mkdir(mode=0o700)
     (output / "seals").mkdir()
     write(output / "plan.json", PLAN | {"driver_sha256": file_hash(__file__), "public_policy_sha256": dispatch.POLICY_SHA256})
-    specs = {name: digest("engine-queue-spec-v1", {"plan": wallet.read_json(output / "plan.json"), "job": name,
-                                                 "queue": queue}) for name, queue in workloads().items()}
+    specs = job_specs(output)
     crypto, seats, keys, genesis = material()
     omega_campaign.policies(genesis)
     write(output / "genesis.json", genesis)
@@ -190,11 +240,6 @@ def certify(output, harness):
             trace.append({"height": height, "actor": actor, "action": action, "job": data["job"],
                           "tx": tx, "fee": row["fee"]})
 
-        def refuse(label, actor, action, data, reason):
-            packet = prepare(actor, action, data)
-            prove_refusal(chain(), packet, reason)
-            refusals.append({"case": label, "height": chain().height, "packet": packet, "reason": reason})
-
         supply = sdk.native_supply(chain())["total"]
         for name in LABELS:
             execute(SPONSOR, "job_commission", {"job": name, "spec": specs[name], "worker": WORKER,
@@ -210,24 +255,31 @@ def certify(output, harness):
                              capture_output=True, check=True, timeout=30)
         evaluation = json.loads(run.stdout)
         write(output / "review.json", evaluation)
-        submissions = {name: {"job": name, "spec": specs[name],
-                       "evidence": digest("engine-queue-output-v1", wallet.read_json(output / f"{name}.json"))}
-                       for name in LABELS}
+        submissions = job_submissions(output, specs)
         for name in LABELS:
             execute(WORKER, "job_submit", submissions[name])
         verdicts = {name: digest("engine-queue-verdict-v1", evaluation["results"][name]) for name in LABELS}
-        good = submissions["primary"] | {"verdict": verdicts["primary"], "approve": True}
-        refuse("worker-cannot-review", WORKER, "job_review", good, "named reviewer")
-        refuse("changed-evidence-cannot-be-reviewed", REVIEWER, "job_review", good | {"evidence": submissions["altered"]["evidence"]}, "exact Job evidence")
+        registered = refusal_cases(submissions, verdicts)
+
+        def refuse(label):
+            height, actor, action, data, reason = registered[label]
+            if chain().height != height:
+                raise ValueError(f"unexpected queue refusal height for {label}")
+            packet = prepare(actor, action, data)
+            prove_refusal(chain(), packet, reason)
+            refusals.append({"case": label, "height": height, "packet": packet, "reason": reason})
+
+        refuse("worker-cannot-review")
+        refuse("changed-evidence-cannot-be-reviewed")
         for name in LABELS:
             execute(REVIEWER, "job_review", submissions[name] | {"verdict": verdicts[name],
                     "approve": evaluation["results"][name]["accepted"]})
-        refuse("rejected-job-cannot-be-accepted", SPONSOR, "job_accept", submissions["altered"] | {"verdict": verdicts["altered"]}, "exact approved evidence")
-        refuse("rejected-escrow-refund-too-early", SPONSOR, "job_refund", {"job": "altered"}, "not eligible")
+        refuse("rejected-job-cannot-be-accepted")
+        refuse("rejected-escrow-refund-too-early")
         execute(SPONSOR, "job_accept", submissions["primary"] | {"verdict": verdicts["primary"]})
         execute(SPONSOR, "job_refund", {"job": "altered"})
         execute(WORKER, "job_settle", {"job": "primary"})
-        refuse("settled-reward-cannot-repeat", WORKER, "job_settle", {"job": "primary"}, "already resolved")
+        refuse("settled-reward-cannot-repeat")
         execute(SPONSOR, "job_accept", submissions["successor"] | {"verdict": verdicts["successor"]})
         execute(WORKER, "job_settle", {"job": "successor"})
         write(output / "pins.json", heads(chain()))
@@ -250,13 +302,10 @@ def verify(output, harness, pins_path):
     if rerun["results"] != saved_review["results"]:
         raise ValueError("fresh reviewer disagrees with the certified assessment")
     trace = wallet.read_json(output / "trace.json")
+    submissions = job_submissions(output, job_specs(output))
+    verdicts = {name: digest("engine-queue-verdict-v1", rerun["results"][name]) for name in LABELS}
     controls = wallet.read_json(output / "refusal-controls.json")
-    for control in sorted(controls, key=lambda row: row["height"]):
-        height = control["height"]
-        seal = wallet.read_json(output / f"seals/{height:08}.json")
-        tip = ledger.block_id(seal["native_block"]["body"])
-        current, _ = initial.advance(height, tip)
-        prove_refusal(current, control["packet"], control["reason"])
+    replayed_refusals = verify_refusals(initial, controls, refusal_cases(submissions, verdicts))
     current, _ = initial.advance(pins["height"], pins["tip"])
     if heads(current) != pins or len(trace) != pins["height"]:
         raise ValueError("unexpected certified head or transaction count")
@@ -273,10 +322,9 @@ def verify(output, harness, pins_path):
         fees[entry["actor"]] += entry["fee"]
     for name, (status, amount) in expected.items():
         row = current.state["compute"]["jobs"][name]
-        evidence = digest("engine-queue-output-v1", wallet.read_json(output / f"{name}.json"))
-        verdict = digest("engine-queue-verdict-v1", rerun["results"][name])
-        spec = digest("engine-queue-spec-v1", {"plan": wallet.read_json(output / "plan.json"),
-                                             "job": name, "queue": workloads()[name]})
+        evidence = submissions[name]["evidence"]
+        verdict = verdicts[name]
+        spec = submissions[name]["spec"]
         if (row["status"], row["amount"], row["escrow"], row["evidence"], row["verdict"], row["spec"]) != (
                 status, amount, 0, evidence, verdict, spec):
             raise ValueError("settlement differs from the independently verified evidence")
@@ -293,7 +341,7 @@ def verify(output, harness, pins_path):
         raise ValueError("earlier escrow cannot be independently reconstructed")
     return {"status": "PASS_CONTROLLED_PUBLIC_VALUELESS_QUEUE", "pins": pins, "funded_checkpoint": funded,
             "settled_test": 22, "refunded_test": 12, "unresolved_escrow_test": 0, "fees_test": fees,
-            "balance_deltas_test": deltas, "replayed_refusals": [item["case"] for item in controls],
+            "balance_deltas_test": deltas, "replayed_refusals": replayed_refusals,
             "validator_count": 4, "external_commercial_cash": 0, "native_review_process_common_admin": True,
             "causal_advantage_over_conventional": "NOT ESTABLISHED", "full_three_engine_qualification": "NOT ESTABLISHED"}
 
