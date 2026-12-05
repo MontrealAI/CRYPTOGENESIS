@@ -1,0 +1,258 @@
+{
+  "schema": "sov.rc9.certified-time-wallet.v1",
+  "finding": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67#discussion_r4810699756",
+  "tests": {
+    "prague_governance": 9,
+    "legacy_custody": 5,
+    "packaging": 29,
+    "installed_historical_readbacks": 2
+  },
+  "scope": "Local source regression and wheel readback. Exact hosted requalification and independent review remain separate.",
+  "historical_ceremonies": [
+    {
+      "pr": 67,
+      "head": "93c118b51cb5ca730446a1f3e1a940e55e165689",
+      "workflow_passes": 17,
+      "run": 47513867411,
+      "jobs": [
+        {
+          "id": 145654962484,
+          "name": "Admit exact cross-host source",
+          "conclusion": "success"
+        },
+        {
+          "id": 145655288293,
+          "name": "Four validators and three witnesses / 4 validators / w0",
+          "conclusion": "success"
+        },
+        {
+          "id": 145655288299,
+          "name": "Four validators and three witnesses / 4 validators / v1",
+          "conclusion": "success"
+        },
+        {
+          "id": 145655288307,
+          "name": "Four validators and three witnesses / 4 validators / w2",
+          "conclusion": "success"
+        },
+        {
+          "id": 145655288325,
+          "name": "Four validators and three witnesses / 4 validators / w1",
+          "conclusion": "success"
+        },
+        {
+          "id": 145655288331,
+          "name": "Four validators and three witnesses / 4 validators / v3",
+          "conclusion": "success"
+        },
+        {
+          "id": 145655288349,
+          "name": "Four validators and three witnesses / 4 validators / v2",
+          "conclusion": "success"
+        },
+        {
+          "id": 145655288399,
+          "name": "Four validators and three witnesses / 4 validators / v0",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859352,
+          "name": "Seven validators and three witnesses / 7 validators / w1",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859370,
+          "name": "Seven validators and three witnesses / 7 validators / v2",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859376,
+          "name": "Seven validators and three witnesses / 7 validators / v4",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859377,
+          "name": "Seven validators and three witnesses / 7 validators / v1",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859384,
+          "name": "Seven validators and three witnesses / 7 validators / v3",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859388,
+          "name": "Seven validators and three witnesses / 7 validators / w2",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859407,
+          "name": "Seven validators and three witnesses / 7 validators / v0",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859409,
+          "name": "Seven validators and three witnesses / 7 validators / w0",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859413,
+          "name": "Seven validators and three witnesses / 7 validators / v5",
+          "conclusion": "success"
+        },
+        {
+          "id": 145657859426,
+          "name": "Seven validators and three witnesses / 7 validators / v6",
+          "conclusion": "success"
+        }
+      ],
+      "proofs": [
+        {
+          "artifact": 15930403371,
+          "digest": "sha256:1235e9f0d8382272b468438f73a3870b9b451fb9086c447afef52438dd09f868",
+          "upload": "2026-12-05T11:30:23Z",
+          "receipt": "RC9-ceremony-proof-15930403371.json"
+        },
+        {
+          "artifact": 15930770470,
+          "digest": "sha256:a2d45715039305ccf8a129922589502679c4d215bbd75fea16f2ba0896a237fd",
+          "upload": "2026-12-05T11:34:23Z",
+          "receipt": "RC9-ceremony-proof-15930770470.json"
+        }
+      ]
+    },
+    {
+      "pr": 68,
+      "head": "cd3c04fa738ca5a0b07126b88cbd23659d28c802",
+      "workflow_passes": 13,
+      "run": 47513887282,
+      "jobs": [
+        {
+          "id": 145658932917,
+          "name": "Admit exact cross-host source",
+          "conclusion": "success"
+        },
+        {
+          "id": 145658979429,
+          "name": "Four validators and three witnesses / 4 validators / w1",
+          "conclusion": "success"
+        },
+        {
+          "id": 145658979448,
+          "name": "Four validators and three witnesses / 4 validators / v0",
+          "conclusion": "success"
+        },
+        {
+          "id": 145658979450,
+          "name": "Four validators and three witnesses / 4 validators / w2",
+          "conclusion": "success"
+        },
+        {
+          "id": 145658979474,
+          "name": "Four validators and three witnesses / 4 validators / v3",
+          "conclusion": "success"
+        },
+        {
+          "id": 145658979480,
+          "name": "Four validators and three witnesses / 4 validators / v1",
+          "conclusion": "success"
+        },
+        {
+          "id": 145658979515,
+          "name": "Four validators and three witnesses / 4 validators / v2",
+          "conclusion": "success"
+        },
+        {
+          "id": 145658979522,
+          "name": "Four validators and three witnesses / 4 validators / w0",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659939878,
+          "name": "Seven validators and three witnesses / 7 validators / v1",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659939882,
+          "name": "Seven validators and three witnesses / 7 validators / v3",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659939904,
+          "name": "Seven validators and three witnesses / 7 validators / v2",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659939909,
+          "name": "Seven validators and three witnesses / 7 validators / w2",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659939924,
+          "name": "Seven validators and three witnesses / 7 validators / v4",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659939933,
+          "name": "Seven validators and three witnesses / 7 validators / w1",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659939956,
+          "name": "Seven validators and three witnesses / 7 validators / w0",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659939965,
+          "name": "Seven validators and three witnesses / 7 validators / v0",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659940004,
+          "name": "Seven validators and three witnesses / 7 validators / v6",
+          "conclusion": "success"
+        },
+        {
+          "id": 145659940033,
+          "name": "Seven validators and three witnesses / 7 validators / v5",
+          "conclusion": "success"
+        }
+      ],
+      "proofs": [
+        {
+          "artifact": 15931070306,
+          "digest": "sha256:66a784a5c756610221abdbcdffacaba3b42017a0aa366fc8cdc6c00d81539985",
+          "upload": "2026-12-05T11:38:13Z",
+          "receipt": "RC9-ceremony-proof-15931070306.json"
+        },
+        {
+          "artifact": 15931081127,
+          "digest": "sha256:ecc0bff992ac09771c97064cb39cd206fc5ecd5a764045d3e6b36af3a5209576",
+          "upload": "2026-12-05T11:42:39Z",
+          "receipt": "RC9-ceremony-proof-15931081127.json"
+        }
+      ]
+    }
+  ],
+  "current_heads": [
+    {
+      "pr": 67,
+      "head": "f3ec3bcec3d97251ae19ad063acfde0233a8a84f",
+      "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+      "tree": "fbe649d5bd7e78cce5b4d732b27e416a756396e9",
+      "ceremony": 47519402548,
+      "expected_workflows": 17,
+      "decision": "BLOCKED"
+    },
+    {
+      "pr": 68,
+      "head": "b5e96bffa1ea7d04fd0cfd71c443a66165f43c1c",
+      "base": "f3ec3bcec3d97251ae19ad063acfde0233a8a84f",
+      "tree": "6c7fe9c90989472fa83e7d3c2645cf81659bb335",
+      "ceremony": 47519415964,
+      "expected_workflows": 13,
+      "decision": "BLOCKED"
+    }
+  ],
+  "separate_approval_and_immutability": true
+}

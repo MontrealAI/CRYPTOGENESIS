@@ -1,0 +1,39 @@
+{
+  "balances": {
+    "alice": 72,
+    "bob": 28
+  },
+  "chain_id": "77764df5d8f821682dc9cc0dae721360830f20e73d66e4bac77fdfe91be299075136783555845e03a037aba4afaaabdb:23f3651e6b36af5f3cd184b5c2c94c9b9c6ea37fe5aaa76b832ab7940d9c6cad6de10a851264a8e2effd28bd821d8892",
+  "freshness_mode": "explicit-audit-time",
+  "height": 3,
+  "quorum": 5,
+  "reported_architectures": [
+    "aarch64",
+    "x86_64"
+  ],
+  "retired_families": [
+    "elliptic-curve"
+  ],
+  "session": "47513867411-1-7",
+  "signed_role_receipts": 10,
+  "state_root": "54e30864b7fe1f39746e2fc581d9892a3efbc8058039baf92fff488281c9a17b380f5bfb16c76a41f4495827df8e6bd9:c692e7f7734c92cf18582f96e619a4e460d80c30da64e2cfd0d6e8e1a040fb333d549d2af2bb05590c1cf6eb4687bd25",
+  "tip": "a883cf887f32e9c8122bd681310db68944aca317208aa4a7d66285b8eb341c037beb102e14fbef82a42ccd9b5ed01db7:4b4d45435accd08fa22b63da1323a2aa235f7ed8f532c28c05e48908becd7ee14ec7b5caf1a70d5604234bd669bdc357",
+  "transport": "GitHub Actions CI artifact relay",
+  "valid_until_unix": 1796474025,
+  "validator_count": 7,
+  "verified": true,
+  "verified_at_unix": 1796470463,
+  "voters": [
+    "v0",
+    "v1",
+    "v2",
+    "v3",
+    "v4"
+  ],
+  "witness_policy_digest": "a61bdddc93e4104211bc0772ef7892eda9bee8fe7c041f7a6bdb0e673104be5c2c59e9632f5215289ac798a01a32e44a:dfb79ae4a57057b935971a0253352f20872543587c4d47c27ddcdaa7ec337a7b1ed5f31c63342178ec04473a2c6b5191",
+  "witnesses": [
+    "w0",
+    "w1",
+    "w2"
+  ]
+}

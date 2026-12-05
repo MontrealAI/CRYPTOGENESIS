@@ -1,0 +1,50 @@
+test_wallet_assembles_and_submits_at_certified_time_activation (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_assembles_and_submits_at_certified_time_activation) ... 
+  test_wallet_assembles_and_submits_at_certified_time_activation (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_assembles_and_submits_at_certified_time_activation) (profile='eels-prague-certified-time-v4', kind='transfer', route='assemble') ... FAIL
+  test_wallet_assembles_and_submits_at_certified_time_activation (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_assembles_and_submits_at_certified_time_activation) (profile='eels-prague-certified-time-v4', kind='transfer', route='submit') ... ERROR
+test_wallet_assembles_and_submits_at_certified_time_activation (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_assembles_and_submits_at_certified_time_activation) ... ERROR
+
+======================================================================
+ERROR: test_wallet_assembles_and_submits_at_certified_time_activation (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_assembles_and_submits_at_certified_time_activation) (profile='eels-prague-certified-time-v4', kind='transfer', route='submit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/1b07bc1d5923/release-rc9/tests/test_prague_state_governance.py", line 297, in test_wallet_assembles_and_submits_at_certified_time_activation
+    sent = app.submit({"envelope": encode(packet)})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/1b07bc1d5923/release-rc9/cryptogenesis/wallet_app.py", line 791, in submit
+    ledger.prepare_block([envelope])
+  File "/workspace/scratch/1b07bc1d5923/release-rc9/cryptogenesis/ledger.py", line 1412, in prepare_block
+    timestamp = _integer(timestamp, 1, label="certified block timestamp")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/1b07bc1d5923/release-rc9/cryptogenesis/ledger.py", line 69, in _integer
+    raise LedgerError(f"invalid {label}")
+cryptogenesis.ledger.LedgerError: invalid certified block timestamp
+
+======================================================================
+ERROR: test_wallet_assembles_and_submits_at_certified_time_activation (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_assembles_and_submits_at_certified_time_activation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/1b07bc1d5923/release-rc9/tests/test_prague_state_governance.py", line 307, in test_wallet_assembles_and_submits_at_certified_time_activation
+    fixture.include(queue.pending()[0], timestamp=proposal["timestamp"])
+                    ^^^^^^^^^^^^^^^
+  File "/workspace/scratch/1b07bc1d5923/release-rc9/qualification/live_admission.py", line 118, in pending
+    return [loads(raw) for (raw,) in self.db.execute("SELECT envelope FROM pending ORDER BY id")]
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.ProgrammingError: Cannot operate on a closed database.
+
+======================================================================
+FAIL: test_wallet_assembles_and_submits_at_certified_time_activation (tests.test_prague_state_governance.PragueStateGovernanceTests.test_wallet_assembles_and_submits_at_certified_time_activation) (profile='eels-prague-certified-time-v4', kind='transfer', route='assemble')
+----------------------------------------------------------------------
+cryptogenesis.ledger.LedgerError: invalid certified block timestamp
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/scratch/1b07bc1d5923/release-rc9/tests/test_prague_state_governance.py", line 291, in test_wallet_assembles_and_submits_at_certified_time_activation
+    with self.assertRaisesRegex(ledger.LedgerError, "insufficient distinct"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "insufficient distinct" does not match "invalid certified block timestamp"
+
+----------------------------------------------------------------------
+Ran 1 test in 36.849s
+
+FAILED (failures=1, errors=2)
