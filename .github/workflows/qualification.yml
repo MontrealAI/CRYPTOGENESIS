@@ -84,6 +84,9 @@ jobs:
           SOV_FRONTIER_SOURCE: runs/frontier-upstream
           CRYPTOGENESIS_REQUIRE_SOFTHSM: '1'
         run: |
+          CRYPTOGENESIS_CONTINUITY_LIBCRYPTO=$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" { print $3 }')
+          test -f "$CRYPTOGENESIS_CONTINUITY_LIBCRYPTO"
+          export CRYPTOGENESIS_CONTINUITY_LIBCRYPTO
           if python -m unittest discover -v > qualification-output/unit-tests.log 2>&1; then
             cat qualification-output/unit-tests.log
           else

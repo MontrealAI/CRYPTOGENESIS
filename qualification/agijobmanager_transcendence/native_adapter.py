@@ -297,11 +297,32 @@ def verify_terminal_economics(opening, terminal, jobs):
             "terminal outcome disagrees with independent balance, reward and bond arithmetic")
 
 
-class Campaign:
-    def __init__(self, public, fixture, binding, lane):
-        self.public, self.fixture, self.binding, self.lane = public, fixture, binding, lane
+def enrolled_batch_material(crypto, key_for):
+    """Reproduce the stock valueless policy with already enrolled public handles."""
+    from sovereign_compute.batch_campaign import COUNT
 
-    def submit(self, role, signature, arguments, *, target=None):
+    seats = tuple(f"validator-{index}" for index in range(COUNT))
+    governors = tuple(f"governor-{index}" for index in range(COUNT))
+    accounts = tuple(f"{role}-{index}" for role in ("sponsor", "worker", "reviewer")
+                     for index in range(COUNT)) + ("arbiter", "collector")
+    keys = {role: key_for(role) for role in (*seats, *governors, *accounts)}
+    policies = {role: ledger.make_policy(pair.values()) for role, pair in keys.items()}
+    genesis = ledger.make_genesis(
+        {role: {"balance": 0 if role == "collector" else 20_000, "policy": policies[role]} for role in accounts},
+        {role: policies[role] for role in seats}, "SOVEREIGN Compute qualification",
+        pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
+        governors={role: policies[role] for role in governors},
+        native_fees={"collector": "collector", "registration": 3, "transfer": 2},
+    )
+    return crypto, seats, keys, genesis
+
+
+class Campaign:
+    def __init__(self, public, fixture, binding, lane, *, archive=None):
+        self.public, self.fixture, self.binding, self.lane = public, fixture, binding, lane
+        self.archive = archive
+
+    def proposal(self, role, signature, arguments, *, target=None):
         parent = self.fixture.ledger
         reader = self.lane.Reader(parent, self.binding)
         target = reader.manager if target is None else target
@@ -310,19 +331,31 @@ class Campaign:
             "gas": GAS, "value": 0,
         })["payload"]
         body = parent.transaction("compute", reader.actors[role], payload, valid_for=1)
-        return self.certify(body, parent.state["certified_time"]["timestamp"] + 1)
+        return body, parent.state["certified_time"]["timestamp"] + 1
 
-    def certify(self, body, timestamp):
+    def submit(self, role, signature, arguments, *, target=None):
+        return self.certify(*self.proposal(role, signature, arguments, target=target))
+
+    def sign_packet(self, body):
         parent = self.fixture.ledger
         require(parent.transaction("compute", body["actor"], body["payload"], valid_for=1) == body,
                 "campaign signing proposal no longer matches the certified parent")
         auth = wallet.sign_message(parent.crypto, self.fixture.keys[body["actor"]], ledger.tx_message(body))
         require(set(auth) == set(ledger.PQ_ONLY_ALGORITHMS), "campaign requires both native PQ families")
-        packet = ledger.envelope(body, auth)
+        return ledger.envelope(body, auth)
+
+    def certify(self, body, timestamp):
+        return self.include_packet(self.sign_packet(body), timestamp)
+
+    def include_packet(self, packet, timestamp):
+        parent = self.fixture.ledger
         self.fixture.include(packet, timestamp=timestamp)
         seal = self.fixture.seals.pop()
         current = self.fixture.ledger
-        wallet.write_json(self.public / "seals" / f"{current.height:08d}.json", seal)
+        if self.archive is None:
+            wallet.write_json(self.public / "seals" / f"{current.height:08d}.json", seal)
+        else:
+            self.archive(current.height, seal)
         return parent, current, seal["native_block"], transaction_id(packet)
 
     def baseline(self):

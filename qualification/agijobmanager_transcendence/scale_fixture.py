@@ -22,6 +22,7 @@ from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
 from sovereign_compute import batch_campaign, evm, native_sdk, omega_campaign, prague_resources, prague_state_execution
 from sovereign_compute.native_campaign import AS_OF
+from .native_adapter import enrolled_batch_material
 
 APP_REVISION = audit.RELEASE_COMMIT
 UNADAPTED_INPUT = "39cb338237716ab47f998b199abe26623f2f787049976dbffb94de4729dc0e9a"
@@ -156,16 +157,17 @@ def authorize(fixture, initial, original, freeze_file, token, runtime, public):
     return adapted
 
 
-def build(public: Path, crypto, arm: str, app: Path, build: Path, compiler: Path, modules: Path, *, fee_envelope):
-    """Return genesis, signing fixture and role bindings at fresh certified height 15."""
+def scenario_material(crypto, arm, fee_envelope, *, key_for=None, reservation=None):
+    """Assemble prospective policy material without signing or writing campaign state."""
     if not arm or not arm.isascii() or not arm.replace("-", "").isalnum():
         raise ValueError("choose an ASCII alphanumeric lab arm")
-    public.mkdir(mode=0o700)
-    (public / "seals").mkdir(mode=0o700)
-    app, compiler, modules = (path.resolve(strict=True) for path in (app, compiler, modules))
-    request, reference, original = verify_inputs(app, build, compiler)
-    crypto, seats, keys, genesis = batch_campaign.material(crypto)
+    if key_for is None:
+        crypto, seats, keys, genesis = batch_campaign.material(crypto)
+    else:
+        crypto, seats, keys, genesis = enrolled_batch_material(crypto, key_for)
     omega_campaign.policies(genesis)
+    if reservation is not None:
+        genesis["native_compute"]["storage"] = reservation
     genesis["name"] = f"SOVEREIGN R21 fresh isolated producer {arm}"
     endowments = fee_envelope["native_genesis_endowments"]
     if set(endowments) != set(ROLES):
@@ -173,19 +175,36 @@ def build(public: Path, crypto, arm: str, app: Path, build: Path, compiler: Path
     genesis["accounts"][OWNER]["balance"] = 150_000_000
     for role, actor in ROLES.items():
         genesis["accounts"][actor]["balance"] = endowments[role]
-    wallet.write_json(public / "valueless-fee-envelope.json", fee_envelope)
     genesis["certified_time"] = {"anchor": AS_OF, "max_clock_error": 2, "max_staleness": 20}
     qualification = digest("r21-frozen-application-fixture-v1", {"freeze_sha256": lifecycle.FREEZE_SHA,
                             "native": native.SOURCE, "arm": arm})
-    reviewers = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in registry.BASE}
+    if key_for is None:
+        def key_for(name):
+            return wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+    reviewers = {name: key_for(f"evolution-{name}") for name in registry.BASE}
     keys["constructor-review"] = reviewers["evm"]
     genesis[registry.FIELD] = {"constitution": evolution_constitution.pin(),
         "active": {name: registry.descriptor(profile, native.SOURCE, qualification, qualification, qualification)
                    for name, profile in registry.BASE.items()},
         "reviewers": {name: ledger.make_policy(pair.values()) for name, pair in reviewers.items()}}
+    return crypto, seats, keys, genesis, reviewers, qualification
+
+
+def build(public: Path, crypto, arm: str, app: Path, build: Path, compiler: Path, modules: Path, *,
+          fee_envelope, key_for=None, reservation=None, expected_genesis=None):
+    """Return genesis, signing fixture and role bindings at fresh certified height 15."""
+    public.mkdir(mode=0o700)
+    (public / "seals").mkdir(mode=0o700)
+    app, compiler, modules = (path.resolve(strict=True) for path in (app, compiler, modules))
+    request, reference, original = verify_inputs(app, build, compiler)
+    crypto, seats, keys, genesis, reviewers, qualification = scenario_material(
+        crypto, arm, fee_envelope, key_for=key_for, reservation=reservation)
+    if expected_genesis is not None and genesis != expected_genesis:
+        raise ValueError("signing handles do not match the exact bound durable genesis")
     initial = StandardNativeLedger(genesis, crypto)
     if "financial_authority" in genesis or initial.quorum != 3 or len(seats) != 4:
         raise ValueError("fixture must use only valueless four-seat authority")
+    wallet.write_json(public / "valueless-fee-envelope.json", fee_envelope)
     wallet.write_json(public / "genesis.json", genesis)
     fixture = SealingFixture(initial, seats, keys)
     native.admit(fixture, reviewers["evm"], qualification)
