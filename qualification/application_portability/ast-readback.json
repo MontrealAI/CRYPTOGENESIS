@@ -1,0 +1,57 @@
+{
+  "app_release": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+  "applications": [
+    {
+      "entry": "contracts/AGIJobManager.sol",
+      "references": [
+        {
+          "contract": "AGIJobManager",
+          "form": "block.chainid",
+          "function": "constructor",
+          "in_condition": true,
+          "path": "contracts/AGIJobManager.sol",
+          "source_range": "23416:13:18"
+        },
+        {
+          "contract": "AGIJobManager",
+          "form": "block.chainid",
+          "function": "constructor",
+          "in_condition": true,
+          "path": "contracts/AGIJobManager.sol",
+          "source_range": "23565:13:18"
+        },
+        {
+          "contract": "AGIJobManager",
+          "form": "block.chainid",
+          "function": "constructor",
+          "in_condition": true,
+          "path": "contracts/AGIJobManager.sol",
+          "source_range": "23721:13:18"
+        },
+        {
+          "contract": "AGIJobManager",
+          "form": "block.chainid",
+          "function": "constructor",
+          "in_condition": true,
+          "path": "contracts/AGIJobManager.sol",
+          "source_range": "23746:13:18"
+        }
+      ],
+      "result": "DIRECT_CONSTRUCTOR_CONDITION",
+      "source_sha256": "3c0cfc462cc815bd8a432243c221eb6fd210880ec6178509a489265db18f7962",
+      "source_units_read": 29
+    },
+    {
+      "entry": "@openzeppelin/contracts/governance/TimelockController.sol",
+      "references": [],
+      "result": "NO_DIRECT_CONSTRUCTOR_CONDITION_OBSERVED",
+      "source_sha256": "a0d206c08ad337754df71b731e827f35e6e5d635630b6c930fb54d4d72aa9d66",
+      "source_units_read": 11
+    }
+  ],
+  "compiler_sha256": "5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a",
+  "openzeppelin_lock_integrity": "sha512-xSmezSupL+y9VkHZJGDoCBpmnB2ogM13ccaYDWqJTfS3dbuHkgjuwDFUmaFauBCboQMGB/S5UqUl2y54X99BmA==",
+  "openzeppelin_release": "4.9.6",
+  "schema": "sovereign.chain-identity-ast-inventory/v1",
+  "scope": "Inventory of direct Solidity and inline assembly CHAINID references in emitted source units. Indirect calls, constructor dependency closures, bytecode effects and portability are unqualified."
+}

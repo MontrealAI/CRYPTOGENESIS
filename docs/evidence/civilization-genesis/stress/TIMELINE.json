@@ -1,0 +1,83 @@
+{
+  "source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "tree": "11ab024a4a94dce651962a30bb896d892d09e98e",
+  "plan_sha256": "ce7864376491834d28cb6b7c7248bc0c569ae116390c50417ab3cbf5fee2b237",
+  "journal_sha256": "d3bd435fa9a9123573da9e1bfd5f6cd5d0b722b567ec334470aba824416835e4",
+  "verdict": "FAIL",
+  "registered_gap_limit_ns": 45000000000,
+  "clock_and_boundary": "same local boot; CLOCK_MONOTONIC at final return of per-peer fetches, before sample replay and fsync",
+  "intervals": [
+    {
+      "name": "baseline to h1 readback",
+      "start_elapsed_ns": 0,
+      "end_elapsed_ns": 2269273577,
+      "interval_ns": 2269273577,
+      "observed_peer_certificate_responses": 4,
+      "included_stages_in_order": [
+        "loopback mTLS peer-network startup",
+        "signed transfer 1 admission and native collection",
+        "four certificate reads"
+      ]
+    },
+    {
+      "name": "h1 readback to h2 readback",
+      "start_elapsed_ns": 2269273577,
+      "end_elapsed_ns": 49910480830,
+      "interval_ns": 47641207253,
+      "observed_peer_certificate_responses": 3,
+      "included_stages_in_order": [
+        "h1 observer verification and append plus fsync",
+        "stop h2 round-0 leader",
+        "signed transfer 2 admission",
+        "native collection from three survivors",
+        "four certificate reads including stopped peer"
+      ]
+    },
+    {
+      "name": "h2 readback to h3 readback",
+      "start_elapsed_ns": 49910480830,
+      "end_elapsed_ns": 52527003479,
+      "interval_ns": 2616522649,
+      "observed_peer_certificate_responses": 4,
+      "included_stages_in_order": [
+        "h2 observer verification and append plus fsync",
+        "restart and peer synchronization to h2",
+        "signed transfer 3 admission and collection",
+        "four certificate reads"
+      ]
+    },
+    {
+      "name": "h3 readback to idle tail",
+      "start_elapsed_ns": 52527003479,
+      "end_elapsed_ns": 53805829495,
+      "interval_ns": 1278826016,
+      "observed_peer_certificate_responses": 0,
+      "included_stages_in_order": [
+        "h3 observer verification and append plus fsync",
+        "1.1 second idle pause",
+        "height-4 request to all four peers"
+      ]
+    }
+  ],
+  "signed_h2_timeout_proof": {
+    "seal_sha256": "cc5e3f4bb9cf79aa32ea8eee8728ad5efda04161fde4e64b9fd9a720de4e4c24",
+    "timeout_rounds": [
+      0
+    ],
+    "timeout_signers": [
+      "validator-1",
+      "validator-3",
+      "validator-4"
+    ],
+    "finality_round": 1,
+    "native_certificate_signers": [
+      "validator-1",
+      "validator-3",
+      "validator-4"
+    ]
+  },
+  "limits": [
+    "Source and script establish stage order. Per-stage elapsed times were not recorded.",
+    "The deliberate leader outage was confined to h2. No steady-state latency or independent operator claim."
+  ]
+}

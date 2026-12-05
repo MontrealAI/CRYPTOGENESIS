@@ -1,0 +1,11 @@
+Master register Git blob 14b5b4bc9c2befd2b163a374382ce5b778300579 matched on each of 598302b4, 972680ea and 45009e6d.
+All 41 prior gate records and decisions remained byte-equivalent after JSON parsing, with zero new independent acceptance entries.
+All nine integrated acceptance outcomes still have open dependencies.
+The exact GitHub PR #67 pull-request check snapshot contains 16 successes and one pending cross-host run.
+The overlay reproduced exactly using build_overlay.py --check.
+The eight files in the retained R19 lifecycle manifest verified.
+The first matched archive checksum invocation used a sparse working directory. Both binary files were missing there.
+Reading the two files directly from the 45009e6d Git objects resolved the missing inputs without changing refs.
+native-public-history.tar.gz: verified, 4359651 bytes.
+geth-prague-blocks.rlp: verified, 80853 bytes.
+These archive checks verified retained bytes. This overlay did not rerun the application benchmarks or re-certify the original chain.

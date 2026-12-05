@@ -1,0 +1,107 @@
+{
+  "schema": "sovereign.omega-ascension.evidence-index.v1",
+  "revisions": {
+    "pr67": {
+      "commit": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "tree": "11ab024a4a94dce651962a30bb896d892d09e98e",
+      "master_register_blob": "14b5b4bc9c2befd2b163a374382ce5b778300579"
+    },
+    "r19": {
+      "commit": "972680ea56c4d38b4de23931a1f96dae7a5688c4",
+      "tree": "947f04855686f7ce6fa16adc2b4c1d2083705eb8",
+      "master_register_blob": "14b5b4bc9c2befd2b163a374382ce5b778300579"
+    },
+    "matched": {
+      "commit": "45009e6d1cec715566282e60a97d2e3426212fa9",
+      "tree": "adf5aec593bdfca46b974b0dd350c9e7b841b203",
+      "master_register_blob": "14b5b4bc9c2befd2b163a374382ce5b778300579"
+    }
+  },
+  "evidence": {
+    "HOSTED-67": {
+      "revision": "pr67",
+      "kind": "hosted_exact_head_readback",
+      "raw_files": ["hosted-readback.json"],
+      "urls": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689436",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689406",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689504",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689290",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689368",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689521"
+      ],
+      "supported": "Exact PR #67 head has 16 completed successful pull-request workflows and one pending cross-host ceremony. The PR was open, draft and unmerged. The GitHub review collection was empty. Other GitHub heads and main-push runs are excluded from these counts."
+    },
+    "HOSTED-SEPARATE": {
+      "kind": "hosted_separate_head_readback",
+      "raw_files": ["hosted-readback.json"],
+      "urls": ["https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47458711673"],
+      "supported": "An additional cross-host ceremony is pending under separate candidate f382ebdb4e08bd86d5ac25726ddae378324a2029. Its state does not enter the exact #67 matrix."
+    },
+    "ORIGINAL-SCHEDULE": {
+      "revision": "pr67",
+      "kind": "retained_certified_prefix_and_unpinned_operator_update",
+      "raw_files": ["original-h46-pin.json"],
+      "urls": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/598302b4f7b965f8a4efb46e7ffeb2928da7e932/docs/evidence/operational-sovereignty/H46-ORIGINAL-SCHEDULE.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/598302b4f7b965f8a4efb46e7ffeb2928da7e932/docs/evidence/operational-sovereignty/INDEPENDENT-H46-KEYLESS.json"
+      ],
+      "supported": "The published original pin ends at h46. The operator's separate read-only status report at 2026-12-04T21:26:33-05:00 describes the same original boot, 17151.635 seconds elapsed, quorum observations 8972 seconds stale, and no attempt or approval receipt. The update is unpinned and cannot establish continuity or a later certificate.",
+      "reported_unpinned": {
+        "at": "2026-12-04T21:26:33-05:00",
+        "same_original_boot": true,
+        "elapsed_same_boot_seconds": 17151.635,
+        "quorum_readback_staleness_seconds": 8972,
+        "approval_attempt": false,
+        "approval_receipt": false
+      }
+    },
+    "R19-COMPONENTS": {
+      "revision": "r19",
+      "kind": "reproduced_local_procedure_and_recorded_component_results",
+      "raw_files": ["prior-r19-component-register.json"],
+      "urls": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/972680ea56c4d38b4de23931a1f96dae7a5688c4/docs/evidence/omega-ascension/productive-transcendence/acceptance.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/972680ea56c4d38b4de23931a1f96dae7a5688c4/docs/evidence/omega-ascension/productive-transcendence/transfer_study.py"
+      ],
+      "supported": "Local mission and calibration checks, exact retained adapted h123 runtime mapping, and after-freeze STELLAR transfer on exact public evidence. Separate program and evaluator roles remained under common administration. The latter matched 25 of 25 grouped results with one accepted claim and four refused claims. CPU medians favored the direct program in both cold open and authenticate (239540 ns vs 979568 ns) and warm predicates (6129 ns vs 171914 ns). The original per-trial scratch file is unavailable. Native commissioning remained BLOCKED and inventive superiority ABSTAIN."
+    },
+    "R19-LIFECYCLE": {
+      "revision": "r19",
+      "kind": "measured_inputs_and_conditional_model",
+      "raw_files": ["r19-two-revision-sensitivity.json", "r19-three-batch-sensitivity.json"],
+      "urls": ["https://github.com/MontrealAI/CRYPTOGENESIS/blob/972680ea56c4d38b4de23931a1f96dae7a5688c4/qualification/productive_lifecycle/README.md"],
+      "supported": "Calibrated cold replies were 3609 and 3828 compressed bytes for initial and successor versions. Ordinary authenticated warm refresh required 6384 compressed bytes for its two changed sources. The one-distinct-batch default model estimates 11378 fewer portable ingress bytes, 105.837 ms more accounted CPU and 660346 more byte-months; three distinct warm batches instead use 3496 more portable ingress bytes. No tariff, staffing rate, external payment or independent economic verdict is established."
+    },
+    "MATCHED-DEPLOYMENT": {
+      "revision": "matched",
+      "execution_source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "prospective_freeze": "71e831d08a4970f67d57a14afee6ff91f7624ba2",
+      "kind": "scoped_signed_execution_and_retained_refusals",
+      "raw_files": ["matched-comparison.json"],
+      "urls": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/45009e6d1cec715566282e60a97d2e3426212fa9/qualification/agijobmanager_head_to_head/README.md",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/45009e6d1cec715566282e60a97d2e3426212fa9/qualification/agijobmanager_head_to_head/evidence/SHA256SUMS"
+      ],
+      "supported": "Unchanged v1.20.2 deployed and settled in Geth Prague. Native V5 exact h15 constructor refused with InvalidParameters(), 503874 gas and 531635 TEST fee without durable application effects. Geth's default Bogotá profile at the same 8000000-gas reservation also refused construction. Geth Prague settled 100000001 and returned one mock micro-unit, with all five terminal liability totals zero. Native executed zero Jobs. Explicit Geth approval is separate from the original real-time hold."
+    },
+    "MATCHED-RECOVERY": {
+      "revision": "matched",
+      "kind": "keyless_local_readback_and_fresh_database_import",
+      "raw_files": ["matched-comparison.json"],
+      "urls": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/45009e6d1cec715566282e60a97d2e3426212fa9/qualification/agijobmanager_head_to_head/evidence/native-unchanged-restored.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/45009e6d1cec715566282e60a97d2e3426212fa9/qualification/agijobmanager_head_to_head/evidence/geth-prague-restored.json"
+      ],
+      "supported": "A local keyless native readback rebuilt 15 published certificates and refusal; a separate empty Geth database imported 46 signed blocks and their receipts. Histories, outcomes and trust assumptions differ. Operator independence, signer-store recovery, peer service and cross-host cost were not adjudicated."
+    },
+    "MATCHED-COST": {
+      "revision": "matched",
+      "kind": "metered_unmatched_completed_outcomes",
+      "raw_files": ["matched-comparison.json"],
+      "urls": ["https://github.com/MontrealAI/CRYPTOGENESIS/blob/45009e6d1cec715566282e60a97d2e3426212fa9/qualification/agijobmanager_head_to_head/evidence/comparison.json"],
+      "supported": "The two lanes record gas, valueless fees, retained byte counts and one observed readback each. The fees use separate TEST and development wei units. The native lane stopped at h15 and the Geth lane performed independent application calls through h46. Peer service, full infrastructure, personnel, external assurance and elapsed autonomous execution remain outside this account."
+    }
+  }
+}

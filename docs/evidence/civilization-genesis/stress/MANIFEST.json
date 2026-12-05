@@ -1,0 +1,115 @@
+{
+  "qualification_source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "qualification_tree": "11ab024a4a94dce651962a30bb896d892d09e98e",
+  "python_runtime": "Python 3.12.16",
+  "openssl_runtime": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "acceptance_register_sha256": "d2f1cf79e84421c7c7253958de7675d2dfc9663dd0b26779999ccc2e23dacd05",
+  "scope": "public valueless test fixture, common administration only; full commissioning remains blocked",
+  "entries": [
+    {
+      "path": "OFFLINE-VERIFY.exit",
+      "size_bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "OFFLINE-VERIFY.json",
+      "size_bytes": 1063,
+      "sha256": "771c5bcba790df8e2e36cef83e282428aefc640c405fd8fe18ee2ea1abe8eacd"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 7042,
+      "sha256": "f8191b648ea8b9b9593a1ab3121981f85ec9c97d119c40af89a71555c5572d8a"
+    },
+    {
+      "path": "RUN01.stderr",
+      "size_bytes": 884,
+      "sha256": "78d60ced7313e3bfa50c943b142bb086ec21b19d210025119eabd329c4d03e51"
+    },
+    {
+      "path": "RUN01.stdout",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "RUN02.stderr",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "RUN02.stdout",
+      "size_bytes": 5343,
+      "sha256": "127d2190781227bd907cd607f87fd997d029fa070c47af811d25a1dcd3967bf2"
+    },
+    {
+      "path": "TESTS-INITIAL.log",
+      "size_bytes": 1857,
+      "sha256": "2d148abb030b65419ba963faf9e1a7eaa02653be7057c0e1e840113cd36f2e2a"
+    },
+    {
+      "path": "TESTS.log",
+      "size_bytes": 1531,
+      "sha256": "b0608d1142059c918880c4db721a310ec6cd7d0c5caae4ca981b7a684ed3ab38"
+    },
+    {
+      "path": "TIMELINE.json",
+      "size_bytes": 2827,
+      "sha256": "b000f8912d1f777746b40450300f44e08256a38101bfe4d437f97c25440b9ff2"
+    },
+    {
+      "path": "run02/genesis.json",
+      "size_bytes": 28206,
+      "sha256": "c15c4b993336d7867bbc48363b1936d0837a13a875e15326678ad105805170c4"
+    },
+    {
+      "path": "run02/observations.jsonl",
+      "size_bytes": 1336,
+      "sha256": "d3bd435fa9a9123573da9e1bfd5f6cd5d0b722b567ec334470aba824416835e4"
+    },
+    {
+      "path": "run02/plan.json",
+      "size_bytes": 448,
+      "sha256": "ce7864376491834d28cb6b7c7248bc0c569ae116390c50417ab3cbf5fee2b237"
+    },
+    {
+      "path": "run02/seals/44412008ae321a6d2415222a3042483cff13c08ae27b47a8e0e49824930e1dfb.json",
+      "size_bytes": 330737,
+      "sha256": "44412008ae321a6d2415222a3042483cff13c08ae27b47a8e0e49824930e1dfb"
+    },
+    {
+      "path": "run02/seals/afa6a9f4b6c1d3730ed3bb8ad390cc91d9a17aacd122a2d68599f30eb9d70534.json",
+      "size_bytes": 330737,
+      "sha256": "afa6a9f4b6c1d3730ed3bb8ad390cc91d9a17aacd122a2d68599f30eb9d70534"
+    },
+    {
+      "path": "run02/seals/cc5e3f4bb9cf79aa32ea8eee8728ad5efda04161fde4e64b9fd9a720de4e4c24.json",
+      "size_bytes": 412650,
+      "sha256": "cc5e3f4bb9cf79aa32ea8eee8728ad5efda04161fde4e64b9fd9a720de4e4c24"
+    },
+    {
+      "path": "run02/seals/ee73a67159e2b94a1a6142957cd88b98147dd15f953643eecde63c66de336332.json",
+      "size_bytes": 330737,
+      "sha256": "ee73a67159e2b94a1a6142957cd88b98147dd15f953643eecde63c66de336332"
+    },
+    {
+      "path": "run02/seals/f3fdf8bff817abad5c82967ca4d1daaa4bde8b000978e73ac11611a26c37e1a5.json",
+      "size_bytes": 330737,
+      "sha256": "f3fdf8bff817abad5c82967ca4d1daaa4bde8b000978e73ac11611a26c37e1a5"
+    },
+    {
+      "path": "run_disposable.py",
+      "size_bytes": 5270,
+      "sha256": "42c03e831d8cef359c00e38512fa6c99756fb5e44b0c518fc854207ada81278b"
+    },
+    {
+      "path": "stress_probe.py",
+      "size_bytes": 9520,
+      "sha256": "a70b9c2a86a6193bd54904e5d0e5c2795c0b67ed0a87d4a07a683fa31dc92575"
+    },
+    {
+      "path": "test_stress_probe.py",
+      "size_bytes": 4621,
+      "sha256": "1cb8cd285887190e8eebbe2326ff78f31bf606083d3a068103e01db1f232f7af"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+test_actual_short_run_refuses_longer_window_and_stricter_gap (test_stress_probe.RetainedRunTest.test_actual_short_run_refuses_longer_window_and_stricter_gap) ... ok
+test_changed_peer_roster_refused_under_new_journal_commitment (test_stress_probe.RetainedRunTest.test_changed_peer_roster_refused_under_new_journal_commitment) ... ok
+test_clock_regression_refused_under_new_journal_commitment (test_stress_probe.RetainedRunTest.test_clock_regression_refused_under_new_journal_commitment) ... ok
+test_omitted_finality_event_refused_even_under_new_journal_commitment (test_stress_probe.RetainedRunTest.test_omitted_finality_event_refused_even_under_new_journal_commitment) ... ok
+test_posthoc_looser_plan_rejected_at_original_pin (test_stress_probe.RetainedRunTest.test_posthoc_looser_plan_rejected_at_original_pin) ... ok
+test_prior_real_certificate_rejected_at_different_height (test_stress_probe.RetainedRunTest.test_prior_real_certificate_rejected_at_different_height) ... ok
+test_replays_actual_four_peer_run_and_preserves_adverse_verdict (test_stress_probe.RetainedRunTest.test_replays_actual_four_peer_run_and_preserves_adverse_verdict) ... ok
+test_tampered_certificate_bytes_refused (test_stress_probe.RetainedRunTest.test_tampered_certificate_bytes_refused) ... ok
+test_truncated_journal_cannot_substitute_under_original_pin (test_stress_probe.RetainedRunTest.test_truncated_journal_cannot_substitute_under_original_pin) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.072s
+
+OK

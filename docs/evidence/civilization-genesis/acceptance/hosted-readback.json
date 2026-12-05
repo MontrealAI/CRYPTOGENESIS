@@ -1,0 +1,214 @@
+{
+  "source": "GitHub REST exact commit push/pull-request observations",
+  "repository": "MontrealAI/CRYPTOGENESIS",
+  "pull_request": {
+    "number": 67,
+    "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/67",
+    "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+    "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+    "state": "open",
+    "merged": false,
+    "draft": true,
+    "review_count": 0
+  },
+  "exact_pull_request_workflows": [
+    {
+      "id": 47449689526,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/civilization-genesis.yml",
+      "name": "CIVILIZATION GENESIS public evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:54:53Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689526"
+    },
+    {
+      "id": 47449689504,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/host-ceremony.yml",
+      "name": "SOVEREIGN cross-host ceremony",
+      "status": "pending",
+      "conclusion": null,
+      "updated_at": "2026-12-04T23:48:52Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689504"
+    },
+    {
+      "id": 47449689521,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/civilization-population-atlas.yml",
+      "name": "CIVILIZATION population atlas",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:49:29Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689521"
+    },
+    {
+      "id": 47449689436,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/qualification.yml",
+      "name": "SOVEREIGN qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-05T00:12:16Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689436"
+    },
+    {
+      "id": 47449689310,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/testnet-lifecycle.yml",
+      "name": "Public testnet productive and commercial qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:58:05Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689310"
+    },
+    {
+      "id": 47449689368,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/wallet-windows.yml",
+      "name": "SOVEREIGN wallet on Windows",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:50:49Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689368"
+    },
+    {
+      "id": 47449689230,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/native-arm-reserves.yml",
+      "name": "Native Arm64 reserve qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:53:18Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689230"
+    },
+    {
+      "id": 47449689339,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/sovereign-superiority-research.yml",
+      "name": "SOVEREIGN matched research qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:51:11Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689339"
+    },
+    {
+      "id": 47449689241,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/stellar-state-waves.yml",
+      "name": "STELLAR funded state expansion",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:51:51Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689241"
+    },
+    {
+      "id": 47449689420,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/stellar-genesis-formal.yml",
+      "name": "STELLAR GENESIS bounded settlement",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:53:43Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689420"
+    },
+    {
+      "id": 47449689290,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/wallet-macos.yml",
+      "name": "SOVEREIGN wallet on macOS",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:54:00Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689290"
+    },
+    {
+      "id": 47449689193,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/ordinary-job-archive-research.yml",
+      "name": "Ordinary Job terminal-page research",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:56:53Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689193"
+    },
+    {
+      "id": 47449689208,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/frontier-capture.yml",
+      "name": "SOVEREIGN Proof of Frontier Capture",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:55:31Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689208"
+    },
+    {
+      "id": 47449689182,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/sponsor-bound-frontier-capture.yml",
+      "name": "Sponsor-bound Frontier Capture release qualification",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-05T00:00:41Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689182"
+    },
+    {
+      "id": 47449689136,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/stellar-scale.yml",
+      "name": "STELLAR SCALE successor campaigns",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-05T00:03:00Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689136"
+    },
+    {
+      "id": 47449689147,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/sovereign-explorer.yml",
+      "name": "SOVEREIGN Ω Explorer",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-04T23:49:21Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689147"
+    },
+    {
+      "id": 47449689406,
+      "head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+      "event": "pull_request",
+      "path": ".github/workflows/universal-programmability.yml",
+      "name": "SOVEREIGN universal programmability",
+      "status": "completed",
+      "conclusion": "success",
+      "updated_at": "2026-12-05T00:14:30Z",
+      "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47449689406"
+    }
+  ],
+  "separate_candidate_pending": {
+    "id": 47458711673,
+    "head": "f382ebdb4e08bd86d5ac25726ddae378324a2029",
+    "event": "pull_request",
+    "path": ".github/workflows/host-ceremony.yml",
+    "name": "SOVEREIGN cross-host ceremony",
+    "status": "pending",
+    "conclusion": null,
+    "updated_at": "2026-12-05T01:02:55Z",
+    "url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47458711673"
+  }
+}
