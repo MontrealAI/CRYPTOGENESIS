@@ -1,0 +1,344 @@
+From 39e1d7ccc96afe4df954bd6d25744018c6815ae8 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 5 Dec 2026 12:23:54 -0500
+Subject: [PATCH] Qualify opt-in native Manager storage expansion
+
+---
+ .../acceleration/fresh_fixture.py             |  14 +-
+ .../acceleration/storage_option.py            | 282 ++++++++++++++++++
+ 2 files changed, 292 insertions(+), 4 deletions(-)
+ create mode 100644 qualification/agijobmanager_head_to_head/acceleration/storage_option.py
+
+diff --git a/qualification/agijobmanager_head_to_head/acceleration/fresh_fixture.py b/qualification/agijobmanager_head_to_head/acceleration/fresh_fixture.py
+index a0b2d27..884833a 100644
+--- a/qualification/agijobmanager_head_to_head/acceleration/fresh_fixture.py
++++ b/qualification/agijobmanager_head_to_head/acceleration/fresh_fixture.py
+@@ -7,7 +7,7 @@ from subprocess import run
+ 
+ from eth_abi import encode
+ 
+-from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, sdk, wallet
++from cryptogenesis import application_storage, evolution_constitution, evolution_registry as registry, ledger, sdk, wallet
+ from cryptogenesis.codec import canonical, digest
+ from cryptogenesis.submission import transaction_id
+ from qualification.agijobmanager_head_to_head import native_unchanged as native
+@@ -152,7 +152,8 @@ def authorize(fixture, initial, original, freeze_file, token, runtime, public):
+     return adapted
+ 
+ 
+-def build(public: Path, crypto, arm: str, app: Path, build: Path, compiler: Path, modules: Path):
++def build(public: Path, crypto, arm: str, app: Path, build: Path, compiler: Path, modules: Path,
++          *, application_storage_governance=False):
+     """Return genesis, signing fixture and role bindings at fresh certified height 15."""
+     if not arm or not arm.isascii() or not arm.replace("-", "").isalnum():
+         raise ValueError("choose an ASCII alphanumeric lab arm")
+@@ -168,11 +169,16 @@ def build(public: Path, crypto, arm: str, app: Path, build: Path, compiler: Path
+     genesis["certified_time"] = {"anchor": AS_OF, "max_clock_error": 2, "max_staleness": 20}
+     qualification = digest("r21-frozen-application-fixture-v1", {"freeze_sha256": lifecycle.FREEZE_SHA,
+                             "native": native.SOURCE, "arm": arm})
+-    reviewers = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in registry.BASE}
++    baseline = dict(registry.BASE)
++    if application_storage_governance:
++        baseline[application_storage.COMPONENT] = application_storage.GENESIS
++    reviewers = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in baseline}
+     keys["constructor-review"] = reviewers["evm"]
++    if application_storage_governance:
++        keys["application-storage-review"] = reviewers[application_storage.COMPONENT]
+     genesis[registry.FIELD] = {"constitution": evolution_constitution.pin(),
+         "active": {name: registry.descriptor(profile, native.SOURCE, qualification, qualification, qualification)
+-                   for name, profile in registry.BASE.items()},
++                   for name, profile in baseline.items()},
+         "reviewers": {name: ledger.make_policy(pair.values()) for name, pair in reviewers.items()}}
+     initial = StandardNativeLedger(genesis, crypto)
+     if "financial_authority" in genesis or initial.quorum != 3 or len(seats) != 4:
+diff --git a/qualification/agijobmanager_head_to_head/acceleration/storage_option.py b/qualification/agijobmanager_head_to_head/acceleration/storage_option.py
+new file mode 100644
+index 0000000..b259082
+--- /dev/null
++++ b/qualification/agijobmanager_head_to_head/acceleration/storage_option.py
+@@ -0,0 +1,282 @@
++"""Qualify the opt-in application storage motion across a funded native Manager."""
++
++from argparse import ArgumentParser
++from contextlib import closing
++from hashlib import sha256
++from pathlib import Path
++from subprocess import check_output
++from time import perf_counter_ns
++
++from cryptogenesis import application_storage as storage, evm_storage, evolution_registry as registry, ledger, sdk, state_pages, wallet
++from cryptogenesis.codec import canonical, digest
++from cryptogenesis.submission import transaction_id
++from qualification.agijobmanager_head_to_head import native_lifecycle as lane
++from qualification.agijobmanager_head_to_head.acceleration import fresh_fixture
++from qualification.checkpoint_sync import state_head
++from qualification.native_history import NativeHistory, seal_reader
++from qualification.unified_network import StandardCrypto
++from sovereign_compute import native, native_sdk, prague_state_intent
++
++RC9 = "055de3aea48d240a2f9cda152abfc3b7a31acbed"
++EXPECTED_STORAGE = {"pages": 80, "reserved_bytes": 7_962_624}
++RESERVATION = {"profile": storage.PROFILE, "pages": storage.MAX_PAGES,
++               "reserved_bytes": storage.MAX_PAGES * state_pages.RECORD_RESERVES["contracts"]}
++REVIEWERS = ("reviewer1", "reviewer2", "reviewer3")
++DETAILS = "Valueless matched workload"
++BASE_IPFS = "ipfs://"
++WORKER_BALANCE = 20_000_000
++PAYOUT, REFUND = 100_001, 100_002
++DURATION = 3600
++MAX_CERTIFICATES = 40
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def source_files(directory):
++    names = ("cryptogenesis/application_storage.py", "cryptogenesis/evolution_registry.py",
++             "cryptogenesis/evm_storage.py", "cryptogenesis/state_pages.py", "cryptogenesis/ledger.py",
++             "sovereign_compute/prague_state_intent.py", "sovereign_compute/native.py", "pyproject.toml")
++    require(check_output(["git", "-C", str(directory), "rev-parse", "HEAD"], text=True).strip() == RC9,
++            "storage option requires the exact admitted RC.9 runtime")
++    files = {}
++    for name in names:
++        raw = (directory / name).read_bytes()
++        require(raw == check_output(["git", "-C", str(directory), "show", f"{RC9}:{name}"]),
++                f"storage dependency differs from the selected source for {name}")
++        files[name] = sha256(raw).hexdigest()
++    return files
++
++
++def footprint(chain):
++    state = chain.state["compute"]
++    words = sum(len(item["storage"]) for item in state["evm"].values())
++    return {"accounts": len(state["evm"]), "words": words,
++            "evm_reserved_bytes": len(state["evm"]) * state_pages.EVM_RECORD_RESERVE + words * evm_storage.WORD_RESERVE,
++            "reservation": chain.compute_config()["storage"]}
++
++
++def economics(chain, binding):
++    reader = lane.Reader(chain, binding)
++    balances = {name: reader.balance(address) for name, address in (reader.addresses | {"manager": reader.manager}).items()}
++    liabilities = reader.liabilities()
++    supply = reader.one("totalSupply()", target=reader.token)
++    require(sum(balances.values()) == supply and sum(liabilities.values()) == balances["manager"],
++            "mock supply and Manager custody do not reconcile")
++    return {"balances": balances, "liabilities": liabilities, "supply": supply,
++            "next_job": reader.one("nextJobId()"), "next_token": reader.one("nextTokenId()")}
++
++
++def unchanged(before, after):
++    old, new = before.state, after.state
++    require({k: v for k, v in old["compute"].items() if k != "storage"}
++            == {k: v for k, v in new["compute"].items() if k != "storage"},
++            "storage activation changed authenticated application bytes or receipts")
++    require(old["accounts"] == new["accounts"] and sdk.native_supply(before) == sdk.native_supply(after),
++            "storage activation changed balances, account nonces, or supply")
++    require(registry.active(old, "evm") == registry.active(new, "evm") and prague_state_intent.active(new),
++            "storage activation changed the native execution profile")
++    state_pages.check_application_reservation(new["compute"])
++    native.validate_snapshot(after, new, after.height)
++
++
++def append(fixture, public, packet):
++    parent = fixture.ledger
++    require(parent.height < MAX_CERTIFICATES, "budgeted small path cannot create another certificate")
++    fixture.include(packet, timestamp=parent.state["certified_time"]["timestamp"] + 1)
++    head = fixture.ledger
++    wallet.write_json(public / "seals" / f"{head.height:08d}.json", fixture.seals.pop())
++    return head
++
++
++def expand(fixture, public, input_files, before_economics):
++    """Certify only the established signed storage edge at the current predecessor."""
++    before = fixture.ledger
++    configured = before.compute_config()["storage"]
++    require("financial_authority" not in before.genesis and len(before.state["validators"]) == 4
++            and before.quorum == 3 and configured["reserved_bytes"] == EXPECTED_STORAGE["reserved_bytes"]
++            and configured["pages"] == EXPECTED_STORAGE["pages"],
++            "storage option requires the frozen valueless low reservation and four seats")
++    prior = registry.active(before.state, storage.COMPONENT)
++    require(prior is not None and prior["implementation"] == storage.GENESIS
++            and "application-storage-review" in fixture.keys, "storage role was not separately enrolled during fixture genesis")
++    review_input = {"predecessor": state_head(before), "scope": "two valueless funded AGIJobManager Jobs",
++                    "economics": before_economics, "source_files": input_files, "old_reservation": configured,
++                    "successor_reservation": RESERVATION}
++    dependencies = digest("sovereign.storage-option-runtime.v1", input_files)
++    evidence = digest("sovereign.storage-option-review.v1", review_input)
++    motion = storage.prepare(before, pages=RESERVATION["pages"], reserved_bytes=RESERVATION["reserved_bytes"],
++                             source=RC9, dependencies=dependencies, evidence=evidence)
++    payload = motion["payload"]
++    require(payload["previous"] == digest("evolution-capability-v1", prior)
++            and (payload["parent"], payload["state_root"], payload["height"])
++            == (before.tip, before.state_commitment(), before.height + 1), "motion omitted its exact predecessor")
++    seats = sorted(before.state["governors"])[:before.quorum]
++    approvals = {seat: wallet.sign_message(before.crypto, fixture.keys[seat], ledger.tx_message(motion)) for seat in seats}
++    domain = fixture.keys["application-storage-review"]
++    policy = ledger.make_policy(domain.values())
++    require(policy == before.genesis[registry.FIELD]["reviewers"][storage.COMPONENT]
++            and all(policy != before.state["governors"][seat] for seat in seats)
++            and policy != before.genesis[registry.FIELD]["reviewers"]["evm"], "storage reviewer is not a separate enrolled role")
++    proof = wallet.sign_message(before.crypto, domain, ledger.proof_message(motion))
++    wrong = wallet.sign_message(before.crypto, fixture.keys["constructor-review"], ledger.proof_message(motion))
++    guards = {}
++
++    def refuse(chain, label, packet):
++        try:
++            chain.prepare_block([packet], timestamp=chain.state["certified_time"]["timestamp"] + 1)
++        except ledger.LedgerError as error:
++            guards[label] = str(error)
++        else:
++            raise ValueError(f"unexpected authorized block for {label}")
++
++    refuse(before, "wrong-domain-reviewer", ledger.envelope(motion, approvals=approvals, proof=wrong))
++    refuse(before, "minority-governors", ledger.envelope(motion, approvals=dict(list(approvals.items())[:-1]), proof=proof))
++    signed = ledger.envelope(motion, approvals=approvals, proof=proof)
++    after = append(fixture, public, signed)
++    unchanged(before, after)
++    require(after.compute_config()["storage"] == RESERVATION, "active reservation does not match the qualified profile")
++    refuse(after, "stale-predecessor", signed)
++    wallet.write_json(public / "storage-review-input.json", review_input)
++    result = {"before": state_head(before), "after": state_head(after), "before_footprint": footprint(before),
++              "after_footprint": footprint(after), "governor_signers": seats, "storage_reviewer_policy": policy,
++              "motion": signed, "refusals": guards, "source": RC9, "distinct_role_only": True}
++    wallet.write_json(public / "storage-transition.json", result)
++    return result
++
++
++def transact(fixture, public, binding, role, signature, args=(), *, token=False):
++    before = fixture.ledger
++    reader = lane.Reader(before, binding)
++    target = reader.token if token else reader.manager
++    actor = reader.actors[role]
++    handoff = native_sdk.proposal(before, actor, "evm_call", {
++        "to": target, "code": reader.codes[target], "data": lane.calldata(signature, args), "gas": lane.GAS_LIMIT, "value": 0,
++    })["payload"]
++    body = before.transaction("compute", actor, handoff, valid_for=1)
++    packet = ledger.envelope(body, wallet.sign_message(before.crypto, fixture.keys[actor], ledger.tx_message(body)))
++    after = append(fixture, public, packet)
++    receipt = after.state["compute"]["receipts"][transaction_id(packet)]
++    require(receipt["status"] == "committed" and receipt["evm"]["outcome"] == "success", f"refused {role} {signature}: {receipt}")
++    debit = before.state["accounts"][actor]["balance"] - after.state["accounts"][actor]["balance"]
++    credit = after.state["accounts"]["collector"]["balance"] - before.state["accounts"]["collector"]["balance"]
++    require(debit == credit == receipt["fee"] and sdk.native_supply(before) == sdk.native_supply(after), "native fee or supply differs")
++    print(after.height, role, signature, receipt["fee"], flush=True)
++
++
++def verify_terminal(chain, binding, initial, first_job, nft, delivery):
++    terminal = economics(chain, binding)
++    want = dict(initial["balances"])
++    reward = (PAYOUT * 8 // 100) // 3
++    fee30, fee10 = PAYOUT * 30 // 100, PAYOUT * 10 // 100
++    want["employer"] -= PAYOUT
++    want["recipient30"] += fee30
++    want["recipient10"] += fee10
++    want["agent"] += PAYOUT - 3 * reward - fee30 - fee10
++    for role in REVIEWERS:
++        want[role] += reward
++    require(terminal["balances"] == want and terminal["supply"] == initial["supply"]
++            and terminal["next_job"] == first_job + 2 and terminal["next_token"] == nft + 1
++            and not any(terminal["liabilities"].values()), "refund, bond returns, payouts, or terminal liabilities differ")
++    reader = lane.Reader(chain, binding)
++    owner = lane.address(reader.one("ownerOf(uint256)", "address", (nft,)))
++    uri = reader.one("tokenURI(uint256)", "string", (nft,))
++    # The frozen UriUtils treats only strings containing :// as scheme-qualified.
++    require(owner == reader.addresses["employer"] and BASE_IPFS + delivery == uri,
++            "settled completion NFT ownership or frozen IPFS prefix differs")
++    terminal["completion_nft"] = {"id": nft, "owner": owner, "uri": uri}
++    reader.read("getJobCore(uint256)", ["address", "address", *["uint256"] * 3, *["bool"] * 3, "uint8"],
++                (first_job + 1,), refusal="JobNotFound()")
++    return terminal
++
++
++def qualify(args):
++    began = perf_counter_ns()
++    public = args.evidence
++    input_files = source_files(args.runtime)
++    _, fixture, binding = fresh_fixture.build(public, StandardCrypto(), "storage-option", args.application,
++                                                args.build, args.compiler, args.modules, application_storage_governance=True)
++    reader = lane.Reader(fixture.ledger, binding)
++    first_job, nft = reader.one("nextJobId()"), reader.one("nextTokenId()")
++    require(reader.one("validationRewardPercentage()") == 8, "released reward policy differs")
++    roles, manager = reader.addresses, "0x" + reader.manager
++
++    def call(role, signature, *parameters, token=False):
++        transact(fixture, public, binding, role, signature, parameters, token=token)
++
++    for role in ("employer", "agent", *REVIEWERS):
++        amount = PAYOUT + REFUND if role == "employer" else WORKER_BALANCE
++        call("governor", "mint(address,uint256)", "0x" + roles[role], amount, token=True)
++        call(role, "approve(address,uint256)", manager, amount, token=True)
++    call("governor", "addAdditionalAgent(address)", "0x" + roles["agent"])
++    for role in REVIEWERS:
++        call("governor", "addAdditionalValidator(address)", "0x" + roles[role])
++    call("governor", "unpauseIntake()")
++    initial = economics(fixture.ledger, binding)
++    for offset, amount in enumerate((PAYOUT, REFUND)):
++        call("employer", "createJob(string,uint256,uint256,string)", f"urn:sov:job:{offset + 2:07d}", amount, DURATION, DETAILS)
++    funded = economics(fixture.ledger, binding)
++    require(funded["liabilities"]["lockedEscrow"] == PAYOUT + REFUND, "both funded Jobs must survive the storage motion")
++    transition = expand(fixture, public, input_files, funded)
++    require(economics(fixture.ledger, binding) == funded, "storage motion changed the live token obligations")
++    delivery = "urn:sov:work:0000002"
++    call("employer", "cancelJob(uint256)", first_job + 1)
++    call("agent", "applyForJob(uint256,string,bytes32[])", first_job, "", [])
++    call("agent", "requestJobCompletion(uint256,string)", first_job, delivery)
++    for role in REVIEWERS:
++        call(role, "validateJob(uint256,string,bytes32[])", first_job, "", [])
++    call("employer", "acceptJob(uint256)", first_job)
++    terminal = verify_terminal(fixture.ledger, binding, initial, first_job, nft, delivery)
++    wallet.write_json(public / "terminal-pin.json", state_head(fixture.ledger))
++    return {"source": RC9, "transition": transition["after"], "terminal": state_head(fixture.ledger), "initial": initial,
++            "funded": funded, "terminal_economics": terminal, "first_job": first_job, "nft": nft, "delivery": delivery,
++            "terminal_footprint": footprint(fixture.ledger), "elapsed_ns": perf_counter_ns() - began,
++            "scope": "Small isolated application-storage option with common-administration valueless fixture keys"}
++
++
++def verify(public, pin, report):
++    genesis = wallet.read_json(public / "genesis.json")
++    transition = wallet.read_json(public / "storage-transition.json")
++    binding = wallet.read_json(public / "binding.json")
++    read = seal_reader(public / "seals")
++    with closing(NativeHistory(genesis, pin["chain_id"], read, retain_blocks=False)) as history:
++        before, _ = history.advance(transition["before"]["height"], transition["before"]["block_id"])
++        require(state_head(before) == transition["before"] and economics(before, binding) == report["funded"],
++                "replayed funded predecessor differs")
++        boundary = transition["after"]
++        after, _ = history.advance(boundary["height"], boundary["block_id"])
++        signed, = read(boundary["height"])["native_block"]["body"]["transactions"]
++        require(signed == transition["motion"] and state_head(after) == boundary == report["transition"], "storage transition receipt differs")
++        unchanged(before, after)
++        require(after.compute_config()["storage"] == RESERVATION and economics(after, binding) == report["funded"],
++                "replay changed the reservation or funded application economics")
++        terminal, _ = history.advance(pin["height"], pin["block_id"])
++        got = verify_terminal(terminal, binding, report["initial"], report["first_job"], report["nft"], report["delivery"])
++        require(state_head(terminal) == pin and got == report["terminal_economics"], "replayed terminal differs")
++    return {"decision": "PASS", "certificates": pin["height"], "head": pin, "transition": boundary,
++            "reservation": RESERVATION, "terminal_economics": got}
++
++
++def main():
++    parser = ArgumentParser(description=__doc__)
++    parser.add_argument("evidence", type=Path)
++    parser.add_argument("--runtime", type=Path)
++    parser.add_argument("--application", type=Path)
++    parser.add_argument("--compiler", type=Path)
++    parser.add_argument("--modules", type=Path)
++    parser.add_argument("--build", type=Path)
++    parser.add_argument("--verify", type=Path, help="independently retained terminal pin")
++    args = parser.parse_args()
++    if args.verify:
++        result = verify(args.evidence, wallet.read_json(args.verify), wallet.read_json(args.evidence / "result.json"))
++        print(canonical(result).decode())
++    else:
++        if not all((args.runtime, args.application, args.compiler, args.modules, args.build)):
++            parser.error("qualification requires the exact runtime and frozen application build inputs")
++        wallet.write_json(args.evidence / "result.json", qualify(args))
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.56.1
+

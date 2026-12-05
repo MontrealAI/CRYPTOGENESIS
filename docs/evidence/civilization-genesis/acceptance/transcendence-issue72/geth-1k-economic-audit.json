@@ -1,0 +1,53 @@
+{
+  "checkpoint_anchors": {
+    "funded": {
+      "block_id": "0x11032ba987d132eaa160401c9eb700b1e9b7b8bcd15410c39013df9e30b8a63c",
+      "chain_id": "geth-genesis-config-sha256:49eb91cb7de7625acd376530f0c471589799f707d26386e5aba3aaba12a7c9fb",
+      "height": 169,
+      "manager": "0x639d4ecc23013332a0d0ed593c9b42d6caaae367",
+      "state_root": "0xda626761a506f7274b0a9acc63438be1a90bf0f4f15a20f5564a9fb43e82c6ec"
+    },
+    "opening": {
+      "block_id": "0xa3299ae804a9eb92ab7e4648ded62e5ebb4894cd82c6732eff91e59fccd6ba13",
+      "chain_id": "geth-genesis-config-sha256:49eb91cb7de7625acd376530f0c471589799f707d26386e5aba3aaba12a7c9fb",
+      "height": 46,
+      "manager": "0x639d4ecc23013332a0d0ed593c9b42d6caaae367",
+      "state_root": "0x70223edb438752862ddc03c933e728c3c2661132f7861f746376ea8d1e2730ee"
+    },
+    "terminal": {
+      "block_id": "0x8f1e88c630e73c27d4c066740777e880b7c7e79c3debd23c24b777800bde7e86",
+      "chain_id": "geth-genesis-config-sha256:49eb91cb7de7625acd376530f0c471589799f707d26386e5aba3aaba12a7c9fb",
+      "height": 3084,
+      "manager": "0x639d4ecc23013332a0d0ed593c9b42d6caaae367",
+      "state_root": "0xbcfcae750311b6c34060d6e28bb6883dd0287de56601e0b4ab6bb3d39ee01900"
+    }
+  },
+  "conserved_supply_micro_units": 840000000,
+  "funded_jobs": 1000,
+  "funded_observations_sha256": "b718c5596112393849fa404f461b97613530220718ab286108ea20ea4b7a8040",
+  "funding_status": "PASS",
+  "lane": "ethereum",
+  "peak_locked_escrow_micro_units": 100003997,
+  "plan_sha256": "435b162a71b4c341bf7ae8d35ed76746593d3bd7d9bd2bccc37c957a2eb9fa46",
+  "population_target": 1000,
+  "schema": "sovereign.agijobmanager-transcendence-audit.v1",
+  "scope": "Economic reconciliation of pinned normalized observations. Authenticate the source archives separately.",
+  "terminal_balances": {
+    "agent": 131003967,
+    "employer": 324997000,
+    "governor": 0,
+    "manager": 0,
+    "recipient10": 17500000,
+    "recipient30": 52500535,
+    "reviewer1": 104666166,
+    "reviewer2": 104666166,
+    "reviewer3": 104666166
+  },
+  "terminal_counts": {
+    "cancelled": 250,
+    "settled": 750
+  },
+  "terminal_liabilities_micro_units": 0,
+  "terminal_observations_sha256": "a560ecc9d37445a9bceaf8067507cfc3e7b0d16104c00e8cbc99bb35948261b7",
+  "terminal_status": "PASS"
+}

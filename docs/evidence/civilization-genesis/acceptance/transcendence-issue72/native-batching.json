@@ -1,0 +1,174 @@
+{
+  "artifact_sha256": {
+    "exact-helper-log-sizes.json": "53c60eed7b9bba09440250c2b1df0ebf00a5bdf883c9e26674a5a8b00235be3a",
+    "helper-binding.json": "51d855c6edc4760962ea185aa5a786cbcb1d9c7b1431b44edf908de6ba2e0b07",
+    "helper-policy.json": "e61db6d9c7f51424a97fac1ed1fd7d01a95602417bb84277e8ad2703e46840a4",
+    "installed-terminal.json": "ec45f26748f34eee49d0b417891535026e74a868856fa361b562ff99eb75fb6b",
+    "native-plan.json": "f6bf5c20577a19bd94b3be6b6a5b506fdc2512cee0905ce21e01478b26a7d54d",
+    "native-result.json": "b2ea7824040e6a4b06202ed2403a42019dec5d5e3698030711b878ac3ac23b39",
+    "native-wrapper-build.json": "75e1bc64ce9d34dbfed42717811eb47e69e3c6a91e1acc598a98be47aac52906",
+    "native-wrapper-input.json": "53f473e1bb9a35d70f64552e7c65ae290629a838b4ff2782a9ec170c08e57134",
+    "native/deployment.json": "56cd0903b7f9f535756b1eade79d00649b75d0ff537cad8097325b5d1f9a4540",
+    "receipt.json": "965a99c68ee027c2fe0c019d0ca4967882962193931f8885a518e0fb53cc1c61",
+    "six-job-log-lower-bound.json": "4fdbe2ed78783618cc8afd62128546529235b5660f5f33712a64bc6255986acd",
+    "wrapper-build.json": "4d1284a8e6d50b8fbe47ff95b6facefbf399ed2e27631e437fe2c9ef3542be5c",
+    "wrapper-input.json": "aac69057908834c4b070997840df9b3a5e902fc300d35587fa9512ebf3390110"
+  },
+  "geth": {
+    "batch": {
+      "cancel": {
+        "calldata_bytes": 260,
+        "ethereum_envelope_bytes": 367,
+        "ethereum_transaction_gas": 770600,
+        "transactions": 1
+      },
+      "fund": {
+        "calldata_bytes": 2756,
+        "ethereum_envelope_bytes": 2863,
+        "ethereum_transaction_gas": 1614938,
+        "transactions": 1
+      }
+    },
+    "direct": {
+      "cancel": {
+        "calldata_bytes": 216,
+        "ethereum_envelope_bytes": 840,
+        "ethereum_transaction_gas": 934442,
+        "transactions": 6
+      },
+      "fund": {
+        "calldata_bytes": 2520,
+        "ethereum_envelope_bytes": 3162,
+        "ethereum_transaction_gas": 1913814,
+        "transactions": 6
+      }
+    },
+    "wrapper-single": {
+      "cancel": {
+        "calldata_bytes": 600,
+        "ethereum_envelope_bytes": 1230,
+        "ethereum_transaction_gas": 1153610,
+        "transactions": 6
+      },
+      "fund": {
+        "calldata_bytes": 3096,
+        "ethereum_envelope_bytes": 3738,
+        "ethereum_transaction_gas": 2126220,
+        "transactions": 6
+      }
+    }
+  },
+  "measurement_scope": "Native operation gas versus Geth transaction gas use different charging envelopes. Charges are native units and not converted to ETH. Wall time is full local per-message signing and certificate production in this fixture only. Setup, helper deployment, approval and the failed attempt remain separate; direct and helper phases ran in a fixed order with increasing IDs.",
+  "native": {
+    "direct_accepted": {
+      "calldata_bytes": 2736,
+      "charges": 2780856,
+      "native_certificate_bytes": 3989058,
+      "native_envelope_bytes": 341205,
+      "operation_gas": 2780820,
+      "reserved": 24000036,
+      "transactions": 12,
+      "wall_ns": 77014611403
+    },
+    "direct_allowance": {
+      "calldata_bytes": 68,
+      "charges": 24367,
+      "native_certificate_bytes": 331780,
+      "native_envelope_bytes": 28113,
+      "operation_gas": 24364,
+      "reserved": 2000003,
+      "transactions": 1,
+      "wall_ns": 6340242203
+    },
+    "direct_cancel": {
+      "calldata_bytes": 216,
+      "charges": 1025856,
+      "native_certificate_bytes": 1989924,
+      "native_envelope_bytes": 168300,
+      "operation_gas": 1025838,
+      "reserved": 12000018,
+      "transactions": 6,
+      "wall_ns": 38249133261
+    },
+    "direct_fund": {
+      "calldata_bytes": 2520,
+      "charges": 1755000,
+      "native_certificate_bytes": 1999134,
+      "native_envelope_bytes": 172905,
+      "operation_gas": 1754982,
+      "reserved": 12000018,
+      "transactions": 6,
+      "wall_ns": 38765478142
+    },
+    "helper_allowance": {
+      "calldata_bytes": 68,
+      "charges": 24367,
+      "native_certificate_bytes": 331780,
+      "native_envelope_bytes": 28113,
+      "operation_gas": 24364,
+      "reserved": 2000003,
+      "transactions": 1,
+      "wall_ns": 6208356866
+    },
+    "helper_cancel": {
+      "calldata_bytes": 260,
+      "charges": 938580,
+      "native_certificate_bytes": 332548,
+      "native_envelope_bytes": 28497,
+      "operation_gas": 938577,
+      "reserved": 2000003,
+      "transactions": 1,
+      "wall_ns": 9938928205
+    },
+    "helper_deploy": {
+      "calldata_bytes": 7689,
+      "charges": 1403066,
+      "native_certificate_bytes": 361766,
+      "native_envelope_bytes": 43106,
+      "operation_gas": 1395374,
+      "reserved": 8007692,
+      "transactions": 1,
+      "wall_ns": 7168243873
+    },
+    "helper_fund": {
+      "calldata_bytes": 2824,
+      "charges": 1753486,
+      "native_certificate_bytes": 674312,
+      "native_envelope_bytes": 61602,
+      "operation_gas": 1753480,
+      "reserved": 4000006,
+      "transactions": 2,
+      "wall_ns": 16448716543
+    },
+    "helper_retained_success": {
+      "calldata_bytes": 3084,
+      "charges": 2692066,
+      "native_certificate_bytes": 1006860,
+      "native_envelope_bytes": 90099,
+      "operation_gas": 2692057,
+      "reserved": 6000009,
+      "transactions": 3,
+      "wall_ns": 26387644748
+    },
+    "helper_top_level_six_create_refusal": {
+      "calldata_bytes": 2756,
+      "charges": 2000003,
+      "native_certificate_bytes": 342532,
+      "native_envelope_bytes": 33489,
+      "operation_gas": 2000000,
+      "reserved": 2000003,
+      "transactions": 1,
+      "wall_ns": 10842343250
+    }
+  },
+  "pin": {
+    "block_id": "2236f59698c29a3ffd3929d8a3ceec305aad3de120a2f413333658ded1b2f4d96d30d2b7628a707df83ee2d2d8a41166:246dd3d167b6ade08ea1de4a0db81ff33c2f30af4b976193e4d00d2a9811f1f45df3e38d3feb7ba24813f83fe9fb2a40",
+    "chain_id": "359aa56c9c9608ccea7a2b95a9d0d745926f98348fafaecd8af3cb38c95ef533c6c3f33ce2a043997cd78f0120d43d14:783f672627f0dde3c5c71e9491a56caba28fd041f38cc66ada45794a84fa559f1f309b7a95f5b97b16b7d3640e209fe0",
+    "height": 36,
+    "state_root": "b243f0326b35c3d3a31f2e2e32be00a942ea51610c745891c2c869b2b7dd47f0a31ac901d670e1412b32ee61eeda071b:7ad63fbaeb75df18f4d38bfe3d2c00919ecc4b72d0b61ae8653053bafb8c0dc88e7d84293edd3d563b80ffb0e8ae569b"
+  },
+  "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "status": "FAIL_SIX_PASS_SPLIT_THREE",
+  "terms": "Both Native arms used the same Manager and exogenous exact funded/cancelled requests. Their Manager employers were intentionally different (wrapper vs enrolled native owner). Source-time control was deterministic. No assignment/completion, physical hold, commercial use, independent operators or cross-chain finality claims.",
+  "verified_certificates": 36
+}

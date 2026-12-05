@@ -1,0 +1,345 @@
+{
+  "schema": "sovereign.agijobmanager-transcendence-issue72.v1",
+  "observed_at_utc": "2026-12-05T17:44:43+00:00",
+  "observed_at_montreal": "2026-12-05T12:44:43-05:00",
+  "docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/72",
+  "native_baseline": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "native_public_release_id": 470385211,
+  "application": {
+    "release": "v1.20.2",
+    "source": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+    "unchanged_constructor_portability_winner": "Geth Prague"
+  },
+  "ethereum": {
+    "client": "Geth v1.17.11",
+    "source": "8f1cb1550562e2066276b9b815af025758e03926",
+    "fork": "Osaka",
+    "scope": "Isolated local execution sealer, valueless chain 1337"
+  },
+  "scope": "Same-Manager local valueless results on each lane; one administration; explicit acceptance or cancellation.",
+  "qualification_implementation": {
+    "pull_request": 74,
+    "head": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
+    "tree": "0b97c909304b1e52927036b6fbacd601855cfcee",
+    "python_tests": 24,
+    "node_tests": 3,
+    "merge_status": "BLOCKED"
+  },
+  "pr70": {
+    "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+    "head": "62045ec0fb6b939a964849ac395f2793107a404b",
+    "tree": "56c43ff2021a8f97d63fdb52534246d38de5bb4c",
+    "previous_exact_qualified_head": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+    "status": "BLOCKED",
+    "exact_hosted_workflows": [
+      {
+        "name": "SOVEREIGN matched research qualification",
+        "id": 47547606334,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606334"
+      },
+      {
+        "name": "CIVILIZATION GENESIS public evidence",
+        "id": 47547606332,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606332"
+      },
+      {
+        "name": "SOVEREIGN Ω Explorer",
+        "id": 47547606333,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606333"
+      },
+      {
+        "name": "Ordinary Job terminal-page research",
+        "id": 47547606319,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606319"
+      },
+      {
+        "name": "STELLAR funded state expansion",
+        "id": 47547606391,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606391"
+      },
+      {
+        "name": "SOVEREIGN Proof of Frontier Capture",
+        "id": 47547606344,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606344"
+      },
+      {
+        "name": "SOVEREIGN wallet on Windows",
+        "id": 47547606328,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606328"
+      },
+      {
+        "name": "SOVEREIGN qualification",
+        "id": 47547606421,
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606421"
+      },
+      {
+        "name": "Native Arm64 reserve qualification",
+        "id": 47547606427,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606427"
+      },
+      {
+        "name": "Sponsor-bound Frontier Capture release qualification",
+        "id": 47547606335,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606335"
+      },
+      {
+        "name": "SOVEREIGN wallet on macOS",
+        "id": 47547606339,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606339"
+      },
+      {
+        "name": "Public testnet productive and commercial qualification",
+        "id": 47547606383,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606383"
+      },
+      {
+        "name": "STELLAR SCALE successor campaigns",
+        "id": 47547606352,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606352"
+      },
+      {
+        "name": "SOVEREIGN cross-host ceremony",
+        "id": 47547606430,
+        "status": "completed",
+        "conclusion": "success",
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430"
+      },
+      {
+        "name": "SOVEREIGN universal programmability",
+        "id": 47547606474,
+        "status": "in_progress",
+        "conclusion": null,
+        "run_attempt": 1,
+        "event": "pull_request",
+        "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606474"
+      }
+    ],
+    "exact_hosted_successes": 13,
+    "eligible_review": "BLOCKED",
+    "mergeable": true,
+    "ceremony_run": 47547606430,
+    "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70#issuecomment-7442145022",
+    "hosted_ceremony": {
+      "status": "PASS",
+      "passed_jobs": 18,
+      "proof_bundles_replayed": 2,
+      "run": 47547606430,
+      "evidence": "transcendence-issue72/pr70-live-ceremony.json"
+    }
+  },
+  "pilot_match": {
+    "complete_cost_superiority": "NOT RUN",
+    "distributed_service_superiority": "NOT RUN",
+    "economic_outcome_match": "PASS",
+    "ethereum_funded": 12,
+    "native_funded": 12,
+    "plan_sha256": "bb5e583830e43e4ea399f5a40a1ccd376068d99db35f2ff048c8dc512b6180eb",
+    "population_target": 12,
+    "schema": "sovereign.agijobmanager-transcendence-comparison.v1",
+    "scope": "Paired economic reconciliation. Service and cost acceptance require their enrolled evidence."
+  },
+  "campaigns": {
+    "native_1000": {
+      "funding": "PASS",
+      "keyless_funded_replay": "PASS",
+      "terminal": "NOT RUN",
+      "matched_funded_job_reads": 1000,
+      "matched_balances": 9,
+      "matched_liabilities": 5,
+      "funding_observations_sha256": "b718c5596112393849fa404f461b97613530220718ab286108ea20ea4b7a8040",
+      "funded_escrow_micro_units": 100003997,
+      "funded_anchor": {
+        "block_id": "22f91e99121aaf1eecdae4bff6236ab7710fc06165b63b66dfc1e037f3262381cbea6d6b2e46aa2eed43a297503035cf:034eed7586cf80781b4b67b3614b5674cc0a27edfa950f8164ba9b5a1dd8bf75e989c9f795b8a17a5f5b9048d15d741c",
+        "chain_id": "1e433e0fa959e83b1a24b346b16efa35a56139dae3bb6593686d3e4a607f6ee3650d909162b65287edf4cc6fe1f0bd19:ddfa62ce82a45ddd1a9b3a46f3b19366a165b49cbfa36fc7c10e25b83852ecaeb1a5c4c4c335a01d17ded951f1d518ee",
+        "height": 1043,
+        "state_root": "70091e50a85a8bfb218f88cb1f5730f0cfa2db78aad6cae2f14a68587ec543df6783ec064bac5f9ca707bd6fafc15789:afb0bdf3780f49f216afc463fc9b07a4bf98c3cab428ce46cc1626714932ba7d988ac206888eb5a6499a711b41baf4d7"
+      },
+      "native_reserved_bytes": 4557568,
+      "native_reservation_limit": 7962624,
+      "all_seals": 1043,
+      "native_1k_terminal_submissions": 0,
+      "producer_funding_work_ns": 1005116200421,
+      "producer_call_latency_ns": {
+        "p50": 964238598,
+        "p95": 1324165366,
+        "p99": 1767488302
+      },
+      "producer_seal_bytes": 347823042,
+      "producer_charged_execution_gas": 188958200,
+      "producer_flat_native_fees": 3000,
+      "replay_worker": "opt-in-supervised-lab",
+      "replay_elapsed_ns": 621584080693,
+      "evidence": [
+        "native-1000-funded-readback.json",
+        "native-1000-economic-audit.json",
+        "native-1000-funded-match.json",
+        "native-1000-producer-stop.json"
+      ]
+    },
+    "geth_1000": {
+      "funding": "PASS",
+      "terminal": "PASS",
+      "keyless_cold_replay": "PASS",
+      "funded": 1000,
+      "settled": 750,
+      "cancelled": 250,
+      "terminal_liabilities": 0,
+      "cold_receipts": 5801,
+      "token_movements": 9500,
+      "adverse_allowance_refusals": 4,
+      "evidence": [
+        "geth-1k-replay.json",
+        "geth-1k-allowance-recovery.json"
+      ]
+    },
+    "geth_10000": {
+      "funding": "PASS",
+      "keyless_cold_replay": "PASS",
+      "terminal": "NOT RUN",
+      "funded": 10000,
+      "funded_escrow_micro_units": 1000039994,
+      "evidence": [
+        "geth-10k-replay.json",
+        "geth-10k-capitalization.json"
+      ]
+    },
+    "geth_100000": {
+      "funding": "PASS",
+      "keyless_cold_replay": "PASS",
+      "terminal": "NOT RUN",
+      "funded": 100000,
+      "funded_escrow_micro_units": 10000399995,
+      "funded_anchor": {
+        "height": 12401,
+        "hash": "0xf5708225aeb17bc12ba52cea04e3655fe2ba4706119aa88d8b9c3d8ad25dde23",
+        "state_root": "0x20a8a1729022210bf978d64d698cfc36bded18877efc8264a76ae03bdae74f0f",
+        "unix_seconds": 1796503957
+      },
+      "producer_wall_ms": 648537.7935230001,
+      "execution_funding_resource_totals": {
+        "height": 12401,
+        "receipts": 100000,
+        "gas": "21136024600",
+        "fee_wei": "840391180528871000"
+      },
+      "evidence": [
+        "geth-100k-economic-audit.json",
+        "geth-100k-producer.json",
+        "geth-100k-replay.json"
+      ]
+    },
+    "1000000": {
+      "funding": "NOT RUN",
+      "terminal": "NOT RUN",
+      "target": 1000000,
+      "prospective_v1_escrow_micro_units": 100003999997
+    }
+  },
+  "decisions": {
+    "independently_administered_service": "BLOCKED",
+    "independent_security": "BLOCKED",
+    "equal_service_throughput_objective": "ABSTAIN",
+    "p95_finality_objective": "ABSTAIN",
+    "complete_cost_objective": "ABSTAIN",
+    "independent_causal_compounding": "BLOCKED",
+    "production_release": "BLOCKED",
+    "real_value": "BLOCKED"
+  },
+  "target_local_date": "2026-12-06",
+  "archives": [
+    {
+      "name": "issue72-geth-1k-public.tar.gz",
+      "sha256": "80adb80c6e49ce29ac3a3ea0b3774aeb853e0e67bc23ab5721d24e142677b778",
+      "bytes": 3201458
+    },
+    {
+      "name": "issue72-geth-10k-funded-only-public.tar.gz",
+      "sha256": "8d6061d40bd028a2abc9849cf1026e9d227c14737bb42ab512a476307fedd138",
+      "bytes": 2664826
+    },
+    {
+      "name": "issue72-native-pilot-h112-public.tar.gz",
+      "sha256": "4127812b9ef6483eb5e2415d74685b6086f6f4fba88d0c71ae4560bf6775d4b1",
+      "bytes": 27234018
+    },
+    {
+      "name": "issue72-native-1000-funded-prefix-h1043.tar.gz",
+      "sha256": "e20aa1e638522a9181de47b66135f747d55c22c67068b81459ebcd4eef3ec4f2",
+      "bytes": 245270336
+    },
+    {
+      "name": "issue72-geth-100k-funded-only-public.tar.gz",
+      "sha256": "a19e260bc702da0d92667d98fc926afe0ca00b10ae4c5afa04367218134b12db",
+      "bytes": 25967036
+    }
+  ]
+}

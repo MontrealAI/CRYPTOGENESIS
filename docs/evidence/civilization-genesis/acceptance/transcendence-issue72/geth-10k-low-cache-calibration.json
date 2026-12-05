@@ -1,0 +1,66 @@
+{
+  "archive_sha256": "b12346c536764b629b951367d43e4e08bfb5027a69045cc00624e959ec72c2e2",
+  "arms": [
+    {
+      "cache_mib": 128,
+      "data_store": {
+        "allocated_file_bytes": 54837248,
+        "apparent_bytes": 30197520,
+        "files": 46
+      },
+      "database_engine": "pebble",
+      "elapsed_seconds": 5.660808,
+      "end": {
+        "available_memory_bytes": 4688158720,
+        "free_bytes": 9946853376,
+        "free_inodes": 1239380
+      },
+      "min_available_memory_bytes": 4551507968,
+      "min_free_bytes": 9945563136,
+      "processes": {
+        "return_code": 0
+      },
+      "refusal": null,
+      "reserve_bytes": 3221225472,
+      "start": {
+        "available_memory_bytes": 4600668160,
+        "free_bytes": 10001739776,
+        "free_inodes": 1239436
+      },
+      "state_scheme": "path",
+      "storage_margin_bytes": 536870912
+    },
+    {
+      "cache_mib": 128,
+      "data_store": {
+        "allocated_file_bytes": 101199872,
+        "apparent_bytes": 93303593,
+        "files": 44
+      },
+      "database_engine": "pebble",
+      "elapsed_seconds": 8.699431,
+      "end": {
+        "available_memory_bytes": 4172906496,
+        "free_bytes": 9815060480,
+        "free_inodes": 1239307
+      },
+      "min_available_memory_bytes": 4040597504,
+      "min_free_bytes": 9753378816,
+      "processes": {
+        "return_code": 0
+      },
+      "refusal": null,
+      "reserve_bytes": 3221225472,
+      "start": {
+        "available_memory_bytes": 4688158720,
+        "free_bytes": 9946853376,
+        "free_inodes": 1239380
+      },
+      "state_scheme": "hash",
+      "storage_margin_bytes": 536870912
+    }
+  ],
+  "cold_readonly": true,
+  "schema": "sovereign.agijobmanager-transcendence-cache-calibration.v1",
+  "workload": "10,000 actual funded Jobs, exact keyless Osaka history import"
+}

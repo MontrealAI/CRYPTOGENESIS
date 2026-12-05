@@ -1,0 +1,44 @@
+{
+  "all_five_liabilities": {
+    "lockedAgentBonds": "0",
+    "lockedClaims": "0",
+    "lockedDisputeBonds": "0",
+    "lockedEscrow": "100003997",
+    "lockedValidatorBonds": "0"
+  },
+  "all_nine_balances": {
+    "agent": "92000003",
+    "employer": "299996002",
+    "governor": "0",
+    "manager": "100003997",
+    "recipient10": "10000000",
+    "recipient30": "30000000",
+    "reviewer1": "102666666",
+    "reviewer2": "102666666",
+    "reviewer3": "102666666"
+  },
+  "funded_jobs": 1000,
+  "geth_funded_checkpoint_sha256": "ea80267344a602b379d7267c5fc53bbbfbd4db9fd3dcd9d086293e1736930168",
+  "native_allowances": {
+    "agent": 34998200,
+    "employer": 299996001,
+    "reviewer1": 85000000,
+    "reviewer2": 85000000,
+    "reviewer3": 85000000
+  },
+  "native_block": "22f91e99121aaf1eecdae4bff6236ab7710fc06165b63b66dfc1e037f3262381cbea6d6b2e46aa2eed43a297503035cf:034eed7586cf80781b4b67b3614b5674cc0a27edfa950f8164ba9b5a1dd8bf75e989c9f795b8a17a5f5b9048d15d741c",
+  "native_evm_reserved_bytes": 4557568,
+  "native_height": 1043,
+  "native_receipt_sha256": "14454825d13bc9be129c9e99c92e47ca262b2de2d7f1055c7be187fafacc6c11",
+  "native_replay_elapsed_ns": 621584080693,
+  "native_replay_worker": "opt-in-supervised-lab",
+  "native_state_root": "70091e50a85a8bfb218f88cb1f5730f0cfa2db78aad6cae2f14a68587ec543df6783ec064bac5f9ca707bd6fafc15789:afb0bdf3780f49f216afc463fc9b07a4bf98c3cab428ce46cc1626714932ba7d988ac206888eb5a6499a711b41baf4d7",
+  "native_supervised_exchanges": 5158,
+  "next_ids": [
+    1002,
+    1
+  ],
+  "schema": "sovereign.agijobmanager-transcendence-matched-funding-readback.v1",
+  "scope": "Same frozen 1,000 funded Job records, role balances, liabilities, and economic identifiers. Phase-only comparison across the local valueless sovereign constructor adaptation and Geth Dev. Terminal results, distributed semantics, and independent operator acceptance are outside this receipt.",
+  "supply_micro_units": "840000000"
+}

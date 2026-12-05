@@ -1,0 +1,303 @@
+{
+  "schema": "sovereign.exact-ceremony-readback.v1",
+  "commit": "62045ec0fb6b939a964849ac395f2793107a404b",
+  "head_tree": "56c43ff2021a8f97d63fdb52534246d38de5bb4c",
+  "run_id": 47547606430,
+  "run_attempt": 1,
+  "all_jobs": [
+    {
+      "name": "Admit exact cross-host source",
+      "id": 145760321211,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145760321211"
+    },
+    {
+      "name": "Four validators and three witnesses / 4 validators / v3",
+      "id": 145760489650,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145760489650"
+    },
+    {
+      "name": "Four validators and three witnesses / 4 validators / v2",
+      "id": 145760489656,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145760489656"
+    },
+    {
+      "name": "Four validators and three witnesses / 4 validators / v0",
+      "id": 145760489700,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145760489700"
+    },
+    {
+      "name": "Four validators and three witnesses / 4 validators / w0",
+      "id": 145760489727,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145760489727"
+    },
+    {
+      "name": "Four validators and three witnesses / 4 validators / v1",
+      "id": 145760489731,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145760489731"
+    },
+    {
+      "name": "Four validators and three witnesses / 4 validators / w2",
+      "id": 145760489744,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145760489744"
+    },
+    {
+      "name": "Four validators and three witnesses / 4 validators / w1",
+      "id": 145760489754,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145760489754"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / v2",
+      "id": 145762046279,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046279"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / v3",
+      "id": 145762046299,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046299"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / w0",
+      "id": 145762046343,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046343"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / v6",
+      "id": 145762046352,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046352"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / v0",
+      "id": 145762046353,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046353"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / v1",
+      "id": 145762046370,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046370"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / v5",
+      "id": 145762046373,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046373"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / w1",
+      "id": 145762046376,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046376"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / w2",
+      "id": 145762046378,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046378"
+    },
+    {
+      "name": "Seven validators and three witnesses / 7 validators / v4",
+      "id": 145762046410,
+      "head_sha": "62045ec0fb6b939a964849ac395f2793107a404b",
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47547606430/job/145762046410"
+    }
+  ],
+  "returning_validator_pins": [
+    {
+      "balances": {
+        "alice": 72,
+        "bob": 28
+      },
+      "chain_id": "42b27f2fe1397f7331f70c3796d09c5d5563464632b89fb5811540e7d5fee75d9a9a3a95539e1ee6f729bafc16b0a60c:7d84510fa8d69ab517d5605f7ae2a0be7d665ef0029b2894d68f40aa4aa7d362f4c384180d51f5717e7c8c0dd8b3fe52",
+      "freshness_mode": "current-clock",
+      "height": 3,
+      "quorum": 3,
+      "reported_architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "retired_families": [
+        "elliptic-curve"
+      ],
+      "session": "47547606430-1-4",
+      "signed_role_receipts": 7,
+      "state_root": "8e900c238fa08a2601fa95a13bc1e40f25404ef2e180edcc08e3b4e585edee518500371996b76dcf0a5d425b54af1ffc:7546100a17a505d09f5dd19b913af581963d1690bb21ef5ca96b37025f3bab80c243f7ade8cc3e5430b09929654bea68",
+      "tip": "7cf2ced1fa6cb771b1fbba4806d1ed79144efed6ccc16f2897678729760d07a4b0eb6f486c7919d4aed87775635f0af7:355c72a47818d2f27a849a784b0aa40ea6189cbf6b7c793c2d0b1f1c2df427b959f6168dcfc2ba3c5fb836742763709f",
+      "transport": "GitHub Actions CI artifact relay",
+      "valid_until_unix": 1796495463,
+      "validator_count": 4,
+      "verified": true,
+      "verified_at_unix": 1796491895,
+      "voters": [
+        "v0",
+        "v1",
+        "v2"
+      ],
+      "witness_policy_digest": "6abf50511dccc53a44492a376ebb47c8b57b596b702a8c4fc4d0500529362ad1d89ef1f9ad4c6816ae7840892aa860c1:1d6bb042f2dfdc7c19f81a0e462abba3a62e305416e5c13a404ca7b67c54347d7ed5b62cc8258a5051fd838440390ede",
+      "witnesses": [
+        "w0",
+        "w1",
+        "w2"
+      ]
+    },
+    {
+      "balances": {
+        "alice": 72,
+        "bob": 28
+      },
+      "chain_id": "f5fa77b746fd8faba112284aa3d72590e76e52fbf82ceaf3aef71385153806599bf97308efdd0e69f66733e00716368a:b73e5d39fe76309237a7fd8451c0aa567e823952c67b49b0d623b5429ae546606a3519271e2b3a6067b8effd6bc15633",
+      "freshness_mode": "current-clock",
+      "height": 3,
+      "quorum": 5,
+      "reported_architectures": [
+        "aarch64",
+        "x86_64"
+      ],
+      "retired_families": [
+        "elliptic-curve"
+      ],
+      "session": "47547606430-1-7",
+      "signed_role_receipts": 10,
+      "state_root": "aaa86f67a246607aea69f6071b97a25abe23724d0ebc96cadcd940bfee4ac5f313f227a6302fed87305765d85b1587e9:94a4eafdd4528e7c05b7cb6d047e99849e46b6b069530960853f66b38ae5b9387ec1f3e0c53f6a8ee9c5f595eac8c5cd",
+      "tip": "6adc0d3c9a7bb514f2e9a8baff9a6c40712a0f6803932c054dfaf231c3f795503d85c618182fde36283d85bc187d42ab:bbee36316f039d34b23b5afcec62cea815b3a8eec61a96a25d670b9be9cd1d14e957a6280f8a5e743344d7b04fd7e224",
+      "transport": "GitHub Actions CI artifact relay",
+      "valid_until_unix": 1796495715,
+      "validator_count": 7,
+      "verified": true,
+      "verified_at_unix": 1796492162,
+      "voters": [
+        "v0",
+        "v1",
+        "v2",
+        "v3",
+        "v4"
+      ],
+      "witness_policy_digest": "a555b4ac5da4045599cb018f97efcb0d79b3fe43ef02eb4cc858bb8debcdebf4dfba931e3d99d5f37154e645a67502b7:0b4770f851b4f7babdc470769848ec2514c75882dc5b08d63994d31ba0d994157097cba8671fcca5af1465833e7af633",
+      "witnesses": [
+        "w0",
+        "w1",
+        "w2"
+      ]
+    }
+  ],
+  "result": "PASS",
+  "bundles": {
+    "4": {
+      "artifact_id": 15944192364,
+      "sha256": "01273ea7a299eb8a743027e553aca71f0338259ef46c586f05deb34b6d880a48",
+      "readback": {
+        "balances": {
+          "alice": 72,
+          "bob": 28
+        },
+        "chain_id": "42b27f2fe1397f7331f70c3796d09c5d5563464632b89fb5811540e7d5fee75d9a9a3a95539e1ee6f729bafc16b0a60c:7d84510fa8d69ab517d5605f7ae2a0be7d665ef0029b2894d68f40aa4aa7d362f4c384180d51f5717e7c8c0dd8b3fe52",
+        "freshness_mode": "explicit-audit-time",
+        "height": 3,
+        "quorum": 3,
+        "reported_architectures": [
+          "aarch64",
+          "x86_64"
+        ],
+        "retired_families": [
+          "elliptic-curve"
+        ],
+        "session": "47547606430-1-4",
+        "signed_role_receipts": 7,
+        "state_root": "8e900c238fa08a2601fa95a13bc1e40f25404ef2e180edcc08e3b4e585edee518500371996b76dcf0a5d425b54af1ffc:7546100a17a505d09f5dd19b913af581963d1690bb21ef5ca96b37025f3bab80c243f7ade8cc3e5430b09929654bea68",
+        "tip": "7cf2ced1fa6cb771b1fbba4806d1ed79144efed6ccc16f2897678729760d07a4b0eb6f486c7919d4aed87775635f0af7:355c72a47818d2f27a849a784b0aa40ea6189cbf6b7c793c2d0b1f1c2df427b959f6168dcfc2ba3c5fb836742763709f",
+        "transport": "GitHub Actions CI artifact relay",
+        "valid_until_unix": 1796495463,
+        "validator_count": 4,
+        "verified": true,
+        "verified_at_unix": 1796491895,
+        "voters": [
+          "v0",
+          "v1",
+          "v2"
+        ],
+        "witness_policy_digest": "6abf50511dccc53a44492a376ebb47c8b57b596b702a8c4fc4d0500529362ad1d89ef1f9ad4c6816ae7840892aa860c1:1d6bb042f2dfdc7c19f81a0e462abba3a62e305416e5c13a404ca7b67c54347d7ed5b62cc8258a5051fd838440390ede",
+        "witnesses": [
+          "w0",
+          "w1",
+          "w2"
+        ]
+      },
+      "substituted_genesis_refusal": "Hosted ceremony verification failed: registered genesis differs from externally supplied chain ID"
+    },
+    "7": {
+      "artifact_id": 15944324527,
+      "sha256": "c7f5894c4e1d4295fb93c83cc1e27ff58937226c403e7adc61cdeea3c896f6ab",
+      "readback": {
+        "balances": {
+          "alice": 72,
+          "bob": 28
+        },
+        "chain_id": "f5fa77b746fd8faba112284aa3d72590e76e52fbf82ceaf3aef71385153806599bf97308efdd0e69f66733e00716368a:b73e5d39fe76309237a7fd8451c0aa567e823952c67b49b0d623b5429ae546606a3519271e2b3a6067b8effd6bc15633",
+        "freshness_mode": "explicit-audit-time",
+        "height": 3,
+        "quorum": 5,
+        "reported_architectures": [
+          "aarch64",
+          "x86_64"
+        ],
+        "retired_families": [
+          "elliptic-curve"
+        ],
+        "session": "47547606430-1-7",
+        "signed_role_receipts": 10,
+        "state_root": "aaa86f67a246607aea69f6071b97a25abe23724d0ebc96cadcd940bfee4ac5f313f227a6302fed87305765d85b1587e9:94a4eafdd4528e7c05b7cb6d047e99849e46b6b069530960853f66b38ae5b9387ec1f3e0c53f6a8ee9c5f595eac8c5cd",
+        "tip": "6adc0d3c9a7bb514f2e9a8baff9a6c40712a0f6803932c054dfaf231c3f795503d85c618182fde36283d85bc187d42ab:bbee36316f039d34b23b5afcec62cea815b3a8eec61a96a25d670b9be9cd1d14e957a6280f8a5e743344d7b04fd7e224",
+        "transport": "GitHub Actions CI artifact relay",
+        "valid_until_unix": 1796495715,
+        "validator_count": 7,
+        "verified": true,
+        "verified_at_unix": 1796492162,
+        "voters": [
+          "v0",
+          "v1",
+          "v2",
+          "v3",
+          "v4"
+        ],
+        "witness_policy_digest": "a555b4ac5da4045599cb018f97efcb0d79b3fe43ef02eb4cc858bb8debcdebf4dfba931e3d99d5f37154e645a67502b7:0b4770f851b4f7babdc470769848ec2514c75882dc5b08d63994d31ba0d994157097cba8671fcca5af1465833e7af633",
+        "witnesses": [
+          "w0",
+          "w1",
+          "w2"
+        ]
+      },
+      "substituted_genesis_refusal": "Hosted ceremony verification failed: registered genesis differs from externally supplied chain ID"
+    }
+  },
+  "scope": "Hosted valueless ceremony and separate keyless readback. All roles share GitHub administration."
+}

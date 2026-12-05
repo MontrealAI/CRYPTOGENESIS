@@ -1,0 +1,28 @@
+{
+  "checkpoint_anchors": {
+    "funded": {
+      "block_id": "22f91e99121aaf1eecdae4bff6236ab7710fc06165b63b66dfc1e037f3262381cbea6d6b2e46aa2eed43a297503035cf:034eed7586cf80781b4b67b3614b5674cc0a27edfa950f8164ba9b5a1dd8bf75e989c9f795b8a17a5f5b9048d15d741c",
+      "chain_id": "1e433e0fa959e83b1a24b346b16efa35a56139dae3bb6593686d3e4a607f6ee3650d909162b65287edf4cc6fe1f0bd19:ddfa62ce82a45ddd1a9b3a46f3b19366a165b49cbfa36fc7c10e25b83852ecaeb1a5c4c4c335a01d17ded951f1d518ee",
+      "height": 1043,
+      "manager": "0xea15863af7c0166049ce1cd91d436a291c8efffb",
+      "state_root": "70091e50a85a8bfb218f88cb1f5730f0cfa2db78aad6cae2f14a68587ec543df6783ec064bac5f9ca707bd6fafc15789:afb0bdf3780f49f216afc463fc9b07a4bf98c3cab428ce46cc1626714932ba7d988ac206888eb5a6499a711b41baf4d7"
+    },
+    "opening": {
+      "block_id": "e582c8af6d0ff7348601b33c98f23eab7bf9c74b8efdcf7035a45f35285d2baadf22f14891ed1d8ec2f6ce2a3994cb3b:7259ccf50ac335732229e108a9945e70b5705be4462da6b5d6254b182bce615cd62ca5bc8e4318527f7c01a06cc85467",
+      "chain_id": "1e433e0fa959e83b1a24b346b16efa35a56139dae3bb6593686d3e4a607f6ee3650d909162b65287edf4cc6fe1f0bd19:ddfa62ce82a45ddd1a9b3a46f3b19366a165b49cbfa36fc7c10e25b83852ecaeb1a5c4c4c335a01d17ded951f1d518ee",
+      "height": 43,
+      "manager": "0xea15863af7c0166049ce1cd91d436a291c8efffb",
+      "state_root": "d82b0fb73935de3e6b5b5d6c360c2cf35c7105e65507448689971ce011198ce555be0b1db4133b47ea93badff7ac2315:3bbfcc39efaa24f4dc86d3ea206c8b0a7373472547973523ff0567502fdf2f125ac8538c679cc4d785e2bd9a6302b9ba"
+    }
+  },
+  "funded_jobs": 1000,
+  "funded_observations_sha256": "b718c5596112393849fa404f461b97613530220718ab286108ea20ea4b7a8040",
+  "funding_status": "PASS",
+  "lane": "native",
+  "peak_locked_escrow_micro_units": 100003997,
+  "plan_sha256": "435b162a71b4c341bf7ae8d35ed76746593d3bd7d9bd2bccc37c957a2eb9fa46",
+  "population_target": 1000,
+  "schema": "sovereign.agijobmanager-transcendence-audit.v1",
+  "scope": "Economic reconciliation of pinned normalized observations. Authenticate the source archives separately.",
+  "terminal_status": "NOT RUN"
+}

@@ -1669,32 +1669,27 @@
   ],
   "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
   "final_production_refresh": {
-    "observed_at_utc": "2026-12-05T16:28:03+00:00",
+    "observed_at_utc": "2026-12-05T17:44:43+00:00",
     "open_pull_requests": [
       {
+        "number": 74,
+        "head": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+      },
+      {
+        "number": 73,
+        "head": "3a3aaa7341b7aa58eb51ade20a336600dae710e9",
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+      },
+      {
         "number": 70,
-        "head": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
-        "base": "055de3aea48d240a2f9cda152abfc3b7a31acbed"
+        "head": "62045ec0fb6b939a964849ac395f2793107a404b",
+        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd"
       },
       {
         "number": 66,
         "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
         "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51"
-      },
-      {
-        "number": 65,
-        "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
-        "base": "777327794e50d033f9f95b120063b308767676cc"
-      },
-      {
-        "number": 64,
-        "head": "777327794e50d033f9f95b120063b308767676cc",
-        "base": "6d362c7ab53aff466230e085f240e6c76c8c19b2"
-      },
-      {
-        "number": 63,
-        "head": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
-        "base": "2896a4323f18078534bd74b700800b3cda27c695"
       },
       {
         "number": 62,
@@ -1762,11 +1757,6 @@
         "base": "bb86e849926b9a11059f538e42849289c835905e"
       },
       {
-        "number": 47,
-        "head": "bb86e849926b9a11059f538e42849289c835905e",
-        "base": "ef19e38181cf00ccdf223023ef3e4334d85cdcab"
-      },
-      {
         "number": 45,
         "head": "492feeef584a07e0898135e381c7a2a33ca14570",
         "base": "a7e0e8362883696e67bc226a1cca88303000860d"
@@ -1790,11 +1780,17 @@
     "historical_dispositions_preserved": true,
     "production_decisions": {
       "70": {
+        "live_head": "62045ec0fb6b939a964849ac395f2793107a404b",
         "status": "BLOCKED",
-        "source": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
-        "hosted_qualification": "PASS",
-        "evidence": "decisive-dec6/PR70-HOSTED-AND-CEREMONY.json",
-        "next": "Eligible approval of the exact hosted-qualified head."
+        "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/70#issuecomment-7442145022",
+        "next_action": "Complete exact hosted qualification and obtain a genuine eligible approval.",
+        "retained_prior_qualification": {
+          "status": "BLOCKED",
+          "source": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "hosted_qualification": "PASS",
+          "evidence": "decisive-dec6/PR70-HOSTED-AND-CEREMONY.json",
+          "next": "Eligible approval of the exact hosted-qualified head."
+        }
       },
       "51": {
         "status": "BLOCKED",
@@ -1808,7 +1804,19 @@
       "56": {
         "status": "BLOCKED",
         "next": "Included with its trust recovery scope in #70. Verify canonical inclusion after authorized merge."
+      },
+      "71": {
+        "status": "PASS",
+        "disposition": "MERGED",
+        "canonical_merge": "1baadb4c84335cd10df88c50a23fff8de58860fd"
+      },
+      "74": {
+        "status": "BLOCKED",
+        "disposition": "RESEARCH ONLY",
+        "head": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
+        "next_action": "Complete exact hosted checks and eligible review for the qualification harness."
       }
-    }
+    },
+    "current_canonical_main": "1baadb4c84335cd10df88c50a23fff8de58860fd"
   }
 }

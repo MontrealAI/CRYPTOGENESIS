@@ -1,0 +1,422 @@
+{
+  "archive_bytes": 16417843,
+  "archive_check_and_normalization": {
+    "cpu_ns": 2473615659,
+    "wall_ns": 2488728741
+  },
+  "complete_operating_cost": "BLOCKED",
+  "exposure_unit": "Mock-token micro-units summed across certified post-operation checkpoints",
+  "financial_authority": false,
+  "matched_held_out_windows_per_ledger": 128,
+  "measurements": {
+    "geth": {
+      "cost_query": {
+        "held_out_output_sha256": "d0f4a00d2cf121279341f60633f1dd70d8cbed52f1d0e0f0214eb8a068339b38",
+        "median_cpu_ns": {
+          "conventional-scan": 197567,
+          "conventional-sqlite": 205416,
+          "prefix": 66543
+        },
+        "median_wall_ns": {
+          "conventional-scan": 197400,
+          "conventional-sqlite": 205380,
+          "prefix": 66539
+        },
+        "samples": {
+          "conventional-scan": [
+            {
+              "cpu_ns": 179839,
+              "wall_ns": 179796
+            },
+            {
+              "cpu_ns": 188206,
+              "wall_ns": 188136
+            },
+            {
+              "cpu_ns": 197567,
+              "wall_ns": 197400
+            },
+            {
+              "cpu_ns": 177993,
+              "wall_ns": 177952
+            },
+            {
+              "cpu_ns": 200542,
+              "wall_ns": 200432
+            },
+            {
+              "cpu_ns": 168276,
+              "wall_ns": 168238
+            },
+            {
+              "cpu_ns": 208001,
+              "wall_ns": 207809
+            },
+            {
+              "cpu_ns": 170753,
+              "wall_ns": 170724
+            },
+            {
+              "cpu_ns": 210939,
+              "wall_ns": 210793
+            },
+            {
+              "cpu_ns": 222201,
+              "wall_ns": 221997
+            },
+            {
+              "cpu_ns": 288986,
+              "wall_ns": 288254
+            }
+          ],
+          "conventional-sqlite": [
+            {
+              "cpu_ns": 476507,
+              "wall_ns": 476063
+            },
+            {
+              "cpu_ns": 191328,
+              "wall_ns": 191290
+            },
+            {
+              "cpu_ns": 206881,
+              "wall_ns": 206662
+            },
+            {
+              "cpu_ns": 182899,
+              "wall_ns": 182786
+            },
+            {
+              "cpu_ns": 180441,
+              "wall_ns": 180385
+            },
+            {
+              "cpu_ns": 205416,
+              "wall_ns": 205380
+            },
+            {
+              "cpu_ns": 184890,
+              "wall_ns": 184843
+            },
+            {
+              "cpu_ns": 637477,
+              "wall_ns": 636286
+            },
+            {
+              "cpu_ns": 191462,
+              "wall_ns": 191396
+            },
+            {
+              "cpu_ns": 383969,
+              "wall_ns": 383084
+            },
+            {
+              "cpu_ns": 220611,
+              "wall_ns": 220272
+            }
+          ],
+          "prefix": [
+            {
+              "cpu_ns": 70599,
+              "wall_ns": 70573
+            },
+            {
+              "cpu_ns": 72149,
+              "wall_ns": 72125
+            },
+            {
+              "cpu_ns": 63966,
+              "wall_ns": 63923
+            },
+            {
+              "cpu_ns": 62262,
+              "wall_ns": 62207
+            },
+            {
+              "cpu_ns": 63955,
+              "wall_ns": 63976
+            },
+            {
+              "cpu_ns": 179522,
+              "wall_ns": 179113
+            },
+            {
+              "cpu_ns": 67952,
+              "wall_ns": 67912
+            },
+            {
+              "cpu_ns": 66543,
+              "wall_ns": 66539
+            },
+            {
+              "cpu_ns": 63160,
+              "wall_ns": 63112
+            },
+            {
+              "cpu_ns": 63498,
+              "wall_ns": 63506
+            },
+            {
+              "cpu_ns": 199853,
+              "wall_ns": 199019
+            }
+          ]
+        },
+        "setup": {
+          "conventional-scan": {
+            "cpu_ns": 0,
+            "wall_ns": 0
+          },
+          "conventional-sqlite": {
+            "cpu_ns": 346541,
+            "wall_ns": 345910
+          },
+          "prefix": {
+            "cpu_ns": 13517,
+            "wall_ns": 14302
+          }
+        }
+      },
+      "extension_accounting": {
+        "charged_fee": 231983687167081,
+        "escrow_checkpoint_sum": 1260000120,
+        "operations": 24,
+        "refused": 3,
+        "refused_fee": 4738995383296,
+        "reported_gas": 5845699,
+        "signed_envelope_bytes": 6087,
+        "total_liability_checkpoint_sum": 2033569398
+      },
+      "fee_unit": "development_wei",
+      "peak_escrow": 63000006,
+      "peak_total_liability": 156151140
+    },
+    "native": {
+      "cost_query": {
+        "held_out_output_sha256": "3219b526fe0b7a8e5151535b89c1490f87f788c5fc1578b80f0a6d1f675c29e6",
+        "median_cpu_ns": {
+          "conventional-scan": 187671,
+          "conventional-sqlite": 203984,
+          "prefix": 73096
+        },
+        "median_wall_ns": {
+          "conventional-scan": 187617,
+          "conventional-sqlite": 203864,
+          "prefix": 73026
+        },
+        "samples": {
+          "conventional-scan": [
+            {
+              "cpu_ns": 195586,
+              "wall_ns": 195631
+            },
+            {
+              "cpu_ns": 190626,
+              "wall_ns": 190551
+            },
+            {
+              "cpu_ns": 194083,
+              "wall_ns": 194093
+            },
+            {
+              "cpu_ns": 177364,
+              "wall_ns": 177326
+            },
+            {
+              "cpu_ns": 191668,
+              "wall_ns": 191662
+            },
+            {
+              "cpu_ns": 187671,
+              "wall_ns": 187617
+            },
+            {
+              "cpu_ns": 183655,
+              "wall_ns": 183642
+            },
+            {
+              "cpu_ns": 247684,
+              "wall_ns": 247086
+            },
+            {
+              "cpu_ns": 177540,
+              "wall_ns": 177559
+            },
+            {
+              "cpu_ns": 186955,
+              "wall_ns": 186833
+            },
+            {
+              "cpu_ns": 176714,
+              "wall_ns": 176655
+            }
+          ],
+          "conventional-sqlite": [
+            {
+              "cpu_ns": 813451,
+              "wall_ns": 812416
+            },
+            {
+              "cpu_ns": 593314,
+              "wall_ns": 592398
+            },
+            {
+              "cpu_ns": 192856,
+              "wall_ns": 192820
+            },
+            {
+              "cpu_ns": 1376511,
+              "wall_ns": 1375460
+            },
+            {
+              "cpu_ns": 229115,
+              "wall_ns": 228812
+            },
+            {
+              "cpu_ns": 190425,
+              "wall_ns": 190361
+            },
+            {
+              "cpu_ns": 208958,
+              "wall_ns": 208777
+            },
+            {
+              "cpu_ns": 190672,
+              "wall_ns": 190619
+            },
+            {
+              "cpu_ns": 203942,
+              "wall_ns": 203764
+            },
+            {
+              "cpu_ns": 198466,
+              "wall_ns": 198402
+            },
+            {
+              "cpu_ns": 203984,
+              "wall_ns": 203864
+            }
+          ],
+          "prefix": [
+            {
+              "cpu_ns": 125862,
+              "wall_ns": 126290
+            },
+            {
+              "cpu_ns": 72173,
+              "wall_ns": 72143
+            },
+            {
+              "cpu_ns": 66606,
+              "wall_ns": 66583
+            },
+            {
+              "cpu_ns": 97598,
+              "wall_ns": 97477
+            },
+            {
+              "cpu_ns": 73096,
+              "wall_ns": 73026
+            },
+            {
+              "cpu_ns": 85216,
+              "wall_ns": 85190
+            },
+            {
+              "cpu_ns": 64502,
+              "wall_ns": 64479
+            },
+            {
+              "cpu_ns": 73961,
+              "wall_ns": 73928
+            },
+            {
+              "cpu_ns": 86526,
+              "wall_ns": 86459
+            },
+            {
+              "cpu_ns": 64302,
+              "wall_ns": 64299
+            },
+            {
+              "cpu_ns": 64386,
+              "wall_ns": 64371
+            }
+          ]
+        },
+        "setup": {
+          "conventional-scan": {
+            "cpu_ns": 0,
+            "wall_ns": 0
+          },
+          "conventional-sqlite": {
+            "cpu_ns": 820480,
+            "wall_ns": 820290
+          },
+          "prefix": {
+            "cpu_ns": 82331,
+            "wall_ns": 82656
+          }
+        }
+      },
+      "extension_accounting": {
+        "charged_fee": 5738944,
+        "escrow_checkpoint_sum": 1260000120,
+        "operations": 24,
+        "refused": 3,
+        "refused_fee": 57622,
+        "reported_gas": 5738872,
+        "signed_envelope_bytes": 678577,
+        "total_liability_checkpoint_sum": 2033569398
+      },
+      "fee_unit": "TEST_atomic",
+      "peak_escrow": 63000006,
+      "peak_total_liability": 156151140
+    }
+  },
+  "plan_sha256": "157886f693c9deedb6cfa9d8da936059cc757486e1628ed984b17d636e7e31f6",
+  "required_live_cost_evidence": [
+    "distributed_security_and_operator_cost",
+    "energy",
+    "storage_service",
+    "network_service",
+    "verification_and_recovery_service",
+    "labor",
+    "capital_time_and_rate",
+    "external_expenses"
+  ],
+  "schema": "sov.agijobmanager-cost-audit.v1",
+  "scope": "Valueless test chains with common administration. Three Jobs were simultaneously assigned to the same agent on one Manager per ledger. Calls were staged in fixed order. Sustained distributed operation, equivalent security, full operating cost and production acceptance require separate evidence.",
+  "service_equivalence": "NOT RUN",
+  "source": {
+    "application_commit": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+    "application_harness_parent": "d4607e6c51e2c74d92577aa2175f50a5a402b033",
+    "application_tag": "v1.20.2",
+    "frozen_plan_sha256": "7890ad000a545b3cbd362b9e8a5e92b77aac3ba7aaf330f634a6680f08a6961b",
+    "geth_client": "v1.17.11 / 8f1cb1550562e2066276b9b815af025758e03926",
+    "geth_fork": "Osaka",
+    "geth_local_mode": "development proposer",
+    "immutable_application_release_id": 423021187,
+    "launcher_source": "d06f4da7b86c3d790c4906722da629f8c73a7cd5",
+    "sovereign_issued_runtime": "RC.9 / 055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "sovereign_mode": "issued V5 runtime and historical research supervisor overlay"
+  },
+  "terminal_anchors": {
+    "geth_keyless_reimport": true,
+    "geth_signed_receipt_count": 70,
+    "geth_terminal": {
+      "hash": "0x17644477abff430d62aad892df438bc83d8d250023c4fa51f7eeea82102d2dd8",
+      "height": "70",
+      "state_root": "0xed40dae5165e18412bda61c0c70628cf191dfff14ab7656b535ca486e3fa80b0"
+    },
+    "native_certificates": 67,
+    "native_keyless_replay": true,
+    "native_terminal": {
+      "block_id": "652e409172f2080038fd32e47fa17bbdd0daedf2f98c1411522a6abaf974a679533873c2e694c33250a7f449f38ba232:ee9a14d43734ec7bfd5b0f644ecae4581e64a6640b59a1d5a3f7611d5d15d1206a708dc59d7fe88e231830473d784f48",
+      "chain_id": "576b1fa362a24c5f04ccecdad45e76f7647e1eafb526cd8b228e906114536ed4a52bcd5c3f682a033d8ccf09bf0f1940:190d3fb38cda7b73c614ea38c58ac8d394fbf92d879b632400362b30b54ca1488632ba5c6d9902b5ca5db2af6bb570ed",
+      "height": 67,
+      "state_root": "06d8876d268abacb1a8f70eb9ce95a08451b9b0b563b327baf112c29031f9052e7b005b6ee288edc57f7d32be196386c:952c83f6019bac69716cc5883aee380e40c9d86656ae15ad4d1335a34aa59a1444a9fce46835f6b44a860d0ccac8bf98"
+    }
+  },
+  "timing_scope": "Audit computation after archive acquisition. The same frozen queries apply to three routes."
+}

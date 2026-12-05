@@ -1,0 +1,25 @@
+{
+  "application_signed_storage_exhaustion": "NOT RUN",
+  "canonical": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "certified_funding_calls": 1000,
+  "certified_height": 1043,
+  "certified_tip": "22f91e99121aaf1eecdae4bff6236ab7710fc06165b63b66dfc1e037f3262381cbea6d6b2e46aa2eed43a297503035cf:034eed7586cf80781b4b67b3614b5674cc0a27edfa950f8164ba9b5a1dd8bf75e989c9f795b8a17a5f5b9048d15d741c",
+  "first_observed_failure": "Host funded-observation serialization exceeded the protocol JSON item limit. Native funding had already certified successfully.",
+  "keys_retained": false,
+  "observed_signed_storage": {
+    "accounts": 10,
+    "evm_reserved_bytes": 4557568,
+    "signed_storage": {
+      "pages": 80,
+      "reserved_bytes": 7962624
+    },
+    "words": 5081
+  },
+  "plan_sha256": "435b162a71b4c341bf7ae8d35ed76746593d3bd7d9bd2bccc37c957a2eb9fa46",
+  "producer_failure_sha256": "671197baaebb42c84963e0698b97f337d952e25f9f8dffded31c1a3937b31caa",
+  "recovery_scope": "Public genesis, certified seals and exact trace support keyless historical restoration. The exited lab producer kept signers in memory only; this chain cannot continue signing from those public records.",
+  "schema": "sovereign.agijobmanager-transcendence-native-terminal-stop.v1",
+  "terminal_calls_submitted": 0,
+  "terminal_phase": "NOT RUN",
+  "trace_sha256": "433c75fd2b944b0d50b13ae6c4cfba1d95b6ee3e5f5b0d66ae42c85ca3a3305e"
+}
