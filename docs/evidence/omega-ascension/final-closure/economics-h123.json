@@ -1,0 +1,714 @@
+{
+  "verdict": "PASS_PR67_EXACT_FEE_VALIDATION_AND_RETAINED_TRANSFER_RECONCILIATION",
+  "pr_head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "pr_tree": "11ab024a4a94dce651962a30bb896d892d09e98e",
+  "native_source_sha256": "c6250a0108eb8d228f8aab972a466a5540eb9b6b8f5d4a58a90e111c322d1413",
+  "prior_verified_h123_receipts_sha256": "520e9d4984a286c1f8ef6a41ba679f061fea7421dcc4d338fff84d429d365860",
+  "head": {
+    "chain_id": "1cbe918183f3337720bed6306c5ac035552649ed996ffc1b280e4ee9c02e06d6065d6d385448b8829d30b7dd2134b375:5e3e0a35babbbb773e2c99962fe7ddd9b3e33fb0fa6fec21b91eea26f689465f7144e3609efe41a76fd62e14bc6fc02d",
+    "height": 123,
+    "root": "ff28af48fdc9f433b03ff79d146cb77c96043f3748f2c2313fa0b61cd30d3f8c968aaf4da48f2dcacf0c6cd33821405e:8dbcbf03a376b8394f1c6812029ed7e32e1f3887d6abc039f4ba5b23031116aa46612702a7b8d330a8ae66d9ca1229ef",
+    "tip": "4c47c8eee98d90ac0dfd6b54512c9e75fab342828d905a28259d0f9b4999d52301d838e13f2e4c64157a09cf777089a4:8991336a92c710c5f8c6713e92f40b841da91ab2b65e01a7819532da4a2879f239e55ed800d7e55f1ae3ff2de22313d7"
+  },
+  "scope": "Exact #67 fee validator and independent public accounting of previously certified valueless h93\u2013123; no consensus re-execution, new signatures, spend, or external receipts.",
+  "native_fee_test": {
+    "sponsor-1": 7080808,
+    "worker-0": 3770144,
+    "sponsor-0": 300890
+  },
+  "native_reserved_test": {
+    "sponsor-1": 34000051,
+    "worker-0": 20000030,
+    "sponsor-0": 6000009
+  },
+  "native_released_test": {
+    "sponsor-1": 26919243,
+    "worker-0": 16229886,
+    "sponsor-0": 5699119
+  },
+  "fee_settlement_counts": {
+    "legacy-full-reservation": 3,
+    "execution": 27
+  },
+  "role_token_delta_micro_units": {
+    "sponsor-1": -28000000,
+    "worker-0": 16000000,
+    "wallet30": 9000000,
+    "wallet10": 3000000
+  },
+  "fixture_token_supply_micro_units": 242000000,
+  "new_external_commercial_receipts": 0,
+  "terminal_original_manager_token_custody_micro_units": 0,
+  "peak_original_manager_token_custody_micro_units": 11000360,
+  "retained_original_resource_and_temporal_refusals": [
+    95,
+    113,
+    114,
+    121,
+    122
+  ],
+  "certified_call_accounting": [
+    {
+      "height": 93,
+      "transaction": "e59329ee97b4f19a104187837b7a82428673fe7a969ac072ac17019c74111be3",
+      "tip": "713b788542bea50f4620f8faa656e0425601d7acea303b031665458a693279728e0163e68a5e9e2eb78fe43c974612f0:7a6cba12e1298b004ce7f89beaef1d72cda6bbc9714d44c9dbaf265ee31084ce0c938a616194d25871484a75c6382e2f",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 2000003,
+      "reserved_test": 2000003,
+      "released_test": 0,
+      "model": "legacy-full-reservation"
+    },
+    {
+      "height": 94,
+      "transaction": "cd8e2c9090c3a3ca2328cd1f7c996aea4303d391d760cc0e93c9e1104874740d",
+      "tip": "895d457eacc994ddf9063ab3305dc7f1ec4157cc0a72723a01be3e464c0e8c640d4cca2bde66c3d358d91d26ff544611:53f7ecbea53901d8ea82532a91a847dbf73aa8014bd482d2078e4e79982650ac5ec7967f8754e8db106bad82ededa811",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 2000003,
+      "reserved_test": 2000003,
+      "released_test": 0,
+      "model": "legacy-full-reservation"
+    },
+    {
+      "height": 95,
+      "transaction": "ec3e2e100b65636b1bf012a11e897ca1db5312d5e883e2c99852e03dcd3b8982",
+      "tip": "4578f7ab4930ad81004680b4a2f2e58ef13a0b80c7f0178c20d5da6e8ddc89083d373e31ea019b3bba4136fb4f954c0a:a22f8968c0baf4a6640b6d8c9788dd3743b46c0d72a023a1e079bce23c9e026edf98d31a87a79ee476f26d139cd0871f",
+      "actor": "worker-0",
+      "outcome": "reverted",
+      "fee_test": 2000003,
+      "reserved_test": 2000003,
+      "released_test": 0,
+      "model": "legacy-full-reservation"
+    },
+    {
+      "height": 97,
+      "transaction": "99281e2477e8aeb9e2cb60f964d13be77e895ad76ee5b98e144a182a5fc3b50f",
+      "tip": "762eb187fa73169e037ada653f0127a085b2162fef65347a89f052f3fe524a09a67996a980842ade284d666217df26a3:84200caed24d0cdbdb34479fca506c66ba46504d1369b05cae4432d9bf29de999846d990e67a6270b3410c863b320e85",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 213866,
+      "reserved_test": 2000003,
+      "released_test": 1786137,
+      "model": "execution"
+    },
+    {
+      "height": 98,
+      "transaction": "8e4b77da3eb0afc30d811d74a0e1a26bf2f6645450b8f4432732d1a359937f18",
+      "tip": "9d1c04492d9e101f7d899019f2ca4e5b7b079f52796707d4f041ae5180c2816e20c0e5adcd56a29e3939b91acba4c530:57c9a583801b55c6364cacc944437c2a8e21cfd75a857a5ebc7901a31bf0ea74650e587f1e747dafe06dfc3359be6d6d",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 188279,
+      "reserved_test": 2000003,
+      "released_test": 1811724,
+      "model": "execution"
+    },
+    {
+      "height": 99,
+      "transaction": "43ddcd6b61e6a9280659b5399feeb9bc2c7edf947f7b210e6221d4fc86728c53",
+      "tip": "ec01023d598f0b8d2a535664161e9bee1b5ea47eff5d5f1af003cf0e4f4f5228fac7967297f7c8c0ac4b404a989464cd:2e9c2e88ce1735ebc258912b4cc1f0320f6131b1f97598024058e70ffbd12c48baf7971d54c1644912be9fb4d5d14fd2",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 443407,
+      "reserved_test": 2000003,
+      "released_test": 1556596,
+      "model": "execution"
+    },
+    {
+      "height": 100,
+      "transaction": "7766094dabe4fc4dad4c1ec79520b710145c23c4d8be083958b648786953aa16",
+      "tip": "c4e67f7aed4bab3cab5e403d81c8e482f00b99a079da20c49cc82f0b60fe6a4bb26893156ad1a1e02c2d0acf3a6a20b7:a501a10519d1901118968efa96457c7004f83972c3ebc01f9960dae89827ccaf5199525b16289c2e5a546835d8a1462a",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 228738,
+      "reserved_test": 2000003,
+      "released_test": 1771265,
+      "model": "execution"
+    },
+    {
+      "height": 101,
+      "transaction": "89f8bc7da5000c6f2a252448611337761e6eb08882a2330c26363480baee3f6f",
+      "tip": "691685e30092282a001c7efcc509247fea86deaafe3dff9c0c3e7b3c0d944c83e6227c9e9582a34d0337089d13283d14:3a6c402771cf9ab909f74eeed7ac9c84babd1845237a06742b9caf7e848cdf401a78792fd198e2caf86e1c3e3db721ac",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 213866,
+      "reserved_test": 2000003,
+      "released_test": 1786137,
+      "model": "execution"
+    },
+    {
+      "height": 102,
+      "transaction": "d7e1f5db8f5f54a1874a049f81f8e81bfaef73d8b14e328c0d42a45c979133d1",
+      "tip": "281d21a7c5832f365682b0636ffa83a39dff8c8111141a97b3914f471136b077c48032cdaf37cf1ea54abf3f4aade038:64482c8e49f89eadaa61184f7a07bf099339a2c6301414b7c81d7a727b67daef177d802538b7c347d754fc0ab0f1c5d1",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 190194,
+      "reserved_test": 2000003,
+      "released_test": 1809809,
+      "model": "execution"
+    },
+    {
+      "height": 103,
+      "transaction": "521bf902312c565ea6d5c487b8d19d4cb13d00a1eeffe4e757ed1917da5eb3d7",
+      "tip": "d483a4f6d0560c7ca89ccb9888550c87d81b0460c949db0c44e3920ced7a0ff54cb66d5bb6c2f217c86c3603412ea04d:2affdfb33359c075408e10c0790ddcbcd8ed3a184b1a147cb2e2dc3040785f9c48e8ac26798465e367c13b6ba6561e32",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 443407,
+      "reserved_test": 2000003,
+      "released_test": 1556596,
+      "model": "execution"
+    },
+    {
+      "height": 104,
+      "transaction": "c5f9edd56004f74b5b5609ea1d5456f47b5ef573bbd0925b240d9166963f7648",
+      "tip": "521a57ca5e24d7be5634a4eede03ceb045a4a4e6746335efd3f20dadadb8ab7283055ede91fbb65fe7d233d0c314acb5:7482ccf466f934aad7cbd6bd269a1df271983161b3d89ae77c643953c5735e4972c6447c7582b488955a3c507cf6d4e6",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 228738,
+      "reserved_test": 2000003,
+      "released_test": 1771265,
+      "model": "execution"
+    },
+    {
+      "height": 105,
+      "transaction": "3d4314448d2ed8672a86e3fd5b18a4bec8efb14f67a2cfe4548c0e3a18d9f54e",
+      "tip": "59c39b8562c04494875c9163e4e4741e2d7f9d10199a44e2dc56ae9aaaab448d016d67179d890010ac2249bf93198aa5:7a58e0acff549fb69db5e3c7db33587787d9051a1ba7ea069877ba3605ad3d55033ab2c2806877fdac0c3069575fec22",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 213866,
+      "reserved_test": 2000003,
+      "released_test": 1786137,
+      "model": "execution"
+    },
+    {
+      "height": 106,
+      "transaction": "ab86e8ab663734946a22eb8fa44b8fdd77d267b8248778aeda2d8425936a23ce",
+      "tip": "da180b6ab17c5779d415514917a5957f38c4bb51722b3b4c932416be26124f07b0f72f3f0b7f10f1968a908ed74c1de1:9ff239f5b6c6d083ec3aaa06b3bd68c8e0fb61cf8801de20d4a914aed48bde398d87505fd1d49fd1af4abdb79dc29349",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 190194,
+      "reserved_test": 2000003,
+      "released_test": 1809809,
+      "model": "execution"
+    },
+    {
+      "height": 107,
+      "transaction": "c6a698beebc58a777efd9277ac3c7a764dee2393c6b0073afbf4a6fa7a3df1f3",
+      "tip": "1b4e2ea8b6a9f9e38d5eca0c2a13473b4f7a53dfbbc491c3b603d21e2d16e3b3f5ba86b7acc07b3bf392db16bd95865f:7cf440b1557f3085013c1f83a934b22f23164c67b39bf62c66394c760cf59a69be0a1011b4a174efff55373c65f940da",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 443407,
+      "reserved_test": 2000003,
+      "released_test": 1556596,
+      "model": "execution"
+    },
+    {
+      "height": 108,
+      "transaction": "b181cfe280d4caeaee1de7d05c1b5dffe54b92898a4b4afbd08ce3ca71d8514f",
+      "tip": "6ce5ee2b88a089005210ca08c0dce97e5955a0a1f07d8bab25356963914f05776c6d576290a36c67739879ff62b554eb:5ee525df9ceb9274e27562be81060d0abf290eef665bb7119b7c2563bfcc18f3a9db62a20283fe4506b0966cc972a1f2",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 24604,
+      "reserved_test": 2000003,
+      "released_test": 1975399,
+      "model": "execution"
+    },
+    {
+      "height": 109,
+      "transaction": "7310e7b4059a6bf9e969477fec0a56eec7fe3f7d6f9a25b9355339d1874ad1d0",
+      "tip": "e21d5817ffd0a48d5f5832e8c574cf65b50a638f24841e5b3d3980956b08c0a17e8f494414f91354e5253a8b2d8d3b7b:a8f555d8554d9d9d0ddcb90436f7b4c0c8ad33dcf6ec03e1f3c9005d4063adee761afda1a5e22af558661bf334bffd7f",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 227206,
+      "reserved_test": 2000003,
+      "released_test": 1772797,
+      "model": "execution"
+    },
+    {
+      "height": 110,
+      "transaction": "82ac073398effd94d154203368136cde838ba7136a62e1c3eb6c6f8fb6108712",
+      "tip": "91bf79817fef710d0ad88631093619cff8ef21bf527d329c840308944a4e45c13986937b6ce4e0f7c029943b5ffd426c:051b9b3f050c8ff9eb65caeecd12edf60428b2169f5ebe80fde5df06d0ba91e621fddb1387e4dd685eeebbf490fd0147",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 153086,
+      "reserved_test": 2000003,
+      "released_test": 1846917,
+      "model": "execution"
+    },
+    {
+      "height": 111,
+      "transaction": "6b8db34434f358162bd0a8fb9528e54c8daa866d40af4026eee1df4c28b779ea",
+      "tip": "e35d2f62108f01d9debedd579f7ecb5b0f0fdadc6afc1fbd85bb3cc32162297baf252b82558455dcbe8a03e7105d8cf1:da89195cc15936620ab186b49801cad12eeefb5066db2ba0015b3866743bb255875a22513d931b033981067dceb7d862",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 224908,
+      "reserved_test": 2000003,
+      "released_test": 1775095,
+      "model": "execution"
+    },
+    {
+      "height": 112,
+      "transaction": "21269e9e4998683aad1ad3e76ec727155f971c56daea2714b9104e2195c1a817",
+      "tip": "6299c77aab493ccaa08c3171eeeba2b4c951d08f05af5df52b873b0004cba8c83d3cad05c1916c45268f8cf24c2eaace:3f6ae212ab91e6246fcc64ebbf9710c3e7f746e230c7fed68aac97857856b2948dfbe9d86272cc44de28c0589e802fb1",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 213870,
+      "reserved_test": 2000003,
+      "released_test": 1786133,
+      "model": "execution"
+    },
+    {
+      "height": 113,
+      "transaction": "7326bf12910e5e915c5e91c5662b143a7d82b46871fb381a4f9865bb97298dbf",
+      "tip": "cdfaedd3a64bf53b8ac6953bfda341b5668c7ea2ed4fb13b03a65146fc1ae1dd79de197a2fd315f6a7280f1d9c3f27ae:f5dc505b9feece42b96f0dc392c6414ee5c1f16962b78b1bb9b1d4c3d04d8e73bc5eff6eaa374fc680f0cf8d6f063aa4",
+      "actor": "sponsor-1",
+      "outcome": "reverted",
+      "fee_test": 29474,
+      "reserved_test": 2000003,
+      "released_test": 1970529,
+      "model": "execution"
+    },
+    {
+      "height": 114,
+      "transaction": "a3cd56675da74cfa8a72470a23bca09325fb080c00e788694c43fc3bee2c2d70",
+      "tip": "22413880c95516a04b5f28f244f1932d89e2f903af03050ac7c7dd5308ab1d471f37f1222a7e0737445934e4dfc3fb86:515a5b379c27ba7d7b6a4a07d08e14c9924dd99f5e27d47bb10e37fbae2a8d3c0ab3c0c2b39ac1cb6d5a3aa4d0868718",
+      "actor": "sponsor-1",
+      "outcome": "reverted",
+      "fee_test": 29474,
+      "reserved_test": 2000003,
+      "released_test": 1970529,
+      "model": "execution"
+    },
+    {
+      "height": 115,
+      "transaction": "caf77c47be4db94185c8678328f49b9931f03a7dcabbf0628626d72a954249aa",
+      "tip": "0fef8cbb1358ecf6e09d2962bb9342d02ab87c0ff1d07f54521967396ed80a64c97d2d90843ffc2718682a430f8015ab:24ee2a7379f50e72f908798071e2152554e8e72e14b5ecc10de22427e30c48cf155b9fbf4856a726e149670d05ccd797",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 181122,
+      "reserved_test": 2000003,
+      "released_test": 1818881,
+      "model": "execution"
+    },
+    {
+      "height": 116,
+      "transaction": "a1669d4960a09d659948937907c032f30c6f1f0017a32bfe41ad7744038a7888",
+      "tip": "d55ff396cfc87dee6a53fc8c108ed3e5209ba281db0c0c5735f0a7bf9755268ec5a84c26c02a3e42188bdcaacadb2cd8:905705bb35e8fdfcf8e36fcb1294991f555fae361b764f6309e4c620492c7bdbe43d4606415a838fc30dc37b4a69e411",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 225291,
+      "reserved_test": 2000003,
+      "released_test": 1774712,
+      "model": "execution"
+    },
+    {
+      "height": 117,
+      "transaction": "f600172a12f53f00f68851ab328d0e7a585117f620c2f5b6d573362e9de453ad",
+      "tip": "24c3137fab0342a2a078165dd36ffd43d450fe1c656e95c9365cbe3360214a3ed8ea6874e8a587748a22f0643cf207f1:2ebce0f469c01c52d58facdf84c70c4a291ff4b7b8bece4fada3e52cf599a77b02c6e58a36059d57608f39dddbd47354",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 213870,
+      "reserved_test": 2000003,
+      "released_test": 1786133,
+      "model": "execution"
+    },
+    {
+      "height": 118,
+      "transaction": "de3cd43a4579b581dfcd9bd5c8deff705ae0e586c5c20e7818228c3263640bd4",
+      "tip": "0f81d0e102a3514de784252137ddffdce109b312340765aa035bc59b23329e73180bff46c6a1184f69853611d3acb332:3272af380cdeb0c75456af2a13a2a955444fd6db39367b23025bd12e71c95f5547f3027d8d8b8f23f99654f862868631",
+      "actor": "worker-0",
+      "outcome": "committed",
+      "fee_test": 132136,
+      "reserved_test": 2000003,
+      "released_test": 1867867,
+      "model": "execution"
+    },
+    {
+      "height": 119,
+      "transaction": "4d2243aadd310bdbe755b14e6b7f38e9f046eeed5f87cb8dcca783ad6c40ef5e",
+      "tip": "df541ffc1943b016ec268bf8e8da6ce867ebbb7b91f09414ad2c33f4c7a833d3728b1b37622a9f0b936c8b5352f83af8:16e47770784c736be41d8dd92f2cc4fdc5f494f5aec2fd563f42a1291dcfe666a26ba654aff8e3e6650a1376f3b09da4",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 24604,
+      "reserved_test": 2000003,
+      "released_test": 1975399,
+      "model": "execution"
+    },
+    {
+      "height": 120,
+      "transaction": "d76225a2bf75bfce09183ce4122d61d8dfcfa0fbb97a0e7f1ae89c2ba7a8f72d",
+      "tip": "19bb933ed6bc6e097bdc12b705b573243584d25276b30c0694032c16d6b64865a2d475718578caedec41b91d501e8796:53861ca5dfbcd704a6ffbcaa15374c7bf922924868835122c3f5250230cae075b8728dcf531ab082ffab3f14d80167cb",
+      "actor": "sponsor-1",
+      "outcome": "committed",
+      "fee_test": 173336,
+      "reserved_test": 2000003,
+      "released_test": 1826667,
+      "model": "execution"
+    },
+    {
+      "height": 121,
+      "transaction": "e39b0a410ff53a02cde35fc3317cf5f67e0de8821568b59a5a29098b357aafa8",
+      "tip": "d0f90d34b3a4b6b1c9ace714468d57ad664a0af79ca309d35a431576d753fda51053715108d8d54919b3e5ca20fb7e9e:467d88e31d2df6659c4e2d3cfaf2d38bbc6b72c0cfd40e764d2d39c2c4ed6b2eedff370fae6b49cf3a34a2853045da51",
+      "actor": "sponsor-0",
+      "outcome": "reverted",
+      "fee_test": 36619,
+      "reserved_test": 2000003,
+      "released_test": 1963384,
+      "model": "execution"
+    },
+    {
+      "height": 122,
+      "transaction": "f405a6cd34a04c271da56b5f3a277741b8a349e4a8ff050eec74b9d8aa78ed71",
+      "tip": "3d800a25be5f5e3364e958d5cc17d2da95b6d15a433323ab9d5c12fe19ded9fb260bf6e8ec5df736ca2882931a9d9868:148a9633157bc3404a31ef99799c69efeeb7e54b2e55524ca5381f449283564a6e5e1891b85149751866892e2b576539",
+      "actor": "sponsor-0",
+      "outcome": "reverted",
+      "fee_test": 36619,
+      "reserved_test": 2000003,
+      "released_test": 1963384,
+      "model": "execution"
+    },
+    {
+      "height": 123,
+      "transaction": "6f13be2ee3b1330fc932418ae64451d6a8851bebaf30fb027186bee514c0a44e",
+      "tip": "4c47c8eee98d90ac0dfd6b54512c9e75fab342828d905a28259d0f9b4999d52301d838e13f2e4c64157a09cf777089a4:8991336a92c710c5f8c6713e92f40b841da91ab2b65e01a7819532da4a2879f239e55ed800d7e55f1ae3ff2de22313d7",
+      "actor": "sponsor-0",
+      "outcome": "committed",
+      "fee_test": 227652,
+      "reserved_test": 2000003,
+      "released_test": 1772351,
+      "model": "execution"
+    }
+  ],
+  "erc20_postings": [
+    {
+      "height": 93,
+      "escrow_and_bond_custody": 0,
+      "transfers": []
+    },
+    {
+      "height": 94,
+      "escrow_and_bond_custody": 10000000,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff01000000000000000f",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 10000000
+        }
+      ]
+    },
+    {
+      "height": 95,
+      "escrow_and_bond_custody": 10000000,
+      "transfers": []
+    },
+    {
+      "height": 97,
+      "escrow_and_bond_custody": 11000360,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff010000000000000013",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 1000360
+        }
+      ]
+    },
+    {
+      "height": 98,
+      "escrow_and_bond_custody": 11000360,
+      "transfers": []
+    },
+    {
+      "height": 99,
+      "escrow_and_bond_custody": 0,
+      "transfers": [
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000010",
+          "micro_units": 3000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000011",
+          "micro_units": 1000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000013",
+          "micro_units": 6000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000013",
+          "micro_units": 1000360
+        }
+      ]
+    },
+    {
+      "height": 100,
+      "escrow_and_bond_custody": 10000000,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff01000000000000000f",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 10000000
+        }
+      ]
+    },
+    {
+      "height": 101,
+      "escrow_and_bond_custody": 11000360,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff010000000000000013",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 1000360
+        }
+      ]
+    },
+    {
+      "height": 102,
+      "escrow_and_bond_custody": 11000360,
+      "transfers": []
+    },
+    {
+      "height": 103,
+      "escrow_and_bond_custody": 0,
+      "transfers": [
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000010",
+          "micro_units": 3000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000011",
+          "micro_units": 1000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000013",
+          "micro_units": 6000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000013",
+          "micro_units": 1000360
+        }
+      ]
+    },
+    {
+      "height": 104,
+      "escrow_and_bond_custody": 10000000,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff01000000000000000f",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 10000000
+        }
+      ]
+    },
+    {
+      "height": 105,
+      "escrow_and_bond_custody": 11000360,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff010000000000000013",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 1000360
+        }
+      ]
+    },
+    {
+      "height": 106,
+      "escrow_and_bond_custody": 11000360,
+      "transfers": []
+    },
+    {
+      "height": 107,
+      "escrow_and_bond_custody": 0,
+      "transfers": [
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000010",
+          "micro_units": 3000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000011",
+          "micro_units": 1000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000013",
+          "micro_units": 6000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff010000000000000013",
+          "micro_units": 1000360
+        }
+      ]
+    },
+    {
+      "height": 108,
+      "escrow_and_bond_custody": 0,
+      "transfers": []
+    },
+    {
+      "height": 109,
+      "escrow_and_bond_custody": 7,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff01000000000000000f",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 7
+        }
+      ]
+    },
+    {
+      "height": 110,
+      "escrow_and_bond_custody": 0,
+      "transfers": [
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff01000000000000000f",
+          "micro_units": 7
+        }
+      ]
+    },
+    {
+      "height": 111,
+      "escrow_and_bond_custody": 1000000,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff01000000000000000f",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 1000000
+        }
+      ]
+    },
+    {
+      "height": 112,
+      "escrow_and_bond_custody": 2000000,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff010000000000000013",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 1000000
+        }
+      ]
+    },
+    {
+      "height": 113,
+      "escrow_and_bond_custody": 2000000,
+      "transfers": []
+    },
+    {
+      "height": 114,
+      "escrow_and_bond_custody": 2000000,
+      "transfers": []
+    },
+    {
+      "height": 115,
+      "escrow_and_bond_custody": 0,
+      "transfers": [
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff01000000000000000f",
+          "micro_units": 1000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff01000000000000000f",
+          "micro_units": 1000000
+        }
+      ]
+    },
+    {
+      "height": 116,
+      "escrow_and_bond_custody": 1000000,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff01000000000000000f",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 1000000
+        }
+      ]
+    },
+    {
+      "height": 117,
+      "escrow_and_bond_custody": 2000000,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff010000000000000013",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 1000000
+        }
+      ]
+    },
+    {
+      "height": 118,
+      "escrow_and_bond_custody": 2000000,
+      "transfers": []
+    },
+    {
+      "height": 119,
+      "escrow_and_bond_custody": 2000000,
+      "transfers": []
+    },
+    {
+      "height": 120,
+      "escrow_and_bond_custody": 3000000,
+      "transfers": [
+        {
+          "from": "ffffffffffffffffffffff01000000000000000f",
+          "to": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "micro_units": 1000000
+        }
+      ]
+    },
+    {
+      "height": 121,
+      "escrow_and_bond_custody": 3000000,
+      "transfers": []
+    },
+    {
+      "height": 122,
+      "escrow_and_bond_custody": 3000000,
+      "transfers": []
+    },
+    {
+      "height": 123,
+      "escrow_and_bond_custody": 0,
+      "transfers": [
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff01000000000000000f",
+          "micro_units": 2000000
+        },
+        {
+          "from": "ff5bb544a4b8ae23d82f80611d948cfbff64b2b7",
+          "to": "ffffffffffffffffffffff01000000000000000f",
+          "micro_units": 1000000
+        }
+      ]
+    }
+  ],
+  "negative_accounting_controls": [
+    {
+      "case": "fee raised by one TEST",
+      "result": "rejected",
+      "reason": "Prague fee differs from the metered settlement"
+    },
+    {
+      "case": "consistent fee and marker changed without changing typed EVM gas",
+      "result": "rejected",
+      "reason": "Prague meter differs from the EVM receipt"
+    },
+    {
+      "case": "funding transfer removed at h94",
+      "result": "rejected",
+      "reason": "transfer spending unavailable balance at h99"
+    }
+  ]
+}

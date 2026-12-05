@@ -1,0 +1,23 @@
+Processing /dev/shm/omega-ascension-rc9-install-final/src
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: cryptogenesis-omega
+  Building wheel for cryptogenesis-omega (pyproject.toml): started
+  Building wheel for cryptogenesis-omega (pyproject.toml): finished with status 'done'
+  Created wheel for cryptogenesis-omega: filename=cryptogenesis_omega-0.1.0-py3-none-any.whl size=2118925 sha256=09a8ea6232779f7326395c48f8afdb3d84ebbe73469fd177568c39b52411a5d8
+  Stored in directory: /tmp/pip-ephem-wheel-cache-2ijmbp_x/wheels/51/6a/49/53dc659b3356d3a4ac5ae5f919ce08a49f4431276c702d6180
+Successfully built cryptogenesis-omega
+09a8ea6232779f7326395c48f8afdb3d84ebbe73469fd177568c39b52411a5d8  /dev/shm/omega-ascension-rc9-install-final/dist/cryptogenesis_omega-0.1.0-py3-none-any.whl
+Processing /dev/shm/omega-ascension-rc9-install-final/dist/cryptogenesis_omega-0.1.0-py3-none-any.whl
+Installing collected packages: cryptogenesis-omega
+Successfully installed cryptogenesis-omega-0.1.0
+Confirmed runtime module origin under installed package target
+test_checkpoint_rpc_preserves_governed_storage_and_original_receipts (__main__.PragueStateGovernanceTests.test_checkpoint_rpc_preserves_governed_storage_and_original_receipts) ... ok
+test_governed_migration_preserves_populated_contract_clock_and_receipts (__main__.PragueStateGovernanceTests.test_governed_migration_preserves_populated_contract_clock_and_receipts) ... ok
+test_keyless_replay_and_witnessed_checkpoint_verify_exact_slot_commitment (__main__.PragueStateGovernanceTests.test_keyless_replay_and_witnessed_checkpoint_verify_exact_slot_commitment) ... ok
+test_sponsor_and_actor_pay_actual_use_and_limit_refusal_pays_reserved_fee (__main__.PragueStateGovernanceTests.test_sponsor_and_actor_pay_actual_use_and_limit_refusal_pays_reserved_fee) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 58.218s
+
+OK

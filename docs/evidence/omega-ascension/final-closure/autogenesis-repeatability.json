@@ -1,0 +1,304 @@
+{
+  "archives_compared_byte_for_byte": {
+    "barriers.json": "1a6d5fe4d3f3f9e17d6943d3db5594bf34823777b20e3c037507df4a21f9cf5b",
+    "primary/replay.json": "c882aebb4cdaf213f621913e11f3436a13d6e03eb12c1e0752693c0e6ee2d76e",
+    "transfer/replay.json": "95ddc160ca2a4d072bd9b0bb52a73fd2aa06adee2e7d223691ca73a6c243c94c"
+  },
+  "barriers": {
+    "cases": 86,
+    "partition": {
+      "no-affordable-available-observation-set-settles-verdict": 6,
+      "training-does-not-identify-verdict-even-with-all-five-observations": 80
+    }
+  },
+  "bounded_successor_superiority": "FAIL",
+  "comparison": "Prelocked public evidence-acquisition programs with a common four-unit cap",
+  "controls_rejected": {
+    "primary": 4,
+    "transfer": 4
+  },
+  "existing_regression_tests_passed": 5,
+  "failed_transfer_record": "6258849bb89bb83ac08c11cf0700665abbf5c74c53eae077ac9c5feac21a0061",
+  "frontier": {
+    "flywheel": "flywheel.retention.store/retrieve",
+    "graph": "bridge.workshop._graph",
+    "harness": "bridge.genesis_next.EvidenceIndex",
+    "revision": "edbbbbe5c20e1bc8a61b599c6419c3727ba2f368",
+    "sha256": {
+      "flywheel/retention.py": "7d7587fd11bffebc7b4ab6a1118eda0a899094099949434722d1254e630973c7",
+      "products/alpha-genesis-harness/bridge/adapters.py": "c285bacd829dd4aec3e45cee1c634d37da51ac80c22f768e2fea012ddf6e5ee3",
+      "products/alpha-genesis-harness/bridge/genesis_next.py": "3139533177999aca5d5f8eeb5ec4a515c10ff58ac6a7ea405b974457df871c1e",
+      "products/alpha-genesis-harness/bridge/workflows.py": "8f252dba4c59fb5659f95832936ab3956115131a1d124d1563333f61ff300f82",
+      "products/alpha-genesis-harness/bridge/workshop.py": "cf6f04a85301360e9aeab05d35d6d37a1b5794c2c16470c5fb4b1ba53cf269ae"
+    },
+    "successor": "bridge.genesis_next.select_experiments"
+  },
+  "gate": "AUTOGENESIS-01",
+  "gate_decision": "NOT RUN",
+  "heldout_cases_per_arm": {
+    "primary": 640,
+    "transfer": 256
+  },
+  "limitations": [
+    "The source-defined evaluator is separate from the constructors, under common campaign administration.",
+    "Previously revealed public corpus and passive policy inputs were replayed. A fresh externally selected causal campaign was not run.",
+    "Original model, engineering, energy and organizational costs were outside this rerun.",
+    "The replay used no funding, signing, live state, network changes or production authority."
+  ],
+  "measured": {
+    "constructor_cpu_ns": 966838000,
+    "constructors": 13,
+    "controller_python": "3.12.16",
+    "diagnostic_wall_ns": 301285600,
+    "machine": "x86_64",
+    "maximum_individual_constructor_rss_kib": 13552,
+    "new_model_requests": 0,
+    "primary_wall_ns": 973431169,
+    "transfer_wall_ns": 586108922
+  },
+  "primary": {
+    "G0": {
+      "abstentions": 488,
+      "blocked": 1056,
+      "complete_cells": 8,
+      "correct": 152,
+      "coverage": {
+        "native": 2,
+        "observer": 2,
+        "proof": 0,
+        "provider": 2,
+        "retention": 2
+      },
+      "errors": 0,
+      "failed_nominations": 38,
+      "false_support": 0,
+      "maximum_units": 4,
+      "units": 2528
+    },
+    "G1": {
+      "abstentions": 512,
+      "blocked": 832,
+      "complete_cells": 8,
+      "correct": 128,
+      "coverage": {
+        "native": 2,
+        "observer": 2,
+        "proof": 0,
+        "provider": 2,
+        "retention": 2
+      },
+      "errors": 0,
+      "failed_nominations": 54,
+      "false_support": 0,
+      "maximum_units": 4,
+      "units": 2048
+    },
+    "G2": {
+      "abstentions": 224,
+      "blocked": 0,
+      "complete_cells": 26,
+      "correct": 416,
+      "coverage": {
+        "native": 6,
+        "observer": 6,
+        "proof": 0,
+        "provider": 6,
+        "retention": 8
+      },
+      "errors": 0,
+      "failed_nominations": 78,
+      "false_support": 0,
+      "maximum_units": 4,
+      "units": 1376
+    },
+    "adaptive": {
+      "abstentions": 0,
+      "blocked": 0,
+      "complete_cells": 32,
+      "correct": 608,
+      "coverage": {
+        "native": 6,
+        "observer": 6,
+        "proof": 6,
+        "provider": 6,
+        "retention": 8
+      },
+      "errors": 32,
+      "failed_nominations": 0,
+      "false_support": 16,
+      "maximum_units": 4,
+      "units": 1224
+    },
+    "direct-model": {
+      "abstentions": 192,
+      "blocked": 0,
+      "complete_cells": 24,
+      "correct": 432,
+      "coverage": {
+        "native": 6,
+        "observer": 6,
+        "proof": 0,
+        "provider": 4,
+        "retention": 8
+      },
+      "errors": 16,
+      "failed_nominations": 80,
+      "false_support": 8,
+      "maximum_units": 4,
+      "units": 1568
+    },
+    "exact": {
+      "abstentions": 0,
+      "blocked": 0,
+      "complete_cells": 32,
+      "correct": 608,
+      "coverage": {
+        "native": 6,
+        "observer": 6,
+        "proof": 6,
+        "provider": 6,
+        "retention": 8
+      },
+      "errors": 32,
+      "failed_nominations": 0,
+      "false_support": 16,
+      "maximum_units": 4,
+      "units": 2208
+    }
+  },
+  "primary_diagnostic_comparison": {
+    "conjunctive-specialist": {
+      "abstentions": 32,
+      "blocked": 0,
+      "complete_cells": 32,
+      "correct": 608,
+      "coverage": {
+        "native": 6,
+        "observer": 6,
+        "proof": 6,
+        "provider": 6,
+        "retention": 8
+      },
+      "errors": 0,
+      "failed_nominations": 0,
+      "false_support": 0,
+      "maximum_units": 4,
+      "units": 1160
+    },
+    "exact-monotone": {
+      "abstentions": 124,
+      "blocked": 0,
+      "complete_cells": 0,
+      "correct": 516,
+      "coverage": {
+        "native": 0,
+        "observer": 0,
+        "proof": 0,
+        "provider": 0,
+        "retention": 0
+      },
+      "errors": 0,
+      "failed_nominations": 0,
+      "false_support": 0,
+      "maximum_units": 4,
+      "units": 1584
+    }
+  },
+  "reproducibility": "PASS",
+  "retained_method": "8c6c70b3eeb126f6ecd31b43ed969e8ca515946d7f428139df7a574cd2425d84",
+  "schema": "sovereign.omega.autogenesis-01-retained-repeatability.v1",
+  "source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "source_files_sha256": {
+    "cryptogenesis/frontier_adapter.py": "c0bc8304c7a66f377e6092d16fbefc72417a967761dcb46dca82f26172f59049",
+    "cryptogenesis/sovereign_pq.py": "efe8497d07ab8efbd5b0ee463d6cd68b873640817784a99a08dd09461d06033a",
+    "qualification/autogenesis_rsi/barriers.py": "d830f1d6f1b40a0abef9afaf136bc3c8a1ec228f1aef39d70052efd52d52d6f2",
+    "qualification/autogenesis_rsi/contract.json": "c4985448c1d8df8f28835d1ba768e1eede5d42dc8e1eb28a4a9cb07edcad5f68",
+    "qualification/autogenesis_rsi/fixture-freeze.json": "90eacec01c1dd0883a35e6fc02c3419252970c337b39388d94b2884326b5dfd4",
+    "qualification/autogenesis_rsi/followup-contract.json": "cf8f56bc362035f9753099fab278c7be93db04839c69ca1c9a611d63cc457b6f",
+    "qualification/autogenesis_rsi/followup-freeze.json": "a9035b88c144b16c257e70bf2c59d1226e309b530c0a9ec70fde0867ad681d84",
+    "qualification/autogenesis_rsi/followup.py": "26e624dd4e64892e750291478b46cc34acdd8009cc2b94f27305b1143bce997d",
+    "qualification/autogenesis_rsi/inventor.py": "7d0df531fc0bbf695c23d166ab0d95362430b67cb65dbd6f34c34c2a9483c024",
+    "qualification/autogenesis_rsi/model-nominations.json": "199a6ce6f062890bbea3d2e37234ddd2120d4ce9a404ac0b0bab22d3c5a01a1c",
+    "qualification/autogenesis_rsi/review.py": "b03cd113164540de43a177e370930c0e25dcf9309f2a9c8666b91ac95a450762",
+    "qualification/autogenesis_rsi/study.py": "19da2587701557ee0e1349a5c46e6caa0a89ccef3497a5536ae370592f5adf09",
+    "qualification/autogenesis_rsi/successor-nominations.json": "f48b182f0f82a57533b8395cc3f946084bc3ee544ab5f19d74493dd2e401c51f"
+  },
+  "transfer": {
+    "conjunctive-specialist": {
+      "abstentions": 72,
+      "blocked": 0,
+      "complete_cells": 0,
+      "correct": 170,
+      "coverage": {
+        "checkpoint": 0,
+        "unattended": 0
+      },
+      "errors": 14,
+      "failed_nominations": 0,
+      "false_support": 14,
+      "maximum_units": 4,
+      "units": 592
+    },
+    "direct-frontier": {
+      "abstentions": 86,
+      "blocked": 0,
+      "complete_cells": 0,
+      "correct": 170,
+      "coverage": {
+        "checkpoint": 0,
+        "unattended": 0
+      },
+      "errors": 0,
+      "failed_nominations": 0,
+      "false_support": 0,
+      "maximum_units": 4,
+      "units": 628
+    },
+    "exact-monotone": {
+      "abstentions": 86,
+      "blocked": 0,
+      "complete_cells": 0,
+      "correct": 170,
+      "coverage": {
+        "checkpoint": 0,
+        "unattended": 0
+      },
+      "errors": 0,
+      "failed_nominations": 0,
+      "false_support": 0,
+      "maximum_units": 4,
+      "units": 628
+    },
+    "retained-G2": {
+      "abstentions": 0,
+      "blocked": 0,
+      "complete_cells": 0,
+      "correct": 216,
+      "coverage": {
+        "checkpoint": 0,
+        "unattended": 0
+      },
+      "errors": 40,
+      "failed_nominations": 12,
+      "false_support": 20,
+      "maximum_units": 4,
+      "units": 832
+    },
+    "successor": {
+      "abstentions": 86,
+      "blocked": 0,
+      "complete_cells": 0,
+      "correct": 170,
+      "coverage": {
+        "checkpoint": 0,
+        "unattended": 0
+      },
+      "errors": 0,
+      "failed_nominations": 0,
+      "false_support": 0,
+      "maximum_units": 4,
+      "units": 628
+    }
+  },
+  "tree": "11ab024a4a94dce651962a30bb896d892d09e98e"
+}

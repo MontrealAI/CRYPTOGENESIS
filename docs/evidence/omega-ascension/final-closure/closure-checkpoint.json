@@ -1,0 +1,42 @@
+{
+  "campaign": {
+    "earliest_attempt": "2026-12-05T16:40:42-05:00",
+    "next_gate": "Original host and dual-clock eligibility, then one certified submission and keyless replay.",
+    "prewarm_scheduled": "2026-12-05T16:32:00-05:00",
+    "settlement_attempt_recorded": false,
+    "terminal_public_height": 46
+  },
+  "integrated_head": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "local_qualification": {
+    "fresh_installed_v5_tests": 4,
+    "identical_offline_wheels": 2,
+    "release_tests": 36
+  },
+  "recorded_utc": "2026-12-05T00:13:49+00:00",
+  "release_preparation": "ef6583a6f35d2b26c5c93e6882d607384f27a909",
+  "release_preparation_tree": "beaa2df7fcbeb4e143e5e831fe12cbf5bde0a1c5",
+  "release_preparation_wheel_sha256": "09a8ea6232779f7326395c48f8afdb3d84ebbe73469fd177568c39b52411a5d8",
+  "schema": "sovereign.omega-ascension.closure-checkpoint.v1",
+  "scope": {
+    "advancement": "Bounded repeatability and scope controls only. Successor superiority failed.",
+    "ethereum": "Scoped comparator and V5 installed qualification. Full Ethereum conformance remains open.",
+    "financial_authority": false,
+    "release": "Preparation branch only. Published RC.8 remains current."
+  },
+  "sha256": {
+    "autogenesis/PR67-AUTOGENESIS-REPEATABILITY.tar.gz": "a4ccdd8c4f532acd836d124a012684ef934b9e4c9c59433c5d0bdd6ba744e5ce",
+    "economics/PR67-ACCOUNTING.md": "68e24b3f505f701b88bf8047cae21f4219829ad63954bc1d84e70eec2f47b30c",
+    "economics/PR67-H123-ACCOUNTING.json": "5aba70385a49987b13cb923c9454918a79538add75fc057a72b914278f2a9a33",
+    "economics/reconcile_pr67.py": "51b62d8018822e065d8ef9dd93011a993156e50aeaabc6466576abac65dbf9a0",
+    "ethereum/PRAGUE-V5-GETH-CONTEXT.md": "73c25751f3e29c348f9d94f419dd46b22f65610f19c1f862aeb72cf0988e0bb7",
+    "ethereum/SOVEREIGN_PRAGUE_V5_GETH_CONTEXT.tar.gz": "2b256f0338c0929f8d59dc08f8d6014dca3f77a9ddbc749ccd5ad559ffd87f10",
+    "ethereum/prague_v5_context.py": "9fd5680794d670c57fdcf07711f3a37b77779266b76d8b0cd821d7ac2b920220",
+    "protocol/PR67-AUTHORITY-RECOVERY-EVIDENCE.tar.gz": "eb55b423e3b1555a34f25bb98342acac147370b8204597242322a7bdf5359b6e",
+    "scope/original-payout-verifier-controls.json": "62059213eb3104496d463fb30756f04b063f11e9d24e76882653edb54e9f6aec",
+    "scope/pr67-readback.json": "d7933d43576ac66d923f0c5a81f236e6f19a33b74129636b75fd5490855c61c7",
+    "scope/rc9-installed-v5-namespace-control.log": "6b9bb29df5c2ebcb60a0ccb3aa5457252b68aca07ee933eefbae7ea1db4c3d86",
+    "scope/rc9-installed-v5.log": "dbe264cbda19a5504019e601bf547e9b0fb0a8cdb9f304464fd165e4490ba172",
+    "scope/rc9-release-qualification.log": "2ff024ba4183c89685da924ddd2ae112afc5127fcf8dd60b731fd1d75303cca2",
+    "scope/rc9-second-wheel.log": "0daee9c1d7999e6b5fde3e1b018acd245ccd64271cbaff95eced925bc9f220ad"
+  }
+}

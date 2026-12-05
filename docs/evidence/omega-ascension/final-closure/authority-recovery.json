@@ -1,0 +1,32 @@
+{
+  "anchor": {
+    "block_id": "68f5458c50e14c855a56efc0d026fcd0ba83eae36828dd4c7a39fa20d712d6f3e440f4ff0cca15290e2ed3026efbb317:830c67f0ede7f76895970844cd1f8be0d7e19fa5b7047560e2f3255b2f725740040d483ca6ad65d4fadbabd5c275204f",
+    "chain_id": "9da8320691162a41315ccdfab3cb4f3806eae074dc8aac75c6d75314dca06362504906e2572210a5f49a246af8535323:60e66b657920ab1b53f8ffbd3df0173bf20a672ef1675341d549de2683ec699853fdee124f39805e7344b2335b76c0bc",
+    "height": 3,
+    "issued_at": 1796429194,
+    "policy_digest": "c3d0df0dfbddca9556b6750cf2ef36d083aa714abcba8aba09cd14e6147fd15248a7621a4237d97c1e99e862f59d7702:26c1bdc015942ea8de4e6a4a8633559cef35e04bae46d3b443d831681b74e931dc18f9933bb38a1c921b45460b93c737",
+    "policy_version": 1,
+    "schema": "cryptogenesis.retained-anchor.v1",
+    "state_root": "282459afe5510dc3af497fe9faa40c6b581d32f5a0ab75d513b2456049c6c1c2487c97d01f0677c7ad52e00f0301b81b:772c44f0060ceb72b00b97f59233ab964bee26bd7d94d19535a09643dcd0cae48758e2aba830297d129986f540a86ace"
+  },
+  "balances": {
+    "alice": 83,
+    "bob": 17
+  },
+  "current_roster": [
+    "incoming",
+    "validator-2",
+    "validator-3",
+    "validator-4"
+  ],
+  "expired_witness_checkpoint_refusal": "checkpoint is expired or issued in the future",
+  "retired": [
+    "validator-1"
+  ],
+  "source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "status": "PASS_KEYLESS_ROLE_SEPARATED_RECOVERY",
+  "tree": "11ab024a4a94dce651962a30bb896d892d09e98e",
+  "trusted_pins_sha256": "ed2c24d20d4be2d50218793818c3813a8a2a62dc6d1372fc25997ca0749f1d72",
+  "verified_native_archive_sha256": "ee14c0f6cb2893fa8435d3fb1176b03fae9dfcdb7e00a2be41334b40eb654cfc",
+  "witness_checkpoint_sha256": "514d80f051cdf6a3a108203f74a568c5d4c9863eb135a40d83b9b6862388ee3c"
+}
