@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
-from cryptogenesis import certified_time, evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
+from cryptogenesis import certified_time, custody, evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet_app import WalletApplication
@@ -268,6 +268,54 @@ class PragueStateGovernanceTests(unittest.TestCase):
                     self.assertEqual(sdk.native_supply(certified)["total"], sdk.native_supply(head)["total"])
                     queue.prune(certified)
                     self.assertEqual(queue.pending(), [])
+
+    def test_wallet_assembles_and_submits_at_certified_time_activation(self):
+        migration = SealingFixture(self.v4_activation, self.seats, self.keys)
+        admission = self.admission(migration.ledger, prague_state_intent.PROFILE, prague_state_execution.specification())
+        migration.include(admission, timestamp=AS_OF)
+        for head in (self.v4_activation, migration.ledger):
+            deployment = native_sdk.proposal(head, OWNER, "evm_create", {
+                "gas": 150_000, "value": 1, "data": constructor(0, "00"),
+            })["payload"]
+            for kind, payload in (("transfer", {"to": SPONSOR, "amount": 1}), ("compute", deployment)):
+                with TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    retained = state_head(head)
+                    clock = head.state[certified_time.FIELD]
+                    request = custody.prepare_request(head, kind, OWNER, payload)
+                    approval = custody.inspect_request(head, request)["request_id"]
+                    fragments = []
+                    for algorithm, key in self.keys[OWNER].items():
+                        path = root / f"{algorithm}.json"
+                        wallet.save_wallet(path, {algorithm: key})
+                        fragments.append(custody.sign_request(head, request, approval, path, algorithm))
+                    packet = ledger.envelope(request["transaction"], {
+                        item["algorithm"]: item["signature"] for item in fragments
+                    })
+                    identity = transaction_id(packet)
+                    encoded_packet = canonical(packet).decode("ascii")
+                    with closing(TransferQueue(root / "pending.sqlite3", head, governed=True)) as queue:
+                        def submit(item):
+                            self.assertTrue(queue.admit(head, item)["accepted"])
+                            return {"state": "accepted"}
+
+                        app = WalletApplication(SimpleNamespace(ledger=lambda: head, receipt=lambda _: None),
+                                                SimpleNamespace(root=root), SimpleNamespace(submit=submit))
+                        with self.subTest(profile=head.compute_config()["evm"], kind=kind, route="assemble"):
+                            with self.assertRaisesRegex(ledger.LedgerError, "insufficient distinct"):
+                                custody.combine_fragments(head, request, approval, fragments[:1])
+                            result = app.assemble({"request": canonical(request).decode("ascii"), "approval": approval,
+                                                   "fragments": [canonical(fragments).decode("ascii")]})
+                            self.assertEqual(result, {"id": identity, "envelope": encoded_packet})
+                        with self.subTest(profile=head.compute_config()["evm"], kind=kind, route="submit"):
+                            sent = app.submit({"envelope": encoded_packet})
+                            self.assertEqual(sent["id"], identity)
+                            self.assertEqual(sent["delivery"], "reported")
+                            self.assertEqual(app.local.pending(head.chain_id, identity), packet)
+                            self.assertEqual(app.retry({"id": identity})["delivery"], "reported")
+                            self.assertEqual(queue.pending(), [packet])
+                        self.assertEqual(state_head(head), retained)
+                        self.assertEqual(head.state[certified_time.FIELD], clock)
 
     def test_public_node_state_serializes_authenticated_slot_headers(self):
         legacy = self.v4_deployed.state["compute"]["evm"][self.address]

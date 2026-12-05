@@ -17,6 +17,7 @@ import webbrowser
 
 from . import custody, wallet
 from ._wallet_qrcode import QrCode
+from .certified_time import preview_at_head
 from .codec import MAX_BYTES, canonical, digest, loads
 from .history_renewal import retained_checkpoint
 from .ledger import FEE_SPONSORSHIP, SUSTAINED_ROUND_PROFILE, _identifier, _object
@@ -788,7 +789,7 @@ class WalletApplication:
         identity = transaction_id(envelope)
         if identity in self.local.pending(ledger.chain_id) and self.history.receipt(identity) is not None:
             return {"id": identity, "delivery": "verified"}
-        ledger.prepare_block([envelope])
+        preview_at_head(ledger, [envelope])
         self.local.stage(ledger.chain_id, envelope)
         try:
             report = self.gateway.submit(envelope)

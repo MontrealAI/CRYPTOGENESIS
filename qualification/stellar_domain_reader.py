@@ -124,6 +124,9 @@ AUTHENTICATED_STORAGE_REPLAY_PROFILES = {
         "30bbc7df6607707b615330d15c734721e8ca7c2c419ac27fc5874067a44341e7",  # Temporal live admission at activation
         "66aa81c25cc07e7b49c62a523a6c55e664a7af58fa7ffb211a6deaf2c0988599",  # Archived Prague V2 and V3 verification
     },
+    "6581367cc5e2a6df0639670abb3c99201754899d663ebb0b4fac34c374b17d71": {
+        "347d1109f5c95af91c85dfdd5564ebae4c9827db6678068fb63d083106491644",  # Certified-time wallet assembly and outbox
+    },
 }
 AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
     "cryptogenesis/evm_storage.py",
