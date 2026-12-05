@@ -3326,8 +3326,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T10:19:42-05:00",
-  "observed_at_utc": "2026-12-05T15:19:42+00:00",
+  "observed_at_montreal": "2026-12-05T10:26:12-05:00",
+  "observed_at_utc": "2026-12-05T15:26:12+00:00",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3993,13 +3993,14 @@
       ],
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/94119c95427f42ed6f6f76f63d8bdf8f32051e36/docs/evidence/civilization-genesis/acceptance/RC9-PUBLISHED-VERIFICATION.json",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7440379852"
       ],
       "exact_source": {
         "selected_rc9_main_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "expected_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
-      "next_action": "Enroll a safe persistent site and start the duration clocks when actual observations begin. https://github.com/MontrealAI/CRYPTOGENESIS/blob/a6620f38fcd81fab60d970e12316f0cb4454788c/docs/CONTROLLED-VALUELESS-LAUNCH.md",
+      "next_action": "Verify the authorized host, service-management authority and pinned release runtime. Enroll the signed validator topology and separately administered observer, independently retain the checkpoint, and record the observed start of the production qualification.",
       "objective": "Commission a separate durable valueless network",
       "observed_operational_result": "Controlled 24-hour procedure published and local controls executed. Operator enrollment requested in #13. The available executor has no active systemd manager.",
       "owner": "Authorized Ubuntu operator",
@@ -4171,7 +4172,6 @@
     "procedure": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/a6620f38fcd81fab60d970e12316f0cb4454788c/docs/CONTROLLED-VALUELESS-LAUNCH.md",
     "decision": "NO-GO",
     "duration_hours": 24,
-    "target_hour_96_montreal": "2026-12-09T09:27:09-05:00",
     "started": false,
     "verified_local_preflight_tests": 19,
     "missing": [
@@ -4191,6 +4191,23 @@
       "COMMISSIONING-01",
       "COMMISSIONING-02"
     ],
-    "production_sequence_note": "Owner directed that the separate 24-hour trial have no role as a production delivery objective or prerequisite. Retain its historical procedure and completed supporting controls. Changes to the actual 72-hour and 30-day acceptance criteria require prospective qualified approval."
+    "production_sequence_note": "Owner directed that the separate 24-hour trial have no role as a production delivery objective or prerequisite. Retain its historical procedure and completed supporting controls. Changes to the actual 72-hour and 30-day acceptance criteria require prospective qualified approval.",
+    "historical_target_hour_96_montreal": "2026-12-09T09:27:09-05:00",
+    "active_delivery_prerequisite": false
+  },
+  "final_production_delivery": {
+    "target_date": "2026-12-06",
+    "timezone": "America/Toronto",
+    "superseded_historical_target": "2026-12-09T09:27:09-05:00",
+    "directive": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7440379852",
+    "status": "BLOCKED",
+    "separate_24_hour_trial": false,
+    "retained_commissioning": {
+      "stress_hours": 72,
+      "sustained_operation_days": 30,
+      "verified_start_utc": null,
+      "prospective_equivalence_approved": false,
+      "replacement_conditions": "Exact profile and failure modes, prespecified acceptance and measurement, independently reviewed evidence and signed authorized change before substitution. Actual time-dependent operational evidence and contractual deadlines retain their own wall-time guarantees."
+    }
   }
 }

@@ -1,5 +1,9 @@
 # Controlled valueless launch qualification / Qualification du lancement contrôlé sans valeur
 
+> **Historical procedure.** The owner superseded the separate 24-hour trial and its H96 delivery schedule. The current final production target is **December 6, 2026, Montréal time**. Existing production evidence gates apply until a prospective change is independently accepted and authorized. [Current release control](SOVEREIGN-RELEASE-STATUS.md) · [Production directive](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7440379852)
+>
+> **Procédure historique.** Le propriétaire a remplacé l’essai distinct de 24 heures et le calendrier de livraison H96. La cible actuelle de livraison finale en production est le **6 décembre 2026, heure de Montréal**. Les exigences de preuve en production demeurent en vigueur jusqu’à l’acceptation indépendante et à l’autorisation d’un changement prospectif. [Suivi de la publication](SOVEREIGN-RELEASE-STATUS.md)
+
 [Français](#français)
 
 ## English
