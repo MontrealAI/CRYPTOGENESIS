@@ -41,20 +41,23 @@ AUTHENTICATED_STORAGE_READER_FILES = (
     "sovereign_compute/prague_state_worker.py",
 )
 EXTENDED_READER_PROFILES = {
-    "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ("1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d", RESOURCE_READER_FILES),  # 293d8145
+    "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
-        "37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645", RESOURCE_READER_FILES + TEMPORAL_READER_FILES,
+        {"37b593887fee41674a5456a7697211f9490f97206b9e8c0a66e280553718e645"}, RESOURCE_READER_FILES + TEMPORAL_READER_FILES,
     ),  # 195fe3f
     "8decd2ed29fee7a0e0ceec1447aa65d0eec56fd8cf97fdfcb5e47e2aa65a2c2e": (
-        "b1c3f5b122af458c9bb1677a8be8043ca444edfa641d051f22e26071d53c3384",
+        {"b1c3f5b122af458c9bb1677a8be8043ca444edfa641d051f22e26071d53c3384"},
         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES,
     ),
     "430b8a185ddfe27d3f2df5be61d973c188807e2f4a40fa7c7082475b2d6a7e0c": (
-        "559bdc875f5543794a38cb4b3b952241001dce3cc2189309272c1524cd807ad2",
+        {"559bdc875f5543794a38cb4b3b952241001dce3cc2189309272c1524cd807ad2"},
         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES,
     ),
     "f306f9b3957347c2ada4b6c29305244a9f4f686109a7dec7cec6c3ad402c47e5": (
-        "83461f34571c1381f3ade60688d66a3264ed337d9587bc0ed42057d91fc6d26f",
+        {
+            "83461f34571c1381f3ade60688d66a3264ed337d9587bc0ed42057d91fc6d26f",
+            "28eb5fc4fba5a7cfd567051989b881e1d9138147f1f6e63dbbc719efa9619081",  # bcf10a3, certified-time wallet preview
+        },
         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
         + AUTHENTICATED_STORAGE_READER_FILES,
     ),
@@ -75,7 +78,7 @@ def verify_source(source, recorded, names, installed_root):
         expected, extras = enrollment
         for name in extras:
             installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
-        if sha256(canonical(installed)).hexdigest() != expected:
+        if sha256(canonical(installed)).hexdigest() not in expected:
             raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
     elif recorded != installed:
         raise ValueError("installed writer source differs")
