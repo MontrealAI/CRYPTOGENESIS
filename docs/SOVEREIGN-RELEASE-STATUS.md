@@ -55,6 +55,8 @@ Reviewer enrollment is open with exact source pins. At the branch transition, th
 
 The local ordered merge reproduced both corrected trees. The 14-path packaging diff has the same byte digest as the previously qualified packaging delta. Following approval and hosted qualification, merge #67 into `main` using its expected head. Confirm #68’s base transition to `main`, exact head and applicable approval before its merge. The expected combined tree on the inspected base is the #68 tree above. Use the actual final GitHub merge receipt for release qualification.
 
+The four-validator cohort of ceremony 220 produced a public bundle that matched GitHub’s SHA-256 digest and replayed to height 3 with seven signed participant receipts. The seven-validator cohort and ceremony 221 remain separate qualification requirements. [Cohort artifact](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47521539093/artifacts/15933722443) · [Replay](evidence/civilization-genesis/acceptance/RC9-ceremony-220-4-replay.json)
+
 ### Publish and verify
 
 1. Qualify the final exact `main` push against 25 active workflows and 87 enrolled jobs. Only Explorer `deploy` and `optional-full-native-history` have enrolled conditional skips. Retain the complete artifacts.
