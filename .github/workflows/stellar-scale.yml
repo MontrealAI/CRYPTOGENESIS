@@ -1,14 +1,9 @@
 name: STELLAR SCALE successor campaigns
 on:
   workflow_dispatch:
+  # The immutable publisher requires this check on every canonical release source.
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/stellar-scale.yml'
-      - 'cryptogenesis/**'
-      - 'sovereign_compute/**'
-      - 'qualification/**'
-      - 'tests/**'
   pull_request:
     paths:
       - '.github/workflows/stellar-scale.yml'

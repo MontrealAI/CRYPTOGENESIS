@@ -33,41 +33,9 @@ on:
       - 'scripts/verify_explorer_snapshot.py'
       - 'scripts/verify_published_explorer.py'
       - '.github/workflows/sovereign-explorer.yml'
+  # The immutable publisher requires this check on every canonical release source.
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/testnet-prerelease.yml'
-      - 'explorer/**'
-      - 'docs/**'
-      - 'portable/**'
-      - 'scripts/*worldwide_docs.py'
-      - 'scripts/worldwide_source_links.py'
-      - 'tests/test_worldwide_source_links.py'
-      - 'scripts/qualify_worldwide_kit.py'
-      - 'scripts/verify_operator_release.py'
-      - 'scripts/build_operator_field_guide.py'
-      - 'README*.md'
-      - 'SECURITY.md'
-      - 'examples/**'
-      - 'deploy/OPERATOR-START-HERE.md'
-      - 'deploy/*.service'
-      - 'deploy/*.service.in'
-      - 'deploy/*.timer'
-      - 'cryptogenesis/blockchain_integration.py'
-      - 'cryptogenesis/codec.py'
-      - 'tests/test_blockchain_integration.py'
-      - 'qualification/blockchain_integration_baseline.py'
-      - 'evidence/blockchain-integration/**'
-      - 'evidence/populated-performance-41115a5.json'
-      - 'evidence/worldwide-operator-selector-rc*'
-      - 'qualification/frontier_capture_certificate.schema.json'
-      - 'sovereign_compute/omega-asset.schema.json'
-      - 'qualification/stellar_genesis/**'
-      - 'scripts/stage_public_explorer.py'
-      - 'tests/test_stellar_explorer.py'
-      - 'scripts/verify_explorer_snapshot.py'
-      - 'scripts/verify_published_explorer.py'
-      - '.github/workflows/sovereign-explorer.yml'
   workflow_dispatch:
 permissions: {}
 jobs:
