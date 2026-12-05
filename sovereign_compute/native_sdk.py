@@ -8,7 +8,7 @@ from cryptogenesis.sdk import fee_sponsor_reference
 from cryptogenesis.codec import digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
 
-from . import evm, native, prague_client, prague_state_intent
+from . import evm, native, prague_client, prague_state_intent, prague_temporal_intent
 
 
 HANDOFF = "sovereign.native-compute-proposal.v1"
@@ -36,10 +36,11 @@ def simulate(ledger, body):
     if body != expected:
         raise LedgerError("Compute simulation requires an exact current native intent")
     scratch = ledger.state
-    if body["payload"]["input"].get("runtime") == prague_state_intent.PROFILE:
+    height = ledger.height + 1
+    if body["payload"]["input"].get("runtime") in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
         time = scratch["certified_time"]
-        scratch["certified_time"] = ledger._block_time(time["timestamp"], time["slot"], ledger.height + 1)
-    receipt = native.apply(ledger, scratch, envelope(body), ledger.height + 1, charge=False)
+        scratch["certified_time"] = ledger._block_time(time["timestamp"], time["slot"], height)
+    receipt = native.apply(ledger, scratch, envelope(body), height, charge=False)
     state_pages.index(scratch)
     review = review_data(body["payload"])
     if receipt["status"] == "committed" and receipt["action"] in ("deploy", "upgrade"):

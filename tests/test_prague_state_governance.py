@@ -8,6 +8,7 @@ import unittest
 from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
 from cryptogenesis.codec import canonical, digest
 from cryptogenesis.submission import transaction_id
+from cryptogenesis.wallet_app import WalletApplication
 from qualification.checkpoint_sync import page_name, restore_ledger, state_head
 from qualification.native_history import NativeHistory
 from qualification.unified_network import StandardCrypto
@@ -157,6 +158,35 @@ class PragueStateGovernanceTests(unittest.TestCase):
         self.assertEqual(receipts[transaction_id(self.deployment)], self.deployment_receipt)
         self.assertEqual(receipts[transaction_id(self.old_growth)], self.old_growth_receipt)
         self.assertEqual(self.deployment_receipt["evm_profile"], prague_temporal_intent.PROFILE)
+
+    def test_temporal_wallet_previews_preserve_certified_clock_and_state(self):
+        # TIMESTAMP and NUMBER are returned as two distinct words.
+        runtime_code = "425f524360205260405ff3"
+        for chain in (self.v4_deployed, self.migrated):
+            profile = chain.compute_config()["evm"]
+            with self.subTest(profile=profile):
+                fixture = SealingFixture(chain, self.seats, self.keys)
+                certified_timestamp = chain.state["certified_time"]["timestamp"]
+                _, deployed = self.execute(
+                    fixture, "evm_create",
+                    {"gas": 150_000, "value": 0, "data": constructor(0, runtime_code)},
+                    certified_timestamp,
+                )
+                head = fixture.ledger
+                retained_head = state_head(head)
+                retained_clock = head.state["certified_time"]
+                handoff = native_sdk.proposal(head, OWNER, "evm_call", {
+                    "to": deployed["evm"]["address"], "code": evm.code_commitment(runtime_code),
+                    "data": "", "gas": 100_000, "value": 0,
+                })
+                body = head.transaction("compute", OWNER, handoff["payload"], valid_for=1)
+                preview = native_sdk.simulate(head, body)["execution"]
+                reviewed = WalletApplication._review_compute(head, OWNER, handoff)["review"]
+                self.assertEqual(preview["status"], "committed")
+                self.assertEqual(preview["evm"]["output"], word(certified_timestamp) + word(head.height + 1))
+                self.assertEqual(reviewed["compute_status"], "committed")
+                self.assertEqual(state_head(head), retained_head)
+                self.assertEqual(head.state["certified_time"], retained_clock)
 
     def assert_fee(self, before, after, packet, receipt, payer, settlement, charged_gas):
         body = packet["body"]
