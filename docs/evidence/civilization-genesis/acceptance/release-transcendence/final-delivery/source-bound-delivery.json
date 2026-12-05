@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.final-delivery.source-bound-readback.v1",
-  "observed_at_utc": "2026-12-05T22:42:26.444Z",
-  "observed_at_montreal": "2026-12-05T17:42:26.444000-05:00",
+  "observed_at_utc": "2026-12-05T22:48:25.207484+00:00",
+  "observed_at_montreal": "2026-12-05T17:48:25.207484-05:00",
   "freeze": {
     "tag": "sovereign-testnet-v0.1.0-rc.10",
     "selection": "frozen",
@@ -2760,6 +2760,192 @@
     ],
     "matching": 29,
     "browser": {
+      "views": 10,
+      "journeys": 2,
+      "findings": 0,
+      "receipt_sha256": "f4b42af16f0a6e2926943e349052dad719c93eaf4e636effaddd192a68c25e57"
+    },
+    "latest_verified_release": "RC.10",
+    "release_source": "edef206466533ef898a833b20ef037af323fb9a8",
+    "rc10_candidate_source": "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
+    "rc10_candidate_tree": "b30102a619e3f94879c8fae7ab3237c7731202cb",
+    "staged_public_files": 29,
+    "bilingual_journeys": 8,
+    "local_browser": {
+      "viewports": 10,
+      "keyboard_and_mobile_journeys": 2,
+      "automated_accessibility_findings": 0,
+      "receipt_sha256": "f4b42af16f0a6e2926943e349052dad719c93eaf4e636effaddd192a68c25e57"
+    },
+    "summary_en": "The RC.10 bilingual homepage is live. Independent readback matched all 29 deployed files and verified the release links, eight journeys, ten responsive and accessibility views and both keyboard and mobile paths.",
+    "summary_fr": "L’accueil bilingue de la RC.10 est en ligne. La vérification indépendante a confirmé les 29 fichiers déployés, les liens de la version, les huit parcours, dix vues adaptées et accessibles et les parcours au clavier et sur mobile.",
+    "canonical_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+    "deployment_run": 47578269270,
+    "deployed_rc10_status": "PASS",
+    "live": {
+      "url": "https://montrealai.github.io/CRYPTOGENESIS/",
+      "checked_at_utc": "2026-12-05T22:45:09+00:00",
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+      "deployment": 47578269270,
+      "release_id": 470686553,
+      "downloads": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.10/SHA256SUMS",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.10/SOVEREIGN-WALLET-edef20646653-macos.zip",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.10/SOVEREIGN-WALLET-edef20646653-windows-x64.zip",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.10/SOVEREIGN-WALLET-edef20646653.tar.gz"
+      ],
+      "matching_files": 29,
+      "files": [
+        {
+          "file": "docs-fr.html",
+          "bytes": 9151,
+          "sha256": "bd934b246dc76bc3869e03e2fcd458275695889152a71fccea13ca7996849513"
+        },
+        {
+          "file": "docs-search.js",
+          "bytes": 1024,
+          "sha256": "4cb5b81d2743729e938397902c4abe3f0ffeabb880ffe83ee3b84f3ef9f3f8e2"
+        },
+        {
+          "file": "docs.css",
+          "bytes": 2763,
+          "sha256": "7be3c8c3a0565b93192d092762f0a5375575be927a529d04c33e6c7f42edaadd"
+        },
+        {
+          "file": "docs.html",
+          "bytes": 8658,
+          "sha256": "67f6b04f708fbb7a5f005dca7baff4ae70d140228cebeb110fed5a31827f75d2"
+        },
+        {
+          "file": "fr.html",
+          "bytes": 26583,
+          "sha256": "d804e597e822ca6ee95083d901e1051fa8a4be4da05917b9a00b08463924c326"
+        },
+        {
+          "file": "index.html",
+          "bytes": 24432,
+          "sha256": "a2164b3c47c39616711d6de026b707da2ef8235cc84f39cd04a3d9585f43fbb4"
+        },
+        {
+          "file": "interface-en.webp",
+          "bytes": 67860,
+          "sha256": "799aef11714c755ac35f9e992f7b448c14c502d1a50e412c8c59416de858ad0b"
+        },
+        {
+          "file": "interface-fr.webp",
+          "bytes": 73196,
+          "sha256": "55595843907e70e45c020855bb22f8bdef302c90aa50f42f3a6c473da3a338f8"
+        },
+        {
+          "file": "ledger.jsonl",
+          "bytes": 292077,
+          "sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d"
+        },
+        {
+          "file": "snapshot.json",
+          "bytes": 1550,
+          "sha256": "8c097f69fdd1f28c7e0c609f454e1756bc9bd78300d3e85e6e2f9ae896ee7565"
+        },
+        {
+          "file": "sovereign-civilization.webp",
+          "bytes": 627446,
+          "sha256": "f64ce951f796c4219f57e7f2e0c180480d6fec9d7605d556788af148306b4be8"
+        },
+        {
+          "file": "stellar/capacity-en.png",
+          "bytes": 100133,
+          "sha256": "bf55065c6e04a0f837c80a18e437965da4ef6a940a172f8bfbbe699431b54c14"
+        },
+        {
+          "file": "stellar/capacity-fr.png",
+          "bytes": 103799,
+          "sha256": "408fc70a31932b63ec5aac4a815d7b2e9b13350a3f1f971ab4c18dd8c3385738"
+        },
+        {
+          "file": "stellar/criteria-en.md",
+          "bytes": 3396,
+          "sha256": "fd3dae9c592d97c8c74e2b30178934c23d17b0fb344f2fe6dc115240fa9beec4"
+        },
+        {
+          "file": "stellar/criteria-fr.md",
+          "bytes": 4169,
+          "sha256": "e5653c302c97b2a8419919d98bceca3d5a4ceb3aeba7043ef58b18946e06dbd5"
+        },
+        {
+          "file": "stellar/model-en.html",
+          "bytes": 44889,
+          "sha256": "70827efdbc6cfcdb7408e86e6601228305c9aaafab9ef5f011ada0061771f28c"
+        },
+        {
+          "file": "stellar/model-fr.html",
+          "bytes": 46344,
+          "sha256": "32e76152165a5816ffb4a11564fd967a39dccfdd6f3621fbd77e752fb81e2926"
+        },
+        {
+          "file": "stellar/model-theme.css",
+          "bytes": 2684,
+          "sha256": "40cf87e1a3c21b1ab49e11fb3304a731c27805d01530cb63291b81d2731e5449"
+        },
+        {
+          "file": "stellar/model-ui.js",
+          "bytes": 6386,
+          "sha256": "3659df0acacde911d940619040783ca2cfdd4616714bbfdaea9aca4818e73746"
+        },
+        {
+          "file": "stellar/model-verification.json",
+          "bytes": 756,
+          "sha256": "5f4f964b76e25142ca0f71cca45cc0c7683adc9f1569a17a3e729138f04a1629"
+        },
+        {
+          "file": "stellar/scenario-results.csv",
+          "bytes": 5619,
+          "sha256": "42035cbb57cb3d4985ecffc72aa57d9f0bea8396c7f653e804592e0463c8b6b7"
+        },
+        {
+          "file": "stellar/scenario-results.json",
+          "bytes": 38002,
+          "sha256": "c1ba306f3c8d27776dc40f85373a80e241d43e18f3345b4b842eb6e60bd57c78"
+        },
+        {
+          "file": "stellar/scenarios.json",
+          "bytes": 5534,
+          "sha256": "ab1d05c8a6ede5ffe12e8cc739b52d255b05fd074116d78bb00bc4a70d199104"
+        },
+        {
+          "file": "style.css",
+          "bytes": 13748,
+          "sha256": "fc6ac6b69cc36b5dd476621b17168629acdeeaf2e5d72da76b7a13730c8893a5"
+        },
+        {
+          "file": "worldwide-fr.html",
+          "bytes": 89549,
+          "sha256": "ca11b237cbc9e17b146d86dfcf3291cd52da66f7106db8738f0b616c53283b36"
+        },
+        {
+          "file": "worldwide-operator-field-guide.pdf",
+          "bytes": 100686,
+          "sha256": "a5a29e6bff892fb46447f195a5fe6a9022d09606de5df762cf37d07161ab5024"
+        },
+        {
+          "file": "worldwide-operator-kit.zip",
+          "bytes": 1460037,
+          "sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+        },
+        {
+          "file": "worldwide.css",
+          "bytes": 1949,
+          "sha256": "c8067e72eb9da19986eea8ec7ca8252f40ebb87469cb8820ee46b62a618b6997"
+        },
+        {
+          "file": "worldwide.html",
+          "bytes": 82589,
+          "sha256": "303665d9dc0bc0b98cf2ae5d1f29bb076c5ee4ac567cbfb3cadefee715cef51d"
+        }
+      ]
+    },
+    "live_receipt_sha256": "21e9786f7a0a85d08feb5cda36ce4664d22d2a672029b73edd4d9f6199be8580",
+    "previous_browser": {
       "mode": "Fresh HTTPS copies rendered locally",
       "views": [
         {
@@ -4224,24 +4410,7 @@
         }
       ],
       "browser": "158.0.8127.0"
-    },
-    "latest_verified_release": "RC.10",
-    "release_source": "edef206466533ef898a833b20ef037af323fb9a8",
-    "rc10_candidate_source": "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
-    "rc10_candidate_tree": "b30102a619e3f94879c8fae7ab3237c7731202cb",
-    "staged_public_files": 29,
-    "bilingual_journeys": 8,
-    "local_browser": {
-      "viewports": 10,
-      "keyboard_and_mobile_journeys": 2,
-      "automated_accessibility_findings": 0,
-      "receipt_sha256": "f4b42af16f0a6e2926943e349052dad719c93eaf4e636effaddd192a68c25e57"
-    },
-    "summary_en": "The RC.10 homepage update passed pre-deployment checks with eight bilingual journeys and 29 public files. The exact canonical Pages workflow is running.",
-    "summary_fr": "La mise à jour de l’accueil pour la RC.10 a réussi les essais avant déploiement, avec huit parcours bilingues et 29 fichiers publics. Le flux Pages de la révision canonique est en cours.",
-    "canonical_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
-    "deployment_run": 47578269270,
-    "deployed_rc10_status": "BLOCKED"
+    }
   },
   "economic_campaign": {
     "status": "BLOCKED",
