@@ -70,6 +70,7 @@ sovereign_compute = ["prague-requirements.txt", "contracts/*.wat", "comparators/
 "qualification.monetary" = ["*.smt2"]
 
 "qualification.civilization_constructor" = ["*.md"]
+"qualification.civilization_100t_workbench" = ["index.html", "workbench.css", "workbench.mjs", "model.mjs"]
 "qualification.civilization_economy" = ["*.json", "*.md"]
 "qualification.civilization_evaluation" = ["*.json", "*.md", "*.sh"]
 "qualification.civilization_instrument" = ["*.json", "*.md", "*.mjs"]
