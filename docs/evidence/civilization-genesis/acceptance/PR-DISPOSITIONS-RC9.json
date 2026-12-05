@@ -3106,7 +3106,7 @@
       }
     },
     "receipt": "release-transcendence/final-delivery/source-bound-delivery.json",
-    "receipt_sha256": "b24702e4f274f421e788210392c3183b16c5ef9434823b132777c7765f67ad9a",
+    "receipt_sha256": "dae0c7d20a2cb71446dfc5312fdb10bab5aa6a31855481d35b43144e626fce16",
     "latest_rc10_consumer": {
       "status": "PASS",
       "run": 47574554242
