@@ -1,0 +1,9 @@
+{
+  "filename": "agijobmanager-durable-1000-h1043-public.tar.gz",
+  "sha256": "b073005d45d00814f313ac1c527d0af671a15e81dfb55306098cf9756f2f4c7f",
+  "manifest_sha256": "38906c386e06f72f65810bc397116a2ae9fef311d8b494758fa45ff9160ab99a",
+  "compressed_bytes": 266589600,
+  "verified_regular_members": 4089,
+  "height": 1043,
+  "scope": "Frozen public history, signed operation journal, funded pages, input pins and verifier instructions. Custody excluded."
+}

@@ -1,8 +1,8 @@
 {
   "schema": "sov.rc9.open-pr-dispositions.v2",
   "repository": "MontrealAI/CRYPTOGENESIS",
-  "observed_at_utc": "2026-12-05T19:09:22Z",
-  "observed_at_montreal": "2026-12-05T14:09:22-05:00",
+  "observed_at_utc": "2026-12-05T19:21:12Z",
+  "observed_at_montreal": "2026-12-05T14:21:12-05:00",
   "scope": "Live open PR inventory and retained canonical merge and rejected research evidence.",
   "scope_fr": "Inventaire des demandes ouvertes, preuves des fusions canoniques et des travaux de recherche rejetés.",
   "enumeration": {
@@ -1669,7 +1669,7 @@
   ],
   "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
   "final_production_refresh": {
-    "observed_at_utc": "2026-12-05T19:09:22Z",
+    "observed_at_utc": "2026-12-05T19:21:12Z",
     "open_pull_requests": [
       {
         "number": 79,
@@ -1728,8 +1728,8 @@
       },
       {
         "number": 70,
-        "head": "62045ec0fb6b939a964849ac395f2793107a404b",
-        "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",
+        "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+        "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
         "head_ref": "production/hypervelocity-dec6",
         "base_ref": "main",
         "state": "open",
@@ -1896,7 +1896,42 @@
     "production_decisions": {
       "70": {
         "status": "BLOCKED",
-        "reason": "Fifteen exact hosted workflows passed. Eligible exact-head review remains open."
+        "reason": "New forward merge after the deployed website needs its own 15-workflow qualification and eligible approval. The exact earlier hosted qualification is retained.",
+        "identity": {
+          "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+          "tree": "d2d4217fa3bc21c55c4ac76d406288aa283bb153",
+          "base": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
+          "parents": [
+            "62045ec0fb6b939a964849ac395f2793107a404b",
+            "e7f537bb560aee81d74dab0364f0e39cb0b6c65a"
+          ],
+          "changed_from_qualified_historical_head": [
+            "explorer/fr.html",
+            "explorer/index.html",
+            "explorer/style.css"
+          ],
+          "qualified_historical_head": "62045ec0fb6b939a964849ac395f2793107a404b",
+          "fresh_hosted_roster": {
+            "number": 70,
+            "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+            "counts": {
+              "queued": 11,
+              "pending": 1,
+              "success": 3
+            },
+            "failures": [],
+            "ceremony": [
+              {
+                "id": 47558149809,
+                "status": "pending",
+                "conclusion": null
+              }
+            ]
+          },
+          "eligible_review": "BLOCKED",
+          "review_count": 0,
+          "review_enrollment": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7443782815"
+        }
       },
       "51": {
         "status": "BLOCKED",
@@ -2126,6 +2161,23 @@
           {
             "id": 47554156180,
             "status": "queued",
+            "conclusion": null
+          }
+        ]
+      },
+      {
+        "number": 70,
+        "head": "f10c9f3548b63fd14998b04b8c492d722778a0d9",
+        "counts": {
+          "queued": 11,
+          "pending": 1,
+          "success": 3
+        },
+        "failures": [],
+        "ceremony": [
+          {
+            "id": 47558149809,
+            "status": "pending",
             "conclusion": null
           }
         ]
