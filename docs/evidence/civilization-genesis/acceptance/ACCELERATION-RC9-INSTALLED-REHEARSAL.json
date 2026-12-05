@@ -1,0 +1,100 @@
+{
+  "schema": "sovereign.acceleration.issued-rc9-installed-rehearsal.v1",
+  "decision": "PASS",
+  "scope": "One keyless Linux x86-64 replay rehearsal with the issued stock wheel, a temporary experimental launcher override, and a fresh return to stock execution under common administration.",
+  "portee_fr": "Un essai de rejeu sans clé sous Linux x86-64 avec le paquet RC.9 publié, un lanceur expérimental temporaire et un retour au moteur publié dans un nouveau processus, sous administration commune.",
+  "completed_at_utc": "2026-12-05T15:12:30Z",
+  "sources": {
+    "issued_release": {
+      "name": "sovereign-testnet-v0.1.0-rc.9",
+      "release_id": 470385211,
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801",
+      "wheel": "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+      "wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+      "link": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9"
+    },
+    "test_supervisor": {
+      "source": "d06f4da7b86c3d790c4906722da629f8c73a7cd5",
+      "tree": "b2169c892ad083eff21e119f08411b76bfb918a4",
+      "source_file": "sovereign_compute/prague_worker_supervisor.py",
+      "source_sha256": "0c5dacd2322fdfd66332f0358e02c60ff63069f6dec29da04728e49fc4ed6f22",
+      "included_in_issued_wheel": false
+    },
+    "frozen_public_fixture": {
+      "source": "f4900cee901fb209f21a15240bfb5b0ee905a37c",
+      "path": "docs/evidence/civilization-genesis/adapted-comparison",
+      "verified_archive_manifest": "SHA256SUMS",
+      "separate_sha256": {
+        "opening.json": "ed749120fc4d4752df7fe20ce7530a9a8e17b4f2cca194095a92b4758474ddd1",
+        "binding.json": "d52e80c5ea94f7f8b5680f5ac0511bac752c4e1be993e2db5de18abae2e4437c",
+        "TERMINAL.json": "87fa003f7794a862ca1ca66bc0ff43c734a6e10873cc1e187df8b7ea41b63cee",
+        "KEYLESS-REPLAY.json": "df892791c6e06e3a44f02d51f2994b0248e86a0b325e2cc316a32056d6b01c36"
+      }
+    }
+  },
+  "environment": {
+    "system": "Linux 6.18.64 x86_64",
+    "python": "3.12.16",
+    "provider": "OpenSSL 3.5.9 libcrypto.so.3",
+    "provider_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805"
+  },
+  "adverse_control": {
+    "decision": "FAIL",
+    "expected_research_tree_launches": 135,
+    "observed_issued_tree_launches_on_corrected_rerun": 173,
+    "failed_assertion": "assert launches==135",
+    "original_harness_sha256": "1d64df68c9e12c2228d2b780039ca7c369c82583b15ee437a7e22d31ab50f820",
+    "interpretation": "The initial experimental arm passed the exact terminal and economic result checks before the auxiliary assertion failed. The 135 worker count came from the earlier research tree. The issued verifier separately validates the proposal retirement route. The corrected harness requires positive launcher activity and exact parity with an instrumented stock arm on the issued build."
+  },
+  "completed_comparison": {
+    "decision": "PASS",
+    "corrected_harness_sha256": "83a70600e81da0d3b955830c6e4dd24902305bb99cf487b014dd7aa0b0188233",
+    "checkpoint": {
+      "block_id": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1",
+      "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+      "height": 43,
+      "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1"
+    },
+    "governed_v5_profile": "a0910ebb52d271dac6e878c753bcf14b75d72931d390b3e24d9bf4dfe61de4304c4953c73c250b93087f60e64e2047c1:3d328ee45b275a37bb7fe2936a6b43c25ccf797f36ccfc4ac72b20fe1c92aec4f596bdeb27c58a42120150804f79ac39",
+    "application_outcomes": 28,
+    "canonical_economic_sha256": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d",
+    "ordered_arms": [
+      {
+        "path": "issued stock before override",
+        "elapsed_seconds": 169.66524245,
+        "worker_launches": null,
+        "raw_report_sha256": "0b49455aed0f3ae6ba912fb34c8b9f2f048d413a822ecc849f6b7dab9a7b7d5b"
+      },
+      {
+        "path": "temporary exact-source supervisor override",
+        "elapsed_seconds": 13.257464765,
+        "worker_launches": 173,
+        "raw_report_sha256": "119983473ad20810c86f213c793d6d2817e508f5cc6c3b48c55637e42b1bdca7"
+      },
+      {
+        "path": "issued stock after override in a fresh process",
+        "elapsed_seconds": 172.483154091,
+        "worker_launches": 173,
+        "raw_report_sha256": "9b401b0fbeeaf6a38a0bad1537bfb3db0e236361e37348f462db730df60110b7"
+      }
+    ],
+    "stock_before_override_worker_count": "Uninstrumented",
+    "reproduction": "Install the pinned public wheel outside the checkout. Verify the archive manifest and the four separate JSON pins. With the exact R21 native_lifecycle harness, replay the published history in three fresh processes. Switch only the V5 worker launcher to the exact supervisor for the middle arm and count calls to both the experimental launcher and the final stock launcher. Require the same complete terminal and application results in every arm and the same worker count in the two instrumented arms.",
+    "timing_scope": "Observed local elapsed time for these three runs."
+  },
+  "promotion_gates": {
+    "ACC-05": {
+      "decision": "BLOCKED",
+      "next_action": "Qualify supported Linux service integration and stock recovery with exact-source hosted runs and independent security review. Preserve the existing governed V5 descriptor or explicitly qualify an authorized successor profile."
+    },
+    "ACC-06": {
+      "decision": "BLOCKED",
+      "next_action": "Enroll independently administered native and Ethereum reference operators for matched full-service, cost and recovery comparison."
+    },
+    "ACC-07": {
+      "decision": "BLOCKED",
+      "next_action": "Secure an independently evaluated and separately funded valueless successor commission with a prospectively frozen task and strong matched control."
+    }
+  }
+}
