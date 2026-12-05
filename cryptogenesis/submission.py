@@ -11,6 +11,7 @@ import socket
 import sqlite3
 from threading import BoundedSemaphore, Lock, Timer
 
+from .certified_time import preview_at_head
 from .codec import canonical, loads
 from .history_renewal import retained_checkpoint
 from .ledger import LedgerError, block_id
@@ -158,7 +159,7 @@ class TransactionPool:
         prior = self.receipt(identity)
         if prior is not None:
             return prior
-        ledger.prepare_block([item])
+        preview_at_head(ledger, [item])
         with self._write() as conn:
             duplicate = conn.execute("SELECT * FROM envelopes WHERE id=?", (identity,)).fetchone()
             if duplicate is not None:
@@ -214,6 +215,8 @@ class TransactionPool:
     def _plans(self, ledger, blocks, *, reserve, count):
         if ledger.chain_id != self.chain_id or len(blocks) != ledger.height:
             raise AdmissionError("relay requires a verified history for the configured chain")
+        if reserve and ledger.requires_certified_time:
+            raise AdmissionError("certified-time chains require the native envelope relay")
         with self._write() as conn:
             cursor = conn.execute("SELECT height,tip FROM cursor").fetchone()
             height = cursor["height"]
@@ -261,7 +264,11 @@ class TransactionPool:
                 if candidate["nonce"] != record["nonce"]:
                     continue
                 try:
-                    proposal = ledger.prepare_block([item])
+                    if reserve:
+                        proposal = ledger.prepare_block([item])
+                    else:
+                        # Native relays forward only signed envelopes. The peer chooses the live timestamp.
+                        proposal = preview_at_head(ledger, [item])
                 except LedgerError as error:
                     # Provider and policy failures are not stable rejection receipts.
                     # Try another account. The original signed envelope remains available.

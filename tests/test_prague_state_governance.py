@@ -1,23 +1,30 @@
 """Certify populated Prague storage migration, proofs and actual native gas settlement."""
 
-from contextlib import closing
+from contextlib import ExitStack, closing, redirect_stdout
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Thread
+from time import time
 from types import SimpleNamespace
 import unittest
 
-from cryptogenesis import certified_time, custody, evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
+from cryptogenesis import archive, certified_time, custody, delayed_settlement, evolution_constitution, governance
+from cryptogenesis import evolution_registry as registry, history, history_renewal, ledger, monetary_clock, sdk, state_pages, wallet
 from cryptogenesis.codec import canonical, digest, loads
-from cryptogenesis.submission import transaction_id
+from cryptogenesis.submission import AdmissionServer, NativeWitnessedView, TransactionPool, transaction_id
 from cryptogenesis.wallet_app import WalletApplication
+from cryptogenesis.wallet_sdk import Gateway
+from qualification import institution_fixture
 from qualification.checkpoint_sync import page_name, restore_ledger, state_head
 from qualification.live_admission import LivePeer, LiveRoutes, TransferQueue
 from qualification.native_history import NativeHistory
+from qualification.native_relay import PeerRelay
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
 from qualification.wallet_journey import SealingFixture
 from sovereign_compute import (
-    batch_campaign, evm, native, native_sdk, omega_campaign, prague, prague_resource_execution, prague_rpc,
+    batch_campaign, evm, monetary_review, native, native_sdk, omega_campaign, prague, prague_resource_execution, prague_rpc,
     prague_resources, prague_state_execution, prague_state_intent, prague_temporal_execution,
     prague_temporal_intent,
 )
@@ -316,6 +323,244 @@ class PragueStateGovernanceTests(unittest.TestCase):
                             self.assertEqual(queue.pending(), [packet])
                         self.assertEqual(state_head(head), retained)
                         self.assertEqual(head.state[certified_time.FIELD], clock)
+
+    def test_offline_governance_combines_pinned_capability_at_anchor_and_later_slot(self):
+        for head in (self.v4_activation, self.v4_terminal):
+            with self.subTest(slot=head.state[certified_time.FIELD]["slot"]), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                blocks = [seal["native_block"] for seal in self.seals[:head.height]]
+                history_file = root / "ledger.jsonl"
+                archive.write_archive(history_file, self.genesis, blocks, crypto=self.backend)
+                terms = self.admission(head, prague_state_intent.PROFILE,
+                                       prague_state_execution.specification())["body"]["payload"]
+                request = governance.prepare_request(head, registry.KIND, terms, valid_for=1)
+                checked = governance.inspect_request(head, request)
+                approval = checked["request_id"]
+                fragments = []
+                for identity in sorted(checked["validators"])[:checked["quorum"]] + ["evm"]:
+                    keys = self.reviewer if identity == "evm" else self.keys[identity]
+                    key_file = root / f"{identity}.json"
+                    wallet.save_wallet(key_file, keys)
+                    for algorithm in keys:
+                        purpose = "proof" if identity == "evm" else "approve"
+                        fragments.append(governance.sign_request(
+                            head, request, approval, key_file, identity, algorithm, purpose=purpose,
+                        ))
+                with self.assertRaisesRegex(ledger.LedgerError, "insufficient distinct"):
+                    governance.combine_fragments(head, request, approval, fragments[1:])
+                expected = governance.combine_fragments(head, request, approval, fragments)
+                request_file, output = root / "request.json", root / "signed.json"
+                wallet.write_json(request_file, request)
+                args = ["combine", "--archive", str(history_file), "--expected-chain-id", head.chain_id,
+                        "--expected-tip", head.tip, "--request", str(request_file), "--approved-request", approval,
+                        "--output", str(output)]
+                for index, fragment in enumerate(fragments):
+                    fragment_file = root / f"fragment-{index}.json"
+                    wallet.write_json(fragment_file, fragment)
+                    args.extend(("--fragment", str(fragment_file)))
+                with redirect_stdout(StringIO()):
+                    self.assertEqual(governance.main(args), 0)
+                self.assertEqual(wallet.read_json(output), expected)
+                self.assertEqual(head.tip, request["anchor"]["tip"])
+
+                fixture = SealingFixture(head, self.seats, self.keys)
+                timestamp = head.state[certified_time.FIELD]["timestamp"] + 1
+                fixture.include(expected, timestamp=timestamp)
+                self.assertEqual(fixture.ledger.compute_config()["evm"], prague_state_intent.PROFILE)
+                self.assertEqual(fixture.ledger.state[certified_time.FIELD]["timestamp"], timestamp)
+
+    def test_witnessed_wallet_gateway_and_relay_preserve_timed_envelopes(self):
+        creation = {"gas": 150_000, "value": 1, "data": constructor(0, "00")}
+        call = {**self.grow, "data": ""}
+        for head, action, inputs in ((self.v4_activation, "evm_create", creation), (self.migrated, "evm_call", call)):
+            with self.subTest(profile=head.compute_config()["evm"]), TemporaryDirectory() as temporary, ExitStack() as resources:
+                root = Path(temporary)
+                seal_dir, mirror = root / "seals", root / "head.json"
+                seals = self.seals[:head.height]
+                for height, seal in enumerate(seals, 1):
+                    wallet.write_json(seal_dir / f"{height:08d}.json", seal)
+                wallet.write_json(mirror, {"height": head.height, "tip": head.tip})
+                history_file, trust = root / "ledger.jsonl", root / "trust"
+                archive.write_archive(history_file, self.genesis, [seal["native_block"] for seal in seals],
+                                      crypto=self.backend)
+                policy, keys = history_renewal._fixture_policy(head.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, self.backend)
+                pin = history.policy_digest(policy)
+                now = int(time())
+                statement = history.create_statement(history_file, policy, pin, expected_tip=head.tip,
+                                                     issued_at=now, valid_until=now + 900, backend=self.backend)
+                witness_bundle = history.assemble([
+                    history._sign(name, keys[name], statement, policy, self.backend)
+                    for name in tuple(keys)[:policy["witness_threshold"]]
+                ])
+                history_renewal.bootstrap(trust, history_file, policy, pin, witness_bundle, at_unix=now)
+                view = NativeWitnessedView(self.genesis, head.chain_id, trust, mirror, seal_dir)
+                resources.callback(view.history.close)
+                # The public service verifies its witness checkpoint before opening HTTP intake.
+                self.assertEqual(state_head(view.current()), state_head(head))
+                pool = TransactionPool(root / "pool", head.chain_id)
+                service = resources.enter_context(AdmissionServer(0, view, pool))
+                thread = Thread(target=service.serve_forever, daemon=True)
+                thread.start()
+                resources.callback(thread.join, 8)
+                resources.callback(service.shutdown)
+                queue = resources.enter_context(closing(TransferQueue(root / "intake.sqlite3", head, governed=True)))
+                relay = PeerRelay(self.genesis, head.chain_id, head=mirror, seals=seal_dir,
+                                  intake=SimpleNamespace(offer=lambda packet: queue.admit(view.current(), packet)))
+                resources.callback(relay.history.close)
+                gateway = Gateway(f"http://127.0.0.1:{service.server_port}", allow_loopback=True)
+
+                packet = self.packet(head, action, inputs)
+                identity = transaction_id(packet)
+                retained = state_head(head)
+                self.assertEqual(gateway.submit(packet)["state"], "queued")
+                self.assertEqual(relay.snapshot(history_renewal.retained_checkpoint(trust))[0].tip, head.tip)
+                self.assertTrue(pool.drive_native(relay.snapshot, relay.offer, trust)["peer_accepted"])
+                self.assertTrue(pool.drive_native(relay.snapshot, relay.offer, trust)["peer_accepted"])
+                self.assertEqual(queue.pending(), [packet])
+                self.assertEqual(state_head(view.current()), retained)
+
+                timestamp = head.state[certified_time.FIELD]["timestamp"] + 1
+                sample = timestamp + self.genesis[certified_time.FIELD]["max_clock_error"]
+                clock = certified_time.LiveClock(wall_ns=lambda: sample * certified_time.NS_PER_SECOND,
+                                                 monotonic_ns=lambda: 0)
+                proposal = certified_time.propose(head, queue.pending(), clock)
+                fixture = SealingFixture(head, self.seats, self.keys)
+                fixture.include(packet, timestamp=proposal["timestamp"])
+                seal = fixture.seals[0]
+                self.assertEqual(seal["native_block"]["body"], proposal)
+                wallet.write_json(seal_dir / f"{fixture.ledger.height:08d}.json", seal)
+                wallet.write_json(mirror, {"height": fixture.ledger.height, "tip": fixture.ledger.tip}, replace=True)
+
+                self.assertEqual(pool.drive_native(relay.snapshot, relay.offer, trust)["state"], "idle")
+                receipt = gateway.submit(packet)
+                self.assertEqual((receipt["state"], receipt["included_block"]), ("certified", fixture.ledger.tip))
+                verified = view.current()
+                self.assertEqual(verified.state["compute"]["receipts"][identity]["status"], "committed")
+                self.assertEqual(sdk.native_supply(verified)["total"], sdk.native_supply(head)["total"])
+
+    def test_timed_offline_wallet_enrolls_recovery_and_replaces_spending_keys(self):
+        fixture = SealingFixture(self.migrated, self.seats, self.keys)
+        recovery = wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS)
+        replacement = wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            steps = (("set_recovery", self.keys[OWNER], recovery, 1), ("recover", recovery, replacement, 2))
+            for step, (kind, signers, successor, version) in enumerate(steps, 1):
+                head = fixture.ledger
+                before = state_head(head)
+                policy = ledger.make_policy(successor.values(), version=version)
+                request = custody.prepare_request(head, kind, OWNER, {"policy": policy})
+                approval = custody.inspect_request(head, request)["request_id"]
+                fragments = []
+                for purpose, keys in (("authorize", signers), ("proof", successor)):
+                    for algorithm, key in keys.items():
+                        path = root / f"{step}-{purpose}-{algorithm}.json"
+                        wallet.save_wallet(path, {algorithm: key})
+                        fragments.append(custody.sign_request(head, request, approval, path, algorithm,
+                                                              purpose=purpose))
+                with self.assertRaises(ledger.LedgerError):
+                    custody.combine_fragments(head, request, approval, fragments[:-1])
+                packet = custody.combine_fragments(head, request, approval, fragments)
+                self.assertEqual(state_head(head), before)
+                timestamp = head.state[certified_time.FIELD]["timestamp"] + 1
+                fixture.include(packet, timestamp=timestamp)
+                self.assertEqual(fixture.ledger.state[certified_time.FIELD]["timestamp"], timestamp)
+                self.assertEqual(sdk.native_supply(fixture.ledger)["total"], sdk.native_supply(head)["total"])
+                field = "recovery" if kind == "set_recovery" else "policy"
+                self.assertEqual(fixture.ledger.state["accounts"][OWNER][field], policy)
+
+    def test_disconnected_wallet_payment_remains_eligible_across_certified_slots(self):
+        origin = self.v4_activation
+        body = origin.transaction("transfer", OWNER, {"to": SPONSOR, "amount": 1})
+        keys = self.keys[OWNER]
+        packet = ledger.envelope(body, wallet.sign_message(self.backend, keys, ledger.tx_message(body)))
+        bundle = delayed_settlement.pack(origin, packet, keys)
+        self.assertEqual(delayed_settlement.reconcile(
+            origin, self.v4_deployed, bundle, ancestor_tip=origin.tip,
+        )["status"], "nonce-consumed")
+        body = origin.transaction("transfer", SPONSOR, {"to": OWNER, "amount": 1})
+        keys = self.keys[SPONSOR]
+        packet = ledger.envelope(body, wallet.sign_message(self.backend, keys, ledger.tx_message(body)))
+        bundle = delayed_settlement.pack(origin, packet, keys)
+        result = delayed_settlement.reconcile(origin, self.migrated, bundle, ancestor_tip=origin.tip)
+        self.assertEqual(result["status"], "eligible-to-forward")
+        self.assertEqual(result["payment"], transaction_id(packet))
+
+    def test_certified_time_allows_enrolled_calendar_and_reward_assembly(self):
+        from cryptogenesis import commission_archive, frontier_institution as institution, monetary_constitution
+
+        backend, seats, keys, genesis = institution_fixture.material()
+        omega_campaign.policies(genesis)
+        reviewer = wallet.new_keys(backend, ledger.PQ_ONLY_ALGORITHMS)
+        reviews = {name: reviewer if name == "evm" else wallet.new_keys(backend, ledger.PQ_ONLY_ALGORITHMS)
+                   for name in registry.BASE}
+        genesis[registry.FIELD] = {
+            "constitution": evolution_constitution.pin(),
+            "active": {name: registry.descriptor(profile, SOURCE, self.evidence, self.evidence, self.evidence)
+                       for name, profile in registry.BASE.items()},
+            "reviewers": {name: ledger.make_policy(pair.values()) for name, pair in reviews.items()},
+        }
+        genesis[certified_time.FIELD] = {"anchor": AS_OF, "max_clock_error": 2, "max_staleness": 20}
+        fixture = SealingFixture(StandardNativeLedger(genesis, backend), seats, keys)
+        for profile, spec in (
+            (evm.PROFILE, evm.specification()), (prague.PROFILE, prague.specification()),
+            (prague_resources.PROFILE, prague_resource_execution.specification()),
+            (prague_temporal_intent.PROFILE, prague_temporal_execution.specification()),
+        ):
+            chain = fixture.ledger
+            terms = {
+                "component": "evm", "successor": registry.descriptor(
+                    profile, SOURCE, prague.dependencies(), spec, self.evidence,
+                ),
+                "constitution": evolution_constitution.pin(),
+                "previous": digest("evolution-capability-v1", registry.active(chain.state, "evm")),
+                "parent": chain.tip, "state_root": chain.state_commitment(), "height": chain.height + 1,
+            }
+            body = chain.transaction(registry.KIND, "governance", terms, valid_for=1)
+            voters = sorted(chain.state["governors"])[:chain.quorum]
+            approvals = {name: wallet.sign_message(backend, keys[name], ledger.tx_message(body)) for name in voters}
+            proof = wallet.sign_message(backend, reviewer, ledger.proof_message(body))
+            fixture.include(ledger.envelope(body, approvals=approvals, proof=proof))
+
+        chain = fixture.ledger
+        retained = state_head(chain)
+        committee = chain.genesis[monetary_constitution.FIELD]["time_attestors"]
+        body = chain.transaction(monetary_constitution.CLOCK, committee[0], {"utc": 3600}, valid_for=1)
+        approval = monetary_clock.inspect(chain, body)["request"]
+        fragments = [monetary_clock.attest(chain, body, approval, name, keys[name]) for name in committee]
+        with self.assertRaises(ledger.LedgerError):
+            monetary_clock.assemble(chain, body, fragments[:1])
+        clock = monetary_clock.assemble(chain, body, fragments)
+        self.assertEqual(state_head(chain), retained)
+        fixture.include(clock, timestamp=AS_OF + 1)
+        self.assertEqual(fixture.ledger.state[monetary_constitution.FIELD]["utc"], 3600)
+
+        index = commission_archive.Index()
+        work = "a" * 64
+        criteria = "b" * 64
+        chain = fixture.ledger
+        scope = {"job": "timed-institution", "work_id": work, "criteria": criteria,
+                 "payee": "worker-0", "beneficiary": "worker-1", "amount": 5,
+                 "category": "verification", "deadline": chain.height + 12}
+        payload = institution.prepare(chain, index, "grant", "c" * 64, [scope])
+        issue = institution_fixture.govern(chain, keys, institution.ISSUE, payload)
+        fixture.include(issue, timestamp=AS_OF + 2)
+        index.record(issue, fixture.ledger.height)
+        chain = fixture.ledger
+        view = monetary_review.inspect_claim(chain, scope["job"], {
+            "work_id": work, "criteria_sha256": criteria, "outcome_sha256": "d" * 64, "evidence_sha256": "e" * 64,
+        })
+        names = ["worker-0", "worker-1", *view["eligible_reviewers"]]
+        endorsements = [monetary_review.sign_fragment(chain, view, view["review_id"], name, keys[name]) for name in names]
+        with self.assertRaises(ValueError):
+            monetary_review.assemble(chain, view, endorsements[:-1], archive_index=index)
+        retained = state_head(chain)
+        reward = monetary_review.assemble(chain, view, endorsements, archive_index=index)
+        self.assertEqual(state_head(chain), retained)
+        fixture.include(reward, timestamp=AS_OF + 3)
+        self.assertEqual(fixture.ledger.state["accounts"]["worker-0"]["balance"],
+                         chain.state["accounts"]["worker-0"]["balance"] + 5)
+        self.assertEqual(sdk.native_supply(fixture.ledger)["total"], sdk.native_supply(chain)["total"])
 
     def test_public_node_state_serializes_authenticated_slot_headers(self):
         legacy = self.v4_deployed.state["compute"]["evm"][self.address]
