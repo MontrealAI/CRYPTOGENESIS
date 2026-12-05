@@ -8,7 +8,7 @@
     "credential_permission": "Administration: read",
     "credential_setting": "IMMUTABILITY_READ_TOKEN",
     "current_setting_status": "BLOCKED",
-    "diagnostic": "Administrator UI verified immutability enabled. The publisher's read credential is not enrolled in the last authenticated settings observation and the preflight failed.",
+    "diagnostic": "Immutable Releases was enabled in authenticated settings. The Actions secret was absent on the latest inspection and the available connector lacks repository Administration read.",
     "isolated_readback_run": 47509731971,
     "live_endpoint": "https://api.github.com/repos/MontrealAI/CRYPTOGENESIS/immutable-releases",
     "observed_enabled": null,
@@ -21,7 +21,8 @@
     "authenticated_ui_enabled": true,
     "authenticated_ui_observed_utc": "2026-12-05T13:00:00Z",
     "authenticated_ui_url": "https://github.com/MontrealAI/CRYPTOGENESIS/settings",
-    "publisher_live_api_status": "BLOCKED"
+    "publisher_live_api_status": "BLOCKED",
+    "latest_authenticated_secret_enrolled": false
   },
   "advancement_execution": {
     "independent_operators_enrolled": false,
@@ -117,7 +118,21 @@
     },
     "canonical_event": "push",
     "canonical_ref": "refs/heads/main",
-    "observed_final_results": null,
+    "observed_final_results": {
+      "source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+      "workflows_passed": 25,
+      "job_records": 87,
+      "successful_jobs": 86,
+      "conditional_skips": [
+        [
+          "stellar-state-waves",
+          "optional-full-native-history",
+          145690425792
+        ]
+      ],
+      "host_ceremony": 223,
+      "qualification_receipt": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/5189bdf25dd0b1ec7cb215e421a51b0f122a93bd/docs/evidence/civilization-genesis/acceptance/RC9-CANONICAL-QUALIFICATION.json"
+    },
     "registration": {
       "assurance-routing": {
         "id": 436596151,
@@ -3245,7 +3260,8 @@
           "https://github.com/MontrealAI/CRYPTOGENESIS/blob/245e4389d23981fdd517f349fd9758130e8cbe93/docs/SOVEREIGN-RELEASE-OPERATIONS.md",
           "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
           "https://github.com/MontrealAI/CRYPTOGENESIS/blob/c966638654050f1df417582e71224f2d860092f2/docs/evidence/civilization-genesis/acceptance/RC9-VALUELESS-MAINTAINER-ACCEPTANCE.json",
-          "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed/checks"
+          "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed/checks",
+          "https://github.com/MontrealAI/CRYPTOGENESIS/blob/5189bdf25dd0b1ec7cb215e421a51b0f122a93bd/docs/evidence/civilization-genesis/acceptance/RC9-CANONICAL-QUALIFICATION.json"
         ],
         "family": "RELEASE",
         "id": "RELEASE-01",
@@ -3255,8 +3271,8 @@
         "next_action": "Complete exact cross-host, mandatory CI and approvals; run exact main-push qualification before staging immutable release.",
         "owner": "Authorized release owner",
         "procedure": "Use the linked procedure and raw records at the indicated identities.",
-        "release_genesis_next_action": "Verify all 87 canonical job records, enroll the scoped credential, complete the publisher live checks, and verify the actual immutable public product.",
-        "release_genesis_observation": "Both PRs merged with scoped maintainer acceptance. Canonical 055de3aea48d240a2f9cda152abfc3b7a31acbed has 25 enrolled workflows. RC.9 remains unpublished.",
+        "release_genesis_next_action": "Enroll the scoped read-only credential, run the official immutable publisher, and verify the actual public assets on all three platforms.",
+        "release_genesis_observation": "Ordered integration and canonical qualification passed. The publisher credential and both live immutability checks are pending. RC.9 remains unpublished.",
         "scope": "Exact published candidate and canonical main qualification, reproducible authenticated artifacts and fresh installed replay.",
         "source": "245e4389d23981fdd517f349fd9758130e8cbe93",
         "status": "BLOCKED"
@@ -3304,8 +3320,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T08:30:09-05:00",
-  "observed_at_utc": "2026-12-05T13:30:09Z",
+  "observed_at_montreal": "2026-12-05T08:59:30-05:00",
+  "observed_at_utc": "2026-12-05T13:59:30Z",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3359,7 +3375,8 @@
     "sustained_operation": "NO-GO",
     "technical_completion": "NO-GO",
     "ordered_integration": "GO",
-    "exact_source_valueless_maintainer_acceptance": "GO"
+    "exact_source_valueless_maintainer_acceptance": "GO",
+    "exact_canonical_rc9_qualification": "GO"
   },
   "publication": {
     "actual_assets": null,
@@ -3416,7 +3433,47 @@
     "release_branch_created": false,
     "release_manifest_sha256": null,
     "released_source": null,
-    "tag_published": false
+    "tag_published": false,
+    "expected_asset_names_on_canonical": [
+      "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.bom.json",
+      "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.runtime-lock.json",
+      "CRYPTOGENESIS-SOVEREIGN-055de3aea48d.tar.gz",
+      "SHA256SUMS",
+      "SHA256SUMS.sigstore.json",
+      "SOVEREIGN-WALLET-055de3aea48d-macos.zip",
+      "SOVEREIGN-WALLET-055de3aea48d-windows-x64.zip",
+      "SOVEREIGN-WALLET-055de3aea48d.tar.gz",
+      "civilization-genesis-r01-decision-controls.json",
+      "civilization-genesis-r01-h29-pin.txt",
+      "civilization-genesis-r01-h29-readback.json",
+      "civilization-genesis-r01-h29.zip",
+      "cross-host-4.zip",
+      "cross-host-7.zip",
+      "cryptogenesis_omega-0.1.0-py3-none-any.whl",
+      "frontier-capture-workbench.zip",
+      "frontier-capture.zip",
+      "monetary-arithmetic.json",
+      "native-account-campaign.zip",
+      "native-readiness-4.zip",
+      "native-readiness-7.zip",
+      "omega-assets-certified-reference.zip",
+      "operator-deployment.zip",
+      "operator-documentation.zip",
+      "populated-continuity.zip",
+      "populated-frontier-capture.zip",
+      "portable-institutional-qualification.json",
+      "productive-and-commercial-testnet.zip",
+      "provenance.json",
+      "source-coverage.json",
+      "source-limits.csv",
+      "sovereign-validator-linux-amd64",
+      "sponsor-bound-frontier-capture.zip",
+      "universal-evolution-testnet.zip",
+      "universal-programmability.zip",
+      "validator-image.cdx.json",
+      "validator-linux-amd64.oci.tar.gz",
+      "worldwide-operator-kit.zip"
+    ]
   },
   "published_consumers": {
     "exact_source_input": "source_commit",
@@ -3462,19 +3519,20 @@
       ],
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/actions",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed/checks"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/5189bdf25dd0b1ec7cb215e421a51b0f122a93bd/docs/evidence/civilization-genesis/acceptance/RC9-CANONICAL-QUALIFICATION.json"
       ],
       "exact_source": {
         "selected_rc9_main_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "expected_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
-      "next_action": "Verify each terminal status, authenticity and canonical source.",
+      "next_action": "Enroll the restricted credential and complete the publisher live readbacks.",
       "objective": "Qualify the final canonical push",
-      "observed_operational_result": "All 25 required workflows are visible for the final exact push. GitHub is still enrolling and executing the 87 job records.",
+      "observed_operational_result": "All 25 workflows passed. The exact publisher gate accepted 87 enrolled records, with 86 passed and one enrolled conditional skip. Both final cross-host proof archives independently replayed.",
       "owner": "Release engineering lead",
-      "remaining_requirement": "Successful terminal workflow and job roster with enrolled conditional skips only.",
+      "remaining_requirement": "Canonical qualification complete.",
       "required_authority": "Repository release maintainer",
-      "status": "BLOCKED"
+      "status": "PASS"
     },
     "immutability": {
       "dependencies": [
@@ -3664,17 +3722,18 @@
       ],
       "evidence": [
         "https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/testnet-prerelease.yml",
-        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed/checks"
+        "https://github.com/MontrealAI/CRYPTOGENESIS/commit/055de3aea48d240a2f9cda152abfc3b7a31acbed/checks",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/blob/5189bdf25dd0b1ec7cb215e421a51b0f122a93bd/docs/evidence/civilization-genesis/acceptance/RC9-CANONICAL-QUALIFICATION.json"
       ],
       "exact_source": {
         "selected_rc9_main_commit": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
         "expected_tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
       },
-      "next_action": "Start the existing publisher on the exact canonical source when both prerequisites pass.",
+      "next_action": "Use the official publisher on the qualified canonical commit after credential enrollment.",
       "objective": "Publish the authenticated immutable valueless RC.9",
-      "observed_operational_result": "Public release listing contains immutable RC.8. RC.9 release, tag and publisher branch were absent at inspection.",
+      "observed_operational_result": "Exact canonical qualification passed. All 22 signed-release producer artifact envelopes are present for the 38-asset publication inventory. The public release and release branch remained absent.",
       "owner": "Authorized publisher",
-      "remaining_requirement": "Passing canonical qualification and authenticated publisher live checks.",
+      "remaining_requirement": "Authenticated immutability credential and both publisher live checks.",
       "required_authority": "Authorized publisher and repository administrator",
       "status": "BLOCKED"
     },
