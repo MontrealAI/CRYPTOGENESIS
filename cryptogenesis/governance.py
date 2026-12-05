@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sys
 
+from .certified_time import preview_at_head
 from .codec import canonical, digest
 from .crypto import SUPPORTED_ALGORITHMS
 from .custody import _anchor, _commitment, _object, _pinned_arguments, load_pinned_history
@@ -128,7 +129,7 @@ def combine_fragments(ledger: Ledger, request: dict, approved_request: str, frag
             raise ValueError("invalid governance signature or request receipt")
         bundle[algorithm] = signature
     transaction = envelope(body, proof=proof, approvals=approvals)
-    ledger.prepare_block([transaction])
+    preview_at_head(ledger, [transaction])
     return transaction
 
 
