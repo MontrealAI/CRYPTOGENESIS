@@ -1,0 +1,10 @@
+{
+  "schema": "sovereign.geth-economic-history-controls/v1",
+  "source": "45009e6d1cec715566282e60a97d2e3426212fa9",
+  "fresh_geth_datadir_from_public_genesis_and_rlp": true,
+  "signer_files_in_restored_keystore": 0,
+  "wrong_terminal": {"expected": "refused", "observed": "refused", "reason": "wrong retained terminal block"},
+  "swapped_reviewer_coordinates": {"expected": "refused", "observed": "refused", "reason": "21 governor mint calldata mismatch"},
+  "wall_seconds": 1.245,
+  "scope": "Single-host read-only verification of the exact retained valueless Prague archive."
+}

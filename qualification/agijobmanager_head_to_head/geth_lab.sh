@@ -3,13 +3,19 @@
 set -euo pipefail
 lab=$1
 geth=$lab/bin/geth
-runner=$(cd "$(dirname "$0")" && pwd)/geth_lane.mjs
+suite=$(cd "$(dirname "$0")" && pwd)
+runner=$suite/geth_lane.mjs
 build=$lab/build/standard-output.json
 ethers=$lab/deps/node_modules/ethers
 live=$lab/geth-verified-live
 restored=$lab/geth-keyless-restore
 genesis=$lab/geth-genesis.json
 archive=$lab/geth-blocks.rlp
+trusted_terminal=${3:-}
+if [ -n "$trusted_terminal" ] && [ "${2:-}" != restore ]; then
+    printf '%s\n' 'Provide the trusted terminal hash only with restore.' >&2
+    exit 2
+fi
 
 cleanup() {
     if [ -n "${pid:-}" ]; then
@@ -78,4 +84,8 @@ test -z "$(find "$restored/keystore" -type f -print -quit)"
 start_node geth-restore "$restored" 18565 --override.genesis "$genesis"
 { time node "$runner" restore "$ethers" http://127.0.0.1:18565 "$build" "$lab/geth-restored.json" "$lab/geth-results.json"; } \
     2> "$lab/geth-restore-time.log"
+if [ -n "$trusted_terminal" ]; then
+    node "$suite/verify_geth_economics.mjs" "$ethers" http://127.0.0.1:18565 "$build" \
+        "$lab/geth-results.json" "$trusted_terminal" > "$lab/geth-economic-history.json"
+fi
 du -b "$archive" "$genesis"

@@ -1,0 +1,55 @@
+{
+  "schema": "sovereign.ethereum-mainnet-reference/v1",
+  "observed_utc": "2026-12-05T02:30:52Z",
+  "sovereign_reference": {
+    "commit": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+    "catalogue": "docs/ETHEREUM-COMPATIBILITY.md",
+    "current_fork_gate": "BLOCKED",
+    "replay_lab_is_production_comparator": false
+  },
+  "execution": {
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "client": "reth/v2.11.0-b9abbcc/x86_64-unknown-linux-gnu",
+    "eth_chainId": "0x1",
+    "active_network_upgrade": "Fusaka",
+    "execution_fork": "Osaka",
+    "parameter_revision": "BPO2",
+    "eth_config_current": {
+      "chainId": "0x1",
+      "forkId": "0x07c9462e",
+      "activationTime": 1767747671,
+      "blobSchedule": {"baseFeeUpdateFraction": 11684671, "max": 21, "target": 14}
+    },
+    "finalized_block": {
+      "number": 26560898,
+      "hash": "0xbdfae48c6ce5410ef3c1496835d89f92b7327819f41e8e4959179598e3ded4de",
+      "timestamp": "2026-12-05T02:11:35Z",
+      "observed_gas_limit": 59941408
+    }
+  },
+  "consensus": {
+    "endpoint": "https://ethereum-beacon-api.publicnode.com/eth/v1/beacon/states/finalized/fork",
+    "response": {
+      "execution_optimistic": false,
+      "finalized": true,
+      "data": {"previous_version": "0x05000000", "current_version": "0x06000000", "epoch": "411392"}
+    },
+    "fork": "Fulu"
+  },
+  "conformance_targets": ["PeerDAS", "Prague inheritance", "Osaka bounded and repriced MODEXP",
+                          "Osaka transaction gas and RLP block size limits", "CLZ opcode",
+                          "P256VERIFY precompile", "Osaka blob base fee and BPO schedule",
+                          "eth_config and current network protocol", "Fulu consensus and finality"],
+  "future_upgrade": {
+    "name": "Glamsterdam",
+    "confirmed_mainnet_activation": null,
+    "status": "Sepolia active and Hoodi testnet scheduled in the December 1 Foundation notice"
+  },
+  "sources": {
+    "official_fusaka_activation": "https://eips.ethereum.org/EIPS/eip-7607",
+    "foundation_upgrade_notice": "https://blog.ethereum.org/en/2026/12/01/glamsterdam-hoodi-reschedule",
+    "geth_mainnet_config": "https://github.com/ethereum/go-ethereum/blob/8f1cb1550562e2066276b9b815af025758e03926/params/chainspecs/mainnet.json",
+    "sovereign_exact_catalogue": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/598302b4f7b965f8a4efb46e7ffeb2928da7e932/docs/ETHEREUM-COMPATIBILITY.md"
+  },
+  "scope": "Read-only external RPC observations corroborate official specs and the Geth mainnet client configuration. The archived AGIJobManager experiment uses an isolated Prague development chain. It establishes neither current mainnet conformance nor equivalent finality or data availability."
+}

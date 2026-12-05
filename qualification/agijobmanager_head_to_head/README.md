@@ -50,3 +50,17 @@ The next executable native gate requires explicit approval of the exact isolated
 ## Français
 
 Avec le contrat v1.20.2 d'origine, Geth Prague a exécuté le paiement et remboursé une micro-unité. Le constructeur a refusé sur la chaîne native V5, car son identifiant indépendant ne figure pas dans la liste du contrat. La restauration a reproduit 46 reçus sur Geth et vérifié 15 certificats natifs. L'échec de déploiement du profil Geth par défaut est également conservé. Les deux essais étaient sans valeur et sous administration commune. Le verdict global, le coût complet et l'adaptation native nécessitent leurs propres preuves.
+
+### Verify the economic history step by step
+
+A second verifier reads the restored Geth chain at every block. It checks signed callers and exact ABI inputs for all 28 post-deployment transactions, including the four refusal controls. It confirms the expected token movements, each role balance, supply and all five liability balances after each action. It checks the assignment, review and challenge settings and the employer's completion NFT. Across all 46 blocks it reconciles the nine affected wei balances, including 1,448,791,148,950,425 wei of base-fee burns and 447,327,543,385,544 wei of proposer tips. These are valueless fixture amounts. See the [receipt](evidence/geth-prague-economic-history.json) and [refusal controls](evidence/geth-prague-economic-controls.json).
+
+To reproduce this stronger readback as part of restoration, pass the independently retained terminal block hash as the third argument to `geth_lab.sh`.
+
+```sh
+bash "$suite/geth_lab.sh" "$lab" restore "$trusted_terminal_block_hash"
+```
+
+The checker refuses a substituted terminal block or swapped reviewer addresses. It uses the frozen workload and the exact installed Geth archive. This experiment keeps the chain ID and single-host scope of the original fixture.
+
+**Français.** Le vérificateur rapproche chaque appel, transfert, solde, caution et frais à partir des blocs réimportés. Il refuse une tête substituée ou des évaluateurs permutés. Les frais en wei du réseau d'essai n'ont aucune valeur commerciale.
