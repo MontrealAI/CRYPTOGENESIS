@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import stage_public_explorer as publication
 from verify_worldwide_docs import checked_input
+from verify_explorer_snapshot import FEATURED_SOURCE
 
 
 class StellarExplorerTests(unittest.TestCase):
@@ -31,7 +32,7 @@ class StellarExplorerTests(unittest.TestCase):
 
     def test_bilingual_build_routes_are_pinned_and_have_scope(self):
         repo = 'https://github.com/MontrealAI/CRYPTOGENESIS'
-        release = repo + '/blob/055de3aea48d240a2f9cda152abfc3b7a31acbed/docs/'
+        release = f'{repo}/blob/{FEATURED_SOURCE}/docs/'
         for name, lang in (('index.html', 'EN'), ('fr.html', 'FR')):
             page = self.files[name].decode('utf-8')
             self.assertIn('id="build-on-sovereign"', page)
