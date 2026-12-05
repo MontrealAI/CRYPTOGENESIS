@@ -71,4 +71,6 @@ python -m cryptogenesis.monetary_audit "$HISTORY/genesis.json" "$HISTORY/seals" 
 python -m cryptogenesis.monetary_activity "$HISTORY" --pins "$TRUSTED_PINS" > activity.json
 ```
 
+Le rapport d’activité et l’explorateur public comptabilisent les frais réellement prélevés. Pour Prague V5, ils lisent le reçu Compute de l’opération dans son bloc certifié, après le remboursement éventuel du gaz inutilisé. Ils séparent les frais du capital, y compris pour les appels parrainés et les exécutions annulées dans un bloc certifié.
+
 Un essai public de 11 blocs a permis de rapprocher tous les états certifiés et d’authentifier le solde du prestataire. Les 38 unités de flux brut comprennent une rémunération initiale de cinq unités, une licence de 19 unités, l’affectation de sept unités au fonds de contribution, puis une rémunération parrainée de sept unités. Les frais sont comptés à part. La licence ne disposait d’aucun dossier de vente vérifié indépendamment. Le montant net externe vérifié et le montant d’activité financière réelle sont nuls. Cet historique et celui de l’explorateur public de deux blocs ont des identifiants distincts. Le choix des paramètres financiers et toute décision d’activation demeurent soumis au propriétaire après examen indépendant.

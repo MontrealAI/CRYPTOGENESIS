@@ -1,10 +1,13 @@
 """Check a trusted native testnet checkpoint, back up public evidence and recover a keyless observer."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import fcntl
 import json
 import os
 from pathlib import Path
+import re
+import subprocess
 import tempfile
 import sys
 import time
@@ -109,6 +112,64 @@ class Quarantined(LedgerError):
     """A conflicting certificate pair requires operator review."""
 
 
+def service_readiness(role):
+    if not re.fullmatch(r"[a-z][a-z0-9-]{0,17}", role):
+        raise LedgerError("invalid enrolled service role")
+    services = {
+        f"cryptogenesis-native-peer@{role}.service": {"running"},
+        f"sovereign-testnet-watch@{role}.service": {"running"},
+        f"sovereign-testnet-backup@{role}.timer": {"waiting", "running"},
+    }
+    for unit, expected in services.items():
+        result = subprocess.run(
+            ["systemctl", "show", "--property=LoadState,ActiveState,SubState", "--", unit],
+            capture_output=True, text=True, timeout=15,
+        )
+        fields = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+        if (result.returncode or fields.get("LoadState") != "loaded" or fields.get("ActiveState") != "active"
+                or fields.get("SubState") not in expected):
+            raise LedgerError(f"required operator unit is not ready: {unit}")
+    clock = subprocess.run(["timedatectl", "show", "--property=NTPSynchronized", "--value"],
+                           capture_output=True, text=True, timeout=15)
+    if clock.returncode or clock.stdout.strip() != "yes":
+        raise LedgerError("host clock synchronization is unverified")
+    return list(services)
+
+
+def readiness(genesis, mirror_root, archive_root, pin, role, max_poll_age):
+    """Recheck current local observation and recoverable public evidence without signing."""
+    _integer(max_poll_age, 1, label="maximum observer poll age")
+    quarantine = mirror_root / "conflict.json"
+    if quarantine.exists() or quarantine.is_symlink():
+        raise Quarantined("keyless monitor quarantined competing certificates")
+    poll = read_json(mirror_root / "health.json")
+    if poll["chain_id"] != pin["chain_id"]:
+        raise LedgerError("observer poll belongs to a different chain")
+    height = _integer(poll["height"], pin["height"], label="observer poll height at retained checkpoint")
+    observed = _integer(poll["observed_unix"], 1, label="observer poll timestamp")
+
+    def poll_age():
+        age = int(time.time()) - observed
+        if not 0 <= age <= max_poll_age:
+            raise LedgerError("observer poll is stale or from the future")
+        return age
+
+    poll_age()
+    with closing(native(genesis, pin, seal_reader(mirror_root / "seals"))) as history:
+        history.advance(height, poll["tip"], checkpoint={**pin, "block_id": pin["tip"]})
+    backup_genesis, reader = read_backup(archive_root, pin)
+    with closing(native(backup_genesis, pin, reader)) as history:
+        history.advance(pin["height"], pin["tip"])
+    services = service_readiness(role)
+    if quarantine.exists() or quarantine.is_symlink():
+        raise Quarantined("keyless monitor quarantined competing certificates")
+    return {"schema": "sovereign.valueless.operator-readiness.v1", "role": role,
+            "active_units": services, "verified_checkpoint": pin,
+            "observer": {key: poll[key] for key in ("height", "tip", "observed_unix")},
+            "observer_poll_age_seconds": poll_age(), "backup_verified": True, "financial_authority": False,
+            "scope": "Point-in-time local units and replay of public observer and backup histories"}
+
+
 def mirror(args, pin):
     from cryptogenesis.genesis_ceremony import verify_native_consents
     from cryptogenesis.peer_tls import Credentials, PeerClient, certificate_pin, read_topology
@@ -181,7 +242,22 @@ def main(argv=None):
         monitor.add_argument("--" + name, type=Path, required=True)
     monitor.add_argument("--topology-sha256", required=True)
     monitor.add_argument("--once", action="store_true")
+    ready = sub.add_parser("readiness", help="read-only local service and public replay checks")
+    for name in ("pin", "genesis", "directory", "archive-root"):
+        ready.add_argument("--" + name, type=Path, required=True)
+    ready.add_argument("--role", required=True)
+    ready.add_argument("--max-poll-age", type=int, default=120, help="maximum age in seconds")
     args = parser.parse_args(argv)
+    if args.action == "readiness":
+        try:
+            result = readiness(read_json(args.genesis), args.directory, args.archive_root, load_pin(args.pin),
+                               args.role, args.max_poll_age)
+        except Quarantined:
+            raise
+        except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as exc:
+            parser.exit(1, f"operator readiness refused: {exc}\n")
+        print(json.dumps(result, sort_keys=True))
+        return
     pin = load_pin(args.pin)
     if args.action == "monitor":
         result = mirror(args, pin)

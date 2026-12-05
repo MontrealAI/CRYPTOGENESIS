@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from time import sleep
 from urllib.parse import quote
@@ -30,6 +31,8 @@ from qualification.testnet_release_roster import JOBS, SKIPPABLE_MAIN_JOBS
 WORKFLOWS = tuple(JOBS)
 WHEEL = "cryptogenesis_omega-0.1.0-py3-none-any.whl"
 MAX_ASSET = 2 * 1024**3 - 1
+API_READ_TIMEOUT_SECONDS = 45
+API_READ_RETRY_DELAYS = (1, 2)
 
 
 def git(*args):
@@ -40,6 +43,14 @@ def gh(*args, **kwargs):
     return subprocess.run(["gh", *args], check=True, **kwargs)
 
 
+def _read_transport_failure(stderr):
+    error = stderr.strip()
+    return (error.startswith(f'Get "https://api.github.com/repos/{REPO}/')
+            and len(error.splitlines()) == 1
+            and error.endswith((": i/o timeout", ": read: connection timed out",
+                                ": read: connection reset by peer", ": net/http: TLS handshake timeout")))
+
+
 def api(path, *, pages=False, optional=False, method="GET", fields=()):
     cmd = ["api", "--method", method, "-H", "Accept: application/vnd.github+json",
            "-H", "X-GitHub-Api-Version: 2022-11-28", "repos/" + REPO + "/" + path]
@@ -47,13 +58,27 @@ def api(path, *, pages=False, optional=False, method="GET", fields=()):
         cmd.extend(["--paginate", "--slurp"])
     for key, value in fields:
         cmd.extend(["-F" if key in ("draft", "prerelease") else "-f", key + "=" + value])
-    try:
-        value = gh(*cmd, capture_output=True, text=True).stdout
-    except subprocess.CalledProcessError as exc:
-        if optional and "(HTTP 404)" in exc.stderr:
-            return None
-        raise RuntimeError(exc.stderr.strip()) from exc
-    return json.loads(value) if value.strip() else None
+    read = method == "GET"
+    limits = {"timeout": API_READ_TIMEOUT_SECONDS} if read else {}
+    delays = (*API_READ_RETRY_DELAYS, None) if read else (None,)
+    for delay in delays:
+        try:
+            value = gh(*cmd, capture_output=True, text=True, **limits).stdout
+        except subprocess.TimeoutExpired as exc:
+            if delay is None:
+                raise RuntimeError("GitHub API read exceeded its time budget") from exc
+        except subprocess.CalledProcessError as exc:
+            error = exc.stderr or ""
+            if optional and "(HTTP 404)" in error:
+                return None
+            if delay is None or not _read_transport_failure(error):
+                raise RuntimeError(error.strip()) from exc
+        else:
+            return json.loads(value) if value.strip() else None
+        # Repeat the identical read, including any pagination. Discard any
+        # partial output and leave HTTP errors and mutations to the caller.
+        print(f"GitHub API transport interrupted the read. Retrying in {delay}s.", file=sys.stderr)
+        sleep(delay)
 
 
 def checked(condition, message):

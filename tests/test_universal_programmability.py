@@ -24,7 +24,8 @@ class UniversalProgrammabilityTests(unittest.TestCase):
             request = canonical({"jsonrpc": "2.0", "id": 11, "method": name, "params": []})
             result = view.dispatch(request)
             self.assertEqual((result["id"], result["error"]["code"]), (11, -32601))
-        self.assertEqual(view.dispatch(b"[{}]")["error"]["code"], -32600)
+        self.assertEqual(view.dispatch(b"[{}]")[0]["error"]["code"], -32600)
+        self.assertEqual(view.dispatch(b"[]")["error"]["code"], -32600)
         self.assertEqual(view.dispatch(b"{")["error"]["code"], -32700)
         self.assertEqual(view.dispatch(b" " * (128 * 1024 + 1))["error"]["code"], -32600)
 

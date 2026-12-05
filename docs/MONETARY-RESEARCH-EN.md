@@ -71,4 +71,6 @@ python -m cryptogenesis.monetary_audit "$HISTORY/genesis.json" "$HISTORY/seals" 
 python -m cryptogenesis.monetary_activity "$HISTORY" --pins "$TRUSTED_PINS" > activity.json
 ```
 
+The activity report and public explorer count fees actually charged. For Prague V5, they read the exact Compute receipt at its certified position, after any refund of unused gas. They count each charge separately from principal, including sponsored calls and certified reverts.
+
 An 11-block public meter rehearsal reconciled every checkpoint and authenticated the worker balance. Its 38 gross units comprised a five-unit original award, a 19-unit licence, seven units assigned to the contribution pool and a seven-unit sponsored award. Fees were accounted for separately. The licence had no independent sales dossier. Reviewed external net was zero and financially valuable activity was zero. This history and the two-block public explorer have separate identities. These results leave the choice of financial parameters and activation with the owner after independent review.
