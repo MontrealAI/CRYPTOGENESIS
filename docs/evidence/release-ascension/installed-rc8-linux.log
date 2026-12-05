@@ -1,0 +1,11 @@
+SOVEREIGN-WALLET-4c0d79cc1a57.tar.gz: OK
+cross-host-4.zip: OK
+sovereign-validator-linux-amd64: OK
+Processing /tmp/r21-release-evidence/rc8-assets/cryptogenesis_omega-0.1.0-py3-none-any.whl
+Installing collected packages: cryptogenesis-omega
+Successfully installed cryptogenesis-omega-0.1.0
+Runtime modules under isolated installed public RC.8 venv
+Processing ./cryptogenesis_omega-0.1.0-py3-none-any.whl
+Installing collected packages: cryptogenesis-omega
+Successfully installed cryptogenesis-omega-0.1.0
+Installed /tmp/r21-release-evidence/rc8-installed/bin/sovereign-wallet. Open SOVEREIGN Ω Wallet from your desktop menu.

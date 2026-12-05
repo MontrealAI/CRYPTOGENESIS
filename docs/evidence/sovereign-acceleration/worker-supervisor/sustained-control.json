@@ -1,0 +1,31 @@
+{
+  "schema": "sovereign.prague-supervisor-sustained-control/v1",
+  "scope": "local isolated authenticated V5 exchanges, no consensus or certificate generation",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "configured_slots": 2,
+  "concurrent_offerers": 8,
+  "scheduled_duration_ns": 20000000000,
+  "observed_duration_ns": 20024895016,
+  "offers": 11844,
+  "exact_updates": 2362,
+  "capacity_refusals": 9482,
+  "other_failures": 0,
+  "accepted_latency_ns": {
+    "p50": 14079629,
+    "p95": 21374427,
+    "p99": 32688906
+  },
+  "refusal_latency_ns": {
+    "p50": 78195,
+    "p95": 180837,
+    "p99": 706872
+  },
+  "broker_cpu_seconds": 2.297355,
+  "child_cpu_seconds": 31.901556999999997,
+  "broker_peak_rss_kib": 23316,
+  "children_peak_rss_kib": 48448,
+  "followup_matches_stock": true
+}

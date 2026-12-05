@@ -1,0 +1,21 @@
+{
+  "schema": "sovereign.acceleration-observer-restoration/v1",
+  "status": "PASS_FRESH_KEYLESS_OBSERVER_AND_REOPEN",
+  "terminal": {
+    "block_id": "9b012deaa82abe830e0c050cd35e95c1fdfd603f42f3f9f30255676e9b67e454ce783a87ae750bade416761b6a76bf8b:54887ea024dc05a17d1824e9f2850a9e7311140a28dd30fca45f90feb97bf22adfcb6f6795536289140f1cbac6db2824",
+    "chain_id": "d6f795763461b861a1cb5831548746c7bb154eb1c7f359665a11465cdf85539ca76fa92addc2dde4d83d84aa27d47ad7:6b16bcf2afa91b71dc6721eeeef27798b403e768332e71145bfca4ea142c8d30c6c4ad098d89fd000d6da48f30730e67",
+    "height": 43,
+    "state_root": "31d3c499280eae1929b751731b88507cc82bf44b76ff045001f1f01b65db57ed79db010e0fad046dfeb4cbb9116c0d6a:1b255776b6569304da3302f8beb81486b8d7d6c3107e6380dcc6602afc369718eb858796cda0d8c3231ce0e3d6b19ed6"
+  },
+  "restore_wall_ns": 6741905976,
+  "resources": {
+    "python_cpu_ns": 2112316781,
+    "child_cpu_ns": 6554398001,
+    "python_peak_rss_kib": 61168,
+    "child_peak_rss_kib": 50124,
+    "elapsed_ns": 8744434191
+  },
+  "fresh_worker_processes": 152,
+  "store_bytes": 5398528,
+  "installed_worker_sha256": "895544917ca9786f5c71cfabd4de7a13ef1fbeae9aec9b019de9d9ebd9ba0186"
+}

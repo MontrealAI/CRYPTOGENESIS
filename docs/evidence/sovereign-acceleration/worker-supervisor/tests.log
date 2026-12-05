@@ -1,0 +1,12 @@
+test_broker_exit_terminates_supervisor_and_blocked_guest (test_prague_worker_supervisor.PragueWorkerSupervisorTests.test_broker_exit_terminates_supervisor_and_blocked_guest) ... ok
+test_fresh_children_and_request_blind_descriptor_set (test_prague_worker_supervisor.PragueWorkerSupervisorTests.test_fresh_children_and_request_blind_descriptor_set) ... ok
+test_limit_exhaustion_rejects_and_followup_is_unchanged (test_prague_worker_supervisor.PragueWorkerSupervisorTests.test_limit_exhaustion_rejects_and_followup_is_unchanged) ... ok
+test_parallel_calls_have_distinct_fresh_children_and_exact_values (test_prague_worker_supervisor.PragueWorkerSupervisorTests.test_parallel_calls_have_distinct_fresh_children_and_exact_values) ... ok
+test_pins_wrong_source_or_dependencies (test_prague_worker_supervisor.PragueWorkerSupervisorTests.test_pins_wrong_source_or_dependencies) ... ok
+test_saturated_pool_refuses_excess_and_reuses_capacity_after_exit (test_prague_worker_supervisor.PragueWorkerSupervisorTests.test_saturated_pool_refuses_excess_and_reuses_capacity_after_exit) ... ok
+test_supervisor_loss_refuses_result_and_fresh_pool_recovers (test_prague_worker_supervisor.PragueWorkerSupervisorTests.test_supervisor_loss_refuses_result_and_fresh_pool_recovers) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 11.635s
+
+OK

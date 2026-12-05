@@ -1,0 +1,47 @@
+{"arm": "baseline", "height": 16, "elapsed_ms": 5019.9}
+{"arm": "baseline", "height": 17, "elapsed_ms": 5190.0}
+{"arm": "baseline", "height": 18, "elapsed_ms": 5381.6}
+{"arm": "baseline", "height": 19, "elapsed_ms": 5667.5}
+{"arm": "baseline", "height": 20, "elapsed_ms": 5212.5}
+{"arm": "baseline", "height": 21, "elapsed_ms": 5649.4}
+{"arm": "baseline", "height": 22, "elapsed_ms": 5329.4}
+{"arm": "baseline", "height": 23, "elapsed_ms": 5463.1}
+{"arm": "baseline", "height": 24, "elapsed_ms": 5124.6}
+{"arm": "baseline", "height": 25, "elapsed_ms": 4992.3}
+{"arm": "baseline", "height": 26, "elapsed_ms": 5263.6}
+{"arm": "baseline", "height": 27, "elapsed_ms": 5305.6}
+{"arm": "baseline", "height": 28, "elapsed_ms": 5781.1}
+{"arm": "baseline", "height": 29, "elapsed_ms": 5539.8}
+{"arm": "baseline", "height": 30, "elapsed_ms": 5542.2}
+{"arm": "baseline", "height": 31, "elapsed_ms": 5522.7}
+{"arm": "baseline", "height": 32, "elapsed_ms": 5972.4}
+{"arm": "baseline", "height": 33, "elapsed_ms": 5654.1}
+{"arm": "baseline", "height": 34, "elapsed_ms": 5467.2}
+{"arm": "baseline", "height": 35, "elapsed_ms": 5808.9}
+{"arm": "baseline", "height": 36, "elapsed_ms": 5558.6}
+{"arm": "baseline", "height": 37, "elapsed_ms": 5919.3}
+{"arm": "baseline", "height": 38, "elapsed_ms": 5654.2}
+{"arm": "baseline", "height": 39, "elapsed_ms": 7190.5}
+{"arm": "baseline", "height": 40, "elapsed_ms": 5347.6}
+{"arm": "baseline", "height": 41, "elapsed_ms": 5431.3}
+{"arm": "baseline", "height": 42, "elapsed_ms": 5905.4}
+{"arm": "baseline", "height": 43, "elapsed_ms": 5429.8}
+Traceback (most recent call last):
+  File "/tmp/r21p/producer.py", line 231, in <module>
+    main()
+  File "/tmp/r21p/producer.py", line 227, in main
+    run(parser.parse_args())
+  File "/tmp/r21p/producer.py", line 213, in run
+    wallet.write_json(public / "producer.json", report)
+  File "/dev/shm/agi-matched/cryptogenesis/wallet.py", line 29, in write_json
+    stream.write(canonical(data) + b"\n")
+                 ^^^^^^^^^^^^^^^
+  File "/dev/shm/agi-matched/cryptogenesis/codec.py", line 57, in canonical
+    _validate(value)
+  File "/dev/shm/agi-matched/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/dev/shm/agi-matched/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/dev/shm/agi-matched/cryptogenesis/codec.py", line 52, in _validate
+    raise CodecError("unsupported JSON value type")
+cryptogenesis.codec.CodecError: unsupported JSON value type

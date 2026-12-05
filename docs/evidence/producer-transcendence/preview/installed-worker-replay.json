@@ -1,0 +1,28 @@
+{
+  "schema": "sovereign.agijobmanager-supervised-replay/v1",
+  "status": "PASS_EXACT_FROZEN_REPLAY",
+  "engine_specification": "a0910ebb52d271dac6e878c753bcf14b75d72931d390b3e24d9bf4dfe61de4304c4953c73c250b93087f60e64e2047c1:3d328ee45b275a37bb7fe2936a6b43c25ccf797f36ccfc4ac72b20fe1c92aec4f596bdeb27c58a42120150804f79ac39",
+  "dependencies": "2388928b81ee7939815ef8a7846aa2482d8258ee3264cfa43f517cad1068ea0ea701251ed33154ca02e6aa18bad8731e:0d4cb22cf519fd0c36764af51214ca078954c22b229c5f9db6537586d763bd538d15935720555ad827e23e6bf34c4155",
+  "signature_provider": {
+    "name": "libcrypto.so.3",
+    "version": "OpenSSL 3.5.9 29 Sep 2026",
+    "sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805"
+  },
+  "result_sha256": "a6859620287fe35e00864cfdc0eb5cafcb4657579d77f00ad7ac5407b1eb2c1d",
+  "calls": 28,
+  "supervisor_preload_ns": 1299704406,
+  "fresh_children": 135,
+  "terminal": {
+    "block_id": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1",
+    "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+    "height": 43,
+    "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1"
+  },
+  "resources": {
+    "python_cpu_ns": 1779849215,
+    "child_cpu_ns": 6081140000,
+    "python_peak_rss_kib": 64572,
+    "child_peak_rss_kib": 48076,
+    "elapsed_ns": 15384075958
+  }
+}

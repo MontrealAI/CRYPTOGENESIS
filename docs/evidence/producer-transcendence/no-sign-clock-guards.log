@@ -1,0 +1,15 @@
+test_changed_boot_clock_fault_or_retargeted_head_fails_closed (tests.test_live_readiness.ReadinessProbeTests.test_changed_boot_clock_fault_or_retargeted_head_fails_closed) ... ok
+test_distinct_invalid_certificate_and_observed_concurrent_process_change (tests.test_live_readiness.ReadinessProbeTests.test_distinct_invalid_certificate_and_observed_concurrent_process_change) ... ok
+test_quorum_capacity_with_missing_peer_is_distinguished_from_full_readiness (tests.test_live_readiness.ReadinessProbeTests.test_quorum_capacity_with_missing_peer_is_distinguished_from_full_readiness) ... ok
+test_readiness_before_deadline_requires_exact_seals_and_both_clock_floors (tests.test_live_readiness.ReadinessProbeTests.test_readiness_before_deadline_requires_exact_seals_and_both_clock_floors) ... ok
+test_wrong_head_missing_links_and_pending_intake_need_reconciliation (tests.test_live_readiness.ReadinessProbeTests.test_wrong_head_missing_links_and_pending_intake_need_reconciliation) ... ok
+test_apply_preserves_the_actual_predecessor_without_faking_query_history (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_apply_preserves_the_actual_predecessor_without_faking_query_history) ... ok
+test_apply_uses_validated_staged_time_and_actual_next_height (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_apply_uses_validated_staged_time_and_actual_next_height) ... ok
+test_legacy_temporal_value_is_unchanged (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_legacy_temporal_value_is_unchanged) ... ok
+test_query_has_certified_timestamp_and_height_independently (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_query_has_certified_timestamp_and_height_independently) ... ok
+test_query_refuses_absent_stale_and_activation_only_clock (tests.test_prague_certified_time.CertifiedPragueTimeTests.test_query_refuses_absent_stale_and_activation_only_clock) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.299s
+
+OK

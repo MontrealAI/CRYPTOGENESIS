@@ -1,0 +1,161 @@
+{
+  "affinity": [
+    4,
+    5,
+    6
+  ],
+  "cold_first_trial_ns": {
+    "serial": {
+      "process_cpu_ns": 48484134,
+      "wall_ns": 48521001
+    },
+    "threads_including_pool_start": {
+      "process_cpu_ns": 50332885,
+      "wall_ns": 32701453
+    }
+  },
+  "families_per_vote": 2,
+  "individual_signatures_verified_by_both_backends": 156,
+  "negative_controls": [
+    "wrong transcript refused",
+    "other validator public key refused"
+  ],
+  "note": "CPU comparison charges all worker thread CPU. Private keys and test signatures stay in process memory.",
+  "paired_samples": 12,
+  "provider": {
+    "crypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+    "stock_cli_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "version": "OpenSSL 3.5.9 29 Sep 2026"
+  },
+  "sample": {
+    "serial": [
+      {
+        "process_cpu_ns": 51778782,
+        "wall_ns": 51771459
+      },
+      {
+        "process_cpu_ns": 50210704,
+        "wall_ns": 50206107
+      },
+      {
+        "process_cpu_ns": 48051881,
+        "wall_ns": 48047423
+      },
+      {
+        "process_cpu_ns": 48690670,
+        "wall_ns": 48686596
+      },
+      {
+        "process_cpu_ns": 48093323,
+        "wall_ns": 48089685
+      },
+      {
+        "process_cpu_ns": 46605425,
+        "wall_ns": 46601979
+      },
+      {
+        "process_cpu_ns": 46696530,
+        "wall_ns": 46693254
+      },
+      {
+        "process_cpu_ns": 67648740,
+        "wall_ns": 67647601
+      },
+      {
+        "process_cpu_ns": 65058477,
+        "wall_ns": 65053903
+      },
+      {
+        "process_cpu_ns": 47026265,
+        "wall_ns": 47020552
+      },
+      {
+        "process_cpu_ns": 66173081,
+        "wall_ns": 66358308
+      },
+      {
+        "process_cpu_ns": 46073095,
+        "wall_ns": 46070506
+      }
+    ],
+    "threads": [
+      {
+        "process_cpu_ns": 48821864,
+        "wall_ns": 32111463
+      },
+      {
+        "process_cpu_ns": 48362822,
+        "wall_ns": 33105330
+      },
+      {
+        "process_cpu_ns": 50789805,
+        "wall_ns": 35009429
+      },
+      {
+        "process_cpu_ns": 60077353,
+        "wall_ns": 43997235
+      },
+      {
+        "process_cpu_ns": 57278850,
+        "wall_ns": 41924345
+      },
+      {
+        "process_cpu_ns": 52070144,
+        "wall_ns": 31200218
+      },
+      {
+        "process_cpu_ns": 61505474,
+        "wall_ns": 38894735
+      },
+      {
+        "process_cpu_ns": 82851018,
+        "wall_ns": 55631206
+      },
+      {
+        "process_cpu_ns": 48820161,
+        "wall_ns": 32362695
+      },
+      {
+        "process_cpu_ns": 49832623,
+        "wall_ns": 28036459
+      },
+      {
+        "process_cpu_ns": 50026162,
+        "wall_ns": 18379947
+      },
+      {
+        "process_cpu_ns": 48039685,
+        "wall_ns": 17065697
+      }
+    ]
+  },
+  "scope": "local signing microbenchmark, fresh synthetic prevote domain, no signed history or key export",
+  "status": "PASS_BOUNDED_VALUELESS_VOTE_SIGNING_COMPARISON",
+  "summary": {
+    "serial": {
+      "process_cpu_ns": {
+        "max_ns": 67648740,
+        "median_ns": 48391996,
+        "p90_ns": 66173081
+      },
+      "wall_ns": {
+        "max_ns": 67647601,
+        "median_ns": 48388140,
+        "p90_ns": 66358308
+      }
+    },
+    "threads": {
+      "process_cpu_ns": {
+        "max_ns": 82851018,
+        "median_ns": 50407983,
+        "p90_ns": 61505474
+      },
+      "wall_ns": {
+        "max_ns": 55631206,
+        "median_ns": 32734012,
+        "p90_ns": 43997235
+      }
+    }
+  },
+  "votes_per_trial": 3
+}

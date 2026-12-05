@@ -1,0 +1,47 @@
+{"arm": "accelerated", "height": 16, "elapsed_ms": 316.4}
+{"arm": "accelerated", "height": 17, "elapsed_ms": 332.1}
+{"arm": "accelerated", "height": 18, "elapsed_ms": 339.7}
+{"arm": "accelerated", "height": 19, "elapsed_ms": 329.6}
+{"arm": "accelerated", "height": 20, "elapsed_ms": 324.1}
+{"arm": "accelerated", "height": 21, "elapsed_ms": 344.9}
+{"arm": "accelerated", "height": 22, "elapsed_ms": 317.5}
+{"arm": "accelerated", "height": 23, "elapsed_ms": 328.5}
+{"arm": "accelerated", "height": 24, "elapsed_ms": 314.3}
+{"arm": "accelerated", "height": 25, "elapsed_ms": 333.1}
+{"arm": "accelerated", "height": 26, "elapsed_ms": 485.4}
+{"arm": "accelerated", "height": 27, "elapsed_ms": 517.8}
+{"arm": "accelerated", "height": 28, "elapsed_ms": 476.2}
+{"arm": "accelerated", "height": 29, "elapsed_ms": 490.6}
+{"arm": "accelerated", "height": 30, "elapsed_ms": 587.4}
+{"arm": "accelerated", "height": 31, "elapsed_ms": 846.0}
+{"arm": "accelerated", "height": 32, "elapsed_ms": 712.2}
+{"arm": "accelerated", "height": 33, "elapsed_ms": 722.1}
+{"arm": "accelerated", "height": 34, "elapsed_ms": 681.3}
+{"arm": "accelerated", "height": 35, "elapsed_ms": 655.0}
+{"arm": "accelerated", "height": 36, "elapsed_ms": 639.2}
+{"arm": "accelerated", "height": 37, "elapsed_ms": 519.1}
+{"arm": "accelerated", "height": 38, "elapsed_ms": 522.8}
+{"arm": "accelerated", "height": 39, "elapsed_ms": 2131.5}
+{"arm": "accelerated", "height": 40, "elapsed_ms": 467.7}
+{"arm": "accelerated", "height": 41, "elapsed_ms": 721.4}
+{"arm": "accelerated", "height": 42, "elapsed_ms": 719.2}
+{"arm": "accelerated", "height": 43, "elapsed_ms": 458.3}
+Traceback (most recent call last):
+  File "/tmp/r21p/producer.py", line 231, in <module>
+    main()
+  File "/tmp/r21p/producer.py", line 227, in main
+    run(parser.parse_args())
+  File "/tmp/r21p/producer.py", line 213, in run
+    wallet.write_json(public / "producer.json", report)
+  File "/tmp/sovereign-acceleration/downloaded/cryptogenesis/wallet.py", line 29, in write_json
+    stream.write(canonical(data) + b"\n")
+                 ^^^^^^^^^^^^^^^
+  File "/tmp/sovereign-acceleration/downloaded/cryptogenesis/codec.py", line 57, in canonical
+    _validate(value)
+  File "/tmp/sovereign-acceleration/downloaded/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/tmp/sovereign-acceleration/downloaded/cryptogenesis/codec.py", line 50, in _validate
+    _validate(item, depth + 1, budget)
+  File "/tmp/sovereign-acceleration/downloaded/cryptogenesis/codec.py", line 52, in _validate
+    raise CodecError("unsupported JSON value type")
+cryptogenesis.codec.CodecError: unsupported JSON value type

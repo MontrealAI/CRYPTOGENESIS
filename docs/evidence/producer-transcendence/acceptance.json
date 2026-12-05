@@ -1,0 +1,32 @@
+{
+  "schema": "sovereign.producer-transcendence.acceptance/v1",
+  "frozen_native_source": "598302b4f7b965f8a4efb46e7ffeb2928da7e932",
+  "preceding_acceleration_source": "710ff5ea71ebc87a085f023d7dc6755618514c09",
+  "gates": [
+    {
+      "id": "ACC-04",
+      "decision": "PASS",
+      "scope": "Signed same-core local TEST producer and separate stock verifier, one matched pair under common custody",
+      "evidence": ["verified-v2-pair.json", "baseline-v2-stock-replay.json", "accelerated-v2-stock-replay.json"]
+    },
+    {
+      "id": "ACC-05",
+      "decision": "BLOCKED",
+      "scope": "Production promotion",
+      "evidence": ["preview/BUILD.json", "../sovereign-acceleration/worker-supervisor/README.md"],
+      "next_gate": "Authorize genuine independent security review and commission supported host and sustained operational checks before governed integration."
+    },
+    {
+      "id": "ACC-06",
+      "decision": "BLOCKED",
+      "scope": "Distributed superiority",
+      "next_gate": "Enroll independently administered native and Ethereum reference operators and freeze matched service, trust and recovery budgets."
+    },
+    {
+      "id": "ACC-07",
+      "decision": "BLOCKED",
+      "scope": "Actual productive compounding",
+      "next_gate": "Authorize independent discovery selection, mission acceptance and native funding before constructing and settling the successor."
+    }
+  ]
+}

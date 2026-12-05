@@ -1,0 +1,15 @@
+{
+  "schema": "sovereign.prague-supervisor-capacity-control/v1",
+  "environment": "isolated Linux process test",
+  "configured_slots": 2,
+  "held_guests": 2,
+  "unexpected_results": 0,
+  "pressure_elapsed_ns": 10021540906,
+  "attempts_refused": 395,
+  "time_to_both_exits_ns": 17019110378,
+  "child_exit_statuses": [
+    -9,
+    -9
+  ],
+  "followup_matches_stock": true
+}

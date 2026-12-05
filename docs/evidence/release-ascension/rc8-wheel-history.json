@@ -1,0 +1,11 @@
+{
+  "anchor_freshness_verified": false,
+  "chain_id": "abfa04ddd89f30101333763b1c2906dd38e8198591cb3d4d03488f35903e8c670a7e2473440841e7cb45f78ce40f64e2:1c9c06764954a75df6eff65178da56750bdd42f724ac2025a59970e2ae9ac8e77df9b3c1ab956e48679b4841727644c6",
+  "checkpoint_height": null,
+  "height": 3,
+  "history_anchor_checked": true,
+  "supplied_anchor_checked": true,
+  "terminal_tip_checked": true,
+  "tip": "a88ea3c110a89cd86bc3e93dbf68faf7af04e9e4fb7f8db6e01a58dd95dd6e63b4d7824f44d5fc38da735945bb6a2248:c532aa61afbcf28b0831322574dbd7442af5fb599b24ed9c2966d1c301f587ca534c1d46aa6136d2b271353cf0ca0580",
+  "verified": true
+}

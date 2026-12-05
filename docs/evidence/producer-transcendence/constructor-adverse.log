@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/r21p/verify_fixture.py", line 189, in <module>
+    main()
+  File "/tmp/r21p/verify_fixture.py", line 170, in main
+    adapted = rebuild_approval(root, history, proposal, original, token_record, governor_record)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r21p/verify_fixture.py", line 98, in rebuild_approval
+    require(policy == review["reviewer_policy"] and policy["threshold"] == 2 and
+  File "/tmp/r21p/verify_fixture.py", line 26, in require
+    raise ValueError(reason)
+ValueError: fresh approval lacks both signatures from the certified local research role

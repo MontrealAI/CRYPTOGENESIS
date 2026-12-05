@@ -1,0 +1,1 @@
+../rc8-assets/sovereign-validator-linux-amd64: error while loading shared libraries: libpython3.14.so.1.0: cannot open shared object file: No such file or directory
