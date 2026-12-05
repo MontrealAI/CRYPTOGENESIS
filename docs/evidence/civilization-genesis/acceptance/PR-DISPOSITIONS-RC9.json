@@ -1667,5 +1667,148 @@
       "tree": "b790f692e1ee9f8b917192aed77e6107acd2a801"
     }
   ],
-  "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json"
+  "previous_inventory_snapshot": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/dedde74b3c5462832cbdd7ff4be035a35d0098ad/docs/evidence/civilization-genesis/acceptance/PR-DISPOSITIONS-RC9.json",
+  "final_production_refresh": {
+    "observed_at_utc": "2026-12-05T16:28:03+00:00",
+    "open_pull_requests": [
+      {
+        "number": 70,
+        "head": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+        "base": "055de3aea48d240a2f9cda152abfc3b7a31acbed"
+      },
+      {
+        "number": 66,
+        "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51"
+      },
+      {
+        "number": 65,
+        "head": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "base": "777327794e50d033f9f95b120063b308767676cc"
+      },
+      {
+        "number": 64,
+        "head": "777327794e50d033f9f95b120063b308767676cc",
+        "base": "6d362c7ab53aff466230e085f240e6c76c8c19b2"
+      },
+      {
+        "number": 63,
+        "head": "6d362c7ab53aff466230e085f240e6c76c8c19b2",
+        "base": "2896a4323f18078534bd74b700800b3cda27c695"
+      },
+      {
+        "number": 62,
+        "head": "2f4efa092a169130968aa5417ac4187c5d702744",
+        "base": "a647271c2655c3fc321b2524085e55a78810cb87"
+      },
+      {
+        "number": 60,
+        "head": "a647271c2655c3fc321b2524085e55a78810cb87",
+        "base": "bb86e849926b9a11059f538e42849289c835905e"
+      },
+      {
+        "number": 58,
+        "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      },
+      {
+        "number": 57,
+        "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+        "base": "8c6c07ccec94785931eea85172b18dbcc180499c"
+      },
+      {
+        "number": 56,
+        "head": "d3ef705a33536c106a1601e2991ab371e6ac9a70",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      },
+      {
+        "number": 55,
+        "head": "8c6c07ccec94785931eea85172b18dbcc180499c",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      },
+      {
+        "number": 54,
+        "head": "57b37d9eb27378a19e43616746199d32c0b1e158",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      },
+      {
+        "number": 53,
+        "head": "9d4011b36f925e5eb3d4736a28fb25c56f020a90",
+        "base": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f"
+      },
+      {
+        "number": 52,
+        "head": "869822174c159d44d0fcadd917e122688a3fa776",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      },
+      {
+        "number": 51,
+        "head": "9a490d01c115c2b828c820d743d48963f3a4a510",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      },
+      {
+        "number": 50,
+        "head": "bdc1dc591a478cc9a0099d90a2f4ed8a8377683f",
+        "base": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e"
+      },
+      {
+        "number": 49,
+        "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      },
+      {
+        "number": 48,
+        "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+        "base": "bb86e849926b9a11059f538e42849289c835905e"
+      },
+      {
+        "number": 47,
+        "head": "bb86e849926b9a11059f538e42849289c835905e",
+        "base": "ef19e38181cf00ccdf223023ef3e4334d85cdcab"
+      },
+      {
+        "number": 45,
+        "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d"
+      },
+      {
+        "number": 43,
+        "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d"
+      },
+      {
+        "number": 42,
+        "head": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      },
+      {
+        "number": 41,
+        "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24"
+      }
+    ],
+    "historical_dispositions_preserved": true,
+    "production_decisions": {
+      "70": {
+        "status": "BLOCKED",
+        "source": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+        "hosted_qualification": "PASS",
+        "evidence": "decisive-dec6/PR70-HOSTED-AND-CEREMONY.json",
+        "next": "Eligible approval of the exact hosted-qualified head."
+      },
+      "51": {
+        "status": "BLOCKED",
+        "evidence": "decisive-dec6/wallet-handoff-composition.json",
+        "next": "Locally verified against exact #70. Requalify the eventual canonical composition and obtain independent review."
+      },
+      "54": {
+        "status": "BLOCKED",
+        "next": "Included with its bounded scope in #70. Verify canonical inclusion after authorized merge."
+      },
+      "56": {
+        "status": "BLOCKED",
+        "next": "Included with its trust recovery scope in #70. Verify canonical inclusion after authorized merge."
+      }
+    }
+  }
 }

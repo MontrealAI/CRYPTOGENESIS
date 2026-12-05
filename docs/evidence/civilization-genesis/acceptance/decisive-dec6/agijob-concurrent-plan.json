@@ -1,0 +1,15 @@
+{
+  "schema": "sovereign.agijobmanager.same-instance-concurrency/v1",
+  "starting_next_job_id": 2,
+  "starting_next_completion_token": 1,
+  "expected_enrolled_throughput_kind": "Overlapping outstanding Jobs with staged signed calls",
+  "assignment_timeout_seconds": 3600,
+  "jobs": [
+    {"id": 2, "payout_micro_units": 20000001, "spec": "ipfs://sovereign-cross-lane-job-a", "delivery": "ipfs://sovereign-cross-lane-delivery-a"},
+    {"id": 3, "payout_micro_units": 21000002, "spec": "ipfs://sovereign-cross-lane-job-b", "delivery": "ipfs://sovereign-cross-lane-delivery-b"},
+    {"id": 4, "payout_micro_units": 22000003, "spec": "ipfs://sovereign-cross-lane-job-c", "delivery": "ipfs://sovereign-cross-lane-delivery-c"}
+  ],
+  "reviewers": ["reviewer1", "reviewer2", "reviewer3"],
+  "operation_order": ["fund all", "assign all", "submit all", "approve each with each reviewer", "refuse early finalize and wrong acceptor", "accept all", "refuse duplicate acceptance"],
+  "criteria": ["Same Manager instance, three simultaneously open assigned Jobs, all three fully reviewed and employer accepted", "Exact supply, nine token balances and five liabilities at each checkpoint", "Four total completion NFTs after original workload, plus three adscribed to continuation", "Native and Ethereum scaled workloads remain valueless and preserve original challenge settings"]
+}

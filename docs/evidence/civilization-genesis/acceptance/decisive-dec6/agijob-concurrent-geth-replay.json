@@ -1,0 +1,13 @@
+{
+  "status": "PASS_FRESH_KEYLESS_GETH_OSAKA_OVERLAP_READBACK",
+  "terminal": {
+    "hash": "0x17644477abff430d62aad892df438bc83d8d250023c4fa51f7eeea82102d2dd8",
+    "height": "70",
+    "state_root": "0xed40dae5165e18412bda61c0c70628cf191dfff14ab7656b535ca486e3fa80b0"
+  },
+  "receipts": 70,
+  "application_state_checkpoints": 24,
+  "state_values_per_checkpoint": 15,
+  "manifest_sha256": "7f0778bf00483abe541f857ccaafb4c5488059a4881cc9937b694ab997b165b6",
+  "scope": "Fresh loopback-only archive import, no local signer files and no consensus-layer finality claim."
+}

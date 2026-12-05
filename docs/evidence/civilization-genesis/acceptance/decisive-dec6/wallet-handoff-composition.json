@@ -1,0 +1,32 @@
+{
+  "archive_scope": "full original domain h5; selective original state through h7032; fresh state h17; retained and fresh legacy handoff h4; fresh governed V5 handoff h8",
+  "base": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+  "commit": "6a691779d0b583f517bb686350387fbc332a4812",
+  "file_sha256": {
+    "charged-v5-history/terminal-pin.json": "34e21fa6f9a6e3261ae802690c05c574e8a79d81e5d8baf6728d8b289ccf0530",
+    "charged-v5-installed.json": "d291813c519a727b98f52b3d4c1eed1533d86a0c53e27ba0f5b9ba33a00f568e",
+    "fresh-handoff-certify.json": "a380fe20a5a8159feaa173d0e49afd2e176601f79c810e036e27c43d5b212498",
+    "installed-new-handoff-replay.json": "37f6fe1f340dd36796fba1c4307761e2f57d1373e5799860f6c5cc37326a9d3a",
+    "installed-retained-handoff-replay.json": "90c6129a2a0a8841393d1b4b41ceee244fe576b51e6b9f31d7e6aa61d759e27e",
+    "installed-rpc-fees-regression.log": "265bc542873a7fd76ab10eeef745d1399ecf154b3da74fe0de6d45b07a41ebeb",
+    "pr51-on-pr70.patch": "736f36a3685d7a778ec9b906bc62341470a0026d70d49eb6b170db602bc46142",
+    "qualify-charged-handoff.py": "cfe43cf7e5a2aa923298389cadffd95bf164c00320f19effaf88a5ffec3806c8",
+    "source-handoff-stellar.log": "78777a6a66a46bbfaef8dc14bf4909b595892e2df435140beeff474ad29aa379",
+    "stellar-installed/build/cryptogenesis_omega-0.1.0-py3-none-any.whl": "25b1e3284ffdea7549c42b366e454dce4519c491e30ab812c4a889b547b49c86",
+    "stellar-installed/receipts/fresh-native-cold.json": "260511850e11d3d7d3275cf32a16425d58f65ab2ad6698cfbdc088c555529303",
+    "stellar-installed/receipts/installed-source-profile.json": "5e064b43451f73b423bf5ac437b20ca9a50ecd62268cd8e4b45e938e91ee7d42",
+    "stellar-installed/receipts/original-49152-selective.json": "f8e4d20ce58061ca1aded08ed61abf825cf0bf2a24a1ec033ff9fd54e00b46e7",
+    "stellar-installed/receipts/original-domain.json": "29707aa3aa294fe619162cb05846caf91c5bdfc394c3a193892d6b7c6568bc64"
+  },
+  "handoff_parent": "7076568e01a383a64f43d38fd1a8e2923c3a4252",
+  "installed_verified_source_members": 657,
+  "scope": "Role-separated local installed Linux qualification for the exact composition. Full original 7,032-block archival replay requires the separately distributed 1.843 GB archive and was not performed.",
+  "stable_patch_id": "2badc84ea74b9af0ab08e896262a98867dc2f18d",
+  "status": "PASS",
+  "tests": {
+    "installed_handoff_rpc_fees": 21,
+    "installed_stellar": 28,
+    "source_handoff_stellar": 14
+  },
+  "tree": "9c9b5798f6062cd30881b9540e7d96b2b0c975bf"
+}

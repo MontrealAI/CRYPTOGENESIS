@@ -1,0 +1,227 @@
+diff --git a/qualification/operations_equivalence.py b/qualification/operations_equivalence.py
+new file mode 100644
+index 0000000..a2fb101
+--- /dev/null
++++ b/qualification/operations_equivalence.py
+@@ -0,0 +1,111 @@
++"""Verify a prospective valueless operations equivalence dossier without activating it."""
++
++from argparse import ArgumentParser
++from pathlib import Path
++from time import time
++
++from cryptogenesis.codec import canonical, digest
++from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
++from cryptogenesis.wallet import read_json
++from sovereign_compute.proof_bundle import load_history
++
++from . import production_profile
++from .compute_commissioning import signed_artifact
++
++
++PLAN = "sovereign.operations-equivalence-plan.v1"
++RESULT = "sovereign.operations-equivalence-result.v1"
++COMPONENT = "valueless-operational-equivalence"
++# These are the failure mechanisms considered for the current duration change.
++# Thresholds, procedures and residual risk are set by the enrolled reviewers.
++CASES = frozenset({"quorum-recovery", "saturation-and-growth", "interrupted-cold-restore",
++                   "backup-and-retention", "clock-and-credential-lifecycle", "dependency-lifecycle",
++                   "operator-continuity"})
++
++
++def check_plan(plan, *, release, tree, topology, expected_plan):
++    _object(plan, {"schema", "release", "tree", "topology", "frozen_at", "cases"}, "equivalence plan")
++    if (plan["schema"] != PLAN or plan["release"] != release or plan["tree"] != tree
++            or plan["topology"] != topology or type(tree) is not str
++            or production_profile.REVISION.fullmatch(tree) is None or type(topology) is not str
++            or production_profile.DIGEST.fullmatch(topology) is None):
++        raise LedgerError("plan differs from the reviewed source tree or enrolled topology")
++    plan_id = digest("sovereign-operations-equivalence-plan-v1", plan)
++    if plan_id != expected_plan:
++        raise LedgerError("plan differs from the independently retained freeze")
++    _integer(plan["frozen_at"], 1, label="prospective plan freeze time")
++    for name, spec in _object(plan["cases"], CASES, "risk coverage").items():
++        _object(spec, {"method", "minimum_seconds", "metrics"}, "frozen case")
++        if spec["method"] not in ("controlled", "observed-live"):
++            raise LedgerError("unknown operations qualification method")
++        if name == "operator-continuity" and spec["method"] != "observed-live":
++            raise LedgerError("operator continuity needs actual observation of the enrolled site")
++        _integer(spec["minimum_seconds"], 1, label="frozen observation requirement")
++        metrics = _object(spec["metrics"], label="prespecified metrics")
++        if not metrics:
++            raise LedgerError("every case needs prespecified measurable conditions")
++        for metric, bounds in metrics.items():
++            _identifier(metric, "metric name")
++            _object(bounds, {"min", "max"}, "metric bounds")
++            minimum = _integer(bounds["min"], label="minimum acceptable result")
++            _integer(bounds["max"], minimum, label="maximum acceptable result")
++    return plan_id
++
++
++def check_measurements(plan, plan_id, measured, *, review_time):
++    _object(measured, {"schema", "plan", "cases"}, "equivalence measurements")
++    if measured["schema"] != RESULT or measured["plan"] != plan_id:
++        raise LedgerError("measurements differ from the frozen campaign")
++    elapsed = {}
++    for name, row in _object(measured["cases"], CASES, "executed risk coverage").items():
++        spec = plan["cases"][name]
++        _object(row, {"method", "started_at", "finished_at", "metrics"}, "measured case")
++        if row["method"] != spec["method"]:
++            raise LedgerError(f"{name} used a different method from its freeze")
++        start = _integer(row["started_at"], plan["frozen_at"] + 1, label="measurement start time")
++        finish = _integer(row["finished_at"], start + spec["minimum_seconds"], review_time,
++                          "measurement end time")
++        for metric, value in _object(row["metrics"], set(spec["metrics"]), "measured metrics").items():
++            bounds = spec["metrics"][metric]
++            _integer(value, bounds["min"], bounds["max"], f"{name} {metric}")
++        elapsed[name] = finish - start
++    return elapsed
++
++
++def verify(ledger, reviewer_policy, policy_pin, packet, files, *, release, tree, topology, expected_plan, now):
++    """Check exact reviewed bytes. Reviewers attest the underlying observations."""
++    if "financial_authority" in ledger.genesis:
++        raise LedgerError("this procedure applies only to an enrolled valueless profile")
++    statement = _object(_object(packet, label="admission dossier").get("statement"), label="admission statement")
++    if statement.get("scope") != "operations" or statement.get("component") != COMPONENT:
++        raise LedgerError("review signs another operations scope")
++    context = digest("sovereign-operations-equivalence-context-v1", {
++        "tree": tree, "topology": topology, "plan": expected_plan,
++    })
++    dossier = production_profile.verify(ledger, reviewer_policy, policy_pin, packet, files,
++                                         release=release, deployment=context, now=now)
++    commitments = statement["evidence"]
++    plan = signed_artifact(files["plan"], commitments["plan"])
++    plan_id = check_plan(plan, release=release, tree=tree, topology=topology, expected_plan=expected_plan)
++    measured = signed_artifact(files["measurements"], commitments["measurements"])
++    return {"dossier": dossier, "plan": plan_id, "reviewed_case_seconds": check_measurements(
++        plan, plan_id, measured, review_time=statement["issued_at"]),
++        "decision": "review-evidence-verified", "financial_authority": "none"}
++
++
++def main():
++    parser = ArgumentParser(description=__doc__)
++    parser.add_argument("--request", type=Path, required=True, help="history, reviewer policy, dossier and file paths")
++    parser.add_argument("--trust", type=Path, required=True, help="independently held release, plan and policy pins")
++    args = parser.parse_args()
++    request = _object(read_json(args.request), {"history", "reviewers", "dossier", "files"}, "review request")
++    trust = _object(read_json(args.trust), {"release", "tree", "topology", "plan", "reviewers", "history"}, "trust pins")
++    ledger = load_history(Path(request["history"]), trust["history"])
++    result = verify(ledger, request["reviewers"], trust["reviewers"], request["dossier"], request["files"],
++                    release=trust["release"], tree=trust["tree"], topology=trust["topology"],
++                    expected_plan=trust["plan"], now=int(time()))
++    print(canonical(result).decode("ascii"))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/qualification/production_profile.py b/qualification/production_profile.py
+index 42ed863..2607be7 100644
+--- a/qualification/production_profile.py
++++ b/qualification/production_profile.py
+@@ -22,11 +22,13 @@ FILES = {
+     "execution": frozenset({"runtime", "metering", "isolation", "determinism", "performance", "economics", "recovery"}),
+     "commerce": frozenset({"rights", "conservation", "disputes", "metering", "performance", "recovery"}),
+     "pq-family": frozenset({"provider", "interoperability", "independent-cryptanalysis", "devices", "migration", "recovery"}),
++    "operations": frozenset({"plan", "measurements", "raw-evidence", "residual-risk"}),
+ }
+ ROLES = {
+     "execution": frozenset({"protocol", "runtime", "operations", "economics"}),
+     "commerce": frozenset({"application-security", "rights", "settlement", "operations"}),
+     "pq-family": frozenset({"cryptography", "provider", "custody", "governance"}),
++    "operations": frozenset({"protocol", "security", "operations"}),
+ }
+ 
+ 
+diff --git a/tests/test_operations_equivalence.py b/tests/test_operations_equivalence.py
+new file mode 100644
+index 0000000..5759ac7
+--- /dev/null
++++ b/tests/test_operations_equivalence.py
+@@ -0,0 +1,86 @@
++from copy import deepcopy
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from cryptogenesis import ledger, wallet
++from cryptogenesis.codec import canonical, digest
++from qualification import operations_equivalence as operations
++from qualification import production_profile as review
++from qualification.unified_rules import StandardNativeLedger
++from tests import test_native_compute
++
++
++class OperationsEquivalenceTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        fixture = test_native_compute.NativeComputeTests
++        fixture.setUpClass()
++        genesis = deepcopy(fixture.genesis)
++        del genesis["native_compute"]
++        cls.chain = StandardNativeLedger(genesis, fixture.crypto)
++        cls.crypto = fixture.crypto
++        cls.keys = {role: wallet.new_keys(cls.crypto, ledger.PQ_ONLY_ALGORITHMS)
++                    for role in review.ROLES["operations"]}
++        cls.policy = {"schema": review.POLICY, "scope": "operations", "reviewers": {
++            role: ledger.make_policy(keys.values()) for role, keys in cls.keys.items()}}
++
++    def setUp(self):
++        self.inputs = {"release": "1" * 40, "tree": "2" * 40, "topology": digest("test", "topology")}
++        self.plan = {"schema": operations.PLAN, "frozen_at": 100, **self.inputs, "cases": {
++            name: {"method": "observed-live" if name == "operator-continuity" else "controlled",
++                   "minimum_seconds": 5, "metrics": {"observations": {"min": 2, "max": 50}}}
++            for name in operations.CASES}}
++        self.pin = digest("sovereign-operations-equivalence-plan-v1", self.plan)
++        self.result = {"schema": operations.RESULT, "plan": self.pin, "cases": {
++            name: {"method": case["method"], "started_at": 105, "finished_at": 115,
++                   "metrics": {"observations": 3}} for name, case in self.plan["cases"].items()}}
++
++    def test_exact_prespecified_campaign_and_signature_binding(self):
++        with TemporaryDirectory() as directory:
++            files = {name: Path(directory) / name for name in review.FILES["operations"]}
++            for name, data in (("plan", self.plan), ("measurements", self.result),
++                               ("raw-evidence", {"fixture": True}), ("residual-risk", {"fixture": True})):
++                files[name].write_bytes(canonical(data))
++            context = digest("sovereign-operations-equivalence-context-v1", {
++                "tree": self.inputs["tree"], "topology": self.inputs["topology"], "plan": self.pin,
++            })
++            statement = {"schema": review.SCHEMA, "scope": "operations", "component": operations.COMPONENT,
++                         "chain": self.chain.chain_id, "release": self.inputs["release"], "deployment": context,
++                         "issued_at": 120, "valid_until": 130,
++                         "evidence": {name: review.artifact_commitment(path) for name, path in files.items()}}
++            packet = {"statement": statement, "signatures": {
++                role: wallet.sign_message(self.crypto, keys, review.signing_message(statement))
++                for role, keys in self.keys.items()}}
++            pin = review.reviewer_pin(self.policy)
++            inputs = {**self.inputs, "expected_plan": self.pin, "now": 125}
++            receipt = operations.verify(self.chain, self.policy, pin, packet, files, **inputs)
++            self.assertEqual(receipt["decision"], "review-evidence-verified")
++            self.assertEqual(receipt["financial_authority"], "none")
++            self.assertEqual(receipt["reviewed_case_seconds"], dict.fromkeys(operations.CASES, 10))
++            with self.assertRaises(ledger.LedgerError):
++                operations.verify(self.chain, self.policy, pin, packet, files, **{**inputs, "tree": "3" * 40})
++            missing = deepcopy(packet)
++            missing["signatures"].pop("security")
++            with self.assertRaises(ledger.LedgerError):
++                operations.verify(self.chain, self.policy, pin, missing, files, **inputs)
++            files["raw-evidence"].write_bytes(b"different evidence")
++            with self.assertRaisesRegex(ledger.LedgerError, "raw-evidence"):
++                operations.verify(self.chain, self.policy, pin, packet, files, **inputs)
++
++    def test_continuity_cannot_be_supplied_as_a_controlled_scenario(self):
++        self.plan["cases"]["operator-continuity"]["method"] = "controlled"
++        altered = digest("sovereign-operations-equivalence-plan-v1", self.plan)
++        with self.assertRaisesRegex(ledger.LedgerError, "actual observation"):
++            operations.check_plan(self.plan, **self.inputs, expected_plan=altered)
++
++    def test_precampaign_stale_partial_and_out_of_bounds_evidence_is_rejected(self):
++        for changes in ({"started_at": 99}, {"finished_at": 110}, {"finished_at": 121},
++                        {"method": "controlled"}, {"metrics": {"observations": 1}}):
++            measured = deepcopy(self.result)
++            measured["cases"]["operator-continuity"].update({"started_at": 106, **changes})
++            with self.subTest(changes=changes), self.assertRaises(ledger.LedgerError):
++                operations.check_measurements(self.plan, self.pin, measured, review_time=120)
++        self.result["cases"].pop("interrupted-cold-restore")
++        with self.assertRaisesRegex(ledger.LedgerError, "risk coverage"):
++            operations.check_measurements(self.plan, self.pin, self.result, review_time=120)

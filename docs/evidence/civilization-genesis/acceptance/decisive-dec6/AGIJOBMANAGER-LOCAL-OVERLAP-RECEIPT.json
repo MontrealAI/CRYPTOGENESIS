@@ -1,0 +1,113 @@
+{
+  "application": {
+    "additional_completed_jobs": 3,
+    "checkpoint_state_values_per_ledger": 360,
+    "concurrent_agent_bonds_mock_micro_units": "3151134",
+    "concurrent_escrow_mock_micro_units": "63000006",
+    "concurrent_reviewer_bonds_mock_micro_units": "90000000",
+    "extension_calls": 24,
+    "extension_expected_refusals": 3,
+    "original_matched_application_calls": 28,
+    "overlapping_assigned_jobs": 3,
+    "terminal_balances": {
+      "agent": "124760012",
+      "employer": "336999993",
+      "governor": "0",
+      "manager": "0",
+      "recipient10": "16300000",
+      "recipient30": "48900000",
+      "reviewer1": "104346665",
+      "reviewer2": "104346665",
+      "reviewer3": "104346665"
+    },
+    "terminal_mock_supply_micro_units": "840000000",
+    "terminal_mock_token_liabilities": {
+      "lockedAgentBonds": "0",
+      "lockedClaims": "0",
+      "lockedDisputeBonds": "0",
+      "lockedEscrow": "0",
+      "lockedValidatorBonds": "0"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "concurrent-plan.json",
+      "sha256": "7890ad000a545b3cbd362b9e8a5e92b77aac3ba7aaf330f634a6680f08a6961b"
+    },
+    {
+      "path": "native-fresh-overlap-3/result.json",
+      "sha256": "94ca8ab6af5f396cbdd6946daf4c52d2706586edae92a06ecadb7e64f00c7b56"
+    },
+    {
+      "path": "geth-osaka-overlap-2/applied.json",
+      "sha256": "7f0778bf00483abe541f857ccaafb4c5488059a4881cc9937b694ab997b165b6"
+    },
+    {
+      "path": "geth-osaka-overlap-cold/readback.json",
+      "sha256": "6ae08f06eca8cc728e0fee568cad19645b3616aff51ae3384d9c8bc409409686"
+    },
+    {
+      "path": "geth-osaka-overlap-2/exported-genesis.json",
+      "sha256": "718f34888fd05ed57d9fdb0146b9783a91be084d496529ec093df3cf16e78cd8"
+    },
+    {
+      "path": "geth-osaka-overlap-2/signed-history.rlp",
+      "sha256": "d3d8a04917581ff6ee93a05aea6c24050a16658df959d90f17ca0cc4e0f8f6e1"
+    },
+    {
+      "path": "native-overlap.py",
+      "sha256": "b8f0a557a9c51bc94c4807d185ffd8856fe3bdddd9ad81975a79bf462cee62bc"
+    },
+    {
+      "path": "eth-application-fixture.mjs",
+      "sha256": "85c3ddc1c4335f3d25f976557f4ad561f600d3e33fc76def35ff5104f2a0e775"
+    },
+    {
+      "path": "recover-overlap.mjs",
+      "sha256": "36a620fc6e1507f09ece0757ca292135949fe9bceddc1948efb5ee0396ddfc26"
+    }
+  ],
+  "consensus_lane": {
+    "lighthouse": "Official v8.3.3 alternate client attempts ongoing. The first configuration lacked deploy block filename and then a required chain-config field.",
+    "prysm": "Official v7.3.3 genesis matched 64 validator identities. Beacon startup failed on prohibited netlink interface enumeration.",
+    "status_at_aggregate": "NO_FINALITY_RECEIPT_YET"
+  },
+  "preserved_setup_failures": [
+    "The first local Osaka genesis omitted system predeploy code when replacing its allocations. The new genesis preserved the 25 system allocations and replaced only the disposable faucet.",
+    "The first native launcher needed an explicit namespace package path for the qualification module alongside the installed wheel. The corrected runner preserved the installed execution package."
+  ],
+  "recorded_at_utc": "2026-12-05T16:27:32+00:00",
+  "recovery": {
+    "geth_keyless_reimport": true,
+    "geth_signed_receipt_count": 70,
+    "geth_terminal": {
+      "hash": "0x17644477abff430d62aad892df438bc83d8d250023c4fa51f7eeea82102d2dd8",
+      "height": "70",
+      "state_root": "0xed40dae5165e18412bda61c0c70628cf191dfff14ab7656b535ca486e3fa80b0"
+    },
+    "native_certificates": 67,
+    "native_keyless_replay": true,
+    "native_terminal": {
+      "block_id": "652e409172f2080038fd32e47fa17bbdd0daedf2f98c1411522a6abaf974a679533873c2e694c33250a7f449f38ba232:ee9a14d43734ec7bfd5b0f644ecae4581e64a6640b59a1d5a3f7611d5d15d1206a708dc59d7fe88e231830473d784f48",
+      "chain_id": "576b1fa362a24c5f04ccecdad45e76f7647e1eafb526cd8b228e906114536ed4a52bcd5c3f682a033d8ccf09bf0f1940:190d3fb38cda7b73c614ea38c58ac8d394fbf92d879b632400362b30b54ca1488632ba5c6d9902b5ca5db2af6bb570ed",
+      "height": 67,
+      "state_root": "06d8876d268abacb1a8f70eb9ce95a08451b9b0b563b327baf112c29031f9052e7b005b6ee288edc57f7d32be196386c:952c83f6019bac69716cc5883aee380e40c9d86656ae15ad4d1335a34aa59a1444a9fce46835f6b44a860d0ccac8bf98"
+    }
+  },
+  "schema": "sovereign.agijobmanager-overlapping-jobs-qualification/v1",
+  "scope": "Valueless test chains with common administration. Three Jobs were simultaneously assigned to the same agent on one Manager per ledger. Calls were staged in fixed order. Sustained distributed operation, equivalent security, full operating cost and production acceptance require separate evidence.",
+  "source": {
+    "application_commit": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+    "application_harness_parent": "d4607e6c51e2c74d92577aa2175f50a5a402b033",
+    "application_tag": "v1.20.2",
+    "frozen_plan_sha256": "7890ad000a545b3cbd362b9e8a5e92b77aac3ba7aaf330f634a6680f08a6961b",
+    "geth_client": "v1.17.11 / 8f1cb1550562e2066276b9b815af025758e03926",
+    "geth_fork": "Osaka",
+    "geth_local_mode": "development proposer",
+    "immutable_application_release_id": 423021187,
+    "launcher_source": "d06f4da7b86c3d790c4906722da629f8c73a7cd5",
+    "sovereign_issued_runtime": "RC.9 / 055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "sovereign_mode": "issued V5 runtime and historical research supervisor overlay"
+  },
+  "status": "PASS_FRESH_LOCAL_SAME_INSTANCE_APPLICATION_MATCH"
+}

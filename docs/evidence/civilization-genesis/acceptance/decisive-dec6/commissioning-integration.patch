@@ -1,0 +1,1027 @@
+diff --git a/docs/UBUNTU-TESTNET-SERVICES-FR.md b/docs/UBUNTU-TESTNET-SERVICES-FR.md
+index ce5458b..30876f7 100644
+--- a/docs/UBUNTU-TESTNET-SERVICES-FR.md
++++ b/docs/UBUNTU-TESTNET-SERVICES-FR.md
+@@ -64,6 +64,8 @@ L’administrateur peut lancer les tâches de recherche avec `sudo systemd-run -
+ 
+ L’unité écrit dans le répertoire géré par systemd `/var/lib/private/sovereign-testnet-backup-$ROLE`. Le chemin public `/var/lib/sovereign-testnet-backup-$ROLE` est un lien symbolique destiné à l’administrateur. Pour une sauvegarde manuelle, fournissez un répertoire réel appartenant à l’opérateur. Le programme refuse les destinations symboliques. Après la première exécution planifiée, vérifiez `Result=success` et `ExecMainStatus=0` avec `systemctl show "sovereign-testnet-backup@$ROLE.service" -p Result -p ExecMainStatus`. Vérifiez l’instantané par rapport au point de contrôle indépendant avant de le copier hors du poste.
+ 
++Réservez `.backup-workspace-v1` au service de sauvegarde dans son répertoire protégé. Une interruption peut laisser cet unique espace de travail non publié. La prochaine sauvegarde acquiert le même verrou exclusif, retire l’espace reconnu et reprend à partir du dernier point de contrôle publié. Les anciens répertoires `staging-*` restent disponibles pour inspection avant toute suppression.
++
+ Selon le calendrier du site, copiez le répertoire d’archive qui ne contient que les données publiées et les points de contrôle authentifiés séparément vers un support hors ligne ou administré indépendamment. Les répliques et liens physiques sur un même disque sont tous exposés à sa perte. Sous le contrôle du responsable du validateur, conservez séparément la sauvegarde chiffrée des clés, la procédure de reprise avec quorum et les données permettant d’établir la continuité jusqu’à la dernière hauteur signée. L’archive publique permet de rétablir un observateur sans clé de signature de consensus.
+ 
+ ```sh
+diff --git a/docs/UBUNTU-TESTNET-SERVICES.md b/docs/UBUNTU-TESTNET-SERVICES.md
+index 7d26dc5..9a874ec 100644
+--- a/docs/UBUNTU-TESTNET-SERVICES.md
++++ b/docs/UBUNTU-TESTNET-SERVICES.md
+@@ -64,6 +64,8 @@ Research processes can be launched under `sudo systemd-run --slice=sovereign-res
+ 
+ The backup unit writes to its systemd-managed directory `/var/lib/private/sovereign-testnet-backup-$ROLE`. The public path `/var/lib/sovereign-testnet-backup-$ROLE` is an administrator-facing symlink. For a manual invocation, supply a real, operator-owned archive directory. The writer rejects symlink destinations. Confirm `Result=success` and `ExecMainStatus=0` with `systemctl show "sovereign-testnet-backup@$ROLE.service" -p Result -p ExecMainStatus` after the first scheduled run. Verify its snapshot against the independent checkpoint before copying it off the host.
+ 
++Reserve `.backup-workspace-v1` for the backup service inside its protected archive directory. An interrupted backup may leave this one unpublished workspace. The next backup takes the same exclusive lock, removes the recognized workspace, and starts from the last published checkpoint. Preserve older `staging-*` directories for operator inspection before deleting them.
++
+ Copy the published-only archive directory and separately authenticated checkpoints to offline or separately administered storage on the site's schedule. Replicas and hard links sharing one disk have the same disk-loss exposure. Keep the validator's separate encrypted custody backup, quorum recovery procedures and latest signed-height continuity under its operator's control. A public archive restores a keyless observer.
+ 
+ ```sh
+diff --git a/qualification/ethereum_wallet_handoff.py b/qualification/ethereum_wallet_handoff.py
+new file mode 100644
+index 0000000..7600d97
+--- /dev/null
++++ b/qualification/ethereum_wallet_handoff.py
+@@ -0,0 +1,292 @@
++"""Exercise an Ethereum-shaped call through the desktop wallet and certified native admission."""
++
++from argparse import ArgumentParser
++from base64 import b64encode
++from contextlib import contextmanager
++from hashlib import sha256
++import json
++from pathlib import Path
++from secrets import token_urlsafe
++from subprocess import check_output
++from tempfile import TemporaryDirectory
++from threading import Thread
++from time import perf_counter_ns
++from types import SimpleNamespace
++
++from cryptogenesis import backup, custody, ledger, sdk, submission, wallet, wallet_sdk
++from cryptogenesis.codec import canonical, loads
++from cryptogenesis.wallet_app import WalletApplication
++from qualification import commission_pool_campaign as procurement
++from qualification.checkpoint_sync import state_head
++from qualification.native_history import NativeHistory, seal_reader
++from qualification.prague_scale import escrow_abi
++from qualification.universal_compute import encode
++from sovereign_compute import evm, native_sdk, prague_rpc
++
++
++OWNER = procurement.BUYER
++RECIPIENT = procurement.FIRST
++FUNDED, WITHDRAWN = 19, 7
++GAS = 100_000
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++@contextmanager
++def serving(server):
++    with server:
++        thread = Thread(target=server.serve_forever, daemon=True)
++        thread.start()
++        try:
++            yield f"http://127.0.0.1:{server.server_port}"
++        finally:
++            server.shutdown()
++            thread.join(8)
++
++
++def cast_output(cast, *args):
++    return check_output([cast, *args], text=True, timeout=20).strip()
++
++
++def rpc(cast, url, method, *params):
++    return json.loads(cast_output(cast, "rpc", "--rpc-url", url, method, *params))
++
++
++class RetainedHistory:
++    def __init__(self, root, genesis, head):
++        self.history = NativeHistory(genesis, head["chain_id"], seal_reader(root / "seals"))
++        self.advance(head)
++
++    def advance(self, head):
++        actual, _ = self.history.advance(head["height"], head["block_id"])
++        require(state_head(actual) == head, "certified history differs from the retained pin")
++
++    def ledger(self):
++        return self.history.ledger
++
++    def receipt(self, identity):
++        return wallet_sdk.certify(self.history.blocks, identity)
++
++
++def put(directory, name, value):
++    wallet.write_json(directory / name, value)
++
++
++def account_alias(chain, name):
++    return "0x" + evm.native_address(chain.state["accounts"][name]["compute_id"])
++
++
++def prepare_deployment(fixture, keys, compiled):
++    chain = fixture.ledger
++    proposal = native_sdk.proposal(chain, OWNER, "evm_create", {"gas": 500_000, "value": 0, "data": compiled["create"]})
++    body = chain.transaction("compute", OWNER, proposal["payload"], valid_for=1)
++    packet = ledger.envelope(body, wallet.sign_message(chain.crypto, keys[OWNER], ledger.tx_message(body)))
++    fixture.include(packet)
++    receipt = fixture.ledger.state["compute"]["receipts"][submission.transaction_id(packet)]
++    require(receipt["status"] == "committed", "the certified escrow deployment failed")
++    return receipt["evm"]["address"]
++
++
++def refuse(controls, name, action, reason):
++    try:
++        action()
++    except ValueError as error:
++        require(reason in str(error), f"unexpected refusal for {name}")
++        controls[name] = str(error)
++    else:
++        raise ValueError(f"failed to refuse {name}")
++
++
++def state_observation(cast, chain, owner_alias, contract):
++    key = cast_output(cast, "calldata", "deposits(address)", owner_alias)
++    with serving(prague_rpc.LoopbackRPC(0, prague_rpc.CheckpointView(chain))) as endpoint:
++        retained_code = rpc(cast, endpoint, "eth_getCode", contract, "latest")
++        raw = rpc(cast, endpoint, "eth_call", json.dumps({"from": owner_alias, "to": contract, "data": key}), "latest")
++    return {"head": state_head(chain), "code": evm.code_commitment(retained_code[2:]), "deposit": int(raw, 16)}
++
++
++def wallet_submit(root, selected, history, app, pool, fixture, handoff, label, passphrase, controls):
++    before = history.ledger()
++    review = app.prepare_compute({"account": OWNER, "proposal": canonical(handoff).decode("ascii")})
++    approval = review["review"]["approval"]
++    fragments = app.sign({"request": review["request"], "approval": approval,
++                          "credentials": [{"vault": selected, "password": b64encode(passphrase.encode()).decode("ascii"),
++                                           "purpose": "authorize"}]})
++    parts = loads(fragments["fragments"])
++    if label == "fund":
++        refuse(controls, "one-family-approval", lambda: app.assemble(
++            {"request": review["request"], "approval": approval, "fragments": [canonical(parts[:1]).decode("ascii")]}),
++            "insufficient distinct active signature families")
++    assembly = app.assemble({"request": review["request"], "approval": approval, "fragments": [fragments["fragments"]]})
++    ready = app.submit({"envelope": assembly["envelope"]})
++    require(ready["id"] == assembly["id"] and ready["gateway_report"] == "queued", "native admission did not queue the signed call")
++    plans = pool._plans(before, [seal["native_block"] for seal in fixture.seals], reserve=False, count=1)
++    require(len(plans) == 1 and plans[0][0] == assembly["id"], "the certified fixture did not select the queued envelope")
++    fixture.include(plans[0][1]["transactions"][0])
++    after = fixture.ledger
++    put(root, f"seals/{after.height:08d}.json", fixture.seals[-1])
++    history.advance(state_head(after))
++    pool._plans(history.ledger(), [seal["native_block"] for seal in fixture.seals], reserve=False, count=1)
++    require(app.gateway.receipt(assembly["id"])["state"] == "certified", "gateway lost track of certified inclusion")
++    certified = history.receipt(assembly["id"])
++    require(certified and certified["state"] == "verified", "wallet failed to verify the native receipt")
++    proof = native_sdk.record_proof(after, "receipts", assembly["id"])
++    exported = {"handoff": handoff, "wallet_review": review, "fragments": parts, "envelope": loads(assembly["envelope"]),
++                "admission": ready, "verified_inclusion": certified, "proof": proof, "head": state_head(after)}
++    put(root, label + ".json", exported)
++    return exported
++
++
++def run(root, cast, expected_source):
++    began = perf_counter_ns()
++    source = check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
++    require(source == expected_source and not check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT),
++            "the wallet campaign requires its clean expected source")
++    root.mkdir(mode=0o700)
++    (root / "seals").mkdir()
++    genesis, fixture, keys = procurement.native_material(source)
++    compiled = escrow_abi()
++    contract = "0x" + prepare_deployment(fixture, keys, compiled)
++    for height, seal in enumerate(fixture.seals, 1):
++        put(root, f"seals/{height:08d}.json", seal)
++    put(root, "genesis.json", genesis)
++    opening = state_head(fixture.ledger)
++    wallet_history = RetainedHistory(root, genesis, opening)
++    owner = account_alias(wallet_history.ledger(), OWNER)
++    recipient = account_alias(wallet_history.ledger(), RECIPIENT)
++    controls, observations = {}, [state_observation(cast, wallet_history.ledger(), owner, contract)]
++    expected_code = evm.code_commitment(compiled["runtime"])
++    require(observations[0]["code"] == expected_code and observations[0]["deposit"] == 0,
++            "unexpected certified escrow opening state")
++    passphrase = token_urlsafe(32)
++
++    def form(calldata, value):
++        return {"schema": native_sdk.ETHEREUM_CALL_HANDOFF, "chain_id": opening["chain_id"], "code": expected_code,
++                "max_fee": hex(GAS + 10), "call": {"from": owner, "to": contract, "data": calldata,
++                                                    "value": hex(value), "gas": hex(GAS)}}
++
++    with TemporaryDirectory(prefix="sovereign-ethereum-handoff-") as temporary:
++        private_root = Path(temporary)
++        pool = submission.TransactionPool(private_root / "pool", opening["chain_id"])
++        vault = wallet_sdk.Vault(private_root / "vault")
++        source_keys = keys.pop(OWNER)
++        encrypted = backup._seal(canonical(wallet.wallet_document(source_keys)), passphrase)
++        vault.restore("owner", encrypted, passphrase)
++        del source_keys, encrypted
++        view = SimpleNamespace(current=wallet_history.ledger)
++        with serving(submission.AdmissionServer(0, view, pool)) as gateway:
++            app = WalletApplication(wallet_history, vault, wallet_sdk.Gateway(gateway, allow_loopback=True))
++            first = form(cast_output(cast, "calldata", "fund()"), FUNDED)
++            cases = [
++                ("foreign native chain", {**first, "chain_id": "0" * 96 + ":" + "0" * 96}, OWNER, "different native chain"),
++                ("different selected owner", first, RECIPIENT, "not the selected native owner's alias"),
++                ("different certified code", {**first, "code": "0" * 96 + ":" + "0" * 96}, OWNER, "expected certified code"),
++                ("fee above limit", {**first, "max_fee": "0x0"}, OWNER, "exceeds the handoff budget"),
++                ("ambiguous calldata", {**first, "call": {**first["call"], "input": first["call"]["data"]}}, OWNER,
++                 "exactly one Ethereum input field"),
++            ]
++            for name, draft, account, reason in cases:
++                refuse(controls, name, lambda: app.prepare_compute({"account": account,
++                       "proposal": canonical(draft).decode("ascii")}), reason)
++            fund = wallet_submit(root, "owner", wallet_history, app, pool, fixture, first, "fund", passphrase, controls)
++            observations.append(state_observation(cast, wallet_history.ledger(), owner, contract))
++            refuse(controls, "stale approved request", lambda: custody.inspect_request(
++                wallet_history.ledger(), loads(fund["wallet_review"]["request"])), "independently pinned archive head")
++            withdraw = form(cast_output(cast, "calldata", "withdraw(address,uint256)", recipient, str(WITHDRAWN)), 0)
++            wallet_submit(root, "owner", wallet_history, app, pool, fixture, withdraw, "withdraw", passphrase, controls)
++            observations.append(state_observation(cast, wallet_history.ledger(), owner, contract))
++    terminal = state_head(fixture.ledger)
++    require([item["deposit"] for item in observations] == [0, FUNDED, FUNDED - WITHDRAWN], "unexpected provider readback")
++    put(root, "pins.json", {"opening": opening, "terminal": terminal})
++    put(root, "provider.json", {"tool": cast_output(cast, "--version"), "observations": observations})
++    put(root, "controls.json", controls)
++    result = verify(root, opening, terminal)
++    result.update(source=source, wall_ms=(perf_counter_ns() - began) // 1_000_000)
++    put(root, "report.json", result)
++    return result
++
++
++def verify(root, opening, terminal):
++    genesis = wallet.read_json(root / "genesis.json")
++    require("financial_authority" not in genesis, "the handoff must replay only valueless evidence")
++    history = RetainedHistory(root, genesis, opening)
++    before = history.ledger()
++    owner_before = before.state["accounts"][OWNER]
++    recipient_before = before.state["accounts"][RECIPIENT]["balance"]
++    supply = sdk.native_supply(before)["total"]
++    abi = escrow_abi()
++    expected_code = evm.code_commitment(abi["runtime"])
++    owner_alias = account_alias(before, OWNER)
++    recipient_alias = account_alias(before, RECIPIENT)
++    expected = {"fund": (encode(abi, "fund()"), FUNDED),
++                "withdraw": (encode(abi, "withdraw(address,uint256)", int(recipient_alias, 16), WITHDRAWN), 0)}
++    results = []
++    for label in ("fund", "withdraw"):
++        entry = wallet.read_json(root / f"{label}.json")
++        call = entry["handoff"]["call"]
++        request = loads(entry["wallet_review"]["request"])
++        body, approval = request["transaction"], entry["wallet_review"]["review"]["approval"]
++        payload = native_sdk.read_proposal(before, OWNER, entry["handoff"])
++        expected_calldata, expected_value = expected[label]
++        displayed = WalletApplication._review_compute(before, OWNER, entry["handoff"])
++        require(displayed == entry["wallet_review"] and call["from"] == owner_alias
++                and call["data"] == "0x" + expected_calldata and int(call["value"], 16) == expected_value
++                and payload["input"]["code"] == expected_code, "the approval display, address, ABI bytes or value differ")
++        require(body == before.transaction("compute", OWNER, payload, valid_for=1), "stored handoff differs from the replayed request")
++        assembled = wallet_sdk.assemble(before, request, approval, entry["fragments"])
++        require(assembled["envelope"] == entry["envelope"] and set(entry["envelope"]["signatures"]) == set(ledger.PQ_ONLY_ALGORITHMS),
++                "native signatures differ from the retained envelope")
++        identity = assembled["id"]
++        head = entry["head"]
++        require(head["height"] == before.height + 1, "wallet request did not settle at the next certified height")
++        history.advance(head)
++        after = history.ledger()
++        inclusion = history.receipt(identity)
++        require(inclusion == entry["verified_inclusion"], "native inclusion differs from the public wallet receipt")
++        receipt = native_sdk.verify_record_proof(entry["proof"], head["state_root"], "receipts", identity)
++        require(receipt["status"] == "committed" and receipt["evm"]["outcome"] == "success" and receipt["fee"] == payload["fee"],
++                "certificate did not bind successful execution and exact fee")
++        require(after.state["accounts"][OWNER]["nonce"] == body["nonce"] + 1 and sdk.native_supply(after)["total"] == supply,
++                "wallet nonce did not advance exactly once or native supply changed")
++        results.append({"action": label, "transaction_id": identity, "block_id": inclusion["block_id"], "height": inclusion["height"],
++                        "state_root": head["state_root"], "native_nonce": body["nonce"], "policy_version": body["policy_version"],
++                        "valid_until": body["valid_until"], "fee": receipt["fee"], "gas_used": receipt["evm"]["gas_used"],
++                        "log_count": len(receipt["evm"]["logs"]), "reviewed_call_sha256": sha256(canonical(call)).hexdigest(),
++                        "owner_debit": before.state["accounts"][OWNER]["balance"] - after.state["accounts"][OWNER]["balance"]})
++        before = after
++    require(state_head(before) == terminal and before.state["accounts"][OWNER]["nonce"] == owner_before["nonce"] + 2,
++            "wallet replay did not reach the separately supplied terminal head")
++    require(before.state["accounts"][RECIPIENT]["balance"] - recipient_before == WITHDRAWN
++            and results[0]["owner_debit"] == FUNDED + results[0]["fee"] and results[1]["owner_debit"] == results[1]["fee"],
++            "escrow transfer, fee or owner debit differs")
++    return {"schema": "sovereign.ethereum-wallet-handoff-qualification.v1", "status": "PASS_VALUELESS_NATIVE_HANDOFF",
++            "scope": "One local administration with real owner and finality signatures, a real loopback admission gateway and native receipt proof. No public or financial network.",
++            "owner": OWNER, "owner_alias": owner_alias, "recipient": RECIPIENT, "recipient_alias": recipient_alias,
++            "code": expected_code, "recipient_credit": WITHDRAWN, "conserved_native_supply": supply,
++            "opening": opening, "terminal": terminal, "transactions": results}
++
++
++def main():
++    cli = ArgumentParser(description=__doc__)
++    cli.add_argument("action", choices=("certify", "verify"))
++    cli.add_argument("directory", type=Path)
++    cli.add_argument("--cast")
++    cli.add_argument("--source")
++    cli.add_argument("--trusted-pins", type=Path)
++    args = cli.parse_args()
++    if args.action == "certify":
++        require(args.cast and args.source, "certification needs the chosen Foundry cast and exact source")
++        result = run(args.directory, args.cast, args.source)
++    else:
++        require(args.trusted_pins, "verification needs independently retained checkpoint pins")
++        pins = wallet.read_json(args.trusted_pins)
++        result = verify(args.directory, pins["opening"], pins["terminal"])
++    print(json.dumps(result, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/qualification/operations_equivalence.py b/qualification/operations_equivalence.py
+new file mode 100644
+index 0000000..a2fb101
+--- /dev/null
++++ b/qualification/operations_equivalence.py
+@@ -0,0 +1,111 @@
++"""Verify a prospective valueless operations equivalence dossier without activating it."""
++
++from argparse import ArgumentParser
++from pathlib import Path
++from time import time
++
++from cryptogenesis.codec import canonical, digest
++from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
++from cryptogenesis.wallet import read_json
++from sovereign_compute.proof_bundle import load_history
++
++from . import production_profile
++from .compute_commissioning import signed_artifact
++
++
++PLAN = "sovereign.operations-equivalence-plan.v1"
++RESULT = "sovereign.operations-equivalence-result.v1"
++COMPONENT = "valueless-operational-equivalence"
++# These are the failure mechanisms considered for the current duration change.
++# Thresholds, procedures and residual risk are set by the enrolled reviewers.
++CASES = frozenset({"quorum-recovery", "saturation-and-growth", "interrupted-cold-restore",
++                   "backup-and-retention", "clock-and-credential-lifecycle", "dependency-lifecycle",
++                   "operator-continuity"})
++
++
++def check_plan(plan, *, release, tree, topology, expected_plan):
++    _object(plan, {"schema", "release", "tree", "topology", "frozen_at", "cases"}, "equivalence plan")
++    if (plan["schema"] != PLAN or plan["release"] != release or plan["tree"] != tree
++            or plan["topology"] != topology or type(tree) is not str
++            or production_profile.REVISION.fullmatch(tree) is None or type(topology) is not str
++            or production_profile.DIGEST.fullmatch(topology) is None):
++        raise LedgerError("plan differs from the reviewed source tree or enrolled topology")
++    plan_id = digest("sovereign-operations-equivalence-plan-v1", plan)
++    if plan_id != expected_plan:
++        raise LedgerError("plan differs from the independently retained freeze")
++    _integer(plan["frozen_at"], 1, label="prospective plan freeze time")
++    for name, spec in _object(plan["cases"], CASES, "risk coverage").items():
++        _object(spec, {"method", "minimum_seconds", "metrics"}, "frozen case")
++        if spec["method"] not in ("controlled", "observed-live"):
++            raise LedgerError("unknown operations qualification method")
++        if name == "operator-continuity" and spec["method"] != "observed-live":
++            raise LedgerError("operator continuity needs actual observation of the enrolled site")
++        _integer(spec["minimum_seconds"], 1, label="frozen observation requirement")
++        metrics = _object(spec["metrics"], label="prespecified metrics")
++        if not metrics:
++            raise LedgerError("every case needs prespecified measurable conditions")
++        for metric, bounds in metrics.items():
++            _identifier(metric, "metric name")
++            _object(bounds, {"min", "max"}, "metric bounds")
++            minimum = _integer(bounds["min"], label="minimum acceptable result")
++            _integer(bounds["max"], minimum, label="maximum acceptable result")
++    return plan_id
++
++
++def check_measurements(plan, plan_id, measured, *, review_time):
++    _object(measured, {"schema", "plan", "cases"}, "equivalence measurements")
++    if measured["schema"] != RESULT or measured["plan"] != plan_id:
++        raise LedgerError("measurements differ from the frozen campaign")
++    elapsed = {}
++    for name, row in _object(measured["cases"], CASES, "executed risk coverage").items():
++        spec = plan["cases"][name]
++        _object(row, {"method", "started_at", "finished_at", "metrics"}, "measured case")
++        if row["method"] != spec["method"]:
++            raise LedgerError(f"{name} used a different method from its freeze")
++        start = _integer(row["started_at"], plan["frozen_at"] + 1, label="measurement start time")
++        finish = _integer(row["finished_at"], start + spec["minimum_seconds"], review_time,
++                          "measurement end time")
++        for metric, value in _object(row["metrics"], set(spec["metrics"]), "measured metrics").items():
++            bounds = spec["metrics"][metric]
++            _integer(value, bounds["min"], bounds["max"], f"{name} {metric}")
++        elapsed[name] = finish - start
++    return elapsed
++
++
++def verify(ledger, reviewer_policy, policy_pin, packet, files, *, release, tree, topology, expected_plan, now):
++    """Check exact reviewed bytes. Reviewers attest the underlying observations."""
++    if "financial_authority" in ledger.genesis:
++        raise LedgerError("this procedure applies only to an enrolled valueless profile")
++    statement = _object(_object(packet, label="admission dossier").get("statement"), label="admission statement")
++    if statement.get("scope") != "operations" or statement.get("component") != COMPONENT:
++        raise LedgerError("review signs another operations scope")
++    context = digest("sovereign-operations-equivalence-context-v1", {
++        "tree": tree, "topology": topology, "plan": expected_plan,
++    })
++    dossier = production_profile.verify(ledger, reviewer_policy, policy_pin, packet, files,
++                                         release=release, deployment=context, now=now)
++    commitments = statement["evidence"]
++    plan = signed_artifact(files["plan"], commitments["plan"])
++    plan_id = check_plan(plan, release=release, tree=tree, topology=topology, expected_plan=expected_plan)
++    measured = signed_artifact(files["measurements"], commitments["measurements"])
++    return {"dossier": dossier, "plan": plan_id, "reviewed_case_seconds": check_measurements(
++        plan, plan_id, measured, review_time=statement["issued_at"]),
++        "decision": "review-evidence-verified", "financial_authority": "none"}
++
++
++def main():
++    parser = ArgumentParser(description=__doc__)
++    parser.add_argument("--request", type=Path, required=True, help="history, reviewer policy, dossier and file paths")
++    parser.add_argument("--trust", type=Path, required=True, help="independently held release, plan and policy pins")
++    args = parser.parse_args()
++    request = _object(read_json(args.request), {"history", "reviewers", "dossier", "files"}, "review request")
++    trust = _object(read_json(args.trust), {"release", "tree", "topology", "plan", "reviewers", "history"}, "trust pins")
++    ledger = load_history(Path(request["history"]), trust["history"])
++    result = verify(ledger, request["reviewers"], trust["reviewers"], request["dossier"], request["files"],
++                    release=trust["release"], tree=trust["tree"], topology=trust["topology"],
++                    expected_plan=trust["plan"], now=int(time()))
++    print(canonical(result).decode("ascii"))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/qualification/production_profile.py b/qualification/production_profile.py
+index 42ed863..2607be7 100644
+--- a/qualification/production_profile.py
++++ b/qualification/production_profile.py
+@@ -22,11 +22,13 @@ FILES = {
+     "execution": frozenset({"runtime", "metering", "isolation", "determinism", "performance", "economics", "recovery"}),
+     "commerce": frozenset({"rights", "conservation", "disputes", "metering", "performance", "recovery"}),
+     "pq-family": frozenset({"provider", "interoperability", "independent-cryptanalysis", "devices", "migration", "recovery"}),
++    "operations": frozenset({"plan", "measurements", "raw-evidence", "residual-risk"}),
+ }
+ ROLES = {
+     "execution": frozenset({"protocol", "runtime", "operations", "economics"}),
+     "commerce": frozenset({"application-security", "rights", "settlement", "operations"}),
+     "pq-family": frozenset({"cryptography", "provider", "custody", "governance"}),
++    "operations": frozenset({"protocol", "security", "operations"}),
+ }
+ 
+ 
+diff --git a/qualification/stellar_domain_reader.py b/qualification/stellar_domain_reader.py
+index ba7aa67..9aa0e13 100644
+--- a/qualification/stellar_domain_reader.py
++++ b/qualification/stellar_domain_reader.py
+@@ -135,6 +135,9 @@ AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
+     "sovereign_compute/prague_state_intent.py",
+     "sovereign_compute/prague_state_worker.py",
+ )
++WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
++WALLET_HANDOFF_BASE = "ec9b374494ed49a1ff9d50a8bb65c951c37afda5b21909da1a9c40a2b0d78592"
++WALLET_HANDOFF_CLOSURE = "854c631247681040cd0677a07a12f9cd1298a78c074c1ec9dac5458a79c5ea75"
+ 
+ 
+ # These route fixtures are an independent schedule for the packet contents retained by the producer.
+@@ -281,9 +284,13 @@ def verify_source_files(source, recorded, installed_root):
+         installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
+         wallet_profile = sha256(canonical(installed)).hexdigest()
+         authenticated_profile = AUTHENTICATED_STORAGE_REPLAY_PROFILES.get(wallet_profile)
+-        if authenticated_profile is not None:
++        if authenticated_profile is not None or wallet_profile == WALLET_HANDOFF_BASE:
+             extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
+                       + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES)
++            if wallet_profile == WALLET_HANDOFF_BASE:
++                check((installed_root / WALLET_HANDOFF_CODEC).is_file(), "installed wallet handoff codec is missing")
++                extras += (WALLET_HANDOFF_CODEC,)
++                authenticated_profile = {WALLET_HANDOFF_CLOSURE}
+             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in extras})
+             check(sha256(canonical(installed)).hexdigest() in authenticated_profile,
+                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+diff --git a/qualification/stellar_state_wave_source.py b/qualification/stellar_state_wave_source.py
+index 67de767..447f6d2 100644
+--- a/qualification/stellar_state_wave_source.py
++++ b/qualification/stellar_state_wave_source.py
+@@ -40,6 +40,10 @@ AUTHENTICATED_STORAGE_READER_FILES = (
+     "sovereign_compute/prague_state_intent.py",
+     "sovereign_compute/prague_state_worker.py",
+ )
++WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
++WALLET_HANDOFF_BASE = "4566ef257d9a5c268d2f1ceaa0209896aed2e0c429e4bd5c07985dadfaffbf59"
++WALLET_HANDOFF_EXTENDED = "b2f2660e0cebad013014be7716397ac52e0505e9e8e540dd78cf4c22ee4e7968"
++WALLET_HANDOFF_CLOSURE = "83c2b76620f5d7879c9f7cc209680145fb86c1de6d98c2a2176feb8f810f1967"
+ EXTENDED_READER_PROFILES = {
+     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
+     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
+@@ -90,7 +94,15 @@ def verify_source(source, recorded, names, installed_root):
+         expected, extras = enrollment
+         for name in extras:
+             installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
+-        if sha256(canonical(installed)).hexdigest() not in expected:
++        closure = sha256(canonical(installed)).hexdigest()
++        if reviewed == WALLET_HANDOFF_BASE and closure == WALLET_HANDOFF_EXTENDED:
++            codec = installed_root / WALLET_HANDOFF_CODEC
++            if not codec.is_file():
++                raise ValueError("installed state reader wallet handoff codec is missing")
++            installed[WALLET_HANDOFF_CODEC] = sha256(codec.read_bytes()).hexdigest()
++            closure = sha256(canonical(installed)).hexdigest()
++            expected = {WALLET_HANDOFF_CLOSURE}
++        if closure not in expected:
+             raise ValueError("installed state reader dependency closure differs from its enrolled replay profile")
+     elif recorded != installed:
+         raise ValueError("installed writer source differs")
+diff --git a/qualification/testnet_history_ops.py b/qualification/testnet_history_ops.py
+index 16abbfe..5189e2e 100644
+--- a/qualification/testnet_history_ops.py
++++ b/qualification/testnet_history_ops.py
+@@ -1,14 +1,15 @@
+ """Check a trusted native testnet checkpoint, back up public evidence and recover a keyless observer."""
+ import argparse
+ from concurrent.futures import ThreadPoolExecutor
+-from contextlib import closing
++from contextlib import closing, contextmanager
+ import fcntl
+ import json
+ import os
+ from pathlib import Path
+ import re
++from shutil import rmtree
++import stat
+ import subprocess
+-import tempfile
+ import sys
+ import time
+ 
+@@ -18,6 +19,10 @@ from cryptogenesis.wallet import read_json
+ from qualification.native_history import NativeHistory, restore, seal_reader
+ 
+ 
++BACKUP_WORKSPACE = ".backup-workspace-v1"
++BACKUP_WORKSPACE_MARKER = {"schema": "sovereign.valueless.backup-workspace.v1"}
++
++
+ def load_pin(path):
+     pin = read_json(path)
+     if "tip" not in pin and "block_id" in pin:
+@@ -65,10 +70,47 @@ def read_backup(root, pin):
+     return read_json(base / "genesis.json"), seal_reader(base / "seals")
+ 
+ 
++def discard_backup_workspace(root):
++    workspace = root / BACKUP_WORKSPACE
++    try:
++        info = workspace.lstat()
++    except FileNotFoundError:
++        return
++    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
++        raise LedgerError("refusing an unexpected backup workspace")
++    names = {entry.name for entry in workspace.iterdir()}
++    if names - {"owner.json", "archive"}:
++        raise LedgerError("refusing unexpected files in the backup workspace")
++    marker = workspace / "owner.json"
++    archive = workspace / "archive"
++    if (marker.is_symlink() or archive.is_symlink()
++            or ("archive" in names and (not archive.is_dir() or read_json(marker) != BACKUP_WORKSPACE_MARKER))):
++        raise LedgerError("refusing an unrecognized backup workspace marker")
++    rmtree(workspace)
++    sync_directory(root)
++
++
++@contextmanager
++def staged_backup(root):
++    workspace = root / BACKUP_WORKSPACE
++    workspace.mkdir(mode=0o700)
++    try:
++        write(workspace / "owner.json", BACKUP_WORKSPACE_MARKER)
++        sync_directory(workspace)
++        stage = workspace / "archive"
++        stage.mkdir(mode=0o700)
++        yield stage
++    finally:
++        discard_backup_workspace(root)
++
++
+ def backup(genesis, source, pin, root):
+     root.mkdir(mode=0o700, parents=True, exist_ok=True)
+     if root.is_symlink():
+         raise LedgerError("choose a real backup directory")
++    info = root.stat()
++    if info.st_uid != os.geteuid() or info.st_mode & 0o022:
++        raise LedgerError("backup directory must be operator-owned and protected from other writers")
+     with (root / ".backup.lock").open("a+b") as lock:
+         fcntl.flock(lock, fcntl.LOCK_EX)
+         target = snapshot(root, pin)
+@@ -80,14 +122,15 @@ def backup(genesis, source, pin, root):
+             if (latest != snapshot(root, prior) or prior["chain_id"] != pin["chain_id"]
+                     or prior["height"] > pin["height"]):
+                 raise LedgerError("checkpoint would replace or lower the archived network floor")
++        # All backup processes share this lock. A killed process can leave at most
++        # one private, unpublished workspace for the next invocation to discard.
++        discard_backup_workspace(root)
+         if target.exists() or target.is_symlink():
+             prior_genesis, reader = read_backup(root, pin)
+             checked(prior_genesis, reader, pin)
+             checked(genesis, source, pin)
+             return target
+-        with tempfile.TemporaryDirectory(dir=root, prefix="staging-") as directory:
+-            stage = Path(directory) / "archive"
+-            stage.mkdir(mode=0o700)
++        with staged_backup(root) as stage:
+             seals = stage / "seals"
+             seals.mkdir(mode=0o700)
+             write(stage / "genesis.json", genesis)
+diff --git a/sovereign_compute/native_sdk.py b/sovereign_compute/native_sdk.py
+index a2bdac7..6c0358b 100644
+--- a/sovereign_compute/native_sdk.py
++++ b/sovereign_compute/native_sdk.py
+@@ -6,12 +6,13 @@ import re
+ from cryptogenesis import certified_time, evm_storage_tree, state_pages, state_proof
+ from cryptogenesis.sdk import fee_sponsor_reference
+ from cryptogenesis.codec import digest, loads
+-from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
++from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object, envelope
+ 
+ from . import evm, native, prague_client
+ 
+ 
+ HANDOFF = "sovereign.native-compute-proposal.v1"
++ETHEREUM_CALL_HANDOFF = "sovereign.ethereum-call-handoff.v1"
+ PROOF = "sovereign.native-compute-record.v1"
+ STORAGE_PROOF = "sovereign.native-prague-slot-proof.v1"
+ MAX_HANDOFF = 64 * 1024
+@@ -22,7 +23,7 @@ def wallet_document(document):
+     if type(document) is not str or len(document) > MAX_PRAGUE_DOCUMENT:
+         raise LedgerError("choose a bounded Compute proposal")
+     value = loads(document)
+-    if len(document) > MAX_HANDOFF:
++    if len(document) > MAX_HANDOFF and _object(value, label="wallet handoff").get("schema") != ETHEREUM_CALL_HANDOFF:
+         payload = _object(_object(value, label="wallet handoff").get("payload"), label="wallet payload")
+         if not isinstance(payload.get("action"), str) or payload["action"] not in evm.ACTIONS:
+             raise LedgerError("choose a bounded Compute proposal")
+@@ -84,6 +85,8 @@ def proposal(ledger, actor, action, inputs, *, fee_sponsor=None):
+ 
+ 
+ def read_proposal(ledger, selected_account, value):
++    if _object(value, label="wallet proposal").get("schema") == ETHEREUM_CALL_HANDOFF:
++        return read_ethereum_call(ledger, selected_account, value)
+     _object(value, {"schema", "chain_id", "actor", "payload"}, "Compute wallet proposal")
+     _identifier(selected_account, "selected wallet account")
+     if (value["schema"] != HANDOFF or value["actor"] != selected_account
+@@ -97,6 +100,41 @@ def read_proposal(ledger, selected_account, value):
+     return deepcopy(payload)
+ 
+ 
++def read_ethereum_call(ledger, selected_account, handoff):
++    """Translate an unsigned EVM suggestion at the wallet's certified native head."""
++    from .wallet_ethereum_codec import address, quantity
++
++    _object(handoff, {"schema", "chain_id", "code", "max_fee", "call"}, "Ethereum call handoff")
++    if handoff["schema"] != ETHEREUM_CALL_HANDOFF or handoff["chain_id"] != ledger.chain_id:
++        raise LedgerError("Ethereum call handoff belongs to a different native chain")
++    actor = _identifier(selected_account, "selected wallet account")
++    state = ledger._state
++    owner = state["accounts"].get(actor)
++    if not owner or "compute_id" not in owner:
++        raise LedgerError("selected wallet account lacks an enrolled native EVM alias")
++    call = _object(handoff["call"], label="Ethereum call")
++    common = {"from", "to", "gas", "value"}
++    if set(call) not in (common | {"data"}, common | {"input"}):
++        raise LedgerError("provide from, to, gas, value and exactly one Ethereum input field")
++    if address(call["from"]) != evm.native_address(owner["compute_id"]):
++        raise LedgerError("Ethereum from address is not the selected native owner's alias")
++    target = address(call["to"])
++    contract = state["compute"].get("evm", {}).get(target)
++    code = native.commitment(handoff["code"])
++    if not contract or not contract["code"] or evm.code_commitment(contract["code"]) != code:
++        raise LedgerError("Ethereum call target differs from the expected certified code")
++    data = call.get("data", call.get("input"))
++    if type(data) is not str or not data.startswith("0x") or len(data) > 2 + 2 * evm.MAX_INPUT:
++        raise LedgerError("provide bounded 0x-prefixed Ethereum calldata")
++    max_fee = _integer(quantity(handoff["max_fee"]), label="maximum native handoff fee")
++    inputs = {"to": target, "code": code, "data": data[2:].lower(),
++              "gas": quantity(call["gas"]), "value": quantity(call["value"])}
++    payload = proposal(ledger, actor, "evm_call", inputs)["payload"]
++    if payload["fee"] > max_fee:
++        raise LedgerError("current native call fee exceeds the handoff budget")
++    return payload
++
++
+ def record_proof(ledger, section, key):
+     if section == "accounts":
+         raise LedgerError("choose an application record section")
+diff --git a/sovereign_compute/wallet_ethereum_codec.py b/sovereign_compute/wallet_ethereum_codec.py
+new file mode 100644
+index 0000000..31bf582
+--- /dev/null
++++ b/sovereign_compute/wallet_ethereum_codec.py
+@@ -0,0 +1,19 @@
++"""Validate Ethereum-style values within unsigned native wallet handoffs."""
++
++import re
++
++
++_ADDRESS = re.compile(r"0x[0-9a-fA-F]{40}")
++_QUANTITY = re.compile(r"0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,63})")
++
++
++def address(value):
++    if type(value) is not str or not _ADDRESS.fullmatch(value):
++        raise ValueError("Expected a 20-byte hex address")
++    return value[2:].lower()
++
++
++def quantity(value):
++    if type(value) is not str or not _QUANTITY.fullmatch(value):
++        raise ValueError("Expected an Ethereum hex quantity")
++    return int(value, 16)
+diff --git a/tests/test_ethereum_wallet_handoff.py b/tests/test_ethereum_wallet_handoff.py
+new file mode 100644
+index 0000000..e72fa8d
+--- /dev/null
++++ b/tests/test_ethereum_wallet_handoff.py
+@@ -0,0 +1,43 @@
++from copy import deepcopy
++from types import SimpleNamespace
++import unittest
++
++from sovereign_compute import evm, native, native_sdk, prague
++
++
++class EthereumWalletHandoffTests(unittest.TestCase):
++    def setUp(self):
++        self.address = "ab" * 20
++        self.config = {"evm": prague.PROFILE, "profile": native.STRICT_PROFILE, "base_fee": 1,
++                       "fuel_price": 2, "compile_byte_fee": 1}
++        self.ledger = SimpleNamespace(chain_id="01" * 48 + ":" + "02" * 48,
++                                      _state={"accounts": {"owner": {"compute_id": 3}, "other": {"compute_id": 4}},
++                                              "compute": {"evm": {self.address: {"code": "f3"}}}},
++                                      compute_config=lambda: self.config, transaction=self.transaction)
++        self.form = {"schema": native_sdk.ETHEREUM_CALL_HANDOFF, "chain_id": self.ledger.chain_id,
++                     "code": evm.code_commitment("f3"), "max_fee": "0x1f",
++                     "call": {"from": "0x" + evm.native_address(3), "to": "0x" + self.address.upper(),
++                              "input": "0xAB", "value": "0x2", "gas": "0xf"}}
++
++    def transaction(self, operation, owner, payload):
++        self.assertEqual((operation, owner), ("compute", "owner"))
++        return {"payload": {**payload, "fee": native.required_fee(self.config, payload)}}
++
++    def test_handoff_resolves_certified_owner_code_and_exact_native_fee(self):
++        shaped = native_sdk.read_proposal(self.ledger, "owner", self.form)
++        self.assertEqual(shaped, {"action": "evm_call", "fee": 31,
++                                 "input": {"runtime": prague.PROFILE, "to": self.address, "code": self.form["code"],
++                                           "data": "ab", "value": 2, "gas": 15}})
++
++    def test_handoff_refuses_conflicting_context_before_wallet_signing(self):
++        with self.assertRaisesRegex(ValueError, "owner's alias"):
++            native_sdk.read_proposal(self.ledger, "other", self.form)
++        for changes, message in (({"max_fee": "0x1e"}, "fee exceeds"),
++                                 ({"chain_id": "wrong"}, "different native chain"),
++                                 ({"code": evm.code_commitment("f4")}, "expected certified code")):
++            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
++                native_sdk.read_proposal(self.ledger, "owner", {**self.form, **changes})
++        draft = deepcopy(self.form)
++        draft["call"]["data"] = "0x"
++        with self.assertRaisesRegex(ValueError, "exactly one Ethereum input"):
++            native_sdk.read_proposal(self.ledger, "owner", draft)
+diff --git a/tests/test_operations_equivalence.py b/tests/test_operations_equivalence.py
+new file mode 100644
+index 0000000..5759ac7
+--- /dev/null
++++ b/tests/test_operations_equivalence.py
+@@ -0,0 +1,86 @@
++from copy import deepcopy
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from cryptogenesis import ledger, wallet
++from cryptogenesis.codec import canonical, digest
++from qualification import operations_equivalence as operations
++from qualification import production_profile as review
++from qualification.unified_rules import StandardNativeLedger
++from tests import test_native_compute
++
++
++class OperationsEquivalenceTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        fixture = test_native_compute.NativeComputeTests
++        fixture.setUpClass()
++        genesis = deepcopy(fixture.genesis)
++        del genesis["native_compute"]
++        cls.chain = StandardNativeLedger(genesis, fixture.crypto)
++        cls.crypto = fixture.crypto
++        cls.keys = {role: wallet.new_keys(cls.crypto, ledger.PQ_ONLY_ALGORITHMS)
++                    for role in review.ROLES["operations"]}
++        cls.policy = {"schema": review.POLICY, "scope": "operations", "reviewers": {
++            role: ledger.make_policy(keys.values()) for role, keys in cls.keys.items()}}
++
++    def setUp(self):
++        self.inputs = {"release": "1" * 40, "tree": "2" * 40, "topology": digest("test", "topology")}
++        self.plan = {"schema": operations.PLAN, "frozen_at": 100, **self.inputs, "cases": {
++            name: {"method": "observed-live" if name == "operator-continuity" else "controlled",
++                   "minimum_seconds": 5, "metrics": {"observations": {"min": 2, "max": 50}}}
++            for name in operations.CASES}}
++        self.pin = digest("sovereign-operations-equivalence-plan-v1", self.plan)
++        self.result = {"schema": operations.RESULT, "plan": self.pin, "cases": {
++            name: {"method": case["method"], "started_at": 105, "finished_at": 115,
++                   "metrics": {"observations": 3}} for name, case in self.plan["cases"].items()}}
++
++    def test_exact_prespecified_campaign_and_signature_binding(self):
++        with TemporaryDirectory() as directory:
++            files = {name: Path(directory) / name for name in review.FILES["operations"]}
++            for name, data in (("plan", self.plan), ("measurements", self.result),
++                               ("raw-evidence", {"fixture": True}), ("residual-risk", {"fixture": True})):
++                files[name].write_bytes(canonical(data))
++            context = digest("sovereign-operations-equivalence-context-v1", {
++                "tree": self.inputs["tree"], "topology": self.inputs["topology"], "plan": self.pin,
++            })
++            statement = {"schema": review.SCHEMA, "scope": "operations", "component": operations.COMPONENT,
++                         "chain": self.chain.chain_id, "release": self.inputs["release"], "deployment": context,
++                         "issued_at": 120, "valid_until": 130,
++                         "evidence": {name: review.artifact_commitment(path) for name, path in files.items()}}
++            packet = {"statement": statement, "signatures": {
++                role: wallet.sign_message(self.crypto, keys, review.signing_message(statement))
++                for role, keys in self.keys.items()}}
++            pin = review.reviewer_pin(self.policy)
++            inputs = {**self.inputs, "expected_plan": self.pin, "now": 125}
++            receipt = operations.verify(self.chain, self.policy, pin, packet, files, **inputs)
++            self.assertEqual(receipt["decision"], "review-evidence-verified")
++            self.assertEqual(receipt["financial_authority"], "none")
++            self.assertEqual(receipt["reviewed_case_seconds"], dict.fromkeys(operations.CASES, 10))
++            with self.assertRaises(ledger.LedgerError):
++                operations.verify(self.chain, self.policy, pin, packet, files, **{**inputs, "tree": "3" * 40})
++            missing = deepcopy(packet)
++            missing["signatures"].pop("security")
++            with self.assertRaises(ledger.LedgerError):
++                operations.verify(self.chain, self.policy, pin, missing, files, **inputs)
++            files["raw-evidence"].write_bytes(b"different evidence")
++            with self.assertRaisesRegex(ledger.LedgerError, "raw-evidence"):
++                operations.verify(self.chain, self.policy, pin, packet, files, **inputs)
++
++    def test_continuity_cannot_be_supplied_as_a_controlled_scenario(self):
++        self.plan["cases"]["operator-continuity"]["method"] = "controlled"
++        altered = digest("sovereign-operations-equivalence-plan-v1", self.plan)
++        with self.assertRaisesRegex(ledger.LedgerError, "actual observation"):
++            operations.check_plan(self.plan, **self.inputs, expected_plan=altered)
++
++    def test_precampaign_stale_partial_and_out_of_bounds_evidence_is_rejected(self):
++        for changes in ({"started_at": 99}, {"finished_at": 110}, {"finished_at": 121},
++                        {"method": "controlled"}, {"metrics": {"observations": 1}}):
++            measured = deepcopy(self.result)
++            measured["cases"]["operator-continuity"].update({"started_at": 106, **changes})
++            with self.subTest(changes=changes), self.assertRaises(ledger.LedgerError):
++                operations.check_measurements(self.plan, self.pin, measured, review_time=120)
++        self.result["cases"].pop("interrupted-cold-restore")
++        with self.assertRaisesRegex(ledger.LedgerError, "risk coverage"):
++            operations.check_measurements(self.plan, self.pin, self.result, review_time=120)
+diff --git a/tests/test_prague_state_governance.py b/tests/test_prague_state_governance.py
+index b3fcbc8..a9ebcee 100644
+--- a/tests/test_prague_state_governance.py
++++ b/tests/test_prague_state_governance.py
+@@ -201,6 +201,34 @@ class PragueStateGovernanceTests(unittest.TestCase):
+                 self.assertEqual(state_head(head), retained_head)
+                 self.assertEqual(head.state["certified_time"], retained_clock)
+ 
++    def test_ethereum_wallet_handoff_preserves_governed_execution_and_certified_state(self):
++        for head in (self.v4_deployed, self.migrated):
++            with self.subTest(profile=head.compute_config()["evm"]):
++                retained = state_head(head)
++                clock = head.state[certified_time.FIELD]
++                inputs = {**self.grow, "gas": 100_000, "data": ""}
++                proposal = native_sdk.proposal(head, OWNER, "evm_call", inputs)
++                alias = evm.native_address(head.state["accounts"][OWNER]["compute_id"])
++                handoff = {"schema": native_sdk.ETHEREUM_CALL_HANDOFF, "chain_id": head.chain_id,
++                           "code": inputs["code"], "max_fee": hex(proposal["payload"]["fee"]),
++                           "call": {"from": "0x" + alias, "to": "0x" + self.address, "data": "0x",
++                                    "value": "0x0", "gas": hex(inputs["gas"])}}
++                review = WalletApplication._review_compute(head, OWNER, handoff)
++                self.assertEqual(review, WalletApplication._review_compute(head, OWNER, proposal))
++                self.assertEqual(review["review"]["compute_status"], "committed")
++                self.assertEqual(state_head(head), retained)
++                self.assertEqual(head.state[certified_time.FIELD], clock)
++                intent = native_sdk.read_proposal(head, OWNER, handoff)
++                body = head.transaction("compute", OWNER, intent, valid_for=1)
++                signature = wallet.sign_message(self.backend, self.keys[OWNER], ledger.tx_message(body))
++                packet = ledger.envelope(body, signature)
++                fixture = SealingFixture(head, self.seats, self.keys)
++                fixture.include(packet, timestamp=clock["timestamp"] + 1)
++                receipt = fixture.ledger.state["compute"]["receipts"][transaction_id(packet)]
++                self.assertEqual(receipt["status"], "committed")
++                self.assertEqual(receipt["evm"]["output"], word(1))
++                self.assertEqual(sdk.native_supply(fixture.ledger)["total"], sdk.native_supply(head)["total"])
++
+     def test_wallet_preview_at_the_certified_time_anchor(self):
+         fixture = SealingFixture(self.v4_activation, self.seats, self.keys)
+         admission = self.admission(fixture.ledger, prague_state_intent.PROFILE, prague_state_execution.specification())
+diff --git a/tests/test_stellar_domain_escrow.py b/tests/test_stellar_domain_escrow.py
+index bdbdf35..8d88e84 100644
+--- a/tests/test_stellar_domain_escrow.py
++++ b/tests/test_stellar_domain_escrow.py
+@@ -16,7 +16,7 @@ from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_inte
+ from qualification.stellar_domain_reader import (
+     AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
+     DIRECT_TIMED_REPLAY_EXTRA_FILES, READER_EXTRA_FILES, RESOURCE_REPLAY_EXTRA_FILES, TEMPORAL_REPLAY_EXTRA_FILES,
+-    verify, verify_source_files,
++    WALLET_HANDOFF_CODEC, verify, verify_source_files,
+ )
+ from qualification.stellar_domain_transport import Wire
+ 
+@@ -150,7 +150,7 @@ class PublicDomainEvidence(TestCase):
+         with TemporaryDirectory() as tmp:
+             root = Path(tmp)
+             closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
+-            for name in closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES:
++            for name in closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES + (WALLET_HANDOFF_CODEC,):
+                 (root / name).parent.mkdir(exist_ok=True, parents=True)
+                 copyfile(ROOT / name, root / name)
+             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
+@@ -162,6 +162,15 @@ class PublicDomainEvidence(TestCase):
+             with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                 verify_source_files(PRODUCER, historical, root)
+             sdk.write_bytes(original_sdk)
++            codec = root / WALLET_HANDOFF_CODEC
++            original_codec = codec.read_bytes()
++            codec.write_bytes(original_codec + b"\n# substituted an unenrolled wallet codec\n")
++            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
++                verify_source_files(PRODUCER, historical, root)
++            codec.unlink()
++            with self.assertRaisesRegex(ValueError, "wallet handoff codec is missing"):
++                verify_source_files(PRODUCER, historical, root)
++            codec.write_bytes(original_codec)
+             worker = root / "sovereign_compute/prague_resource_worker.py"
+             original_worker = worker.read_bytes()
+             worker.write_bytes(original_worker + b"\n# substituted unreviewed resource execution code\n")
+diff --git a/tests/test_stellar_state_wave_source.py b/tests/test_stellar_state_wave_source.py
+index 670f8e0..9eb3c87 100644
+--- a/tests/test_stellar_state_wave_source.py
++++ b/tests/test_stellar_state_wave_source.py
+@@ -8,7 +8,7 @@ from cryptogenesis import wallet
+ from cryptogenesis.codec import canonical
+ from qualification.native_account_expansion import REVIEWED
+ from qualification.stellar_state_wave_source import (
+-    EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, verify_source,
++    EXTENDED_READER_PROFILES, HISTORICAL_PRODUCER, WALLET_HANDOFF_CODEC, verify_source,
+ )
+ from qualification.stellar_state_waves import Waves
+ 
+@@ -50,7 +50,7 @@ class StateWaveSource(TestCase):
+         _, extra_files = profile
+         with TemporaryDirectory() as directory:
+             root = Path(directory)
+-            for name in NAMES + extra_files:
++            for name in NAMES + extra_files + (WALLET_HANDOFF_CODEC,):
+                 path = root / name
+                 path.parent.mkdir(exist_ok=True, parents=True)
+                 copyfile(ROOT / name, path)
+@@ -61,3 +61,12 @@ class StateWaveSource(TestCase):
+                 stream.write(b"\n# unreviewed dependency change\n")
+             with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
+                 verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
++            copyfile(ROOT / extra_files[-1], root / extra_files[-1])
++            codec = root / WALLET_HANDOFF_CODEC
++            with codec.open("ab") as stream:
++                stream.write(b"\n# unreviewed wallet handoff codec\n")
++            with self.assertRaisesRegex(ValueError, "installed state reader dependency closure"):
++                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
++            codec.unlink()
++            with self.assertRaisesRegex(ValueError, "wallet handoff codec is missing"):
++                verify_source(HISTORICAL_PRODUCER, historical, NAMES, root)
+diff --git a/tests/test_ubuntu_testnet_ops.py b/tests/test_ubuntu_testnet_ops.py
+index 2d73fca..147f9dd 100644
+--- a/tests/test_ubuntu_testnet_ops.py
++++ b/tests/test_ubuntu_testnet_ops.py
+@@ -170,6 +170,45 @@ class UbuntuOperatorTests(unittest.TestCase):
+             self.assertEqual(applied, [s["native_block"] for s in fixture.seals[1:]])
+             self.assertEqual(list(compact.blocks), [s["native_block"] for s in fixture.seals])
+ 
++    def test_backup_discards_only_its_unpublished_interrupted_workspace(self):
++        from cryptogenesis.ledger import LedgerError
++        from qualification import testnet_history_ops as ops
++        from qualification.unified_rules import StandardNativeLedger
++        from sovereign_compute.batch_campaign import material
++
++        backend, _, _, genesis = material()
++        chain = StandardNativeLedger(genesis, backend)
++        pin = {"chain_id": chain.chain_id, "height": 0, "tip": chain.tip}
++
++        def no_seals(height):
++            self.fail(f"genesis has no certificate at height {height}")
++
++        with TemporaryDirectory() as folder:
++            root = Path(folder)
++            stage = root / ops.BACKUP_WORKSPACE
++            stage.mkdir(mode=0o700)
++            ops.write(stage / "owner.json", ops.BACKUP_WORKSPACE_MARKER)
++            archive = stage / "archive"
++            archive.mkdir()
++            (archive / "partial.json").write_text("interrupted")
++            legacy_stage = root / "staging-preserve"
++            legacy_stage.mkdir()
++            output = ops.backup(genesis, no_seals, pin, root)
++            self.assertEqual(ops.load_pin(output / "checkpoint.json"), pin)
++            self.assertFalse(stage.exists())
++            self.assertTrue(legacy_stage.is_dir())
++
++            stage.symlink_to(output, target_is_directory=True)
++            with self.assertRaisesRegex(LedgerError, "unexpected backup workspace"):
++                ops.backup(genesis, no_seals, pin, root)
++            self.assertEqual(ops.load_pin(output / "checkpoint.json"), pin)
++            stage.unlink()
++            stage.mkdir(mode=0o700)
++            (stage / "unrelated").write_text("preserve this")
++            with self.assertRaisesRegex(LedgerError, "unexpected files"):
++                ops.backup(genesis, no_seals, pin, root)
++            self.assertEqual((stage / "unrelated").read_text(), "preserve this")
++
+     def test_compact_tip_index_has_fixed_disk_cost_per_certified_position(self):
+         from cryptogenesis.codec import digest
+         from qualification.native_history import _SealedPrefix

@@ -1,0 +1,360 @@
+From c0c218c355b3a01c00d475d8b40196d886f12a25 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 5 Dec 2026 11:16:47 -0500
+Subject: [PATCH] Certify two funded Frontier Capture capability successors
+
+---
+ docs/PROOF-OF-FRONTIER-CAPTURE-FR.md         |  12 +
+ docs/PROOF-OF-FRONTIER-CAPTURE.md            |  12 +
+ qualification/frontier_capture_successors.py | 249 +++++++++++++++++++
+ tests/test_frontier_capture_successors.py    |  36 +++
+ 4 files changed, 309 insertions(+)
+ create mode 100644 qualification/frontier_capture_successors.py
+ create mode 100644 tests/test_frontier_capture_successors.py
+
+diff --git a/docs/PROOF-OF-FRONTIER-CAPTURE-FR.md b/docs/PROOF-OF-FRONTIER-CAPTURE-FR.md
+index e59c2cabacae1d7f199ca48945c8166c483dac29..1b75fd5d9de1246c342160d66f9eb35d3fb20f78 100644
+--- a/docs/PROOF-OF-FRONTIER-CAPTURE-FR.md
++++ b/docs/PROOF-OF-FRONTIER-CAPTURE-FR.md
+@@ -155,6 +155,18 @@ Sur onze séries de 108 cas, le temps médian observé était de 1,708 ms avec l
+ 
+ [Expérience publique, commandes et observations défavorables](FRONTIER-CAPTURE-EXPERIMENT.md)
+ 
++## Reproduire deux mandats qui réutilisent un résultat conservé
++
++Le banc d’essai local oblige chaque commanditaire à financer son propre mandat. Le premier calcule le nombre maximal de périodes admissibles sans chevauchement. Le second réutilise le tableau conservé pour déterminer la limite de puissance testée la plus basse qui satisfait chaque objectif. Les deux cycles certifient le financement, la soumission, la révision, l’acceptation et le paiement. Le second mandat identifie le certificat de règlement du premier, son droit au versement et son résultat conservé. Le vérificateur reproduit les résultats par un calcul conventionnel, authentifie l’historique et rapproche les frais et le séquestre. Les récompenses techniques FC-I restent sans valeur financière et le banc d’essai relève d’une seule administration. La valeur commerciale, la mise en service indépendante et l’avantage causal nécessitent des preuves distinctes.
++
++```sh
++SOURCE=$(git rev-parse HEAD)
++python -m qualification.frontier_capture_successors certify NOUVEAU_DOSSIER --source "$SOURCE" --head POINT_CONSERVE.json
++python -m qualification.frontier_capture_successors verify NOUVEAU_DOSSIER --source "$SOURCE" --head POINT_CONSERVE.json
++```
++
++Pour une reproduction indépendante, obtenez le point de contrôle terminal par un canal distinct de l’historique public. Conservez `plan.json`, les deux dossiers d’étape et les dix certificats.
++
+ ## Vérifier le modèle de règlement et la solution conventionnelle
+ 
+ Le modèle exécutable a comparé exhaustivement 50 160 transitions proposées sur 228 états accessibles dans un périmètre déclaré d’une tâche et de cinq hauteurs. Il a reproduit les décisions natives d’autorisation et de refus, la conservation du principal et l’unicité de la résolution terminale. Il a aussi reproduit deux règlements d’une même spécification sous deux identifiants natifs ordinaires. Ce résultat démontre l’importance de fixer un identifiant de droit et une voie reconnus. Le comparateur SQLite utilise le journal WAL, la synchronisation complète et des identifiants uniques. Les connexions séparées, la restauration après annulation et les relances identiques ou conflictuelles exercent les garanties transactionnelles conventionnelles. Examinez séparément les coûts et les hypothèses de confiance. [Assurance, contrôles défavorables, mesures et reproduction](FRONTIER-CAPTURE-ASSURANCE.md)
+diff --git a/docs/PROOF-OF-FRONTIER-CAPTURE.md b/docs/PROOF-OF-FRONTIER-CAPTURE.md
+index ecc90e06a8ad64d04e71a370c76fc99d0dc3c228..c34571bdcc7af7af15723b30836e4e252b67bc45 100644
+--- a/docs/PROOF-OF-FRONTIER-CAPTURE.md
++++ b/docs/PROOF-OF-FRONTIER-CAPTURE.md
+@@ -155,6 +155,18 @@ Eleven repeated 108-case banks measured a median 1.708 ms wall time for the reta
+ 
+ [Public experiment, commands and adverse observations](FRONTIER-CAPTURE-EXPERIMENT.md)
+ 
++## Reproduce two retained-capability commissions
++
++The local sponsor-bound fixture commissions an exact count of feasible non-overlapping load windows, then uses that retained table to find the minimum tested site limit for later scheduling targets. It certifies each Job’s funding, submission, review, acceptance and payment. The second funded agreement identifies the first settlement certificate, entitlement and retained artifact. The verifier repeats both outputs with conventional threshold runs, authenticates the complete native history and reconciles fees and escrow. Both payments are technical FC-I awards in a valueless fixture under common administration. The timings include conventional warm lookup and retained packet reading. Commercial value, independent commissioning and causal performance advantage require separate evidence.
++
++```sh
++SOURCE=$(git rev-parse HEAD)
++python -m qualification.frontier_capture_successors certify NEW_DIRECTORY --source "$SOURCE" --head RETAINED_HEAD.json
++python -m qualification.frontier_capture_successors verify NEW_DIRECTORY --source "$SOURCE" --head RETAINED_HEAD.json
++```
++
++For independent reproduction, obtain the original terminal checkpoint separately from the public history. Keep `plan.json`, both stage packets and all ten certificates in the fixture output.
++
+ ## Check the settlement model and conventional alternative
+ 
+ The executable model exhaustively compared 50,160 proposed transitions over 228 reachable states in a declared one-Job, five-height slice. It matched native permission and refusal decisions and checked the conserved principal and unique terminal resolution. It separately reproduced two ordinary Job IDs settling the same specification. The result establishes the importance of committing one recognized entitlement and rail. The SQLite baseline uses WAL, full synchronization and unique identities. Separate connections, rollback and exact/conflicting retry checks exercise conventional transaction guarantees. Compare operating costs and trust assumptions separately. [Assurance, adverse controls, measurements and reproduction](FRONTIER-CAPTURE-ASSURANCE.md)
+diff --git a/qualification/frontier_capture_successors.py b/qualification/frontier_capture_successors.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff6e9f07241405059a8707fc2ae13f8fedc2cbdb
+--- /dev/null
++++ b/qualification/frontier_capture_successors.py
+@@ -0,0 +1,249 @@
++"""Certify two valueless productive successors over pinned public load readings."""
++
++from argparse import ArgumentParser
++from bisect import bisect_left
++from contextlib import closing
++from hashlib import sha256
++import json
++from pathlib import Path
++from subprocess import check_output
++from time import perf_counter_ns, process_time_ns
++
++from cryptogenesis import sdk, wallet
++from cryptogenesis.codec import canonical
++from qualification import frontier_capture_campaign as campaign, frontier_capture_productive as load
++from qualification.checkpoint_sync import state_head
++from qualification.native_history import NativeHistory, seal_reader
++from sovereign_compute import frontier_capture as capture
++
++
++STAGES = ("capacity-table", "minimum-site-limit")
++PHASES = ("commission", "submit", "review", "accept", "settle")
++AMOUNTS = (7, 11)
++BUDGET = {"evidence_bytes": 256 * 1024, "verification_cpu_ms": 60_000}
++
++
++def prospective(source):
++    """Freeze both distinct workload shapes and the best available local comparator."""
++    origin = load.prospective()
++    return {"schema": "sov.frontier-successors-plan.v1", "source": source,
++            "prior_opportunity": origin["opportunity_sha256"], "source_pins": load.PINS_SHA256,
++            "implementation_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
++            "retained_planner_sha256": sha256(Path(load.__file__).read_bytes()).hexdigest(),
++            "days": origin["policy"]["transfer_dates"], "durations": [17, 29, 43, 75],
++            "site_limits_watts": [1_300, 1_700, 2_100, 2_900, 3_900, 4_600], "added_load_watts": 500,
++            "target_windows": [1, 6, 12, 30],
++            "acceptance": {STAGES[0]: "Exact maximum non-overlap counts against conventional threshold runs.",
++                           STAGES[1]: "Exact minimum tested site limit or infeasibility against a warm conventional table."},
++            "causal_claim": "No causal speedup or external acceptance is established by this fixture."}
++
++
++def normalize(plan):
++    pins = json.loads(load._read_pin(load.INPUT / "source-pins.json", plan["source_pins"]))
++    return {day: load.readings(load._raw_date(day, pins)[0], day) for day in plan["days"]}
++
++
++def capacity_table(samples, plan):
++    thresholds = [limit - plan["added_load_watts"] for limit in plan["site_limits_watts"]]
++    result = {}
++    for day, readings in samples.items():
++        profiles = load._bitmap_profiles(readings, thresholds)
++        result[day] = {str(minutes): [len(load._schedule_mask(profiles[watts], minutes)) for watts in thresholds]
++                       for minutes in plan["durations"]}
++    return result
++
++
++def conventional_table(samples, plan):
++    result = {}
++    for day, readings in samples.items():
++        runs = [load._runs(readings, limit - plan["added_load_watts"]) for limit in plan["site_limits_watts"]]
++        result[day] = {str(minutes): [sum((stop - start) // minutes for start, stop in ranges) for ranges in runs]
++                       for minutes in plan["durations"]}
++    return result
++
++
++def minimum_site_limits(table, plan):
++    limits = [*plan["site_limits_watts"], None]
++    return {day: {duration: [limits[bisect_left(counts, target)] for target in plan["target_windows"]]
++                  for duration, counts in durations.items()} for day, durations in table.items()}
++
++
++def conventional_site_limits(table, plan):
++    def choose(counts, target):
++        return next((limit for limit, count in zip(plan["site_limits_watts"], counts) if count >= target), None)
++
++    return {day: {duration: [choose(counts, target) for target in plan["target_windows"]]
++                  for duration, counts in durations.items()} for day, durations in table.items()}
++
++
++def timed(method, *args):
++    wall, cpu = perf_counter_ns(), process_time_ns()
++    output = method(*args)
++    return output, {"cpu_ns": process_time_ns() - cpu, "wall_ns": perf_counter_ns() - wall}
++
++
++def documents(chain_id, plan, stage, parent):
++    commit = campaign.commit
++    rights = {"schema": capture.RIGHTS, "mode": "public", "asset": None,
++              **{name: commit(name, "Public valueless software fixture")
++                 for name in ("attribution", "licence", "operations", "ownership", "revenue")}}
++    policy = {"schema": capture.POLICY, "classes": ["A", "B"],
++              "criterion": commit("criteria", plan["acceptance"][stage]),
++              "baseline": commit("baseline", "Conventional exact threshold runs and warm table lookup"),
++              "method": commit("method", [plan, stage, parent]),
++              "trust": commit("trust", "Separate native keys under one fixture administrator"),
++              "disputes": commit("disputes", "Governed native Job lifecycle"),
++              "limits": BUDGET}
++    opportunity = capture.opportunity_id("frontier-successors", "retrospective-headroom", commit("plan", plan))
++    revision = capture.revision_id(opportunity, None if parent is None else parent["revision"],
++                                   commit("revision", [stage, parent]))
++    dependencies = [] if parent is None else sorted(parent[key] for key in ("entitlement", "proof", "artifact"))
++    agreement = {"schema": capture.AGREEMENT, "route": capture.BOUND_ROUTE, "source": plan["source"],
++                 "chain_id": chain_id, "opportunity": opportunity, "revision": revision,
++                 "reward_class": "FC-I", "milestone": stage, "amount": AMOUNTS[STAGES.index(stage)], "expires": 24,
++                 "sponsor": campaign.SPONSOR, "worker": campaign.WORKER, "reviewer": campaign.REVIEWER,
++                 "arbiter": campaign.ARBITER, "policy": capture.policy_id(policy), "rights": capture.rights_id(rights),
++                 "dependencies": dependencies}
++    return agreement, policy, rights
++
++
++def evidence(agreement, plan, output, costs, parent):
++    commit = campaign.commit
++    size = len(canonical(output))
++    if size > BUDGET["evidence_bytes"] or costs["retained_output_bytes"] != size:
++        raise ValueError("retained output differs from the frozen evidence budget")
++    artifact = commit("retained-artifact", output)
++    return {"schema": capture.EVIDENCE, "agreement": capture.agreement_id(agreement), "artifact": artifact,
++            "inputs": commit("inputs", [plan, parent]), "outputs": commit("outputs", output),
++            "measurements": commit("measurement", [agreement["milestone"], output]), "costs": commit("costs", costs),
++            "adverse": commit("adverse", plan["causal_claim"]), "attribution": commit("author", agreement["worker"]),
++            "availability": commit("availability", "Published source-pinned public data and local reproduction"),
++            "retention": commit("retention", [artifact, agreement["revision"], parent])}
++
++
++def retained(certificate):
++    return {"proof": campaign.commit("settled-certificate", certificate), "artifact": certificate["evidence"]["artifact"],
++            "revision": certificate["agreement"]["revision"], "entitlement": capture.entitlement_id(certificate["agreement"])}
++
++
++def measure(directory, plan, stage):
++    if stage == STAGES[0]:
++        samples, reading = timed(normalize, plan)
++        output, candidate = timed(capacity_table, samples, plan)
++        comparison, baseline = timed(conventional_table, samples, plan)
++        costs = {"normalization": reading, "candidate_generation": candidate, "conventional_generation": baseline}
++    else:
++        table, loading = timed(wallet.read_json, directory / f"{STAGES[0]}.json")
++        output, candidate = timed(minimum_site_limits, table["output"], plan)
++        samples, reading = timed(normalize, plan)
++        conventional, revision = timed(conventional_table, samples, plan)
++        comparison, baseline = timed(conventional_site_limits, conventional, plan)
++        costs = {"retained_packet_read": loading, "candidate_lookup": candidate, "conventional_normalization": reading,
++                 "conventional_cold_generation": revision, "conventional_warm_lookup": baseline}
++    if output != comparison:
++        raise ValueError("productive output differs from the prospectively selected conventional method")
++    costs["retained_output_bytes"] = len(canonical(output))
++    return output, costs
++
++
++def certify(directory, source):
++    trial = campaign.Trial(directory, sponsor_bound=True)
++    plan = prospective(source)
++    wallet.write_json(directory / "plan.json", plan)
++    parent = None
++    for stage in STAGES:
++        agreement, _, _ = documents(trial.chain.chain_id, plan, stage, parent)
++
++        def append(phase, **options):
++            return trial.certify(capture.prepare(trial.chain, agreement, phase, **options))
++
++        refs = {"commission": append("commission")}
++        output, costs = measure(directory, plan, stage)
++        opening, salt = evidence(agreement, plan, output, costs, parent), capture.new_salt()
++        verdict = {"schema": capture.VERDICT, "agreement": capture.agreement_id(agreement),
++                   "evidence": capture.evidence_id(agreement, opening, salt), "policy": agreement["policy"],
++                   "reviewer": agreement["reviewer"], "approve": True,
++                   "review": campaign.commit("replicated-local-verdict", output)}
++        refs["submit"] = append("submit", evidence=opening, salt=salt)
++        for phase in ("review", "accept"):
++            refs[phase] = append(phase, evidence=opening, salt=salt, verdict=verdict)
++        refs["settle"] = append("settle")
++        head = state_head(trial.chain)
++        with closing(campaign.campaign_history(directory, head)) as history:
++            certificate = capture.certificate(history, agreement, opening, salt, verdict, refs)
++        parent = retained(certificate)
++        wallet.write_json(directory / f"{stage}.json", {"head": head, "output": output, "costs": costs,
++                                                         "certificate": certificate, "retained": parent})
++    return head
++
++
++def verify(directory, trusted_head, source):
++    plan = prospective(source)
++    if wallet.read_json(directory / "plan.json") != plan or trusted_head["height"] != len(STAGES) * len(PHASES):
++        raise ValueError("unexpected prospective plan or certified lifecycle length")
++    genesis = wallet.read_json(directory / "genesis.json")
++    if "financial_authority" in genesis:
++        raise ValueError("only the disposable valueless fixture is enrolled")
++    seals = directory / "seals"
++    if {entry.name for entry in seals.iterdir()} != {f"{i:08d}.json" for i in range(1, trusted_head["height"] + 1)}:
++        raise ValueError("native successor history has missing or trailing certificates")
++    summaries, parent, principal, fees = {}, None, 0, 0
++    started = process_time_ns()
++    table = conventional_table(normalize(plan), plan)
++    with closing(NativeHistory(genesis, trusted_head["chain_id"], seal_reader(seals), retain_blocks=False)) as history:
++        for index, stage in enumerate(STAGES):
++            saved = wallet.read_json(directory / f"{stage}.json")
++            certificate, head = saved["certificate"], saved["head"]
++            if index == len(STAGES) - 1 and head != trusted_head:
++                raise ValueError("settlement differs from the separately retained terminal head")
++            history.advance(head["height"], head["block_id"])
++            agreement, policy, rights = documents(history.ledger.chain_id, plan, stage, parent)
++            output = table if index == 0 else conventional_site_limits(table, plan)
++            opening = evidence(agreement, plan, output, saved["costs"], parent)
++            if (saved["output"] != output or certificate["agreement"] != agreement or certificate["evidence"] != opening
++                    or saved["retained"] != retained(certificate)
++                    or [certificate["transactions"][phase]["height"] for phase in PHASES]
++                    != list(range(index * len(PHASES) + 1, (index + 1) * len(PHASES) + 1))):
++                raise ValueError("certified output, retention, parent or commissioned phase differs")
++            receipt = capture.verify(history, head, source, certificate, policy=policy, rights=rights)
++            principal += receipt["accounting"]["paid"]
++            fees += int(receipt["accounting"]["native_fees"])
++            summaries[stage] = {"head": head, "paid": receipt["accounting"]["paid"],
++                                "fees": receipt["accounting"]["native_fees"], "retained": saved["retained"],
++                                "costs": saved["costs"]}
++            supply = sdk.native_supply(history.ledger)
++            collected = history.ledger.state["accounts"]["collector"]["balance"] - genesis["accounts"]["collector"]["balance"]
++            if supply["job_escrow"] != "0" or collected != fees:
++                raise ValueError("native fee and escrow totals do not reconcile")
++            if process_time_ns() - started > BUDGET["verification_cpu_ms"] * 1_000_000:
++                raise ValueError("successor readback exceeded the qualified evidence verification budget")
++            parent = saved["retained"]
++            started = process_time_ns()
++    return {"schema": "sov.frontier-successors-receipt.v1", "head": trusted_head, "source": source, "stages": summaries,
++            "principal_paid": principal, "native_fees": fees, "supply": supply, "financial_authority": False,
++            "accounting_boundary": "Native charges and local technical work only. Labor, infrastructure and external costs were not priced.",
++            "qualification": "Local fixture reviewers and conventional technical re-execution under common administration.",
++            "causal_successor_advantage": "unverified", "external_commercial_value": "unverified"}
++
++
++def main():
++    parser = ArgumentParser(description=__doc__)
++    parser.add_argument("action", choices=("certify", "verify"))
++    parser.add_argument("directory", type=Path)
++    parser.add_argument("--source", required=True)
++    parser.add_argument("--head", type=Path, required=True, help="separately retained terminal checkpoint file")
++    args = parser.parse_args()
++    source, _ = campaign.source()
++    own_path = Path(__file__).resolve()
++    relative = own_path.relative_to(campaign.ROOT).as_posix()
++    pinned = check_output(["git", "-C", str(campaign.ROOT), "show", f"{source}:{relative}"])
++    if source != args.source or own_path.read_bytes() != pinned:
++        parser.error("select the exact source checkout and committed successor implementation")
++    if args.action == "certify":
++        wallet.write_json(args.head, certify(args.directory, args.source))
++    else:
++        print(canonical(verify(args.directory, wallet.read_json(args.head), args.source)).decode("ascii"))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/test_frontier_capture_successors.py b/tests/test_frontier_capture_successors.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2ac50dffd4db43e03391e6a623859f2f55c7681
+--- /dev/null
++++ b/tests/test_frontier_capture_successors.py
+@@ -0,0 +1,36 @@
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++
++from cryptogenesis import wallet
++from qualification import frontier_capture_successors as successors
++
++
++class FrontierCaptureSuccessorsTests(unittest.TestCase):
++    def test_two_native_jobs_bind_the_retained_artifact_and_exact_settlements(self):
++        with TemporaryDirectory() as temporary:
++            directory = Path(temporary) / "campaign"
++            source = "a" * 40
++            head = successors.certify(directory, source)
++            receipt = successors.verify(directory, head, source)
++            self.assertEqual(head["height"], 10)
++            self.assertEqual(receipt["principal_paid"], 18)
++            self.assertEqual(receipt["native_fees"], 30)
++            self.assertEqual(receipt["supply"]["job_escrow"], "0")
++            self.assertIs(receipt["financial_authority"], False)
++            self.assertEqual(receipt["causal_successor_advantage"], "unverified")
++
++            first, second = (directory / f"{name}.json" for name in successors.STAGES)
++            predecessor = wallet.read_json(first)
++            successor = wallet.read_json(second)
++            self.assertEqual(set(successor["certificate"]["agreement"]["dependencies"]),
++                             {predecessor["retained"][field] for field in ("artifact", "entitlement", "proof")})
++            self.assertEqual(successor["certificate"]["transactions"]["commission"]["height"],
++                             predecessor["head"]["height"] + 1)
++            with self.assertRaisesRegex(ValueError, "terminal head"):
++                successors.verify(directory, {**head, "state_root": head["chain_id"]}, source)
++
++            successor["output"].clear()
++            wallet.write_json(second, successor, replace=True)
++            with self.assertRaisesRegex(ValueError, "certified output"):
++                successors.verify(directory, head, source)
+-- 
+2.56.1
+

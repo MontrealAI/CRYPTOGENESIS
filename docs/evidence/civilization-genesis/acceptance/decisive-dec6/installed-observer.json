@@ -1,0 +1,122 @@
+{
+  "active_guest_termination": {
+    "elapsed_seconds_local": 2.970137,
+    "mode": "interrupted-active-guest",
+    "observed_children_exited": true,
+    "observed_supervisor_or_descendants": 2,
+    "receipt": null,
+    "returncode": -15,
+    "stderr": ""
+  },
+  "active_guest_termination_sha256": "95c97fa15a6c6936184474eebb08e7e47154e693da61047347803924516b8942",
+  "candidate_tree": "a452171a7e75c6ccd60075cefb74852995245592",
+  "candidate_wheel_sha256": "3935848c8c4e1a8a3adec4fab79f7e2c25ac3b932b02b8b5a65bd6d81aec9dc1",
+  "canonical_main": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+  "decision": "PASS",
+  "exact_install_readback": {
+    "arms": [
+      {
+        "elapsed_seconds_local": 126.588201,
+        "mode": "stock",
+        "observed_children_exited": true,
+        "observed_supervisor_or_descendants": 0,
+        "receipt": {
+          "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+          "execution": "stock",
+          "height": 43,
+          "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1",
+          "supervised_exchanges": 0,
+          "supervisor_pins": null,
+          "tip": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1"
+        },
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "elapsed_seconds_local": 18.689516,
+        "mode": "supervised",
+        "observed_children_exited": true,
+        "observed_supervisor_or_descendants": 88,
+        "receipt": {
+          "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+          "execution": "supervised",
+          "height": 43,
+          "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1",
+          "supervised_exchanges": 114,
+          "supervisor_pins": {
+            "broker_sha256": "24e7953c7137e3280adda72da6aa5026e011e84599a0b9a40b41fd7e6ec413f0",
+            "dependencies": "2388928b81ee7939815ef8a7846aa2482d8258ee3264cfa43f517cad1068ea0ea701251ed33154ca02e6aa18bad8731e:0d4cb22cf519fd0c36764af51214ca078954c22b229c5f9db6537586d763bd538d15935720555ad827e23e6bf34c4155",
+            "specification": "a0910ebb52d271dac6e878c753bcf14b75d72931d390b3e24d9bf4dfe61de4304c4953c73c250b93087f60e64e2047c1:3d328ee45b275a37bb7fe2936a6b43c25ccf797f36ccfc4ac72b20fe1c92aec4f596bdeb27c58a42120150804f79ac39",
+            "supervisor_sha256": "0c5dacd2322fdfd66332f0358e02c60ff63069f6dec29da04728e49fc4ed6f22"
+          },
+          "tip": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1"
+        },
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "elapsed_seconds_local": 17.605309,
+        "mode": "wrong-state-root",
+        "observed_children_exited": true,
+        "observed_supervisor_or_descendants": 79,
+        "receipt": null,
+        "returncode": 2,
+        "stderr": "verified native history differs from the required terminal state\n"
+      },
+      {
+        "elapsed_seconds_local": 0.731282,
+        "mode": "interrupted",
+        "observed_children_exited": true,
+        "observed_supervisor_or_descendants": 1,
+        "receipt": null,
+        "returncode": -15,
+        "stderr": ""
+      }
+    ],
+    "history_read_only_digest": "1f9067c106b1edebab2365c068a120189552e9d42cc4a3dc19fc1c8c242b27d0",
+    "installed_module_origin": "fresh target venv site-packages",
+    "installed_wheel_sha256": "3935848c8c4e1a8a3adec4fab79f7e2c25ac3b932b02b8b5a65bd6d81aec9dc1",
+    "source_and_dependencies": {
+      "broker_sha256": "24e7953c7137e3280adda72da6aa5026e011e84599a0b9a40b41fd7e6ec413f0",
+      "dependencies": "2388928b81ee7939815ef8a7846aa2482d8258ee3264cfa43f517cad1068ea0ea701251ed33154ca02e6aa18bad8731e:0d4cb22cf519fd0c36764af51214ca078954c22b229c5f9db6537586d763bd538d15935720555ad827e23e6bf34c4155",
+      "specification": "a0910ebb52d271dac6e878c753bcf14b75d72931d390b3e24d9bf4dfe61de4304c4953c73c250b93087f60e64e2047c1:3d328ee45b275a37bb7fe2936a6b43c25ccf797f36ccfc4ac72b20fe1c92aec4f596bdeb27c58a42120150804f79ac39",
+      "supervisor_sha256": "0c5dacd2322fdfd66332f0358e02c60ff63069f6dec29da04728e49fc4ed6f22"
+    },
+    "terminal": {
+      "block_id": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1",
+      "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+      "height": 43,
+      "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1"
+    },
+    "timing_scope": "shared local lab, concurrent lanes, no benchmark claim"
+  },
+  "focused_tests": {
+    "decision": "PASS",
+    "elapsed_seconds": 30.536,
+    "log_sha256": "466276180d43ad3a2dba66c9e60e5d40fc0261293be2dbd1ba5e1fc018695a43",
+    "passed": 8
+  },
+  "installed_readback_sha256": "dcbdbfb8f9cf757e828ce4b6a6ea5f3e4d3ec559cfb4fdb56724fa6989430908",
+  "patch_sha256": "d1cdb78b83237004033a83a8a2d22f540690fc60c265211ac1625ca6c607581f",
+  "preliminary_adverse_observation": "The first process audit relied on /proc/PID/task/TID/children, an interface absent on this kernel. Exact installed stock replay passed. Process cleanup was re-tested without changing the installed candidate, using /proc/PID/stat for parentage and pidfds to verify exit.",
+  "published_rc9_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+  "remaining": "Hosted and independently administered verification, independent security acceptance and any separately qualified live-service or signer integration remain pending.",
+  "reproduce": "Install the candidate wheel with the exact Prague lock. Invoke python -I -m qualification.native_observer_replay with genesis, seals, and the separately trusted chain ID, height, tip and terminal state root. Stock is the default. For comparison add --execution supervised and --supervisor-pins referencing an independently retained JSON object with the four source_and_dependencies entries. Test interruption only on a disposable verifier.",
+  "schema": "sovereign.acceleration.installed-observer-replay-local.v1",
+  "scope": "Local fresh wheel and isolated Linux CLI. The alternate broker is bound only in the dedicated read-only verifier process. Issued signer, service and ledger paths are unmodified.",
+  "unchanged_historical_sha256": {
+    "cryptogenesis/evm_storage.py": "bea48074914d081674b86fcc58ecd0dd4e9882b983cd54eddbb234617ece06f6",
+    "cryptogenesis/evm_storage_tree.py": "2d3d4547569a163092cc156df87b47a1b9d78110dc0c210cdbddf6f5ce8f9b65",
+    "cryptogenesis/evolution_registry.py": "1a360e2b48e1371cec1e87e651e331210b539836e60ba000963889eb80c28945",
+    "cryptogenesis/ledger.py": "758b43d6c2fc2570d8a1843a841a60cfa639feba29633a932a4eb74951f4768d",
+    "qualification/native_history.py": "049f9b015923ec6c22b8c704fb1ada94b8b466e1e2fe5520915dc5271fdc5c33",
+    "qualification/stellar_domain_reader.py": "7330a027fb00a9a585e31ca98e688f1893260af839cb02b72c52928f658a232b",
+    "qualification/stellar_state_wave_source.py": "77b12c13116755865423f4aebe675ff8e9c05e6956126557432d5a561099f107",
+    "qualification/unified_rules.py": "46df6d0e12b062c555a6c90ebd19c7de17104f79853ad28a1d75f3d3bdbc1a08",
+    "sovereign_compute/native.py": "c6250a0108eb8d228f8aab972a466a5540eb9b6b8f5d4a58a90e111c322d1413",
+    "sovereign_compute/prague-requirements.txt": "cefa04708ca73ab58ff104122cd78756a467b75d65754613b36ac135f75930ed",
+    "sovereign_compute/prague_state_execution.py": "4393f36dfca48ee26ca8d71f1a093650bc53def2a154ea369b9b59feae9501d7",
+    "sovereign_compute/prague_state_intent.py": "8228acb629acf3b5efc2f395195ce853161c9320ee6c28ae981f194af4d1d95b",
+    "sovereign_compute/prague_state_worker.py": "895544917ca9786f5c71cfabd4de7a13ef1fbeae9aec9b019de9d9ebd9ba0186"
+  }
+}

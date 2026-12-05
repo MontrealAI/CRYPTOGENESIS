@@ -1,0 +1,9 @@
+test_continuity_cannot_be_supplied_as_a_controlled_scenario (tests.test_operations_equivalence.OperationsEquivalenceTests.test_continuity_cannot_be_supplied_as_a_controlled_scenario) ... ok
+test_exact_prespecified_campaign_and_signature_binding (tests.test_operations_equivalence.OperationsEquivalenceTests.test_exact_prespecified_campaign_and_signature_binding) ... ok
+test_precampaign_stale_partial_and_out_of_bounds_evidence_is_rejected (tests.test_operations_equivalence.OperationsEquivalenceTests.test_precampaign_stale_partial_and_out_of_bounds_evidence_is_rejected) ... ok
+test_review_roles_bind_exact_source_files_and_deployment (tests.test_production_profile_dossier.ProfileDossierTests.test_review_roles_bind_exact_source_files_and_deployment) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.126s
+
+OK

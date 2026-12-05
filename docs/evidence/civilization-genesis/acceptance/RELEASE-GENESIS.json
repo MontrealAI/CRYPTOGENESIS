@@ -3326,8 +3326,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T10:56:32-05:00",
-  "observed_at_utc": "2026-12-05T15:56:32+00:00",
+  "observed_at_montreal": "2026-12-05T11:28:03-05:00",
+  "observed_at_utc": "2026-12-05T16:28:03+00:00",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3367,7 +3367,7 @@
     "REQUIRES CORRECTION": 1,
     "QUALIFIED FOR NEXT RELEASE": 2
   },
-  "pr_dispositions_sha256": "243dbcc6edbf10dca28816e9c341c2000cdec223056ce66d7f050cc29514b255",
+  "pr_dispositions_sha256": "a294995761e9bd61d2b74253e7a8765a634e74e4753b9abac0c68545cd98d481",
   "promotion_decisions": {
     "commercial_readiness": "NO-GO",
     "complete_system_superiority": "NO-GO",
@@ -4207,7 +4207,7 @@
       "sustained_operation_days": 30,
       "verified_start_utc": null,
       "prospective_equivalence_approved": false,
-      "replacement_conditions": "Exact profile and failure modes, prespecified acceptance and measurement, independently reviewed evidence and signed authorized change before substitution. Actual time-dependent operational evidence and contractual deadlines retain their own wall-time guarantees.",
+      "replacement_conditions": "Owner direction permits prospective validation. Freeze exact source, installed package, enrolled topology, failure mechanisms and thresholds before the measured work. Require genuine independent technical and security acceptance and a recorded authorized decision before substitution. Preserve all real elapsed obligations and keep any uncovered operational requirements.",
       "equivalence_review": {
         "approval_status": "BLOCKED",
         "review_request": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7440683234",
@@ -4219,7 +4219,25 @@
         "sustained_operation": {
           "remaining": "Retention and backup schedulers, credential and clock evolution, recurring incidents, dependency drift and operator continuity under real conditions.",
           "prospective_method": "Test applicable lifecycle transitions under controlled time and repeated recovery. Keep observer-authenticated continuous telemetry for genuinely time-dependent properties and explicit independent approval of residual risk."
-        }
+        },
+        "procedure": "decisive-dec6/COMMISSIONING-EQUIVALENCE-REVIEW.md",
+        "verification_patch": "decisive-dec6/operations-equivalence.patch",
+        "technical_controls": "decisive-dec6/commissioning-validation.log",
+        "technical_controls_status": "PASS",
+        "technical_controls_scope": "Four scoped local tests with disposable review keys. Tests validate signed input binding and rejection controls. They provide no production observations or independent acceptance.",
+        "approved_equivalent_observations": []
+      },
+      "owner_direction": {
+        "date_montreal": "2026-12-05",
+        "source": "Vincent Boucher’s PRODUCTION COMMISSIONING AUTHORIZATION in the active project conversation",
+        "decision": "PASS",
+        "scope": "Authorizes design and validation of a prospective risk-based replacement. Application depends on actual technical validation and independent acceptance.",
+        "production_target_date_montreal": "2026-12-06",
+        "preserve": [
+          "contractual physical time",
+          "essential security and monetary guarantees",
+          "separate real-value authorization"
+        ]
       }
     },
     "integration": {
@@ -4230,94 +4248,154 @@
       "status": "BLOCKED",
       "hosted_qualification_snapshot": [
         {
-          "conclusion": "success",
-          "id": 47538485454,
           "name": "SOVEREIGN Ω Explorer",
-          "status": "completed"
-        },
-        {
-          "conclusion": null,
-          "id": 47538485379,
-          "name": "Native Arm64 reserve qualification",
-          "status": "in_progress"
-        },
-        {
+          "id": 47538485454,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
           "conclusion": "success",
-          "id": 47538485358,
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485454"
+        },
+        {
           "name": "CIVILIZATION GENESIS public evidence",
-          "status": "completed"
+          "id": 47538485358,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485358"
         },
         {
-          "conclusion": "success",
-          "id": 47538485432,
           "name": "SOVEREIGN matched research qualification",
-          "status": "completed"
-        },
-        {
-          "conclusion": null,
-          "id": 47538485388,
-          "name": "SOVEREIGN universal programmability",
-          "status": "in_progress"
-        },
-        {
+          "id": 47538485432,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
           "conclusion": "success",
-          "id": 47538485460,
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485432"
+        },
+        {
           "name": "STELLAR funded state expansion",
-          "status": "completed"
+          "id": 47538485460,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485460"
         },
         {
-          "conclusion": "success",
-          "id": 47538485375,
           "name": "SOVEREIGN wallet on Windows",
-          "status": "completed"
+          "id": 47538485375,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485375"
         },
         {
-          "conclusion": "success",
-          "id": 47538485389,
           "name": "Ordinary Job terminal-page research",
-          "status": "completed"
-        },
-        {
-          "conclusion": null,
-          "id": 47538485396,
-          "name": "SOVEREIGN qualification",
-          "status": "in_progress"
-        },
-        {
+          "id": 47538485389,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
           "conclusion": "success",
-          "id": 47538485366,
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485389"
+        },
+        {
           "name": "Sponsor-bound Frontier Capture release qualification",
-          "status": "completed"
+          "id": 47538485366,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485366"
         },
         {
-          "conclusion": "success",
-          "id": 47538485405,
           "name": "SOVEREIGN Proof of Frontier Capture",
-          "status": "completed"
-        },
-        {
-          "conclusion": null,
-          "id": 47538485404,
-          "name": "SOVEREIGN cross-host ceremony",
-          "status": "in_progress"
-        },
-        {
+          "id": 47538485405,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
           "conclusion": "success",
-          "id": 47538485450,
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485405"
+        },
+        {
           "name": "SOVEREIGN wallet on macOS",
-          "status": "completed"
-        },
-        {
-          "conclusion": null,
-          "id": 47538485407,
-          "name": "STELLAR SCALE successor campaigns",
-          "status": "in_progress"
-        },
-        {
+          "id": 47538485450,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
           "conclusion": "success",
-          "id": 47538485367,
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485450"
+        },
+        {
           "name": "Public testnet productive and commercial qualification",
-          "status": "completed"
+          "id": 47538485367,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485367"
+        },
+        {
+          "name": "Native Arm64 reserve qualification",
+          "id": 47538485379,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485379"
+        },
+        {
+          "name": "STELLAR SCALE successor campaigns",
+          "id": 47538485407,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485407"
+        },
+        {
+          "name": "SOVEREIGN cross-host ceremony",
+          "id": 47538485404,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485404"
+        },
+        {
+          "name": "SOVEREIGN qualification",
+          "id": 47538485396,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485396"
+        },
+        {
+          "name": "SOVEREIGN universal programmability",
+          "id": 47538485388,
+          "event": "pull_request",
+          "head_sha": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47538485388"
         }
       ],
       "review_request": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7440683234",
@@ -4342,11 +4420,22 @@
           ]
         }
       ],
-      "remaining_requirement": "Exact head hosted qualification and eligible review before canonical merge. Bind the final merge tree to actual installed-package qualification.",
-      "hosted_qualification_observed_at_utc": "2026-12-05T15:56:20+00:00",
+      "remaining_requirement": "Obtain eligible approval of the fully hosted-qualified exact head before merging. Bind and qualify the resulting canonical tree.",
+      "hosted_qualification_observed_at_utc": "2026-12-05T16:28:03+00:00",
       "local_exact_source_evidence": "hypervelocity-dec6/PR70-INSTALLED-QUALIFICATION.json",
       "local_exact_source_tests": 31,
-      "local_reproducible_wheel_sha256": "b4e3ea14f62c9c67eb0e20ffd51e7a1b9d34d1c5648c98213078759675580e04"
+      "local_reproducible_wheel_sha256": "b4e3ea14f62c9c67eb0e20ffd51e7a1b9d34d1c5648c98213078759675580e04",
+      "hosted_ceremony": {
+        "run": 47538485404,
+        "passed_jobs": 18,
+        "proof_bundles_replayed": 2,
+        "evidence": "decisive-dec6/PR70-HOSTED-AND-CEREMONY.json"
+      },
+      "hosted_qualification_status": "PASS",
+      "hosted_job_counts": {
+        "success": 60,
+        "conditional_skips": 5
+      }
     },
     "five_breakthroughs": {
       "OUT-EXECUTE": {
@@ -4362,10 +4451,15 @@
         "evidence": [
           "hypervelocity-dec6/AGIJOBMANAGER-CHECKPOINT-MATCH.json",
           "hypervelocity-dec6/AGIJOBMANAGER-GETH-OSAKA-REFERENCE.json",
-          "hypervelocity-dec6/PRAGUE-SUPERVISED-BROKER.json"
+          "hypervelocity-dec6/PRAGUE-SUPERVISED-BROKER.json",
+          "decisive-dec6/installed-observer.json",
+          "decisive-dec6/wallet-handoff-composition.json",
+          "decisive-dec6/wallet-handoff-v5-charged-fees.json",
+          "decisive-dec6/agijob-concurrent-native.json",
+          "decisive-dec6/agijob-concurrent-geth-replay.json"
         ],
         "acceptance": "Governed integrated acceleration preserves exact state and fees, then exceeds a matched independently operated alternative on measured service.",
-        "residual_gap": "Internal replay acceleration and 420 matched checkpoint values establish laboratory findings. Distributed finality, full cost and production worker activation remain unaccepted.",
+        "residual_gap": "Local same-instance compatibility advanced through three additional overlapping Jobs and 360 matched values per ledger. Independent operators, matched consensus finality and complete costs remain unverified.",
         "next_action": "Review explicit launch interface and admitted successor profile, then benchmark with independent native and Ethereum execution and consensus operators."
       },
       "OUT-SCALE": {
@@ -4381,7 +4475,8 @@
         "evidence": [
           "hypervelocity-dec6/funded-account-scale-1024.json",
           "hypervelocity-dec6/local-native-4x32.json",
-          "hypervelocity-dec6/local-native-7x32.json"
+          "hypervelocity-dec6/local-native-7x32.json",
+          "decisive-dec6/PR70-HOSTED-AND-CEREMONY.json"
         ],
         "acceptance": "Sustained useful throughput, verifiable growth, recovery and measured complete resources in the accepted operating envelope.",
         "residual_gap": "The three funded account waves and two local validator cohorts measure bounded correctness. Continuous independent load and equivalent resource comparison remain unaccepted.",
@@ -4400,7 +4495,9 @@
         "evidence": [
           "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69#issuecomment-7440683234",
           "hypervelocity-dec6/native-authority-recovery.json",
-          "hypervelocity-dec6/stellar-original-domain.json"
+          "hypervelocity-dec6/stellar-original-domain.json",
+          "decisive-dec6/COMMISSIONING-EQUIVALENCE-REVIEW.md",
+          "decisive-dec6/commissioning-validation.log"
         ],
         "acceptance": "Independent signed exact-profile security assessment, adverse-case evidence and recovery through governed transitions without economic rights changes.",
         "residual_gap": "The technical review is role-separated inside this workstream. External operational security, custody and deployment acceptance remain open.",
@@ -4421,10 +4518,13 @@
           "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7440379852",
           "hypervelocity-dec6/local-native-4x32.json",
           "hypervelocity-dec6/local-native-7x32.json",
-          "hypervelocity-dec6/native-authority-recovery.json"
+          "hypervelocity-dec6/native-authority-recovery.json",
+          "decisive-dec6/rc9-interrupted-backup.json",
+          "decisive-dec6/bounded-backup-installed.json",
+          "decisive-dec6/composed-wheel-interrupted-recovery.json"
         ],
         "acceptance": "Actual authorized persistent operation with observed duration, quorum and clock evidence, monitored recovery, an independent checkpoint receipt and a signed service acceptance.",
-        "residual_gap": "No authorized live service receipt, enrolled independent topology, or verified start time.",
+        "residual_gap": "Two installed 4/7-validator archive profiles recovered after local interruptions. An enrolled live site, independent topology and observer, verified service start, and independent equivalence acceptance are outstanding.",
         "next_action": "Confirm Ubuntu or other authorized persistent host access, service authority, enrolled genesis and validator topology, separate observer, and record the verified initial service checkpoint."
       },
       "OUT-EVOLVE": {
@@ -4440,10 +4540,11 @@
         "declared_profile": "Valueless installed and replayed economic evidence, with external economics separate",
         "evidence": [
           "RC9-PUBLISHED-VERIFICATION.json",
-          "hypervelocity-dec6/installed-ethers-h57.json"
+          "hypervelocity-dec6/installed-ethers-h57.json",
+          "decisive-dec6/frontier-successors.json"
         ],
         "acceptance": "Two distinct independently commissioned cycles with stronger than ordinary reuse outcomes and positive complete-cost advantage at declared resource levels.",
-        "residual_gap": "No new independent acceptance of causal productive compounding or equivalent external economic value.",
+        "residual_gap": "Two valueless Frontier Capture fixture Jobs reused one certified outcome and settled under common administration. Warm conventional reuse remained faster. Independently accepted causal and complete-cost advantage and external commercial value remain unverified.",
         "next_action": "Precommit matched successor workloads, complete cost accounting and independent acceptance before authorizing the next productive cohort."
       }
     },
@@ -4455,6 +4556,20 @@
       "complete_operating_cost_reduction_percent": 30,
       "no_unexplained_monetary_discrepancies": true,
       "method": "Keep equal-resource and equal-service runs separate, freeze exact builds and workload before measurement, record finality, adverse outcomes and all applicable operator, recovery and security costs. Classify incompatible trust assumptions explicitly."
+    },
+    "local_composed_successor": {
+      "base": "d62f65a93db11e5603e6edb7ed6a6bced22a8e98",
+      "commit": "bcee45a0cc19ee99a8fabeead2b2ab763a14c26a",
+      "tree": "ee92675c8a1d7bb00f0dc36f671d704d25c47fc0",
+      "status": "PASS",
+      "scope": "17 focused local tests and fresh installed Linux recovery of both authenticated RC.9 cohorts after two interrupted backups per cohort.",
+      "patch": "decisive-dec6/commissioning-integration.patch",
+      "tests": "decisive-dec6/commissioning-integration.log",
+      "integration_status": "BLOCKED",
+      "next_action": "Renew installed and hosted qualification on the eventual canonical base and obtain applicable review.",
+      "fresh_installed_linux_wheel_sha256": "cdd745cb575bbbf310126cb8273a1a65e8d84d49bcfd5f8098147a6fa3724559",
+      "installed_recovery": "decisive-dec6/composed-wheel-interrupted-recovery.json",
+      "build_setup": "Initial build environment had no setuptools backend. Rebuilt from the same Git archive with the enrolled setuptools 84.2.1."
     }
   }
 }

@@ -1,0 +1,817 @@
+diff --git a/qualification/native_observer_replay.py b/qualification/native_observer_replay.py
+new file mode 100644
+index 0000000..b47d94a
+--- /dev/null
++++ b/qualification/native_observer_replay.py
+@@ -0,0 +1,122 @@
++"""Verify an exact native checkpoint in a dedicated, keyless process.
++
++Supervised Prague replay is an explicit qualification option. The issued
++adapter, state validation, and all certificate checks remain in use.
++"""
++
++from argparse import ArgumentParser
++from contextlib import closing, contextmanager, nullcontext
++from hashlib import sha256
++import os
++from pathlib import Path
++import re
++import sys
++from unittest.mock import patch
++
++
++MODULE = "qualification.native_observer_replay"
++
++
++def main(argv=None):
++    """Enter a fresh isolated interpreter before binding any alternate worker."""
++    args = sys.argv[1:] if argv is None else argv
++    # Re-execute in the same process so an interrupted caller cannot leave a
++    # separate wrapper or bypass the worker pool's parent-death guard.
++    os.execv(sys.executable, [sys.executable, "-I", "-B", "-m", MODULE, *args])
++
++
++def _load_pins(path):
++    from cryptogenesis.custody import _commitment
++    from cryptogenesis.ledger import _object
++    from cryptogenesis.wallet import read_json
++    from sovereign_compute import prague_state_execution as issued
++
++    pins = _object(read_json(path), {"specification", "dependencies", "broker_sha256", "supervisor_sha256"},
++                   "observer supervisor pins")
++    if (_commitment(pins["specification"], "Prague V5 specification") != issued.specification()
++            or _commitment(pins["dependencies"], "Prague dependencies") != issued.dependencies()):
++        raise ValueError("issued Prague V5 source or dependency pins differ")
++    for name, file in (("broker_sha256", "prague_supervised_broker.py"),
++                       ("supervisor_sha256", "prague_worker_supervisor.py")):
++        expected = pins[name]
++        if (type(expected) is not str or not re.fullmatch("[0-9a-f]{64}", expected)
++                or sha256(Path(__file__).with_name(file).read_bytes()).hexdigest() != expected):
++            raise ValueError(f"installed Prague worker source pin differs for {file}")
++    return pins
++
++
++@contextmanager
++def _broker(pins):
++    from sovereign_compute import prague_state_execution as issued
++    from .prague_supervised_broker import supervised
++
++    counts = {"supervised_exchanges": 0}
++    with supervised(specification=pins["specification"], dependencies=pins["dependencies"]) as exchange:
++        def count_exchange(request, account_lookup, slot_lookup):
++            result = exchange(request, account_lookup, slot_lookup)
++            counts["supervised_exchanges"] += 1
++            return result
++
++        # The legacy adapter fingerprints its own source. Bind the broker only
++        # in this dedicated replay process and restore it before leaving.
++        with patch.object(issued, "_exchange", count_exchange):
++            yield counts
++
++
++def _replay(args):
++    from cryptogenesis.custody import _commitment
++    from cryptogenesis.ledger import LedgerError
++    from cryptogenesis.wallet import read_json
++    from .native_history import NativeHistory, seal_reader
++    from .unified_network import StandardCrypto
++
++    class VerifyOnlyCrypto(StandardCrypto):
++        def generate(self, algorithm):
++            raise PermissionError("observer replay cannot generate signing keys")
++
++        def sign(self, key, message):
++            raise PermissionError("observer replay cannot sign")
++
++    state_root = _commitment(args.expected_state_root, "terminal state")
++    pins = None if args.supervisor_pins is None else _load_pins(args.supervisor_pins)
++    worker = _broker(pins) if pins is not None else nullcontext({"supervised_exchanges": 0})
++    with closing(NativeHistory(read_json(args.genesis), args.expected_chain_id,
++                               seal_reader(args.seals, sealed_store=args.node_store_seals),
++                               retain_blocks=False, backend=VerifyOnlyCrypto())) as history, worker as counts:
++        history.advance(args.expected_height, args.expected_tip)
++        terminal = history.ledger
++        if terminal.state_commitment() != state_root:
++            raise LedgerError("verified native history differs from the required terminal state")
++        if pins is not None and counts["supervised_exchanges"] == 0:
++            raise LedgerError("verified history did not exercise the selected V5 supervisor")
++        return {"chain_id": terminal.chain_id, "height": terminal.height, "tip": terminal.tip,
++                "state_root": state_root, "execution": args.execution, "supervisor_pins": pins, **counts}
++
++
++def _isolated_main(argv):
++    from cryptogenesis.codec import canonical
++    from sovereign_compute.isolated_vm import WorkerUnavailable
++
++    parser = ArgumentParser(description=__doc__)
++    parser.add_argument("--genesis", type=Path, required=True)
++    parser.add_argument("--seals", type=Path, required=True)
++    parser.add_argument("--expected-chain-id", required=True)
++    parser.add_argument("--expected-height", type=int, required=True)
++    parser.add_argument("--expected-tip", required=True)
++    parser.add_argument("--expected-state-root", required=True)
++    parser.add_argument("--execution", choices=("stock", "supervised"), default="stock")
++    parser.add_argument("--supervisor-pins", type=Path, help="independently retained supervisor pins JSON")
++    parser.add_argument("--node-store-seals", action="store_true", help="read wrapped peer-store records")
++    args = parser.parse_args(argv)
++    if (args.execution == "supervised") != (args.supervisor_pins is not None):
++        parser.error("supervised replay requires --execution supervised and --supervisor-pins together")
++    try:
++        receipt = _replay(args)
++    except (OSError, ValueError, KeyError, TypeError, WorkerUnavailable) as error:
++        parser.exit(2, f"{error}\n")
++    print(canonical(receipt).decode())
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(_isolated_main(sys.argv[1:]) if sys.flags.isolated else main())
+diff --git a/qualification/prague_supervised_broker.py b/qualification/prague_supervised_broker.py
+new file mode 100644
+index 0000000..1ca44e9
+--- /dev/null
++++ b/qualification/prague_supervised_broker.py
+@@ -0,0 +1,97 @@
++"""Explicit launch seam for qualification of the authenticated Prague broker.
++
++The admitted V5 adapter fingerprints its own source. This qualification
++broker retains its wire protocol and bounds while exercising an explicitly
++selected launcher. It has no native admission or service entry point.
++"""
++
++from contextlib import contextmanager
++from functools import partial
++from pathlib import Path
++from socket import socketpair
++from subprocess import DEVNULL, Popen, SubprocessError
++import sys
++from time import monotonic
++
++from cryptogenesis.codec import MAX_BYTES, canonical, loads
++from cryptogenesis.ledger import _object
++from sovereign_compute import evm, prague, prague_state_execution, prague_state_intent
++from sovereign_compute.isolated_vm import WorkerUnavailable
++
++
++MAX_STATE_REPLY_BYTES = prague_state_execution.MAX_STATE_REPLY_BYTES
++
++
++def exchange(request, account_lookup, slot_lookup, *, start_worker=Popen):
++    """Broker one worker request using a launcher selected by trusted code."""
++    deadline = monotonic() + prague._DEADLINE
++    accounts, slots = set(), set()
++    remaining_bytes = MAX_STATE_REPLY_BYTES
++    parent, child = socketpair()
++    with parent, child, parent.makefile("rb") as stream:
++        process = None
++        try:
++            worker = Path(prague_state_execution.__file__).with_name("prague_state_worker.py")
++            process = start_worker([sys.executable, "-I", "-B", str(worker)], stdin=child, stdout=child,
++                                   stderr=DEVNULL, close_fds=True, env={"LANG": "C"})
++            child.close()
++            encoded = canonical(request) + b"\n"
++            for _ in range(prague.MAX_ADDRESSES + prague_state_intent.MAX_SLOT_READS + 1):
++                remaining = deadline - monotonic()
++                if remaining <= 0:
++                    raise TimeoutError("authenticated Prague worker deadline exceeded")
++                parent.settimeout(remaining)
++                parent.sendall(encoded)
++                line = stream.readline(MAX_BYTES + 2)
++                if not line.endswith(b"\n"):
++                    raise ValueError("incomplete authenticated Prague worker frame")
++                message = _object(loads(line[:-1]), label="authenticated Prague worker frame")
++                if set(message) == {"result"}:
++                    if process.wait(timeout=max(0, deadline - monotonic())):
++                        raise ValueError("authenticated Prague worker failed")
++                    return message["result"], accounts, slots
++                if set(message) == {"read"}:
++                    address = message["read"]
++                    evm.hex_bytes(address, 20, exact=20, label="account read address")
++                    if address in accounts or len(accounts) >= prague.MAX_ADDRESSES:
++                        raise ValueError("unexpected authenticated Prague account read")
++                    accounts.add(address)
++                    reply = {"row": account_lookup(address)}
++                else:
++                    _object(message, {"slot"}, "Prague slot request")
++                    coordinate = message["slot"]
++                    if type(coordinate) is not list or len(coordinate) != 2:
++                        raise ValueError("invalid authenticated Prague slot coordinate")
++                    address, key = coordinate
++                    raw = evm.hex_bytes(address, 20, exact=20, label="slot account address")
++                    evm.hex_bytes(key, 32, exact=32, label="slot read key")
++                    pair = (address, key)
++                    if (address not in accounts or raw.startswith(evm.ADDRESS_PREFIX) or pair in slots
++                            or len(slots) >= prague_state_intent.MAX_SLOT_READS):
++                        raise ValueError("unexpected authenticated Prague slot read")
++                    slots.add(pair)
++                    reply = {"word": slot_lookup(address, key)}
++                encoded = canonical(reply) + b"\n"
++                remaining_bytes -= len(encoded)
++                if remaining_bytes < 0:
++                    raise ValueError("authenticated Prague state replies exceed the broker budget")
++            raise ValueError("authenticated Prague worker exhausted the exchange")
++        except (OSError, SubprocessError, ValueError) as error:
++            raise WorkerUnavailable("isolated authenticated Prague worker unavailable") from error
++        finally:
++            if process is not None and process.poll() is None:
++                process.kill()
++                process.wait()
++
++
++@contextmanager
++def supervised(*, specification, dependencies, workers=1):
++    """Open the supervised qualification broker using independently pinned inputs."""
++    if sys.platform != "linux":
++        raise OSError("supervised Prague qualification requires Linux")
++    from .prague_worker_supervisor import PragueWorkerSupervisor
++
++    source = Path(prague_state_execution.__file__).resolve().parents[1]
++    with PragueWorkerSupervisor(source, specification=specification,
++                                dependencies=dependencies, workers=workers) as supervisor:
++        yield partial(exchange, start_worker=supervisor.start_guest)
+diff --git a/qualification/prague_worker_supervisor.py b/qualification/prague_worker_supervisor.py
+new file mode 100644
+index 0000000..ab34706
+--- /dev/null
++++ b/qualification/prague_worker_supervisor.py
+@@ -0,0 +1,388 @@
++"""Opt-in Linux launcher for fresh, supervised Prague V5 worker processes.
++
++The existing authenticated broker remains the only holder of request bytes.
++A supervisor receives a socket descriptor, forks one child and returns a
++pidfd and exit status. The child runs the stock one-shot worker.
++"""
++
++from concurrent.futures import ThreadPoolExecutor
++from ctypes import CDLL, c_int, c_ulong
++from errno import EBADF
++from importlib.metadata import version
++import os
++from pathlib import Path
++from resource import RLIMIT_CORE, setrlimit
++from selectors import EVENT_READ, PollSelector
++import signal
++import socket
++import stat
++from struct import Struct
++import subprocess
++import sys
++from threading import Lock
++from time import monotonic
++
++
++_MAX_WORKERS = 8
++_START_TIMEOUT = 8
++_CLEANUP_TIMEOUT = 3
++_EXIT_FAILED = 125
++_PARENT_DEATH_SIGNAL = 1
++_READY = b"ready"
++_RUN = b"run"
++_PID = Struct("!Q")
++_EXIT_STATUS = Struct("!i")
++
++
++def _send(channel, payload, descriptor=None):
++    count = (channel.send(payload) if descriptor is None
++             else socket.send_fds(channel, (payload,), (descriptor,)))
++    if count != len(payload):
++        raise OSError("short Prague supervisor frame")
++
++
++def _receive(channel):
++    payload, descriptors, flags, _ = socket.recv_fds(channel, _PID.size, 1, socket.MSG_CMSG_CLOEXEC)
++    if flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC):
++        for descriptor in descriptors:
++            os.close(descriptor)
++        raise OSError("invalid Prague supervisor frame length")
++    return payload, descriptors
++
++
++def _expect(channel, size, descriptor_count):
++    payload, descriptors = _receive(channel)
++    if len(payload) != size or len(descriptors) != descriptor_count:
++        for descriptor in descriptors:
++            os.close(descriptor)
++        raise OSError("unexpected Prague supervisor frame")
++    return payload, descriptors
++
++
++def _guard_parent(expected):
++    prctl = CDLL(None, use_errno=True).prctl
++    prctl.argtypes = (c_int, c_ulong, c_ulong, c_ulong, c_ulong)
++    prctl.restype = c_int
++    if prctl(_PARENT_DEATH_SIGNAL, signal.SIGKILL, 0, 0, 0) or os.getppid() != expected:
++        raise OSError("Prague parent-death guard unavailable")
++
++
++def _readable(descriptor, timeout):
++    with PollSelector() as selector:
++        selector.register(descriptor, EVENT_READ)
++        return bool(selector.select(timeout))
++
++
++def _signal(pidfd):
++    try:
++        signal.pidfd_send_signal(pidfd, signal.SIGKILL)
++    except ProcessLookupError:
++        pass
++
++
++def _close_unneeded_descriptors():
++    for entry in os.listdir("/proc/self/fd"):
++        fd = int(entry)
++        if fd > 2:
++            try:
++                os.close(fd)
++            except OSError as error:
++                if error.errno != EBADF:
++                    raise
++
++
++def _guest(parent, descriptor, main):
++    try:
++        _guard_parent(parent)
++        os.dup2(descriptor, 0)
++        os.dup2(descriptor, 1)
++        _close_unneeded_descriptors()
++        main()
++    except BaseException:
++        os._exit(1)
++    os._exit(0)
++
++
++def _dispatch(channel, worker, socket_fd, deadline):
++    pid = os.getpid()
++    if len(os.listdir("/proc/self/task")) != 1:
++        os.close(socket_fd)
++        raise OSError("Prague preloading requires a single-threaded supervisor")
++    try:
++        child = os.fork()
++    except OSError:
++        os.close(socket_fd)
++        raise
++    if child == 0:
++        _guest(pid, socket_fd, worker.main)
++    os.close(socket_fd)
++    try:
++        identity = os.pidfd_open(child)
++    except OSError:
++        try:
++            os.kill(child, signal.SIGKILL)
++        except ProcessLookupError:
++            pass
++        os.waitpid(child, 0)
++        raise
++    try:
++        _send(channel, _PID.pack(child), identity)
++        if not _readable(identity, deadline):
++            _signal(identity)
++    except BaseException:
++        _signal(identity)
++        raise
++    finally:
++        _, status = os.waitpid(child, 0)
++        os.close(identity)
++    _send(channel, _EXIT_STATUS.pack(os.waitstatus_to_exitcode(status)))
++
++
++def _serve(control, parent, source, expected_specification, expected_dependencies):
++    _guard_parent(parent)
++    setrlimit(RLIMIT_CORE, (0, 0))
++    sys.path.insert(0, source)
++    from sovereign_compute import prague, prague_state_execution, prague_state_worker
++
++    directory = Path(source) / "sovereign_compute"
++    if (Path(prague_state_worker.__file__).parent != directory
++            or Path(prague_state_execution.__file__).parent != directory
++            or prague_state_execution.specification() != expected_specification
++            or prague_state_execution.dependencies() != expected_dependencies
++            or len(os.listdir("/proc/self/task")) != 1):
++        raise OSError("Prague source or dependencies differ from the pinned profile")
++    for line in (directory / "prague-requirements.txt").read_text(encoding="utf-8").splitlines():
++        name, expected = line.split("==")
++        if version(name) != expected:
++            raise OSError("installed Prague dependencies differ from the pinned profile")
++    with socket.socket(fileno=control) as channel:
++        _send(channel, _READY)
++        while True:
++            command, descriptors = _receive(channel)
++            if not command and not descriptors:
++                return
++            if command != _RUN or len(descriptors) != 1:
++                for descriptor in descriptors:
++                    os.close(descriptor)
++                raise OSError("unexpected Prague supervisor command")
++            _dispatch(channel, prague_state_worker, descriptors[0], prague._DEADLINE)
++
++
++class _Guest:
++    """Child status adapter for the stock broker's existing process API."""
++
++    def __init__(self, slot, pid, pidfd):
++        self._slot = slot
++        self.pid = pid
++        self._pidfd = pidfd
++        self.returncode = None
++
++    def wait(self, timeout=None):
++        with self._slot.lock:
++            return self._slot.wait(self, timeout)
++
++    def poll(self):
++        try:
++            return self.wait(timeout=0)
++        except subprocess.TimeoutExpired:
++            return None
++
++    def kill(self):
++        with self._slot.lock:
++            if self.returncode is None:
++                _signal(self._pidfd)
++
++
++class _Slot:
++    def __init__(self, source, specification, dependencies):
++        self.lock = Lock()
++        self.process = None
++        self.active = None
++        self.channel, remote = socket.socketpair(type=socket.SOCK_SEQPACKET)
++        try:
++            with remote:
++                self.process = subprocess.Popen([
++                    sys.executable, "-I", "-B", str(Path(__file__).resolve()), str(remote.fileno()),
++                    str(os.getpid()), str(source), specification, dependencies,
++                ], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
++                    close_fds=True, pass_fds=(remote.fileno(),), env={"LANG": "C"})
++            self.channel.settimeout(_START_TIMEOUT)
++            ready, _ = _expect(self.channel, len(_READY), 0)
++            if ready != _READY:
++                raise OSError("Prague supervisor failed its readiness check")
++        except BaseException:
++            self.stop()
++            raise
++
++    def launch(self, descriptor):
++        if not self.lock.acquire(blocking=False):
++            return None
++        try:
++            if self.channel is None:
++                return None
++            if self.active is not None:
++                try:
++                    self.wait(self.active, 0)
++                except subprocess.TimeoutExpired:
++                    return None
++                if self.channel is None:
++                    return None
++            try:
++                self.channel.settimeout(_START_TIMEOUT)
++                _send(self.channel, _RUN, descriptor)
++                payload, descriptors = _expect(self.channel, _PID.size, 1)
++            except OSError:
++                self.stop()
++                raise
++            self.active = _Guest(self, _PID.unpack(payload)[0], descriptors[0])
++            return self.active
++        finally:
++            self.lock.release()
++
++    def wait(self, guest, timeout):
++        if guest.returncode is not None:
++            return guest.returncode
++        bound = _CLEANUP_TIMEOUT if timeout is None else timeout
++        try:
++            if not _readable(self.channel, bound):
++                raise subprocess.TimeoutExpired("supervised Prague worker", bound)
++            payload, _ = _expect(self.channel, _EXIT_STATUS.size, 0)
++        except subprocess.TimeoutExpired:
++            if timeout is not None:
++                raise
++            self.stop()
++        except OSError:
++            self.stop()
++        else:
++            self._finish(_EXIT_STATUS.unpack(payload)[0])
++        return guest.returncode
++
++    def _finish(self, code):
++        os.close(self.active._pidfd)
++        self.active.returncode = code
++        self.active = None
++
++    def stop(self):
++        if self.channel is None:
++            return
++        if self.active is not None:
++            _signal(self.active._pidfd)
++            self._finish(_EXIT_FAILED)
++        self.channel.close()
++        self.channel = None
++        if self.process is not None:
++            self.process.kill()
++            try:
++                self.process.wait(timeout=_CLEANUP_TIMEOUT)
++            except subprocess.TimeoutExpired:
++                # The slot is retired even if the kernel delays final exit.
++                pass
++
++    def close(self):
++        with self.lock:
++            if self.active is not None:
++                _signal(self.active._pidfd)
++                self.wait(self.active, None)
++            if self.channel is not None:
++                self.channel.close()
++                self.channel = None
++                try:
++                    self.process.wait(timeout=_CLEANUP_TIMEOUT)
++                except subprocess.TimeoutExpired:
++                    self.process.kill()
++                    self.process.wait(timeout=_CLEANUP_TIMEOUT)
++
++
++class PragueWorkerSupervisor:
++    """Fixed-capacity pool with explicit backpressure and no queued requests."""
++
++    def __init__(self, source, *, specification, dependencies, workers=1):
++        if not (sys.platform == "linux" and hasattr(os, "pidfd_open") and hasattr(signal, "pidfd_send_signal")):
++            raise OSError("supervised Prague workers require Linux pidfds")
++        if type(workers) is not int or not 1 <= workers <= _MAX_WORKERS:
++            raise ValueError("invalid Prague supervisor worker count")
++        self.source = Path(source).resolve(strict=True)
++        self.worker = self.source / "sovereign_compute" / "prague_state_worker.py"
++        self.specification = specification
++        self.dependencies = dependencies
++        self.workers = workers
++        self.slots = []
++        self.preload_ns = 0
++        self._lifecycle = Lock()
++        self._owner = None
++
++    def __enter__(self):
++        with self._lifecycle:
++            if self._owner is not None:
++                raise OSError("Prague supervisor is already open")
++            start = monotonic()
++            # Linux delivers the parent-death signal when the launching thread exits.
++            self._owner = ThreadPoolExecutor(max_workers=1, thread_name_prefix="prague-supervisor")
++            try:
++                self._owner.submit(self._open_slots).result()
++            except BaseException:
++                self._shutdown()
++                raise
++            self.preload_ns = int((monotonic() - start) * 1_000_000_000)
++            return self
++
++    def _open_slots(self):
++        slots = []
++        try:
++            for _ in range(self.workers):
++                slots.append(_Slot(self.source, self.specification, self.dependencies))
++        except BaseException:
++            self._close_slots(slots)
++            raise
++        self.slots = slots
++
++    def start_guest(self, command, *, stdin, stdout, stderr, close_fds, env):
++        expected = [sys.executable, "-I", "-B", str(self.worker)]
++        if (command != expected or type(stdin) is not socket.socket or stdin is not stdout
++                or stderr != subprocess.DEVNULL or close_fds is not True or env != {"LANG": "C"}
++                or stdin.family != socket.AF_UNIX or stdin.type != socket.SOCK_STREAM
++                or not stat.S_ISSOCK(os.fstat(stdin.fileno()).st_mode)):
++            raise ValueError("expected the exact Prague V5 worker launch")
++        for slot in self.slots:
++            guest = slot.launch(stdin.fileno())
++            if guest is not None:
++                return guest
++        raise OSError("Prague supervisor capacity unavailable")
++
++    @staticmethod
++    def _close_slots(slots):
++        try:
++            for slot in slots:
++                slot.close()
++        finally:
++            for slot in slots:
++                if slot.channel is not None:
++                    with slot.lock:
++                        slot.stop()
++
++    def _close_owned_slots(self):
++        slots, self.slots = self.slots, []
++        self._close_slots(slots)
++
++    def _shutdown(self):
++        owner = self._owner
++        if owner is None:
++            return
++        try:
++            owner.submit(self._close_owned_slots).result()
++        finally:
++            owner.shutdown(wait=True)
++            self._owner = None
++
++    def close(self):
++        with self._lifecycle:
++            self._shutdown()
++
++    def __exit__(self, *_error):
++        self.close()
++
++
++if __name__ == "__main__":
++    if len(sys.argv) != 6:
++        raise SystemExit(2)
++    _serve(int(sys.argv[1]), int(sys.argv[2]), *sys.argv[3:])
+diff --git a/tests/test_native_observer_replay.py b/tests/test_native_observer_replay.py
+new file mode 100644
+index 0000000..8e6c79f
+--- /dev/null
++++ b/tests/test_native_observer_replay.py
+@@ -0,0 +1,77 @@
++"""Check the dedicated replay opt-in and failure cleanup contract."""
++
++from contextlib import contextmanager, redirect_stderr, redirect_stdout
++from hashlib import sha256
++from io import StringIO
++import json
++from pathlib import Path
++import sys
++from tempfile import TemporaryDirectory
++import unittest
++from unittest.mock import patch
++
++from cryptogenesis.ledger import LedgerError
++from qualification import native_observer_replay as replay, prague_supervised_broker as broker
++from sovereign_compute import prague_state_execution as issued
++
++
++class NativeObserverReplayTests(unittest.TestCase):
++    def test_main_hands_off_to_isolated_verifier(self):
++        with patch.object(replay.os, "execv") as execute:
++            replay.main(["--help"])
++        execute.assert_called_once_with(
++            sys.executable, [sys.executable, "-I", "-B", "-m", replay.MODULE, "--help"])
++
++    def test_supervisor_requires_explicit_mode_and_pins(self):
++        base = ["--genesis", "genesis.json", "--seals", "seals", "--expected-chain-id", "pin",
++                "--expected-height", "43", "--expected-tip", "tip", "--expected-state-root", "state"]
++        for flags in (["--execution", "supervised"], ["--supervisor-pins", "pins.json"]):
++            with self.subTest(flags=flags), patch.object(replay, "_replay") as run:
++                with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as refused:
++                    replay._isolated_main([*base, *flags])
++                self.assertEqual(refused.exception.code, 2)
++                run.assert_not_called()
++        with patch.object(replay, "_replay", return_value={}) as run, redirect_stdout(StringIO()):
++            self.assertEqual(replay._isolated_main(base), 0)
++        self.assertEqual(run.call_args.args[0].execution, "stock")
++
++    def test_worker_pins_reject_altered_source_or_dependencies(self):
++        module = Path(replay.__file__)
++        pins = {"specification": issued.specification(), "dependencies": issued.dependencies()}
++        for name, file in (("broker_sha256", "prague_supervised_broker.py"),
++                           ("supervisor_sha256", "prague_worker_supervisor.py")):
++            pins[name] = sha256(module.with_name(file).read_bytes()).hexdigest()
++        with TemporaryDirectory() as temporary:
++            path = Path(temporary) / "pins.json"
++            path.write_text(json.dumps(pins), encoding="utf-8")
++            self.assertEqual(replay._load_pins(path), pins)
++            for field, value in pins.items():
++                with self.subTest(field=field):
++                    path.write_text(json.dumps({**pins, field: "0" * len(value)}), encoding="utf-8")
++                    with self.assertRaises(ValueError):
++                        replay._load_pins(path)
++
++    def test_failed_replay_restores_worker_binding_and_closes_pool(self):
++        original = issued._exchange
++        events = []
++
++        @contextmanager
++        def supervisor(*, specification, dependencies):
++            events.append("opened")
++            try:
++                yield lambda *args: {"limit": True}
++            finally:
++                events.append("closed")
++
++        with patch.object(broker, "supervised", supervisor), self.assertRaisesRegex(LedgerError, "terminal"):
++            with replay._broker({"specification": "spec32", "dependencies": "dep32"}) as counts:
++                self.assertIsNot(issued._exchange, original)
++                self.assertEqual(issued._exchange({}, None, None), {"limit": True})
++                self.assertEqual(counts["supervised_exchanges"], 1)
++                raise LedgerError("wrong terminal")
++        self.assertIs(issued._exchange, original)
++        self.assertEqual(events, ["opened", "closed"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_prague_supervised_broker.py b/tests/test_prague_supervised_broker.py
+new file mode 100644
+index 0000000..4caafa5
+--- /dev/null
++++ b/tests/test_prague_supervised_broker.py
+@@ -0,0 +1,103 @@
++"""Compare the qualification-only launcher seam to issued Prague V5."""
++
++from importlib.util import find_spec
++import os
++import signal
++import sys
++import unittest
++
++from qualification import prague_supervised_broker as broker
++from sovereign_compute import evm, prague_state_execution as issued
++from sovereign_compute.isolated_vm import WorkerUnavailable
++
++
++SPECIFICATION = (
++    "a0910ebb52d271dac6e878c753bcf14b75d72931d390b3e24d9bf4dfe61de4304c4953c73c250b93087f60e64e2047c1"
++    ":3d328ee45b275a37bb7fe2936a6b43c25ccf797f36ccfc4ac72b20fe1c92aec4f596bdeb27c58a42120150804f79ac39"
++)
++DEPENDENCIES = (
++    "2388928b81ee7939815ef8a7846aa2482d8258ee3264cfa43f517cad1068ea0ea701251ed33154ca02e6aa18bad8731e"
++    ":0d4cb22cf519fd0c36764af51214ca078954c22b229c5f9db6537586d763bd538d15935720555ad827e23e6bf34c4155"
++)
++OWNER = evm.native_address(1)
++TARGET = "0a" * 20
++SLOT = "0" * 64
++READ_CODE = "60005460005260206000f3"
++INCREMENT_CODE = "6000546001018060005560005260206000f3"
++
++
++def run(exchange, word, *, write=False, on_account_read=None):
++    request = {"actor": 1, "chain": "1" * 193, "tip": "2" * 193, "height": 17,
++               "timestamp": 1796400000, "static": not write,
++               "message": {"to": TARGET, "gas": 100_000, "value": 0, "data": ""}}
++    accounts = {
++        OWNER: {"nonce": 7, "balance": 10_000_000},
++        TARGET: {"nonce": 1, "balance": 0, "storage_count": 1,
++                 "code": INCREMENT_CODE if write else READ_CODE},
++    }
++
++    def account(address):
++        if on_account_read is not None:
++            on_account_read()
++        return accounts.get(address)
++
++    def slot(address, key):
++        return f"{word:064x}" if (address, key) == (TARGET, SLOT) else None
++
++    return exchange(request, account, slot)
++
++
++@unittest.skipUnless(sys.platform == "linux" and hasattr(os, "pidfd_open")
++                     and hasattr(signal, "pidfd_send_signal") and find_spec("ethereum") is not None,
++                     "requires the pinned Linux Prague environment")
++class PragueSupervisedBrokerTests(unittest.TestCase):
++    def test_stock_and_supervised_match_issued_read_and_write(self):
++        self.assertEqual(issued.specification(), SPECIFICATION)
++        self.assertEqual(issued.dependencies(), DEPENDENCIES)
++        issued_launcher = issued.Popen
++        with broker.supervised(specification=SPECIFICATION, dependencies=DEPENDENCIES) as supervised:
++            for write in (False, True):
++                for word in (7, 31):
++                    with self.subTest(write=write, word=word):
++                        stock = run(issued._exchange, word, write=write)
++                        self.assertEqual(stock[1:], ({OWNER, TARGET}, {(TARGET, SLOT)}))
++                        self.assertEqual(stock[0]["receipt"]["output"], f"{word + int(write):064x}")
++                        self.assertEqual(run(broker.exchange, word, write=write), stock)
++                        self.assertEqual(run(supervised, word, write=write), stock)
++        self.assertIs(issued.Popen, issued_launcher)
++
++    def test_saturation_refuses_and_stock_stays_available(self):
++        stock = run(issued._exchange, 19)
++        capacity_checked = False
++        with broker.supervised(specification=SPECIFICATION, dependencies=DEPENDENCIES) as supervised:
++            def while_busy():
++                nonlocal capacity_checked
++                if not capacity_checked:
++                    with self.assertRaisesRegex(WorkerUnavailable, "authenticated Prague worker unavailable"):
++                        run(supervised, 23)
++                    capacity_checked = True
++
++            self.assertEqual(run(supervised, 19, on_account_read=while_busy), stock)
++            self.assertTrue(capacity_checked)
++            self.assertEqual(run(supervised, 19), stock)
++            self.assertEqual(run(issued._exchange, 19), stock)
++
++    def test_unavailable_explicit_launcher_never_falls_back(self):
++        def unavailable(*args, **kwargs):
++            raise OSError("qualification-only launch refusal")
++
++        def attempt(request, accounts, slots):
++            return broker.exchange(request, accounts, slots, start_worker=unavailable)
++
++        with self.assertRaises(WorkerUnavailable) as caught:
++            run(attempt, 7, on_account_read=lambda: self.fail("refused launch reached the broker"))
++        self.assertEqual(str(caught.exception.__cause__), "qualification-only launch refusal")
++
++    def test_invalid_profile_pin_does_not_open_a_supervisor(self):
++        with self.assertRaises(OSError):
++            with broker.supervised(specification="0" * 193, dependencies=DEPENDENCIES):
++                self.fail("an altered governed profile pin opened the launcher")
++
++
++if __name__ == "__main__":
++    unittest.main()

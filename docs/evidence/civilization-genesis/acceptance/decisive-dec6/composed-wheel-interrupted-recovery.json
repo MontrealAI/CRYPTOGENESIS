@@ -1,0 +1,56 @@
+{
+  "format": "sovereign.candidate.operator-interrupted-backup-readback.v1",
+  "input_release_id": 470385211,
+  "results": [
+    {
+      "backup_prefix": {
+        "chain_id": "5e3bdeb28731be071e9a7c3ca4dc383e735e286b38f567f2d2261eae1c8e4533ecc434f427e21d9f8bf31f75ba17d03c:35d9de7466435da3d122da7c71de19aab78cb8adc10eac7b6493335188391634b88b584a644b4ea568b3dcc72347b1f5",
+        "height": 7,
+        "tip": "f667bba03776f1883c8caeacfb247b58b13b76187448ed0f947db0a82a46285a90e13ae45b294f92c80a6e1329363d3d:12c9774e8234651a905bd4eddd98b436970777afcefc7323904b583e1cf6c0ffb0f4f217308f53ae741b6fa3b64d2f02"
+      },
+      "checkpoint": {
+        "chain_id": "5e3bdeb28731be071e9a7c3ca4dc383e735e286b38f567f2d2261eae1c8e4533ecc434f427e21d9f8bf31f75ba17d03c:35d9de7466435da3d122da7c71de19aab78cb8adc10eac7b6493335188391634b88b584a644b4ea568b3dcc72347b1f5",
+        "height": 14,
+        "tip": "22d79513f8203e17017fadab50c68f1b3720c6ae7cfba4634db57a07a3dc2105d8411578921f0bd72f9118cbc91b4e98:3df224740f962095da1564f0fad6ed4c23a6c577cc7961a0a059fe3236b75aacdbe430c89453d3dffeaeecbf00c69a37"
+      },
+      "first_backup_ms": 2633,
+      "fresh_archive_copy_has_separate_inode": true,
+      "interrupted_processes": 2,
+      "interruption_published_partial_checkpoint": false,
+      "largest_interrupted_workspace_count": 1,
+      "prefix_inode_and_hash_preserved": true,
+      "recovery_ms": 3457,
+      "remaining_unpublished_workspaces_after_success": 0,
+      "restored_store_has_signer": false,
+      "restored_total": 5000,
+      "resume_backup_ms": 4334,
+      "validators": 4
+    },
+    {
+      "backup_prefix": {
+        "chain_id": "5aaa024d510d8b051bac58b3517871d978c257fd3f684288b781a3e85bda00e971516fadd307cddb8e329e603f275578:23dcc97bc835fd2899a3db9f885522e44649e8a5099793d7cbd516092b221fa74493fc721dcdc0e077b2e3dd750a86a2",
+        "height": 7,
+        "tip": "757fdaf66be62eefa87f34034f36523d824e6804cd1b14a1475c1d6b67efa18b0275f7335327fff4446c5c806fea10f4:5bc45d0737a71035dda70cc9afe875d3d72abc9e88ecd7ac62f7ebf8932f45f3f9d255149bcd755c823a9ef5b20ca984"
+      },
+      "checkpoint": {
+        "chain_id": "5aaa024d510d8b051bac58b3517871d978c257fd3f684288b781a3e85bda00e971516fadd307cddb8e329e603f275578:23dcc97bc835fd2899a3db9f885522e44649e8a5099793d7cbd516092b221fa74493fc721dcdc0e077b2e3dd750a86a2",
+        "height": 14,
+        "tip": "46ba39490f496acfbe2180bccf53d4f8701260fe9e9a233a4647e78d8ee381ae6fb2adcd63e4090360d1d5adbb53450f:65d020e02d1129a00f32facea13cad11453bfef79a2400fba0d3bb03ef6a6c87c51c369aa0fbd4543a6ed49509456849"
+      },
+      "first_backup_ms": 3474,
+      "fresh_archive_copy_has_separate_inode": true,
+      "interrupted_processes": 2,
+      "interruption_published_partial_checkpoint": false,
+      "largest_interrupted_workspace_count": 1,
+      "prefix_inode_and_hash_preserved": true,
+      "recovery_ms": 4481,
+      "remaining_unpublished_workspaces_after_success": 0,
+      "restored_store_has_signer": false,
+      "restored_total": 5000,
+      "resume_backup_ms": 5506,
+      "validators": 7
+    }
+  ],
+  "scope": "Candidate installed recovery against authenticated RC.9 fixtures on one Debian scratch filesystem. No systemd, live peer, separate administration or sustained-operation evidence.",
+  "source": "bcee45a0cc19ee99a8fabeead2b2ab763a14c26a"
+}
