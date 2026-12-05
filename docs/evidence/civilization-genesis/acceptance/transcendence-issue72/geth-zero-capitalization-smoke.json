@@ -1,0 +1,28 @@
+{
+  "checkpoint_anchors": {
+    "funded": {
+      "block_id": "0x68870f181260ddb6767812c9639d7caf39510806158339f81fcdf62e0877744d",
+      "chain_id": "geth-genesis-config-sha256:c19889c14659b886bcd1705de8e0e5b844bb650456cc4d68b5b9ffb0096c3953",
+      "height": 47,
+      "manager": "0xbaaa5b1e6fe7a5cfd025540a1d89b96b7359c32a",
+      "state_root": "0xc29e7d615d6cee203ee1e8130b86da5c6a424125201e5b255315879f01f7b1a3"
+    },
+    "opening": {
+      "block_id": "0x382b51c1d0c25d1108bb5bc78845ace51b717423802a4597afa8ab3de6aacc5b",
+      "chain_id": "geth-genesis-config-sha256:c19889c14659b886bcd1705de8e0e5b844bb650456cc4d68b5b9ffb0096c3953",
+      "height": 46,
+      "manager": "0xbaaa5b1e6fe7a5cfd025540a1d89b96b7359c32a",
+      "state_root": "0x5b9833e1e07869fd31c2ba93521135ecb5bf91cdf1808eb3980969592c4c376c"
+    }
+  },
+  "funded_jobs": 4,
+  "funded_observations_sha256": "12f22b126d6f2001a25426c0fc18adb6175f020b2f94e5af8e39b9ea0a58f935",
+  "funding_status": "PASS",
+  "lane": "ethereum",
+  "peak_locked_escrow_micro_units": 400010,
+  "plan_sha256": "cc0f7e1dda462793e1a9910441699e011a1377725fc5918d57de5a529bf5d920",
+  "population_target": 4,
+  "schema": "sovereign.agijobmanager-transcendence-audit.v1",
+  "scope": "Economic reconciliation of pinned normalized observations. Authenticate the source archives separately.",
+  "terminal_status": "NOT RUN"
+}

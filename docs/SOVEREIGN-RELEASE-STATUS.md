@@ -127,6 +127,8 @@ The read-only authority audit independently rechecked the original h1043 block, 
 
 Issue #75 delivered a verified upstream inventory, live local unchanged ERC-1155, PaymentSplitter and mature VestingWallet scopes, and native closeout after scoped delegation and revocation. The restored closeout verified 10 TEST paid, 11 refunded, zero escrow and exact supply. The bilingual website evidence is included in the open source candidate. [Issue #75 evidence](https://github.com/MontrealAI/CRYPTOGENESIS/issues/75#issuecomment-7442728948) · [Contract qualification PR](https://github.com/MontrealAI/CRYPTOGENESIS/pull/76)
 
+The Geth funded-only and interrupted-recovery findings now have local fixes on the updated #74 head. Six Node regressions, ten Python tests and a fresh four-Job empty-store readback passed. The updated #76 head contains the standalone VestingWallet reproduction, with the original and fresh mature-path results verified. Both corrected heads enrolled their own hosted checks. [Exact revisions and receipts](evidence/civilization-genesis/acceptance/transcendence-issue72/review-corrections.json)
+
 ## Français
 
 **La RC.9 immuable est publiée.** GitHub a publié la version 470385211 le 5 décembre à 9 h 27 min 09 s, heure de Montréal. Les deux contrôles d’immuabilité ont réussi. Les 38 fichiers publics correspondent au manifeste signé et l’attestation de la révision exacte a été vérifiée séparément. Les trois installations à partir des fichiers publics ont réussi. Le deuxième essai Linux a vérifié les 38 fichiers, le portefeuille et le validateur installés, les preuves historiques, 14 essais Prague installés et l’historique sans valeur jusqu’à h29. [Télécharger la RC.9](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.9) · [Vérification publique](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47530818864)
@@ -202,6 +204,8 @@ Un autre essai natif a augmenté la réserve gouvernée à 21 299 200 octets tou
 La vérification en lecture seule a confirmé les 1 043 certificats, le quorum et les signatures originales à h1043. Les 1 000 Jobs et les 100 003 997 micro-unités d’essai sont préservés. Le producteur s’est arrêté avec ses signataires en mémoire. La preuve disponible ne contient ni fournisseur durable inscrit ni mécanisme préparé pour récupérer l’autorité des comptes. La reprise du registre original reste bloquée et aucun règlement n’a été soumis. [Vérification](evidence/civilization-genesis/acceptance/transcendence-issue72/ORIGINAL-H1043-DECISION.md)
 
 La qualification de contrats a vérifié les sources OpenZeppelin et exécuté les scénarios ERC-1155, PaymentSplitter et VestingWallet arrivé à échéance. Le parcours natif après délégation et révocation a rapproché 10 TEST versés, 11 remboursés et un séquestre nul. Les résultats et les modifications du site bilingue figurent dans la demande examinable. [Preuves](https://github.com/MontrealAI/CRYPTOGENESIS/issues/75#issuecomment-7442728948)
+
+Les correctifs de la demande #74 couvrent le financement déjà disponible et la reprise d'une fenêtre interrompue. Six essais Node, dix essais Python et un nouveau rejeu de quatre Jobs ont réussi. La demande #76 comprend le banc autonome VestingWallet. Les deux révisions corrigées ont leurs propres contrôles hébergés. [Révisions et reçus](evidence/civilization-genesis/acceptance/transcendence-issue72/review-corrections.json)
 
 ## Administrator and consumer commands / Commandes administrateur et vérification
 

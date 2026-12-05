@@ -23,7 +23,22 @@
     "tree": "0b97c909304b1e52927036b6fbacd601855cfcee",
     "python_tests": 24,
     "node_tests": 3,
-    "merge_status": "BLOCKED"
+    "merge_status": "BLOCKED",
+    "live_review_correction": {
+      "prior_exact_source": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
+      "corrected_source": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+      "tree": "ce3d34e88ca5cc16c2a47af9ab5192e27f21e837",
+      "reported_findings": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/74#discussion_r4812331483",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/74#discussion_r4812331490"
+      ],
+      "tested_local_correction": "PASS",
+      "fresh_hosted_qualification": "BLOCKED",
+      "local_scope": "Six Node and ten Python checks; actual four-Job zero-capital Geth Osaka with empty-store keyless replay. The recovered-window checks revalidate original intents and certified replacement receipts.",
+      "local_receipt": "transcendence-issue72/geth-zero-capitalization-smoke.json",
+      "enrolled_workflows_observed": 11,
+      "hosted_successes_observed": 0
+    }
   },
   "pr70": {
     "base": "1baadb4c84335cd10df88c50a23fff8de58860fd",

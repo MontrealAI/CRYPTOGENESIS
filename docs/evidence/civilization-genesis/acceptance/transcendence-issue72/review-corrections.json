@@ -1,0 +1,34 @@
+{
+  "observed_at_utc": "2026-12-05T18:13:12+00:00",
+  "tracks": {
+    "74": {
+      "prior_exact_source": "aa549cae1c21bb7f69e21e2a25fce4060cbbdf3d",
+      "corrected_source": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+      "tree": "ce3d34e88ca5cc16c2a47af9ab5192e27f21e837",
+      "reported_findings": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/74#discussion_r4812331483",
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/74#discussion_r4812331490"
+      ],
+      "tested_local_correction": "PASS",
+      "fresh_hosted_qualification": "BLOCKED",
+      "local_scope": "Six Node and ten Python checks; actual four-Job zero-capital Geth Osaka with empty-store keyless replay. The recovered-window checks revalidate original intents and certified replacement receipts.",
+      "local_receipt": "transcendence-issue72/geth-zero-capitalization-smoke.json",
+      "enrolled_workflows_observed": 11,
+      "hosted_successes_observed": 0
+    },
+    "76": {
+      "prior_exact_source": "592032ab7855ce9c7650457662076a1ce5883aa6",
+      "corrected_source": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+      "tree": "8742ea3e35026f00e591279b7c718ea6f6b9060f",
+      "reported_findings": [
+        "https://github.com/MontrealAI/CRYPTOGENESIS/pull/76#discussion_r4812500983"
+      ],
+      "tested_local_correction": "PASS",
+      "fresh_hosted_qualification": "BLOCKED",
+      "local_scope": "Standalone portable VestingWallet build and both stock keyless readbacks reproduced the mature path. The first low-disk shutdown and the successful bounded recovery remain retained.",
+      "local_receipt": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8b282fd18d4dec99ab8be84fc21dc5927b1cb023/qualification/openzeppelin_transcendence/vesting-wallet-portable-replay.json",
+      "enrolled_workflows_observed": 12,
+      "hosted_successes_observed": 0
+    }
+  }
+}

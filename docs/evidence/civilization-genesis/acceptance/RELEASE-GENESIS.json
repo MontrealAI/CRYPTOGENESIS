@@ -3337,8 +3337,8 @@
     "supported_fallback": "stock one-shot Prague worker and authenticated public RC.8",
     "sustained_replays": 48
   },
-  "observed_at_montreal": "2026-12-05T13:05:49-05:00",
-  "observed_at_utc": "2026-12-05T18:05:49+00:00",
+  "observed_at_montreal": "2026-12-05T13:13:12-05:00",
+  "observed_at_utc": "2026-12-05T18:13:12+00:00",
   "ongoing_monitor": "SOVEREIGN ceremony closure",
   "original_settlement": {
     "certified_cutoff_montreal": "2026-12-05T16:40:14-05:00",
@@ -3378,7 +3378,7 @@
     "REQUIRES CORRECTION": 1,
     "QUALIFIED FOR NEXT RELEASE": 2
   },
-  "pr_dispositions_sha256": "6f28145bca80c434cfb7a90a6c31800a3ef72eda8ecf7b7562dbf3deeae02f97",
+  "pr_dispositions_sha256": "023db111375e44252a77a7ed2609fbda88e0acad6a8a3e8442f7e55d57cae8ea",
   "promotion_decisions": {
     "commercial_readiness": "NO-GO",
     "complete_system_superiority": "NO-GO",
@@ -4779,7 +4779,9 @@
       "geth_100000_funding_cold_replay": "PASS",
       "distributed_superiority": "ABSTAIN",
       "original_h1043_continuation": "BLOCKED",
-      "authority_evidence": "transcendence-issue72/native-1000-authority-readback.json"
+      "authority_evidence": "transcendence-issue72/native-1000-authority-readback.json",
+      "qualification_live_head": "e6d816b3df96c4768b687f3b13707ec0f9e1e688",
+      "latest_review_correction": "transcendence-issue72/review-corrections.json"
     },
     "open_zeppelin_contract_qualification": {
       "issue": 75,
@@ -4794,7 +4796,9 @@
       "frozen_test_tree_entries": 1228,
       "full_upstream_conformance": "NOT RUN",
       "independent_distributed_superiority": "ABSTAIN",
-      "production": "BLOCKED"
+      "production": "BLOCKED",
+      "live_candidate_source": "8b282fd18d4dec99ab8be84fc21dc5927b1cb023",
+      "portable_vesting_wallet": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/8b282fd18d4dec99ab8be84fc21dc5927b1cb023/qualification/openzeppelin_transcendence/vesting-wallet-portable-replay.json"
     }
   }
 }
