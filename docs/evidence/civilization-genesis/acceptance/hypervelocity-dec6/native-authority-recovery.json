@@ -1,0 +1,354 @@
+{
+  "schema": "sovereign.native-authority-recovery.v1",
+  "status": "PASS_LOCAL_NATIVE_RECOVERY",
+  "source": "080df7e5e02d0b89e33c49d81a936cc1f702108a",
+  "registration_sha256": "90c79fd9f4977741483c9d067f341f4deb68780523b6d78c92eb135199a5e4fe",
+  "interruption": {
+    "returncode": -9,
+    "marker": {
+      "before": "SQLite COMMIT",
+      "event": "checkpoint-pruning-start",
+      "signal": "SIGKILL"
+    }
+  },
+  "before": {
+    "head": {
+      "chain_id": "9680f817cecb84917a6411797641565542b6ed85fae4f3d2219e9b1c9bcf67f4537691160f7ab2ff8eae373498f11a2e:3d1f40a7b441c0943144f3c99a271f6372f45b93166e5cc47817e9dd7999e1c8602770927334e26ba617d106bf97250b",
+      "height": 2,
+      "block_id": "12633fbf0762d31ea3d245d414ffaacccc2bb01bf06010a0ccec7d61d5955c9a48c2bf25a5cd9959321c4ec9da4eb176:9dfd4e3403181f4f663bf982b127cc011574a76b8eea0f91d35f03fd04b2dadd60cc7a89288c5a9583cc43ecb71b5799",
+      "state_root": "a0a3459de8c3194daf3bcab3d048382df14f2788b639b8c5c15a1ea634d19a8d1356a5c236c0f06e7a47b67e3e5d3fd8:b5ea4563642c061545df8ac565e14c8ebf10b3cf0363344e7b4726c5b84e9624c22d73359c5fb1c0b5bfcfaf0e3f728e"
+    },
+    "base_height": 0,
+    "cached_seals": [
+      1,
+      2
+    ],
+    "cached_pages": 0,
+    "job": {
+      "sponsor": "sponsor-0",
+      "worker": "worker-0",
+      "reviewer": "reviewer-0",
+      "arbiter": "arbiter",
+      "status": "open",
+      "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+      "amount": 15,
+      "escrow": 15,
+      "expires": 250,
+      "evidence": null,
+      "verdict": null,
+      "challenge": null,
+      "reason": null
+    },
+    "validators": [
+      "validator-0-successor",
+      "validator-1",
+      "validator-2",
+      "validator-3"
+    ],
+    "retired": [
+      "validator-0"
+    ],
+    "supply": {
+      "accounts": "259985",
+      "contracts": "0",
+      "job_escrow": "15",
+      "total": "260000"
+    }
+  },
+  "reopened_after_loss": {
+    "head": {
+      "chain_id": "9680f817cecb84917a6411797641565542b6ed85fae4f3d2219e9b1c9bcf67f4537691160f7ab2ff8eae373498f11a2e:3d1f40a7b441c0943144f3c99a271f6372f45b93166e5cc47817e9dd7999e1c8602770927334e26ba617d106bf97250b",
+      "height": 2,
+      "block_id": "12633fbf0762d31ea3d245d414ffaacccc2bb01bf06010a0ccec7d61d5955c9a48c2bf25a5cd9959321c4ec9da4eb176:9dfd4e3403181f4f663bf982b127cc011574a76b8eea0f91d35f03fd04b2dadd60cc7a89288c5a9583cc43ecb71b5799",
+      "state_root": "a0a3459de8c3194daf3bcab3d048382df14f2788b639b8c5c15a1ea634d19a8d1356a5c236c0f06e7a47b67e3e5d3fd8:b5ea4563642c061545df8ac565e14c8ebf10b3cf0363344e7b4726c5b84e9624c22d73359c5fb1c0b5bfcfaf0e3f728e"
+    },
+    "base_height": 0,
+    "cached_seals": [
+      1,
+      2
+    ],
+    "cached_pages": 0,
+    "job": {
+      "sponsor": "sponsor-0",
+      "worker": "worker-0",
+      "reviewer": "reviewer-0",
+      "arbiter": "arbiter",
+      "status": "open",
+      "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+      "amount": 15,
+      "escrow": 15,
+      "expires": 250,
+      "evidence": null,
+      "verdict": null,
+      "challenge": null,
+      "reason": null
+    },
+    "validators": [
+      "validator-0-successor",
+      "validator-1",
+      "validator-2",
+      "validator-3"
+    ],
+    "retired": [
+      "validator-0"
+    ],
+    "supply": {
+      "accounts": "259985",
+      "contracts": "0",
+      "job_escrow": "15",
+      "total": "260000"
+    }
+  },
+  "matched_arms": {
+    "uninterrupted": {
+      "promoted": {
+        "head": {
+          "chain_id": "9680f817cecb84917a6411797641565542b6ed85fae4f3d2219e9b1c9bcf67f4537691160f7ab2ff8eae373498f11a2e:3d1f40a7b441c0943144f3c99a271f6372f45b93166e5cc47817e9dd7999e1c8602770927334e26ba617d106bf97250b",
+          "height": 2,
+          "block_id": "12633fbf0762d31ea3d245d414ffaacccc2bb01bf06010a0ccec7d61d5955c9a48c2bf25a5cd9959321c4ec9da4eb176:9dfd4e3403181f4f663bf982b127cc011574a76b8eea0f91d35f03fd04b2dadd60cc7a89288c5a9583cc43ecb71b5799",
+          "state_root": "a0a3459de8c3194daf3bcab3d048382df14f2788b639b8c5c15a1ea634d19a8d1356a5c236c0f06e7a47b67e3e5d3fd8:b5ea4563642c061545df8ac565e14c8ebf10b3cf0363344e7b4726c5b84e9624c22d73359c5fb1c0b5bfcfaf0e3f728e"
+        },
+        "base_height": 2,
+        "cached_seals": [],
+        "cached_pages": 3,
+        "job": {
+          "amount": 15,
+          "arbiter": "arbiter",
+          "challenge": null,
+          "escrow": 15,
+          "evidence": null,
+          "expires": 250,
+          "reason": null,
+          "reviewer": "reviewer-0",
+          "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+          "sponsor": "sponsor-0",
+          "status": "open",
+          "verdict": null,
+          "worker": "worker-0"
+        },
+        "validators": [
+          "validator-0-successor",
+          "validator-1",
+          "validator-2",
+          "validator-3"
+        ],
+        "retired": [
+          "validator-0"
+        ],
+        "supply": {
+          "accounts": "259985",
+          "contracts": "0",
+          "job_escrow": "15",
+          "total": "260000"
+        }
+      },
+      "cold_terminal": {
+        "head": {
+          "chain_id": "9680f817cecb84917a6411797641565542b6ed85fae4f3d2219e9b1c9bcf67f4537691160f7ab2ff8eae373498f11a2e:3d1f40a7b441c0943144f3c99a271f6372f45b93166e5cc47817e9dd7999e1c8602770927334e26ba617d106bf97250b",
+          "height": 6,
+          "block_id": "792667f82031ca3e0bdd6794a0c6dd1de2a1e774b65c00c73a6392f951f133da65d5cc2840b4ecf842c1d7e0ec66fe15:a963e3291fc4ee63ab4520d3dcb5877630b9a898a5d81e6c233904b9347c6898180c0ba9129899682593d94b7cf2cb4f",
+          "state_root": "df61b2960be308c91f5e798230b432ee6c68d2fc45dc0d51f217c3c13ce0584a6449af46c741cd5683e8e5bb5deec560:0d744b3fda99269a0cc69ed0b5c385d1554344839680b42b8a92c61f3aeff7180f40f61ecbf85f3326f2154f1dd91b84"
+        },
+        "base_height": 2,
+        "cached_seals": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "cached_pages": 3,
+        "job": {
+          "amount": 15,
+          "arbiter": "arbiter",
+          "challenge": null,
+          "escrow": 0,
+          "evidence": "7ed4c5d39f32c335fd726dae004e750291638218ed34e3e7070c08a0408ea82628606b90991cac1bda9e3043a8dd7356:ca48d89b77210feb87c30c82f61ad09f62c228ac137cefed58f0917891a5e0728200affbe8d4f7f3189bdf8fa6bdf0e5",
+          "expires": 250,
+          "reason": "accepted",
+          "reviewer": "reviewer-0",
+          "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+          "sponsor": "sponsor-0",
+          "status": "settled",
+          "verdict": "450f0b0eb1c4ac6db97c3ca4b087bc0cd06c0c8be94ebb0fe926ff4a6d45dfaa7c6fe90c9aabc66add0cb8fec9b73066:e7c71607fe9579e384a19bdbaae2241646cc836f1dbf8fd752ec5fbacad5fd92f127af2ac6385952b56a125a55159040",
+          "worker": "worker-0"
+        },
+        "validators": [
+          "validator-0-successor",
+          "validator-1",
+          "validator-2",
+          "validator-3"
+        ],
+        "retired": [
+          "validator-0"
+        ],
+        "supply": {
+          "accounts": "260000",
+          "contracts": "0",
+          "job_escrow": "0",
+          "total": "260000"
+        }
+      }
+    },
+    "interrupted": {
+      "promoted": {
+        "head": {
+          "chain_id": "9680f817cecb84917a6411797641565542b6ed85fae4f3d2219e9b1c9bcf67f4537691160f7ab2ff8eae373498f11a2e:3d1f40a7b441c0943144f3c99a271f6372f45b93166e5cc47817e9dd7999e1c8602770927334e26ba617d106bf97250b",
+          "height": 2,
+          "block_id": "12633fbf0762d31ea3d245d414ffaacccc2bb01bf06010a0ccec7d61d5955c9a48c2bf25a5cd9959321c4ec9da4eb176:9dfd4e3403181f4f663bf982b127cc011574a76b8eea0f91d35f03fd04b2dadd60cc7a89288c5a9583cc43ecb71b5799",
+          "state_root": "a0a3459de8c3194daf3bcab3d048382df14f2788b639b8c5c15a1ea634d19a8d1356a5c236c0f06e7a47b67e3e5d3fd8:b5ea4563642c061545df8ac565e14c8ebf10b3cf0363344e7b4726c5b84e9624c22d73359c5fb1c0b5bfcfaf0e3f728e"
+        },
+        "base_height": 2,
+        "cached_seals": [],
+        "cached_pages": 3,
+        "job": {
+          "amount": 15,
+          "arbiter": "arbiter",
+          "challenge": null,
+          "escrow": 15,
+          "evidence": null,
+          "expires": 250,
+          "reason": null,
+          "reviewer": "reviewer-0",
+          "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+          "sponsor": "sponsor-0",
+          "status": "open",
+          "verdict": null,
+          "worker": "worker-0"
+        },
+        "validators": [
+          "validator-0-successor",
+          "validator-1",
+          "validator-2",
+          "validator-3"
+        ],
+        "retired": [
+          "validator-0"
+        ],
+        "supply": {
+          "accounts": "259985",
+          "contracts": "0",
+          "job_escrow": "15",
+          "total": "260000"
+        }
+      },
+      "cold_terminal": {
+        "head": {
+          "chain_id": "9680f817cecb84917a6411797641565542b6ed85fae4f3d2219e9b1c9bcf67f4537691160f7ab2ff8eae373498f11a2e:3d1f40a7b441c0943144f3c99a271f6372f45b93166e5cc47817e9dd7999e1c8602770927334e26ba617d106bf97250b",
+          "height": 6,
+          "block_id": "792667f82031ca3e0bdd6794a0c6dd1de2a1e774b65c00c73a6392f951f133da65d5cc2840b4ecf842c1d7e0ec66fe15:a963e3291fc4ee63ab4520d3dcb5877630b9a898a5d81e6c233904b9347c6898180c0ba9129899682593d94b7cf2cb4f",
+          "state_root": "df61b2960be308c91f5e798230b432ee6c68d2fc45dc0d51f217c3c13ce0584a6449af46c741cd5683e8e5bb5deec560:0d744b3fda99269a0cc69ed0b5c385d1554344839680b42b8a92c61f3aeff7180f40f61ecbf85f3326f2154f1dd91b84"
+        },
+        "base_height": 2,
+        "cached_seals": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "cached_pages": 3,
+        "job": {
+          "amount": 15,
+          "arbiter": "arbiter",
+          "challenge": null,
+          "escrow": 0,
+          "evidence": "7ed4c5d39f32c335fd726dae004e750291638218ed34e3e7070c08a0408ea82628606b90991cac1bda9e3043a8dd7356:ca48d89b77210feb87c30c82f61ad09f62c228ac137cefed58f0917891a5e0728200affbe8d4f7f3189bdf8fa6bdf0e5",
+          "expires": 250,
+          "reason": "accepted",
+          "reviewer": "reviewer-0",
+          "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+          "sponsor": "sponsor-0",
+          "status": "settled",
+          "verdict": "450f0b0eb1c4ac6db97c3ca4b087bc0cd06c0c8be94ebb0fe926ff4a6d45dfaa7c6fe90c9aabc66add0cb8fec9b73066:e7c71607fe9579e384a19bdbaae2241646cc836f1dbf8fd752ec5fbacad5fd92f127af2ac6385952b56a125a55159040",
+          "worker": "worker-0"
+        },
+        "validators": [
+          "validator-0-successor",
+          "validator-1",
+          "validator-2",
+          "validator-3"
+        ],
+        "retired": [
+          "validator-0"
+        ],
+        "supply": {
+          "accounts": "260000",
+          "contracts": "0",
+          "job_escrow": "0",
+          "total": "260000"
+        }
+      }
+    }
+  },
+  "independent_public_replay": {
+    "head": {
+      "chain_id": "9680f817cecb84917a6411797641565542b6ed85fae4f3d2219e9b1c9bcf67f4537691160f7ab2ff8eae373498f11a2e:3d1f40a7b441c0943144f3c99a271f6372f45b93166e5cc47817e9dd7999e1c8602770927334e26ba617d106bf97250b",
+      "height": 6,
+      "block_id": "792667f82031ca3e0bdd6794a0c6dd1de2a1e774b65c00c73a6392f951f133da65d5cc2840b4ecf842c1d7e0ec66fe15:a963e3291fc4ee63ab4520d3dcb5877630b9a898a5d81e6c233904b9347c6898180c0ba9129899682593d94b7cf2cb4f",
+      "state_root": "df61b2960be308c91f5e798230b432ee6c68d2fc45dc0d51f217c3c13ce0584a6449af46c741cd5683e8e5bb5deec560:0d744b3fda99269a0cc69ed0b5c385d1554344839680b42b8a92c61f3aeff7180f40f61ecbf85f3326f2154f1dd91b84"
+    },
+    "open_job": {
+      "amount": 15,
+      "arbiter": "arbiter",
+      "challenge": null,
+      "escrow": 15,
+      "evidence": null,
+      "expires": 250,
+      "reason": null,
+      "reviewer": "reviewer-0",
+      "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+      "sponsor": "sponsor-0",
+      "status": "open",
+      "verdict": null,
+      "worker": "worker-0"
+    },
+    "settled_job": {
+      "amount": 15,
+      "arbiter": "arbiter",
+      "challenge": null,
+      "escrow": 0,
+      "evidence": "7ed4c5d39f32c335fd726dae004e750291638218ed34e3e7070c08a0408ea82628606b90991cac1bda9e3043a8dd7356:ca48d89b77210feb87c30c82f61ad09f62c228ac137cefed58f0917891a5e0728200affbe8d4f7f3189bdf8fa6bdf0e5",
+      "expires": 250,
+      "reason": "accepted",
+      "reviewer": "reviewer-0",
+      "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+      "sponsor": "sponsor-0",
+      "status": "settled",
+      "verdict": "450f0b0eb1c4ac6db97c3ca4b087bc0cd06c0c8be94ebb0fe926ff4a6d45dfaa7c6fe90c9aabc66add0cb8fec9b73066:e7c71607fe9579e384a19bdbaae2241646cc836f1dbf8fd752ec5fbacad5fd92f127af2ac6385952b56a125a55159040",
+      "worker": "worker-0"
+    },
+    "supply": {
+      "accounts": "260000",
+      "contracts": "0",
+      "job_escrow": "0",
+      "total": "260000"
+    },
+    "payout": 15,
+    "worker_final_balance": 20009,
+    "post_cutover_fees_by_actor": {
+      "worker-0": 6,
+      "reviewer-0": 3,
+      "sponsor-0": 3
+    },
+    "old_finality_signers": [
+      "validator-0",
+      "validator-1",
+      "validator-2"
+    ],
+    "first_new_finality_signers": [
+      "validator-0-successor",
+      "validator-1",
+      "validator-2"
+    ],
+    "governors": [
+      "governor-0",
+      "governor-1",
+      "governor-2"
+    ],
+    "signature_families": [
+      "ml-dsa-65",
+      "slh-dsa-sha2-128f"
+    ]
+  },
+  "organizationally_independent": false,
+  "financial_activation": false
+}

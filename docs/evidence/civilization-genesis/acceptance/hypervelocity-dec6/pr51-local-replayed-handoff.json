@@ -1,0 +1,56 @@
+{
+  "schema": "sovereign.ethereum-wallet-handoff-qualification.v1",
+  "status": "PASS_VALUELESS_NATIVE_HANDOFF",
+  "scope": "One local administration with real owner and finality signatures, a real loopback admission gateway and native receipt proof. No public or financial network.",
+  "owner": "sponsor-0",
+  "owner_alias": "0xffffffffffffffffffffff01000000000000000e",
+  "recipient": "reviewer-0",
+  "recipient_alias": "0xffffffffffffffffffffff01000000000000000a",
+  "code": "fee3eb107019a601430df9cce803a13a85d36e3e5b514b21b8df4dfe5de4133838e5b9c03233aabcf3ca8b3086c5e323:b45eb87809ab807927f62f72a0de5647a448356d88c4c91f295eba98b938d1c60218f3505fb8dbce17d5ea6e3f113eae",
+  "recipient_credit": 7,
+  "conserved_native_supply": "28260544",
+  "opening": {
+    "block_id": "0aea7e7748f309fef549ee2c806f5848c5dc7b5933984fb586239dea777947868e766af4a49bcc306b896f51060dc514:93452fb0298d3148726f5f1cdc7aa300b50e199a75fab3e58de651095266b42687f75a6116bbdbba8d31c7a2ea1f111e",
+    "chain_id": "84aaffaa53af4c4e5de43a2f43f12dfa55e83187cabb49d05970e28ef48bf40ea2a9a55a0640c77fbdfac24be1fdf048:3437df9935d74b9eb33a4135f0e45ec7066b6011e7050f9a2618b6c27d55b7fc1cc6776d6053e550cf91490f33817eff",
+    "height": 2,
+    "state_root": "f5c65b14169325d4466db37030831f5f1d38f51570836cf1b9079d9ebf77e1700eb9a88240fc880eeb759547f810ecab:483d9d02b4f93d5ff09cb5ff3fd7968ee4c6a5818c09035f1e3d199b868fb622761102ae3506996c5e11aa24f3c6f952"
+  },
+  "terminal": {
+    "block_id": "7c832b8e385342c5a2f4431f75e6a00eceb1c665ee7396af69f6b665b9296d89649b714ba7545eb069e3fe23a4c99f62:b6a4d0280a089cbd01ac4b4cd88a9d0a49703a0f4ea661118811cc3af9b123a124834a35499c4d363de4ecdcd3b111d8",
+    "chain_id": "84aaffaa53af4c4e5de43a2f43f12dfa55e83187cabb49d05970e28ef48bf40ea2a9a55a0640c77fbdfac24be1fdf048:3437df9935d74b9eb33a4135f0e45ec7066b6011e7050f9a2618b6c27d55b7fc1cc6776d6053e550cf91490f33817eff",
+    "height": 4,
+    "state_root": "bdb125397bb601c0dbfd3aa694ce79ff52bda3e7ef6f76819e5dd4e3b1a8f9741de6efe5835c9f380465a86c0d677c68:a3ad1beb458399df7ca5d5a4f4cd820d599a818ecfe7cc32671b617c7a9241e5276ef350caf509cc11374165cfcae81a"
+  },
+  "transactions": [
+    {
+      "action": "fund",
+      "transaction_id": "230f9ef6f9e52d774f0529397b60a7e0289eaf5f558bc89b35b8ed999f7a6b7d",
+      "block_id": "5bd4db68ac9249fad9518d20b37f9668fef5b3658cc34e58d12965c2e6bdc01cdfd107a04d12de40f67e45feda37dc69:2a462b098180737911f06744a8ad986aba4b4844aec8b8feb8a5f984ffc574ce81b9709253152f1ce66f14d43abfd8dd",
+      "height": 3,
+      "state_root": "69d27577bfb4ca6d0533a4a87906e6f08fe21f6cb0457eb89b66d3a1acccf209d9158bdd3cba0b098245ef18daeb25ff:339f009d37f170e34222fd67506209e63ae50ab73682b28d9c3aca436f3734d344e8b766bf1aca4eb54b1b4601a2dccf",
+      "native_nonce": 1,
+      "policy_version": 1,
+      "valid_until": 3,
+      "fee": 100003,
+      "gas_used": 23826,
+      "log_count": 1,
+      "reviewed_call_sha256": "f4ec87362a7be58e8cbf5aaf4205dacfd612ae698e8677650a90648a191c1290",
+      "owner_debit": 100022
+    },
+    {
+      "action": "withdraw",
+      "transaction_id": "d386ad948b0c66e031b8aadb2e6b29391eac430d5e09348dbb94aed4f7787bdf",
+      "block_id": "7c832b8e385342c5a2f4431f75e6a00eceb1c665ee7396af69f6b665b9296d89649b714ba7545eb069e3fe23a4c99f62:b6a4d0280a089cbd01ac4b4cd88a9d0a49703a0f4ea661118811cc3af9b123a124834a35499c4d363de4ecdcd3b111d8",
+      "height": 4,
+      "state_root": "bdb125397bb601c0dbfd3aa694ce79ff52bda3e7ef6f76819e5dd4e3b1a8f9741de6efe5835c9f380465a86c0d677c68:a3ad1beb458399df7ca5d5a4f4cd820d599a818ecfe7cc32671b617c7a9241e5276ef350caf509cc11374165cfcae81a",
+      "native_nonce": 2,
+      "policy_version": 1,
+      "valid_until": 4,
+      "fee": 100003,
+      "gas_used": 16833,
+      "log_count": 1,
+      "reviewed_call_sha256": "b7ce7dc37b8383471b5bb1f3e051eaf7326e00fd18856834665ba68b72a971fc",
+      "owner_debit": 100003
+    }
+  ]
+}

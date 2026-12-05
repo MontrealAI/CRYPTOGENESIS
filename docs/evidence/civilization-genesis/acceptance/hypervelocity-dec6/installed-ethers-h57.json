@@ -1,0 +1,1 @@
+{"ethers":"6.15.0","steps":6,"native_authority_preserved":true,"verified_methods":["eth_blockNumber","eth_getCode","eth_getBalance","eth_getStorageAt","eth_call","eth_chainId"],"batched_methods":["eth_blockNumber","eth_getCode","eth_getBalance","eth_getStorageAt","eth_call"],"head_height":57}

@@ -1,0 +1,545 @@
+{
+  "schema": "sovereign.geth-economic-history-readback/v1",
+  "terminal_block": "0x6b3540287ef227dbfa590abffcfc3bf0183f220b7e893ab717916dcd1c152ba4",
+  "blocks": 46,
+  "signed_postdeploy_transactions": 28,
+  "refused_controls": 4,
+  "terminal_token_supply_micro_units": "840000000",
+  "terminal_liabilities_micro_units": "0",
+  "completion_nft_owner": "0xfe3569bdfe429668866262a8cf730a7e222163ea",
+  "total_fees_wei": "1896118692335969",
+  "burned_wei": "1448791148950425",
+  "proposer_tips_wei": "447327543385544",
+  "wei_balances_reconciled": 9,
+  "movements": [
+    {
+      "height": 19,
+      "transaction": "0xdbd528cdd1828c21f0b67ff45fa820ecb2e4189cd4cfdb7c26c4a2014fa6cd96",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "transfers": [
+        [
+          "mint",
+          "employer",
+          "500000000"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 20,
+      "transaction": "0xaec811d1b3fddde0e68e87cd21587645546ff1c065b6ba088dbcb5e60dca0fde",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "transfers": [
+        [
+          "mint",
+          "agent",
+          "40000000"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 21,
+      "transaction": "0x4d14a619acf6875b361b26ad07a76f41e051d6aed3f178a07facc01169d9b8af",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "transfers": [
+        [
+          "mint",
+          "reviewer1",
+          "100000000"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 22,
+      "transaction": "0xe53b5ee1157564f1ba604cbe082eee2a8c4581f14b1c97ff3d66a2157951a7af",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "transfers": [
+        [
+          "mint",
+          "reviewer2",
+          "100000000"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 23,
+      "transaction": "0x95142498abf7990999690dcaa7428036648916b4f3b8f8dad2227e0733e58577",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "transfers": [
+        [
+          "mint",
+          "reviewer3",
+          "100000000"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 24,
+      "transaction": "0x680fed341748d007b6498874b58ee6dc6de1324f1361e1289544efe388e99727",
+      "role": "employer",
+      "call": "approve",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 25,
+      "transaction": "0x1aab1fa006ee5b24b9b9072fa516027542171d2fe6a6904692ff515214f8dfa0",
+      "role": "agent",
+      "call": "approve",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 26,
+      "transaction": "0x97ba9c8b438422d143eaab6e0850d71e583d3f8e2210aca760579478d34e60d7",
+      "role": "reviewer1",
+      "call": "approve",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 27,
+      "transaction": "0x6ad0b98d10322f19b338c2fcefc750d0bc945023b8f7c66374c2b77cba63aee9",
+      "role": "reviewer2",
+      "call": "approve",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 28,
+      "transaction": "0x362e52759a5ab56e975cdf501264d5c69b774d8b54d0b3ad102968dd7e6fca6c",
+      "role": "reviewer3",
+      "call": "approve",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 29,
+      "transaction": "0x4adcc18a5eba804f82954351b7cb6a4e177a9a8eda28b83a5fde157669ded291",
+      "role": "governor",
+      "call": "addAdditionalAgent",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 30,
+      "transaction": "0xcd2ed136652eadf20f1c177890acfb931b536fff1d27d1715fd30a920f384bd6",
+      "role": "governor",
+      "call": "addAdditionalValidator",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 31,
+      "transaction": "0xd04764c0ef4095a6de317e3181d8135906529eef639087cfddfba12b709ee98f",
+      "role": "governor",
+      "call": "addAdditionalValidator",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 32,
+      "transaction": "0xd618035e045d2f6f1205abf15c9a3da27ea3df587d7be2de5f8536377fb6a416",
+      "role": "governor",
+      "call": "addAdditionalValidator",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 33,
+      "transaction": "0x2e0eacf237378682e31b0fd767bdb5c50e00f64f5ee1a3693483ea6435a4a12b",
+      "role": "governor",
+      "call": "unpauseIntake",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 34,
+      "transaction": "0xa5c11a09fe8a07f1b9b2ea948f4329595a17380e2cdd2d6e4e594a2400a1e2f3",
+      "role": "employer",
+      "call": "createJob",
+      "status": 1,
+      "transfers": [
+        [
+          "employer",
+          "manager",
+          "100000001"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 35,
+      "transaction": "0xb81dbcde21a22610dc0af801ac2976f1a9efcedac282bf949053731e7f19d25a",
+      "role": "agent",
+      "call": "applyForJob",
+      "status": 1,
+      "transfers": [
+        [
+          "agent",
+          "manager",
+          "5001800"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 36,
+      "transaction": "0xb5c1b214250f837f93d80a5825697948ec824a4d0aecce78af8addd142c93c9f",
+      "role": "agent",
+      "call": "requestJobCompletion",
+      "status": 1,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 37,
+      "transaction": "0x282ff19cd2daf05f640205764115905bd44609b54a06670ddd549247f6462f38",
+      "role": "reviewer1",
+      "call": "validateJob",
+      "status": 1,
+      "transfers": [
+        [
+          "reviewer1",
+          "manager",
+          "15000000"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "15000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 38,
+      "transaction": "0x6d9fd8961b56f4f8dcbda2e2a6e2c91ab30096466d966a482a59eff4fc426930",
+      "role": "reviewer2",
+      "call": "validateJob",
+      "status": 1,
+      "transfers": [
+        [
+          "reviewer2",
+          "manager",
+          "15000000"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "30000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 39,
+      "transaction": "0x71b273134c8a128637cdf02ee84b853aabcbd3e474f2857390957f11eae00cd0",
+      "role": "reviewer3",
+      "call": "validateJob",
+      "status": 1,
+      "transfers": [
+        [
+          "reviewer3",
+          "manager",
+          "15000000"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "45000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 40,
+      "transaction": "0xabe17de9db92f8f8420fac3fa600a6656d18d8dfb7c9908afeb3d676b209eb00",
+      "role": "reviewer1",
+      "call": "finalizeJob",
+      "status": 0,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "45000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 41,
+      "transaction": "0xb7fc02488e509ac7f2785d111233002813ba09e3e1231ec86f32cb9fa5250d77",
+      "role": "agent",
+      "call": "acceptJob",
+      "status": 0,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "45000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 42,
+      "transaction": "0x244bcabf270a61bbe4ebf6eec0c1ac0247441312c581311da7739031e4fccad7",
+      "role": "employer",
+      "call": "acceptJob",
+      "status": 1,
+      "transfers": [
+        [
+          "manager",
+          "reviewer1",
+          "17666666"
+        ],
+        [
+          "manager",
+          "reviewer2",
+          "17666666"
+        ],
+        [
+          "manager",
+          "reviewer3",
+          "17666666"
+        ],
+        [
+          "manager",
+          "recipient30",
+          "30000000"
+        ],
+        [
+          "manager",
+          "recipient10",
+          "10000000"
+        ],
+        [
+          "manager",
+          "agent",
+          "52000003"
+        ],
+        [
+          "manager",
+          "agent",
+          "5001800"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 43,
+      "transaction": "0xf82d778730b93d3bb4b3d20f372aa3732de1dd6dae951bcd3a7acd814884e352",
+      "role": "employer",
+      "call": "acceptJob",
+      "status": 0,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 44,
+      "transaction": "0x67df16ee387c273940a4c9f719654857288e64ebf14b5129d08b93b0bbd10ea8",
+      "role": "employer",
+      "call": "createJob",
+      "status": 1,
+      "transfers": [
+        [
+          "employer",
+          "manager",
+          "1"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "1",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 45,
+      "transaction": "0x752e8452406203a11aa0b9f9e7b64c560245190879155c6cfd34e8d031e23530",
+      "role": "employer",
+      "call": "cancelJob",
+      "status": 1,
+      "transfers": [
+        [
+          "manager",
+          "employer",
+          "1"
+        ]
+      ],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 46,
+      "transaction": "0x8b268622148a61fcfcb08cdd0842233a550b529937b3d478a2f1c2c1fe46ece3",
+      "role": "employer",
+      "call": "cancelJob",
+      "status": 0,
+      "transfers": [],
+      "custody": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    }
+  ],
+  "scope": "Valueless Geth Osaka, freshly restored signed history under common administration."
+}

@@ -1,0 +1,368 @@
+From d4607e6c51e2c74d92577aa2175f50a5a402b033 Mon Sep 17 00:00:00 2001
+From: Sovereign qualification <qualification@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 10:31:18 -0500
+Subject: [PATCH] Compare intermediate AGIJobManager custody against restored
+ Geth
+
+---
+ .../NATIVE_LIFECYCLE.md                       | 12 +++
+ .../agijobmanager_head_to_head/geth_lab.sh    | 11 ++-
+ .../native_lifecycle.py                       | 80 ++++++++++++++++++-
+ .../verify_geth_economics.mjs                 | 34 ++++++--
+ tests/test_agijobmanager_native_lifecycle.py  | 52 ++++++++++++
+ 5 files changed, 177 insertions(+), 12 deletions(-)
+
+diff --git a/qualification/agijobmanager_head_to_head/NATIVE_LIFECYCLE.md b/qualification/agijobmanager_head_to_head/NATIVE_LIFECYCLE.md
+index e010574..3c92eaa 100644
+--- a/qualification/agijobmanager_head_to_head/NATIVE_LIFECYCLE.md
++++ b/qualification/agijobmanager_head_to_head/NATIVE_LIFECYCLE.md
+@@ -19,6 +19,16 @@ python -m qualification.agijobmanager_head_to_head.native_lifecycle verify \
+ 
+ The public history contains `genesis.json` and `seals/NNNNNNNN.json`. The opening and terminal checkpoint objects contain `chain_id`, `height`, `block_id` and `state_root`. The binding contains the `manager` and `token` addresses, the two raw-runtime commitments under `code_sha256` and the eight `roles` as native account names. The opening checkpoint follows authorized Manager deployment and has zero mock token supply and no outstanding Jobs.
+ 
++### Compare application state throughout the lifecycle
++
++Prepare a fresh Geth lab with the frozen block archive and pinned binaries as described in the [head-to-head qualification](README.md). The optional fourth argument to the restore command writes the application checkpoint report after the signed workload has passed verification.
++
++```bash
++bash "$suite/geth_lab.sh" "$lab" restore "$TRUSTED_GETH_TIP" "$GETH_CHECKPOINTS"
++```
++
++Geth reads the mock supply, nine role and Manager balances, and five liabilities after each of the 28 signed calls. Each application read selects the exact canonical block hash through [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898). Retain the report digest separately, then append `--geth-checkpoints "$GETH_CHECKPOINTS" --geth-checkpoints-sha256 "$GETH_CHECKPOINTS_SHA"` to the native `verify` command. It binds all 28 anchors to the frozen Geth receipts and reads the same 15 state values at each certified native height. The result includes both ledgers' block identities. The comparison covers the adapted application fixture under common administration.
++
+ ## Execute in authorized disposable custody
+ 
+ Use the exact lab marked isolated and valueless, with existing private role wallets in its operator-controlled `/tmp` directory. Provide the authority's approved unsigned plan SHA-256. Use new journal, terminal and output paths. Execution shares the constructor lock, durably records intent before signing and appends certificates without replacing existing files.
+@@ -39,3 +49,5 @@ La commande `prepare` reconstitue le point de contrôle public après le déploi
+ La commande `execute` s'adresse uniquement à l'opérateur autorisé du réseau jetable sans valeur. Elle exige l'empreinte approuvée du plan, prend le verrou exclusif et consigne chaque intention avant la signature. Après une interruption, rapprochez le journal et les certificats avant d'autoriser une autre opération. Les clés restent dans leur environnement de garde.
+ 
+ Exécutez `verify` dans un nouveau processus sans clés. La vérification rapproche les événements avec Geth, les frais natifs, les soldes et les obligations. Elle vérifie les trois votes, les refus, le remboursement d'une micro-unité et la conservation monétaire. L'acceptation explicite par l'employeur et le règlement après une journée réelle correspondent à deux qualifications distinctes.
++
++Pour comparer les états intermédiaires, transmettez un nouveau chemin de rapport comme quatrième argument à `geth_lab.sh` en mode `restore`. Geth lit quinze valeurs d'état après chacun des 28 appels et ancre chaque lecture au condensat du bloc canonique. Conservez l'empreinte du rapport séparément. Ajoutez ensuite `--geth-checkpoints` et `--geth-checkpoints-sha256` à `verify` pour comparer ces valeurs aux états certifiés natifs du scénario adapté.
+diff --git a/qualification/agijobmanager_head_to_head/geth_lab.sh b/qualification/agijobmanager_head_to_head/geth_lab.sh
+index f460f96..335f88e 100644
+--- a/qualification/agijobmanager_head_to_head/geth_lab.sh
++++ b/qualification/agijobmanager_head_to_head/geth_lab.sh
+@@ -12,10 +12,15 @@ restored=$lab/geth-keyless-restore
+ genesis=$lab/geth-genesis.json
+ archive=$lab/geth-blocks.rlp
+ trusted_terminal=${3:-}
++checkpoint_report=${4:-}
+ if [ -n "$trusted_terminal" ] && [ "${2:-}" != restore ]; then
+     printf '%s\n' 'Provide the trusted terminal hash only with restore.' >&2
+     exit 2
+ fi
++if [ -n "$checkpoint_report" ] && [ -z "$trusted_terminal" ]; then
++    printf '%s\n' 'A checkpoint report requires a trusted terminal hash.' >&2
++    exit 2
++fi
+ 
+ cleanup() {
+     if [ -n "${pid:-}" ]; then
+@@ -85,7 +90,9 @@ start_node geth-restore "$restored" 18565 --override.genesis "$genesis"
+ { time node "$runner" restore "$ethers" http://127.0.0.1:18565 "$build" "$lab/geth-restored.json" "$lab/geth-results.json"; } \
+     2> "$lab/geth-restore-time.log"
+ if [ -n "$trusted_terminal" ]; then
+-    node "$suite/verify_geth_economics.mjs" "$ethers" http://127.0.0.1:18565 "$build" \
+-        "$lab/geth-results.json" "$trusted_terminal" > "$lab/geth-economic-history.json"
++    verifier_command=(node "$suite/verify_geth_economics.mjs" "$ethers" http://127.0.0.1:18565 "$build"
++                      "$lab/geth-results.json" "$trusted_terminal")
++    if [ -n "$checkpoint_report" ]; then verifier_command+=("$checkpoint_report"); fi
++    "${verifier_command[@]}" > "$lab/geth-economic-history.json"
+ fi
+ du -b "$archive" "$genesis"
+diff --git a/qualification/agijobmanager_head_to_head/native_lifecycle.py b/qualification/agijobmanager_head_to_head/native_lifecycle.py
+index 6160c18..8e10231 100644
+--- a/qualification/agijobmanager_head_to_head/native_lifecycle.py
++++ b/qualification/agijobmanager_head_to_head/native_lifecycle.py
+@@ -141,6 +141,65 @@ def geth_steps(work, report):
+     return records
+ 
+ 
++class ApplicationCheckpoints:
++    """Match state read from every certified step to readback from the restored Geth archive."""
++
++    def __init__(self, report, report_sha256, frozen, geth):
++        records = geth_steps(frozen["workload"], geth)
++        require(isinstance(report, dict) and report.get("schema") == "sovereign.geth-application-checkpoints/v1"
++                and report.get("terminal_hash") == geth["head"], "Geth checkpoint report is not anchored to the frozen tip")
++        rows = report.get("checkpoints")
++        require(isinstance(rows, list) and len(rows) == len(records), "Geth checkpoint report has incomplete coverage")
++        self.expected = []
++        self.matched = []
++        self.report_sha256 = report_sha256
++        for row, receipt in zip(rows, records, strict=True):
++            role, method = receipt["label"].split(" ")
++            require(isinstance(row, dict) and type(row.get("height")) is int and row["height"] == int(receipt["number"])
++                    and row.get("block_hash") == receipt["block"] and row.get("transaction") == receipt["hash"]
++                    and row.get("role") == role and row.get("call") == method and type(row.get("status")) is int
++                    and row["status"] == receipt["status"], "Geth application checkpoint differs from its signed receipt")
++            balances = self.amounts(row.get("balances_micro_units"), (*ROLES, "manager"))
++            liabilities = self.amounts(row.get("liabilities_micro_units"), LIABILITIES)
++            supply = self.amount(row.get("supply_micro_units"))
++            require(supply == sum(balances.values()) and balances["manager"] == sum(liabilities.values()),
++                    "Geth application checkpoint does not conserve fixture custody")
++            self.expected.append((row, supply, balances, liabilities))
++
++    @staticmethod
++    def amount(value):
++        require(type(value) is str and bool(re.fullmatch(r"0|[1-9][0-9]{0,77}", value)),
++                "Geth checkpoint amounts must be canonical unsigned decimal strings")
++        amount = int(value)
++        require(amount < 2 ** 256, "Geth checkpoint amount exceeds uint256")
++        return amount
++
++    @classmethod
++    def amounts(cls, values, keys):
++        require(isinstance(values, dict) and set(values) == set(keys), "Geth checkpoint dimensions differ from the fixture")
++        return {key: cls.amount(values[key]) for key in keys}
++
++    def check(self, index, reader):
++        require(index == len(self.matched) + 1 and index <= len(self.expected),
++                "certified application checkpoint sequence changed")
++        row, supply, balances, liabilities = self.expected[index - 1]
++        participants = reader.addresses | {"manager": reader.manager}
++        require(reader.one("totalSupply()", target=reader.token) == supply,
++                "certified token supply differs from restored Geth")
++        for role, account in participants.items():
++            require(reader.balance(account) == balances[role], f"certified {role} balance differs from restored Geth")
++        observed = reader.liabilities()
++        for name in LIABILITIES:
++            require(observed[name] == liabilities[name], f"certified {name} liability differs from restored Geth")
++        self.matched.append({"native_height": reader.chain.height, "native_block_id": reader.chain.tip,
++                             "geth_height": row["height"], "geth_block_hash": row["block_hash"]})
++
++    def receipt(self):
++        require(len(self.matched) == len(self.expected), "certified application checkpoint comparison incomplete")
++        return {"geth_report_sha256": self.report_sha256, "per_step_state_reads": 1 + len(ROLES) + 1 + len(LIABILITIES),
++                "matched": self.matched}
++
++
+ class Reader:
+     def __init__(self, chain, binding):
+         self.chain = chain
+@@ -441,7 +500,7 @@ def prepare(history, opening, binding, frozen, geth):
+             "opening": opening, "binding": binding, "maximum_reserved_test_atomic": dict(maximum), "calls": calls}
+ 
+ 
+-def verify(history, plan, terminal, frozen, geth):
++def verify(history, plan, terminal, frozen, geth, *, checkpoints=None):
+     opening, binding, calls = plan["opening"], plan["binding"], plan["calls"]
+     require(terminal["chain_id"] == opening["chain_id"] and terminal["height"] == opening["height"] + len(calls),
+             "terminal checkpoint must cover exactly the authorized workload")
+@@ -458,6 +517,8 @@ def verify(history, plan, terminal, frozen, geth):
+         after, _ = history.advance(height, ledger.block_id(block["body"]))
+         try:
+             results.append(verify_call(before, after, block, call, native_points, geth_points, comparison))
++            if checkpoints is not None:
++                checkpoints.check(call["index"], Reader(after, binding))
+             if call["index"] == 21:
+                 pending = pending_checks(Reader(after, binding), geth["pending"], native_base, geth_base)
+             if call["index"] == 22:
+@@ -475,12 +536,15 @@ def verify(history, plan, terminal, frozen, geth):
+             raise ValueError(f"native workload h{height}: {call['label']}: {error}") from error
+     require(state_head(history.ledger) == terminal, "keyless terminal checkpoint differs from separately retained native pin")
+     readback = terminal_checks(Reader(history.ledger, binding), frozen, geth["terminal"], native_base, geth_base)
+-    return {"status": "PASS_NATIVE_V5_MATCHED_LIFECYCLE_KEYLESS", "scope":
++    result = {"status": "PASS_NATIVE_V5_MATCHED_LIFECYCLE_KEYLESS", "scope":
+             "Adapted application, disposable valueless history under common administration. Employer acceptance only.",
+             "plan_sha256": sha256(canonical(plan) + b"\n").hexdigest(), "opening": opening,
+             "terminal_checkpoint": terminal, "pending": pending, "terminal": readback, "calls": results,
+             "native_fee_test_atomic": sum(item["fee_test_atomic"] for item in results),
+             "native_gas_semantics": "Native message gas and Geth transaction gas are separately metered."}
++    if checkpoints is not None:
++        result["application_checkpoints"] = checkpoints.receipt()
++    return result
+ 
+ 
+ def execute(history, plan, directory, custody, journal, terminal, approved_sha, frozen, geth):
+@@ -563,14 +627,23 @@ def main():
+     parser.add_argument("--custody", type=Path)
+     parser.add_argument("--journal", type=Path)
+     parser.add_argument("--approved-plan-sha256")
++    parser.add_argument("--geth-checkpoints", type=Path)
++    parser.add_argument("--geth-checkpoints-sha256")
+     args = parser.parse_args()
+     if args.mode == "verify" and (args.terminal is None or args.terminal_sha256 is None):
+         parser.error("verify requires a separately retained --terminal and --terminal-sha256")
+     if args.mode == "execute" and None in (args.terminal, args.custody, args.journal, args.approved_plan_sha256):
+         parser.error("execute requires --terminal, --custody, --journal and --approved-plan-sha256")
++    if (args.geth_checkpoints is None) != (args.geth_checkpoints_sha256 is None) or (
++            args.geth_checkpoints is not None and args.mode != "verify"):
++        parser.error("use --geth-checkpoints and --geth-checkpoints-sha256 together in verify mode")
+     opening = checked_json(args.opening, args.opening_sha256)
+     binding = checked_json(args.binding, args.binding_sha256)
+     frozen, geth = references()
++    checkpoints = None
++    if args.geth_checkpoints is not None:
++        checkpoint_report = checked_json(args.geth_checkpoints, args.geth_checkpoints_sha256)
++        checkpoints = ApplicationCheckpoints(checkpoint_report, args.geth_checkpoints_sha256, frozen, geth)
+     genesis = wallet.read_json(args.history / "genesis.json")
+     tick, start = time.perf_counter_ns(), process_resources()
+     with closing(NativeHistory(genesis, opening["chain_id"], seal_reader(args.history / "seals"),
+@@ -582,7 +655,8 @@ def main():
+             output = execute(history, plan, args.history, args.custody, args.journal, args.terminal,
+                              args.approved_plan_sha256, frozen, geth)
+         else:
+-            output = verify(history, plan, checked_json(args.terminal, args.terminal_sha256), frozen, geth)
++            output = verify(history, plan, checked_json(args.terminal, args.terminal_sha256), frozen, geth,
++                            checkpoints=checkpoints)
+             output["cold_keyless_replay"] = elapsed_resources(tick, start)
+     wallet.write_json(args.output, output)
+     print(json.dumps({"mode": args.mode, "calls": len(plan["calls"]),
+diff --git a/qualification/agijobmanager_head_to_head/verify_geth_economics.mjs b/qualification/agijobmanager_head_to_head/verify_geth_economics.mjs
+index e50694b..a03abb3 100644
+--- a/qualification/agijobmanager_head_to_head/verify_geth_economics.mjs
++++ b/qualification/agijobmanager_head_to_head/verify_geth_economics.mjs
+@@ -1,11 +1,11 @@
+ /** Check the retained Geth workload against its frozen economics from an imported chain. */
+ import assert from 'node:assert/strict';
+ import { createHash } from 'node:crypto';
+-import { readFile } from 'node:fs/promises';
++import { readFile, writeFile } from 'node:fs/promises';
+ import { createRequire } from 'node:module';
+ import { resolve } from 'node:path';
+ 
+-const [ethersRoot, endpoint, buildPath, coordinatesPath, terminalHash] = process.argv.slice(2);
++const [ethersRoot, endpoint, buildPath, coordinatesPath, terminalHash, checkpointReport] = process.argv.slice(2);
+ const url = new URL(endpoint);
+ assert(url.protocol === 'http:' && url.hostname === '127.0.0.1', 'the verifier requires a local reader');
+ assert.match(terminalHash, /^0x[0-9a-f]{64}$/, 'supply the trusted terminal block hash');
+@@ -35,7 +35,9 @@ const rpc = (method, params = []) => provider.send(method, params);
+ const feesByDebit = new Map();
+ const ethDeltas = new Map();
+ const tokenDeltas = new Map(Object.values(party).map(account => [account, 0n]));
++const roleByAddress = new Map(Object.entries(party).map(([role, account]) => [account, role]));
+ const movements = [];
++const checkpoints = [];
+ const liabilityMethods = ['lockedEscrow', 'lockedAgentBonds', 'lockedValidatorBonds', 'lockedDisputeBonds', 'lockedClaims'];
+ const custody = {lockedEscrow: 0n, lockedAgentBonds: 0n, lockedValidatorBonds: 0n, lockedDisputeBonds: 0n, lockedClaims: 0n};
+ const balances = Object.entries(workload.initial_micro_units);
+@@ -47,8 +49,9 @@ const refundAmount = BigInt(refund.payout_micro_units);
+ const reviewRoles = ['reviewer1', 'reviewer2', 'reviewer3'];
+ let burn = 0n, tips = 0n, supply = 0n;
+ const decimal = value => value.toString();
+-const transport = (abi, target, name, args, height) => rpc('eth_call', [
+-    {to: target, data: abi.encodeFunctionData(name, args)}, toQuantity(height),
++const transport = (abi, target, name, args, block) => rpc('eth_call', [
++    {to: target, data: abi.encodeFunctionData(name, args)},
++    typeof block === 'number' ? toQuantity(block) : {blockHash: block, requireCanonical: true},
+ ]).then(value => abi.decodeFunctionResult(name, value));
+ const viewManager = (name, args, height) => transport(managerABI, manager, name, args, height);
+ const viewToken = (name, args, height) => transport(tokenABI, token, name, args, height);
+@@ -154,15 +157,26 @@ async function checkAt(records, expected) {
+             add(tokenDeltas, to, amount);
+         }
+         for (const [name, delta] of Object.entries(want.reserved)) custody[name] += delta;
+-        const [total] = await viewToken('totalSupply', [], height);
++        const anchor = checkpointReport ? block.hash : height;
++        const balances = {};
++        const liabilities = {};
++        const [total] = await viewToken('totalSupply', [], anchor);
+         assert.equal(total, supply, context + ' supply');
+         for (const [account, expectedBalance] of tokenDeltas) {
+             if (account === ZeroAddress) continue;
+-            const [balance] = await viewToken('balanceOf', [account], height);
++            const [balance] = await viewToken('balanceOf', [account], anchor);
+             assert.equal(balance, expectedBalance, context + ' balance');
++            balances[roleByAddress.get(account)] = decimal(balance);
+         }
+         for (const name of liabilityMethods) {
+-            assert.equal((await viewManager(name, [], height))[0], custody[name], context + ' ' + name);
++            const [liability] = await viewManager(name, [], anchor);
++            assert.equal(liability, custody[name], context + ' ' + name);
++            liabilities[name] = decimal(liability);
++        }
++        if (checkpointReport) {
++            checkpoints.push({height, block_hash: block.hash, transaction: tx.hash, role: want.actor,
++                call: want.method, status: want.status, supply_micro_units: decimal(total),
++                balances_micro_units: balances, liabilities_micro_units: liabilities});
+         }
+         movements.push({height, transaction: tx.hash, role: want.actor, call: want.method,
+                         status: want.status, transfers: want.transfers.map(([from, to, amount]) => [from, to, decimal(amount)]),
+@@ -214,6 +228,12 @@ try {
+     }
+     const feeTotal = [...feesByDebit.values()].reduce((sum, fee) => sum + fee, 0n);
+     assert.equal(feeTotal, burn + tips, 'unreconciled execution fees');
++    if (checkpointReport) {
++        assert.equal((await rpc('eth_getBlockByNumber', ['latest', false])).hash, terminalHash,
++            'history moved while reading application checkpoints');
++        await writeFile(checkpointReport, JSON.stringify({schema: 'sovereign.geth-application-checkpoints/v1',
++            terminal_hash: terminalHash, checkpoints}, null, 2) + '\n', {flag: 'wx'});
++    }
+     console.log(JSON.stringify({
+         schema: 'sovereign.geth-economic-history-readback/v1', terminal_block: terminalHash, blocks: blocks.length,
+         signed_postdeploy_transactions: movements.length, refused_controls: movements.filter(row => !row.status).length,
+diff --git a/tests/test_agijobmanager_native_lifecycle.py b/tests/test_agijobmanager_native_lifecycle.py
+index 330de14..f0234e4 100644
+--- a/tests/test_agijobmanager_native_lifecycle.py
++++ b/tests/test_agijobmanager_native_lifecycle.py
+@@ -2,6 +2,7 @@
+ 
+ from collections import Counter
+ from copy import deepcopy
++import json
+ from pathlib import Path
+ from tempfile import TemporaryDirectory
+ from types import SimpleNamespace
+@@ -83,6 +84,57 @@ class NativeLifecycleTests(unittest.TestCase):
+             with self.assertRaisesRegex(ValueError, "input digest mismatch"):
+                 lane.checked_json(path, "0" * 64)
+ 
++    def checkpoint_fixture(self):
++        retained = lane.DIRECTORY / "evidence/geth-prague-economic-history.json"
++        history = json.loads(retained.read_bytes())
++        balances = {role: 0 for role in (*lane.ROLES, "manager")}
++        rows = []
++        for movement, record in zip(history["movements"], self.records, strict=True):
++            for sender, receiver, amount in movement["transfers"]:
++                if sender != "mint":
++                    balances[sender] -= int(amount)
++                balances[receiver] += int(amount)
++            rows.append({"height": movement["height"], "block_hash": record["block"],
++                         "transaction": movement["transaction"], "role": movement["role"], "call": movement["call"],
++                         "status": movement["status"], "supply_micro_units": str(sum(balances.values())),
++                         "balances_micro_units": {key: str(value) for key, value in balances.items()},
++                         "liabilities_micro_units": movement["custody"]})
++        return {"schema": "sovereign.geth-application-checkpoints/v1", "terminal_hash": self.geth["head"], "checkpoints": rows}
++
++    def test_checkpoint_report_requires_complete_anchored_signed_sequence(self):
++        checked = self.checkpoint_fixture()
++        cases = [("terminal_hash", "0x" + "0" * 64, "not anchored"),
++                 ("checkpoints", checked["checkpoints"][:-1], "incomplete coverage"),
++                 ("checkpoints", checked["checkpoints"][::-1], "differs from its signed receipt")]
++        for key, substitute, error in cases:
++            with self.subTest(key=key, error=error), self.assertRaisesRegex(ValueError, error):
++                lane.ApplicationCheckpoints(checked | {key: substitute}, "0" * 64, self.frozen, self.geth)
++
++    def test_checkpoint_compares_role_balances_and_custody_at_intermediate_step(self):
++        checked = self.checkpoint_fixture()
++        matches = lane.ApplicationCheckpoints(checked, "0" * 64, self.frozen, self.geth)
++        first = checked["checkpoints"][0]
++        balances = {key: int(value) for key, value in first["balances_micro_units"].items()}
++        custody = {key: int(value) for key, value in first["liabilities_micro_units"].items()}
++        reader = SimpleNamespace(addresses={name: name for name in lane.ROLES}, manager="manager", token="token",
++                                 one=lambda *_args, **_kwargs: sum(balances.values()), balance=balances.__getitem__,
++                                 liabilities=lambda: custody, chain=SimpleNamespace(height=16, tip="checked-tip"))
++        with self.assertRaisesRegex(ValueError, "sequence changed"):
++            matches.check(2, reader)
++        balances["employer"] -= 1
++        balances["agent"] += 1
++        with self.assertRaisesRegex(ValueError, "employer balance differs"):
++            matches.check(1, reader)
++        balances["employer"] += 1
++        balances["agent"] -= 1
++        custody["lockedEscrow"] = 1
++        with self.assertRaisesRegex(ValueError, "lockedEscrow liability differs"):
++            matches.check(1, reader)
++        custody["lockedEscrow"] = 0
++        matches.check(1, reader)
++        with self.assertRaisesRegex(ValueError, "comparison incomplete"):
++            matches.receipt()
++
+     def test_refusal_must_preserve_application_state_and_match_native_fee_and_nonce(self):
+         target = lane.address(self.geth["manager"])
+         reference = self.records[21]
+-- 
+2.56.1
+

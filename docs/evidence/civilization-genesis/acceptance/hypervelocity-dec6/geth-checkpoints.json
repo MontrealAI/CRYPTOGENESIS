@@ -1,0 +1,762 @@
+{
+  "schema": "sovereign.geth-application-checkpoints/v1",
+  "terminal_hash": "0x9c15c2ca7e93d6ae2ce66c528bd73456b0f898c8ba5c14bb557a414b565cd0bd",
+  "checkpoints": [
+    {
+      "height": 19,
+      "block_hash": "0x8c5650226eb7a115e5978a8e9dc04293ed3bd17eeaba8bf700304e0057f0cca8",
+      "transaction": "0x72745e1b534acf3f7166d0e370d262ecc3b14ca26ab6a4b50dc180dbaf48b074",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "supply_micro_units": "500000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "0",
+        "reviewer1": "0",
+        "reviewer2": "0",
+        "reviewer3": "0",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 20,
+      "block_hash": "0x96d6c84201349ff4404dfd1ee07dfec4a4eaeb60c8e3f0a6cdc2bc3521f4f7ee",
+      "transaction": "0xd78ef215188478cdcbbb166b471e5590486aa0b7afa69856da3148b8dd8c1ae9",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "supply_micro_units": "540000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "0",
+        "reviewer2": "0",
+        "reviewer3": "0",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 21,
+      "block_hash": "0xe9278f9e13162ae098862b892d50a3077397b922f7457999a03f38d68b8985c0",
+      "transaction": "0x5e65b32e00f61361f7a0f65116ddc8edeaa0bffecd5e920165d1cd218d7d81e5",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "supply_micro_units": "640000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "0",
+        "reviewer3": "0",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 22,
+      "block_hash": "0xd9113264d2e9fc794d0abba57228ab8746f5ce9ff852eb26985f131c425bbfe2",
+      "transaction": "0x53580ac7211d26be039af9cc5d07ffbefe5ca89470db26d1ac6bc045eafec3cb",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "supply_micro_units": "740000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "0",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 23,
+      "block_hash": "0x629f283c708b4cb1fe39029b2854ea4a39498d788610353bafab1157485fd376",
+      "transaction": "0xb29c9941db0c501e5c3fc4fc1726143842781653e967cd982a4d45bf37e5bcc6",
+      "role": "governor",
+      "call": "mint",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 24,
+      "block_hash": "0x8d6191f41f32eed71b65ef87dfae58f0ce8681dc291b46775772d8a69d75d3ad",
+      "transaction": "0xcad9ccc9699edb0a0e2b2cb52d7fb91f14b504204b1214dffcfd902c9190ba69",
+      "role": "employer",
+      "call": "approve",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 25,
+      "block_hash": "0x506eb6694adbdc54dcbbcb5277a803d5afcca1b76435d7a4b0baf789de02bc7b",
+      "transaction": "0x0f5bedea00e26244d93d24fb0c8e35150624f005d9c9b1bf513c9d8d4935c8ca",
+      "role": "agent",
+      "call": "approve",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 26,
+      "block_hash": "0x45983454678bf590d1a1cea0900822c6006be867b11eb61b792281b3c2ad7086",
+      "transaction": "0x930f87ad84c41e33179123dbb5e6e4eb295cd598f7b5cd4162f6b1fb0970d214",
+      "role": "reviewer1",
+      "call": "approve",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 27,
+      "block_hash": "0x95b8bd4f969202e4295b2654dc66c1de8d7f18fd63fc2e74249fd11ea1cd3d66",
+      "transaction": "0x935c41299973d1dc9a6f3c4c84abe34da16a1a688835df95f55c8c94432c13c1",
+      "role": "reviewer2",
+      "call": "approve",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 28,
+      "block_hash": "0x7a8d4899ac192a4e2c5b39522ba20b652121fdb748545121593e0ef2e13931e1",
+      "transaction": "0x7688225319134505092bc11dd0eac341ee9245025763ff10b7245ca812bea4b2",
+      "role": "reviewer3",
+      "call": "approve",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 29,
+      "block_hash": "0xb08e1f90e647d2cbaad1b818077a812fc41b24d8355f46f6c69ea5b694ed50c9",
+      "transaction": "0x16dcdd234ede21fb5ab59dd04825fedebd03bab4cdcb6a0295d6ba28a5381955",
+      "role": "governor",
+      "call": "addAdditionalAgent",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 30,
+      "block_hash": "0xb79df12ea618be0f8e567b2be24864b0735ad7719ea754d0a3e01c2dd94e4f1b",
+      "transaction": "0xb4e1fefa696de75a8ab7bb818493cca614e83c5628ef27e33ddeae7ecc4046b2",
+      "role": "governor",
+      "call": "addAdditionalValidator",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 31,
+      "block_hash": "0xafca4db69a92d3c02f260dbec8dc3eaddc46801450d7dda1dbd4ec2dcbaadc5a",
+      "transaction": "0xd25a52141d8b83643f74aae71f8c947cd762609f627cc8054bf60c25fc21dcb2",
+      "role": "governor",
+      "call": "addAdditionalValidator",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 32,
+      "block_hash": "0x0ddbba2d02cd53039b9a20f52ae49702d68fcabdeaa9684dc0195588f3ae31d7",
+      "transaction": "0x01ebdc7cd6a29e8953efb5cab44ef9684fd8447eab472239f3ecb7efb0cb49c4",
+      "role": "governor",
+      "call": "addAdditionalValidator",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 33,
+      "block_hash": "0x51141d2b347b408dc8ffdca5462760366b870c4e97f957546812e1e5861cdd2c",
+      "transaction": "0x3e5151c3396f2761a86ff1b802dd732faac0cf1efc9a4c5b9279a78ab795621c",
+      "role": "governor",
+      "call": "unpauseIntake",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "500000000",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 34,
+      "block_hash": "0xe85fb2912c15ad44f765b9a3d5dbe90856eafc5dfe60dbec73ad731816b5fe28",
+      "transaction": "0x67609ace7228fa97f4463ec57fa3c3bc237c5e4382a0034310be01771e91e1d3",
+      "role": "employer",
+      "call": "createJob",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "40000000",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "100000001"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 35,
+      "block_hash": "0xd23b7656f3a387b65aca214aa77de6726a8a72a01646cf8dcab67d930e2d49e2",
+      "transaction": "0xcb735be7a99f23d17603abd86cc6a17a6d1c04c8b9e7235c2278e8c4abffdc93",
+      "role": "agent",
+      "call": "applyForJob",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "34998200",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "105001801"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 36,
+      "block_hash": "0x45b50d7628ecd2cdba6089b60a0079a67e6a865c7833122f2f464a1975139374",
+      "transaction": "0x5c3ee0e7843fb5a26cf114b159f485a591e3f0c666f186e0154772f62a9fc982",
+      "role": "agent",
+      "call": "requestJobCompletion",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "34998200",
+        "reviewer1": "100000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "105001801"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 37,
+      "block_hash": "0x224e43ed1d57a8e7022e92fcc64b3f920adb41decc6e71851dce85558e35393f",
+      "transaction": "0x98bd7554fc6c66a1c6e2b8032634aa36a1e8d255b5d2b91cb377e2a5d1e4df82",
+      "role": "reviewer1",
+      "call": "validateJob",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "34998200",
+        "reviewer1": "85000000",
+        "reviewer2": "100000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "120001801"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "15000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 38,
+      "block_hash": "0x1d533f4ccd2d5808809dbe1a52883519674ab9c575f54ccf63127dd345720aa9",
+      "transaction": "0xb77a3f964c77ba9c8ca5e5c00dcd131b800fb670b58d856c28163136b3718d40",
+      "role": "reviewer2",
+      "call": "validateJob",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "34998200",
+        "reviewer1": "85000000",
+        "reviewer2": "85000000",
+        "reviewer3": "100000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "135001801"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "30000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 39,
+      "block_hash": "0xce07c81fac6d92f5b731be43fa2fafbfef0355fac4e516964471cfa3f4f799e3",
+      "transaction": "0x5b9095405e50e6b2142834a58fdfedca5c5d12876300695b966c0de4b639bb74",
+      "role": "reviewer3",
+      "call": "validateJob",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "34998200",
+        "reviewer1": "85000000",
+        "reviewer2": "85000000",
+        "reviewer3": "85000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "150001801"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "45000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 40,
+      "block_hash": "0x32e304ab0af028ab88d3223b8a71cb3d9319e34ac3902baf5c43cb06db6f7d7d",
+      "transaction": "0x75741244466f59b044ce25656785e4e4d0c06a542d46bfc2f33b74f661d1fd28",
+      "role": "reviewer1",
+      "call": "finalizeJob",
+      "status": 0,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "34998200",
+        "reviewer1": "85000000",
+        "reviewer2": "85000000",
+        "reviewer3": "85000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "150001801"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "45000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 41,
+      "block_hash": "0xb801559f83fcf5a73ddf1066b042a1c66bb4355286d8727c48b06fef539f9e59",
+      "transaction": "0xa6960bb36ba507027def304761349ae63bd15ecf7df13b213fe6a6b85956c132",
+      "role": "agent",
+      "call": "acceptJob",
+      "status": 0,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "34998200",
+        "reviewer1": "85000000",
+        "reviewer2": "85000000",
+        "reviewer3": "85000000",
+        "recipient30": "0",
+        "recipient10": "0",
+        "manager": "150001801"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "100000001",
+        "lockedAgentBonds": "5001800",
+        "lockedValidatorBonds": "45000000",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 42,
+      "block_hash": "0x4cff053cb7870b36bf73b48c403cf003e609b6a24a97eb02d608211e0e3b37e1",
+      "transaction": "0x84946d5e970c3658c446f483d0799eef838ef97cad0d890e681e83f51e94a7cc",
+      "role": "employer",
+      "call": "acceptJob",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "92000003",
+        "reviewer1": "102666666",
+        "reviewer2": "102666666",
+        "reviewer3": "102666666",
+        "recipient30": "30000000",
+        "recipient10": "10000000",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 43,
+      "block_hash": "0xde74274a9d283acde6834ba0fadef255a17441c9bc17ae6ec42731eef7319ffb",
+      "transaction": "0xacacc49a95f18ebbc8809c794bedd50362e64479ae2efd3aa9ea3af72ef84332",
+      "role": "employer",
+      "call": "acceptJob",
+      "status": 0,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "92000003",
+        "reviewer1": "102666666",
+        "reviewer2": "102666666",
+        "reviewer3": "102666666",
+        "recipient30": "30000000",
+        "recipient10": "10000000",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 44,
+      "block_hash": "0x8654c30e34b7cd1917624ab14810b8b5b92236777804c643c9d28e6773f9032d",
+      "transaction": "0xb52dcf79bb5983fea10ef9be77a76576ed36065e95fbe77217ac89c6d23ab8d0",
+      "role": "employer",
+      "call": "createJob",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999998",
+        "agent": "92000003",
+        "reviewer1": "102666666",
+        "reviewer2": "102666666",
+        "reviewer3": "102666666",
+        "recipient30": "30000000",
+        "recipient10": "10000000",
+        "manager": "1"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "1",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 45,
+      "block_hash": "0xb31a067bc64344f8ac4b5f9dd45eb0446301c140d3921003f399c63ca96fbc13",
+      "transaction": "0xc235a607d8d7170f9f524bd97cb5875d9d69c7a57ecbd5791bc87a6328d9352e",
+      "role": "employer",
+      "call": "cancelJob",
+      "status": 1,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "92000003",
+        "reviewer1": "102666666",
+        "reviewer2": "102666666",
+        "reviewer3": "102666666",
+        "recipient30": "30000000",
+        "recipient10": "10000000",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    },
+    {
+      "height": 46,
+      "block_hash": "0x9c15c2ca7e93d6ae2ce66c528bd73456b0f898c8ba5c14bb557a414b565cd0bd",
+      "transaction": "0xa0e7d4b02dbccce9f11cfc4bf2c95cb24c74c8463077b3e4469d92f7c940ce24",
+      "role": "employer",
+      "call": "cancelJob",
+      "status": 0,
+      "supply_micro_units": "840000000",
+      "balances_micro_units": {
+        "governor": "0",
+        "employer": "399999999",
+        "agent": "92000003",
+        "reviewer1": "102666666",
+        "reviewer2": "102666666",
+        "reviewer3": "102666666",
+        "recipient30": "30000000",
+        "recipient10": "10000000",
+        "manager": "0"
+      },
+      "liabilities_micro_units": {
+        "lockedEscrow": "0",
+        "lockedAgentBonds": "0",
+        "lockedValidatorBonds": "0",
+        "lockedDisputeBonds": "0",
+        "lockedClaims": "0"
+      }
+    }
+  ]
+}

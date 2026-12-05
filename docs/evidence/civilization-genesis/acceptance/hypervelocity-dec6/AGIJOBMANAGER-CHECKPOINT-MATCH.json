@@ -1,0 +1,92 @@
+{
+  "application": {
+    "commit": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+    "immutable_release_id": 423021187,
+    "tag": "v1.20.2"
+  },
+  "expected_refusals": 4,
+  "geth": {
+    "binary_sha256": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+    "commit": "8f1cb1550562e2066276b9b815af025758e03926",
+    "empty_key_store": true,
+    "fresh_script_reproduction_byte_identical": true,
+    "legacy_economics_reproduced": true,
+    "legacy_economics_sha256": "2f70f8faf890788941e490794a38b3fa466cbfa876b73127e02fba89aa7fa4ea",
+    "readback_path": "geth-checkpoints.json",
+    "readback_sha256": "7d860583f97445975f95021e0d6b912a4b62e86ce5f1525fc5118554885a50e8",
+    "release": "v1.17.11",
+    "terminal_hash": "0x9c15c2ca7e93d6ae2ce66c528bd73456b0f898c8ba5c14bb557a414b565cd0bd",
+    "verified_blocks": 46
+  },
+  "matched_checkpoints": 28,
+  "matched_state_values_in_each_lane": 420,
+  "native": {
+    "immutable_release_id": 470385211,
+    "issued_source": "055de3aea48d240a2f9cda152abfc3b7a31acbed",
+    "issued_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+    "legacy_lifecycle_receipt_canonical_body_reproduced": true,
+    "overlay": {
+      "elapsed_nanoseconds": 39094959620,
+      "launcher_sha256": "0c5dacd2322fdfd66332f0358e02c60ff63069f6dec29da04728e49fc4ed6f22",
+      "launcher_source": "d06f4da7b86c3d790c4906722da629f8c73a7cd5",
+      "mode": "RC.9 issue with experimental launcher overlay for this private replay only",
+      "readback_path": "experimental-native/native-matched-checkpoints.json",
+      "readback_sha256": "a309f86f653ffce0dda85957d1e38bd469f40085b43e0705419d306ec3d97624"
+    },
+    "release": "sovereign-testnet-v0.1.0-rc.9",
+    "stock": {
+      "elapsed_nanoseconds": 670610977847,
+      "matches_overlay_receipt_except_timing": true,
+      "mode": "Issued RC.9 verifier and one-shot Prague worker without a launcher overlay",
+      "readback_path": "native-matched-checkpoints.json",
+      "readback_sha256": "56edebe56072ae14838af6642f8deebeffc7d1eb286964853488b35584e848cc"
+    },
+    "stock_replay_status": "PASS",
+    "terminal_checkpoint": {
+      "block_id": "97f47db7dfe71fd4f899cad1e3bf3664ce3f421f05f446e78fe8b3ee6ef003d5f0f42748ea94c5836033b9865ffc1180:10908ec9a7043f73f9a9766b7a1e57fbd7b3f96b64beea99cc3cefb05bf5a2077193e57c73dc399223ae0312c3a28db1",
+      "chain_id": "4071bf60256d9e6253aeb36d43edc577715a4432020f497003a3e307859c8ce24992ec6677ef97fb2346be23999a865e:16f4cf66896b370b3ae84d2890c0ce290dcc939b9964d467ff2b073310393ef0dcef0dd1f6b1ab99b41572690d742e02",
+      "height": 43,
+      "state_root": "58c124eb4939491dad9e71ba7ebe131dac37855a8f3c5ae1305b45e582f16eb3046470a8508563397f1b0d25f4af7d34:a65cbd73bd08fcc668b0b85dc04da423ae5f452b90a833ef1c58a6c13cfb2789aabb6f9f6c336b514a084e89a20a42e1"
+    },
+    "verified_certificates": 43
+  },
+  "qualification_commit": "d4607e6c51e2c74d92577aa2175f50a5a402b033",
+  "qualification_parent": "d06f4da7b86c3d790c4906722da629f8c73a7cd5",
+  "qualified_at_utc": "2026-12-05T15:42:19.630691+00:00",
+  "recorded_rehearsal_setup_failures": [
+    {
+      "correction": "The repeat ran in a fresh workspace datadir",
+      "diagnosis": "Stock Geth safe free-space guard on the first duplicate tmpfs database",
+      "log": "low-space-geth-script-attempt/geth-restore.log",
+      "scope": "Geth repeat restore"
+    },
+    {
+      "correction": "An integer-nanosecond duration reproduced the complete stock receipt",
+      "diagnosis": "Wrapper stored a floating point duration which the issued bounded JSON codec rejects",
+      "log": "initial-native-output-format.log",
+      "scope": "First stock receipt writer"
+    }
+  ],
+  "schema": "sovereign.agijobmanager-checkpoint-equivalence-evidence/v1",
+  "scope": "Keyless archived, adapted AGIJobManager v1.20.2 common-administration fixtures. No independent network service, custody, transport equivalence or production performance claimed.",
+  "state_values_per_checkpoint": 15,
+  "status": "PASS_LOCAL_ARCHIVAL_APPLICATION_STATE_EQUIVALENCE",
+  "terminal_application_liabilities_mock_micro_units": {
+    "lockedAgentBonds": "0",
+    "lockedClaims": "0",
+    "lockedDisputeBonds": "0",
+    "lockedEscrow": "0",
+    "lockedValidatorBonds": "0"
+  },
+  "terminal_application_supply_mock_micro_units": "840000000",
+  "tests": {
+    "controls": [
+      "wrong Geth terminal block",
+      "incomplete or reordered receipt roster",
+      "offsetting intermediate participant balance discrepancy",
+      "intermediate custody discrepancy"
+    ],
+    "extra_checkpoint_contract_tests_passed": 2,
+    "native_lifecycle_unit_tests_passed": 7
+  }
+}

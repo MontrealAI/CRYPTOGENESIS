@@ -1,0 +1,195 @@
+{
+  "cohorts": [
+    {
+      "certified_accounts": 64,
+      "entry_proofs": {
+        "member-0000001": {
+          "balance": "5",
+          "canonical_proof_bytes": 64554,
+          "proof_commitment": "35636f7e52a670d32848e12bbc6551f89d01243f3e8beeb9dfc710034446cef6d67cfb35bffec98ba17dd65ff3ab5c76:4d321bd8eec95d19ac66f248880cc716e6efd1e93a6d2d20c7e6568929970eb750f15039f94255c98dd53e6e7dbf4318"
+        },
+        "member-0000050": {
+          "balance": "5",
+          "canonical_proof_bytes": 56025,
+          "proof_commitment": "19f77c073176546f8b655ff21d890481a21e5e810a814a8081a5be07b1ca12e70fa1830127262602a65837bd98c6002a:a805cec8be841b12b61ae19eb48754d4c96ac43caa8a6dabc52bc2c48e7d10a2780b4385e0e91aab9df5fd4ff121de44"
+        }
+      },
+      "funded_job": {
+        "amount": 15,
+        "arbiter": "arbiter",
+        "challenge": null,
+        "escrow": 15,
+        "evidence": null,
+        "expires": 178,
+        "reason": null,
+        "reviewer": "reviewer-0",
+        "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+        "sponsor": "sponsor-0",
+        "status": "open",
+        "verdict": null,
+        "worker": "worker-0"
+      },
+      "governed_reservation": 64,
+      "head": {
+        "block_id": "4e12a0a85b22ce643ca09edd77f4e464bfe3583986073ff5a49de09d803dbf7c11d0fd3c3fb313b912784bb97a224e9a:c8f266881ea395c1dd2fe8d0825340c0ef1fddf11a9c547ace6dde88ace39a59b450bf448b67e0ab9804e10f150c0fa4",
+        "chain_id": "a40c721d24b8888ed94d9a5e14ea3f8f0fd962515e65f3b92347560dd8f9f3251edfcb45e3e4f2ee71efd51b3f2b3156:6f8bc851bded0161d69584697cde4cda9997c109f92c9cc33637bee5ab540ba22bbc5d45b3eb0a2b8f1b94945a63fb33",
+        "height": 11,
+        "state_root": "36d54c73e16d63e8e634f32876fa6f0d552d452b13a07d6ca86b8c75f5cd67171ecbe4c75fd2ea2e98c57a45ff842bba:8ea149048f7e57f3e76b60fa35dcffe0a0fb7ce3ac1d63b80cc64c3952f6b5b5b729c702c8870b5c94f925a8f4df6ec5"
+      },
+      "manifest_canonical_bytes": 34909,
+      "native_prefix_canonical_bytes": 3407440,
+      "native_supply": {
+        "accounts": "268073",
+        "contracts": "0",
+        "job_escrow": "15",
+        "total": "268088"
+      },
+      "new_owners": 50,
+      "snapshot_canonical_content_bytes": 185907,
+      "snapshot_objects": 19
+    },
+    {
+      "certified_accounts": 256,
+      "entry_proofs": {
+        "member-0000001": {
+          "balance": "5",
+          "canonical_proof_bytes": 49121,
+          "proof_commitment": "c29318f649e20b4fafc5579a9c0ff2ba9fdc51870fa312cfadf44150dc89cc5c8bcc39e7f9ba187fe306e1b8a8ca80a8:761d1feb42c56082ad29382dcf569e82946520b9981834097e29f780e359b8b2048b4a2eeedce8eb3236909c1d211b94"
+        },
+        "member-0000242": {
+          "balance": "5",
+          "canonical_proof_bytes": 51365,
+          "proof_commitment": "59967be9ea0f63163ad56cafc4d82ea2c3a0cf47f0f7e810a8e42ae38e538022200928b26d37a13aec22007ebfeca894:6277d1f5a787950a489b31e2257daede6f6c043db0b3b085cbc77f3bc78c6be4eef29285d117f159e727dd5ec5619d11"
+        }
+      },
+      "funded_job": {
+        "amount": 15,
+        "arbiter": "arbiter",
+        "challenge": null,
+        "escrow": 15,
+        "evidence": null,
+        "expires": 178,
+        "reason": null,
+        "reviewer": "reviewer-0",
+        "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+        "sponsor": "sponsor-0",
+        "status": "open",
+        "verdict": null,
+        "worker": "worker-0"
+      },
+      "governed_reservation": 256,
+      "head": {
+        "block_id": "52b12cd3f403d6cac3f74bb0ca7856346536b1cda4948679665f61e50553c849314d319587f7ae2ea524824123203265:bd2e8a5f033b8c756e783cbc80946a76499b58725d90b5c1807d56dbe1757b4e7df1e11b8bdf209c561d387495b50b5a",
+        "chain_id": "a40c721d24b8888ed94d9a5e14ea3f8f0fd962515e65f3b92347560dd8f9f3251edfcb45e3e4f2ee71efd51b3f2b3156:6f8bc851bded0161d69584697cde4cda9997c109f92c9cc33637bee5ab540ba22bbc5d45b3eb0a2b8f1b94945a63fb33",
+        "height": 40,
+        "state_root": "acbbc6ebe8373fb91065358b5ac4c0bc02079dc645104287ba29050dc56a9a7227834abd67f5426d6f3c8e6551e72063:d755dd88fe3c82b8bb341da22af9032b02e07fecbaf8b3be0c128c83509de99a8be3ef39acd1292bb76d2e7a712586ba"
+      },
+      "manifest_canonical_bytes": 36556,
+      "native_prefix_canonical_bytes": 12460203,
+      "native_supply": {
+        "accounts": "268073",
+        "contracts": "0",
+        "job_escrow": "15",
+        "total": "268088"
+      },
+      "new_owners": 242,
+      "snapshot_canonical_content_bytes": 750882,
+      "snapshot_objects": 109
+    },
+    {
+      "certified_accounts": 1024,
+      "entry_proofs": {
+        "member-0000001": {
+          "balance": "5",
+          "canonical_proof_bytes": 54014,
+          "proof_commitment": "d1b24eeedcef35802e220dcd0bc0688aff5218eaf247fbb8973db6d2be84e7c96a67ec465c6ad03e1662fc35184f111a:f22f727a024f57552f2f943a6f92c7ed077425a1af5f34f3a482953f2286dd239219bdbf957345189a1c05068b63b0e3"
+        },
+        "member-0001010": {
+          "balance": "5",
+          "canonical_proof_bytes": 65392,
+          "proof_commitment": "3ba71a7abb80ef613617102a8d2940e8d7020383ed7c0f55a909540b898770bafedcb464eb28ee26751e1bd3b909fce6:87b5787537e20779c85e94c5e332630e1d7f81bfad8b5fabcb72b7c863266731b968758dcc81c404e0d7a3dc3dd46acb"
+        }
+      },
+      "funded_job": {
+        "amount": 15,
+        "arbiter": "arbiter",
+        "challenge": null,
+        "escrow": 15,
+        "evidence": null,
+        "expires": 178,
+        "reason": null,
+        "reviewer": "reviewer-0",
+        "spec": "4f9788c87a95695993d4746359ceea195b24a9d6b4a925814e6738f44b1e13eed2e074eecb888ce5a7492db2d6a51b66:9052c7f8eafe54bdc0a75be059e4889c3aea59d7d8111257a916ffccdaae2f7267756eb706e558f44f3e624553497d58",
+        "sponsor": "sponsor-0",
+        "status": "open",
+        "verdict": null,
+        "worker": "worker-0"
+      },
+      "governed_reservation": 1024,
+      "head": {
+        "block_id": "b4e42f3c2cbd5f0dbc0f83188fd45ca46a11ae913d8ed79879fe17614e35a5953558ffb71292c08ec523db357a870e7c:c386b8f7dc598a7806e19878d9bb607701b8af1aace592509a7ff38b01fb681ccdb4a785570260b5e5fb5cddaac5e0ee",
+        "chain_id": "a40c721d24b8888ed94d9a5e14ea3f8f0fd962515e65f3b92347560dd8f9f3251edfcb45e3e4f2ee71efd51b3f2b3156:6f8bc851bded0161d69584697cde4cda9997c109f92c9cc33637bee5ab540ba22bbc5d45b3eb0a2b8f1b94945a63fb33",
+        "height": 151,
+        "state_root": "f0f852aaee8bd0f719cc721071ffbe472eac111aa5ef0798933b29b416983261f73588a5c88a55e8f9c27693aad9b7e0:38a325d19bbb95cb88c2a55c0ec0f2ca8aee614decbfc8d69cb43d05a4dc545fc140b0aced1b5aa1b17afec3c274026f"
+      },
+      "manifest_canonical_bytes": 38204,
+      "native_prefix_canonical_bytes": 47870509,
+      "native_supply": {
+        "accounts": "268073",
+        "contracts": "0",
+        "job_escrow": "15",
+        "total": "268088"
+      },
+      "new_owners": 1010,
+      "snapshot_canonical_content_bytes": 2969429,
+      "snapshot_objects": 272
+    }
+  ],
+  "cold_timings": [
+    {
+      "accounts": 64,
+      "cohort_measurement_ns": 7306146,
+      "prefix_wall_ns": 367767229,
+      "wave_wall_ns": 367767229
+    },
+    {
+      "accounts": 256,
+      "cohort_measurement_ns": 22883577,
+      "prefix_wall_ns": 1419755104,
+      "wave_wall_ns": 1044503604
+    },
+    {
+      "accounts": 1024,
+      "cohort_measurement_ns": 30750305,
+      "prefix_wall_ns": 6106121377,
+      "wave_wall_ns": 4663114482
+    }
+  ],
+  "head": {
+    "block_id": "5fcf937f293a853eb3de2661aee607239e86224e7fe2482a7cb8e84dbddf75a8db6f3f899621b10f4d9e68380f30af5e:1ee3aa809a125e7935930af355de99245c749c408ea3d651fa87ca98bd87f91ff7462f9ab2f286864b8392f137e48d3d",
+    "chain_id": "a40c721d24b8888ed94d9a5e14ea3f8f0fd962515e65f3b92347560dd8f9f3251edfcb45e3e4f2ee71efd51b3f2b3156:6f8bc851bded0161d69584697cde4cda9997c109f92c9cc33637bee5ab540ba22bbc5d45b3eb0a2b8f1b94945a63fb33",
+    "height": 156,
+    "state_root": "db0816ed35e1ed11845650b56e48b7ff6fb381c82d918edbd982025069f44ad887906408e73819cdbe02f6b59899cc42:6b46d0e4bc2a022833ca9a8b4b74188599e491f0554316b26ffca55a6370fee6133e74501faa5c43f1886c394c39e330"
+  },
+  "native_replay": {
+    "certified_accounts": 1024,
+    "elapsed_ms": 6328,
+    "head": {
+      "block_id": "5fcf937f293a853eb3de2661aee607239e86224e7fe2482a7cb8e84dbddf75a8db6f3f899621b10f4d9e68380f30af5e:1ee3aa809a125e7935930af355de99245c749c408ea3d651fa87ca98bd87f91ff7462f9ab2f286864b8392f137e48d3d",
+      "chain_id": "a40c721d24b8888ed94d9a5e14ea3f8f0fd962515e65f3b92347560dd8f9f3251edfcb45e3e4f2ee71efd51b3f2b3156:6f8bc851bded0161d69584697cde4cda9997c109f92c9cc33637bee5ab540ba22bbc5d45b3eb0a2b8f1b94945a63fb33",
+      "height": 156,
+      "state_root": "db0816ed35e1ed11845650b56e48b7ff6fb381c82d918edbd982025069f44ad887906408e73819cdbe02f6b59899cc42:6b46d0e4bc2a022833ca9a8b4b74188599e491f0554316b26ffca55a6370fee6133e74501faa5c43f1886c394c39e330"
+    },
+    "supply": {
+      "accounts": "268088",
+      "contracts": "0",
+      "job_escrow": "0",
+      "total": "268088"
+    },
+    "wallet_balance": "1"
+  },
+  "refusals_replayed": 8,
+  "schema": "sovereign.civilization-scale-ramp-cold.v1",
+  "scope": "Disposable valueless research, common administration; no financial activation",
+  "source": "168588623f10be9eb09d4f55f58596ca74be605c"
+}
