@@ -3,12 +3,12 @@
 from copy import deepcopy
 import re
 
-from cryptogenesis import evm_storage_tree, state_pages, state_proof
+from cryptogenesis import certified_time, evm_storage_tree, state_pages, state_proof
 from cryptogenesis.sdk import fee_sponsor_reference
 from cryptogenesis.codec import digest, loads
 from cryptogenesis.ledger import LedgerError, _identifier, _object, envelope
 
-from . import evm, native, prague_client, prague_state_intent, prague_temporal_intent
+from . import evm, native, prague_client
 
 
 HANDOFF = "sovereign.native-compute-proposal.v1"
@@ -38,15 +38,12 @@ def simulate(ledger, body):
     scratch = ledger.state
     height = ledger.height + 1
     review = review_data(body["payload"])
-    if body["payload"]["input"].get("runtime") in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
-        time = scratch["certified_time"]
-        timestamp, slot = time["timestamp"], time["slot"]
-        if slot == 0:
-            # The enrolled EVM profiles first execute at slot one.
-            timestamp += 1
-            slot = 1
+    projected = certified_time.preview_intent_time(ledger, body)
+    if projected is not None:
+        timestamp, slot = projected
+        if timestamp != scratch[certified_time.FIELD]["timestamp"]:
             review["evm_preview_time"] = {"height": height, "timestamp": timestamp, "slot": slot}
-        scratch["certified_time"] = ledger._block_time(timestamp, slot, height)
+        scratch[certified_time.FIELD] = ledger._block_time(timestamp, slot, height)
     receipt = native.apply(ledger, scratch, envelope(body), height, charge=False)
     state_pages.index(scratch)
     if receipt["status"] == "committed" and receipt["action"] in ("deploy", "upgrade"):

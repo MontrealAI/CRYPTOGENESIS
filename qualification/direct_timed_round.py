@@ -1,5 +1,6 @@
 """Prepare a certified-time direct proposal before using the pinned round transport."""
 
+from cryptogenesis.certified_time import AwaitingElapsedSlot
 from cryptogenesis.evolution_transitions import proposer
 from cryptogenesis.ledger import LedgerError
 
@@ -18,7 +19,10 @@ def poll(node, neighbors):
             pending = node.queue.pending()
             if not pending:
                 return
-            body = node.store.prepare_live_block([pending[0]])
+            try:
+                body = node.store.prepare_live_block([pending[0]])
+            except AwaitingElapsedSlot:
+                return
             live_intents(ledger, body, standard=True, governed=True)
             node.store.vote(body)
     direct_round.poll(node, neighbors)

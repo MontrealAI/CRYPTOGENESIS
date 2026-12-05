@@ -3,13 +3,15 @@
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
-from cryptogenesis import evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
+from cryptogenesis import certified_time, evolution_constitution, evolution_registry as registry, ledger, sdk, state_pages, wallet
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet_app import WalletApplication
 from qualification.checkpoint_sync import page_name, restore_ledger, state_head
+from qualification.live_admission import LivePeer, LiveRoutes, TransferQueue
 from qualification.native_history import NativeHistory
 from qualification.unified_network import StandardCrypto
 from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
@@ -221,6 +223,51 @@ class PragueStateGovernanceTests(unittest.TestCase):
                 self.assertEqual(head.prepare_block([item], timestamp=AS_OF + 1)["slot"], 1)
                 self.assertEqual(state_head(head), retained_head)
                 self.assertEqual(head.state["certified_time"], retained_clock)
+
+    def test_first_temporal_deployment_survives_live_admission_and_restart(self):
+        migration = SealingFixture(self.v4_activation, self.seats, self.keys)
+        admission = self.admission(migration.ledger, prague_state_intent.PROFILE, prague_state_execution.specification())
+        migration.include(admission, timestamp=AS_OF)
+        for head in (self.v4_activation, migration.ledger):
+            with self.subTest(profile=head.compute_config()["evm"]), TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                retained = state_head(head)
+                clock = head.state[certified_time.FIELD]
+                self.assertEqual((clock["timestamp"], clock["slot"]), (AS_OF, 0))
+                packet = self.packet(head, "evm_create", {"gas": 150_000, "value": 1, "data": constructor(0, "00")})
+                path = root / "pending.sqlite3"
+                with closing(TransferQueue(path, head, governed=True)) as queue:
+                    self.assertTrue(queue.admit(head, packet)["accepted"])
+                with closing(TransferQueue(path, head, governed=True)) as queue, closing(
+                    StandardNativeStore(root / "node", self.genesis, crypto=self.backend, certified_base=head)
+                ) as store:
+                    self.assertEqual(queue.pending(), [packet])
+                    earliest = AS_OF + 1
+                    sample = AS_OF + self.genesis[certified_time.FIELD]["max_clock_error"]
+                    store.live_clock = certified_time.LiveClock(
+                        wall_ns=lambda: sample * certified_time.NS_PER_SECOND,
+                        monotonic_ns=lambda: (sample - AS_OF) * certified_time.NS_PER_SECOND,
+                    )
+                    peer = SimpleNamespace(rules=LiveRoutes(store.ledger, governed=True), queue=queue, store=store)
+                    self.assertIsNone(LivePeer.choose_proposal(peer))
+                    self.assertEqual(queue.pending(), [packet])
+                    sample += 1
+                    proposal = store.prepare_live_block(queue.pending())
+                    self.assertEqual((proposal["timestamp"], proposal["slot"]), (earliest, 1))
+                    self.assertEqual(state_head(store.ledger), retained)
+                    self.assertEqual(state_head(head), retained)
+                    self.assertEqual(head.state[certified_time.FIELD], clock)
+
+                    fixture = SealingFixture(head, self.seats, self.keys)
+                    fixture.include(queue.pending()[0], timestamp=proposal["timestamp"])
+                    self.assertEqual(fixture.seals[-1]["native_block"]["body"], proposal)
+                    certified = fixture.ledger
+                    receipt = certified.state["compute"]["receipts"][transaction_id(packet)]
+                    self.assertEqual(receipt["status"], "committed")
+                    self.assertEqual(certified.state["compute"]["evm"][receipt["evm"]["address"]]["balance"], 1)
+                    self.assertEqual(sdk.native_supply(certified)["total"], sdk.native_supply(head)["total"])
+                    queue.prune(certified)
+                    self.assertEqual(queue.pending(), [])
 
     def test_public_node_state_serializes_authenticated_slot_headers(self):
         legacy = self.v4_deployed.state["compute"]["evm"][self.address]

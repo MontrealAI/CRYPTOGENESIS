@@ -372,7 +372,10 @@ class LivePeer(Peer):
             if self.rules.can_sign_proposal(self.keys, commitment):
                 return commitment
         for intent in pending:
-            proposal = self.store.prepare_live_block([intent])
+            try:
+                proposal = self.store.prepare_live_block([intent])
+            except certified_time.AwaitingElapsedSlot:
+                continue
             commitment = self.rules.add(proposal)
             self.proposals[commitment] = proposal
             if self.rules.can_sign_proposal(self.keys, commitment):
