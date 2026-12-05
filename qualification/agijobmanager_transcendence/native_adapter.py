@@ -298,10 +298,11 @@ def verify_terminal_economics(opening, terminal, jobs):
 
 
 class Campaign:
-    def __init__(self, public, fixture, binding, lane):
+    def __init__(self, public, fixture, binding, lane, *, archive=None):
         self.public, self.fixture, self.binding, self.lane = public, fixture, binding, lane
+        self.archive = archive
 
-    def submit(self, role, signature, arguments, *, target=None):
+    def proposal(self, role, signature, arguments, *, target=None):
         parent = self.fixture.ledger
         reader = self.lane.Reader(parent, self.binding)
         target = reader.manager if target is None else target
@@ -310,19 +311,31 @@ class Campaign:
             "gas": GAS, "value": 0,
         })["payload"]
         body = parent.transaction("compute", reader.actors[role], payload, valid_for=1)
-        return self.certify(body, parent.state["certified_time"]["timestamp"] + 1)
+        return body, parent.state["certified_time"]["timestamp"] + 1
 
-    def certify(self, body, timestamp):
+    def submit(self, role, signature, arguments, *, target=None):
+        return self.certify(*self.proposal(role, signature, arguments, target=target))
+
+    def sign_packet(self, body):
         parent = self.fixture.ledger
         require(parent.transaction("compute", body["actor"], body["payload"], valid_for=1) == body,
                 "campaign signing proposal no longer matches the certified parent")
         auth = wallet.sign_message(parent.crypto, self.fixture.keys[body["actor"]], ledger.tx_message(body))
         require(set(auth) == set(ledger.PQ_ONLY_ALGORITHMS), "campaign requires both native PQ families")
-        packet = ledger.envelope(body, auth)
+        return ledger.envelope(body, auth)
+
+    def certify(self, body, timestamp):
+        return self.include_packet(self.sign_packet(body), timestamp)
+
+    def include_packet(self, packet, timestamp):
+        parent = self.fixture.ledger
         self.fixture.include(packet, timestamp=timestamp)
         seal = self.fixture.seals.pop()
         current = self.fixture.ledger
-        wallet.write_json(self.public / "seals" / f"{current.height:08d}.json", seal)
+        if self.archive is None:
+            wallet.write_json(self.public / "seals" / f"{current.height:08d}.json", seal)
+        else:
+            self.archive(current.height, seal)
         return parent, current, seal["native_block"], transaction_id(packet)
 
     def baseline(self):

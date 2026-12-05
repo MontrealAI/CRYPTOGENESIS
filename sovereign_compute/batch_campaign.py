@@ -26,14 +26,16 @@ SPEC = digest("batch-campaign-acceptance-v1", "Verify one frozen certificate rou
 PLAN = Path(__file__).with_name("batch-plan.json")
 
 
-def material(crypto=None):
+def material(crypto=None, *, key_for=None):
     crypto = StandardCrypto() if crypto is None else crypto
     validators = tuple(f"validator-{i}" for i in range(COUNT))
     governors = tuple(f"governor-{i}" for i in range(COUNT))
     commission_roles = [f"{role}-{index}" for role in ("sponsor", "worker", "reviewer") for index in range(COUNT)]
     accounts = (*commission_roles, "arbiter", "collector")
-    keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
-            for name in (*validators, *governors, *accounts)}
+    if key_for is None:
+        def key_for(name):
+            return wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+    keys = {name: key_for(name) for name in (*validators, *governors, *accounts)}
 
     def policy(name):
         return ledger.make_policy(keys[name].values())
