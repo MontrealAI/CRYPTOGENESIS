@@ -7,7 +7,7 @@ from copy import deepcopy
 from pathlib import Path
 
 from cryptogenesis import custody, ledger, sdk, wallet
-from cryptogenesis.codec import digest
+from cryptogenesis.codec import canonical, digest
 from cryptogenesis.node import Store
 from cryptogenesis.submission import transaction_id
 from sovereign_compute import economic_delegation as mandates, native_sdk
@@ -218,7 +218,11 @@ def verify(directory, pins):
         mandates.act(funded, stock.ALTERNATE, grants[1], exported["unused_quote"])
         original, previous = check_funding_proofs(funded, exported["proofs"]["funded"], grants)
         recovered = at("recovered")
-        check_controls(recovered, exported["controls"]["recovered"], "recovered")
+        certified_recovery, = history.blocks[funded.height]["body"]["transactions"]
+        recovered_controls = exported["controls"]["recovered"]
+        if canonical(recovered_controls.get("consumed-recovery")) != canonical(certified_recovery):
+            raise ValueError("recovery replay control differs from the authenticated recovery envelope")
+        check_controls(recovered, recovered_controls, "recovered")
         refuse(recovered, lambda: mandates.act(recovered, stock.ALTERNATE, grants[1], exported["unused_quote"]),
                "authority expired after credential change")
         refuse(recovered, lambda: native_sdk.verify_record_proof(exported["proofs"]["funded"]["job"],
