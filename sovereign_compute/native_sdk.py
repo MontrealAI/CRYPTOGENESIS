@@ -37,12 +37,18 @@ def simulate(ledger, body):
         raise LedgerError("Compute simulation requires an exact current native intent")
     scratch = ledger.state
     height = ledger.height + 1
+    review = review_data(body["payload"])
     if body["payload"]["input"].get("runtime") in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE):
         time = scratch["certified_time"]
-        scratch["certified_time"] = ledger._block_time(time["timestamp"], time["slot"], height)
+        timestamp, slot = time["timestamp"], time["slot"]
+        if slot == 0:
+            # The enrolled EVM profiles first execute at slot one.
+            timestamp += 1
+            slot = 1
+            review["evm_preview_time"] = {"height": height, "timestamp": timestamp, "slot": slot}
+        scratch["certified_time"] = ledger._block_time(timestamp, slot, height)
     receipt = native.apply(ledger, scratch, envelope(body), height, charge=False)
     state_pages.index(scratch)
-    review = review_data(body["payload"])
     if receipt["status"] == "committed" and receipt["action"] in ("deploy", "upgrade"):
         target = scratch["compute"]["contracts"][str(body["payload"]["input"]["contract"])]
         if "runtime" in target:

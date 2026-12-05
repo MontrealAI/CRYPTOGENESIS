@@ -117,6 +117,9 @@ AUTHENTICATED_STORAGE_REPLAY_PROFILES = {
         "00e7dd84b3ddbc51dcdb28861a3a54347a6b304fce7487f2901f2ba75c313ed6",  # bcf10a3, certified-time wallet preview
         "7045d171338ba72e135c831704cc4696da65efeec9e8d84085eb9123442b189c",  # Bounded public node state
     },
+    "2d5c9fec59a8b3c9bdfb55b6f0456ac4b2ea1c14094e747e9b06784c86ffb027": {
+        "cc247159d11be03fe2f590b6aa34f0b37a21e68a9812a9c8757df8f4a0860b4d",  # Wallet preview at clock activation
+    },
 }
 AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
     "cryptogenesis/evm_storage.py",

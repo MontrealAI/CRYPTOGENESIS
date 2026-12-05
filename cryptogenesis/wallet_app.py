@@ -429,6 +429,8 @@ class WalletApplication:
         preview = simulate(ledger, planned["review"]["transaction"])
         review = _review(planned["review"])
         review["compute_status"] = preview["execution"]["status"]
+        if "evm_preview_time" in preview["input"]:
+            review["evm_preview_time"] = preview["input"]["evm_preview_time"]
         if review["compute_status"] != "committed":
             raise ValueError("Compute simulation reverted at the verified height")
         review.update(omega_assets.review(ledger, payload))

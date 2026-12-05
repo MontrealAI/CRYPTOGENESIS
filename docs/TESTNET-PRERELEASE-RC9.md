@@ -5,6 +5,7 @@
 ## English
 
 RC.9 includes governed Prague V5 storage and certified reads of execution time, native units, receipts and logs. Wallet previews for Prague v4 and V5 use the next block height with the last certified timestamp and slot. They leave the certified ledger and balances intact.
+At clock activation, slot zero is the certified anchor. The wallet labels the earliest EVM preview time, one second after the anchor at slot one. The projection applies only to the preview.
 
 On governed V5 nodes, `/health` and `/state` render each EVM account’s storage as a JSON object with its authenticated `root` and populated-slot `count`. Use the storage proof API and an independently trusted state root to verify an individual slot. [Governed storage and proofs](STATE-TRANSCENDENCE.md)
 
@@ -26,6 +27,7 @@ On governed V5 nodes, `/health` and `/state` render each EVM account’s storage
 ## Français
 
 La RC.9 comprend le stockage gouverné de Prague V5 et la lecture certifiée du temps d’exécution, des unités natives, des reçus et des journaux. Les aperçus du portefeuille pour Prague v4 et V5 utilisent la hauteur du bloc suivant avec l’horodatage et le créneau certifiés. Ils laissent intacts le registre certifié et les soldes.
+À l’activation de l’horloge, le créneau zéro est l’ancre certifiée. Le portefeuille affiche le premier horodatage possible de l’aperçu EVM, une seconde après l’ancre au créneau un. La projection s’applique uniquement à l’aperçu.
 
 Sur les nœuds V5 gouvernés, `/health` et `/state` présentent le stockage de chaque compte EVM sous forme d’objet JSON avec sa racine authentifiée `root` et le nombre de cases occupées `count`. Utilisez l’API de preuve de stockage et une racine d’état issue d’une source de confiance indépendante pour vérifier une case. [Stockage gouverné et preuves](STATE-TRANSCENDENCE.md)
 

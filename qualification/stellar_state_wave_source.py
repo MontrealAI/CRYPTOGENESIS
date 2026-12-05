@@ -58,6 +58,7 @@ EXTENDED_READER_PROFILES = {
             "83461f34571c1381f3ade60688d66a3264ed337d9587bc0ed42057d91fc6d26f",
             "28eb5fc4fba5a7cfd567051989b881e1d9138147f1f6e63dbbc719efa9619081",  # bcf10a3, certified-time wallet preview
             "3619207115532c0768ff20be80fd9586583683c722ba2adb83b4d24f51adcfe7",  # Bounded public node state
+            "1bbd3068b7c45c1988ceb92a870f87009dcd69addd3f0bc20f05864ca2859f84",  # Wallet preview at clock activation
         },
         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
         + AUTHENTICATED_STORAGE_READER_FILES,
