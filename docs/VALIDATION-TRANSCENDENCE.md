@@ -44,6 +44,17 @@ Two nine-vote quorums in 13 seats share at least five signers. With at most four
 
 The released wheel generated and verified synthetic dual-PQ vote maps for 4 through 193 seats. At 13 seats the nine-vote map used **245,296 bytes**, above the old certificate reserve. At 193 seats its vote map used **3,515,896 bytes**, above the existing object limit. An offline binary transport of the same 13-seat signed votes used **183,926 bytes including its manifest**, compared with **245,634 bytes** for the framed JSON reference and **185,801 bytes** for paged DEFLATE. The reader verified every original signature. The binary wire format has not been activated in the validator network. [Released-wheel sizing](evidence/validation-transcendence/rc11-dual-pq-sizing.json) · [Matched transport cases](evidence/validation-transcendence/dual-pq-transport.json)
 
+### Matched verification and restoration
+
+Five rotated repetitions verified the same 54 phase and application signatures from the certified height-11 block. The in-process OpenSSL provider reduced median signature verification time from **376.092 ms** to **44.574 ms** in serial. Four verifier threads reduced it to **20.081 ms**, including pool creation and teardown. The four-thread arm used **61.460 ms** of CPU. Eight threads took longer than four on this host.
+
+Three fresh disk-backed restores per arm gave **5.914 s** through the OpenSSL executable and **0.892 s** through in-process libcrypto. Each arm used the same bounded verification cache semantics, checked every seal, reopened the observer without keys and returned the pinned state. The proof covers keyless recovery. Trusted signing custody, hosted consensus and network activation continue under their existing qualification. [Matched raw samples](evidence/validation-transcendence/native-verification-and-restore.json)
+
+```sh
+python -m qualification.validation_verification_benchmark "$WORK/roster" \
+  --trusted-checkpoint "$TRUSTED_CHECKPOINT" --libcrypto "$LIBCRYPTO"
+```
+
 ## Historical and economic continuity
 
 The installed RC.11 wheel reproduced the existing [two-domain escrow archive](STELLAR-DOMAIN-ESCROW.md), including its payment, refund and open lot. The new roster experiment is a separate certified history. The historical reader admitted the approved RC.11 dependency profile. Qualification of the larger-roster code as a reader of that archive remains separate. [Installed replay receipt](evidence/validation-transcendence/legacy-domain-replay.json)
@@ -61,5 +72,7 @@ For the established network use the [signed RC.11 packages](https://github.com/M
 Un historique d’essai avec TLS mutuel est passé de sept à treize validateurs. Chaque admission a été certifiée par le quorum précédent et approuvée par trois gouverneurs. Le nouveau membre a prouvé la possession de ses deux clés postquantiques. Neuf places ont suffi à certifier un transfert malgré quatre indisponibilités. Avec cinq indisponibilités, le transfert est resté en attente pendant six secondes, puis a été certifié au retour du quorum. Un remplacement a ensuite conservé treize places et permis de certifier le bloc 11.
 
 La restauration sans clés a vérifié les onze certificats et retrouvé les 1 000 TEST au point de contrôle retenu. Les processus se trouvaient sur une seule machine sous une seule administration. Le plus gros certificat complet occupait 990 747 octets. L’encodage binaire expérimental a réduit le transport d’un ensemble de neuf votes à 183 926 octets, manifeste inclus. Il reste hors du réseau actif.
+
+Avec les mêmes onze certificats, le temps médian de restauration sans clés est passé de 5,914 s avec l’exécutable OpenSSL à 0,892 s avec libcrypto en mémoire. Les deux parcours ont retrouvé le même point de contrôle.
 
 La RC.11 demeure la version publiée. Suivre les [consignes de mise en service](worldwide/PRODUCTION-COMMISSIONING-FR.md) et le [reçu Ubuntu](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7447834458) pour l’exploitation autorisée. L’inscription du successeur, la garde des clés et l’observation sous une administration distincte restent à confirmer. Le modèle financier joint sépare les coûts supposés des recettes mesurées et ne suppose aucune émission supplémentaire.

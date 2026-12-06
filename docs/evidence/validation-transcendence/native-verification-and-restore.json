@@ -1,0 +1,170 @@
+{
+  "arms": {
+    "libcrypto-2-threads": {
+      "median_cpu_ns": 63345393,
+      "median_elapsed_ns": 32684004,
+      "samples": [
+        {
+          "cpu_ns": 63345393,
+          "elapsed_ns": 32684004
+        },
+        {
+          "cpu_ns": 45964264,
+          "elapsed_ns": 24355375
+        },
+        {
+          "cpu_ns": 44543085,
+          "elapsed_ns": 23530550
+        },
+        {
+          "cpu_ns": 72642085,
+          "elapsed_ns": 37709678
+        },
+        {
+          "cpu_ns": 68888860,
+          "elapsed_ns": 36610948
+        }
+      ]
+    },
+    "libcrypto-4-threads": {
+      "median_cpu_ns": 61460289,
+      "median_elapsed_ns": 20080530,
+      "samples": [
+        {
+          "cpu_ns": 61460289,
+          "elapsed_ns": 19835385
+        },
+        {
+          "cpu_ns": 61174843,
+          "elapsed_ns": 20080530
+        },
+        {
+          "cpu_ns": 65086429,
+          "elapsed_ns": 21366013
+        },
+        {
+          "cpu_ns": 64323209,
+          "elapsed_ns": 23716953
+        },
+        {
+          "cpu_ns": 58973782,
+          "elapsed_ns": 19422671
+        }
+      ]
+    },
+    "libcrypto-8-threads": {
+      "median_cpu_ns": 82702927,
+      "median_elapsed_ns": 26119230,
+      "samples": [
+        {
+          "cpu_ns": 82794521,
+          "elapsed_ns": 26119230
+        },
+        {
+          "cpu_ns": 77677950,
+          "elapsed_ns": 23982297
+        },
+        {
+          "cpu_ns": 76343145,
+          "elapsed_ns": 22164086
+        },
+        {
+          "cpu_ns": 82702927,
+          "elapsed_ns": 27231177
+        },
+        {
+          "cpu_ns": 83285149,
+          "elapsed_ns": 26781132
+        }
+      ]
+    },
+    "libcrypto-serial": {
+      "median_cpu_ns": 44534437,
+      "median_elapsed_ns": 44573814,
+      "samples": [
+        {
+          "cpu_ns": 47078342,
+          "elapsed_ns": 47081574
+        },
+        {
+          "cpu_ns": 45840758,
+          "elapsed_ns": 45837304
+        },
+        {
+          "cpu_ns": 41155042,
+          "elapsed_ns": 41150277
+        },
+        {
+          "cpu_ns": 44534437,
+          "elapsed_ns": 44573814
+        },
+        {
+          "cpu_ns": 41685452,
+          "elapsed_ns": 41693101
+        }
+      ]
+    },
+    "openssl-cli-serial": {
+      "median_cpu_ns": 378337933,
+      "median_elapsed_ns": 376092407,
+      "samples": [
+        {
+          "cpu_ns": 378337933,
+          "elapsed_ns": 376092407
+        },
+        {
+          "cpu_ns": 380689017,
+          "elapsed_ns": 377286659
+        },
+        {
+          "cpu_ns": 371698072,
+          "elapsed_ns": 367145816
+        },
+        {
+          "cpu_ns": 393762154,
+          "elapsed_ns": 394590630
+        },
+        {
+          "cpu_ns": 371806907,
+          "elapsed_ns": 367687871
+        }
+      ]
+    }
+  },
+  "checkpoint": {
+    "chain_id": "28c1610f138c82bdaf0566a5df4e3235b045200d0a2f0c27d79b22a396febb9cd67f4c893911cfb9daa7644c50e6eba7:23b8c507e7f7c58cd64b5cb8163b25eed3e23b6f75c34cb1a5bbd8a49e48d5a855b8ded01fb0216dc872a0d43f56ab7a",
+    "height": 11,
+    "state_root": "5238ea46866277acb91f414aa26431af53a8099f8aebbb534cce73fe9fb30cf5b0c1b366da7602a618dc31b783c25438:511ab4c4b416e60e29930a0ce4138ac5ef94b36bb27a6a88bfaa818b8ac32e4f41e0edc1202f38265b07b161e97cbd14",
+    "tip": "f8db520696619811bd69cefeac60366e4e49dc4b7e22c91d2ac89920b3c9fc95377cc7fed65e60c9f7bdd487de304a34:ad620930a03054968a9fffbf9f3771d2e7eb4d4f2c104c57a26e748b15d898ea30b0aa9c42453a34069f15ef45327052"
+  },
+  "keyless_recovery": {
+    "arms": {
+      "libcrypto": {
+        "elapsed_ns": [
+          892291863,
+          886955557,
+          1079991841
+        ],
+        "median_elapsed_ns": 892291863
+      },
+      "openssl-cli": {
+        "elapsed_ns": [
+          5885190418,
+          5913828674,
+          6001858920
+        ],
+        "median_elapsed_ns": 5913828674
+      }
+    },
+    "scope": "Fresh backend and disk-backed observer per sample. Both arms use the same bounded per-instance verification cache, verify every retained seal and reopen the observer against the trusted state."
+  },
+  "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+  "matched_signatures_per_arm_per_repeat": 54,
+  "openssl_executable_sha256": "238d03b1d3a7f5aa3c9cf8171d483a32c227df0f5a606a55ab31f154c8aa60be",
+  "openssl_version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "recovery_harness_sha256": "15291196f49da8aa9b4f5ff5bab18200a6cabe2054db780c5fca630440cd68ae",
+  "repeats": 5,
+  "scope": "One host, matched native phase and application signatures. Timing excludes history and state replay and includes thread-pool creation and teardown in the threaded arms.",
+  "seal_sha256": "72b66d8dfa0e3718204c50ec8804535a43bb45bf168e73033bd49322ba115ba8",
+  "verdict": "PASS"
+}
