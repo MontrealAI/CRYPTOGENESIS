@@ -75,6 +75,9 @@ jobs:
           report="$(sha256sum "$out/spl-trial/direct-spl-roundtrip.json" | cut -d' ' -f1)"
           printf '%s\n' "$report" > "$out/spl-report-sha256.txt"
           "$out/consumer/bin/python" -I -B -c "${driver[@]}" --receipt-sha256 "$report" > "$out/spl-consumer.json"
+          controls='import sys,runpy,qualification; qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module("qualification.sovereign_exchange.spl_replay_controls",run_name="__main__")'
+          "$out/consumer/bin/python" -I -B -c "$controls" "$out/driver" "$out/spl-trial/direct-spl-roundtrip.json" \
+            --receipt-sha256 "$report" > "$out/spl-association-controls.json"
           if "$out/consumer/bin/python" -I -B -c "${driver[@]}" --receipt-sha256 "$(printf '%064d' 0)" > "$out/spl-pin-refusal.txt" 2>&1; then
             exit 1
           fi
@@ -111,7 +114,7 @@ jobs:
           grep -F 'Ethereum storage witness differs from the selected execution checkpoint' "$out/storage-root-refusal.txt"
           tar -czf "$out/sovereign-direct-spl-evidence.tar.gz" -C "$out" \
             source.txt tree.txt geth-version.txt spl-producer.json spl-consumer.json spl-report-sha256.txt \
-            spl-pin-refusal.txt spl-trial storage-replay.json origin-replay.json storage-root-refusal.txt proofs
+            spl-pin-refusal.txt spl-association-controls.json spl-trial storage-replay.json origin-replay.json storage-root-refusal.txt proofs
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
         with:
           subject-path: ${{ runner.temp }}/bridge/sovereign-direct-spl-evidence.tar.gz

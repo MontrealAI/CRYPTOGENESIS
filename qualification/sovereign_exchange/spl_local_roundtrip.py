@@ -36,6 +36,8 @@ INITIAL_TEST = 4_000_000
 LOCKED_TEST = 765_432
 DECIMALS = 6
 SCALE = 10**12
+RETURN_NONCE = sha256(b'direct-spl-return').digest()
+RECEIPT_ORDER = ('initialize-disposable-spl-test-mint', 'direct-spl-lock', 'direct-spl-return')
 
 
 def source_vm(payer):
@@ -78,7 +80,15 @@ def token_transfer(sender, mint, recipient, owner, amount, memo):
             owner=owner, amount=amount, decimals=DECIMALS)), Instruction(MEMO, memo, [])]
 
 
-def replay_source(scope, receipts, native_bridge):
+def return_claim(bridge, route, native_holder):
+    return keccak(encode(['address', 'bytes32', 'uint8', 'address', 'bytes32'],
+                         [bridge, route, 1, native_holder, RETURN_NONCE]))
+
+
+def replay_source(scope, receipts, native_bridge, native_holder):
+    require(scope.get('source_network') == 'local-litesvm' and scope.get('precision') == DECIMALS,
+            'Unsupported direct SPL qualification scope')
+    require(tuple(row['label'] for row in receipts) == RECEIPT_ORDER, 'Direct SPL receipt sequence differs')
     payer = Pubkey.from_string(scope['source_owner'])
     custody = Pubkey.from_string(scope['source_custody_owner'])
     mint = Pubkey.from_string(scope['mint'])
@@ -87,16 +97,22 @@ def replay_source(scope, receipts, native_bridge):
     require(str(escrow) == scope['escrow_ata'] and scope['source_token_program'] == str(TOKEN_PROGRAM_ID),
             'Source program or fixture custody differs')
     replay = source_vm(payer)
-    route = sha256(canonical(scope)).hexdigest()
+    route = sha256(canonical(scope)).digest()
+    expected_memos = {
+        'direct-spl-lock': {'route': route.hex(), 'settlement': native_bridge, 'recipient': native_holder,
+                            'purpose': 'deposit'},
+        'direct-spl-return': {'route': route.hex(), 'settlement': native_bridge,
+                              'claim': return_claim(native_bridge, route, native_holder).hex(), 'purpose': 'redemption'},
+    }
     require(str(replay.latest_blockhash()) == scope['initial_blockhash'], 'Source fixture anchors differ')
     for row in receipts:
         signed = VersionedTransaction.from_bytes(bytes.fromhex(row['signed_transaction_hex']))
         require(row == execute(replay, signed, row['label']), 'Keyless signed SPL replay differs')
-        if row['label'] in ('direct-spl-lock', 'direct-spl-return'):
+        if row['label'] in expected_memos:
             keys = signed.message.account_keys
             (memo,) = (json.loads(bytes(ix.data)) for ix in signed.message.instructions if keys[ix.program_id_index] == MEMO)
-            require(memo['route'] == route and memo['settlement'] == native_bridge,
-                    'Signed source memo differs from the admitted route or settlement')
+            require(memo == expected_memos[row['label']],
+                    'Signed source memo differs from the admitted transfer or return')
     minted = _layouts.MINT_LAYOUT.parse(replay.get_account(mint).data)
     require(minted.supply == INITIAL_TEST and minted.decimals == DECIMALS and minted.freeze_authority_option == 0,
             'Replayed SPL mint state differs')
@@ -123,7 +139,7 @@ def run(args):
         instructions.create_associated_token_account(payer, custodian, mint_id),
         instructions.mint_to_checked(models.MintToCheckedParams(program_id=TOKEN_PROGRAM_ID, mint=mint_id,
                                      dest=user_tokens, mint_authority=payer, amount=INITIAL_TEST, decimals=DECIMALS)),
-    ], 'initialize-disposable-spl-test-mint', evidence)
+    ], RECEIPT_ORDER[0], evidence)
 
     with operator_launcher(1):
         genesis, fixture = certified_prague_fixture(
@@ -151,10 +167,9 @@ def run(args):
         native.call('issue-spl-backed-test-claim', OTHER, bridge, 'issue(bytes32)', (entry,))
         amount = LOCKED_TEST * SCALE
         require(native.balance(bridge, recipient) == amount, 'Native SPL claim differs from the source debit')
-        nonce = sha256(b'direct-spl-return').digest()
         native.call('burn-native-claim-for-spl-return', OTHER, bridge, 'redeem(bytes32,bytes32,uint256)',
-                    (nonce, bytes(payer), amount))
-        claim = keccak(encode(['address', 'bytes32', 'uint8', 'address', 'bytes32'], [bridge, route, 1, recipient, nonce]))
+                    (RETURN_NONCE, bytes(payer), amount))
+        claim = return_claim(bridge, route, recipient)
         requested = native.view(bridge, 'claims(bytes32)', (claim,), ('bytes32', 'uint256', 'bytes32', 'bytes32'))
         require(requested == (bytes(payer), amount, bytes(32), bytes(32)), 'Native return differs from the reviewed SPL claim')
         release_memo = canonical({'route': route.hex(), 'settlement': bridge, 'claim': claim.hex(), 'purpose': 'redemption'})
@@ -172,7 +187,7 @@ def run(args):
                 'Native SPL claim or supply remains outstanding')
 
     balances = {'escrow': balance(source, escrow, mint_id, custodian), 'owner': balance(source, user_tokens, mint_id, payer)}
-    require(balances == {'escrow': 0, 'owner': INITIAL_TEST} == replay_source(scope, evidence, bridge),
+    require(balances == {'escrow': 0, 'owner': INITIAL_TEST} == replay_source(scope, evidence, bridge, recipient),
             'Replayed SPL return differs')
     wallet.write_json(args.output / 'checkpoint.json', checkpoint)
     result = {'scope': scope, 'inputs': inputs, 'native_checkpoint': checkpoint, 'native_terminal': terminal['accounting'],
@@ -191,7 +206,8 @@ def verify(args):
     require(sha256(raw).hexdigest() == args.receipt_sha256, 'Direct SPL receipt differs from the selected digest')
     result = json.loads(raw)
     scope = result['scope']
-    balances = replay_source(scope, result['source_receipts'], result['native_bridge'])
+    require(result.get('public_source_consensus') is False, 'This receipt requires the isolated SPL TEST scope')
+    balances = replay_source(scope, result['source_receipts'], result['native_bridge'], result['native_holder'])
     require(balances == result['source_terminal'] == {'escrow': 0, 'owner': INITIAL_TEST}, 'SPL balances differ')
     checkpoint = wallet.read_json(root / 'checkpoint.json')
     genesis = wallet.read_json(root / 'genesis.json')

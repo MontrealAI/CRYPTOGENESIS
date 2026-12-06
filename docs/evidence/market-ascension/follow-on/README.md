@@ -6,6 +6,8 @@ Three signed transactions executed under the SPL Token and Memo programs in Lite
 
 The source was an isolated Solana execution runtime. It required no Ethereum account or transaction. Public Solana Devnet consensus, route custody, and fee provisioning remain open. Both tested Agave validators failed to start in the available sandbox because it lacks `io_uring` support.
 
+Keyless replay checks the exact test scope and receipt order. The signed deposit memo binds the native recipient, and the signed return memo binds its exact redemption claim. The association controls in the hosted archive exercise a different expected recipient, a different settlement, a duplicate receipt and an unsupported scope.
+
 Use a clean RC.12 Python 3.12 environment with the bridge qualification dependencies and a separate Python environment installed from `qualification/sovereign_exchange/spl-linux-x86_64-cp312.lock.txt`. Stage `qualification/sovereign_exchange` and `qualification/erc4626_portability` beside the installed qualifications modules. The driver accepts `--receipt-sha256` with an existing archive for keyless replay. The signed transactions and native certificates are in the standalone evidence bundle. [Round-trip source](../../../../qualification/sovereign_exchange/spl_local_roundtrip.py)
 
 ## Ethereum accounting snapshot
