@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.final-delivery.source-bound-readback.v1",
-  "observed_at_utc": "2026-12-05T23:26:23.841572+00:00",
-  "observed_at_montreal": "2026-12-05T18:26:23.841572-05:00",
+  "observed_at_utc": "2026-12-06T00:03:57.528330+00:00",
+  "observed_at_montreal": "2026-12-05T19:03:57.528330-05:00",
   "freeze": {
     "tag": "sovereign-testnet-v0.1.0-rc.10",
     "selection": "frozen",
@@ -2765,7 +2765,7 @@
       "findings": 0,
       "receipt_sha256": "f4b42af16f0a6e2926943e349052dad719c93eaf4e636effaddd192a68c25e57"
     },
-    "latest_verified_release": "RC.10",
+    "latest_verified_release": "RC.11",
     "release_source": "edef206466533ef898a833b20ef037af323fb9a8",
     "rc10_candidate_source": "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
     "rc10_candidate_tree": "b30102a619e3f94879c8fae7ab3237c7731202cb",
@@ -4410,6 +4410,179 @@
         }
       ],
       "browser": "158.0.8127.0"
+    },
+    "rc11_public_deployment": {
+      "live": {
+        "url": "https://montrealai.github.io/CRYPTOGENESIS/",
+        "checked_at_utc": "2026-12-06T00:00:53+00:00",
+        "source": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+        "tree": "21a385c965b04dc3899950e560aafabcea83dc9c",
+        "deployment": 47584992999,
+        "release_id": 470730555,
+        "release_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+        "consumer_run": 47581915426,
+        "downloads": [
+          "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SHA256SUMS",
+          "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SOVEREIGN-WALLET-812eb31e81fd-macos.zip",
+          "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SOVEREIGN-WALLET-812eb31e81fd-windows-x64.zip",
+          "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.11/SOVEREIGN-WALLET-812eb31e81fd.tar.gz"
+        ],
+        "matching_files": 29,
+        "files": [
+          {
+            "file": "docs-fr.html",
+            "bytes": 9765,
+            "sha256": "506f55d6f4404fd69abdb8b3697e5e9d96160806b344ec9feab68773766cb3d8"
+          },
+          {
+            "file": "docs-search.js",
+            "bytes": 1024,
+            "sha256": "4cb5b81d2743729e938397902c4abe3f0ffeabb880ffe83ee3b84f3ef9f3f8e2"
+          },
+          {
+            "file": "docs.css",
+            "bytes": 2763,
+            "sha256": "7be3c8c3a0565b93192d092762f0a5375575be927a529d04c33e6c7f42edaadd"
+          },
+          {
+            "file": "docs.html",
+            "bytes": 9239,
+            "sha256": "77a8cde57dfbdfe5788f8e04d7ee2d2b93dcbaf6cdbcaacf587cbc8054f9e830"
+          },
+          {
+            "file": "fr.html",
+            "bytes": 26907,
+            "sha256": "3d58d3a6bacd6cd21390f59e55f5d52d38a949630ef6bc2e9643fd8ec3fb2bb4"
+          },
+          {
+            "file": "index.html",
+            "bytes": 24750,
+            "sha256": "d15a75a0f285bf0a13725741f14bc4652cce36271286ed9c86720f032e29a2da"
+          },
+          {
+            "file": "interface-en.webp",
+            "bytes": 67860,
+            "sha256": "799aef11714c755ac35f9e992f7b448c14c502d1a50e412c8c59416de858ad0b"
+          },
+          {
+            "file": "interface-fr.webp",
+            "bytes": 73196,
+            "sha256": "55595843907e70e45c020855bb22f8bdef302c90aa50f42f3a6c473da3a338f8"
+          },
+          {
+            "file": "ledger.jsonl",
+            "bytes": 292077,
+            "sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d"
+          },
+          {
+            "file": "snapshot.json",
+            "bytes": 1550,
+            "sha256": "8c097f69fdd1f28c7e0c609f454e1756bc9bd78300d3e85e6e2f9ae896ee7565"
+          },
+          {
+            "file": "sovereign-civilization.webp",
+            "bytes": 627446,
+            "sha256": "f64ce951f796c4219f57e7f2e0c180480d6fec9d7605d556788af148306b4be8"
+          },
+          {
+            "file": "stellar/capacity-en.png",
+            "bytes": 100133,
+            "sha256": "bf55065c6e04a0f837c80a18e437965da4ef6a940a172f8bfbbe699431b54c14"
+          },
+          {
+            "file": "stellar/capacity-fr.png",
+            "bytes": 103799,
+            "sha256": "408fc70a31932b63ec5aac4a815d7b2e9b13350a3f1f971ab4c18dd8c3385738"
+          },
+          {
+            "file": "stellar/criteria-en.md",
+            "bytes": 3396,
+            "sha256": "fd3dae9c592d97c8c74e2b30178934c23d17b0fb344f2fe6dc115240fa9beec4"
+          },
+          {
+            "file": "stellar/criteria-fr.md",
+            "bytes": 4169,
+            "sha256": "e5653c302c97b2a8419919d98bceca3d5a4ceb3aeba7043ef58b18946e06dbd5"
+          },
+          {
+            "file": "stellar/model-en.html",
+            "bytes": 44889,
+            "sha256": "70827efdbc6cfcdb7408e86e6601228305c9aaafab9ef5f011ada0061771f28c"
+          },
+          {
+            "file": "stellar/model-fr.html",
+            "bytes": 46344,
+            "sha256": "32e76152165a5816ffb4a11564fd967a39dccfdd6f3621fbd77e752fb81e2926"
+          },
+          {
+            "file": "stellar/model-theme.css",
+            "bytes": 2684,
+            "sha256": "40cf87e1a3c21b1ab49e11fb3304a731c27805d01530cb63291b81d2731e5449"
+          },
+          {
+            "file": "stellar/model-ui.js",
+            "bytes": 6386,
+            "sha256": "3659df0acacde911d940619040783ca2cfdd4616714bbfdaea9aca4818e73746"
+          },
+          {
+            "file": "stellar/model-verification.json",
+            "bytes": 756,
+            "sha256": "5f4f964b76e25142ca0f71cca45cc0c7683adc9f1569a17a3e729138f04a1629"
+          },
+          {
+            "file": "stellar/scenario-results.csv",
+            "bytes": 5619,
+            "sha256": "42035cbb57cb3d4985ecffc72aa57d9f0bea8396c7f653e804592e0463c8b6b7"
+          },
+          {
+            "file": "stellar/scenario-results.json",
+            "bytes": 38002,
+            "sha256": "c1ba306f3c8d27776dc40f85373a80e241d43e18f3345b4b842eb6e60bd57c78"
+          },
+          {
+            "file": "stellar/scenarios.json",
+            "bytes": 5534,
+            "sha256": "ab1d05c8a6ede5ffe12e8cc739b52d255b05fd074116d78bb00bc4a70d199104"
+          },
+          {
+            "file": "style.css",
+            "bytes": 13748,
+            "sha256": "fc6ac6b69cc36b5dd476621b17168629acdeeaf2e5d72da76b7a13730c8893a5"
+          },
+          {
+            "file": "worldwide-fr.html",
+            "bytes": 90245,
+            "sha256": "aff12252902cda6421f0df87e97a22b62a86bbfa303263ba007d5b750f017713"
+          },
+          {
+            "file": "worldwide-operator-field-guide.pdf",
+            "bytes": 100686,
+            "sha256": "a5a29e6bff892fb46447f195a5fe6a9022d09606de5df762cf37d07161ab5024"
+          },
+          {
+            "file": "worldwide-operator-kit.zip",
+            "bytes": 1460037,
+            "sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+          },
+          {
+            "file": "worldwide.css",
+            "bytes": 1949,
+            "sha256": "c8067e72eb9da19986eea8ec7ca8252f40ebb87469cb8820ee46b62a618b6997"
+          },
+          {
+            "file": "worldwide.html",
+            "bytes": 83233,
+            "sha256": "2bac6c5fb65818fa5818a281fdcc2e7343b6a3bd80b9d6c68cdbb0d79f224a03"
+          }
+        ]
+      },
+      "browser": {
+        "views": 10,
+        "findings": 0,
+        "journeys": 2,
+        "bilingual_paths": 8,
+        "receipt_sha256": "e800886cfc48275d7dbe4d52456c5c259f44abf54f08d9b2535717a1610cc29d"
+      }
     }
   },
   "economic_campaign": {
@@ -4450,7 +4623,7 @@
       "stock_opening_replay_completed": true,
       "transaction": "8fa8edac10e1d7b33d1c504e759551dd69c9677d89e8466c7e61e38ad11a581a"
     },
-    "complete_independent_terminal_replay": "NOT RUN",
+    "complete_independent_terminal_replay": "BLOCKED",
     "first_staged_retry": {
       "status": "FAIL",
       "height": 1814,
@@ -4464,9 +4637,9 @@
       "orchestrator_sha256": "89918cb0d4a898e2e7b0d4125d7614b6f951be1b763e733949db75180e0aec7c",
       "exclusive_producer_count": 1
     },
-    "next_action": "Verify the full public prefix and reconcile the pending packet before any guarded continuation.",
+    "next_action": "Complete the running installed keyless terminal replay",
     "height_recorded_in_retained_journal": 3506,
-    "terminal_reconciliation": "NOT RUN",
+    "terminal_reconciliation": "PASS",
     "pending": {
       "height": 3507,
       "job": 491,
@@ -4551,11 +4724,60 @@
       "compressed_seal_sha256": "63958ebfffeb2f8e9fc1d92635143a9e270d87c9c6728e54f508004ad7bcdd90",
       "recorded_outcome": "committed",
       "terminal": false
+    },
+    "terminal_observation": {
+      "scope": "Separate local valueless thousand-Job successor under its enrolled durable signing authority",
+      "scope_sha256": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+      "plan_sha256": "435b162a71b4c341bf7ae8d35ed76746593d3bd7d9bd2bccc37c957a2eb9fa46",
+      "funding_checkpoint": {
+        "block_id": "fda4c94db9f12e6ec069e4d18fa3482c09e1ecc7deeeab0a410af438d80a71986182086a38fe64ac73b02c93b172bcd9:833b6a51913ce5bb84808b6c65aef52040510f6aac31471a495fb0580857afdcefc1fde688d881184502b967766670cb",
+        "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+        "height": 1043,
+        "state_root": "19cd60d2f5e8db74259ab80ee33a727907ecf662f627a7d9a7ebcfd649663ce2378094ff6530970dba549e05d52d6a2d:aa41de6beb66839f4ecad04d54241d24eb74b834c0707e9b9e1cdd484034debbf42dc73934ca0d50a84eed1fa1cae37f"
+      },
+      "funding_counts": {
+        "cancelled": 0,
+        "funded": 1000,
+        "settled": 0
+      },
+      "terminal_checkpoint": {
+        "block_id": "703557a71accda7ddaf366beb83a0c7bc30712681d09a415f819bc3f8e5797d8e23c10d5ca20e4f21a8ad50fae567a29:8c27777332d3bb370ececaa241237c65a24ca87b24e7cadc7e4f10b9b1eed5c455d23fe4ad148d5062b4be3cccfd0910",
+        "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+        "height": 5794,
+        "state_root": "8ddf3c642b8aeea9787eeace822e5131d1d5be551d2353c98ea0ca528e3cfe549a0b857f8c58f1d3d68161526f0c79b5:bf6d2ba59f2a585e2dd251dd0ca57e097bd93c41bcab7f669814440a181de913ab7c14a25b05a2fe12e118688a5f2a0e"
+      },
+      "terminal_counts": {
+        "cancelled": 250,
+        "funded": 0,
+        "settled": 750
+      },
+      "terminal_liabilities": {
+        "lockedAgentBonds": "0",
+        "lockedClaims": "0",
+        "lockedDisputeBonds": "0",
+        "lockedEscrow": "0",
+        "lockedValidatorBonds": "0"
+      },
+      "terminal_application_supply": "840000000",
+      "native_supply": "11892097253",
+      "native_fees": 1387842217,
+      "certified_operations": 5751,
+      "terminal_certificate_sha256": "9916fe68d2847ef50f23bb577cee994f6ebe9f0d9b9084b517199e8b50f19d31",
+      "producer_receipt_sha256": "ebb37cee7509ff4aba11429102514af5180d35a8cc042be866bf3e989623a73f",
+      "archive": {
+        "tar_sha256": "ae59240f654f4eb21121711f9b0fc329c6dec1377dfb05d73b69ceb3d8ee577b",
+        "manifest_sha256": "10d6ec169c08028d67a68aa3df7b560aed262c51b89b774b8bf596298a1b8831",
+        "file_count": 23076,
+        "retained_parts": 10,
+        "bytes": 1554472960,
+        "source_package_sha256": "3ffa474748ab38d4e361fa8777b9cd0f8506f6ec09454cbf83bcc6b9eb1013bf",
+        "portable_replay_input_preflight": "PASS"
+      }
     }
   },
   "operations": {
     "status": "BLOCKED",
-    "requirement": "Authorized persistent successor operator and service access, enrolled on-host signer custody and a separately administered observer.",
+    "requirement": "Enrolled successor topology, authorized on-host service activation and a separately administered observer. Retain advancing checkpoints, scheduled backup and an independent restore.",
     "prior_working_validators_to_protect": 4,
     "existing_backup_interval_hours": 1,
     "verified_successor_start": false,
@@ -4578,6 +4800,27 @@
       "scope": "Disposable Linux fixture using published release bytes and fresh wheel installation",
       "persistent_service_started": false,
       "organization_independent_observer": false
+    },
+    "authorized_ubuntu_receipt": {
+      "status": "PASS",
+      "scope": "Operator-recorded isolated Ubuntu installation, public validator diagnostic and read-only keyless recovery of an existing valueless backup",
+      "receipt_url": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7447834458",
+      "observed_at_utc": "2026-12-05T23:46Z",
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "release_id": 470730555,
+      "manifest_sha256": "36a9124a5e1c2e5aca7330f799b27a7025ff0315488918cb6b711115fdedfe92",
+      "asset_sha256": {
+        "cryptogenesis_omega-0.1.0-py3-none-any.whl": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8",
+        "sovereign-validator-linux-amd64": "842df2489b48251ac33a7b43113e5d2dd64348fef625663d2bebb715baf689c6"
+      },
+      "operator_kit_entries_verified": 20,
+      "isolated_restore_height": 3,
+      "test_units_conserved": 1000,
+      "original_validators_unchanged": 4,
+      "backup_unchanged": true,
+      "clock_synchronized": true,
+      "successor_started": false,
+      "independent_operator_observation": "BLOCKED"
     }
   },
   "main_ceremony_replayed_proofs": {
@@ -5249,7 +5492,7 @@
     "website_run": 47578269270,
     "qualification": "PASS",
     "release": "PASS",
-    "consumer": "BLOCKED",
+    "consumer": "PASS",
     "frozen": true,
     "parents": [
       "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
@@ -6703,17 +6946,35 @@
     "consumer_evidence": {
       "id": 47581915426,
       "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "jobs": [
         {
           "id": 145868060009,
           "name": "consume (ubuntu-24.04)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47581915426/job/145868060009",
           "run_attempt": 1,
-          "platform": "Linux"
+          "platform": "Linux",
+          "artifact_id": 15959921121,
+          "artifact_sha256": "sha256:381e98ac6530a6eebc5363d0fee018d779fb52a459567399906e9d4d7fe6a2c5",
+          "native_replay": {
+            "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+            "height": 2,
+            "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+          },
+          "wallet": {
+            "scope": "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+            "height": 6,
+            "funded": "640a34768c61b85852f0ebcd973b40841d28ee0f9c1af4b9dd8acfe69ced4ab4",
+            "transferred": "9d729d8727878c901d5f07e05b34035e9710ed3524389895c10cd29dd2fc2201",
+            "rotated": "ab8fb43f8651ebc617906be800e8bf8bd20e4835cddb24e2f147c8f420185dcf",
+            "recovered": "06567f74798510a853686f74cd45f0e6ce94df01d2a654f937614ef6ab461ecc"
+          },
+          "architecture": "x86_64",
+          "verified_downloads": 38,
+          "civilization_r01_replay_sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e"
         },
         {
           "id": 145868059655,
@@ -6769,7 +7030,7 @@
         }
       ],
       "manifest_sha256": "36a9124a5e1c2e5aca7330f799b27a7025ff0315488918cb6b711115fdedfe92",
-      "receipts_authenticated": false
+      "receipts_authenticated": true
     }
   },
   "pr51": {
@@ -7153,5 +7414,23 @@
   "consumer_completion_readback": {
     "completed_at_utc": "2026-12-05T22:27:15Z",
     "scope": "All three downloaded artifact ZIPs matched GitHub SHA-256 and ZIP CRC checks. Each receipt bound immutable release ID, source, tag, manifest and attestation; the desktop seven-download subsets matched the Linux 38-download inventory. Linux portable receipt SHA-256 matched hosted log. Not a persistent production installation."
+  },
+  "prelaunch_decision": {
+    "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+    "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+    "release_id": 470730555,
+    "publication": "PASS",
+    "clean_public_installation": "PASS",
+    "bilingual_public_website": "PASS",
+    "ubuntu_isolated_install_and_restore": "PASS",
+    "persistent_successor_operation": "BLOCKED",
+    "production_launch": "BLOCKED",
+    "financial_activation": "ABSTAIN",
+    "commissioning_replacement_accepted": false,
+    "missing_for_launch": [
+      "Enrolled successor and separately administered observation with service, finality, backup and restore receipts",
+      "Applicable commissioning acceptance",
+      "Owner review and authorization of the integrated release"
+    ]
   }
 }

@@ -5506,7 +5506,7 @@
         ]
       },
       "evidence": "release-transcendence/final-delivery/source-bound-delivery.json",
-      "evidence_sha256": "96e28d2b98a5a4dd2107a7c4edcab98557faf4f81de430ae9ee5591b10f5510c",
+      "evidence_sha256": "127d1d16afb53ff8d02111c06e55e97d886fda3bf908493bd471c9337771b460",
       "current_workflow_counts": {
         "success": 25
       },
@@ -6341,7 +6341,7 @@
         "website_run": 47578269270,
         "qualification": "PASS",
         "release": "PASS",
-        "consumer": "BLOCKED",
+        "consumer": "PASS",
         "frozen": true,
         "parents": [
           "8082cf65e18aa6cbbbc8293c5b8aab51a42d4d2f",
@@ -7795,17 +7795,35 @@
         "consumer_evidence": {
           "id": 47581915426,
           "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "jobs": [
             {
               "id": 145868060009,
               "name": "consume (ubuntu-24.04)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47581915426/job/145868060009",
               "run_attempt": 1,
-              "platform": "Linux"
+              "platform": "Linux",
+              "artifact_id": 15959921121,
+              "artifact_sha256": "sha256:381e98ac6530a6eebc5363d0fee018d779fb52a459567399906e9d4d7fe6a2c5",
+              "native_replay": {
+                "chain_id": "aa58059c581f32f732e2b110dae497bdc317bc7d98ebdd1b73161ead07e8265ac0b292228dd483884cbaac28f4282121:e34e988361b61a56a988809bd3927e9b6705d6d658f0202386303c6c29dde57c8e8540e6a8b2ff3248a7bceb292b4e95",
+                "height": 2,
+                "tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+              },
+              "wallet": {
+                "scope": "Installed Linux application, Chromium desktop and emulated mobile browser, valueless four-validator mTLS fixture",
+                "height": 6,
+                "funded": "640a34768c61b85852f0ebcd973b40841d28ee0f9c1af4b9dd8acfe69ced4ab4",
+                "transferred": "9d729d8727878c901d5f07e05b34035e9710ed3524389895c10cd29dd2fc2201",
+                "rotated": "ab8fb43f8651ebc617906be800e8bf8bd20e4835cddb24e2f147c8f420185dcf",
+                "recovered": "06567f74798510a853686f74cd45f0e6ce94df01d2a654f937614ef6ab461ecc"
+              },
+              "architecture": "x86_64",
+              "verified_downloads": 38,
+              "civilization_r01_replay_sha256": "566fae9e8359ed398a97af51ac1504ab164ed9a295a493ecff54670fd5c6532e"
             },
             {
               "id": 145868059655,
@@ -7861,8 +7879,26 @@
             }
           ],
           "manifest_sha256": "36a9124a5e1c2e5aca7330f799b27a7025ff0315488918cb6b711115fdedfe92",
-          "receipts_authenticated": false
+          "receipts_authenticated": true
         }
+      },
+      "rc11_prelaunch_decision": {
+        "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+        "tree": "a150728cd0285213dc0af83398f31f2ac04a592e",
+        "release_id": 470730555,
+        "publication": "PASS",
+        "clean_public_installation": "PASS",
+        "bilingual_public_website": "PASS",
+        "ubuntu_isolated_install_and_restore": "PASS",
+        "persistent_successor_operation": "BLOCKED",
+        "production_launch": "BLOCKED",
+        "financial_activation": "ABSTAIN",
+        "commissioning_replacement_accepted": false,
+        "missing_for_launch": [
+          "Enrolled successor and separately administered observation with service, finality, backup and restore receipts",
+          "Applicable commissioning acceptance",
+          "Owner review and authorization of the integrated release"
+        ]
       }
     }
   }
