@@ -1,0 +1,36 @@
+{
+  "inherited_proof_checks": 14,
+  "installed_native_keyless_replay": {
+    "height": 8,
+    "keyless": true,
+    "scope": "tokenogenesis-local-test-only-v1",
+    "state_root": "4f3b7e52c0d83712a4688b782f2b5d31214962d75e715474e83930b14ddac7d758d702c12555f97a36c31767d8546403:d3f0c993f84719d67f79f75117eb87bb53faa2e9a7c88e925886213ac681518d0684432f2a40cf9f95d4530b153941e7",
+    "test_supply": 500,
+    "verified": true
+  },
+  "native_checkpoint": {
+    "balances": {
+      "appeal": 3,
+      "evidence": 12,
+      "network-fees": 16,
+      "seat-0": 87,
+      "seat-1": 85,
+      "seat-2": 10,
+      "seat-3": 175,
+      "test-escrow": 0,
+      "test-payer": 112
+    },
+    "chain_id": "b61e726d4c8c640123731f9e5720a9ba2568fe2c6651af5cbe03eba1b69463981eb00371f85b6d7e148e117685c2d10f:ad917f8cb1f155e18faf831b7f5beb98c5918714c22105234981b27fdfcdaeac56df59a4a782724b967a5a4ca9f1f798",
+    "height": 8,
+    "scope": "tokenogenesis-local-test-only-v1",
+    "state_root": "4f3b7e52c0d83712a4688b782f2b5d31214962d75e715474e83930b14ddac7d758d702c12555f97a36c31767d8546403:d3f0c993f84719d67f79f75117eb87bb53faa2e9a7c88e925886213ac681518d0684432f2a40cf9f95d4530b153941e7",
+    "test_supply": 500,
+    "tip": "f81cbc1e87875e8d1013156773a0cce0dfa5f576fb4fe217bef9d697b24e8930be39edd7c301cadf5ef0c95c130de999:53585e7f8f9cfdb4577f714fbb98668942058faaea254e81f29ab8bce45c54dd798eec673cefb503cd86fbba3b5a0cea"
+  },
+  "openssl": "3.5.9",
+  "python": "3.12.16",
+  "related_python_tests_passed": 19,
+  "scope": "local reproducible qualification and off-checkout installed research wheel",
+  "stock_monetary_study_reproduced": true,
+  "wheel_sha256": "1830488eaffa25346eb0b234536b5bb827595e064943f644bf80846bcbec4d34"
+}

@@ -1,0 +1,83 @@
+{
+  "receipt": {
+    "disposition": {
+      "closing_payer_credits": 108,
+      "committed_credits": 468,
+      "funds_created": 0,
+      "opening_payer_credits": 480,
+      "seats_paid": {
+        "seat-0": 87,
+        "seat-1": 85,
+        "seat-2": 10,
+        "seat-3": 175
+      },
+      "unused_reservation_returned": 96,
+      "verification_paid": {
+        "checker": 12,
+        "reviewer": 3
+      }
+    },
+    "events_applied": 5,
+    "family": "retainer_and_proof",
+    "final_decisions": {
+      "seat-0": "accept",
+      "seat-1": "accept",
+      "seat-2": "reject",
+      "seat-3": "accept"
+    },
+    "retries_ignored": 1,
+    "scenario": "cost-of-entry",
+    "schema": "sovereign.tokenogenesis.simulation-settlement.v1",
+    "terminal_digest": "fd04897e6faa5d94ee5671855554a1d83d5c37eeecc7a8a16615965ec1b832d8ca7b764fafa196667cbe418841dea3f9:2b7baeddab13d8144d64815889a0bd6b88539f254310d6e056e972b339d484de992183e2395dc5b058f0fbc2370ade23"
+  },
+  "submitted_events": [
+    {
+      "actor": "evidence",
+      "decision": "accept",
+      "evidence": "74fb04ca04ff8a38304a0a16f66c0845a2c09af0041d4b8d0e555efb6f911693",
+      "id": "seat-0-initial",
+      "seat": "seat-0",
+      "stage": "initial"
+    },
+    {
+      "actor": "evidence",
+      "decision": "disputed",
+      "evidence": "70c77cd505f5b964975e16d9d12cf812ce762e9a5233ff04fce115c7b45394c4",
+      "id": "seat-1-initial",
+      "seat": "seat-1",
+      "stage": "initial"
+    },
+    {
+      "actor": "appeal",
+      "decision": "accept",
+      "evidence": "0a84e7fc9c0b02d478e91aeffbcd78f4a567011d13591850114eb84fb325b0ca",
+      "id": "seat-1-appeal",
+      "seat": "seat-1",
+      "stage": "appeal"
+    },
+    {
+      "actor": "evidence",
+      "decision": "reject",
+      "evidence": "ac20feb86c145c7faed57e1a75f797162ab259a3d46657e796702aa7ae840f14",
+      "id": "seat-2-initial",
+      "seat": "seat-2",
+      "stage": "initial"
+    },
+    {
+      "actor": "evidence",
+      "decision": "accept",
+      "evidence": "79e87cfd455b7293e3e2fc017f1567d793f9134f4e76b887baa2af8dd0c99fe7",
+      "id": "seat-3-initial",
+      "seat": "seat-3",
+      "stage": "initial"
+    },
+    {
+      "actor": "evidence",
+      "decision": "accept",
+      "evidence": "79e87cfd455b7293e3e2fc017f1567d793f9134f4e76b887baa2af8dd0c99fe7",
+      "id": "seat-3-initial",
+      "seat": "seat-3",
+      "stage": "initial"
+    }
+  ]
+}

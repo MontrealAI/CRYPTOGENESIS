@@ -1,0 +1,87 @@
+{
+  "activation_checkpoint": null,
+  "aggregate_assumption": "one equivalent funded fixture per thousand participants per period; arithmetic load only",
+  "aggregate_capacity_scenarios": [
+    {
+      "aggregate_maximum_research_credits": "484",
+      "stipulated_contracts_per_period": "1",
+      "synthetic_population": "1000"
+    },
+    {
+      "aggregate_maximum_research_credits": "484000",
+      "stipulated_contracts_per_period": "1000",
+      "synthetic_population": "1000000"
+    },
+    {
+      "aggregate_maximum_research_credits": "484000000",
+      "stipulated_contracts_per_period": "1000000",
+      "synthetic_population": "1000000000"
+    },
+    {
+      "aggregate_maximum_research_credits": "484000000000",
+      "stipulated_contracts_per_period": "1000000000",
+      "synthetic_population": "1000000000000"
+    },
+    {
+      "aggregate_maximum_research_credits": "48400000000000",
+      "stipulated_contracts_per_period": "100000000000",
+      "synthetic_population": "100000000000000"
+    }
+  ],
+  "candidate_constitution": {
+    "adopted": false,
+    "atomic_supply": "1000000000000000000",
+    "decimals": 9,
+    "post_genesis_issuance": "0",
+    "whole_sov": "1000000000"
+  },
+  "containment": "keep the issued policy and retain the refusal for successor design",
+  "evidence_still_required": [
+    "observable attributable service evidence",
+    "observed expense and buyer funding",
+    "independent adjudication and qualified recovery",
+    "authorized prospective transition"
+  ],
+  "final_verdict": "ABSTAIN",
+  "financial_authority": false,
+  "frozen_rights": [
+    "native supply",
+    "existing balances and obligations",
+    "custody and approval",
+    "certified history"
+  ],
+  "fully_costed_reservation": 484,
+  "funding_envelope": 480,
+  "funding_gap": 4,
+  "illustrative_value_scenarios": [
+    {
+      "annual_economic_output_usd": "128000000000000000000",
+      "capitalized_agi_value_usd": "15000000000000000",
+      "multiplier": 1
+    },
+    {
+      "annual_economic_output_usd": "1280000000000000000000",
+      "capitalized_agi_value_usd": "150000000000000000",
+      "multiplier": 10
+    },
+    {
+      "annual_economic_output_usd": "12800000000000000000000",
+      "capitalized_agi_value_usd": "1500000000000000000",
+      "multiplier": 100
+    },
+    {
+      "annual_economic_output_usd": "128000000000000000000000",
+      "capitalized_agi_value_usd": "15000000000000000000",
+      "multiplier": 1000
+    }
+  ],
+  "policy_change_authorized": false,
+  "previous_source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+  "proposal": "retainer_and_proof",
+  "proposal_id": "c6310da7c57cabc860f59decfc1bf78a1a49f574278781170dda71dab67f17d7f1761687100974783cfad65e4a963300:056837b8a56405911fdacab3bdc01966f0d4cef48fdf0503c54d6bd06f3c9c8bdbde56b40aaba240290d00a6a4e830b5",
+  "reference_policy": "existing enrolled-seat fee distribution",
+  "schema": "sovereign.tokenogenesis.research-proposal.v1",
+  "scope": "four-role valueless availability research",
+  "simulation_digest": "db6d5d0fde281406e48f1178f62577d00bc05e7e5f78e8ce260e3aa750883f8d52a683952641c213c8bc69e167400dc5:11a43fa74c143c54efb468b9a2a7088bbaa41cdd473602876c6ef548d7ac0daeba47f9639f3b10a46920544f5cf4b870",
+  "version": 1
+}
