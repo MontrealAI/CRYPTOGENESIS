@@ -414,12 +414,44 @@
     "site_service_started": false
   },
   "publication_acceptance": {
-    "status": "CLEAN_MATRIX_AWAITING_DISPATCH",
+    "status": "CLEAN_MATRIX_PASS",
     "branch": "verification/sovereign-testnet-v0.1.0-rc.12",
     "workflow": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/testnet-published-consumer.yml",
     "tag": "sovereign-testnet-v0.1.0-rc.12",
     "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
-    "manifest_sha256": "25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e"
+    "manifest_sha256": "25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e",
+    "concluded_run_id": 47642658807,
+    "concluded_run_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807",
+    "checks": {
+      "receipt_archive_sha256_verified": true,
+      "installed_wheel_historical_height": 2,
+      "standalone_linux_elf_historical_height": 2,
+      "wallet_journey_certified_height": 6,
+      "historical_checkpoint_tip": "52ad6c871bb1ef12dbd2f7ede6b91f7aced2a810615b72ad59e3257f10489f4b2739e3b4d22dfb77bb68b3f53b2f3ab6:247c2492ddb18bc4b1fc8c2e57b4f0fce9ffa9d754b105327fed20d5613543b507d884f212edfce15bb19b2c1a8f1ad8"
+    },
+    "platform_receipts": {
+      "linux": {
+        "runner_architecture": "x86_64",
+        "artifact_id": 15985482947,
+        "artifact_sha256": "sha256:3d7df23ba5b7fb4aa79e651cb9a64ffd2dfb833e8ffa233049a887e4e8fd9457",
+        "artifact_bytes": 6032707,
+        "artifact_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807/artifacts/15985482947"
+      },
+      "macos": {
+        "runner_architecture": "arm64",
+        "artifact_id": 15984598584,
+        "artifact_sha256": "sha256:3f1f41d49f30f7de3d042dc9af5886be321df616f31d32ac355014f7862639ad",
+        "artifact_bytes": 2158,
+        "artifact_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807/artifacts/15984598584"
+      },
+      "windows": {
+        "runner_architecture": "AMD64",
+        "artifact_id": 15984299219,
+        "artifact_sha256": "sha256:120908ee8381690d096eeee6678dac157cd09e3db986f32a688d695ca67c3f42",
+        "artifact_bytes": 2168,
+        "artifact_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807/artifacts/15984299219"
+      }
+    }
   },
   "four_validator_launch": {
     "profile": "controlled valueless",
@@ -443,5 +475,18 @@
     "write_shadow_passed": 12,
     "static_parity_passed": 14,
     "production_engine": "EELS"
+  },
+  "ubuntu_standalone_rc12": {
+    "status": "PASS_REPORTED_BY_OWNER",
+    "runtime": "Python 3.14",
+    "openssl": "3.5.9",
+    "authenticated_public_executable": true,
+    "diagnostic": "PASS",
+    "trusted_restored_checkpoint_height": 3,
+    "restore_used_copied_backup": true,
+    "restore_used_signing_keys": false,
+    "running_validators_changed": false,
+    "original_backup_changed": false,
+    "scope": "Isolated site diagnostic and copied-backup restoration"
   }
 }
