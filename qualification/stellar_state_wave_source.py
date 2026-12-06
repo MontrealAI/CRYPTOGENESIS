@@ -77,6 +77,11 @@ EXTENDED_READER_PROFILES = {
         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
         + AUTHENTICATED_STORAGE_READER_FILES,
     ),
+    "1d80069f37f95fbecbea717191578455e2c1e05fb2d7b2607d856611b02027cd": (
+        {"94b3b144dc15d6b70a8736dc4bfbf64d306b2404bbceae621192350c5df49768"},  # Live signer configuration handoff
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
+        + AUTHENTICATED_STORAGE_READER_FILES + (WALLET_HANDOFF_CODEC,),
+    ),
 }
 
 
@@ -92,6 +97,8 @@ def verify_source(source, recorded, names, installed_root):
         if enrollment is None:
             raise ValueError("installed state reader source differs from the enrolled replay profiles")
         expected, extras = enrollment
+        if WALLET_HANDOFF_CODEC in extras and not (installed_root / WALLET_HANDOFF_CODEC).is_file():
+            raise ValueError("installed state reader wallet handoff codec is missing")
         for name in extras:
             installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
         closure = sha256(canonical(installed)).hexdigest()

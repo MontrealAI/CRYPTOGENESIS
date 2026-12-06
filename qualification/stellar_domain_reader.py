@@ -137,7 +137,10 @@ AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES = (
 )
 WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
 WALLET_HANDOFF_BASE = "ec9b374494ed49a1ff9d50a8bb65c951c37afda5b21909da1a9c40a2b0d78592"
-WALLET_HANDOFF_CLOSURE = "854c631247681040cd0677a07a12f9cd1298a78c074c1ec9dac5458a79c5ea75"
+WALLET_HANDOFF_CLOSURES = {
+    "854c631247681040cd0677a07a12f9cd1298a78c074c1ec9dac5458a79c5ea75",
+    "383765057887112abc4356a79d7dbfdd02e81f53d969a31a68f34c473ecbc0b8",  # Live signer configuration handoff
+}
 
 
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
@@ -290,7 +293,7 @@ def verify_source_files(source, recorded, installed_root):
             if wallet_profile == WALLET_HANDOFF_BASE:
                 check((installed_root / WALLET_HANDOFF_CODEC).is_file(), "installed wallet handoff codec is missing")
                 extras += (WALLET_HANDOFF_CODEC,)
-                authenticated_profile = {WALLET_HANDOFF_CLOSURE}
+                authenticated_profile = WALLET_HANDOFF_CLOSURES
             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in extras})
             check(sha256(canonical(installed)).hexdigest() in authenticated_profile,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")

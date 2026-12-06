@@ -158,3 +158,17 @@ class TransferAdmissionTests(unittest.TestCase):
                                  [{"peer": "v2", "path": "/messages"}])
             finally:
                 peer.close()
+
+    def test_activated_store_keeps_local_signer_configuration(self):
+        peer = LiveNode.__new__(LiveNode)
+        peer.outages = frozenset({"ml-dsa-65"})
+        peer.store = SimpleNamespace(outages=peer.outages)
+        new_store = SimpleNamespace()
+
+        def activate(instance):
+            instance.store = new_store
+
+        with patch("qualification.unified_network._Node._activate", new=activate):
+            peer._activate()
+        self.assertIs(peer.store, new_store)
+        self.assertEqual(peer.store.outages, frozenset({"ml-dsa-65"}))
