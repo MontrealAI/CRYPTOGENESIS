@@ -60,6 +60,7 @@ sovereign-supplier = "sovereign_compute.supplier_cli:main"
 sovereign-omega-asset = "sovereign_compute.omega_cli:main"
 sovereign-tokenogenesis = "qualification.tokenogenesis.cli:main"
 sovereign-tokenogenesis-construct = "qualification.tokenogenesis.productive_cli:main"
+sovereign-tokenogenesis-assurance = "qualification.tokenogenesis.assurance:main"
 
 [tool.setuptools.packages.find]
 include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*", "sovereign_compute", "sovereign_compute.*"]
