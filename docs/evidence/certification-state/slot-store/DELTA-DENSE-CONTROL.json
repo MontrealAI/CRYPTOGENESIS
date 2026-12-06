@@ -1,0 +1,112 @@
+{
+  "after_words": 50000,
+  "arms": {
+    "authenticated": {
+      "median_cpu_ns": 162547854,
+      "median_elapsed_ns": 162568310,
+      "samples": [
+        {
+          "cpu_ns": 167066001,
+          "elapsed_ns": 167063545
+        },
+        {
+          "cpu_ns": 162778390,
+          "elapsed_ns": 162795947
+        },
+        {
+          "cpu_ns": 232778036,
+          "elapsed_ns": 232974498
+        },
+        {
+          "cpu_ns": 131161287,
+          "elapsed_ns": 131177654
+        },
+        {
+          "cpu_ns": 133968983,
+          "elapsed_ns": 133968577
+        },
+        {
+          "cpu_ns": 112937498,
+          "elapsed_ns": 112937437
+        },
+        {
+          "cpu_ns": 162547854,
+          "elapsed_ns": 162568310
+        }
+      ]
+    },
+    "full_scan": {
+      "median_cpu_ns": 305210121,
+      "median_elapsed_ns": 305584654,
+      "samples": [
+        {
+          "cpu_ns": 305210121,
+          "elapsed_ns": 305584654
+        },
+        {
+          "cpu_ns": 407628909,
+          "elapsed_ns": 407615563
+        },
+        {
+          "cpu_ns": 336872603,
+          "elapsed_ns": 336878844
+        },
+        {
+          "cpu_ns": 338914671,
+          "elapsed_ns": 338905218
+        },
+        {
+          "cpu_ns": 252751959,
+          "elapsed_ns": 252765752
+        },
+        {
+          "cpu_ns": 240086778,
+          "elapsed_ns": 240081593
+        },
+        {
+          "cpu_ns": 300253739,
+          "elapsed_ns": 300256047
+        }
+      ]
+    },
+    "preloaded_maps": {
+      "median_cpu_ns": 37254181,
+      "median_elapsed_ns": 37260092,
+      "samples": [
+        {
+          "cpu_ns": 43909535,
+          "elapsed_ns": 43913725
+        },
+        {
+          "cpu_ns": 50114936,
+          "elapsed_ns": 50128012
+        },
+        {
+          "cpu_ns": 36856057,
+          "elapsed_ns": 36859706
+        },
+        {
+          "cpu_ns": 33841378,
+          "elapsed_ns": 33845879
+        },
+        {
+          "cpu_ns": 31453563,
+          "elapsed_ns": 31458331
+        },
+        {
+          "cpu_ns": 52706102,
+          "elapsed_ns": 52709478
+        },
+        {
+          "cpu_ns": 37254181,
+          "elapsed_ns": 37260092
+        }
+      ]
+    }
+  },
+  "before_words": 50000,
+  "budget_252_refused": true,
+  "changed": 50000,
+  "parent": "f86c3b265f5b23b7d59122e667cac7caf3950208e440c50a7b2602145c436e2b1a6e46a8444c789e1b56a10a1b43c8b5:ccf494b57455236136ea7220b3f65ed8e941cd0c303c472121c97edbee533b5f39e449e06c885ef7010eb0560f7a1554",
+  "successor": "62a887983bb7df58291e0c227f7c4d841037c3c15b28a96bfcc5fd6a72090b6a63946fd82992615807b5455a5f962097:e8fa4bebd6b5d56c1d0f49bf60657533ec882847bc3e2eda81efa316069d4b4baa6a268001b829f3bf07081659823212"
+}

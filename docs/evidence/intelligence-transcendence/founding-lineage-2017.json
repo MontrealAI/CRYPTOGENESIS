@@ -1,0 +1,50 @@
+{
+  "schema": "sovereign.founding-lineage-evidence.v1",
+  "verified_on_montreal_date": "2026-12-06",
+  "announcement": {
+    "source": "https://web.archive.org/web/20170807145554/https:/meetup.com/mtldata/events/242042479/",
+    "archive_capture_utc": "2017-08-07T14:55:54Z",
+    "event_start_montreal": "2017-08-08T18:00:00-04:00",
+    "event": "BLOCKCHAIN + AI: Learning Circle",
+    "announced_presenter": "Vincent Boucher",
+    "announced_topic": "The General Purpose Decentralized Autonomous Organisation",
+    "replayed_html_bytes": 281520,
+    "replayed_html_sha256": "58e1f6b10ed10db667fa0cfb8332498c56023607b10cf139bb57711b0a64ed14",
+    "acquisition": "Two downloads from the same replay URL had the same SHA-256 and included the 2017 Memento datetime.",
+    "scope": "Independent archived announcement of the topic, presenter and scheduled event."
+  },
+  "original_pdf": {
+    "download": "https://raw.githubusercontent.com/ceobillionaire/WHAT-AI-CAN-DO-FOR-YOU/f180d6fccb6eaba2b31edcf782ebc45e0aaa5048/AI-DAO-v0.pdf",
+    "commit": "f180d6fccb6eaba2b31edcf782ebc45e0aaa5048",
+    "tree": "e30814ff83165522416ecdbff38c932d23186eb9",
+    "git_blob": "41fb83fa659ac0efedddb80c29064b0e5bd48c54",
+    "sha256": "06471ecfe9f9b4841abedc8f38aeac2f7b9b6a413972aa90fb674a59f1cd6e9f",
+    "bytes": 20434099,
+    "pages": 20,
+    "commit_authored_and_committed_at_utc": "2017-08-08T19:56:26Z",
+    "github_commit_signature_verified": false,
+    "embedded_pdf_creation_time_montreal": "2017-08-07T11:36:30-04:00",
+    "claims_by_physical_page": [
+      {"first": 4, "last": 8, "claim": "Cites deep reinforcement learning, OpenAI Universe and learning in multi-agent populations."},
+      {"first": 9, "last": 10, "claim": "Proposes Ethereum contracts and wallets that hold resources in combination with AI agents that learn to act."},
+      {"first": 11, "last": 16, "claim": "Illustrates applications in arts, robots, connected objects and an augmented forest."},
+      {"first": 17, "last": 19, "claim": "Considers human preferences, cites the Standard DAO Framework and illustrates humanitarian applications."}
+    ]
+  },
+  "presentation_video": {
+    "source": "https://www.youtube.com/watch?v=Y4_6aZbVlo4",
+    "publisher_metadata": "Montreal.AI",
+    "watch_page_upload_and_publish_time": "2017-08-08T10:02:12-07:00",
+    "duration_seconds": 474,
+    "oembed_sha256": "7f68d94a60dee886bda0b2c727471ef9b7d78640e86c33d487af96f643473cd0",
+    "scope": "Publisher metadata and same-day publication. The agenda and material are independently inspectable records."
+  },
+  "cited_building_blocks": [
+    {"name": "OpenAI Universe", "source": "https://openai.com/index/universe/", "published": "2016-12-05"},
+    {"name": "Emergence of Grounded Compositional Language in Multi-Agent Populations", "source": "https://arxiv.org/abs/1703.04908v1", "published": "2017-03-15"},
+    {"name": "The Standard DAO Framework", "source": "https://github.com/slockit/DAO", "evidence": "Physical PDF page 18"}
+  ],
+  "institutional_record": "https://www.quebecartificialintelligence.com/priorart",
+  "scope": "Source identity, announced chronology and page-grounded technical teachings.",
+  "unresolved": ["Worldwide priority", "Patentability", "Freedom to operate", "Third-party commercial rights", "Subsequent adoption or attribution"]
+}

@@ -1,0 +1,273 @@
+{
+  "allowed_updates": 27733,
+  "allowed_words": 27733,
+  "keyless_archive": true,
+  "operations": [
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 4,
+          "classification": "native-slot-root",
+          "root": "e8bdfe16d68f4666bd46cb1a2ff971170fe67c6420af794047df6502575ef672b96426040f4d02fd58e6645bf0340a12:ae34537cff18cacafdf0356ab75c1bf915d5fce32a5191f25da68a2fd1412a6c2810bae84cceeb2765515c5597bf3523",
+          "words": 4
+        }
+      },
+      "height": 6,
+      "transaction": "4c245295532768004bbb7d00ae92c40c3596fa3864f08e571e77fb7d9624c6f5"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 0,
+          "classification": "native-slot-root",
+          "root": "e8bdfe16d68f4666bd46cb1a2ff971170fe67c6420af794047df6502575ef672b96426040f4d02fd58e6645bf0340a12:ae34537cff18cacafdf0356ab75c1bf915d5fce32a5191f25da68a2fd1412a6c2810bae84cceeb2765515c5597bf3523",
+          "words": 4
+        },
+        "vault": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "83d51ec5a64dc291b816cb447e77fdc09caa98071e8ef82b6fb0ce275ffe5c960d209cd92582346717a5e24e9bbcef55:3112d58a90511aecdb1af1c184ea7c4abc92dfdab70e464609d794c3c49268118e9d1ad7362f8728ba1580645e41cdc2",
+          "words": 2
+        }
+      },
+      "height": 7,
+      "transaction": "558c10a41ee3aea8e0682814a6301a5602d20a076770724339fa4be9f5c78db1"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "d7b918243ea98cc3b5438b8cc7c3f8dde815a8b5d98f96472d0b9194251d2d19c85e0cd66bf8d40974b395fd36d6ccf1:8432acc628b6ff1d2c019a0c601535da1ac7601539f9c6a515c1da1bbb3196fe5c843b92087729562963373aa0f0fd71",
+          "words": 5
+        },
+        "vault": {
+          "changed_slots": 0,
+          "classification": "native-slot-root",
+          "root": "83d51ec5a64dc291b816cb447e77fdc09caa98071e8ef82b6fb0ce275ffe5c960d209cd92582346717a5e24e9bbcef55:3112d58a90511aecdb1af1c184ea7c4abc92dfdab70e464609d794c3c49268118e9d1ad7362f8728ba1580645e41cdc2",
+          "words": 2
+        }
+      },
+      "height": 8,
+      "transaction": "c73a27cbc8afb9bd404bd3cd33cae67fdd123867776761c1ceaee966deaa9ceb"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 1,
+          "classification": "native-slot-root",
+          "root": "5b364a650a4f362b6aa1cffedfe2910bc2c91464353e0fa29eed08c4715d272289caf89039da5abcd8b52f19965a491b:a6b776e3b61428eb75dd3c8d374cb36b7b3d52fa060acb87bae32f2d7a4a7c81976101c5ba62520e6fd72c1b09c13a42",
+          "words": 6
+        },
+        "vault": {
+          "changed_slots": 0,
+          "classification": "native-slot-root",
+          "root": "83d51ec5a64dc291b816cb447e77fdc09caa98071e8ef82b6fb0ce275ffe5c960d209cd92582346717a5e24e9bbcef55:3112d58a90511aecdb1af1c184ea7c4abc92dfdab70e464609d794c3c49268118e9d1ad7362f8728ba1580645e41cdc2",
+          "words": 2
+        }
+      },
+      "height": 9,
+      "transaction": "89a94989c8848b0a43fecdb040a0719a9b1857c8ad77907c86cc61439f7bc009"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 3,
+          "classification": "native-slot-root",
+          "root": "20187d8ad342b0a2da75330920e53587369eb9ac69d529d75965f6035ffc1699de6e78b9e16fa9c2a771df1eb49dfe00:a8974582bf4c7bc480c3e35e5aff8835cfdfc50175f3da3ae582a324d54d1d8715461c9218e7bc2a6a5b715c550c4d87",
+          "words": 7
+        },
+        "vault": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "e659ed131d1de34a63bbfc54d30c78e29cbf639e09ae8c2af10067764d083440509ec03a75d75b0e38a5efb2752fd6f8:8ecd7a16780fe3e73562c46731687fed959a251f6f7251b1c6dd3b868ac24eea4f99e918212817cab688299badc9a93e",
+          "words": 4
+        }
+      },
+      "height": 10,
+      "transaction": "a834001768c1f15194e30c7f0bd31ef6ab8da07d81fc386acabf8ae8e8ff5c5c"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "db454279ecd71700159ccad837fb7cf8f6131dc24b7ccad83451b3cebfacfdaaa2953c34d8b6f56a284eb95dafdbdc54:4b075cc5ac5bcc58b188a61f6ecc820dd14def6f6746580508dfd3203f2f50b0379dd4f6f6b9224acadb031a5f5660cb",
+          "words": 7
+        },
+        "vault": {
+          "changed_slots": 0,
+          "classification": "native-slot-root",
+          "root": "e659ed131d1de34a63bbfc54d30c78e29cbf639e09ae8c2af10067764d083440509ec03a75d75b0e38a5efb2752fd6f8:8ecd7a16780fe3e73562c46731687fed959a251f6f7251b1c6dd3b868ac24eea4f99e918212817cab688299badc9a93e",
+          "words": 4
+        }
+      },
+      "height": 11,
+      "transaction": "73a4a36058df8d59d8325fe559847658fade23f2342cc5d5c43effa0665bcfc4"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 1,
+          "classification": "native-slot-root",
+          "root": "f1c8e6d5046dce58d7271d5e743f09fce28a9d4054988b35fdf656d6bbea2254dcf9a24a5e4a35440b8e8e574bfbaca2:21f7afddfc1fb545319a74acc41bb8c2490fd0fcd61faf305bc3bb596ee2a80f31445e74ae0c5d25511cc9358c2c9994",
+          "words": 8
+        },
+        "vault": {
+          "changed_slots": 0,
+          "classification": "native-slot-root",
+          "root": "e659ed131d1de34a63bbfc54d30c78e29cbf639e09ae8c2af10067764d083440509ec03a75d75b0e38a5efb2752fd6f8:8ecd7a16780fe3e73562c46731687fed959a251f6f7251b1c6dd3b868ac24eea4f99e918212817cab688299badc9a93e",
+          "words": 4
+        }
+      },
+      "height": 12,
+      "transaction": "6920382c7bb553cb3ffdb04b869a6deb321570bfebb1ea4e5cd510307d5022e4"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 3,
+          "classification": "native-slot-root",
+          "root": "3e924c0ab59b5b4c8fbc5f4022d4f67cf7396a8e31baf0fec1282d02b39663b7b460eb8fd7837415294fe97d1a151664:c68fb6a4b8dab0ec8874be3b6bc1d3a38ac4d0e43be2d3fc286a2035e6de92d2bae7e7454bf8e7cac6f8322446518ca4",
+          "words": 8
+        },
+        "vault": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "13d88f532fb38e40bc6934562ba6c3e56b0d26a3ccfe5f17d62f9515cbaca13822e3028fb645198a52669766e7368b04:d8533db08e61d873c36baac2af1dcafedf0dca898e30a822d3ea26e1bb0a8f239b77dacb611c9991ee41fea734da292f",
+          "words": 5
+        }
+      },
+      "height": 13,
+      "transaction": "6a4bf97648b7a47c5993375b94fa5d75349c5e623815eed6cd53b1d631df0fc8"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 3,
+          "classification": "native-slot-root",
+          "root": "5d1069be85f91422dd1d2d8a06d1f8bc263fec3628448bcd564379133854cb06928389edd213864db8c8baff47bb43a9:10186898dabc4fe0feca0df8a040c5de2eb4d3fcc07562428f5faf7d89285b1f9976a62010048da16a9b39f559123c81",
+          "words": 8
+        },
+        "vault": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "4470f6161dab5d2a2a749150a5a80236dbdf58eefae12409373f1322dd5a512e3ae491a55b16538a1a1c8fd5cfd7bb30:9ca363bbd71a0037ea31781997b656ddec8e3e01de9f7117796e9f5135f98f91813fa5fc15aa90b244f2707d49c6a7f1",
+          "words": 5
+        }
+      },
+      "height": 14,
+      "transaction": "113d5fc1ed76566fe4d4029038d05e11aaab779a85057012898f24ed579e09c4"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 0,
+          "classification": "native-slot-root",
+          "root": "5d1069be85f91422dd1d2d8a06d1f8bc263fec3628448bcd564379133854cb06928389edd213864db8c8baff47bb43a9:10186898dabc4fe0feca0df8a040c5de2eb4d3fcc07562428f5faf7d89285b1f9976a62010048da16a9b39f559123c81",
+          "words": 8
+        },
+        "vault": {
+          "changed_slots": 1,
+          "classification": "native-slot-root",
+          "root": "1cfa08e7816640db62fb048839000b8abb32d5b289bf50d612f212a1940c7a148e0654985fb046a34fc7676abe7a7498:1c6acda437f126e97717659c60090538f87a0a7600050aed6b6daf5394fa23484023f71fd203ec4b6679bbe2bc0d9e21",
+          "words": 6
+        }
+      },
+      "height": 15,
+      "transaction": "0a5f21e8f929a1f0f1c4058eac3aeb91a44a984b8ca12b9cdd9b79bed7fb6286"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "58fee615ff7105c19723f5e990e1fa091e8a497bbac1e0041f38655b2a256af2d3c1a47e146cc246ce9412ebc80d8e2e:f4ab16e38aeaaec79f2ed1ece2fc2e69456014351874ea7c74122e0583bc318b96f48d81f579d7be7c0440786999d997",
+          "words": 8
+        },
+        "vault": {
+          "changed_slots": 3,
+          "classification": "native-slot-root",
+          "root": "440ca07981bf3872b53f4e71836b3dee71812b4a59c9d8da84c5484195b275eb52724633dfcbc9579465141e230012cb:28798a7f5639866ec9cfdb9260637d9f8a3324535d8ba72776d8bd797c2f90fb32968c292ce4a4fd71b98b44ae738bf1",
+          "words": 6
+        }
+      },
+      "height": 16,
+      "transaction": "bf124e4a468a19c8e61c864fa8cfd888741d7f4262bb8dd0303ce800a8337a72"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 0,
+          "classification": "native-slot-root",
+          "root": "58fee615ff7105c19723f5e990e1fa091e8a497bbac1e0041f38655b2a256af2d3c1a47e146cc246ce9412ebc80d8e2e:f4ab16e38aeaaec79f2ed1ece2fc2e69456014351874ea7c74122e0583bc318b96f48d81f579d7be7c0440786999d997",
+          "words": 8
+        },
+        "vault": {
+          "changed_slots": 0,
+          "classification": "native-slot-root",
+          "root": "440ca07981bf3872b53f4e71836b3dee71812b4a59c9d8da84c5484195b275eb52724633dfcbc9579465141e230012cb:28798a7f5639866ec9cfdb9260637d9f8a3324535d8ba72776d8bd797c2f90fb32968c292ce4a4fd71b98b44ae738bf1",
+          "words": 6
+        }
+      },
+      "height": 17,
+      "transaction": "cd5841911e4ec39d9e6dc3e0ff3995a9348c508be9a0a93ccb8e041c89fff686"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "bb9225acefaca1d7b342e37136f43803f5842fb226a709ecda56a56237fb51aefffe6794b180db7a21f9e158f591936f:2cdfe24fa44696db20340a5ad55817d379c8798c7a318250dce03668036cedc29e05586255f5e87fb6434d6e9f9442a1",
+          "words": 8
+        },
+        "vault": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "96307be7f8109752b7fdd86fdbeb04b4f7cab4c5776da8b3cd7502ef79676aed5cb76fa9030a01307f37a33f07a64e71:4081337a08fd981dd487a49a6690b1faeb13dfbf5793335623aab768df4de47f784800aedfc798c587dce6fd8199cf65",
+          "words": 5
+        }
+      },
+      "height": 18,
+      "transaction": "447ec33b37bd452f4cba768b89d825d428f4c7857095807d66e0f7cd790abe45"
+    },
+    {
+      "contracts": {
+        "asset": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "05801c6edab6bde2f35e9b6a98b09d35b091a921cc5d10fc69016d53d467ba90bb8774eb0c714011bc2ee341c53a1bea:fc35acab051c50ce9bf12b7d740e8ae2a7fb0f42a07a501ff2bde6b04204dc191e506f75c18ba8941c1d65a2e85f0582",
+          "words": 8
+        },
+        "vault": {
+          "changed_slots": 2,
+          "classification": "native-slot-root",
+          "root": "26113b76c4b06d7619c9d920e2d78463e8c976e738badfbe6e46862c4dfc177223547473a5f0ad3eb7fbc149f3f6ff47:573aed8677b981f45facf0132202ad378155c9aa2c7938b2aca4497d4e88ab35d743182546159cd791fe0a3b2b494234",
+          "words": 3
+        }
+      },
+      "height": 19,
+      "transaction": "a12fce28dd067c760f55ffa11b93ac62cd8c5db7f59bea663331c3be57000f85"
+    }
+  ],
+  "schema": "sovereign.certified-slot-checkpoint-trial.v1",
+  "signed_operations": 14,
+  "source": {
+    "block_id": "34cffaacc8050cc765b1361cd8424b24a06d074f3779f160a193f873217605ca2b139dd9f422e058dee9cfdcdad4f264:9381fde94e52948501de52a3e8ddcf9128f2608824c988718e936f2a9abd917adbba7dbd0cbf96234496fcc499265fb4",
+    "chain_id": "6a699cc77484fa2840c0006cf9cf9ed09637a9dfc3e4a94da25772e30d0c905989c839ed5979548bf2da66327281ab1a:389ed30580738bedcab4699953ce4a26cc58ff28d1bfe4c175e376fb0a5bb4df959c940bbd94db18545660afdc48cad9",
+    "height": 19,
+    "state_root": "16070ea3892e3274352d8952a4b82a5135bbcadcfa68670ef65332d9219349d974f67a5ee0b78503d278a13b1173f8b4:80d49093b604e007f625cb6a5f4ddf24e350d43b86322cf6be0c34358cbd781856fdd0147d246187ad5cc3ba63dbffd6"
+  },
+  "terminal": {
+    "asset": {
+      "classification": "native-slot-root",
+      "root": "05801c6edab6bde2f35e9b6a98b09d35b091a921cc5d10fc69016d53d467ba90bb8774eb0c714011bc2ee341c53a1bea:fc35acab051c50ce9bf12b7d740e8ae2a7fb0f42a07a501ff2bde6b04204dc191e506f75c18ba8941c1d65a2e85f0582",
+      "words": 8
+    },
+    "vault": {
+      "classification": "native-slot-root",
+      "root": "26113b76c4b06d7619c9d920e2d78463e8c976e738badfbe6e46862c4dfc177223547473a5f0ad3eb7fbc149f3f6ff47:573aed8677b981f45facf0132202ad378155c9aa2c7938b2aca4497d4e88ab35d743182546159cd791fe0a3b2b494234",
+      "words": 3
+    }
+  }
+}

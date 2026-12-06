@@ -1,0 +1,38 @@
+{
+  "schema": "sovereign.certified-slot-delta-trial-design.v1",
+  "registered_on_montreal_date": "2026-12-06",
+  "beneficiary": "MONTREAL.AI operators maintaining a durable copy of an already certified application's state",
+  "witnessed_constraint": "The existing durable slot trial materializes both complete slot maps to discover each change, even when certified subtrees are unchanged.",
+  "base_source": "7f172fb56833bf1f1c717407bbd165dbeb900206",
+  "inherited_pilot_source": "0ac4bf8420c614b9d35722dc81589cc4f70961c5",
+  "control": "Ordinary full enumeration in the existing signed archive reader, plus an elapsed-time control with both full maps already available.",
+  "candidate": "Derive exact changes by comparing authenticated Patricia subtrees and checking the same post-state root in the WAL transaction.",
+  "synthetic_cases": [
+    "50,000 hashed keys with 1 updated slot",
+    "50,000 hashed keys with 252 updated, inserted or removed slots",
+    "50,000 hashed keys with 2,000 updated, inserted or removed slots",
+    "50,000 hashed keys with a one-bit prefix split and collapse",
+    "Two separately reconstructed immutable trees with identical roots"
+  ],
+  "signed_case": "The independently pinned public-consumer-compatible ERC-4626 archive with 14 signed operations and 19 native certificates.",
+  "comparison": {
+    "warmup_iterations_per_arm": 1,
+    "measured_iterations_per_arm": 7,
+    "full_signed_archive_runs_per_arm": 3,
+    "order": "Rotate arms and alternate complete archive runs.",
+    "exclusions": "Synthetic diff timings exclude constructing authenticated inputs. Signed archive timings include replay, SQLite persistence, cold reopening and receipt generation."
+  },
+  "acceptance": [
+    "All reference and candidate deltas agree, including deletions and topology changes.",
+    "Reapplying each delta yields the exact independently selected root.",
+    "An insufficient update budget refuses before the database advances.",
+    "The signed archive produces exactly the same durable roots, economic receipts and conservation.",
+    "Report a time saving only against the specific measured reference, and retain ties, regressions and the complete signed path result."
+  ],
+  "outside_scope": [
+    "Consensus or runtime admission",
+    "Newly funded Jobs or reduced signed resource reservation",
+    "Changing RC.12 or an incumbent deployment",
+    "Claims of a new trie-diff algorithm or external commercial demand"
+  ]
+}
