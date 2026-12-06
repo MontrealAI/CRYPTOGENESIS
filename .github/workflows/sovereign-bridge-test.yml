@@ -1,0 +1,105 @@
+name: SOVEREIGN bridge TEST qualification
+on:
+  push:
+    branches: [research/sovereign-bridge-receipt-and-recovery]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:631acd64e92a5dab57dd4e3bfcb2357b5483647f4eb54bd6a1472a49254214c4
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Authenticate RC.12 and the pinned qualification inputs
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates curl git libsodium23 openssl z3
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          out="$RUNNER_TEMP/bridge"
+          mkdir -p "$out/wheels" "$out/packages"
+          git rev-parse HEAD > "$out/source.txt"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          fetch() { curl --fail --silent --show-error --location --retry 2 --max-time 90 "$1" -o "$2"; }
+          fetch https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.37+commit.f401782d "$out/solc"
+          printf '%s  %s\n' 5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a "$out/solc" | sha256sum --strict -c
+          fetch https://gethstore.blob.core.windows.net/builds/geth-linux-amd64-1.17.11-8f1cb155.tar.gz "$out/geth.tar.gz"
+          tar -xzOf "$out/geth.tar.gz" geth-linux-amd64-1.17.11-8f1cb155/geth > "$out/geth"
+          printf '%s  %s\n' 0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2 "$out/geth" | sha256sum --strict -c
+          chmod 0555 "$out/solc" "$out/geth"
+          "$out/geth" version > "$out/geth-version.txt"
+          wheel="$out/wheels/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+          fetch https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.12/cryptogenesis_omega-0.1.0-py3-none-any.whl "$wheel"
+          printf '%s  %s\n' 42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39 "$wheel" | sha256sum --strict -c
+          fetch https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-5.6.1.tgz "$out/packages/openzeppelin-contracts-5.6.1.tgz"
+      - name: Sign the isolated TEST round trip and verify with the public wheel
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/bridge"
+          dir="$GITHUB_WORKSPACE/qualification/sovereign_exchange"
+          core="$GITHUB_WORKSPACE/qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt"
+          abi="$dir/abi-linux-x86_64-cp312.lock.txt"
+          proof="$dir/source-proof-linux-x86_64-cp312.lock.txt"
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r "$core" -r "$abi" -r "$proof" --dest "$out/wheels"
+          for role in producer consumer; do
+            python -m venv "$out/$role"
+            runtime="$out/$role/bin/python"
+            "$runtime" -m pip install --no-index --only-binary=:all: --no-deps --require-hashes --find-links "$out/wheels" -r "$core" -r "$abi" -r "$proof"
+            "$runtime" -m pip install --no-index --no-deps "$out/wheels/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+            "$runtime" -m pip check
+          done
+          libcrypto="$(ldconfig -p | awk '/libcrypto\.so\.3 .*x86-64/ { print $NF; exit }')"
+          test -f "$libcrypto"
+          alloc="$GITHUB_WORKSPACE/qualification/erc4626_portability/geth-prague-system-alloc.json"
+          launch='import sys,runpy,qualification,cryptogenesis,sovereign_compute; assert "/site-packages/" in cryptogenesis.__file__ and "/site-packages/" in sovereign_compute.__file__; qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module("qualification.sovereign_exchange.bridge_trial",run_name="__main__")'
+          driver=("$launch" "$GITHUB_WORKSPACE/qualification" --geth "$out/geth" --libcrypto "$libcrypto" --output "$out/bridge-trial")
+          cd "$out"
+          "$out/producer/bin/python" -I -B -c "${driver[@]}" --source "$SOURCE" --solc "$out/solc" --packages "$out/packages" --system-alloc "$alloc" > "$out/producer.json"
+          report="$(sha256sum "$out/bridge-trial/bridge-trial.json" | cut -d' ' -f1)"
+          checkpoint="$(sha256sum "$out/bridge-trial/checkpoint.json" | cut -d' ' -f1)"
+          "$out/consumer/bin/python" -I -B -c "${driver[@]}" --report-sha256 "$report" --checkpoint-sha256 "$checkpoint" > "$out/keyless-consumer.json"
+          if "$out/consumer/bin/python" -I -B -c "${driver[@]}" --report-sha256 "$(printf '%064d' 0)" --checkpoint-sha256 "$checkpoint" > "$out/pin-refusal.txt" 2>&1; then
+            exit 1
+          fi
+          grep -F 'Bridge report or native checkpoint differs from the selected digest' "$out/pin-refusal.txt"
+          z3 -smt2 "$dir/bridge-conservation.smt2" > "$out/bridge-model.txt"
+          test "$(grep -cx unsat "$out/bridge-model.txt")" = 10
+          test "$(grep -cx sat "$out/bridge-model.txt")" = 1
+      - name: Independently verify the pinned historical receipts
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/bridge"
+          docs="$GITHUB_WORKSPACE/docs/evidence/market-ascension"
+          printf '%s  %s\n' 275fc3c76c51db4d60b551de0ca6b105cae0ea4a5565d4e7f0317ba1b9f42f0f "$docs/ethereum-receipt-audit.json.gz" | sha256sum --strict -c
+          gzip -dc "$docs/ethereum-receipt-audit.json.gz" > "$out/historical-receipts.json"
+          replay='import sys,runpy,qualification; qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module("qualification.sovereign_exchange.historical_receipt_audit",run_name="__main__")'
+          "$out/consumer/bin/python" -I -B -c "$replay" "$GITHUB_WORKSPACE/qualification" verify \
+            "$out/historical-receipts.json" "$docs/ethereum-receipt-anchors.json" --pins-sha256 4359b5ef6f825bc1a9366038787ee784989d7bb52744cb6c15f03ab5b19fedf8 > "$out/ethereum-receipt-verification.json"
+          cmp "$docs/ethereum-receipt-verification.json" "$out/ethereum-receipt-verification.json"
+          cp "$docs/ethereum-receipt-audit.json.gz" "$docs/ethereum-receipt-anchors.json" "$out/"
+          tar -czf "$out/sovereign-local-bridge-evidence.tar.gz" -C "$out" \
+            source.txt tree.txt geth-version.txt producer.json keyless-consumer.json pin-refusal.txt bridge-model.txt bridge-trial \
+            ethereum-receipt-audit.json.gz ethereum-receipt-anchors.json ethereum-receipt-verification.json
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/bridge/sovereign-local-bridge-evidence.tar.gz
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-local-bridge-evidence
+          path: ${{ runner.temp }}/bridge/sovereign-local-bridge-evidence.tar.gz
+          if-no-files-found: error

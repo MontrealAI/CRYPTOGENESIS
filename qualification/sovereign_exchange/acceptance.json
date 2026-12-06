@@ -43,6 +43,24 @@
       "assumption": "Each modeled transition is driven by an authenticated, globally unique event."
     },
     {
+      "id": "M0-ETHEREUM-RECEIPT-INCLUSION",
+      "implementation": "qualification/sovereign_exchange/historical_receipt_audit.py",
+      "check": "rebuild historic receipt tries and keylessly verify the pinned event positions and economic terms",
+      "status": "VERIFIED_RECEIPT_INCLUSION_AGAINST_PROVIDER_AGREED_ROOTS",
+      "evidence": {
+        "blocks": 53,
+        "official_mints": 51,
+        "official_burns": 1,
+        "matched_vault_deposits_and_interim_credits": 45,
+        "matched_administrative_withdrawal_and_interim_debit": 1,
+        "raw_audit_sha256": "f18760643a2a896ea56b302dac8ef532a24a4ff1e18dae908b6651c72706cf8c",
+        "anchor_list_sha256": "4359b5ef6f825bc1a9366038787ee784989d7bb52744cb6c15f03ab5b19fedf8",
+        "archive": "docs/evidence/market-ascension/ethereum-receipt-audit.json.gz",
+        "independent_consensus_finality": false,
+        "complete_cross_chain_backing_verified": false
+      }
+    },
+    {
       "id": "M1-NATIVE-MARKET",
       "implementation": "qualification/sovereign_exchange/trial.py",
       "check": "trial produce followed by trial verify from authenticated installed RC.12",
@@ -87,7 +105,25 @@
       },
       "deployment": "ISOLATED_TEST_HISTORY"
     },
-    {"id": "M2-TEST-CHAIN-BRIDGE", "status": "OPEN", "requires": "Authenticated test-chain forward and return, interruption and reserve reconciliation"},
+    {
+      "id": "M2-LOCAL-ETHEREUM-ESCROW-RECOVERY",
+      "implementation": "qualification/sovereign_exchange/bridge_trial.py",
+      "check": "signed Geth developer chain and RC.12 TEST execution followed by independent keyless replay",
+      "status": "REPLAYED_CERTIFIED_TEST_FIXTURE",
+      "evidence": {
+        "signed_source_transactions": 11,
+        "signed_native_operations": 19,
+        "native_certificates": 24,
+        "lock_and_release_proofs": 4,
+        "terminal_reserve_raw": "0",
+        "terminal_bridge_liability_raw": "0",
+        "source_report_sha256": "e6d51a2b58d7b3371c65be054a7666ff43f3e46d84763d67e76362660ccf16c4"
+      },
+      "reproduction": ".github/workflows/sovereign-bridge-test.yml",
+      "deployment": "ISOLATED_TEST_HISTORIES",
+      "assumption": "A local attester signs native admission only after the source receipt verifier matches the tested escrow transfer and exact terms. The source payout role is separate."
+    },
+    {"id": "M2-TEST-CHAIN-BRIDGE", "status": "OPEN", "requires": "Authenticated public Solana Devnet and Sepolia forward and return, independent finality evidence, interruption and reserve reconciliation"},
     {"id": "M3-AGIALPHA-UNIFICATION", "status": "OPEN", "requires": "Historical backing reconciliation and three tested routes, including direct Solana"},
     {"id": "M4-PUBLIC-VALUELESS-PRODUCT", "status": "OPEN", "requires": "Bilingual wallet, portfolio, registry, monitoring, deployment and clean consumer journeys"},
     {"id": "M5-PRODUCTIVE-INTEGRATION", "status": "OPEN", "requires": "Signed, reconciled economic lifecycle across the five founding applications"},
