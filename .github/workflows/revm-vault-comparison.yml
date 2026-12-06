@@ -25,7 +25,7 @@ jobs:
         with:
           ref: ${{ env.SOURCE }}
           persist-credentials: false
-      - uses: actions/setup-node@8fccf185d2d1e11e23a85b2f2b483792e95baa50
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.22.3
           package-manager-cache: false
