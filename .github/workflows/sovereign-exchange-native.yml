@@ -1,0 +1,104 @@
+name: SOVEREIGN Exchange native TEST qualification
+on:
+  push:
+    branches: [research/sovereign-exchange-m1]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:631acd64e92a5dab57dd4e3bfcb2357b5483647f4eb54bd6a1472a49254214c4
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Authenticate released observer, compiler and upstream packages
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates curl git openssl libsodium23 z3
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          out="$RUNNER_TEMP/exchange"
+          mkdir -p "$out/packages" "$out/observer-code" "$out/wheels"
+          git rev-parse HEAD > "$out/source.txt"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.37+commit.f401782d -o "$out/solc"
+          printf '%s  %s\n' 5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a "$out/solc" | sha256sum --check --strict
+          chmod 0555 "$out/solc"
+          wheel="$out/wheels/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.12/cryptogenesis_omega-0.1.0-py3-none-any.whl -o "$wheel"
+          printf '%s  %s\n' 42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39 "$wheel" | sha256sum --check --strict
+          python - <<'PY'
+          import json, os, subprocess
+          from hashlib import sha256
+          from pathlib import Path
+          pins = json.loads(Path('qualification/sovereign_exchange/inputs.json').read_bytes())
+          packages = Path(os.environ['RUNNER_TEMP']) / 'exchange/packages'
+          for row in pins['packages'].values():
+              path = packages / row['file']
+              subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location', '--retry', '2', '--max-time', '90',
+                              '--output', str(path), row['url']], check=True)
+              if sha256(path.read_bytes()).hexdigest() != row['sha256']:
+                  raise ValueError('Pinned upstream package digest differs')
+          PY
+          cp -a qualification/sovereign_exchange "$out/observer-code/"
+      - name: Produce and independently replay the certified market
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/exchange"
+          dir=qualification/sovereign_exchange
+          core=qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt
+          abi="$dir/abi-linux-x86_64-cp312.lock.txt"
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r "$core" -r "$abi" --dest "$out/wheels"
+          for name in producer observer; do
+            python -m venv "$out/$name"
+            runtime="$out/$name/bin/python"
+            "$runtime" -m pip install --only-binary=:all: --no-index --no-deps --require-hashes --find-links "$out/wheels" -r "$core" -r "$abi"
+            "$runtime" -m pip install --no-index --no-deps "$out/wheels/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+            "$runtime" -m pip check
+          done
+          libcrypto="$(ldconfig -p | awk '/libcrypto\.so\.3 .*x86-64/ { print $NF; exit }')"
+          test -f "$libcrypto"
+          "$out/producer/bin/python" -B -m qualification.sovereign_exchange.trial --libcrypto "$libcrypto" produce \
+            --source "$SOURCE" --packages "$out/packages" --solc "$out/solc" "$out/certified" > "$out/producer.json"
+          hash_report="$(sha256sum "$out/certified/production.json" | cut -d' ' -f1)"
+          hash_head="$(sha256sum "$out/certified/checkpoint.json" | cut -d' ' -f1)"
+          z3 -smt2 "$dir/bridge-conservation.smt2" > "$out/bridge-model.txt"
+          test "$(grep -cx unsat "$out/bridge-model.txt")" = 10
+          test "$(grep -cx sat "$out/bridge-model.txt")" = 1
+          cd "$out/observer-code"
+          launch='import runpy, sys; sys.path.insert(0, "."); runpy.run_module("sovereign_exchange.trial", run_name="__main__")'
+          "$out/observer/bin/python" -I -B -c "$launch" --libcrypto "$libcrypto" verify \
+            --report-sha256 "$hash_report" --checkpoint-sha256 "$hash_head" "$out/certified" > "$out/keyless-consumer.json"
+          cp -a "$out/certified" "$out/corrupted"
+          printf '\n' >> "$out/corrupted/checkpoint.json"
+          if "$out/observer/bin/python" -I -B -c "$launch" --libcrypto "$libcrypto" verify \
+               --report-sha256 "$hash_report" --checkpoint-sha256 "$hash_head" "$out/corrupted" > "$out/pin-refusal.txt" 2>&1; then
+            exit 1
+          fi
+          grep -q 'differs from its trusted pin' "$out/pin-refusal.txt"
+          tar -czf "$out/sovereign-exchange-evidence.tar.gz" -C "$out" \
+            source.txt tree.txt certified producer.json keyless-consumer.json bridge-model.txt pin-refusal.txt packages observer-code
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/exchange/sovereign-exchange-evidence.tar.gz
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-exchange-native-test-evidence
+          path: ${{ runner.temp }}/exchange/sovereign-exchange-evidence.tar.gz
+          if-no-files-found: error

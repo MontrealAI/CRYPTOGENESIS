@@ -1,0 +1,35 @@
+{
+  "schema": "sovereign.exchange.qualification-inputs.v1",
+  "compiler": {
+    "version": "0.8.37+commit.f401782d",
+    "linux_x86_64_sha256": "5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a",
+    "evm_version": "prague"
+  },
+  "packages": {
+    "core": {
+      "name": "@uniswap/v2-core",
+      "version": "1.0.1",
+      "file": "uniswap-v2-core-1.0.1.tgz",
+      "sha256": "f01288aaf73a89d2ff541b7276cec215ce2c480cafbed33b0da9c89853f976a2",
+      "url": "https://registry.npmjs.org/@uniswap/v2-core/-/v2-core-1.0.1.tgz",
+      "upstream_commit": "4dd59067c76dea4a0e8e4bfdda41877a6b16dedc",
+      "license": "GPL-3.0-or-later"
+    },
+    "periphery": {
+      "name": "@uniswap/v2-periphery",
+      "version": "1.1.0-beta.0",
+      "file": "uniswap-v2-periphery-1.1.0-beta.0.tgz",
+      "sha256": "c3f1cda4ee1e00e877eb15ab508e574dfd6ae5e742be97fef41105d84a198784",
+      "url": "https://registry.npmjs.org/@uniswap/v2-periphery/-/v2-periphery-1.1.0-beta.0.tgz",
+      "license": "GPL-3.0-or-later"
+    },
+    "openzeppelin": {
+      "name": "@openzeppelin/contracts",
+      "version": "5.6.1",
+      "file": "openzeppelin-contracts-5.6.1.tgz",
+      "sha256": "bd202ef9a2fd09f6005edc18437b4d3090841d0f676c01c814ee9608581d2e63",
+      "url": "https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-5.6.1.tgz",
+      "license": "MIT"
+    }
+  }
+}
