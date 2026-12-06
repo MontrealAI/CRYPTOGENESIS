@@ -82,6 +82,12 @@ EXTENDED_READER_PROFILES = {
         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
         + AUTHENTICATED_STORAGE_READER_FILES + (WALLET_HANDOFF_CODEC,),
     ),
+    "fa8576d08337d65ace6b8acb8320df0aaed80e7f6edd3e5beb357de0c9d04bb4": (
+        {"3054062be6c804182d4712ffe710ad374f23b673844458a93913257b248a7e73"},  # e9eff52, TEST compensation evolution
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
+        + AUTHENTICATED_STORAGE_READER_FILES + (WALLET_HANDOFF_CODEC, "sovereign_compute/native_jobs.py",
+                                                  "cryptogenesis/validator_compensation.py"),
+    ),
 }
 
 

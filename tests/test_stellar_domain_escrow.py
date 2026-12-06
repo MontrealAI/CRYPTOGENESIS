@@ -15,6 +15,7 @@ from qualification.stellar_domain_campaign import FILES, next_phase, reconcile
 from qualification.stellar_domain_escrow import C, QUEUE_LIMIT, pin, verify_intent
 from qualification.stellar_domain_reader import (
     AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
+    COMPENSATION_SOURCE,
     DIRECT_TIMED_REPLAY_EXTRA_FILES, READER_EXTRA_FILES, RESOURCE_REPLAY_EXTRA_FILES, TEMPORAL_REPLAY_EXTRA_FILES,
     WALLET_HANDOFF_CODEC, verify, verify_source_files,
 )
@@ -150,7 +151,8 @@ class PublicDomainEvidence(TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
-            for name in closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES + (WALLET_HANDOFF_CODEC,):
+            for name in (closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
+                         + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE)):
                 (root / name).parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, root / name)
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
@@ -195,6 +197,15 @@ class PublicDomainEvidence(TestCase):
             with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                 verify_source_files(PRODUCER, historical, root)
             storage_tree.write_bytes(original_storage_tree)
+            compensation = root / COMPENSATION_SOURCE
+            source = compensation.read_bytes()
+            compensation.write_bytes(source + b"\n# substituted an unenrolled compensation module\n")
+            with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
+                verify_source_files(PRODUCER, historical, root)
+            compensation.unlink()
+            with self.assertRaisesRegex(ValueError, "compensation source is missing"):
+                verify_source_files(PRODUCER, historical, root)
+            compensation.write_bytes(source)
             with (root / "cryptogenesis/ledger.py").open("ab") as writer:
                 writer.write(b"\n# changed installed source\n")
             with self.assertRaisesRegex(ValueError, "enrolled historical replay profiles"):
