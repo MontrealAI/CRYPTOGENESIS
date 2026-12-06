@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Validation Intelligence mission v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "id", "purpose", "claim"],
+  "properties": {
+    "version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$"},
+    "purpose": {"type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[ -~]*[!-~][ -~]*$"},
+    "claim": {"oneOf": [
+      {"type": "object", "additionalProperties": false,
+       "required": ["kind", "funded", "phase"],
+       "properties": {
+         "kind": {"const": "escrow-reconciliation"},
+         "funded": {"$ref": "#/$defs/positiveAmount"},
+         "phase": {"enum": ["open", "closed"]}
+       }},
+      {"type": "object", "additionalProperties": false,
+       "required": ["kind", "sha256", "bytes"],
+       "properties": {
+         "kind": {"const": "artifact-sha256"},
+         "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+         "bytes": {"type": "integer", "minimum": 0, "maximum": 67108864}
+       }},
+      {"type": "object", "additionalProperties": false,
+       "required": ["kind", "chain_id", "height", "tip", "state_root"],
+       "properties": {
+         "kind": {"const": "native-checkpoint"},
+         "chain_id": {"$ref": "#/$defs/commitment"},
+         "height": {"$ref": "#/$defs/height"},
+         "tip": {"$ref": "#/$defs/commitment"},
+         "state_root": {"$ref": "#/$defs/commitment"}
+       }},
+      {"type": "object", "additionalProperties": false,
+       "required": ["kind", "chain_id", "height", "tip", "state_root", "job"],
+       "properties": {
+         "kind": {"const": "native-job-settlement"},
+         "chain_id": {"$ref": "#/$defs/commitment"},
+         "height": {"$ref": "#/$defs/height"},
+         "tip": {"$ref": "#/$defs/commitment"},
+         "state_root": {"$ref": "#/$defs/commitment"},
+         "job": {"type": "object", "additionalProperties": false,
+                 "required": ["id", "spec", "evidence", "amount", "status"],
+                 "properties": {
+                   "id": {"type": "string", "pattern": "^@fc\\.[a-z2-7]{51}[aq]$"},
+                   "spec": {"$ref": "#/$defs/commitment"},
+                   "evidence": {"$ref": "#/$defs/commitment"},
+                   "amount": {"$ref": "#/$defs/positiveAmount"},
+                   "status": {"enum": ["settled", "refunded"]}
+                 }}
+       }}
+    ]}
+  },
+  "$defs": {
+    "commitment": {"type": "string", "pattern": "^[0-9a-f]{96}:[0-9a-f]{96}$"},
+    "height": {"type": "integer", "minimum": 1, "maximum": 64},
+    "positiveAmount": {"type": "string", "pattern": "^[1-9][0-9]{0,77}$"}
+  }
+}

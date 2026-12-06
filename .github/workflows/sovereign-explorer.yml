@@ -28,6 +28,7 @@ on:
       - 'qualification/frontier_capture_certificate.schema.json'
       - 'sovereign_compute/omega-asset.schema.json'
       - 'qualification/stellar_genesis/**'
+      - 'qualification/validation_intelligence/studio/**'
       - 'scripts/stage_public_explorer.py'
       - 'tests/test_stellar_explorer.py'
       - 'scripts/verify_explorer_snapshot.py'
