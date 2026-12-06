@@ -1,0 +1,122 @@
+name: SOVEREIGN direct SPL and origin TEST qualification
+on:
+  push:
+    branches: [research/sovereign-bridge-direct-spl-evidence]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:631acd64e92a5dab57dd4e3bfcb2357b5483647f4eb54bd6a1472a49254214c4
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Authenticate RC.12 and the pinned qualification inputs
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates curl git libsodium23 openssl z3
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          out="$RUNNER_TEMP/bridge"
+          mkdir -p "$out/wheels" "$out/packages"
+          git rev-parse HEAD > "$out/source.txt"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          fetch() { curl --fail --silent --show-error --location --retry 2 --max-time 90 "$1" -o "$2"; }
+          fetch https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.37+commit.f401782d "$out/solc"
+          printf '%s  %s\n' 5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a "$out/solc" | sha256sum --strict -c
+          fetch https://gethstore.blob.core.windows.net/builds/geth-linux-amd64-1.17.11-8f1cb155.tar.gz "$out/geth.tar.gz"
+          tar -xzOf "$out/geth.tar.gz" geth-linux-amd64-1.17.11-8f1cb155/geth > "$out/geth"
+          printf '%s  %s\n' 0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2 "$out/geth" | sha256sum --strict -c
+          chmod 0555 "$out/solc" "$out/geth"
+          "$out/geth" version > "$out/geth-version.txt"
+          wheel="$out/wheels/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+          fetch https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.12/cryptogenesis_omega-0.1.0-py3-none-any.whl "$wheel"
+          printf '%s  %s\n' 42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39 "$wheel" | sha256sum --strict -c
+          fetch https://registry.npmjs.org/@openzeppelin/contracts/-/contracts-5.6.1.tgz "$out/packages/openzeppelin-contracts-5.6.1.tgz"
+      - name: Qualify the signed direct SPL TEST journey using the released wheel
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/bridge"
+          dir="$GITHUB_WORKSPACE/qualification/sovereign_exchange"
+          core="$GITHUB_WORKSPACE/qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt"
+          abi="$dir/abi-linux-x86_64-cp312.lock.txt"
+          proof="$dir/source-proof-linux-x86_64-cp312.lock.txt"
+          spl="$dir/spl-linux-x86_64-cp312.lock.txt"
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r "$core" -r "$abi" -r "$proof" -r "$spl" --dest "$out/wheels"
+          for role in producer consumer; do
+            python -m venv "$out/$role"
+            runtime="$out/$role/bin/python"
+            "$runtime" -m pip install --no-index --only-binary=:all: --no-deps --require-hashes --find-links "$out/wheels" -r "$core" -r "$abi" -r "$proof" -r "$spl"
+            "$runtime" -m pip install --no-index --no-deps "$out/wheels/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+            "$runtime" -m pip check
+          done
+          libcrypto="$(ldconfig -p | awk '/libcrypto\.so\.3 .*x86-64/ { print $NF; exit }')"
+          test -f "$libcrypto"
+          mkdir "$out/driver"
+          cp -a "$dir" "$GITHUB_WORKSPACE/qualification/erc4626_portability" "$out/driver/"
+          launch='import sys,runpy,qualification,cryptogenesis,sovereign_compute; from qualification import live_admission; assert all("/site-packages/" in m.__file__ for m in (cryptogenesis,sovereign_compute,live_admission)); qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module("qualification.sovereign_exchange.spl_local_roundtrip",run_name="__main__")'
+          driver=("$launch" "$out/driver" --libcrypto "$libcrypto" --output "$out/spl-trial")
+          cd "$out"
+          "$out/producer/bin/python" -I -B -c "${driver[@]}" --source "$SOURCE" --solc "$out/solc" --packages "$out/packages" > "$out/spl-producer.json"
+          report="$(sha256sum "$out/spl-trial/direct-spl-roundtrip.json" | cut -d' ' -f1)"
+          printf '%s\n' "$report" > "$out/spl-report-sha256.txt"
+          "$out/consumer/bin/python" -I -B -c "${driver[@]}" --receipt-sha256 "$report" > "$out/spl-consumer.json"
+          if "$out/consumer/bin/python" -I -B -c "${driver[@]}" --receipt-sha256 "$(printf '%064d' 0)" > "$out/spl-pin-refusal.txt" 2>&1; then
+            exit 1
+          fi
+          grep -F 'Direct SPL receipt differs from the selected digest' "$out/spl-pin-refusal.txt"
+      - name: Replay pinned AGIALPHA storage and gateway origin evidence
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/bridge"
+          docs="$GITHUB_WORKSPACE/docs/evidence/market-ascension/follow-on"
+          mkdir "$out/proofs"
+          cp "$docs/"*-verified-layout.json "$out/proofs/"
+          gzip -dc "$docs/ethereum-storage-proof.json.gz" > "$out/proofs/ethereum-storage-proof.json"
+          gzip -dc "$docs/ethereum-debridge-origin-proof.json.gz" > "$out/proofs/ethereum-debridge-origin-proof.json"
+          cp "$docs/ethereum-debridge-origin-observed.json" "$out/proofs/"
+          replay='import sys,runpy,qualification; qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module(sys.argv.pop(1),run_name="__main__")'
+          "$out/consumer/bin/python" -I -B -c "$replay" "$out/driver" qualification.sovereign_exchange.verify_agialpha_storage \
+            "$out/proofs/ethereum-storage-proof.json" \
+            --block-hash 0xe5362b6e0d521ed93b7980d8b7a07503935256d66883dedee3e48070605a50a8 \
+            --state-root 0xead65ed78205efeb0bd1bffeab81084f05e6822368ad237e000ac07818e9e45f \
+            --evidence-sha256 dfd744c909180e7af2ec4e9d81259389210034cda7983084e8678d80306f1ea3 > "$out/storage-replay.json"
+          cmp "$docs/ethereum-storage-verification.json" "$out/storage-replay.json"
+          "$out/consumer/bin/python" -I -B -c "$replay" "$out/driver" qualification.sovereign_exchange.verify_debridge_origin \
+            "$out/proofs/ethereum-debridge-origin-observed.json" "$out/proofs/ethereum-debridge-origin-proof.json" "$out/geth" \
+            --block-hash 0xa7b4252e0321b96686f889b35d2372db4c3143b3bb299787bee84e81be70c110 \
+            --state-root 0x0608fe6e7b489ac36237c5b53d3a0aabc75e2424b0a1ea0bff37e7cc5224ac5f > "$out/origin-replay.json"
+          cmp "$docs/ethereum-debridge-origin-verified.json" "$out/origin-replay.json"
+          if "$out/consumer/bin/python" -I -B -c "$replay" "$out/driver" qualification.sovereign_exchange.verify_agialpha_storage \
+            "$out/proofs/ethereum-storage-proof.json" \
+            --block-hash 0xe5362b6e0d521ed93b7980d8b7a07503935256d66883dedee3e48070605a50a8 \
+            --state-root "0x$(printf '%064d' 0)" \
+            --evidence-sha256 dfd744c909180e7af2ec4e9d81259389210034cda7983084e8678d80306f1ea3 > "$out/storage-root-refusal.txt" 2>&1; then
+            exit 1
+          fi
+          grep -F 'Ethereum storage witness differs from the selected execution checkpoint' "$out/storage-root-refusal.txt"
+          tar -czf "$out/sovereign-direct-spl-evidence.tar.gz" -C "$out" \
+            source.txt tree.txt geth-version.txt spl-producer.json spl-consumer.json spl-report-sha256.txt \
+            spl-pin-refusal.txt spl-trial storage-replay.json origin-replay.json storage-root-refusal.txt proofs
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/bridge/sovereign-direct-spl-evidence.tar.gz
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-direct-spl-evidence
+          path: ${{ runner.temp }}/bridge/sovereign-direct-spl-evidence.tar.gz
+          if-no-files-found: error
