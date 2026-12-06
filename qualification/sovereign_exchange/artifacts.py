@@ -43,24 +43,24 @@ def _artifact(package, name):
     return {'creation': creation, 'runtime': runtime}
 
 
-def _fixtures(compiler, profile, imports):
+def _fixtures(compiler, profile, imports, *, fixture=FIXTURE, names=('PoolCreation', 'TestAsset')):
     compiler = compiler.resolve(strict=True)
     require(digest_file(compiler) == profile['linux_x86_64_sha256'], 'Compiler differs from the selected Linux binary')
     version = subprocess.check_output([str(compiler), '--version'], text=True, timeout=10)
     require(profile['version'] in version, 'Compiler version differs from qualification pin')
-    inputs = {FIXTURE: (DIRECTORY / FIXTURE).read_text(encoding='utf-8'), **imports}
+    inputs = {fixture: (DIRECTORY / fixture).read_text(encoding='utf-8'), **imports}
     request = {'language': 'Solidity', 'sources': {name: {'content': src} for name, src in inputs.items()},
                'settings': {'optimizer': {'enabled': True, 'runs': 200}, 'evmVersion': profile['evm_version'],
-                            'outputSelection': {FIXTURE: {'*': ['evm.bytecode.object', 'evm.deployedBytecode.object']}}}}
+                            'outputSelection': {fixture: {'*': ['evm.bytecode.object', 'evm.deployedBytecode.object']}}}}
     raw = json.dumps(request, sort_keys=True, separators=(',', ':')).encode()
     run = subprocess.run([str(compiler), '--standard-json'], input=raw, capture_output=True, check=True, timeout=60)
     result = json.loads(run.stdout)
     messages = [item['formattedMessage'] for item in result.get('errors', []) if item['severity'] == 'error']
     require(not messages, '\n'.join(messages))
-    contracts = result['contracts'][FIXTURE]
+    contracts = result['contracts'][fixture]
     bundled = {name: {'creation': contracts[name]['evm']['bytecode']['object'],
                       'runtime': contracts[name]['evm']['deployedBytecode']['object']}
-               for name in ('PoolCreation', 'TestAsset')}
+               for name in names}
     record = {'input_sha256': sha256(raw).hexdigest(), 'output_sha256': sha256(run.stdout).hexdigest(),
               'sources': {name: sha256(src.encode()).hexdigest() for name, src in inputs.items()}}
     return bundled, record

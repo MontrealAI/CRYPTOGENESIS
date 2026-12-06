@@ -1,7 +1,7 @@
 name: SOVEREIGN Exchange native TEST qualification
 on:
   push:
-    branches: [research/sovereign-exchange-m1]
+    branches: [research/sovereign-exchange-m1, research/sovereign-exchange-wrapped-test]
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -78,6 +78,10 @@ jobs:
             --source "$SOURCE" --packages "$out/packages" --solc "$out/solc" "$out/certified" > "$out/producer.json"
           hash_report="$(sha256sum "$out/certified/production.json" | cut -d' ' -f1)"
           hash_head="$(sha256sum "$out/certified/checkpoint.json" | cut -d' ' -f1)"
+          "$out/producer/bin/python" -B -m qualification.sovereign_exchange.native_tender --libcrypto "$libcrypto" produce \
+            --source "$SOURCE" --packages "$out/packages" --solc "$out/solc" "$out/certified-native-tender" > "$out/native-tender-producer.json"
+          tender_report="$(sha256sum "$out/certified-native-tender/production.json" | cut -d' ' -f1)"
+          tender_head="$(sha256sum "$out/certified-native-tender/checkpoint.json" | cut -d' ' -f1)"
           z3 -smt2 "$dir/bridge-conservation.smt2" > "$out/bridge-model.txt"
           test "$(grep -cx unsat "$out/bridge-model.txt")" = 10
           test "$(grep -cx sat "$out/bridge-model.txt")" = 1
@@ -85,6 +89,9 @@ jobs:
           launch='import runpy, sys; sys.path.insert(0, "."); runpy.run_module("sovereign_exchange.trial", run_name="__main__")'
           "$out/observer/bin/python" -I -B -c "$launch" --libcrypto "$libcrypto" verify \
             --report-sha256 "$hash_report" --checkpoint-sha256 "$hash_head" "$out/certified" > "$out/keyless-consumer.json"
+          launch_tender='import runpy, sys; sys.path.insert(0, "."); runpy.run_module("sovereign_exchange.native_tender", run_name="__main__")'
+          "$out/observer/bin/python" -I -B -c "$launch_tender" --libcrypto "$libcrypto" verify \
+            --report-sha256 "$tender_report" --checkpoint-sha256 "$tender_head" "$out/certified-native-tender" > "$out/native-tender-consumer.json"
           cp -a "$out/certified" "$out/corrupted"
           printf '\n' >> "$out/corrupted/checkpoint.json"
           if "$out/observer/bin/python" -I -B -c "$launch" --libcrypto "$libcrypto" verify \
@@ -93,7 +100,8 @@ jobs:
           fi
           grep -q 'differs from its trusted pin' "$out/pin-refusal.txt"
           tar -czf "$out/sovereign-exchange-evidence.tar.gz" -C "$out" \
-            source.txt tree.txt certified producer.json keyless-consumer.json bridge-model.txt pin-refusal.txt packages observer-code
+            source.txt tree.txt certified producer.json keyless-consumer.json bridge-model.txt pin-refusal.txt packages observer-code \
+            certified-native-tender native-tender-producer.json native-tender-consumer.json
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
         with:
           subject-path: ${{ runner.temp }}/exchange/sovereign-exchange-evidence.tar.gz
