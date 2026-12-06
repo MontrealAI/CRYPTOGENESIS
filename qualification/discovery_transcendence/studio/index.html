@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Discovery Studio Ω · SOVEREIGN Ω</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.mjs"></script>
+</head>
+<body class="discovery">
+  <a class="skip" href="#main">Skip to the reserve planner</a>
+  <header><div class="discovery-top"><a href="../index.html">SOVEREIGN Ω</a><nav><a href="fr.html" lang="fr">Français</a></nav></div></header>
+  <main id="main" class="discovery-wrap">
+    <section class="discovery-intro">
+      <h1>Discovery Studio Ω</h1>
+      <p>Find how many consecutive service periods your reserve can cover. Enter opening funds, confirmed inflows and the maximum obligation for each period.</p>
+    </section>
+    <div class="discovery-grid">
+      <section class="discovery-panel" aria-labelledby="planner-title">
+        <h2 id="planner-title">Reserve planner</h2>
+        <form id="planner">
+          <label for="opening">Opening balance in valueless TEST units</label>
+          <input id="opening" inputmode="numeric" required maxlength="19" pattern="0|[1-9][0-9]{0,18}">
+          <label for="schedule">Period schedule</label>
+          <textarea id="schedule" rows="9" required maxlength="2624" aria-describedby="schedule-hint" spellcheck="false"></textarea>
+          <p id="schedule-hint">Enter one period per line, with an inflow and a maximum obligation separated by a space. Use whole TEST units.</p>
+          <div class="discovery-actions"><button type="submit">Check the reserve</button><button type="button" id="example">Load the lab example</button></div>
+        </form>
+      </section>
+      <section class="discovery-panel" aria-labelledby="result-title">
+        <h2 id="result-title">Funding result</h2>
+        <p id="summary" role="status"></p>
+        <div class="table-wrap" id="details" hidden>
+          <table><thead><tr><th scope="col">Period</th><th scope="col">Available</th><th scope="col">Maximum obligation</th><th scope="col">Status</th></tr></thead><tbody id="periods"></tbody></table>
+        </div>
+        <p>Every forecast here uses valueless TEST. Your inputs stay in this browser.</p>
+      </section>
+    </div>
+    <section class="discovery-panel discovery-replay" aria-labelledby="replay-title">
+      <h2 id="replay-title">Replay the signed engine</h2>
+      <p>Use the installed Linux verifier to check the archived signatures, engine versions and recorded queries. The browser planner uses exact local arithmetic.</p>
+      <p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/discovery-transcendence.yml">Builds and attestations</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/evidence/discovery-transcendence/R1.md">Installation and replay guide</a></p>
+    </section>
+    <noscript><p>Enable JavaScript to use the planner.</p></noscript>
+  </main>
+</body>
+</html>

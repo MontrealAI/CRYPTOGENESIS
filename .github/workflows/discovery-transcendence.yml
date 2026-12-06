@@ -1,0 +1,88 @@
+name: DISCOVERY TRANSCENDENCE qualification
+on:
+  push:
+    branches: [research/discovery-transcendence-r1]
+permissions: {}
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      CORE_INTERFACE: 007f36a6640b5192b779a388ce0cf94a1819ba36
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 libseccomp2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          persist-credentials: false
+      - name: Install the exact source wheel into two clean environments
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/discovery-transcendence"
+          mkdir -p "$out/wheels"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git fetch --no-tags --depth=1 origin "$CORE_INTERFACE"
+          git show "$CORE_INTERFACE:qualification/discovery_transcendence/contract.py" > "$RUNNER_TEMP/frozen-contract.py"
+          cmp "$RUNNER_TEMP/frozen-contract.py" qualification/discovery_transcendence/contract.py
+          printf '%s\n' "$CORE_INTERFACE" > "$out/frozen-interface.txt"
+          git rev-parse HEAD > "$out/source.txt"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          openssl version > "$out/openssl.txt"
+          printf '%s\n' 'setuptools==84.2.1 --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2' > "$RUNNER_TEMP/build-lock.txt"
+          printf '%s\n' 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > "$out/wasmtime-lock.txt"
+          python -m venv "$RUNNER_TEMP/discovery-builder"
+          builder="$RUNNER_TEMP/discovery-builder/bin/python"
+          "$builder" -I -m pip install --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/build-lock.txt"
+          "$builder" -I -m pip download --only-binary=:all: --no-deps --require-hashes -r "$out/wasmtime-lock.txt" --dest "$out/wheels"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          "$builder" -I -m pip wheel --no-build-isolation --no-deps --wheel-dir "$out/wheels" .
+          python -m venv "$RUNNER_TEMP/discovery-producer"
+          python -m venv "$RUNNER_TEMP/discovery-observer"
+          for interpreter in "$RUNNER_TEMP/discovery-producer/bin/python" "$RUNNER_TEMP/discovery-observer/bin/python"; do
+            "$interpreter" -I -m pip install --no-index --only-binary=:all: --no-deps --require-hashes --find-links "$out/wheels" -r "$out/wasmtime-lock.txt"
+            "$interpreter" -I -m pip install --no-index --no-deps "$out"/wheels/cryptogenesis_omega-*.whl
+            "$interpreter" -I -m pip check
+          done
+      - name: Refuse unauthorized effects and reproduce the native archival audit
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/discovery-transcendence"
+          python="$RUNNER_TEMP/discovery-producer/bin/python"
+          "$python" -m unittest -v tests.test_discovery_transcendence \
+            tests.test_public_protocol_continuity.CertifiedContinuityTest.test_signed_evolution_archival_and_mixed_format_cold_replay \
+            > "$out/controls.txt" 2>&1 || { cat "$out/controls.txt"; exit 1; }
+          cat "$out/controls.txt"
+      - name: Execute the lab lifecycle and verify it without keys from the installed wheel
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/discovery-transcendence"
+          cd "$RUNNER_TEMP"
+          producer="$RUNNER_TEMP/discovery-producer/bin/python"
+          observer="$RUNNER_TEMP/discovery-observer/bin/python"
+          "$producer" -I -m qualification.discovery_transcendence.campaign "$out/archive" > "$out/producer.json"
+          cp -a "$out/archive" "$RUNNER_TEMP/discovery-restore"
+          "$observer" -I -m qualification.discovery_transcendence.campaign "$RUNNER_TEMP/discovery-restore" --verify \
+            > "$out/keyless-replay.json"
+          "$RUNNER_TEMP/discovery-observer/bin/sovereign-discovery" "$RUNNER_TEMP/discovery-restore/discovery.sqlite" \
+            --trust "$out/archive/public-trust.json" --query "$out/archive/successor-query.json" > "$out/installed-cli.json"
+          cd "$out"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/discovery-sums.txt"
+          mv "$RUNNER_TEMP/discovery-sums.txt" SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/discovery-transcendence/SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: discovery-transcendence-r1
+          path: ${{ runner.temp }}/discovery-transcendence/
+          if-no-files-found: error

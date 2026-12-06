@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Studio de découverte Ω · SOVEREIGN Ω</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.mjs"></script>
+</head>
+<body class="discovery">
+  <a class="skip" href="#main">Aller au planificateur de réserve</a>
+  <header><div class="discovery-top"><a href="../fr.html">SOVEREIGN Ω</a><nav><a href="index.html" lang="en">English</a></nav></div></header>
+  <main id="main" class="discovery-wrap">
+    <section class="discovery-intro">
+      <h1>Studio de découverte Ω</h1>
+      <p>Estimez combien de périodes de service consécutives votre réserve peut couvrir. Saisissez le solde d’ouverture, les entrées de fonds confirmées et l’obligation maximale de chaque période.</p>
+    </section>
+    <div class="discovery-grid">
+      <section class="discovery-panel" aria-labelledby="planner-title">
+        <h2 id="planner-title">Planificateur de réserve</h2>
+        <form id="planner">
+          <label for="opening">Solde d’ouverture en unités TEST sans valeur</label>
+          <input id="opening" inputmode="numeric" required maxlength="19" pattern="0|[1-9][0-9]{0,18}">
+          <label for="schedule">Calendrier des périodes</label>
+          <textarea id="schedule" rows="9" required maxlength="2624" aria-describedby="schedule-hint" spellcheck="false"></textarea>
+          <p id="schedule-hint">Saisissez une période par ligne, avec une entrée de fonds et une obligation maximale séparées par un espace. Utilisez des unités TEST entières.</p>
+          <div class="discovery-actions"><button type="submit">Vérifier la réserve</button><button type="button" id="example">Charger l’exemple du laboratoire</button></div>
+        </form>
+      </section>
+      <section class="discovery-panel" aria-labelledby="result-title">
+        <h2 id="result-title">Résultat du financement</h2>
+        <p id="summary" role="status"></p>
+        <div class="table-wrap" id="details" hidden>
+          <table><thead><tr><th scope="col">Période</th><th scope="col">Fonds disponibles</th><th scope="col">Obligation maximale</th><th scope="col">État</th></tr></thead><tbody id="periods"></tbody></table>
+        </div>
+        <p>Les prévisions utilisent des unités TEST sans valeur. Vos données restent dans votre navigateur.</p>
+      </section>
+    </div>
+    <section class="discovery-panel discovery-replay" aria-labelledby="replay-title">
+      <h2 id="replay-title">Rejouer le moteur signé</h2>
+      <p>Utilisez le vérificateur Linux installé pour contrôler les signatures archivées, les versions des moteurs et les requêtes enregistrées. Le planificateur effectue des calculs exacts dans votre navigateur.</p>
+      <p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/discovery-transcendence.yml">Compilations et attestations</a> · <a href="https://github.com/MontrealAI/CRYPTOGENESIS/blob/main/docs/evidence/discovery-transcendence/R1.md#démarrage-en-français">Guide d’installation et de rejeu</a></p>
+    </section>
+    <noscript><p>Activez JavaScript pour utiliser le planificateur.</p></noscript>
+  </main>
+</body>
+</html>

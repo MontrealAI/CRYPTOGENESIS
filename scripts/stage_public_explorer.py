@@ -28,7 +28,9 @@ PORTALS = {'index.html': 'en', 'docs.html': 'en', 'worldwide.html': 'en',
 ECONOMIC = ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
 VALIDATION = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'escrow.mjs')
 VALIDATION_SOURCE = 'qualification/validation_intelligence/studio/'
-SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION}
+DISCOVERY = ('index.html', 'fr.html', 'studio.css', 'studio.mjs', 'reserve.mjs')
+DISCOVERY_SOURCE = 'qualification/discovery_transcendence/studio/'
+SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC, 'validation': VALIDATION, 'discovery': DISCOVERY}
 PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
 R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
 R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
@@ -142,10 +144,12 @@ def expected(root=ROOT):
     for name, lang in PORTALS.items():
         label = 'Capacity model' if lang == 'en' else 'Modèle de capacité'
         verify_label = 'Validation Studio' if lang == 'en' else 'Studio de validation'
+        discover_label = 'Discovery Studio' if lang == 'en' else 'Studio de découverte'
         lab = ECONOMIC_COPY[lang]
         links = (f'<a href="stellar/model-{lang}.html">{label}</a> '
                  f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a> '
-                 f'<a href="validation/{lab["home"]}">{verify_label}</a>')
+                 f'<a href="validation/{lab["home"]}">{verify_label}</a> '
+                 f'<a href="discovery/{lab["home"]}">{discover_label}</a>')
         page = insert_nav(files[name].decode(), links)
         if name == lab['home']:
             old = 'Three engines of advancement' if lang == 'en' else 'Trois moteurs d’avancement'
@@ -178,6 +182,7 @@ def expected(root=ROOT):
     files.update({'stellar/' + name: raw for name, raw in model.items()})
     files.update({'tokenogenesis/' + name: raw for name, raw in economic_pages(root).items()})
     files.update({'validation/' + name: read_file(root, VALIDATION_SOURCE + name) for name in VALIDATION})
+    files.update({'discovery/' + name: read_file(root, DISCOVERY_SOURCE + name) for name in DISCOVERY})
     return files
 
 
@@ -206,6 +211,7 @@ def verify_links(files):
         check(f'stellar/model-{lang}.html' in pages[name].links, f'missing matching model in {name}')
         check(f'tokenogenesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing economic tools in {name}')
         check(f'validation/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing validation tools in {name}')
+        check(f'discovery/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing discovery tools in {name}')
 
 
 def verify_tree(output, files):
@@ -234,7 +240,8 @@ def stage(output, files):
 
 def current_inputs(root, previous, candidate):
     paths = ['explorer', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
-             'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, *sorted(set(MODELS.values()))]
+             'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', VALIDATION_SOURCE, DISCOVERY_SOURCE,
+             *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 
 

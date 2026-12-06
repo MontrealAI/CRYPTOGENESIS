@@ -39,7 +39,9 @@ class CertifiedContinuityTest(unittest.TestCase):
             ("consensus", evolution_transitions.CONSENSUS_V2, evolution_transitions.specification("consensus")),
             ("storage", evolution_transitions.STORAGE_V2, evolution_transitions.specification("storage")),
         ]
-        transitions += [("verification", f"auditor-{i}", None) for i in range(evolution_archive.WINDOW)]
+        segments = registry.MAX_TRANSITIONS // evolution_archive.WINDOW + 1
+        archived = segments * evolution_archive.WINDOW
+        transitions += [("verification", f"auditor-{i}", None) for i in range(archived)]
         with TemporaryDirectory() as temp:
             directory = Path(temp)
             for i, (component, implementation, spec) in enumerate(transitions):
@@ -70,7 +72,8 @@ class CertifiedContinuityTest(unittest.TestCase):
             from qualification.checkpoint_sync import _validate_state
             _validate_state(tip, state, tip.height)
             registry.validate_snapshot(genesis, state, tip.height)
-            self.assertEqual(state[registry.FIELD]["archive"]["count"], evolution_archive.WINDOW)
+            self.assertGreater(archived, registry.MAX_TRANSITIONS)
+            self.assertEqual(state[registry.FIELD]["archive"]["count"], archived)
             self.assertEqual(len(state[registry.FIELD]["transitions"]), 3)
             cold = NativeHistory(genesis, tip.chain_id, seal_reader(directory), retain_blocks=False)
             restored, _ = cold.advance(tip.height, tip.tip)

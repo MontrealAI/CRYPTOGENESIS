@@ -54,21 +54,23 @@ class Registry:
                         pin TEXT PRIMARY KEY, code BLOB NOT NULL
                     ) WITHOUT ROWID;
                 """)
-            with self._db:
-                self._db.execute("BEGIN")
-                if at is None or api.commitment(at) != self.head:
-                    rows = self._db.execute("SELECT sequence, pin, envelope FROM events ORDER BY sequence")
-                    for sequence, pin, raw in rows:
-                        event = loads(raw)
-                        actual, change = self._prepare(event)
-                        if actual != pin or sequence != self.height + 1:
-                            raise api.DiscoveryError("journal order or signed event pin changed")
-                        self._apply(event["body"]["action"], actual, change)
-                        if at == actual:
-                            break
+            self._db.execute("BEGIN")
+            if at is None or api.commitment(at) != self.head:
+                rows = self._db.execute("SELECT sequence, pin, envelope FROM events ORDER BY sequence")
+                for sequence, pin, raw in rows:
+                    event = loads(raw)
+                    actual, change = self._prepare(event)
+                    if actual != pin or sequence != self.height + 1:
+                        raise api.DiscoveryError("journal order or signed event pin changed")
+                    self._apply(event["body"]["action"], actual, change)
+                    if at == actual:
+                        break
+                rows.close()
             expected = at if at is not None else trusted_head
             if expected is not None and api.commitment(expected) != self.head:
                 raise api.DiscoveryError("journal does not match the independently trusted checkpoint")
+            if not readonly:
+                self._db.commit()
         except BaseException:
             self._db.close()
             raise
