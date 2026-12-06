@@ -25,15 +25,15 @@ PIN_FIELDS = ("chain_id", "height", "tip", "state_root")
 CHECKPOINT_FIELDS = {"kind", *PIN_FIELDS}
 
 
-def _policy(mission):
+def _policy(mission, *, maximum_height=MAX_HEIGHT):
     identity = mission_id(mission)
     claim = mission["claim"]
     kind = claim["kind"]
     if kind not in ("native-checkpoint", "native-job-settlement"):
         raise ContractError("use a native checkpoint or terminal Job contract")
     fields(claim, CHECKPOINT_FIELDS if kind == "native-checkpoint" else CHECKPOINT_FIELDS | {"job"})
-    if type(claim["height"]) is not int or not 1 <= claim["height"] <= MAX_HEIGHT:
-        raise ContractError("native replay height must be between 1 and 64")
+    if type(claim["height"]) is not int or not 1 <= claim["height"] <= maximum_height:
+        raise ContractError(f"native replay height must be between 1 and {maximum_height}")
     for key in ("chain_id", "tip", "state_root"):
         _commitment(claim[key], key)
     if "job" in claim:
@@ -69,6 +69,17 @@ def _observations(chain, claims):
         return [("CHECKPOINT_MISMATCH", checkpoint.copy()) for _ in claims]
     compute = chain.state["compute"] if any("job" in claim for claim in claims) else None
     return [_observe_job(checkpoint, compute, claim.get("job")) for claim in claims]
+
+
+def _admitted_genesis(genesis):
+    return (type(genesis) is dict and genesis.get("native_asset") == {"symbol": "TEST", "decimals": 0}
+            and genesis.get("native_compute") == config() and "evolution_registry" not in genesis
+            and "financial_authority" not in genesis)
+
+
+def _observed_receipt(identity, reason, observed):
+    return receipt(identity, METHOD, "FAIL" if reason else "PASS", reason or "NATIVE_CHECKPOINT_VERIFIED",
+                   observed, observed)
 
 
 def _cold_restore(history, claim, destination):
@@ -121,9 +132,7 @@ def _evaluate_native(prepared, archive, destination=None):
 
     try:
         genesis = read_document(archive / "genesis.json")
-        if (type(genesis) is not dict or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
-                or genesis.get("native_compute") != config() or "evolution_registry" in genesis
-                or "financial_authority" in genesis):
+        if not _admitted_genesis(genesis):
             return shared_disposition("ABSTAIN", "UNSUPPORTED_NATIVE_PROFILE")
         with closing(NativeHistory(genesis, first["chain_id"], seal_reader(archive / "seals"),
                                    retain_blocks=False, backend=KeylessCrypto())) as history:
@@ -142,6 +151,5 @@ def _evaluate_native(prepared, archive, destination=None):
         if isinstance(error.__cause__, ImportError):
             return shared_disposition("ABSTAIN", "NATIVE_RUNTIME_UNAVAILABLE")
         return shared_disposition("FAIL", "NATIVE_REPLAY_REJECTED")
-    return [receipt(identity, METHOD, "FAIL" if reason else "PASS", reason or "NATIVE_CHECKPOINT_VERIFIED",
-                    observed, observed)
+    return [_observed_receipt(identity, reason, observed)
             for (_, identity), (reason, observed) in zip(prepared, observations, strict=True)]
