@@ -64,14 +64,58 @@
     "website_readback": {
       "english": "https://montrealai.github.io/CRYPTOGENESIS/",
       "french": "https://montrealai.github.io/CRYPTOGENESIS/fr.html",
-      "scope": "Both public homepages link to exact RC.12 release and installer assets."
+      "scope": "Both public homepages carry eight user journeys and links to the exact RC.12 release and installer assets. All four Studio and Foundry language routes responded.",
+      "studio_and_foundry_status": "Four English and French routes returned HTTP 200.",
+      "verified_user_journeys_per_language": 8
     }
   },
   "native_industrial_scale": {
     "campaign_docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/72",
     "competitor_scope": "The recorded Geth 10,000 and 100,000 milestones cover funded obligations.",
     "next_terminal_cohort_preflight": {
+      "authenticated_storage_bound": {
+        "compiler_jobs_mapping_slot": 45,
+        "compiler_sha256": "5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a",
+        "distinct_fund_all_job_slots": 50000,
+        "evm_reserve_bytes_per_word": 768,
+        "funded_job_storage_geometry_matches_unadapted_and_native_constructor": true,
+        "funded_nonzero_fields_by_job_slot": {
+          "agentPayoutPct": 17,
+          "duration": 4,
+          "employer": 0,
+          "jobSpecURI": 1,
+          "payout": 3,
+          "validatorRewardPctSnapshot": 17
+        },
+        "layout_sha256": "ea84335fe864d4535b484fc6f4517a01335f2098a98dfcf9e0550bbd29a12769",
+        "lower_bound_reserved_bytes_at_fund_all": 38400000,
+        "lower_bound_words_at_fund_all": 50000,
+        "manager_source": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+        "population": 10000,
+        "rc12_source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+        "rc12_storage_profile": {
+          "pages": 160,
+          "profile": "sov.application-storage-160-valueless-v1",
+          "reserved_bytes": 21299200
+        },
+        "schema": "sovereign.agijobmanager.terminal-storage-bound.v1",
+        "scope": "Compiled Solidity storage layout and installed RC.12 reservation validation. The lower bound uses five nonzero words per simultaneously funded Job and excludes all contract headers, other state and terminal writes. No new transaction or certificate was created.",
+        "small_fixture": {
+          "funded_height": 47,
+          "funded_words": 101,
+          "opening_height": 43,
+          "opening_words": 79,
+          "population": 4
+        },
+        "sorted_slot_roster_sha256": "551896bfe55b9da6626b0ef615cc02373e8b135148c95a9f0e1836f58f97ea2c",
+        "sovereign_constructor_adapted_layout_sha256": "ec4e353e7dfac74e17ebc4ba16c6f39b8a3d4d28a04d95c8819d273efe6ca332",
+        "sovereign_constructor_adapted_source_sha256": "4fe7ad095c69d68eddc709a3ef074a85c1a91f67ac157064a40f2aa59516d94c",
+        "stock_check_refusal": "authenticated EVM word count exceeds the signed byte reservation",
+        "upper_bound_words_before_other_state": 27733
+      },
+      "authenticated_storage_bound_sha256": "c913394b5cc95a74cc85b3e5079c2149e0663bb2c849f325c4a6637f15da3311",
       "canonical_plan_sha256": "11296b97e6f390a67d7a4b61b56c7081887355b2577632728846eefb26cad53d",
+      "current_storage_policy_reference": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa/cryptogenesis/application_storage.py",
       "exact_workload_actions_before_setup_and_authorization": 57500,
       "expected_dispositions": {
         "cancelled": 2500,
@@ -92,7 +136,58 @@
         "report_sha256": "a93ca6cfd03c2580f078ab0c72e61d054f9e008f731f104ef2ad28051d43372a",
         "source": "1f159e05bf9bf8fb9f03b0d889d8f2f4b6391c4c"
       },
+      "isolated_slot_tree_snapshots": [
+        {
+          "all_words_matched": 5000,
+          "authenticate_and_restore_seconds": 0.267287,
+          "build_seconds": 0.754478,
+          "gzip_depth_3": {
+            "bytes": 1422445,
+            "encode_seconds": 0.045661,
+            "read_and_verify_seconds": 0.02366
+          },
+          "node_count": 9999,
+          "population": 1000,
+          "process_max_rss_kib": 37216,
+          "read_snapshot_seconds": 0.068513,
+          "receipt_sha256": "edf6e67c3bbd2522ab9bf99601b407a5c158c54ee2605b24621e54c9eb85fa92",
+          "sampled_inclusion_proofs": 100,
+          "scope": "Isolated stock RC.12 authenticated slot-tree primitive using the funded-job lower-bound roster. Synthetic employer, local Linux, single measurement. No ledger admission, signature, certificate, balance change or settled workload.",
+          "serialize_seconds": 0.084311,
+          "slot_roster_sha256": "a0dff10b169e34f9236caa772e300f6b5a119bc6e1666466608b622ad0f386dc",
+          "snapshot_bytes": 5198763,
+          "snapshot_sha256": "adcdef253412d3580f75e69633f195b1cfbac2df765db39f10078aabfee15f43",
+          "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+          "tree_root": "470aa3e68406ee617ed2ba6ca6ef3eabb4f194fbce21a920a58bd5374cabb1f212c59cec672f52c9991afadd2f8512e2:7780995935495aa83fe7a21fbdecc50e05cf906be5a76939c343582e2d935b9fe8ecc3e6f58fa727467115643161a4a5",
+          "words": 5000
+        },
+        {
+          "all_words_matched": 50000,
+          "authenticate_and_restore_seconds": 2.873719,
+          "build_seconds": 9.523239,
+          "gzip_depth_3": {
+            "bytes": 14222937,
+            "encode_seconds": 0.536637,
+            "read_and_verify_seconds": 0.200655
+          },
+          "node_count": 99999,
+          "population": 10000,
+          "process_max_rss_kib": 212340,
+          "read_snapshot_seconds": 0.720956,
+          "receipt_sha256": "77cfc35674efafd9d35ef85e2f2f6bc711a047a3283828080be608be253a34a9",
+          "sampled_inclusion_proofs": 100,
+          "scope": "Isolated stock RC.12 authenticated slot-tree primitive using the funded-job lower-bound roster. Synthetic employer, local Linux, single measurement. No ledger admission, signature, certificate, balance change or settled workload.",
+          "serialize_seconds": 0.86838,
+          "slot_roster_sha256": "551896bfe55b9da6626b0ef615cc02373e8b135148c95a9f0e1836f58f97ea2c",
+          "snapshot_bytes": 51999141,
+          "snapshot_sha256": "02561287a547ece1ac3671b18914fa6d5a868d8b46787b254e37b5a0222b6078",
+          "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+          "tree_root": "1de64c40a9534f9864530c4de1d44d920116e35b476d7211b06ebc7c6a2780f160949d5c3bcfdd6d17c26b9c00b2dbbb:5b7d4bba2bf00fc20320f0f0dc86e9c1556cc85dd80b63bbf49dde36ce4b5ed5fc9dc0a0ce22f5f5089ac62373cdaeda",
+          "words": 50000
+        }
+      ],
       "linear_archive_sizing_reference_bytes": 15544729600,
+      "manager_source_reference": "https://github.com/MontrealAI/AGIJobManager/blob/5d5670df9dbbc79da115e0a44b71989f34df58c1/contracts/AGIJobManager.sol#L706",
       "mock_capitalization": {
         "bond_allowances": "Qualify separate finite agent and reviewer authorizations in the same approved fresh TEST workload.",
         "measured_baseline_employer_opening_allowance_micro_units": "399999998",
@@ -100,6 +195,7 @@
         "minimum_employer_allowance_increase_micro_units": "600039996",
         "minimum_employer_balance_increase_micro_units": "600039995"
       },
+      "next_engineering_step": "Qualify a fresh governed storage reservation or compatible compact state representation with the full funded and terminal footprint before enrolling a resource-budgeted native 10K runner.",
       "population": 10000,
       "reason": "choose a bounded job count of 1–1000",
       "required_funded_escrow_micro_units": "1000039994",
@@ -118,7 +214,7 @@
       "terminal_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/1f159e05bf9bf8fb9f03b0d889d8f2f4b6391c4c/docs/evidence/civilization-genesis/acceptance/release-transcendence/final-delivery/source-bound-delivery.json"
     }
   },
-  "observed_at_montreal": "2026-12-06T11:51:26-05:00",
+  "observed_at_montreal": "2026-12-06T12:18:15-05:00",
   "repositories": {
     "alpha_agent": {
       "authority_workflow": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/47670466715/job/146152703453",
@@ -134,6 +230,22 @@
     "cryptogenesis": {
       "canonical_head": "40da5b59730b69c901390866a394b372e242708b",
       "comparison_scope": "Matched replay of the same 16-certificate archive",
+      "earlier_backlog": {
+        "ancestor_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6...86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+        "consolidated_merge": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6",
+        "merged_pull_requests": [
+          58,
+          57,
+          52,
+          49,
+          48,
+          45,
+          43,
+          42,
+          41
+        ],
+        "status": "Nine requested integrations are merged and their consolidated commit is in the frozen RC.12 source."
+      },
       "launch_software": "RELEASED",
       "r13_delivery": {
         "ancestor_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/245e4389d23981fdd517f349fd9758130e8cbe93...86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
@@ -211,16 +323,61 @@
     "flywheel": {
       "base": "016edc3e4288684514538968bcefb68690bb0082",
       "bounded_campaign_workflow": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47668622051",
+      "canonical_candidate": {
+        "archive_bytes": 1480842,
+        "archive_sha256": "d7165e16de45da98badffeb2805de59238f862ae6ac2a8812090d53a84e02b12",
+        "artifact": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47674560051/artifacts/15998176528",
+        "build_mode": "source-bound",
+        "expected_source_revision_matched": true,
+        "external_archive_hash_matched": true,
+        "file_count": 343,
+        "integrity": "PASSED IN SCOPE",
+        "meaning": "All listed file bytes match this archive's manifest. Authenticate the archive hash against the public release independently.",
+        "qualification_archive_sha256": "7732b37f635e7737d8230189fc417e58edcb86d9ac5f84ea669d70ea2554808e",
+        "schema": "alpha-genesis-harness-integrity/v1",
+        "source_claim_matches_commit": true,
+        "source_matches_commit": true,
+        "source_revision": "48fe892346f933b6c86695ac05f2d694c92fa09d",
+        "version": "0.3.0"
+      },
       "canonical_connected_release": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47674560114",
       "canonical_harness_publisher": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47674560051",
       "canonical_merge": "48fe892346f933b6c86695ac05f2d694c92fa09d",
+      "harness_public_prerelease": {
+        "archive_bytes": 1480842,
+        "archive_sha256": "d7165e16de45da98badffeb2805de59238f862ae6ac2a8812090d53a84e02b12",
+        "clean_operation_count": 15,
+        "clean_operation_receipt_sha256": "ec26198a05ec0c420fd366cb87e9d7ab7fc2345d237ac4b91252f9db55662075",
+        "download": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/releases/download/alpha-genesis-harness-v0.3.0-rc-48fe892346f9/ALPHA_GENESIS_HARNESS_0.3.0_source-bound_48fe892346f9.zip",
+        "integrity_receipt_sha256": "70e8f0d459ca103ee57906aac72b92c30d36daee6ea9c704387093145d553287",
+        "live_github_receipt_sha256": "21cb27dfc9fff4d0da382c1076efc07d629b7fff755ec522f402a8f9d241dddf",
+        "live_github_release": {
+          "assets": 93,
+          "core_asset_digest": "sha256:d7165e16de45da98badffeb2805de59238f862ae6ac2a8812090d53a84e02b12",
+          "core_asset_id": 841811748,
+          "core_asset_size": 1480842,
+          "id": 471375290,
+          "immutable": false,
+          "prerelease": true,
+          "published_at": "2026-12-06T17:10:28Z",
+          "tag": "alpha-genesis-harness-v0.3.0-rc-48fe892346f9"
+        },
+        "observed_at_montreal": "2026-12-06T12:12:47-05:00",
+        "publisher_conclusion": "SUCCESS",
+        "scope": "Authenticated public HARNESS archive on a clean local Linux installation, with extracted-byte DOM and loopback tests.",
+        "source": "48fe892346f933b6c86695ac05f2d694c92fa09d",
+        "tag": "alpha-genesis-harness-v0.3.0-rc-48fe892346f9",
+        "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/releases/tag/alpha-genesis-harness-v0.3.0-rc-48fe892346f9",
+        "verified_inventory_entries": 343
+      },
       "head": "dd21014cd2c74a4cded15452aa53b8e09c7baebb",
       "installed_candidate": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47668622228",
       "pull_request": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/655",
       "pull_request_workflows_succeeded": 18,
-      "remaining": "Source-bound main-branch publication and public download verification are in progress.",
+      "remaining": "Connected 014 publication has its own exact-main qualification and download-verification workflow.",
       "repository": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab",
-      "status": "QUALIFIED and canonically merged"
+      "status": "HARNESS prerelease published and independently verified from the public download",
+      "website_verified": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47674560026"
     },
     "jobs": {
       "base": "4e51d6aee7b901e42115d44380a15caacb44e940",
