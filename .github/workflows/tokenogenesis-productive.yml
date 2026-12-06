@@ -1,0 +1,93 @@
+name: TOKENOGENESIS productive construction research
+on:
+  push:
+    branches: [research/tokenogenesis-productive-r2]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 z3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check the source-bound construction and prove reference arithmetic
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          out="$RUNNER_TEMP/tokenogenesis-r2"
+          mkdir -p "$out/receipts" "$out/wheels"
+          git rev-parse HEAD > "$out/source.txt"
+          python -m unittest -v tests.test_tokenogenesis_productive
+          python -m qualification.tokenogenesis.productive_cli freeze > "$out/receipts/freeze.json"
+          cmp docs/evidence/tokenogenesis/productive-r2/freeze.json "$out/receipts/freeze.json"
+          z3 -smt2 qualification/tokenogenesis/productive.smt2 > "$out/receipts/arithmetic-smt.txt"
+          printf '%s\n' unsat unsat sat unsat unsat | cmp - "$out/receipts/arithmetic-smt.txt"
+      - name: Install the exact build and independently restore the signed TEST Job history
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/tokenogenesis-r2"
+          enrolled="$PWD/docs/evidence/tokenogenesis/productive-r2"
+          printf '%s\n' 'setuptools==84.2.1 --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2' > "$RUNNER_TEMP/build-lock.txt"
+          printf '%s\n' 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > "$out/wasmtime-lock.txt"
+          python -m venv "$RUNNER_TEMP/builder"
+          builder="$RUNNER_TEMP/builder/bin/python"
+          "$builder" -I -m pip install --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/build-lock.txt"
+          "$builder" -I -m pip download --only-binary=:all: --no-deps --require-hashes -r "$out/wasmtime-lock.txt" --dest "$out/wheels"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          "$builder" -I -m pip wheel --no-build-isolation --no-deps --wheel-dir "$out/wheels" .
+          python -m venv "$RUNNER_TEMP/client"
+          python -m venv "$RUNNER_TEMP/verifier"
+          client="$RUNNER_TEMP/client/bin/python"
+          verifier="$RUNNER_TEMP/verifier/bin/python"
+          for interpreter in "$client" "$verifier"; do
+            "$interpreter" -I -m pip install --no-index --only-binary=:all: --no-deps --require-hashes --find-links "$out/wheels" -r "$out/wasmtime-lock.txt"
+            "$interpreter" -I -m pip install --no-index --no-deps "$out"/wheels/cryptogenesis_omega-*.whl
+            "$interpreter" -I -m pip check
+          done
+          cd "$RUNNER_TEMP"
+          "$client" -I -c 'from pathlib import Path; import sys; from qualification.tokenogenesis import productive_study; assert Path(productive_study.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())'
+          "$client" -I -m qualification.tokenogenesis.productive_cli report --freeze "$enrolled/freeze.json" > "$out/receipts/report.json"
+          "$client" -I -m qualification.tokenogenesis.productive_cli foundry --freeze "$enrolled/freeze.json" --lang en > "$out/foundry-en.html"
+          "$client" -I -m qualification.tokenogenesis.productive_cli foundry --freeze "$enrolled/freeze.json" --lang fr > "$out/foundry-fr.html"
+          "$client" -I -m qualification.tokenogenesis.productive_native create "$out/native" --freeze "$enrolled/freeze.json" > "$out/receipts/trusted-pin.json"
+          "$verifier" -I -m qualification.tokenogenesis.productive_native verify "$out/native" --pin "$out/receipts/trusted-pin.json" --restore "$RUNNER_TEMP/keyless-observer" > "$out/receipts/keyless-recovery.json"
+          "$verifier" -I - "$out" "$enrolled/expected.json" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          out = Path(sys.argv[1])
+          report = json.loads((out / 'receipts/report.json').read_bytes())
+          native = json.loads((out / 'native/jobs.json').read_bytes())
+          verifier = json.loads((out / 'receipts/keyless-recovery.json').read_bytes())
+          actual = {'reference_grid': report['reference']['grid'], 'modeled_viable': [name for name, case in report['confirmation'].items() if case['construction']['selected']],
+                    'constructor_advantage': report['successor_verdicts']['constructor_advantage'],
+                    'native': {key: native[key] for key in ('test_supply', 'native_fees', 'worker_payment', 'expiry_refund', 'funded_maximum_escrow')},
+                    'height': verifier['height'], 'verified_keyless': verifier['verified'] and verifier['keyless'],
+                    'blocked_transitions': len(native['controls']), 'retired_jobs': verifier['retired_jobs']}
+          if actual != json.loads(Path(sys.argv[2]).read_bytes()):
+              raise SystemExit('research outcome changed from its recorded evidence')
+          PY
+          cd "$out"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/tokenogenesis-productive-sums"
+          mv "$RUNNER_TEMP/tokenogenesis-productive-sums" SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/tokenogenesis-r2/SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: tokenogenesis-productive-r2
+          path: ${{ runner.temp }}/tokenogenesis-r2/
+          if-no-files-found: error
