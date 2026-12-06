@@ -74,6 +74,7 @@ qualification = ["stellar-state-waves-plan.json", "stellar-domain-escrow-plan.js
 sovereign_compute = ["prague-requirements.txt", "contracts/*.wat", "comparators/*.sol", "comparators/*.mjs", "native-comparison-plan.json", "batch-plan.json", "asset-engine-plan.json", "economic-genesis-plan.json", "omega-asset.schema.json"]
 "qualification.monetary" = ["*.smt2"]
 "qualification.tokenogenesis" = ["*.json", "*.smt2", "*.js"]
+"qualification.sovereign_exchange" = ["*.json", "*.sol", "*.smt2", "*.txt", "*.md"]
 
 "qualification.civilization_constructor" = ["*.md"]
 "qualification.discovery_transcendence" = ["*.wat"]

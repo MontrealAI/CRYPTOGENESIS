@@ -1,0 +1,75 @@
+{
+  "schema": "sovereign.exchange.acceptance.v1",
+  "launch_candidate": {
+    "tag": "sovereign-testnet-v0.1.0-rc.12",
+    "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+    "wheel_sha256": "42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39",
+    "financial_activation_authorized": false
+  },
+  "requirements": [
+    {
+      "id": "M0-ETHEREUM-IDENTITY",
+      "implementation": "qualification/sovereign_exchange/lineage.py",
+      "check": "lineage verify",
+      "status": "VERIFIED_ACCOUNT_AND_PROXY_PROOFS_AGAINST_PIN",
+      "evidence": {
+        "observation_sha256": "f135ce34d9da6b312f75f8a8a0054ab0c45348f60e10bfd891a95b65d6ba79ff",
+        "receipt_sha256": "8e318a33d814af00f93f9d68e9cca1d62464391fac9ce4e7cddad623d826aa4d",
+        "block_number": 26572739,
+        "block_hash": "0x6f671fef2826df455720db934b39fcf5e00a359dd882954f0d38edfd11057531",
+        "state_root": "0x8c4f5d8708eeaf496498f1429a82713a10a795fe0455eea6cb24721f1c74a15f",
+        "proved_contracts": 5,
+        "consensus_finality_independently_verified": false,
+        "balance_supply_and_beacon_views_storage_proven": false
+      }
+    },
+    {
+      "id": "M0-SOLANA-IDENTITY",
+      "implementation": "qualification/sovereign_exchange/lineage.py",
+      "check": "lineage observe",
+      "status": "MATCHING_FINALIZED_RPC_OBSERVATIONS",
+      "evidence": {
+        "observation_sha256": "f135ce34d9da6b312f75f8a8a0054ab0c45348f60e10bfd891a95b65d6ba79ff",
+        "slots": [478276098, 478276097],
+        "consensus_finality_independently_verified": false
+      }
+    },
+    {
+      "id": "M0-ROUTE-CONSERVATION",
+      "implementation": "qualification/sovereign_exchange/bridge-conservation.smt2",
+      "check": "z3 -smt2 qualification/sovereign_exchange/bridge-conservation.smt2",
+      "status": "QUALIFIED_REFERENCE_MODEL",
+      "evidence": {"unsat_obligations": 10, "expected_route_availability_counterexamples": 1},
+      "assumption": "Each modeled transition is driven by an authenticated, globally unique event."
+    },
+    {
+      "id": "M1-NATIVE-MARKET",
+      "implementation": "qualification/sovereign_exchange/trial.py",
+      "check": "trial produce followed by trial verify from authenticated installed RC.12",
+      "status": "REPLAYED_CERTIFIED_TEST_FIXTURE",
+      "evidence": {
+        "producer_runtime_source": "0625f9baac9d6e388a33acc587ed46311d3fb07d",
+        "initial_production_sha256": "940120c50f2029b47c8d69ef527bc269658e7ad4d3e7d647e3a02f546ffae8ab",
+        "initial_checkpoint_sha256": "2447e4f3f5683815b0ff1be7a7f058906f36b0c442ebab4e36c7f61df8dc88d7",
+        "consumer_receipt_sha256": "821b8d6f1b12d1cdfdd7550bab614f18c083026ce34cfb39608cd024cb814421",
+        "height": 41,
+        "signed_actions": 36,
+        "certified_swap_fills": 4,
+        "expected_reverts": 3,
+        "test_pairs": 2,
+        "liquidity_providers": 2,
+        "native_test_supply_raw": "120260000",
+        "wrapped_native_qualified": false,
+        "agialpha_sov_market_qualified": false
+      },
+      "reproduction": ".github/workflows/sovereign-exchange-native.yml",
+      "deployment": "ISOLATED_TEST_HISTORY"
+    },
+    {"id": "M2-TEST-CHAIN-BRIDGE", "status": "OPEN", "requires": "Authenticated test-chain forward and return, interruption and reserve reconciliation"},
+    {"id": "M3-AGIALPHA-UNIFICATION", "status": "OPEN", "requires": "Historical backing reconciliation and three tested routes, including direct Solana"},
+    {"id": "M4-PUBLIC-VALUELESS-PRODUCT", "status": "OPEN", "requires": "Bilingual wallet, portfolio, registry, monitoring, deployment and clean consumer journeys"},
+    {"id": "M5-PRODUCTIVE-INTEGRATION", "status": "OPEN", "requires": "Signed, reconciled economic lifecycle across the five founding applications"},
+    {"id": "M6-FINANCIAL-READINESS", "status": "OPEN", "requires": "Separate financial admission and independent acceptance"},
+    {"id": "M7-CONTINUOUS-EVOLUTION", "status": "OPEN", "requires": "Measured comparative outcomes and successor advantage"}
+  ]
+}

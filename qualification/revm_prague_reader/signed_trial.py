@@ -91,14 +91,14 @@ def _checked_compilation(path, inventory_path, expected_digest):
     return artifact
 
 
-def _network(source, backend):
+def _network(source, backend, *, evidence_domain="revm-signed-openzeppelin-qualification-v1"):
     _, seats, keys, genesis = batch_campaign.material(backend)
     omega_campaign.policies(genesis)
     genesis["native_asset"] = {"symbol": "TEST", "decimals": 2}
     genesis["accounts"][OWNER]["balance"] += 60_000_000
     genesis["accounts"][OTHER]["balance"] += 60_000_000
     genesis["certified_time"] = {"anchor": AS_OF, "max_clock_error": 2, "max_staleness": 20}
-    evidence = digest("revm-signed-openzeppelin-qualification-v1", source)
+    evidence = digest(evidence_domain, source)
     reviewers = {component: wallet.new_keys(backend, ledger.PQ_ONLY_ALGORITHMS) for component in registry.BASE}
     genesis[registry.FIELD] = {
         "constitution": evolution_constitution.pin(),
