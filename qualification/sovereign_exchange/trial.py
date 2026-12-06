@@ -14,7 +14,6 @@ from cryptogenesis.submission import transaction_id
 from qualification.checkpoint_sync import state_head
 from qualification.native_history import NativeHistory, seal_reader
 from qualification.prague_live_launcher import operator_launcher
-from qualification.tokenogenesis.native_demo import KeylessCrypto
 from qualification.unified_network import StandardCrypto
 from sovereign_compute import evm, prague_resources, prague_state_execution
 
@@ -28,6 +27,14 @@ ASSETS = (('TEST-ALPHA', 6), ('TEST-QUOTE', 18), ('TEST-COMPUTE', 9))
 FIXTURE_SUPPLY = 10**12
 MIN_LIQUIDITY = 1000
 SWAP_EVENT = keccak256(b'Swap(address,uint256,uint256,uint256,uint256,address)').hex()
+
+
+class KeylessCrypto(StandardCrypto):
+    def generate(self, algorithm):
+        raise PermissionError('The exchange verifier has no key-generation authority')
+
+    def sign(self, key, message):
+        raise PermissionError('The exchange verifier has no signing authority')
 
 
 def _data(signature, values):

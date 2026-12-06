@@ -51,7 +51,7 @@
         "producer_runtime_source": "0625f9baac9d6e388a33acc587ed46311d3fb07d",
         "initial_production_sha256": "940120c50f2029b47c8d69ef527bc269658e7ad4d3e7d647e3a02f546ffae8ab",
         "initial_checkpoint_sha256": "2447e4f3f5683815b0ff1be7a7f058906f36b0c442ebab4e36c7f61df8dc88d7",
-        "consumer_receipt_sha256": "821b8d6f1b12d1cdfdd7550bab614f18c083026ce34cfb39608cd024cb814421",
+        "consumer_receipt_sha256": "b51cdaf48b2109cfd5871c07bfe46cd1917e39dfae84adfcb6662021994b0ea0",
         "height": 41,
         "signed_actions": 36,
         "certified_swap_fills": 4,
