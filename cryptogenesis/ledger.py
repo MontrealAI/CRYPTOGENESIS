@@ -986,6 +986,11 @@ class Ledger:
         collector = self._genesis["native_fees"]["collector"]
         if "validator_payees" not in state:
             return {collector: fee}
+        if "evolution_registry" in state:
+            from . import validator_compensation
+
+            if validator_compensation.implementation(state) == validator_compensation.SUCCESSOR:
+                return {collector: fee}
         seats = sorted(state["validator_payees"])
         bps = self._genesis["validator_economics"]["share_bps"]
         reward, state["fee_fraction"] = divmod(fee * bps + state["fee_fraction"], 10_000)
@@ -1147,7 +1152,7 @@ class Ledger:
             elif kind == "admit_capability":
                 from .evolution_registry import activate
                 self._authorize(replacement, item["proof"], proof_message(body), retired, all_keys=True)
-                activate(state, payload)
+                activate(self, state, payload)
             elif kind in ("treasury_disbursement", "budget_disbursement"):
                 from .monetary_treasury import source_account
                 self._authorize(replacement, item["proof"], proof_message(body), retired)

@@ -50,6 +50,10 @@ def _pin(value, label):
 
 def _commission(state, actor, identity, data, height, *, capital=False, sponsored=False, institutional=False,
                 sponsor_bound=False):
+    if "evolution_registry" in state:
+        from cryptogenesis.validator_compensation import check_commission
+
+        check_commission(state, actor, identity, data)
     if "frontier_institution" in state:
         from cryptogenesis.frontier_institution import is_job
         if is_job(identity) != institutional:

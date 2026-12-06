@@ -53,6 +53,7 @@ REPLAY_FILE_PROFILES = {
     TEMPORAL_PRODUCER_PROFILE,
     TIMED_GOVERNANCE_PRODUCER_PROFILE,
     AUTHENTICATED_STORAGE_PRODUCER_PROFILE,
+    "ba4e2b1a01a9b1ac5f077086e3e1a4410b5c90570dc894039250a3ef9e425465",  # TEST compensation evolution
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -141,6 +142,11 @@ WALLET_HANDOFF_CLOSURES = {
     "854c631247681040cd0677a07a12f9cd1298a78c074c1ec9dac5458a79c5ea75",
     "383765057887112abc4356a79d7dbfdd02e81f53d969a31a68f34c473ecbc0b8",  # Live signer configuration handoff
 }
+# The opt-in compensation implementation is a transitive dependency of the ledger and Jobs reader.
+# The closure comes from integration e9eff5275a3dfe05a21acd9d16eb9287e556a5a5.
+COMPENSATION_WALLET_PROFILE = "245eeea243fe7809fce8dc0d465035ed2e78c54452e036a0df377a26db08babb"
+COMPENSATION_REPLAY_CLOSURE = "59f64f918647af4b1d4bb01345e575cf8cd6f1ec2dbdc37bc58766fd97dfa4ae"
+COMPENSATION_SOURCE = "cryptogenesis/validator_compensation.py"
 
 
 # These route fixtures are an independent schedule for the packet contents retained by the producer.
@@ -287,13 +293,17 @@ def verify_source_files(source, recorded, installed_root):
         installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in READER_EXTRA_FILES})
         wallet_profile = sha256(canonical(installed)).hexdigest()
         authenticated_profile = AUTHENTICATED_STORAGE_REPLAY_PROFILES.get(wallet_profile)
-        if authenticated_profile is not None or wallet_profile == WALLET_HANDOFF_BASE:
+        if authenticated_profile is not None or wallet_profile in (WALLET_HANDOFF_BASE, COMPENSATION_WALLET_PROFILE):
             extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
                       + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES)
-            if wallet_profile == WALLET_HANDOFF_BASE:
+            if wallet_profile in (WALLET_HANDOFF_BASE, COMPENSATION_WALLET_PROFILE):
                 check((installed_root / WALLET_HANDOFF_CODEC).is_file(), "installed wallet handoff codec is missing")
                 extras += (WALLET_HANDOFF_CODEC,)
                 authenticated_profile = WALLET_HANDOFF_CLOSURES
+            if wallet_profile == COMPENSATION_WALLET_PROFILE:
+                check((installed_root / COMPENSATION_SOURCE).is_file(), "installed validator compensation source is missing")
+                extras += (COMPENSATION_SOURCE,)
+                authenticated_profile = {COMPENSATION_REPLAY_CLOSURE}
             installed.update({name: sha256((installed_root / name).read_bytes()).hexdigest() for name in extras})
             check(sha256(canonical(installed)).hexdigest() in authenticated_profile,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
