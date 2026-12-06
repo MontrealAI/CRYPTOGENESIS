@@ -13,12 +13,12 @@ from eth_abi import decode, encode
 from eth_hash.auto import keccak
 
 from cryptogenesis import ledger, sdk, wallet
-from cryptogenesis.codec import canonical
+from cryptogenesis.codec import canonical, digest
 from qualification.checkpoint_sync import state_head
 from qualification.erc4626_portability import geth_reference as origin
+from qualification.erc4626_portability.qualify import certified_prague_fixture
 from qualification.native_history import NativeHistory, seal_reader
 from qualification.prague_live_launcher import operator_launcher
-from qualification.revm_prague_reader.signed_trial import _network
 from qualification.unified_network import StandardCrypto
 
 from .artifacts import OZ_SOURCES, _fixtures, _member, digest_file, require
@@ -152,8 +152,10 @@ def produce(args):
     source_amounts = {'ordinary': 1_000_000, 'refundable': 333_333}
 
     with TemporaryDirectory(prefix='bridge-source-', dir=args.output.parent) as temp, operator_launcher(1):
-        fixture, genesis = _network(args.source, StandardCrypto(memory_library=libcrypto),
-                                    evidence_domain='sovereign-exchange-bridge-test-v1')
+        evidence = digest('sovereign-exchange-bridge-test-v1', args.source)
+        genesis, fixture = certified_prague_fixture(args.source, (OWNER, OTHER), evidence,
+                                                    backend=StandardCrypto(memory_library=libcrypto),
+                                                    balance_headroom=60_000_000)
         campaign = Campaign(fixture)
         initial_native = sdk.native_supply(campaign.chain)['total']
         holder = campaign.actors[OTHER]

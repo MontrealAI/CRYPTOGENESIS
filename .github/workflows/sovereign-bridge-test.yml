@@ -66,8 +66,10 @@ jobs:
           libcrypto="$(ldconfig -p | awk '/libcrypto\.so\.3 .*x86-64/ { print $NF; exit }')"
           test -f "$libcrypto"
           alloc="$GITHUB_WORKSPACE/qualification/erc4626_portability/geth-prague-system-alloc.json"
-          launch='import sys,runpy,qualification,cryptogenesis,sovereign_compute; assert "/site-packages/" in cryptogenesis.__file__ and "/site-packages/" in sovereign_compute.__file__; qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module("qualification.sovereign_exchange.bridge_trial",run_name="__main__")'
-          driver=("$launch" "$GITHUB_WORKSPACE/qualification" --geth "$out/geth" --libcrypto "$libcrypto" --output "$out/bridge-trial")
+          mkdir "$out/driver"
+          cp -a "$dir" "$GITHUB_WORKSPACE/qualification/erc4626_portability" "$out/driver/"
+          launch='import sys,runpy,qualification,cryptogenesis,sovereign_compute; from qualification import live_admission; assert all("/site-packages/" in m.__file__ for m in (cryptogenesis,sovereign_compute,live_admission)); qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module("qualification.sovereign_exchange.bridge_trial",run_name="__main__")'
+          driver=("$launch" "$out/driver" --geth "$out/geth" --libcrypto "$libcrypto" --output "$out/bridge-trial")
           cd "$out"
           "$out/producer/bin/python" -I -B -c "${driver[@]}" --source "$SOURCE" --solc "$out/solc" --packages "$out/packages" --system-alloc "$alloc" > "$out/producer.json"
           report="$(sha256sum "$out/bridge-trial/bridge-trial.json" | cut -d' ' -f1)"
@@ -88,7 +90,7 @@ jobs:
           printf '%s  %s\n' 275fc3c76c51db4d60b551de0ca6b105cae0ea4a5565d4e7f0317ba1b9f42f0f "$docs/ethereum-receipt-audit.json.gz" | sha256sum --strict -c
           gzip -dc "$docs/ethereum-receipt-audit.json.gz" > "$out/historical-receipts.json"
           replay='import sys,runpy,qualification; qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module("qualification.sovereign_exchange.historical_receipt_audit",run_name="__main__")'
-          "$out/consumer/bin/python" -I -B -c "$replay" "$GITHUB_WORKSPACE/qualification" verify \
+          "$out/consumer/bin/python" -I -B -c "$replay" "$out/driver" verify \
             "$out/historical-receipts.json" "$docs/ethereum-receipt-anchors.json" --pins-sha256 4359b5ef6f825bc1a9366038787ee784989d7bb52744cb6c15f03ab5b19fedf8 > "$out/ethereum-receipt-verification.json"
           cmp "$docs/ethereum-receipt-verification.json" "$out/ethereum-receipt-verification.json"
           cp "$docs/ethereum-receipt-audit.json.gz" "$docs/ethereum-receipt-anchors.json" "$out/"

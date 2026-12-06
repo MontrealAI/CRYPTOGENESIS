@@ -157,13 +157,17 @@ class Audit:
 
 def material(audit, backend=None):
     source = audit.plan["native_source"]
+    evidence = digest("erc4626-portability-laboratory-v1", hash_file(audit.plan_path))
+    return certified_prague_fixture(source, audit.plan["roles"].values(), evidence, backend=backend)
+
+
+def certified_prague_fixture(source, actors, evidence, *, backend=None, balance_headroom=50_000_000):
     crypto, seats, keys, genesis = batch_campaign.material(StandardCrypto() if backend is None else backend)
     omega_campaign.policies(genesis)
-    for actor in audit.plan["roles"].values():
-        genesis["accounts"][actor]["balance"] += 50_000_000
+    for actor in actors:
+        genesis["accounts"][actor]["balance"] += balance_headroom
     genesis["certified_time"] = {"anchor": AS_OF, "max_clock_error": 2, "max_staleness": 20}
     reviewers = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for name in registry.BASE}
-    evidence = digest("erc4626-portability-laboratory-v1", hash_file(audit.plan_path))
     genesis[registry.FIELD] = {
         "constitution": evolution_constitution.pin(),
         "active": {name: registry.descriptor(profile, source, evidence, evidence, evidence)

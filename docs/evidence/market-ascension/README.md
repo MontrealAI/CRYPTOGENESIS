@@ -28,6 +28,8 @@ The experiment exercised refusal of absent and duplicate deposits, unauthorized 
 
 The hosted workflow authenticates the installed RC.12 wheel, source engine, compiler and upstream package. Separate environments produce and replay both histories. The workflow preserves the attested bundle and the pin-refusal control. [Qualification workflow](../../../.github/workflows/sovereign-bridge-test.yml)
 
+The first hosted attempt stopped because the qualification overlay included a later governance helper absent from RC.12. The corrected workflow stages only the bridge and Geth qualification code and uses the live admission rules shipped in the wheel. An earlier local attempt passed the system allocation envelope to Geth where it expected the allocation map. The corrected native admission and Geth genesis both passed in the isolated producer. [First hosted run](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47699432845)
+
 ### Public TEST operation
 
 Public bidirectional Solana and Ethereum TEST routes, canonical AGIALPHA admission and the integrated public market remain open. RC.12 is the frozen controlled launch candidate. Site commissioning uses the existing owner readiness policy and the actual operator docket. Financial activation is a separate owner decision. [RC.12](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12) · [Commissioning docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13)
