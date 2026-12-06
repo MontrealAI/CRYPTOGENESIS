@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Studio de validation Ω · SOVEREIGN Ω</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.mjs"></script>
+</head>
+<body class="validation">
+  <a class="skip" href="#main">Aller aux outils de vérification</a>
+  <header><div class="wrap topbar"><a class="wordmark" href="../fr.html">SOVEREIGN Ω</a><nav aria-label="Langue"><a href="index.html" lang="en">English</a></nav></div></header>
+  <main class="wrap" id="main">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Studio de validation Ω</h1>
+      <p class="lead">Rapprochez un dépôt sous séquestre ou vérifiez un téléchargement à l’aide d’une empreinte de confiance. Vos données restent dans ce navigateur.</p>
+    </section>
+    <div class="workbench">
+      <section class="panel" aria-labelledby="escrow-title">
+        <h2 id="escrow-title">Rapprocher un dépôt</h2>
+        <p>Saisissez des nombres entiers dans la plus petite unité. Pour clore un dépôt, chaque unité financée doit être comptabilisée.</p>
+        <form id="escrow">
+          <div class="fields">
+            <label>Montant financé<input required id="funded" inputmode="numeric" maxlength="78" pattern="0|[1-9][0-9]{0,77}"></label>
+            <label>État attendu<select id="phase"><option value="closed">Fermé</option><option value="open">Ouvert</option></select></label>
+          </div>
+          <fieldset><legend>Paiements et remboursements</legend><div id="effects"></div><button class="secondary" type="button" id="add-effect">Ajouter une opération</button></fieldset>
+          <label>Fonds restants<input required id="outstanding" inputmode="numeric" maxlength="78" pattern="0|[1-9][0-9]{0,77}"></label>
+          <div class="actions"><button class="primary" type="submit">Vérifier le dépôt</button><button class="secondary" type="button" id="load-example">Charger un exemple</button></div>
+        </form>
+        <div class="verdict" id="escrow-result" role="status" hidden><strong></strong><p></p><code></code></div>
+        <div class="actions" id="exports" hidden><button type="button" class="secondary" id="mission-export">Télécharger le contrat</button><button type="button" class="secondary" id="evidence-export">Télécharger les preuves</button></div>
+      </section>
+      <section class="panel" aria-labelledby="file-title">
+        <h2 id="file-title">Vérifier un téléchargement</h2>
+        <p>Obtenez la taille et l’empreinte SHA-256 attendues auprès d’une source authentifiée. Choisissez un fichier local de 64 Mio au plus.</p>
+        <form id="artifact" class="hash-form">
+          <label>Fichier<input type="file" id="local-file" required></label>
+          <label>Empreinte SHA-256 attendue<input id="expected-hash" required pattern="[A-Fa-f0-9]{64}" maxlength="64" spellcheck="false" autocomplete="off"></label>
+          <label>Taille attendue en octets<input id="expected-size" required pattern="[0-9]{1,8}" inputmode="numeric" maxlength="8"></label>
+          <button class="primary" type="submit">Vérifier le fichier</button>
+        </form>
+        <div class="verdict" id="artifact-result" role="status" hidden><strong></strong><p></p><code></code></div>
+      </section>
+    </div>
+    <section class="guide" aria-labelledby="replay-title">
+      <h2 id="replay-title">Reproduire une vérification</h2>
+      <p>Téléchargez le contrat et les preuves du dépôt, puis exécutez le vérificateur installé pour obtenir un reçu lié à ces fichiers.</p>
+      <pre><code>python -I -m qualification.validation_intelligence.cli validation-mission.json --evidence validation-evidence.json</code></pre>
+      <p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/validation-intelligence.yml">Versions et preuves de validation</a> · <a href="../worldwide-fr.html">Guide d’exploitation des validateurs</a></p>
+    </section>
+    <noscript><p>Activez JavaScript pour utiliser le studio ou exécutez le vérificateur local.</p></noscript>
+  </main>
+  <template id="effect-row"><div class="effect">
+    <label>Référence<input name="effect-id" required maxlength="96" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,95}" spellcheck="false"></label>
+    <label>Type<select name="effect-kind"><option value="payment">Paiement</option><option value="refund">Remboursement</option></select></label>
+    <label>Montant<input name="effect-amount" required inputmode="numeric" maxlength="78" pattern="[1-9][0-9]{0,77}"></label>
+    <button class="secondary" type="button">Retirer</button>
+  </div></template>
+</body>
+</html>

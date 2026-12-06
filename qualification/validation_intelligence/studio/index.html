@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Validation Studio Ω · SOVEREIGN Ω</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.mjs"></script>
+</head>
+<body class="validation">
+  <a class="skip" href="#main">Skip to verification tools</a>
+  <header><div class="wrap topbar"><a class="wordmark" href="../index.html">SOVEREIGN Ω</a><nav aria-label="Language"><a href="fr.html" lang="fr">Français</a></nav></div></header>
+  <main class="wrap" id="main">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Validation Studio Ω</h1>
+      <p class="lead">Reconcile an escrow or check a download against a digest you already trust. Your inputs stay in this browser.</p>
+    </section>
+    <div class="workbench">
+      <section class="panel" aria-labelledby="escrow-title">
+        <h2 id="escrow-title">Reconcile an escrow</h2>
+        <p>Use whole amounts in the smallest unit. A closed escrow must account for every funded unit.</p>
+        <form id="escrow">
+          <div class="fields">
+            <label>Funded amount<input required id="funded" inputmode="numeric" maxlength="78" pattern="0|[1-9][0-9]{0,77}"></label>
+            <label>Expected state<select id="phase"><option value="closed">Closed</option><option value="open">Open</option></select></label>
+          </div>
+          <fieldset><legend>Payments and refunds</legend><div id="effects"></div><button class="secondary" type="button" id="add-effect">Add entry</button></fieldset>
+          <label>Outstanding funds<input required id="outstanding" inputmode="numeric" maxlength="78" pattern="0|[1-9][0-9]{0,77}"></label>
+          <div class="actions"><button class="primary" type="submit">Check escrow</button><button class="secondary" type="button" id="load-example">Load example</button></div>
+        </form>
+        <div class="verdict" id="escrow-result" role="status" hidden><strong></strong><p></p><code></code></div>
+        <div class="actions" id="exports" hidden><button type="button" class="secondary" id="mission-export">Download contract</button><button type="button" class="secondary" id="evidence-export">Download evidence</button></div>
+      </section>
+      <section class="panel" aria-labelledby="file-title">
+        <h2 id="file-title">Check a download</h2>
+        <p>Get the expected size and SHA-256 from an authenticated source. Choose a local file of up to 64 MiB.</p>
+        <form id="artifact" class="hash-form">
+          <label>File<input type="file" id="local-file" required></label>
+          <label>Expected SHA-256<input id="expected-hash" required pattern="[A-Fa-f0-9]{64}" maxlength="64" spellcheck="false" autocomplete="off"></label>
+          <label>Expected size in bytes<input id="expected-size" required pattern="[0-9]{1,8}" inputmode="numeric" maxlength="8"></label>
+          <button class="primary" type="submit">Check file</button>
+        </form>
+        <div class="verdict" id="artifact-result" role="status" hidden><strong></strong><p></p><code></code></div>
+      </section>
+    </div>
+    <section class="guide" aria-labelledby="replay-title">
+      <h2 id="replay-title">Reproduce a check</h2>
+      <p>Download the escrow contract and evidence, then run the installed verifier to obtain a receipt with content commitments.</p>
+      <pre><code>python -I -m qualification.validation_intelligence.cli validation-mission.json --evidence validation-evidence.json</code></pre>
+      <p><a href="https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/validation-intelligence.yml">Validation builds and evidence</a> · <a href="../worldwide.html">Validator operator guide</a></p>
+    </section>
+    <noscript><p>Enable JavaScript for the browser tools, or run the local verifier.</p></noscript>
+  </main>
+  <template id="effect-row"><div class="effect">
+    <label>Reference<input name="effect-id" required maxlength="96" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,95}" spellcheck="false"></label>
+    <label>Type<select name="effect-kind"><option value="payment">Payment</option><option value="refund">Refund</option></select></label>
+    <label>Amount<input name="effect-amount" required inputmode="numeric" maxlength="78" pattern="[1-9][0-9]{0,77}"></label>
+    <button class="secondary" type="button">Remove</button>
+  </div></template>
+</body>
+</html>

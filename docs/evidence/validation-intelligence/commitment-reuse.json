@@ -1,0 +1,34 @@
+{
+  "matched_missions": 10000,
+  "median_ns": {
+    "deduplicated": 465174095,
+    "original": 638998550
+  },
+  "receipts_equal": true,
+  "sample_times_ns": [
+    {
+      "deduplicated": 580828853,
+      "original": 718233294
+    },
+    {
+      "deduplicated": 483178140,
+      "original": 614090459
+    },
+    {
+      "deduplicated": 465174095,
+      "original": 638998550
+    },
+    {
+      "deduplicated": 455653972,
+      "original": 614894422
+    },
+    {
+      "deduplicated": 457213421,
+      "original": 643847144
+    }
+  ],
+  "source_sha256": {
+    "deduplicated": "1f331ff4b339788b17c7ee9ac101c14c3d3ac40d99617d401ba357360be0c348",
+    "original": "aa252d03df3ae28dd1655f36a65d8665a3d3ba19f9abab5b1126fa249db0acf3"
+  }
+}

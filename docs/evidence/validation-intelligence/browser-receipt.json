@@ -1,0 +1,10 @@
+{
+  "english_desktop": true,
+  "french_mobile": true,
+  "escrow_exact": true,
+  "wrong_total_refused": true,
+  "duplicate_refused": true,
+  "exports_downloaded": true,
+  "local_sha256_match_and_mismatch": true,
+  "mobile_overflow": false
+}
