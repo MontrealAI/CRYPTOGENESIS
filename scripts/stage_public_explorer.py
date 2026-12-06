@@ -15,6 +15,7 @@ from urllib.parse import unquote, urlsplit
 from verify_explorer_snapshot import FILES as ROOT_FILES, Page, verify as verify_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 DOCS = 'docs/stellar-genesis/'
 LAB = 'qualification/stellar_genesis/'
 STATIC = ('model-en.html', 'model-fr.html', 'model-theme.css', 'model-ui.js', 'capacity-en.png',
@@ -24,7 +25,25 @@ MODELS.update({'scenarios.json': LAB + 'scenarios.json', 'criteria-en.md': LAB +
                'criteria-fr.md': LAB + 'PROSPECTIVE-PLAN-FR.md'})
 PORTALS = {'index.html': 'en', 'docs.html': 'en', 'worldwide.html': 'en',
            'fr.html': 'fr', 'docs-fr.html': 'fr', 'worldwide-fr.html': 'fr'}
-PUBLIC_FILES = ROOT_FILES | {'stellar/' + name for name in MODELS}
+ECONOMIC = ('index.html', 'fr.html', 'studio-en.html', 'studio-fr.html', 'foundry-en.html', 'foundry-fr.html', 'construction.json')
+SECTIONS = {'stellar': MODELS, 'tokenogenesis': ECONOMIC}
+PUBLIC_FILES = ROOT_FILES | {f'{section}/{name}' for section, names in SECTIONS.items() for name in names}
+R1_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47607369882/artifacts/15969514390'
+R2_ARTIFACT = 'https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47609577847/artifacts/15969869207'
+ECONOMIC_COPY = {
+    'en': {'home': 'index.html', 'switch': 'Français', 'other': 'fr.html', 'back': 'Economic research',
+           'title': 'Explore TOKENOGENESIS Ω', 'return': 'SOVEREIGN Ω home',
+           'intro': 'Compare ways to compensate validators and fund shared construction. Use the scenarios to see which obligations are covered and which plans should be declined.',
+           'scope': 'The Studio models valueless credits. The Foundry models hypothetical USD and links to a separate certified TEST experiment.',
+           'studio': 'Open the validator compensation Studio', 'foundry': 'Check construction funding in the Foundry',
+           'evidence': 'Qualification evidence', 'native': 'Attested native TEST archive'},
+    'fr': {'home': 'fr.html', 'switch': 'English', 'other': 'index.html', 'back': 'Recherche économique',
+           'title': 'Explorez TOKENOGENESIS Ω', 'return': 'Accueil SOVEREIGN Ω',
+           'intro': 'Comparez des mécanismes de rémunération des validateurs et de financement collectif. Vérifiez quelles obligations sont couvertes et quels projets doivent être écartés.',
+           'scope': 'Le Studio modélise des crédits sans valeur. La Forge utilise des dollars américains hypothétiques et donne accès à une expérience TEST certifiée distincte.',
+           'studio': 'Ouvrir le Studio de rémunération des validateurs', 'foundry': 'Vérifier le financement dans la Forge',
+           'evidence': 'Preuves de qualification', 'native': 'Archive TEST native attestée'},
+}
 
 
 def check(condition, reason):
@@ -50,6 +69,42 @@ def replace_link(page, old, new):
     target = f'href="{old}"'
     check(page.count(target) == 1, f'expected one explicit model source: {old}')
     return page.replace(target, f'href="{new}"', 1)
+
+
+def economic_pages(root):
+    from cryptogenesis.codec import canonical
+    from qualification.tokenogenesis import productive_cli, productive_study, studio, study
+
+    evidence = 'docs/evidence/tokenogenesis/'
+    availability = study.qualification(json.loads(read_file(root, evidence + 'availability-r1/freeze.json')))
+    construction = productive_study.confirm(json.loads(read_file(root, evidence + 'productive-r2/freeze.json')))
+    files = {'construction.json': canonical(construction) + b'\n'}
+    for lang, copy in ECONOMIC_COPY.items():
+        other = 'en' if lang == 'fr' else 'fr'
+        home, artifact = copy['home'], copy['evidence']
+        files[home] = f'''<!doctype html>
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{copy['title']}</title><link rel="stylesheet" href="../style.css"></head>
+<body><header class="mast"><div class="wrap"><nav aria-label="SOVEREIGN Ω"><a href="../{home}">{copy['return']}</a>
+<a href="{copy['other']}" lang="{other}">{copy['switch']}</a></nav></div></header>
+<main class="wrap"><section class="vision-section"><h1>{copy['title']}</h1><p>{copy['intro']}</p><p>{copy['scope']}</p>
+<div class="vision-engines"><article class="vision-card"><h2>TOKENOGENESIS Ω Studio</h2>
+<p><a href="studio-{lang}.html">{copy['studio']}</a></p><a href="{R1_ARTIFACT}">{artifact} R1</a></article>
+<article class="vision-card"><h2>Foundry Ω</h2><p><a href="foundry-{lang}.html">{copy['foundry']}</a></p>
+<a href="{R2_ARTIFACT}">{artifact} R2</a></article></div></section></main></body></html>'''.encode()
+        page = studio.render(availability, lang)
+        navigation = (f'<p><a href="{home}">{copy["back"]}</a> · '
+                      f'<a href="studio-{other}.html" lang="{other}">{copy["switch"]}</a></p>')
+        files[f'studio-{lang}.html'] = page.replace('<main>', '<main>' + navigation, 1).encode()
+        page = productive_cli.render(construction, lang)
+        page, count = re.subn(r'href="data:application/json;base64,[A-Za-z0-9+/=]+"', 'href="construction.json"', page)
+        check(count == 1, 'expected one construction evidence export')
+        page, count = re.subn(r'<a href="native/jobs.json">[^<]+</a><a href="receipts/keyless-recovery.json">[^<]+</a>',
+                              f'<a href="{R2_ARTIFACT}">{copy["native"]}</a>', page)
+        check(count == 1, 'expected the native archive evidence links')
+        page = page.replace('<header>', f'<header><a href="{home}">{copy["back"]}</a> ', 1)
+        files[f'foundry-{lang}.html'] = page.encode()
+    return files
 
 
 def criteria(raw, lang):
@@ -84,7 +139,21 @@ def expected(root=ROOT):
     files = {name: read_file(root, 'explorer/' + name) for name in ROOT_FILES}
     for name, lang in PORTALS.items():
         label = 'Capacity model' if lang == 'en' else 'Modèle de capacité'
-        files[name] = insert_nav(files[name].decode(), f'<a href="stellar/model-{lang}.html">{label}</a>').encode()
+        lab = ECONOMIC_COPY[lang]
+        links = (f'<a href="stellar/model-{lang}.html">{label}</a> '
+                 f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a>')
+        page = insert_nav(files[name].decode(), links)
+        if name == lab['home']:
+            old = 'Three engines of advancement' if lang == 'en' else 'Trois moteurs d’avancement'
+            new = 'Four engines of advancement' if lang == 'en' else 'Quatre moteurs d’avancement'
+            page = page.replace(old, new, 1)
+            boundary = page.index('</div></section>', page.index('id="engines-title"'))
+            role = ('Discover how to align incentives, capture value and evolve the economy.' if lang == 'en' else
+                    'Découvrir comment aligner les incitations, capter la valeur et faire évoluer l’économie.')
+            card = (f'<article class="vision-card"><h3>TOKENOGENESIS Ω</h3><p>{role}</p>'
+                    f'<a href="tokenogenesis/{lab["home"]}">{lab["back"]}</a></article>')
+            page = page[:boundary] + card + page[boundary:]
+        files[name] = page.encode()
     model = {name: read_file(root, source) for name, source in MODELS.items()}
     data = json.loads(model['scenario-results.json'])
     report = json.loads(model['model-verification.json'])
@@ -103,6 +172,7 @@ def expected(root=ROOT):
         label = 'Public Explorer' if lang == 'en' else 'Explorateur public'
         model[name] = insert_nav(page, f'<a href="../{home}">{label}</a>').encode()
     files.update({'stellar/' + name: raw for name, raw in model.items()})
+    files.update({'tokenogenesis/' + name: raw for name, raw in economic_pages(root).items()})
     return files
 
 
@@ -129,14 +199,16 @@ def verify_links(files):
                 check(unquote(url.fragment) in pages[target].ids, f'missing public fragment in {name}: {value}')
     for name, lang in PORTALS.items():
         check(f'stellar/model-{lang}.html' in pages[name].links, f'missing matching model in {name}')
+        check(f'tokenogenesis/{ECONOMIC_COPY[lang]["home"]}' in pages[name].links, f'missing economic tools in {name}')
 
 
 def verify_tree(output, files):
     check(output.is_dir() and not output.is_symlink(), 'choose a regular staged public directory')
-    check({p.name for p in output.iterdir()} == ROOT_FILES | {'stellar'}, 'unexpected or absent root entry')
-    sub = output / 'stellar'
-    check(sub.is_dir() and not sub.is_symlink() and {p.name for p in sub.iterdir()} == set(MODELS),
-          'unexpected or absent stellar publication entry')
+    check({p.name for p in output.iterdir()} == ROOT_FILES | set(SECTIONS), 'unexpected or absent root entry')
+    for section, names in SECTIONS.items():
+        sub = output / section
+        check(sub.is_dir() and not sub.is_symlink() and {p.name for p in sub.iterdir()} == set(names),
+              f'unexpected or absent {section} publication entry')
     for name, data in files.items():
         check(read_file(output, name) == data, f'staged public bytes differ: {name}')
     verify_links(files)
@@ -146,7 +218,8 @@ def stage(output, files):
     check(not output.exists() and not output.is_symlink(), 'choose a new public output directory')
     with TemporaryDirectory(dir=output.parent) as temp:
         directory = Path(temp) / 'site'
-        (directory / 'stellar').mkdir(parents=True)
+        for section in SECTIONS:
+            (directory / section).mkdir(parents=True)
         for name, raw in files.items():
             (directory / name).write_bytes(raw)
         verify_tree(directory, files)
@@ -154,7 +227,8 @@ def stage(output, files):
 
 
 def current_inputs(root, previous, candidate):
-    paths = ['explorer', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py', *sorted(set(MODELS.values()))]
+    paths = ['explorer', 'scripts/stage_public_explorer.py', 'scripts/verify_explorer_snapshot.py',
+             'qualification/tokenogenesis', 'docs/evidence/tokenogenesis', *sorted(set(MODELS.values()))]
     return subprocess.run(['git','-C',str(root),'diff','--quiet',previous,candidate,'--',*paths], check=False).returncode
 
 
