@@ -1,7 +1,7 @@
 name: VALIDATION INTELLIGENCE evidence and recovery
 on:
   push:
-    branches: [research/validation-intelligence-r1]
+    branches: [research/validation-intelligence-r1, research/validation-intelligence-r2]
     paths:
       - 'qualification/validation_intelligence/**'
       - 'tests/test_validation_intelligence*'
@@ -39,12 +39,13 @@ jobs:
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
-          python -m unittest -v tests.test_validation_intelligence
+          python -m unittest -v tests.test_validation_intelligence tests.test_validation_intelligence_native_batch
           node --test tests/test_validation_intelligence_studio.mjs
       - name: Install the exact wheel and reproduce the certified TEST payment
         run: |
           set -eu
           out="$RUNNER_TEMP/validation-intelligence"
+          productive_freeze="$GITHUB_WORKSPACE/docs/evidence/tokenogenesis/productive-r2/freeze.json"
           mkdir -p "$out/wheels"
           git rev-parse HEAD > "$out/source.txt"
           openssl version > "$out/openssl.txt"
@@ -86,6 +87,12 @@ jobs:
           assert restored['observation']['job']['amount'] == '37' and restored['observation']['height'] == 11
           PY
           "$observer" -I -m qualification.validation_intelligence.measure --sizes 1000 10000 100000 --durable 10000 > "$out/throughput.json"
+          "$producer" -I -m qualification.tokenogenesis.productive_native create "$out/productive-archive" \
+            --freeze "$productive_freeze" > "$out/productive-trusted-pin.json"
+          "$observer" -I -m qualification.validation_intelligence.native_batch_trial "$out/archive" \
+            --pin "$RUNNER_TEMP/observer-trusted-mission.json" --profile validation-r1 > "$out/native-batch-r1.json"
+          "$observer" -I -m qualification.validation_intelligence.native_batch_trial "$out/productive-archive" \
+            --pin "$out/productive-trusted-pin.json" --profile productive-r2 > "$out/native-batch-productive.json"
           cd "$out"
           find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/validation-sums.txt"
           mv "$RUNNER_TEMP/validation-sums.txt" SHA256SUMS
@@ -96,6 +103,6 @@ jobs:
           subject-path: ${{ runner.temp }}/validation-intelligence/SHA256SUMS
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: validation-intelligence-r1
+          name: validation-intelligence-native-batch
           path: ${{ runner.temp }}/validation-intelligence/
           if-no-files-found: error

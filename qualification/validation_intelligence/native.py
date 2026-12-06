@@ -19,8 +19,10 @@ from .engine import ContractError, amount, fields, mission_id, read_document, re
 
 
 MAX_HEIGHT = 64
+MAX_BATCH = 64
 METHOD = "native-test-keyless-replay-v1"
-CHECKPOINT_FIELDS = {"kind", "chain_id", "height", "tip", "state_root"}
+PIN_FIELDS = ("chain_id", "height", "tip", "state_root")
+CHECKPOINT_FIELDS = {"kind", *PIN_FIELDS}
 
 
 def _policy(mission):
@@ -45,21 +47,28 @@ def _policy(mission):
     return claim, identity
 
 
-def _observe(chain, claim):
-    observed = {"chain_id": chain.chain_id, "height": chain.height, "tip": chain.tip,
-                "state_root": chain.state_commitment()}
-    if any(claim[key] != value for key, value in observed.items()):
-        return "CHECKPOINT_MISMATCH", observed
-    if "job" in claim:
-        job = claim["job"]
-        record = ordinary_job_archive.lookup(chain.state["compute"], job["id"])
-        if record is None:
-            return "JOB_MISSING", observed
-        observed["job"] = {"id": job["id"], "spec": record["spec"], "evidence": record["evidence"],
-                           "status": record["status"], "amount": str(record["amount"])}
-        if observed["job"] != job or record["escrow"] != 0:
-            return "JOB_MISMATCH", observed
+def _observe_job(checkpoint, compute, job):
+    observed = checkpoint.copy()
+    if job is None:
+        return None, observed
+    record = ordinary_job_archive.lookup(compute, job["id"])
+    if record is None:
+        return "JOB_MISSING", observed
+    observed["job"] = {"id": job["id"], "spec": record["spec"], "evidence": record["evidence"],
+                       "status": record["status"], "amount": str(record["amount"])}
+    if observed["job"] != job or record["escrow"] != 0:
+        return "JOB_MISMATCH", observed
     return None, observed
+
+
+def _observations(chain, claims):
+    """Project a single authenticated checkpoint for claims that share its pins."""
+    checkpoint = {"chain_id": chain.chain_id, "height": chain.height, "tip": chain.tip,
+                  "state_root": chain.state_commitment()}
+    if any(claims[0][key] != value for key, value in checkpoint.items()):
+        return [("CHECKPOINT_MISMATCH", checkpoint.copy()) for _ in claims]
+    compute = chain.state["compute"] if any("job" in claim for claim in claims) else None
+    return [_observe_job(checkpoint, compute, claim.get("job")) for claim in claims]
 
 
 def _cold_restore(history, claim, destination):
@@ -72,7 +81,7 @@ def _cold_restore(history, claim, destination):
         with closing(Store(store, genesis, crypto=backend)) as observer:
             if observer._pinned_validator is not None:
                 raise ValueError("a restored observer cannot hold signing authority")
-            reason, observed = _observe(observer.ledger, claim)
+            (reason, observed), = _observations(observer.ledger, [claim])
         if reason is None:
             # Reserve a new output directory only after every independent pin agrees.
             destination.mkdir(mode=0o700)
@@ -88,28 +97,51 @@ def _cold_restore(history, claim, destination):
 
 
 def evaluate_native(mission, archive, destination=None):
-    claim, identity = _policy(mission)
+    return _evaluate_native([_policy(mission)], archive, destination)[0]
+
+
+def evaluate_native_batch(missions, archive):
+    """Reuse replay within one request while checking each Job on its own evidence."""
+    if type(missions) is not list or not 1 <= len(missions) <= MAX_BATCH:
+        raise ContractError("native batches require 1 to 64 contracts")
+    prepared = [_policy(mission) for mission in missions]
+    pins = {tuple(claim[key] for key in PIN_FIELDS) for claim, _ in prepared}
+    if len(pins) != 1:
+        raise ContractError("native batch contracts must share exact checkpoint pins")
+    return _evaluate_native(prepared, archive)
+
+
+def _evaluate_native(prepared, archive, destination=None):
+    claims = [claim for claim, _ in prepared]
+    first = claims[0]
     archive = Path(archive)
+
+    def shared_disposition(status, reason):
+        return [receipt(identity, METHOD, status, reason, None, None) for _, identity in prepared]
+
     try:
         genesis = read_document(archive / "genesis.json")
         if (type(genesis) is not dict or genesis.get("native_asset") != {"symbol": "TEST", "decimals": 0}
                 or genesis.get("native_compute") != config() or "evolution_registry" in genesis
                 or "financial_authority" in genesis):
-            return receipt(identity, METHOD, "ABSTAIN", "UNSUPPORTED_NATIVE_PROFILE", None, None)
-        with closing(NativeHistory(genesis, claim["chain_id"], seal_reader(archive / "seals"),
+            return shared_disposition("ABSTAIN", "UNSUPPORTED_NATIVE_PROFILE")
+        with closing(NativeHistory(genesis, first["chain_id"], seal_reader(archive / "seals"),
                                    retain_blocks=False, backend=KeylessCrypto())) as history:
             if destination is None:
-                history.advance(claim["height"], claim["tip"])
-                reason, observed = _observe(history.ledger, claim)
+                history.advance(first["height"], first["tip"])
+                observations = _observations(history.ledger, claims)
             else:
-                reason, observed = _cold_restore(history, claim, destination)
+                observations = [_cold_restore(history, first, destination)]
     except (OSError, DatabaseError):
-        return receipt(identity, METHOD, "ABSTAIN", "NATIVE_EVIDENCE_UNAVAILABLE", None, None)
+        return shared_disposition("ABSTAIN", "NATIVE_EVIDENCE_UNAVAILABLE")
     except WalletError as error:
         if isinstance(error.__cause__, OSError):
-            return receipt(identity, METHOD, "ABSTAIN", "NATIVE_EVIDENCE_UNAVAILABLE", None, None)
-        return receipt(identity, METHOD, "FAIL", "NATIVE_REPLAY_REJECTED", None, None)
-    except (ValueError, KeyError, TypeError):
-        return receipt(identity, METHOD, "FAIL", "NATIVE_REPLAY_REJECTED", None, None)
-    return receipt(identity, METHOD, "FAIL" if reason else "PASS", reason or "NATIVE_CHECKPOINT_VERIFIED",
-                   observed, observed)
+            return shared_disposition("ABSTAIN", "NATIVE_EVIDENCE_UNAVAILABLE")
+        return shared_disposition("FAIL", "NATIVE_REPLAY_REJECTED")
+    except (ValueError, KeyError, TypeError) as error:
+        if isinstance(error.__cause__, ImportError):
+            return shared_disposition("ABSTAIN", "NATIVE_RUNTIME_UNAVAILABLE")
+        return shared_disposition("FAIL", "NATIVE_REPLAY_REJECTED")
+    return [receipt(identity, METHOD, "FAIL" if reason else "PASS", reason or "NATIVE_CHECKPOINT_VERIFIED",
+                    observed, observed)
+            for (_, identity), (reason, observed) in zip(prepared, observations, strict=True)]
