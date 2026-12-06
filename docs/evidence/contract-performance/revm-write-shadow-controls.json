@@ -1,0 +1,14 @@
+[
+  {
+    "case": "mutation-refused-by-default",
+    "refused_before_state_read": true
+  },
+  {
+    "case": "native-value-refused-in-shadow",
+    "refused_before_state_read": true
+  },
+  {
+    "case": "out-of-scope-invocation-refused",
+    "refused_before_state_read": true
+  }
+]
