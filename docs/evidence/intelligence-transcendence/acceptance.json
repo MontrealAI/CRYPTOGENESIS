@@ -10,7 +10,7 @@
   "financial_activation": "SEPARATE_OWNER_AUTHORIZATION",
   "historical_connected_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/91a0c652e792b7ac3023c6a430bb415f80511e3f/docs/evidence/civilization-genesis/acceptance/decisive-dec6/ECOSYSTEM-DELIVERY-REGISTER.json",
   "connected_repository_main_heads_observed": {
-    "AGI-Alpha-Agent-v0": "a6b2d869a7736e7c414d7d615d86c616c2f82615",
+    "AGI-Alpha-Agent-v0": "1e1119a5d5ebfe31dda76c70d5d3310e8d6800dc",
     "AGI-Alpha-Invention-Flywheel-Lab": "48fe892346f933b6c86695ac05f2d694c92fa09d",
     "AGI-Fleet-Linux": "ba4a94d40caa2fc0b498097fe7f0fe5ffbeb674b",
     "AGIJobManager": "d6acab622698e44254f78a5e0b7e1023c223457e",
@@ -44,16 +44,23 @@
         "vault_driver": "qualification/erc4626_portability/comparison.py",
         "vault_workflow": ".github/workflows/revm-vault-comparison.yml",
         "retained_adverse_comparison": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/75#issuecomment-7448704533",
+        "checked_proposal_reuse_merged": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/103",
+        "authenticated_slot_deltas": {
+          "status": "ISOLATED_SIGNED_REPLAY_AND_DIFFERENTIAL_QUALIFICATION",
+          "evidence": "../certification-state/slot-store/DELTA-SIGNED-ARCHIVE.json",
+          "approved_runtime_admission": false
+        },
         "remaining": ["Complete upstream conformance", "Governed runtime admission", "Comparable distributed and complete-service measurements"]
       },
       "industrial_jobs": {
         "docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/72",
         "completed_1000": {"height": 5794, "settled": 750, "cancelled": 250, "terminal_liabilities": 0, "keyless_receipt_sha256": "a2bd856227cbc1dd6c1ca368ad05a3d067ad41f59ef5e8877740f7a11bcc2f89"},
-        "next_10000": {"status": "REFUSED_AT_PREFLIGHT_BEFORE_SIGNING", "enrolled_plan_sha256": "11296b97e6f390a67d7a4b61b56c7081887355b2577632728846eefb26cad53d", "rc12_upper_bound_words_before_other_state": 27733, "minimum_funded_words": 50000, "required_signed_workflow_actions_before_setup": 57500}
+        "next_10000": {"status": "REFUSED_AT_PREFLIGHT_BEFORE_SIGNING", "enrolled_plan_sha256": "11296b97e6f390a67d7a4b61b56c7081887355b2577632728846eefb26cad53d", "rc12_upper_bound_words_before_other_state": 27733, "minimum_funded_words": 50000, "signed_reservation_bytes": 21299200, "minimum_funded_reservation_bytes": 38400000, "required_signed_workflow_actions_before_setup": 57500}
       }
     },
     "M2": {
       "native_exchange": {"status": "MERGED_CERTIFIED_TEST", "erc20": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/98", "native_tender": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/99"},
+      "direct_spl": {"status": "MERGED_ISOLATED_TEST_RECOVERY", "pr": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/102", "public_routes_qualified": false},
       "remaining": ["Qualified test-chain migration, redemption and independently reconciled backing", "Official five-application persistent operation", "Public wallet journeys for the exchange"],
       "current_agent_integration": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/pull/5033"
     },
@@ -62,5 +69,11 @@
     "M5": {"status": "HELD_OUT_RECURSIVE_IMPROVEMENT_SUBJECT_TO_QUALIFICATION", "docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/87"},
     "M6": {"status": "COMMERCIAL_COMPOUNDING_UNESTABLISHED_REQUIRES_SEPARATE_AUTHORITY"},
     "M7": {"status": "PROGRESSIVE_GOVERNED_EVOLUTION", "independent_workstreams": ["https://github.com/MontrealAI/CRYPTOGENESIS/issues/75", "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80", "https://github.com/MontrealAI/CRYPTOGENESIS/issues/82", "https://github.com/MontrealAI/CRYPTOGENESIS/issues/87"]}
+  },
+  "frontier_sovereignty_observation": {
+    "observed_canonical_main": "7f172fb56833bf1f1c717407bbd165dbeb900206",
+    "observed_canonical_tree": "0ed504b09ea92818626773e9ec859f2cd68e1b21",
+    "current_evidence": "FRONTIER-SOVEREIGNTY-REGISTER.md",
+    "founding_lineage": "founding-lineage-2017.json"
   }
 }

@@ -1,0 +1,59 @@
+{
+  "arms": {
+    "authenticated": {
+      "median_cpu_ns": 586383797,
+      "median_elapsed_ns": 654062533,
+      "samples": [
+        {
+          "cpu_ns": 586383797,
+          "elapsed_ns": 654062533
+        },
+        {
+          "cpu_ns": 639174254,
+          "elapsed_ns": 728821242
+        },
+        {
+          "cpu_ns": 571982151,
+          "elapsed_ns": 636041116
+        }
+      ]
+    },
+    "scan": {
+      "median_cpu_ns": 590199745,
+      "median_elapsed_ns": 663892126,
+      "samples": [
+        {
+          "cpu_ns": 734732599,
+          "elapsed_ns": 830430747
+        },
+        {
+          "cpu_ns": 590199745,
+          "elapsed_ns": 663892126
+        },
+        {
+          "cpu_ns": 552660777,
+          "elapsed_ns": 622470357
+        }
+      ]
+    }
+  },
+  "certified_height": 19,
+  "checkpoint_pin_sha256": "0631f8ca5b020a8fe4c658136279824ccc20e4cbf2280538a25406d91c88b184",
+  "input_report_sha256": "c9c0cd03a6a760ca409b70f521670c16e288d3a84b8625a3f02758c7187b363c",
+  "recovered_receipt_sha256": "725a7a3c69bf64d67bb93bc6c9239bcaa06ef4e74f9aa6f256889d8edff969d7",
+  "schema": "sovereign.certified-slot-delta-archive-comparison.v1",
+  "scope": "Native replay, durable writes and cold reopen, with an already downloaded archive.",
+  "signed_operations": 14,
+  "terminal": {
+    "asset": {
+      "classification": "native-slot-root",
+      "root": "05801c6edab6bde2f35e9b6a98b09d35b091a921cc5d10fc69016d53d467ba90bb8774eb0c714011bc2ee341c53a1bea:fc35acab051c50ce9bf12b7d740e8ae2a7fb0f42a07a501ff2bde6b04204dc191e506f75c18ba8941c1d65a2e85f0582",
+      "words": 8
+    },
+    "vault": {
+      "classification": "native-slot-root",
+      "root": "26113b76c4b06d7619c9d920e2d78463e8c976e738badfbe6e46862c4dfc177223547473a5f0ad3eb7fbc149f3f6ff47:573aed8677b981f45facf0132202ad378155c9aa2c7938b2aca4497d4e88ab35d743182546159cd791fe0a3b2b494234",
+      "words": 3
+    }
+  }
+}
