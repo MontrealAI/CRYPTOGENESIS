@@ -1,7 +1,7 @@
 # SOVEREIGN Ω · RC.12 owner acceptance
 
 Updated December 6, 2026, Montréal time  
-[English](#english) · [Français](#français) · [Distribution receipt](RC12-DISTRIBUTION.json) · [Canonical qualification](RC12-CANONICAL-QUALIFICATION.json) · [Operator handoff](RC12-OPERATIONS-HANDOFF.md)
+[English](#english) · [Français](#français) · [Distribution receipt](RC12-DISTRIBUTION.json) · [Canonical qualification](RC12-CANONICAL-QUALIFICATION.json) · [Operator handoff](RC12-OPERATIONS-HANDOFF.md) · [Checksums](SHA256SUMS)
 
 ## English
 
@@ -21,7 +21,7 @@ The published wheel and operator deployment kit match the earlier local build by
 
 ### Four-validator commissioning
 
-The controlled profile has four enrolled validators, with a quorum of three for the verified four-seat ceremony. Network expansion follows launch through qualified governed evolution. [Four-seat ceremony](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47599392012/job/145923911120)
+The owner selected four validator identities for the controlled launch profile. The hosted four-seat ceremony verified a quorum of three. Site enrollment and key custody require their own records on the authorized deployment. Network expansion follows launch through qualified governed evolution. [Four-seat ceremony](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47599392012/job/145923911120)
 
 | Acceptance item | Evidence required at the authorized site |
 | --- | --- |
@@ -43,6 +43,15 @@ TOKENOGENESIS R3/R4 and R5 are merged with their qualification evidence and unfa
 
 REVM 43.0.3 matched the output, gas, logs and authenticated storage changes on 12 signed zero-native-value vault calls and passed the 14-case static baseline. EELS applied the certified effects. Full native REVM activation, comprehensive OpenZeppelin compatibility and comparable distributed superiority remain separate work. [Signed replay comparison](https://github.com/MontrealAI/CRYPTOGENESIS/blob/e4961b8559e563a713c3bbf72f1df5bdcd43b207/docs/CONTRACT-PERFORMANCE-ASCENSION.md)
 
+Subsequent qualification merged into the development branch. The isolated REVM worker applied 11 signed
+OpenZeppelin UUPS transactions. Stock EELS, supervised EELS and REVM recovered the same state from all
+16 certificates. The hosted median replay took 0.453 s with REVM and 1.543 s with supervised EELS on
+this archive. These are development receipts for the next qualification cycle. RC.12 is frozen for the
+controlled launch. [Merged PR](https://github.com/MontrealAI/CRYPTOGENESIS/pull/96) · [Attested trial](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47666480268)
+
+Verify this package from its authenticated Git revision with `sha256sum --strict -c SHA256SUMS` in this directory.
+The list covers the reviewed evidence files and guidance in this package.
+
 ## Français
 
 **La RC.12 est la version logicielle soumise à la revue du lancement contrôlé avec quatre validateurs sur le réseau d’essai sans valeur.** Elle est publique et immuable. Les installations publiques de la RC.12 ont réussi sur Linux, macOS et Windows. La RC.11 demeure la version de repli vérifiée. La mise en service sur le site autorisé et la revue du propriétaire demeurent en attente. [RC.12](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12) · [Essais RC.11](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47581915426)
@@ -53,4 +62,10 @@ Selon le compte rendu du propriétaire, le diagnostic de l’exécutable public 
 
 Les quatre rôles doivent être liés à la genèse et au point de contrôle autorisés par l’inscription et la preuve de possession. Préserver les validateurs, leurs journaux et leurs sauvegardes. Chaque identité conserve un seul signataire actif. Un observateur sans clé de signature sous administration distincte conserve son propre point de contrôle et atteste la progression des blocs certifiés. Une sauvegarde planifiée doit être restaurée dans un nouvel environnement sans clé et vérifiée sur ce point de contrôle. Les critères inscrits et la revue du propriétaire demeurent applicables. L’expansion du réseau se poursuit après le lancement selon l’évolution gouvernée. [Reçu Ubuntu RC.11](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7447834458) · [Inscription](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7450501337) · [Guide Ubuntu](https://github.com/MontrealAI/CRYPTOGENESIS/blob/86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa/docs/UBUNTU-TESTNET-SERVICES-FR.md) · [Revue de mise en service](COMMISSIONING-EQUIVALENCE-REVIEW.md)
 
-L’essai isolé de la paquet Python public de la RC.12 a réussi 20 contrôles sur cinq blocs avec quatre processus de validation. Il a vérifié le changement de tour, le redémarrage, le rattrapage et la restauration sans clés. Tous les processus relevaient de la même administration. Les prolongements TOKENOGENESIS R3 à R5 et VALIDATION INTELLIGENCE R1 sont fusionnés. Les 41 fichiers du site officiel ont été vérifiés indépendamment. La RC.12 demeure la version retenue pour la mise en service contrôlée. [Essai isolé](RC12-ISOLATED-QUORUM-REHEARSAL.json) · [Vérification du site](RC12-STUDIO-READBACK.json) · [Relais opérateur](RC12-OPERATIONS-HANDOFF.md)
+L’essai isolé du paquet Python public de la RC.12 a réussi 20 contrôles sur cinq blocs avec quatre processus de validation. Il a vérifié le changement de tour, le redémarrage, le rattrapage et la restauration sans clés. Tous les processus relevaient de la même administration. Les prolongements TOKENOGENESIS R3 à R5 et VALIDATION INTELLIGENCE R1 sont fusionnés. Les 41 fichiers du site officiel ont été vérifiés indépendamment. La RC.12 demeure la version retenue pour la mise en service contrôlée. [Essai isolé](RC12-ISOLATED-QUORUM-REHEARSAL.json) · [Vérification du site](RC12-STUDIO-READBACK.json) · [Relais opérateur](RC12-OPERATIONS-HANDOFF.md)
+
+La qualification ultérieure a exécuté 11 transactions OpenZeppelin UUPS signées avec REVM. EELS de
+référence, EELS supervisé et REVM ont reconstitué le même état à partir des 16 certificats. Sur cette
+archive, le temps médian était de 0,453 s avec REVM et de 1,543 s avec EELS supervisé. La RC.12 reste
+la version retenue pour le lancement contrôlé. Vérifier les fichiers de ce dossier avec
+`sha256sum --strict -c SHA256SUMS` depuis la révision Git authentifiée. [Qualification fusionnée](https://github.com/MontrealAI/CRYPTOGENESIS/pull/96) · [Essai attesté](https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47666480268)

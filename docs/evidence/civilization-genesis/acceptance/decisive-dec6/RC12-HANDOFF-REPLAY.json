@@ -1,0 +1,65 @@
+{
+  "advanced_observer_pin": {
+    "chain_id": "10540643ae74452fbe2cf93eae995b2133fb3f9c035c978b9256082204d815b5fdc3d7c07bcfc1296207dea8d81fb701:6c2242045064ceb752ad74453faf41618af9929bfdce24e10161e3887bb5885fafd4411de9452c5337773aa26a92267e",
+    "height": 11,
+    "tip": "93bcd3862cd54e5f57ae2f503b91b54cfefb3d7d597f88dd0d8b835728242d3269462dfb038fac7c7f00617839d2a987:c3558fa6cb21516c2b87a5da8d5e236a9553b925dba73e6f014395c1888683fef978473c375e09e74042ffae603d33c2"
+  },
+  "conclusion": "PASS",
+  "controls": {
+    "receipt_manifest_verified": true,
+    "refused_wrong_pin_before_recovery": "operator readiness refused: native history does not extend the retained witness checkpoint",
+    "single_retained_pin_survived_live_pointer_change": true,
+    "source_and_backups_unchanged": true
+  },
+  "handoff_command_sha256": "0404577882398af8fc9e34e6f38c0a34ff8ffb626a20edbf852f1b1a773ac0bb",
+  "readiness": {
+    "active_units": [
+      "cryptogenesis-native-peer@rehearsal-1.service",
+      "sovereign-testnet-watch@rehearsal-1.service",
+      "sovereign-testnet-backup@rehearsal-1.timer"
+    ],
+    "backup_verified": true,
+    "financial_authority": false,
+    "observer": {
+      "height": 11,
+      "observed_unix": 1796572420,
+      "tip": "93bcd3862cd54e5f57ae2f503b91b54cfefb3d7d597f88dd0d8b835728242d3269462dfb038fac7c7f00617839d2a987:c3558fa6cb21516c2b87a5da8d5e236a9553b925dba73e6f014395c1888683fef978473c375e09e74042ffae603d33c2"
+    },
+    "observer_poll_age_seconds": 3,
+    "role": "rehearsal-1",
+    "schema": "sovereign.valueless.operator-readiness.v1",
+    "scope": "Point-in-time local units and replay of public observer and backup histories",
+    "verified_checkpoint": {
+      "chain_id": "10540643ae74452fbe2cf93eae995b2133fb3f9c035c978b9256082204d815b5fdc3d7c07bcfc1296207dea8d81fb701:6c2242045064ceb752ad74453faf41618af9929bfdce24e10161e3887bb5885fafd4411de9452c5337773aa26a92267e",
+      "height": 10,
+      "tip": "bcc932b4eeb2a4ec73d761bf786679f679209d3feda3c00dd920e8224ab00d8037861296fc399734b2052405647a80c9:0bcc008d0a4fef0090ec53f76eaa975ca7224e1158aef4705e3161be853643752afc5472a6d34f6c903e20029432b85f"
+    }
+  },
+  "recovery": {
+    "financial_authority": false,
+    "operation": "recover",
+    "schema": "sovereign.valueless.public-history-operation.v1",
+    "verified_checkpoint": {
+      "chain_id": "10540643ae74452fbe2cf93eae995b2133fb3f9c035c978b9256082204d815b5fdc3d7c07bcfc1296207dea8d81fb701:6c2242045064ceb752ad74453faf41618af9929bfdce24e10161e3887bb5885fafd4411de9452c5337773aa26a92267e",
+      "height": 10,
+      "tip": "bcc932b4eeb2a4ec73d761bf786679f679209d3feda3c00dd920e8224ab00d8037861296fc399734b2052405647a80c9:0bcc008d0a4fef0090ec53f76eaa975ca7224e1158aef4705e3161be853643752afc5472a6d34f6c903e20029432b85f"
+    }
+  },
+  "release_id": 470867218,
+  "release_source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+  "retained_history_checkpoint": {
+    "chain_id": "10540643ae74452fbe2cf93eae995b2133fb3f9c035c978b9256082204d815b5fdc3d7c07bcfc1296207dea8d81fb701:6c2242045064ceb752ad74453faf41618af9929bfdce24e10161e3887bb5885fafd4411de9452c5337773aa26a92267e",
+    "height": 11,
+    "state_root": "91408849741cc5ce16f36276a72c4e31ea12f3bc3db1ad04ae4ba224803a82a7f4a70a7c4704dbe381b035663d66d32a:2c5b01c0c0958bb1676a3b44779f6fef9f68e29ada7ccb5cce1a1590585b4f03e36d4c07fd0f2e23ede14c0d2d4ef339",
+    "tip": "93bcd3862cd54e5f57ae2f503b91b54cfefb3d7d597f88dd0d8b835728242d3269462dfb038fac7c7f00617839d2a987:c3558fa6cb21516c2b87a5da8d5e236a9553b925dba73e6f014395c1888683fef978473c375e09e74042ffae603d33c2"
+  },
+  "schema": "sovereign.rc12.acceptance-handoff-check.v1",
+  "scope": "Local replay using actual valueless certificates. Systemd and clock readiness responses were test fixtures. This exercise covers the collection procedure.",
+  "selected_checkpoint": {
+    "chain_id": "10540643ae74452fbe2cf93eae995b2133fb3f9c035c978b9256082204d815b5fdc3d7c07bcfc1296207dea8d81fb701:6c2242045064ceb752ad74453faf41618af9929bfdce24e10161e3887bb5885fafd4411de9452c5337773aa26a92267e",
+    "height": 10,
+    "tip": "bcc932b4eeb2a4ec73d761bf786679f679209d3feda3c00dd920e8224ab00d8037861296fc399734b2052405647a80c9:0bcc008d0a4fef0090ec53f76eaa975ca7224e1158aef4705e3161be853643752afc5472a6d34f6c903e20029432b85f"
+  },
+  "wasmtime_version": "51.0.0",
+  "wheel_sha256": "42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39"
+}
