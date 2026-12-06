@@ -1,0 +1,66 @@
+{
+  "schema": "sovereign.intelligence-transcendence.acceptance.v1",
+  "date_montreal": "2026-12-06",
+  "owner_directive_sha256": "cd0c82dd2fbbe39dc4d23220e109924ae9a4d6b102e1166a6dc2411984ed537e",
+  "canonical_baseline": "2f554cd2af2599563a5955a9014b08e5adb2d3d3",
+  "owner_readiness_commit": "84ca64267f410ee816ffe2fb2890c3dd3cbb97e6",
+  "release_control_alignment_commit": "c455948dd6f1c98db75076f9664149f9284ac309",
+  "fixed_advancement_waits_before_launch": [],
+  "fixed_advancement_waits_after_launch": [],
+  "financial_activation": "SEPARATE_OWNER_AUTHORIZATION",
+  "historical_connected_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/91a0c652e792b7ac3023c6a430bb415f80511e3f/docs/evidence/civilization-genesis/acceptance/decisive-dec6/ECOSYSTEM-DELIVERY-REGISTER.json",
+  "connected_repository_main_heads_observed": {
+    "AGI-Alpha-Agent-v0": "a6b2d869a7736e7c414d7d615d86c616c2f82615",
+    "AGI-Alpha-Invention-Flywheel-Lab": "48fe892346f933b6c86695ac05f2d694c92fa09d",
+    "AGI-Fleet-Linux": "ba4a94d40caa2fc0b498097fe7f0fe5ffbeb674b",
+    "AGIJobManager": "d6acab622698e44254f78a5e0b7e1023c223457e",
+    "AGIJobsv0": "4e51d6aee7b901e42115d44380a15caacb44e940"
+  },
+  "claims": {
+    "M0": {
+      "status": "CURRENT_EVIDENCE_RECONCILED",
+      "policy": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/84ca64267f410ee816ffe2fb2890c3dd3cbb97e6/docs/evidence/civilization-genesis/acceptance/decisive-dec6/RC12-CONTROLLED-LAUNCH-POLICY.json"
+    },
+    "M1": {
+      "release": {
+        "tag": "sovereign-testnet-v0.1.0-rc.12",
+        "id": 470867218,
+        "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+        "manifest_sha256": "25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e",
+        "status": "RELEASED_AND_CLEAN_CONSUMER_VERIFIED",
+        "consumers": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807"
+      },
+      "site": {
+        "status": "SITE_EVIDENCE_PENDING",
+        "validator_count": 4,
+        "quorum": 3,
+        "last_observed_scope": "On-host isolated Ubuntu rehearsal",
+        "receipt": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7461343902",
+        "missing": ["Enrolled topology and exclusive custody", "Persistent services and independently observed certified progression", "Scheduled backup and independently pinned keyless recovery", "Independent site review and integrated owner acceptance"]
+      },
+      "execution": {
+        "status": "ISOLATED_SIGNED_TEST_AND_DIFFERENTIAL_QUALIFICATION",
+        "retained_uups": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/96",
+        "vault_driver": "qualification/erc4626_portability/comparison.py",
+        "vault_workflow": ".github/workflows/revm-vault-comparison.yml",
+        "retained_adverse_comparison": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/75#issuecomment-7448704533",
+        "remaining": ["Complete upstream conformance", "Governed runtime admission", "Comparable distributed and complete-service measurements"]
+      },
+      "industrial_jobs": {
+        "docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/72",
+        "completed_1000": {"height": 5794, "settled": 750, "cancelled": 250, "terminal_liabilities": 0, "keyless_receipt_sha256": "a2bd856227cbc1dd6c1ca368ad05a3d067ad41f59ef5e8877740f7a11bcc2f89"},
+        "next_10000": {"status": "REFUSED_AT_PREFLIGHT_BEFORE_SIGNING", "enrolled_plan_sha256": "11296b97e6f390a67d7a4b61b56c7081887355b2577632728846eefb26cad53d", "rc12_upper_bound_words_before_other_state": 27733, "minimum_funded_words": 50000, "required_signed_workflow_actions_before_setup": 57500}
+      }
+    },
+    "M2": {
+      "native_exchange": {"status": "MERGED_CERTIFIED_TEST", "erc20": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/98", "native_tender": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/99"},
+      "remaining": ["Qualified test-chain migration, redemption and independently reconciled backing", "Official five-application persistent operation", "Public wallet journeys for the exchange"],
+      "current_agent_integration": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/pull/5033"
+    },
+    "M3": {"status": "NEW_MISSION_ACCEPTANCE_OPEN", "retained": "The five-application h22 signed TEST mission was authored under one administrator."},
+    "M4": {"status": "INCREMENTAL_BENEFIT_UNESTABLISHED", "retained": "The direct conventional reference matched the relevant outcomes of the authored five-application mission."},
+    "M5": {"status": "HELD_OUT_RECURSIVE_IMPROVEMENT_SUBJECT_TO_QUALIFICATION", "docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/87"},
+    "M6": {"status": "COMMERCIAL_COMPOUNDING_UNESTABLISHED_REQUIRES_SEPARATE_AUTHORITY"},
+    "M7": {"status": "PROGRESSIVE_GOVERNED_EVOLUTION", "independent_workstreams": ["https://github.com/MontrealAI/CRYPTOGENESIS/issues/75", "https://github.com/MontrealAI/CRYPTOGENESIS/issues/80", "https://github.com/MontrealAI/CRYPTOGENESIS/issues/82", "https://github.com/MontrealAI/CRYPTOGENESIS/issues/87"]}
+  }
+}

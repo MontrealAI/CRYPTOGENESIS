@@ -1,0 +1,116 @@
+name: Signed native vault engine comparison
+on:
+  push:
+    branches: [research/intelligence-transcendence-foundation]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:631acd64e92a5dab57dd4e3bfcb2357b5483647f4eb54bd6a1472a49254214c4
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      attestations: write
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf185d2d1e11e23a85b2f2b483792e95baa50
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: revm-signed-openzeppelin-r2
+          path: ${{ runner.temp }}/vault-revm-prior
+          run-id: 47666480268
+          github-token: ${{ github.token }}
+      - name: Authenticate the immutable release, previously qualified worker and reference tools
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates curl git libseccomp2 libsodium23 openssl
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          out="$RUNNER_TEMP/vault-evidence"
+          mkdir -p "$out/driver/qualification/revm_prague_reader" "$out/wheels" "$out/toolchain"
+          git rev-parse HEAD > "$out/source.txt"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          prior="$RUNNER_TEMP/vault-revm-prior"
+          printf '%s  %s\n' 6c08e2f0b274f403b8357971671a7f86977297749404cf8360f970296f542979 "$prior/SHA256SUMS" | sha256sum --strict -c
+          printf '%s  %s\n' 182bf0e907d936e852c88143fbcf9cd8113ea99ae9d9ffdeded1e9ed0dd46400 "$prior/worker" | sha256sum --strict -c
+          test "$(cat "$prior/source.txt")" = f27df71a50ba12ee53c11e623b1f9b540b90057b
+          install -m 0555 "$prior/worker" "$out/worker"
+          "$out/worker" --check-isolation > "$out/isolation.json"
+          cp "$prior/SHA256SUMS" "$out/worker-upstream-SHA256SUMS"
+          cp "$prior/Cargo.lock" "$out/worker-Cargo.lock"
+          wheel="$out/wheels/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/sovereign-testnet-v0.1.0-rc.12/cryptogenesis_omega-0.1.0-py3-none-any.whl -o "$wheel"
+          printf '%s  %s\n' 42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39 "$wheel" | sha256sum --strict -c
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 \
+            https://gethstore.blob.core.windows.net/builds/geth-linux-amd64-1.17.11-8f1cb155.tar.gz -o "$RUNNER_TEMP/vault-geth.tar.gz"
+          tar -xzOf "$RUNNER_TEMP/vault-geth.tar.gz" geth-linux-amd64-1.17.11-8f1cb155/geth > "$RUNNER_TEMP/vault-geth"
+          printf '%s  %s\n' 0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2 "$RUNNER_TEMP/vault-geth" | sha256sum --strict -c
+          chmod 0555 "$RUNNER_TEMP/vault-geth"
+          "$RUNNER_TEMP/vault-geth" version > "$out/geth-version.txt"
+          git clone --quiet --depth 1 --branch v5.6.1 https://github.com/OpenZeppelin/openzeppelin-contracts.git "$RUNNER_TEMP/vault-openzeppelin"
+          test "$(git -C "$RUNNER_TEMP/vault-openzeppelin" rev-parse HEAD)" = 5fd1781b1454fd1ef8e722282f86f9293cacf256
+          cp "$RUNNER_TEMP/vault-openzeppelin/LICENSE" "$out/openzeppelin-license.txt"
+          cp qualification/prague/toolchain/package{,-lock}.json "$out/toolchain/"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$out/toolchain"
+          cp qualification/revm_prague_reader/linux-x86_64-cp312.lock.txt "$out/prague-python-lock.txt"
+          cp -a qualification/erc4626_portability "$out/driver/qualification/"
+          cp qualification/revm_prague_reader/{__init__,qualification_broker}.py "$out/driver/qualification/revm_prague_reader/"
+          sed -n '/^model name/{p;q;}' /proc/cpuinfo > "$out/cpu.txt"
+          openssl version > "$out/openssl.txt"
+      - name: Certify the matched workloads and independently replay the received histories
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/vault-evidence"
+          wheel="$out/wheels/cryptogenesis_omega-0.1.0-py3-none-any.whl"
+          python -m pip download --only-binary=:all: --no-deps --require-hashes -r "$out/prague-python-lock.txt" --dest "$out/wheels"
+          for role in producer verifier; do
+            python -m venv "$RUNNER_TEMP/vault-$role"
+            runtime="$RUNNER_TEMP/vault-$role/bin/python"
+            "$runtime" -m pip install --no-index --only-binary=:all: --no-deps --require-hashes --find-links "$out/wheels" -r "$out/prague-python-lock.txt"
+            "$runtime" -m pip install --no-index --no-deps "$wheel"
+            "$runtime" -m pip check
+          done
+          crypto="$(ldconfig -p | awk '/libcrypto\.so\.3 .*x86-64/ { print $NF; exit }')"
+          test -f "$crypto"
+          launch='import sys,runpy,qualification; qualification.__path__=[sys.argv.pop(1),*qualification.__path__]; runpy.run_module("qualification.erc4626_portability.comparison",run_name="__main__")'
+          driver=("$launch" "$out/driver/qualification" --wheel "$wheel" --worker "$out/worker" --libcrypto "$crypto")
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/vault-producer/bin/python" -I -B -c "${driver[@]}" produce --source "$SOURCE" --toolchain "$out/toolchain" \
+            --upstream "$RUNNER_TEMP/vault-openzeppelin" --geth "$RUNNER_TEMP/vault-geth" "$out/production" > "$out/producer.json"
+          report_sha="$(sha256sum "$out/production/production.json" | cut -d' ' -f1)"
+          "$RUNNER_TEMP/vault-verifier/bin/python" -I -B -c "${driver[@]}" verify --production-sha256 "$report_sha" \
+            --repetitions 3 --result "$out/replay" "$out/production" > "$out/verifier.json"
+          if "$RUNNER_TEMP/vault-verifier/bin/python" -I -B -c "${driver[@]}" verify --production-sha256 "$(printf '%064d' 0)" \
+            --result "$out/refused" "$out/production" > "$out/pin-refusal.txt" 2>&1; then
+            exit 1
+          fi
+          grep -F 'Production report differs from its independently selected pin' "$out/pin-refusal.txt"
+          tar -czf "$out/sovereign-native-vault-evidence.tar.gz" -C "$out" \
+            source.txt tree.txt driver worker isolation.json worker-upstream-SHA256SUMS worker-Cargo.lock geth-version.txt \
+            openssl.txt cpu.txt prague-python-lock.txt toolchain/package-lock.json openzeppelin-license.txt \
+            production replay producer.json verifier.json pin-refusal.txt
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/vault-evidence/sovereign-native-vault-evidence.tar.gz
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-native-vault-evidence
+          path: ${{ runner.temp }}/vault-evidence/sovereign-native-vault-evidence.tar.gz
+          if-no-files-found: error

@@ -75,6 +75,7 @@ sovereign_compute = ["prague-requirements.txt", "contracts/*.wat", "comparators/
 "qualification.monetary" = ["*.smt2"]
 "qualification.tokenogenesis" = ["*.json", "*.smt2", "*.js"]
 "qualification.sovereign_exchange" = ["*.json", "*.sol", "*.smt2", "*.txt", "*.md"]
+"qualification.erc4626_portability" = ["*.cjs", "*.json", "*.md", "*.sol"]
 
 "qualification.civilization_constructor" = ["*.md"]
 "qualification.discovery_transcendence" = ["*.wat"]
