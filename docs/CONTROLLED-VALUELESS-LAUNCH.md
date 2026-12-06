@@ -1,8 +1,8 @@
 # Controlled valueless launch qualification / Qualification du lancement contrôlé sans valeur
 
-> **Historical procedure.** The owner superseded the separate 24-hour trial and its H96 delivery schedule. The current final production target is **December 6, 2026, Montréal time**. Existing production evidence gates apply until a prospective change is independently accepted and authorized. [Current release control](SOVEREIGN-RELEASE-STATUS.md) · [Production directive](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7440379852)
+> **Historical RC.9 procedure.** The timing and criteria below record the original H96 proposal. The December 6 decision supersedes its fixed advancement durations. Consult the [current RC.12 commissioning policy](https://github.com/MontrealAI/CRYPTOGENESIS/blob/84ca64267f410ee816ffe2fb2890c3dd3cbb97e6/docs/evidence/civilization-genesis/acceptance/decisive-dec6/RC12-CONTROLLED-LAUNCH-POLICY.md).
 >
-> **Procédure historique.** Le propriétaire a remplacé l’essai distinct de 24 heures et le calendrier de livraison H96. La cible actuelle de livraison finale en production est le **6 décembre 2026, heure de Montréal**. Les exigences de preuve en production demeurent en vigueur jusqu’à l’acceptation indépendante et à l’autorisation d’un changement prospectif. [Suivi de la publication](SOVEREIGN-RELEASE-STATUS.md)
+> **Procédure historique de la RC.9.** Les durées et critères ci-dessous consignent la proposition H96 d’origine. La décision du 6 décembre remplace les durées fixes d’avancement. Consulter la [politique actuelle de mise en service de la RC.12](https://github.com/MontrealAI/CRYPTOGENESIS/blob/84ca64267f410ee816ffe2fb2890c3dd3cbb97e6/docs/evidence/civilization-genesis/acceptance/decisive-dec6/RC12-CONTROLLED-LAUNCH-POLICY.md).
 
 [Français](#français)
 
@@ -36,7 +36,7 @@ Run the released native readiness and scoped workload controls and retain their 
 
 Pause public ingress and preserve both proofs on conflicting finality, unauthorized acceptance, unexplained accounting divergence or a recovery that fails to reproduce the retained pin. A missing safety, custody, observation or restoration result blocks expansion. A missed service target limits operation to the already accepted envelope until the cause is resolved and the exact corrected profile qualifies. The acceptance decision is signed by the authorized launch authority for the named bounded valueless topology, with reviewer scope and residual risks recorded. Increase exposure only within the separately accepted profile, with a reversible ingress transition and an observed recovery window.
 
-**Current decision.** The controlled 24-hour procedure is established prospectively. It has yet to start because the designated durable host and service authority, signed validator roster and independently retained observer enrollment were unavailable in the execution environment. The 72-hour stress campaign, 30-day sustained operation, incident recovery and actual independent review remain production evidence. Production or financial activation requires the existing separate commissioning decisions.
+**Historical decision at the time.** The controlled 24-hour procedure was proposed and had yet to start because the designated durable host and service authority, signed validator roster and independently retained observer enrollment were unavailable in the execution environment. The 72-hour stress campaign, 30-day sustained operation, incident recovery and actual independent review were then enrolled as production evidence. Production or financial activation requires the existing separate commissioning decisions.
 
 ## Français
 
