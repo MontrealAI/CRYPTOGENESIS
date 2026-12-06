@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 
 from cryptogenesis.codec import CodecError, MAX_BYTES, MAX_INT, canonical, digest, loads
 from cryptogenesis.crypto import ALGORITHMS, DEFAULT_ALGORITHMS, OpenSSLCrypto
@@ -122,6 +123,34 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(self.ledger.height, 0)
         self.assertEqual(fork.height, 1)
         self.assertEqual(fork.chain_id, self.ledger.chain_id)
+
+    def test_reused_execution_requires_the_exact_proposal_and_certificate(self):
+        parent = self.ledger
+        body = parent.prepare_block([self.transfer(21)])
+        certified = self.certify(body)
+        expected = parent.fork(reuse_proposal=False)
+        cold_receipt = expected.commit(certified)
+        invalid = deepcopy(certified)
+        invalid["certificate"].pop("v3")
+        changed = deepcopy(body)
+        changed["transactions"][0]["body"]["payload"]["amount"] = 22
+
+        with self.assertRaises(LedgerError):
+            parent.validate_proposal(changed)
+        with patch.object(parent, "_execute", side_effect=AssertionError("duplicate execution")):
+            self.assertEqual(parent.validate_proposal(deepcopy(body)), cold_receipt)
+            with self.assertRaises(LedgerError):
+                parent.commit(invalid)
+        self.assertEqual(parent.height, 0)
+
+        resumed = parent.fork()
+        with patch.object(resumed, "_execute", side_effect=AssertionError("duplicate fork execution")):
+            self.assertEqual(resumed.commit(certified), cold_receipt)
+        self.assertEqual(resumed.state, expected.state)
+        self.assertEqual(parent.height, 0)
+        self.assertEqual(parent.state["accounts"]["bob"]["balance"], 0)
+        with self.assertRaises(LedgerError):
+            resumed.commit(certified)
 
     def test_transaction_and_block_replay_rejected(self):
         item = self.transfer()

@@ -1,0 +1,600 @@
+{
+  "candidate_read_in_public_rc12": {
+    "certificates": 19,
+    "elapsed_ns": 802726102,
+    "head": {
+      "block_id": "34cffaacc8050cc765b1361cd8424b24a06d074f3779f160a193f873217605ca2b139dd9f422e058dee9cfdcdad4f264:9381fde94e52948501de52a3e8ddcf9128f2608824c988718e936f2a9abd917adbba7dbd0cbf96234496fcc499265fb4",
+      "chain_id": "6a699cc77484fa2840c0006cf9cf9ed09637a9dfc3e4a94da25772e30d0c905989c839ed5979548bf2da66327281ab1a:389ed30580738bedcab4699953ce4a26cc58ff28d1bfe4c175e376fb0a5bb4df959c940bbd94db18545660afdc48cad9",
+      "height": 19,
+      "state_root": "16070ea3892e3274352d8952a4b82a5135bbcadcfa68670ef65332d9219349d974f67a5ee0b78503d278a13b1173f8b4:80d49093b604e007f625cb6a5f4ddf24e350d43b86322cf6be0c34358cbd781856fdd0147d246187ad5cc3ba63dbffd6"
+    },
+    "keyless": true,
+    "receipts": 14,
+    "terminal": {
+      "asset/allowance(address,address)/alice/vault": 2500,
+      "asset/allowance(address,address)/bob/vault": 7893,
+      "asset/balanceOf(address)/alice": 899901,
+      "asset/balanceOf(address)/bob": 100098,
+      "asset/balanceOf(address)/delegate": 0,
+      "asset/balanceOf(address)/vault": 1,
+      "asset/totalSupply()": 1000000,
+      "vault/allowance(address,address)/alice/delegate": 4,
+      "vault/balanceOf(address)/alice": 0,
+      "vault/balanceOf(address)/bob": 0,
+      "vault/balanceOf(address)/delegate": 0,
+      "vault/totalAssets()": 1,
+      "vault/totalSupply()": 0
+    }
+  },
+  "failure_retained": {
+    "first_attempt": "Editing the pinned legacy direct verifier failed its source integrity test. The final patch keeps that file byte-identical."
+  },
+  "geth_reference": [
+    {
+      "operations": 14,
+      "version": "Geth/v1.17.11-stable-8f1cb155/linux-amd64/go1.27.4",
+      "wall_seconds": 0.453028373
+    },
+    {
+      "operations": 14,
+      "version": "Geth/v1.17.11-stable-8f1cb155/linux-amd64/go1.27.4",
+      "wall_seconds": 0.461757661
+    },
+    {
+      "operations": 14,
+      "version": "Geth/v1.17.11-stable-8f1cb155/linux-amd64/go1.27.4",
+      "wall_seconds": 0.457891991
+    }
+  ],
+  "geth_reference_effects_match_candidate": true,
+  "historical_replay_in_candidate": {
+    "certificates": 19,
+    "elapsed_ns": 718244906,
+    "head": {
+      "block_id": "6d26042fc891e0f797f91022b1461cc122e569b2aa7ed5c621aaa746318d51308e7708400e73248c5f3bdf17c78249e8:e0af14b32ddf7971e0ab9cb116dbddb03c95fc769f96e055778a52ce3fcd885d01940d66f90c5d97ae953776c4d77505",
+      "chain_id": "7842daac72c018c562ece3efa21041b2ddfd5222d64c825b4e4fb5f71e22b8e1ded0aced8447462707234abef998c86f:27a1272d80549e68eba4b4d143a2d42489f093710033004779461292699f5330ddde1c93ae22b79a6c859f0c40112c18",
+      "height": 19,
+      "state_root": "805ac05ae421b1c101c09f97a87f61f12fad7f703ce5ab6af1eb596678f6b36e39525baaadbd70922ce39b9ddaee58a5:2ee1b594761e4dc461eb9cbc1813146c5f89fc84cfafdb32f1d868e27ef05b98632db613844ff5be08799a9956462f51"
+    },
+    "keyless": true,
+    "receipts": 14,
+    "terminal": {
+      "asset/allowance(address,address)/alice/vault": 2500,
+      "asset/allowance(address,address)/bob/vault": 7893,
+      "asset/balanceOf(address)/alice": 899901,
+      "asset/balanceOf(address)/bob": 100098,
+      "asset/balanceOf(address)/delegate": 0,
+      "asset/balanceOf(address)/vault": 1,
+      "asset/totalSupply()": 1000000,
+      "vault/allowance(address,address)/alice/delegate": 4,
+      "vault/balanceOf(address)/alice": 0,
+      "vault/balanceOf(address)/bob": 0,
+      "vault/balanceOf(address)/delegate": 0,
+      "vault/totalAssets()": 1,
+      "vault/totalSupply()": 0
+    }
+  },
+  "local_regression_tests_passed": 48,
+  "native_ordinary_medians_ns": {
+    "baseline-memory-standard": 4072448954,
+    "baseline-standard": 9032743205,
+    "candidate-standard": 9039447845,
+    "final-candidate-memory-standard": 3795979020
+  },
+  "parent_source": "a87a821de5e55bbd7b4696a76c9cdcd09473373b",
+  "protected_direct_verifier_sha256": "85e3e3a1c2a254eb57397fe0e5c4ead3550742893f83cab85f765ca3f362a555",
+  "raw_native_measurements": {
+    "baseline-memory-standard": {
+      "fixture_sha256": "65fb0c9080898abfb05673808fab431c28ba8830a8248b577fc12b99b74bbd14",
+      "ledger_sha256": "bcbf2a0081dbc6f9d0c4797497931bf4b8616f4b7cd2f31b06cbacb09a414f42",
+      "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+      "source": "a87a821de5e55bbd7b4696a76c9cdcd09473373b",
+      "trials": [
+        {
+          "calls": {
+            "_execute": 152,
+            "_owned_state_commitment": 172,
+            "sign": 448,
+            "verify": 720
+          },
+          "cases": 14,
+          "elapsed_ns": 4076168619,
+          "head": {
+            "block_id": "b1b5b2da6f6bcd92931c029231a7fb89649430fc8c8349ddb3ee069f66d3dad9c4b23712d7bee93f23bdfb800054acb7:7e5419fec81cae7ef89da1a6b0550b79851bde12989f6c75f2bdfdfb81fe018f384b2c58fc23fe1846b0b2fe7586e35c",
+            "chain_id": "03e6d7123818d5516020ee343c0826484ffad46daa0ca2dd52448fad3e9e346e887e7ac42b352e7d97e90f481d4678b0:c5050f0562805763429cf509b81deeedbcbf667f9c95b16c6527b257a51fb065807832ed02f43aafa3fc0e79701118d7",
+            "height": 19,
+            "state_root": "9d81d094a65c32586247eee5424f5f7c9a23e7904948d98099f97fae78ca0a6e6cee2683124a87cd36ba8ddd49fbdf85:8b7856989535771a55272474d0e5e860873298a7fc5b39ff31f67aeba4a5cdbb2f9dc89db3932271717b14c0653afe84"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 459763543,
+            "_owned_state_commitment": 140894879,
+            "sign": 4103056632,
+            "verify": 313138245
+          },
+          "phases": {
+            "application_readback": 414718205,
+            "native_signing": 249261784,
+            "preflight": 45943469,
+            "seal_write": 32693326,
+            "signed_certification": 3331981641
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 70,
+              "nanoseconds": 281207815
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 398276500
+            }
+          }
+        },
+        {
+          "calls": {
+            "_execute": 152,
+            "_owned_state_commitment": 172,
+            "sign": 448,
+            "verify": 720
+          },
+          "cases": 14,
+          "elapsed_ns": 4062517286,
+          "head": {
+            "block_id": "505de658f4451130f561ad39ef55950b6c2da68088a6d35a00e87848d5d922e50b512d7c92c9c048924001ad668f1085:1397cf749401aba6cfdc1b914a2f3428ebfe614d6d5edb262fce93065d3f64e1f32c963415894e7ab9ab7266503c2844",
+            "chain_id": "90d717291f5406c5713be3468ad25a72f2dd3c82e02dbb824d5e3f1eac17d43ee3b9598245926c1d3df9464ef3747dca:dc11ca5143d128a5280fcc110e2e5a843d93d953787601c4cae64a66c86f4215a68aabfd3551b3ad8df81d8fa92eed34",
+            "height": 19,
+            "state_root": "a0426711dcdd8cd7b5aa1bb7ae8730536de22a9deae2431767d4b48f626bdbf1baec577d8782edb475ed2e2014940b4f:e4d28c5d1fe4842fc14b2e9798593155ef1a6486b89f8a4d4f4b45e1771b4b68f2981f7f5a4f6e6a00e478d4ff3be5d2"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 475218970,
+            "_owned_state_commitment": 143612270,
+            "sign": 4052889717,
+            "verify": 312833060
+          },
+          "phases": {
+            "application_readback": 397289909,
+            "native_signing": 257369032,
+            "preflight": 33494438,
+            "seal_write": 28517118,
+            "signed_certification": 3344903377
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 70,
+              "nanoseconds": 297746512
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 376315468
+            }
+          }
+        },
+        {
+          "calls": {
+            "_execute": 152,
+            "_owned_state_commitment": 172,
+            "sign": 448,
+            "verify": 720
+          },
+          "cases": 14,
+          "elapsed_ns": 4072448954,
+          "head": {
+            "block_id": "f36e86e6de793326022609e333b3b2c4193cdaa96841271e9292b164d86db9076d1a58aa23f049f456814f2fff33ceae:a7f6fa16502599484e480135f97fd61a89ac2ad3d3e55aecf257e73e2da6c92cfacb348d3afc68a5bb4049523888e119",
+            "chain_id": "be80238386515267de90aefab6dff0cb418d43a4f15244f41f419cd2b5575006208fcddf9e0b4efdbe88aafcd7fe3c9a:b0ecdcf4b8e51cd387f0fe70fa1546ee93b85b96f37b61cca3f348d1b293301284416b25addfbea76aa1446773dccf1a",
+            "height": 19,
+            "state_root": "d50d45a269830adcfd6b4996419988f8df1efa868abae7d66fe9d44112ee9f7cd7b9ab739fdef31940e9a77ed57d64d0:74dd82836b9e8eab697e7ebbce7ee7eca53691c436aeec8de0b852ebc5eeb8add79010a5a2bdf79fb513f99eccc9f7f1"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 467750740,
+            "_owned_state_commitment": 144331072,
+            "sign": 4153399760,
+            "verify": 312065565
+          },
+          "phases": {
+            "application_readback": 400205646,
+            "native_signing": 260967464,
+            "preflight": 35743172,
+            "seal_write": 26837241,
+            "signed_certification": 3347787488
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 70,
+              "nanoseconds": 293075053
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 385342550
+            }
+          }
+        }
+      ]
+    },
+    "baseline-standard": {
+      "fixture_sha256": "65fb0c9080898abfb05673808fab431c28ba8830a8248b577fc12b99b74bbd14",
+      "ledger_sha256": "bcbf2a0081dbc6f9d0c4797497931bf4b8616f4b7cd2f31b06cbacb09a414f42",
+      "source": "a87a821de5e55bbd7b4696a76c9cdcd09473373b",
+      "trials": [
+        {
+          "calls": {
+            "_execute": 152,
+            "_owned_state_commitment": 172,
+            "sign": 448,
+            "verify": 720
+          },
+          "cases": 14,
+          "elapsed_ns": 8912549168,
+          "head": {
+            "block_id": "2dd8212470e4d0f646befda0d082628a20b13aca8e9502d6dbbe2ec544436ad6868c8ae4c390048f9312c285aaf690dc:bdd4c47d3bbb3184d2d4d7b678461de1e71c1a87046f1c219745164ca24060f75a95a0c8bd0d14de53682ce1a8232373",
+            "chain_id": "0d633e1e383d69f8ad25e69f5380311e20dd9b9b1960f566a32d0053c776d1a9f81930ee846a64ae8ebebe8be30ef791:87ab8d4c86d82aefd0b69902a49bdbc77081f566c6a1cca8df21c4e06b99846efbf2807a5ba5cba578d8b4a985cdc2dd",
+            "height": 19,
+            "state_root": "d6cbb3b4b8a9993d9d2292814c40743dff9199dd617cdd516a41e3268048e09a720dd2eda5159f7e686b03f9b8998115:3713690c227b135bec588eee09d7e99b8eb3c2d0759da9c799e3971b18d40f7a78629aa9e0c9e19c4b352b714df7cb19"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 796731738,
+            "_owned_state_commitment": 146210954,
+            "sign": 8989616306,
+            "verify": 2553552892
+          },
+          "phases": {
+            "application_readback": 400722051,
+            "native_signing": 541332256,
+            "preflight": 47771596,
+            "seal_write": 23429507,
+            "signed_certification": 7898212135
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 70,
+              "nanoseconds": 264487398
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 384049643
+            }
+          }
+        },
+        {
+          "calls": {
+            "_execute": 152,
+            "_owned_state_commitment": 172,
+            "sign": 448,
+            "verify": 720
+          },
+          "cases": 14,
+          "elapsed_ns": 9032743205,
+          "head": {
+            "block_id": "70b5a8f61145b6be5b95443f437efe94ba83622a35fe38e9631d44cb0bcc4075cb535df6ab90a7df31866caca77de0a8:cef2c8cedff576c166e4665f6162d1dc95696ef1e7066e1313409a25143de9b99026cf7d78f4ad5b815011dcef9b9678",
+            "chain_id": "ae3b10f7a6d9390f2c5662e488f3cfe74366a0e61d97693ad0020917b13b5b7a0c4a977ee89e823be9bdac079bcef9cf:c6a1f6ca120853e46a1b45e7fea8c61ed87cd88ee59ea59e69652726e18f9ea460ea4c01092af99869901d71d70875cb",
+            "height": 19,
+            "state_root": "cd6292c766efb19e6d128733c5cde880964849198ab48d9c307f83e7480c6578d4f51918eb9b93328b3f31e4419260dc:ccf4da82ab9dd297709179311bec6a838f2bb7ddb36327e4fd46139b026bc65dadf23200cce7b5424f710ff893ad4b73"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 797973078,
+            "_owned_state_commitment": 152177451,
+            "sign": 8998231313,
+            "verify": 2549073689
+          },
+          "phases": {
+            "application_readback": 440245843,
+            "native_signing": 560339778,
+            "preflight": 32830672,
+            "seal_write": 20943732,
+            "signed_certification": 7977456230
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 70,
+              "nanoseconds": 272309411
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 418523040
+            }
+          }
+        },
+        {
+          "calls": {
+            "_execute": 152,
+            "_owned_state_commitment": 172,
+            "sign": 448,
+            "verify": 720
+          },
+          "cases": 14,
+          "elapsed_ns": 9216518183,
+          "head": {
+            "block_id": "1832c2679b1a5207f115022e4f28339151e4a69aa6f8b78bac87574f3244c3c65b92be2e812d20c5e2c0a61e33c7b241:625ba529c02d5c9f2ba7453a82bbff9f8aded8c98256d9fc2be653031e15c04a58bfa52d853c8c4a9ddec688debd65d8",
+            "chain_id": "e40dffd3fcdc8304d1be354e2720081b561c554df15be97ca55f632e916aaff5cf75420d35e26f1aceceda22252ae9cf:7d6264277904df95c719bb262c594304fbb76e4661737d3d896c915b4be555b616f4e2dc708ec6f4faf1103b2c66c9a6",
+            "height": 19,
+            "state_root": "45f2bf9da681054f8c3896878b7df3ced650b732870f8a27ad565befaae3c6d7607effe3ed3f9b53e2ddeaaf24504858:7ba88166f8bb1a5b01c05c1415448151d3562edaf6c11bc107c330588c5bc6025521e3547e9c54d580681877d1689933"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 901553880,
+            "_owned_state_commitment": 163797361,
+            "sign": 9290233054,
+            "verify": 2819260568
+          },
+          "phases": {
+            "application_readback": 413604361,
+            "native_signing": 596657211,
+            "preflight": 32502300,
+            "seal_write": 25942787,
+            "signed_certification": 8146997782
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 70,
+              "nanoseconds": 281119140
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 392470099
+            }
+          }
+        }
+      ]
+    },
+    "candidate-standard": {
+      "fixture_sha256": "65fb0c9080898abfb05673808fab431c28ba8830a8248b577fc12b99b74bbd14",
+      "ledger_sha256": "40c7869ddd67226d29df4926e45d3957273e917cf4322b165a2c579d6b5429bc",
+      "source": "a87a821de5e55bbd7b4696a76c9cdcd09473373b",
+      "trials": [
+        {
+          "calls": {
+            "_execute": 76,
+            "_owned_state_commitment": 96,
+            "sign": 448,
+            "verify": 584
+          },
+          "cases": 14,
+          "elapsed_ns": 8815983119,
+          "head": {
+            "block_id": "1337e06aecf3e12b126d8f268850ce5e9635ff78d671791e022482c7c4ad6a5e34223d2a272a9593881ae3cd2a7d7b07:38a055badc0a96bd20e2ff9f7e096bc60b9c2ab6d12f561ace318c87ea74a61e613401541e25718db5a3618c58860977",
+            "chain_id": "7786d564076b0464a771617797222c944c3cf74eefcfa28b5483f72e6d2e8eb45ea39612a0cc398a45b33ef3be889735:1af90e6777d072e2ff16cd7fea9b9cd670b47dc631acc6d94dad0dca0bbb5b20262c6aa62cac3a0f040e1e85c698dc88",
+            "height": 19,
+            "state_root": "589b9ac7d784e053887ca862fe73a4adb356d2f54ca2ad41290a7d94312ca00a0f935b4ae706505934340c74f8ec3169:8e3ef3cb11778149f3ebea61d1c72393d219ad0342b585652c3bd0828ead8b341041b39b5b46c51884bd22cf2228be61"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 650783861,
+            "_owned_state_commitment": 85729542,
+            "sign": 9040877635,
+            "verify": 2548529275
+          },
+          "phases": {
+            "application_readback": 408953844,
+            "native_signing": 561168750,
+            "preflight": 44117788,
+            "seal_write": 19957898,
+            "signed_certification": 7780922024
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 42,
+              "nanoseconds": 162843249
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 388600288
+            }
+          }
+        },
+        {
+          "calls": {
+            "_execute": 76,
+            "_owned_state_commitment": 96,
+            "sign": 448,
+            "verify": 584
+          },
+          "cases": 14,
+          "elapsed_ns": 9521200017,
+          "head": {
+            "block_id": "613b6a5c44054d0390fc94f90c145b371f09f4fce514cc56456b73c7564cf2f8b1ce3f384bc6bfdca235f6193ccd9aa4:80ffa25020d1a0f08ab1bb5c83752f2b089e50f6743e70cc11d2b340b811627df7232609b2544e92113de4b09a47e4e4",
+            "chain_id": "9aa90ab70b51f2fa09e664d2265141d27059628ffa0a3d2d0c31d000481cb09e5c5dfdba488a6eb2682d97ae00aca852:153b3a67232488b3f502d4a4406a42217446a5fb4b1b43c35a764f591ee5ea3c492ca2fd1fac6a51e99f134c6ee882df",
+            "height": 19,
+            "state_root": "b47e15ffacb5d8ee598141832270e2ea5363e144d16ce17dd91f45864492b06e2a7b10a9b2e8b3ecddddb86a41489132:61cc3368ba56384ca09b4551eea0ac08f737a33add3803f0165e3a71b3565d5cde668ffaba9721e137812a5861520bf6"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 699256420,
+            "_owned_state_commitment": 88971514,
+            "sign": 9488404315,
+            "verify": 2746285003
+          },
+          "phases": {
+            "application_readback": 451470209,
+            "native_signing": 635464576,
+            "preflight": 38360743,
+            "seal_write": 28243640,
+            "signed_certification": 8366875681
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 42,
+              "nanoseconds": 188489374
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 433116641
+            }
+          }
+        },
+        {
+          "calls": {
+            "_execute": 76,
+            "_owned_state_commitment": 96,
+            "sign": 448,
+            "verify": 584
+          },
+          "cases": 14,
+          "elapsed_ns": 9039447845,
+          "head": {
+            "block_id": "402aac1e34879a623c3816c319af8d945947ae3d8ddcfd2ff28c52907fcb1edc30de777e8d281d4a0a2d8cec9ea84bdd:5dba2fbf0c1c0155559e2ce52f59241bd3cfa63d0945453188e2e96facd356dba5b77b6761d82c3b07282f81acc4ecd0",
+            "chain_id": "c35e18a410921ccc1b7703d932ad7cf7d96e8c0644ee51b850742c5abea095be44f3d2743961d9a1f44c4bf4bc873985:634415ef94c0d1508b167ecf9fe32b18a4c85e896d1d7d2392e5eb6b5cc5913fb47c6292f6dd2a8c04539df9e025ef45",
+            "height": 19,
+            "state_root": "b7263a0e15e95521f1a5d77a0b381f46e4401b09b05711f7eb3c9f82b10b4ea0e413d42068e325c82cd957142debfba4:9087f9aa68a15a312396212a309fd08068d0cb9a69efe1d3aba588dee94cf80a77cc1370a7a40f5de37dbefe1961d3e4"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 770625349,
+            "_owned_state_commitment": 86937717,
+            "sign": 9284309838,
+            "verify": 2548782278
+          },
+          "phases": {
+            "application_readback": 420534388,
+            "native_signing": 551814846,
+            "preflight": 36648221,
+            "seal_write": 24498813,
+            "signed_certification": 8005108519
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 42,
+              "nanoseconds": 284290599
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 404013215
+            }
+          }
+        }
+      ]
+    },
+    "final-candidate-memory-standard": {
+      "fixture_sha256": "65fb0c9080898abfb05673808fab431c28ba8830a8248b577fc12b99b74bbd14",
+      "ledger_sha256": "35ea18049a66c4fe6bcf555c75a783f318f21bacf913d1255e951d903ff158aa",
+      "libcrypto_sha256": "a4e00ad0bb09d820ba5c41672567e965d4ca03153f7842751ef243355a569805",
+      "source": "a87a821de5e55bbd7b4696a76c9cdcd09473373b",
+      "trials": [
+        {
+          "calls": {
+            "_execute": 57,
+            "_owned_state_commitment": 77,
+            "sign": 448,
+            "verify": 516
+          },
+          "cases": 14,
+          "elapsed_ns": 3972754235,
+          "head": {
+            "block_id": "34cffaacc8050cc765b1361cd8424b24a06d074f3779f160a193f873217605ca2b139dd9f422e058dee9cfdcdad4f264:9381fde94e52948501de52a3e8ddcf9128f2608824c988718e936f2a9abd917adbba7dbd0cbf96234496fcc499265fb4",
+            "chain_id": "6a699cc77484fa2840c0006cf9cf9ed09637a9dfc3e4a94da25772e30d0c905989c839ed5979548bf2da66327281ab1a:389ed30580738bedcab4699953ce4a26cc58ff28d1bfe4c175e376fb0a5bb4df959c940bbd94db18545660afdc48cad9",
+            "height": 19,
+            "state_root": "16070ea3892e3274352d8952a4b82a5135bbcadcfa68670ef65332d9219349d974f67a5ee0b78503d278a13b1173f8b4:80d49093b604e007f625cb6a5f4ddf24e350d43b86322cf6be0c34358cbd781856fdd0147d246187ad5cc3ba63dbffd6"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 216336551,
+            "_owned_state_commitment": 77627181,
+            "sign": 4230145691,
+            "verify": 329572451
+          },
+          "phases": {
+            "application_readback": 440530276,
+            "native_signing": 285550126,
+            "preflight": 50107831,
+            "seal_write": 26501718,
+            "signed_certification": 3169107014
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 28,
+              "nanoseconds": 106659425
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 418194655
+            }
+          }
+        },
+        {
+          "calls": {
+            "_execute": 57,
+            "_owned_state_commitment": 77,
+            "sign": 448,
+            "verify": 516
+          },
+          "cases": 14,
+          "elapsed_ns": 3713247059,
+          "head": {
+            "block_id": "4966164c899046d903e5dae29e71bddf36711fc9f61d1e2e1f220ba1428732c4a2f3e8acbe6b475e12a299cee318cd56:3303af284a29184a250cd9b614af64fca0252d6487187e7ed2eed3387282bbc1f494856b00a71a1558a3283b7e56286f",
+            "chain_id": "b11d3de09bdd859a1baed04ea0e0fe4fc9df9cf5e3d241576a83a5895d287a7d95aec6b9c59991297b6d0dfe62c7b40f:c9ac27ed722ed0a49931b7baca8422c47d59f9faf9e65763e15b1616bd19e39e75a39148fa567357e561254c7814c027",
+            "height": 19,
+            "state_root": "cf44ab165512decfe89a3cf0ecfaf45ee8e00bd6b57e22e2662f06835689aa96c2e9e3c74521f6662130aaca25f63afd:d27f238aac171785b22a08b6d6382aed1851e83d94b444468b978cf26f22a2b5fa7224d08d84f80fb27cdf12bab2afa8"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 205828349,
+            "_owned_state_commitment": 71816457,
+            "sign": 4043236090,
+            "verify": 312661504
+          },
+          "phases": {
+            "application_readback": 405788245,
+            "native_signing": 254700630,
+            "preflight": 32757216,
+            "seal_write": 23642243,
+            "signed_certification": 2995554818
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 28,
+              "nanoseconds": 104471992
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 383866446
+            }
+          }
+        },
+        {
+          "calls": {
+            "_execute": 57,
+            "_owned_state_commitment": 77,
+            "sign": 448,
+            "verify": 516
+          },
+          "cases": 14,
+          "elapsed_ns": 3795979020,
+          "head": {
+            "block_id": "83b5af9e27b25164ee9a717e44734114da7f4049855aad40ca5472821cc0c46becf3da949dd5e83dbe85b0cc02474b41:7598d56ed4e5b40c3461c1983c253a200024733ec84e2aabf6f05677ace82455e7f9f2b674114a73b3ad0bf720a880d7",
+            "chain_id": "5d7b05435a1c403fdd57e4542bf6fd5f8b85bd7339e7bd62544bd9fb25ec8f4a146eaf2363e3a78e0dc3a72d8c6d7b2f:48a9bdf07eeccdee909447877a9b1d9f40c6dd275adef6428ab510c7b193437be3d260339db2cae5455fb633e0da4f2b",
+            "height": 19,
+            "state_root": "1e254a1fb368ed5085ffc56b9fa7afccb86447a64be15231867d2975fd05e4795ce8094e71ed34a79387e091f7823aba:109b77c5da6f44966159be1516c2f814271ee9de294df32ebcc7d193df452d3b2e0913318009d065040d2a00d0e655d4"
+          },
+          "inclusive_nanoseconds": {
+            "_execute": 218905233,
+            "_owned_state_commitment": 73557141,
+            "sign": 4055802782,
+            "verify": 321476221
+          },
+          "phases": {
+            "application_readback": 418538926,
+            "native_signing": 257762047,
+            "preflight": 34199000,
+            "seal_write": 21033430,
+            "signed_certification": 3063521237
+          },
+          "supply": "150260000",
+          "worker": {
+            "mutating": {
+              "calls": 28,
+              "nanoseconds": 114201498
+            },
+            "read_only": {
+              "calls": 112,
+              "nanoseconds": 395771765
+            }
+          }
+        }
+      ]
+    }
+  },
+  "schema": "sovereign.local-proposal-reuse-evidence.v1",
+  "scope": "One-host valueless qualification. Geth and SOVEREIGN use distinct authorization and finality. Inclusive phase counters overlap."
+}

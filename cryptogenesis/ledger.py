@@ -7,6 +7,7 @@ leader-election, gossip, or view-change protocol. Genesis is a trust anchor.
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import dataclass
 import re
 from collections.abc import Iterable, Mapping
 from types import MappingProxyType
@@ -204,6 +205,14 @@ def block_message(body: dict) -> bytes:
 
 def block_id(body: dict) -> str:
     return digest("block", body)
+
+
+@dataclass(frozen=True)
+class _ProposalExecution:
+    parent: dict
+    crypto: OpenSSLCrypto
+    body: bytes
+    candidate: dict
 
 
 class Ledger:
@@ -453,6 +462,7 @@ class Ledger:
         self._genesis = deepcopy(genesis)
         self._state = state
         self._account_page_cache = []
+        self._proposal_execution = None
         self._height = 0
         self._chain_id = digest("genesis", genesis)
         self._tip = self._chain_id
@@ -609,13 +619,18 @@ class Ledger:
     def active_algorithms(self) -> tuple[str, ...]:
         return self._active_algorithms(self._state)
 
-    def fork(self) -> Ledger:
-        """Return an independent state copy sharing only the crypto backend."""
+    def fork(self, *, reuse_proposal=True) -> Ledger:
+        """Copy owned state and its checked local proposal for the current parent."""
         result = object.__new__(type(self))
         result.crypto = self.crypto
         result._genesis = deepcopy(self._genesis)
         result._state = deepcopy(self._state)
         result._account_page_cache = []
+        result._proposal_execution = None
+        execution = self._proposal_execution
+        if reuse_proposal and execution is not None and execution.parent is self._state and execution.crypto is self.crypto:
+            result._proposal_execution = _ProposalExecution(result._state, result.crypto, execution.body,
+                                                              deepcopy(execution.candidate))
         result._height = self._height
         result._chain_id = self._chain_id
         result._tip = self._tip
@@ -1419,6 +1434,7 @@ class Ledger:
             block_time = self._block_time(timestamp, slot, self.height + 1)
         elif timestamp is not None:
             raise LedgerError("certified block time has not been activated")
+        parent = self._state
         candidate = self._execute(transactions, self.height + 1, share_payment_rows=True, block_time=block_time)
         body = {"protocol": PROTOCOL, "chain_id": self.chain_id, "height": self.height + 1,
                 "parent_hash": self.tip, "epoch": self._state["epoch"],
@@ -1426,15 +1442,18 @@ class Ledger:
         if block_time is not None:
             body.update(timestamp=timestamp, slot=slot)
         _wire(body)
-        if len(canonical(body)) > MAX_BLOCK_BODY_BYTES:
+        encoded = canonical(body)
+        if len(encoded) > MAX_BLOCK_BODY_BYTES:
             raise LedgerError("block proposal leaves no room for its certificate")
+        self._proposal_execution = _ProposalExecution(parent, self.crypto, encoded, candidate)
         return body
 
     def _preview(self, body: dict) -> tuple[dict, dict]:
         _wire(body)
         timed = self.requires_certified_time
         _object(body, _BLOCK_FIELDS | {"timestamp", "slot"} if timed else _BLOCK_FIELDS, "block body")
-        if len(canonical(body)) > MAX_BLOCK_BODY_BYTES:
+        encoded = canonical(body)
+        if len(encoded) > MAX_BLOCK_BODY_BYTES:
             raise LedgerError("block proposal leaves no room for its certificate")
         _integer(body["protocol"], PROTOCOL, PROTOCOL, "protocol")
         _integer(body["height"], 1, label="height")
@@ -1446,10 +1465,18 @@ class Ledger:
         if body["epoch"] != self._state["epoch"]:
             raise LedgerError("stale block epoch")
         block_time = self._block_time(body["timestamp"], body["slot"], body["height"]) if timed else None
-        candidate = self._execute(body["transactions"], body["height"], share_payment_rows=True, block_time=block_time)
-        root = self._owned_state_commitment(candidate)
-        if body["state_root"] != root:
-            raise LedgerError("state commitment mismatch")
+        parent = self._state
+        execution = self._proposal_execution
+        if (execution is not None and execution.parent is parent and execution.crypto is self.crypto
+                and execution.body == encoded):
+            candidate = execution.candidate
+            root = body["state_root"]
+        else:
+            candidate = self._execute(body["transactions"], body["height"], share_payment_rows=True, block_time=block_time)
+            root = self._owned_state_commitment(candidate)
+            if body["state_root"] != root:
+                raise LedgerError("state commitment mismatch")
+            self._proposal_execution = _ProposalExecution(parent, self.crypto, encoded, candidate)
         receipt = {"height": body["height"], "block_hash": block_id(body), "state_root": root,
                    "transactions": len(body["transactions"])}
         return candidate, receipt
@@ -1517,6 +1544,7 @@ class Ledger:
         self._quorum(self._state, block["certificate"], self.finality_message(body),
                      retirement=self._certificate_retirement(candidate))
         self._state = candidate
+        self._proposal_execution = None
         self._height = body["height"]
         self._tip = receipt["block_hash"]
         return receipt
