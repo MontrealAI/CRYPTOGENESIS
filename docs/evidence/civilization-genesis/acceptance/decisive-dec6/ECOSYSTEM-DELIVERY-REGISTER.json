@@ -1,0 +1,199 @@
+{
+  "historical_connected_source_pins": {
+    "AGI-Alpha-Agent-v0": "5e4eb5f3f64d1bcec3e9e842f4a2005c67a8519b",
+    "AGI-Alpha-Invention-Flywheel-Lab": "dd21014cd2c74a4cded15452aa53b8e09c7baebb",
+    "AGI-Fleet-Linux": "c8fba7fcebe86967980ae609843e435a9fbde659",
+    "AGIJobManager": "7711f482c1a0bc27131e12b30b4cf7876642c28c",
+    "AGIJobsv0": "e430c55a4d99d5b5519b61563318d1c2232f0423",
+    "CRYPTOGENESIS": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+    "harness_candidate_archive_sha256": "a8ba6230d858120d0abb904e7606b5e051c7deca1ecb5a5b3e0e4c5971bbef6d",
+    "rc12_wheel_sha256": "42e11f9d8785177619185d01a7aae1ece285920780accd10e08af76060533e39"
+  },
+  "historical_integration": {
+    "archive_sha256": "81850d543c95884d9d8c71f6aab6c2ef5d3c197748032c0929167567df9ad0ff",
+    "certified_native_supply": {
+      "accounts": "260544",
+      "contracts": "0",
+      "job_escrow": "0",
+      "total": "260544"
+    },
+    "history": {
+      "block_id": "6e8d1058b3dc9aaf9c53ce82a9eb8ea2ba686dc73f28b65859ebb87c9d3609d8c1f56d24f832678f6ead8f65a11b3ff9:c577ce4a832c0a82a666ecbe0ccc417c9cf1f6cdebc62e2fb957e1cd72d05c0928ad00287047f0cd6d7c2a6057a28aed",
+      "chain_id": "4bd129eae7d90068a659243ba35651e3da8532873b3a001ecd1698f88bc1f3a99013458f9fc9e887d3da467aeb73c7e4:0f415d5fbfdebe71b06c45d726f60d3423c547d9fb0028df7464797a05b97ce5b45e402d8ee41a4c2328e8c95b9e73e1",
+      "height": 22,
+      "state_root": "ad5e0d19a6cf16f515919c2c3a082bc4a384d836bbd7d00b6148dd8ae35238c49883fd7401fd103fe437fae46b03234f:52c4f03253d09b9964a1d029a7fc2de0f01bfbe7cf1b3cf242850c8b788a8c65a8d50491022f79ab775837da576ea229"
+    },
+    "keyless": true,
+    "licence_purchase_test_units": [
+      "12000",
+      "12000"
+    ],
+    "release_source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+    "scope": "historical five-application authored fixture, one administrator",
+    "settlements_test_units": [
+      11,
+      3200,
+      3200
+    ],
+    "status": "VERIFIED"
+  },
+  "launch": {
+    "candidate": "sovereign-testnet-v0.1.0-rc.12",
+    "consumer_status": "INDEPENDENTLY VERIFIED",
+    "consumer_workflow": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807",
+    "financial_authority": false,
+    "founding_invitation": {
+      "file": "RC12-GENESIS-PIONEERS.md",
+      "status": "DRAFT_HELD"
+    },
+    "independent_review": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/69",
+    "open_authority": "Enrolled Ubuntu operator, separately administered keyless observer and independent review for the exact deployment",
+    "open_site_evidence": [
+      "four-role authenticated enrollment and exclusive signing custody",
+      "persistent service and independently observed certified progress",
+      "successful scheduled backup and separately pinned keyless recovery",
+      "integrated owner acceptance"
+    ],
+    "operator_docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7450501337",
+    "policy": "RC12-CONTROLLED-LAUNCH-POLICY.json",
+    "release_id": 470867218,
+    "release_status": "RELEASED",
+    "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+    "verdict": "SITE_COMMISSIONING_PENDING"
+  },
+  "native_industrial_scale": {
+    "campaign_docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/72",
+    "competitor_scope": "The recorded Geth 10,000 and 100,000 milestones cover funded obligations.",
+    "next_terminal_cohort_preflight": {
+      "canonical_plan_sha256": "11296b97e6f390a67d7a4b61b56c7081887355b2577632728846eefb26cad53d",
+      "expected_dispositions": {
+        "cancelled": 2500,
+        "settled": 7500
+      },
+      "historical_terminal_receipt": {
+        "archive_bytes": 1554472960,
+        "height": 5794,
+        "keyless_replay_receipt_sha256": "a2bd856227cbc1dd6c1ca368ad05a3d067ad41f59ef5e8877740f7a11bcc2f89",
+        "report_sha256": "a93ca6cfd03c2580f078ab0c72e61d054f9e008f731f104ef2ad28051d43372a",
+        "source": "1f159e05bf9bf8fb9f03b0d889d8f2f4b6391c4c"
+      },
+      "linear_archive_sizing_reference_bytes": 15544729600,
+      "population": 10000,
+      "reason": "choose a bounded job count of 1–1000",
+      "required_funded_escrow_micro_units": "1000039994",
+      "schema": "sovereign.agijobmanager.terminal-envelope-preflight.v1",
+      "sizing_scope": "Archive-size reference only. A provisioned, optimized 10,000-Job campaign requires its own measurement.",
+      "status": "REFUSED_BEFORE_SIGNING",
+      "workspace_free_bytes": 10091859968
+    },
+    "thousand_jobs": {
+      "cancelled": 250,
+      "certified_operations": 5751,
+      "funded": 1000,
+      "height": 5794,
+      "remaining_liabilities_micro_units": "0",
+      "settled": 750,
+      "terminal_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/1f159e05bf9bf8fb9f03b0d889d8f2f4b6391c4c/docs/evidence/civilization-genesis/acceptance/release-transcendence/final-delivery/source-bound-delivery.json"
+    }
+  },
+  "observed_at_montreal": "2026-12-06T11:35:51-05:00",
+  "repositories": {
+    "alpha_agent": {
+      "authority_workflow": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/47670466715/job/146152703453",
+      "base": "a6b2d869a7736e7c414d7d615d86c616c2f82615",
+      "head": "6884170f5761474bde157aedd2a82fcd47315f1a",
+      "mission_recovery": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/47670466667",
+      "mission_recovery_conclusion": "PASS",
+      "pull_request": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/pull/5033",
+      "remaining": "Pinned authority toolchain registry audit is red. Preserve its threshold and reviewed dependency evidence.",
+      "repository": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0",
+      "status": "IMPLEMENTED"
+    },
+    "cryptogenesis": {
+      "canonical_head": "40da5b59730b69c901390866a394b372e242708b",
+      "comparison_scope": "Matched replay of the same 16-certificate archive",
+      "launch_software": "RELEASED",
+      "repository": "https://github.com/MontrealAI/CRYPTOGENESIS",
+      "revm_qualification": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/96",
+      "revm_scope": "QUALIFIED signed UUPS execution in isolated history",
+      "site": "SITE_COMMISSIONING_PENDING"
+    },
+    "fleet": {
+      "canonical_merge": "ba4a94d40caa2fc0b498097fe7f0fe5ffbeb674b",
+      "existing_qualification_prerelease": "v1.1.4-qualification",
+      "hosted_workflow": "https://github.com/MontrealAI/AGI-Fleet-Linux/actions/runs/47665895903",
+      "pull_request": "https://github.com/MontrealAI/AGI-Fleet-Linux/pull/68",
+      "qualified_head": "c8fba7fcebe86967980ae609843e435a9fbde659",
+      "remaining": "Qualify the companion through a separately published installation. Approval remains the designated reviewer’s wallet decision.",
+      "repository": "https://github.com/MontrealAI/AGI-Fleet-Linux",
+      "status": "QUALIFIED and canonically merged source-operated review companion"
+    },
+    "flywheel": {
+      "base": "016edc3e4288684514538968bcefb68690bb0082",
+      "head": "dd21014cd2c74a4cded15452aa53b8e09c7baebb",
+      "installed_candidate": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47668622228",
+      "pull_request": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/655",
+      "remaining": "Complete bounded campaign qualification for the exact head before canonical publication.",
+      "remaining_workflow": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47668622051",
+      "repository": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab",
+      "status": "QUALIFIED isolated application candidate"
+    },
+    "jobs": {
+      "base": "4e51d6aee7b901e42115d44380a15caacb44e940",
+      "head": "f62363af2a3ebd1cb8ec0f46f728e6a4ea7cb122",
+      "hosted_artifact": "https://github.com/MontrealAI/AGIJobsv0/actions/runs/47673448626/artifacts/15997926257",
+      "hosted_workflow": "https://github.com/MontrealAI/AGIJobsv0/actions/runs/47673448626",
+      "installed_regressions_passed": 2,
+      "package_sha256": "985136bc296c03269e2ae77d8fb064ae0e1f61df9203ca6f7228e75d828d339e",
+      "pull_request": "https://github.com/MontrealAI/AGIJobsv0/pull/4037",
+      "remaining": "Historical full-source and inherited security gates remain open.",
+      "repository": "https://github.com/MontrealAI/AGIJobsv0",
+      "scope": "Unsigned sealed TEST work orders",
+      "status": "QUALIFIED standalone candidate with independent clean consumption"
+    },
+    "manager": {
+      "base": "d6acab622698e44254f78a5e0b7e1023c223457e",
+      "existing_release": "v1.20.2",
+      "native_adapter": {
+        "head": "7711f482c1a0bc27131e12b30b4cf7876642c28c",
+        "pull_request": "https://github.com/MontrealAI/AGIJobManager/pull/1628",
+        "remaining": "Exact-source release and existing registry audit gates are open.",
+        "status": "IMPLEMENTED"
+      },
+      "receipt_reader": {
+        "head": "12863ad036781d6c97e74397787fdbf98cd21015",
+        "hosted_artifact": "https://github.com/MontrealAI/AGIJobManager/actions/runs/47669846393/artifacts/15995884432",
+        "hosted_workflow": "https://github.com/MontrealAI/AGIJobManager/actions/runs/47669846393",
+        "installed_receipt": {
+          "authority": "inspection-only",
+          "chain": "b6fb2b5729b35fc04532fd8777c8753ef3a7e748c841eacaf99cc6e8e56b7a9d3fe754669fa6f8465287796f2013a3f6:57214707beaff4b15213e50f9570c91c289803976cb63eac86ca8f0eebae2ca6cd68eaa3df6c6bc3e2416f7211a63187",
+          "checkpoint": {
+            "block": "1d1502ae8dcb3fd8a9bb22bd38aa2f14d14abf88489c09eb690b21cb22a910365c7f27e307a228008010eb739abea4ec:96a043fd360a0d5b3e25b6fd1f1e9db5c254b605ffdbb6f7ad63274a6c85c5cd5510d40d7ab801d6066d16e4bb0125fc",
+            "height": 66,
+            "stateRoot": "ada85c397159e2a07e3206153547ed9ddf335282f1a4b5faeaed8a244f6ecbf2dfbabb2d2a40036000139bda58321580:380dc07b732cb44ffb3dfc2c53e73cd48f3264f38036eb7ee18561a85cfd0c5b0d357fcbfbef4a7a39abd49f696585e2"
+          },
+          "jobs": {
+            "cancelled": 1,
+            "funded": 4,
+            "settled": 3
+          },
+          "mockToken": {
+            "decimals": 6,
+            "peakEscrow": "400010",
+            "remainingLiabilities": "0",
+            "supply": "840000000"
+          },
+          "network": "sovereign-valueless-v5",
+          "receiptSha256": "2c1ea880f0545cb473b24c8f2e4d1176be6975ce21f7d25d69ebc645892abaf4",
+          "status": "terminal-reconciled"
+        },
+        "package_sha256": "fee854f88d0a314ab878499bd0fc4d4e019d4d68ec9232aa6efb6b962f75e9e6",
+        "pull_request": "https://github.com/MontrealAI/AGIJobManager/pull/1629",
+        "remaining": "Historical Discovery full-source qualification and dependency audit remain red. The companion has its own complete inventory.",
+        "status": "QUALIFIED separately versioned offline candidate"
+      },
+      "repository": "https://github.com/MontrealAI/AGIJobManager"
+    }
+  },
+  "schema": "sovereign.ecosystem-delivery-register.v1"
+}

@@ -1,7 +1,7 @@
 # SOVEREIGN Ω · RC.12 owner acceptance
 
 Updated December 6, 2026, Montréal time  
-[English](#english) · [Français](#français) · [Distribution receipt](RC12-DISTRIBUTION.json) · [Canonical qualification](RC12-CANONICAL-QUALIFICATION.json) · [Operator handoff](RC12-OPERATIONS-HANDOFF.md) · [Controlled launch policy](RC12-CONTROLLED-LAUNCH-POLICY.md) · [Checksums](SHA256SUMS)
+[English](#english) · [Français](#français) · [Distribution receipt](RC12-DISTRIBUTION.json) · [Canonical qualification](RC12-CANONICAL-QUALIFICATION.json) · [Operator handoff](RC12-OPERATIONS-HANDOFF.md) · [Controlled launch policy](RC12-CONTROLLED-LAUNCH-POLICY.md) · [Ecosystem delivery register](ECOSYSTEM-DELIVERY-REGISTER.json) · [Checksums](SHA256SUMS)
 
 ## English
 
