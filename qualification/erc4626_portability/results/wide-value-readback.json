@@ -1,0 +1,54 @@
+{
+  "asset_decimals": 6,
+  "expected_refusals": 1,
+  "geth_commit": "8f1cb1550562e2066276b9b815af025758e03926",
+  "keyless_receipts": {
+    "geth": 14,
+    "native": 14
+  },
+  "matched_operations": 14,
+  "mock_delegated_withdrawal_atomic_units": "15000000000000000000000",
+  "mock_funding_atomic_units": "128000000000000000000000000",
+  "native_certificates": 19,
+  "native_currency_atomic_units_conserved_throughout_fixture": "150260000",
+  "native_head": {
+    "block_id": "339725aad3db1b5f154be85f47f0029224d520196db39b90e0d5289897fc0708573fcd1dfda46814823f81fd619fde95:33f870035225c9508248301c269283b37e6d18b46aa4359aa330ed2e03b0320d05835f7bc0f5f8d3532ed7ccd9ac81d5",
+    "chain_id": "90405b55a333afbc746f7e46029175404106aec67c0e44b00f1b9e20cd12a150bcf3c786a2ad085b9e0535e3825b06d3:b765507bc6527c8443bb2498cdc6ef97a0454da2d7c723d2261116612f7192f4bbd6a89d66c9b0019c7e7f489716c4fd",
+    "height": 19,
+    "state_root": "4e86e3f4d7e7d97d949c5e3e8b395a82f0f22914bc6fceeaf113ca4ea5fe83a943812bc977ad02f42e1a392d2a6687ce:eae58bdfc093491a8ff23f2e45e345e4c831854edb5a4cd8a54048373f9c7f40d99887c1e03898e360e92170f2e7f9fb"
+  },
+  "openzeppelin_commit": "5fd1781b1454fd1ef8e722282f86f9293cacf256",
+  "provenance": {
+    "QualificationVault.sol": "61078d529b77d71688ebd5ab8b3409a51e9d7645a3791ffa609258192ccc3dc8",
+    "compile.cjs": "c52e0a4dd674fc61194025d155d8e1087f4b4e92961d3e944981941af1fa48df",
+    "compiled.json": "6e5f4f7569d489a383cb5b9d8a7173ba8133a4b808e01ec1b6b9443d124b1ac1",
+    "geth-prague-system-alloc.json": "5a79b3cfd610218e249892ac3dbcded3ae00621cde308f9779d47faff4f1e6e1",
+    "protocol.json": "f75aa43f133b74d942dd4e65e8dc38dc1f3843b5f9a4f6a3555f8a9f1ac021fd"
+  },
+  "schema": "sovereign.qualification.wide-asset-reconciliation.v1",
+  "scope": "Single-authority valueless EVM contract asset. Native SOV supply and denomination are separate.",
+  "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+  "terminal_atomic_units": {
+    "asset/allowance(address,address)/alice/vault": "3200000000000000000000000",
+    "asset/allowance(address,address)/bob/vault": "10104000000000000000000000",
+    "asset/balanceOf(address)/alice": "1151984999999999999999999999",
+    "asset/balanceOf(address)/bob": "128015000000000000000000000",
+    "asset/balanceOf(address)/delegate": "0",
+    "asset/balanceOf(address)/vault": "1",
+    "asset/totalSupply()": "1280000000000000000000000000",
+    "vault/allowance(address,address)/alice/delegate": "1714285714285714285714",
+    "vault/balanceOf(address)/alice": "0",
+    "vault/balanceOf(address)/bob": "0",
+    "vault/balanceOf(address)/delegate": "0",
+    "vault/totalAssets()": "1",
+    "vault/totalSupply()": "0"
+  },
+  "time_ns": {
+    "geth": 564173350,
+    "geth_restore": 369640881,
+    "native": 15919379684,
+    "native_restore": 5655460550
+  },
+  "verdict": "PASS",
+  "wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8"
+}

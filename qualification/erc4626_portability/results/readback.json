@@ -67,6 +67,10 @@
     "rc11-supervised-restore-profile.json": {
       "bytes": 11009,
       "sha256": "2c41022ad6dccbe22ec8ecc9ed2c5dcfdce4795413cc6067f21f801c3ef3f082"
+    },
+    "wide-value-readback.json": {
+      "bytes": 2911,
+      "sha256": "3e059058fbfbb3be7b7411300fab02993e8245b8cbc09b1635723adcf36ea5f6"
     }
   },
   "earlier_trials": {
@@ -214,9 +218,10 @@
   },
   "schema": "sovereign.qualification.erc4626-frontier.v1",
   "standalone_archive": {
-    "histories": 3,
+    "additional_reference_archive": "Geth 1.17.11 wide-value Prague history",
+    "histories": 4,
     "name": "SOVEREIGN-OMEGA-RC11-Keyless-Research-Receipts.zip",
-    "sha256": "d0ee8bba83a0714614be1c190f258d116109b1a9ce4d4953275f51bacfdc8b2e"
+    "sha256": "88e82f4e9c42aa975c6caf9e9275c1dc126ad1ee6566859a9c79dc15c4b2cc01"
   },
   "timezone": "America/Toronto",
   "verdicts": {
