@@ -1,0 +1,105 @@
+name: TOKENOGENESIS governed economic evolution
+on:
+  push:
+    branches: [research/tokenogenesis-economic-evolution-r3]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check opt-in validation and unchanged legacy fee accounting
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          out="$RUNNER_TEMP/tokenogenesis-r3"
+          mkdir -p "$out/receipts" "$out/wheels"
+          git rev-parse HEAD > "$out/source.txt"
+          printf '%s\n' 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > "$out/wasmtime-lock.txt"
+          printf '%s\n' 'setuptools==84.2.1 --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2' > "$RUNNER_TEMP/build-lock.txt"
+          python -m venv "$RUNNER_TEMP/builder"
+          builder="$RUNNER_TEMP/builder/bin/python"
+          "$builder" -I -m pip install --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/build-lock.txt"
+          "$builder" -I -m pip download --only-binary=:all: --no-deps --require-hashes -r "$out/wasmtime-lock.txt" --dest "$out/wheels"
+          "$builder" -m pip install --no-index --no-deps --require-hashes --find-links "$out/wheels" -r "$out/wasmtime-lock.txt"
+          "$builder" -m unittest -v tests.test_tokenogenesis_evolution tests.test_tokenogenesis tests.test_tokenogenesis_productive
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          "$builder" -I -m pip wheel --no-deps --no-build-isolation --wheel-dir "$out/wheels" .
+      - name: Install exact wheels, certify the cutover, and independently restore
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/tokenogenesis-r3"
+          stock="$RUNNER_TEMP/stock-rc12"
+          rc12=86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa
+          git fetch --no-tags --depth=1 origin "$rc12"
+          mkdir -p "$stock"
+          git archive "$rc12" cryptogenesis qualification sovereign_compute | tar -x -C "$stock"
+          python -m venv "$RUNNER_TEMP/producer"
+          python -m venv "$RUNNER_TEMP/observer"
+          producer="$RUNNER_TEMP/producer/bin/python"
+          observer="$RUNNER_TEMP/observer/bin/python"
+          for interpreter in "$producer" "$observer"; do
+            "$interpreter" -I -m pip install --no-index --no-deps --require-hashes --find-links "$out/wheels" -r "$out/wasmtime-lock.txt"
+            "$interpreter" -I -m pip install --no-index --no-deps "$out"/wheels/cryptogenesis_omega-*.whl
+            "$interpreter" -I -m pip check
+          done
+          cd "$RUNNER_TEMP"
+          "$producer" -I -m qualification.tokenogenesis.evolution_native create "$out/native" --source "$GITHUB_SHA" > "$out/receipts/trusted-pin.json"
+          "$observer" -I -m qualification.tokenogenesis.evolution_native verify "$out/native" --pin "$out/receipts/trusted-pin.json" --restore "$RUNNER_TEMP/restored" > "$out/receipts/keyless-recovery.json"
+          "$observer" -I - "$out" "$GITHUB_SHA" <<'PY'
+          from json import loads
+          from pathlib import Path
+          import sys
+          root = Path(sys.argv[1]); execution = loads((root / 'native/evolution.json').read_bytes())
+          recovery = loads((root / 'receipts/keyless-recovery.json').read_bytes())
+          jobs = execution['job_records']
+          assert recovery['source'] == execution['source'] == sys.argv[2]
+          assert (recovery['activated_at'], recovery['consenting_payees'], recovery['keyless']) == (3, 4, True)
+          assert (recovery['terminal']['height'], recovery['terminal']['supply'], recovery['terminal']['escrow']) == (17, 700, 0)
+          assert [row['amount'] for row in (jobs['legacy-maintenance'], jobs['validator-service.checkpoint-recovery'],
+                  jobs['validator-service.expired-rehearsal'])] == [55, 65, 25]
+          assert [row['status'] for row in (jobs['legacy-maintenance'], jobs['validator-service.checkpoint-recovery'],
+                  jobs['validator-service.expired-rehearsal'])] == ['settled', 'settled', 'refunded']
+          assert execution['maximum_prefunded_escrow'] == 145 and len(execution['checks']) == 12
+          assert execution['initial']['supply'] == execution['terminal']['supply']
+          PY
+          "$observer" -I - "$stock" "$out/native/genesis.json" "$rc12" > "$out/receipts/stock-enrollment-refusal.json" <<'PY'
+          import json
+          import sys
+          sys.path.insert(0, sys.argv[1])
+          from cryptogenesis import ledger, wallet
+          from qualification.unified_network import StandardCrypto
+          from qualification.unified_rules import StandardNativeLedger
+          try:
+              StandardNativeLedger(wallet.read_json(sys.argv[2]), StandardCrypto())
+          except ledger.LedgerError as error:
+              assert 'initial implemented capabilities' in str(error), str(error)
+              print(json.dumps({'stock_source': sys.argv[3], 'refused_opt_in_genesis': True, 'reason': str(error)}, sort_keys=True))
+          else:
+              raise SystemExit('stock RC.12 unexpectedly admitted the successor genesis')
+          PY
+          cd "$out"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/r3-sha256sums"
+          mv "$RUNNER_TEMP/r3-sha256sums" SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/tokenogenesis-r3/SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: tokenogenesis-economic-evolution-r3
+          path: ${{ runner.temp }}/tokenogenesis-r3/
+          if-no-files-found: error

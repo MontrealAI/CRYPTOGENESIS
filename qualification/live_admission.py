@@ -52,7 +52,14 @@ def _wire_intent(item, *, governed, standard=False):
         raise LedgerError("intent is outside governed live migration")
     wire = canonical(item)
     maximum = {"transfer": MAX_TRANSFER_BYTES, "sponsor_accounts": MAX_NATIVE_BATCH_BYTES}
-    if len(wire) > maximum.get(kind, MAX_MIGRATION_BYTES):
+    limit = maximum.get(kind, MAX_MIGRATION_BYTES)
+    if standard and kind == "admit_capability":
+        from cryptogenesis import validator_compensation
+
+        payload = item["body"].get("payload")
+        if type(payload) is dict and payload.get("component") == validator_compensation.COMPONENT:
+            limit = validator_compensation.MAX_ADMISSION_BYTES
+    if len(wire) > limit:
         raise LedgerError("live intent exceeds the admission size bound")
     return wire
 
