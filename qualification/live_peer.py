@@ -155,6 +155,10 @@ def run(args):
         stopping.set()
 
     with ExitStack() as stack:
+        if args.prague_workers is not None:
+            from .prague_live_launcher import operator_launcher
+
+            stack.enter_context(operator_launcher(args.prague_workers))
         if genesis.get("round_protocol") in NATIVE_ROUND_PROFILES:
             crypto = StandardCrypto()
             initial = StandardNativeLedger(genesis, crypto)
@@ -246,6 +250,8 @@ def main(argv=None):
                         help="locally disable a research signing suite for a valueless rehearsal")
     launch.add_argument("--external-signing", action="store_true",
                         help="require native signing through enrolled local device brokers")
+    launch.add_argument("--prague-workers", type=int, metavar="1–8",
+                        help="opt in to supervised Prague V5 workers with bounded stock fallback")
     launch.add_argument("--state-snapshot", type=Path)
     launch.add_argument("--state-bundle", type=Path)
     launch.add_argument("--state-witness-policy", type=Path)

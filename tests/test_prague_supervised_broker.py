@@ -7,6 +7,7 @@ import sys
 import unittest
 
 from qualification import prague_supervised_broker as broker
+from qualification.prague_live_launcher import operator_launcher
 from sovereign_compute import evm, prague_state_execution as issued
 from sovereign_compute.isolated_vm import WorkerUnavailable
 
@@ -97,6 +98,38 @@ class PragueSupervisedBrokerTests(unittest.TestCase):
         with self.assertRaises(OSError):
             with broker.supervised(specification="0" * 193, dependencies=DEPENDENCIES):
                 self.fail("an altered governed profile pin opened the launcher")
+
+    def test_live_launcher_recovers_after_an_interrupted_guest(self):
+        stock_launcher = issued.Popen
+        stock = run(issued._exchange, 27, write=True)
+        with operator_launcher(1):
+            slot = issued.Popen.supervisor.slots[0]
+
+            def interrupt_read():
+                with self.assertRaises(WorkerUnavailable):
+                    run(issued._exchange, 31)
+                slot.active.kill()
+
+            with self.assertRaises(WorkerUnavailable):
+                run(issued._exchange, 27, write=True, on_account_read=interrupt_read)
+            self.assertIsNone(slot.active)
+            self.assertEqual(run(issued._exchange, 27, write=True), stock)
+        self.assertIs(issued.Popen, stock_launcher)
+
+    def test_live_launcher_uses_bounded_stock_after_supervisor_exit(self):
+        stock = run(issued._exchange, 37, write=True)
+        with operator_launcher(1):
+            supervisor = issued.Popen.supervisor.slots[0].process
+            supervisor.kill()
+            supervisor.wait(timeout=5)
+
+            def check_bound():
+                with self.assertRaises(WorkerUnavailable):
+                    run(issued._exchange, 41)
+
+            with self.assertLogs("qualification.prague_live_launcher", "WARNING"):
+                self.assertEqual(run(issued._exchange, 37, write=True, on_account_read=check_bound), stock)
+            self.assertEqual(run(issued._exchange, 37, write=True), stock)
 
 
 if __name__ == "__main__":
