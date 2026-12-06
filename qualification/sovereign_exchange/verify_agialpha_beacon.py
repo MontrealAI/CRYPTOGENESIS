@@ -1,4 +1,5 @@
 from argparse import ArgumentParser
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -85,13 +86,19 @@ def source_code_layout(metadata, compiler, logic_address):
                              "authentic_runtime_bytes": len(deployed), "metadata_trailer_bytes": trailer_size}
 
 
-def storage_address(witness, key):
+def storage_value(witness, key):
     (entry,) = (row for row in witness["storageProof"] if int(row["key"], 16) == int(key, 16))
     nodes = tuple(rlp.decode(bytes_from_hex(node)) for node in entry["proof"])
     root = bytes_from_hex(witness["storageHash"])
     encoded = HexaryTrie.get_from_proof(root, keccak(bytes_from_hex(key)), nodes)
     result = int.from_bytes(rlp.decode(encoded), "big") if encoded else 0
-    assert result == int(entry["value"], 16) and result < 2 ** 160
+    assert result == int(entry["value"], 16)
+    return result
+
+
+def storage_address(witness, key):
+    result = storage_value(witness, key)
+    assert result < 2 ** 160
     return address(result)
 
 
@@ -120,7 +127,8 @@ def local_rpc(port, method, params=()):
     return answer["result"]
 
 
-def execute_getters(geth, recorded, result, code):
+@contextmanager
+def isolated_geth(geth):
     assert sha256(geth.read_bytes()).hexdigest() == GETH_SHA256
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -142,34 +150,7 @@ def execute_getters(geth, recorded, result, code):
                     break
             else:
                 raise RuntimeError("The isolated Geth process did not become ready")
-
-            auth_slots = {key: PROXY_SLOTS[key] for key in ("implementation", "admin")}
-            storage = {auth_slots["implementation"]: word(int(result["erc1967_logic"], 16)),
-                       auth_slots["admin"]: word(int(result["erc1967_admin"], 16))}
-            for name, slot in result["slots"].items():
-                storage[slot] = word(int(result["verified_values"][name], 16))
-            state = {result["proxy"]: {"code": recorded["proxy_runtime"], "state": storage},
-                     result["erc1967_logic"]: {"code": "0x" + code.hex()}}
-            functions = {"implementation": b"implementation()", "gate": b"debridgeAddress()"}
-            observed = {}
-            for name, signature in functions.items():
-                call = {"from": address(42), "to": result["proxy"], "gas": "0x30d40",
-                        "data": "0x" + keccak(signature)[:4].hex()}
-                output = local_rpc(port, "eth_call", (call, "latest", state))
-                expected = result["verified_values"][name]
-                assert output == word(int(expected, 16))
-                trace_config = {"stateOverrides": state, "disableStorage": True, "enableMemory": False}
-                trace = local_rpc(port, "debug_traceCall", (call, "latest", trace_config))
-                assert not trace["failed"] and int(trace["returnValue"], 16) == int(expected, 16)
-                reads = sorted({word(int(step["stack"][-1], 16)) for step in trace["structLogs"]
-                                if step["op"] == "SLOAD"})
-                expected_reads = sorted([*auth_slots.values(), result["slots"][name]])
-                assert reads == expected_reads
-                targets = {address(int(step["stack"][-2], 16)) for step in trace["structLogs"]
-                           if step["op"] == "DELEGATECALL"}
-                assert targets == {result["erc1967_logic"]}
-                observed[name] = {"output": output, "storage_reads": reads, "delegate_target": next(iter(targets))}
-            return {"geth_sha256": GETH_SHA256, "getters": observed}
+            yield port
         finally:
             if runner.poll() is None:
                 runner.terminate()
@@ -178,6 +159,40 @@ def execute_getters(geth, recorded, result, code):
                 except TimeoutExpired:
                     runner.kill()
                     runner.wait(timeout=4)
+
+
+def analyze_call(port, call, state):
+    trace_config = {"stateOverrides": state, "disableStorage": True, "enableMemory": False}
+    trace = local_rpc(port, "debug_traceCall", (call, "latest", trace_config))
+    assert not trace["failed"]
+    reads = {word(int(step["stack"][-1], 16)) for step in trace["structLogs"] if step["op"] == "SLOAD"}
+    targets = {address(int(step["stack"][-2], 16)) for step in trace["structLogs"] if step["op"] == "DELEGATECALL"}
+    return trace["returnValue"], reads, targets, {step["op"] for step in trace["structLogs"]}
+
+
+def execute_getters(geth, recorded, result, code):
+    auth_slots = {key: PROXY_SLOTS[key] for key in ("implementation", "admin")}
+    storage = {auth_slots["implementation"]: word(int(result["erc1967_logic"], 16)),
+               auth_slots["admin"]: word(int(result["erc1967_admin"], 16))}
+    for name, slot in result["slots"].items():
+        storage[slot] = word(int(result["verified_values"][name], 16))
+    state = {result["proxy"]: {"code": recorded["proxy_runtime"], "state": storage},
+             result["erc1967_logic"]: {"code": "0x" + code.hex()}}
+    functions = {"implementation": b"implementation()", "gate": b"debridgeAddress()"}
+    observed = {}
+    with isolated_geth(geth) as port:
+        for name, signature in functions.items():
+            call = {"from": address(42), "to": result["proxy"], "gas": "0x30d40",
+                    "data": "0x" + keccak(signature)[:4].hex()}
+            output = local_rpc(port, "eth_call", (call, "latest", state))
+            expected = result["verified_values"][name]
+            assert output == word(int(expected, 16))
+            returned, reads, targets, _ = analyze_call(port, call, state)
+            assert int(returned, 16) == int(expected, 16)
+            assert reads == {*auth_slots.values(), result["slots"][name]}
+            assert targets == {result["erc1967_logic"]}
+            observed[name] = {"output": output, "storage_reads": sorted(reads), "delegate_target": next(iter(targets))}
+    return {"geth_sha256": GETH_SHA256, "getters": observed}
 
 
 def main():

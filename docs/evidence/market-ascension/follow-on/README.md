@@ -32,8 +32,20 @@ python -m qualification.sovereign_exchange.verify_agialpha_beacon \
   "$folder/ethereum-debridge-beacon-proof.json" --geth ./geth
 ```
 
+At execution block 26,573,763, the authenticated deBridge gateway state maps interim Ethereum AGIALPHA to source chain identifier `7565164` and the original Solana mint `tWKHzXd5PRmxTF5cMfJkm2Ua3TcjwNNoSRUqx6Apump`. Geth replayed the deployed getter using the two proved accounts and all five storage reads. The earlier capture at block 26,573,603 reached an RPC proof-window limit. This receipt uses a fresh provider-corroborated anchor. It establishes the Ethereum-side registered asset identity. Solana escrow, historical liabilities and independent source finality remain open. [Gateway receipt](ethereum-debridge-origin-verified.json)
+
+```sh
+gzip -dc "$folder/ethereum-debridge-origin-proof.json.gz" > "$folder/ethereum-debridge-origin-proof.json"
+python -m qualification.sovereign_exchange.verify_debridge_origin \
+  "$folder/ethereum-debridge-origin-observed.json" "$folder/ethereum-debridge-origin-proof.json" ./geth \
+  --block-hash 0xa7b4252e0321b96686f889b35d2372db4c3143b3bb299787bee84e81be70c110 \
+  --state-root 0x0608fe6e7b489ac36237c5b53d3a0aabc75e2424b0a1ea0bff37e7cc5224ac5f
+```
+
 ## Français
 
 L’essai local SPL a signé trois transactions sources et six opérations natives, scellées dans onze blocs RC.12. Le rachat a restitué les `765432` unités brutes TEST. Le rejeu sans clé a reproduit les opérations et les soldes. La qualification de Solana Devnet demeure ouverte.
 
 Les preuves d’état Ethereum attestent l’offre officielle et le solde intérimaire détenu par le coffre au bloc 26 573 603. Les valeurs concordent avec les événements réconciliés. Après vérification du code exécutable déployé, deux preuves de stockage supplémentaires confirment les adresses de l’implémentation et de la passerelle deBridge sous la même racine. Geth a reproduit localement les deux lectures à partir de l’état prouvé. La finalité indépendante du consensus, la couverture intégrale de deBridge et les droits de rachat restent à établir.
+
+Au bloc 26 573 763, une preuve distincte établit que la passerelle deBridge sur Ethereum associe le jeton intermédiaire au mint Solana d’origine. Le rejeu Geth a utilisé l’état prouvé de deux comptes et vérifié les cinq lectures de stockage. La preuve laisse ouverts le séquestre Solana, les obligations historiques et la finalité indépendante des chaînes sources.
