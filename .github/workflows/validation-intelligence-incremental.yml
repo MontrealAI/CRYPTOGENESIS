@@ -1,0 +1,110 @@
+name: VALIDATION INTELLIGENCE incremental succession
+on:
+  push:
+    branches: [research/validation-intelligence-r3]
+permissions: {}
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      attestations: write
+      contents: read
+      id-token: write
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git openssl libsodium23 libseccomp2 z3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: validation-intelligence-native-batch
+          repository: MontrealAI/CRYPTOGENESIS
+          run-id: 47655773628
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/validation-r2-retained
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: discovery-transcendence-r1
+          repository: MontrealAI/CRYPTOGENESIS
+          run-id: 47658136835
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/discovery-r1-retained
+      - name: Verify model outcomes and install the exact wheel twice
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          out="$RUNNER_TEMP/validation-incremental"
+          mkdir -p "$out/wheels"
+          git rev-parse HEAD > "$out/source.txt"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          openssl version > "$out/openssl.txt"
+          z3 --version > "$out/z3-version.txt"
+          cp docs/evidence/validation-intelligence/incremental-policy.smt2 "$out/incremental-policy.smt2"
+          z3 "$out/incremental-policy.smt2" > "$out/formal-results.txt"
+          printf '%s\n' sat unsat unsat unsat sat unsat unsat > "$RUNNER_TEMP/policy-expected.txt"
+          cmp "$RUNNER_TEMP/policy-expected.txt" "$out/formal-results.txt"
+          printf '%s\n' 'setuptools==84.2.1 --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2' > "$RUNNER_TEMP/build-lock.txt"
+          printf '%s\n' 'wasmtime==51.0.0 --hash=sha256:cb4a48bae3de3c0ca99a67e05debbe4bfe48bea7f25ac71ee42fb3fd681ef93c' > "$out/wasmtime-lock.txt"
+          python -m venv "$RUNNER_TEMP/validation-builder"
+          builder="$RUNNER_TEMP/validation-builder/bin/python"
+          "$builder" -I -m pip install --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/build-lock.txt"
+          "$builder" -I -m pip download --only-binary=:all: --no-deps --require-hashes -r "$out/wasmtime-lock.txt" --dest "$out/wheels"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          "$builder" -I -m pip wheel --no-build-isolation --no-deps --wheel-dir "$out/wheels" .
+          python -m venv "$RUNNER_TEMP/validation-producer"
+          python -m venv "$RUNNER_TEMP/validation-observer"
+          for interpreter in "$RUNNER_TEMP/validation-producer/bin/python" "$RUNNER_TEMP/validation-observer/bin/python"; do
+            "$interpreter" -I -m pip install --no-index --only-binary=:all: --no-deps --require-hashes --find-links "$out/wheels" -r "$out/wasmtime-lock.txt"
+            "$interpreter" -I -m pip install --no-index --no-deps "$out"/wheels/cryptogenesis_omega-*.whl
+            "$interpreter" -I -m pip check
+          done
+      - name: Exercise historical compatibility, deadlines and retry behavior
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/validation-incremental"
+          python="$RUNNER_TEMP/validation-producer/bin/python"
+          "$python" -m unittest -v tests.test_history tests.test_validation_intelligence \
+            tests.test_validation_intelligence_native_batch tests.test_validation_intelligence_incremental \
+            tests.test_stellar_state_wave_source \
+            > "$out/controls.txt" 2>&1 || { cat "$out/controls.txt"; exit 1; }
+          cat "$out/controls.txt"
+      - name: Qualify native succession, independent workers and registered discovery
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/validation-incremental"
+          cd "$RUNNER_TEMP"
+          producer="$RUNNER_TEMP/validation-producer/bin/python"
+          observer="$RUNNER_TEMP/validation-observer/bin/python"
+          "$producer" -I -m qualification.validation_intelligence.incremental_trial "$out/native" \
+            --retained-r2 "$RUNNER_TEMP/validation-r2-retained" > "$out/native-trial.json"
+          "$producer" -I -m qualification.validation_intelligence.distributed_trial > "$out/distributed-trial.json"
+          "$producer" -I -m qualification.validation_intelligence.discovery_trial "$out/discovery" \
+            --retained-r1 "$RUNNER_TEMP/discovery-r1-retained" > "$out/discovery-trial.json"
+          cp -a "$out/native" "$RUNNER_TEMP/validation-native-observer"
+          cp -a "$out/discovery" "$RUNNER_TEMP/validation-discovery-observer"
+          "$observer" -I -m qualification.validation_intelligence.incremental_trial "$RUNNER_TEMP/validation-native-observer" \
+            --verify > "$out/native-consumer.json"
+          "$observer" -I -m qualification.validation_intelligence.discovery_trial "$RUNNER_TEMP/validation-discovery-observer" \
+            > "$out/discovery-consumer.json"
+          cmp "$out/discovery-trial.json" "$out/discovery-consumer.json"
+          cd "$out"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/validation-r3-sums.txt"
+          mv "$RUNNER_TEMP/validation-r3-sums.txt" SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/validation-incremental/SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: validation-intelligence-incremental-r3
+          path: ${{ runner.temp }}/validation-incremental/
+          if-no-files-found: error

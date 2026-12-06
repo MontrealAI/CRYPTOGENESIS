@@ -75,18 +75,26 @@ def enqueue(db, jobs):
 
 def run_batch(db, limit=MAX_BATCH):
     """Process one bounded batch. An interrupted or repeated attempt can be retried."""
+    results = [(canonical(check(mission, evidence)), sequence) for sequence, mission, evidence in pending(db, limit)]
+    return complete(db, results)
+
+
+def pending(db, limit):
     if type(limit) is not int or not 1 <= limit <= MAX_BATCH:
         raise ContractError("invalid worker batch size")
-    selected = db.execute("""SELECT sequence,mission,evidence FROM missions WHERE outcome IS NULL
-                             ORDER BY sequence LIMIT ?""", (limit,)).fetchall()
-    results = []
-    for sequence, contract, proof in selected:
-        mission, evidence = loads(contract), loads(proof)
-        try:
-            outcome = evaluate(mission, evidence)
-        except ContractError:
-            outcome = receipt(mission_id(mission), "exact-escrow-v1", "ABSTAIN", "INVALID_CONTRACT", None, None)
-        results.append((canonical(outcome), sequence))
+    selected = db.execute("SELECT sequence, mission, evidence FROM missions WHERE outcome IS NULL "
+                          "ORDER BY sequence LIMIT ?", (limit,)).fetchall()
+    return [(sequence, loads(contract), loads(evidence)) for sequence, contract, evidence in selected]
+
+
+def check(mission, evidence):
+    try:
+        return evaluate(mission, evidence)
+    except ContractError:
+        return receipt(mission_id(mission), "exact-escrow-v1", "ABSTAIN", "INVALID_CONTRACT", None, None)
+
+
+def complete(db, results):
     with db:
         # Multiple workers may evaluate the same job. Only the first commit persists its receipt.
         return db.executemany("UPDATE missions SET outcome=? WHERE sequence=? AND outcome IS NULL", results).rowcount

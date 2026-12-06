@@ -36,6 +36,59 @@ python -I -m qualification.validation_intelligence.cli trusted-missions.json --a
 
 The command writes the individual receipts in one JSON array. Its exit code is 1 if any claim fails, 3 if any claim abstains and none fail, and 0 if all pass. Exit code 2 identifies an invalid contract or invocation, including mixed checkpoint pins. Use the single-contract `--recover` command when an observer store is needed. Each batch verifies the archive it receives for that invocation.
 
+### Incremental verification
+
+Use `--successors` to check up to 64 claims at different exact checkpoints with one ordered replay. Receipts preserve input order. The same-height claims must agree on their chain ID, tip and state root. Each claim is checked against the state at its own height. A missing or rejected predecessor makes dependent claims indeterminate, while earlier authenticated receipts remain valid at their original pins.
+
+An independently authenticated witness policy and exact starting head allow a verifier to restore content-addressed state pages and skip the already witnessed certificate prefix. A portable bundle contains `checkpoint.json` and `snapshot/manifest.json` plus its pages. The suffix directory contains the admitted TEST `genesis.json` and only the required new seals. Download the `validation-intelligence-incremental-r3` artifact from the [qualification workflow](https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/validation-intelligence-incremental.yml). After verifying the attestation and checksums, install the wheel and locked Wasmtime dependency from the artifact.
+
+```sh
+gh attestation verify SHA256SUMS --repo MontrealAI/CRYPTOGENESIS \
+  --signer-workflow MontrealAI/CRYPTOGENESIS/.github/workflows/validation-intelligence-incremental.yml
+sha256sum -c SHA256SUMS
+python3 -m venv .validation
+.validation/bin/python -m pip install --no-index --no-deps --require-hashes \
+  --find-links wheels -r wasmtime-lock.txt
+.validation/bin/python -m pip install --no-index --no-deps wheels/cryptogenesis_omega-*.whl
+.validation/bin/python -I -m qualification.validation_intelligence.incremental_trial native --verify
+.validation/bin/python -I -m qualification.validation_intelligence.discovery_trial discovery
+```
+
+For a live witness check, retain the trust contract independently and run the verifier with the actual current time. The separately retained `head` contains `chain_id`, `height`, `block_id` and `state_root`. The trust contract binds that head to `policy`, its `policy_pin` and schema `validation-checkpoint-trust-v1`. Use `--as-of` with an explicitly retained verification time to reproduce a historical witness decision. The historical demonstration archives have elapsed validity windows.
+
+```sh
+python -I -m qualification.validation_intelligence.cli missions.json --archive suffix/ \
+  --successors --checkpoint portable/ --witness-trust independently-retained-trust.json
+```
+
+An expired witness abstains in current-time mode. A replaced starting head or policy requires fresh authentication. Admission remains limited to the supported native TEST profile. Each request verifies at most 64 new certificates, including when the independently witnessed starting height exceeds 64. The [bounded SMT model](evidence/validation-intelligence/incremental-policy.smt2) tests acceptance conditions for continuity, witness freshness and independent receipt commits.
+
+### Remote deterministic workers
+
+The existing durable SQLite queue can delegate escrow checks to explicitly enrolled TLS workers. Each worker authenticates the coordinator leaf. The coordinator authenticates the worker’s TLS certificate and independently reconstructs each receipt before committing it. The queue retains disputed and interrupted work for retry. Adaptive batch sizes use each worker’s configured capacity, wire limits and observed response time. Receipt commits remain idempotent.
+
+```sh
+python -I -m qualification.validation_intelligence.distributed \
+  --ca lab-ca.pem --cert worker.pem --key worker-key.pem \
+  serve --address 127.0.0.1 --port 8443 --client-pin COORDINATOR_SHA256
+
+python -I -m qualification.validation_intelligence.distributed \
+  --ca lab-ca.pem --cert coordinator.pem --key coordinator-key.pem \
+  drain queue.sqlite3 enrolled-workers.json
+```
+
+The worker configuration is an array of objects with `address`, `port`, `name`, `pin` and `capacity`. Names match the certificate DNS identities, pins are SHA-256 commitments to leaf certificates, and capacity is a batch ceiling from 1 to 32. One drain attempt processes at most 256 selected jobs. Repeat a drain or use the local worker to process retained jobs. Trial receipts cover two enrolled worker processes and one coordinator on a single Linux host.
+
+### Registered discovery methods
+
+A `registered-discovery-query` claim pins the exact application policy, journal checkpoint, engine, qualification event, input commitment and expected integer result. The adapter retains the existing discovery registry’s authority and exact dependency checks. The R3 campaign executes an already admitted reserve-readiness method from the authenticated Discovery R1 archive, and refuses unexpected policy, checkpoint, qualification and output changes.
+
+```sh
+python -I -m qualification.validation_intelligence.cli discovery/mission.json \
+  --discovery-journal discovery/discovery.sqlite --discovery-trust discovery/public-trust.json \
+  --query discovery/successor-query.json
+```
+
 The local worker accepts self-contained escrow checks. Use `python -I -m qualification.validation_intelligence.queue ./queue.sqlite3 add mission.json evidence.json`, then `run` and `result <mission-id>` with the same database. Admission binds each ID to its input bytes. Each invocation has a bounded batch. Repeated attempts may evaluate the same claim, and one terminal receipt commits. Store the queue in an operator-controlled directory and retain completed receipts according to the mission’s retention obligations.
 
 ## Qualification
@@ -55,7 +108,8 @@ The native reuse experiment measures the full receipt for six claims over both t
 | Exact checks and qualified native TEST recovery | Exercised with complete evidence and missing, mismatched, or unauthorized controls. |
 | Local durable mission worker | Tested across retry, interruption and competing workers. |
 | Autonomous site operators, signing-custody commissioning and independent observation | Await authorized site evidence. Follow the [operator docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13). |
-| Frontier inference, distributed worker coordination, model calibration and constructor superiority | NOT RUN. |
+| Incremental checkpoint succession, registered discovery and remote workers | Qualified against retained TEST histories and two enrolled worker processes on one lab host. Full trials record conventional comparisons and adverse results. |
+| Actual multi-host measurements, local or frontier LLM inference, model calibration and constructor superiority | Open research. |
 | Legal, scientific or real-value acceptance | Governed by separate evidence and authority. |
 
 ## Français
@@ -67,3 +121,9 @@ La campagne certifie onze blocs et conserve 240 TEST. Un service de validation r
 La file locale conserve un seul reçu final par identifiant et reprend les demandes après interruption. Les essais de débit mesurent les décisions arithmétiques et l’écriture de reçus sur CPU. Les mesures du réseau et les preuves de mise en service sur le site autorisé restent à établir.
 
 La vérification par lot relit une fois les preuves pour plusieurs contrats qui partagent exactement le même point de contrôle. Elle vérifie ensuite les conditions et les preuves de chaque contrat, dont les paiements et remboursements archivés. Un point de contrôle erroné entraîne un échec. Une attestation manquante ou un moteur d’exécution indisponible produit un résultat indéterminé.
+
+### Vérification incrémentale
+
+La vérification incrémentale examine des contrats qui visent plusieurs hauteurs du même historique TEST. Après authentification du point de départ par des témoins et vérification des pages d’état, le vérificateur relit seulement les nouveaux certificats. Il confirme les conditions de chaque contrat à sa hauteur exacte. Une attestation expirée donne un résultat indéterminé en mode courant. L’option `--as-of` sert au rejeu historique.
+
+La file peut répartir les rapprochements entre des processus inscrits et authentifiés par TLS. Le coordonnateur recalcule chaque reçu avant de le conserver. La campagne reproduit des reçus de deux archives TEST ainsi que le résultat d’un moteur de découverte déjà qualifié. Les vérifications et les mesures sont disponibles dans le [flux R3](https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/validation-intelligence-incremental.yml).
