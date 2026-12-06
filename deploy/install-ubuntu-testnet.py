@@ -101,6 +101,8 @@ def stage(args):
         deps = Path(temporary) / "wheel"
         subprocess.run([args.python, "-Im", "pip", "--disable-pip-version-check", "install", "--no-index", "--no-deps",
                         "--no-compile", "--target", str(deps), str(args.wheel.resolve())], check=True)
+        if args.prague_workers is not None and not (deps / "qualification/prague_live_launcher.py").is_file():
+            fail("the authenticated wheel does not support supervised operator workers")
         sys.path.insert(0, str(deps))
         from cryptogenesis.genesis_ceremony import verify_native_consents
         from cryptogenesis.peer_tls import certificate_pin, read_topology
@@ -146,6 +148,8 @@ else:
                   f" --ca {credential_dir}/ca.pem --certificate {credential_dir}/%i.pem"
                   f" --tls-key {STATE}/%i/peer-key.pem --genesis {credential_dir}/genesis.json"
                   f" --genesis-possession {credential_dir}/genesis-possession.json --governed-migration")
+    if args.prague_workers is not None:
+        native_cmd += f" --prague-workers {args.prague_workers}"
     role = args.role
     override = ("[Service]\nWorkingDirectory=/\nEnvironmentFile=\nExecStart=\nExecStart=" + native_cmd
                 + "\nLogNamespace=sovereign-testnet\nCPUAccounting=yes\nCPUWeight=200\nIOWeight=200\nTasksMax=128\n")
@@ -211,6 +215,8 @@ def main():
     parser.add_argument("--release", required=True, help="full source commit from the authenticated release")
     parser.add_argument("--root", type=Path, default=Path("/"))
     parser.add_argument("--python", default="/usr/bin/python3", help="qualified host Python executable with pip")
+    parser.add_argument("--prague-workers", type=int, choices=range(1, 9),
+                        help="stage an authenticated wheel with supervised Prague V5 execution")
     for name in ("genesis", "possession", "topology", "ca", "certificate", "wheel"):
         parser.add_argument("--" + name, required=True, type=Path)
     for name in ("chain-id", "topology-sha256", "ca-sha256", "wheel-sha256", "listen"):
