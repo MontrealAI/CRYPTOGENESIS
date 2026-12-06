@@ -1,0 +1,18 @@
+{
+  "schema": "sovereign.research-campaign-service-qualification.v1",
+  "scope": "Durable assessment of fixed public research receipts on a local Linux filesystem. The service has no production, financial, signer or deployment authority.",
+  "upstream_source": "446bbcd804f868f2c65ef38210e8fde7872f2c1a",
+  "external_dependencies": ["Python 3.12 or later", "SQLite durable rollback transactions", "separately supplied campaign digest"],
+  "conditions": {"max_jobs_per_manual_batch": 32, "max_bytes_per_input": 1048576, "workers_in_confirmation": 2},
+  "required": [
+    "An exact pinned Atlas, storage, Geth and native message corpus exchanges four source-bound inputs for one deterministic receipt.",
+    "A restated adverse storage result reproduces the original adoption refusal and preserves operational and financial abstention.",
+    "Two independently launched drain workers commit at most one terminal assessment for a campaign.",
+    "Pause, cancellation and repeated submission preserve state after reopening.",
+    "An interrupted local transaction leaves the pending obligation visible and resumes from the last committed state.",
+    "Changing an input, evaluator, recorded result or supplied pin is refused."
+  ],
+  "metrics": ["wall time", "completed receipts", "failed or refused submissions", "retained payload bytes"],
+  "exclusions": ["Comparative cost advantage", "independent organizational custody", "network service levels", "governed admission", "recursive invention"],
+  "decision": "Pass only if every exact-input required operation and control reproduces. Preserve adverse outcomes independently."
+}

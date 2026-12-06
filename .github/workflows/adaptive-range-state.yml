@@ -1,0 +1,30 @@
+name: CIVILIZATION adaptive range state
+on:
+  pull_request:
+    paths:
+      - 'qualification/adaptive_ranges.py'
+      - 'docs/evidence/adaptive-range-state/**'
+      - 'docs/CIVILIZATION-ADAPTIVE-STATE.md'
+      - '.github/workflows/adaptive-range-state.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /qualification/adaptive_ranges.py
+            /docs/evidence/adaptive-range-state/results.json
+          sparse-checkout-cone-mode: false
+      - name: Verify sparse range state and explicit dense comparator
+        run: |
+          set -eu
+          python3 --version
+          test "$(wc -c < docs/evidence/adaptive-range-state/results.json)" -le 16384
+          /usr/bin/time -v python3 qualification/adaptive_ranges.py --verify docs/evidence/adaptive-range-state/results.json

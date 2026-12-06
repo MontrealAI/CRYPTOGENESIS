@@ -1,0 +1,44 @@
+name: CIVILIZATION settlement frontier
+on:
+  pull_request:
+    paths:
+      - 'qualification/settlement_frontier*'
+      - 'docs/CIVILIZATION-SETTLEMENT-FRONTIER.md'
+      - 'docs/evidence/settlement-frontier/**'
+      - '.github/workflows/settlement-frontier.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'qualification/settlement_frontier*'
+      - 'docs/evidence/settlement-frontier/**'
+      - '.github/workflows/settlement-frontier.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /qualification/settlement_frontier.mjs
+            /qualification/settlement_frontier_plan.json
+            /docs/evidence/settlement-frontier/results.json
+          sparse-checkout-cone-mode: false
+      - name: Exact population and accounting replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          node --check qualification/settlement_frontier.mjs
+          test "$(wc -c < docs/evidence/settlement-frontier/results.json)" -le 1048576
+          node --max-old-space-size=128 qualification/settlement_frontier.mjs --verify docs/evidence/settlement-frontier/results.json
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: civilization-settlement-frontier-model-only
+          path: docs/evidence/settlement-frontier/results.json
+          if-no-files-found: error
