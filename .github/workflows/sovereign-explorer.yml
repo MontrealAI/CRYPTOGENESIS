@@ -29,6 +29,8 @@ on:
       - 'sovereign_compute/omega-asset.schema.json'
       - 'qualification/stellar_genesis/**'
       - 'qualification/validation_intelligence/studio/**'
+      - 'qualification/discovery_transcendence/studio/**'
+      - 'tests/test_discovery_studio.mjs'
       - 'scripts/stage_public_explorer.py'
       - 'tests/test_stellar_explorer.py'
       - 'scripts/verify_explorer_snapshot.py'
@@ -56,6 +58,7 @@ jobs:
           # Preserve the exact historical operator-kit homepage inputs.
           git fetch --no-tags --depth=1 origin 055de3aea48d240a2f9cda152abfc3b7a31acbed
       - run: python3 -m unittest -v tests.test_worldwide_source_links tests.test_stellar_explorer
+      - run: node --test tests/test_discovery_studio.mjs
       - name: Reproduce the dimensional data and build the exact public tree
         run: |
           python3 qualification/stellar_genesis/model.py --json "$RUNNER_TEMP/scenarios.json" --csv "$RUNNER_TEMP/scenarios.csv"

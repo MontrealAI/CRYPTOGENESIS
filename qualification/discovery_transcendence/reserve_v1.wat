@@ -1,0 +1,20 @@
+(module
+  (import "sovereign" "read" (func $read (param i64) (result i64)))
+  (func (export "execute") (param i64 i64 i64 i64 i64) (result i64) unreachable)
+  (func (export "query") (param i64 i64) (param $cash i64) (param i64 i64) (result i64)
+    (local $count i64) (local $position i64) (local $limit i64) (local $maximum i64)
+    (local.set $limit (call $read (i64.const 0)))
+    (if (i64.ne (i64.and (local.get $limit) (i64.const 1)) (i64.const 0)) (then unreachable))
+    (local.set $position (i64.const 1))
+    (block $stop
+      (loop $period
+        (br_if $stop (i64.gt_u (local.get $position) (local.get $limit)))
+        (local.set $cash (i64.add (local.get $cash) (call $read (local.get $position))))
+        (if (i64.lt_s (local.get $cash) (i64.const 0)) (then unreachable))
+        (local.set $maximum (call $read (i64.add (local.get $position) (i64.const 1))))
+        (br_if $stop (i64.lt_u (local.get $cash) (local.get $maximum)))
+        (local.set $cash (i64.sub (local.get $cash) (local.get $maximum)))
+        (local.set $count (i64.add (local.get $count) (i64.const 1)))
+        (local.set $position (i64.add (local.get $position) (i64.const 2)))
+        (br $period)))
+    (local.get $count)))

@@ -61,6 +61,7 @@ sovereign-omega-asset = "sovereign_compute.omega_cli:main"
 sovereign-tokenogenesis = "qualification.tokenogenesis.cli:main"
 sovereign-tokenogenesis-construct = "qualification.tokenogenesis.productive_cli:main"
 sovereign-tokenogenesis-assurance = "qualification.tokenogenesis.assurance:main"
+sovereign-discovery = "qualification.discovery_transcendence.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*", "sovereign_compute", "sovereign_compute.*"]
@@ -75,6 +76,7 @@ sovereign_compute = ["prague-requirements.txt", "contracts/*.wat", "comparators/
 "qualification.tokenogenesis" = ["*.json", "*.smt2", "*.js"]
 
 "qualification.civilization_constructor" = ["*.md"]
+"qualification.discovery_transcendence" = ["*.wat"]
 "qualification.civilization_100t_workbench" = ["index.html", "workbench.css", "workbench.mjs", "model.mjs"]
 "qualification.civilization_economy" = ["*.json", "*.md"]
 "qualification.civilization_evaluation" = ["*.json", "*.md", "*.sh"]
