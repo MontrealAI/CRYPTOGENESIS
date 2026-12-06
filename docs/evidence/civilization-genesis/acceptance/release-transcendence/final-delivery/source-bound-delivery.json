@@ -1,7 +1,7 @@
 {
   "schema": "sovereign.final-delivery.source-bound-readback.v1",
-  "observed_at_utc": "2026-12-06T00:03:57.528330+00:00",
-  "observed_at_montreal": "2026-12-05T19:03:57.528330-05:00",
+  "observed_at_utc": "2026-12-06T00:28:01.835534+00:00",
+  "observed_at_montreal": "2026-12-05T19:28:01.835534-05:00",
   "freeze": {
     "tag": "sovereign-testnet-v0.1.0-rc.10",
     "selection": "frozen",
@@ -4586,7 +4586,7 @@
     }
   },
   "economic_campaign": {
-    "status": "BLOCKED",
+    "status": "PASS",
     "producer_state": "Guarded continuation certified the original pending packet",
     "observed_at_utc": "2026-12-05T21:09:39+00:00",
     "funded_population_established": 1000,
@@ -4623,7 +4623,7 @@
       "stock_opening_replay_completed": true,
       "transaction": "8fa8edac10e1d7b33d1c504e759551dd69c9677d89e8466c7e61e38ad11a581a"
     },
-    "complete_independent_terminal_replay": "BLOCKED",
+    "complete_independent_terminal_replay": "PASS",
     "first_staged_retry": {
       "status": "FAIL",
       "height": 1814,
@@ -4637,7 +4637,7 @@
       "orchestrator_sha256": "89918cb0d4a898e2e7b0d4125d7614b6f951be1b763e733949db75180e0aec7c",
       "exclusive_producer_count": 1
     },
-    "next_action": "Complete the running installed keyless terminal replay",
+    "next_action": "Retain campaign evidence at its enrolled scope",
     "height_recorded_in_retained_journal": 3506,
     "terminal_reconciliation": "PASS",
     "pending": {
@@ -4772,6 +4772,29 @@
         "bytes": 1554472960,
         "source_package_sha256": "3ffa474748ab38d4e361fa8777b9cd0f8506f6ec09454cbf83bcc6b9eb1013bf",
         "portable_replay_input_preflight": "PASS"
+      },
+      "independent_replay": {
+        "head": {
+          "block_id": "703557a71accda7ddaf366beb83a0c7bc30712681d09a415f819bc3f8e5797d8e23c10d5ca20e4f21a8ad50fae567a29:8c27777332d3bb370ececaa241237c65a24ca87b24e7cadc7e4f10b9b1eed5c455d23fe4ad148d5062b4be3cccfd0910",
+          "chain_id": "fcb1499f348db72e502fa94300955c1eb56bd160d9f6a2e2433397ce9083b3414e6a31fbba55ac0092ed5850e63732ef:61e9d25a88952bbb4e76c964f24bc61a425799a73c5fd0b4959b628726a8ae4d01a143d3b43f9b4fd694979aee5781a2",
+          "height": 5794,
+          "state_root": "8ddf3c642b8aeea9787eeace822e5131d1d5be551d2353c98ea0ca528e3cfe549a0b857f8c58f1d3d68161526f0c79b5:bf6d2ba59f2a585e2dd251dd0ca57e097bd93c41bcab7f669814440a181de913ab7c14a25b05a2fe12e118688a5f2a0e"
+        },
+        "scope_sha256": "7c8abd220cdc65e21330e741b52377e343670c9d7b9a75d18d97e0125fc5cf17",
+        "committed": {
+          "approve_allowance": 1,
+          "assign": 750,
+          "cancel": 250,
+          "fund": 1000,
+          "review": 2250,
+          "settle": 750,
+          "submit": 750
+        },
+        "producer_receipt_sha256": "ebb37cee7509ff4aba11429102514af5180d35a8cc042be866bf3e989623a73f",
+        "elapsed_ns": 3321882265455,
+        "installed_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2",
+        "keyless": true,
+        "receipt_sha256": "a2bd856227cbc1dd6c1ca368ad05a3d067ad41f59ef5e8877740f7a11bcc2f89"
       }
     }
   },
@@ -7432,5 +7455,168 @@
       "Applicable commissioning acceptance",
       "Owner review and authorization of the integrated release"
     ]
+  },
+  "later_research_integration": {
+    "merge": "0a0bfd0880c693d85a0ec3bdf9a6e3ce38740585",
+    "tree": "83792f80b078d26c11f7d483ad603ec0c83c3596",
+    "combined_head": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6",
+    "scope": "Qualified research and package data with no new runtime profile enabled",
+    "protected_trees_unchanged": true,
+    "exact_ancestry_verified": true,
+    "merged_prs": [
+      {
+        "number": 41,
+        "title": "CIVILIZATION 100T Ω — exact logical population, machine-speed and partition qualification",
+        "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      },
+      {
+        "number": 42,
+        "title": "CIVILIZATION Ω — adaptive authenticated sparse range-state research",
+        "head": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      },
+      {
+        "number": 43,
+        "title": "CIVILIZATION Ω — dual-PQ authenticated domain authority cutover",
+        "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+        "base": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      },
+      {
+        "number": 45,
+        "title": "CIVILIZATION 100T Ω — bounded authenticated checkpoint pages under divergent state",
+        "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+        "base": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      },
+      {
+        "number": 48,
+        "title": "Persist and independently replay registered Sovereign research assessments",
+        "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+        "base": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      },
+      {
+        "number": 49,
+        "title": "Qualify bounded dual-PQ certificate transport for larger synthetic committees",
+        "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      },
+      {
+        "number": 52,
+        "title": "Qualify an isolated Osaka execution-message candidate",
+        "head": "869822174c159d44d0fcadd917e122688a3fa776",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      },
+      {
+        "number": 57,
+        "title": "Qualify a restartable funded review queue",
+        "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+        "base": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      },
+      {
+        "number": 58,
+        "title": "CIVILIZATION Ω — Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
+        "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "state": "closed",
+        "merged_at": "2026-12-06T00:10:11Z",
+        "merged": true,
+        "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+      }
+    ],
+    "research_workflows": [
+      {
+        "id": 47584483064,
+        "name": "CIVILIZATION settlement frontier",
+        "conclusion": "success"
+      },
+      {
+        "id": 47584483024,
+        "name": "SOVEREIGN matched research qualification",
+        "conclusion": "success"
+      },
+      {
+        "id": 47584483023,
+        "name": "CIVILIZATION GENESIS public evidence",
+        "conclusion": "success"
+      },
+      {
+        "id": 47584483053,
+        "name": "CIVILIZATION bounded authenticated pages",
+        "conclusion": "success"
+      },
+      {
+        "id": 47584483018,
+        "name": "CIVILIZATION authenticated authority fence",
+        "conclusion": "success"
+      },
+      {
+        "id": 47584483062,
+        "name": "SOVEREIGN Osaka message candidate",
+        "conclusion": "success"
+      },
+      {
+        "id": 47584483030,
+        "name": "CIVILIZATION 100T exact population model",
+        "conclusion": "success"
+      },
+      {
+        "id": 47584483076,
+        "name": "CIVILIZATION adaptive range state",
+        "conclusion": "success"
+      }
+    ],
+    "website_pr": {
+      "number": 83,
+      "title": "Update the bilingual SOVEREIGN website for RC.11",
+      "head": "2cf345d6f1527d9be84dc718363acdd22f231ec7",
+      "base": "09550986c52fcc6a06c6e96df2356e4704628fdd",
+      "state": "closed",
+      "merged_at": "2026-12-05T23:55:30Z",
+      "merged": true,
+      "merge_commit": "6c9259786f00748d17f5d6e6aa613a1558bce076"
+    },
+    "original_evidence_pr": {
+      "number": 66,
+      "title": "R13: Govern authenticated Prague contract storage",
+      "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+      "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+      "state": "open",
+      "merged_at": null,
+      "merged": false,
+      "merge_commit": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4"
+    },
+    "installed_release_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce"
   }
 }

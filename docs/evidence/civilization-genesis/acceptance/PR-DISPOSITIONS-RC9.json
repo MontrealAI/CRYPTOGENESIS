@@ -1681,204 +1681,6 @@
     "observed_at_utc": "2026-12-05T22:42:26.444Z",
     "open_pull_requests": [
       {
-        "number": 49,
-        "title": "Qualify bounded dual-PQ certificate transport for larger synthetic committees",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/49",
-        "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
-        "head_ref": "research/bounded-certificate-transport-20261204",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": "c74dc17f2c22489e0a62c4aff374fa984d2353aa",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 49,
-          "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 4,
-          "paths_differing_from_prospective_source": 4
-        }
-      },
-      {
-        "number": 41,
-        "title": "CIVILIZATION 100T Ω — exact logical population, machine-speed and partition qualification",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/41",
-        "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
-        "head_ref": "research/civilization-100t-20261204",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": "7105dd90e175762a8eea8ff7c9e3b7e2e15e7cd8",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 41,
-          "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 13,
-          "paths_differing_from_prospective_source": 13
-        }
-      },
-      {
-        "number": 42,
-        "title": "CIVILIZATION Ω — adaptive authenticated sparse range-state research",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/42",
-        "head": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "head_ref": "research/adaptive-range-state-20261204",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": "84776636e15a21eabc475ced7db0d8ac0607e7b2",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 42,
-          "head": "a7e0e8362883696e67bc226a1cca88303000860d",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 4,
-          "paths_differing_from_prospective_source": 4
-        }
-      },
-      {
-        "number": 43,
-        "title": "CIVILIZATION Ω — dual-PQ authenticated domain authority cutover",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/43",
-        "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
-        "head_ref": "research/adaptive-authority-fence-20261204",
-        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "base_ref": "research/adaptive-range-state-20261204",
-        "merged": false,
-        "merge_commit": "53a3461347c3d09416f5bfce1c96c4cc0f4a99fc",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 43,
-          "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 8,
-          "paths_differing_from_prospective_source": 8
-        }
-      },
-      {
-        "number": 45,
-        "title": "CIVILIZATION 100T Ω — bounded authenticated checkpoint pages under divergent state",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/45",
-        "head": "492feeef584a07e0898135e381c7a2a33ca14570",
-        "head_ref": "research/civilization-bounded-pages-20261204",
-        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
-        "base_ref": "research/adaptive-range-state-20261204",
-        "merged": false,
-        "merge_commit": "3930fc8bee55fed15bacdd427fe4b6b1047376bc",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 45,
-          "head": "492feeef584a07e0898135e381c7a2a33ca14570",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 9,
-          "paths_differing_from_prospective_source": 9
-        }
-      },
-      {
-        "number": 48,
-        "title": "Persist and independently replay registered Sovereign research assessments",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/48",
-        "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
-        "head_ref": "research/durable-superiority-campaigns-20261204",
-        "base": "bb86e849926b9a11059f538e42849289c835905e",
-        "base_ref": "research/sovereign-superiority-lab-20261204",
-        "merged": false,
-        "merge_commit": "99ee7a47774f8533df3fa29114072b9412b4ed8d",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 48,
-          "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 5,
-          "paths_differing_from_prospective_source": 5
-        }
-      },
-      {
-        "number": 52,
-        "title": "Qualify an isolated Osaka execution-message candidate",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/52",
-        "head": "869822174c159d44d0fcadd917e122688a3fa776",
-        "head_ref": "research/osaka-message-qualification-20261204",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": null,
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 52,
-          "head": "869822174c159d44d0fcadd917e122688a3fa776",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 14,
-          "paths_differing_from_prospective_source": 14
-        }
-      },
-      {
-        "number": 57,
-        "title": "Qualify a restartable funded review queue",
-        "state": "open",
-        "draft": true,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/57",
-        "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
-        "head_ref": "research/restartable-funded-queue-qualification-20261204",
-        "base": "8c6c07ccec94785931eea85172b18dbcc180499c",
-        "base_ref": "research/reproducible-advancement-qualifications-20261204",
-        "merged": false,
-        "merge_commit": "f588887b00bbc07051c5713d7c012dcfbaf6a508",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 57,
-          "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 4,
-          "paths_differing_from_prospective_source": 4
-        }
-      },
-      {
-        "number": 58,
-        "title": "CIVILIZATION Ω — Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
-        "state": "open",
-        "draft": false,
-        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/58",
-        "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
-        "head_ref": "research/civilization-settlement-frontier-20261204",
-        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
-        "base_ref": "main",
-        "merged": false,
-        "merge_commit": "0950a5cb45880981ae2537075f9b807758a238f5",
-        "merged_at": null,
-        "disposition": "RESEARCH ONLY",
-        "ancestry_evidence": {
-          "number": 58,
-          "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
-          "ancestor_of_prospective_source": false,
-          "scoped_paths": 5,
-          "paths_differing_from_prospective_source": 5
-        }
-      },
-      {
         "number": 66,
         "title": "R13: Govern authenticated Prague contract storage",
         "state": "open",
@@ -2486,8 +2288,8 @@
         }
       }
     },
-    "current_canonical_main": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
-    "open_count": 10,
+    "current_canonical_main": "0a0bfd0880c693d85a0ec3bdf9a6e3ce38740585",
+    "open_count": 1,
     "website_merge": {
       "pull_request": 73,
       "sha": "e7f537bb560aee81d74dab0364f0e39cb0b6c65a",
@@ -3106,7 +2908,7 @@
       }
     },
     "receipt": "release-transcendence/final-delivery/source-bound-delivery.json",
-    "receipt_sha256": "127d1d16afb53ff8d02111c06e55e97d886fda3bf908493bd471c9337771b460",
+    "receipt_sha256": "a93ca6cfd03c2580f078ab0c72e61d054f9e008f731f104ef2ad28051d43372a",
     "latest_rc10_consumer": {
       "status": "PASS",
       "run": 47574554242
@@ -3288,6 +3090,391 @@
       "exact_pr_workflows_passed": 14,
       "scope": "Routine valueless development integration; prior historical disposition retained; actual combined main qualification pending.",
       "url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/51"
+    },
+    "open_before_research_integration": [
+      {
+        "number": 49,
+        "title": "Qualify bounded dual-PQ certificate transport for larger synthetic committees",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/49",
+        "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+        "head_ref": "research/bounded-certificate-transport-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
+        "merged": false,
+        "merge_commit": "c74dc17f2c22489e0a62c4aff374fa984d2353aa",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 49,
+          "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 4,
+          "paths_differing_from_prospective_source": 4
+        }
+      },
+      {
+        "number": 41,
+        "title": "CIVILIZATION 100T Ω — exact logical population, machine-speed and partition qualification",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/41",
+        "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
+        "head_ref": "research/civilization-100t-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
+        "merged": false,
+        "merge_commit": "7105dd90e175762a8eea8ff7c9e3b7e2e15e7cd8",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 41,
+          "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 13,
+          "paths_differing_from_prospective_source": 13
+        }
+      },
+      {
+        "number": 42,
+        "title": "CIVILIZATION Ω — adaptive authenticated sparse range-state research",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/42",
+        "head": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "head_ref": "research/adaptive-range-state-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
+        "merged": false,
+        "merge_commit": "84776636e15a21eabc475ced7db0d8ac0607e7b2",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 42,
+          "head": "a7e0e8362883696e67bc226a1cca88303000860d",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 4,
+          "paths_differing_from_prospective_source": 4
+        }
+      },
+      {
+        "number": 43,
+        "title": "CIVILIZATION Ω — dual-PQ authenticated domain authority cutover",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/43",
+        "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+        "head_ref": "research/adaptive-authority-fence-20261204",
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "base_ref": "research/adaptive-range-state-20261204",
+        "merged": false,
+        "merge_commit": "53a3461347c3d09416f5bfce1c96c4cc0f4a99fc",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 43,
+          "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 8,
+          "paths_differing_from_prospective_source": 8
+        }
+      },
+      {
+        "number": 45,
+        "title": "CIVILIZATION 100T Ω — bounded authenticated checkpoint pages under divergent state",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/45",
+        "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+        "head_ref": "research/civilization-bounded-pages-20261204",
+        "base": "a7e0e8362883696e67bc226a1cca88303000860d",
+        "base_ref": "research/adaptive-range-state-20261204",
+        "merged": false,
+        "merge_commit": "3930fc8bee55fed15bacdd427fe4b6b1047376bc",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 45,
+          "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 9,
+          "paths_differing_from_prospective_source": 9
+        }
+      },
+      {
+        "number": 48,
+        "title": "Persist and independently replay registered Sovereign research assessments",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/48",
+        "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+        "head_ref": "research/durable-superiority-campaigns-20261204",
+        "base": "bb86e849926b9a11059f538e42849289c835905e",
+        "base_ref": "research/sovereign-superiority-lab-20261204",
+        "merged": false,
+        "merge_commit": "99ee7a47774f8533df3fa29114072b9412b4ed8d",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 48,
+          "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 5,
+          "paths_differing_from_prospective_source": 5
+        }
+      },
+      {
+        "number": 52,
+        "title": "Qualify an isolated Osaka execution-message candidate",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/52",
+        "head": "869822174c159d44d0fcadd917e122688a3fa776",
+        "head_ref": "research/osaka-message-qualification-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
+        "merged": false,
+        "merge_commit": null,
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 52,
+          "head": "869822174c159d44d0fcadd917e122688a3fa776",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 14,
+          "paths_differing_from_prospective_source": 14
+        }
+      },
+      {
+        "number": 57,
+        "title": "Qualify a restartable funded review queue",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/57",
+        "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+        "head_ref": "research/restartable-funded-queue-qualification-20261204",
+        "base": "8c6c07ccec94785931eea85172b18dbcc180499c",
+        "base_ref": "research/reproducible-advancement-qualifications-20261204",
+        "merged": false,
+        "merge_commit": "f588887b00bbc07051c5713d7c012dcfbaf6a508",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 57,
+          "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 4,
+          "paths_differing_from_prospective_source": 4
+        }
+      },
+      {
+        "number": 58,
+        "title": "CIVILIZATION Ω — Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
+        "state": "open",
+        "draft": false,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/58",
+        "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+        "head_ref": "research/civilization-settlement-frontier-20261204",
+        "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+        "base_ref": "main",
+        "merged": false,
+        "merge_commit": "0950a5cb45880981ae2537075f9b807758a238f5",
+        "merged_at": null,
+        "disposition": "RESEARCH ONLY",
+        "ancestry_evidence": {
+          "number": 58,
+          "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+          "ancestor_of_prospective_source": false,
+          "scoped_paths": 5,
+          "paths_differing_from_prospective_source": 5
+        }
+      },
+      {
+        "number": 66,
+        "title": "R13: Govern authenticated Prague contract storage",
+        "state": "open",
+        "draft": true,
+        "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/66",
+        "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+        "head_ref": "research/r13-state-transcendence",
+        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "base_ref": "research/certified-prague-time-r12",
+        "merged": false,
+        "merge_commit": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4",
+        "merged_at": null,
+        "disposition": "PROTECTED OPERATIONAL EVIDENCE",
+        "ancestry_evidence": {
+          "number": 66,
+          "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+          "ancestor_of_prospective_source": true,
+          "scoped_paths": 0,
+          "paths_differing_from_prospective_source": 0
+        }
+      }
+    ],
+    "research_queue_integration": {
+      "merge": "0a0bfd0880c693d85a0ec3bdf9a6e3ce38740585",
+      "tree": "83792f80b078d26c11f7d483ad603ec0c83c3596",
+      "combined_head": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6",
+      "scope": "Qualified research and package data with no new runtime profile enabled",
+      "protected_trees_unchanged": true,
+      "exact_ancestry_verified": true,
+      "merged_prs": [
+        {
+          "number": 41,
+          "title": "CIVILIZATION 100T Ω — exact logical population, machine-speed and partition qualification",
+          "head": "6263c9e329425708a7fcbb36720b012138cfa53d",
+          "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        },
+        {
+          "number": 42,
+          "title": "CIVILIZATION Ω — adaptive authenticated sparse range-state research",
+          "head": "a7e0e8362883696e67bc226a1cca88303000860d",
+          "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        },
+        {
+          "number": 43,
+          "title": "CIVILIZATION Ω — dual-PQ authenticated domain authority cutover",
+          "head": "2f661bfe57da1920bcbc0532bd2a0c1eb6f91dc8",
+          "base": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        },
+        {
+          "number": 45,
+          "title": "CIVILIZATION 100T Ω — bounded authenticated checkpoint pages under divergent state",
+          "head": "492feeef584a07e0898135e381c7a2a33ca14570",
+          "base": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        },
+        {
+          "number": 48,
+          "title": "Persist and independently replay registered Sovereign research assessments",
+          "head": "23f783ce7ce5ddc59839d06a6052c7a5de4ab03e",
+          "base": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        },
+        {
+          "number": 49,
+          "title": "Qualify bounded dual-PQ certificate transport for larger synthetic committees",
+          "head": "ccbef217363591d1258ee37872972ee60b9fe5c1",
+          "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        },
+        {
+          "number": 52,
+          "title": "Qualify an isolated Osaka execution-message candidate",
+          "head": "869822174c159d44d0fcadd917e122688a3fa776",
+          "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        },
+        {
+          "number": 57,
+          "title": "Qualify a restartable funded review queue",
+          "head": "67fe5fa3f77cfbebc59a9c171c6d4be13e6974c3",
+          "base": "6c9259786f00748d17f5d6e6aa613a1558bce076",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        },
+        {
+          "number": 58,
+          "title": "CIVILIZATION Ω — Settlement Frontier: 864 long-horizon comparisons, 20M explicit intents",
+          "head": "15a69ad7f0e2bb1a380e43cdcc332036c4cfbf98",
+          "base": "3dc9812dacf9587ade1e024d2c55e30bbde80f24",
+          "state": "closed",
+          "merged_at": "2026-12-06T00:10:11Z",
+          "merged": true,
+          "merge_commit": "d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6"
+        }
+      ],
+      "research_workflows": [
+        {
+          "id": 47584483064,
+          "name": "CIVILIZATION settlement frontier",
+          "conclusion": "success"
+        },
+        {
+          "id": 47584483024,
+          "name": "SOVEREIGN matched research qualification",
+          "conclusion": "success"
+        },
+        {
+          "id": 47584483023,
+          "name": "CIVILIZATION GENESIS public evidence",
+          "conclusion": "success"
+        },
+        {
+          "id": 47584483053,
+          "name": "CIVILIZATION bounded authenticated pages",
+          "conclusion": "success"
+        },
+        {
+          "id": 47584483018,
+          "name": "CIVILIZATION authenticated authority fence",
+          "conclusion": "success"
+        },
+        {
+          "id": 47584483062,
+          "name": "SOVEREIGN Osaka message candidate",
+          "conclusion": "success"
+        },
+        {
+          "id": 47584483030,
+          "name": "CIVILIZATION 100T exact population model",
+          "conclusion": "success"
+        },
+        {
+          "id": 47584483076,
+          "name": "CIVILIZATION adaptive range state",
+          "conclusion": "success"
+        }
+      ],
+      "website_pr": {
+        "number": 83,
+        "title": "Update the bilingual SOVEREIGN website for RC.11",
+        "head": "2cf345d6f1527d9be84dc718363acdd22f231ec7",
+        "base": "09550986c52fcc6a06c6e96df2356e4704628fdd",
+        "state": "closed",
+        "merged_at": "2026-12-05T23:55:30Z",
+        "merged": true,
+        "merge_commit": "6c9259786f00748d17f5d6e6aa613a1558bce076"
+      },
+      "original_evidence_pr": {
+        "number": 66,
+        "title": "R13: Govern authenticated Prague contract storage",
+        "head": "245e4389d23981fdd517f349fd9758130e8cbe93",
+        "base": "6ad4d3a6ad8a6b2e66d994da75fd001dc9f0cc51",
+        "state": "open",
+        "merged_at": null,
+        "merged": false,
+        "merge_commit": "a25cb888fcbc506cf6c0f3837ccf24d7d495e2b4"
+      },
+      "installed_release_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce"
     }
   }
 }
