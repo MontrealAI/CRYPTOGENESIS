@@ -39,7 +39,7 @@ After the scheduled backup has completed, collect the point-in-time evidence wit
 )
 ```
 
-Use the timer and backup service records to identify the successful scheduled invocation that produced the archived checkpoint. Retain failed checks and their error output. The readiness and recovery outputs cover the local check and the exact replay. Attach the separate operator and observer statements for custody, independently observed progress and recovery review. The enrolled duration criteria or an independently accepted prospective equivalent, together with owner review, govern the launch decision. Keep credentials, operator network details and keys in the established channel. The public docket can retain signed redacted receipts or their digests. [Commissioning review](COMMISSIONING-EQUIVALENCE-REVIEW.md) · [Review docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/69)
+Use the timer and backup service records to identify the successful scheduled invocation that produced the archived checkpoint. Retain failed checks and their error output. The readiness and recovery outputs cover the local check and the exact replay. Attach the separate operator and observer statements for custody, independently observed progress and recovery review. Apply the December 6 controlled valueless policy and obtain its independent site review and integrated owner acceptance. Continue the duration programmes as post-launch reliability qualification for that scope. Keep credentials, operator network details and keys in the established channel. The public docket can retain signed redacted receipts or their digests. [Controlled launch policy](RC12-CONTROLLED-LAUNCH-POLICY.md) · [Review docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/69)
 
 The collection procedure passed with the public RC.12 wheel and an existing certified valueless history.
 Readiness and keyless recovery remained bound to block 10 when the observer pin advanced to block 11
@@ -48,7 +48,7 @@ responses in this local test were fixtures. [Collection check receipt](RC12-HAND
 
 ## Français
 
-Le profil contrôlé de la RC.12 utilise quatre identités autorisées et un quorum de trois votes. Le compte rendu Ubuntu couvre le diagnostic de l’exécutable public et la restauration d’une copie de sauvegarde sans clés au bloc 3. L’essai distinct à cinq blocs utilise quatre processus jetables sous une seule administration. Les preuves du site du successeur sont requises pour la décision de mise en service.
+Le profil contrôlé de la RC.12 utilise quatre identités autorisées et un quorum de trois votes. Le compte rendu Ubuntu couvre le diagnostic de l’exécutable public et la restauration d’une copie de sauvegarde sans clés au bloc 3. L’essai distinct à cinq blocs utilise quatre processus jetables sous une seule administration. Les preuves du site, la revue indépendante et l’acceptation du propriétaire sont requises par la [politique du 6 décembre](RC12-CONTROLLED-LAUNCH-POLICY.md).
 
 Consigner la liste signée des quatre identités, la preuve de possession, les paramètres de transport, le point de contrôle de confiance et les empreintes des logiciels installés. Maintenir un seul signataire actif par identité et conserver les journaux et les sauvegardes existants. L’observateur sous administration distincte atteste la progression certifiée et fournit son propre point de contrôle.
 

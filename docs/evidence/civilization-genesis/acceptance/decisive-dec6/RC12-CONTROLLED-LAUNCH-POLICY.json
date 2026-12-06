@@ -1,0 +1,43 @@
+{
+  "schema": "sovereign.rc12.controlled-valueless-launch-policy.v1",
+  "policy_id": "rc12-controlled-valueless-20261206-1",
+  "date": "2026-12-06",
+  "time_zone": "America/Toronto",
+  "decision": "OWNER_DIRECTION_RECORDED_SITE_ACCEPTANCE_PENDING",
+  "owner_direction": {
+    "owner": "Vincent Boucher",
+    "directive_sha256": "a59d47467eddb5cc1a5a3c93b91e2743e283664c08da15262054da35ca570a9e",
+    "record": "Civilization Unification executive directive, section III"
+  },
+  "release": {
+    "id": 470867218,
+    "tag": "sovereign-testnet-v0.1.0-rc.12",
+    "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+    "manifest_sha256": "25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e"
+  },
+  "controlled_profile": {
+    "validator_count": 4,
+    "quorum": 3,
+    "denomination": "TEST",
+    "financial_authority": false,
+    "independent_observation_required": true
+  },
+  "duration_programmes": {
+    "72_hour_stress": "POST_LAUNCH_RELIABILITY",
+    "30_day_sustained_operation": "POST_LAUNCH_RELIABILITY",
+    "demonstrated_long_term_equivalence": false,
+    "binding_external_requirements": "PRESERVE_WHERE_APPLICABLE"
+  },
+  "site_acceptance": {
+    "software_qualification": "PASS",
+    "eligible_review": "PENDING",
+    "enrollment_and_exclusive_custody": "PENDING",
+    "persistent_operation_and_observed_progress": "PENDING",
+    "scheduled_backup_and_keyless_restore": "PENDING",
+    "integrated_owner_acceptance": "PENDING"
+  },
+  "historical_record": {
+    "prior_acceptance_commit": "a5092d9602fd0ebc648cc470940301e47a3efb41",
+    "prior_commissioning_review": "COMMISSIONING-EQUIVALENCE-REVIEW.md"
+  }
+}
