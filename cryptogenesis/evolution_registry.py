@@ -5,6 +5,7 @@ import re
 
 from . import evolution_constitution as constitution
 from . import application_storage, evolution_archive as archive, finality_construction, native_accounts, peer_wire
+from . import validator_compensation
 from .codec import digest
 from .ledger import LedgerError, SUSTAINED_ROUND_PROFILE, _identifier, _integer, _object
 
@@ -12,11 +13,20 @@ FIELD = "evolution_registry"
 KIND = "admit_capability"
 MAX_TRANSITIONS = 48
 DOMAINS = {application_storage.COMPONENT: "storage", "evm": "execution", "wasm": "execution", "consensus": "consensus", "storage": "storage",
+           validator_compensation.COMPONENT: "economics-implementation",
            "verification": "verification", finality_construction.COMPONENT: "cryptography", peer_wire.COMPONENT: "networking"}
 BASE = {"evm": "inactive-v1", "wasm": "strict-wasmtime-v4", "consensus": "sustained-dual-pq-v2",
         "storage": "json-round-seals-v1", "verification": "hosted-original-custody-v1"}
 RUNTIME = {"evm": "eels-prague-native-message-v1", "wasm": "bounded-memory-wasmtime-v1"}
 FIELDS = {"implementation", "source", "dependencies", "specification", "evidence"}
+TRANSITION_FIELDS = {"component", "previous", "successor", "constitution", "parent", "state_root", "height"}
+
+
+def _transition(value):
+    _object(value, label="capability transition")
+    if value.get("component") == validator_compensation.COMPONENT:
+        return _object(value, TRANSITION_FIELDS | {validator_compensation.CONSENTS}, "economic capability transition")
+    return _object(value, TRANSITION_FIELDS, "capability transition")
 
 
 def descriptor(implementation, source, dependencies, specification, evidence, interpreter=None, reservation=None):
@@ -93,12 +103,17 @@ def configure(ledger, genesis, state, seen_keys, admitted):
         if enrollment is None:
             raise LedgerError("application storage governance needs an enrolled physical reservation")
         installed[application_storage.COMPONENT] = application_storage.GENESIS
+    if validator_compensation.COMPONENT in config["active"]:
+        validator_compensation.validate_genesis(genesis)
+        installed[validator_compensation.COMPONENT] = validator_compensation.BASELINE
     baseline = _object(config["active"], set(installed), "initial implemented capabilities")
     policies = _object(config["reviewers"], set(installed), "independent capability reviewer policies")
     for component, expected in installed.items():
         value = validate_descriptor(baseline[component])
         if value["implementation"] != expected or "interpreter" in value or "reservation" in value:
             raise LedgerError("unsupported baseline implementation")
+        if component == validator_compensation.COMPONENT:
+            validator_compensation.validate_descriptor(value, expected)
         ledger._policy(policies[component], state["retired_families"], expected_version=1, admitted=admitted)
         ledger._unique_genesis_keys(policies[component], seen_keys)
     state[FIELD] = {"active": deepcopy(baseline), "transitions": []}
@@ -123,6 +138,9 @@ def _edge(component, previous, successor):
         raise LedgerError("only a named guest runtime slot may carry an interpreter")
     if previous == successor:
         raise LedgerError("successor repeats active descriptor")
+    if component == validator_compensation.COMPONENT:
+        validator_compensation.validate_descriptor(previous, validator_compensation.BASELINE)
+        validator_compensation.validate_descriptor(successor, validator_compensation.SUCCESSOR)
     if component == peer_wire.COMPONENT:
         peer_wire.validate(previous, successor)
     if component == finality_construction.COMPONENT:
@@ -175,8 +193,7 @@ def requirements(ledger, state, payload):
     record = state.get(FIELD)
     if record is None:
         raise LedgerError("capability admission was not opted into at genesis")
-    _object(payload, {"component", "previous", "successor", "constitution", "parent", "state_root", "height"},
-            "capability transition")
+    _transition(payload)
     component = _identifier(payload["component"], "capability slot")
     role = authority(component)
     if role not in DOMAINS or role not in record["active"]:
@@ -193,6 +210,8 @@ def requirements(ledger, state, payload):
     constitution.review(ledger._genesis[FIELD]["constitution"], payload["constitution"],
                         changes=[DOMAINS[role]], action="ordinary")
     _edge(component, previous, validate_descriptor(payload["successor"]))
+    if component == validator_compensation.COMPONENT:
+        validator_compensation.require_activation(state, payload)
     if component == "evm":
         from sovereign_compute import prague_state_intent, prague_temporal_intent
 
@@ -222,10 +241,12 @@ def _validate_approved_code(component, successor):
         validate_code(successor)
 
 
-def activate(state, payload):
+def activate(ledger, state, payload):
     # The ledger has authenticated the governor quorum and domain reviewer before compilation.
     _validate_approved_code(payload["component"], payload["successor"])
     record = state[FIELD]
+    if payload["component"] == validator_compensation.COMPONENT:
+        validator_compensation.authorize_activation(ledger, state, payload)
     if payload["component"] == application_storage.COMPONENT:
         state["compute"]["storage"] = deepcopy(payload["successor"]["reservation"])
     if payload["component"] == "evm":
@@ -266,7 +287,7 @@ def validate_snapshot(genesis, state, height):
             raise LedgerError("archived journal requires its successor transition")
     from sovereign_compute.native import commitment
     for row in journal:
-        _object(row, {"component", "previous", "successor", "constitution", "parent", "state_root", "height"}, "capability lineage")
+        _transition(row)
         key = _identifier(row["component"], "capability slot")
         prior = predecessor(expected, key)
         if prior is None or row["constitution"] != constitution.pin() or row["previous"] != digest("evolution-capability-v1", prior):
@@ -285,6 +306,8 @@ def validate_snapshot(genesis, state, height):
         raise LedgerError("active capability slot budget is exhausted")
     if record["active"] != expected:
         raise LedgerError("active registry differs from its lineage")
+    if validator_compensation.implementation(state) == validator_compensation.SUCCESSOR and state["fee_fraction"]:
+        raise LedgerError("the certified compensation cutover cannot retain unpaid legacy fee carry")
     from sovereign_compute import prague_state_intent, prague_temporal_intent
 
     if (expected["evm"]["implementation"] in (prague_temporal_intent.PROFILE, prague_state_intent.PROFILE)
