@@ -30,7 +30,10 @@
       "status": "MATCHING_FINALIZED_RPC_OBSERVATIONS",
       "evidence": {
         "observation_sha256": "f135ce34d9da6b312f75f8a8a0054ab0c45348f60e10bfd891a95b65d6ba79ff",
-        "slots": [478276098, 478276097],
+        "slots": [
+          478276098,
+          478276097
+        ],
         "consensus_finality_independently_verified": false
       }
     },
@@ -39,7 +42,10 @@
       "implementation": "qualification/sovereign_exchange/bridge-conservation.smt2",
       "check": "z3 -smt2 qualification/sovereign_exchange/bridge-conservation.smt2",
       "status": "QUALIFIED_REFERENCE_MODEL",
-      "evidence": {"unsat_obligations": 10, "expected_route_availability_counterexamples": 1},
+      "evidence": {
+        "unsat_obligations": 10,
+        "expected_route_availability_counterexamples": 1
+      },
       "assumption": "Each modeled transition is driven by an authenticated, globally unique event."
     },
     {
@@ -58,6 +64,44 @@
         "archive": "docs/evidence/market-ascension/ethereum-receipt-audit.json.gz",
         "independent_consensus_finality": false,
         "complete_cross_chain_backing_verified": false
+      }
+    },
+    {
+      "id": "M0-ETHEREUM-STORAGE-BEACON",
+      "implementation": "qualification/sovereign_exchange/verify_agialpha_storage.py; qualification/sovereign_exchange/verify_agialpha_beacon.py",
+      "check": "replay account/storage witnesses against selected execution root and deployed getter execution",
+      "status": "RETAINED_PROOF_AND_GETTER_REPLAY_EVIDENCE_PENDING_EXACT_SOURCE_HOSTED_QUALIFICATION",
+      "evidence": {
+        "source": "3386ab4e940cb248f51e961551e02f8baaadffe8",
+        "block_number": 26573603,
+        "block_hash": "0xe5362b6e0d521ed93b7980d8b7a07503935256d66883dedee3e48070605a50a8",
+        "state_root": "0xead65ed78205efeb0bd1bffeab81084f05e6822368ad237e000ac07818e9e45f",
+        "official_supply_raw": "68362951948693001000000001",
+        "interim_vault_balance_raw": "68363013627693",
+        "storage_receipt": "docs/evidence/market-ascension/follow-on/ethereum-storage-verification.json",
+        "beacon_receipt": "docs/evidence/market-ascension/follow-on/ethereum-debridge-beacon-replay.json",
+        "independent_consensus_finality": false,
+        "complete_cross_chain_backing_verified": false
+      }
+    },
+    {
+      "id": "M0-DEBRIDGE-REGISTERED-ORIGIN",
+      "implementation": "qualification/sovereign_exchange/verify_debridge_origin.py",
+      "check": "replay proved gateway getter against selected execution root",
+      "status": "RETAINED_ORIGIN_MAPPING_EVIDENCE_PENDING_EXACT_SOURCE_HOSTED_QUALIFICATION",
+      "evidence": {
+        "source": "3386ab4e940cb248f51e961551e02f8baaadffe8",
+        "block_number": 26573763,
+        "block_hash": "0xa7b4252e0321b96686f889b35d2372db4c3143b3bb299787bee84e81be70c110",
+        "state_root": "0x0608fe6e7b489ac36237c5b53d3a0aabc75e2424b0a1ea0bff37e7cc5224ac5f",
+        "source_chain_identifier": 7565164,
+        "source_mint": "tWKHzXd5PRmxTF5cMfJkm2Ua3TcjwNNoSRUqx6Apump",
+        "interim_token": "0x2e8fb54c3ec41f55f06c1f082c081a609eaa4ebe",
+        "verified_storage_reads": 5,
+        "receipt": "docs/evidence/market-ascension/follow-on/ethereum-debridge-origin-verified.json",
+        "independent_consensus_finality": false,
+        "solana_reserves_verified": false,
+        "historical_bridge_liabilities_reconciled": false
       }
     },
     {
@@ -123,11 +167,56 @@
       "deployment": "ISOLATED_TEST_HISTORIES",
       "assumption": "A local attester signs native admission only after the source receipt verifier matches the tested escrow transfer and exact terms. The source payout role is separate."
     },
-    {"id": "M2-TEST-CHAIN-BRIDGE", "status": "OPEN", "requires": "Authenticated public Solana Devnet and Sepolia forward and return, independent finality evidence, interruption and reserve reconciliation"},
-    {"id": "M3-AGIALPHA-UNIFICATION", "status": "OPEN", "requires": "Historical backing reconciliation and three tested routes, including direct Solana"},
-    {"id": "M4-PUBLIC-VALUELESS-PRODUCT", "status": "OPEN", "requires": "Bilingual wallet, portfolio, registry, monitoring, deployment and clean consumer journeys"},
-    {"id": "M5-PRODUCTIVE-INTEGRATION", "status": "OPEN", "requires": "Signed, reconciled economic lifecycle across the five founding applications"},
-    {"id": "M6-FINANCIAL-READINESS", "status": "OPEN", "requires": "Separate financial admission and independent acceptance"},
-    {"id": "M7-CONTINUOUS-EVOLUTION", "status": "OPEN", "requires": "Measured comparative outcomes and successor advantage"}
+    {
+      "id": "M2-LOCAL-DIRECT-SPL-ROUNDTRIP",
+      "implementation": "qualification/sovereign_exchange/spl_local_roundtrip.py",
+      "check": "signed embedded SPL Token and Memo execution and separate keyless native/source replay",
+      "status": "RETAINED_LOCAL_REPLAY_EVIDENCE_PENDING_EXACT_SOURCE_HOSTED_QUALIFICATION",
+      "deployment": "ISOLATED_EMBEDDED_SOLANA_RUNTIME_AND_RC12_TEST_HISTORY",
+      "evidence": {
+        "source": "3386ab4e940cb248f51e961551e02f8baaadffe8",
+        "source_transactions": 3,
+        "native_actions": 6,
+        "native_certificates": 11,
+        "returned_source_test_raw": "765432",
+        "source_decimals": 6,
+        "terminal_source_escrow_raw": "0",
+        "terminal_source_holder_raw": "4000000",
+        "ethereum_required": false,
+        "public_source_consensus_verified": false,
+        "receipt": "docs/evidence/market-ascension/follow-on/direct-spl-local-verification.json"
+      },
+      "assumption": "Local custody and native attestation are experimental roles; embedded execution does not establish public Solana consensus, independent custody or an authorized real-asset route."
+    },
+    {
+      "id": "M2-TEST-CHAIN-BRIDGE",
+      "status": "OPEN",
+      "requires": "Authenticated public Solana Devnet and Sepolia forward and return, independent finality evidence, interruption and reserve reconciliation"
+    },
+    {
+      "id": "M3-AGIALPHA-UNIFICATION",
+      "status": "OPEN",
+      "requires": "Historical backing reconciliation and three tested routes, including direct Solana"
+    },
+    {
+      "id": "M4-PUBLIC-VALUELESS-PRODUCT",
+      "status": "OPEN",
+      "requires": "Bilingual wallet, portfolio, registry, monitoring, deployment and clean consumer journeys"
+    },
+    {
+      "id": "M5-PRODUCTIVE-INTEGRATION",
+      "status": "OPEN",
+      "requires": "Signed, reconciled economic lifecycle across the five founding applications"
+    },
+    {
+      "id": "M6-FINANCIAL-READINESS",
+      "status": "OPEN",
+      "requires": "Separate financial admission and independent acceptance"
+    },
+    {
+      "id": "M7-CONTINUOUS-EVOLUTION",
+      "status": "OPEN",
+      "requires": "Measured comparative outcomes and successor advantage"
+    }
   ]
 }
