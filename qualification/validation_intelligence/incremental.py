@@ -21,6 +21,10 @@ SEQUENCE = "validation-checkpoint-sequence-v1"
 MAX_SUFFIX = MAX_HEIGHT
 
 
+class WitnessOutsideValidity(ContractError):
+    """An authenticated starting checkpoint is outside its acceptance time."""
+
+
 def _plan(missions):
     if type(missions) is not list or not 1 <= len(missions) <= MAX_BATCH:
         raise ContractError("incremental verification requires 1 to 64 native contracts")
@@ -60,6 +64,17 @@ def _verification_time(as_of):
 
 def _restore(genesis, chain_id, base, trust, head, at_unix):
     bundle = read_document(base / "checkpoint.json")
+    backend = KeylessCrypto()
+    statement = bundle.get("statement") if type(bundle) is dict else None
+    if type(statement) is dict:
+        issued, expires = statement.get("issued_at"), statement.get("valid_until")
+        if type(issued) is int and type(expires) is int and not issued <= at_unix < expires:
+            # Authenticate the stale statement without allowing its pages to establish a live view.
+            anchor, _ = history.authenticate(trust["policy"], trust["policy_pin"], bundle, at_unix=issued,
+                                             minimum_height=head["height"], backend=backend)
+            if {field: anchor[field] for field in checkpoint_sync.HEAD_FIELDS} != head:
+                raise LedgerError("outdated witness names a different independently retained head")
+            raise WitnessOutsideValidity("checkpoint is outside its signed validity window")
     manifest = read_document(base / "snapshot" / "manifest.json")
 
     def fetch(commitment):
@@ -67,7 +82,7 @@ def _restore(genesis, chain_id, base, trust, head, at_unix):
 
     ledger, keys = checkpoint_sync.restore_ledger(
         genesis, chain_id, trust["policy"], trust["policy_pin"], bundle, manifest, fetch,
-        at_unix=at_unix, minimum_height=head["height"], backend=KeylessCrypto(),
+        at_unix=at_unix, minimum_height=head["height"], backend=backend,
     )
     if checkpoint_sync.state_head(ledger) != head:
         raise LedgerError("witnessed snapshot differs from the independently retained head")
@@ -81,7 +96,7 @@ def _disposition(error, *, anchor=False):
         return "ABSTAIN", "NATIVE_EVIDENCE_UNAVAILABLE"
     if isinstance(cause, ImportError):
         return "ABSTAIN", "NATIVE_RUNTIME_UNAVAILABLE"
-    if anchor and isinstance(error, history.CheckpointOutsideValidity):
+    if anchor and isinstance(error, WitnessOutsideValidity):
         return "ABSTAIN", "WITNESS_OUTSIDE_VALIDITY"
     return "FAIL", "WITNESSED_CHECKPOINT_REJECTED" if anchor else "NATIVE_REPLAY_REJECTED"
 

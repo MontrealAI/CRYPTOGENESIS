@@ -18,7 +18,7 @@ from time import monotonic
 from types import MappingProxyType
 
 from . import peer_wire
-from .codec import MAX_BYTES, canonical, loads
+from .codec import MAX_BYTES, loads
 from .ledger import _identifier
 from .research_storage import read_bounded
 
@@ -170,21 +170,12 @@ class PeerClient:
             connection.finish()
 
     def fetch(self, endpoint, path):
-        return self._json_request(endpoint, path, "GET")
-
-    def post_json(self, endpoint, path, value):
-        return self._json_request(endpoint, path, "POST", canonical(value))
-
-    def _json_request(self, endpoint, path, method, body=None):
         if type(path) is not str or len(path) > 100 or not READ_PATH.fullmatch(path):
-            raise ValueError("invalid peer JSON path")
+            raise ValueError("invalid peer read path")
         connection = _Connection(endpoint, self.context)
         try:
-            headers = {"Accept": "application/json"}
-            if body is not None:
-                headers["Content-Type"] = "application/json"
-            connection.request(method, path, body, headers=headers)
-            with HTTPResponse(connection.sock, method=method) as response:
+            connection.request("GET", path, headers={"Accept": "application/json"})
+            with HTTPResponse(connection.sock, method="GET") as response:
                 response.begin()
                 if response.status != 200 or response.chunked or response.getheader("Content-Type") != "application/json":
                     return None

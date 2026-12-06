@@ -24,10 +24,6 @@ class HistoryError(ValueError):
     """The independent trust policy or authenticated history did not validate."""
 
 
-class CheckpointOutsideValidity(HistoryError):
-    """The verification time lies outside the signed checkpoint window."""
-
-
 def _fields(value, fields, label):
     if type(value) is not dict or set(value) != set(fields):
         raise HistoryError(f"invalid {label} fields")
@@ -112,7 +108,7 @@ def validate_statement(statement, policy, expected_digest, *, at_unix, minimum_h
     if expires - issued > policy["maximum_age_seconds"]:
         raise HistoryError("checkpoint lifetime exceeds the independently pinned freshness policy")
     if not issued <= now < expires:
-        raise CheckpointOutsideValidity("checkpoint is expired or issued in the future")
+        raise HistoryError("checkpoint is expired or issued in the future")
 
 
 def retained_anchor(statement):

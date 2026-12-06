@@ -74,6 +74,7 @@ jobs:
           python="$RUNNER_TEMP/validation-producer/bin/python"
           "$python" -m unittest -v tests.test_history tests.test_validation_intelligence \
             tests.test_validation_intelligence_native_batch tests.test_validation_intelligence_incremental \
+            tests.test_stellar_state_wave_source \
             > "$out/controls.txt" 2>&1 || { cat "$out/controls.txt"; exit 1; }
           cat "$out/controls.txt"
       - name: Qualify native succession, independent workers and registered discovery

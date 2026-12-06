@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from dataclasses import dataclass
+from http.client import HTTPException, HTTPResponse
 from http.server import BaseHTTPRequestHandler
 from ipaddress import ip_address
 from pathlib import Path
@@ -11,8 +12,8 @@ from socket import AF_INET, AF_INET6, SOCK_STREAM, socket
 import sqlite3
 from time import perf_counter_ns
 
-from cryptogenesis.codec import canonical, loads
-from cryptogenesis.peer_tls import Credentials, Endpoint, PeerClient, PeerTLSServer
+from cryptogenesis.codec import MAX_BYTES, canonical, loads
+from cryptogenesis.peer_tls import Credentials, Endpoint, PeerClient, PeerTLSServer, _Connection
 
 from . import engine, queue
 
@@ -22,6 +23,36 @@ ROUTE = "/validation/escrow"
 MAX_WORKERS = 8
 MAX_ITEMS = 32
 MAX_REQUEST = 256 * 1024
+
+
+class WorkerClient(PeerClient):
+    """Submit only the validation request on the existing pinned TLS transport."""
+
+    def post_json(self, endpoint, path, value):
+        if path != ROUTE:
+            raise engine.ContractError("invalid validation worker route")
+        raw = canonical(value)
+        if len(raw) > MAX_REQUEST:
+            raise engine.ContractError("worker request exceeds its wire budget")
+        connection = _Connection(endpoint, self.context)
+        try:
+            connection.request("POST", ROUTE, raw, headers={"Content-Type": "application/json"})
+            with HTTPResponse(connection.sock, method="POST") as response:
+                response.begin()
+                lengths = response.headers.get_all("Content-Length", failobj=[])
+                if (response.status != 200 or response.chunked or response.getheader("Content-Type") != "application/json"
+                        or len(lengths) != 1 or not 1 <= len(lengths[0]) <= 7
+                        or not lengths[0].isascii() or not lengths[0].isdecimal()):
+                    return None
+                size = int(lengths[0])
+                if not 1 <= size <= MAX_BYTES:
+                    return None
+                received = response.read(size)
+                return loads(received) if len(received) == size else None
+        except (OSError, HTTPException, ValueError):
+            return None
+        finally:
+            connection.finish()
 
 
 def reference(mission, evidence):
@@ -266,7 +297,7 @@ def main(argv=None):
                 workers.append(Worker(Endpoint(route["address"], route["port"], route["name"], route["pin"]),
                                       route["capacity"]))
             with closing(queue.open_queue(args.queue)) as database:
-                report = Coordinator(PeerClient(credentials), workers).run(database, args.limit)
+                report = Coordinator(WorkerClient(credentials), workers).run(database, args.limit)
             print(engine.render(report))
             if any(report[name] for name in ("disputed", "unavailable", "wire_refused", "unassigned")):
                 return 3

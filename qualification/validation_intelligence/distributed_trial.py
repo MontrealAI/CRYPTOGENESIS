@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter_ns, process_time_ns
 
 from cryptogenesis.codec import canonical, digest, loads
-from cryptogenesis.peer_tls import PeerClient, certificate_pin
+from cryptogenesis.peer_tls import certificate_pin
 
 from ..peer_tls_fixture import OBSERVER, UNLISTED, lab_transport
 from . import distributed, queue
@@ -101,7 +101,7 @@ def _controls(database, transport, coordinator, workers, processes):
     client = coordinator.client
     request = {"schema": distributed.SCHEMA, "jobs": [{"mission": mission, "evidence": evidence}
                                                       for mission, evidence in _jobs(0, 1)]}
-    unauth = transport.client(UNLISTED)
+    unauth = distributed.WorkerClient(transport.credentials[UNLISTED])
     _check(unauth.post_json(workers[0].endpoint, distributed.ROUTE, request) is None,
            "a same-CA client outside the pin roster was admitted")
     wrong_leaf = replace(workers[0].endpoint, pin="0" * 64)
@@ -151,7 +151,7 @@ def main(argv=None):
             workers.append(distributed.Worker(replace(transport.endpoints[name], port=port), capacity))
             children.append(process)
         startup = perf_counter_ns() - start
-        coordinator = distributed.Coordinator(PeerClient(credentials), workers)
+        coordinator = distributed.Coordinator(distributed.WorkerClient(credentials), workers)
         rows = []
         for count in args.sizes:
             local = _measure(root / f"local-{count}.sqlite", count)
