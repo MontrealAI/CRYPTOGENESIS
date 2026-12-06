@@ -1,0 +1,73 @@
+{
+  "as_of_montreal": "2026-12-05",
+  "status": "REFERENCES_PINNED_BENCHMARK_NOT_RUN",
+  "sources": [
+    {
+      "repo": "ethereum/consensus-specs",
+      "tag": "v1.6.1",
+      "sha": "5fa6edcca8ab4cf548653e6680b17b9d3e04d225",
+      "license": "CC0-1.0",
+      "url": "https://github.com/ethereum/consensus-specs/releases/tag/v1.6.1",
+      "published": "2025-11-15T13:27:52Z",
+      "mechanism": "Beacon and sync committees",
+      "engineering_scope": "Compare externally pinned checkpoints. The upstream BLS aggregation model uses a different signature assumption."
+    },
+    {
+      "repo": "cometbft/cometbft",
+      "tag": "v0.40.1",
+      "sha": "22a34944f1b94d090d8a485433716cea8029a596",
+      "license": "Apache-2.0",
+      "url": "https://github.com/cometbft/cometbft/releases/tag/v0.40.1",
+      "published": "2026-12-05T14:59:04Z",
+      "mechanism": "Tendermint-family round changes",
+      "engineering_scope": "Reuse as a reference for authenticated predecessor rosters and retained lock state."
+    },
+    {
+      "repo": "anza-xyz/agave",
+      "tag": "v4.4.2",
+      "sha": "1def29ed73e3b6ab84dae0a0df02658b412ae67a",
+      "license": "Apache-2.0",
+      "url": "https://github.com/anza-xyz/agave/releases/tag/v4.4.2",
+      "published": "2026-11-27T19:04:56Z",
+      "mechanism": "Turbine propagation",
+      "engineering_scope": "Evaluate fanout and retrieval separately from consensus authorization."
+    },
+    {
+      "repo": "aptos-labs/aptos-core",
+      "tag": "aptos-node-v1.50.1",
+      "sha": "d7852a260780ff32200e7557895a43fe9f9e5918",
+      "license": "NOASSERTION",
+      "url": "https://github.com/aptos-labs/aptos-core/releases/tag/aptos-node-v1.50.1",
+      "published": "2026-11-13T01:32:18Z",
+      "mechanism": "Quorum Store and AptosBFT",
+      "engineering_scope": "Compare certifying batch availability before ordering. Review the license of the selected component."
+    },
+    {
+      "repo": "MystenLabs/sui",
+      "tag": "mainnet-v1.85.2",
+      "sha": "e36218779b8cae73cd5cd3bb07d7eef899385fa1",
+      "license": "Apache-2.0",
+      "url": "https://github.com/MystenLabs/sui/releases/tag/mainnet-v1.85.2",
+      "published": "2026-12-02T20:15:12Z",
+      "mechanism": "Mysticeti DAG ordering",
+      "engineering_scope": "Compare availability messages, DAG ordering and recovery under matched service assumptions."
+    },
+    {
+      "repo": "bitcoin/bitcoin",
+      "tag": "v32.1",
+      "sha": "f0de87f040621468b956f01f526a43a010310501",
+      "license": "MIT",
+      "url": "https://github.com/bitcoin/bitcoin/releases/tag/v32.1",
+      "published": "2026-10-28T14:23:53Z",
+      "mechanism": "Proof-of-work chain selection",
+      "engineering_scope": "Compare archival and light verification with distinct confirmation semantics."
+    }
+  ],
+  "paper": {
+    "title": "HotStuff: BFT Consensus in the Lens of Blockchain",
+    "revision": "1803.05069",
+    "url": "https://arxiv.org/abs/1803.05069",
+    "engineering_scope": "Compare pipelining under explicit partial-synchrony and quorum-signature assumptions."
+  },
+  "comparison_requirement": "Equal useful settlement, authority and finality scope; separate cryptographic assumptions, data availability and measured latency."
+}

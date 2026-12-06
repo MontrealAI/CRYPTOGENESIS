@@ -25,8 +25,8 @@ def require(condition, message):
         raise ledger.LedgerError(message)
 
 
-def elapsed(start):
-    return round(monotonic() - start, 3)
+def elapsed_ms(start):
+    return round((monotonic() - start) * 1000)
 
 
 def quorum_model(seats):
@@ -57,7 +57,7 @@ def inspect_seal(seal, parent, advanced, expected, started):
             "old_quorum": parent.quorum, "next_quorum": advanced.quorum,
             "epoch": advanced.state["epoch"], "round": seal["precommits"]["round"],
             "tip": advanced.tip, "seal_bytes": len(canonical(seal)),
-            "block_body_bytes": len(canonical(body)), "seconds_from_offer": elapsed(started)}
+            "block_body_bytes": len(canonical(body)), "ms_from_offer": elapsed_ms(started)}
 
 
 def run(output, halt_seconds):
@@ -148,7 +148,7 @@ def run(output, halt_seconds):
                 require(all(peers.status(role, before)["height"] == before for role in watched),
                         "native chain advanced below quorum")
                 sleep(0.15)
-            stalled = elapsed(halt_start)
+            stalled = elapsed_ms(halt_start)
             peers.start((unavailable[4],))
             peers.status(unavailable[4], before)
             certify(pending, available, already_offered=started)
@@ -173,10 +173,10 @@ def run(output, halt_seconds):
               "source": check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
               "scope": "valueless loopback mTLS; one host; one administrator; disposable credentials",
               "checkpoint": pin, "blocks": timeline, "active_seats": terminal.validator_count,
-              "staged_processes": len(roles), "under_quorum_seconds": stalled,
+              "staged_processes": len(roles), "under_quorum_ms": stalled,
               "continued_with_four_unavailable": True, "resumed_same_queued_transaction": True,
               "replaced_and_retired_one_seat": True, "alice": terminal.state["accounts"]["alice"]["balance"],
-              "bob": terminal.state["accounts"]["bob"]["balance"], "wall_seconds": elapsed(began),
+              "bob": terminal.state["accounts"]["bob"]["balance"], "wall_ms": elapsed_ms(began),
               "quorum_model": [quorum_model(n) for n in range(7, 14)]}
     wallet.write_json(output / "report.json", result)
 
@@ -193,7 +193,7 @@ def replay(output, pin, destination):
         require(chain.validator_count == 13 and chain.state["accounts"]["bob"]["balance"] == 10,
                 "restored membership or settlement differs from the registered workload")
         result = {"verdict": "PASS", "checkpoint": pin, "seats": chain.validator_count,
-                  "keyless": True, "elapsed_seconds": elapsed(started)}
+                  "keyless": True, "elapsed_ms": elapsed_ms(started)}
     print(json.dumps(result, sort_keys=True))
 
 

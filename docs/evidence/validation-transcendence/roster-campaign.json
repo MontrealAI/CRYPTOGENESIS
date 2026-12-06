@@ -1,0 +1,308 @@
+{
+  "adverse_observations": [
+    {
+      "outcome": "fixed round-roster admission refused a peer after the first certified addition",
+      "revision": "e72e330a9faaa1fd4914ef9ba021de7b54e3bd0f"
+    },
+    {
+      "outcome": "an activated signer lost local suite configuration when its store reopened",
+      "revision": "505375ec94ce65bee95fdaf97129969e6010084d"
+    },
+    {
+      "outcome": "eleven seals and the checkpoint completed before a timing type error in the summary writer. Reported timings come from producer stdout and were reconciled against the seals",
+      "revision": "8170a8d55a7ec0d8b10f79c192a295ceedba29af"
+    }
+  ],
+  "blocks": [
+    {
+      "block_body_bytes": 28299,
+      "canonical_native_certificate_bytes": 136256,
+      "canonical_precommit_proof_bytes": 136508,
+      "canonical_prevote_proof_bytes": 136506,
+      "epoch": 0,
+      "height": 1,
+      "ms_from_offer": 9082,
+      "next_quorum": 5,
+      "old_quorum": 5,
+      "operation": "transfer",
+      "public_seal_sha256": "578875865a90262f7b1a251c796115b5b3d06e1f488274a8906a882026763c47",
+      "round": 0,
+      "seal_bytes": 494241,
+      "seats_after": 7,
+      "seats_before": 7,
+      "tip": "094a062536d902cf939da40cef0c83908405abe0713b9f5080f76c36d6d92eb93f051f2d522762fe03dcfb97880bf0e2:a16cc500c694b417de60c2e650850b1c7fa3500e310093a196edf3fc48cb78a1ea2df418e18669e23e36c8822e5f55fd"
+    },
+    {
+      "block_body_bytes": 113046,
+      "canonical_native_certificate_bytes": 136256,
+      "canonical_precommit_proof_bytes": 136508,
+      "canonical_prevote_proof_bytes": 136506,
+      "epoch": 1,
+      "height": 2,
+      "ms_from_offer": 10166,
+      "next_quorum": 6,
+      "old_quorum": 5,
+      "operation": "add_validator",
+      "public_seal_sha256": "f838ca6fb3ff1876184bb9af99ef8f24ec611461a36e0efacf72abe07452538d",
+      "round": 0,
+      "seal_bytes": 663735,
+      "seats_after": 8,
+      "seats_before": 7,
+      "tip": "63f3a79b27d5d0bc6959fd37b15e5ec58fe4309fa4126176eda916ec18f1155526fc8f718ca63339246a1d0c33bd3d88:da4cc40cd5ab846d1bfc538ff116b690f786eb3548ce3c184033e275f53134b0e214694ac1461a8ca51a43a930ca5785"
+    },
+    {
+      "block_body_bytes": 113046,
+      "canonical_native_certificate_bytes": 163507,
+      "canonical_precommit_proof_bytes": 163759,
+      "canonical_prevote_proof_bytes": 163757,
+      "epoch": 2,
+      "height": 3,
+      "ms_from_offer": 11182,
+      "next_quorum": 7,
+      "old_quorum": 6,
+      "operation": "add_validator",
+      "public_seal_sha256": "72bd06011c0966029b7d3e7ce8f9d1c1a6b8cf3b3477837dcf6b622e3784db1b",
+      "round": 0,
+      "seal_bytes": 745488,
+      "seats_after": 9,
+      "seats_before": 8,
+      "tip": "b2136eaaf00ce55722417011dfc23ade6c360b7b62c5c73d8bca773b88592b5874a3a7b137ac97ca251b1b1d1d7496f9:36d25c4398a9bbd980b9ea25cb9f37dd52ee2f85e4f22cc080a6d41f2586df9be293f3b7c64d3fabc0520bcccf66a3ed"
+    },
+    {
+      "block_body_bytes": 113046,
+      "canonical_native_certificate_bytes": 190758,
+      "canonical_precommit_proof_bytes": 191010,
+      "canonical_prevote_proof_bytes": 191008,
+      "epoch": 3,
+      "height": 4,
+      "ms_from_offer": 12122,
+      "next_quorum": 7,
+      "old_quorum": 7,
+      "operation": "add_validator",
+      "public_seal_sha256": "976c274519922f778ac139b869155d6df683abe84b159ab037c720459b05ba53",
+      "round": 0,
+      "seal_bytes": 827241,
+      "seats_after": 10,
+      "seats_before": 9,
+      "tip": "0f22e34f53eb6ad62cd381285bab3dbdda0f221d3afd9abd71e9dcb9428ee67ea08758592569e072a4eda218dbe65ac5:29fee83a533f5f2c757d7bf102ab73020e3d03abba62d9be2da862eb5f8732ebc67d58073003857b7b2ffe0095fe251d"
+    },
+    {
+      "block_body_bytes": 113046,
+      "canonical_native_certificate_bytes": 190758,
+      "canonical_precommit_proof_bytes": 191010,
+      "canonical_prevote_proof_bytes": 191008,
+      "epoch": 4,
+      "height": 5,
+      "ms_from_offer": 12867,
+      "next_quorum": 8,
+      "old_quorum": 7,
+      "operation": "add_validator",
+      "public_seal_sha256": "406b3ef77fccc63850e3f44d41d587adcd2a00ebef6d2687d8c107195f448f95",
+      "round": 0,
+      "seal_bytes": 827241,
+      "seats_after": 11,
+      "seats_before": 10,
+      "tip": "d4487f6eacbfa0eaa4e9be964c298a8aef2b8cabb5906ebd8cb1861697c52976ef89d0238e071393af3bcaaf2e0dc955:fd295262803546849ec9389238890fa99513504256295dd3ab3599cca0974c61746a49ebcfbfb182c161c92d77516754"
+    },
+    {
+      "block_body_bytes": 113046,
+      "canonical_native_certificate_bytes": 218009,
+      "canonical_precommit_proof_bytes": 218261,
+      "canonical_prevote_proof_bytes": 218259,
+      "epoch": 5,
+      "height": 6,
+      "ms_from_offer": 14087,
+      "next_quorum": 9,
+      "old_quorum": 8,
+      "operation": "add_validator",
+      "public_seal_sha256": "348315e2c201fba65e0c655533fc62eab1de5568e2d5530f25c023e86cc99620",
+      "round": 0,
+      "seal_bytes": 908994,
+      "seats_after": 12,
+      "seats_before": 11,
+      "tip": "b1305ce8110704055bc94374ec20346eb0ad8a9e69800d3b7661785d6d8a95a3523dfc40b355c173b9d199065ec76273:a5bc33263eefd1a1265e57a8389347716f3e281fad290e4883c1614cdf497b11c8abf16b3e5ef27d5b45430f5bc1b112"
+    },
+    {
+      "block_body_bytes": 113046,
+      "canonical_native_certificate_bytes": 245260,
+      "canonical_precommit_proof_bytes": 245512,
+      "canonical_prevote_proof_bytes": 245510,
+      "epoch": 6,
+      "height": 7,
+      "ms_from_offer": 19549,
+      "next_quorum": 9,
+      "old_quorum": 9,
+      "operation": "add_validator",
+      "public_seal_sha256": "4046019d6f7b1d7ff5c2f6d26031ea409e8268a92c441a45065d5e7a4780a803",
+      "round": 0,
+      "seal_bytes": 990747,
+      "seats_after": 13,
+      "seats_before": 12,
+      "tip": "1b66aa5a2a9a9292a16851329320669a6447cf6844fc6d33caeaeb7e1ad1365550354fa5520a788937209b6cc1f23ca7:9038efa0dfeb099dfba0cf9ba5758c15ec2ef8347bf0fbbb34e5613e9a26e6584e546ae2a6097a04181388dae1aac8c5"
+    },
+    {
+      "block_body_bytes": 28299,
+      "canonical_native_certificate_bytes": 245260,
+      "canonical_precommit_proof_bytes": 245512,
+      "canonical_prevote_proof_bytes": 245510,
+      "epoch": 6,
+      "height": 8,
+      "ms_from_offer": 26201,
+      "next_quorum": 9,
+      "old_quorum": 9,
+      "operation": "transfer",
+      "public_seal_sha256": "ca9da2cc92db00755c33c26e22397e3f26b0cd778de2750ea8664a84d8221c6c",
+      "round": 0,
+      "seal_bytes": 821253,
+      "seats_after": 13,
+      "seats_before": 13,
+      "tip": "63b4f6cc56b9848bf0eeb2d39e334cd04aa434081a8657fbe4c5b17130f6d76b45eac26185c93db70ffdffd26c69d6a3:38911ed79f83ada6d4f314c4df1d8d9d8ea004f625e16e68d26556f82a9970953c516d4ae030303ebcf71307e132b621"
+    },
+    {
+      "block_body_bytes": 28299,
+      "canonical_native_certificate_bytes": 245260,
+      "canonical_precommit_proof_bytes": 245512,
+      "canonical_prevote_proof_bytes": 245510,
+      "epoch": 6,
+      "height": 9,
+      "ms_from_offer": 26399,
+      "next_quorum": 9,
+      "old_quorum": 9,
+      "operation": "transfer",
+      "public_seal_sha256": "e70f8f4a18b69239abc1567d67aa94529f35ce55203fb4c4c553bef69ce24fc1",
+      "round": 0,
+      "seal_bytes": 821253,
+      "seats_after": 13,
+      "seats_before": 13,
+      "tip": "6e66074f5c65e84aa9e82dbed8fa1a83d0c8a3fe79ee801f91c688bd2f303c678c87aeefd8f873db1d942da3cf082371:19f4cccba0b8d1623e40228e59020d10c26e2b276d69bb580dc44bebffca3fbf9146726dc323b5939454e4313dc0dd87"
+    },
+    {
+      "block_body_bytes": 112873,
+      "canonical_native_certificate_bytes": 245260,
+      "canonical_precommit_proof_bytes": 245512,
+      "canonical_prevote_proof_bytes": 245510,
+      "epoch": 7,
+      "height": 10,
+      "ms_from_offer": 24982,
+      "next_quorum": 9,
+      "old_quorum": 9,
+      "operation": "replace_validator",
+      "public_seal_sha256": "3b95951ef4e068c22706e954800ee9ed8e8b51e864b56bf1d1043112c5851725",
+      "round": 0,
+      "seal_bytes": 990402,
+      "seats_after": 13,
+      "seats_before": 13,
+      "tip": "6f8f3b9abf8e3b68bd573f26a7b37654a15e2ec831a53dbb78d3619322abc7de848c1d37a9cc08a0af278b1ca7e94e6e:584fd24b44c2bc01ea4ecf4d5e278611574ba21597258e4a63f971570417a521c18a60da0331024a970274e917af9128"
+    },
+    {
+      "block_body_bytes": 28300,
+      "canonical_native_certificate_bytes": 245260,
+      "canonical_precommit_proof_bytes": 245512,
+      "canonical_prevote_proof_bytes": 245510,
+      "epoch": 7,
+      "height": 11,
+      "ms_from_offer": 9927,
+      "next_quorum": 9,
+      "old_quorum": 9,
+      "operation": "transfer",
+      "public_seal_sha256": "72b66d8dfa0e3718204c50ec8804535a43bb45bf168e73033bd49322ba115ba8",
+      "round": 0,
+      "seal_bytes": 821256,
+      "seats_after": 13,
+      "seats_before": 13,
+      "tip": "f8db520696619811bd69cefeac60366e4e49dc4b7e22c91d2ac89920b3c9fc95377cc7fed65e60c9f7bdd487de304a34:ad620930a03054968a9fffbf9f3771d2e7eb4d4f2c104c57a26e748b15d898ea30b0aa9c42453a34069f15ef45327052"
+    }
+  ],
+  "checkpoint": {
+    "chain_id": "28c1610f138c82bdaf0566a5df4e3235b045200d0a2f0c27d79b22a396febb9cd67f4c893911cfb9daa7644c50e6eba7:23b8c507e7f7c58cd64b5cb8163b25eed3e23b6f75c34cb1a5bbd8a49e48d5a855b8ded01fb0216dc872a0d43f56ab7a",
+    "height": 11,
+    "state_root": "5238ea46866277acb91f414aa26431af53a8099f8aebbb534cce73fe9fb30cf5b0c1b366da7602a618dc31b783c25438:511ab4c4b416e60e29930a0ce4138ac5ef94b36bb27a6a88bfaa818b8ac32e4f41e0edc1202f38265b07b161e97cbd14",
+    "tip": "f8db520696619811bd69cefeac60366e4e49dc4b7e22c91d2ac89920b3c9fc95377cc7fed65e60c9f7bdd487de304a34:ad620930a03054968a9fffbf9f3771d2e7eb4d4f2c104c57a26e748b15d898ea30b0aa9c42453a34069f15ef45327052"
+  },
+  "checks": {
+    "ceiling_refused": true,
+    "halted_with_five_unavailable_during_observation": true,
+    "preenrolled_observer_could_not_submit": true,
+    "previously_offline_peers_recovered_to_same_tip": true,
+    "replaced_and_retired_one_seat": true,
+    "resumed_same_payment_after_quorum_recovered": true,
+    "state_after_refusal_matches_checkpoint": true,
+    "succeeded_with_four_unavailable": true
+  },
+  "cold_replay": {
+    "checkpoint": {
+      "chain_id": "28c1610f138c82bdaf0566a5df4e3235b045200d0a2f0c27d79b22a396febb9cd67f4c893911cfb9daa7644c50e6eba7:23b8c507e7f7c58cd64b5cb8163b25eed3e23b6f75c34cb1a5bbd8a49e48d5a855b8ded01fb0216dc872a0d43f56ab7a",
+      "height": 11,
+      "state_root": "5238ea46866277acb91f414aa26431af53a8099f8aebbb534cce73fe9fb30cf5b0c1b366da7602a618dc31b783c25438:511ab4c4b416e60e29930a0ce4138ac5ef94b36bb27a6a88bfaa818b8ac32e4f41e0edc1202f38265b07b161e97cbd14",
+      "tip": "f8db520696619811bd69cefeac60366e4e49dc4b7e22c91d2ac89920b3c9fc95377cc7fed65e60c9f7bdd487de304a34:ad620930a03054968a9fffbf9f3771d2e7eb4d4f2c104c57a26e748b15d898ea30b0aa9c42453a34069f15ef45327052"
+    },
+    "elapsed_ms": 6306,
+    "keyless": true,
+    "seats": 13,
+    "verdict": "PASS"
+  },
+  "enumerated_quorums": [
+    {
+      "fault_budget": 2,
+      "minimum_overlap": 3,
+      "quorum": 5,
+      "quorum_pairs_checked": 210,
+      "seats": 7
+    },
+    {
+      "fault_budget": 2,
+      "minimum_overlap": 4,
+      "quorum": 6,
+      "quorum_pairs_checked": 378,
+      "seats": 8
+    },
+    {
+      "fault_budget": 2,
+      "minimum_overlap": 5,
+      "quorum": 7,
+      "quorum_pairs_checked": 630,
+      "seats": 9
+    },
+    {
+      "fault_budget": 3,
+      "minimum_overlap": 4,
+      "quorum": 7,
+      "quorum_pairs_checked": 7140,
+      "seats": 10
+    },
+    {
+      "fault_budget": 3,
+      "minimum_overlap": 5,
+      "quorum": 8,
+      "quorum_pairs_checked": 13530,
+      "seats": 11
+    },
+    {
+      "fault_budget": 3,
+      "minimum_overlap": 6,
+      "quorum": 9,
+      "quorum_pairs_checked": 24090,
+      "seats": 12
+    },
+    {
+      "fault_budget": 4,
+      "minimum_overlap": 5,
+      "quorum": 9,
+      "quorum_pairs_checked": 255255,
+      "seats": 13
+    }
+  ],
+  "local_producer_revision": "8170a8d55a7ec0d8b10f79c192a295ceedba29af",
+  "producer_tree": "77ab3c1da53d8b60ef5b52be8b48dacd7fbb7107",
+  "published_identical_source_revision": "c9a9ce723a05eb6fb0921aff5be674587ab73883",
+  "roster_trial": "PASS",
+  "schema": "sov.validation-transcendence-roster.v1",
+  "scope": "one host, one administrative failure domain, loopback mTLS, disposable roles and valueless TEST",
+  "terminal": {
+    "alice_TEST": 990,
+    "bob_TEST": 10,
+    "seats": 13,
+    "total_TEST": 1000
+  },
+  "under_quorum_observation_lower_bound_ms": 6000
+}

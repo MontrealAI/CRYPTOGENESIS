@@ -1,0 +1,119 @@
+{
+  "scenarios": [
+    {
+      "case": "demonstration",
+      "input": {
+        "authorized_reserve_atoms": 2000,
+        "domains": [
+          {
+            "costs_atoms_per_period": {
+              "hardware": 1000,
+              "labor": 2000
+            },
+            "name": "shared-laboratory-domain",
+            "seats": 13
+          }
+        ],
+        "periods": 4,
+        "realized_fee_paying_outcomes_per_period": 10,
+        "realized_service_receipts_atoms_per_period": 250,
+        "validator_share_atoms_per_finalized_outcome": 250
+      },
+      "output": {
+        "assumed_new_native_issuance_atoms": "0",
+        "break_even_fee_paying_outcomes_per_period": 11,
+        "complete_deficit_periods_fundable": 8,
+        "cost_atoms_per_period": "3000",
+        "domains_to_form_quorum": 1,
+        "domains_to_stop_finality": 1,
+        "income_atoms_per_period": "2750",
+        "largest_declared_domain_seats": 13,
+        "modeled_shared_domains": 1,
+        "quorum": 9,
+        "remaining_authorized_reserve_at_horizon_atoms": "1000",
+        "scope": "Input-defined shared domains and per-period accounting. Operator attribution, independence, reported costs, reserve authority and realized receipts require external evidence.",
+        "seat_unavailability_to_stop_finality": 5,
+        "seats": 13,
+        "shortfall_atoms_per_period": "250",
+        "unfunded_cost_at_horizon_atoms": "0"
+      }
+    },
+    {
+      "case": "lower_adoption",
+      "input": {
+        "authorized_reserve_atoms": 2000,
+        "domains": [
+          {
+            "costs_atoms_per_period": {
+              "hardware": 1000,
+              "labor": 2000
+            },
+            "name": "shared-laboratory-domain",
+            "seats": 13
+          }
+        ],
+        "periods": 4,
+        "realized_fee_paying_outcomes_per_period": 3,
+        "realized_service_receipts_atoms_per_period": 250,
+        "validator_share_atoms_per_finalized_outcome": 250
+      },
+      "output": {
+        "assumed_new_native_issuance_atoms": "0",
+        "break_even_fee_paying_outcomes_per_period": 11,
+        "complete_deficit_periods_fundable": 1,
+        "cost_atoms_per_period": "3000",
+        "domains_to_form_quorum": 1,
+        "domains_to_stop_finality": 1,
+        "income_atoms_per_period": "1000",
+        "largest_declared_domain_seats": 13,
+        "modeled_shared_domains": 1,
+        "quorum": 9,
+        "remaining_authorized_reserve_at_horizon_atoms": "0",
+        "scope": "Input-defined shared domains and per-period accounting. Operator attribution, independence, reported costs, reserve authority and realized receipts require external evidence.",
+        "seat_unavailability_to_stop_finality": 5,
+        "seats": 13,
+        "shortfall_atoms_per_period": "2000",
+        "unfunded_cost_at_horizon_atoms": "6000"
+      }
+    },
+    {
+      "case": "lower_retained_fees",
+      "input": {
+        "authorized_reserve_atoms": 2000,
+        "domains": [
+          {
+            "costs_atoms_per_period": {
+              "hardware": 1000,
+              "labor": 2000
+            },
+            "name": "shared-laboratory-domain",
+            "seats": 13
+          }
+        ],
+        "periods": 4,
+        "realized_fee_paying_outcomes_per_period": 10,
+        "realized_service_receipts_atoms_per_period": 250,
+        "validator_share_atoms_per_finalized_outcome": 100
+      },
+      "output": {
+        "assumed_new_native_issuance_atoms": "0",
+        "break_even_fee_paying_outcomes_per_period": 28,
+        "complete_deficit_periods_fundable": 1,
+        "cost_atoms_per_period": "3000",
+        "domains_to_form_quorum": 1,
+        "domains_to_stop_finality": 1,
+        "income_atoms_per_period": "1250",
+        "largest_declared_domain_seats": 13,
+        "modeled_shared_domains": 1,
+        "quorum": 9,
+        "remaining_authorized_reserve_at_horizon_atoms": "0",
+        "scope": "Input-defined shared domains and per-period accounting. Operator attribution, independence, reported costs, reserve authority and realized receipts require external evidence.",
+        "seat_unavailability_to_stop_finality": 5,
+        "seats": 13,
+        "shortfall_atoms_per_period": "1750",
+        "unfunded_cost_at_horizon_atoms": "5000"
+      }
+    }
+  ],
+  "status": "HYPOTHETICAL_EXACT_ARITHMETIC"
+}
