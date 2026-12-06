@@ -432,12 +432,51 @@
     "site_service_started": false
   },
   "publication_acceptance": {
-    "status": "CLEAN_MATRIX_AWAITING_DISPATCH",
+    "status": "CLEAN_MATRIX_PASSED",
     "branch": "verification/sovereign-testnet-v0.1.0-rc.12",
     "workflow": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/workflows/testnet-published-consumer.yml",
     "tag": "sovereign-testnet-v0.1.0-rc.12",
     "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
-    "manifest_sha256": "25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e"
+    "manifest_sha256": "25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e",
+    "run_id": 47642658807,
+    "run_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807",
+    "observed_date": "2026-12-06",
+    "jobs": [
+      {
+        "platform": "Linux x86-64",
+        "job_id": 146060333803,
+        "artifact_id": 15985482947,
+        "sha256": "3d7df23ba5b7fb4aa79e651cb9a64ffd2dfb833e8ffa233049a887e4e8fd9457",
+        "downloads": 38
+      },
+      {
+        "platform": "macOS Arm64",
+        "job_id": 146060334048,
+        "artifact_id": 15984598584,
+        "sha256": "3f1f41d49f30f7de3d042dc9af5886be321df616f31d32ac355014f7862639ad",
+        "downloads": 7
+      },
+      {
+        "platform": "Windows AMD64",
+        "job_id": 146060334097,
+        "artifact_id": 15984299219,
+        "sha256": "120908ee8381690d096eeee6678dac157cd09e3db986f32a688d695ca67c3f42",
+        "downloads": 7
+      }
+    ],
+    "receipt_verification": {
+      "downloaded_archive_sha256_matches_github": true,
+      "zip_crc_passed": true,
+      "exact_release_source_manifest_attestation_records_match": true,
+      "desktop_inventories_match_linux": true,
+      "historical_checkpoint_height": 2,
+      "identical_historical_checkpoint": true,
+      "wallet_height_each": 6,
+      "linux_installed_prague_tests_passed": 16,
+      "linux_funded_history_height": 29,
+      "linux_independent_producer_records": 12,
+      "scope": "Hosted public-download and installation verification; independent readback of receipt ZIPs and their consistency, not a new installation, site commissioning, independent operational observation or financial authorization."
+    }
   },
   "four_validator_launch": {
     "profile": "controlled valueless",
