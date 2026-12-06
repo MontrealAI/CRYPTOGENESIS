@@ -1,0 +1,231 @@
+{
+  "accounting": {
+    "conserved_valueless_asset_units": 1000000,
+    "expected_refusals": 1,
+    "native_certificates_per_arm": 19,
+    "observations": 104,
+    "ordered_contract_logs": 24,
+    "registered_operations": 14,
+    "rounding_previews": 7,
+    "successful": 13,
+    "terminal_shares": 0,
+    "vault_rounding_units": 1
+  },
+  "artifacts": {
+    "anvil.json": {
+      "bytes": 10948,
+      "sha256": "7462d1e23fc95896252ab9d1780b3e74288a63354ad581c8c0a7aaddd3d13719"
+    },
+    "fresh-geth-replay.json": {
+      "bytes": 2681,
+      "sha256": "ce7dc586e48d784b0aefcfa371840bcb8225e9d63d34ad34fec3e265f398c56f"
+    },
+    "fresh-rc9-geth.json": {
+      "bytes": 13561,
+      "sha256": "93d62cf6b9e9813c61a44d160938e196ee77a4e3ce1bacbb53d8a260e7300e5b"
+    },
+    "fresh-rc9-replay.json": {
+      "bytes": 1353,
+      "sha256": "227cc748eb5feef50d339c3de81547040f8fec595d1fb5d1aed96e254cb1958d"
+    },
+    "rc11-rollback-replay.json": {
+      "bytes": 1353,
+      "sha256": "4bf57dfdf1e3036da6d5c8ca4030ab7de1addceb55537a5f899eb7361a4d0f41"
+    },
+    "rc11-stock-archive.sha256": {
+      "bytes": 1791,
+      "sha256": "3280e1b3fa484cdc5cd2250da7bcbd80f3cf9e6bd3685c2881527da380beecef"
+    },
+    "rc11-stock-profile.json": {
+      "bytes": 11043,
+      "sha256": "ea30fffb0d895583e9d908cab6185a31ab2959901ab4de8670c2ed80549b804e"
+    },
+    "rc11-stock-replay.json": {
+      "bytes": 1353,
+      "sha256": "58f500f58d02ff33487de339079aea6337723145d2077e903404678b8468d8c3"
+    },
+    "rc11-stock-restore-profile.json": {
+      "bytes": 11016,
+      "sha256": "ed109bc0f4ec783fd23428ac5d4b64e5d4740cce3f629c6e03b0e2f580696e66"
+    },
+    "rc11-stock-restores-supervised-profile.json": {
+      "bytes": 11020,
+      "sha256": "24b809fee98c7efc3ea74fea62bb5ee7707c8ffb96604443a1732c430f595c66"
+    },
+    "rc11-supervised-archive.sha256": {
+      "bytes": 1791,
+      "sha256": "925a4156a52f7468eb25f6fbd655f867b6e52e932980bed7546281fbf669ec38"
+    },
+    "rc11-supervised-profile.json": {
+      "bytes": 11011,
+      "sha256": "4ced0f18ec8c002ebef2e5241bdb8dc038b585678decbd752774be0bc152ecb3"
+    },
+    "rc11-supervised-replay.json": {
+      "bytes": 1352,
+      "sha256": "7773b3f7ef16ad76fb2410a2b0f80ea9d06566297fbf78c61f042df694511851"
+    },
+    "rc11-supervised-restore-profile.json": {
+      "bytes": 11009,
+      "sha256": "2c41022ad6dccbe22ec8ecc9ed2c5dcfdce4795413cc6067f21f801c3ef3f082"
+    }
+  },
+  "earlier_trials": {
+    "fixed_archive_restore_interval_ns": {
+      "stock": [
+        57577436038,
+        55336062848,
+        54805107678
+      ],
+      "supervised": [
+        6649611694,
+        6703161447,
+        6495096480
+      ]
+    },
+    "fixed_archive_restore_median_ns": {
+      "stock": 55336062848,
+      "supervised": 6649611694
+    },
+    "highest_reaped_child_kib": {
+      "stock": 51464,
+      "supervised": 570644
+    },
+    "profiled_production_interval_ns": {
+      "stock": 184658146718,
+      "supervised": 18247290750
+    },
+    "scope": "Authenticated RC.11 wheel with the historical RC.9 fixture governance descriptor. The source-bound RC.11 trial above supersedes this timing evidence for admission decisions."
+  },
+  "fresh_reproduction_interval_ns": {
+    "geth": 545041205,
+    "geth_restore": 564918487,
+    "rc9": 189089012272,
+    "rc9_restore": 55892338254
+  },
+  "host": {
+    "archive_storage": "disposable memory-backed filesystem for fresh timed runs",
+    "cpu": "Intel Xeon Platinum 8573C",
+    "execution": "Linux x86-64, sequential CPU workload",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16"
+  },
+  "original_recorded_interval_ns": {
+    "geth": 716040089,
+    "geth_restore": 601593579,
+    "native": 262077083183,
+    "native_restore": 78631901237
+  },
+  "provenance": {
+    "anvil_archive_sha256": "577ba5548f74748c7e75bd324a98084b8812b1a34001b5c9527c832975ad06bc",
+    "anvil_source_cargo_lock_sha256": "94e91c6f6afc23f93700d818456ce44150829415349d3efceb83474006c88661",
+    "compiled_sha256": "2b15902b96eea10cc5c23487ae69e3a970c57a00faca37f63a9da71206a3e524",
+    "geth_commit": "8f1cb1550562e2066276b9b815af025758e03926",
+    "geth_sha256": "0abd10aa1ade75ef4caab7a18cfd2a5b3cdc8ba2ef2acdba5a3bf749ffb406a2",
+    "original_comparison_sha256": "3556141d5627ecdef7ac704d1f212a1bb71f2086de29fca86b239b7af578a676",
+    "original_evidence_source": "3e71a1e3ee5a6f4b4fb595208ec17d756b4124b7",
+    "protocol_sha256": "9cd9854d1ed023e52ff3ba9f91ef361cc7d0352ac7af56eada13cce98cefdada",
+    "rc11_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+    "rc11_wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8",
+    "rc9_wheel_sha256": "63a653f2d23df8d5f0097e2ac9795e04b1af72765d770f6656b728c64435c5b2"
+  },
+  "purpose": "Compare local valueless economic workflows and recovery on authenticated packages.",
+  "result": {
+    "same_fork_anvil_interval_ns": 351749781,
+    "stock": {
+      "child_highwater_kib": 51320,
+      "full_wall_ns": 185892445927,
+      "interval_ns": 179427491662,
+      "matches": 14,
+      "measured_cpu_seconds": 179.725731,
+      "recorded": "2026-12-05T19:39:56-05:00",
+      "terminal_pin": {
+        "block_id": "06c463f2652c337177661b61a980825f31dcfa3f09055060990e2df6b6f8cea7b125a6299b46a1b4d4fe0caafe54dad4:4193cdd645306a6ef175dff4453ae59a7d4787942559a54e471f0b5393e28280ee16dd15cd264b7159b0ffeff5ad72d4",
+        "chain_id": "a9e4535c9990b26b2ab60ac03919b29b29fb85b1c82a54b359661efd68beb968e5076d06556f7ab9e4e6fda705fc51d9:800d9ebb95b1819ce8cf302550c9f7c48f1eb43b9a16f5b66a5ce78f4c5c11ac9af4cb54fb7522aeaaabf883c2a1379c",
+        "height": 19,
+        "state_root": "7b5fe025157a8a1e1c6ad6c160fb1694ccc174517e83cc1fa86093e9c30360db21a0e2aecf7ef82d5158f192ff4b7e4a:eb3353f1475633f026fd992c1ecd32b2771d4d1b37c37fbe13089154dbf820c1e7b52b46936671e16c842853f75f1d8b"
+      },
+      "worker_exchange_ns": 167466536137,
+      "worker_exchanges": 182
+    },
+    "stock_restores_stock_archive": {
+      "child_highwater_kib": 51008,
+      "full_wall_ns": 54736738978,
+      "interval_ns": 54735148204,
+      "matches": 14,
+      "measured_cpu_seconds": 52.786164,
+      "recorded": "2026-12-05T19:41:16-05:00",
+      "terminal_pin": {
+        "block_id": "06c463f2652c337177661b61a980825f31dcfa3f09055060990e2df6b6f8cea7b125a6299b46a1b4d4fe0caafe54dad4:4193cdd645306a6ef175dff4453ae59a7d4787942559a54e471f0b5393e28280ee16dd15cd264b7159b0ffeff5ad72d4",
+        "chain_id": "a9e4535c9990b26b2ab60ac03919b29b29fb85b1c82a54b359661efd68beb968e5076d06556f7ab9e4e6fda705fc51d9:800d9ebb95b1819ce8cf302550c9f7c48f1eb43b9a16f5b66a5ce78f4c5c11ac9af4cb54fb7522aeaaabf883c2a1379c",
+        "height": 19,
+        "state_root": "7b5fe025157a8a1e1c6ad6c160fb1694ccc174517e83cc1fa86093e9c30360db21a0e2aecf7ef82d5158f192ff4b7e4a:eb3353f1475633f026fd992c1ecd32b2771d4d1b37c37fbe13089154dbf820c1e7b52b46936671e16c842853f75f1d8b"
+      },
+      "worker_exchange_ns": 49960421749,
+      "worker_exchanges": 55
+    },
+    "stock_restores_supervised_archive": {
+      "child_highwater_kib": 51068,
+      "full_wall_ns": 52966653564,
+      "interval_ns": 52965336751,
+      "matches": 14,
+      "measured_cpu_seconds": 51.107754,
+      "recorded": "2026-12-05T19:42:17-05:00",
+      "terminal_pin": {
+        "block_id": "c87780da0aba43a0a74af4b0cf99d36174c726b981c7ed2fcdefd41e87873a937661c91ad708fc14bd2997f2abb532ba:69b7b6beda36498b4cabfc358661256ee1d17c1da9e7de9b49628ff4520e67d1d2006bba2b3067db79a7f73752a47b9f",
+        "chain_id": "40dfca89e0a8120aaac24631f422b05862766c488948839bed5056068741ef2971764e197242daa36d14e37366ac16cc:9fdb0e9a6f31662590ace1d95288a9c092391f3cd1164c9feb772c895640f5165e542f239e86debf7b38b1026662becb",
+        "height": 19,
+        "state_root": "8a69d1cb3f33056ef212ef2281324f150c42d04fff43605f298307de1699b5cb4fe8ebbf77c29f9cb35c889c41e3bb20:83311b542e6af435e107b7a7819246b495979b80b904a845f3c378c30c15745d38e6a1be9babafbb3754584e7b4dd3e8"
+      },
+      "worker_exchange_ns": 48267873133,
+      "worker_exchanges": 55
+    },
+    "supervised": {
+      "child_highwater_kib": 51640,
+      "full_wall_ns": 25045217356,
+      "interval_ns": 17997076719,
+      "matches": 14,
+      "measured_cpu_seconds": 25.293741,
+      "recorded": "2026-12-05T19:40:21-05:00",
+      "terminal_pin": {
+        "block_id": "c87780da0aba43a0a74af4b0cf99d36174c726b981c7ed2fcdefd41e87873a937661c91ad708fc14bd2997f2abb532ba:69b7b6beda36498b4cabfc358661256ee1d17c1da9e7de9b49628ff4520e67d1d2006bba2b3067db79a7f73752a47b9f",
+        "chain_id": "40dfca89e0a8120aaac24631f422b05862766c488948839bed5056068741ef2971764e197242daa36d14e37366ac16cc:9fdb0e9a6f31662590ace1d95288a9c092391f3cd1164c9feb772c895640f5165e542f239e86debf7b38b1026662becb",
+        "height": 19,
+        "state_root": "8a69d1cb3f33056ef212ef2281324f150c42d04fff43605f298307de1699b5cb4fe8ebbf77c29f9cb35c889c41e3bb20:83311b542e6af435e107b7a7819246b495979b80b904a845f3c378c30c15745d38e6a1be9babafbb3754584e7b4dd3e8"
+      },
+      "worker_exchange_ns": 6088703251,
+      "worker_exchanges": 182
+    },
+    "supervised_restores_stock_archive": {
+      "child_highwater_kib": 51152,
+      "full_wall_ns": 7479430524,
+      "interval_ns": 6584982638,
+      "matches": 14,
+      "measured_cpu_seconds": 7.573501,
+      "recorded": "2026-12-05T19:41:24-05:00",
+      "terminal_pin": {
+        "block_id": "06c463f2652c337177661b61a980825f31dcfa3f09055060990e2df6b6f8cea7b125a6299b46a1b4d4fe0caafe54dad4:4193cdd645306a6ef175dff4453ae59a7d4787942559a54e471f0b5393e28280ee16dd15cd264b7159b0ffeff5ad72d4",
+        "chain_id": "a9e4535c9990b26b2ab60ac03919b29b29fb85b1c82a54b359661efd68beb968e5076d06556f7ab9e4e6fda705fc51d9:800d9ebb95b1819ce8cf302550c9f7c48f1eb43b9a16f5b66a5ce78f4c5c11ac9af4cb54fb7522aeaaabf883c2a1379c",
+        "height": 19,
+        "state_root": "7b5fe025157a8a1e1c6ad6c160fb1694ccc174517e83cc1fa86093e9c30360db21a0e2aecf7ef82d5158f192ff4b7e4a:eb3353f1475633f026fd992c1ecd32b2771d4d1b37c37fbe13089154dbf820c1e7b52b46936671e16c842853f75f1d8b"
+      },
+      "worker_exchange_ns": 1955744677,
+      "worker_exchanges": 55
+    }
+  },
+  "schema": "sovereign.qualification.erc4626-frontier.v1",
+  "standalone_archive": {
+    "histories": 3,
+    "name": "SOVEREIGN-OMEGA-RC11-Keyless-Research-Receipts.zip",
+    "sha256": "d0ee8bba83a0714614be1c190f258d116109b1a9ce4d4953275f51bacfdc8b2e"
+  },
+  "timezone": "America/Toronto",
+  "verdicts": {
+    "compiled_reference_outcomes_and_geth_gas": "PASS",
+    "governed_native_revm_admission": "NOT RUN",
+    "historical_reproduction": "PASS",
+    "native_faster_than_geth_in_local_vault_fixture": "FAIL",
+    "orchestrated_distributed_settlement_and_complete_cost": "NOT RUN",
+    "productive_compounding": "NOT RUN",
+    "rc11_scoped_local_execution_and_recovery": "PASS"
+  }
+}

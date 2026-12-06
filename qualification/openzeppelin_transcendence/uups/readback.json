@@ -1,0 +1,115 @@
+{
+  "schema": "sovereign.qualification.openzeppelin-uups.v1",
+  "engine": "anvil/v1.10.1",
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "fork": "prague",
+  "lock_sha256": "57dc0588c3f6637b08c3789577909c3ee7be187a1f37e0d2983f1c73ab45e786",
+  "upstream": {
+    "contracts": "5fd1781b1454fd1ef8e722282f86f9293cacf256",
+    "contracts-upgradeable": "7bf4727aacdbfaa0f36cbd664654d0c9e1dc52bf"
+  },
+  "fixture_sha256": "9b8e6275650919fa54e21b9f1369c4c84f2cf81a659de4c1a2930b51544ab13b",
+  "imports": {
+    "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol": "d20bb6bb32dd1fdb895914012ad08dc1e4bbd66df2e75a02c1ca97d884df70ed",
+    "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol": "18fd32f4ee1c70a19b089839935db44400e59c4724b7e02e430defd1eb670eb5",
+    "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol": "41a3040398d53999dea3251ff8906e11ec1a699362a1d8f4a55bfc7709cc00f3",
+    "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol": "caf06b4c93bbc1d54eb772e76e949bd4a2520c535cc591d07e57cbafaf90b2fd",
+    "@openzeppelin/contracts/proxy/utils/Initializable.sol": "f527a063813c2bf60c153fb08e38539578935402894fcc36fac42324ca325d3b",
+    "@openzeppelin/contracts/proxy/utils/UUPSUpgradeable.sol": "b5af3bfd79a32c6da2d09b0be38d9b63dcd0d159a1a4a0198431fd00acc1fd52",
+    "@openzeppelin/contracts/proxy/Proxy.sol": "fa8aae37b2939371fcbce48b814c0d5c7e57e3e267f348459f29941937746c98",
+    "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol": "a89ba2032ab25959c6fde1e508ebf8f966ff632703d3ef79684f578a8fa8033f",
+    "@openzeppelin/contracts/interfaces/draft-IERC1822.sol": "73653312bc2eda0ec231553a5295242eaef2d4f46a023532d45fe76cbd0f565f",
+    "@openzeppelin/contracts/proxy/beacon/IBeacon.sol": "c1c9726bbb0ec4c540c7c98059dcded69a8586b46c168036672381033ee76239",
+    "@openzeppelin/contracts/interfaces/IERC1967.sol": "c4e901318ab6d4963582c62c62ce988a34c68dbae71846b67decacde79e9a317",
+    "@openzeppelin/contracts/utils/Address.sol": "73e54e15285455f0e01e136c3663732641537614723ae5dbd820eb3cb036b1fd",
+    "@openzeppelin/contracts/utils/StorageSlot.sol": "75704538dcb223239280c6726d9a31cf769a7816718517c997fc7d63bdb70778",
+    "@openzeppelin/contracts/utils/Errors.sol": "0704b9d6c032cca8512a3bc3f30f49f86f1f03102d2896a3d23e794b82efea66",
+    "@openzeppelin/contracts/utils/LowLevelCall.sol": "e128cbe9c6c406d5a42c26e4079c0a95b369ce552f2d0c3dfd2fcb836c5708f2"
+  },
+  "v1_layout": [
+    [
+      "recordedUnits",
+      "0",
+      0,
+      "t_uint256"
+    ]
+  ],
+  "v2_layout": [
+    [
+      "recordedUnits",
+      "0",
+      0,
+      "t_uint256"
+    ],
+    [
+      "sequence",
+      "1",
+      0,
+      "t_uint256"
+    ]
+  ],
+  "retained_units": "128000000000000000000000000000000000000",
+  "retained_unit_bits": 127,
+  "sequence": "37",
+  "same_proxy": true,
+  "same_owner": true,
+  "cases": [
+    {
+      "name": "deploy_v1",
+      "success": true,
+      "gas": "617867"
+    },
+    {
+      "name": "deploy_v2",
+      "success": true,
+      "gas": "683159"
+    },
+    {
+      "name": "implementation_initializer_refused",
+      "success": false,
+      "gas": "24414",
+      "refusal": {
+        "error": "InvalidInitialization",
+        "selector": "0xf92ee8a9"
+      }
+    },
+    {
+      "name": "deploy_proxy_and_initialize",
+      "success": true,
+      "gas": "200143"
+    },
+    {
+      "name": "proxy_initializer_replay_refused",
+      "success": false,
+      "gas": "29409",
+      "refusal": {
+        "error": "InvalidInitialization",
+        "selector": "0xf92ee8a9"
+      }
+    },
+    {
+      "name": "non_owner_upgrade_refused",
+      "success": false,
+      "gas": "30108",
+      "refusal": {
+        "error": "OwnableUnauthorizedAccount",
+        "selector": "0x118cdaa7"
+      }
+    },
+    {
+      "name": "owner_upgrade_and_reinitialize",
+      "success": true,
+      "gas": "67611"
+    },
+    {
+      "name": "proxy_reinitializer_replay_refused",
+      "success": false,
+      "gas": "28761",
+      "refusal": {
+        "error": "InvalidInitialization",
+        "selector": "0xf92ee8a9"
+      }
+    }
+  ],
+  "scope": "Local EVM reference. Source-identical OpenZeppelin imports and a purpose-built fixture."
+}

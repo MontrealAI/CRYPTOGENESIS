@@ -1,0 +1,112 @@
+{
+  "cost_scope": "Wall includes launcher creation and shutdown. Distributed operation, payment and productive compounding are not measured.",
+  "median_nanoseconds": {
+    "stock": 26717722456.5,
+    "supervised": 4635407118.5
+  },
+  "qualification": "PASS",
+  "ratio_stock_to_supervised": 5.763835144030618,
+  "repeatability": "Both launchers reproduced all eight receipts, terminal pin and exact state in both trials.",
+  "schema": "sovereign.qualification.openzeppelin-uups-transfer.v1",
+  "scope": "Two interleaved fresh-process keyless restores per launcher using the same locally pinned 13-certificate UUPS history.",
+  "source_test_receipt_sha256": "18269d73e5b37af5264d323a7ed674e49481f2fcf6c0c51ae62f5c87670733f6",
+  "trials": [
+    {
+      "elapsed_ns": 26856604437,
+      "head": {
+        "block_id": "83a496efc9333e44c4a5ac8551aba6ed10c4f47e9a964d095630f5373457a0596ec22a42ba69a5cb80413b0ca3ddcf8a:a9f4dfbd177a09aa55a3a43c2fc1d9144edc7f5724177c4aeb2edcf785ecf6a65ee762718cdafa716a10e3b8162aa286",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 13,
+        "state_root": "43d146f7708c6179321255b02fbf4afed2c3b2e2e4a78671e56bf63331f207d16b0ea758240d05de7ff8ce796ebdef6e:012ddfae8e19e9d4571ec7a60e28c41effc7cddcea854f130173b3def48b14e3cb71c3a8747622f621984aa017aa01af"
+      },
+      "launcher": "stock",
+      "replay": {
+        "certificates": 13,
+        "keyless": true,
+        "receipts": 8
+      },
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "terminal": {
+        "implementation": "0xaa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+        "owner": "0xffffffffffffffffffffff010000000000000007",
+        "proxy": "0x9aba35baa21f8f75db7633b720813109973837f3",
+        "sequence": "37",
+        "units": "128000000000000000000000000000000000000"
+      },
+      "wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8"
+    },
+    {
+      "elapsed_ns": 4792318957,
+      "head": {
+        "block_id": "83a496efc9333e44c4a5ac8551aba6ed10c4f47e9a964d095630f5373457a0596ec22a42ba69a5cb80413b0ca3ddcf8a:a9f4dfbd177a09aa55a3a43c2fc1d9144edc7f5724177c4aeb2edcf785ecf6a65ee762718cdafa716a10e3b8162aa286",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 13,
+        "state_root": "43d146f7708c6179321255b02fbf4afed2c3b2e2e4a78671e56bf63331f207d16b0ea758240d05de7ff8ce796ebdef6e:012ddfae8e19e9d4571ec7a60e28c41effc7cddcea854f130173b3def48b14e3cb71c3a8747622f621984aa017aa01af"
+      },
+      "launcher": "supervised",
+      "replay": {
+        "certificates": 13,
+        "keyless": true,
+        "receipts": 8
+      },
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "terminal": {
+        "implementation": "0xaa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+        "owner": "0xffffffffffffffffffffff010000000000000007",
+        "proxy": "0x9aba35baa21f8f75db7633b720813109973837f3",
+        "sequence": "37",
+        "units": "128000000000000000000000000000000000000"
+      },
+      "wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8"
+    },
+    {
+      "elapsed_ns": 4478495280,
+      "head": {
+        "block_id": "83a496efc9333e44c4a5ac8551aba6ed10c4f47e9a964d095630f5373457a0596ec22a42ba69a5cb80413b0ca3ddcf8a:a9f4dfbd177a09aa55a3a43c2fc1d9144edc7f5724177c4aeb2edcf785ecf6a65ee762718cdafa716a10e3b8162aa286",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 13,
+        "state_root": "43d146f7708c6179321255b02fbf4afed2c3b2e2e4a78671e56bf63331f207d16b0ea758240d05de7ff8ce796ebdef6e:012ddfae8e19e9d4571ec7a60e28c41effc7cddcea854f130173b3def48b14e3cb71c3a8747622f621984aa017aa01af"
+      },
+      "launcher": "supervised",
+      "replay": {
+        "certificates": 13,
+        "keyless": true,
+        "receipts": 8
+      },
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "terminal": {
+        "implementation": "0xaa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+        "owner": "0xffffffffffffffffffffff010000000000000007",
+        "proxy": "0x9aba35baa21f8f75db7633b720813109973837f3",
+        "sequence": "37",
+        "units": "128000000000000000000000000000000000000"
+      },
+      "wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8"
+    },
+    {
+      "elapsed_ns": 26578840476,
+      "head": {
+        "block_id": "83a496efc9333e44c4a5ac8551aba6ed10c4f47e9a964d095630f5373457a0596ec22a42ba69a5cb80413b0ca3ddcf8a:a9f4dfbd177a09aa55a3a43c2fc1d9144edc7f5724177c4aeb2edcf785ecf6a65ee762718cdafa716a10e3b8162aa286",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 13,
+        "state_root": "43d146f7708c6179321255b02fbf4afed2c3b2e2e4a78671e56bf63331f207d16b0ea758240d05de7ff8ce796ebdef6e:012ddfae8e19e9d4571ec7a60e28c41effc7cddcea854f130173b3def48b14e3cb71c3a8747622f621984aa017aa01af"
+      },
+      "launcher": "stock",
+      "replay": {
+        "certificates": 13,
+        "keyless": true,
+        "receipts": 8
+      },
+      "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+      "terminal": {
+        "implementation": "0xaa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+        "owner": "0xffffffffffffffffffffff010000000000000007",
+        "proxy": "0x9aba35baa21f8f75db7633b720813109973837f3",
+        "sequence": "37",
+        "units": "128000000000000000000000000000000000000"
+      },
+      "wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8"
+    }
+  ],
+  "workload": "A UUPS contract upgrade and custody lifecycle distinct from ERC-4626."
+}

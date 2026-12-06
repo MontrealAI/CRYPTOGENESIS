@@ -1,0 +1,384 @@
+{
+  "addresses": {
+    "alice": "0xffffffffffffffffffffff010000000000000007",
+    "bob": "0xffffffffffffffffffffff010000000000000008",
+    "delegate": "0xffffffffffffffffffffff01000000000000000b",
+    "proxy": "0x9aba35baa21f8f75db7633b720813109973837f3",
+    "v1": "0x0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+    "v2": "0xaa528816b1a52c959903f4d4a22f1e8f5568c0ae"
+  },
+  "cases": [
+    {
+      "head": {
+        "block_id": "9adfb0d94d7e0ae5f7aa8e9dd2c35d2e0e70083ff96e5a920c7e7a64368570b3a9db4cf6d94f18ee37516451a5ed6a6f:46b5259dba703bd64c63bff7f9a38fcb5451679eb7389d735b63411fab3b199cd25a18367985f8aa6944ac6649ec5310",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 6,
+        "state_root": "8256134cba838b060539e238e6bb389371f57b98f0d3bd186b2eb47062734e4996cdc21120ada544ee0ad52dc8f393c3:9ee87e06640a467705070554068d9b9dcf075982488d441b23ee4c2b47388c362a4d193c91fe70bd3612f4643e8dbef3"
+      },
+      "name": "deploy_v1",
+      "receipt": {
+        "action": "evm_create",
+        "events": [],
+        "evm": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "creation": {
+            "code_commitment": "77ec927f35457cfe7dbe817400fd63965735720712bbe2c30ac551198d25e356e4d3d81e7088a90868fa9a8910a718c1:1bd7a755b28d0bc82de49928bdfe040e78b4fdaff1fef48abca6620849fb56d7a2e40d409c367bae26321a3f9b1d5eb3",
+            "runtime_bytes": 2492
+          },
+          "gas_used": 522507,
+          "logs": [
+            {
+              "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+              "data": "000000000000000000000000000000000000000000000000ffffffffffffffff",
+              "topics": [
+                "c7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2"
+              ]
+            }
+          ],
+          "outcome": "success",
+          "output": ""
+        },
+        "evm_meter": {
+          "charged_gas": 522507,
+          "gas_limit": 2000000,
+          "reserved_fee": 2002744,
+          "settlement": "execution"
+        },
+        "evm_profile": "eels-prague-authenticated-storage-v5",
+        "fee": 525251,
+        "fuel_used": 522507,
+        "height": 6,
+        "result": 1,
+        "status": "committed"
+      },
+      "success": true,
+      "transaction": "f6f903bdc97d411eba98f1cc772070f64bb219dd35d62f8b7b4e917281078613"
+    },
+    {
+      "head": {
+        "block_id": "8449564ac6ac646a408670da434819da23dbf3f4b1b5786edf3fa290f6441d702991c7ea61a2ff772f0b5d0d70332eff:d37e2c7f7574dd2193579f0443441ed8e306bcba21c65ba99385c9ea69a6248ffc986408bef44ebe31a320f6470a615f",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 7,
+        "state_root": "a09006b2c493b3f0c69d44581a0e7200e5d2df55fe1c1d03660ec48f4e31420b9ed9c2b0305cb2830ad4c96552a1f854:0ccaf6391ff8ab08361ca05b0731336abd5c9db9f6425fbf67ad8ea2a59a6d19418634142fcf1a2c8fcbde6320329069"
+      },
+      "name": "deploy_v2",
+      "receipt": {
+        "action": "evm_create",
+        "events": [],
+        "evm": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "creation": {
+            "code_commitment": "0d1f6bdd8bf35e1edf4ed3e416121a86db0077393b7e30dac7bcde0d95e2b9974263c3f9c62dd1ddf1bee29cf6b7714d:f7526b2297874af4d923a81a4944b825f0a6cd4d9169ec67b1c994265e4eee5182c040c5d019901f01c6c7a796e5a15d",
+            "runtime_bytes": 2794
+          },
+          "gas_used": 582971,
+          "logs": [
+            {
+              "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+              "data": "000000000000000000000000000000000000000000000000ffffffffffffffff",
+              "topics": [
+                "c7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2"
+              ]
+            }
+          ],
+          "outcome": "success",
+          "output": ""
+        },
+        "evm_meter": {
+          "charged_gas": 582971,
+          "gas_limit": 2000000,
+          "reserved_fee": 2003046,
+          "settlement": "execution"
+        },
+        "evm_profile": "eels-prague-authenticated-storage-v5",
+        "fee": 586017,
+        "fuel_used": 582971,
+        "height": 7,
+        "result": 1,
+        "status": "committed"
+      },
+      "success": true,
+      "transaction": "69000d78893d9c4f9289f7ab7b0e956b836971fc95e2d82a133a142e847705ac"
+    },
+    {
+      "head": {
+        "block_id": "2c05ea03ca1e6f030262ff41cd94e7a1a1c8c9062c8503b653801f9097089df99cef3cadc7730969cd96881a123a5255:54cc19f1545067c09ebf62c6ea441343f2f7faebc084d12f4c0e568beca4bd50d8aaaf7cfc2770ecfcaac43ada9fdc52",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 8,
+        "state_root": "9475a3c1cbc7be1db567fa6a98d8d6bc241321cc119eb3f4607322fdffba5651bf035b5d891ece865594fa50b93a3bed:53b25cb7f392386042b34afdc90ff5be50e2cd67fb14751e44334f4f2446c60342bb998aa60c6c0bb1673c252409ceb2"
+      },
+      "name": "implementation_initializer_refused",
+      "receipt": {
+        "action": "evm_call",
+        "events": [],
+        "evm": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2722,
+          "logs": [],
+          "outcome": "reverted",
+          "output": "f92ee8a9"
+        },
+        "evm_meter": {
+          "charged_gas": 2722,
+          "gas_limit": 2000000,
+          "reserved_fee": 2000003,
+          "settlement": "execution"
+        },
+        "evm_profile": "eels-prague-authenticated-storage-v5",
+        "fee": 2725,
+        "fuel_used": null,
+        "height": 8,
+        "result": -1,
+        "status": "reverted"
+      },
+      "success": false,
+      "transaction": "1dd52856c762137044c4457421949efade996cf3f59b4b1accc72788f07d8fc5"
+    },
+    {
+      "head": {
+        "block_id": "986ec0e655fe6d88fe17be769b98fcd87b8b2a9456f17410c14f011169b1b62cf7ddde546df32a420aaeae8504b5c5ba:2b59705343d89681d1425070d2568bcf587ce2025d3cfd8fc4acbffa522903900ff88fdaed8857b6e0c9673192dbd9b8",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 9,
+        "state_root": "497d04b51274f70e72dee8c8e2025d31cad87936402b10ee64f2c7da88ea7a56f3b0417ed5b2cea7255a85ee2a9b6c69:adacb7e609b0edac3de4ea5071534684f537830b89aee30410d256b27e91cfcb4e84220e7de3b14d8c0279124a0c6aa2"
+      },
+      "name": "deploy_proxy_and_initialize",
+      "receipt": {
+        "action": "evm_create",
+        "events": [],
+        "evm": {
+          "address": "9aba35baa21f8f75db7633b720813109973837f3",
+          "creation": {
+            "code_commitment": "2200a655c428db8ea51d69e908638ba0b18d47dc471983fc77cb43d3370dbc0b450bb346b1542db92dcb5e2f89d19502:fb3cbc48a9ff99c3327729e10b54d2d15f80dec573d1416b044d2ff8388d80997400fa2b6364950bbfb7d37e6077bd2e",
+            "runtime_bytes": 163
+          },
+          "gas_used": 130599,
+          "logs": [
+            {
+              "address": "9aba35baa21f8f75db7633b720813109973837f3",
+              "data": "",
+              "topics": [
+                "bc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+                "0000000000000000000000000e802cbd7a6e19be094e977ffa719460c00d5c2c"
+              ]
+            },
+            {
+              "address": "9aba35baa21f8f75db7633b720813109973837f3",
+              "data": "",
+              "topics": [
+                "8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0",
+                "0000000000000000000000000000000000000000000000000000000000000000",
+                "000000000000000000000000ffffffffffffffffffffff010000000000000007"
+              ]
+            },
+            {
+              "address": "9aba35baa21f8f75db7633b720813109973837f3",
+              "data": "0000000000000000000000000000000000000000000000000000000000000001",
+              "topics": [
+                "c7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2"
+              ]
+            }
+          ],
+          "outcome": "success",
+          "output": ""
+        },
+        "evm_meter": {
+          "charged_gas": 130599,
+          "gas_limit": 2000000,
+          "reserved_fee": 2001145,
+          "settlement": "execution"
+        },
+        "evm_profile": "eels-prague-authenticated-storage-v5",
+        "fee": 131744,
+        "fuel_used": 130599,
+        "height": 9,
+        "result": 1,
+        "status": "committed"
+      },
+      "success": true,
+      "transaction": "71aa3d1ed60e0a4aee4438126d590ec85bd512c0492084e9a4ca5a67b546b4f0"
+    },
+    {
+      "head": {
+        "block_id": "35f01aa8b885efed75ab343d4451c4865eef3df5709da6f069e26c39e8f7be2e31415102c06e156a2dec5422f7d81775:ce1d76b3c6f248cfe7c1eaf7b37b81a58821cc21d60c3374abd3c98fd66f3f61a210a26b1cf7464f54567a4c05e51b1b",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 10,
+        "state_root": "eb82ffd8c4c85ffb5cbe466df9f07e2325425101481a67069867816df399d0f3065fccdc549f6749baf82670a153fb67:8e87d1aec93288b13d3cc303bedcb44104df774b83f31d4ccc50e66bc3b72a4d4a2fba3ab8eb45f5fc7f1369a30e96b0"
+      },
+      "name": "proxy_initializer_replay_refused",
+      "receipt": {
+        "action": "evm_call",
+        "events": [],
+        "evm": {
+          "address": "9aba35baa21f8f75db7633b720813109973837f3",
+          "gas_used": 7717,
+          "logs": [],
+          "outcome": "reverted",
+          "output": "f92ee8a9"
+        },
+        "evm_meter": {
+          "charged_gas": 7717,
+          "gas_limit": 2000000,
+          "reserved_fee": 2000003,
+          "settlement": "execution"
+        },
+        "evm_profile": "eels-prague-authenticated-storage-v5",
+        "fee": 7720,
+        "fuel_used": null,
+        "height": 10,
+        "result": -1,
+        "status": "reverted"
+      },
+      "success": false,
+      "transaction": "6420990ebdb47e1a671a628fdf751a962eacbb866c74a78e09ee826f2bd55ff2"
+    },
+    {
+      "head": {
+        "block_id": "1869f288e44af10ac25dcc82a6d2f397f6c784260d0422ed6a7472206ce66767ac2e9fa9f4e499a3a063ae68e51c7edf:29651fef02f197a24a209a3aeebd13f7a25e85d41ba885671d4a05fe00e164bd31b44c91f6017e15f4cabcdb25eee52d",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 11,
+        "state_root": "d9ca74efc29ebadce6f5d517bd60e2a977b029994a2e79baab937893775fe8c9a8cf41de3e1830d8518967165b704503:37dd435e630ec7044a2f66a8a911c7ac75df3af4baadef55edcbf39c5ddaa4380d3bfdfe979a7cd70b919f9ab99ce20e"
+      },
+      "name": "non_owner_upgrade_refused",
+      "receipt": {
+        "action": "evm_call",
+        "events": [],
+        "evm": {
+          "address": "9aba35baa21f8f75db7633b720813109973837f3",
+          "gas_used": 8080,
+          "logs": [],
+          "outcome": "reverted",
+          "output": "118cdaa7000000000000000000000000ffffffffffffffffffffff010000000000000008"
+        },
+        "evm_meter": {
+          "charged_gas": 8080,
+          "gas_limit": 2000000,
+          "reserved_fee": 2000003,
+          "settlement": "execution"
+        },
+        "evm_profile": "eels-prague-authenticated-storage-v5",
+        "fee": 8083,
+        "fuel_used": null,
+        "height": 11,
+        "result": -1,
+        "status": "reverted"
+      },
+      "success": false,
+      "transaction": "33bec604270545fc4b87ef01fac6591220d1dc9885512fd9b23c5c8805023092"
+    },
+    {
+      "head": {
+        "block_id": "4103f0bad4dbe0ccff1a94a85db00e456bb65ff8f9e14be69d77ac6b20a0246ce5f3309dfea5e8f2b9e89dbdaf17339f:27f25a937149ee93b0d4c2af55956f99b27922540eb2b0ab6e3c14b7ba2db85683213cc71995c2b1dd3b16f0617e938f",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 12,
+        "state_root": "4c8dd396e44e8287d078720a2abdb0ecf516f6a7859d36daeddba40d158f9ef48349a840d6a14345236c5ebcbe3c30ca:4ea3e0747b9b4ddc42bf0ff50c8b381fb38bb3f8101d8eafa02470cc07b0c6fa31453a0a5e2e10059f07365329d16097"
+      },
+      "name": "owner_upgrade_and_reinitialize",
+      "receipt": {
+        "action": "evm_call",
+        "events": [],
+        "evm": {
+          "address": "9aba35baa21f8f75db7633b720813109973837f3",
+          "gas_used": 45583,
+          "logs": [
+            {
+              "address": "9aba35baa21f8f75db7633b720813109973837f3",
+              "data": "",
+              "topics": [
+                "bc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b",
+                "000000000000000000000000aa528816b1a52c959903f4d4a22f1e8f5568c0ae"
+              ]
+            },
+            {
+              "address": "9aba35baa21f8f75db7633b720813109973837f3",
+              "data": "0000000000000000000000000000000000000000000000000000000000000002",
+              "topics": [
+                "c7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2"
+              ]
+            }
+          ],
+          "outcome": "success",
+          "output": ""
+        },
+        "evm_meter": {
+          "charged_gas": 45583,
+          "gas_limit": 2000000,
+          "reserved_fee": 2000003,
+          "settlement": "execution"
+        },
+        "evm_profile": "eels-prague-authenticated-storage-v5",
+        "fee": 45586,
+        "fuel_used": 45583,
+        "height": 12,
+        "result": 1,
+        "status": "committed"
+      },
+      "success": true,
+      "transaction": "d245cc7d9a639742c4395f869666ccade40680e66499a7e97f4657a2d30847fd"
+    },
+    {
+      "head": {
+        "block_id": "83a496efc9333e44c4a5ac8551aba6ed10c4f47e9a964d095630f5373457a0596ec22a42ba69a5cb80413b0ca3ddcf8a:a9f4dfbd177a09aa55a3a43c2fc1d9144edc7f5724177c4aeb2edcf785ecf6a65ee762718cdafa716a10e3b8162aa286",
+        "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+        "height": 13,
+        "state_root": "43d146f7708c6179321255b02fbf4afed2c3b2e2e4a78671e56bf63331f207d16b0ea758240d05de7ff8ce796ebdef6e:012ddfae8e19e9d4571ec7a60e28c41effc7cddcea854f130173b3def48b14e3cb71c3a8747622f621984aa017aa01af"
+      },
+      "name": "proxy_reinitializer_replay_refused",
+      "receipt": {
+        "action": "evm_call",
+        "events": [],
+        "evm": {
+          "address": "9aba35baa21f8f75db7633b720813109973837f3",
+          "gas_used": 7557,
+          "logs": [],
+          "outcome": "reverted",
+          "output": "f92ee8a9"
+        },
+        "evm_meter": {
+          "charged_gas": 7557,
+          "gas_limit": 2000000,
+          "reserved_fee": 2000003,
+          "settlement": "execution"
+        },
+        "evm_profile": "eels-prague-authenticated-storage-v5",
+        "fee": 7560,
+        "fuel_used": null,
+        "height": 13,
+        "result": -1,
+        "status": "reverted"
+      },
+      "success": false,
+      "transaction": "c2e83fb3e7a01bacb0592bc5e94d91dec9bf30a02d16aa194025769719d30ba0"
+    }
+  ],
+  "compilation_sha256": "5af6b779f5e082df31eb586b5ab84f67c94a80def1fde90dc5b5397a6358f205",
+  "compiled": "9b8e6275650919fa54e21b9f1369c4c84f2cf81a659de4c1a2930b51544ab13b",
+  "head": {
+    "block_id": "83a496efc9333e44c4a5ac8551aba6ed10c4f47e9a964d095630f5373457a0596ec22a42ba69a5cb80413b0ca3ddcf8a:a9f4dfbd177a09aa55a3a43c2fc1d9144edc7f5724177c4aeb2edcf785ecf6a65ee762718cdafa716a10e3b8162aa286",
+    "chain_id": "f1c0d98d82e28e325a34dac1cfcfa94c8ec54db65156101f7e4a90d658831d5802db86958349c46d7bf5f70fec82596a:79963c87afb242cce01c1f6cba73d9f3165eaee77f9268eb5f952ab4b6108b391e705bc5ca71546e19f462cb4bbacc43",
+    "height": 13,
+    "state_root": "43d146f7708c6179321255b02fbf4afed2c3b2e2e4a78671e56bf63331f207d16b0ea758240d05de7ff8ce796ebdef6e:012ddfae8e19e9d4571ec7a60e28c41effc7cddcea854f130173b3def48b14e3cb71c3a8747622f621984aa017aa01af"
+  },
+  "launcher": "supervised",
+  "reference_sha256": "22a6550cae29d41955bc8e573324dfcceb38218adc2c3601869f031d2c5b01d1",
+  "replay": {
+    "certificates": 13,
+    "keyless": true,
+    "receipts": 8
+  },
+  "roles": {
+    "alice": "sponsor-0",
+    "bob": "sponsor-1",
+    "delegate": "worker-0"
+  },
+  "scope": "Single-administrator valueless native certification and keyless replay.",
+  "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+  "supply": "150260000",
+  "terminal": {
+    "implementation": "0xaa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+    "owner": "0xffffffffffffffffffffff010000000000000007",
+    "proxy": "0x9aba35baa21f8f75db7633b720813109973837f3",
+    "sequence": "37",
+    "units": "128000000000000000000000000000000000000"
+  },
+  "wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8"
+}

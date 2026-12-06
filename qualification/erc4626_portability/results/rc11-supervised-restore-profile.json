@@ -1,0 +1,449 @@
+{
+  "children": {
+    "input_blocks": 0,
+    "output_blocks": 0,
+    "process_peak_rss_kib": 51152,
+    "system_seconds": 1.874364,
+    "user_seconds": 4.114462
+  },
+  "compiled_sha256": "2b15902b96eea10cc5c23487ae69e3a970c57a00faca37f63a9da71206a3e524",
+  "fixture_timed_ns": 6584982638,
+  "launcher": "supervised",
+  "matched_receipts": 14,
+  "mode": "replay",
+  "parent": {
+    "input_blocks": 0,
+    "output_blocks": 0,
+    "process_peak_rss_kib": 51152,
+    "system_seconds": 0.213784,
+    "user_seconds": 1.370891
+  },
+  "parent_profiler": [
+    {
+      "calls": 1,
+      "file": "qualify.py",
+      "function": "replay_native",
+      "inclusive_seconds": 6.586035,
+      "line": 277,
+      "self_seconds": 0.000942
+    },
+    {
+      "calls": 2044,
+      "file": "~",
+      "function": "<built-in method builtins.next>",
+      "inclusive_seconds": 5.697831,
+      "line": 0,
+      "self_seconds": 0.00274
+    },
+    {
+      "calls": 14,
+      "file": "native_history.py",
+      "function": "advance",
+      "inclusive_seconds": 5.695813,
+      "line": 132,
+      "self_seconds": 0.000157
+    },
+    {
+      "calls": 519,
+      "file": "contextlib.py",
+      "function": "__enter__",
+      "inclusive_seconds": 5.69548,
+      "line": 132,
+      "self_seconds": 0.000576
+    },
+    {
+      "calls": 28,
+      "file": "native_history.py",
+      "function": "_replay",
+      "inclusive_seconds": 5.695402,
+      "line": 90,
+      "self_seconds": 0.000699
+    },
+    {
+      "calls": 19,
+      "file": "unified_network.py",
+      "function": "verify_certified",
+      "inclusive_seconds": 5.656286,
+      "line": 38,
+      "self_seconds": 0.000893
+    },
+    {
+      "calls": 19,
+      "file": "chained_peer.py",
+      "function": "verify_seal",
+      "inclusive_seconds": 3.696736,
+      "line": 29,
+      "self_seconds": 0.000321
+    },
+    {
+      "calls": 504,
+      "file": "crypto.py",
+      "function": "_run",
+      "inclusive_seconds": 3.583686,
+      "line": 283,
+      "self_seconds": 0.004132
+    },
+    {
+      "calls": 504,
+      "file": "subprocess.py",
+      "function": "run",
+      "inclusive_seconds": 3.578804,
+      "line": 506,
+      "self_seconds": 0.006762
+    },
+    {
+      "calls": 292,
+      "file": "ledger.py",
+      "function": "_authorize",
+      "inclusive_seconds": 3.443116,
+      "line": 648,
+      "self_seconds": 0.009396
+    },
+    {
+      "calls": 448,
+      "file": "unified_network.py",
+      "function": "verify",
+      "inclusive_seconds": 3.432695,
+      "line": 107,
+      "self_seconds": 0.002592
+    },
+    {
+      "calls": 448,
+      "file": "crypto.py",
+      "function": "verify",
+      "inclusive_seconds": 3.430103,
+      "line": 417,
+      "self_seconds": 0.01436
+    },
+    {
+      "calls": 1077,
+      "file": "selectors.py",
+      "function": "select",
+      "inclusive_seconds": 3.120115,
+      "line": 402,
+      "self_seconds": 0.008647
+    },
+    {
+      "calls": 504,
+      "file": "subprocess.py",
+      "function": "communicate",
+      "inclusive_seconds": 3.119857,
+      "line": 1165,
+      "self_seconds": 0.002461
+    },
+    {
+      "calls": 504,
+      "file": "subprocess.py",
+      "function": "_communicate",
+      "inclusive_seconds": 3.116287,
+      "line": 2062,
+      "self_seconds": 0.016356
+    },
+    {
+      "calls": 1077,
+      "file": "~",
+      "function": "<method 'poll' of 'select.poll' objects>",
+      "inclusive_seconds": 3.109455,
+      "line": 0,
+      "self_seconds": 3.109455
+    },
+    {
+      "calls": 72,
+      "file": "ledger.py",
+      "function": "_quorum",
+      "inclusive_seconds": 2.843591,
+      "line": 675,
+      "self_seconds": 0.00103
+    },
+    {
+      "calls": 57,
+      "file": "ledger.py",
+      "function": "_preview",
+      "inclusive_seconds": 2.518494,
+      "line": 1428,
+      "self_seconds": 0.001142
+    },
+    {
+      "calls": 57,
+      "file": "ledger.py",
+      "function": "_execute",
+      "inclusive_seconds": 2.342068,
+      "line": 1325,
+      "self_seconds": 0.00174
+    },
+    {
+      "calls": 57,
+      "file": "ledger.py",
+      "function": "_apply",
+      "inclusive_seconds": 2.241468,
+      "line": 1090,
+      "self_seconds": 0.001948
+    },
+    {
+      "calls": 19,
+      "file": "chained_peer.py",
+      "function": "verify_phases",
+      "inclusive_seconds": 2.077039,
+      "line": 49,
+      "self_seconds": 0.000738
+    },
+    {
+      "calls": 55,
+      "file": "prague_state_execution.py",
+      "function": "_execute",
+      "inclusive_seconds": 2.063716,
+      "line": 142,
+      "self_seconds": 0.001463
+    },
+    {
+      "calls": 55,
+      "file": "profile_rc11.py",
+      "function": "measured",
+      "inclusive_seconds": 1.955892,
+      "line": 102,
+      "self_seconds": 0.000741
+    },
+    {
+      "calls": 55,
+      "file": "prague_supervised_broker.py",
+      "function": "exchange",
+      "inclusive_seconds": 1.955085,
+      "line": 25,
+      "self_seconds": 0.008359
+    },
+    {
+      "calls": 19,
+      "file": "unified_rules.py",
+      "function": "__init__",
+      "inclusive_seconds": 1.938568,
+      "line": 77,
+      "self_seconds": 0.002815
+    },
+    {
+      "calls": 38,
+      "file": "unified_rules.py",
+      "function": "verify",
+      "inclusive_seconds": 1.744435,
+      "line": 155,
+      "self_seconds": 0.000703
+    },
+    {
+      "calls": 42,
+      "file": "native.py",
+      "function": "apply",
+      "inclusive_seconds": 1.714046,
+      "line": 481,
+      "self_seconds": 0.0019
+    },
+    {
+      "calls": 338,
+      "file": "~",
+      "function": "<method 'readline' of '_io.BufferedReader' objects>",
+      "inclusive_seconds": 1.669378,
+      "line": 0,
+      "self_seconds": 0.003644
+    },
+    {
+      "calls": 362,
+      "file": "socket.py",
+      "function": "readinto",
+      "inclusive_seconds": 1.665734,
+      "line": 706,
+      "self_seconds": 0.000986
+    },
+    {
+      "calls": 362,
+      "file": "~",
+      "function": "<method 'recv_into' of '_socket.socket' objects>",
+      "inclusive_seconds": 1.663938,
+      "line": 0,
+      "self_seconds": 1.663938
+    },
+    {
+      "calls": 42,
+      "file": "prague_state_execution.py",
+      "function": "apply",
+      "inclusive_seconds": 1.65436,
+      "line": 228,
+      "self_seconds": 0.000231
+    },
+    {
+      "calls": 19,
+      "file": "ledger.py",
+      "function": "commit",
+      "inclusive_seconds": 1.554816,
+      "line": 1497,
+      "self_seconds": 0.000719
+    },
+    {
+      "calls": 19,
+      "file": "round_transcript.py",
+      "function": "_configure",
+      "inclusive_seconds": 1.207605,
+      "line": 37,
+      "self_seconds": 0.000641
+    },
+    {
+      "calls": 19,
+      "file": "ledger.py",
+      "function": "validate_proposal",
+      "inclusive_seconds": 1.174017,
+      "line": 1452,
+      "self_seconds": 3.4e-05
+    },
+    {
+      "calls": 19,
+      "file": "ledger.py",
+      "function": "finality_retired_families",
+      "inclusive_seconds": 0.690284,
+      "line": 1463,
+      "self_seconds": 5.7e-05
+    },
+    {
+      "calls": 505,
+      "file": "subprocess.py",
+      "function": "__init__",
+      "inclusive_seconds": 0.44981,
+      "line": 807,
+      "self_seconds": 0.006363
+    },
+    {
+      "calls": 1,
+      "file": "qualify.py",
+      "function": "read_state",
+      "inclusive_seconds": 0.425478,
+      "line": 114,
+      "self_seconds": 3.6e-05
+    },
+    {
+      "calls": 13,
+      "file": "qualify.py",
+      "function": "read",
+      "inclusive_seconds": 0.425441,
+      "line": 118,
+      "self_seconds": 0.0001
+    },
+    {
+      "calls": 13,
+      "file": "qualify.py",
+      "function": "<lambda>",
+      "inclusive_seconds": 0.425059,
+      "line": 292,
+      "self_seconds": 2.9e-05
+    },
+    {
+      "calls": 13,
+      "file": "qualify.py",
+      "function": "native_query",
+      "inclusive_seconds": 0.42503,
+      "line": 196,
+      "self_seconds": 0.000149
+    },
+    {
+      "calls": 13,
+      "file": "prague_state_execution.py",
+      "function": "query",
+      "inclusive_seconds": 0.423776,
+      "line": 234,
+      "self_seconds": 0.000216
+    },
+    {
+      "calls": 505,
+      "file": "subprocess.py",
+      "function": "_execute_child",
+      "inclusive_seconds": 0.419038,
+      "line": 1791,
+      "self_seconds": 0.074078
+    },
+    {
+      "calls": 1,
+      "file": "native_history.py",
+      "function": "__init__",
+      "inclusive_seconds": 0.401118,
+      "line": 71,
+      "self_seconds": 1.6e-05
+    },
+    {
+      "calls": 1,
+      "file": "unified_rules.py",
+      "function": "__init__",
+      "inclusive_seconds": 0.401092,
+      "line": 63,
+      "self_seconds": 3.3e-05
+    },
+    {
+      "calls": 1,
+      "file": "ledger.py",
+      "function": "__init__",
+      "inclusive_seconds": 0.401058,
+      "line": 220,
+      "self_seconds": 0.000531
+    },
+    {
+      "calls": 27,
+      "file": "ledger.py",
+      "function": "_policy",
+      "inclusive_seconds": 0.394343,
+      "line": 625,
+      "self_seconds": 0.000373
+    },
+    {
+      "calls": 54,
+      "file": "crypto.py",
+      "function": "validate_public_key",
+      "inclusive_seconds": 0.393804,
+      "line": 365,
+      "self_seconds": 0.001666
+    },
+    {
+      "calls": 502,
+      "file": "crypto.py",
+      "function": "_public_bytes",
+      "inclusive_seconds": 0.393283,
+      "line": 353,
+      "self_seconds": 0.001494
+    },
+    {
+      "calls": 54,
+      "file": "crypto.py",
+      "function": "_validated_public_bytes",
+      "inclusive_seconds": 0.391705,
+      "line": 334,
+      "self_seconds": 0.001396
+    },
+    {
+      "calls": 19,
+      "file": "distributed_peer.py",
+      "function": "check_packet",
+      "inclusive_seconds": 0.331687,
+      "line": 47,
+      "self_seconds": 0.00028
+    }
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "prague_exchange": {
+    "read_only": {
+      "count": 13,
+      "p50": 27817396,
+      "p95": 75013819,
+      "p99": 75013819,
+      "total_ns": 417421920
+    },
+    "transaction": {
+      "count": 42,
+      "p50": 37487977,
+      "p95": 47097477,
+      "p99": 60190141,
+      "total_ns": 1538322757
+    }
+  },
+  "profile_dependencies": "2388928b81ee7939815ef8a7846aa2482d8258ee3264cfa43f517cad1068ea0ea701251ed33154ca02e6aa18bad8731e:0d4cb22cf519fd0c36764af51214ca078954c22b229c5f9db6537586d763bd538d15935720555ad827e23e6bf34c4155",
+  "profile_specification": "a0910ebb52d271dac6e878c753bcf14b75d72931d390b3e24d9bf4dfe61de4304c4953c73c250b93087f60e64e2047c1:3d328ee45b275a37bb7fe2936a6b43c25ccf797f36ccfc4ac72b20fe1c92aec4f596bdeb27c58a42120150804f79ac39",
+  "protocol_sha256": "9cd9854d1ed023e52ff3ba9f91ef361cc7d0352ac7af56eada13cce98cefdada",
+  "python": "3.12.16",
+  "scope": "Profiled local valueless run. Parent inclusive times overlap. Broker intervals include worker startup, IPC and EVM work.",
+  "source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce",
+  "supervisor_open_ns": 778218321,
+  "wall_ns_including_bootstrap_and_shutdown": 7479430524,
+  "wheel_sha256": "092d43d3a616392aa34ea7fe64121e994f8a44b82bb70fd15a882286ba4226e8"
+}

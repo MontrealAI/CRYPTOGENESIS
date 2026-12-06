@@ -1,0 +1,452 @@
+{
+  "anvil_commit": "7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378",
+  "anvil_sha256": "be552088ee93152e2d677bd3041218a3da3b966c6df0b9d77adc31e14b3996cf",
+  "client": "anvil/v1.10.1",
+  "elapsed_ns": 351749781,
+  "fork": "prague",
+  "rows": [
+    {
+      "case": "deploy-asset",
+      "gas_used": 539918,
+      "logs": [
+        [
+          "asset",
+          "Transfer",
+          "zero",
+          "alice",
+          1000000
+        ]
+      ],
+      "quote": null,
+      "state": null,
+      "status": 1
+    },
+    {
+      "case": "deploy-vault",
+      "gas_used": 1078257,
+      "logs": [],
+      "quote": null,
+      "state": {
+        "asset/allowance(address,address)/alice/vault": 0,
+        "asset/allowance(address,address)/bob/vault": 0,
+        "asset/balanceOf(address)/alice": 1000000,
+        "asset/balanceOf(address)/bob": 0,
+        "asset/balanceOf(address)/delegate": 0,
+        "asset/balanceOf(address)/vault": 0,
+        "asset/totalSupply()": 1000000,
+        "vault/allowance(address,address)/alice/delegate": 0,
+        "vault/balanceOf(address)/alice": 0,
+        "vault/balanceOf(address)/bob": 0,
+        "vault/balanceOf(address)/delegate": 0,
+        "vault/totalAssets()": 0,
+        "vault/totalSupply()": 0
+      },
+      "status": 1
+    },
+    {
+      "case": "fund-bob",
+      "gas_used": 51577,
+      "logs": [
+        [
+          "asset",
+          "Transfer",
+          "alice",
+          "bob",
+          100000
+        ]
+      ],
+      "quote": null,
+      "state": null,
+      "status": 1
+    },
+    {
+      "case": "approve-alice-assets",
+      "gas_used": 46318,
+      "logs": [
+        [
+          "asset",
+          "Approval",
+          "alice",
+          "vault",
+          12500
+        ]
+      ],
+      "quote": null,
+      "state": null,
+      "status": 1
+    },
+    {
+      "case": "seed-vault",
+      "gas_used": 111335,
+      "logs": [
+        [
+          "asset",
+          "Transfer",
+          "alice",
+          "vault",
+          10000
+        ],
+        [
+          "vault",
+          "Transfer",
+          "zero",
+          "alice",
+          10000
+        ],
+        [
+          "vault",
+          "Deposit",
+          "alice",
+          "alice",
+          10000,
+          10000
+        ]
+      ],
+      "quote": [
+        "previewDeposit(uint256)",
+        10000,
+        10000
+      ],
+      "state": {
+        "asset/allowance(address,address)/alice/vault": 2500,
+        "asset/allowance(address,address)/bob/vault": 0,
+        "asset/balanceOf(address)/alice": 890000,
+        "asset/balanceOf(address)/bob": 100000,
+        "asset/balanceOf(address)/delegate": 0,
+        "asset/balanceOf(address)/vault": 10000,
+        "asset/totalSupply()": 1000000,
+        "vault/allowance(address,address)/alice/delegate": 0,
+        "vault/balanceOf(address)/alice": 10000,
+        "vault/balanceOf(address)/bob": 0,
+        "vault/balanceOf(address)/delegate": 0,
+        "vault/totalAssets()": 10000,
+        "vault/totalSupply()": 10000
+      },
+      "status": 1
+    },
+    {
+      "case": "credit-earned-yield",
+      "gas_used": 34465,
+      "logs": [
+        [
+          "asset",
+          "Transfer",
+          "alice",
+          "vault",
+          500
+        ]
+      ],
+      "quote": null,
+      "state": {
+        "asset/allowance(address,address)/alice/vault": 2500,
+        "asset/allowance(address,address)/bob/vault": 0,
+        "asset/balanceOf(address)/alice": 889500,
+        "asset/balanceOf(address)/bob": 100000,
+        "asset/balanceOf(address)/delegate": 0,
+        "asset/balanceOf(address)/vault": 10500,
+        "asset/totalSupply()": 1000000,
+        "vault/allowance(address,address)/alice/delegate": 0,
+        "vault/balanceOf(address)/alice": 10000,
+        "vault/balanceOf(address)/bob": 0,
+        "vault/balanceOf(address)/delegate": 0,
+        "vault/totalAssets()": 10500,
+        "vault/totalSupply()": 10000
+      },
+      "status": 1
+    },
+    {
+      "case": "approve-bob-assets",
+      "gas_used": 46318,
+      "logs": [
+        [
+          "asset",
+          "Approval",
+          "bob",
+          "vault",
+          10000
+        ]
+      ],
+      "quote": null,
+      "state": null,
+      "status": 1
+    },
+    {
+      "case": "deposit-round-down",
+      "gas_used": 77135,
+      "logs": [
+        [
+          "asset",
+          "Transfer",
+          "bob",
+          "vault",
+          2101
+        ],
+        [
+          "vault",
+          "Transfer",
+          "zero",
+          "bob",
+          2000
+        ],
+        [
+          "vault",
+          "Deposit",
+          "bob",
+          "bob",
+          2101,
+          2000
+        ]
+      ],
+      "quote": [
+        "previewDeposit(uint256)",
+        2101,
+        2000
+      ],
+      "state": null,
+      "status": 1
+    },
+    {
+      "case": "mint-round-up",
+      "gas_used": 59964,
+      "logs": [
+        [
+          "asset",
+          "Transfer",
+          "bob",
+          "vault",
+          6
+        ],
+        [
+          "vault",
+          "Transfer",
+          "zero",
+          "bob",
+          5
+        ],
+        [
+          "vault",
+          "Deposit",
+          "bob",
+          "bob",
+          6,
+          5
+        ]
+      ],
+      "quote": [
+        "previewMint(uint256)",
+        5,
+        6
+      ],
+      "state": {
+        "asset/allowance(address,address)/alice/vault": 2500,
+        "asset/allowance(address,address)/bob/vault": 7893,
+        "asset/balanceOf(address)/alice": 889500,
+        "asset/balanceOf(address)/bob": 97893,
+        "asset/balanceOf(address)/delegate": 0,
+        "asset/balanceOf(address)/vault": 12607,
+        "asset/totalSupply()": 1000000,
+        "vault/allowance(address,address)/alice/delegate": 0,
+        "vault/balanceOf(address)/alice": 10000,
+        "vault/balanceOf(address)/bob": 2005,
+        "vault/balanceOf(address)/delegate": 0,
+        "vault/totalAssets()": 12607,
+        "vault/totalSupply()": 12005
+      },
+      "status": 1
+    },
+    {
+      "case": "delegate-shares",
+      "gas_used": 46369,
+      "logs": [
+        [
+          "vault",
+          "Approval",
+          "alice",
+          "delegate",
+          100
+        ]
+      ],
+      "quote": null,
+      "state": null,
+      "status": 1
+    },
+    {
+      "case": "delegate-withdraw",
+      "gas_used": 63184,
+      "logs": [
+        [
+          "vault",
+          "Transfer",
+          "alice",
+          "zero",
+          96
+        ],
+        [
+          "asset",
+          "Transfer",
+          "vault",
+          "bob",
+          100
+        ],
+        [
+          "vault",
+          "Withdraw",
+          "delegate",
+          "bob",
+          "alice",
+          100,
+          96
+        ]
+      ],
+      "quote": [
+        "previewWithdraw(uint256)",
+        100,
+        96
+      ],
+      "state": {
+        "asset/allowance(address,address)/alice/vault": 2500,
+        "asset/allowance(address,address)/bob/vault": 7893,
+        "asset/balanceOf(address)/alice": 889500,
+        "asset/balanceOf(address)/bob": 97993,
+        "asset/balanceOf(address)/delegate": 0,
+        "asset/balanceOf(address)/vault": 12507,
+        "asset/totalSupply()": 1000000,
+        "vault/allowance(address,address)/alice/delegate": 4,
+        "vault/balanceOf(address)/alice": 9904,
+        "vault/balanceOf(address)/bob": 2005,
+        "vault/balanceOf(address)/delegate": 0,
+        "vault/totalAssets()": 12507,
+        "vault/totalSupply()": 11909
+      },
+      "status": 1
+    },
+    {
+      "case": "refuse-excess-delegation",
+      "gas_used": 37967,
+      "logs": [],
+      "quote": [
+        "previewWithdraw(uint256)",
+        50,
+        48
+      ],
+      "state": {
+        "asset/allowance(address,address)/alice/vault": 2500,
+        "asset/allowance(address,address)/bob/vault": 7893,
+        "asset/balanceOf(address)/alice": 889500,
+        "asset/balanceOf(address)/bob": 97993,
+        "asset/balanceOf(address)/delegate": 0,
+        "asset/balanceOf(address)/vault": 12507,
+        "asset/totalSupply()": 1000000,
+        "vault/allowance(address,address)/alice/delegate": 4,
+        "vault/balanceOf(address)/alice": 9904,
+        "vault/balanceOf(address)/bob": 2005,
+        "vault/balanceOf(address)/delegate": 0,
+        "vault/totalAssets()": 12507,
+        "vault/totalSupply()": 11909
+      },
+      "status": 0
+    },
+    {
+      "case": "redeem-bob",
+      "gas_used": 50657,
+      "logs": [
+        [
+          "vault",
+          "Transfer",
+          "bob",
+          "zero",
+          2005
+        ],
+        [
+          "asset",
+          "Transfer",
+          "vault",
+          "bob",
+          2105
+        ],
+        [
+          "vault",
+          "Withdraw",
+          "bob",
+          "bob",
+          "bob",
+          2105,
+          2005
+        ]
+      ],
+      "quote": [
+        "previewRedeem(uint256)",
+        2005,
+        2105
+      ],
+      "state": {
+        "asset/allowance(address,address)/alice/vault": 2500,
+        "asset/allowance(address,address)/bob/vault": 7893,
+        "asset/balanceOf(address)/alice": 889500,
+        "asset/balanceOf(address)/bob": 100098,
+        "asset/balanceOf(address)/delegate": 0,
+        "asset/balanceOf(address)/vault": 10402,
+        "asset/totalSupply()": 1000000,
+        "vault/allowance(address,address)/alice/delegate": 4,
+        "vault/balanceOf(address)/alice": 9904,
+        "vault/balanceOf(address)/bob": 0,
+        "vault/balanceOf(address)/delegate": 0,
+        "vault/totalAssets()": 10402,
+        "vault/totalSupply()": 9904
+      },
+      "status": 1
+    },
+    {
+      "case": "redeem-alice",
+      "gas_used": 45857,
+      "logs": [
+        [
+          "vault",
+          "Transfer",
+          "alice",
+          "zero",
+          9904
+        ],
+        [
+          "asset",
+          "Transfer",
+          "vault",
+          "alice",
+          10401
+        ],
+        [
+          "vault",
+          "Withdraw",
+          "alice",
+          "alice",
+          "alice",
+          10401,
+          9904
+        ]
+      ],
+      "quote": [
+        "previewRedeem(uint256)",
+        9904,
+        10401
+      ],
+      "state": {
+        "asset/allowance(address,address)/alice/vault": 2500,
+        "asset/allowance(address,address)/bob/vault": 7893,
+        "asset/balanceOf(address)/alice": 899901,
+        "asset/balanceOf(address)/bob": 100098,
+        "asset/balanceOf(address)/delegate": 0,
+        "asset/balanceOf(address)/vault": 1,
+        "asset/totalSupply()": 1000000,
+        "vault/allowance(address,address)/alice/delegate": 4,
+        "vault/balanceOf(address)/alice": 0,
+        "vault/balanceOf(address)/bob": 0,
+        "vault/balanceOf(address)/delegate": 0,
+        "vault/totalAssets()": 1,
+        "vault/totalSupply()": 0
+      },
+      "status": 1
+    }
+  ],
+  "schema": "sovereign.qualification.erc4626-anvil.v1",
+  "scope": "Signed local EVM reference. No native consensus, custody or historical replay claim."
+}

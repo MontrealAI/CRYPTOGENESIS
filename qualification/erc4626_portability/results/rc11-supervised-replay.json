@@ -1,0 +1,27 @@
+{
+  "certificates": 19,
+  "elapsed_ns": 6584982638,
+  "head": {
+    "block_id": "06c463f2652c337177661b61a980825f31dcfa3f09055060990e2df6b6f8cea7b125a6299b46a1b4d4fe0caafe54dad4:4193cdd645306a6ef175dff4453ae59a7d4787942559a54e471f0b5393e28280ee16dd15cd264b7159b0ffeff5ad72d4",
+    "chain_id": "a9e4535c9990b26b2ab60ac03919b29b29fb85b1c82a54b359661efd68beb968e5076d06556f7ab9e4e6fda705fc51d9:800d9ebb95b1819ce8cf302550c9f7c48f1eb43b9a16f5b66a5ce78f4c5c11ac9af4cb54fb7522aeaaabf883c2a1379c",
+    "height": 19,
+    "state_root": "7b5fe025157a8a1e1c6ad6c160fb1694ccc174517e83cc1fa86093e9c30360db21a0e2aecf7ef82d5158f192ff4b7e4a:eb3353f1475633f026fd992c1ecd32b2771d4d1b37c37fbe13089154dbf820c1e7b52b46936671e16c842853f75f1d8b"
+  },
+  "keyless": true,
+  "receipts": 14,
+  "terminal": {
+    "asset/allowance(address,address)/alice/vault": 2500,
+    "asset/allowance(address,address)/bob/vault": 7893,
+    "asset/balanceOf(address)/alice": 899901,
+    "asset/balanceOf(address)/bob": 100098,
+    "asset/balanceOf(address)/delegate": 0,
+    "asset/balanceOf(address)/vault": 1,
+    "asset/totalSupply()": 1000000,
+    "vault/allowance(address,address)/alice/delegate": 4,
+    "vault/balanceOf(address)/alice": 0,
+    "vault/balanceOf(address)/bob": 0,
+    "vault/balanceOf(address)/delegate": 0,
+    "vault/totalAssets()": 1,
+    "vault/totalSupply()": 0
+  }
+}

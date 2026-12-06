@@ -1,0 +1,150 @@
+{
+  "schema": "sovereign.qualification.frontier-inventory.v1",
+  "observed_on": "2026-12-05",
+  "timezone": "America/Toronto",
+  "entries": [
+    {
+      "technology": "Ethereum Osaka and PeerDAS",
+      "upstream_status": "mainnet",
+      "source": "https://ethereum.org/roadmap/fusaka/",
+      "component": "fork-specific execution and data availability",
+      "change": "Fusaka activates Osaka execution changes and peer sampling of blob data.",
+      "evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/52",
+      "decision": "Retain the isolated Osaka message qualification and enroll additional fork fixtures individually.",
+      "qualification": "PASS",
+      "scope": "Registered Osaka message fixture. PeerDAS and governed native admission are NOT RUN.",
+      "costs_to_measure": ["proof verification CPU", "bandwidth", "backup and availability recovery"]
+    },
+    {
+      "technology": "Ethereum Glamsterdam block-level access lists",
+      "upstream_status": "public testnet",
+      "source": "https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule",
+      "component": "authenticated cross-transaction access tracking",
+      "change": "The planned upgrade includes block-level access lists. Sepolia is the current testnet reference.",
+      "decision": "Compare witnessed accesses and ordered results against a specific enrolled testnet configuration.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["access-list bytes", "proof generation", "stale bound state", "re-execution"]
+    },
+    {
+      "technology": "Ethereum Hegotá",
+      "upstream_status": "planning",
+      "source": "https://ethereum.org/roadmap/hegota/",
+      "component": "transaction inclusion and programmable accounts",
+      "change": "The roadmap identifies inclusion lists and frame transactions as proposed work.",
+      "decision": "Track exact inclusion and authorization fixtures and compare once the relevant behavior is executable.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["inclusion latency", "policy migration", "authorization verification"]
+    },
+    {
+      "technology": "Geth Prague",
+      "upstream_status": "current stable upstream release when checked",
+      "source": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.11",
+      "upstream_commit": "8f1cb1550562e2066276b9b815af025758e03926",
+      "component": "complete local vault and keyless archive reference",
+      "change": "Maintained Prague execution and cold archive import provide a same-fork reference.",
+      "decision": "Preserve the faster baseline and its receipt and recovery boundary.",
+      "evidence": "results/readback.json",
+      "qualification": "PASS",
+      "scope": "14 signed local cases and two reference archives. Production L1 settlement is NOT RUN.",
+      "costs_to_measure": ["public consensus and inclusion", "full economic service operation"]
+    },
+    {
+      "technology": "Foundry Anvil and REVM",
+      "upstream_status": "released",
+      "source": "https://github.com/foundry-rs/foundry/releases/tag/v1.10.1",
+      "upstream_commit": "7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378",
+      "component": "differential EVM execution",
+      "change": "The maintained compiled local executor provides a third implementation under Prague.",
+      "decision": "Reuse as an execution oracle and qualify any native Rust adapter against bounded authenticated state inputs.",
+      "evidence": "results/anvil.json",
+      "qualification": "PASS",
+      "scope": "Signed local vault outcome and gas parity against Geth. Native REVM admission is NOT RUN.",
+      "costs_to_measure": ["authenticated lookups", "sandboxing", "replay", "platform packaging"]
+    },
+    {
+      "technology": "Reth execution and storage architecture",
+      "upstream_status": "released",
+      "source": "https://github.com/paradigmxyz/reth/releases/tag/v2.11.0",
+      "component": "compiled execution and state providers",
+      "change": "The released Rust Ethereum client offers maintained state provider and execution components.",
+      "decision": "Compare the authenticated state interface requirements against the native Prague broker and Anvil reference.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["state adapter parsing and proof work", "storage and replay", "packaging and maintenance"]
+    },
+    {
+      "technology": "OpenZeppelin Contracts and Contracts Upgradeable",
+      "upstream_status": "audited distribution pinned",
+      "source": "https://github.com/OpenZeppelin/openzeppelin-contracts/releases/tag/v5.6.1",
+      "component": "contract applications and developer tooling",
+      "change": "Existing coverage pins audited, historical and development-channel sources.",
+      "decision": "Execute the UUPS lifecycle with the same compiler and 15 byte-matched imports. Carry forward the existing coverage denominator.",
+      "evidence": "../openzeppelin_transcendence/uups/README.md",
+      "qualification": "PASS",
+      "scope": "Registered upgrade lifecycle. Comprehensive ecosystem compatibility is NOT RUN.",
+      "costs_to_measure": ["migration and deployment", "toolchain and platform tests", "independent review"]
+    },
+    {
+      "technology": "Optimism fault and validity proof specifications",
+      "upstream_status": "published specifications with distinct deployment maturity",
+      "source": "https://specs.optimism.io/fault-proof/index.html",
+      "additional_sources": ["https://specs.optimism.io/fault-proof/zk-proof-system.html", "https://specs.optimism.io/protocol/derivation.html"],
+      "component": "cross-domain settlement and proof construction",
+      "change": "The published architecture separates input derivation, execution tracing and on-chain dispute or proof resolution.",
+      "decision": "Select one pinned deployed rollup, then measure funded settlement through its final redeemable state and recovery.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["L1 publication", "challenge and proving", "settlement waiting time", "operator recovery"]
+    },
+    {
+      "technology": "Solana Agave declared accounts",
+      "upstream_status": "released architecture",
+      "source": "https://solana.com/developers/docs/core/transactions/transaction-structure",
+      "additional_sources": ["https://github.com/anza-xyz/agave/blob/master/unified-scheduler-pool/src/lib.rs"],
+      "component": "deterministic concurrent execution",
+      "change": "Transactions carry account metadata before scheduling.",
+      "decision": "Benchmark declared access and conflict handling against disjoint and contended job states.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["access metadata", "hot-account contention", "availability and restart"]
+    },
+    {
+      "technology": "Aptos Block-STM",
+      "upstream_status": "released architecture",
+      "source": "https://aptos.guide/network/blockchain/execution",
+      "component": "speculative deterministic execution",
+      "change": "Ordered transactions can execute speculatively with recorded dependencies and re-execution.",
+      "decision": "Compare effective throughput and abort work with the same ordered application transactions and replay requirements.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["conflict re-execution", "peak memory", "resource determinism"]
+    },
+    {
+      "technology": "Sui object dependencies",
+      "upstream_status": "released architecture",
+      "source": "https://docs.sui.io/develop/transactions/transaction-lifecycle",
+      "component": "ownership-scoped settlement",
+      "change": "Object references identify transaction dependencies and distinguish ownership scopes.",
+      "decision": "Run the same job and vault flows with disjoint and shared ownership domains.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["shared state and contention", "cross-domain closure", "object history storage"]
+    },
+    {
+      "technology": "Bitcoin Core CoinStatsIndex",
+      "upstream_status": "maintained upstream source",
+      "source": "https://github.com/bitcoin/bitcoin/blob/master/src/index/coinstatsindex.h",
+      "component": "auditable monetary conservation",
+      "change": "The optional UTXO index maintains an incremental MuHash commitment and monetary statistics.",
+      "decision": "Evaluate incremental supply witnesses alongside existing native authenticated accounting and migration proofs.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["update work", "full rebuild and crash recovery", "supplied proof semantics"]
+    },
+    {
+      "technology": "RocksDB snapshots and checkpoints",
+      "upstream_status": "documented released APIs",
+      "source": "https://github.com/facebook/rocksdb/wiki/Checkpoints",
+      "additional_sources": ["https://github.com/facebook/rocksdb/wiki/Basic-Operations"],
+      "component": "authenticated state persistence and recovery",
+      "change": "Consistent local snapshots and database checkpoints support concurrent reads and recovery.",
+      "decision": "Compare backing stores under identical canonical state roots, power-loss replay and portable backup restores.",
+      "qualification": "NOT RUN",
+      "costs_to_measure": ["WAL and compaction", "filesystem write amplification", "backup bytes", "interruption recovery"]
+    }
+  ]
+}
