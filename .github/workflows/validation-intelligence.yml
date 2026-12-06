@@ -94,7 +94,7 @@ jobs:
         if: github.event_name == 'push'
         with:
           subject-path: ${{ runner.temp }}/validation-intelligence/SHA256SUMS
-      - uses: actions/upload-artifact@330a01c490151604b8cf639adc76d48f6c5d4
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: validation-intelligence-r1
           path: ${{ runner.temp }}/validation-intelligence/

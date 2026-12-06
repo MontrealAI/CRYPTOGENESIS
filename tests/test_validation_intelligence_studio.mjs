@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import test from 'node:test';
-import {reconcile} from '../qualification/validation_intelligence/studio/escrow.mjs';
+import {escrowMission, reconcile} from '../qualification/validation_intelligence/studio/escrow.mjs';
 
 test('browser verdicts and exact totals match the installed verifier contract', () => {
   const values = ['1', '100000000000000000003', '9'.repeat(78)];
@@ -29,4 +29,13 @@ print(json.dumps([evaluate({'version': 1, 'id': 'case', 'purpose': 'Browser pari
     assert.equal(browser.reason, exact.reason);
     if (browser.accounted !== undefined) assert.equal(browser.accounted, exact.observation.accounted);
   });
+});
+
+test('browser exports preserve retries and separate different evidence in the local queue', async () => {
+  const claim = {kind: 'escrow-reconciliation', funded: '1', phase: 'closed'};
+  const evidence = {effects: [{id: 'service', kind: 'payment', amount: '1'}], outstanding: '0'};
+  const first = await escrowMission(claim, evidence);
+  assert.match(first.id, /^studio-[0-9a-f]{64}$/);
+  assert.deepEqual(await escrowMission(claim, evidence), first);
+  assert.notEqual((await escrowMission(claim, {...evidence, outstanding: '1'})).id, first.id);
 });

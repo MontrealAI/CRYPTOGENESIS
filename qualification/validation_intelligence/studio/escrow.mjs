@@ -33,3 +33,13 @@ export function reconcile(claim, evidence) {
   }
   return {...report, status: 'PASS', reason: 'ESCROW_RECONCILED'};
 }
+
+export async function sha256Hex(bytes) {
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function escrowMission(claim, evidence) {
+  const identity = await sha256Hex(new TextEncoder().encode(JSON.stringify([claim, evidence])));
+  return {version: 1, id: `studio-${identity}`, purpose: 'Check the declared escrow ledger.', claim};
+}

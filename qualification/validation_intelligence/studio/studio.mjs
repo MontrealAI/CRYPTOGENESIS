@@ -1,4 +1,4 @@
-import {reconcile} from './escrow.mjs';
+import {escrowMission, reconcile, sha256Hex} from './escrow.mjs';
 
 const french = document.documentElement.lang === 'fr';
 const byId = id => document.getElementById(id);
@@ -43,7 +43,9 @@ function show(target, checked) {
   target.hidden = false;
 }
 
+let escrowSequence = 0;
 function resetEscrow() {
+  escrowSequence += 1;
   result.hidden = true;
   byId('exports').hidden = true;
 }
@@ -90,8 +92,10 @@ function download(name, value) {
 
 form.addEventListener('input', resetEscrow);
 byId('load-example').addEventListener('click', example);
-form.addEventListener('submit', event => {
+form.addEventListener('submit', async event => {
   event.preventDefault();
+  const current = ++escrowSequence;
+  byId('exports').hidden = true;
   const claim = {kind: 'escrow-reconciliation', funded: byId('funded').value, phase: byId('phase').value};
   const effects = Array.from(rows.children, row => ({
     id: row.querySelector('[name=effect-id]').value,
@@ -102,11 +106,12 @@ form.addEventListener('submit', event => {
   const checked = reconcile(claim, evidence);
   if (checked.accounted !== undefined) checked.detail = `${copy.ACCOUNTED} · ${checked.accounted}`;
   show(result, checked);
-  byId('mission-export').onclick = () => download('validation-mission.json', {
-    version: 1, id: 'studio-escrow', purpose: 'Check the declared escrow ledger.', claim
-  });
+  if (checked.status === 'ABSTAIN' || !globalThis.crypto?.subtle) return;
+  const mission = await escrowMission(claim, evidence);
+  if (current !== escrowSequence) return;
+  byId('mission-export').onclick = () => download('validation-mission.json', mission);
   byId('evidence-export').onclick = () => download('validation-evidence.json', evidence);
-  byId('exports').hidden = checked.status === 'ABSTAIN';
+  byId('exports').hidden = false;
 });
 
 let checkSequence = 0;
@@ -130,9 +135,8 @@ artifact.addEventListener('submit', async event => {
   }
   show(artifactResult, {status: 'ABSTAIN', reason: 'CHECKING'});
   try {
-    const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    const observed = await sha256Hex(await file.arrayBuffer());
     if (current !== checkSequence) return;
-    const observed = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
     const matches = observed === expectedHash && file.size === expectedBytes;
     show(artifactResult, {status: matches ? 'PASS' : 'FAIL', reason: matches ? 'ARTIFACT_MATCH' : 'ARTIFACT_MISMATCH',
                           detail: `${file.size} ${copy.BYTES} · ${observed}`});
