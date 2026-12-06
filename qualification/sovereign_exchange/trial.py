@@ -15,7 +15,7 @@ from qualification.checkpoint_sync import state_head
 from qualification.native_history import NativeHistory, seal_reader
 from qualification.prague_live_launcher import operator_launcher
 from qualification.unified_network import StandardCrypto
-from sovereign_compute import evm, prague_resources, prague_state_execution
+from sovereign_compute import evm, native_sdk, prague_resources, prague_state_execution
 
 from .artifacts import digest_file, load_artifacts, require
 
@@ -81,9 +81,10 @@ class Campaign:
         return self.chain.state['compute']['evm'][address.removeprefix('0x')]['code']
 
     def include(self, label, actor, action, parameters, expected_error=None):
-        from qualification.revm_prague_reader.signed_trial import _packet
-
-        packet = _packet(self.chain, self.fixture.keys, actor, action, parameters)
+        proposal = native_sdk.proposal(self.chain, actor, action, parameters)
+        body = self.chain.transaction('compute', actor, proposal['payload'], valid_for=1)
+        signatures = wallet.sign_message(self.chain.crypto, self.fixture.keys[actor], ledger.tx_message(body))
+        packet = ledger.envelope(body, signatures)
         timestamp = self.chain.state['certified_time']['timestamp'] + 1
         self.fixture.include(packet, timestamp=timestamp)
         identity = transaction_id(packet)
