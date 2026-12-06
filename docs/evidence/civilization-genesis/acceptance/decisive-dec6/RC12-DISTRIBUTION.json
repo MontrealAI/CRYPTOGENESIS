@@ -397,9 +397,27 @@
     "wallet_install": "PASS",
     "macos_zip_integrity": "PASS",
     "windows_zip_integrity": "PASS",
-    "native_elf_diagnostic": "BLOCKED in local workspace",
-    "native_elf_exit_code": 127,
-    "blocker": "Local runtime lacked libpython3.14.so.1.0. Workspace disconnected during recovery."
+    "native_elf_diagnostic": "PASS",
+    "native_elf_ubuntu_receipt": {
+      "report_type": "workstation_operator_report",
+      "recorded_at": "2026-12-06T03:45:49.405Z",
+      "release_id": 470867218,
+      "release_tag": "sovereign-testnet-v0.1.0-rc.12",
+      "binary": "sovereign-validator-linux-amd64",
+      "binary_sha256": "842df2489b48251ac33a7b43113e5d2dd64348fef625663d2bebb715baf689c6",
+      "python": "3.14",
+      "openssl": "3.5.9",
+      "copied_backup_restore": "PASS",
+      "trusted_checkpoint_height": 3,
+      "signing_keys_used": false,
+      "existing_validators_preserved": 4,
+      "original_backup_preserved": true
+    },
+    "prior_debian_native_elf_attempt": {
+      "result": "BLOCKED in local workspace",
+      "exit_code": 127,
+      "detail": "Local runtime lacked libpython3.14.so.1.0. Workspace disconnected during recovery."
+    }
   },
   "isolated_replay": {
     "signed_history_height": 19,
@@ -443,5 +461,6 @@
     "write_shadow_passed": 12,
     "static_parity_passed": 14,
     "production_engine": "EELS"
-  }
+  },
+  "updated_at": "2026-12-06T03:45:49.405Z"
 }
