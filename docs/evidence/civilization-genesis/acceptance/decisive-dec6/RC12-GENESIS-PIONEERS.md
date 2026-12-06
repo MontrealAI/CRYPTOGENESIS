@@ -1,19 +1,19 @@
 # GENESIS PIONEERS Ω
 
-Draft for owner acceptance · Projet pour acceptation du propriétaire
+Draft for the authorized launch · AGI Club members only · Projet pour le lancement autorisé, réservé aux membres du Club AGI
 
 ## English
 
-MONTREAL.AI and QUÉBEC.AI invite you to help qualify the SOVEREIGN Ω valueless testnet. Use the guide to verify the installer for your platform, set up a test wallet and complete a funded transfer in TEST. Keep your wallet recovery material private. Participation is limited to valueless testing.
+MONTREAL.AI and QUÉBEC.AI invite AGI Club members to form the founding cohort of **GENESIS PIONEERS Ω**. Help verify the first controlled SOVEREIGN Ω network with a transfer you can trace from your own wallet to a certified checkpoint.
 
-Tell us what was clear and what you could reproduce. Include your system, release tag and the step where the outcome changed. Validator and observer roles use the separate enrollment channel.
+Use the pinned RC.12 installer for your platform. Follow the member onboarding instructions to create your test wallet, receive TEST units and verify your first transfer. Keep your recovery material private. Share your platform, RC.12 tag and redacted transfer receipt through the member channel. Participation uses valueless TEST units. Validator and observer roles follow their own enrollment process.
 
-[Get started](https://montrealai.github.io/CRYPTOGENESIS/) · [Share a verification receipt](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13)
+[Get started](https://montrealai.github.io/CRYPTOGENESIS/) · [Authenticated RC.12 downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12)
 
 ## Français
 
-MONTREAL.AI et QUÉBEC.AI vous invitent à participer à la qualification du réseau d’essai sans valeur SOVEREIGN Ω. Suivez le guide pour authentifier l’installateur de votre plateforme, configurer un portefeuille d’essai et effectuer un transfert avec les unités TEST reçues. Conservez vos données de récupération en privé. La participation se limite aux essais sans valeur.
+MONTREAL.AI et QUÉBEC.AI invitent les membres du Club AGI à former la cohorte fondatrice de **GENESIS PIONEERS Ω**. Contribuez à la vérification du premier réseau contrôlé SOVEREIGN Ω en suivant votre propre transfert, de votre portefeuille jusqu’à un point de contrôle certifié.
 
-Dites-nous ce qui était clair et ce que vous avez pu reproduire. Précisez votre système, la version utilisée et l’étape où le résultat a changé. Les rôles de validateur et d’observateur suivent la procédure d’inscription distincte.
+Utilisez l’installateur RC.12 correspondant à votre plateforme. Suivez les instructions réservées aux membres pour créer votre portefeuille d’essai, recevoir des unités TEST et vérifier votre premier transfert. Gardez vos données de récupération confidentielles. Transmettez dans le canal des membres votre plateforme, la version RC.12 et le reçu de transfert expurgé. La participation utilise des unités TEST sans valeur financière. Les rôles de validateur et d’observateur suivent leur propre procédure d’inscription.
 
-[Commencer](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Partager un reçu de vérification](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13)
+[Commencer](https://montrealai.github.io/CRYPTOGENESIS/fr.html) · [Téléchargements RC.12 authentifiés](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12)
