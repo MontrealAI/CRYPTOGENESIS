@@ -12,7 +12,7 @@ Use a clean RC.12 Python 3.12 environment with the bridge qualification dependen
 
 At block 26,573,603, the account and storage proofs returned the official supply of `68362951948693001000000001` raw eighteen-decimal units and the vault’s interim balance of `68363013627693` raw six-decimal units. The official supply matches recorded gross issuance less the recorded burn. The interim balance matches the recorded deposits less the observed administrative withdrawal. The compiler-derived layouts were checked against the deployed token runtime bytes.
 
-The interim proxy’s beacon pointer has a storage witness. The final beacon getter resolved to the same token implementation through two RPC providers at the selected block. The available source for the beacon logic failed exact bytecode reproduction and the getter therefore retains its observed-view classification. Independent consensus finality, the Solana/deBridge backing chain, and user redemption rights remain open. [Storage verification](ethereum-storage-verification.json)
+The interim proxy’s beacon pointer has a storage witness. The first reconstruction of the beacon logic failed an exact bytecode comparison. The difference was confined to the 53-byte Solidity metadata trailer. The full executable bytes, including the reconciled deployed immutable address, now match the authenticated contract code. The supplemental account and storage proofs establish the beacon implementation and deBridge gateway pointers at the same state root. Geth independently executed both getter calls using the proved state, checked every storage read, and reproduced both values. Independent consensus finality, the Solana/deBridge backing chain, and user redemption rights remain open. [Original storage verification](ethereum-storage-verification.json) · [Beacon proof replay](ethereum-debridge-beacon-replay.json)
 
 ```sh
 folder=docs/evidence/market-ascension/follow-on
@@ -23,8 +23,17 @@ python -m qualification.sovereign_exchange.verify_agialpha_storage "$folder/ethe
   --evidence-sha256 dfd744c909180e7af2ec4e9d81259389210034cda7983084e8678d80306f1ea3
 ```
 
+The supplemental verifier uses the deployed source metadata for `0x4c7ca8fcffe77281a8b81d4580cff8257d785491`, the pinned Solidity 0.8.7 compiler and the pinned Geth 1.17.11 binary. Its source input, contract code, execution block and state root are checked explicitly. The repository carries the state proof and replay receipt alongside the verifier. [Source metadata](https://eth.blockscout.com/api/v2/smart-contracts/0x4c7ca8fcffe77281a8b81d4580cff8257d785491)
+
+```sh
+gzip -dc "$folder/ethereum-debridge-beacon-proof.json.gz" > "$folder/ethereum-debridge-beacon-proof.json"
+python -m qualification.sovereign_exchange.verify_agialpha_beacon \
+  "$folder/ethereum-storage-proof.json" beacon-source.json ./solc-0.8.7 \
+  "$folder/ethereum-debridge-beacon-proof.json" --geth ./geth
+```
+
 ## Français
 
 L’essai local SPL a signé trois transactions sources et six opérations natives, scellées dans onze blocs RC.12. Le rachat a restitué les `765432` unités brutes TEST. Le rejeu sans clé a reproduit les opérations et les soldes. La qualification de Solana Devnet demeure ouverte.
 
-Les preuves d’état Ethereum attestent l’offre officielle et le solde intérimaire détenu par le coffre au bloc 26 573 603. Les valeurs concordent avec les événements réconciliés. La résolution finale du contrat beacon demeure une observation RPC concordante. La couverture intégrale de deBridge et les droits de rachat restent à établir.
+Les preuves d’état Ethereum attestent l’offre officielle et le solde intérimaire détenu par le coffre au bloc 26 573 603. Les valeurs concordent avec les événements réconciliés. Après vérification du code exécutable déployé, deux preuves de stockage supplémentaires confirment les adresses de l’implémentation et de la passerelle deBridge sous la même racine. Geth a reproduit localement les deux lectures à partir de l’état prouvé. La finalité indépendante du consensus, la couverture intégrale de deBridge et les droits de rachat restent à établir.
