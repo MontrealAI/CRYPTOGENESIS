@@ -4,6 +4,8 @@
 
 The controlled valueless profile uses four authorized validator identities and a three-vote quorum. Release **470867218** is immutable at `86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa`. Its signed manifest SHA-256 is `25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e`. The owner’s Ubuntu report covers the public executable diagnostic and keyless block-3 recovery of a copied archive. The five-block rehearsal covers four disposable processes under one administrator. The actual successor site still awaits commissioning evidence. [RC.12](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12) · [Ubuntu runbook](https://github.com/MontrealAI/CRYPTOGENESIS/blob/86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa/docs/UBUNTU-TESTNET-SERVICES.md) · [Isolated rehearsal](RC12-ISOLATED-QUORUM-REHEARSAL.json)
 
+The embedded bilingual quickstart in the issued kit links to RC.7. Download the operator ZIP, wheel, `SHA256SUMS` and Sigstore bundle together from the exact RC.12 release page. The latest isolated Ubuntu rehearsal verified quorum loss, exact-proposal restart and four keyless height-14 restores of the released fixtures. [RC.12 downloads](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12) · [Ubuntu rehearsal](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7461343902) · [Guide correction](https://github.com/MontrealAI/CRYPTOGENESIS/pull/97)
+
 | Acceptance item | Record from the authorized site |
 | --- | --- |
 | Enrollment | Signed roster and proof of possession for the four identities, the authorized chain and checkpoint, the topology and transport pins, and the installed source and package fingerprints. Use the operator’s established trusted channel. |
@@ -49,6 +51,8 @@ responses in this local test were fixtures. [Collection check receipt](RC12-HAND
 ## Français
 
 Le profil contrôlé de la RC.12 utilise quatre identités autorisées et un quorum de trois votes. Le compte rendu Ubuntu couvre le diagnostic de l’exécutable public et la restauration d’une copie de sauvegarde sans clés au bloc 3. L’essai distinct à cinq blocs utilise quatre processus jetables sous une seule administration. Les preuves du site, la revue indépendante et l’acceptation du propriétaire sont requises par la [politique du 6 décembre](RC12-CONTROLLED-LAUNCH-POLICY.md).
+
+Le guide bilingue intégré à la trousse publiée renvoie à la RC.7. Téléchargez la trousse d’exploitation, le paquet wheel, le fichier `SHA256SUMS` et l’attestation Sigstore depuis la même page RC.12. La répétition Ubuntu isolée la plus récente a vérifié la perte du quorum, la reprise de la proposition exacte et quatre restaurations sans clés au bloc 14. [Téléchargements RC.12](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12) · [Répétition Ubuntu](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7461343902) · [Correction du guide](https://github.com/MontrealAI/CRYPTOGENESIS/pull/97)
 
 Consigner la liste signée des quatre identités, la preuve de possession, les paramètres de transport, le point de contrôle de confiance et les empreintes des logiciels installés. Maintenir un seul signataire actif par identité et conserver les journaux et les sauvegardes existants. L’observateur sous administration distincte atteste la progression certifiée et fournit son propre point de contrôle.
 

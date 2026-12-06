@@ -56,10 +56,46 @@
       "integrated owner acceptance"
     ],
     "operator_docket": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7450501337",
+    "operator_kit_guide": {
+      "canonical_files_changed": [
+        "deploy/OPERATOR-START-HERE.md",
+        "scripts/verify_worldwide_docs.py"
+      ],
+      "canonical_merge": "0625f9baac9d6e388a33acc587ed46311d3fb07d",
+      "correct_release": "https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12",
+      "hosted_workflows_succeeded": 11,
+      "local_check": "PASS: bilingual exact-release instructions, 10 chapters, 26 routes, 218 offline members, 5 focused regressions and refusal of a substituted archived guide digest.",
+      "observed_defect": "The embedded bilingual start guide links to RC.7.",
+      "pr_head": "9991ab61e4b4a81efb0b3a8cfd031cdc74c4fcc6",
+      "pull_request": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/97",
+      "qualification_status": "QUALIFIED_AND_MERGED"
+    },
     "policy": "RC12-CONTROLLED-LAUNCH-POLICY.json",
+    "rc12_immutable_readback": {
+      "assets": 38,
+      "id": 470867218,
+      "immutable": true,
+      "manifest_asset_sha256": "25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e",
+      "tag_target": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
+    },
     "release_id": 470867218,
     "release_status": "RELEASED",
+    "site_docket_latest_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7461343902",
     "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+    "ubuntu_operator_rehearsal": {
+      "authenticated_release_fixtures_keylessly_restored_to_height14": 4,
+      "four_peers_matching_after_restart": 4,
+      "four_serial_full_quorum_transfers_median_seconds": 2.794,
+      "four_validator_tip": 8,
+      "openssl": "3.5.9",
+      "python": "3.14.10",
+      "receipt": "https://github.com/MontrealAI/CRYPTOGENESIS/issues/13#issuecomment-7461343902",
+      "scope": "Disposable loopback on Ubuntu 24.04.5 x86-64 using the authenticated RC.12 release. Incumbent services and backup timer were observed before and after.",
+      "scope_of_latency_measurement": "Four serial full-quorum transfers in each disposable one-host configuration.",
+      "seven_peers_matching_after_restart": 7,
+      "seven_serial_full_quorum_transfers_median_seconds": 5.112,
+      "seven_validator_tip": 8
+    },
     "verdict": "SITE_COMMISSIONING_PENDING",
     "website_readback": {
       "english": "https://montrealai.github.io/CRYPTOGENESIS/",
@@ -214,7 +250,7 @@
       "terminal_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/blob/1f159e05bf9bf8fb9f03b0d889d8f2f4b6391c4c/docs/evidence/civilization-genesis/acceptance/release-transcendence/final-delivery/source-bound-delivery.json"
     }
   },
-  "observed_at_montreal": "2026-12-06T12:18:15-05:00",
+  "observed_at_montreal": "2026-12-06T12:34:04-05:00",
   "repositories": {
     "alpha_agent": {
       "authority_workflow": "https://github.com/MontrealAI/AGI-Alpha-Agent-v0/actions/runs/47670466715/job/146152703453",
@@ -228,7 +264,7 @@
       "status": "IMPLEMENTED"
     },
     "cryptogenesis": {
-      "canonical_head": "40da5b59730b69c901390866a394b372e242708b",
+      "canonical_head": "0625f9baac9d6e388a33acc587ed46311d3fb07d",
       "comparison_scope": "Matched replay of the same 16-certificate archive",
       "earlier_backlog": {
         "ancestor_evidence": "https://github.com/MontrealAI/CRYPTOGENESIS/compare/d9e8a627a0e6a97204f1311fc08aeccf0a50d0c6...86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
@@ -343,6 +379,61 @@
       "canonical_connected_release": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47674560114",
       "canonical_harness_publisher": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47674560051",
       "canonical_merge": "48fe892346f933b6c86695ac05f2d694c92fa09d",
+      "connected_014_public_release": {
+        "archive_sha256": "dd26cd0e9806b82d6c847574a2499ebbc088e192d0da91ac6eafd95975458ccb",
+        "asset_count": 16,
+        "clean_installation_and_operation": {
+          "actual_commerce": {
+            "collections": 0,
+            "customers": 0,
+            "profit": null
+          },
+          "all_command_results": "PASS",
+          "audit_matches_fresh_keyless_copy": true,
+          "dependency_install_log_sha256": "8ca04d2eee5206e681d2635121b2a1ce2c9c55f9c2e6d2906d889d23cef675b8",
+          "keyless_archive_sha256": "40acb7ae91e785f30f8a20fa3aa0d1bcca6e0c4d020efaecba0487c02dd5b703",
+          "public_audit_sha256": "413d50112678c8b65ebf54b91a1c82d6ca432f55722f013a226dfc18ca26022d",
+          "runtime": {
+            "cffi": "2.1.1",
+            "cryptography": "50.0.2",
+            "pycparser": "3.11",
+            "python": "3.12.16"
+          },
+          "scope": "Fresh pinned dependency installation followed by the published Connected 014 simulation smoke path, resume, audit, package and keyless audit.",
+          "source_members_verified": 1424,
+          "worlds_unchanged_after_resume": true
+        },
+        "consumer_receipt_sha256": "0edb353104077c785b40e3f4e22ce27515cf231dd0606cb9fd18e7cf08f9a0f5",
+        "github_immutable": false,
+        "github_release_id": 471384040,
+        "hosted_extended_operation": "IN_PROGRESS",
+        "hosted_publisher_conclusion": "SUCCESS",
+        "observed_at_montreal": "2026-12-06T12:24:16-05:00",
+        "published_at": "2026-12-06T17:22:29Z",
+        "qualification_sha256": "2c82a5542ad58e854184a69c8f5ef95bdb5c7b08dbe16c4568cfb7cb79449b8d",
+        "release_gate_sha256": "98f4882f61ebe414463ec3ad175d0cacc9d0be4762cdeadc2e05d9bf34576345",
+        "scope": "Independent public download with exact tag, GitHub asset digests and release checksum reconciliation.",
+        "source": "48fe892346f933b6c86695ac05f2d694c92fa09d",
+        "tag": "connected014-48fe892346f933b6c86695ac05f2d694c92fa09d",
+        "url": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/releases/tag/connected014-48fe892346f933b6c86695ac05f2d694c92fa09d",
+        "verified_required_workflows": [
+          "adaptive012.yml",
+          "alpha-genesis-harness.yml",
+          "campaign.yml",
+          "commercial010.yml",
+          "consequential007.yml",
+          "consequential009.yml",
+          "engineering061.yml",
+          "frontier-capture-workbench.yml",
+          "genesis-bridge-package.yml",
+          "genesis-execution-bridge.yml",
+          "omega-economy-v4.yml",
+          "paired-acquisition-20261102.yml",
+          "public-portfolio-20261102.yml",
+          "research-pages.yml",
+          "transformational063.yml"
+        ]
+      },
       "harness_public_prerelease": {
         "archive_bytes": 1480842,
         "archive_sha256": "d7165e16de45da98badffeb2805de59238f862ae6ac2a8812090d53a84e02b12",
@@ -374,9 +465,9 @@
       "installed_candidate": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47668622228",
       "pull_request": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/pull/655",
       "pull_request_workflows_succeeded": 18,
-      "remaining": "Connected 014 publication has its own exact-main qualification and download-verification workflow.",
+      "remaining": "Connected 014 extended published-operation qualification is running on hosted infrastructure. GitHub marks both app releases mutable.",
       "repository": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab",
-      "status": "HARNESS prerelease published and independently verified from the public download",
+      "status": "HARNESS and Connected 014 public releases with independent clean operation receipts",
       "website_verified": "https://github.com/MontrealAI/AGI-Alpha-Invention-Flywheel-Lab/actions/runs/47674560026"
     },
     "jobs": {
