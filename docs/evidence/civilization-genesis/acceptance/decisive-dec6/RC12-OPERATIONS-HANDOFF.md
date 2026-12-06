@@ -1,6 +1,6 @@
 # SOVEREIGN Ω · RC.12 commissioning evidence handoff
 
-[Français](#français) · [Owner acceptance](RC12-OWNER-ACCEPTANCE.md) · [Operator docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13)
+[Français](#français) · [Owner acceptance](RC12-OWNER-ACCEPTANCE.md) · [Evidence-based commissioning policy](RC12-CONTROLLED-LAUNCH-POLICY.md) · [Operator docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13)
 
 The controlled valueless profile uses four authorized validator identities and a three-vote quorum. Release **470867218** is immutable at `86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa`. Its signed manifest SHA-256 is `25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e`. The owner’s Ubuntu report covers the public executable diagnostic and keyless block-3 recovery of a copied archive. The five-block rehearsal covers four disposable processes under one administrator. The actual successor site still awaits commissioning evidence. [RC.12](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.12) · [Ubuntu runbook](https://github.com/MontrealAI/CRYPTOGENESIS/blob/86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa/docs/UBUNTU-TESTNET-SERVICES.md) · [Isolated rehearsal](RC12-ISOLATED-QUORUM-REHEARSAL.json)
 
@@ -41,7 +41,7 @@ After the scheduled backup has completed, collect the point-in-time evidence wit
 )
 ```
 
-Use the timer and backup service records to identify the successful scheduled invocation that produced the archived checkpoint. Retain failed checks and their error output. The readiness and recovery outputs cover the local check and the exact replay. Attach the separate operator and observer statements for custody, independently observed progress and recovery review. Apply the December 6 controlled valueless policy and obtain its independent site review and integrated owner acceptance. Continue the duration programmes as post-launch reliability qualification for that scope. Keep credentials, operator network details and keys in the established channel. The public docket can retain signed redacted receipts or their digests. [Controlled launch policy](RC12-CONTROLLED-LAUNCH-POLICY.md) · [Review docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/69)
+Use the timer and backup service records to identify the successful scheduled invocation that produced the archived checkpoint. Retain failed checks and their error output. The readiness and recovery outputs cover the local check and the exact replay. Attach the separate operator and observer statements for custody, independently observed progress and recovery review. Apply the December 6 controlled valueless policy and obtain its independent site review and integrated owner acceptance. Continue monitoring and reliability qualification according to the risks and service objectives of the deployment. Keep credentials, operator network details and keys in the established channel. The public docket can retain signed redacted receipts or their digests. [Controlled launch policy](RC12-CONTROLLED-LAUNCH-POLICY.md) · [Review docket](https://github.com/MontrealAI/CRYPTOGENESIS/issues/69)
 
 The collection procedure passed with the public RC.12 wheel and an existing certified valueless history.
 Readiness and keyless recovery remained bound to block 10 when the observer pin advanced to block 11

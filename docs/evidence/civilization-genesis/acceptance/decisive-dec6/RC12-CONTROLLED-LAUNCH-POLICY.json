@@ -1,13 +1,13 @@
 {
   "schema": "sovereign.rc12.controlled-valueless-launch-policy.v1",
-  "policy_id": "rc12-controlled-valueless-20261206-1",
+  "policy_id": "rc12-controlled-valueless-20261206-2",
   "date": "2026-12-06",
   "time_zone": "America/Toronto",
   "decision": "OWNER_DIRECTION_RECORDED_SITE_ACCEPTANCE_PENDING",
   "owner_direction": {
     "owner": "Vincent Boucher",
-    "directive_sha256": "a59d47467eddb5cc1a5a3c93b91e2743e283664c08da15262054da35ca570a9e",
-    "record": "Civilization Unification executive directive, section III"
+    "directive_sha256": "cd0c82dd2fbbe39dc4d23220e109924ae9a4d6b102e1166a6dc2411984ed537e",
+    "record": "Intelligence Transcendence executive directive, section II.2"
   },
   "release": {
     "id": 470867218,
@@ -23,8 +23,11 @@
     "independent_observation_required": true
   },
   "duration_programmes": {
-    "72_hour_stress": "POST_LAUNCH_RELIABILITY",
-    "30_day_sustained_operation": "POST_LAUNCH_RELIABILITY",
+    "72_hour_stress": "RETIRED_HISTORICAL_CRITERION",
+    "30_day_sustained_operation": "RETIRED_HISTORICAL_CRITERION",
+    "mandatory_advancement_waits_before_launch": [],
+    "mandatory_advancement_waits_after_launch": [],
+    "engineering_observations": "SELECT_FROM_ACTUAL_WORKLOAD_RISK_AND_TECHNICAL_REQUIREMENTS",
     "demonstrated_long_term_equivalence": false,
     "binding_external_requirements": "PRESERVE_WHERE_APPLICABLE"
   },
@@ -37,6 +40,7 @@
     "integrated_owner_acceptance": "PENDING"
   },
   "historical_record": {
+    "superseded_policy_commit": "91a0c652e792b7ac3023c6a430bb415f80511e3f",
     "prior_acceptance_commit": "a5092d9602fd0ebc648cc470940301e47a3efb41",
     "prior_commissioning_review": "COMMISSIONING-EQUIVALENCE-REVIEW.md"
   }
