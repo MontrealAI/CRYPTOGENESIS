@@ -1,0 +1,213 @@
+{
+  "base_url": "https://montrealai.github.io/CRYPTOGENESIS/",
+  "files": [
+    {
+      "file": "docs-fr.html",
+      "bytes": 9877,
+      "sha256": "79cdb35b2dea5f6d80107c13152c892cb937309cc86faf9e5928a860cee378c0"
+    },
+    {
+      "file": "docs-search.js",
+      "bytes": 1024,
+      "sha256": "4cb5b81d2743729e938397902c4abe3f0ffeabb880ffe83ee3b84f3ef9f3f8e2"
+    },
+    {
+      "file": "docs.css",
+      "bytes": 2763,
+      "sha256": "7be3c8c3a0565b93192d092762f0a5375575be927a529d04c33e6c7f42edaadd"
+    },
+    {
+      "file": "docs.html",
+      "bytes": 9350,
+      "sha256": "66dca6263f826721ff17b0b3d64dd30e0045fb14ff43653e30396685e4ec83dd"
+    },
+    {
+      "file": "fr.html",
+      "bytes": 27241,
+      "sha256": "0d05c63ee9c8515c8e6d52dd7430f560a68752b4468a288752a8b066a0f448b3"
+    },
+    {
+      "file": "index.html",
+      "bytes": 25058,
+      "sha256": "4b768267179043575abd3f346f46fe2d590307e8f6b2b21e3f5901b9f3a9e8dc"
+    },
+    {
+      "file": "interface-en.webp",
+      "bytes": 67860,
+      "sha256": "799aef11714c755ac35f9e992f7b448c14c502d1a50e412c8c59416de858ad0b"
+    },
+    {
+      "file": "interface-fr.webp",
+      "bytes": 73196,
+      "sha256": "55595843907e70e45c020855bb22f8bdef302c90aa50f42f3a6c473da3a338f8"
+    },
+    {
+      "file": "ledger.jsonl",
+      "bytes": 292077,
+      "sha256": "ee6f1a642f2c4f03e240f94b76dfcee3ce5fb0880efaad331080c56bf112a44d"
+    },
+    {
+      "file": "snapshot.json",
+      "bytes": 1550,
+      "sha256": "8c097f69fdd1f28c7e0c609f454e1756bc9bd78300d3e85e6e2f9ae896ee7565"
+    },
+    {
+      "file": "sovereign-civilization.webp",
+      "bytes": 627446,
+      "sha256": "f64ce951f796c4219f57e7f2e0c180480d6fec9d7605d556788af148306b4be8"
+    },
+    {
+      "file": "stellar/capacity-en.png",
+      "bytes": 100133,
+      "sha256": "bf55065c6e04a0f837c80a18e437965da4ef6a940a172f8bfbbe699431b54c14"
+    },
+    {
+      "file": "stellar/capacity-fr.png",
+      "bytes": 103799,
+      "sha256": "408fc70a31932b63ec5aac4a815d7b2e9b13350a3f1f971ab4c18dd8c3385738"
+    },
+    {
+      "file": "stellar/criteria-en.md",
+      "bytes": 3396,
+      "sha256": "fd3dae9c592d97c8c74e2b30178934c23d17b0fb344f2fe6dc115240fa9beec4"
+    },
+    {
+      "file": "stellar/criteria-fr.md",
+      "bytes": 4169,
+      "sha256": "e5653c302c97b2a8419919d98bceca3d5a4ceb3aeba7043ef58b18946e06dbd5"
+    },
+    {
+      "file": "stellar/model-en.html",
+      "bytes": 44889,
+      "sha256": "70827efdbc6cfcdb7408e86e6601228305c9aaafab9ef5f011ada0061771f28c"
+    },
+    {
+      "file": "stellar/model-fr.html",
+      "bytes": 46344,
+      "sha256": "32e76152165a5816ffb4a11564fd967a39dccfdd6f3621fbd77e752fb81e2926"
+    },
+    {
+      "file": "stellar/model-theme.css",
+      "bytes": 2684,
+      "sha256": "40cf87e1a3c21b1ab49e11fb3304a731c27805d01530cb63291b81d2731e5449"
+    },
+    {
+      "file": "stellar/model-ui.js",
+      "bytes": 6386,
+      "sha256": "3659df0acacde911d940619040783ca2cfdd4616714bbfdaea9aca4818e73746"
+    },
+    {
+      "file": "stellar/model-verification.json",
+      "bytes": 756,
+      "sha256": "5f4f964b76e25142ca0f71cca45cc0c7683adc9f1569a17a3e729138f04a1629"
+    },
+    {
+      "file": "stellar/scenario-results.csv",
+      "bytes": 5619,
+      "sha256": "42035cbb57cb3d4985ecffc72aa57d9f0bea8396c7f653e804592e0463c8b6b7"
+    },
+    {
+      "file": "stellar/scenario-results.json",
+      "bytes": 38002,
+      "sha256": "c1ba306f3c8d27776dc40f85373a80e241d43e18f3345b4b842eb6e60bd57c78"
+    },
+    {
+      "file": "stellar/scenarios.json",
+      "bytes": 5534,
+      "sha256": "ab1d05c8a6ede5ffe12e8cc739b52d255b05fd074116d78bb00bc4a70d199104"
+    },
+    {
+      "file": "style.css",
+      "bytes": 13748,
+      "sha256": "fc6ac6b69cc36b5dd476621b17168629acdeeaf2e5d72da76b7a13730c8893a5"
+    },
+    {
+      "file": "tokenogenesis/construction.json",
+      "bytes": 34326,
+      "sha256": "ca6be2f6d893e66502a0499e3d9deaa967e35f1dc15aea0c7e2af2ddeb886df4"
+    },
+    {
+      "file": "tokenogenesis/foundry-en.html",
+      "bytes": 7167,
+      "sha256": "0141c8aa22572d2ce0835d5f2ae3796d98e8ad10c14be76de6a924876f9b5db0"
+    },
+    {
+      "file": "tokenogenesis/foundry-fr.html",
+      "bytes": 7537,
+      "sha256": "f6e0f294058ec3eb33f870e236631a68636ad1a5a8b3d4db6d1a30dd3142fc7f"
+    },
+    {
+      "file": "tokenogenesis/fr.html",
+      "bytes": 1464,
+      "sha256": "16f77c43647e72d4103eb7cbd6c3674a90399ede0f99816f538138750d57d416"
+    },
+    {
+      "file": "tokenogenesis/index.html",
+      "bytes": 1392,
+      "sha256": "cbba328571ba50cbea89b6002e5296a8fbc9b3cb7a069e7a606f4bd8049f2362"
+    },
+    {
+      "file": "tokenogenesis/studio-en.html",
+      "bytes": 69346,
+      "sha256": "3c5ae29584be68f7baed9d2995db2c4449f940acb6b8d3cc3b422b80ea0b1598"
+    },
+    {
+      "file": "tokenogenesis/studio-fr.html",
+      "bytes": 69641,
+      "sha256": "5a6338ccfa62fc4309b7efa3ac78f282ce1270a2b833cdab6380bff66c6a1933"
+    },
+    {
+      "file": "validation/escrow.mjs",
+      "bytes": 2169,
+      "sha256": "8a6bbb204df6d91701e9cef403b2a7719c7f703d9a9668ce5ec54ba502a58939"
+    },
+    {
+      "file": "validation/fr.html",
+      "bytes": 4932,
+      "sha256": "bf6770b7488d4cbf1aee3077b43159aaa32619f0d6e0e4e2c5e08f9fb7de3c99"
+    },
+    {
+      "file": "validation/index.html",
+      "bytes": 4637,
+      "sha256": "4f2e4e6e7ff834f406eaa0473c766d8bfa7f4a361b0d4154bc06da8fb62aefe4"
+    },
+    {
+      "file": "validation/studio.css",
+      "bytes": 2503,
+      "sha256": "559b5231b7e10d07a3e743aee48fadd7d94572797b5a2c4976d962f39b73946d"
+    },
+    {
+      "file": "validation/studio.mjs",
+      "bytes": 6764,
+      "sha256": "de2bc35036ebd5a97c9480c019deba673069d08223a0c671a921b7c23171d685"
+    },
+    {
+      "file": "worldwide-fr.html",
+      "bytes": 90357,
+      "sha256": "072b264a4bc0207d1c5d1558edb5e15de6e2f1ce765940838d1c53bd5ab1f5e9"
+    },
+    {
+      "file": "worldwide-operator-field-guide.pdf",
+      "bytes": 100686,
+      "sha256": "a5a29e6bff892fb46447f195a5fe6a9022d09606de5df762cf37d07161ab5024"
+    },
+    {
+      "file": "worldwide-operator-kit.zip",
+      "bytes": 1460037,
+      "sha256": "1b4108a19cf8569e165b40b09fa25738656278c98e38659557527cbae986586d"
+    },
+    {
+      "file": "worldwide.css",
+      "bytes": 1949,
+      "sha256": "c8067e72eb9da19986eea8ec7ca8252f40ebb87469cb8820ee46b62a618b6997"
+    },
+    {
+      "file": "worldwide.html",
+      "bytes": 83344,
+      "sha256": "b1832ba90447cd00e687a1d2eab0ef94d8becf9881a950a511542a0f89f9e473"
+    }
+  ],
+  "entries_verified": 41,
+  "main": "8d0e68ca6fa74f7876530c05b2f91d6b288ce999",
+  "pages_run": 47653001639
+}

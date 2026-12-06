@@ -468,7 +468,10 @@
       "actual persistent service and advancing certified checkpoints",
       "scheduled backup and verified keyless restore",
       "applicable commissioning acceptance and owner review"
-    ]
+    ],
+    "as_of_local_date": "2026-12-06",
+    "operator_handoff": "RC12-OPERATIONS-HANDOFF.md",
+    "owner_acceptance": "PENDING_SITE_EVIDENCE_AND_OWNER_DECISION"
   },
   "research": {
     "source": "e4961b8559e563a713c3bbf72f1df5bdcd43b207",
@@ -488,5 +491,44 @@
     "running_validators_changed": false,
     "original_backup_changed": false,
     "scope": "Isolated site diagnostic and copied-backup restoration"
+  },
+  "launch_candidate": {
+    "status": "FROZEN_CONTROLLED_VALUELESS",
+    "tag": "sovereign-testnet-v0.1.0-rc.12",
+    "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
+  },
+  "isolated_rc12_quorum_rehearsal": {
+    "status": "PASS",
+    "validators": 4,
+    "height": 5,
+    "checks": 20,
+    "administrative_domains": 1,
+    "evidence": "RC12-ISOLATED-QUORUM-REHEARSAL.json"
+  },
+  "integrations": [
+    {
+      "pr": 90,
+      "merge": "23a01c205b676b7453c56b8af9e788e4120f8e8e",
+      "scope": "TOKENOGENESIS R3 and R4"
+    },
+    {
+      "pr": 91,
+      "merge": "542da5bc8b2ff238d1acf5c636c70f23398395c4",
+      "scope": "TOKENOGENESIS R5 and adverse findings"
+    },
+    {
+      "pr": 92,
+      "merge": "8d0e68ca6fa74f7876530c05b2f91d6b288ce999",
+      "scope": "VALIDATION INTELLIGENCE R1 and bilingual Studio"
+    }
+  ],
+  "public_studio": {
+    "deployment_run": 47653001639,
+    "publication": "PASS",
+    "independent_public_readback": "PASS",
+    "verified_files": 41,
+    "english": "https://montrealai.github.io/CRYPTOGENESIS/validation/index.html",
+    "french": "https://montrealai.github.io/CRYPTOGENESIS/validation/fr.html",
+    "evidence": "RC12-STUDIO-READBACK.json"
   }
 }
