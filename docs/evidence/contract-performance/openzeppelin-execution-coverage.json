@@ -1,0 +1,52 @@
+{
+  "additional_reference_attempts": {
+    "access": {
+      "completed_cases": 0,
+      "stage": "test",
+      "verdict": "FAIL"
+    },
+    "account": {
+      "completed_cases": 0,
+      "stage": "compile",
+      "verdict": "FAIL"
+    },
+    "governor": {
+      "completed_cases": 0,
+      "stage": "compile",
+      "verdict": "FAIL"
+    },
+    "timelock": {
+      "completed_cases": 0,
+      "stage": "test",
+      "verdict": "FAIL"
+    },
+    "upgrades": {
+      "completed_cases": 10,
+      "stage": "test",
+      "verdict": "PASS"
+    }
+  },
+  "broader_native_execution_coverage": "requires additional qualification",
+  "compiler": "solc 0.8.35",
+  "environment": "unchanged scoped upstream JS tests on Hardhat, Osaka",
+  "native_vault_surface": {
+    "certificates": 19,
+    "effects": 14,
+    "mode": "installed native Prague V5, dual-PQ authorized test asset",
+    "upstream_release": "5.6.1"
+  },
+  "reference_cases_passed_by_suite": {
+    "AccessControl": 30,
+    "ERC1155": 103,
+    "ERC20": 126,
+    "ERC4626": 52,
+    "ERC721": 380,
+    "Math": 297,
+    "Pausable": 11,
+    "UUPSUpgradeable": 10,
+    "VestingWallet": 8
+  },
+  "source_commit": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3",
+  "upstream_commit_signature": "GitHub verified",
+  "upstream_tag": "v5.7.0"
+}

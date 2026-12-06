@@ -1,0 +1,132 @@
+name: REVM signed OpenZeppelin execution
+on:
+  push:
+    branches: [research/revm-signed-execution-r2]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:631acd64e92a5dab57dd4e3bfcb2357b5483647f4eb54bd6a1472a49254214c4
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    env:
+      SOURCE: ${{ github.sha }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install the OpenSSL and worker isolation runtimes
+        run: apt-get update -qq && apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Build the pinned REVM worker and production fixture
+        run: |
+          set -euo pipefail
+          export RUSTUP_HOME="$RUNNER_TEMP/revm-rustup"
+          export CARGO_HOME="$RUNNER_TEMP/revm-cargo"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/revm-target"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          lib=qualification/revm_prague_reader
+          out="$RUNNER_TEMP/revm-signed"
+          mkdir -p "$out/wheels"
+          git rev-parse HEAD > "$out/source.txt"
+          git rev-parse HEAD^{tree} > "$out/tree.txt"
+          curl --fail --silent --show-error --retry 2 --max-time 90 \
+            https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init \
+            -o "$RUNNER_TEMP/rustup-init"
+          printf '%s  %s\n' b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55 \
+            "$RUNNER_TEMP/rustup-init" | sha256sum -c
+          chmod 0500 "$RUNNER_TEMP/rustup-init"
+          "$RUNNER_TEMP/rustup-init" -y --no-modify-path --profile minimal --default-toolchain 1.100.1
+          "$CARGO_HOME/bin/rustc" +1.100.1 -Vv > "$out/rust.txt"
+          "$CARGO_HOME/bin/cargo" +1.100.1 build --manifest-path "$lib/Cargo.toml" --release --locked --jobs 1 \
+            --config 'profile.release.package.zerocopy.codegen-units=1' \
+            --config 'profile.release.package.zerocopy.opt-level=1'
+          install -m 0555 "$CARGO_TARGET_DIR/release/sovereign-revm-prague-reader" "$out/worker"
+          "$out/worker" --check-isolation > "$out/isolation.json"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$lib/toolchain"
+          node "$lib/toolchain/compile.cjs" "$out/compile.json"
+          printf '%s  %s\n' a4d6cdd9641a6a8274afaf87e7692238d83e5e868b58966fffca99df62c4e33c \
+            "$out/compile.json" | sha256sum -c
+          cp "$lib/linux-x86_64-cp312.lock.txt" "$out/python-lock.txt"
+          cp "$lib/Cargo.lock" "$out/Cargo.lock"
+          cp "$lib/toolchain/package-lock.json" "$out/package-lock.json"
+          openssl version > "$out/openssl.txt"
+          node --version > "$out/node.txt"
+          python --version > "$out/python.txt"
+          uname -sm > "$out/system.txt"
+          sed -n '/^model name/{p;q;}' /proc/cpuinfo > "$out/cpu.txt"
+      - name: Build the wheel once and install it in two clean environments
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/revm-signed"
+          python -m venv "$RUNNER_TEMP/revm-builder"
+          builder="$RUNNER_TEMP/revm-builder/bin/python"
+          printf '%s\n' 'setuptools==84.2.1 --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2' \
+            > "$RUNNER_TEMP/revm-build-lock.txt"
+          "$builder" -I -m pip install --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/revm-build-lock.txt"
+          "$builder" -I -m pip download --only-binary=:all: --no-deps --require-hashes -r "$out/python-lock.txt" --dest "$out/wheels"
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          "$builder" -I -m pip wheel --no-build-isolation --no-deps --wheel-dir "$out/wheels" .
+          for environment in revm-producer revm-observer; do
+            python -m venv "$RUNNER_TEMP/$environment"
+            interpreter="$RUNNER_TEMP/$environment/bin/python"
+            "$interpreter" -I -m pip install --no-index --only-binary=:all: --no-deps --require-hashes --find-links "$out/wheels" -r "$out/python-lock.txt"
+            "$interpreter" -I -m pip install --no-index --no-deps "$out"/wheels/cryptogenesis_omega-*.whl
+            "$interpreter" -I -m pip check
+          done
+      - name: Test regressions and certify the signed OpenZeppelin lifecycle
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/revm-signed"
+          producer="$RUNNER_TEMP/revm-producer/bin/python"
+          "$producer" -m unittest -v tests.test_prague_state_worker tests.test_prague_supervised_broker \
+            tests.test_openzeppelin_coverage > "$out/regressions.txt" 2>&1 || { cat "$out/regressions.txt"; exit 1; }
+          inventory="$GITHUB_WORKSPACE/qualification/openzeppelin_transcendence/authenticated-inventory.json.gz"
+          cd "$RUNNER_TEMP"
+          worker_sha="$(sha256sum "$out/worker" | cut -d' ' -f1)"
+          libcrypto="$(ldconfig -p | awk '/libcrypto\.so\.3 .*x86-64/ { print $NF; exit }')"
+          test -f "$libcrypto"
+          "$producer" -I -m qualification.revm_prague_reader.signed_trial --worker "$out/worker" \
+            --worker-sha256 "$worker_sha" --libcrypto "$libcrypto" produce --source "$SOURCE" --compile "$out/compile.json" \
+            --compilation-sha256 a4d6cdd9641a6a8274afaf87e7692238d83e5e868b58966fffca99df62c4e33c --inventory "$inventory" \
+            "$out/certified" > "$out/producer.json"
+          checkpoint_sha="$(sha256sum "$out/certified/checkpoint.json" | cut -d' ' -f1)"
+          report_sha="$(sha256sum "$out/certified/production.json" | cut -d' ' -f1)"
+          cp -a "$out/certified" "$RUNNER_TEMP/revm-observed"
+          observer="$RUNNER_TEMP/revm-observer/bin/python"
+          common=(--worker "$out/worker" --worker-sha256 "$worker_sha" --libcrypto "$libcrypto")
+          "$observer" -I -m qualification.revm_prague_reader.signed_trial "${common[@]}" verify \
+            --checkpoint-sha256 "$checkpoint_sha" --report-sha256 "$report_sha" --repetitions 3 \
+            "$RUNNER_TEMP/revm-observed" > "$out/keyless-consumer.json"
+          printf '\n' >> "$RUNNER_TEMP/revm-observed/checkpoint.json"
+          if "$observer" -I -m qualification.revm_prague_reader.signed_trial "${common[@]}" verify \
+            --checkpoint-sha256 "$checkpoint_sha" --report-sha256 "$report_sha" "$RUNNER_TEMP/revm-observed" \
+            > "$out/altered-checkpoint.txt" 2>&1; then
+            exit 1
+          fi
+          grep -F 'terminal checkpoint differs from its independently selected SHA-256' "$out/altered-checkpoint.txt"
+          cd "$out"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/revm-signed-sums.txt"
+          mv "$RUNNER_TEMP/revm-signed-sums.txt" SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/revm-signed/SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: revm-signed-openzeppelin-r2
+          path: ${{ runner.temp }}/revm-signed/
+          if-no-files-found: error
