@@ -414,6 +414,10 @@ class LiveNode(_Node):
     def active(self):
         return self.identity in self.ledger._state["validators"]
 
+    def _activate(self):
+        super()._activate()
+        self.store.outages = self.outages
+
     def publish_queue(self):
         self.server.sealed["/transfer-intake"] = self.queue.broadcast()
 
