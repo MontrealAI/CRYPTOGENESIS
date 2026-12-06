@@ -1,0 +1,17 @@
+[
+  {
+    "input": "state-changing request",
+    "verdict": "REFUSED_BEFORE_STATE_READ",
+    "status": 1
+  },
+  {
+    "input": "nonzero native value",
+    "verdict": "REFUSED_BEFORE_STATE_READ",
+    "status": 1
+  },
+  {
+    "input": "invalid committed runtime envelope",
+    "verdict": "REFUSED_BEFORE_STATE_READ",
+    "status": 1
+  }
+]

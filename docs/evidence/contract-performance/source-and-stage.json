@@ -1,0 +1,32 @@
+{
+  "candidate_committed_source": "57571b9c52fb1772271f98ba2d883d39c8506f88",
+  "candidate_local_wheel_sha256": "88df843fd29a56da3daad3c885dea841d278ec71d981586d4cadeefa3c14c196",
+  "candidate_pull_request": "https://github.com/MontrealAI/CRYPTOGENESIS/pull/86",
+  "candidate_tree": "a27f08f97821c61b0290e29c9dd7faf7bd64512b",
+  "disposable_lab_attempts": [
+    {
+      "last_certified_height": 1,
+      "observed": "peer terminated with SIGKILL"
+    },
+    {
+      "last_certified_height": 5,
+      "observed": "peer terminated with SIGKILL"
+    },
+    {
+      "last_certified_height": 19,
+      "observed": "four-peer mixed run completed"
+    }
+  ],
+  "isolated_ubuntu_stage": {
+    "immutable_rc11_option_refused_before_install": true,
+    "rendered_unit_sha256": "7bc318e8642ef58c3ed7d0d7891f2e9fc5f0d9ee8882e1eb797ac67e17debe5c",
+    "service_started": false,
+    "stage_idempotent": true,
+    "verdict": "PASS"
+  },
+  "memory": {
+    "largest_sample": 319528,
+    "measurement": "cohort PSS sampled after each observed seal in KiB"
+  },
+  "released_rc11_source": "812eb31e81fd5c2fee133b46ed6efe4b5e5065ce"
+}
