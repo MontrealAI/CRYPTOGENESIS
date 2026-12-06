@@ -65,6 +65,28 @@
       "reproduction": ".github/workflows/sovereign-exchange-native.yml",
       "deployment": "ISOLATED_TEST_HISTORY"
     },
+    {
+      "id": "M1-NATIVE-TENDER",
+      "implementation": "qualification/sovereign_exchange/native_tender.py",
+      "check": "native_tender produce followed by native_tender verify from authenticated installed RC.12",
+      "status": "REPLAYED_CERTIFIED_TEST_FIXTURE",
+      "evidence": {
+        "producer_runtime_source": "de31bcf15a803c86b564651d215c0843d84c657e",
+        "initial_production_sha256": "b4d9dd53cd57b0bbf7566980ce65b8f19732c44e258586cffece3778141bc191",
+        "initial_checkpoint_sha256": "526d970f402efdef950749c3ef276d181716fddee62e10ca99bfa32ded5f3179",
+        "consumer_receipt_sha256": "05c384c886bb1160309b6537e5e937f3bd027f9a646e683b627f1ce39178686a",
+        "height": 26,
+        "signed_actions": 21,
+        "expected_reverts": 2,
+        "test_liquidity_providers": 2,
+        "native_precision": 2,
+        "native_supply_raw": "120260000",
+        "settled_native_fees_raw": "12074676",
+        "terminal_wrapped_liability_raw": "32",
+        "bridged_agialpha": false
+      },
+      "deployment": "ISOLATED_TEST_HISTORY"
+    },
     {"id": "M2-TEST-CHAIN-BRIDGE", "status": "OPEN", "requires": "Authenticated test-chain forward and return, interruption and reserve reconciliation"},
     {"id": "M3-AGIALPHA-UNIFICATION", "status": "OPEN", "requires": "Historical backing reconciliation and three tested routes, including direct Solana"},
     {"id": "M4-PUBLIC-VALUELESS-PRODUCT", "status": "OPEN", "requires": "Bilingual wallet, portfolio, registry, monitoring, deployment and clean consumer journeys"},

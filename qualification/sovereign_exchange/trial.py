@@ -104,9 +104,9 @@ class Campaign:
                               {'gas': prague_resources.MAX_CREATE_GAS, 'value': 0, 'data': initcode})
         return '0x' + result['address']
 
-    def call(self, label, actor, contract, signature, values=(), expected_error=None):
+    def call(self, label, actor, contract, signature, values=(), expected_error=None, *, value=0):
         return self.include(label, actor, 'evm_call',
-                            {'gas': prague_resources.MAX_CALL_GAS, 'value': 0, 'to': contract[2:],
+                            {'gas': prague_resources.MAX_CALL_GAS, 'value': value, 'to': contract[2:],
                              'code': evm.code_commitment(self.code(contract)), 'data': _data(signature, values)},
                             expected_error)
 
