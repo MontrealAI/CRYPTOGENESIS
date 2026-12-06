@@ -1,0 +1,76 @@
+name: TOKENOGENESIS availability research
+on:
+  push:
+    branches: [research/tokenogenesis-availability-r1]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS'
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 z3 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check the frozen model, independent accounting controls and inherited monetary baseline
+        run: |
+          set -eu
+          enrolled=docs/evidence/tokenogenesis/availability-r1
+          mkdir -p "$RUNNER_TEMP/tokenogenesis/receipts"
+          out="$RUNNER_TEMP/tokenogenesis"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > "$out/source.txt"
+          python -m unittest -v tests.test_tokenogenesis
+          python -m qualification.monetary_policy_study qualification/monetary_policy_inputs.json --check qualification/monetary_policy_results.json
+          python -m qualification.monetary_proofs prove --backend z3 > "$out/receipts/inherited-monetary.json"
+          python -m qualification.tokenogenesis.cli freeze > "$out/receipts/freeze.json"
+          cmp "$enrolled/freeze.json" "$out/receipts/freeze.json"
+          z3 -smt2 qualification/tokenogenesis/availability.smt2 > "$out/receipts/availability-smt.txt"
+          printf '%s\n' unsat unsat sat unsat sat | cmp - "$out/receipts/availability-smt.txt"
+          cp "$enrolled/proposal.json" "$out/receipts/proposal.json"
+      - name: Install the exact candidate on a clean environment and restore its signed TEST history
+        run: |
+          set -eu
+          project="$PWD"
+          enrolled="$project/docs/evidence/tokenogenesis/availability-r1"
+          out="$RUNNER_TEMP/tokenogenesis"
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          python -m pip wheel --no-deps --wheel-dir "$out" .
+          python -m venv "$RUNNER_TEMP/client"
+          python_bin="$RUNNER_TEMP/client/bin/python"
+          cli="$RUNNER_TEMP/client/bin/sovereign-tokenogenesis"
+          "$python_bin" -I -m pip install --no-index --no-deps "$out"/*.whl
+          "$python_bin" -I -m pip check
+          cd "$RUNNER_TEMP"
+          "$python_bin" -I -c 'from pathlib import Path; import sys; from qualification.tokenogenesis import study; assert Path(study.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())'
+          "$cli" qualify --freeze "$enrolled/freeze.json" > "$out/receipts/confirmation.json"
+          cmp "$enrolled/confirmation.json" "$out/receipts/confirmation.json"
+          "$cli" replay --freeze "$enrolled/freeze.json" > "$out/receipts/simulation-settlement.json"
+          cmp "$enrolled/simulation-settlement.json" "$out/receipts/simulation-settlement.json"
+          "$cli" proposal --freeze "$enrolled/freeze.json" | cmp - "$out/receipts/proposal.json"
+          "$cli" studio --freeze "$enrolled/freeze.json" --lang en > "$out/studio-en.html"
+          "$cli" studio --freeze "$enrolled/freeze.json" --lang fr > "$out/studio-fr.html"
+          "$python_bin" -I -m qualification.tokenogenesis.native_demo create "$out/native" --freeze "$enrolled/freeze.json" > "$out/receipts/trusted-pin.json"
+          "$python_bin" -I -m qualification.tokenogenesis.native_demo verify "$out/native" --pin "$out/receipts/trusted-pin.json" --restore "$RUNNER_TEMP/observer" > "$out/receipts/keyless-recovery.json"
+          cmp "$enrolled/native-scope.json" "$out/native/native-settlement.json"
+          cd "$out"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/tokenogenesis-sha256sums"
+          mv "$RUNNER_TEMP/tokenogenesis-sha256sums" SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: ${{ runner.temp }}/tokenogenesis/SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: tokenogenesis-availability-r1
+          path: ${{ runner.temp }}/tokenogenesis/
+          if-no-files-found: error

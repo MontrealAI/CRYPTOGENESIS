@@ -1,0 +1,37 @@
+[
+  {
+    "name": "uneven-costs", "costs": [50, 60, 64, 70], "outside": [0, 0, 0, 0],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 340, "useful_value": 520, "fee_stream": [7, 11, 29, 113, 180], "fee_share_bps": 5000,
+    "quoted": {"honest": 95, "shirking": 10}, "tested": {"honest": 95, "shirking": 10},
+    "proof_cost": 12, "conventional_cost": 100, "review_cost": 4, "joint_shirking_gain": 0
+  },
+  {
+    "name": "strong-outside-alternatives", "costs": [30, 45, 60, 75], "outside": [50, 32, 16, 80],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 480, "useful_value": 680, "fee_stream": [13, 27, 100, 340], "fee_share_bps": 5000,
+    "quoted": {"honest": 82, "shirking": 10}, "tested": {"honest": 82, "shirking": 10},
+    "proof_cost": 12, "conventional_cost": 120, "review_cost": 3, "joint_shirking_gain": 0
+  },
+  {
+    "name": "direct-service-wins", "costs": [25, 35, 45, 55], "outside": [3, 4, 5, 6],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 275, "useful_value": 430, "fee_stream": [85, 190], "fee_share_bps": 5000,
+    "quoted": {"honest": 50, "shirking": 40}, "tested": {"honest": 50, "shirking": 40},
+    "proof_cost": 12, "conventional_cost": 40, "review_cost": 4, "joint_shirking_gain": 0
+  },
+  {
+    "name": "verifier-price-tradeoff", "costs": [35, 41, 45, 48], "outside": [12, 0, 8, 17],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 370, "useful_value": 540, "fee_stream": [59, 87, 224], "fee_share_bps": 6000,
+    "quoted": {"honest": 89, "shirking": 14}, "tested": {"honest": 89, "shirking": 14},
+    "proof_cost": 12, "conventional_cost": 75, "review_cost": 3, "joint_shirking_gain": 0
+  },
+  {
+    "name": "no-buyer", "costs": [23, 27, 31, 37], "outside": [1, 2, 1, 2],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 0, "useful_value": 0, "fee_stream": [], "fee_share_bps": 5000,
+    "quoted": {"honest": 90, "shirking": 10}, "tested": {"honest": 90, "shirking": 10},
+    "proof_cost": 10, "conventional_cost": 25, "review_cost": 2, "joint_shirking_gain": 0
+  }
+]

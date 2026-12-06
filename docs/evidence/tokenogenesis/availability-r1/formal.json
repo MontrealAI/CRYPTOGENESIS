@@ -1,0 +1,12 @@
+{
+  "model": "qualification/tokenogenesis/availability.smt2",
+  "results": [
+    "unsat",
+    "unsat",
+    "sat",
+    "unsat",
+    "sat"
+  ],
+  "sha256": "d534d2a5868e8374459cd9efda3774a601f72583335ae700f0fca1b3d2ff66e5",
+  "solver": "4.13.3.0"
+}

@@ -1,0 +1,1177 @@
+{
+  "acceptance": [
+    "fund worst-case liability",
+    "strict service over shirking",
+    "voluntary participation",
+    "no profitable declared deviation",
+    "separate recorded controllers",
+    "positive complete-cost surplus"
+  ],
+  "authority": "simulation-only",
+  "calibration": [
+    {
+      "alternatives": [
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 24400,
+          "expected_payer_expense_bound_hundredths": 34000,
+          "family": "rc12_fee_share",
+          "findings": [
+            "service_not_strictly_preferred",
+            "voluntary_participation_failed",
+            "profitable_bounded_deviation"
+          ],
+          "max_expense": 340,
+          "offers": [
+            {
+              "bonus": 0,
+              "retainer": 43,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 0,
+              "retainer": 43,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 0,
+              "retainer": 42,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 0,
+              "retainer": 42,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 276,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "shirk",
+            "shirk",
+            "shirk",
+            "shirk"
+          ],
+          "unilateral_gain_hundredths": 7000
+        },
+        {
+          "checker_honest_rejection_pct": 5,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 34340,
+          "family": "uniform_proof",
+          "findings": [
+            "insufficient_worst_case_funding"
+          ],
+          "max_expense": 360,
+          "offers": [
+            {
+              "bonus": 83,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 83,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 83,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 83,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 248,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 5,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 30255,
+          "family": "indexed_proof",
+          "findings": [],
+          "max_expense": 317,
+          "offers": [
+            {
+              "bonus": 59,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 71,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 76,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 83,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 248,
+          "status": "PASS",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 5,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 30255,
+          "family": "retainer_and_proof",
+          "findings": [],
+          "max_expense": 317,
+          "offers": [
+            {
+              "bonus": 59,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 71,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 76,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 83,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 248,
+          "status": "PASS",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 36400,
+          "family": "conventional_service",
+          "findings": [
+            "insufficient_worst_case_funding"
+          ],
+          "max_expense": 364,
+          "offers": [
+            {
+              "bonus": 51,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 61,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 65,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 71,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 160,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        }
+      ],
+      "budget": 340,
+      "nondominated": [
+        "indexed_proof",
+        "retainer_and_proof"
+      ],
+      "provision": "COMPARE",
+      "scenario": "uneven-costs",
+      "stipulated_fee_credits": {
+        "collector": 170,
+        "seat-0": 43,
+        "seat-1": 43,
+        "seat-2": 42,
+        "seat-3": 42
+      }
+    },
+    {
+      "alternatives": [
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 23000,
+          "expected_payer_expense_bound_hundredths": 48000,
+          "family": "rc12_fee_share",
+          "findings": [
+            "service_not_strictly_preferred",
+            "voluntary_participation_failed",
+            "profitable_bounded_deviation"
+          ],
+          "max_expense": 480,
+          "offers": [
+            {
+              "bonus": 0,
+              "retainer": 60,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 0,
+              "retainer": 60,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 0,
+              "retainer": 60,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 0,
+              "retainer": 60,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 292,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "shirk",
+            "shirk",
+            "shirk",
+            "exit"
+          ],
+          "unilateral_gain_hundredths": 9500
+        },
+        {
+          "checker_honest_rejection_pct": 18,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 64720,
+          "family": "uniform_proof",
+          "findings": [
+            "insufficient_worst_case_funding"
+          ],
+          "max_expense": 784,
+          "offers": [
+            {
+              "bonus": 190,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 190,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 190,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 190,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 268,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 18,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 41350,
+          "family": "indexed_proof",
+          "findings": [
+            "insufficient_worst_case_funding"
+          ],
+          "max_expense": 499,
+          "offers": [
+            {
+              "bonus": 98,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 94,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 93,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 190,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 268,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 18,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 41408,
+          "family": "retainer_and_proof",
+          "findings": [],
+          "max_expense": 467,
+          "offers": [
+            {
+              "bonus": 42,
+              "retainer": 46,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 63,
+              "retainer": 26,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 84,
+              "retainer": 8,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 105,
+              "retainer": 69,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 268,
+          "status": "PASS",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 52000,
+          "family": "conventional_service",
+          "findings": [
+            "insufficient_worst_case_funding"
+          ],
+          "max_expense": 520,
+          "offers": [
+            {
+              "bonus": 31,
+              "retainer": 49,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 46,
+              "retainer": 31,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 61,
+              "retainer": 15,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 76,
+              "retainer": 79,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 160,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        }
+      ],
+      "budget": 480,
+      "nondominated": [
+        "retainer_and_proof"
+      ],
+      "provision": "COMPARE",
+      "scenario": "strong-outside-alternatives",
+      "stipulated_fee_credits": {
+        "collector": 240,
+        "seat-0": 60,
+        "seat-1": 60,
+        "seat-2": 60,
+        "seat-3": 60
+      }
+    },
+    {
+      "alternatives": [
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 16000,
+          "expected_payer_expense_bound_hundredths": 27500,
+          "family": "rc12_fee_share",
+          "findings": [
+            "service_not_strictly_preferred",
+            "voluntary_participation_failed",
+            "profitable_bounded_deviation"
+          ],
+          "max_expense": 275,
+          "offers": [
+            {
+              "bonus": 0,
+              "retainer": 35,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 0,
+              "retainer": 34,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 0,
+              "retainer": 34,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 0,
+              "retainer": 34,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 252,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "shirk",
+            "shirk",
+            "shirk",
+            "shirk"
+          ],
+          "unilateral_gain_hundredths": 5500
+        },
+        {
+          "checker_honest_rejection_pct": 50,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 113000,
+          "family": "uniform_proof",
+          "findings": [
+            "insufficient_worst_case_funding",
+            "complete_cost_value_gate_failed"
+          ],
+          "max_expense": 2232,
+          "offers": [
+            {
+              "bonus": 551,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 551,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 551,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 551,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 224,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 50,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 83000,
+          "family": "indexed_proof",
+          "findings": [
+            "insufficient_worst_case_funding",
+            "complete_cost_value_gate_failed"
+          ],
+          "max_expense": 1632,
+          "offers": [
+            {
+              "bonus": 251,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 351,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 451,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 551,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 224,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 50,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 83000,
+          "family": "retainer_and_proof",
+          "findings": [
+            "insufficient_worst_case_funding",
+            "complete_cost_value_gate_failed"
+          ],
+          "max_expense": 1632,
+          "offers": [
+            {
+              "bonus": 251,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 351,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 451,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 551,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 224,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 23400,
+          "family": "conventional_service",
+          "findings": [],
+          "max_expense": 234,
+          "offers": [
+            {
+              "bonus": 26,
+              "retainer": 2,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 36,
+              "retainer": 3,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 46,
+              "retainer": 4,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 56,
+              "retainer": 5,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 196,
+          "status": "PASS",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        }
+      ],
+      "budget": 275,
+      "nondominated": [
+        "conventional_service"
+      ],
+      "provision": "COMPARE",
+      "scenario": "direct-service-wins",
+      "stipulated_fee_credits": {
+        "collector": 138,
+        "seat-0": 35,
+        "seat-1": 34,
+        "seat-2": 34,
+        "seat-3": 34
+      }
+    },
+    {
+      "alternatives": [
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 16900,
+          "expected_payer_expense_bound_hundredths": 37000,
+          "family": "rc12_fee_share",
+          "findings": [
+            "service_not_strictly_preferred",
+            "voluntary_participation_failed",
+            "profitable_bounded_deviation"
+          ],
+          "max_expense": 370,
+          "offers": [
+            {
+              "bonus": 0,
+              "retainer": 56,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 0,
+              "retainer": 56,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 0,
+              "retainer": 55,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 0,
+              "retainer": 55,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 334,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "shirk",
+            "shirk",
+            "shirk",
+            "shirk"
+          ],
+          "unilateral_gain_hundredths": 4800
+        },
+        {
+          "checker_honest_rejection_pct": 11,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 28744,
+          "family": "uniform_proof",
+          "findings": [],
+          "max_expense": 320,
+          "offers": [
+            {
+              "bonus": 74,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 74,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 74,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 74,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 310,
+          "status": "PASS",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 11,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 24027,
+          "family": "indexed_proof",
+          "findings": [],
+          "max_expense": 267,
+          "offers": [
+            {
+              "bonus": 53,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 55,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 61,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 74,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 310,
+          "status": "PASS",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 11,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 24092,
+          "family": "retainer_and_proof",
+          "findings": [],
+          "max_expense": 266,
+          "offers": [
+            {
+              "bonus": 47,
+              "retainer": 6,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 55,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 61,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 65,
+              "retainer": 8,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 310,
+          "status": "PASS",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 29400,
+          "family": "conventional_service",
+          "findings": [],
+          "max_expense": 294,
+          "offers": [
+            {
+              "bonus": 36,
+              "retainer": 11,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 42,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 46,
+              "retainer": 7,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 49,
+              "retainer": 16,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": 247,
+          "status": "PASS",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        }
+      ],
+      "budget": 370,
+      "nondominated": [
+        "indexed_proof",
+        "retainer_and_proof",
+        "conventional_service"
+      ],
+      "provision": "COMPARE",
+      "scenario": "verifier-price-tradeoff",
+      "stipulated_fee_credits": {
+        "collector": 148,
+        "seat-0": 56,
+        "seat-1": 56,
+        "seat-2": 55,
+        "seat-3": 55
+      }
+    },
+    {
+      "alternatives": [
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 12400,
+          "expected_payer_expense_bound_hundredths": 0,
+          "family": "rc12_fee_share",
+          "findings": [
+            "service_not_strictly_preferred",
+            "voluntary_participation_failed",
+            "profitable_bounded_deviation",
+            "complete_cost_value_gate_failed"
+          ],
+          "max_expense": 0,
+          "offers": [
+            {
+              "bonus": 0,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 0,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 0,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 0,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": -124,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "exit",
+            "exit",
+            "exit",
+            "exit"
+          ],
+          "unilateral_gain_hundredths": 3900
+        },
+        {
+          "checker_honest_rejection_pct": 10,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 18720,
+          "family": "uniform_proof",
+          "findings": [
+            "insufficient_worst_case_funding",
+            "complete_cost_value_gate_failed"
+          ],
+          "max_expense": 206,
+          "offers": [
+            {
+              "bonus": 47,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 47,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 47,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 47,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": -142,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 10,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 15210,
+          "family": "indexed_proof",
+          "findings": [
+            "insufficient_worst_case_funding",
+            "complete_cost_value_gate_failed"
+          ],
+          "max_expense": 167,
+          "offers": [
+            {
+              "bonus": 29,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 34,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 39,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 47,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": -142,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 10,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 15210,
+          "family": "retainer_and_proof",
+          "findings": [
+            "insufficient_worst_case_funding",
+            "complete_cost_value_gate_failed"
+          ],
+          "max_expense": 167,
+          "offers": [
+            {
+              "bonus": 29,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 34,
+              "retainer": 0,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 39,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 47,
+              "retainer": 0,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": -142,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        },
+        {
+          "checker_honest_rejection_pct": 0,
+          "deviation_gain_hundredths": 0,
+          "expected_payer_expense_bound_hundredths": 15700,
+          "family": "conventional_service",
+          "findings": [
+            "insufficient_worst_case_funding",
+            "complete_cost_value_gate_failed"
+          ],
+          "max_expense": 157,
+          "offers": [
+            {
+              "bonus": 24,
+              "retainer": 0,
+              "seat": "seat-0"
+            },
+            {
+              "bonus": 28,
+              "retainer": 1,
+              "seat": "seat-1"
+            },
+            {
+              "bonus": 32,
+              "retainer": 0,
+              "seat": "seat-2"
+            },
+            {
+              "bonus": 38,
+              "retainer": 1,
+              "seat": "seat-3"
+            }
+          ],
+          "profiles_examined": 81,
+          "scenario_surplus_lower_bound": -157,
+          "status": "FAIL",
+          "strongest_deviation": [
+            "serve",
+            "serve",
+            "serve",
+            "serve"
+          ],
+          "unilateral_gain_hundredths": 0
+        }
+      ],
+      "budget": 0,
+      "nondominated": [],
+      "provision": "ABSTAIN",
+      "scenario": "no-buyer",
+      "stipulated_fee_credits": {
+        "collector": 0,
+        "seat-0": 0,
+        "seat-1": 0,
+        "seat-2": 0,
+        "seat-3": 0
+      }
+    }
+  ],
+  "calibration_sha256": "861f1fff7fef8c0bbd8bb3228a427b79464732ac64c408b912dbab3a1a1ded48",
+  "families": [
+    "rc12_fee_share",
+    "uniform_proof",
+    "indexed_proof",
+    "retainer_and_proof",
+    "conventional_service"
+  ],
+  "implementation_sha256": {
+    "model.py": "fd66b6c150dacbac1eefa31e5a3a80bdcb9c99403efa07e808652a4e81282b5d",
+    "settlement.py": "5cf4e14f912103c012512938e23445225e8a93e284f74b511484260a582526e0",
+    "study.py": "f775cf13cb91b2cae4f1c686ea1ef66687e4c9a2a5eda48388e0e617912f9280"
+  },
+  "rc12_fee_source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+  "readback_fixture": {
+    "case": "cost-of-entry",
+    "decisions": [
+      "accept",
+      "appeal-accept",
+      "reject",
+      "accept"
+    ],
+    "family": "retainer_and_proof"
+  },
+  "schema": "sovereign.tokenogenesis.availability-freeze.v1",
+  "tie_rule": "retain Pareto ties; defer service when every arm fails"
+}

@@ -1,0 +1,16 @@
+{
+  "blocked_transitions": 7,
+  "constructor_advantage": "NONE_OBSERVED",
+  "height": 13,
+  "modeled_viable": ["early-earned-invoices", "heterogeneous-funded"],
+  "native": {
+    "expiry_refund": 45,
+    "funded_maximum_escrow": 110,
+    "native_fees": 39,
+    "test_supply": 240,
+    "worker_payment": 65
+  },
+  "reference_grid": {"cases": 2240, "pass": 540, "rejected": 1700},
+  "retired_jobs": 2,
+  "verified_keyless": true
+}

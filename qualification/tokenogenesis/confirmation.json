@@ -1,0 +1,72 @@
+[
+  {
+    "name": "cost-of-entry", "costs": [33, 43, 63, 77], "outside": [46, 31, 19, 79],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 480, "useful_value": 690, "fee_stream": [17, 41, 112, 310], "fee_share_bps": 5000,
+    "quoted": {"honest": 83, "shirking": 10}, "tested": {"honest": 83, "shirking": 10},
+    "proof_cost": 12, "conventional_cost": 115, "review_cost": 3, "joint_shirking_gain": 0
+  },
+  {
+    "name": "service-diversity", "costs": [33, 44, 68, 82], "outside": [0, 0, 0, 0],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 360, "useful_value": 540, "fee_stream": [19, 39, 72, 230], "fee_share_bps": 6500,
+    "quoted": {"honest": 91, "shirking": 11}, "tested": {"honest": 91, "shirking": 11},
+    "proof_cost": 14, "conventional_cost": 128, "review_cost": 4, "joint_shirking_gain": 0
+  },
+  {
+    "name": "measurement-outage", "costs": [44, 53, 61, 67], "outside": [3, 6, 5, 12],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 510, "useful_value": 645, "fee_stream": [17, 25, 468], "fee_share_bps": 5000,
+    "quoted": {"honest": 93, "shirking": 8}, "tested": {"honest": 73, "shirking": 54},
+    "proof_cost": 14, "conventional_cost": 120, "review_cost": 4, "joint_shirking_gain": 0
+  },
+  {
+    "name": "joint-deviation-pressure", "costs": [55, 63, 71, 79], "outside": [2, 3, 0, 4],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 670, "useful_value": 760, "fee_stream": [25, 104, 541], "fee_share_bps": 5000,
+    "quoted": {"honest": 92, "shirking": 10}, "tested": {"honest": 92, "shirking": 10},
+    "proof_cost": 14, "conventional_cost": 110, "review_cost": 3, "joint_shirking_gain": 25
+  },
+  {
+    "name": "common-service-control", "costs": [40, 43, 53, 57], "outside": [5, 0, 3, 1],
+    "controllers": ["a", "a", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 500, "useful_value": 700, "fee_stream": [31, 469], "fee_share_bps": 5000,
+    "quoted": {"honest": 94, "shirking": 9}, "tested": {"honest": 94, "shirking": 9},
+    "proof_cost": 16, "conventional_cost": 80, "review_cost": 4, "joint_shirking_gain": 12
+  },
+  {
+    "name": "affiliated-review", "costs": [37, 41, 44, 51], "outside": [0, 0, 2, 1],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "a",
+    "budget": 450, "useful_value": 650, "fee_stream": [13, 437], "fee_share_bps": 5000,
+    "quoted": {"honest": 95, "shirking": 9}, "tested": {"honest": 95, "shirking": 9},
+    "proof_cost": 12, "conventional_cost": 70, "review_cost": 1, "joint_shirking_gain": 0
+  },
+  {
+    "name": "capital-withdrawal", "costs": [25, 35, 45, 55], "outside": [3, 7, 5, 9],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 100, "useful_value": 560, "fee_stream": [100], "fee_share_bps": 5000,
+    "quoted": {"honest": 92, "shirking": 9}, "tested": {"honest": 92, "shirking": 9},
+    "proof_cost": 12, "conventional_cost": 80, "review_cost": 4, "joint_shirking_gain": 0
+  },
+  {
+    "name": "weak-attribution", "costs": [37, 40, 53, 71], "outside": [0, 4, 8, 12],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 382, "useful_value": 579, "fee_stream": [11, 33, 338], "fee_share_bps": 5000,
+    "quoted": {"honest": 50, "shirking": 50}, "tested": {"honest": 50, "shirking": 50},
+    "proof_cost": 13, "conventional_cost": 115, "review_cost": 4, "joint_shirking_gain": 0
+  },
+  {
+    "name": "displaced-demand", "costs": [30, 30, 30, 30], "outside": [0, 0, 0, 0],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 450, "useful_value": 110, "fee_stream": [20, 80], "fee_share_bps": 5000,
+    "quoted": {"honest": 98, "shirking": 3}, "tested": {"honest": 98, "shirking": 3},
+    "proof_cost": 3, "conventional_cost": 18, "review_cost": 1, "joint_shirking_gain": 0
+  },
+  {
+    "name": "balanced-high-demand", "costs": [45, 45, 45, 45], "outside": [5, 5, 5, 5],
+    "controllers": ["a", "b", "c", "d"], "payer": "customer", "checker": "evidence", "reviewer": "appeal",
+    "budget": 380, "useful_value": 610, "fee_stream": [8, 17, 67, 288], "fee_share_bps": 5000,
+    "quoted": {"honest": 95, "shirking": 8}, "tested": {"honest": 95, "shirking": 8},
+    "proof_cost": 9, "conventional_cost": 65, "review_cost": 4, "joint_shirking_gain": 0
+  }
+]

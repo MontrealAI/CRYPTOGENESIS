@@ -58,6 +58,8 @@ sovereign-economy = "sovereign_compute.workflow_cli:main"
 sovereign-agent = "sovereign_compute.agent_cli:main"
 sovereign-supplier = "sovereign_compute.supplier_cli:main"
 sovereign-omega-asset = "sovereign_compute.omega_cli:main"
+sovereign-tokenogenesis = "qualification.tokenogenesis.cli:main"
+sovereign-tokenogenesis-construct = "qualification.tokenogenesis.productive_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*", "sovereign_compute", "sovereign_compute.*"]
@@ -69,6 +71,7 @@ cryptogenesis = ["witness-requirements.txt", "dashboard.html", "dashboard.css", 
 qualification = ["stellar-state-waves-plan.json", "stellar-domain-escrow-plan.json", "stellar_genesis_bounds.json", "stellar_domain_model_profile.json", "formal/StellarUnitRefinement.smt2", "universal-programmability.json", "frontier-capture-acceptance.json", "frontier_capture_certificate.schema.json", "frontier_capture_workbench.json", "frontier_capture_inputs/*.json", "frontier_capture_inputs/*.csv.gz", "frontier_capture_inputs/ATTRIBUTION.md", "productive_meter_inputs/*.json", "productive_meter_inputs/*.csv.gz", "productive_meter_inputs/ATTRIBUTION.md", "prague/*.sol", "prague/*.cjs", "prague/*.json", "prague/*.vy", "prague/*.c", "prague/*.wasm", "prague/differential/*.json", "prague/differential/*.mjs", "prague/differential/*.txt", "prague/differential/*.md", "prague/toolchain/*.json", "prague/toolchain/*.cjs", "prague/toolchain/*.txt"]
 sovereign_compute = ["prague-requirements.txt", "contracts/*.wat", "comparators/*.sol", "comparators/*.mjs", "native-comparison-plan.json", "batch-plan.json", "asset-engine-plan.json", "economic-genesis-plan.json", "omega-asset.schema.json"]
 "qualification.monetary" = ["*.smt2"]
+"qualification.tokenogenesis" = ["*.json", "*.smt2", "*.js"]
 
 "qualification.civilization_constructor" = ["*.md"]
 "qualification.civilization_100t_workbench" = ["index.html", "workbench.css", "workbench.mjs", "model.mjs"]

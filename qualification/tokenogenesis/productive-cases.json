@@ -1,0 +1,160 @@
+{
+  "schema": "tokenogenesis-productive-r2-v1",
+  "cases": [
+    {
+      "name": "unfunded-despite-margin",
+      "buyers": [
+        {"name": "buyer-1", "value": 360000, "quote": 300000, "deposit": 0, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-2", "value": 360000, "quote": 300000, "deposit": 0, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-3", "value": 360000, "quote": 300000, "deposit": 0, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-4", "value": 360000, "quote": 300000, "deposit": 0, "delivery": 75000, "support": 0, "committed": true}
+      ],
+      "outcomes": [
+        {"name": "qualifies", "weight": 8000, "accepted": ["buyer-1", "buyer-2", "buyer-3", "buyer-4"], "dispute": 0},
+        {"name": "fails", "weight": 2000, "accepted": [], "dispute": 0}
+      ],
+      "core": 600000,
+      "preparation": 0,
+      "route": 0,
+      "financing": 0,
+      "capital": 700000,
+      "risk_budget": 600000,
+      "shareable": true,
+      "stages_permitted": false
+    },
+    {
+      "name": "early-earned-invoices",
+      "buyers": [
+        {"name": "buyer-1", "value": 360000, "quote": 300000, "deposit": 0, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-2", "value": 360000, "quote": 300000, "deposit": 0, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-3", "value": 360000, "quote": 300000, "deposit": 0, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-4", "value": 360000, "quote": 300000, "deposit": 0, "delivery": 75000, "support": 0, "committed": true}
+      ],
+      "outcomes": [
+        {"name": "qualifies", "weight": 8000, "accepted": ["buyer-1", "buyer-2", "buyer-3", "buyer-4"], "dispute": 0},
+        {"name": "fails", "weight": 2000, "accepted": [], "dispute": 0}
+      ],
+      "core": 600000,
+      "preparation": 0,
+      "route": 0,
+      "financing": 0,
+      "capital": 700000,
+      "risk_budget": 600000,
+      "shareable": true,
+      "stages_permitted": true
+    },
+    {
+      "name": "restricted-deposits",
+      "buyers": [
+        {"name": "buyer-1", "value": 360000, "quote": 300000, "deposit": 200000, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-2", "value": 360000, "quote": 300000, "deposit": 200000, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-3", "value": 360000, "quote": 300000, "deposit": 200000, "delivery": 75000, "support": 0, "committed": true},
+        {"name": "buyer-4", "value": 360000, "quote": 300000, "deposit": 200000, "delivery": 75000, "support": 0, "committed": true}
+      ],
+      "outcomes": [
+        {"name": "qualifies", "weight": 8000, "accepted": ["buyer-1", "buyer-2", "buyer-3", "buyer-4"], "dispute": 0},
+        {"name": "fails", "weight": 2000, "accepted": [], "dispute": 0}
+      ],
+      "core": 600000,
+      "preparation": 0,
+      "route": 0,
+      "financing": 0,
+      "capital": 670000,
+      "risk_budget": 600000,
+      "shareable": true,
+      "stages_permitted": true
+    },
+    {
+      "name": "heterogeneous-funded",
+      "buyers": [
+        {"name": "cooperative", "value": 215000, "quote": 180000, "deposit": 80000, "delivery": 45000, "support": 20000, "committed": true},
+        {"name": "manufacturer", "value": 190000, "quote": 170000, "deposit": 50000, "delivery": 55000, "support": 20000, "committed": true},
+        {"name": "studio", "value": 180000, "quote": 155000, "deposit": 0, "delivery": 25000, "support": 25000, "committed": true},
+        {"name": "research-lab", "value": 145000, "quote": 140000, "deposit": 30000, "delivery": 25000, "support": 20000, "committed": true},
+        {"name": "prospective-buyer", "value": 260000, "quote": 240000, "deposit": 0, "delivery": 12000, "support": 10000, "committed": false}
+      ],
+      "outcomes": [
+        {"name": "all-qualified", "weight": 8500, "accepted": ["cooperative", "manufacturer", "studio", "research-lab", "prospective-buyer"], "dispute": 0},
+        {"name": "partial-delivery", "weight": 1200, "accepted": ["cooperative", "studio"], "dispute": 12000},
+        {"name": "no-delivery", "weight": 300, "accepted": [], "dispute": 25000}
+      ],
+      "core": 260000,
+      "preparation": 30000,
+      "route": 10000,
+      "financing": 14000,
+      "capital": 400000,
+      "risk_budget": 330000,
+      "shareable": true,
+      "stages_permitted": true
+    },
+    {
+      "name": "heterogeneous-rights-denied",
+      "buyers": [
+        {"name": "cooperative", "value": 215000, "quote": 180000, "deposit": 80000, "delivery": 45000, "support": 20000, "committed": true},
+        {"name": "manufacturer", "value": 190000, "quote": 170000, "deposit": 50000, "delivery": 55000, "support": 20000, "committed": true},
+        {"name": "studio", "value": 180000, "quote": 155000, "deposit": 0, "delivery": 25000, "support": 25000, "committed": true},
+        {"name": "research-lab", "value": 145000, "quote": 140000, "deposit": 30000, "delivery": 25000, "support": 20000, "committed": true},
+        {"name": "prospective-buyer", "value": 260000, "quote": 240000, "deposit": 0, "delivery": 12000, "support": 10000, "committed": false}
+      ],
+      "outcomes": [
+        {"name": "all-qualified", "weight": 8500, "accepted": ["cooperative", "manufacturer", "studio", "research-lab", "prospective-buyer"], "dispute": 0},
+        {"name": "partial-delivery", "weight": 1200, "accepted": ["cooperative", "studio"], "dispute": 12000},
+        {"name": "no-delivery", "weight": 300, "accepted": [], "dispute": 25000}
+      ],
+      "core": 260000,
+      "preparation": 30000,
+      "route": 10000,
+      "financing": 14000,
+      "capital": 400000,
+      "risk_budget": 330000,
+      "shareable": false,
+      "stages_permitted": true
+    },
+    {
+      "name": "heterogeneous-dispute-tail",
+      "buyers": [
+        {"name": "cooperative", "value": 215000, "quote": 180000, "deposit": 80000, "delivery": 45000, "support": 20000, "committed": true},
+        {"name": "manufacturer", "value": 190000, "quote": 170000, "deposit": 50000, "delivery": 55000, "support": 20000, "committed": true},
+        {"name": "studio", "value": 180000, "quote": 155000, "deposit": 0, "delivery": 25000, "support": 25000, "committed": true},
+        {"name": "research-lab", "value": 145000, "quote": 140000, "deposit": 30000, "delivery": 25000, "support": 20000, "committed": true},
+        {"name": "prospective-buyer", "value": 260000, "quote": 240000, "deposit": 0, "delivery": 12000, "support": 10000, "committed": false}
+      ],
+      "outcomes": [
+        {"name": "all-qualified", "weight": 8500, "accepted": ["cooperative", "manufacturer", "studio", "research-lab", "prospective-buyer"], "dispute": 0},
+        {"name": "partial-delivery", "weight": 1200, "accepted": ["cooperative", "studio"], "dispute": 12000},
+        {"name": "no-delivery", "weight": 300, "accepted": [], "dispute": 105000}
+      ],
+      "core": 260000,
+      "preparation": 30000,
+      "route": 10000,
+      "financing": 14000,
+      "capital": 400000,
+      "risk_budget": 450000,
+      "shareable": true,
+      "stages_permitted": true
+    },
+    {
+      "name": "heterogeneous-buyer-declines",
+      "buyers": [
+        {"name": "cooperative", "value": 215000, "quote": 180000, "deposit": 80000, "delivery": 45000, "support": 20000, "committed": true},
+        {"name": "manufacturer", "value": 190000, "quote": 170000, "deposit": 50000, "delivery": 55000, "support": 20000, "committed": true},
+        {"name": "studio", "value": 180000, "quote": 155000, "deposit": 0, "delivery": 25000, "support": 25000, "committed": true},
+        {"name": "research-lab", "value": 139999, "quote": 140000, "deposit": 30000, "delivery": 25000, "support": 20000, "committed": true},
+        {"name": "prospective-buyer", "value": 260000, "quote": 240000, "deposit": 0, "delivery": 12000, "support": 10000, "committed": false}
+      ],
+      "outcomes": [
+        {"name": "all-qualified", "weight": 8500, "accepted": ["cooperative", "manufacturer", "studio", "research-lab", "prospective-buyer"], "dispute": 0},
+        {"name": "partial-delivery", "weight": 1200, "accepted": ["cooperative", "studio"], "dispute": 12000},
+        {"name": "no-delivery", "weight": 300, "accepted": [], "dispute": 25000}
+      ],
+      "core": 260000,
+      "preparation": 30000,
+      "route": 10000,
+      "financing": 14000,
+      "capital": 400000,
+      "risk_budget": 330000,
+      "shareable": true,
+      "stages_permitted": true
+    }
+  ]
+}
