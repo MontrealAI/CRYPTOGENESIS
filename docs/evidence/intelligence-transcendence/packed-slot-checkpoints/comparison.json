@@ -1,0 +1,112 @@
+{
+  "candidate_sha256": "fbb753f2dd1901e1c6e65748c0464d811b28ad792ae9b4ea779cf7c28fab3bcb",
+  "cases": {
+    "1000": {
+      "absence_controls": 1,
+      "packed": {
+        "archive_sha256": "9ae994357af0c1d111fd8fe56a5a247be3144aa346386db94aa3e37829af01ee",
+        "bytes": 62394,
+        "maximum_rss_bytes": 19529728,
+        "observations": [
+          {
+            "maximum_rss_bytes": 19529728,
+            "restore_ns": 138735574
+          },
+          {
+            "maximum_rss_bytes": 19529728,
+            "restore_ns": 156270704
+          },
+          {
+            "maximum_rss_bytes": 19529728,
+            "restore_ns": 126927576
+          }
+        ],
+        "restore_median_ns": 138735574
+      },
+      "population": 1000,
+      "presence_controls": 100,
+      "same_native_objects": 9999,
+      "source_tree_root": "470aa3e68406ee617ed2ba6ca6ef3eabb4f194fbce21a920a58bd5374cabb1f212c59cec672f52c9991afadd2f8512e2:7780995935495aa83fe7a21fbdecc50e05cf906be5a76939c343582e2d935b9fe8ecc3e6f58fa727467115643161a4a5",
+      "stock": {
+        "archive_sha256": "696457cd89ac6e565942d9f9c8b830cb32dab42a386b89846f46062dcac577ca",
+        "bytes": 1422445,
+        "maximum_rss_bytes": 29360128,
+        "observations": [
+          {
+            "maximum_rss_bytes": 29360128,
+            "restore_ns": 396202456
+          },
+          {
+            "maximum_rss_bytes": 29229056,
+            "restore_ns": 369976776
+          },
+          {
+            "maximum_rss_bytes": 29360128,
+            "restore_ns": 331487790
+          }
+        ],
+        "restore_median_ns": 369976776
+      },
+      "words": 5000
+    },
+    "10000": {
+      "absence_controls": 1,
+      "packed": {
+        "archive_sha256": "ab301a94201651a6396abc70fe47f4f1d96da8bccd71c2e8c826f4b6914afe13",
+        "bytes": 633190,
+        "maximum_rss_bytes": 61181952,
+        "observations": [
+          {
+            "maximum_rss_bytes": 61181952,
+            "restore_ns": 1620650167
+          },
+          {
+            "maximum_rss_bytes": 61030400,
+            "restore_ns": 1551419896
+          },
+          {
+            "maximum_rss_bytes": 61181952,
+            "restore_ns": 1398065886
+          }
+        ],
+        "restore_median_ns": 1551419896
+      },
+      "population": 10000,
+      "presence_controls": 100,
+      "same_native_objects": 99999,
+      "source_tree_root": "1de64c40a9534f9864530c4de1d44d920116e35b476d7211b06ebc7c6a2780f160949d5c3bcfdd6d17c26b9c00b2dbbb:5b7d4bba2bf00fc20320f0f0dc86e9c1556cc85dd80b63bbf49dde36ce4b5ed5fc9dc0a0ce22f5f5089ac62373cdaeda",
+      "stock": {
+        "archive_sha256": "81bd1d1e2386cd9a2dd884a529f09f9ca495885da218d69527a268458adabb9d",
+        "bytes": 14222937,
+        "maximum_rss_bytes": 160153600,
+        "observations": [
+          {
+            "maximum_rss_bytes": 160153600,
+            "restore_ns": 3927336381
+          },
+          {
+            "maximum_rss_bytes": 160153600,
+            "restore_ns": 3731347399
+          },
+          {
+            "maximum_rss_bytes": 160153600,
+            "restore_ns": 3445944551
+          }
+        ],
+        "restore_median_ns": 3731347399
+      },
+      "words": 50000
+    }
+  },
+  "negative_controls": {
+    "changed word": "slot checkpoint differs from the trusted root",
+    "duplicate key": "slot checkpoint has unordered, duplicate or zero entries",
+    "exceeds word budget": "slot checkpoint exceeds the supplied word budget",
+    "extra byte": "slot checkpoint exceeds its authenticated word count",
+    "out of order": "slot checkpoint has unordered, duplicate or zero entries",
+    "truncated word": "slot checkpoint is truncated",
+    "wrong root": "slot checkpoint differs from the trusted root",
+    "zero word": "slot checkpoint has unordered, duplicate or zero entries"
+  },
+  "scope": "Local synthetic AGIJobManager slot checkpoint derived from the pinned funded-state layout. No signer, transaction, certificate, or admission."
+}

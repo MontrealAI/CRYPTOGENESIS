@@ -1,0 +1,40 @@
+{
+  "compiler_jobs_mapping_slot": 45,
+  "compiler_sha256": "5de843c2c93563cc66425c99a4fb13fdbf32b4c4ae07469480faaf126e14404a",
+  "distinct_fund_all_job_slots": 50000,
+  "evm_reserve_bytes_per_word": 768,
+  "funded_job_storage_geometry_matches_unadapted_and_native_constructor": true,
+  "funded_nonzero_fields_by_job_slot": {
+    "agentPayoutPct": 17,
+    "duration": 4,
+    "employer": 0,
+    "jobSpecURI": 1,
+    "payout": 3,
+    "validatorRewardPctSnapshot": 17
+  },
+  "layout_sha256": "ea84335fe864d4535b484fc6f4517a01335f2098a98dfcf9e0550bbd29a12769",
+  "lower_bound_reserved_bytes_at_fund_all": 38400000,
+  "lower_bound_words_at_fund_all": 50000,
+  "manager_source": "5d5670df9dbbc79da115e0a44b71989f34df58c1",
+  "population": 10000,
+  "rc12_source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+  "rc12_storage_profile": {
+    "pages": 160,
+    "profile": "sov.application-storage-160-valueless-v1",
+    "reserved_bytes": 21299200
+  },
+  "schema": "sovereign.agijobmanager.terminal-storage-bound.v1",
+  "scope": "Compiled Solidity storage layout and installed RC.12 reservation validation. The lower bound uses five nonzero words per simultaneously funded Job and excludes all contract headers, other state and terminal writes. No new transaction or certificate was created.",
+  "small_fixture": {
+    "funded_height": 47,
+    "funded_words": 101,
+    "opening_height": 43,
+    "opening_words": 79,
+    "population": 4
+  },
+  "sorted_slot_roster_sha256": "551896bfe55b9da6626b0ef615cc02373e8b135148c95a9f0e1836f58f97ea2c",
+  "sovereign_constructor_adapted_layout_sha256": "ec4e353e7dfac74e17ebc4ba16c6f39b8a3d4d28a04d95c8819d273efe6ca332",
+  "sovereign_constructor_adapted_source_sha256": "4fe7ad095c69d68eddc709a3ef074a85c1a91f67ac157064a40f2aa59516d94c",
+  "stock_check_refusal": "authenticated EVM word count exceeds the signed byte reservation",
+  "upper_bound_words_before_other_state": 27733
+}
