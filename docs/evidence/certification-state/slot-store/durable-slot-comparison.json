@@ -1,0 +1,70 @@
+{
+  "high_entropy": {
+    "committed_updates": 252,
+    "crash_rollback_verified": true,
+    "database_bytes": 4030464,
+    "durable_update_median_seconds": 0.0004923500018776394,
+    "durable_update_total_seconds": 0.19462689499778207,
+    "import_seconds": 1.4418207400012761,
+    "independent_restore_seconds": 1.4275649880000856,
+    "opening_root": "6dd2135025981d4cc56b9e479e9befa36f9c800d84cb14f6517b792e921e8d748b8e0d3d87fc26ab6f88c04e3bc91487:2ced0c228f03f70540bbf27cf5161b3eba50d20e2ca78a655c3a92f0bd139c7f9d09b4f6ba08b556c92b31480c424def",
+    "packed_gzip_bytes": 3193377,
+    "packed_uncompressed_bytes": 3200000,
+    "refusals": [
+      "wrong-successor",
+      "update-budget",
+      "stale-writer",
+      "word-budget",
+      "obsolete-recovery-pin"
+    ],
+    "sqlite_version": "3.53.1",
+    "terminal_root": "899dc1cdeda1fce2c3fe3f958aace3d22d8774c2258d8a6b2a24907c997d0b187e26388188676af71d172aad72fbe41a:13ed4cecf78e5b2a2e8ed0199410ec0dc5439b93ffc879306a1ac3e0fe479d2ab429f84579adb0850ed6590d3c52a27f",
+    "words": 50000
+  },
+  "layout": {
+    "committed_updates": 252,
+    "crash_rollback_verified": true,
+    "database_bytes": 4030464,
+    "durable_update_median_seconds": 0.0005548349945456721,
+    "durable_update_total_seconds": 0.19220998395758215,
+    "import_seconds": 1.6689149769954383,
+    "independent_restore_seconds": 1.5616882170070312,
+    "opening_root": "1de64c40a9534f9864530c4de1d44d920116e35b476d7211b06ebc7c6a2780f160949d5c3bcfdd6d17c26b9c00b2dbbb:5b7d4bba2bf00fc20320f0f0dc86e9c1556cc85dd80b63bbf49dde36ce4b5ed5fc9dc0a0ce22f5f5089ac62373cdaeda",
+    "packed_gzip_bytes": 632515,
+    "packed_uncompressed_bytes": 3200000,
+    "refusals": [
+      "wrong-successor",
+      "update-budget",
+      "stale-writer",
+      "word-budget",
+      "obsolete-recovery-pin"
+    ],
+    "sqlite_version": "3.53.1",
+    "terminal_root": "dd9ef04c31dccb23c1a7ae41c91b59a8ab9bf9741c0300d50c96d67f53da71478d82c78bed818ab10a2672deaa9ef5e5:c395d6731151da58b918181cb705cf3a1aed5850ed8ea6fd50620647432a3aea1d3628a7dfddb8d29c7b1eb129864ba0",
+    "words": 50000
+  },
+  "maximum_branch_path": {
+    "committed_updates": 252,
+    "crash_rollback_verified": true,
+    "database_bytes": 32768,
+    "durable_update_median_seconds": 0.0027815510038635693,
+    "durable_update_total_seconds": 0.7335697229937068,
+    "import_seconds": 0.012403555003402289,
+    "independent_restore_seconds": 0.0074909409959218465,
+    "opening_root": "8fc8670bdf331ca77d648215978177e3962ca7b3b37a8452f51190bb1f81fcf5321039ee46e851e4e5711780402cad6b:1eaa8d0069c587fd7898abcbab9b07480e6bdde2a8a7fbee8e54fa47afb30ceaf862e51fbdde2b43a6b4e98205dad7fa",
+    "packed_gzip_bytes": 1158,
+    "packed_uncompressed_bytes": 16448,
+    "refusals": [
+      "wrong-successor",
+      "update-budget",
+      "stale-writer",
+      "word-budget",
+      "obsolete-recovery-pin"
+    ],
+    "sqlite_version": "3.53.1",
+    "terminal_root": "4982bb4dfc64468a4d89f8127447caefa59d05faa97c7a1e7e17fdfa1813474309ea97f494eec86e93ab02c89672e8d8:2aef0c3c70dc76b65c78286e0d2d4333fb8c41c3bd0d9edde9ae0361cc8cd2ae8334a8ad41f70ea3f6cbcf33d8421cbb",
+    "words": 257
+  },
+  "schema": "sovereign.slot-checkpoint-durable-qualification.v1",
+  "scope": "Isolated authenticated state writes and keyless recovery. No live ledger or Job campaign admission."
+}

@@ -1,0 +1,29 @@
+{
+  "funded_escrow_micro_units": 1000039994,
+  "funded_reserve_bytes_lower_bound": 38400000,
+  "funded_storage_words_lower_bound": 50000,
+  "layout_sha256": "c913394b5cc95a74cc85b3e5079c2149e0663bb2c849f325c4a6637f15da3311",
+  "lifecycle_operations": {
+    "assign": 7500,
+    "cancel": 2500,
+    "fund": 10000,
+    "review": 22500,
+    "settle": 7500,
+    "submit": 7500
+  },
+  "maximum_words_before_other_state": 27733,
+  "minimum_valueless_allowance_increase": 600039996,
+  "minimum_valueless_balance_top_up": 600039995,
+  "native_driver_preflight": "choose a bounded job count of 1\u20131000",
+  "observed_signed_reserve_bytes": 21299200,
+  "plan_sha256": "11296b97e6f390a67d7a4b61b56c7081887355b2577632728846eefb26cad53d",
+  "planned_lifecycle_total": 57500,
+  "population": 10000,
+  "schema": "sovereign.job-state-preflight.v1",
+  "scope": "Read-only workload arithmetic and a layout lower bound. Full-state and terminal-write qualification are separate.",
+  "status": "RESOURCE_REFUSED_BEFORE_SIGNING",
+  "terminal_dispositions": {
+    "cancelled": 2500,
+    "settled": 7500
+  }
+}

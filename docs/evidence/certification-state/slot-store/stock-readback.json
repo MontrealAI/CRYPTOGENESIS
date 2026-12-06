@@ -1,0 +1,17 @@
+{
+  "high_entropy": {
+    "root": "899dc1cdeda1fce2c3fe3f958aace3d22d8774c2258d8a6b2a24907c997d0b187e26388188676af71d172aad72fbe41a:13ed4cecf78e5b2a2e8ed0199410ec0dc5439b93ffc879306a1ac3e0fe479d2ab429f84579adb0850ed6590d3c52a27f",
+    "sample_proof_nodes": 16,
+    "words": 50000
+  },
+  "layout": {
+    "root": "dd9ef04c31dccb23c1a7ae41c91b59a8ab9bf9741c0300d50c96d67f53da71478d82c78bed818ab10a2672deaa9ef5e5:c395d6731151da58b918181cb705cf3a1aed5850ed8ea6fd50620647432a3aea1d3628a7dfddb8d29c7b1eb129864ba0",
+    "sample_proof_nodes": 15,
+    "words": 50000
+  },
+  "maximum_branch_path": {
+    "root": "4982bb4dfc64468a4d89f8127447caefa59d05faa97c7a1e7e17fdfa1813474309ea97f494eec86e93ab02c89672e8d8:2aef0c3c70dc76b65c78286e0d2d4333fb8c41c3bd0d9edde9ae0361cc8cd2ae8334a8ad41f70ea3f6cbcf33d8421cbb",
+    "sample_proof_nodes": 257,
+    "words": 257
+  }
+}
