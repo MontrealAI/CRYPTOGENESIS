@@ -31,12 +31,11 @@ jobs:
           node-version: 24.22.3
           package-manager-cache: false
       - name: Build the pinned REVM worker and production fixture
-        env:
-          RUSTUP_HOME: ${{ runner.temp }}/revm-rustup
-          CARGO_HOME: ${{ runner.temp }}/revm-cargo
-          CARGO_TARGET_DIR: ${{ runner.temp }}/revm-target
         run: |
           set -euo pipefail
+          export RUSTUP_HOME="$RUNNER_TEMP/revm-rustup"
+          export CARGO_HOME="$RUNNER_TEMP/revm-cargo"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/revm-target"
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "$SOURCE"
           lib=qualification/revm_prague_reader
@@ -46,11 +45,11 @@ jobs:
           git rev-parse HEAD^{tree} > "$out/tree.txt"
           curl --fail --silent --show-error --retry 2 --max-time 90 \
             https://static.rust-lang.org/rustup/archive/1.29.3/x86_64-unknown-linux-gnu/rustup-init \
-            -o "$RUNNER_TEMP/revm-rustup-init"
+            -o "$RUNNER_TEMP/rustup-init"
           printf '%s  %s\n' b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55 \
-            "$RUNNER_TEMP/revm-rustup-init" | sha256sum -c
-          chmod 0500 "$RUNNER_TEMP/revm-rustup-init"
-          "$RUNNER_TEMP/revm-rustup-init" -y --no-modify-path --profile minimal --default-toolchain 1.100.1
+            "$RUNNER_TEMP/rustup-init" | sha256sum -c
+          chmod 0500 "$RUNNER_TEMP/rustup-init"
+          "$RUNNER_TEMP/rustup-init" -y --no-modify-path --profile minimal --default-toolchain 1.100.1
           "$CARGO_HOME/bin/rustc" +1.100.1 -Vv > "$out/rust.txt"
           "$CARGO_HOME/bin/cargo" +1.100.1 build --manifest-path "$lib/Cargo.toml" --release --locked --jobs 1 \
             --config 'profile.release.package.zerocopy.codegen-units=1' \
