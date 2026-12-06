@@ -1,5 +1,6 @@
 """Check the public release tree, historical source exception and bilingual capacity routes."""
 from hashlib import sha256
+from json import loads
 from pathlib import Path
 import subprocess
 import sys
@@ -45,6 +46,18 @@ class StellarExplorerTests(unittest.TestCase):
                 self.assertIn(f'href="{release}{family}-{lang}.md#{anchor}"', page)
             self.assertIn(f'href="{repo}/issues/80"', page)
             self.assertIn(f'href="{release}agent-interfaces.v1.json"', page)
+
+    def test_public_economic_tools_link_both_languages_and_exact_evidence(self):
+        evidence = loads(self.files['tokenogenesis/construction.json'])
+        self.assertEqual(evidence['reference']['grid'], {'cases': 2240, 'pass': 540, 'rejected': 1700})
+        for lang, other, home in (('en', 'fr', 'index.html'), ('fr', 'en', 'fr.html')):
+            for tool in ('studio', 'foundry'):
+                view = self.files[f'tokenogenesis/{tool}-{lang}.html']
+                self.assertIn(f'<html lang="{lang}">'.encode(), view)
+                self.assertIn(f'href="{tool}-{other}.html"'.encode(), view)
+                self.assertIn(f'href="{home}"'.encode(), view)
+                self.assertIn(f'href="{tool}-{lang}.html"'.encode(), self.files[f'tokenogenesis/{home}'])
+            self.assertIn(b'href="construction.json"', self.files[f'tokenogenesis/foundry-{lang}.html'])
 
     def test_stage_refuses_missing_extra_replaced_or_linked_public_entries(self):
         with TemporaryDirectory() as tmp:
