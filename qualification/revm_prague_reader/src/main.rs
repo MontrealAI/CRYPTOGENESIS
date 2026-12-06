@@ -1,4 +1,4 @@
-//! Isolated static Prague messages over the authenticated broker wire interface.
+//! Isolated Prague comparison for static calls and existing contract storage.
 
 use std::collections::HashMap;
 use std::io::{self, BufRead, Read, Write};
@@ -9,16 +9,20 @@ use revm::database_interface::DBErrorMarker;
 use revm::handler::{pre_execution, Handler, MainnetHandler};
 use revm::interpreter::interpreter_action::{CallInput, CallInputs, CallScheme, CallValue, FrameInit, FrameInput};
 use revm::interpreter::SharedMemory;
-use revm::primitives::{hardfork::SpecId, hex, Address, Bytes, B256, U256};
-use revm::state::{AccountInfo, Bytecode};
+use revm::primitives::{hardfork::SpecId, hex, Address, Bytes, Log, B256, U256};
+use revm::state::{AccountInfo, Bytecode, EvmState};
 use revm::{Context, Database, MainBuilder, MainContext};
 use serde::{de::DeserializeOwned, Deserialize};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 const MAX_FRAME: u64 = 2 * 1024 * 1024;
 const MAX_MESSAGE_GAS: u64 = 2_000_000;
 const BLOCK_GAS_LIMIT: u64 = 8_000_000;
 const MAX_DATA_CHARS: usize = 2 * 49_152;
+const MAX_SLOT_WRITES: usize = 256;
+const MAX_RECORDS: usize = 24;
+const MAX_LOG_BYTES: usize = 8_192;
+const NATIVE_PREFIX: [u8; 12] = [255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1];
 
 fn fault(message: impl std::fmt::Display) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message.to_string())
@@ -93,6 +97,7 @@ struct Broker<R, W> {
     input: R,
     output: W,
     code: HashMap<B256, Bytecode>,
+    original_accounts: HashMap<Address, Option<AccountInfo>>,
     height: u64,
     parent: B256,
 }
@@ -103,14 +108,16 @@ impl<R: BufRead, W: Write> Database for Broker<R, W> {
     fn basic(&mut self, address: Address) -> Result<Option<AccountInfo>, Self::Error> {
         write_frame(&mut self.output, json!({"read": hex::encode(address)}))?;
         let reply: RowReply = read_frame(&mut self.input)?;
-        reply.row.map(|row| {
+        let account = reply.row.map(|row| -> io::Result<AccountInfo> {
             let bytes = hex::decode(row.code).map_err(fault)?;
             let code = Bytecode::new_raw_checked(Bytes::from(bytes)).map_err(fault)?;
             let hash = code.hash_slow();
             self.code.insert(hash, code.clone());
             Ok(AccountInfo { balance: U256::from(row.balance), nonce: row.nonce,
                              code_hash: hash, code: Some(code), ..Default::default() })
-        }).transpose()
+        }).transpose()?;
+        self.original_accounts.insert(address, account.clone());
+        Ok(account)
     }
 
     fn code_by_hash(&mut self, hash: B256) -> Result<Bytecode, Self::Error> {
@@ -128,12 +135,61 @@ impl<R: BufRead, W: Write> Database for Broker<R, W> {
     }
 }
 
-fn execute<R: BufRead, W: Write>(request: Request, db: &mut Broker<R, W>) -> io::Result<Value> {
-    if !request.static_call || request.message.value != 0 || request.actor == 0 || request.height == 0
+fn shadow_records(state: &EvmState, originals: &HashMap<Address, Option<AccountInfo>>) -> io::Result<Option<Value>> {
+    let mut records = Map::new();
+    let mut written = 0;
+    for (address, account) in state {
+        let original = originals.get(address).ok_or_else(|| fault("unread account in shadow state"))?;
+        let original = match original {
+            Some(info) => info,
+            None if account.is_empty() && account.changed_storage_slots().next().is_none() => continue,
+            None => return Err(fault("account creation is outside the storage shadow")),
+        };
+        if account.is_created() || account.is_selfdestructed()
+            || account.info.nonce != original.nonce || account.info.balance != original.balance
+            || account.info.code_hash != original.code_hash
+        {
+            return Err(fault("account lifecycle changes are outside the storage shadow"));
+        }
+        let mut slots = Map::new();
+        for (key, slot) in account.changed_storage_slots() {
+            if address.as_slice().starts_with(&NATIVE_PREFIX) {
+                return Err(fault("native account storage is outside the storage shadow"));
+            }
+            written += 1;
+            let value = slot.present_value();
+            slots.insert(format!("{key:064x}"), if value.is_zero() { Value::Null } else { json!(format!("{value:064x}")) });
+        }
+        if slots.is_empty() {
+            continue;
+        }
+        if written > MAX_SLOT_WRITES || records.len() == MAX_RECORDS {
+            return Ok(None);
+        }
+        let code = original.code.as_ref().ok_or_else(|| fault("storage write has no predecessor code"))?;
+        let balance = u64::try_from(original.balance).map_err(fault)?;
+        records.insert(hex::encode(address), json!({"balance": balance, "nonce": original.nonce,
+            "code": hex::encode(code.original_bytes()), "slots": slots}));
+    }
+    Ok(Some(Value::Object(records)))
+}
+
+fn receipt_logs(logs: &[Log]) -> io::Result<Option<Value>> {
+    if logs.len() > 64 {
+        return Ok(None);
+    }
+    let result = json!(logs.iter().map(|entry| json!({"address": hex::encode(entry.address),
+        "topics": entry.data.topics().iter().map(hex::encode).collect::<Vec<_>>(),
+        "data": hex::encode(&entry.data.data)})).collect::<Vec<_>>());
+    Ok((serde_json::to_vec(&result).map_err(fault)?.len() <= MAX_LOG_BYTES).then_some(result))
+}
+
+fn execute<R: BufRead, W: Write>(request: Request, db: &mut Broker<R, W>, shadow: bool) -> io::Result<Value> {
+    if (!request.static_call && !shadow) || request.message.value != 0 || request.actor == 0 || request.height == 0
         || request.message.gas == 0 || request.message.gas > MAX_MESSAGE_GAS || request.timestamp == 0
         || request.message.data.len() > MAX_DATA_CHARS
     {
-        return Err(fault("the prototype accepts bounded static Prague calls only"));
+        return Err(fault("the prototype requires a bounded zero-value Prague call"));
     }
     // The issued broker has already matched this commitment to the target
     // runtime in the certified state before launching the candidate.
@@ -193,30 +249,48 @@ fn execute<R: BufRead, W: Write>(request: Request, db: &mut Broker<R, W>) -> io:
             caller,
             value: CallValue::Apparent(U256::ZERO),
             scheme: CallScheme::Call,
-            is_static: true,
+            is_static: request.static_call,
             charged_new_account_state_gas: false,
         })),
     };
     let mut handler = MainnetHandler::<_, EVMError<BrokerError>, _>::default();
     let result = handler.run_exec_loop(&mut engine, input).map_err(fault)?.into_interpreter_result();
-    if !engine.ctx.journaled_state.logs().is_empty() {
-        return Err(fault("a static call produced logs"));
-    }
+    let journal = &engine.ctx.journaled_state;
     let ok = result.result.is_ok();
+    if (request.static_call || !ok) && !journal.logs().is_empty() {
+        return Err(fault("a static or reverted call produced retained logs"));
+    }
     let remaining = if ok || result.result.is_revert() { result.gas.remaining() } else { 0 };
     if result.output.len() > 16_384 {
         return Ok(json!({"limit": true}));
     }
-    Ok(json!({"records": {}, "balances": {}, "receipt": {
+    let Some(logs) = receipt_logs(journal.logs())? else {
+        return Ok(json!({"limit": true}));
+    };
+    let records = if !request.static_call && ok {
+        let Some(records) = shadow_records(&journal.state, &journal.database.original_accounts)? else {
+            return Ok(json!({"limit": true}));
+        };
+        records
+    } else {
+        json!({})
+    };
+    Ok(json!({"records": records, "balances": {}, "receipt": {
         "address": hex::encode(target), "outcome": if ok { "success" } else { "reverted" },
-        "logs": [], "gas_used": request.message.gas - remaining, "output": hex::encode(result.output)
+        "logs": logs, "gas_used": request.message.gas - remaining, "output": hex::encode(result.output)
     }}))
 }
 
 fn main() -> io::Result<()> {
+    let mut args = std::env::args_os().skip(1);
+    let shadow = match args.next().as_deref() {
+        None => false,
+        Some(flag) if flag == "--shadow-existing-storage" && args.next().is_none() => true,
+        _ => return Err(fault("unsupported shadow invocation")),
+    };
     let mut broker = Broker { input: io::stdin().lock(), output: io::stdout().lock(),
-                              code: HashMap::new(), height: 1, parent: B256::ZERO };
+                              code: HashMap::new(), original_accounts: HashMap::new(), height: 1, parent: B256::ZERO };
     let request = read_frame(&mut broker.input)?;
-    let result = execute(request, &mut broker)?;
+    let result = execute(request, &mut broker, shadow)?;
     write_frame(&mut broker.output, json!({"result": result}))
 }

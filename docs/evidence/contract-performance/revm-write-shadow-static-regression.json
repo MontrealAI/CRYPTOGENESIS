@@ -1,0 +1,499 @@
+{
+  "checkpoint": {
+    "block_id": "17c28b1207008d1adc18f32b62d2c834f10c0095365b366c775d34af1249e330e59e4c4225543338b759fbda69df3a43:9672563bdec04d0145f546fcd4d8bc5fbf1a90ce2e31e6937c932040abf8d1461e5936f72a2d6d140ab3e40db2b3c3eb",
+    "chain_id": "1181b203c803dde98304a44c8929c44496c966139d2ac3f50ca6ac2a1638f13619302cef8937bc5118fb4ef9d56f2f68:939fdd73641c2b343945bb1a373eed76a582cfc69b7345ad32df26a4c346d7a40d8579358722faebbd514add56092cce",
+    "height": 19,
+    "state_root": "f165b8703f0250ba28810a66d7035afabb4d570d2f1d4e4599bd75fcc4eaf1432e5786f05985cd5230d40377dfc78f32:547eb6b4de4188ffdea1be98286e96de36e29557ad939a78c8124c2cbedd2da1e7603bc25176e97240343ac5d1a4f074"
+  },
+  "disagreements": [],
+  "probe_runs_ns": {
+    "revm-static": [
+      59255821,
+      58413266,
+      65329039
+    ],
+    "stock-eels": [
+      12538482559,
+      12555184948,
+      12617303556
+    ],
+    "supervised-eels": [
+      1382005107,
+      1536607950,
+      1489094899
+    ]
+  },
+  "receipts": {
+    "revm-static": [
+      {
+        "method": "totalSupply()",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2325,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000422ca8b0a00a42500000000"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2559,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000000000000003b8e64ffbc8febc749fffff"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2559,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "allowance(address,address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2810,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000002a5a058fc295ed0000000"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "asset()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 261,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000e802cbd7a6e19be094e977ffa719460c00d5c2c"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "decimals()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 354,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000006"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "totalAssets()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 5651,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "totalSupply()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2414,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2549,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "allowance(address,address)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2799,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000000005cee7e4e77c6c92492"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewDeposit(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8860,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000003025f39ef241c56cd2e7c40000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewMint(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8902,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000000005c71d3c089740a6a8ab2c00000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewWithdraw(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8904,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000171c74f0225d029aa2acb00000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewRedeem(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8860,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000c097ce7bc90715b34b9f100000000000"
+        },
+        "target": "vault"
+      }
+    ],
+    "stock-eels": [
+      {
+        "method": "totalSupply()",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2325,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000422ca8b0a00a42500000000"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2559,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000000000000003b8e64ffbc8febc749fffff"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2559,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "allowance(address,address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2810,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000002a5a058fc295ed0000000"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "asset()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 261,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000e802cbd7a6e19be094e977ffa719460c00d5c2c"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "decimals()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 354,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000006"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "totalAssets()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 5651,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "totalSupply()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2414,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2549,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "allowance(address,address)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2799,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000000005cee7e4e77c6c92492"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewDeposit(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8860,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000003025f39ef241c56cd2e7c40000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewMint(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8902,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000000005c71d3c089740a6a8ab2c00000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewWithdraw(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8904,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000171c74f0225d029aa2acb00000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewRedeem(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8860,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000c097ce7bc90715b34b9f100000000000"
+        },
+        "target": "vault"
+      }
+    ],
+    "supervised-eels": [
+      {
+        "method": "totalSupply()",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2325,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000422ca8b0a00a42500000000"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2559,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000000000000003b8e64ffbc8febc749fffff"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2559,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "allowance(address,address)",
+        "receipt": {
+          "address": "0e802cbd7a6e19be094e977ffa719460c00d5c2c",
+          "gas_used": 2810,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000002a5a058fc295ed0000000"
+        },
+        "target": "asset"
+      },
+      {
+        "method": "asset()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 261,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000e802cbd7a6e19be094e977ffa719460c00d5c2c"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "decimals()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 354,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000006"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "totalAssets()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 5651,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000001"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "totalSupply()",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2414,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "balanceOf(address)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2549,
+          "logs": [],
+          "outcome": "success",
+          "output": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "allowance(address,address)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 2799,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000000000000005cee7e4e77c6c92492"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewDeposit(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8860,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000003025f39ef241c56cd2e7c40000000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewMint(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8902,
+          "logs": [],
+          "outcome": "success",
+          "output": "000000000000000000000000000000000005c71d3c089740a6a8ab2c00000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewWithdraw(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8904,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000000171c74f0225d029aa2acb00000000"
+        },
+        "target": "vault"
+      },
+      {
+        "method": "previewRedeem(uint256)",
+        "receipt": {
+          "address": "aa528816b1a52c959903f4d4a22f1e8f5568c0ae",
+          "gas_used": 8860,
+          "logs": [],
+          "outcome": "success",
+          "output": "00000000000000000000000000000000c097ce7bc90715b34b9f100000000000"
+        },
+        "target": "vault"
+      }
+    ]
+  },
+  "revm_binary_sha256": "524b5ce59ebf935a0f8ddba07c141b45bbfb4d4ceb8f55a23bbe10fcdb03b166",
+  "verdict": "PASS",
+  "views": 14
+}

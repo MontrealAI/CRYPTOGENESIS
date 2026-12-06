@@ -11,3 +11,9 @@ cargo build --release --locked --jobs 1 \
 ```
 
 Run `check_certified_views.py` with the resulting binary, the `history` directory and checkpoint from the operator receipt, the pinned wide-value vault compilation and a fresh output filename. Use the installed candidate wheel and pinned Prague dependencies. The archive itself stays read-only during comparison. The three measured arms matched all 14 receipt outcomes, bytes and gas. The read-only worker rejects mutable requests, native value and invalid commitments. State-changing admission requires separate protocol qualification.
+
+## Existing-contract write comparison
+
+`check_certified_write_shadow.py HISTORY WORKER LIBCRYPTO OUTPUT` runs a second worker during keyless replay. Install the qualified Python wheel and its pinned Prague dependencies first. Use the frozen 19-block native vault history with its seals and checkpoint. Pass the built Rust binary and the OpenSSL library used by the certified replay verifier. Choose a new output path.
+
+The comparison launches the Rust worker with `--shadow-existing-storage` for zero-native-value calls to deployed contracts. It compares output, gas, logs and the state delta, and requires each proposed storage write to follow the issued authenticated reads. The original EELS result alone enters the history replay. The run compared 12 calls, including the allowance refusal, and skipped two deployments. The default worker remains read-only. This comparison covers existing contract storage on the retained ERC-4626 workload. Deployment, value transfer, account lifecycle and native activation require their own qualification.

@@ -27,7 +27,13 @@ The OpenZeppelin v5.7.0 reference tests used the GitHub-verified commit `cab1993
 
 ## REVM static execution candidate
 
-REVM 43.0.3 returned the same outcomes, output bytes and gas as EELS for all 14 vault reads at the certified block-19 state. Three rotated runs per arm measured 13,031.986 ms with the stock EELS launcher, 1,332.882 ms with the supervised EELS launcher and 54.533 ms with REVM. Each sample includes the authenticated broker exchange and worker lifecycle. The candidate rejected mutation, nonzero native value and an invalid runtime commitment before requesting state. Signed settlement continues through the existing EELS engine. Signed write effects, exact production isolation and complete distributed comparisons remain open. [REVM v120](https://github.com/bluealloy/revm/releases/tag/v120)
+REVM 43.0.3 returned the same outcomes, output bytes and gas as EELS for all 14 vault reads at the certified block-19 state. Three rotated runs per arm measured 13,031.986 ms with the stock EELS launcher, 1,332.882 ms with the supervised EELS launcher and 54.533 ms with REVM. Each sample includes the authenticated broker exchange and worker lifecycle. The candidate rejected mutation, nonzero native value and an invalid runtime commitment before requesting state. Signed settlement continues through the existing EELS engine. Generalized signed write effects, exact production isolation and complete distributed comparisons remain open. [REVM v120](https://github.com/bluealloy/revm/releases/tag/v120)
+
+## REVM signed-call comparison
+
+The locked REVM 43.0.3 build matched EELS for all 12 signed zero-native-value calls to existing contracts in the retained ERC-4626 history. The worker returned the same per-call output, gas, ordered logs and authenticated storage changes. The denied allowance withdrawal also matched. EELS continued to apply all state changes and recovered the exact block-19 checkpoint. The two contract deployments were outside the comparison. All 14 earlier static cases passed with the same build, along with three admission controls. The initial clean rebuild hit the runner's memory limit. The completed build used the same lockfile and the previously qualified per-crate optimization settings.
+
+This branch contains the Rust worker, the signed replay comparison and the machine-readable results. Native settlement, contract creation and production activation remain separate qualification work. [Signed-call receipt](evidence/contract-performance/revm-write-shadow.json) · [Static regression](evidence/contract-performance/revm-write-shadow-static-regression.json) · [Admission controls](evidence/contract-performance/revm-write-shadow-controls.json)
 
 ## Français
 
@@ -36,3 +42,5 @@ Quatre validateurs installés, dont deux avec superviseur, ont certifié les qua
 La médiane de restauration d’un même historique est passée de 77,845 s à 5,002 s avec le superviseur et la vérification OpenSSL en mémoire. Les huit restaurations ont retrouvé le même état certifié sans clé de signature. Les résultats des essais OpenZeppelin de référence et les effets certifiés nativement sont consignés séparément.
 
 REVM 43.0.3 a reproduit les résultats et le gaz des quatorze lectures du coffre. La médiane est de 54,533 ms sur l’ensemble des lectures contre 1 332,882 ms avec EELS supervisé. Le règlement signé continue d’utiliser EELS.
+
+Sur l’historique certifié du coffre ERC-4626, REVM 43.0.3 a reproduit la sortie, le gaz, l’ordre des journaux et les modifications de stockage authentifiées des douze appels signés sans transfert natif. EELS a appliqué les effets et restauré l’état exact au bloc 19. Les quatorze lectures de contrôle ont également réussi avec la même compilation. Le déploiement de contrats, le règlement natif et l’activation demeurent à qualifier.
