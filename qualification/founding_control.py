@@ -1,6 +1,7 @@
 """Build an offline founder review from independently pinned public inputs."""
 
 from argparse import ArgumentParser
+from base64 import b64encode
 from dataclasses import asdict
 from datetime import UTC, datetime
 from html import escape
@@ -18,6 +19,11 @@ from qualification.unified_rules import StandardNativeLedger
 
 
 SCHEMA = "sovereign.founding-control-review.v1"
+SIGNING_REQUEST = "sovereign.founder-decision-request.v1"
+DECISION_FILES = {
+    "constitution_adoption": "constitution-adoption-request.json",
+    "founder_activation": "genesis-activation-request.json",
+}
 DIMENSIONS = (
     "software", "access", "validators", "security", "economics", "constitution", "genesis", "activation",
 )
@@ -37,6 +43,10 @@ COPY = {
         "adopted": "The enrolled founder’s separate adoption signature is verified for this package.",
         "authorized": "The enrolled founder’s separate activation signature and authority quorum are verified.",
         "reviewed": "Authenticated review", "terms": "Exact constitutional terms",
+        "decision_requests": "Protected founder signing",
+        "decision_instructions": "Review the exact terms, then download each request for your protected signer.",
+        "constitution_adoption": "Download constitution adoption request",
+        "founder_activation": "Download genesis activation request",
         "package": "Founding package", "proposal": "Proposed allocations", "bucket": "Allocation", "atoms": "Native atoms",
         "total": "Proposed total", "disclosure": "Exact commitments", "reports": "Machine-readable review",
         "local": "Offline review · public verification data",
@@ -75,6 +85,10 @@ COPY = {
         "adopted": "La signature distincte d’adoption du fondateur inscrit est vérifiée pour ce dossier.",
         "authorized": "La signature distincte d’activation du fondateur inscrit et le quorum sont vérifiés.",
         "reviewed": "Revue authentifiée", "terms": "Texte exact de la constitution",
+        "decision_requests": "Signature protégée du fondateur",
+        "decision_instructions": "Examinez le texte exact, puis téléchargez chaque demande pour votre dispositif de signature protégé.",
+        "constitution_adoption": "Télécharger la demande d’adoption de la constitution",
+        "founder_activation": "Télécharger la demande d’activation de la genèse",
         "package": "Dossier fondateur", "proposal": "Répartition proposée", "bucket": "Affectation",
         "atoms": "Atomes natifs",
         "total": "Total proposé", "disclosure": "Engagements exacts", "reports": "Dossier lisible par machine",
@@ -180,6 +194,23 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
             decisions = granted.founding_decisions
             for dimension, receipt in (("constitution", decisions.adoption_id), ("activation", decisions.activation_id)):
                 package["dimensions"][dimension] = {"state": "QUALIFIED", "evidence": [receipt]}
+        else:
+            authority = wallet.read_json(admission / "founding-review.json")
+            statement = authority["statement"]
+            if codec.digest("financial-activation", statement) != readiness.review_id:
+                raise ValueError("Authority review changed after authentication")
+            messages = {
+                "constitution_adoption": financial_gate.constitution_message(statement),
+                "founder_activation": financial_gate.founder_activation_message(statement),
+            }
+            package["founder_signing_requests"] = {
+                decision: {
+                    "schema": SIGNING_REQUEST, "decision": decision, "review_id": readiness.review_id,
+                    "authority_policy": readback["financial_authority"], "statement": statement,
+                    "transcript_base64": b64encode(message).decode("ascii"),
+                }
+                for decision, message in messages.items()
+            }
     return package
 
 
@@ -231,6 +262,15 @@ def render(registry, language, constitution=""):
         total = total.replace(",", "\N{NARROW NO-BREAK SPACE}")
         supply = supply.replace(",", "\N{NARROW NO-BREAK SPACE}")
     exact_terms = f'<details><summary>{copy["terms"]}</summary><pre>{escape(constitution)}</pre></details>' if constitution else ""
+    decision_actions = ""
+    requests = registry.get("founder_signing_requests")
+    if requests:
+        links = []
+        for decision, path in DECISION_FILES.items():
+            payload = b64encode(codec.canonical(requests[decision]) + b"\n").decode("ascii")
+            links.append(f'<a class="button" href="data:application/json;base64,{payload}" download="{path}">{copy[decision]}</a>')
+        decision_actions = (f'<section aria-labelledby="decision-title"><h3 id="decision-title">{copy["decision_requests"]}</h3>'
+                            f'<p>{copy["decision_instructions"]}</p><div class="actions">{"".join(links)}</div></section>')
     return f"""<!doctype html>
 <html lang="{language}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -253,7 +293,7 @@ lang="{copy['alternate']}">{copy['language']}</a></header>
 <th scope="col">{copy['bucket']}</th><th scope="col">{copy['atoms']}</th>
 </tr></thead><tbody>{allocations}</tbody><tfoot>
 <tr><th scope="row">{copy['total']}</th><td>{total}</td></tr></tfoot></table>
-{exact_terms}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
+{exact_terms}{decision_actions}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
 <a href="review.json">{copy['reports']}</a></section></main>
 <footer>{copy['local']}</footer></body></html>
 """
@@ -275,6 +315,8 @@ def write_review(output, package, *, admission=None):
         staging = Path(temporary) / "review"
         staging.mkdir()
         wallet.write_json(staging / "review.json", package)
+        for decision, request in package.get("founder_signing_requests", {}).items():
+            wallet.write_json(staging / DECISION_FILES[decision], request)
         for language in COPY:
             (staging / f"review-{language}.html").write_text(render(package, language, constitution), encoding="utf-8")
         os.rename(staging, output)

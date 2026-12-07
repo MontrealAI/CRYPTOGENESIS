@@ -1,3 +1,4 @@
+from base64 import b64decode
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -186,13 +187,27 @@ class FoundingGenesisReadbackTests(TestCase):
             founding_control.write_review(output, ready, admission=root)
             self.assertIn("Texte constitutionnel de qualification &amp; review",
                           (output / "review-en.html").read_text(encoding="utf-8"))
+            transcripts = {}
+            for decision, filename in founding_control.DECISION_FILES.items():
+                download = f'download="{filename}"'
+                for language in ("en", "fr"):
+                    self.assertIn(download, (output / f"review-{language}.html").read_text(encoding="utf-8"))
+                request = wallet.read_json(output / filename)
+                self.assertEqual(request["decision"], decision)
+                self.assertEqual(request["statement"], statement)
+                self.assertEqual(request["review_id"], ready["authority_review"]["review_id"])
+                self.assertEqual(request["authority_policy"], self.genesis["financial_authority"])
+                transcripts[decision] = b64decode(request["transcript_base64"], validate=True)
+            self.assertEqual(transcripts["constitution_adoption"], financial_gate.constitution_message(statement))
+            self.assertEqual(transcripts["founder_activation"], financial_gate.founder_activation_message(statement))
+            self.assertNotEqual(*transcripts.values())
 
             activation = {
                 **authority,
                 "constitution_adoption": wallet.sign_message(
-                    crypto, self.founder_keys, financial_gate.constitution_message(statement)),
+                    crypto, self.founder_keys, transcripts["constitution_adoption"]),
                 "founder_activation": wallet.sign_message(
-                    crypto, self.founder_keys, financial_gate.founder_activation_message(statement)),
+                    crypto, self.founder_keys, transcripts["founder_activation"]),
             }
             wallet.write_json(root / "activation-approval.json", activation)
             approved = founding_control.review_package(*context, admission=root, at_unix=110)
@@ -204,6 +219,8 @@ class FoundingGenesisReadbackTests(TestCase):
             founding_control.write_review(complete_output, approved, admission=root)
             self.assertIn("Protected founder decisions verified",
                           (complete_output / "review-en.html").read_text(encoding="utf-8"))
+            for filename in founding_control.DECISION_FILES.values():
+                self.assertFalse((complete_output / filename).exists())
 
             with self.assertRaisesRegex(ValueError, "unavailable or expired"):
                 founding_control.review_package(*context, admission=root, at_unix=160)

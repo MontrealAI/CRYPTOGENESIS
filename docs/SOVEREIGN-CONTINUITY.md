@@ -12,6 +12,8 @@ The founding and runtime authority checks have different inputs and different va
 
 After a verified founding, the intended GENESIS CONTROL Ω mode is observation and any legitimately retained functions under the adopted constitution.
 
+The bilingual offline founding review offers two public signing requests once the enrolled authority review verifies. Review the exact terms in the offline application and keep each decision separate in the protected signing procedure. Each file contains the applicable domain-separated transcript, the verified review commitment, and the genesis-pinned authority policy commitment. The financial gate still requires fresh verification of both returned founder signature bundles and the enrolled quorum.
+
 ## Prepare the commissioning receipt
 
 Run `python -m qualification.commissioning_handoff prepare --help` for the public inputs. Bring the independently pinned chain identity, source and topology, the four founding files, the complete version-two approval, and the first certified native seal. The command verifies those inputs against the current UTC time and writes the exact public commissioning statement and its Base64-encoded signing transcript.
