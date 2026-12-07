@@ -8,7 +8,7 @@ from http.client import HTTPConnection
 from pathlib import Path
 from select import select
 from shutil import rmtree
-from subprocess import DEVNULL, PIPE, Popen, run
+from subprocess import DEVNULL, PIPE, Popen, TimeoutExpired, run
 from tempfile import TemporaryDirectory
 from time import monotonic
 from urllib.parse import urlsplit
@@ -39,15 +39,16 @@ def _install(wheel, destination):
 
 
 @contextmanager
-def _wallet(python, data, fixture, *, connect=False):
-    with Popen([python, "-IB", "-m", "cryptogenesis.wallet_app", "--data-dir", data, "--valueless-loopback-gateway"],
+def _wallet(command, data, fixture, *, connect=False):
+    with Popen([*command, "--data-dir", data, "--valueless-loopback-gateway"],
                stdout=PIPE, text=True) as process:
         try:
-            if not select([process.stdout], [], [], 30)[0]:
-                raise RuntimeError("the installed wallet did not start")
+            if not select([process.stdout], [], [], 120)[0]:
+                raise RuntimeError(f"installed wallet startup timed out for {data.name}")
             local = process.stdout.readline().strip()
             address = urlsplit(local)
-            assert address.hostname == "127.0.0.1" and address.fragment
+            if address.hostname != "127.0.0.1" or not address.fragment:
+                raise RuntimeError(f"installed wallet gave no local session for {data.name} (status {process.poll()})")
 
             def rpc(action, fields):
                 connection = HTTPConnection(address.hostname, address.port, timeout=55)
@@ -69,7 +70,11 @@ def _wallet(python, data, fixture, *, connect=False):
             yield rpc, local
         finally:
             process.terminate()
-            process.wait(timeout=10)
+            try:
+                process.wait(timeout=10)
+            except TimeoutExpired:
+                process.kill()
+                process.wait(timeout=10)
 
 
 class Terminal:
@@ -208,13 +213,15 @@ def _browser_spend(chromium, local, fixture, actor, password):
             browser.close()
 
 
-def _exercise(root, fixture, wheel, library, chromium):
+def _exercise(root, fixture, wheel, library, chromium, launchers):
     first = _install(wheel, root / "installation-a")
     second = _install(wheel, root / "installation-b")
+    launch_a, launch_b = ((path,) for path in launchers) if launchers else (
+        (python, "-IB", "-m", "cryptogenesis.wallet_app") for python in (first, second))
     a, b, c = (root / name for name in ("wallet-a", "wallet-b", "wallet-c"))
     password_a, password_b, password_c, secret = (secrets.token_urlsafe(24) for _ in range(4))
     retained_supply = native_supply(fixture.ledger)
-    with _wallet(first, a, fixture, connect=True) as (rpc, _):
+    with _wallet(launch_a, a, fixture, connect=True) as (rpc, _):
         rpc("restore", {"name": "legacy", "backup": canonical(fixture.backup("sponsor")).decode(),
                         "password": _password(PASSPHRASE)})
     primary_words, primary = _mnemonic(first, a, library, "create", "new-wallet", password_a, secret=secret)
@@ -223,7 +230,7 @@ def _exercise(root, fixture, wheel, library, chromium):
     recovery_words, _ = _mnemonic(first, a, library, "prepare-rotation", "separate-recovery", password_a, index=1)
     owner = primary["account"]
     assert pending["role"] == "replacement" and "receive_card" not in pending
-    with _wallet(first, a, fixture) as (rpc, _):
+    with _wallet(launch_a, a, fixture) as (rpc, _):
         funded = _signed(rpc, fixture, "sponsor_account", "sponsor",
                          {"card": canonical(primary["receive_card"]).decode(), "amount": "1000"},
                          (("legacy", PASSPHRASE, "authorize"), ("new-wallet", password_a, "proof")))
@@ -238,7 +245,7 @@ def _exercise(root, fixture, wheel, library, chromium):
     rmtree(a)
     assert not a.exists()
 
-    with _wallet(second, b, fixture, connect=True) as (rpc, _):
+    with _wallet(launch_b, b, fixture, connect=True) as (rpc, _):
         assert rpc("overview", {"account": owner})["vaults"] == []
     _mnemonic(second, b, library, "restore", "wrong-secret", password_b, phrase=primary_words,
               secret=secrets.token_urlsafe(24), rejected=True)
@@ -256,7 +263,7 @@ def _exercise(root, fixture, wheel, library, chromium):
     replacement_words, replacement = _mnemonic(second, b, library, "prepare-rotation", "rotation", password_b,
                                                index=2)
     assert replacement["key_identity"] != owner
-    with _wallet(second, b, fixture) as (rpc, _):
+    with _wallet(launch_b, b, fixture) as (rpc, _):
         a_spend = _signed(rpc, fixture, "transfer", owner, {"to": "recipient", "amount": "31"},
                           (("restored", password_b, "authorize"),))
         legacy_spend = _signed(rpc, fixture, "transfer", "sponsor", {"to": "recipient", "amount": "37"},
@@ -275,7 +282,7 @@ def _exercise(root, fixture, wheel, library, chromium):
                           (("recovery-restored", password_b, "authorize"), ("rotation", password_b, "proof")))
     rmtree(b)
     assert not b.exists()
-    with _wallet(second, c, fixture, connect=True) as (rpc, _):
+    with _wallet(launch_b, c, fixture, connect=True) as (rpc, _):
         assert rpc("overview", {"account": owner})["vaults"] == []
     _mnemonic(second, c, library, "restore", "old-words", password_c, phrase=primary_words,
               secret=secret, rejected=True)
@@ -284,7 +291,7 @@ def _exercise(root, fixture, wheel, library, chromium):
     _, current = _mnemonic(second, c, library, "restore", "current", password_c, phrase=replacement_words)
     assert (current["account"], current["role"], current["policy_version"], current["index"]) == (
         owner, "spending", 2, 2)
-    with _wallet(second, c, fixture) as (rpc, local):
+    with _wallet(launch_b, c, fixture) as (rpc, local):
         if chromium is None:
             latest = _signed(rpc, fixture, "transfer", owner, {"to": "recipient", "amount": "41"},
                              (("current", password_c, "authorize"),))
@@ -337,17 +344,21 @@ def main(argv=None):
     parser.add_argument("--source", required=True, help="exact Git source used for the wheel")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--chromium", type=Path, help="exercise the last recovered spend in the installed wallet UI")
+    parser.add_argument("--wallet-launchers", type=Path, nargs=2,
+                        help="separately installed desktop launchers built from the same qualified wheel")
     args = parser.parse_args(argv)
     if os.name != "posix":
         parser.error("this ceremony requires the POSIX mTLS peer and interactive PTY fixture")
     with TemporaryDirectory(prefix="sovereign-key-one-journey-") as folder, ExitStack() as resources:
         root = Path(folder)
         fixture = JourneyNetwork(root, resources)
-        receipt = _exercise(root, fixture, args.wheel.resolve(), args.libcrypto.resolve(), args.chromium)
+        receipt = _exercise(root, fixture, args.wheel.resolve(), args.libcrypto.resolve(), args.chromium,
+                            args.wallet_launchers)
     with args.wheel.open("rb") as stream:
         fingerprint = file_digest(stream, "sha256").hexdigest()
     args.output.write_text(json.dumps({"source": args.source, "wheel_sha256": fingerprint,
                                        "scope": f"valueless native TEST on four isolated {system()} mTLS validators",
+                                       "separate_desktop_launchers": bool(args.wallet_launchers),
                                        **receipt}, indent=2) + "\n", encoding="utf-8")
 
 
