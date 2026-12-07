@@ -17,9 +17,11 @@ from .wallet import load_wallet, read_json, write_json
 REQUEST_SCHEMA = "cryptogenesis.offline-governance.v1"
 FRAGMENT_SCHEMA = "cryptogenesis.offline-governance-fragment.v1"
 OPERATIONS = ("commission_instrument", "cancel_instrument", "grow_commission_pages", "budget_disbursement", "commission_contribution", "treasury_disbursement", "retire_family", "admit_reserve", "rotate_validator", "replace_validator",
-              "rotate_governor", "replace_governor", "set_validator_payee", "advance_profile", "admit_capability")
+              "rotate_governor", "replace_governor", "set_validator_payee", "advance_profile", "admit_capability",
+              "add_validator")
 _POSSESSION = {"admit_capability": "component", "advance_profile": "stage", "rotate_validator": "validator", "replace_validator": "incoming",
-               "rotate_governor": "governor", "replace_governor": "incoming", "set_validator_payee": "payee"}
+               "rotate_governor": "governor", "replace_governor": "incoming", "set_validator_payee": "payee",
+               "add_validator": "incoming"}
 PURPOSES = ("approve", "proof")
 FRAGMENT_FIELDS = {"schema", "request_id", "validator", "algorithm", "purpose", "signature", "receipt"}
 

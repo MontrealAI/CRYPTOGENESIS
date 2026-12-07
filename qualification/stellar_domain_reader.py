@@ -57,6 +57,7 @@ REPLAY_FILE_PROFILES = {
     "a75706d9273ad9f884ee4bb456b3143afbb5cc0d7efc7f7e1c1395e69a7015b2",  # Checked proposal reuse
     "b2fc3dc21c4516e55627c01b5b87df258542b351db361f273bfdb35060d14209",  # Backup and QR wallet journey
     "116dbb5407775633b18368d605aec82bbc075bf3e7a97fb375ac13258453833a",  # Desktop wallet provider selection
+    "0654bb76997a2564a01669eac3f2ea50c795a3be3f322e90e99abc25ba6d8876",  # Opt-in TEST validator expansion
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -179,6 +180,9 @@ WIDE_WALLET_REPLAY_PROFILES = {
         "d7917b3acac163bc452e2ba38c3e2ae6cb2ee8ed438c23fb68c919bc80bcfd01",  # Verified accounting view
         "94449af0ca5eb9e78bcdf079a0eaaa2c2973e230d800b0a1abb32567b4b7ef79",  # With independent mirrors
         "9c93a6366da52b36d401be80a92f9ffed8bcc5a5715d2a7fc75aa935d208da97",  # Integrated wallet and first-install verifier
+    },
+    "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377": {
+        "c7438bc6173d874f5d73fae8a98d065db5f128c8740f41c1d96bf5ded68b2cec",  # TEST validator expansion
     },
 }
 WIDE_WALLET_EXTRA_FILES = (

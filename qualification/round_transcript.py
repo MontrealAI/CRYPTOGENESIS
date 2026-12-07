@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import (
-    Ledger, LedgerError, PQ_ONLY_ALGORITHMS, PQ_ONLY_LAUNCH_PROFILE,
+    EXPANDABLE_VALIDATOR_LIMIT, Ledger, LedgerError, PQ_ONLY_ALGORITHMS, PQ_ONLY_LAUNCH_PROFILE,
     _integer, _object, block_id, block_message, envelope, make_genesis, make_policy, tx_message,
 )
 from cryptogenesis.wallet import new_keys, read_json, sign_message, write_json
@@ -38,10 +38,12 @@ class _Rules:
         self.ledger = ledger
         self.state = {name: deepcopy(ledger._state[name]) for name in
                       ("validators", "retired_families", "epoch", "admitted_reserves") if name in ledger._state}
-        if (self.ledger.validator_count != validator_count or validator_count not in (4, 7)
+        supported = (range(4, EXPANDABLE_VALIDATOR_LIMIT + 1)
+                     if ledger.expandable_validator_roster else (4, 7))
+        if (self.ledger.validator_count != validator_count or validator_count not in supported
                 or self.ledger.genesis.get("launch_profile") != self.profile
                 or type(proposals) is not list or len(proposals) not in proposal_counts):
-            raise LedgerError("the transcript requires the declared fixed PQ-only validator roster")
+            raise LedgerError("the transcript requires its admitted PQ-only validator roster")
         for proposal in proposals:
             self.ledger.validate_proposal(proposal)
         self.proposals = tuple(block_id(proposal) for proposal in proposals)
