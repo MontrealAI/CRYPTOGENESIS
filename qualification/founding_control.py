@@ -5,6 +5,7 @@ from base64 import b64encode
 from dataclasses import asdict
 from datetime import UTC, datetime
 from html import escape
+import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -364,16 +365,44 @@ lang="{copy['alternate']}">{copy['language']}</a></header>
 """
 
 
+def _read_constitution(admission, authority_review):
+    location = admission / "founding-package" / financial_gate.FOUNDING_FILES["constitution"]
+    content = read_bounded(location, codec.MAX_BYTES)
+    if financial_gate.document_commitment(content) != authority_review["commitments"]["constitution"]:
+        raise ValueError("The constitutional terms changed after verification")
+    return content.decode("utf-8")
+
+
+def verify_signing_request(genesis, consents, proposal, review, expected_review, topology_path, test_genesis, *,
+                           admission, decision, request):
+    """Reconstruct the selected unsigned decision from independently authenticated inputs."""
+    if admission is None or decision not in DECISION_FILES:
+        raise ValueError("Signing preflight requires an authenticated admission and a selected founder decision")
+    package = review_package(
+        genesis, consents, proposal, review, expected_review, topology_path, test_genesis,
+        admission=admission,
+    )
+    expected = package.get("founder_signing_requests", {}).get(decision)
+    if expected is None:
+        raise ValueError("The verified founding review has no pending signing request for this decision")
+    if read_bounded(request, codec.MAX_BYTES) != codec.canonical(expected) + b"\n":
+        raise ValueError("Signing request differs from the authenticated founder decision")
+    authority_review = package["authority_review"]
+    return {
+        "schema": "sovereign.verified-founder-decision-request.v1",
+        "request": expected,
+        "verified_at": authority_review["verified_at"],
+        "genesis_readback": package["readback"],
+        "constitution": _read_constitution(admission, authority_review),
+    }
+
+
 def write_review(output, package, *, admission=None):
     constitution = ""
     if "authority_review" in package:
         if admission is None:
             raise ValueError("Exporting an authority review requires its retained founding package")
-        location = admission / "founding-package" / financial_gate.FOUNDING_FILES["constitution"]
-        content = read_bounded(location, codec.MAX_BYTES)
-        if financial_gate.document_commitment(content) != package["authority_review"]["commitments"]["constitution"]:
-            raise ValueError("The constitutional terms changed after verification")
-        constitution = content.decode("utf-8")
+        constitution = _read_constitution(admission, package["authority_review"])
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new review directory")
     with TemporaryDirectory(dir=output.parent) as temporary:
@@ -391,10 +420,14 @@ def write_review(output, package, *, admission=None):
 
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
-    for name in ("genesis", "consents", "proposal", "review", "topology", "test-genesis", "output"):
+    for name in ("genesis", "consents", "proposal", "review", "topology", "test-genesis"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--expected-review", required=True)
     parser.add_argument("--admission", type=Path, help="optional authenticated financial review directory")
+    operation = parser.add_mutually_exclusive_group(required=True)
+    operation.add_argument("--output", type=Path, help="directory for the exported bilingual review")
+    operation.add_argument("--verify-signing-request", type=Path, help="reconstruct and check a downloaded founder request")
+    parser.add_argument("--decision", choices=DECISION_FILES, help="founder decision selected in the protected environment")
     parser.add_argument("--observation", type=Path, help="public commissioning receipt, witness bundle, policy and seals")
     parser.add_argument("--opening-witness-pin", help="independently retained opening witness policy commitment")
     parser.add_argument("--witness-pin", "--current-witness-pin", help="independently retained current witness policy commitment")
@@ -402,10 +435,27 @@ def main(argv=None):
                         help="independently retained certified height floor")
     parser.add_argument("--previous-checkpoint", type=Path, help="independently retained observation anchor")
     args = parser.parse_args(argv)
+    if args.verify_signing_request is not None:
+        if args.admission is None or args.decision is None:
+            parser.error("--verify-signing-request requires --admission and --decision")
+        if (any((args.observation, args.opening_witness_pin, args.witness_pin, args.previous_checkpoint))
+                or args.minimum_height != 1):
+            parser.error("--verify-signing-request cannot be combined with certified observation")
+    elif args.decision is not None:
+        parser.error("--decision requires --verify-signing-request")
     try:
-        package = review_package(
+        founding_inputs = (
             wallet.read_json(args.genesis), wallet.read_json(args.consents), wallet.read_json(args.proposal),
             wallet.read_json(args.review), args.expected_review, args.topology, wallet.read_json(args.test_genesis),
+        )
+        if args.verify_signing_request is not None:
+            verified = verify_signing_request(
+                *founding_inputs, admission=args.admission, decision=args.decision, request=args.verify_signing_request,
+            )
+            print(json.dumps(verified, sort_keys=True))
+            return
+        package = review_package(
+            *founding_inputs,
             admission=args.admission, observation=args.observation, witness_pin=args.witness_pin,
             opening_witness_pin=args.opening_witness_pin,
             minimum_height=args.minimum_height,

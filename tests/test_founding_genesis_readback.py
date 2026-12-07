@@ -1,9 +1,13 @@
 from base64 import b64decode
+from contextlib import redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
+from io import StringIO
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
@@ -205,6 +209,51 @@ class FoundingGenesisReadbackTests(TestCase):
             self.assertEqual(transcripts["founder_activation"], financial_gate.founder_activation_message(statement))
             self.assertNotEqual(*transcripts.values())
 
+            args = ["--admission", str(root), "--topology", str(self.topology_path), "--expected-review", context[4]]
+            for name, payload in (("genesis", self.genesis), ("consents", self.consents), ("proposal", self.proposal),
+                                  ("review", review), ("test-genesis", test_genesis)):
+                path = root / f"{name}.json"
+                wallet.write_json(path, payload)
+                args.extend((f"--{name}", str(path)))
+            for decision, filename in founding_control.DECISION_FILES.items():
+                stdout = StringIO()
+                with patch.object(founding_control, "time", return_value=110), redirect_stdout(stdout):
+                    founding_control.main(
+                        [*args, "--verify-signing-request", str(output / filename), "--decision", decision],
+                    )
+                verified = json.loads(stdout.getvalue())
+                self.assertEqual(verified["request"], wallet.read_json(output / filename))
+                self.assertEqual(verified["constitution"], constitution.read_text(encoding="utf-8"))
+                self.assertEqual(verified["verified_at"], 110)
+                self.assertEqual(verified["genesis_readback"]["chain_id"], review["chain_id"])
+
+            adoption = output / founding_control.DECISION_FILES["constitution_adoption"]
+            activation_request = output / founding_control.DECISION_FILES["founder_activation"]
+
+            def signing_preflight(path, now=110):
+                with patch.object(founding_control, "time", return_value=now):
+                    return founding_control.verify_signing_request(
+                        *context, admission=root, decision="constitution_adoption", request=path,
+                    )
+
+            with self.assertRaisesRegex(ValueError, "differs from the authenticated founder decision"):
+                signing_preflight(activation_request)
+            changed = root / "changed-request.json"
+            for substitution in (
+                {**wallet.read_json(adoption), "transcript_base64": wallet.read_json(activation_request)["transcript_base64"]},
+                {**wallet.read_json(adoption), "statement": {**statement, "valid_until": 999}},
+                {**wallet.read_json(adoption), "schema": "sovereign.founder-decision-request.v0"},
+            ):
+                wallet.write_json(changed, substitution, replace=True)
+                with self.assertRaisesRegex(ValueError, "differs from the authenticated founder decision"):
+                    signing_preflight(changed)
+            with self.assertRaisesRegex(ValueError, "unavailable or expired"):
+                signing_preflight(adoption, now=160)
+            constitution.write_text("Changed constitution", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "differs from the signed commitments"):
+                signing_preflight(adoption)
+            constitution.write_text("Texte constitutionnel de qualification & review", encoding="utf-8")
+
             activation = {
                 **authority,
                 "constitution_adoption": wallet.sign_message(
@@ -213,6 +262,8 @@ class FoundingGenesisReadbackTests(TestCase):
                     crypto, self.founder_keys, transcripts["founder_activation"]),
             }
             wallet.write_json(root / "activation-approval.json", activation)
+            with self.assertRaisesRegex(ValueError, "no pending signing request"):
+                signing_preflight(adoption)
             approved = founding_control.review_package(*context, admission=root, at_unix=110)
             self.assertEqual(approved["dimensions"]["constitution"]["state"], "QUALIFIED")
             self.assertEqual(approved["dimensions"]["activation"]["state"], "QUALIFIED")

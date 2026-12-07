@@ -1,0 +1,59 @@
+name: Publish approved SOVEREIGN founding software
+on:
+  workflow_dispatch:
+    inputs:
+      approved_source:
+        description: Exact qualified commit in canonical main history
+        type: string
+        required: true
+      artifact_id:
+        description: Exact-source public staging artifact ID from GitHub Actions
+        type: string
+        required: true
+      artifact_sha256:
+        description: Independently retained SHA-256 of the staging download
+        type: string
+        required: true
+      release_id:
+        description: Resume by the recorded numeric release ID
+        type: string
+        required: false
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/release/sovereign-v1.0.0'
+    environment: sovereign-production-publication
+    concurrency:
+      group: sovereign-production-v1.0.0
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+      checks: read
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git gh
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify public staging, release authority, and immutable publication
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMMUTABILITY_READ_TOKEN: ${{ secrets.IMMUTABILITY_READ_TOKEN }}
+          SOVEREIGN_PUBLICATION_POLICY_PIN: ${{ vars.SOVEREIGN_PUBLICATION_POLICY_PIN }}
+          APPROVED_SOURCE: ${{ inputs.approved_source }}
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
+          ARTIFACT_SHA256: ${{ inputs.artifact_sha256 }}
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          args=()
+          if [[ -n "$RELEASE_ID" ]]; then args+=(--release-id "$RELEASE_ID"); fi
+          python -m qualification.production_release publish \
+            --approved-source "$APPROVED_SOURCE" --artifact-id "$ARTIFACT_ID" \
+            --artifact-sha256 "$ARTIFACT_SHA256" "${args[@]}"

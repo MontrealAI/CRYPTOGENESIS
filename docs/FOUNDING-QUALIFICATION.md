@@ -78,6 +78,14 @@ If the same directory contains `activation-approval.json`, the viewer verifies b
 
 L’option `--admission` vérifie les pièces et le quorum inscrits pour la genèse évaluée. Le dossier affiche le texte constitutionnel exact et la période de validité de la revue. Les signatures protégées d’adoption et d’activation sont vérifiées séparément.
 
+### Verify a founder request in the protected environment
+
+Run the verifier in the protected signing environment using authenticated software and an independently retained review pin. Use the same public inputs and `--admission` directory, replace `--output` with `--verify-signing-request "$request"`, and select `--decision constitution_adoption` or `--decision founder_activation` independently of the request file.
+
+This mode revalidates the genesis readback and the current authority quorum and rebuilds the requested native transcript. It compares the complete export byte for byte and returns the verified decision, exact constitutional terms and genesis readback on standard output. The protected signer uses that locally verified result to display the decision for explicit approval. The verifier uses public inputs only. Signature generation and the native startup gate use their separate protected procedures.
+
+Dans l’environnement de signature protégé, utilisez le vérificateur authentifié et l’empreinte de revue obtenue indépendamment. Remplacez `--output` par `--verify-signing-request "$request"` et sélectionnez la décision avec `--decision`. Le vérificateur reconstruit la demande, contrôle ses octets et restitue les termes exacts pour l’examen avant signature.
+
 ### Certified post-founding observation
 
 After the first certified SOV block, provide the same independently pinned founding inputs and `--admission` directory. Add `--observation` with the public commissioning receipt, opening and current checkpoint bundles and policies, and the `seals/` directory. Use the filenames described in the [continuity procedure](SOVEREIGN-CONTINUITY.md#prepare-the-commissioning-receipt). Pass the independently retained policy commitments with `--opening-witness-pin` and `--current-witness-pin`. Supply `--minimum-height` or the previously retained `observation-anchor.json` with `--previous-checkpoint` when continuing an existing observation.
