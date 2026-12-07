@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "id": 21,
+      "public_sha256": "34882da3bd979aeafabcee7836fb847c918fa99744944a41d97c17928519b1ab"
+    },
+    {
+      "id": 22,
+      "public_sha256": "603a30036123b98d3d34de1c9faa9a57188da80a9b3abc4b75e7897a76cb61e7"
+    },
+    {
+      "id": 23,
+      "public_sha256": "5ff23cf5c2c434fc8385cf0305482da06b727cd6832171f268b8654c59f130dd"
+    },
+    {
+      "id": 24,
+      "public_sha256": "58969fd9b68022df759a530cd32eca0d1ca51d7f86055aa897407f85958874ed"
+    },
+    {
+      "id": 25,
+      "public_sha256": "f58bbe7f9d6ad7c43fb36191c980a5be1783412e3c16454140be66732ecfa293"
+    },
+    {
+      "id": 26,
+      "public_sha256": "9117a6fd0e1eb50230a424f05363fc25a1385ac9e65d562bc2e954a7b7a22460"
+    },
+    {
+      "id": 27,
+      "public_sha256": "14eecce98d4af545cea7e219327bc02491d3651e8e8a7659753ece5450507d46"
+    },
+    {
+      "id": 28,
+      "public_sha256": "d351769944ab06724d6a2d1177fa43c6959045549ec5d8b73f483ec3ba122876"
+    },
+    {
+      "id": 29,
+      "public_sha256": "681514be448ee389359c59c62789391e74564572d57d498b8635b71cc1a27fe1"
+    },
+    {
+      "id": 30,
+      "public_sha256": "ad57568120c3b3762f4b21e80091591d2fa0ce0c35b0441f1e184baf3412266f"
+    }
+  ],
+  "implementation_source": "4d41884ab277ad7511fdc54123744a565b79b9a1",
+  "invalid_lengths_refused": 2,
+  "library_sha256": "4939367694c4e9897f9ac3f78cefb91bfce413ef86bd96e1cbf90e759d19674d",
+  "scope": "Public NIST vectors, raw private-key import, signing and negative verification",
+  "vector_manifest_sha256": "6223dce1b78bd219f7e558badd9c92d7019e477a5411f798ed5aa2a784b2c64d",
+  "wrong_message_refused": 10
+}
