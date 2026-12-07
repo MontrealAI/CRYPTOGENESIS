@@ -10,7 +10,7 @@ The MIT License applies to MONTREAL.AI's original contributions in the following
 
 The original upstream licences apply separately to Project Nayuki's `cryptogenesis/_wallet_qrcode.py` and jsQR's `cryptogenesis/wallet_web/scan-qr.js`. Their notices are retained in that Python source file and in `cryptogenesis/wallet_web/jsqr-LICENSE.txt`.
 
-The Windows distribution retains the Python embedded runtime's upstream notices and the bundled libsodium licence. The runtime lock identifies the exact upstream artifacts.
+The Windows distribution retains the Python embedded runtime's upstream notices and the bundled libsodium licence. The desktop installer also retains the licence for its pinned OpenSSL DLLs from CPython's binary dependencies. The runtime lock identifies the exact upstream artifacts.
 
 ## MIT License
 

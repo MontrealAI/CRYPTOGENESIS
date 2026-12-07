@@ -225,8 +225,13 @@ jobs:
             & $launcher @entry --self-test | Set-Content -Encoding utf8 qualification-output/provider.json
           } finally { $env:PATH = $priorPath }
           $provider = Get-Content qualification-output/provider.json -Raw | ConvertFrom-Json
-          if ($provider.target -ne $env:TARGET -or $provider.source -ne $env:EXPECTED_SOURCE -or $provider.validated.Count -ne 3) {
+          if ($provider.target -ne $env:TARGET -or $provider.source -ne $env:EXPECTED_SOURCE -or
+              $provider.validated.Count -ne 3 -or !$provider.openssl.StartsWith('OpenSSL 3.5.10 ')) {
             throw 'The installed runtime did not match the enrolled target or cryptographic coverage'
+          }
+          if ($IsWindows) {
+            & $launcher -IB -c 'import ssl; assert ssl.OPENSSL_VERSION_INFO[:3] == (3, 5, 10), ssl.OPENSSL_VERSION; print(ssl.OPENSSL_VERSION)' |
+              Set-Content -Encoding utf8 qualification-output/windows-tls-provider.txt
           }
           $env:CRYPTOGENESIS_BUNDLED_LIBCRYPTO = $env:CRYPTOGENESIS_LIBCRYPTO
           $journey = @('--wallet-launcher', $launcher, '--output', 'qualification-output/first-run.json')
