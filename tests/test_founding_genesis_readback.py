@@ -5,11 +5,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from cryptogenesis import codec, financial_gate, genesis_ceremony, ledger, wallet
+from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
-from qualification import founding_control
+from qualification import financial_continuity, founding_control
 from qualification import founding_genesis_readback as readback
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
+from qualification.unified_rules import StandardNativeLedger
+from qualification.wallet_journey import SealingFixture
 
 
 class FoundingGenesisReadbackTests(TestCase):
@@ -28,6 +30,7 @@ class FoundingGenesisReadbackTests(TestCase):
         crypto = OpenSSLCrypto()
         keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
                 for name in (*accounts, *validators, *governors)}
+        cls.fixture_keys = keys
         policies = {name: ledger.make_policy(key.values()) for name, key in keys.items()}
         cls.authority_keys = {f"activation-{i}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
         cls.founder_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
@@ -224,6 +227,73 @@ class FoundingGenesisReadbackTests(TestCase):
 
             with self.assertRaisesRegex(ValueError, "unavailable or expired"):
                 founding_control.review_package(*context, admission=root, at_unix=160)
+            chain = StandardNativeLedger(self.genesis, crypto)
+            sealed = SealingFixture(chain, tuple(self.genesis["validators"]), self.fixture_keys)
+            observation = root / "observation"
+            for amount in (1, 2):
+                payment = sealed.ledger.transaction("transfer", "frontier-reserve",
+                                                    {"to": "ecosystem", "amount": amount, "fee": 1})
+                sealed.include(ledger.envelope(
+                    payment, wallet.sign_message(crypto, self.fixture_keys["frontier-reserve"], ledger.tx_message(payment)),
+                ))
+                height = sealed.ledger.height
+                wallet.write_json(observation / "seals" / f"{height:08d}.json", sealed.seals[-1])
+            first = financial_continuity.prepare(
+                chain, sealed.seals[0], self.activation_policy, activation, at_unix=120,
+                founding_package=documents, **release,
+            )
+            certified = {
+                "statement": first,
+                "signatures": {
+                    name: wallet.sign_message(crypto, self.authority_keys[name], financial_continuity.message(first))
+                    for name in tuple(self.authority_keys)[:3]
+                },
+            }
+            wallet.write_json(observation / "commissioning-receipt.json", certified)
+            witness_policy, witness_keys = history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, crypto)
+            pin = history.policy_digest(witness_policy)
+            wallet.write_json(observation / "witness-policy.json", witness_policy)
+            archive_path = root / "public-history.jsonl"
+            archive.write_archive(archive_path, self.genesis, [seal["native_block"] for seal in sealed.seals])
+            checkpoint = history.create_statement(archive_path, witness_policy, pin, expected_tip=sealed.ledger.tip,
+                                                  issued_at=195, valid_until=250, backend=crypto)
+            bundle = history.assemble([
+                history._sign(name, witness_keys[name], checkpoint, witness_policy, crypto)
+                for name in tuple(witness_keys)[:witness_policy["witness_threshold"]]
+            ])
+            wallet.write_json(observation / "checkpoint.json", bundle)
+            observation_args = {"admission": root, "observation": observation, "witness_pin": pin, "at_unix": 200}
+            public = founding_control.review_package(*context, **observation_args)
+            anchor = public["certified_observation"]["checkpoint"]
+            self.assertEqual(anchor["height"], 2)
+            self.assertEqual(anchor["block_id"], sealed.ledger.tip)
+            self.assertEqual(public["certified_observation"]["first_block"], first["first_block"])
+            self.assertEqual(public["certified_observation"]["active_validators"], 4)
+            self.assertFalse(public["financial_authorization"]["available"])
+            self.assertNotIn("founder_signing_requests", public)
+            observed_output = root / "post-founding-observation"
+            founding_control.write_review(observed_output, public, admission=root)
+            self.assertEqual(wallet.read_json(observed_output / "observation-anchor.json"), anchor)
+            for language in ("en", "fr"):
+                html = (observed_output / f"review-{language}.html").read_text(encoding="utf-8")
+                self.assertIn(founding_control.COPY[language]["observation_title"], html)
+                self.assertNotIn(founding_control.COPY[language]["activate"], html)
+            self.assertEqual(public, founding_control.review_package(*context, **observation_args, previous_checkpoint=anchor))
+            earlier = {**anchor, "height": 1, "block_id": first["first_block"], "issued_at": 125,
+                       "state_root": sealed.seals[0]["native_block"]["body"]["state_root"]}
+            self.assertEqual(public, founding_control.review_package(*context, **observation_args, previous_checkpoint=earlier))
+            with self.assertRaisesRegex(ValueError, "conflicts with the previously retained checkpoint"):
+                founding_control.review_package(
+                    *context, **observation_args, previous_checkpoint={**earlier, "state_root": anchor["state_root"]},
+                )
+            with self.assertRaisesRegex(ValueError, "conflicts with locally retained history"):
+                founding_control.review_package(
+                    *context, **observation_args, previous_checkpoint={**anchor, "block_id": first["first_block"]},
+                )
+            with self.assertRaisesRegex(ValueError, "minimum|height"):
+                founding_control.review_package(*context, **observation_args, minimum_height=3)
+            with self.assertRaisesRegex(ValueError, "outside|expired|valid"):
+                founding_control.review_package(*context, **{**observation_args, "at_unix": 250})
             constitution.write_text("Changed terms after verification", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "changed after verification"):
                 founding_control.write_review(root / "substituted-review", approved, admission=root)

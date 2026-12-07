@@ -19,6 +19,16 @@ class Continuation:
     block_id: str
 
 
+@dataclass(frozen=True)
+class Observation:
+    authorization: financial_gate.AuthorizedActivation
+    observed_at: int
+    first_block: str
+    checkpoint: dict
+    checkpoint_valid_until: int
+    active_validators: tuple[str, ...]
+
+
 SCHEMA = "sovereign.financial-commissioning.v1"
 DOMAIN = b"SOVEREIGN/commissioned-financial-chain/v1\x00"
 
@@ -67,14 +77,14 @@ def verify_authority_signatures(initial, policy, statement, signatures):
         initial._authorize(authorities[name], bundle, message(statement), retired, exclude_retired=True)
 
 
-def verify(initial, identity, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,
-           at_unix, checkpoint_bundle, witness_policy, witness_pin, minimum_height=1, protected_keys=(), transport_keys=(),
-           compute_review=None, commerce_review=None, founding_package=None):
-    """Verify historic commissioning and the current witnessed roster without rebasing a signer store."""
+def observe(initial, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,
+            at_unix, checkpoint_bundle, witness_policy, witness_pin, minimum_height=1, previous_checkpoint=None,
+            protected_keys=(), transport_keys=(), compute_review=None, commerce_review=None, founding_package=None):
+    """Verify historic commissioning and replay current public evidence without any signing keys."""
     observed_at = observation_time(receipt, at_unix)
     checkpoint, witness_keys = witnesses.authenticate(
         witness_policy, witness_pin, checkpoint_bundle, at_unix=at_unix,
-        minimum_height=max(1, minimum_height), backend=initial.crypto,
+        minimum_height=max(1, minimum_height), previous=previous_checkpoint, backend=initial.crypto,
     )
     if checkpoint["chain_id"] != initial.chain_id:
         raise LedgerError("continuing startup requires a current authenticated checkpoint for the same genesis")
@@ -102,12 +112,24 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, release_s
 
     with closing(NativeHistory(initial.genesis, initial.chain_id, sealed, retain_blocks=False,
                                backend=initial.crypto)) as history:
+        if previous_checkpoint is not None:
+            history.advance(previous_checkpoint["height"], previous_checkpoint["block_id"], checkpoint=retained)
+            if history.ledger.state_commitment() != previous_checkpoint["state_root"]:
+                raise LedgerError("commissioned history conflicts with the previously retained checkpoint")
         history.advance(checkpoint["height"], checkpoint["block_id"], checkpoint=retained)
         if history.ledger.state_commitment() != checkpoint["state_root"]:
             raise LedgerError("commissioned history differs from the independently authenticated current state")
         state = history.ledger.state
         witnesses._check_no_role_overlap(state, witness_keys)
-        if _identifier(identity, "continuing validator") not in state["validators"]:
-            raise LedgerError("the identity is outside the authenticated current validator roster")
     _first_block_time(first, approval, observed_at)
-    return Continuation(authorized, identity, checkpoint["height"], checkpoint["block_id"])
+    return Observation(authorized, observed_at, statement["first_block"], checkpoint,
+                       checkpoint_bundle["statement"]["valid_until"], tuple(sorted(state["validators"])))
+
+
+def verify(initial, identity, read_seal, receipt, policy, approval, **scope):
+    """Check a continuing validator against the authenticated history and current roster."""
+    observation = observe(initial, read_seal, receipt, policy, approval, **scope)
+    if _identifier(identity, "continuing validator") not in observation.active_validators:
+        raise LedgerError("the identity is outside the authenticated current validator roster")
+    return Continuation(observation.authorization, identity, observation.checkpoint["height"],
+                        observation.checkpoint["block_id"])
