@@ -26,11 +26,12 @@ from .__main__ import COPY
 from .reference import decode_mnemonic
 
 
-def _install(wheel, destination):
+def _install(wheel, destination, compute_wheel):
     run([sys.executable, "-I", "-m", "venv", destination], check=True, stdout=DEVNULL)
     interpreter = destination / "bin/python"
+    packages = [wheel] if compute_wheel is None else [wheel, compute_wheel]
     run([interpreter, "-I", "-m", "pip", "--disable-pip-version-check", "install", "--no-index", "--no-deps",
-         wheel], check=True, stdout=DEVNULL)
+         *packages], check=True, stdout=DEVNULL)
     run([interpreter, "-I", "-c",
          "import sys; from pathlib import Path; from qualification.sovereign_key_recovery import reference; "
          "assert Path(reference.__file__).is_relative_to(sys.prefix) and len(reference.WORDS) == 2048"],
@@ -184,38 +185,69 @@ def _balance(ledger, account):
     return ledger._state["accounts"][account]["balance"]
 
 
-def _browser_spend(chromium, local, fixture, actor, password):
-    from playwright.sync_api import expect, sync_playwright
-    from qualification.wallet_journey import click_request, commit, go, select_account
-
+@contextmanager
+def _browser(chromium, local):
+    from playwright.sync_api import sync_playwright
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=chromium)
         try:
-            page = browser.new_page(viewport={"width": 390, "height": 844})
+            page = browser.new_page(viewport={"width": 390, "height": 844}, accept_downloads=True,
+                                    permissions=["clipboard-read", "clipboard-write"])
             page.goto(local)
             page.locator("#language").click()
-            select_account(page, actor)
-            go(page, "send")
-            page.locator("#recipient").fill("recipient")
-            page.locator("#amount").fill("41")
-            reviewed = click_request(page, "prepare", '#send-form button[type="submit"]')["review"]
-            assert (reviewed["actor"], reviewed["recipient"], reviewed["amount"], reviewed["fee"]) == (
-                actor, "recipient", "41", "9")
-            page.locator("#sign-role").select_option("authorize")
-            page.locator('#sign-form select[name="vault"]').select_option("current")
-            page.locator("#sign-password").fill(password)
-            click_request(page, "sign", '#sign-form button[type="submit"]')
-            expect(page.locator("#sign-password")).to_have_value("")
-            signed = click_request(page, "assemble", "#assemble")
-            commit(page, fixture, signed["id"])
-            return click_request(page, "verify", '#verify-form button[type="submit"]')["certificate"]
+            yield page
         finally:
             browser.close()
 
 
-def _exercise(root, fixture, wheel, library, chromium, launchers):
-    first = _install(wheel, root / "installation-a")
-    second = _install(wheel, root / "installation-b")
+def _browser_spend(page, fixture, actor, password, *, recipient="recipient", amount="41",
+                   vault="current", payment=None):
+    from playwright.sync_api import expect
+    from qualification.wallet_journey import click_request, commit, go, select_account
+
+    select_account(page, actor)
+    go(page, "send")
+    if payment is None:
+        page.locator("#recipient").fill(recipient)
+    else:
+        address, image = payment
+        page.locator("#qr-file").set_input_files(image)
+        expect(page.locator("#recipient")).to_have_value(address, timeout=30_000)
+    page.locator("#amount").fill(amount)
+    reviewed = click_request(page, "prepare", '#send-form button[type="submit"]')["review"]
+    assert (reviewed["chain_id"], reviewed["actor"], reviewed["recipient"], reviewed["amount"], reviewed["fee"]) == (
+        fixture.ledger.chain_id, actor, recipient, amount, "9")
+    page.locator("#sign-role").select_option("authorize")
+    page.locator('#sign-form select[name="vault"]').select_option(vault)
+    page.locator("#sign-password").fill(password)
+    signed_parts = click_request(page, "sign", '#sign-form button[type="submit"]')
+    assert {item["algorithm"] for item in loads(signed_parts["fragments"])} == {"ml-dsa-65", "slh-dsa-sha2-128f"}
+    expect(page.locator("#sign-password")).to_have_value("")
+    signed = click_request(page, "assemble", "#assemble")
+    commit(page, fixture, signed["id"])
+    return click_request(page, "verify", '#verify-form button[type="submit"]')["certificate"]
+
+
+def _copy_payment(page, fixture, account, image):
+    from playwright.sync_api import expect
+    from qualification.wallet_journey import click_request, go, save_download, select_account
+
+    select_account(page, account)
+    go(page, "receive")
+    page.locator("#address-account").fill(account)
+    result = click_request(page, "address", '#address-form button[type="submit"]')
+    alias, address = result["evm_address"], result["payment_address"]
+    assert address == f"sovereign:pay-native:v1:{fixture.ledger.chain_id}:{alias}:{account}"
+    expect(page.locator("#evm-address-text")).to_have_text(alias)
+    page.locator("#copy-address").click()
+    page.wait_for_function("async expected => (await navigator.clipboard.readText()) === expected", arg=address)
+    save_download(page, "#save-qr", image)
+    return address, alias
+
+
+def _exercise(root, fixture, wheel, library, chromium, launchers, compute_wheel=None):
+    first = _install(wheel, root / "installation-a", compute_wheel)
+    second = _install(wheel, root / "installation-b", compute_wheel)
     launch_a, launch_b = ((path,) for path in launchers) if launchers else (
         (python, "-IB", "-m", "cryptogenesis.wallet_app") for python in (first, second))
     a, b, c = (root / name for name in ("wallet-a", "wallet-b", "wallet-c"))
@@ -230,10 +262,14 @@ def _exercise(root, fixture, wheel, library, chromium, launchers):
     recovery_words, _ = _mnemonic(first, a, library, "prepare-rotation", "separate-recovery", password_a, index=1)
     owner = primary["account"]
     assert pending["role"] == "replacement" and "receive_card" not in pending
-    with _wallet(launch_a, a, fixture) as (rpc, _):
+    with _wallet(launch_a, a, fixture) as (rpc, local):
         funded = _signed(rpc, fixture, "sponsor_account", "sponsor",
                          {"card": canonical(primary["receive_card"]).decode(), "amount": "1000"},
                          (("legacy", PASSPHRASE, "authorize"), ("new-wallet", password_a, "proof")))
+        if compute_wheel:
+            original_qr = root / "original-payment.png"
+            with _browser(chromium, local) as page:
+                payment_address, compatibility_alias = _copy_payment(page, fixture, owner, original_qr)
         initial = _signed(rpc, fixture, "transfer", owner, {"to": "recipient", "amount": "23"},
                           (("new-wallet", password_a, "authorize"),))
         before = _balance(fixture.ledger, "sponsor")
@@ -291,14 +327,50 @@ def _exercise(root, fixture, wheel, library, chromium, launchers):
     _, current = _mnemonic(second, c, library, "restore", "current", password_c, phrase=replacement_words)
     assert (current["account"], current["role"], current["policy_version"], current["index"]) == (
         owner, "spending", 2, 2)
+    if compute_wheel:
+        _mnemonic(second, c, library, "restore", "legacy-current", password_c, phrase=migration_words)
+    payment = None
     with _wallet(launch_b, c, fixture) as (rpc, local):
-        if chromium is None:
+        if compute_wheel:
+            chain = fixture.ledger.chain_id
+            wrong_network = payment_address.replace(chain, "0" * 96 + ":" + "1" * 96)
+            wrong_account = payment_address.rsplit(":", 1)[0] + ":recipient"
+            for rejected, reason in ((compatibility_alias, "bare 0x"),
+                                     (wrong_network, "different SOVEREIGN network"),
+                                     (wrong_account, "differs from the certified native account")):
+                for route, arguments in (
+                    ("payment-recipient", {"address": rejected, "chain_id": chain}),
+                    ("prepare", {"operation": "transfer", "actor": "sponsor",
+                                 "input": {"to": rejected, "amount": "1"}}),
+                ):
+                    try:
+                        rpc(route, arguments)
+                    except RuntimeError as error:
+                        if reason not in str(error):
+                            raise
+                    else:
+                        raise AssertionError(f"{route} accepted an ambiguous or foreign payment address")
+            with _browser(chromium, local) as page:
+                after = _copy_payment(page, fixture, owner, root / "restored-payment.png")
+                assert after == (payment_address, compatibility_alias)
+                credit = _browser_spend(page, fixture, "sponsor", password_c, recipient=owner, amount="33",
+                                        vault="legacy-current", payment=(payment_address, original_qr))
+                outgoing_qr = root / "outgoing-payment.png"
+                outgoing, _ = _copy_payment(page, fixture, "recipient", outgoing_qr)
+                latest = _browser_spend(page, fixture, owner, password_c, payment=(outgoing, outgoing_qr))
+            payment = {"address": payment_address, "compatibility_identifier": compatibility_alias,
+                       "copied_before_and_after_recovery": True, "original_qr_credited_after_recovery": credit,
+                       "outgoing_used_verified_qr": True,
+                       "bare_alias_other_chain_and_mismatched_account_refused": True}
+        elif chromium is None:
             latest = _signed(rpc, fixture, "transfer", owner, {"to": "recipient", "amount": "41"},
                              (("current", password_c, "authorize"),))
         else:
-            latest = _browser_spend(chromium, local, fixture, owner, password_c)
-    assert _balance(fixture.ledger, owner) == 878
-    assert _balance(fixture.ledger, "recipient") == 133 and _balance(fixture.ledger, "treasury") == 59
+            with _browser(chromium, local) as page:
+                latest = _browser_spend(page, fixture, owner, password_c)
+    assert _balance(fixture.ledger, owner) == (911 if payment else 878)
+    assert _balance(fixture.ledger, "recipient") == 133
+    assert _balance(fixture.ledger, "treasury") == (68 if payment else 59)
     assert native_supply(fixture.ledger) == retained_supply
     rmtree(c)
     genesis = root / "public-genesis.json"
@@ -321,7 +393,8 @@ def _exercise(root, fixture, wheel, library, chromium, launchers):
         "consumed_recovery_words_refused": True,
         "french_restoration": True,
         "english_restoration_without_optional_secret": True,
-        "french_browser_spend_after_terminal_restore": chromium is not None,
+        "french_browser_spend_after_terminal_restore": chromium is not None or payment is not None,
+        **({"chain_bound_payment": payment} if payment else {}),
         "legacy_identity_after_migration": legacy["account"],
         "recovered_policy_version": current["policy_version"],
         "chain_id": fixture.ledger.chain_id,
@@ -344,6 +417,8 @@ def main(argv=None):
     parser.add_argument("--source", required=True, help="exact Git source used for the wheel")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--chromium", type=Path, help="exercise the last recovered spend in the installed wallet UI")
+    parser.add_argument("--compute-wheel", type=Path,
+                        help="install the pinned Compute runtime to also qualify QR payments")
     parser.add_argument("--wallet-launchers", type=Path, nargs=2,
                         help="separately installed desktop launchers built from the same qualified wheel")
     args = parser.parse_args(argv)
@@ -351,9 +426,9 @@ def main(argv=None):
         parser.error("this ceremony requires the POSIX mTLS peer and interactive PTY fixture")
     with TemporaryDirectory(prefix="sovereign-key-one-journey-") as folder, ExitStack() as resources:
         root = Path(folder)
-        fixture = JourneyNetwork(root, resources)
+        fixture = JourneyNetwork(root, resources, compute=bool(args.compute_wheel))
         receipt = _exercise(root, fixture, args.wheel.resolve(), args.libcrypto.resolve(), args.chromium,
-                            args.wallet_launchers)
+                            args.wallet_launchers, args.compute_wheel)
     with args.wheel.open("rb") as stream:
         fingerprint = file_digest(stream, "sha256").hexdigest()
     args.output.write_text(json.dumps({"source": args.source, "wheel_sha256": fingerprint,

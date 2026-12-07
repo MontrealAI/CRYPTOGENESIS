@@ -86,7 +86,7 @@ class SealingFixture:
 
 
 class JourneyNetwork:
-    def __init__(self, root, resources, *, in_process=False, fee_sponsorship=False):
+    def __init__(self, root, resources, *, in_process=False, fee_sponsorship=False, compute=False):
         self.root, self.resources = root, resources
         self.in_process = in_process
         self.roles = tuple(f"validator-{n}" for n in range(4))
@@ -100,6 +100,11 @@ class JourneyNetwork:
         def policy(name):
             return ledger.make_policy(self.keys[name].values())
 
+        compute_config = None
+        if compute:
+            from sovereign_compute.native import PROFILE as COMPUTE_PROFILE
+
+            compute_config = {"profile": COMPUTE_PROFILE, "base_fee": 3, "fuel_price": 1}
         genesis = ledger.make_genesis(
             {name: {"balance": START_FUNDS + 100_000 if name == "sponsor" else 0, "policy": policy(name)}
              for name in accounts},
@@ -110,6 +115,7 @@ class JourneyNetwork:
                          **({"sponsorship": ledger.FEE_SPONSORSHIP} if fee_sponsorship else {})},
             validator_economics={"share_bps": 5_000, "payees": payees} if fee_sponsorship else None,
             native_batch={"max_transfers": 4, "collect_ms": 1300},
+            native_compute=compute_config,
         )
         self.initial = StandardNativeLedger(genesis, self.crypto)
         self.ledger = self.initial
