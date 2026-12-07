@@ -14,7 +14,7 @@ from time import time
 from types import SimpleNamespace
 
 from cryptogenesis.genesis_ceremony import verify_native_consents
-from cryptogenesis.financial_gate import verify as verify_financial_activation
+from cryptogenesis.financial_gate import AuthorizedActivation, verify as verify_financial_activation
 from cryptogenesis.history import _check_no_role_overlap, _observes_history
 from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, _identifier
 from cryptogenesis.peer_tls import PeerClient, PeerTLSServer, read_topology
@@ -23,6 +23,7 @@ from cryptogenesis.wallet import read_json
 
 from .distributed_peer import _Handler
 from .faest_bridge import open_bridge as open_faest
+from . import financial_continuity
 from .live_admission import LiveNode, submit_file
 from .roster_restart import read_restart
 from .service_supervision import poll_operator
@@ -45,6 +46,17 @@ class _OperatorPeer(LiveNode):
 
     def __init__(self, identity, root, genesis, crypto, server, endpoints, *, approval_keys, restart, **options):
         self._observe_transport_independence = _observes_history(approval_keys) if approval_keys else None
+        activation = options.get("activation")
+        commissioned = isinstance(activation, financial_continuity.CommissionedActivation)
+        if commissioned:
+            activation.check_restart(identity, options.get("certified_base"))
+            activation = options["activation"] = activation.authorization
+        decisions = activation.founding_decisions if isinstance(activation, AuthorizedActivation) else None
+        if genesis.get("native_asset", {}).get("symbol") == "SOV" and decisions is None:
+            raise LedgerError("canonical SOV startup requires the separate version-two founder decisions")
+        self.founding_deadline = decisions.valid_until if decisions is not None and not commissioned else None
+        if self.founding_deadline is not None and options.get("certified_base") is not None:
+            raise LedgerError("continuing SOV startup requires verified commissioning evidence")
         self.restart = restart
         self._transport_ready = False
         if restart is not None:
@@ -62,7 +74,23 @@ class _OperatorPeer(LiveNode):
             self.close()
             raise
 
+    def poll(self):
+        if self.founding_deadline is not None:
+            if self.ledger.height:
+                # Keep the first public certificate available for the enrolled
+                # witnesses. The next phase requires authenticated restart.
+                return
+            if int(time()) >= self.founding_deadline:
+                raise LedgerError("the founding approval expired before certified commencement")
+        super().poll()
+
+    @property
+    def active(self):
+        return (self.founding_deadline is None or self.ledger.height == 0) and super().active
+
     def _install(self, seal, source, *, durable=False, advanced=None):
+        if self.founding_deadline is not None and self.ledger.height:
+            raise LedgerError("retaining history after the first SOV certificate requires verified commissioning evidence")
         if advanced is None:
             advanced = verify_certified(self.ledger, seal, witness_keys=self.checkpoint_witnesses)
         if self._observe_transport_independence is not None:
@@ -186,8 +214,12 @@ def run(args):
             )
         activation = None
         founding_package = getattr(args, "founding_package", None)
-        if founding_package is not None and "financial_authority" not in genesis:
-            raise LedgerError("unexpected founding package for a valueless genesis")
+        commissioning_path = getattr(args, "commissioning_receipt", None)
+        commissioning_history = getattr(args, "commissioning_history", None)
+        if (founding_package is not None or commissioning_path is not None) and "financial_authority" not in genesis:
+            raise LedgerError("unexpected financial authority evidence for a valueless genesis")
+        if commissioning_history is not None and commissioning_path is None:
+            raise LedgerError("commissioned history requires its authenticated commissioning receipt")
         if args.compute_admission and "compute_admission" not in genesis:
             raise LedgerError("unexpected Compute admission dossier for this genesis")
         if args.commerce_admission and "commerce_admission" not in genesis:
@@ -198,13 +230,22 @@ def run(args):
             protected = set(checkpoint_keys) | (set(authority.keyset) if authority else set())
             reviewed_compute = None
             reviewed_commerce = None
-            candidate = certified_base if certified_base is not None else initial
+            now = int(time())
+            receipt = read_json(commissioning_path) if commissioning_path is not None else None
+            if commissioning_path is not None:
+                if certified_base is None:
+                    raise LedgerError("continuing financial startup requires an independently authenticated current checkpoint")
+                reviewed_at = financial_continuity.observation_time(receipt, now)
+                candidate = initial
+            else:
+                reviewed_at = now
+                candidate = certified_base if certified_base is not None else initial
             if "compute_admission" in genesis:
                 if args.compute_admission is None:
                     raise LedgerError("financial Compute requires the separate exact signed review dossier")
                 from .compute_admission import verify as verify_compute
                 reviewed_compute = verify_compute(candidate, read_json(args.compute_admission), release=args.release_sha,
-                                                  topology=args.topology_sha256, at_unix=int(time()),
+                                                  topology=args.topology_sha256, at_unix=reviewed_at,
                                                   protected_keys=protected)
             if "commerce_admission" in genesis:
                 if args.commerce_admission is None:
@@ -212,16 +253,25 @@ def run(args):
                 from .commerce_admission import verify as verify_commerce
                 reviewed_commerce = verify_commerce(
                     candidate, read_json(args.commerce_admission), release=args.release_sha,
-                    topology=args.topology_sha256, at_unix=int(time()), core_review=reviewed_compute,
+                    topology=args.topology_sha256, at_unix=reviewed_at, core_review=reviewed_compute,
                     protected_keys=protected,
                 )
-            activation = verify_financial_activation(
-                candidate,
-                read_json(args.activation_policy), read_json(args.activation_approval),
-                release_sha=args.release_sha, topology_sha256=args.topology_sha256, at_unix=int(time()),
-                other_keys=protected, compute_review=reviewed_compute, commerce_review=reviewed_commerce,
-                founding_package=founding_package,
-            )
+            activation_policy = read_json(args.activation_policy)
+            approval = read_json(args.activation_approval)
+            scope = {"release_sha": args.release_sha, "topology_sha256": args.topology_sha256, "at_unix": now,
+                     "compute_review": reviewed_compute, "commerce_review": reviewed_commerce,
+                     "founding_package": founding_package}
+            if receipt is None:
+                activation = verify_financial_activation(candidate, activation_policy, approval, other_keys=protected, **scope)
+            else:
+                from .native_history import seal_reader
+
+                history_path = commissioning_history if commissioning_history is not None else role / "seals"
+                archived = seal_reader(history_path, sealed_store=commissioning_history is None)
+                activation = financial_continuity.verify(
+                    initial, certified_base, identity, archived, receipt, activation_policy, approval,
+                    protected_keys=protected, **scope,
+                )
         listener = _listener(address, topology.endpoints[identity].port)
         for number in (signal.SIGINT, signal.SIGTERM):
             stack.callback(signal.signal, number, signal.signal(number, stop))
@@ -264,6 +314,8 @@ def main(argv=None):
     launch.add_argument("--activation-policy", type=Path)
     launch.add_argument("--activation-approval", type=Path)
     launch.add_argument("--founding-package", type=Path, help="directory of four signed founding artifacts")
+    launch.add_argument("--commissioning-receipt", type=Path, help="quorum receipt of the first certified SOV block")
+    launch.add_argument("--commissioning-history", type=Path, help="public seals from genesis to the current checkpoint")
     launch.add_argument("--compute-admission", type=Path, help="separate signed financial Compute review package")
     launch.add_argument("--commerce-admission", type=Path, help="separate signed financial Ω Assets review package")
     launch.add_argument("--release-sha")

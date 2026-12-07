@@ -417,10 +417,6 @@ class LiveNode(_Node):
             self.close()
             raise
 
-    @property
-    def active(self):
-        return self.identity in self.ledger._state["validators"]
-
     def _activate(self):
         super()._activate()
         self.store.outages = self.outages

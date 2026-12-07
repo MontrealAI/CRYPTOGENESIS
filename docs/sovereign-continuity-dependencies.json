@@ -1,0 +1,148 @@
+{
+  "schema": "sovereign.continuity-dependencies.v1",
+  "scope": "Founding qualification. Controls identify roles. Actual independent operators and accepted receipts require live evidence.",
+  "authorities": {
+    "founding": "Founder and enrolled founding authority quorum",
+    "consensus": "Currently certified validator roster",
+    "operations": "Enrolled operators and independent observers",
+    "evolution": "Current governance and separately enrolled release authorities",
+    "economics": "Authenticated owners and constitutionally authorized budget governance"
+  },
+  "dependencies": {
+    "consensus-signing": {
+      "controlled_by": ["consensus"],
+      "depends_on": ["transport", "governance"],
+      "loss": "Remaining eligible quorum progresses or certification halts.",
+      "compromise": "Fence the affected identity and preserve incumbent safety journals and certified history.",
+      "replacement": "A qualified independent operator may occupy a newly certified seat. Existing identity recovery requires its exclusive custody and durable signer state.",
+      "authentication": "Certified current membership, incoming possession proof and exclusive journal custody at the pinned checkpoint.",
+      "evidence": "Replacement predecessor and successor quorum, rejected retired identity and keyless readback."
+    },
+    "governance": {
+      "controlled_by": ["evolution", "consensus"],
+      "depends_on": ["founding-evidence", "checkpoints"],
+      "loss": "Preserve the last certified authority state and limit operation to its valid scope.",
+      "compromise": "Use the adopted succession or emergency procedure under its independent thresholds.",
+      "replacement": "Governance and reviewer roles rotate according to the admitted constitution.",
+      "authentication": "Governance authorization, successor possession and a certified transition at the current epoch.",
+      "evidence": "Old and new roster commitments, quorum assumptions, revocation and succession receipts."
+    },
+    "network-discovery": {
+      "controlled_by": ["operations", "evolution"],
+      "depends_on": ["checkpoints", "transport"],
+      "loss": "Retain configured authenticated peers and use separately authenticated current endpoint information when reachable.",
+      "compromise": "Reject endpoint and chain substitutions and observe reachability and partitions.",
+      "replacement": "Independent operators can publish the same authenticated topology through alternate origins.",
+      "authentication": "Current enrolled topology commitment, peer identity and current checkpoint.",
+      "evidence": "Original endpoint discovery unavailable, clean bootstrap and no unapproved peer admission."
+    },
+    "transport": {
+      "controlled_by": ["operations", "evolution"],
+      "depends_on": ["certificate-issuance"],
+      "loss": "Continue only over authenticated reachable peers under the current roster.",
+      "compromise": "Withdraw the compromised leaf or transport authority through the admitted renewal procedure.",
+      "replacement": "Admit separately administered endpoints and rotate credentials within the qualified protocol.",
+      "authentication": "Current peer identity, enrolled leaf, trust-policy pin and authenticated rotation.",
+      "evidence": "Leaf rotation, loss of an original provider and refusal of retired or unauthorized transport."
+    },
+    "certificate-issuance": {
+      "controlled_by": ["evolution"],
+      "depends_on": ["governance"],
+      "loss": "Renew through an authorized successor or isolate peers at credential expiry.",
+      "compromise": "Apply the admitted revocation and successor trust process.",
+      "replacement": "A successor issuer requires the governed authority transition and its own enrolled custody.",
+      "authentication": "Independent enrollment, current policy and signed successor chain and topology binding.",
+      "evidence": "Issuer unavailable during operations, renewal with a successor, old issuer and leaf rejected."
+    },
+    "software-distribution": {
+      "controlled_by": ["evolution", "operations"],
+      "depends_on": ["build-infrastructure", "governance"],
+      "loss": "Use an independently operated authenticated mirror or offline release bytes.",
+      "compromise": "Reject substituted bytes, expired metadata and rollback.",
+      "replacement": "An independent distributor serves the same authenticated bytes and release metadata.",
+      "authentication": "Independently pinned policy and scoped release quorum, package digest and current promotion evidence.",
+      "evidence": "Independent first install and update while the original distributor is unavailable."
+    },
+    "build-infrastructure": {
+      "controlled_by": ["evolution"],
+      "depends_on": ["source-repositories"],
+      "loss": "Keep the last admitted release in operation and reproduce future builds independently.",
+      "compromise": "Quarantine provenance and enforce matching exact-source artifacts before promotion.",
+      "replacement": "An independent builder can reproduce the reviewed source and pinned toolchain.",
+      "authentication": "Source and dependency digests, reproducible outputs and independent attestation.",
+      "evidence": "Comparison of two clean builders and recovery without the original CI provider."
+    },
+    "source-repositories": {
+      "controlled_by": ["evolution"],
+      "depends_on": [],
+      "loss": "Use independently retained source, history and exact reviewed revisions.",
+      "compromise": "Refuse unsigned or unapproved source changes when promoting a release.",
+      "replacement": "Retain and serve equivalent authenticated source from an independent mirror.",
+      "authentication": "Reviewed source and tree commitments bound into release evidence.",
+      "evidence": "Restore and reproduce a tracked release with the original repository unavailable."
+    },
+    "checkpoints": {
+      "controlled_by": ["consensus", "operations"],
+      "depends_on": ["founding-evidence"],
+      "loss": "Use independent witnesses or replay from a retained trusted checkpoint and certified archive.",
+      "compromise": "Reject stale, conflicting or unpinned history under the admitted trust model.",
+      "replacement": "Independent enrolled observers can serve verifiable certified history and freshness evidence.",
+      "authentication": "Chain, height, terminal block, state root, witness policy and preserved checkpoint floor.",
+      "evidence": "Independent replay and restore matching history, state and current roster."
+    },
+    "monitoring": {
+      "controlled_by": ["operations"],
+      "depends_on": ["checkpoints", "network-discovery"],
+      "loss": "Continue within the qualified operational envelope and record the reduction in observation coverage.",
+      "compromise": "Cross-check alerts against independently authenticated certified progress.",
+      "replacement": "An independently administered observer can join under admitted read-only scope.",
+      "authentication": "Pinned read-only inputs and independent observer identity.",
+      "evidence": "Genuine alert and failover under stalled and advancing certified cases."
+    },
+    "backup-storage": {
+      "controlled_by": ["operations"],
+      "depends_on": ["checkpoints"],
+      "loss": "Use an independently retained backup and preserve quorum and signer safety limits.",
+      "compromise": "Keep the affected signer halted until custody and monotonic state are re-established.",
+      "replacement": "Retain certified public archives in independently administered stores and preserve signer journals under exclusive custody.",
+      "authentication": "Verified backup manifest, current witness checkpoint and authenticated custody procedure.",
+      "evidence": "Actual scheduled backup and independent cold restore with matching certified state."
+    },
+    "wallet-access": {
+      "controlled_by": ["economics", "operations"],
+      "depends_on": ["software-distribution", "checkpoints", "network-discovery"],
+      "loss": "Use a verified offline wallet or a separately operated authenticated public relay.",
+      "compromise": "Keep custody local and reject mismatched network, unsigned packages and unverified state.",
+      "replacement": "Independent compatible distributors and relays may serve the authenticated wallet and proof formats.",
+      "authentication": "Native release policy, chain profile, certified account proofs and custody credentials.",
+      "evidence": "Pristine authenticated first use, TEST sponsor and gateway, offline recovery and certified payment."
+    },
+    "economic-settlement": {
+      "controlled_by": ["economics", "consensus"],
+      "depends_on": ["consensus-signing", "checkpoints"],
+      "loss": "Preserve certified balances and halt value settlement when the valid quorum is unavailable.",
+      "compromise": "Enforce signature policy, exact balances, authorized fees and zero post-genesis issuance.",
+      "replacement": "Governed operator and infrastructure succession preserve the exact canonical state.",
+      "authentication": "Current account control and native certification within the adopted monetary rules.",
+      "evidence": "Exact replay, conserved balance and liabilities after failure and operator replacement."
+    },
+    "operational-financing": {
+      "controlled_by": ["economics", "evolution"],
+      "depends_on": ["economic-settlement", "governance"],
+      "loss": "Assess paid operating capacity against certified costs and let authorized reserve governance respond.",
+      "compromise": "Refuse funding changes outside adopted budgets and preserve the fixed supply.",
+      "replacement": "Eligible operators can enter under the governed model and reviewed budget assumptions.",
+      "authentication": "Certified fee attribution, authorized reserve limits and independently reviewed operating costs.",
+      "evidence": "Low and high demand, concentrated fees, recovery costs and reserve-depletion stress scenarios."
+    },
+    "founding-evidence": {
+      "controlled_by": ["founding", "consensus", "operations"],
+      "depends_on": [],
+      "loss": "Use independently retained approved inputs, first certificate and authenticated founding observation.",
+      "compromise": "Refuse a changed chain, scope, constitution, approval or first certificate.",
+      "replacement": "Independent holders can reproduce the record from the same authenticated inputs.",
+      "authentication": "Genesis pins, distinct founder signatures, founding quorum, witnessed timing and first certified transition.",
+      "evidence": "Offline replay of the exact founding with original authority services unavailable."
+    }
+  }
+}

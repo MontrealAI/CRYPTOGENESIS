@@ -64,6 +64,7 @@ class FoundingDecisions:
     constitution: str
     adoption_id: str
     activation_id: str
+    valid_until: int
 
 
 @dataclass(frozen=True)
@@ -233,6 +234,7 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
             commitments["constitution"],
             digest("founding-constitution-adoption", _adoption(statement)),
             digest("founder-financial-activation", statement),
+            expires,
         )
     return AuthorizedActivation(ledger.chain_id, release_sha, topology_sha256, digest("financial-activation", statement),
                                 compute_review.evidence_id if compute_review else None,

@@ -102,6 +102,21 @@ The financial peer reads the retained documents through `--founding-package` in 
 
 Le dossier fondateur version deux inscrit une politique postquantique distincte pour le fondateur. L’adoption de la constitution et l’autorisation d’activation portent des signatures différentes. Le pair compare les quatre documents conservés à leurs engagements signés et exige le quorum des autorités avant d’accorder le droit de démarrer.
 
+
+### A commissioned network after the founding expiry
+
+The financial SOV operator accepts version-two founding authority for initial startup. Legacy version-one evidence remains available for its original audit and historical verification paths. An operator at genesis stops polling if the initial authorization expires before any block is certified.
+
+Once the first native block is independently verified, the enrolled financial authorities certify a one-time `sovereign.financial-commissioning.v1` receipt. The receipt carries the chain ID, exact approval ID, first certified block ID and the observed Unix time, signed over `financial_continuity.message` by the original authority quorum. Each signer must verify the actual first block and observe its certificate while the exact founding approval is still valid.
+
+Under the initial approval, a SOV operator can reach and serve the first certificate. It stops consensus progression there while the witnesses assemble the commissioning evidence. Restart with the verified receipt and certified current checkpoint before participating in later rounds. This boundary also applies on recovery of a local store containing the first certificate.
+
+A continuing peer uses `--commissioning-receipt`, the retained founding package and a current checkpoint verified under the independent witness policy. It replays the public native seals through that checkpoint, checks the exact commissioning block in the prefix, compares the resulting state commitment, and verifies the current roster before presenting its existing device credentials. Normal operators can use their retained seal store. A pruned operator supplies the independently retained public prefix with `--commissioning-history`. Current witness freshness, accepted topology, signing journals and operator identity continue to apply. No new founder signature extends or renews the expired initial authorization.
+
+This continuation path preserves the approved source and topology and supports restart and recovery on that deployment. Governed source or topology changes need their own verified continuity procedure.
+
+Une fois le premier bloc certifié, le quorum inscrit atteste l’inauguration dans la période d’autorisation. Le redémarrage vérifie ensuite le reçu, l’historique et un point de contrôle récent attesté indépendamment. L’autorisation fondatrice expirée ne doit pas être renouvelée. La liste actuelle des validateurs et la continuité des journaux restent obligatoires.
+
 ## Français
 
 Le profil natif prolongé poursuit les tours au-delà de l’ancienne limite, vérifie les preuves de progression et conserve les verrous de signature. Le portefeuille en français et en anglais garde les clés sur l’appareil et exige une vérification explicite avant la signature. Le lancement financier reste suspendu à l’examen externe, aux essais avec des opérateurs et du matériel indépendants et à l’autorisation du propriétaire du réseau.
