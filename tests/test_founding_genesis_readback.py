@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
-from qualification import financial_continuity, founding_control, operational_succession
+from qualification import financial_continuity, founding_control, founding_publication, operational_succession
 from qualification import founding_genesis_readback as readback
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
 from qualification.unified_rules import StandardNativeLedger
@@ -168,6 +168,28 @@ class FoundingGenesisReadbackTests(TestCase):
             constitution = documents / financial_gate.FOUNDING_FILES["constitution"]
             constitution.write_text("Texte constitutionnel de qualification & review", encoding="utf-8")
 
+            assets = root / "assets"
+            assets.mkdir()
+            wallet_download = assets / "sovereign-wallet.html"
+            wallet_download.write_bytes(b"qualified disposable wallet")
+            (assets / "validator-linux-amd64").write_bytes(b"qualified disposable validator")
+            genesis_path = root / "canonical-genesis.json"
+            wallet.write_json(genesis_path, self.genesis)
+            publication_args = [
+                "--genesis", str(genesis_path), "--chain-id", review["chain_id"], "--source", review["source"],
+                "--assets", str(assets),
+            ]
+            with redirect_stdout(StringIO()) as manifest_output:
+                founding_publication.main(["prepare", *publication_args])
+            manifest_path = documents / financial_gate.FOUNDING_FILES["release_manifest"]
+            manifest_path.write_text(manifest_output.getvalue(), encoding="utf-8")
+            manifest = wallet.read_json(manifest_path)
+            self.assertEqual(manifest["tag"], "v1.0.0")
+            self.assertEqual(manifest["assets"][wallet_download.name]["sha256"],
+                             sha256(wallet_download.read_bytes()).hexdigest())
+            with self.assertRaisesRegex(ValueError, "financially distinct SOV"):
+                founding_publication.manifest(StandardNativeLedger(test_genesis, crypto), review["source"], assets)
+
             statement = {
                 "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": review["chain_id"], "release": review["source"],
                 "topology_sha256": review["topology_sha256"], "issued_at": 100, "valid_until": 160,
@@ -216,6 +238,25 @@ class FoundingGenesisReadbackTests(TestCase):
                     crypto, self.founder_keys, transcripts["founder_activation"]),
             }
             wallet.write_json(root / "activation-approval.json", activation)
+            with patch.object(founding_publication, "time", return_value=110), redirect_stdout(StringIO()) as readback_output:
+                founding_publication.main(["verify", *publication_args, "--admission", str(root)])
+            publication = codec.loads(readback_output.getvalue())
+            self.assertEqual(publication["schema"], founding_publication.READBACK)
+            self.assertEqual(publication["source"], review["source"])
+            self.assertEqual(publication["assets"], 2)
+            self.assertEqual(publication["manifest"], statement["founding_package"]["release_manifest"])
+            extra = assets / "unreviewed-download.txt"
+            extra.write_bytes(b"another candidate")
+            with self.assertRaisesRegex(ValueError, "differs from the signed founding release"):
+                founding_publication.verify(StandardNativeLedger(self.genesis, crypto), review["source"], assets,
+                                           root, now=110)
+            extra.unlink()
+            original_bytes = wallet_download.read_bytes()
+            wallet_download.write_bytes(original_bytes + b" altered")
+            with self.assertRaisesRegex(ValueError, "differs from the signed founding release"):
+                founding_publication.verify(StandardNativeLedger(self.genesis, crypto), review["source"], assets,
+                                           root, now=110)
+            wallet_download.write_bytes(original_bytes)
             approved = founding_control.review_package(*context, admission=root, at_unix=110)
             self.assertEqual(approved["dimensions"]["constitution"]["state"], "QUALIFIED")
             self.assertEqual(approved["dimensions"]["activation"]["state"], "QUALIFIED")
