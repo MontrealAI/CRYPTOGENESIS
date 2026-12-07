@@ -1,0 +1,40 @@
+name: Dispatch the qualified GENESIS OMEGA publisher
+on:
+  push:
+    branches: [release-control/genesis-omega-rc13]
+permissions: {}
+jobs:
+  dispatch:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.actor == 'MontrealAI'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: genesis-omega-rc13-publisher-dispatch
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: MontrealAI/CRYPTOGENESIS
+      APPROVED_SOURCE: 8aa36391db8cadd0fc80e74527261f6de66e31f9
+      RELEASE_TAG: sovereign-testnet-v0.1.0-rc.13
+    steps:
+      - name: Invoke the existing publisher for the qualified source
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="release/$RELEASE_TAG"
+          api="repos/$REPOSITORY"
+          workflow=testnet-prerelease.yml
+          test "$(gh api "$api/git/ref/heads/$target" --jq .object.sha)" = "$APPROVED_SOURCE"
+          test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$APPROVED_SOURCE"
+          qualified="$(gh api --method GET "$api/actions/runs" -f branch=main -f event=push -f head_sha="$APPROVED_SOURCE" -F per_page=100)"
+          jq -e '.total_count == 25 and all(.workflow_runs[]; .status == "completed" and .conclusion == "success")' <<< "$qualified" >/dev/null
+          existing="$(gh api --method GET "$api/actions/workflows/$workflow/runs" -f branch="$target" -f event=workflow_dispatch -F per_page=100)"
+          release_ids="$(gh api --paginate "$api/releases?per_page=100"             --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | .id")"
+          if [[ -n "$release_ids" ]] || jq -e '.total_count > 0' <<< "$existing" >/dev/null; then
+            echo 'GitHub already records a publisher dispatch or release for this version.'
+            exit 0
+          fi
+          gh workflow run "$workflow" --repo "$REPOSITORY" --ref "$target"             -f "release_tag=$RELEASE_TAG" -f "approved_source=$APPROVED_SOURCE"
