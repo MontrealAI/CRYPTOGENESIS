@@ -1,5 +1,5 @@
 import { en, fr } from "./copy.mjs";
-import { verifyProfile, verifyCheckpoint } from "./checkpoint.mjs";
+import { verifyBundledNetwork, verifyProfile, verifyCheckpoint } from "./checkpoint.mjs";
 import { formatAmount } from "./wallet.mjs";
 import { accountPattern, canonical, check, encode, fields, integer, matches, parseWire, shaHex,
   wireLimit } from "./wire.mjs";
@@ -122,6 +122,18 @@ if (window.top === window.self) {
   });
   get("gateway").addEventListener("input", clearReview);
   get("envelope").addEventListener("change", clearReview);
+  const bundled = get("bundled-network");
+  if (bundled) {
+    get("network").hidden = true;
+    try {
+      network = verifyBundledNetwork(bundled);
+      get("actions").hidden = false;
+      showStatus("verifiedProfile");
+    } catch (error) {
+      const key = "error_" + error.message;
+      showStatus(Object.hasOwn(copy, key) ? key : "error_format", true);
+    }
+  }
   get("network").addEventListener("input", () => {
     profileOperation++;
     network = previous = undefined;

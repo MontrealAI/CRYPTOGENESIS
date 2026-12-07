@@ -230,7 +230,8 @@ jobs:
             throw 'The installed runtime did not match the enrolled target or cryptographic coverage'
           }
           if ($IsWindows) {
-            & $launcher -IB -c 'import ssl; assert ssl.OPENSSL_VERSION_INFO[:3] == (3, 5, 10), ssl.OPENSSL_VERSION; print(ssl.OPENSSL_VERSION)' |
+            # CPython places the OpenSSL 3 patch level after the legacy fix field.
+            & $launcher -IB -c 'import ssl; assert ssl.OPENSSL_VERSION_INFO[:4] == (3, 5, 0, 10), (ssl.OPENSSL_VERSION, ssl.OPENSSL_VERSION_INFO); print(ssl.OPENSSL_VERSION)' |
               Set-Content -Encoding utf8 qualification-output/windows-tls-provider.txt
           }
           $env:CRYPTOGENESIS_BUNDLED_LIBCRYPTO = $env:CRYPTOGENESIS_LIBCRYPTO

@@ -1,6 +1,6 @@
 import { dualKeys, validateRoster, verifyQuorum } from "./authority.mjs";
 import { accountPattern, check, commitmentPattern, digest, encode, fields, integer, matches,
-  maxInteger, object, shaHex, transcript } from "./wire.mjs";
+  maxInteger, object, parseWire, shaHex, transcript } from "./wire.mjs";
 
 function checkNoRolesOverlap(witnessKeys, entries) {
   for (const role of Object.values(object(entries))) {
@@ -49,6 +49,10 @@ export function verifyProfile(profile, pin) {
   checkNoRolesOverlap(witnessKeys, genesis.governors ?? {});
   return { chain, genesis, policy, roster, witnessKeys, pin: profile.witness_pin,
     minimum: profile.minimum_height, decimals: Number(asset?.decimals ?? 0n) };
+}
+
+export function verifyBundledNetwork(element) {
+  return verifyProfile(parseWire(element.textContent), element.dataset.pin);
 }
 
 export function freshCheckpoint(network, statement, now) {

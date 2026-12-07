@@ -1,6 +1,6 @@
 import { en, fr } from "./copy.mjs";
 import { deriveKeys, clearKeys, makeWords } from "./keys.mjs";
-import { verifyProfile, verifyCheckpoint } from "./checkpoint.mjs";
+import { verifyBundledNetwork, verifyProfile, verifyCheckpoint } from "./checkpoint.mjs";
 import { address, amountFromText, authorizeRegistration, authorizeTransfer, findAccount, formatAmount,
   receivingCard, reviewRegistration, reviewTransfer } from "./wallet.mjs";
 import { verifyRelease } from "./release.mjs";
@@ -150,6 +150,16 @@ if (window.top === window.self) {
   });
   if (location.protocol === "file:") {
     show("wallet");
+    const bundled = get("bundled-network");
+    if (bundled) {
+      show("network", false);
+      try {
+        network = verifyBundledNetwork(bundled);
+        show("entry");
+      } catch (error) {
+        report("wallet-status", error);
+      }
+    }
     bind("network", async () => {
       const pin = get("profile-pin").value.trim();
       lock();

@@ -47,10 +47,14 @@ jobs:
           export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$wallet_crypto"
           release="$RUNNER_TEMP/browser-evidence/release"
           short="$(printf %.12s "$EXPECTED_SOURCE")"
-          python -m qualification.browser_wallet_journey \
-            --wallet "$release/SOVEREIGN-WALLET-$short-browser.html" \
-            --relay "$release/SOVEREIGN-WALLET-$short-browser-relay.html" \
-            --source "$EXPECTED_SOURCE" --output "$RUNNER_TEMP/browser-evidence/receipt.json"
+          for setup in portable bound; do
+            flag=
+            if [ "$setup" = bound ]; then flag=--bind-profile; fi
+            python -m qualification.browser_wallet_journey \
+              --wallet "$release/SOVEREIGN-WALLET-$short-browser.html" \
+              --relay "$release/SOVEREIGN-WALLET-$short-browser-relay.html" \
+              --source "$EXPECTED_SOURCE" --output "$RUNNER_TEMP/browser-evidence/$setup-receipt.json" $flag
+          done
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()
         with:

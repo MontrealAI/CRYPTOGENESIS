@@ -6,6 +6,7 @@ from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 import re
+from subprocess import run
 from tempfile import TemporaryDirectory
 from threading import Thread
 from time import time
@@ -75,13 +76,23 @@ def _install_verification(page, fixture, packaged, source, expect):
     page.locator("#release summary").click()
 
 
-def _exercise(root, fixture, local_html, relay_html, source, chromium, resources):
+def _exercise(root, fixture, args, resources):
     from playwright.sync_api import expect, sync_playwright
 
     profile = dict(fixture.profile)
     policy, witnesses = history_renewal._fixture_policy(fixture.ledger.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, fixture.crypto)
     pin = history.policy_digest(policy)
     profile.update(witness_policy=policy, witness_pin=pin)
+    profile_commitment = profile_pin(profile)
+    local_html, relay_html = args.wallet.resolve(), args.relay.resolve()
+    if args.bind_profile:
+        profile_file = root / "public-network.json"
+        profile_file.write_bytes(canonical(profile))
+        output = root / "bound-release"
+        browser_src = Path(__file__).resolve().parents[1] / "wallet-adapters" / "browser"
+        run(["node", "build.mjs", str(output), "--profile", str(profile_file), "--profile-pin", profile_commitment],
+            cwd=browser_src, check=True)
+        local_html, relay_html = output / local_html.name, output / relay_html.name
     bundle_file = root / "browser-bundle.json"
 
     def bundle():
@@ -127,16 +138,34 @@ def _exercise(root, fixture, local_html, relay_html, source, chromium, resources
                 route.fulfill(status=response.status, headers=dict(response.headers), body=response.read())
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path=str(chromium) if chromium else None)
-        english, french, public = (browser.new_context(locale=locale, offline=offline) for locale, offline in (
-            ("en-CA", True), ("fr-CA", True), ("en-CA", False)))
+        browser = getattr(playwright, args.engine).launch(executable_path=str(args.chromium) if args.chromium else None)
+        english = browser.new_context(locale="en-CA", offline=args.engine != "webkit")
+        french = browser.new_context(locale="fr-CA", offline=args.engine != "webkit")
+        public = browser.new_context(locale="en-CA")
         seen = []
         for context in (english, french):
+            if args.engine == "webkit":
+                # Playwright's WebKit offline flag stops file navigation as well.
+                context.route(re.compile(r"^https?://"), lambda route: route.abort("internetdisconnected"))
             context.on("request", lambda request: seen.append(urlsplit(request.url).scheme))
+        if args.bind_profile:
+            altered = root / "different-network.html"
+            other = ("1" if profile_commitment[0] == "0" else "0") + profile_commitment[1:]
+            altered.write_bytes(local_html.read_bytes().replace(
+                f'data-pin="{profile_commitment}"'.encode(), f'data-pin="{other}"'.encode(), 1))
+            blocked = english.new_page()
+            blocked.goto(altered.as_uri())
+            expect(blocked.locator("#wallet-status")).to_be_visible()
+            expect(blocked.locator("#create")).to_be_hidden()
+            blocked.close()
         page = english.new_page()
         page.goto(local_html.as_uri())
-        _install_verification(page, fixture, local_html, source, expect)
-        _profile(page, profile, "#profile-pin")
+        _install_verification(page, fixture, local_html, args.source, expect)
+        if args.bind_profile:
+            expect(page.locator("#network")).to_be_hidden()
+        else:
+            _profile(page, profile, "#profile-pin")
+        expect(page.locator("#create")).to_be_visible()
         page.locator("#create").click()
         phrase = " ".join(page.locator("#words-display li").all_text_contents())
         assert len(phrase.split(" ")) == 24
@@ -178,7 +207,10 @@ def _exercise(root, fixture, local_html, relay_html, source, chromium, resources
         public.route(relay_origin + "/**", relay)
         transport = public.new_page()
         transport.goto(relay_html.as_uri())
-        _profile(transport, profile, "#pin")
+        if args.bind_profile:
+            expect(transport.locator("#network")).to_be_hidden()
+        else:
+            _profile(transport, profile, "#pin")
         expect(transport.locator("#actions")).to_be_visible()
         transport.locator("#gateway").fill(relay_origin)
         transport.locator("#accounts").fill(account + " recipient")
@@ -186,7 +218,11 @@ def _exercise(root, fixture, local_html, relay_html, source, chromium, resources
         assert proofs["checkpoint"]["statement"]["height"] == registration["included_height"]
         recovered = french.new_page()
         recovered.goto(local_html.as_uri())
-        _profile(recovered, profile, "#profile-pin")
+        if args.bind_profile:
+            expect(recovered.locator("#network")).to_be_hidden()
+        else:
+            _profile(recovered, profile, "#profile-pin")
+        expect(recovered.locator("#recover")).to_be_visible()
         recovered.locator("#recover").click()
         recovered.locator("#words-input").fill(phrase)
         recovered.locator("#recover-secret").fill("TEST un autre secret")
@@ -228,10 +264,13 @@ def _exercise(root, fixture, local_html, relay_html, source, chromium, resources
     archive.write_archive(replay, fixture.ledger.genesis, [s["native_block"] for s in fixture.peers.seals])
     verified = archive.verify_archive(replay, expected_chain_id=fixture.ledger.chain_id,
                                      expected_tip=fixture.ledger.tip, crypto=fixture.crypto)
-    assert verified.height == certified["included_height"]
+    assert verified.height == certified["included_height"] and verified.state["accounts"][account]["balance"] == 60
     return {"test_chain": verified.chain_id, "height": verified.height, "tip": verified.tip,
             "registration": registration, "certified_payment": certified, "balance": 60,
-            "local_signer_http_requests": 0, "languages": ["en-CA", "fr-CA"]}
+            "local_signer_http_requests": 0, "languages": ["en-CA", "fr-CA"], "engine": args.engine,
+            "bundled_network_profile": args.bind_profile,
+            "wallet_sha256": sha256(local_html.read_bytes()).hexdigest(),
+            "relay_sha256": sha256(relay_html.read_bytes()).hexdigest()}
 
 
 def main():
@@ -239,18 +278,19 @@ def main():
     parser.add_argument("--wallet", type=Path, required=True)
     parser.add_argument("--relay", type=Path, required=True)
     parser.add_argument("--source", required=True)
+    parser.add_argument("--engine", choices=("chromium", "firefox", "webkit"), default="chromium")
     parser.add_argument("--chromium", type=Path)
+    parser.add_argument("--bind-profile", action="store_true", help="build and test the embedded public fixture profile")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{40}", args.source):
         parser.error("provide the exact 40-character source used to build the browser artifacts")
+    if args.chromium and args.engine != "chromium":
+        parser.error("--chromium requires the Chromium engine")
     with TemporaryDirectory(prefix="sovereign-browser-") as directory, ExitStack() as resources:
         root = Path(directory)
-        receipt = _exercise(root, JourneyNetwork(root, resources), args.wallet.resolve(),
-                            args.relay.resolve(), args.source, args.chromium, resources)
+        receipt = _exercise(root, JourneyNetwork(root, resources), args, resources)
     receipt["source"] = args.source
-    receipt["wallet_sha256"] = sha256(args.wallet.read_bytes()).hexdigest()
-    receipt["relay_sha256"] = sha256(args.relay.read_bytes()).hexdigest()
     args.output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
