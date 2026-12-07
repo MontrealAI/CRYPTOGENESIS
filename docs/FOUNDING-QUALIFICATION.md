@@ -53,3 +53,19 @@ The receipt identifies the genesis chain and state, the reviewed source and topo
 For a founding record that also attests the separate valueless history, add its independently authenticated genesis commitment as `test_chain_id` before retaining the review digest. Pass that public genesis file as `--test-genesis "$sealed_test/genesis.json"`. The verifier checks the TEST native asset and reports its distinct chain identity in the same receipt. The original SOV-only readback remains available with a review that omits `test_chain_id`.
 
 Pour inclure l’historique sans valeur dans le dossier fondateur, ajoutez son engagement de genèse authentifié sous `test_chain_id` avant de calculer l’empreinte de revue. Passez la genèse publique TEST avec `--test-genesis`. Le reçu confirme l’identité distincte de la chaîne TEST avec celle de SOV.
+
+## GENESIS CONTROL Ω offline review
+
+The release operator can prepare a bilingual founding review without opening a network connection. Use the independently authenticated readback tool and the same artifacts, with the TEST genesis included in the pinned review.
+
+```sh
+python -m qualification.founding_control \
+  --genesis "$sealed/genesis.json" --consents "$sealed/consents.json" \
+  --proposal "$trusted_proposal" --review "$founding_review" \
+  --topology "$public_topology" --expected-review "$trusted_review_digest" \
+  --test-genesis "$sealed_test/genesis.json" --output "$private_review"
+```
+
+Vincent can open `review-en.html` or `review-fr.html` directly. The source, topology, proposed allocations, sealed consents and chain separation are derived from the verified inputs. Each partial finding links to the keyless readback through `review.json`. An unset machine state means this packet did not establish a qualification status for that area. The output establishes an offline review. Live acceptance, formal monetary adoption and authenticated activation use their separately authorized mechanisms.
+
+L’exploitant prépare le même dossier à partir des fichiers publics authentifiés. Ouvrez `review-fr.html` pour consulter les engagements et la répartition proposée. La qualification indépendante, l’adoption de la constitution et l’activation authentifiée demeurent des décisions distinctes du dossier hors ligne.

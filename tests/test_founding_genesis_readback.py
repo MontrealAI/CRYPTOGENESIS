@@ -6,6 +6,7 @@ from unittest import TestCase
 
 from cryptogenesis import codec, genesis_ceremony, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
+from qualification import founding_control
 from qualification import founding_genesis_readback as readback
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
 
@@ -105,6 +106,35 @@ class FoundingGenesisReadbackTests(TestCase):
             self.verify(test_genesis={**genesis, "name": "Another TEST ceremony"}, **pins)
         with self.assertRaises(ValueError):
             self.verify(**pins)
+
+    def test_founder_review_only_reports_evidenced_progress(self):
+        test_genesis = deepcopy(self.genesis)
+        del test_genesis["financial_authority"]
+        test_genesis["native_asset"] = {"symbol": "TEST", "decimals": 9}
+        test_chain = ledger.Ledger(test_genesis).chain_id
+        review = {**self.review, "test_chain_id": test_chain}
+        package = founding_control.review_package(
+            self.genesis, self.consents, self.proposal, review, codec.digest(readback.REVIEW, review),
+            self.topology_path, test_genesis,
+        )
+        self.assertEqual(package["readback"]["test_chain_id"], test_chain)
+        self.assertEqual(package["dimensions"]["genesis"]["state"], "QUALIFYING")
+        self.assertIsNone(package["dimensions"]["constitution"]["state"])
+        self.assertTrue(package["dimensions"]["constitution"]["evidence"])
+        self.assertEqual(package["dimensions"]["security"], {"state": None, "evidence": []})
+        self.assertFalse(package["financial_authorization"]["available"])
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "review"
+            founding_control.write_review(output, package)
+            self.assertEqual(wallet.read_json(output / "review.json"), package)
+            for language, title in (("en", "The birth of a sovereign economy"),
+                                    ("fr", "La naissance d’une économie souveraine")):
+                page = (output / f"review-{language}.html").read_text(encoding="utf-8")
+                self.assertIn(title, page)
+                self.assertIn('<button type="button" disabled', page)
+                self.assertNotIn("<script", page)
+            with self.assertRaisesRegex(ValueError, "new review directory"):
+                founding_control.write_review(output, package)
 
     def test_rejects_topology_changes_and_requires_an_observer_leaf(self):
         with TemporaryDirectory() as directory:
