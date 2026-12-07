@@ -414,6 +414,68 @@ class CompletionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "quorum"):
             financial_gate.verify(staged, policy, body, release_sha=release, topology_sha256=topology, at_unix=now)
 
+    def test_founding_authority_requires_separate_decisions_and_exact_retained_files(self):
+        base = self.chain(compensation=True)
+        authorities = {f"authority-{i}": wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
+        founder = wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS)
+        policy = {
+            "schema": financial_gate.FOUNDING_POLICY,
+            "authorities": {name: ledger.make_policy(keys.values()) for name, keys in authorities.items()},
+            "founder": {"identity": "founder-activation", "policy": ledger.make_policy(founder.values())},
+        }
+        chain = StandardNativeLedger({**base.genesis, "financial_authority": financial_gate.policy_pin(policy),
+                                      "native_asset": {"symbol": "SOV", "decimals": 9}}, self.backend)
+        release, topology, now = "a" * 40, "b" * 64, 100
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for filename in financial_gate.FOUNDING_FILES.values():
+                (root / filename).write_text(f"Disposable qualification input for {filename}\\n")
+            statement = {
+                "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": chain.chain_id, "release": release,
+                "topology_sha256": topology, "issued_at": now, "valid_until": now + 60,
+                "founding_package": financial_gate.package_commitments(root),
+                "review_evidence": {label: digest("test-evidence", label)
+                                    for label in ("security", "operators", "hardware", "recovery", "economics", "legal")},
+            }
+            adoption = wallet.sign_message(self.backend, founder, financial_gate.constitution_message(statement))
+            confirmation = wallet.sign_message(self.backend, founder, financial_gate.founder_activation_message(statement))
+            approvals = {
+                "statement": statement, "constitution_adoption": adoption, "founder_activation": confirmation,
+                "approvals": {name: wallet.sign_message(self.backend, authorities[name], financial_gate.message(statement))
+                              for name in tuple(authorities)[:3]},
+            }
+            arguments = {"release_sha": release, "topology_sha256": topology, "at_unix": now, "founding_package": root}
+            decision = financial_gate.verify(chain, policy, approvals, **arguments)
+            self.assertEqual(decision.chain_id, chain.chain_id)
+            self.assertEqual(decision.founding_decisions.constitution, statement["founding_package"]["constitution"])
+            self.assertNotEqual(decision.founding_decisions.adoption_id, decision.founding_decisions.activation_id)
+
+            with self.assertRaisesRegex(ValueError, "activation approval"):
+                financial_gate.verify(chain, policy, {k: v for k, v in approvals.items() if k != "founder_activation"},
+                                      **arguments)
+            with self.assertRaises(ValueError):
+                financial_gate.verify(chain, policy, {**approvals, "founder_activation": adoption}, **arguments)
+            with self.assertRaisesRegex(ValueError, "quorum"):
+                financial_gate.verify(chain, policy, {**approvals, "approvals": {}}, **arguments)
+            with self.assertRaisesRegex(ValueError, "unavailable or expired"):
+                financial_gate.verify(chain, policy, approvals, **{**arguments, "at_unix": now + 60})
+            with self.assertRaisesRegex(ValueError, "exact chain"):
+                financial_gate.verify(chain, policy, approvals, **{**arguments, "release_sha": "c" * 40})
+            with self.assertRaisesRegex(ValueError, "review evidence"):
+                incomplete = {key: value for key, value in statement["review_evidence"].items() if key != "legal"}
+                financial_gate.verify(chain, policy, {**approvals, "statement": {**statement, "review_evidence": incomplete}},
+                                      **arguments)
+
+            for filename in financial_gate.FOUNDING_FILES.values():
+                path = root / filename
+                original = path.read_bytes()
+                path.write_bytes(original + b"Changed reviewed bytes")
+                with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, "signed commitments"):
+                    financial_gate.verify(chain, policy, approvals, **arguments)
+                path.write_bytes(original)
+            with self.assertRaisesRegex(ValueError, "four retained founding files"):
+                financial_gate.verify(chain, policy, approvals, **{**arguments, "founding_package": None})
+
     def test_public_intake_bridge_cannot_route_governance_to_the_peer(self):
         chain = self.chain()
         item = self.transfer(chain)

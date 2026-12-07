@@ -1,13 +1,20 @@
 """Build an offline founder review from independently pinned public inputs."""
 
 from argparse import ArgumentParser
+from dataclasses import asdict
+from datetime import UTC, datetime
 from html import escape
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import time
 
-from cryptogenesis import codec, wallet
+from cryptogenesis import codec, financial_gate, wallet
+from cryptogenesis.monetary_activity import financial_admission
+from cryptogenesis.research_storage import read_bounded
 from qualification import founding_genesis_readback
+from qualification.founding_monetary_rehearsal import VerifyOnlyCrypto
+from qualification.unified_rules import StandardNativeLedger
 
 
 SCHEMA = "sovereign.founding-control-review.v1"
@@ -23,6 +30,13 @@ COPY = {
         "readiness": "Founding readiness", "unknown": "Evidence outstanding",
         "partial": "Partial evidence", "qualifying": "Qualifying",
         "supply": "Proposed genesis supply", "precision": "Decimals", "issuance": "Post-genesis issuance",
+        "review_verified": "Independent authority review verified",
+        "decisions_verified": "Protected founder decisions verified",
+        "verified_at": "Verified at", "valid_until": "Review valid until",
+        "verified_hold": "The enrolled operators handle commissioning through the protected activation path.",
+        "adopted": "The enrolled founder’s separate adoption signature is verified for this package.",
+        "authorized": "The enrolled founder’s separate activation signature and authority quorum are verified.",
+        "reviewed": "Authenticated review", "terms": "Exact constitutional terms",
         "package": "Founding package", "proposal": "Proposed allocations", "bucket": "Allocation", "atoms": "Native atoms",
         "total": "Proposed total", "disclosure": "Exact commitments", "reports": "Machine-readable review",
         "local": "Offline review · public verification data",
@@ -54,6 +68,13 @@ COPY = {
         "partial": "Preuves partielles", "qualifying": "En qualification",
         "supply": "Masse monétaire initiale proposée", "precision": "Décimales",
         "issuance": "Émission après la genèse",
+        "review_verified": "Revue des autorités indépendantes vérifiée",
+        "decisions_verified": "Décisions protégées du fondateur vérifiées",
+        "verified_at": "Vérifié le", "valid_until": "Revue valide jusqu’au",
+        "verified_hold": "Les exploitants inscrits procèdent à la mise en service par la voie d’activation protégée.",
+        "adopted": "La signature distincte d’adoption du fondateur inscrit est vérifiée pour ce dossier.",
+        "authorized": "La signature distincte d’activation du fondateur inscrit et le quorum sont vérifiés.",
+        "reviewed": "Revue authentifiée", "terms": "Texte exact de la constitution",
         "package": "Dossier fondateur", "proposal": "Répartition proposée", "bucket": "Affectation",
         "atoms": "Atomes natifs",
         "total": "Total proposé", "disclosure": "Engagements exacts", "reports": "Dossier lisible par machine",
@@ -106,12 +127,14 @@ td,thead th:last-child{text-align:right;font-variant-numeric:tabular-nums;overfl
 tfoot{font-weight:750}details{margin:1.3rem 0}summary{cursor:pointer;padding:.45rem 0}
 dt{font-weight:700;margin-top:.7rem}dd{margin:0;overflow-wrap:anywhere;color:var(--muted);font-family:monospace}
 footer{padding:1rem 0 2rem;border-top:1px solid var(--rule);color:var(--muted)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch;font:inherit}
 @media(max-width:32rem){.button,button{width:100%;justify-content:center}th,td{padding:.55rem .25rem}
 td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem);white-space:nowrap}}
 """
 
 
-def review_package(genesis, consents, proposal, review, expected_review, topology_path, test_genesis):
+def review_package(genesis, consents, proposal, review, expected_review, topology_path, test_genesis, *,
+                   admission=None, at_unix=None):
     if type(test_genesis) is not dict:
         raise ValueError("Founding Control requires the independently pinned TEST genesis")
     readback = founding_genesis_readback.verify(
@@ -119,7 +142,7 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
     )
     evidence = codec.digest(readback["schema"], readback)
     verified = {"software", "validators", "constitution", "genesis"}
-    return {
+    package = {
         "schema": SCHEMA,
         "readback": readback,
         "monetary_proposal": {field: proposal[field] for field in (
@@ -132,16 +155,62 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
         },
         "financial_authorization": {"available": False, "checked": False},
     }
+    if admission is not None:
+        chain = StandardNativeLedger(genesis, VerifyOnlyCrypto())
+        observed_at = int(time()) if at_unix is None else at_unix
+        readiness = financial_admission(chain, admission, (), observed_at, founding_review=True)
+        if (readiness.chain_id, readiness.release_sha, readiness.topology_sha256) != (
+                readback["chain_id"], readback["reviewed_source"], readback["topology_sha256"]):
+            raise ValueError("Authority review differs from the pinned founding readback")
+        package["authority_review"] = {**asdict(readiness), "verified_at": observed_at}
+        for dimension, labels in (("software", (readiness.commitments["release_manifest"],)),
+                                  ("validators", (readiness.evidence["operators"],)),
+                                  ("security", (readiness.evidence["security"], readiness.evidence["hardware"])),
+                                  ("access", (readiness.evidence["recovery"],)),
+                                  ("economics", (readiness.evidence["economics"],))):
+            package["dimensions"][dimension] = {"state": "QUALIFYING", "evidence": list(labels)}
+        activation_file = admission / "activation-approval.json"
+        if activation_file.exists() or activation_file.is_symlink():
+            granted = financial_admission(chain, admission, (), observed_at)
+            if granted.approval_id != readiness.review_id or granted.founding_decisions is None:
+                raise ValueError("Founder decisions differ from the authenticated authority review")
+            package["financial_authorization"] = {
+                "available": False, "checked": True, "decisions": asdict(granted.founding_decisions),
+            }
+            decisions = granted.founding_decisions
+            for dimension, receipt in (("constitution", decisions.adoption_id), ("activation", decisions.activation_id)):
+                package["dimensions"][dimension] = {"state": "QUALIFIED", "evidence": [receipt]}
+    return package
 
 
-def render(registry, language):
+def _utc_timestamp(seconds):
+    try:
+        return datetime.fromtimestamp(seconds, UTC).isoformat()
+    except (OverflowError, OSError, ValueError):
+        return f"{seconds} Unix seconds"
+
+
+def render(registry, language, constitution=""):
     copy = COPY[language]
     readback = registry["readback"]
+    readiness = registry.get("authority_review")
+    signed = registry["financial_authorization"]["checked"]
+    hold = copy["verified_hold"] if signed else copy["held"]
+    review_summary = ""
+    if readiness is not None:
+        agreed = copy["decisions_verified"] if signed else copy["review_verified"]
+        stamp = _utc_timestamp(readiness["verified_at"])
+        expiry = _utc_timestamp(readiness["valid_until"])
+        review_summary = (f'<p><strong>{agreed}</strong><br>{copy["verified_at"]} {stamp}<br>'
+                          f'{copy["valid_until"]} {expiry}</p>')
     rows = []
     for name, label, note in zip(DIMENSIONS, copy["names"], copy["notes"], strict=True):
         result = registry["dimensions"][name]
         state = result["state"]
-        if state == "QUALIFYING":
+        if state == "QUALIFIED":
+            text = copy["reviewed"]
+            note = copy["adopted"] if name == "constitution" else copy["authorized"]
+        elif state == "QUALIFYING":
             text = copy["qualifying"]
         else:
             text = copy["partial"] if result["evidence"] else copy["unknown"]
@@ -161,6 +230,7 @@ def render(registry, language):
         allocations = allocations.replace(",", "\N{NARROW NO-BREAK SPACE}")
         total = total.replace(",", "\N{NARROW NO-BREAK SPACE}")
         supply = supply.replace(",", "\N{NARROW NO-BREAK SPACE}")
+    exact_terms = f'<details><summary>{copy["terms"]}</summary><pre>{escape(constitution)}</pre></details>' if constitution else ""
     return f"""<!doctype html>
 <html lang="{language}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -172,7 +242,7 @@ lang="{copy['alternate']}">{copy['language']}</a></header>
 <main><section class="hero"><h1>{copy['title']}</h1><p>{copy['intro']}</p>
 <div class="actions"><a class="button" href="#package">{copy['review']}</a>
 <button type="button" disabled aria-describedby="activation-hold">{copy['activate']}</button></div>
-<p id="activation-hold">{copy['held']}</p></section>
+<p id="activation-hold">{hold}</p>{review_summary}</section>
 <section aria-labelledby="readiness"><h2 id="readiness">{copy['readiness']}</h2>
 <ul class="grid">{''.join(rows)}</ul></section>
 <section id="package" aria-labelledby="package-title"><h2 id="package-title">{copy['package']}</h2>
@@ -183,13 +253,22 @@ lang="{copy['alternate']}">{copy['language']}</a></header>
 <th scope="col">{copy['bucket']}</th><th scope="col">{copy['atoms']}</th>
 </tr></thead><tbody>{allocations}</tbody><tfoot>
 <tr><th scope="row">{copy['total']}</th><td>{total}</td></tr></tfoot></table>
-<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
+{exact_terms}<details><summary>{copy['disclosure']}</summary><dl>{pins}</dl></details>
 <a href="review.json">{copy['reports']}</a></section></main>
 <footer>{copy['local']}</footer></body></html>
 """
 
 
-def write_review(output, package):
+def write_review(output, package, *, admission=None):
+    constitution = ""
+    if "authority_review" in package:
+        if admission is None:
+            raise ValueError("Exporting an authority review requires its retained founding package")
+        location = admission / "founding-package" / financial_gate.FOUNDING_FILES["constitution"]
+        content = read_bounded(location, codec.MAX_BYTES)
+        if financial_gate.document_commitment(content) != package["authority_review"]["commitments"]["constitution"]:
+            raise ValueError("The constitutional terms changed after verification")
+        constitution = content.decode("utf-8")
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a new review directory")
     with TemporaryDirectory(dir=output.parent) as temporary:
@@ -197,7 +276,7 @@ def write_review(output, package):
         staging.mkdir()
         wallet.write_json(staging / "review.json", package)
         for language in COPY:
-            (staging / f"review-{language}.html").write_text(render(package, language), encoding="utf-8")
+            (staging / f"review-{language}.html").write_text(render(package, language, constitution), encoding="utf-8")
         os.rename(staging, output)
 
 
@@ -206,13 +285,15 @@ def main(argv=None):
     for name in ("genesis", "consents", "proposal", "review", "topology", "test-genesis", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--expected-review", required=True)
+    parser.add_argument("--admission", type=Path, help="optional authenticated financial review directory")
     args = parser.parse_args(argv)
     try:
         package = review_package(
             wallet.read_json(args.genesis), wallet.read_json(args.consents), wallet.read_json(args.proposal),
             wallet.read_json(args.review), args.expected_review, args.topology, wallet.read_json(args.test_genesis),
+            admission=args.admission,
         )
-        write_review(args.output, package)
+        write_review(args.output, package, admission=args.admission)
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.exit(2, f"{error}\n")
     print(args.output / "review-en.html")

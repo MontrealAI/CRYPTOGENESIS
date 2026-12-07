@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from cryptogenesis import codec, genesis_ceremony, ledger, wallet
+from cryptogenesis import codec, financial_gate, genesis_ceremony, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from qualification import founding_control
 from qualification import founding_genesis_readback as readback
@@ -28,6 +28,13 @@ class FoundingGenesisReadbackTests(TestCase):
         keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
                 for name in (*accounts, *validators, *governors)}
         policies = {name: ledger.make_policy(key.values()) for name, key in keys.items()}
+        cls.authority_keys = {f"activation-{i}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
+        cls.founder_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+        cls.activation_policy = {
+            "schema": financial_gate.FOUNDING_POLICY,
+            "authorities": {name: ledger.make_policy(bundle.values()) for name, bundle in cls.authority_keys.items()},
+            "founder": {"identity": "founder-activation", "policy": ledger.make_policy(cls.founder_keys.values())},
+        }
         cls.genesis = ledger.make_genesis(
             {name: {"balance": allocations.get(name, 0), "policy": policies[name]} for name in accounts},
             {name: policies[name] for name in validators}, "Disposable SOV readback fixture",
@@ -36,7 +43,7 @@ class FoundingGenesisReadbackTests(TestCase):
             native_asset={"symbol": "SOV", "decimals": 9},
             native_fees={"collector": "fees", "transfer": 1, "registration": 1},
             validator_economics={"share_bps": 1_000, "payees": dict(zip(validators, allocations))},
-            financial_authority=codec.digest("readback-fixture", "disposable"),
+            financial_authority=financial_gate.policy_pin(cls.activation_policy),
         )
         chain = ledger.Ledger(cls.genesis)
         ports = {name: 9010 + index for index, name in enumerate(validators)}
@@ -135,6 +142,74 @@ class FoundingGenesisReadbackTests(TestCase):
                 self.assertNotIn("<script", page)
             with self.assertRaisesRegex(ValueError, "new review directory"):
                 founding_control.write_review(output, package)
+
+    def test_founder_review_distinguishes_signed_readiness_and_both_signed_decisions(self):
+        test_genesis = deepcopy(self.genesis)
+        del test_genesis["financial_authority"]
+        test_genesis["native_asset"] = {"symbol": "TEST", "decimals": 9}
+        review = {**self.review, "test_chain_id": ledger.Ledger(test_genesis).chain_id}
+        context = (self.genesis, self.consents, self.proposal, review, codec.digest(readback.REVIEW, review),
+                   self.topology_path, test_genesis)
+        release = {"release_sha": review["source"], "topology_sha256": review["topology_sha256"]}
+        crypto = OpenSSLCrypto()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            documents = root / "founding-package"
+            documents.mkdir()
+            for filename in financial_gate.FOUNDING_FILES.values():
+                (documents / filename).write_text(f"Disposable test evidence {filename}\\n", encoding="utf-8")
+            constitution = documents / financial_gate.FOUNDING_FILES["constitution"]
+            constitution.write_text("Texte constitutionnel de qualification & review", encoding="utf-8")
+
+            statement = {
+                "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": review["chain_id"], "release": review["source"],
+                "topology_sha256": review["topology_sha256"], "issued_at": 100, "valid_until": 160,
+                "founding_package": financial_gate.package_commitments(documents),
+                "review_evidence": {label: codec.digest("test-evidence", label)
+                                    for label in ("security", "operators", "hardware", "recovery", "economics", "legal")},
+            }
+            authority = {
+                "statement": statement,
+                "approvals": {name: wallet.sign_message(crypto, self.authority_keys[name], financial_gate.message(statement))
+                              for name in tuple(self.authority_keys)[:3]},
+            }
+            wallet.write_json(root / "release.json", release)
+            wallet.write_json(root / "activation-policy.json", self.activation_policy)
+            wallet.write_json(root / "founding-review.json", authority)
+
+            ready = founding_control.review_package(*context, admission=root, at_unix=110)
+            self.assertEqual(ready["authority_review"]["valid_until"], 160)
+            self.assertEqual(ready["dimensions"]["validators"]["evidence"], [statement["review_evidence"]["operators"]])
+            self.assertFalse(ready["financial_authorization"]["checked"])
+            self.assertIsNone(ready["dimensions"]["activation"]["state"])
+            output = root / "verified-review"
+            founding_control.write_review(output, ready, admission=root)
+            self.assertIn("Texte constitutionnel de qualification &amp; review",
+                          (output / "review-en.html").read_text(encoding="utf-8"))
+
+            activation = {
+                **authority,
+                "constitution_adoption": wallet.sign_message(
+                    crypto, self.founder_keys, financial_gate.constitution_message(statement)),
+                "founder_activation": wallet.sign_message(
+                    crypto, self.founder_keys, financial_gate.founder_activation_message(statement)),
+            }
+            wallet.write_json(root / "activation-approval.json", activation)
+            approved = founding_control.review_package(*context, admission=root, at_unix=110)
+            self.assertEqual(approved["dimensions"]["constitution"]["state"], "QUALIFIED")
+            self.assertEqual(approved["dimensions"]["activation"]["state"], "QUALIFIED")
+            self.assertTrue(approved["financial_authorization"]["checked"])
+            self.assertFalse(approved["financial_authorization"]["available"])
+            complete_output = root / "verified-approvals"
+            founding_control.write_review(complete_output, approved, admission=root)
+            self.assertIn("Protected founder decisions verified",
+                          (complete_output / "review-en.html").read_text(encoding="utf-8"))
+
+            with self.assertRaisesRegex(ValueError, "unavailable or expired"):
+                founding_control.review_package(*context, admission=root, at_unix=160)
+            constitution.write_text("Changed terms after verification", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "changed after verification"):
+                founding_control.write_review(root / "substituted-review", approved, admission=root)
 
     def test_rejects_topology_changes_and_requires_an_observer_leaf(self):
         with TemporaryDirectory() as directory:

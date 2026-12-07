@@ -185,6 +185,9 @@ def run(args):
                 at_unix=int(time()), minimum_height=args.minimum_checkpoint_height, backend=crypto,
             )
         activation = None
+        founding_package = getattr(args, "founding_package", None)
+        if founding_package is not None and "financial_authority" not in genesis:
+            raise LedgerError("unexpected founding package for a valueless genesis")
         if args.compute_admission and "compute_admission" not in genesis:
             raise LedgerError("unexpected Compute admission dossier for this genesis")
         if args.commerce_admission and "commerce_admission" not in genesis:
@@ -217,6 +220,7 @@ def run(args):
                 read_json(args.activation_policy), read_json(args.activation_approval),
                 release_sha=args.release_sha, topology_sha256=args.topology_sha256, at_unix=int(time()),
                 other_keys=protected, compute_review=reviewed_compute, commerce_review=reviewed_commerce,
+                founding_package=founding_package,
             )
         listener = _listener(address, topology.endpoints[identity].port)
         for number in (signal.SIGINT, signal.SIGTERM):
@@ -259,6 +263,7 @@ def main(argv=None):
     launch.add_argument("--minimum-checkpoint-height", type=int, default=1)
     launch.add_argument("--activation-policy", type=Path)
     launch.add_argument("--activation-approval", type=Path)
+    launch.add_argument("--founding-package", type=Path, help="directory of four signed founding artifacts")
     launch.add_argument("--compute-admission", type=Path, help="separate signed financial Compute review package")
     launch.add_argument("--commerce-admission", type=Path, help="separate signed financial Ω Assets review package")
     launch.add_argument("--release-sha")

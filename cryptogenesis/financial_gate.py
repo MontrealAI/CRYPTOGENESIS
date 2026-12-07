@@ -1,16 +1,30 @@
 """Verify separately authorized launch or restart authority for a financial genesis."""
 
 from dataclasses import dataclass
+from hashlib import sha384, sha3_384
 from hmac import compare_digest
+from pathlib import Path
 import re
 
-from .codec import canonical, digest
+from .codec import MAX_BYTES, canonical, digest
 from .ledger import LedgerError, _identifier, _integer, _object
+from .research_storage import read_bounded
 
 
 POLICY = "cryptogenesis.financial-authority.v1"
 APPROVAL = "cryptogenesis.financial-activation.v1"
 DOMAIN = b"CRYPTOGENESIS/owner-approved-activation/v1\x00"
+FOUNDING_POLICY = "cryptogenesis.financial-authority.v2"
+FOUNDING_APPROVAL = "cryptogenesis.financial-activation.v2"
+FOUNDING_DOMAIN = b"CRYPTOGENESIS/authority-approved-founding-activation/v2\x00"
+ADOPTION_DOMAIN = b"CRYPTOGENESIS/founder-constitution-adoption/v1\x00"
+FOUNDER_DOMAIN = b"CRYPTOGENESIS/founder-financial-activation/v1\x00"
+FOUNDING_FILES = {
+    "release_manifest": "release-manifest.json",
+    "constitution": "monetary-constitution.md",
+    "acceptance_record": "acceptance-record.json",
+    "capability_profile": "capability-profile.json",
+}
 _SHA = re.compile(r"[0-9a-f]{40}")
 _DIGEST = re.compile(r"[0-9a-f]{96}:[0-9a-f]{96}")
 
@@ -35,6 +49,24 @@ class ReviewedCommerce:
 
 
 @dataclass(frozen=True)
+class ReviewedFounding:
+    chain_id: str
+    release_sha: str
+    topology_sha256: str
+    review_id: str
+    valid_until: int
+    commitments: dict[str, str]
+    evidence: dict[str, str]
+
+
+@dataclass(frozen=True)
+class FoundingDecisions:
+    constitution: str
+    adoption_id: str
+    activation_id: str
+
+
+@dataclass(frozen=True)
 class AuthorizedActivation:
     chain_id: str
     release_sha: str
@@ -42,6 +74,7 @@ class AuthorizedActivation:
     approval_id: str
     compute_review: str | None = None
     commerce_review: str | None = None
+    founding_decisions: FoundingDecisions | None = None
 
 
 def policy_pin(policy):
@@ -49,23 +82,79 @@ def policy_pin(policy):
 
 
 def message(statement):
-    return DOMAIN + canonical(statement)
+    domain = FOUNDING_DOMAIN if statement.get("schema") == FOUNDING_APPROVAL else DOMAIN
+    return domain + canonical(statement)
+
+
+def _adoption(statement):
+    return {name: statement[name] for name in ("chain_id", "release", "topology_sha256", "founding_package")}
+
+
+def constitution_message(statement):
+    return ADOPTION_DOMAIN + canonical(_adoption(statement))
+
+
+def founder_activation_message(statement):
+    return FOUNDER_DOMAIN + canonical(statement)
+
+
+def document_commitment(content):
+    return sha384(content).hexdigest() + ":" + sha3_384(content).hexdigest()
+
+
+def package_commitments(directory):
+    """Commit to the exact retained founding files without interpreting their contents."""
+    commitments = {}
+    for key, filename in FOUNDING_FILES.items():
+        content = read_bounded(Path(directory) / filename, MAX_BYTES)
+        commitments[key] = document_commitment(content)
+    return commitments
 
 
 def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, other_keys=(), compute_review=None,
-           commerce_review=None):
+           commerce_review=None, founding_package=None):
+    return _verify(ledger, policy, approval, release_sha=release_sha, topology_sha256=topology_sha256,
+                   at_unix=at_unix, other_keys=other_keys, compute_review=compute_review,
+                   commerce_review=commerce_review, founding_package=founding_package, inspection=False)
+
+
+def inspect_founding(ledger, policy, review, **scope):
+    """Authenticate the prerequisite quorum review without issuing startup authority."""
+    return _verify(ledger, policy, review, inspection=True, **scope)
+
+
+def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, inspection, other_keys=(),
+            compute_review=None, commerce_review=None, founding_package=None):
     pinned = ledger.genesis.get("financial_authority")
-    _object(policy, {"schema", "authorities"}, "financial activation policy")
-    if pinned is None or policy["schema"] != POLICY or not compare_digest(policy_pin(policy), pinned):
+    _object(policy, label="financial activation policy")
+    founding = policy.get("schema") == FOUNDING_POLICY
+    if inspection and not founding:
+        raise LedgerError("founding review requires a version-two authority")
+    fields = {"schema", "authorities"}
+    _object(policy, fields | {"founder"} if founding else fields, "financial activation policy")
+    if pinned is None or policy["schema"] not in (POLICY, FOUNDING_POLICY) or not compare_digest(policy_pin(policy), pinned):
         raise LedgerError("financial activation policy differs from the genesis pin")
     authorities = _object(policy["authorities"], label="financial activation authorities")
     if len(authorities) not in (4, 7):
         raise LedgerError("financial activation uses four or seven distinct review authorities")
+    roles = dict(authorities)
+    if founding:
+        founder = _object(policy["founder"], {"identity", "policy"}, "founder authorization role")
+        founder_name = _identifier(founder["identity"], "founder authorization identity")
+        if founder_name in roles:
+            raise LedgerError("founder authorization needs its own role identity")
+        roles[founder_name] = founder["policy"]
+        if ledger.genesis.get("native_asset", {}).get("symbol") != "SOV":
+            raise LedgerError("founding authorization requires the separate SOV financial genesis")
+    elif founding_package is not None:
+        raise LedgerError("unexpected founding package for a version-one authority")
+
     state = ledger.state
     all_keys = set(other_keys)
-    for name, entry in authorities.items():
+    native_roles = set(state["accounts"]) | set(state["validators"]) | set(state.get("governors", ()))
+    for name, entry in roles.items():
         _identifier(name, "financial authority")
-        if name in set(state["accounts"]) | set(state["validators"]) | set(state.get("governors", ())):
+        if name in native_roles:
             raise LedgerError("activation authority needs its own role identity")
         ledger._policy(entry, state["retired_families"], admitted=ledger.active_algorithms)
         ledger._ensure_distinct_keys(state, entry)
@@ -73,15 +162,28 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
         if proposed & all_keys:
             raise LedgerError("activation authorities must have disjoint signing keys")
         all_keys.update(proposed)
-    _object(approval, {"statement", "approvals"}, "activation approval")
-    statement = _object(approval["statement"], {"schema", "chain_id", "release", "topology_sha256",
-                                                "review_evidence", "issued_at", "valid_until"}, "activation statement")
+    approval_fields = {"statement", "approvals"}
+    if founding and not inspection:
+        approval_fields |= {"constitution_adoption", "founder_activation"}
+    _object(approval, approval_fields, "activation approval")
+    statement_fields = {"schema", "chain_id", "release", "topology_sha256", "review_evidence", "issued_at", "valid_until"}
+    if founding:
+        statement_fields.add("founding_package")
+    statement = _object(approval["statement"], statement_fields, "activation statement")
+    expected_schema = FOUNDING_APPROVAL if founding else APPROVAL
     if (type(release_sha) is not str or not _SHA.fullmatch(release_sha)
             or type(topology_sha256) is not str or not re.fullmatch("[0-9a-f]{64}", topology_sha256)
-            or statement["schema"] != APPROVAL or statement["chain_id"] != ledger.chain_id
+            or statement["schema"] != expected_schema or statement["chain_id"] != ledger.chain_id
             or statement["release"] != release_sha or statement["topology_sha256"] != topology_sha256):
         raise LedgerError("activation does not cover the exact chain, source and operator topology")
     expected = {"security", "operators", "hardware", "recovery", "economics"}
+    if founding:
+        expected.add("legal")
+        if founding_package is None:
+            raise LedgerError("founding activation requires the four retained founding files")
+        commitments = _object(statement["founding_package"], set(FOUNDING_FILES), "founding package commitments")
+        if commitments != package_commitments(founding_package):
+            raise LedgerError("founding package differs from the signed commitments")
     commerce = "commerce_admission" in ledger.genesis
     if commerce:
         expected.add("commerce")
@@ -117,6 +219,21 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
     for name, signatures in checked.items():
         ledger._authorize(authorities[name], signatures, message(statement), state["retired_families"],
                           exclude_retired=True)
+    if inspection:
+        return ReviewedFounding(ledger.chain_id, release_sha, topology_sha256,
+                                digest("financial-activation", statement), expires, dict(commitments),
+                                dict(evidence))
+    decisions = None
+    if founding:
+        ledger._authorize(founder["policy"], approval["constitution_adoption"], constitution_message(statement),
+                          state["retired_families"], exclude_retired=True)
+        ledger._authorize(founder["policy"], approval["founder_activation"], founder_activation_message(statement),
+                          state["retired_families"], exclude_retired=True)
+        decisions = FoundingDecisions(
+            commitments["constitution"],
+            digest("founding-constitution-adoption", _adoption(statement)),
+            digest("founder-financial-activation", statement),
+        )
     return AuthorizedActivation(ledger.chain_id, release_sha, topology_sha256, digest("financial-activation", statement),
                                 compute_review.evidence_id if compute_review else None,
-                                commerce_review.evidence_id if commerce_review else None)
+                                commerce_review.evidence_id if commerce_review else None, decisions)

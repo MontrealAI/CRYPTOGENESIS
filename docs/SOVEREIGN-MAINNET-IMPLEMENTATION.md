@@ -89,6 +89,19 @@ The versioned registry, signature domain, artifact hash, chain head, identity sc
 
 Active-validator checkpoint sync uses a trusted witness floor with retained device continuity. Passive recovery is available with separately verified signed snapshots. MetaMask distribution and a Ledger device app have their own external paths. Financial allocations, currency identity and operator signing material stay in private ceremony inputs.
 
+
+### Separate founding decisions and protected startup
+
+The version-two financial policy uses schema `cryptogenesis.financial-authority.v2`. It pins the existing four- or seven-seat authority roster and a distinct `founder` object with a public identity and native signing policy. Enroll this policy's digest in the canonical SOV genesis. Use founder keys distinct from the quorum, spending, validator, governance, checkpoint and application reviewers' keys.
+
+The `cryptogenesis.financial-activation.v2` statement commits to the exact SOV chain, source, topology, validity window, review evidence and the four retained founding files. Use `financial_gate.package_commitments` to calculate commitments for `release-manifest.json`, `monetary-constitution.md`, `acceptance-record.json` and `capability-profile.json`. Obtain the legal, security, custody, operational, recovery and economic commitments from the actual independent reviewers before their quorum signs the statement. Preserve the separately required Compute and commerce endorsements where applicable.
+
+Use the protected signing process to issue two founder approvals. `financial_gate.constitution_message` signs adoption for the chain, source, topology and founding files. `financial_gate.founder_activation_message` signs the activation statement, including the review evidence and expiry. Both signatures and the required authority quorum must verify before a financial peer can obtain startup authority. The retained files must match their exact signed bytes. A readiness review carries the quorum's evidence for inspection and conveys no startup authority.
+
+The financial peer reads the retained documents through `--founding-package` in addition to its existing pinned release, topology and external-device options. The economic audit reads the same files from `founding-package/` within its financial admission directory. Historical version-one authority policies retain their existing format and verification. The established startup and restart window still applies to the exact approved deployment.
+
+Le dossier fondateur version deux inscrit une politique postquantique distincte pour le fondateur. L’adoption de la constitution et l’autorisation d’activation portent des signatures différentes. Le pair compare les quatre documents conservés à leurs engagements signés et exige le quorum des autorités avant d’accorder le droit de démarrer.
+
 ## Français
 
 Le profil natif prolongé poursuit les tours au-delà de l’ancienne limite, vérifie les preuves de progression et conserve les verrous de signature. Le portefeuille en français et en anglais garde les clés sur l’appareil et exige une vérification explicite avant la signature. Le lancement financier reste suspendu à l’examen externe, aux essais avec des opérateurs et du matériel indépendants et à l’autorisation du propriétaire du réseau.

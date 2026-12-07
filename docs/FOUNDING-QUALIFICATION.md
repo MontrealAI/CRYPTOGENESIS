@@ -69,3 +69,11 @@ python -m qualification.founding_control \
 Vincent can open `review-en.html` or `review-fr.html` directly. The source, topology, proposed allocations, sealed consents and chain separation are derived from the verified inputs. Each partial finding links to the keyless readback through `review.json`. An unset machine state means this packet did not establish a qualification status for that area. The output establishes an offline review. Live acceptance, formal monetary adoption and authenticated activation use their separately authorized mechanisms.
 
 L’exploitant prépare le même dossier à partir des fichiers publics authentifiés. Ouvrez `review-fr.html` pour consulter les engagements et la répartition proposée. La qualification indépendante, l’adoption de la constitution et l’activation authentifiée demeurent des décisions distinctes du dossier hors ligne.
+
+### Authenticated review and founder decisions
+
+After the enrolled authority quorum has verified the actual evidence, the release operator can add `--admission "$financial_review"`. The directory holds `release.json`, `activation-policy.json`, `founding-review.json` with the signed quorum statement, and the four exact files in `founding-package/`. The review must match the chain, source and topology already verified by the keyless genesis readback. The display includes the exact constitutional text bound to the review and the verification time and expiry of the quorum's evidence.
+
+If the same directory contains `activation-approval.json`, the viewer verifies both protected founder signatures and shows their separate receipt IDs in `review.json`. Startup authority remains in the financial peer and requires its existing operator and device controls. A static review reports evidence at verification time. Read the current operator and observation records for live network status.
+
+L’option `--admission` vérifie les pièces et le quorum inscrits pour la genèse évaluée. Le dossier affiche le texte constitutionnel exact et la période de validité de la revue. Les signatures protégées d’adoption et d’activation sont vérifiées séparément.
