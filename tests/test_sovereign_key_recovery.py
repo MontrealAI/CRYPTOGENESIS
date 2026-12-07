@@ -63,6 +63,25 @@ class MnemonicVectors(unittest.TestCase):
 
 
 class NativeRecoveryQualification(unittest.TestCase):
+    def test_public_keys_match_independent_nist_acvp_cases(self):
+        library = os.environ.get("SOV_KEY_TEST_LIBCRYPTO")
+        if not library:
+            self.skipTest("run the dedicated recovery qualification with explicit libcrypto")
+        from cryptogenesis.crypto import OpenSSLCrypto
+
+        fixture = json.loads(Path(r.__file__).with_name("acvp-keygen.json").read_text(encoding="utf-8"))
+        self.assertEqual([(group["suite"], len(group["cases"])) for group in fixture["groups"]],
+                         [("ml-dsa-65", 25), ("slh-dsa-sha2-128f", 10)])
+        backend = OpenSSLCrypto(memory_library=library)
+        for group in fixture["groups"]:
+            for case in group["cases"]:
+                with self.subTest(suite=group["suite"], case=case["case"]):
+                    key = r._seeded_key(backend, group["suite"], bytes.fromhex(case["seed"]))
+                    # The provider validated the native SPKI before returning it.
+                    # The final BIT STRING contains the raw NIST public key.
+                    raw = base64.b64decode(key.public_key, validate=True)[-group["public_bytes"]:]
+                    self.assertEqual(hashlib.sha256(raw).hexdigest(), case["public_sha256"])
+
     def test_two_native_families_and_legacy_vault(self):
         # Ordinary full-suite runs have their own native backend controls.
         # The dedicated workflow below requires this exact memory path.
