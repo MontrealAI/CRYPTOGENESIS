@@ -16,7 +16,7 @@ from . import compute_admission, compute_commissioning, production_profile
 
 def context_commitment(ledger, manifest, release):
     context = compute_commissioning.campaign_context(
-        ledger, manifest, release=release, operations=compute_commissioning.COMMERCE_OPERATIONS,
+        ledger, manifest, release=release, operations=compute_commissioning.commerce_operations(ledger.compute_config()),
     )
     return context, digest("sovereign-commerce-commissioning-v1", context)
 
@@ -56,7 +56,8 @@ def verify(target, request, *, release, topology, at_unix, core_review, protecte
     if engine.signed_artifact(request["files"]["metering"], signed["metering"]) != resources:
         raise LedgerError("signed commerce metering differs from certified replay")
     performance = engine.reviewed_performance(
-        shadow, context, deployment, request["files"]["performance"], signed["performance"], engine.COMMERCE_OPERATIONS,
+        shadow, context, deployment, request["files"]["performance"], signed["performance"],
+        engine.commerce_operations(shadow.compute_config()),
     )
     if any(report["operations"][name] > count
            for report in performance["platforms"].values() for name, count in resources["commerce_operations"].items()):

@@ -17,7 +17,8 @@ from qualification.stellar_domain_reader import (
     AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES,
     COMPENSATION_SOURCE,
     DIRECT_TIMED_REPLAY_EXTRA_FILES, READER_EXTRA_FILES, RESOURCE_REPLAY_EXTRA_FILES, TEMPORAL_REPLAY_EXTRA_FILES,
-    DESKTOP_WALLET_EXTRA_FILES, PAYMENT_WALLET_EXTRA_FILES, WALLET_HANDOFF_CODEC, verify, verify_source_files,
+    DESKTOP_WALLET_EXTRA_FILES, PAYMENT_WALLET_EXTRA_FILES, WALLET_HANDOFF_CODEC, WIDE_WALLET_EXTRA_FILES,
+    verify, verify_source_files,
 )
 from qualification.stellar_domain_transport import Wire
 
@@ -153,7 +154,7 @@ class PublicDomainEvidence(TestCase):
             closure = FILES + READER_EXTRA_FILES + RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
             for name in (closure + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                          + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES
-                         + DESKTOP_WALLET_EXTRA_FILES):
+                         + DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES):
                 (root / name).parent.mkdir(exist_ok=True, parents=True)
                 copyfile(ROOT / name, root / name)
             current = {n: sha256((root / n).read_bytes()).hexdigest() for n in FILES}
@@ -220,7 +221,7 @@ class PublicDomainEvidence(TestCase):
                 with self.assertRaisesRegex(ValueError, "wallet and native inspection dependencies"):
                     verify_source_files(PRODUCER, historical, root)
                 asset.write_bytes(original_asset)
-            for name in DESKTOP_WALLET_EXTRA_FILES:
+            for name in DESKTOP_WALLET_EXTRA_FILES + WIDE_WALLET_EXTRA_FILES:
                 member = root / name
                 original = member.read_bytes()
                 member.write_bytes(original + b"\n")

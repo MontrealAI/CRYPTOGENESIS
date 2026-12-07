@@ -104,6 +104,8 @@ Object.assign(fr, {workTitle:"Mandats et séquestre",workUnavailable:"Connectez 
   job_dispute:"Contester le mandat",job_accept:"Accepter le travail vérifié",job_settle:"Régler le séquestre",
   job_cancel:"Annuler le mandat admissible",job_refund:"Rembourser le séquestre admissible"});
 en.computeDetails = "Simulated transaction parameters";
+en.wideRecords = "Economic fabric";
+fr.wideRecords = "Registre économique";
 en.evmPreviewTime = "Earliest EVM preview time (UTC)";
 en.reviewQueued = "Review";
 en.dismissQueued = "Dismiss";
@@ -398,6 +400,9 @@ function updateOverview() {
   get("sync-network").hidden = !(network?.configured && latest?.managed);
   get("new-account-form").hidden = !latest?.verified;
   get("compute-actions").hidden = !latest?.compute_enabled;
+  const wideRecords = get("wide-economy-records");
+  wideRecords.hidden = wideRecords.disabled = !latest?.wide_economy_enabled;
+  if (wideRecords.disabled && get("compute-section").value === wideRecords.value) get("compute-section").selectedIndex = 0;
   get("work-nav").hidden = get("work-content").hidden = !latest?.compute_enabled;
   get("work-unavailable").hidden = Boolean(latest?.compute_enabled);
   if (workPage && (workPage.account !== selected || workPage.tip !== latest?.tip || workPage.chain !== latest?.chain_id)) {

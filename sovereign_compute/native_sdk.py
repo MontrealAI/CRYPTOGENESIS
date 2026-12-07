@@ -182,6 +182,9 @@ def inspect_application(ledger, section, key):
     if section == "jobs":
         from .native_jobs import job_identifier
         job_identifier(key)
+    elif section == "wide_economy":
+        from .wide_economy import record_key
+        record_key(key)
     elif not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}", key):
         raise LedgerError("enter a canonical application record ID")
     proof = record_proof(ledger, section, key)

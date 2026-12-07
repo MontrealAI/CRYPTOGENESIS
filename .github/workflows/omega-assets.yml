@@ -2,9 +2,19 @@ name: SOVEREIGN Ω Assets qualification
 on:
   push:
     branches: [main, integration/sovereign-monetary-evolution, 'research/omega-assets']
+  pull_request:
+    paths:
+      - '.github/workflows/omega-assets.yml'
+      - 'cryptogenesis/economic_amount.py'
+      - 'cryptogenesis/state_pages.py'
+      - 'sovereign_compute/wide_economy.py'
+      - 'sovereign_compute/native.py'
+      - 'tests/test_wide_economy.py'
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
   certify:
     runs-on: ubuntu-24.04
@@ -14,16 +24,18 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2 git
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          ref: ${{ env.EXPECTED_SOURCE }}
           persist-credentials: false
       - run: |
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           python -m pip install -r sovereign_compute/requirements.txt
           python -m unittest tests.test_omega_assets tests.test_omega_commerce tests.test_omega_funded_schedules tests.test_omega_native_usage tests.test_economic_genesis tests.test_completion_profile -v
           python -m qualification.omega_assets_gate certify reference
           python -m qualification.omega_commerce_gate certify reference/commerce
           python -m qualification.omega_usage_gate certify reference/usage
+          SOVEREIGN_WIDE_ECONOMY_EVIDENCE=reference/wide python -m unittest tests.test_wide_economy -v
           git rev-parse HEAD > reference/source.txt
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
@@ -43,6 +55,7 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 libseccomp2 git
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          ref: ${{ env.EXPECTED_SOURCE }}
           persist-credentials: false
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
@@ -51,13 +64,26 @@ jobs:
       - run: |
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(cat reference/source.txt)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(cat reference/source.txt)" = "$EXPECTED_SOURCE"
           python -m pip install -r sovereign_compute/requirements.txt
           python -m unittest tests.test_omega_assets tests.test_omega_commerce tests.test_omega_funded_schedules tests.test_omega_native_usage -v
           python -m qualification.omega_assets_gate verify reference --pins reference/pins.json
           python -m qualification.omega_commerce_gate verify reference/commerce
           python -m qualification.omega_usage_gate verify reference/usage
+          python - <<'PY'
+          from pathlib import Path
+          from cryptogenesis.wallet import read_json
+          from sovereign_compute import proof_bundle, wide_economy
+
+          for workload in ("hierarchy", "licence", "turnover"):
+              archive = Path("reference/wide") / workload
+              pins = read_json(archive / "pins.json")
+              ledger = proof_bundle.load_history(archive, pins)
+              if wide_economy.reconcile(ledger) != read_json(archive / "accounting.json"):
+                  raise ValueError(f"{workload} certified accounting differs from the retained source")
+              print(workload, ledger.height, "certificates and exact economic accounting verified")
+          PY
   wallet-wheel:
     runs-on: ubuntu-24.04
     container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
@@ -68,6 +94,7 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends git
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          ref: ${{ env.EXPECTED_SOURCE }}
           persist-credentials: false
       - run: |
           set -eu

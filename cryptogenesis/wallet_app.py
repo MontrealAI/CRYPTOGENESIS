@@ -262,6 +262,7 @@ class WalletApplication:
                 "native_symbol": metadata.get("native_asset", {}).get("symbol"),
                 "balance_proofs": metadata.get("round_protocol") == SUSTAINED_ROUND_PROFILE,
                 "compute_enabled": bool(config),
+                **({"wide_economy_enabled": True} if "wide_economy" in config else {}),
                 "omega_enabled": "omega_assets" in config,
                 "omega_commerce_enabled": "omega_commerce" in config,
                 "omega_lot_enabled": lot_settlement,
@@ -490,7 +491,7 @@ class WalletApplication:
 
     @staticmethod
     def _review_compute(ledger, account, value):
-        from sovereign_compute import evm_review, native_jobs, omega_assets, omega_meter, open_collections
+        from sovereign_compute import evm_review, native_jobs, omega_assets, omega_meter, open_collections, wide_economy
         from sovereign_compute.native_sdk import read_proposal, simulate
 
         payload = read_proposal(ledger, account, value)
@@ -505,6 +506,9 @@ class WalletApplication:
         review.update(omega_assets.review(ledger, payload))
         review.update(open_collections.signing_review(ledger, payload))
         review.update(evm_review.signing_review(ledger, payload))
+        economic = wide_economy.review(ledger, payload)
+        if economic is not None:
+            review["compute"] = canonical(economic).decode("ascii")
         details = payload["input"]
         if payload["action"] in ("economic_act", "economic_revoke"):
             mandate = ledger.state["compute"]["grants"][details["grant"]]
@@ -702,7 +706,7 @@ class WalletApplication:
         from sovereign_compute.native_sdk import inspect_application
 
         _object(data, {"section", "key"}, "application inspection")
-        if data["section"] not in ("contracts", "jobs", "grants", "receipts", "evm"):
+        if data["section"] not in ("contracts", "jobs", "grants", "receipts", "evm", "wide_economy"):
             raise ValueError("choose a current authenticated application section")
         result = inspect_application(self.history.ledger(), data["section"], data["key"])
         return {"document": canonical(result).decode("ascii")}
@@ -713,11 +717,14 @@ class WalletApplication:
         checked = custody.inspect_request(ledger, loads(data["request"]))
         review = _review(checked)
         if checked["transaction"]["kind"] == "compute":
-            from sovereign_compute import evm_review, omega_assets, open_collections
+            from sovereign_compute import evm_review, omega_assets, open_collections, wide_economy
             payload = checked["transaction"]["payload"]
             review.update(omega_assets.review(ledger, payload))
             review.update(open_collections.signing_review(ledger, payload))
             review.update(evm_review.signing_review(ledger, payload))
+            economic = wide_economy.review(ledger, payload)
+            if economic is not None:
+                review["compute"] = canonical(economic).decode("ascii")
         return review
 
     @staticmethod
