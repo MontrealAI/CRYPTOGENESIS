@@ -1,0 +1,38 @@
+# SOVEREIGN Ω v1.0.0 founding qualification
+
+The current founding software baseline is [immutable RC.13](https://github.com/MontrealAI/CRYPTOGENESIS/releases/tag/sovereign-testnet-v0.1.0-rc.13). These qualification tools exercise two separate choices for its successor.
+
+## Independent SLH-DSA public-vector comparison
+
+The [recorded comparison](evidence/founding-qualification/SLH-PROVIDER-PUBLIC-VECTORS.json) derives ten public SLH-DSA-SHA2-128f NIST vector key pairs using the pinned `slhdsa-c` internal operation. It imports each raw private key using OpenSSL `EVP_PKEY_fromdata`, checks the exported public key, signs a test message, and verifies it using a separate public-only key. All ten wrong-message checks and both invalid-length checks refused. The comparison does not call the OpenSSL testing seed parameter. The upstream implementation is currently designated work in progress and this comparison accepts only published vectors.
+
+From a Git checkout, select the exact upstream revision `4d41884ab277ad7511fdc54123744a565b79b9a1` and a verified OpenSSL 3.5.x compiler and runtime:
+
+```sh
+test "$(git -C "$slh_source" rev-parse HEAD)" = 4d41884ab277ad7511fdc54123744a565b79b9a1
+test -z "$(git -C "$slh_source" status --porcelain)"
+cc -O2 -Wall -Wextra -Werror -std=c99 -shared -fPIC -I "$slh_source" \
+  qualification/sovereign_key_recovery/slh_provider_public_vectors.c \
+  "$slh_source/sha2_256.c" "$slh_source/sha2_512.c" "$slh_source/sha3_api.c" \
+  "$slh_source/sha3_f1600.c" "$slh_source/slh_dsa.c" "$slh_source/slh_prehash.c" \
+  "$slh_source/slh_sha2.c" "$slh_source/slh_shake.c" -lcrypto -o "$work/slh-qualification.so"
+OPENSSL_CONF=/dev/null python -I -B qualification/sovereign_key_recovery/slh_provider_public_vectors.py \
+  "$work/slh-qualification.so"
+```
+
+The production recovery path still needs an admitted maintained backend, independent review of entropy and secret handling, and installed graphical and physical-device qualification. [Upstream SLH source status](https://github.com/pq-code-package/slhdsa-c/tree/4d41884ab277ad7511fdc54123744a565b79b9a1) · [Supported OpenSSL key import](https://docs.openssl.org/3.5/man7/EVP_PKEY-SLH-DSA/#common-slh-dsa-parameters)
+
+## Owner proposal rehearsal on installed RC.13
+
+The rehearsal accepts a private versioned proposal. It checks exact allocation shares, base units, and the native genesis limit. It generates disposable dual-PQ policies for four validators, four governors and five funded owners. It seals a new, explicitly TEST-only genesis and signs a one-atom transfer. A separate verifier with signing disabled reproduces the certified result. Replacing TEST in that genesis invalidates its original possession record.
+
+The proposal JSON has schema `sovereign.founding-monetary-proposal.v1`, status `owner-review`, symbol `SOV`, an integer `decimals`, an integer `genesis_supply_whole_units`, zero `post_genesis_issuance_atoms`, and integer `allocation_basis_points` for `frontier-reserve`, `network-security`, `ecosystem`, `treasury` and `founder`, totaling exactly 10,000. The ceremony always substitutes TEST before it creates disposable keys. Its outputs cannot be used as a real-value identity.
+
+Authenticate the public RC.13 wheel as described in the [reproduction guide](VALUE-TRANSCENDENCE-RC13.md). Run:
+
+```sh
+"$vault_python" -I -B qualification/founding_monetary_rehearsal.py \
+  --proposal "$trusted_proposal" --wheel "$rc13_wheel" --output "$work/founding-test"
+```
+
+The actual financial genesis additionally requires approved monetary implementation, actual custody enrollments and external evidence under [the financial activation policy](SOVEREIGN-MAINNET-IMPLEMENTATION.md). The existing valueless monetary constitution remains subject to its original admission rules. [Commissioning record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13) · [Value qualification](https://github.com/MontrealAI/CRYPTOGENESIS/issues/82)
