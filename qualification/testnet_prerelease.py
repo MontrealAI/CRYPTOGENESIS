@@ -98,12 +98,16 @@ def write_json(path, data):
 
 
 def canonical_source(*, tag=TAG, approved_source=""):
-    sha = os.environ["GITHUB_SHA"]
-    branch = "release/" + tag
     checked(tag == TAG or SUCCESSOR_TAG.fullmatch(tag), "unsupported valueless release tag")
     if tag != TAG:
         checked(os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and approved_source,
                 "a successor requires manual dispatch with an explicitly approved source")
+    return canonical_release_source(tag, approved_source)
+
+
+def canonical_release_source(tag, approved_source):
+    sha = os.environ["GITHUB_SHA"]
+    branch = "release/" + tag
     checked(not approved_source or approved_source == sha, "approved release source differs from dispatch source")
     checked(re.fullmatch("[0-9a-f]{40}", sha) and os.environ["GITHUB_REPOSITORY"] == REPO
             and os.environ["GITHUB_REF"] == "refs/heads/" + branch and git("rev-parse", "HEAD") == sha,
@@ -489,9 +493,9 @@ def remember_release(identifier, tag):
             stream.write(message + "\n")
 
 
-def check_release(entry, identifier, sha, notes, tag, title):
+def check_release(entry, identifier, sha, notes, tag, title, *, prerelease=True):
     checked(isinstance(entry, dict) and positive_id(entry["id"]) == identifier and entry["tag_name"] == tag
-            and entry["target_commitish"] == sha and entry["name"] == title and entry["prerelease"] is True
+            and entry["target_commitish"] == sha and entry["name"] == title and entry["prerelease"] is prerelease
             and type(entry["draft"]) is bool and isinstance(entry["body"], str)
             and entry["body"].replace("\r\n", "\n") == notes,
             "release ID, tag, source, title, notes or flags differ from this release")
@@ -499,11 +503,11 @@ def check_release(entry, identifier, sha, notes, tag, title):
     return entry
 
 
-def read_release(identifier, sha, notes, tag, title):
+def read_release(identifier, sha, notes, tag, title, *, prerelease=True):
     for attempt in range(3):
         entry = api(f"releases/{identifier}", optional=True)
         if entry is not None:
-            return check_release(entry, identifier, sha, notes, tag, title)
+            return check_release(entry, identifier, sha, notes, tag, title, prerelease=prerelease)
         if attempt < 2:
             sleep(1)
     raise ValueError(f"release ID {identifier} is unavailable; resume by this ID after checking access")
@@ -591,30 +595,40 @@ def release_presentation(tag, sha):
 def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_source=""):
     verify_directory(output, sha, runs, tag=tag)
     check_attestation(output, sha, bundle, tag=tag)
-    require_immutable_releases()
     files = {file.name: file for file in output.iterdir()}
-    proof_name = "SHA256SUMS.sigstore.json"
-    files[proof_name] = bundle
-    names_and_digests = {name: digest_value(path) for name, path in files.items()}
+    files["SHA256SUMS.sigstore.json"] = bundle
     title, notes = release_presentation(tag, sha)
+    return publish_verified_files(
+        files, sha, selected_id, tag=tag, title=title, notes=notes, prerelease=True,
+        recheck_source=lambda: canonical_source(tag=tag, approved_source=approved_source),
+        verify_attestation=lambda path: check_attestation(output, sha, path, tag=tag),
+    )
+
+
+def publish_verified_files(files, sha, selected_id, *, tag, title, notes, prerelease, recheck_source,
+                           verify_attestation=None):
+    """Publish a caller-verified inventory without replacing a tag or an uploaded asset."""
+    require_immutable_releases()
+    names_and_digests = {name: digest_value(path) for name, path in files.items()}
+    prerelease_flag = "true" if prerelease else "false"
     tag_ref = "git/ref/tags/" + tag
     identifier = release_id_to_resume(selected_id, tag, title)
     entry = None
     if identifier is not None:
         remember_release(identifier, tag)
-        entry = read_release(identifier, sha, notes, tag, title)
+        entry = read_release(identifier, sha, notes, tag, title, prerelease=prerelease)
     ref = api(tag_ref, optional=True)
     if ref is not None:
         checked(ref["object"]["type"] == "commit" and ref["object"]["sha"] == sha, "existing tag differs from the qualified commit")
         checked(identifier is not None, "reserved tag exists without a discoverable release; supply the recorded release ID before retrying")
     if entry is None:
         new = api("releases", method="POST", fields=[("tag_name", tag), ("target_commitish", sha), ("name", title),
-                  ("body", notes), ("draft", "true"), ("prerelease", "true"), ("make_latest", "false")])
+                  ("body", notes), ("draft", "true"), ("prerelease", prerelease_flag), ("make_latest", "false")])
         identifier = positive_id(new["id"])
         remember_release(identifier, tag)
-        check_release(new, identifier, sha, notes, tag, title)
+        check_release(new, identifier, sha, notes, tag, title, prerelease=prerelease)
         checked(new["draft"] is True, "GitHub did not create a draft")
-        entry = read_release(identifier, sha, notes, tag, title)
+        entry = read_release(identifier, sha, notes, tag, title, prerelease=prerelease)
         checked(entry["draft"] is True, "created release was published concurrently")
         release_id_to_resume(identifier, tag, title)  # Reject a competing tag or title even if the created draft is omitted.
 
@@ -628,7 +642,8 @@ def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_so
 
     inventory = assets_by_name(identifier)
     present = {name:row["digest"] for name,row in inventory.items()}
-    if proof_name in present and present[proof_name] != names_and_digests[proof_name]:
+    proof_name = "SHA256SUMS.sigstore.json"
+    if verify_attestation is not None and proof_name in present and present[proof_name] != names_and_digests[proof_name]:
         # Retries may produce distinct valid timestamped attestations for identical subjects.
         with tempfile.TemporaryDirectory() as directory:
             prior = Path(directory) / proof_name
@@ -636,24 +651,26 @@ def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_so
             with prior.open("wb") as stream:
                 gh("api", "-H", "Accept: application/octet-stream", f"repos/{REPO}/releases/assets/{asset_id}", stdout=stream)
             checked(digest_value(prior) == present[proof_name], "prior attestation bytes differ from the recorded asset")
-            check_attestation(output, sha, prior, tag=tag)
+            verify_attestation(prior)
         names_and_digests[proof_name] = present[proof_name]
     checked(present.items() <= names_and_digests.items(), "unexpected or differing existing release asset")
     for name in sorted(names_and_digests.keys() - present.keys()):
         checked(entry["draft"], "published release lacks expected assets")
         upload_asset(identifier, name, files[name], names_and_digests[name])
     checked({n:r["digest"] for n,r in assets_by_name(identifier).items()} == names_and_digests, "remote asset digest verification failed")
-    checked(canonical_source(tag=tag, approved_source=approved_source) == sha and api(tag_ref)["object"] == ref["object"],
-            "source or immutable tag changed")
     release_id_to_resume(identifier, tag, title)
-    if read_release(identifier, sha, notes, tag, title)["draft"]:
+    draft = read_release(identifier, sha, notes, tag, title, prerelease=prerelease)["draft"]
+    if draft:
         require_immutable_releases()
-        api(f"releases/{identifier}", method="PATCH", fields=[("draft", "false"), ("prerelease", "true"), ("make_latest", "false")])
-    result = read_release(identifier, sha, notes, tag, title)
+    checked(api(tag_ref)["object"] == ref["object"] and recheck_source() == sha, "source or immutable tag changed")
+    if draft:
+        api(f"releases/{identifier}", method="PATCH", fields=[("draft", "false"), ("prerelease", prerelease_flag), ("make_latest", "false")])
+    result = read_release(identifier, sha, notes, tag, title, prerelease=prerelease)
     checked(result["draft"] is False and api(tag_ref)["object"] == ref["object"]
             and {n:r["digest"] for n,r in assets_by_name(identifier).items()} == names_and_digests,
-            "published immutable prerelease, tag or final asset inventory could not be verified")
+            "published immutable release, tag or final asset inventory could not be verified")
     print(result["html_url"])
+    return result
 
 
 def main():

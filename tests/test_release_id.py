@@ -40,7 +40,7 @@ class ReleaseAPI:
             return self.ref
         if path == "releases" and method == "POST":
             assert self.created is None
-            self.created = dict(data, id=37, draft=True, prerelease=True,
+            self.created = dict(data, id=37, draft=True, prerelease=data["prerelease"] == "true",
                                 html_url=f"https://github.com/{release.REPO}/releases/tag/{self.tag}")
             return self.created.copy()
         if path == "releases/37/assets?per_page=100":

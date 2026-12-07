@@ -57,6 +57,8 @@ REPLAY_FILE_PROFILES = {
     "a75706d9273ad9f884ee4bb456b3143afbb5cc0d7efc7f7e1c1395e69a7015b2",  # Checked proposal reuse
     "b2fc3dc21c4516e55627c01b5b87df258542b351db361f273bfdb35060d14209",  # Backup and QR wallet journey
     "116dbb5407775633b18368d605aec82bbc075bf3e7a97fb375ac13258453833a",  # Desktop wallet provider selection
+    "0654bb76997a2564a01669eac3f2ea50c795a3be3f322e90e99abc25ba6d8876",  # Opt-in TEST validator expansion
+    "3a0774b193aba9a572f7a01338e353904152d7416b6b119829709a5db6200d7c",  # Certified founding boundary
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -180,12 +182,27 @@ WIDE_WALLET_REPLAY_PROFILES = {
         "94449af0ca5eb9e78bcdf079a0eaaa2c2973e230d800b0a1abb32567b4b7ef79",  # With independent mirrors
         "9c93a6366da52b36d401be80a92f9ffed8bcc5a5715d2a7fc75aa935d208da97",  # Integrated wallet and first-install verifier
     },
+    "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377": {
+        "c7438bc6173d874f5d73fae8a98d065db5f128c8740f41c1d96bf5ded68b2cec",  # TEST validator expansion
+    },
+    # This integrated profile additionally requires the browser submission source.
+    "de0b626fab10e1b9d7b0b5d9f04342d5e6cb6c2cee004a0fb770f6f74386f1f5": set(),
 }
 WIDE_WALLET_EXTRA_FILES = (
     "cryptogenesis/economic_amount.py",
     "sovereign_compute/wide_economy.py",
     "sovereign_compute/proof_bundle.py",
 )
+# Browser releases also bind the public submission path used by this reader.
+BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
+BROWSER_WALLET_REPLAY_CLOSURES = {
+    "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
+        "9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90",
+    "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377":
+        "96660c93a437e2042edd6cb3c29b6269be2d2d8f9af2b43ef4bfc2973237e78e",  # With TEST validator expansion
+    "de0b626fab10e1b9d7b0b5d9f04342d5e6cb6c2cee004a0fb770f6f74386f1f5":
+        "c4d2d4bf22ca58b25b71511e95ae72fc9be04070273ed3e70d145f4bd178bf82",  # Certified founding boundary
+}
 COMPENSATION_REPLAY_PROFILES = {
     COMPENSATION_WALLET_PROFILE: COMPENSATION_REPLAY_CLOSURE,
     "ab3447802bb3fe34bb7f4caa671abb366dc3d4388ada13b91de6711e7aabc192":
@@ -358,7 +375,14 @@ def verify_source_files(source, recorded, installed_root):
                       else "installed validator compensation source is missing" if name == COMPENSATION_SOURCE
                       else "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                 installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
-            check(sha256(canonical(installed)).hexdigest() in expected_closures,
+            approved = sha256(canonical(installed)).hexdigest() in expected_closures
+            browser_closure = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
+            if not approved and browser_closure is not None:
+                submission_source = installed_root / BROWSER_SUBMISSION_SOURCE
+                check(submission_source.is_file(), "installed browser submission source is missing")
+                installed[BROWSER_SUBMISSION_SOURCE] = sha256(submission_source.read_bytes()).hexdigest()
+                approved = sha256(canonical(installed)).hexdigest() == browser_closure
+            check(approved,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
             return
         if authenticated_profile is not None or wallet_profile == WALLET_HANDOFF_BASE or compensation_closure is not None:

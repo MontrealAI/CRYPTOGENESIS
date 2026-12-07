@@ -1,0 +1,586 @@
+from base64 import b64decode
+from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
+from hashlib import sha256
+from io import StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, wallet
+from cryptogenesis.crypto import OpenSSLCrypto
+from qualification import financial_continuity, founding_control, founding_publication, operational_succession, production_release
+from qualification import founding_genesis_readback as readback
+from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
+from qualification.unified_rules import StandardNativeLedger
+from qualification.wallet_journey import SealingFixture
+from tests.production_qualification_fixture import qualification_records
+
+
+class FoundingGenesisReadbackTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.proposal = {
+            "schema": PROFILE, "status": "owner-review", "symbol": "SOV", "decimals": 9,
+            "genesis_supply_whole_units": 1_000_000_000, "post_genesis_issuance_atoms": 0,
+            "allocation_basis_points": {"frontier-reserve": 5_000, "network-security": 2_000,
+                                        "ecosystem": 1_500, "treasury": 978, "founder": 522},
+        }
+        _, allocations = exact_allocations(cls.proposal)
+        validators = tuple(f"validator-{index}" for index in range(4))
+        governors = tuple(f"governor-{index}" for index in range(4))
+        accounts = (*allocations, "fees")
+        crypto = OpenSSLCrypto()
+        keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+                for name in (*accounts, *validators, *governors)}
+        cls.fixture_keys = keys
+        policies = {name: ledger.make_policy(key.values()) for name, key in keys.items()}
+        cls.authority_keys = {f"activation-{i}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
+        cls.founder_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+        cls.activation_policy = {
+            "schema": financial_gate.FOUNDING_POLICY,
+            "authorities": {name: ledger.make_policy(bundle.values()) for name, bundle in cls.authority_keys.items()},
+            "founder": {"identity": "founder-activation", "policy": ledger.make_policy(cls.founder_keys.values())},
+        }
+        cls.genesis = ledger.make_genesis(
+            {name: {"balance": allocations.get(name, 0), "policy": policies[name]} for name in accounts},
+            {name: policies[name] for name in validators}, "Disposable SOV readback fixture",
+            pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
+            governors={name: policies[name] for name in governors},
+            native_asset={"symbol": "SOV", "decimals": 9},
+            native_fees={"collector": "fees", "transfer": 1, "registration": 1},
+            validator_economics={"share_bps": 1_000, "payees": dict(zip(validators, allocations))},
+            financial_authority=financial_gate.policy_pin(cls.activation_policy),
+        )
+        chain = ledger.Ledger(cls.genesis)
+        ports = {name: 9010 + index for index, name in enumerate(validators)}
+        candidate = {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": cls.genesis,
+                     "chain_id": chain.chain_id, "ports": ports}
+        cls.consents = {"chain_id": chain.chain_id, "ports": ports, "approvals": [
+            genesis_ceremony.approve(candidate, chain.chain_id, role, name, keys[name])
+            for role, names in (("owner", accounts), ("validator", validators), ("governor", governors))
+            for name in names
+        ]}
+        cls.topology = {"format": "cryptogenesis.peer-topology.v1", "chain_id": chain.chain_id,
+                        "peers": {name: {"address": "127.0.0.1", "port": port, "name": "localhost",
+                                         "pin": sha256(name.encode()).hexdigest()}
+                                  for name, port in ports.items()},
+                        "observer_pins": [sha256(b"test observer").hexdigest()]}
+        directory = TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.topology_path = Path(directory.name) / "topology.json"
+        source = codec.canonical(cls.topology)
+        cls.topology_path.write_bytes(source)
+        cls.review = {"schema": readback.REVIEW, "chain_id": chain.chain_id, "source": "a" * 40,
+                      "topology_sha256": sha256(source).hexdigest(), "proposal": codec.digest(PROFILE, cls.proposal),
+                      "allocation_accounts": {role: role for role in allocations}}
+        cls.expected_review = codec.digest(readback.REVIEW, cls.review)
+
+    def verify(self, **changes):
+        return readback.verify(**({"genesis": self.genesis, "consents": self.consents, "proposal": self.proposal,
+                                   "review": self.review, "expected_review": self.expected_review,
+                                   "topology_path": self.topology_path} | changes))
+
+    def test_reconciles_disposable_genesis_without_authorizing_activation(self):
+        receipt = self.verify()
+        self.assertEqual(receipt["opening_supply_atoms"], "1000000000000000000")
+        self.assertEqual(receipt["allocations_atoms"]["founder"], "52200000000000000")
+        self.assertEqual((receipt["validators"], receipt["observer_leaves"]), (4, 1))
+        self.assertFalse(receipt["activation_checked"])
+
+    def test_rejects_changes_to_reviewed_amounts_and_role_consents(self):
+        with self.assertRaisesRegex(ValueError, "independently retained commitment"):
+            self.verify(expected_review=codec.digest(readback.REVIEW, {}))
+        proposal = {**self.proposal, "genesis_supply_whole_units": 900_000_000}
+        with self.assertRaisesRegex(ValueError, "monetary proposal differs"):
+            self.verify(proposal=proposal)
+        genesis = deepcopy(self.genesis)
+        genesis["accounts"]["founder"]["balance"] -= 1
+        genesis["accounts"]["fees"]["balance"] += 1
+        review = {**self.review, "chain_id": ledger.Ledger(genesis).chain_id}
+        with self.assertRaisesRegex(ValueError, "exact reviewed allocations"):
+            self.verify(genesis=genesis, review=review, expected_review=codec.digest(readback.REVIEW, review))
+        consents = {**self.consents, "approvals": self.consents["approvals"][:-1]}
+        with self.assertRaisesRegex(ValueError, "must attest"):
+            self.verify(consents=consents)
+        with self.assertRaisesRegex(ValueError, "different genesis"):
+            self.verify(consents={**self.consents, "chain_id": "TEST"})
+
+    def test_retains_a_separately_pinned_valueless_test_genesis(self):
+        genesis = deepcopy(self.genesis)
+        del genesis["financial_authority"]
+        genesis["native_asset"] = {"symbol": "TEST", "decimals": 9}
+        chain_id = ledger.Ledger(genesis).chain_id
+        review = {**self.review, "test_chain_id": chain_id}
+        pins = {"review": review, "expected_review": codec.digest(readback.REVIEW, review)}
+        self.assertEqual(self.verify(test_genesis=genesis, **pins)["test_chain_id"], chain_id)
+        with self.assertRaisesRegex(ValueError, "valueless TEST"):
+            self.verify(test_genesis=self.genesis, **pins)
+        with self.assertRaisesRegex(ValueError, "separately retained chain"):
+            self.verify(test_genesis={**genesis, "name": "Another TEST ceremony"}, **pins)
+        with self.assertRaises(ValueError):
+            self.verify(**pins)
+
+    def test_founder_review_only_reports_evidenced_progress(self):
+        test_genesis = deepcopy(self.genesis)
+        del test_genesis["financial_authority"]
+        test_genesis["native_asset"] = {"symbol": "TEST", "decimals": 9}
+        test_chain = ledger.Ledger(test_genesis).chain_id
+        review = {**self.review, "test_chain_id": test_chain}
+        package = founding_control.review_package(
+            self.genesis, self.consents, self.proposal, review, codec.digest(readback.REVIEW, review),
+            self.topology_path, test_genesis,
+        )
+        self.assertEqual(package["readback"]["test_chain_id"], test_chain)
+        self.assertEqual(package["dimensions"]["genesis"]["state"], "QUALIFYING")
+        self.assertIsNone(package["dimensions"]["constitution"]["state"])
+        self.assertTrue(package["dimensions"]["constitution"]["evidence"])
+        self.assertEqual(package["dimensions"]["security"], {"state": None, "evidence": []})
+        self.assertFalse(package["financial_authorization"]["available"])
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "review"
+            founding_control.write_review(output, package)
+            self.assertEqual(wallet.read_json(output / "review.json"), package)
+            for language, title in (("en", "The birth of a sovereign economy"),
+                                    ("fr", "La naissance d’une économie souveraine")):
+                page = (output / f"review-{language}.html").read_text(encoding="utf-8")
+                self.assertIn(title, page)
+                self.assertIn('<button type="button" disabled aria-describedby="activation-hold">', page)
+                self.assertEqual(page.count('id="activation-hold"'), 1)
+                self.assertIn(f'<p id="activation-hold">{founding_control.COPY[language]["held"]}</p>', page)
+                self.assertNotIn("<script", page)
+            with self.assertRaisesRegex(ValueError, "new review directory"):
+                founding_control.write_review(output, package)
+
+    def test_founder_review_distinguishes_signed_readiness_and_both_signed_decisions(self):
+        test_genesis = deepcopy(self.genesis)
+        del test_genesis["financial_authority"]
+        test_genesis["native_asset"] = {"symbol": "TEST", "decimals": 9}
+        review = {**self.review, "test_chain_id": ledger.Ledger(test_genesis).chain_id}
+        context = (self.genesis, self.consents, self.proposal, review, codec.digest(readback.REVIEW, review),
+                   self.topology_path, test_genesis)
+        release = {"release_sha": review["source"], "topology_sha256": review["topology_sha256"]}
+        crypto = OpenSSLCrypto()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            documents = root / "founding-package"
+            documents.mkdir()
+            for filename in financial_gate.FOUNDING_FILES.values():
+                (documents / filename).write_text(f"Disposable test evidence {filename}\\n", encoding="utf-8")
+            constitution = documents / financial_gate.FOUNDING_FILES["constitution"]
+            constitution.write_text("Texte constitutionnel de qualification & review", encoding="utf-8")
+
+            assets = root / "assets"
+            assets.mkdir()
+            wallet_download = assets / "sovereign-wallet.html"
+            wallet_download.write_bytes(b"qualified disposable wallet")
+            (assets / "validator-linux-amd64").write_bytes(b"qualified disposable validator")
+            genesis_path = root / "canonical-genesis.json"
+            wallet.write_json(genesis_path, self.genesis)
+            publication_args = [
+                "--genesis", str(genesis_path), "--chain-id", review["chain_id"], "--source", review["source"],
+                "--assets", str(assets),
+            ]
+            with redirect_stdout(StringIO()) as manifest_output:
+                founding_publication.main(["prepare", *publication_args])
+            manifest_path = documents / financial_gate.FOUNDING_FILES["release_manifest"]
+            manifest_path.write_text(manifest_output.getvalue(), encoding="utf-8")
+            manifest = wallet.read_json(manifest_path)
+            self.assertEqual(manifest["tag"], "v1.0.0")
+            self.assertEqual(manifest["assets"][wallet_download.name]["sha256"],
+                             sha256(wallet_download.read_bytes()).hexdigest())
+            with self.assertRaisesRegex(ValueError, "financially distinct SOV"):
+                founding_publication.manifest(StandardNativeLedger(test_genesis, crypto), review["source"], assets)
+
+            statement = {
+                "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": review["chain_id"], "release": review["source"],
+                "topology_sha256": review["topology_sha256"], "issued_at": 100, "valid_until": 160,
+                "founding_package": financial_gate.package_commitments(documents),
+                "review_evidence": {label: codec.digest("test-evidence", label)
+                                    for label in ("security", "operators", "hardware", "recovery", "economics", "legal")},
+            }
+            authority = {
+                "statement": statement,
+                "approvals": {name: wallet.sign_message(crypto, self.authority_keys[name], financial_gate.message(statement))
+                              for name in tuple(self.authority_keys)[:3]},
+            }
+            wallet.write_json(root / "release.json", release)
+            wallet.write_json(root / "activation-policy.json", self.activation_policy)
+            wallet.write_json(root / "founding-review.json", authority)
+
+            ready = founding_control.review_package(*context, admission=root, at_unix=110)
+            self.assertEqual(ready["authority_review"]["valid_until"], 160)
+            self.assertEqual(ready["dimensions"]["validators"]["evidence"], [statement["review_evidence"]["operators"]])
+            self.assertFalse(ready["financial_authorization"]["checked"])
+            self.assertIsNone(ready["dimensions"]["activation"]["state"])
+            output = root / "verified-review"
+            founding_control.write_review(output, ready, admission=root)
+            self.assertIn("Texte constitutionnel de qualification &amp; review",
+                          (output / "review-en.html").read_text(encoding="utf-8"))
+            transcripts = {}
+            for decision, filename in founding_control.DECISION_FILES.items():
+                download = f'download="{filename}"'
+                for language in ("en", "fr"):
+                    self.assertIn(download, (output / f"review-{language}.html").read_text(encoding="utf-8"))
+                request = wallet.read_json(output / filename)
+                self.assertEqual(request["decision"], decision)
+                self.assertEqual(request["statement"], statement)
+                self.assertEqual(request["review_id"], ready["authority_review"]["review_id"])
+                self.assertEqual(request["authority_policy"], self.genesis["financial_authority"])
+                transcripts[decision] = b64decode(request["transcript_base64"], validate=True)
+            self.assertEqual(transcripts["constitution_adoption"], financial_gate.constitution_message(statement))
+            self.assertEqual(transcripts["founder_activation"], financial_gate.founder_activation_message(statement))
+            self.assertNotEqual(*transcripts.values())
+
+            args = ["--admission", str(root), "--topology", str(self.topology_path), "--expected-review", context[4]]
+            for name, payload in (("genesis", self.genesis), ("consents", self.consents), ("proposal", self.proposal),
+                                  ("review", review), ("test-genesis", test_genesis)):
+                path = root / f"{name}.json"
+                wallet.write_json(path, payload)
+                args.extend((f"--{name}", str(path)))
+            for decision, filename in founding_control.DECISION_FILES.items():
+                stdout = StringIO()
+                with patch.object(founding_control, "time", return_value=110), redirect_stdout(stdout):
+                    founding_control.main(
+                        [*args, "--verify-signing-request", str(output / filename), "--decision", decision],
+                    )
+                verified = json.loads(stdout.getvalue())
+                self.assertEqual(verified["request"], wallet.read_json(output / filename))
+                self.assertEqual(verified["constitution"], constitution.read_text(encoding="utf-8"))
+                self.assertEqual(verified["verified_at"], 110)
+                self.assertEqual(verified["genesis_readback"]["chain_id"], review["chain_id"])
+
+            adoption = output / founding_control.DECISION_FILES["constitution_adoption"]
+            activation_request = output / founding_control.DECISION_FILES["founder_activation"]
+
+            def signing_preflight(path, now=110):
+                with patch.object(founding_control, "time", return_value=now):
+                    return founding_control.verify_signing_request(
+                        *context, admission=root, decision="constitution_adoption", request=path,
+                    )
+
+            with self.assertRaisesRegex(ValueError, "differs from the authenticated founder decision"):
+                signing_preflight(activation_request)
+            changed = root / "changed-request.json"
+            for substitution in (
+                {**wallet.read_json(adoption), "transcript_base64": wallet.read_json(activation_request)["transcript_base64"]},
+                {**wallet.read_json(adoption), "statement": {**statement, "valid_until": 999}},
+                {**wallet.read_json(adoption), "schema": "sovereign.founder-decision-request.v0"},
+            ):
+                wallet.write_json(changed, substitution, replace=True)
+                with self.assertRaisesRegex(ValueError, "differs from the authenticated founder decision"):
+                    signing_preflight(changed)
+            with self.assertRaisesRegex(ValueError, "unavailable or expired"):
+                signing_preflight(adoption, now=160)
+            constitution.write_text("Changed constitution", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "differs from the signed commitments"):
+                signing_preflight(adoption)
+            constitution.write_text("Texte constitutionnel de qualification & review", encoding="utf-8")
+
+            activation = {
+                **authority,
+                "constitution_adoption": wallet.sign_message(
+                    crypto, self.founder_keys, transcripts["constitution_adoption"]),
+                "founder_activation": wallet.sign_message(
+                    crypto, self.founder_keys, transcripts["founder_activation"]),
+            }
+            wallet.write_json(root / "activation-approval.json", activation)
+            with self.assertRaisesRegex(ValueError, "no pending signing request"):
+                signing_preflight(adoption)
+            with patch.object(founding_publication, "time", return_value=110), redirect_stdout(StringIO()) as readback_output:
+                founding_publication.main(["verify", *publication_args, "--admission", str(root)])
+            publication = codec.loads(readback_output.getvalue())
+            self.assertEqual(publication["schema"], founding_publication.READBACK)
+            self.assertEqual(publication["source"], review["source"])
+            self.assertEqual(publication["assets"], 2)
+            self.assertEqual(publication["manifest"], statement["founding_package"]["release_manifest"])
+            extra = assets / "unreviewed-download.txt"
+            extra.write_bytes(b"another candidate")
+            with self.assertRaisesRegex(ValueError, "differs from the signed founding release"):
+                founding_publication.verify(StandardNativeLedger(self.genesis, crypto), review["source"], assets,
+                                           root, now=110)
+            extra.unlink()
+            original_bytes = wallet_download.read_bytes()
+            wallet_download.write_bytes(original_bytes + b" altered")
+            with self.assertRaisesRegex(ValueError, "differs from the signed founding release"):
+                founding_publication.verify(StandardNativeLedger(self.genesis, crypto), review["source"], assets,
+                                           root, now=110)
+            wallet_download.write_bytes(original_bytes)
+            self.check_production_publication_binding(crypto, root, documents, manifest_path, activation, release)
+            approved = founding_control.review_package(*context, admission=root, at_unix=110)
+            self.assertEqual(approved["dimensions"]["constitution"]["state"], "QUALIFIED")
+            self.assertEqual(approved["dimensions"]["activation"]["state"], "QUALIFIED")
+            self.assertTrue(approved["financial_authorization"]["checked"])
+            self.assertFalse(approved["financial_authorization"]["available"])
+            complete_output = root / "verified-approvals"
+            founding_control.write_review(complete_output, approved, admission=root)
+            self.assertIn("Protected founder decisions verified",
+                          (complete_output / "review-en.html").read_text(encoding="utf-8"))
+            for filename in founding_control.DECISION_FILES.values():
+                self.assertFalse((complete_output / filename).exists())
+
+            with self.assertRaisesRegex(ValueError, "unavailable or expired"):
+                founding_control.review_package(*context, admission=root, at_unix=160)
+            chain = StandardNativeLedger(self.genesis, crypto)
+            sealed = SealingFixture(chain, tuple(self.genesis["validators"]), self.fixture_keys)
+            observation = root / "observation"
+            for amount in (1, 2):
+                payment = sealed.ledger.transaction("transfer", "frontier-reserve",
+                                                    {"to": "ecosystem", "amount": amount, "fee": 1})
+                sealed.include(ledger.envelope(
+                    payment, wallet.sign_message(crypto, self.fixture_keys["frontier-reserve"], ledger.tx_message(payment)),
+                ))
+                height = sealed.ledger.height
+                wallet.write_json(observation / "seals" / f"{height:08d}.json", sealed.seals[-1])
+            first = financial_continuity.prepare(
+                chain, sealed.seals[0], self.activation_policy, activation, at_unix=120,
+                founding_package=documents, **release,
+            )
+            certified = {
+                "statement": first,
+                "signatures": {
+                    name: wallet.sign_message(crypto, self.authority_keys[name], financial_continuity.message(first))
+                    for name in tuple(self.authority_keys)[:3]
+                },
+            }
+            wallet.write_json(observation / "commissioning-receipt.json", certified)
+            witness_policy, witness_keys = history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, crypto)
+            pin = history.policy_digest(witness_policy)
+            for phase in ("opening", "current"):
+                wallet.write_json(observation / f"{phase}-witness-policy.json", witness_policy)
+
+            def witnessed(issued, *, height=None):
+                size = sealed.ledger.height if height is None else height
+                blocks = [seal["native_block"] for seal in sealed.seals[:size]]
+                archive_path = root / f"public-history-{size}-{issued}.jsonl"
+                archive.write_archive(archive_path, self.genesis, blocks)
+                checkpoint = history.create_statement(
+                    archive_path, witness_policy, pin, expected_tip=ledger.block_id(blocks[-1]["body"]),
+                    issued_at=issued, valid_until=issued + 55, backend=crypto,
+                )
+                return history.assemble([
+                    history._sign(name, witness_keys[name], checkpoint, witness_policy, crypto)
+                    for name in tuple(witness_keys)[:witness_policy["witness_threshold"]]
+                ])
+
+            opening = witnessed(115, height=1)
+            wallet.write_json(observation / "opening-checkpoint.json", opening)
+            wallet.write_json(observation / "current-checkpoint.json", witnessed(195))
+            observation_args = {"admission": root, "observation": observation, "witness_pin": pin,
+                                "opening_witness_pin": pin, "at_unix": 200}
+            public = founding_control.review_package(*context, **observation_args)
+            anchor = public["certified_observation"]["checkpoint"]
+            self.assertEqual(anchor["height"], 2)
+            self.assertEqual(anchor["block_id"], sealed.ledger.tip)
+            self.assertEqual(public["certified_observation"]["first_block"], first["first_block"])
+            self.assertEqual(public["certified_observation"]["opening_witness_time"], 115)
+            self.assertEqual(public["certified_observation"]["active_validators"], 4)
+            self.assertFalse(public["financial_authorization"]["available"])
+            self.assertNotIn("founder_signing_requests", public)
+            observed_output = root / "post-founding-observation"
+            founding_control.write_review(observed_output, public, admission=root)
+            self.assertEqual(wallet.read_json(observed_output / "observation-anchor.json"), anchor)
+            for language in ("en", "fr"):
+                html = (observed_output / f"review-{language}.html").read_text(encoding="utf-8")
+                self.assertIn(founding_control.COPY[language]["observation_title"], html)
+                self.assertNotIn(founding_control.COPY[language]["activate"], html)
+                self.assertNotIn('id="activation-hold"', html)
+                self.assertNotIn('aria-describedby="activation-hold"', html)
+            self.assertEqual(public, founding_control.review_package(*context, **observation_args, previous_checkpoint=anchor))
+            earlier = {**anchor, "height": 1, "block_id": first["first_block"], "issued_at": 125,
+                       "state_root": sealed.seals[0]["native_block"]["body"]["state_root"]}
+            self.assertEqual(public, founding_control.review_package(*context, **observation_args, previous_checkpoint=earlier))
+            with self.assertRaisesRegex(ValueError, "conflicts with the previously retained checkpoint"):
+                founding_control.review_package(
+                    *context, **observation_args, previous_checkpoint={**earlier, "state_root": anchor["state_root"]},
+                )
+            with self.assertRaisesRegex(ValueError, "conflicts with locally retained history"):
+                founding_control.review_package(
+                    *context, **observation_args, previous_checkpoint={**anchor, "block_id": first["first_block"]},
+                )
+            with self.assertRaisesRegex(ValueError, "minimum|height"):
+                founding_control.review_package(*context, **observation_args, minimum_height=3)
+            with self.assertRaisesRegex(ValueError, "outside|expired|valid"):
+                founding_control.review_package(*context, **{**observation_args, "at_unix": 250})
+            wallet.write_json(observation / "opening-checkpoint.json", witnessed(121, height=1), replace=True)
+            with self.assertRaisesRegex(ValueError, "issued in the future"):
+                founding_control.review_package(*context, **observation_args)
+            with self.assertRaisesRegex(ValueError, "both independent witness policy pins"):
+                founding_control.review_package(*context, **{**observation_args, "opening_witness_pin": None})
+            self.check_successor(
+                chain, sealed, root, certified, activation, witnessed,
+                first_witness=(witness_policy, pin, opening), witness_policy=witness_policy, witness_pin=pin,
+                at_unix=200, founding_package=documents, **release,
+            )
+            constitution.write_text("Changed terms after verification", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "changed after verification"):
+                founding_control.write_review(root / "substituted-review", approved, admission=root)
+
+    def check_production_publication_binding(self, crypto, root, documents, manifest_path, activation, release):
+        original_manifest = manifest_path.read_bytes()
+        package = root / "published-delivery"
+        package.mkdir()
+        files = {}
+        for product in production_release.REQUIRED_PRODUCTS:
+            name = f"{product}.bin"
+            content = f"Disposable {product} download".encode()
+            (package / name).write_bytes(content)
+            files[name] = {"product": product, "bytes": len(content), "sha256": sha256(content).hexdigest()}
+        identity = {"source": release["release_sha"], "tree": "b" * 40, "tag": production_release.TAG,
+                    "repository": production_release.delivery.REPO}
+        wallet.write_json(package / "release-manifest.json", {**identity, "schema": production_release.MANIFEST,
+                                                             "files": files})
+        wallet.write_json(package / "acceptance-record.json", {**identity, "schema": production_release.ACCEPTANCE,
+                                                               "evidence": {name: codec.digest("review-fixture", name)
+                                                                            for name in production_release.REVIEW_EVIDENCE}})
+        wallet.write_json(package / "qualified-main-runs.json", qualification_records())
+        keys = {f"publication-{i}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for i in range(3)}
+        policy = {"schema": production_release.POLICY, "threshold": 3,
+                  "signers": {name: {suite: key.public_key for suite, key in bundle.items()}
+                              for name, bundle in keys.items()}}
+        wallet.write_json(package / "publication-policy.json", policy)
+        statement = {**identity, "schema": production_release.APPROVAL, "purpose": "software-publication",
+                     "manifest_sha256": sha256((package / "release-manifest.json").read_bytes()).hexdigest(),
+                     "acceptance_sha256": sha256((package / "acceptance-record.json").read_bytes()).hexdigest(),
+                     "main_qualification_sha256": sha256((package / "qualified-main-runs.json").read_bytes()).hexdigest(),
+                     "issued_at": 90, "valid_until": 99}
+        wallet.write_json(package / "publication-approval.json", {
+            "statement": statement,
+            "signatures": {name: wallet.sign_message(crypto, bundle, production_release.signing_message(statement))
+                           for name, bundle in keys.items()},
+        })
+        manifest_path.write_bytes((package / "release-manifest.json").read_bytes())
+        founding = {**activation["statement"], "founding_package": financial_gate.package_commitments(documents)}
+        revised = {
+            "statement": founding,
+            "approvals": {name: wallet.sign_message(crypto, self.authority_keys[name], financial_gate.message(founding))
+                          for name in tuple(self.authority_keys)[:3]},
+            "constitution_adoption": wallet.sign_message(crypto, self.founder_keys, financial_gate.constitution_message(founding)),
+            "founder_activation": wallet.sign_message(crypto, self.founder_keys, financial_gate.founder_activation_message(founding)),
+        }
+        wallet.write_json(root / "activation-approval.json", revised, replace=True)
+        chain = StandardNativeLedger(self.genesis, crypto)
+        pin = production_release.policy_pin(policy)
+        args = (chain, release["release_sha"], package, root)
+        with self.assertRaisesRegex(ValueError, "independently retained publication policy pin"):
+            founding_publication.verify(*args, now=110)
+        readback_result = founding_publication.verify(*args, now=110, publication_policy_pin=pin)
+        self.assertEqual(readback_result["chain_id"], chain.chain_id)
+        self.assertEqual(readback_result["tag"], production_release.TAG)
+        self.assertEqual(readback_result["manifest"], founding["founding_package"]["release_manifest"])
+        with (package / "release-manifest.json").open("ab") as file:
+            file.write(b" ")
+        with self.assertRaisesRegex(ValueError, "published manifest differs"):
+            founding_publication.verify(*args, now=110, publication_policy_pin=pin)
+        manifest_path.write_bytes(original_manifest)
+        wallet.write_json(root / "activation-approval.json", activation, replace=True)
+
+    def check_successor(self, initial, native, directory, receipt, approval, witnessed, **scope):
+        current = native.ledger
+        crypto = current.crypto
+        governors = tuple(sorted(current.state["governors"]))[:3]
+        successor_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+        change = current.transaction("rotate_governor", "governance", {
+            "governor": governors[0], "policy": ledger.make_policy(successor_keys.values(), version=2),
+        })
+
+        def signatures(names, message):
+            return {name: wallet.sign_message(crypto, keys, message) for name, keys in names.items()}
+
+        old = {name: self.fixture_keys[name] for name in governors}
+        native.include(ledger.envelope(change, approvals=signatures(old, ledger.tx_message(change)),
+                                       proof=wallet.sign_message(crypto, successor_keys, ledger.proof_message(change))))
+        next_head = native.ledger
+        checkpoint = witnessed(195)
+        topology_path = directory / "successor-topology.json"
+        topology = deepcopy(self.topology)
+        topology["peers"]["validator-0"]["port"] += 500
+        topology_path.write_bytes(codec.canonical(topology))
+        manifest = directory / "successor-release-manifest"
+        manifest.write_bytes(b"disposable reviewed release bytes")
+        predecessor = codec.digest("fixture", "retained predecessor")
+        statement = {
+            "schema": operational_succession.SCHEMA, "chain_id": next_head.chain_id,
+            "founding_approval": receipt["statement"]["approval_id"], "predecessor": predecessor,
+            "checkpoint": {key: checkpoint["statement"][key] for key in ("height", "block_id", "state_root")},
+            "governors": operational_succession.policy_commitment(next_head.state), "release": "b" * 40,
+            "topology_sha256": sha256(topology_path.read_bytes()).hexdigest(),
+            "release_manifest_sha256": sha256(manifest.read_bytes()).hexdigest(),
+        }
+        message = operational_succession.message(statement)
+        votes = signatures({**old, governors[0]: successor_keys}, message)
+        pin = codec.digest(operational_succession.SCHEMA, statement)
+        inputs = {"predecessor_pin": predecessor, "successor_pin": pin, "topology": topology_path,
+                  "release_manifest": manifest, "checkpoint_bundle": checkpoint, **scope}
+
+        def verify(approvals, **changes):
+            return operational_succession.verify(
+                initial, lambda height: native.seals[height - 1], receipt, self.activation_policy, approval,
+                successor={"statement": statement, "approvals": approvals}, **(inputs | changes),
+            )
+
+        verified = verify(votes)
+        self.assertEqual(verified["checkpoint"]["height"], current.height + 1)
+        self.check_successor_command(
+            initial.genesis, native, directory, receipt, {"statement": statement, "approvals": votes},
+            history.retained_anchor(witnessed(194, height=current.height)["statement"]), inputs, verified,
+        )
+        with self.assertRaisesRegex(ValueError, "signature|authorize|threshold"):
+            verify(signatures(old, message))
+        with self.assertRaisesRegex(ValueError, "transition commitments"):
+            verify(votes, predecessor_pin=codec.digest("fixture", "different predecessor"))
+        manifest.write_bytes(b"changed release bytes")
+        with self.assertRaisesRegex(ValueError, "approved bytes"):
+            verify(votes)
+
+    def check_successor_command(self, genesis, native, directory, receipt, successor, previous, inputs, expected):
+        observation = directory / "successor-observation"
+        opening_policy, opening_pin, opening = inputs["first_witness"]
+        for name, value in (
+            ("commissioning-receipt", receipt), ("opening-witness-policy", opening_policy),
+            ("opening-checkpoint", opening), ("current-witness-policy", inputs["witness_policy"]),
+            ("current-checkpoint", inputs["checkpoint_bundle"]),
+        ):
+            wallet.write_json(observation / f"{name}.json", value)
+        for height, seal in enumerate(native.seals, 1):
+            wallet.write_json(observation / "seals" / f"{height:08d}.json", seal)
+        genesis_path, statement_path, previous_path = (
+            directory / name for name in ("command-genesis.json", "successor.json", "retained-checkpoint.json")
+        )
+        wallet.write_json(genesis_path, genesis)
+        wallet.write_json(statement_path, successor)
+        wallet.write_json(previous_path, previous)
+        argv = [
+            "--genesis", str(genesis_path), "--chain-id", expected["chain_id"], "--admission", str(directory),
+            "--observation", str(observation), "--opening-witness-pin", opening_pin,
+            "--current-witness-pin", inputs["witness_pin"], "--previous-checkpoint", str(previous_path),
+            "--predecessor-pin", inputs["predecessor_pin"], "--successor-pin", inputs["successor_pin"],
+            "--successor", str(statement_path), "--topology", str(inputs["topology"]),
+            "--release-manifest", str(inputs["release_manifest"]),
+        ]
+        with patch.object(operational_succession, "time", return_value=inputs["at_unix"]):
+            with redirect_stdout(StringIO()) as output:
+                operational_succession.main(argv)
+            self.assertEqual(codec.loads(output.getvalue()), expected)
+            wallet.write_json(previous_path, {**previous, "state_root": successor["statement"]["checkpoint"]["state_root"]},
+                              replace=True)
+            with redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()) as errors:
+                with self.assertRaises(SystemExit) as refusal:
+                    operational_succession.main(argv)
+            self.assertEqual(refusal.exception.code, 2)
+            self.assertEqual(output.getvalue(), "")
+            self.assertIn("previously retained checkpoint", errors.getvalue())
+
+    def test_rejects_topology_changes_and_requires_an_observer_leaf(self):
+        with TemporaryDirectory() as directory:
+            topology_path = Path(directory) / "topology.json"
+            source = codec.canonical({**self.topology, "observer_pins": []})
+            topology_path.write_bytes(source)
+            with self.assertRaisesRegex(ValueError, "independent SHA-256 pin"):
+                self.verify(topology_path=topology_path)
+            review = {**self.review, "topology_sha256": sha256(source).hexdigest()}
+            with self.assertRaisesRegex(ValueError, "observer leaf"):
+                self.verify(topology_path=topology_path, review=review,
+                            expected_review=codec.digest(readback.REVIEW, review))

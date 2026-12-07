@@ -44,6 +44,12 @@ WALLET_HANDOFF_CODEC = "sovereign_compute/wallet_ethereum_codec.py"
 WALLET_HANDOFF_BASE = "4566ef257d9a5c268d2f1ceaa0209896aed2e0c429e4bd5c07985dadfaffbf59"
 WALLET_HANDOFF_EXTENDED = "b2f2660e0cebad013014be7716397ac52e0505e9e8e540dd78cf4c22ee4e7968"
 WALLET_HANDOFF_CLOSURE = "83c2b76620f5d7879c9f7cc209680145fb86c1de6d98c2a2176feb8f810f1967"
+WIDE_READER_FILES = (
+    RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES + AUTHENTICATED_STORAGE_READER_FILES
+    + (WALLET_HANDOFF_CODEC, "sovereign_compute/native_jobs.py", "cryptogenesis/validator_compensation.py",
+       "cryptogenesis/crypto.py", "cryptogenesis/economic_amount.py", "sovereign_compute/wide_economy.py",
+       "sovereign_compute/proof_bundle.py")
+)
 EXTENDED_READER_PROFILES = {
     "099ed8b3dba1263f06cfa74326f8eb4e133236f3d03afda922407c1025566f27": ({"1261aaba993892617eceb29a5ae7c801a511aabb4ebaf4d6ebc29437e93ccb7d"}, RESOURCE_READER_FILES),  # 293d8145
     "d2d078197d11664ddcd691bb7c130f70e11354cf216fac79e1d51b3d72941d44": (
@@ -102,10 +108,17 @@ EXTENDED_READER_PROFILES = {
             "fe1a706501ec2d46b0cf8bd11976a92e28745ecd34410288bf5033da55cbf310",  # Wide settlement
             "9a920b94bb98e98090aa77fbfa192f72faf56257b50091427d8bc447898c3cb2",  # SDK asset reconciliation
         },
-        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES + AUTHENTICATED_STORAGE_READER_FILES
-        + (WALLET_HANDOFF_CODEC, "sovereign_compute/native_jobs.py", "cryptogenesis/validator_compensation.py",
-           "cryptogenesis/crypto.py", "cryptogenesis/economic_amount.py", "sovereign_compute/wide_economy.py",
-           "sovereign_compute/proof_bundle.py"),
+        WIDE_READER_FILES,
+    ),
+    "519cc6ddc34c99b19e0f141afcff5c3480e72477a7861dedd8eb5e3665c3510a": (
+        {"5b5fc60e1b5c6f0ab807132054646f80da91346ded7a18646bd8c1c1b458fa92"},
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py"),
+    ),
+    "d63453c2e5ea99aaf2f03f24e7df0c5e6f0e4fabf2bbb90fb6df32638b767fa0": (
+        {"77e83405dea682f85e8b9a725f27a06960a71446f5049e72171d6728757d7a62"},  # Certified founding boundary
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py"),
     ),
 }
 

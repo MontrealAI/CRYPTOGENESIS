@@ -260,12 +260,16 @@ class _Node:
         except (ValueError, OSError, KeyError, TypeError, sqlite3.DatabaseError):
             return None
 
+    @property
+    def active(self):
+        return self.identity in self.ledger._state["validators"]
+
     def _report(self):
         state = self.ledger._state
         report = {
             "height": self.ledger.height, "tip": self.ledger.tip, "pid": os.getpid(),
             "store_height": self.store.ledger.height, "initial_height": self.initial_height,
-            "active": self.identity in state["validators"], "epoch": state["epoch"],
+            "active": self.active, "epoch": state["epoch"],
             "retired_families": state["retired_families"], "sources": self.sources,
         }
         wire_pin = getattr(self.server, "wire_pin", None)

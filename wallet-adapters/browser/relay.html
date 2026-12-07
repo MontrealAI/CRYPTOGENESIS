@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="__POLICY__">
+  <meta name="referrer" content="no-referrer">
+  <title>SOVEREIGN Public relay</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header>
+    <div><strong>SOVEREIGN</strong> <span class="mark" aria-hidden="true">Ω</span></div>
+    <label class="language"><span data-t="language">Language</span>
+      <select id="language"><option value="en">English</option><option value="fr">Français</option></select>
+    </label>
+  </header>
+  <main>
+    <h1 data-t="title">Public relay</h1>
+    <p class="muted" data-t="intro">Download public proofs or submit a signed TEST payment to a gateway you choose.</p>
+    <section class="panel">
+      <h2 data-t="gatewayTitle">Select an HTTPS gateway</h2>
+      <label><span data-t="gateway">Gateway address</span><input id="gateway" type="url" placeholder="https://" autocomplete="off" spellcheck="false"></label>
+      <form id="network">
+        <label><span data-t="profile">Public network profile</span><input id="profile" type="file" accept=".json,application/json" required></label>
+        <label><span data-t="profilePin">Independently verified profile commitment</span><input id="pin" type="text" maxlength="193" autocomplete="off" spellcheck="false" required></label>
+        <button data-t="verifyNetwork">Verify profile</button>
+      </form>
+    </section>
+    <section id="actions" hidden>
+      <section class="panel">
+        <form id="enrollment-offer">
+          <h2 data-t="enrollmentTitle">Enroll a TEST wallet</h2>
+          <label><span data-t="receiveCard">Registration card</span><input id="enrollment-card" type="file" accept=".json,application/json" required></label>
+          <label><span data-t="enrollmentGrant">Signed funding grant</span><input id="enrollment-grant" type="file" accept=".json,application/json" required></label>
+          <button data-t="getEnrollment">Download enrollment offer</button>
+        </form>
+        <form id="enrollment-complete" hidden>
+          <label><span data-t="enrollmentProof">Signed proof from your local wallet</span><input id="enrollment-proof" type="file" accept=".json,application/json" required></label>
+          <button data-t="finishEnrollment">Submit registration</button>
+        </form>
+      </section>
+      <form id="proof" class="panel">
+        <h2 data-t="checkpointFile">Witnessed checkpoint and account proofs</h2>
+        <label><span data-t="accounts">Account IDs separated by spaces</span><input id="accounts" maxlength="780" autocomplete="off" required></label>
+        <button data-t="fetchProof">Verify and download proofs</button>
+      </form>
+      <section class="panel">
+        <form id="payment">
+          <h2 data-t="payment">Submit a signed TEST payment</h2>
+          <label><span data-t="signedFile">Signed transaction file</span><input id="envelope" type="file" accept=".json,application/json" required></label>
+          <button data-t="review">Review payment</button>
+        </form>
+        <section id="review" hidden>
+          <dl class="summary">
+            <dt data-t="gateway">Gateway address</dt><dd id="review-host" class="mono"></dd>
+            <dt data-t="recipient">Recipient</dt><dd id="review-recipient" class="mono"></dd>
+            <dt data-t="amount">Amount in TEST</dt><dd id="review-amount"></dd>
+            <dt data-t="fee">Network fee</dt><dd id="review-fee"></dd>
+          </dl>
+          <button id="submit" type="button" data-t="submit">Send to gateway</button>
+        </section>
+      </section>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="receipt-id" class="mono" hidden></p>
+    __NOTICES__
+  </main>
+  __NETWORK__
+  <script>__SCRIPT__</script>
+</body>
+</html>

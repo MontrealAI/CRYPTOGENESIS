@@ -4,6 +4,7 @@ from base64 import b64encode
 from copy import deepcopy
 from hashlib import sha256
 from http.client import HTTPConnection
+import os
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -17,14 +18,16 @@ from cryptogenesis import archive, economics, extensions, financial_gate, histor
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.wallet_app import WalletApplication, WalletServer
 from cryptogenesis.wallet_sdk import Vault
-from qualification.checkpoint_sync import Follower, page_name, publish, state_head
+from qualification import commissioning_handoff, financial_continuity
+from qualification.checkpoint_sync import Follower, page_name, publish, restore_ledger, state_head
 from qualification.device_broker import SignerJournal
 from qualification.distributed_peer import leader, signed_message
 from qualification.intake_bridge import SCHEMA as INTAKE, process
-from qualification.live_admission import LiveRoutes
+from qualification.live_admission import LiveNode, LiveRoutes
 from qualification.sustained_peer import PROGRESS, SustainedPeer
 from qualification.unified_network import SUSTAINED_SEAL_FORMAT, StandardCrypto, verify_certified
 from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
+from qualification.wallet_journey import SealingFixture
 
 
 class CompletionTests(unittest.TestCase):
@@ -413,6 +416,319 @@ class CompletionTests(unittest.TestCase):
         del body["approvals"][names[0]]
         with self.assertRaisesRegex(ValueError, "quorum"):
             financial_gate.verify(staged, policy, body, release_sha=release, topology_sha256=topology, at_unix=now)
+
+    def test_founding_authority_requires_separate_decisions_and_exact_retained_files(self):
+        base = self.chain(compensation=True)
+        authorities = {f"authority-{i}": wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
+        founder = wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS)
+        policy = {
+            "schema": financial_gate.FOUNDING_POLICY,
+            "authorities": {name: ledger.make_policy(keys.values()) for name, keys in authorities.items()},
+            "founder": {"identity": "founder-activation", "policy": ledger.make_policy(founder.values())},
+        }
+        chain = StandardNativeLedger({**base.genesis, "financial_authority": financial_gate.policy_pin(policy),
+                                      "native_asset": {"symbol": "SOV", "decimals": 9}}, self.backend)
+        release, topology, now = "a" * 40, "b" * 64, 100
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for filename in financial_gate.FOUNDING_FILES.values():
+                (root / filename).write_text(f"Disposable qualification input for {filename}\\n")
+            statement = {
+                "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": chain.chain_id, "release": release,
+                "topology_sha256": topology, "issued_at": now, "valid_until": now + 60,
+                "founding_package": financial_gate.package_commitments(root),
+                "review_evidence": {label: digest("test-evidence", label)
+                                    for label in ("security", "operators", "hardware", "recovery", "economics", "legal")},
+            }
+            adoption = wallet.sign_message(self.backend, founder, financial_gate.constitution_message(statement))
+            confirmation = wallet.sign_message(self.backend, founder, financial_gate.founder_activation_message(statement))
+            approvals = {
+                "statement": statement, "constitution_adoption": adoption, "founder_activation": confirmation,
+                "approvals": {name: wallet.sign_message(self.backend, authorities[name], financial_gate.message(statement))
+                              for name in tuple(authorities)[:3]},
+            }
+            arguments = {"release_sha": release, "topology_sha256": topology, "at_unix": now, "founding_package": root}
+            decision = financial_gate.verify(chain, policy, approvals, **arguments)
+            self.assertEqual(decision.chain_id, chain.chain_id)
+            self.assertEqual(decision.founding_decisions.constitution, statement["founding_package"]["constitution"])
+            self.assertNotEqual(decision.founding_decisions.adoption_id, decision.founding_decisions.activation_id)
+
+            revised_evidence = {**statement["review_evidence"], "legal": digest("test-evidence", "revised-legal")}
+            for field, value in (("review_evidence", revised_evidence), ("issued_at", now - 1), ("valid_until", now + 61)):
+                revised = {**statement, field: value}
+                revised_activation = {
+                    **approvals,
+                    "statement": revised,
+                    "founder_activation": wallet.sign_message(
+                        self.backend, founder, financial_gate.founder_activation_message(revised)),
+                    "approvals": {name: wallet.sign_message(self.backend, authorities[name], financial_gate.message(revised))
+                                  for name in tuple(authorities)[:3]},
+                }
+                with self.subTest(field=field):
+                    with self.assertRaisesRegex(ValueError, "invalid cryptographic signature"):
+                        financial_gate.verify(chain, policy, revised_activation, **arguments)
+
+            with self.assertRaisesRegex(ValueError, "activation approval"):
+                financial_gate.verify(chain, policy, {k: v for k, v in approvals.items() if k != "founder_activation"},
+                                      **arguments)
+            with self.assertRaises(ValueError):
+                financial_gate.verify(chain, policy, {**approvals, "founder_activation": adoption}, **arguments)
+            with self.assertRaisesRegex(ValueError, "quorum"):
+                financial_gate.verify(chain, policy, {**approvals, "approvals": {}}, **arguments)
+            with self.assertRaisesRegex(ValueError, "unavailable or expired"):
+                financial_gate.verify(chain, policy, approvals, **{**arguments, "at_unix": now + 60})
+            with self.assertRaisesRegex(ValueError, "exact chain"):
+                financial_gate.verify(chain, policy, approvals, **{**arguments, "release_sha": "c" * 40})
+            with self.assertRaisesRegex(ValueError, "review evidence"):
+                incomplete = {key: value for key, value in statement["review_evidence"].items() if key != "legal"}
+                financial_gate.verify(chain, policy, {**approvals, "statement": {**statement, "review_evidence": incomplete}},
+                                      **arguments)
+
+            for filename in financial_gate.FOUNDING_FILES.values():
+                path = root / filename
+                original = path.read_bytes()
+                path.write_bytes(original + b"Changed reviewed bytes")
+                with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, "signed commitments"):
+                    financial_gate.verify(chain, policy, approvals, **arguments)
+                path.write_bytes(original)
+            with self.assertRaisesRegex(ValueError, "four retained founding files"):
+                financial_gate.verify(chain, policy, approvals, **{**arguments, "founding_package": None})
+
+    @unittest.skipUnless(os.name == "posix", "The native operator path requires POSIX custody and service APIs")
+    def test_commissioned_sov_resumes_after_expiry_with_current_certified_membership(self):
+        from qualification.live_peer import _OperatorPeer
+
+        base = self.chain(compensation=True)
+        authority_keys = {f"authority-{i}": wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
+        founder_keys = wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS)
+        policy = {
+            "schema": financial_gate.FOUNDING_POLICY,
+            "authorities": {name: ledger.make_policy(keys.values()) for name, keys in authority_keys.items()},
+            "founder": {"identity": "founder-activation", "policy": ledger.make_policy(founder_keys.values())},
+        }
+        genesis = {**base.genesis, "native_asset": {"symbol": "SOV", "decimals": 9},
+                   "financial_authority": financial_gate.policy_pin(policy)}
+        chain = StandardNativeLedger(genesis, self.backend)
+        fixture = SealingFixture(chain, self.validators, self.keys)
+        fixture.include(self.transfer(chain))
+        first_tip = fixture.ledger.tip
+        old_seat = self.validators[-1]
+        entrant_keys = wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS)
+        previous = fixture.ledger
+        body = previous.transaction("replace_validator", "governance", {
+            "outgoing": old_seat, "incoming": "successor-seat", "payee": self.payees[-1],
+            "policy": ledger.make_policy(entrant_keys.values()),
+        })
+        fixture.include(ledger.envelope(
+            body, proof=wallet.sign_message(self.backend, entrant_keys, ledger.proof_message(body)),
+            approvals={name: wallet.sign_message(self.backend, self.keys[name], ledger.tx_message(body))
+                       for name in self.governors[:3]},
+        ))
+        self.assertIn(old_seat, fixture.ledger.state["retired_validators"])
+
+        def quorum(message):
+            return {name: wallet.sign_message(self.backend, authority_keys[name], message)
+                    for name in tuple(authority_keys)[:3]}
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for filename in financial_gate.FOUNDING_FILES.values():
+                (root / filename).write_text(f"Disposable founding file {filename}")
+            release, topology = "a" * 40, "b" * 64
+            statement = {
+                "schema": financial_gate.FOUNDING_APPROVAL, "chain_id": chain.chain_id, "release": release,
+                "topology_sha256": topology, "issued_at": 100, "valid_until": 160,
+                "founding_package": financial_gate.package_commitments(root),
+                "review_evidence": {label: digest("test-evidence", label)
+                                    for label in ("security", "operators", "hardware", "recovery", "economics", "legal")},
+            }
+            approval = {
+                "statement": statement, "approvals": quorum(financial_gate.message(statement)),
+                "constitution_adoption": wallet.sign_message(
+                    self.backend, founder_keys, financial_gate.constitution_message(statement)),
+                "founder_activation": wallet.sign_message(
+                    self.backend, founder_keys, financial_gate.founder_activation_message(statement)),
+            }
+            scope = {"release_sha": release, "topology_sha256": topology, "founding_package": root}
+            founding = financial_gate.verify(chain, policy, approval, at_unix=110, **scope)
+            commissioned = financial_continuity.prepare(chain, fixture.seals[0], policy, approval, at_unix=120, **scope)
+            self.assertEqual((commissioned["first_block"], commissioned["approval_id"]), (first_tip, founding.approval_id))
+            with self.assertRaisesRegex(ValueError, "unavailable or expired"):
+                financial_continuity.prepare(chain, fixture.seals[0], policy, approval, at_unix=200, **scope)
+            receipt = {"statement": commissioned, "signatures": quorum(financial_continuity.message(commissioned))}
+            sources = {
+                "--genesis": (root / "genesis.json", genesis),
+                "--policy": (root / "policy.json", policy),
+                "--approval": (root / "approval.json", approval),
+                "--first-seal": (root / "first.json", fixture.seals[0]),
+            }
+            inputs = ["--chain-id", chain.chain_id, "--release-sha", release, "--topology-sha256", topology,
+                      "--founding-package", str(root)]
+            for name, (path, data) in sources.items():
+                wallet.write_json(path, data)
+                inputs.extend((name, str(path)))
+            output = root / "commissioning-request.json"
+            with patch("qualification.commissioning_handoff.time", return_value=120):
+                commissioning_handoff.main(["prepare", *inputs, "--output", str(output)])
+            request = wallet.read_json(output)
+            self.assertEqual(request["statement"], commissioned)
+            self.assertEqual(request["transcript_base64"],
+                             b64encode(financial_continuity.message(commissioned)).decode("ascii"))
+            fragments = []
+            for name, bundle in receipt["signatures"].items():
+                path = root / f"{name}.json"
+                wallet.write_json(path, {"authority": name, "signatures": bundle})
+                fragments.extend(("--fragment", str(path)))
+            receipt_path = root / "commissioning-receipt.json"
+            command = ["assemble", *inputs, "--request", str(output), "--output", str(receipt_path)]
+            with patch("qualification.commissioning_handoff.time", return_value=200):
+                with patch("sys.stderr") as stderr, self.assertRaises(SystemExit):
+                    commissioning_handoff.main(["prepare", *inputs, "--output", str(root / "expired.json")])
+                self.assertIn("unavailable or expired", "".join(call.args[0] for call in stderr.write.call_args_list))
+                self.assertFalse((root / "expired.json").exists())
+                for unsafe, message in (
+                    (fragments[:2], "enrolled authority quorum"),
+                    ([*fragments[:4], *fragments[:2]], "duplicate commissioning authority"),
+                ):
+                    with patch("sys.stderr") as stderr, self.assertRaises(SystemExit):
+                        commissioning_handoff.main([*command, *unsafe])
+                    self.assertIn(message, "".join(call.args[0] for call in stderr.write.call_args_list))
+                    self.assertFalse(receipt_path.exists())
+                wallet.write_json(output, {**request, "transcript_base64": "AA=="}, replace=True)
+                with patch("sys.stderr") as stderr, self.assertRaises(SystemExit):
+                    commissioning_handoff.main([*command, *fragments])
+                self.assertIn("exact verified founding transcript",
+                              "".join(call.args[0] for call in stderr.write.call_args_list))
+                self.assertFalse(receipt_path.exists())
+                wallet.write_json(output, request, replace=True)
+                commissioning_handoff.main([*command, *fragments])
+            receipt = wallet.read_json(receipt_path)
+            witness, witness_keys = self.witnesses(chain)
+            snapshot = root / "snapshot"
+            manifest = publish(fixture.ledger, snapshot)
+            bundle = self.witness_bundle(fixture.ledger, witness, witness_keys, 195)
+
+            def restore(at_unix):
+                return restore_ledger(chain.genesis, chain.chain_id, witness, history.policy_digest(witness), bundle,
+                                      manifest, lambda key: wallet.read_json(snapshot / "pages" / page_name(key)),
+                                      at_unix=at_unix, minimum_height=2, backend=self.backend)
+
+            current, checkpoint_keys = restore(200)
+            self.assertEqual(current.tip, fixture.ledger.tip)
+            with self.assertRaisesRegex(ValueError, "valid|expired|time"):
+                restore(285)
+            read_seal = lambda h: fixture.seals[h - 1]
+            with self.assertRaisesRegex(ValueError, "unavailable or expired"):
+                financial_gate.verify(chain, policy, approval, at_unix=200, other_keys=checkpoint_keys, **scope)
+            scope.update(checkpoint_bundle=bundle, witness_policy=witness, witness_pin=history.policy_digest(witness))
+            continued = financial_continuity.verify(chain, self.validators[0], read_seal, receipt, policy,
+                                                   approval, at_unix=200, **scope)
+            self.assertEqual(continued.authorization, founding)
+            self.assertEqual((continued.height, continued.block_id), (current.height, current.tip))
+            with self.assertRaisesRegex(ValueError, "current validator roster"):
+                financial_continuity.verify(chain, old_seat, read_seal, receipt, policy,
+                                            approval, at_unix=200, **scope)
+            genesis_witness = self.witness_bundle(chain, witness, witness_keys, 195)
+            with self.assertRaisesRegex(ValueError, "height|checkpoint"):
+                financial_continuity.verify(chain, self.validators[0], read_seal, receipt, policy,
+                                            approval, at_unix=200, **{**scope, "checkpoint_bundle": genesis_witness})
+            with self.assertRaisesRegex(ValueError, "enrolled authority quorum"):
+                financial_continuity.verify(chain, self.validators[0], read_seal, {**receipt, "signatures": {}},
+                                            policy, approval, at_unix=200, **scope)
+            for changes, reason in (({"first_block": current.tip}, "retained witness checkpoint"),
+                                    ({"observed_at": 160}, "unavailable or expired"),
+                                    ({"approval_id": digest("other-approval", {})}, "exact authenticated SOV")):
+                evidence = {**commissioned, **changes}
+                signed = {"statement": evidence, "signatures": quorum(financial_continuity.message(evidence))}
+                with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, reason):
+                    financial_continuity.verify(chain, self.validators[0], read_seal, signed, policy,
+                                                approval, at_unix=200, **scope)
+
+            operator = _OperatorPeer.__new__(_OperatorPeer)
+            operator.identity = self.validators[0]
+            operator.store = SimpleNamespace(validator=operator.identity)
+            operator.ledger, operator.base_height, operator.certified_base = current, 0, None
+            operator._read_retained = lambda height: {"seal": read_seal(height)}
+            operator._check_commissioned_store(continued)
+            self.assertIsNone(operator.certified_base)
+            with self.assertRaisesRegex(ValueError, "current identity or founding approval"):
+                _OperatorPeer(old_seat, root, genesis, self.backend, None, {}, approval_keys=None, restart=None,
+                              external_signing=True, activation=continued.authorization, continuity=continued)
+            with self.assertRaisesRegex(ValueError, "requires verified commissioning evidence"):
+                _OperatorPeer(self.validators[0], root, genesis, self.backend, None, {},
+                              approval_keys=None, restart=None, certified_base=current,
+                              external_signing=True, activation=continued.authorization)
+            with (patch.object(LiveNode, "__init__", return_value=None),
+                  patch.object(_OperatorPeer, "_check_commissioned_store") as check):
+                peer = _OperatorPeer(self.validators[0], root, genesis, self.backend, None, {},
+                                     approval_keys=None, restart=None, external_signing=True,
+                                     activation=continued.authorization, continuity=continued)
+                self.assertIsNone(peer.founding_deadline)
+                check.assert_called_once_with(continued)
+            operator.ledger = verify_certified(chain, fixture.seals[0])
+            with self.assertRaisesRegex(ValueError, "does not cover"):
+                operator._check_commissioned_store(continued)
+
+    @unittest.skipUnless(os.name == "posix", "The native operator path requires POSIX custody and service APIs")
+    def test_initial_sov_operator_serves_first_certificate_while_waiting_for_commissioning(self):
+        from qualification.live_peer import _OperatorPeer
+
+        peer = _OperatorPeer.__new__(_OperatorPeer)
+        peer.founding_deadline = 160
+        peer.ledger = SimpleNamespace(height=0)
+        with patch("qualification.live_peer.time", return_value=160), patch.object(LiveNode, "poll") as poll:
+            with self.assertRaisesRegex(ValueError, "expired before certified commencement"):
+                peer.poll()
+            poll.assert_not_called()
+            peer.ledger.height = 1
+            peer.poll()
+            poll.assert_not_called()
+            self.assertFalse(peer.active)
+            with self.assertRaisesRegex(ValueError, "verified commissioning evidence"):
+                peer._install({}, "peer-sync")
+            peer.founding_deadline = None
+            peer.poll()
+            poll.assert_called_once_with()
+
+    @unittest.skipUnless(os.name == "posix", "The native operator path requires POSIX custody and service APIs")
+    def test_canonical_sov_restart_requires_independent_opening_witness_inputs(self):
+        from qualification.live_peer import _commissioning_inputs
+
+        genesis = {"financial_authority": "pinned", "native_asset": {"symbol": "SOV"}}
+        current = {"commissioning_receipt": "receipt", "commissioning_checkpoint": "head",
+                   "commissioning_witness_policy": "policy", "commissioning_witness_pin": "pin"}
+        self.assertFalse(any(_commissioning_inputs(SimpleNamespace(), genesis)[0]))
+        with self.assertRaisesRegex(ValueError, "independent opening checkpoint"):
+            _commissioning_inputs(SimpleNamespace(**current), genesis)
+        args = SimpleNamespace(**current, opening_witness_policy="opening-policy", opening_witness_pin="opening-pin",
+                               opening_checkpoint="opening")
+        self.assertEqual(_commissioning_inputs(args, genesis)[1], ("opening-policy", "opening-pin", "opening"))
+        with self.assertRaisesRegex(ValueError, "valueless genesis"):
+            _commissioning_inputs(args, {})
+
+    @unittest.skipUnless(os.name == "posix", "The native operator path requires POSIX custody and service APIs")
+    def test_canonical_sov_startup_refuses_a_version_one_approval(self):
+        from qualification.live_peer import _OperatorPeer
+
+        base = self.chain(compensation=True)
+        keys = {f"authority-{i}": wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
+        policy = {"schema": financial_gate.POLICY,
+                  "authorities": {name: ledger.make_policy(bundle.values()) for name, bundle in keys.items()}}
+        genesis = {**base.genesis, "native_asset": {"symbol": "SOV", "decimals": 9},
+                   "financial_authority": financial_gate.policy_pin(policy)}
+        sov = StandardNativeLedger(genesis, self.backend)
+        release, topology = "a" * 40, "b" * 64
+        statement = {"schema": financial_gate.APPROVAL, "chain_id": sov.chain_id, "release": release,
+                     "topology_sha256": topology, "issued_at": 100, "valid_until": 160,
+                     "review_evidence": {label: digest("test-evidence", label)
+                                         for label in ("security", "operators", "hardware", "recovery", "economics")}}
+        approval = {"statement": statement, "approvals": {
+            name: wallet.sign_message(self.backend, keys[name], financial_gate.message(statement))
+            for name in tuple(keys)[:3]}}
+        recorded = financial_gate.verify(sov, policy, approval, release_sha=release, topology_sha256=topology, at_unix=110)
+        with TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, "version-two founder"):
+            _OperatorPeer(self.validators[0], Path(directory), genesis, self.backend, None, {},
+                          approval_keys=None, restart=None, external_signing=True, activation=recorded)
 
     def test_public_intake_bridge_cannot_route_governance_to_the_peer(self):
         chain = self.chain()

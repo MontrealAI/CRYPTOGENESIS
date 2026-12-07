@@ -1,0 +1,63 @@
+name: Stage verified SOVEREIGN founding software
+on:
+  workflow_dispatch:
+    inputs:
+      approved_source:
+        description: Exact qualified commit in canonical main history
+        type: string
+        required: true
+      archive_url:
+        description: Public ZIP URL on the enrolled staging origin
+        type: string
+        required: true
+      archive_sha256:
+        description: Independently retained SHA-256 of the release archive
+        type: string
+        required: true
+permissions: {}
+jobs:
+  stage:
+    if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.ref == 'refs/heads/release/sovereign-v1.0.0'
+    environment: sovereign-production-publication
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git gh
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck the exact public package and canonical qualification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOVEREIGN_PUBLICATION_POLICY_PIN: ${{ vars.SOVEREIGN_PUBLICATION_POLICY_PIN }}
+          SOVEREIGN_PUBLIC_STAGING_ORIGIN: ${{ vars.SOVEREIGN_PUBLIC_STAGING_ORIGIN }}
+          APPROVED_SOURCE: ${{ inputs.approved_source }}
+          ARCHIVE_URL: ${{ inputs.archive_url }}
+          ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          python -m qualification.production_staging \
+            --approved-source "$APPROVED_SOURCE" --archive-url "$ARCHIVE_URL" \
+            --archive-sha256 "$ARCHIVE_SHA256" --output "$RUNNER_TEMP/verified-production-delivery"
+      - name: Retain the exact-source public delivery
+        id: public-delivery
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-v1.0.0-public-delivery
+          path: ${{ runner.temp }}/verified-production-delivery/
+          if-no-files-found: error
+          compression-level: 0
+      - name: Record the verified publication input identities
+        env:
+          ARTIFACT_ID: ${{ steps.public-delivery.outputs.artifact-id }}
+          ARTIFACT_SHA256: ${{ steps.public-delivery.outputs.artifact-digest }}
+        run: |
+          printf 'Production delivery artifact ID: %s\nProduction delivery archive SHA-256: %s\n' \
+            "$ARTIFACT_ID" "$ARTIFACT_SHA256" >> "$GITHUB_STEP_SUMMARY"

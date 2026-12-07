@@ -36,3 +36,70 @@ Authenticate the public RC.13 wheel as described in the [reproduction guide](VAL
 ```
 
 The actual financial genesis additionally requires approved monetary implementation, actual custody enrollments and external evidence under [the financial activation policy](SOVEREIGN-MAINNET-IMPLEMENTATION.md). The existing valueless monetary constitution remains subject to its original admission rules. [Commissioning record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13) · [Value qualification](https://github.com/MontrealAI/CRYPTOGENESIS/issues/82)
+
+### Constitutional founding admission
+
+The first live SOV startup requires `cryptogenesis.financial-authority.v3`. This policy adds `monetary_terms` to the founder and independent authority enrollment. The terms identify schema `sovereign.sov-monetary-constitution.v1`, the dual-hash `document` commitment to `monetary-constitution.md`, and the reviewed `allocation_accounts` for Frontier reserve, network security, ecosystem, treasury and founder. The genesis retains the policy pin. The native gate checks 9 decimals, exactly 10¹⁸ opening atoms, and the 50%, 20%, 15%, 9.78% and 5.22% allocations. Fee collection and validator payout accounts are distinct from those allocations. Native accounting enforces conservation after genesis. The existing continuation verifier retains compatibility with witnessed historical policies.
+
+Retain `validator-security-budget.json` under `founding-package/`. Its exact byte commitment becomes the `economics` entry of the signed founding review. The `sovereign.sov-validator-security-budget.v1` object identifies the `chain_id`, the reviewed `operator-costs`, `fee-floor` and `reserve-custody` evidence commitments in `evidence`, ordered `transition` intervals, and one `steady_state` interval. Each interval includes an `interval` identifier, a reviewed `gross_fee_floor_atoms`, and `operators` keyed by all genesis validator IDs. Each operator record gives `routine_cost_atoms`, `recovery_cost_atoms` and an approved `reserve_cap_atoms`. Amounts use nonnegative decimal atom strings.
+
+The verifier computes conservative fee credit using the genesis payout share and all seats, checks coverage per operator, adds transition caps against the opening security reserve, and checks steady-state coverage using fees alone. Actual costs, fee demand, reserve custody and payout adoption require independent evidence and the enrolled decisions. Publication has its own authority, and operator continuation uses witnessed certified history under the commissioned founding identity.
+
+## Offline readback of a sealed founding package
+
+An independent reviewer can check the SOV denomination, funding accounts, exact opening supply, four-validator topology and sealed role consents without importing any signing keys. Prepare a `sovereign.founding-genesis-review.v1` record with `schema`, `chain_id`, the exact `source` commit, `topology_sha256`, the `proposal` digest using the proposal schema as its domain, and `allocation_accounts` mapping the five proposal roles to their reviewed account IDs. Retain the review commitment from `cryptogenesis.codec.digest` with the review schema as its domain through an independently authenticated channel.
+
+```sh
+python -m qualification.founding_genesis_readback \
+  --genesis "$sealed/genesis.json" --consents "$sealed/consents.json" \
+  --proposal "$trusted_proposal" --review "$founding_review" \
+  --topology "$public_topology" --expected-review "$trusted_review_digest"
+```
+
+The receipt identifies the genesis chain and state, the reviewed source and topology, the authority policy commitment and the allocations in native atoms. The live commissioning evidence must separately establish who administers the observer and whether it verified certified progression and recovery. Financial activation uses its existing authorization procedure.
+
+For a founding record that also attests the separate valueless history, add its independently authenticated genesis commitment as `test_chain_id` before retaining the review digest. Pass that public genesis file as `--test-genesis "$sealed_test/genesis.json"`. The verifier checks the TEST native asset and reports its distinct chain identity in the same receipt. The original SOV-only readback remains available with a review that omits `test_chain_id`.
+
+Pour inclure l’historique sans valeur dans le dossier fondateur, ajoutez son engagement de genèse authentifié sous `test_chain_id` avant de calculer l’empreinte de revue. Passez la genèse publique TEST avec `--test-genesis`. Le reçu confirme l’identité distincte de la chaîne TEST avec celle de SOV.
+
+## GENESIS CONTROL Ω offline review
+
+The release operator can prepare a bilingual founding review without opening a network connection. Use the independently authenticated readback tool and the same artifacts, with the TEST genesis included in the pinned review.
+
+```sh
+python -m qualification.founding_control \
+  --genesis "$sealed/genesis.json" --consents "$sealed/consents.json" \
+  --proposal "$trusted_proposal" --review "$founding_review" \
+  --topology "$public_topology" --expected-review "$trusted_review_digest" \
+  --test-genesis "$sealed_test/genesis.json" --output "$private_review"
+```
+
+Vincent can open `review-en.html` or `review-fr.html` directly. The source, topology, proposed allocations, sealed consents and chain separation are derived from the verified inputs. Each partial finding links to the keyless readback through `review.json`. An unset machine state means this packet did not establish a qualification status for that area. The output establishes an offline review. Live acceptance, formal monetary adoption and authenticated activation use their separately authorized mechanisms.
+
+L’exploitant prépare le même dossier à partir des fichiers publics authentifiés. Ouvrez `review-fr.html` pour consulter les engagements et la répartition proposée. La qualification indépendante, l’adoption de la constitution et l’activation authentifiée demeurent des décisions distinctes du dossier hors ligne.
+
+### Authenticated review and founder decisions
+
+After the enrolled authority quorum has verified the actual evidence, the release operator can add `--admission "$financial_review"`. The directory holds `release.json`, `activation-policy.json`, `founding-review.json` with the signed quorum statement, and the four exact files in `founding-package/`. The review must match the chain, source and topology already verified by the keyless genesis readback. The display includes the exact constitutional text bound to the review and the verification time and expiry of the quorum's evidence.
+
+If the same directory contains `activation-approval.json`, the viewer verifies both protected founder signatures and shows their separate receipt IDs in `review.json`. Startup authority remains in the financial peer and requires its existing operator and device controls. A static review reports evidence at verification time. Read the current operator and observation records for live network status.
+
+L’option `--admission` vérifie les pièces et le quorum inscrits pour la genèse évaluée. Le dossier affiche le texte constitutionnel exact et la période de validité de la revue. Les signatures protégées d’adoption et d’activation sont vérifiées séparément.
+
+### Verify a founder request in the protected environment
+
+Run the verifier in the protected signing environment using authenticated software and an independently retained review pin. Use the same public inputs and `--admission` directory, replace `--output` with `--verify-signing-request "$request"`, and select `--decision constitution_adoption` or `--decision founder_activation` independently of the request file.
+
+This mode revalidates the genesis readback and the current authority quorum and rebuilds the requested native transcript. It compares the complete export byte for byte and returns the verified decision, exact constitutional terms and genesis readback on standard output. The protected signer uses that locally verified result to display the decision for explicit approval. The verifier uses public inputs only. Signature generation and the native startup gate use their separate protected procedures.
+
+Dans l’environnement de signature protégé, utilisez le vérificateur authentifié et l’empreinte de revue obtenue indépendamment. Remplacez `--output` par `--verify-signing-request "$request"` et sélectionnez la décision avec `--decision`. Le vérificateur reconstruit la demande, contrôle ses octets et restitue les termes exacts pour l’examen avant signature.
+
+### Certified post-founding observation
+
+After the first certified SOV block, provide the same independently pinned founding inputs and `--admission` directory. Add `--observation` with the public commissioning receipt, opening and current checkpoint bundles and policies, and the `seals/` directory. Use the filenames described in the [continuity procedure](SOVEREIGN-CONTINUITY.md#prepare-the-commissioning-receipt). Pass the independently retained policy commitments with `--opening-witness-pin` and `--current-witness-pin`. Supply `--minimum-height` or the previously retained `observation-anchor.json` with `--previous-checkpoint` when continuing an existing observation.
+
+The application verifies the founding receipt at its authenticated observation time and independently verifies the current witnessed checkpoint at the present time. It replays every intervening native certificate, compares the state root, and checks ancestry against the retained checkpoint when supplied. The resulting English and French views show the certified height, block, roster size, and evidence validity. Retain the new `observation-anchor.json` through the trusted operator channel. The observation view uses public evidence and opens without node or wallet credentials.
+
+Après le premier bloc SOV certifié, conservez les pièces fondatrices authentifiées et le dossier `--admission`. Ajoutez `--observation` avec le reçu de mise en service, les attestations et politiques d’ouverture et de contrôle courant, ainsi que le dossier `seals/`. Consultez les noms de fichiers dans la [procédure de continuité](SOVEREIGN-CONTINUITY.md#prepare-the-commissioning-receipt). Fournissez les engagements des deux politiques obtenus par un canal indépendant avec `--opening-witness-pin` et `--current-witness-pin`. Pour poursuivre une observation, utilisez `--minimum-height` ou fournissez le fichier `observation-anchor.json` conservé avec `--previous-checkpoint`.
+
+L’application vérifie le reçu fondateur et l’attestation indépendante du premier bloc, puis le point de contrôle courant à l’heure de la vérification. Elle rejoue les certificats natifs et vérifie la continuité avec le point de contrôle conservé. La vue indique la hauteur, le bloc certifié, le nombre de validateurs actifs et la durée de validité de la preuve. Conservez le nouvel engagement `observation-anchor.json` dans votre canal d’exploitation authentifié.

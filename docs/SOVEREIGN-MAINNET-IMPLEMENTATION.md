@@ -89,6 +89,34 @@ The versioned registry, signature domain, artifact hash, chain head, identity sc
 
 Active-validator checkpoint sync uses a trusted witness floor with retained device continuity. Passive recovery is available with separately verified signed snapshots. MetaMask distribution and a Ledger device app have their own external paths. Financial allocations, currency identity and operator signing material stay in private ceremony inputs.
 
+
+### Separate founding decisions and protected startup
+
+The version-two financial policy uses schema `cryptogenesis.financial-authority.v2`. It pins the existing four- or seven-seat authority roster and a distinct `founder` object with a public identity and native signing policy. Enroll this policy's digest in the canonical SOV genesis. Use founder keys distinct from the quorum, spending, validator, governance, checkpoint and application reviewers' keys.
+
+The `cryptogenesis.financial-activation.v2` statement commits to the exact SOV chain, source, topology, validity window, review evidence and the four retained founding files. Use `financial_gate.package_commitments` to calculate commitments for `release-manifest.json`, `monetary-constitution.md`, `acceptance-record.json` and `capability-profile.json`. Obtain the legal, security, custody, operational, recovery and economic commitments from the actual independent reviewers before their quorum signs the statement. Preserve the separately required Compute and commerce endorsements where applicable.
+
+Use the protected signing process to issue two founder approvals. `financial_gate.constitution_message` and `financial_gate.founder_activation_message` sign the full founding statement under distinct domains. Each signature binds the chain, source, topology, founding files, review evidence and validity window. Both signatures and the required authority quorum must verify before a financial peer can obtain startup authority. The retained files must match their exact signed bytes. A readiness review carries the quorum's evidence for inspection and conveys no startup authority.
+
+The financial peer reads the retained documents through `--founding-package` in addition to its existing pinned release, topology and external-device options. The economic audit reads the same files from `founding-package/` within its financial admission directory. Historical version-one authority policies retain their existing format and verification. The established startup and restart window still applies to the exact approved deployment.
+
+Le dossier fondateur version deux inscrit une politique postquantique distincte pour le fondateur. L’adoption de la constitution et l’autorisation d’activation portent des signatures différentes. Le pair compare les quatre documents conservés à leurs engagements signés et exige le quorum des autorités avant d’accorder le droit de démarrer.
+
+
+### A commissioned network after the founding expiry
+
+The financial SOV operator accepts version-two founding authority for initial startup. Legacy version-one evidence remains available for its original audit and historical verification paths. An operator at genesis stops polling if the initial authorization expires before any block is certified.
+
+Once the first native block is independently verified, the enrolled financial authorities certify a one-time `sovereign.financial-commissioning.v1` receipt. The receipt carries the chain ID, exact approval ID, first certified block ID and the observed Unix time, signed over `financial_continuity.message` by the original authority quorum. Use the keyless `financial_continuity.prepare` helper to verify the first seal and generate the exact statement under the still-valid founding approval. Each signer must independently observe the same certificate while that approval remains valid.
+
+Under the initial approval, a SOV operator can reach and serve the first certificate. It stops consensus progression there while the witnesses assemble the commissioning evidence. Restart with the verified receipt and certified current checkpoint before participating in later rounds. This boundary also applies on recovery of a local store containing the first certificate.
+
+A continuing peer uses `--commissioning-receipt`, the retained founding package and a current `--commissioning-checkpoint` verified using `--commissioning-witness-policy` and the independently retained `--commissioning-witness-pin`. The current witness floor is verified separately from the signer's original native-storage base, which is retained across restarts. It replays the public native seals through that checkpoint, checks the exact commissioning block in the prefix, compares the resulting state commitment, and verifies the current roster before presenting its existing device credentials. Normal operators can use their retained seal store. A pruned operator supplies the independently retained public prefix with `--commissioning-history`. Current witness freshness, accepted topology, signing journals and operator identity continue to apply. No new founder signature extends or renews the expired initial authorization.
+
+This continuation path preserves the approved source and topology and supports restart and recovery on that deployment. Governed source or topology changes need their own verified continuity procedure.
+
+Une fois le premier bloc certifié, le quorum inscrit atteste l’inauguration dans la période d’autorisation. Le redémarrage vérifie ensuite le reçu, l’historique et un point de contrôle récent attesté indépendamment. L’autorisation fondatrice expirée ne doit pas être renouvelée. La liste actuelle des validateurs et la continuité des journaux restent obligatoires.
+
 ## Français
 
 Le profil natif prolongé poursuit les tours au-delà de l’ancienne limite, vérifie les preuves de progression et conserve les verrous de signature. Le portefeuille en français et en anglais garde les clés sur l’appareil et exige une vérification explicite avant la signature. Le lancement financier reste suspendu à l’examen externe, aux essais avec des opérateurs et du matériel indépendants et à l’autorisation du propriétaire du réseau.
