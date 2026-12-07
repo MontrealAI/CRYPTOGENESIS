@@ -1,7 +1,6 @@
 """Terminal-only mnemonic qualification on an isolated valueless native network."""
 
 from argparse import ArgumentParser
-from functools import partial
 from getpass import GetPassWarning, getpass
 from pathlib import Path
 import json
@@ -151,10 +150,6 @@ def _run(args):
     if not library:
         raise ValueError("select the installed OpenSSL 3.5+ memory library")
     vault = Vault(args.data_dir / "vault", OpenSSLCrypto(memory_library=library))
-    recover = recover_keys
-    if args.botan_library is not None:
-        from .botan_backend import BotanRecovery
-        recover = partial(recover_keys, seed_to_key=BotanRecovery(args.botan_library, args.botan_sha256).key)
     with desktop_instance(vault.root):
         ledger = history.ledger()
         if vault._path(args.vault).exists() or vault._path(args.vault).is_symlink():
@@ -164,7 +159,7 @@ def _run(args):
             phrase = _hidden(words["restore_words"])
             decode_mnemonic(phrase)
             secret = _hidden(words["secret"])
-            indexed = {index: recover(vault.crypto, phrase, secret, ledger.chain_id, index)
+            indexed = {index: recover_keys(vault.crypto, phrase, secret, ledger.chain_id, index)
                        for index in range(args.index, args.index + args.count)}
             matches = discover(ledger, indexed)
             if not matches:
@@ -182,7 +177,7 @@ def _run(args):
             secret = _hidden(words["secret"])
             if secret and bip39_seed(phrase, _hidden(words["repeat_secret"])) != bip39_seed(phrase, secret):
                 raise ValueError(words["mismatch"])
-            keys = recover(vault.crypto, phrase, secret, ledger.chain_id, args.index)
+            keys = recover_keys(vault.crypto, phrase, secret, ledger.chain_id, args.index)
             candidate = candidate_account_id(ledger.chain_id, keys)
             if candidate in ledger._state["accounts"] or discover(ledger, {args.index: keys}):
                 raise ValueError("the generated keys already identify a certified account")
@@ -214,14 +209,10 @@ def main(argv=None):
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--vault", default="key-one")
     parser.add_argument("--libcrypto", type=Path, help="absolute local OpenSSL 3.5+ library")
-    parser.add_argument("--botan-library", type=Path, help="absolute Botan 3.14.1 TEST qualification library")
-    parser.add_argument("--botan-sha256", help="independently retained SHA-256 of the Botan library")
     parser.add_argument("--index", type=int, default=0, help="account index or first index to restore")
     parser.add_argument("--count", type=int, default=8, help="number of indices to scan when restoring")
     parser.add_argument("--lang", choices=tuple(COPY), default="en")
     args = parser.parse_args(argv)
-    if (args.botan_library is None) != (args.botan_sha256 is None):
-        parser.error("the Botan qualification library and its independently retained SHA-256 are required together")
     try:
         _run(args)
     except (EOFError, KeyboardInterrupt, GetPassWarning):

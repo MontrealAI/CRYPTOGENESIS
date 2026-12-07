@@ -73,33 +73,14 @@ class NativeRecoveryQualification(unittest.TestCase):
         self.assertEqual([(group["suite"], len(group["cases"])) for group in fixture["groups"]],
                          [("ml-dsa-65", 25), ("slh-dsa-sha2-128f", 10)])
         backend = OpenSSLCrypto(memory_library=library)
-        botan_library = os.environ.get("SOV_KEY_TEST_BOTAN_LIBRARY")
-        alternative = None
-        if botan_library:
-            from qualification.sovereign_key_recovery.botan_backend import BotanRecovery
-            from cryptogenesis.crypto import CryptoError
-
-            with patch("qualification.sovereign_key_recovery.botan_backend.C.CDLL") as loader:
-                with self.assertRaisesRegex(CryptoError, "library digest does not match"):
-                    BotanRecovery(Path(botan_library), "0" * 64)
-                loader.assert_not_called()
-            alternative = BotanRecovery(Path(botan_library), os.environ["SOV_KEY_TEST_BOTAN_SHA256"])
         for group in fixture["groups"]:
             for case in group["cases"]:
                 with self.subTest(suite=group["suite"], case=case["case"]):
-                    seed = bytes.fromhex(case["seed"])
-                    key = r._seeded_key(backend, group["suite"], seed)
+                    key = r._seeded_key(backend, group["suite"], bytes.fromhex(case["seed"]))
                     # The provider validated the native SPKI before returning it.
                     # The final BIT STRING contains the raw NIST public key.
                     raw = base64.b64decode(key.public_key, validate=True)[-group["public_bytes"]:]
                     self.assertEqual(hashlib.sha256(raw).hexdigest(), case["public_sha256"])
-                    if alternative is not None:
-                        independent = alternative.key(backend, group["suite"], seed)
-                        self.assertEqual(independent.public_key, key.public_key)
-                        message = b"SOVEREIGN public recovery vector"
-                        signature = backend.sign(independent, message)
-                        self.assertTrue(backend.verify(key.algorithm, key.public_key, signature, message))
-                        self.assertFalse(backend.verify(key.algorithm, key.public_key, signature, message + b"!"))
 
     def test_two_native_families_and_legacy_vault(self):
         # Ordinary full-suite runs have their own native backend controls.

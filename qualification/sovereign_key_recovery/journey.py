@@ -3,7 +3,6 @@
 from argparse import ArgumentParser
 from base64 import b64encode
 from contextlib import ExitStack, contextmanager
-from functools import partial
 from hashlib import file_digest
 from http.client import HTTPConnection
 from pathlib import Path
@@ -24,7 +23,6 @@ from cryptogenesis.sdk import native_supply
 from cryptogenesis.wallet import write_json
 from qualification.wallet_journey import JourneyNetwork, PASSPHRASE, profile_pin
 from .__main__ import COPY
-from .botan_backend import SOURCE as BOTAN_SOURCE
 from .reference import decode_mnemonic
 
 
@@ -107,7 +105,7 @@ class Terminal:
 
 
 def _mnemonic(python, directory, library, action, vault, password, *, lang="en", phrase=None,
-              secret="", index=0, rejected=False, botan=None):
+              secret="", index=0, rejected=False):
     import pty
 
     assert (action == "restore") == (phrase is not None)
@@ -115,9 +113,6 @@ def _mnemonic(python, directory, library, action, vault, password, *, lang="en",
     master, slave = pty.openpty()
     command = [python, "-IB", "-m", "qualification.sovereign_key_recovery", action, "--data-dir", directory,
                "--libcrypto", library, "--vault", vault, "--lang", lang, "--index", str(index)]
-    if botan is not None:
-        provider, sha = botan
-        command += ["--botan-library", provider, "--botan-sha256", sha]
     try:
         with Popen(command, stdin=slave, stdout=PIPE, stderr=slave) as child:
             os.close(slave)
@@ -157,6 +152,49 @@ def _mnemonic(python, directory, library, action, vault, password, *, lang="en",
         if slave is not None:
             os.close(slave)
         os.close(master)
+
+
+def _graphical_restore(directory, botan, library, vault, password, *, lang, phrase, secret, rejected):
+    import tkinter as tk
+
+    from cryptogenesis.wallet_app import desktop_instance
+    from .desktop_trial.graphical import RecoveryTrial, RecoveryWindow
+
+    provider, sha256 = botan
+    trial = RecoveryTrial(directory, provider, library, botan_sha256=sha256)
+    with desktop_instance(trial.vault.root):
+        root = tk.Tk()
+        try:
+            window = RecoveryWindow(root, trial, vault, lang)
+            root.update()
+            assert window.words.winfo_viewable() and window.secret.winfo_viewable()
+            assert window.words.cget("show") and window.secret.cget("show")
+            window.primary.invoke()
+            assert window.status.get() == window.copy["check"]
+            window.words.insert(0, phrase)
+            window.secret.insert(0, secret)
+            window.primary.invoke()
+            root.update()
+            if rejected:
+                assert window.status.get() == window.text["unmatched"]
+                assert window.result is None and not trial.vault._path(vault).exists()
+                return None
+            assert window.selection and not window.words.winfo_exists() and not window.secret.winfo_exists()
+            assert window.password.winfo_viewable()
+            window.password.insert(0, password)
+            window.primary.invoke()
+            assert window.status.get() == window.text["mismatch"] and not trial.vault._path(vault).exists()
+            window.repeat.insert(0, password)
+            window.primary.invoke()
+            root.update()
+            assert window.result and window.selection is None
+            assert not window.password.winfo_exists() and not window.repeat.winfo_exists()
+            encrypted = trial.vault._path(vault).read_bytes()
+            assert phrase.encode() not in encrypted and password.encode() not in encrypted
+            assert not secret or secret.encode() not in encrypted
+            return window.result
+        finally:
+            root.destroy()
 
 
 def _password(secret):
@@ -218,13 +256,22 @@ def _browser_spend(chromium, local, fixture, actor, password):
             browser.close()
 
 
-def _exercise(root, fixture, wheel, library, chromium, launchers, botan):
+def _exercise(root, fixture, wheel, library, chromium, launchers, botan=None):
     first = _install(wheel, root / "installation-a")
     second = _install(wheel, root / "installation-b")
     launch_a, launch_b = ((path,) for path in launchers) if launchers else (
         (python, "-IB", "-m", "cryptogenesis.wallet_app") for python in (first, second))
     a, b, c = (root / name for name in ("wallet-a", "wallet-b", "wallet-c"))
     password_a, password_b, password_c, secret = (secrets.token_urlsafe(24) for _ in range(4))
+
+    def restore(directory, vault, password, *, phrase, secret="", lang="en", rejected=False):
+        if botan is not None:
+            return _graphical_restore(directory, botan, library, vault, password, lang=lang,
+                                      phrase=phrase, secret=secret, rejected=rejected)
+        result = _mnemonic(second, directory, library, "restore", vault, password,
+                           phrase=phrase, secret=secret, lang=lang, rejected=rejected)
+        return result[1] if result is not None else None
+
     retained_supply = native_supply(fixture.ledger)
     with _wallet(launch_a, a, fixture, connect=True) as (rpc, _):
         rpc("restore", {"name": "legacy", "backup": canonical(fixture.backup("sponsor")).decode(),
@@ -252,19 +299,18 @@ def _exercise(root, fixture, wheel, library, chromium, launchers, botan):
 
     with _wallet(launch_b, b, fixture, connect=True) as (rpc, _):
         assert rpc("overview", {"account": owner})["vaults"] == []
-    recover = partial(_mnemonic, second, b, library, botan=botan)
-    recover("restore", "wrong-secret", password_b, phrase=primary_words,
-            secret=secrets.token_urlsafe(24), rejected=True)
-    _, restore = recover("restore", "restored", password_b, lang="fr", phrase=primary_words, secret=secret)
-    _, legacy = recover("restore", "legacy-restored", password_b, phrase=migration_words)
-    _, recovery = recover("restore", "recovery-restored", password_b, phrase=recovery_words)
-    assert (restore["account"], restore["role"], restore["policy_version"], restore["index"]) == (
+    restore(b, "wrong-secret", password_b, phrase=primary_words, secret=secrets.token_urlsafe(24), rejected=True)
+    restored = restore(b, "restored", password_b, lang="fr", phrase=primary_words, secret=secret)
+    legacy = restore(b, "legacy-restored", password_b, phrase=migration_words)
+    recovery = restore(b, "recovery-restored", password_b, phrase=recovery_words)
+    assert (restored["account"], restored["role"], restored["policy_version"], restored["index"]) == (
         owner, "spending", 1, 0)
     assert (legacy["account"], legacy["role"], legacy["policy_version"], legacy["index"]) == (
         "sponsor", "spending", 2, 3)
     assert (recovery["account"], recovery["role"], recovery["policy_version"], recovery["index"]) == (
         owner, "recovery", 1, 1)
-    replacement_words, replacement = recover("prepare-rotation", "rotation", password_b, index=2)
+    replacement_words, replacement = _mnemonic(second, b, library, "prepare-rotation", "rotation", password_b,
+                                               index=2)
     assert replacement["key_identity"] != owner
     with _wallet(launch_b, b, fixture) as (rpc, _):
         a_spend = _signed(rpc, fixture, "transfer", owner, {"to": "recipient", "amount": "31"},
@@ -287,11 +333,9 @@ def _exercise(root, fixture, wheel, library, chromium, launchers, botan):
     assert not b.exists()
     with _wallet(launch_b, c, fixture, connect=True) as (rpc, _):
         assert rpc("overview", {"account": owner})["vaults"] == []
-    _mnemonic(second, c, library, "restore", "old-words", password_c, phrase=primary_words,
-              secret=secret, rejected=True)
-    _mnemonic(second, c, library, "restore", "used-recovery", password_c, phrase=recovery_words,
-              rejected=True)
-    _, current = _mnemonic(second, c, library, "restore", "current", password_c, phrase=replacement_words)
+    restore(c, "old-words", password_c, phrase=primary_words, secret=secret, rejected=True)
+    restore(c, "used-recovery", password_c, phrase=recovery_words, rejected=True)
+    current = restore(c, "current", password_c, phrase=replacement_words)
     assert (current["account"], current["role"], current["policy_version"], current["index"]) == (
         owner, "spending", 2, 2)
     with _wallet(launch_b, c, fixture) as (rpc, local):
@@ -324,7 +368,9 @@ def _exercise(root, fixture, wheel, library, chromium, launchers, botan):
         "consumed_recovery_words_refused": True,
         "french_restoration": True,
         "english_restoration_without_optional_secret": True,
-        "french_browser_spend_after_terminal_restore": chromium is not None,
+        "french_browser_spend_after_terminal_restore": chromium is not None and botan is None,
+        **({"bilingual_native_graphical_restoration": True,
+            "french_browser_spend_after_graphical_restore": chromium is not None} if botan is not None else {}),
         "legacy_identity_after_migration": legacy["account"],
         "recovered_policy_version": current["policy_version"],
         "chain_id": fixture.ledger.chain_id,
@@ -344,29 +390,28 @@ def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--wheel", type=Path, required=True)
     parser.add_argument("--libcrypto", type=Path, required=True)
-    parser.add_argument("--botan-library", type=Path, help="absolute Botan TEST library used in the second installation")
-    parser.add_argument("--botan-sha256", help="independently retained SHA-256 of the Botan library")
     parser.add_argument("--source", required=True, help="exact Git source used for the wheel")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--chromium", type=Path, help="exercise the last recovered spend in the installed wallet UI")
     parser.add_argument("--wallet-launchers", type=Path, nargs=2,
                         help="separately installed desktop launchers built from the same qualified wheel")
+    parser.add_argument("--botan", type=Path,
+                        help="from a source checkout, exercise native graphical recovery on a private display")
+    parser.add_argument("--botan-sha256", help="independently retained SHA-256 of the Botan library")
     args = parser.parse_args(argv)
     if os.name != "posix":
         parser.error("this ceremony requires the POSIX mTLS peer and interactive PTY fixture")
-    if (args.botan_library is None) != (args.botan_sha256 is None):
-        parser.error("the Botan qualification library and its independently retained SHA-256 are required together")
-    botan = (args.botan_library, args.botan_sha256) if args.botan_library is not None else None
+    if (args.botan is None) != (args.botan_sha256 is None):
+        parser.error("the Botan library and its authenticated SHA-256 are required together")
+    botan = (args.botan, args.botan_sha256) if args.botan is not None else None
     with TemporaryDirectory(prefix="sovereign-key-one-journey-") as folder, ExitStack() as resources:
         root = Path(folder)
         fixture = JourneyNetwork(root, resources)
         receipt = _exercise(root, fixture, args.wheel.resolve(), args.libcrypto.resolve(), args.chromium,
                             args.wallet_launchers, botan)
     if botan is not None:
-        receipt["derivation_interoperability"] = {"botan_source": BOTAN_SOURCE,
-                                                  "botan_library_sha256": args.botan_sha256,
-                                                  "openssl_to_botan_restore": True,
-                                                  "botan_to_openssl_after_rotation": True}
+        from .desktop_trial.botan_interop import BOTAN_SOURCE
+        receipt.update(botan_source=BOTAN_SOURCE, botan_library_sha256=args.botan_sha256)
     with args.wheel.open("rb") as stream:
         fingerprint = file_digest(stream, "sha256").hexdigest()
     args.output.write_text(json.dumps({"source": args.source, "wheel_sha256": fingerprint,
