@@ -28,6 +28,18 @@
       </form>
     </section>
     <section id="actions" hidden>
+      <section class="panel">
+        <form id="enrollment-offer">
+          <h2 data-t="enrollmentTitle">Enroll a TEST wallet</h2>
+          <label><span data-t="receiveCard">Registration card</span><input id="enrollment-card" type="file" accept=".json,application/json" required></label>
+          <label><span data-t="enrollmentGrant">Signed funding grant</span><input id="enrollment-grant" type="file" accept=".json,application/json" required></label>
+          <button data-t="getEnrollment">Download enrollment offer</button>
+        </form>
+        <form id="enrollment-complete" hidden>
+          <label><span data-t="enrollmentProof">Signed proof from your local wallet</span><input id="enrollment-proof" type="file" accept=".json,application/json" required></label>
+          <button data-t="finishEnrollment">Submit registration</button>
+        </form>
+      </section>
       <form id="proof" class="panel">
         <h2 data-t="checkpointFile">Witnessed checkpoint and account proofs</h2>
         <label><span data-t="accounts">Account IDs separated by spaces</span><input id="accounts" maxlength="780" autocomplete="off" required></label>

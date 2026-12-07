@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 import json
 
 from cryptogenesis import archive, history, history_renewal, ledger, submission, wallet, wallet_sdk, wallet_update
-from cryptogenesis import wallet_enrollment
+from cryptogenesis import enrollment_gateway, wallet_enrollment
 from cryptogenesis.codec import canonical, loads
 from cryptogenesis.wallet_network import profile_pin
 from qualification.wallet_journey import JourneyNetwork
@@ -109,21 +109,39 @@ def _exercise(root, fixture, args, resources):
         wallet.write_json(bundle_file, signed, replace=bundle_file.exists())
         return signed
 
-    first = bundle()
-    browser_server = resources.enter_context(submission.AdmissionServer(
-        0, SimpleNamespace(current=lambda: fixture.ledger), fixture.pool, submission.PublicSync(bundle=bundle_file),
-        browser_access=True))
+    bundle()
+    issuer = wallet.new_keys(fixture.crypto, ledger.PQ_ONLY_ALGORITHMS)
+    sponsor_policy = {
+        "schema": wallet_enrollment.POLICY, "chain_id": fixture.ledger.chain_id, "sponsor": "sponsor",
+        "issuer": ledger.make_policy(issuer.values()), "amount": 100,
+        "fee_limit": fixture.ledger.genesis["native_fees"]["registration"],
+        "budget": 100 + fixture.ledger.genesis["native_fees"]["registration"],
+        "valid_until": fixture.ledger.height + 20,
+    }
+    enrollment_pin = wallet_enrollment.policy_pin(sponsor_policy)
+
+    def sponsor_fragments(chain, request, approved):
+        return [wallet_sdk._fragment(chain, request, approved, item, "authorize")
+                for item in fixture.keys["sponsor"].values()]
+
+    broker = wallet_enrollment.SponsoredEnrollment(
+        root / "enrollment", sponsor_policy, enrollment_pin, fixture.pool, sponsor_fragments,
+    )
+    browser_server = resources.enter_context(enrollment_gateway.EnrollmentGateway(
+        0, SimpleNamespace(current=lambda: fixture.ledger), broker, submission.PublicSync(bundle=bundle_file),
+    ))
     server = Thread(target=browser_server.serve_forever, daemon=True)
     server.start()
     resources.callback(browser_server.shutdown)
     origin = f"http://127.0.0.1:{browser_server.server_port}"
     relay_origin = "https://test-relay.example"
-    preflight = Request(origin + "/v1/transactions", method="OPTIONS", headers={
-        "Origin": "null", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type",
-    })
-    with urlopen(preflight, timeout=10) as response:
-        assert response.status == 204 and response.headers["Access-Control-Allow-Origin"] == "*"
-        assert response.headers.get("Access-Control-Allow-Credentials") is None
+    for path in ("/v1/transactions", enrollment_gateway.OFFER_PATH, enrollment_gateway.COMPLETE_PATH):
+        preflight = Request(origin + path, method="OPTIONS", headers={
+            "Origin": "null", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type",
+        })
+        with urlopen(preflight, timeout=10) as response:
+            assert response.status == 204 and response.headers["Access-Control-Allow-Origin"] == "*"
+            assert response.headers.get("Access-Control-Allow-Credentials") is None
 
     def relay(route):
         request = route.request
@@ -191,48 +209,8 @@ def _exercise(root, fixture, args, resources):
         page.locator("#recover-secret").fill(secret)
         page.locator("#recover-form button").click()
         assert _download(page, "#receive-card") == card
-        assertion = submission.browser_checkpoint(fixture.ledger, first, ["sponsor"])
-        _input(page, "#checkpoint-file", assertion)
-        page.locator("#checkpoint button").click()
         expect(page.locator("#registration")).to_be_visible()
         expect(page.locator("#payment")).to_be_hidden()
-
-        issuer = wallet.new_keys(fixture.crypto, ledger.PQ_ONLY_ALGORITHMS)
-        sponsor_policy = {
-            "schema": wallet_enrollment.POLICY, "chain_id": fixture.ledger.chain_id, "sponsor": "sponsor",
-            "issuer": ledger.make_policy(issuer.values()), "amount": 100,
-            "fee_limit": fixture.ledger.genesis["native_fees"]["registration"],
-            "budget": 100 + fixture.ledger.genesis["native_fees"]["registration"],
-            "valid_until": fixture.ledger.height + 20,
-        }
-        enrollment_pin = wallet_enrollment.policy_pin(sponsor_policy)
-
-        def sponsor_fragments(chain, request, approved):
-            return [wallet_sdk._fragment(chain, request, approved, item, "authorize")
-                    for item in fixture.keys["sponsor"].values()]
-
-        broker = wallet_enrollment.SponsoredEnrollment(
-            root / "enrollment", sponsor_policy, enrollment_pin, fixture.pool, sponsor_fragments,
-        )
-        statement = {"schema": wallet_enrollment.GRANT, "policy": enrollment_pin,
-                     "card": card["fingerprint"], "valid_until": sponsor_policy["valid_until"]}
-        grant = {"statement": statement,
-                 "signatures": wallet.sign_message(fixture.crypto, issuer, wallet_enrollment.grant_message(statement))}
-        request = broker.prepare(fixture.ledger, card, grant)["request"]
-        altered = {**request, "anchor": {**request["anchor"], "height": 0}}
-        _input(page, "#registration-file", altered)
-        page.locator("#registration button[type=submit]").click()
-        expect(page.locator("#registration-sign")).to_be_hidden()
-        _input(page, "#registration-file", request)
-        page.locator("#registration button[type=submit]").click()
-        proof = _download(page, "#registration-sign")
-        offered = broker.enroll(fixture.ledger, card, grant, request, proof)
-        assert broker.resume(fixture.ledger, card, grant)["id"] == offered["id"]
-        registration = fixture.wait_receipt(offered["id"])
-        assert broker.resume(fixture.ledger, card, grant) == registration
-        assert fixture.ledger.state["accounts"][account]["balance"] == 100
-        bundle()
-        english.close()
 
         public.route(relay_origin + "/**", relay)
         transport = public.new_page()
@@ -243,6 +221,41 @@ def _exercise(root, fixture, args, resources):
             _profile(transport, profile, "#pin")
         expect(transport.locator("#actions")).to_be_visible()
         transport.locator("#gateway").fill(relay_origin)
+        statement = {"schema": wallet_enrollment.GRANT, "policy": enrollment_pin,
+                     "card": card["fingerprint"], "valid_until": sponsor_policy["valid_until"]}
+        grant = {"statement": statement,
+                 "signatures": wallet.sign_message(fixture.crypto, issuer, wallet_enrollment.grant_message(statement))}
+        _input(transport, "#enrollment-card", card)
+        _input(transport, "#enrollment-grant", {**grant, "statement": {**statement, "card": "0" * 96}})
+        transport.locator("#enrollment-offer button").click()
+        expect(transport.locator("#status")).to_contain_text("did not accept")
+        expect(transport.locator("#enrollment-complete")).to_be_hidden()
+        _input(transport, "#enrollment-grant", grant)
+        offer = _download(transport, "#enrollment-offer button")
+        altered = deepcopy(offer)
+        altered["request"]["anchor"]["height"] = 0
+        _input(page, "#registration-file", altered)
+        page.locator("#registration button[type=submit]").click()
+        expect(page.locator("#wallet-status")).to_have_class(re.compile(r"\berror\b"))
+        expect(page.locator("#registration-sign")).to_be_hidden()
+        _input(page, "#registration-file", offer)
+        page.locator("#registration button[type=submit]").click()
+        proof = _download(page, "#registration-sign")
+        _input(transport, "#enrollment-proof", proof)
+        transport.locator("#enrollment-complete button").click()
+        expect(transport.locator("#receipt-id")).to_be_visible()
+        registration = fixture.wait_receipt(transport.locator("#receipt-id").text_content())
+        assert fixture.ledger.state["accounts"][account]["balance"] == 100
+        bundle()
+        english.close()
+
+        transport.locator("#enrollment-offer button").click()
+        expect(transport.locator("#receipt-id")).to_have_text(registration["id"])
+        expect(transport.locator("#receipt-id")).to_be_visible()
+        retry = Request(origin + enrollment_gateway.OFFER_PATH, method="POST",
+                        headers={"Content-Type": "application/json"}, data=canonical({"card": card, "grant": grant}))
+        with urlopen(retry, timeout=10) as response:
+            assert loads(response.read()) == {"schema": enrollment_gateway.RETRY, "receipt": registration}
         transport.locator("#accounts").fill(account + " recipient")
         proofs = _download(transport, "#proof button")
         assert proofs["checkpoint"]["statement"]["height"] == registration["included_height"]
@@ -298,6 +311,8 @@ def _exercise(root, fixture, args, resources):
     return {"test_chain": verified.chain_id, "height": verified.height, "tip": verified.tip,
             "registration": registration, "certified_payment": certified, "balance": 60,
             "enrollment_policy": enrollment_pin, "recovered_before_enrollment": True,
+            "public_enrollment_retry": True, "invalid_enrollment_grant_refused": True,
+            "enrollment_transport": "loopback HTTP with browser HTTPS route",
             "local_signer_http_requests": 0, "languages": ["en-CA", "fr-CA"], "engine": args.engine,
             "bundled_network_profile": args.bind_profile,
             "wallet_sha256": sha256(local_html.read_bytes()).hexdigest(),

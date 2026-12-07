@@ -1,0 +1,90 @@
+"""Optional public handoff to a policy-authorized TEST enrollment broker."""
+
+import re
+import sqlite3
+
+from . import submission
+from .codec import loads
+from .ledger import _object
+
+
+OFFER_PATH = "/v1/enrollment/offer"
+COMPLETE_PATH = "/v1/enrollment/complete"
+PATHS = frozenset({OFFER_PATH, COMPLETE_PATH})
+OFFER = "cryptogenesis.wallet.enrollment-offer.v1"
+RETRY = "cryptogenesis.wallet.enrollment-receipt.v1"
+
+
+class EnrollmentGateway(submission.AdmissionServer):
+    """Loopback relay for an enrolled sponsor under separately managed custody."""
+
+    def __init__(self, port, view, broker, sync):
+        self.enrollment = broker
+        super().__init__(port, view, broker.pool, sync, browser_access=True)
+        self.RequestHandlerClass = EnrollmentHandler
+
+
+class EnrollmentHandler(submission.AdmissionHandler):
+    def end_headers(self):
+        if self.path in PATHS and self.command != "OPTIONS":
+            self.send_header("Access-Control-Allow-Origin", "*")
+        super().end_headers()
+
+    def do_OPTIONS(self):
+        if self.path not in PATHS:
+            return super().do_OPTIONS()
+        if (self.headers.get("Access-Control-Request-Method") != "POST"
+                or self.headers.get("Access-Control-Request-Headers", "").lower() != "content-type"):
+            return self._json(400, {"error": "unsupported enrollment preflight"})
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST")
+        self.send_header("Access-Control-Allow-Headers", "content-type")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_POST(self):
+        if self.path not in PATHS:
+            return super().do_POST()
+        sizes = self.headers.get_all("Content-Length", [])
+        if (self.headers.get_all("Transfer-Encoding") or len(sizes) != 1
+                or not re.fullmatch(r"[0-9]{1,6}", sizes[0]) or not 1 <= int(sizes[0]) <= submission.MAX_ENVELOPE
+                or self.headers.get_all("Content-Type", []) != ["application/json"]):
+            return self._json(400, {"error": "provide one bounded public enrollment packet"})
+        try:
+            size = int(sizes[0])
+            data = self.rfile.read(size)
+            if len(data) != size:
+                raise ValueError("incomplete packet")
+            expected = {"card", "grant"} if self.path == OFFER_PATH else {"card", "grant", "request", "proofs"}
+            packet = _object(loads(data), expected, "public enrollment packet")
+        except (ValueError, OSError, TypeError, KeyError):
+            return self._json(400, {"error": "invalid public enrollment packet"})
+        try:
+            ledger = self.server.view.current()
+        except (ValueError, OSError, TypeError, KeyError, sqlite3.Error):
+            return self._json(503, {"error": "witnessed enrollment history unavailable"})
+
+        broker = self.server.enrollment
+        card, grant = packet["card"], packet["grant"]
+        try:
+            if self.path == OFFER_PATH:
+                receipt = broker.resume(ledger, card, grant)
+                if receipt is not None:
+                    return self._json(200, {"schema": RETRY, "receipt": receipt})
+                request = broker.prepare(ledger, card, grant)["request"]
+                checkpoint = self.server.sync.get("/v1/sync/bundle")
+                if checkpoint is None:
+                    return self._json(503, {"error": "witnessed enrollment checkpoint unavailable"})
+                proof = submission.browser_checkpoint(ledger, checkpoint, [request["transaction"]["actor"]])
+                return self._json(200, {"schema": OFFER, "request": request, "checkpoint": proof})
+            receipt = broker.enroll(ledger, card, grant, packet["request"], packet["proofs"])
+        except submission.QueueFull:
+            return self._json(429, {"error": "enrollment queue capacity reached"})
+        except submission.ConflictingNonce:
+            return self._json(409, {"error": "sponsor nonce already queued"})
+        except (submission.StaleView, sqlite3.Error, OSError):
+            return self._json(503, {"error": "qualified enrollment service temporarily unavailable"})
+        except (ValueError, TypeError, KeyError):
+            return self._json(400, {"error": "public enrollment refused by the witnessed sponsor policy"})
+        self._json(202 if receipt["state"] == "queued" else 200, {"schema": RETRY, "receipt": receipt})

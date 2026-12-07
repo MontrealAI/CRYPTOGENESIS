@@ -4,7 +4,7 @@ import { verifyBundledNetwork, verifyProfile, verifyCheckpoint } from "./checkpo
 import { address, amountFromText, authorizeRegistration, authorizeTransfer, findAccount, formatAmount,
   receivingCard, reviewRegistration, reviewTransfer } from "./wallet.mjs";
 import { verifyRelease } from "./release.mjs";
-import { canonical, check, parseWire, wireLimit } from "./wire.mjs";
+import { canonical, check, fields, parseWire, wireLimit } from "./wire.mjs";
 
 const get = (id) => document.getElementById(id);
 const now = () => BigInt(Math.floor(Date.now() / 1000));
@@ -82,7 +82,7 @@ function renderAccount() {
   get("account-id").textContent = account.active ?? account.initial;
   get("match-status").textContent = copy[current ? "registered" : packet ? "wrongAccount" : "unregistered"];
   show("receive-card", canEnroll);
-  show("registration", Boolean(packet && canEnroll));
+  show("registration", canEnroll);
   show("address-line", Boolean(current));
   show("balance-row", Boolean(current));
   show("payment", Boolean(current));
@@ -254,9 +254,19 @@ if (window.top === window.self) {
     bind("registration", async () => {
       clearRegistration();
       const operation = ++walletOperation;
-      const request = await readFile("registration-file");
+      const value = await readFile("registration-file");
       if (operation !== walletOperation) return;
-      const review = reviewRegistration(network, packet, keys, request, now());
+      let request = value;
+      let witnessed = packet;
+      if (value.schema === "cryptogenesis.wallet.enrollment-offer.v1") {
+        fields(value, ["schema", "request", "checkpoint"]);
+        request = value.request;
+        witnessed = verifyCheckpoint(network, value.checkpoint, now(), lastCheckpoint);
+      }
+      check(witnessed, "proof");
+      const review = reviewRegistration(network, witnessed, keys, request, now());
+      packet = witnessed;
+      lastCheckpoint = witnessed.statement;
       registration = { request, id: review.id };
       get("registration-sponsor").textContent = review.body.actor;
       get("registration-amount").textContent = units(review.body.payload.amount);
