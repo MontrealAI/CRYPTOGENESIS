@@ -67,6 +67,7 @@ sovereign-discovery = "qualification.discovery_transcendence.cli:main"
 include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*", "sovereign_compute", "sovereign_compute.*"]
 
 [tool.setuptools.package-data]
+"qualification.sovereign_key_recovery" = ["english.txt", "UPSTREAM-LICENSE.txt", "README.md", "bip39-vectors.json", "acvp-keygen.json"]
 "qualification.osaka_candidate" = ["*.json", "*.md", "*.mjs", "*.txt"]
 cryptogenesis = ["witness-requirements.txt", "dashboard.html", "dashboard.css", "dashboard.js", "operator_web/*.html", "operator_web/*.css", "operator_web/*.js", "wallet_web/*.html", "wallet_web/*.css", "wallet_web/*.js", "wallet_web/*.txt"]
 

@@ -52,6 +52,16 @@ jobs:
           "$launcher" --help
           python -m unittest -v tests.test_wallet_final tests.test_wallet_portability
           python -m qualification.wallet_journey --wallet-launcher "$launcher" --output qualification-output/journey
+      - name: Recover from words on clean macOS installations
+        run: |
+          set -eu
+          library="$(brew --prefix openssl@3)/lib/libcrypto.3.dylib"
+          ditto -x -k "$RUNNER_TEMP/wallet-second"/*-macos.zip "$RUNNER_TEMP/wallet-second-install"
+          SOV_KEY_TEST_LIBCRYPTO="$library" python -m unittest -v tests.test_sovereign_key_recovery
+          python -m qualification.sovereign_key_recovery.journey --wheel "$RUNNER_TEMP/wallet-wheel"/*.whl \
+            --wallet-launchers "$RUNNER_TEMP/wallet-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
+              "$RUNNER_TEMP/wallet-second-install/SOVEREIGN Wallet.app/Contents/MacOS/sovereign-wallet" \
+            --libcrypto "$library" --source "$EXPECTED_HEAD" --output qualification-output/key-one-journey.json
       - name: Retain the unsigned bundle and public evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4

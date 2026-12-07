@@ -1,0 +1,54 @@
+name: SOVEREIGN KEY ONE mnemonic qualification
+on:
+  pull_request:
+    paths:
+      - 'qualification/sovereign_key_recovery/**'
+      - 'tests/test_sovereign_key_recovery.py'
+      - '.github/workflows/sovereign-key-mnemonic-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-vectors:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 20
+    env:
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_HEAD }}
+          persist-credentials: false
+      - name: Qualify public vectors with the native memory backend
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          mkdir -p key-recovery-evidence
+          git rev-parse HEAD > key-recovery-evidence/source.txt
+          openssl version > key-recovery-evidence/openssl.txt
+          SOV_KEY_TEST_LIBCRYPTO="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
+          test -f "$SOV_KEY_TEST_LIBCRYPTO"
+          export SOV_KEY_TEST_LIBCRYPTO
+          python -m unittest -v tests.test_sovereign_key_recovery > key-recovery-evidence/tests.txt 2>&1 || { cat key-recovery-evidence/tests.txt; exit 1; }
+          cat key-recovery-evidence/tests.txt
+          if grep -q 'skipped=' key-recovery-evidence/tests.txt; then exit 1; fi
+      - name: Restore and spend from clean installed TEST wallets
+        run: |
+          set -eu
+          build=$(mktemp -d)
+          python -m pip install --disable-pip-version-check setuptools==84.2.1
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python -m pip wheel --disable-pip-version-check --no-build-isolation --no-deps --wheel-dir "$build" .
+          library="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
+          python -m qualification.sovereign_key_recovery.journey --wheel "$build"/*.whl \
+            --libcrypto "$library" --source "$EXPECTED_HEAD" --output key-recovery-evidence/installed-journey.json
+          (cd "$build" && sha256sum -- *.whl) > key-recovery-evidence/test-wheel.sha256
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: sovereign-key-public-vector-evidence
+          path: key-recovery-evidence/
+          if-no-files-found: error
