@@ -99,7 +99,7 @@ jobs:
       - run: |
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           python -m pip install pip==26.2.2 setuptools==84.2.1 wheel==0.48.0
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir first .
           python -m pip wheel --no-deps --no-build-isolation --wheel-dir second .
