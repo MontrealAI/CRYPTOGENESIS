@@ -2,8 +2,7 @@
 #include <unistd.h>
 
 static NSString *runtime(void) {
-    return [NSBundle.mainBundle.bundlePath
-            stringByAppendingPathComponent:@"Contents/Frameworks/python/bin/python3"];
+    return [NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"python/bin/python3"];
 }
 
 static NSString *entry(void) {

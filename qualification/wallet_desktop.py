@@ -89,25 +89,25 @@ def _extract_zip(archive, directory):
                 shutil.copyfileobj(original, output)
 
 
-def _add_runtime(target, contents, cache, native, licenses):
+def _add_runtime(target, resources, libraries, cache, native, licenses):
     if target == "windows-x64":
-        _extract_zip(_archive(cache, target, "python"), contents / "python")
+        _extract_zip(_archive(cache, target, "python"), resources / "python")
         with ZipFile(_archive(cache, target, "sodium")) as source:
-            library = contents / "native/libsodium.dll"
+            library = libraries / "libsodium.dll"
             library.parent.mkdir()
             library.write_bytes(source.read("libsodium/x64/Release/v143/dynamic/libsodium.dll"))
         shutil.copyfile(_archive(cache, target, "sodium_license"), licenses / "libsodium-LICENSE.txt")
         return
     with tarfile.open(_archive(cache, target, "python")) as runtime:
-        runtime.extractall(contents, filter="data")
+        runtime.extractall(resources, filter="data")
     with tarfile.open(_archive(cache, target, "openssl")) as source:
         (licenses / "openssl-LICENSE.txt").write_bytes(source.extractfile("openssl-3.5.10/LICENSE.txt").read())
     with tarfile.open(_archive(cache, target, "sodium")) as source:
         (licenses / "libsodium-LICENSE.txt").write_bytes(source.extractfile("libsodium-1.0.22/LICENSE").read())
     names = ("libcrypto.3.dylib", "libsodium.dylib") if target.startswith("macos-") else ("libcrypto.so.3", "libsodium.so")
-    (contents / "native").mkdir()
+    libraries.mkdir(parents=True)
     for name in names:
-        shutil.copy2(native / name, contents / "native" / name)
+        shutil.copy2(native / name, libraries / name)
 
 
 def stage(args):
@@ -120,13 +120,13 @@ def stage(args):
         raise ValueError("choose a new staging directory")
     mac = args.target.startswith("macos-")
     resources = args.output / "SOVEREIGN Wallet.app/Contents/Resources" if mac else args.output
-    contents = resources.parent / "Frameworks" if mac else resources
     resources.mkdir(parents=True)
-    if mac:
-        contents.mkdir()
+    # The relocatable distribution contains both Mach-O files and Python data.
+    # Gatekeeper's code-only directories are reserved for the native libraries.
+    libraries = resources.parent / "Frameworks/native" if mac else resources / "native"
     licenses = resources / "licenses"
     licenses.mkdir()
-    _add_runtime(args.target, contents, args.cache, args.native, licenses)
+    _add_runtime(args.target, resources, libraries, args.cache, args.native, licenses)
     if not mac and args.target != "windows-x64":
         launcher = args.output / "sovereign-wallet"
         shutil.copyfile(_ROOT / "deploy/wallet-desktop-launcher.sh", launcher)

@@ -29,7 +29,7 @@ esac
 
 # Sign the interpreter and its Mach-O libraries before sealing the outer app.
 # Keep Hardened Runtime and library validation enabled.
-find "$app/Contents/Frameworks" -type f -exec /bin/sh -eu -c '
+find "$app/Contents/Frameworks" "$app/Contents/Resources/python" -type f -exec /bin/sh -eu -c '
     identity=$1
     timestamp=$2
     shift 2
