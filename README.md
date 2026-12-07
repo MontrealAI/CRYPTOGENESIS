@@ -34,6 +34,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 The wallet source includes a read-only backup check against certified account keys and QR import for unsigned transfer proposals. [Wallet guide](docs/WALLET-BACKUP-AND-HANDOFF.md) · [Capability and evidence register](docs/SOVEREIGN-WALLET-CAPABILITIES.json)
 
+The SOVEREIGN KEY Ω recovery candidate uses 24 BIP-39 words and an optional secret to restore enrolled native accounts in an isolated TEST wallet. The guide covers creation, recovery and legacy migration on the research build. [SOVEREIGN KEY Ω TEST guide](qualification/sovereign_key_recovery/README.md)
+
 **TRANSCENDENCE** adds an archive-backed Threat Graph, a Policy Foundry that compares signing policies under shared failures, and a bounded consensus handover qualification. The witnessed explorer presents ownership and signing bounds in English and French. [Results and reproduction](docs/TRANSCENDENCE.md)
 
 The governed native writer can migrate its account representation and increase signed reservations on the same valueless history. [Account enrollment, capacity and recovery](docs/NATIVE-ACCOUNT-STATE.md)
