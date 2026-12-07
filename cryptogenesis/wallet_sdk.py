@@ -123,11 +123,19 @@ class Vault:
         encrypted = backup._seal(canonical(wallet.wallet_document(keys)), passphrase)
         return self._save(name, keys, encrypted)
 
-    def restore(self, name, encrypted, passphrase):
+    def _backup_keys(self, encrypted, passphrase):
         keys = wallet.validate_wallet(backup._open(encrypted, passphrase), self.crypto)
         if set(keys) != set(PQ_ONLY_ALGORITHMS):
-            raise ValueError("the restored wallet must contain both standard native families")
-        return self._save(name, keys, encrypted)
+            raise ValueError("the wallet backup must contain both standard native families")
+        return keys
+
+    def check_backup(self, encrypted, passphrase):
+        """Authenticate recovery material without writing a vault or returning private keys."""
+        return {algorithm: key.public_key
+                for algorithm, key in self._backup_keys(encrypted, passphrase).items()}
+
+    def restore(self, name, encrypted, passphrase):
+        return self._save(name, self._backup_keys(encrypted, passphrase), encrypted)
 
     def extract(self, name):
         """Portable ciphertext compatible with the standalone recovery command."""

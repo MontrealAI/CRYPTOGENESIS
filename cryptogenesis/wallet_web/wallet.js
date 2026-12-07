@@ -265,6 +265,24 @@ Object.assign(en, {feePayer:"Network fee payer",senderDebit:"Sender debit",spons
 Object.assign(fr, {feePayer:"Payeur des frais du réseau",senderDebit:"Débit de l’expéditeur",
   optionalFeeSponsor:"Compte qui parraine les frais (facultatif)",signFee:"Autoriser les frais du réseau",
   sponsoredFee:"Frais de réseau parrainés"});
+Object.assign(en, {uploadHandoffQr:"Scan a transfer proposal QR image",
+  checkOrRestoreBackup:"Check or restore a backup",checkBackup:"Check backup",
+  restoreName:"Vault name for restoration",backupHeight:"Certified block",
+  checkBackupGuide:"Check your backup before moving devices. Select an active account in Overview to compare with its certified keys.",
+  backup_local:"The backup opened and its keys passed a local check. Select a verified account to check what it can recover.",
+  backup_unavailable:"The backup opened and its keys passed a local check. Refresh the network to check the selected account.",
+  backup_spending:"The backup contains the keys required by the certified spending policy.",
+  backup_recovery:"The backup contains the keys required by the enrolled recovery policy.",
+  backup_mismatch:"The backup opened, but its keys satisfy neither the spending nor the recovery policy for this account."});
+Object.assign(fr, {uploadHandoffQr:"Lire un code QR de proposition de transfert",
+  checkOrRestoreBackup:"Vérifier ou restaurer une sauvegarde",checkBackup:"Vérifier la sauvegarde",
+  restoreName:"Nom du coffre à restaurer",backupHeight:"Bloc certifié",
+  checkBackupGuide:"Vérifiez votre sauvegarde avant de changer d’appareil. Sélectionnez un compte actif dans la vue d’ensemble pour comparer ses clés certifiées.",
+  backup_local:"La sauvegarde s’est ouverte et ses clés ont passé le contrôle local. Sélectionnez un compte vérifié pour vérifier ce qu’elle permet de récupérer.",
+  backup_unavailable:"La sauvegarde s’est ouverte et ses clés ont passé le contrôle local. Actualisez le réseau pour vérifier le compte sélectionné.",
+  backup_spending:"La sauvegarde contient les clés requises par la politique de dépense certifiée.",
+  backup_recovery:"La sauvegarde contient les clés requises par la politique de récupération inscrite.",
+  backup_mismatch:"La sauvegarde s’est ouverte, mais ses clés ne satisfont à aucune des politiques de dépense ou de récupération de ce compte."});
 fr.balanceProof = "Exporter la preuve de solde";
 const translate = key => (language === "fr" ? fr[key] : en[key]) || en[key] || key;
 const set = (id, value) => { get(id).textContent = value; };
@@ -1092,38 +1110,58 @@ action("balance-proof", async () => {
   const proof = await rpc("balance-proof", {account:needAccount(),tip:latest.tip});
   download("native-balance-proof.json", proof.document);
 });
-action("review-handoff", async () => {
-  const input = get("transfer-handoff");
-  const proposal = await readFile(input.files[0], 2048);
-  const result = await rpc("prepare-handoff", {account:needAccount(), proposal});
-  input.value = "";
-  openReview(result.request, result.review);
-});
-get("qr-import").hidden = typeof window.jsQR !== "function" || typeof window.createImageBitmap !== "function";
-get("qr-file").addEventListener("change", async event => {
-  const file = event.target.files[0];
-  try {
-    if (!file || file.size > 8 * 1024 * 1024) throw new Error(translate("badQr"));
-    const bitmap = await createImageBitmap(file);
-    let result;
-    try {
-      const canvas = document.createElement("canvas");
-      const ratio = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
-      canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
-      canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
-      const context = canvas.getContext("2d", {willReadFrequently:true});
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      result = window.jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
-    } finally {
-      bitmap.close();
-    }
-    if (!result?.data || result.data.length > 280 || !result.data.startsWith("sovereign:v1:")) throw new Error(translate("badQr"));
-    get("recipient").value = result.data;
-  } catch (error) {
-    notice(error.message || translate("badQr"), true);
-  } finally {
-    event.target.value = "";
+async function reviewTransferHandoff(proposal, account) {
+  const result = await rpc("prepare-handoff", {account, proposal});
+  if (selected !== account || result.review.chain_id !== latest?.chain_id) {
+    throw new Error(translate("accountRequired"));
   }
+  openReview(result.request, result.review);
+}
+action("review-handoff", async () => {
+  const account = needAccount();
+  const input = get("transfer-handoff");
+  await reviewTransferHandoff(await readFile(input.files[0], 2048), account);
+  input.value = "";
+});
+async function readQR(file, limit) {
+  if (!file || file.size > 8 * 1024 * 1024) throw new Error(translate("badQr"));
+  const bitmap = await createImageBitmap(file);
+  let result;
+  try {
+    const canvas = document.createElement("canvas");
+    const ratio = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+    canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+    const context = canvas.getContext("2d", {willReadFrequently:true});
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    result = window.jsQR(context.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+  } finally {
+    bitmap.close();
+  }
+  if (!result?.data || result.data.length > limit) throw new Error(translate("badQr"));
+  return result.data;
+}
+function qrImport(panel, field, accept) {
+  get(panel).hidden = typeof window.jsQR !== "function" || typeof window.createImageBitmap !== "function";
+  const input = get(field);
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    input.value = "";
+    try {
+      await accept(file);
+    } catch (error) {
+      notice(error.message || translate("badQr"), true);
+    }
+  });
+}
+qrImport("qr-import", "qr-file", async file => {
+  const value = await readQR(file, 280);
+  if (!value.startsWith("sovereign:v1:")) throw new Error(translate("badQr"));
+  get("recipient").value = value;
+});
+qrImport("handoff-qr-import", "handoff-qr-file", async file => {
+  const account = needAccount();
+  await reviewTransferHandoff(await readQR(file, 2048), account);
 });
 register("sponsor-form", async input => prepare("sponsor_account", {
   card:await readFile(get("new-card").files[0]),display_amount:enteredAmount(input.get("amount"))
@@ -1181,6 +1219,22 @@ register("new-account-form", async input => {
   notice(translate("savedAccount"));
 });
 action("new-card-save", () => download("sovereign-receive.json", newCard));
+action("check-backup", async () => {
+  const password = get("restore-pass");
+  const file = get("backup-file");
+  if (!file.reportValidity() || !password.reportValidity()) return;
+  const context = latest?.verified && latest.account?.active && latest.account.id === selected
+    ? {account:latest.account.id,chain_id:latest.chain_id} : {account:null,chain_id:null};
+  const secret = encoded(password.value);
+  notice("");
+  try {
+    const result = await rpc("check-backup", {backup:await readFile(file.files[0]),password:secret,...context});
+    const label = result.account ? ` ${result.account} · ${translate("backupHeight")} ${number(result.height)}` : "";
+    notice(translate(`backup_${result.status}`) + label, result.status === "mismatch");
+  } finally {
+    password.value = "";
+  }
+});
 register("restore-form", async input => {
   await rpc("restore", {name:input.get("name"),backup:await readFile(get("backup-file").files[0]),
                        password:encoded(input.get("password"))});

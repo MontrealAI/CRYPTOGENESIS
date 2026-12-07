@@ -89,7 +89,10 @@ EXTENDED_READER_PROFILES = {
                                                   "cryptogenesis/validator_compensation.py"),
     ),
     "eaf2a77f5278908bfe9881ee7613eed9a796d73b04100c82ab770da6302dffbc": (
-        {"902b708551aba6c5b26f6f31c7c9e5cc905b65c78a68ea2047c7ca8081f54112"},  # Checked proposal reuse
+        {
+            "902b708551aba6c5b26f6f31c7c9e5cc905b65c78a68ea2047c7ca8081f54112",  # Checked proposal reuse
+            "ed8e2c4282910ca22d31a2eff6b3b48b43eb4ce571175aacb6a6c01ac67d0b16",  # Backup and QR wallet journey
+        },
         RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES
         + AUTHENTICATED_STORAGE_READER_FILES + (WALLET_HANDOFF_CODEC, "sovereign_compute/native_jobs.py",
                                                   "cryptogenesis/validator_compensation.py"),

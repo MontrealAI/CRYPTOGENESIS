@@ -1,6 +1,7 @@
 """Install and exercise the desktop wallet against a valueless, certified native network."""
 
 from argparse import ArgumentParser
+from base64 import b64decode
 from contextlib import ExitStack
 from copy import deepcopy
 import json
@@ -14,6 +15,7 @@ from time import monotonic, sleep, time
 from types import SimpleNamespace
 
 from cryptogenesis import archive, backup, economics, history, history_renewal, ledger, submission, wallet
+from cryptogenesis._wallet_qrcode import QrCode
 from cryptogenesis.codec import canonical
 from cryptogenesis.wallet_network import PROFILE, profile_pin
 from cryptogenesis.wallet_sdk import TRANSFER_HANDOFF
@@ -338,6 +340,33 @@ def restore_vault(page, name, source):
     click_request(page, "restore", '#restore-form button[type="submit"]')
 
 
+def check_backup(page, source, expected, text):
+    from playwright.sync_api import expect
+
+    go(page, "vault")
+    page.locator("#backup-file").set_input_files(source)
+    page.locator("#restore-pass").fill(PASSPHRASE)
+    checked = click_request(page, "check-backup", "#check-backup")
+    assert checked["status"] == expected, checked
+    expect(page.locator("#notice")).to_contain_text(text)
+    expect(page.locator("#restore-pass")).to_have_value("")
+    return checked
+
+
+def import_qr_handoff(page, proposal):
+    qr = QrCode.encode_text(proposal.read_text(encoding="ascii"), QrCode.Ecc.MEDIUM)
+    matrix = ["".join("1" if qr.get_module(x, y) else "0" for x in range(qr.get_size()))
+              for y in range(qr.get_size())]
+    png = page.evaluate("""matrix => {
+        drawQr(matrix);
+        return document.getElementById("address-qr").toDataURL("image/png").split(",")[1];
+    }""", matrix)
+    with page.expect_response("**/api/prepare-handoff", timeout=90_000) as event:
+        page.locator("#handoff-qr-file").set_input_files({"name": "transfer.png", "mimeType": "image/png",
+                                                        "buffer": b64decode(png)})
+    return event.value
+
+
 def exercise_fee_sponsorship(page, fixture, root):
     before = fixture.ledger.state["accounts"]
     amount = before["recipient"]["balance"]
@@ -382,6 +411,8 @@ def exercise(page, fixture, store, root, output):
     wallet.write_json(profile_file, fixture.profile)
     wallet.write_json(sponsor_backup, fixture.backup("sponsor"))
     expect(page.locator("#welcome")).to_be_visible(timeout=30_000)
+    assert check_backup(page, sponsor_backup, "local", "passed a local check") == {"status": "local"}
+    assert not list((store / "vault").glob("*.json"))
     go(page, "settings")
     page.locator("#network-file").set_input_files(profile_file)
     page.locator("#network-pin").fill(profile_pin(fixture.profile))
@@ -431,6 +462,14 @@ def exercise(page, fixture, store, root, output):
     page.locator("#transfer-handoff").set_input_files(proposal)
     imported = click_request(page, "prepare-handoff", "#review-handoff")
     page.locator("#close-review").click()
+    wrong_chain = root / "wrong-chain-proposal.json"
+    wallet.write_json(wrong_chain, {**wallet.read_json(proposal), "chain_id": fixture.initial.chain_id[::-1]})
+    refused = import_qr_handoff(page, wrong_chain)
+    assert refused.status == 400 and "pinned network" in refused.json()["error"]
+    expect(page.locator("#review-dialog")).to_be_hidden()
+    from_qr = import_qr_handoff(page, proposal)
+    assert from_qr.ok and from_qr.json() == imported
+    page.locator("#close-review").click()
     page.locator("#amount").fill("31")
     reviewed = click_request(page, "prepare", '#send-form button[type="submit"]')
     assert reviewed["review"]["recipient"] == "recipient" and reviewed["review"]["total"] == "40"
@@ -457,15 +496,25 @@ def exercise(page, fixture, store, root, output):
     go(page, "vault")
     page.locator("#backup-vault").select_option("new-owner")
     save_download(page, '#backup-form button[type="submit"]', backup_file)
+    files_before = {p.name: p.read_bytes() for p in (store / "vault").glob("*.json")}
+    assert check_backup(page, backup_file, "spending", "certified spending policy")["tip"] == fixture.ledger.tip
+    assert {p.name: p.read_bytes() for p in (store / "vault").glob("*.json")} == files_before
     restore_vault(page, "restored-owner", backup_file)
     (store / "vault/new-owner.json").rename(root / "original-vault-retained-by-test.json")
     new_vault(page, "rotated")
     rotated = migration(page, "rotate", "rotated", "restored-owner", fixture)
+    check_backup(page, backup_file, "mismatch", "neither the spending nor the recovery policy")
     new_vault(page, "emergency")
     recovery = migration(page, "set_recovery", "emergency", "rotated", fixture)
+    recovery_backup = root / "emergency-backup.json"
+    go(page, "vault")
+    page.locator("#backup-vault").select_option("emergency")
+    save_download(page, '#backup-form button[type="submit"]', recovery_backup)
+    check_backup(page, recovery_backup, "recovery", "enrolled recovery policy")
     (store / "vault/rotated.json").rename(root / "lost-credential-retained-by-test.json")
     new_vault(page, "recovered")
     recovered = migration(page, "recover", "recovered", "emergency", fixture)
+    check_backup(page, recovery_backup, "mismatch", "neither the spending nor the recovery policy")
     select_account(page, "recipient", watch=True)
     assert fixture.ledger.state["accounts"]["new-owner"]["balance"] == START_FUNDS - 40
     assert fixture.ledger.state["accounts"]["new-owner"]["policy"]["version"] == 3
@@ -474,7 +523,10 @@ def exercise(page, fixture, store, root, output):
     return {"funded": funding["id"], "transferred": payment["id"], "rotated": rotated,
             "recovery_prepared": recovery, "recovered": recovered, "replayed_exact_retry": True,
             "verified_activity": True, "verified_pre_checkpoint_activity": True,
-            "qr_read_verified": True, "transfer_handoff_exact_review": True, "height": fixture.ledger.height}
+            "qr_read_verified": True, "transfer_handoff_exact_review": True,
+            "transfer_qr_exact_review": True, "wrong_chain_qr_refused": True,
+            "backup_offline_spending_recovery_verified": True, "retired_backup_keys_refused": True,
+            "height": fixture.ledger.height}
 
 
 def main(argv=None):

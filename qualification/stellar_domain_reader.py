@@ -55,6 +55,7 @@ REPLAY_FILE_PROFILES = {
     AUTHENTICATED_STORAGE_PRODUCER_PROFILE,
     "ba4e2b1a01a9b1ac5f077086e3e1a4410b5c90570dc894039250a3ef9e425465",  # TEST compensation evolution
     "a75706d9273ad9f884ee4bb456b3143afbb5cc0d7efc7f7e1c1395e69a7015b2",  # Checked proposal reuse
+    "b2fc3dc21c4516e55627c01b5b87df258542b351db361f273bfdb35060d14209",  # Backup and QR wallet journey
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -152,6 +153,8 @@ COMPENSATION_REPLAY_PROFILES = {
     COMPENSATION_WALLET_PROFILE: COMPENSATION_REPLAY_CLOSURE,
     "ab3447802bb3fe34bb7f4caa671abb366dc3d4388ada13b91de6711e7aabc192":
         "d58d9ae4aa5dac4105022294b0e700fe9011396e9573d0c672160ff3b556b8fe",
+    "c53a4158014347987ff8e63a895a02c40bd80ae94bf1be62150a969e230a7d96":
+        "50edbbd3a28b7c0705cd161de77bfa6b282449be3a036a6842a6593248fd5bf3",
 }
 
 

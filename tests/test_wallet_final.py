@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from cryptogenesis import custody, extensions, history, ledger, ledger_adapter, wallet, wallet_update
+from cryptogenesis import backup, custody, extensions, history, ledger, ledger_adapter, wallet, wallet_update
 from cryptogenesis.codec import canonical, loads
 from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet_app import CheckpointWalletHistory, WalletApplication, WalletHandler
@@ -107,6 +107,34 @@ class FinalWalletControls(unittest.TestCase):
                        {"amount": 42}, {"signature": "untrusted"}, {"schema": "other"}):
             with self.assertRaises(ValueError):
                 prepare_transfer_handoff(chain, {**proposal, **change}, "alice")
+
+    def test_backup_check_authenticates_both_keys_without_writing_or_exposing_them(self):
+        chain = self.fixture.chain()
+        phrase = "disposable test-only wallet passphrase"
+        keys = self.fixture.keys["alice"]
+        encrypted = backup._seal(canonical(wallet.wallet_document(keys)), phrase)
+        data = {"backup": canonical(encrypted).decode("ascii"), "password": b64encode(phrase.encode()).decode(),
+                "account": "alice", "chain_id": chain.chain_id}
+        tip = chain.tip
+        with TemporaryDirectory() as directory:
+            vault = Vault(Path(directory) / "vault", self.backend)
+            app = WalletApplication(SimpleNamespace(ledger=lambda: chain), vault)
+            self.assertEqual(vault.check_backup(encrypted, phrase),
+                             {kind: key.public_key for kind, key in keys.items()})
+            self.assertEqual(app.check_backup(data), {"status": "spending", "account": "alice",
+                                                     "height": str(chain.height), "tip": tip})
+            self.assertEqual(app.check_backup({**data, "account": "bob"})["status"], "mismatch")
+            self.assertEqual(app.check_backup({**data, "account": None, "chain_id": None}), {"status": "local"})
+            self.assertEqual(app.check_backup({**data, "chain_id": chain.chain_id[::-1]}), {"status": "unavailable"})
+            changed = bytearray(b64decode(encrypted["ciphertext"]))
+            changed[-1] ^= 1
+            corrupted = {**encrypted, "ciphertext": b64encode(changed).decode("ascii")}
+            for bad_input in ({"password": b64encode(b"incorrect backup passphrase").decode("ascii")},
+                              {"backup": canonical(corrupted).decode("ascii")}):
+                with self.assertRaisesRegex(ValueError, "backup authentication failed"):
+                    app.check_backup({**data, **bad_input})
+            self.assertEqual(vault.list(), [])
+            self.assertEqual(chain.tip, tip)
 
     def test_independent_profile_and_renewal_preserve_certified_wallet_activity(self):
         chain = self.fixture.chain()
