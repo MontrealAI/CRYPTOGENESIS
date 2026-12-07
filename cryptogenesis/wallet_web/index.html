@@ -136,7 +136,7 @@
         <div class="split">
           <form id="send-form" class="card form-card">
             <h2 data-t="transferDetails">Transfer details</h2>
-            <label for="recipient" data-t="recipient">Recipient account ID or address</label><input id="recipient" name="to" required maxlength="280" autocomplete="off" spellcheck="false">
+            <label for="recipient" data-t="recipient">Recipient account ID or address</label><input id="recipient" name="to" required maxlength="384" autocomplete="off" spellcheck="false">
             <div id="qr-import" hidden><label for="qr-file" data-t="uploadQR">Scan a recipient QR image</label><input type="file" id="qr-file" accept="image/png,image/jpeg,image/webp" capture="environment"></div>
             <label for="amount" data-t="amount">Amount in native units</label><input id="amount" name="amount" required inputmode="decimal" maxlength="38" pattern="[0-9]+([.,][0-9]+)?">
             <div id="transfer-sponsorship" hidden>
@@ -366,9 +366,16 @@
           <label for="address-account" data-t="accountId">Account ID</label><input id="address-account" name="account" required maxlength="64" autocomplete="off">
           <button type="submit" data-t="showAddress">Show address and QR</button>
           <div id="address-result" class="result qr-result" hidden>
+            <div id="evm-address-details" hidden>
+              <p data-t="evmCompatibilityAddress">Your 0x identifier · SOVEREIGN Ω only</p>
+              <code id="evm-address-text"></code>
+              <p data-t="evmCompatibilityWarning">Not an Ethereum deposit address. Copy or scan the complete SOVEREIGN payment address below.</p>
+            </div>
+            <p id="receive-network-scope"></p>
             <canvas id="address-qr" role="img" aria-label="Receiving QR code" data-aria-t="receiveQr"></canvas>
-            <code id="address-text"></code>
-            <div class="actions"><button id="copy-address" type="button" data-t="copyAddress">Copy address</button><button id="save-qr" type="button" class="quiet" data-t="saveQr">Save QR image</button></div>
+            <div class="actions"><button id="copy-address" type="button" data-t="copyAddress">Copy payment address</button><button id="save-qr" type="button" class="quiet" data-t="saveQr">Save QR image</button></div>
+            <details><summary data-t="fullPaymentAddress">Full network-bound payment address</summary><code id="address-text"></code></details>
+            <button id="copy-legacy-address" type="button" class="quiet" data-t="copyLegacyAddress" hidden>Copy address for older SOVEREIGN wallets</button>
           </div>
         </form>
         <form id="receive-form" class="card form-card">

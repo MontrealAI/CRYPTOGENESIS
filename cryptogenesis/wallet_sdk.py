@@ -45,9 +45,17 @@ def address(chain_id, account):
     return f"sovereign:v1:{chain_id}:{_identifier(account, 'receive account')}"
 
 
-def recipient(value, chain_id):
+def recipient(value, chain_id, *, verified_ledger=None):
     if type(value) is not str:
         raise ValueError("enter an account ID or SOVEREIGN address")
+    from .wallet_evm_address import PAYMENT_PREFIX, resolve_payment
+
+    if value.startswith(PAYMENT_PREFIX):
+        if verified_ledger is None or verified_ledger.chain_id != chain_id:
+            raise ValueError("payment address requires the selected verified network")
+        value = resolve_payment(verified_ledger, value)
+    if re.fullmatch(r"0[xX][0-9a-fA-F]{40}", value):
+        raise ValueError("a bare 0x identifier is not a native payment address; use the full SOVEREIGN network-bound address")
     if not value.startswith("sovereign:v1:"):
         return _identifier(value, "recipient")
     parsed = _ADDRESS.fullmatch(value)
@@ -250,7 +258,7 @@ def prepare_transfer_handoff(ledger, proposal, selected_account):
     if (proposal["schema"] != TRANSFER_HANDOFF or proposal["chain_id"] != ledger.chain_id
             or proposal["actor"] != _identifier(selected_account, "selected account")):
         raise ValueError("transfer handoff differs from the selected account or pinned network")
-    to = recipient(proposal["recipient"], ledger.chain_id)
+    to = recipient(proposal["recipient"], ledger.chain_id, verified_ledger=ledger)
     amount, fee = parse_amount(proposal["amount"]), parse_amount(proposal["fee"])
     planned = prepare(ledger, "transfer", selected_account, {"to": to, "amount": amount})
     if planned["review"]["transaction"]["payload"].get("fee", 0) != fee:

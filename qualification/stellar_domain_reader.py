@@ -149,6 +149,17 @@ WALLET_HANDOFF_CLOSURES = {
 COMPENSATION_WALLET_PROFILE = "245eeea243fe7809fce8dc0d465035ed2e78c54452e036a0df377a26db08babb"
 COMPENSATION_REPLAY_CLOSURE = "59f64f918647af4b1d4bb01345e575cf8cd6f1ec2dbdc37bc58766fd97dfa4ae"
 COMPENSATION_SOURCE = "cryptogenesis/validator_compensation.py"
+# Exact wallet-payment successor of the PR #105 installed reader. Existing
+# profiles remain valid; the new path binds its additional executing files.
+PAYMENT_WALLET_PROFILE = "7d2a8ff6b654288bbc904e0547e5cb18ae9a292988764314b4e46468701263af"
+PAYMENT_WALLET_CLOSURE = "29b1b469b802c8979921a5e835796bac527b46ff006b50a03fc797726b3a354c"
+PAYMENT_WALLET_EXTRA_FILES = (
+    "cryptogenesis/wallet_evm_address.py",
+    "cryptogenesis/native_accounts.py",
+    "sovereign_compute/evm.py",
+    "cryptogenesis/wallet_web/index.html",
+    "cryptogenesis/wallet_web/wallet.js",
+)
 COMPENSATION_REPLAY_PROFILES = {
     COMPENSATION_WALLET_PROFILE: COMPENSATION_REPLAY_CLOSURE,
     "ab3447802bb3fe34bb7f4caa671abb366dc3d4388ada13b91de6711e7aabc192":
@@ -303,6 +314,19 @@ def verify_source_files(source, recorded, installed_root):
         wallet_profile = sha256(canonical(installed)).hexdigest()
         authenticated_profile = AUTHENTICATED_STORAGE_REPLAY_PROFILES.get(wallet_profile)
         compensation_closure = COMPENSATION_REPLAY_PROFILES.get(wallet_profile)
+        if wallet_profile == PAYMENT_WALLET_PROFILE:
+            extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
+                      + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
+                      + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES)
+            for name in extras:
+                check((installed_root / name).is_file(),
+                      "installed wallet handoff codec is missing" if name == WALLET_HANDOFF_CODEC
+                      else "installed validator compensation source is missing" if name == COMPENSATION_SOURCE
+                      else "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+                installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
+            check(sha256(canonical(installed)).hexdigest() == PAYMENT_WALLET_CLOSURE,
+                  "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
+            return
         if authenticated_profile is not None or wallet_profile == WALLET_HANDOFF_BASE or compensation_closure is not None:
             extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
                       + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES)

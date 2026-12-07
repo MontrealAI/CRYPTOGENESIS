@@ -161,7 +161,7 @@ Object.assign(fr, {
   watchOnly:"Lecture seule",chooseAccount:"Choisir un compte",recipient:"Identifiant ou adresse du destinataire",
   uploadQR:"Lire le code QR du destinataire",receiveAddress:"Adresse de réception",
   addressGuide:"Partagez l’adresse vérifiée et demandez à l’expéditeur de confirmer le compte et le réseau.",
-  showAddress:"Afficher l’adresse et le code QR",receiveQr:"Code QR de réception",copyAddress:"Copier l’adresse",saveQr:"Enregistrer l’image QR",
+  showAddress:"Afficher l’adresse et le code QR",receiveQr:"Code QR de réception",copyAddress:"Copier l’adresse de paiement",saveQr:"Enregistrer l’image QR",
   accountHistory:"Activité du compte",historyGuide:"Seules les transactions vérifiées sur cet appareil apparaissent ici.",
   olderActivity:"Afficher les opérations précédentes",outbox:"Transactions signées en attente",
   outboxGuide:"Si la connexion est interrompue, renvoyez exactement la transaction conservée.",
@@ -240,6 +240,8 @@ let draft = null;
 let signed = null;
 let newCard = null;
 let displayedAddress = null;
+let displayedAddressChain = null, displayedAddressAccount = null, legacyReceiveAddress = null;
+let receiveGeneration = 0;
 let activityCursor = null;
 let activityRequest = 0;
 let renderedActivity = null;
@@ -283,6 +285,9 @@ Object.assign(fr, {uploadHandoffQr:"Lire un code QR de proposition de transfert"
   backup_spending:"La sauvegarde contient les clés requises par la politique de dépense certifiée.",
   backup_recovery:"La sauvegarde contient les clés requises par la politique de récupération inscrite.",
   backup_mismatch:"La sauvegarde s’est ouverte, mais ses clés ne satisfont à aucune des politiques de dépense ou de récupération de ce compte."});
+Object.assign(fr, {evmCompatibilityAddress:"Votre identifiant 0x · SOVEREIGN Ω uniquement",
+  evmCompatibilityWarning:"Ce n’est pas une adresse de dépôt Ethereum. Copiez ou lisez l’adresse de paiement SOVEREIGN complète ci-dessous.",
+  fullPaymentAddress:"Adresse de paiement complète liée au réseau",copyLegacyAddress:"Copier l’adresse pour les anciens portefeuilles SOVEREIGN"});
 fr.balanceProof = "Exporter la preuve de solde";
 const translate = key => (language === "fr" ? fr[key] : en[key]) || en[key] || key;
 const set = (id, value) => { get(id).textContent = value; };
@@ -428,6 +433,7 @@ async function refresh() {
   const overview = await rpc("overview", {account});
   if (account !== selected) return;
   latest = overview;
+  if (!overview.verified || (displayedAddressChain && displayedAddressChain !== overview.chain_id)) clearReceiveAddress();
   get("agent-draft-panel").hidden = !overview.agent_drafts;
   get("agent-draft-list").replaceChildren();
   get("receive-account").value ||= selected;
@@ -549,10 +555,14 @@ function openReview(request, review) {
   dialog.showModal();
 }
 async function prepare(operation, input) {
-  const result = await rpc("prepare", {operation, actor:needAccount(), input});
+  const actor = needAccount(), chain = latest.chain_id;
+  const result = await rpc("prepare", {operation, actor, input});
+  if (!latest?.verified || selected !== actor || latest.chain_id !== chain || result.review.chain_id !== chain ||
+      result.review.actor !== actor) throw new Error(translate("accountRequired"));
   openReview(result.request, result.review);
 }
 async function switchAccount(name) {
+  clearReceiveAddress();
   selected = name;
   workPage = null;
   renderWorkJobs();
@@ -697,6 +707,7 @@ action("watch-account", async () => {
   notice(translate("watchSaved"));
 });
 register("network-form", async input => {
+  clearReceiveAddress();
   const profile = await readFile(get("network-file").files[0], 2 * 1024 * 1024 - 2048);
   // Keep native 63-bit values as the exact JSON supplied by the network profile.
   const pin = JSON.stringify(input.get("pin").trim());
@@ -707,6 +718,7 @@ register("network-form", async input => {
   await syncNetwork();
 });
 register("gateway-form", async input => {
+  clearReceiveAddress();
   await rpc("gateway", {origin:input.get("origin").trim()});
   await refresh();
   notice(translate("gatewaySaved"));
@@ -1155,9 +1167,14 @@ function qrImport(panel, field, accept) {
   });
 }
 qrImport("qr-import", "qr-file", async file => {
-  const value = await readQR(file, 280);
-  if (!value.startsWith("sovereign:v1:")) throw new Error(translate("badQr"));
-  get("recipient").value = value;
+  const chain = latest?.chain_id, actor = selected, field = get("recipient"), previous = field.value;
+  if (!latest?.verified || !chain) throw new Error(translate("accountRequired"));
+  const value = await readQR(file, 384);
+  if (!value.startsWith("sovereign:v1:") && !value.startsWith("sovereign:pay-native:v1:")) throw new Error(translate("badQr"));
+  const checked = await rpc("payment-recipient", {address:value, chain_id:chain});
+  if (!latest?.verified || latest.chain_id !== chain || checked.chain_id !== chain ||
+      checked.address !== value || selected !== actor || field.value !== previous) throw new Error(translate("accountRequired"));
+  field.value = value;
 });
 qrImport("handoff-qr-import", "handoff-qr-file", async file => {
   const account = needAccount();
@@ -1166,15 +1183,60 @@ qrImport("handoff-qr-import", "handoff-qr-file", async file => {
 register("sponsor-form", async input => prepare("sponsor_account", {
   card:await readFile(get("new-card").files[0]),display_amount:enteredAmount(input.get("amount"))
 }));
+function clearReceiveAddress() {
+  receiveGeneration += 1;
+  displayedAddress = displayedAddressChain = displayedAddressAccount = legacyReceiveAddress = null;
+  get("address-result").hidden = true;
+  get("evm-address-details").hidden = true;
+  get("copy-legacy-address").hidden = true;
+  set("address-text", "");
+  set("evm-address-text", "");
+  set("receive-network-scope", "");
+}
+function requireReceiveAddress() {
+  if (!displayedAddress || !latest?.verified || displayedAddressChain !== latest.chain_id ||
+      displayedAddressAccount !== get("address-account").value) {
+    clearReceiveAddress();
+    throw new Error(translate("accountRequired"));
+  }
+}
+get("address-account").addEventListener("input", clearReceiveAddress);
 register("address-form", async input => {
-  const result = await rpc("address", {account:input.get("account")});
-  displayedAddress = result.address;
-  drawQr(result.qr);
+  clearReceiveAddress();
+  const account = input.get("account"), chain = latest?.chain_id, generation = receiveGeneration;
+  if (!latest?.verified || !chain) throw new Error(translate("accountRequired"));
+  const result = await rpc("address", {account});
+  if (generation !== receiveGeneration || !latest?.verified || latest.chain_id !== chain || account !== get("address-account").value ||
+      result.account !== account || result.address !== "sovereign:v1:" + chain + ":" + account) {
+    throw new Error(translate("accountRequired"));
+  }
+  const alias = /^0x[0-9a-fA-F]{40}$/.test(result.evm_address || "") ? result.evm_address : "";
+  const enhanced = Boolean(alias && result.payment_qr && result.payment_address ===
+                           "sovereign:pay-native:v1:" + chain + ":" + alias + ":" + account);
+  legacyReceiveAddress = result.address;
+  displayedAddress = enhanced ? result.payment_address : result.address;
+  displayedAddressChain = chain;
+  displayedAddressAccount = account;
+  drawQr(enhanced ? result.payment_qr : result.qr);
   set("address-text", displayedAddress);
+  set("evm-address-text", enhanced ? alias : "");
+  set("receive-network-scope", translate(latest.network.scope === "financial" ? "financialScope" : "researchScope"));
+  get("evm-address-details").hidden = !enhanced;
+  get("copy-legacy-address").hidden = !enhanced;
   get("address-result").hidden = false;
 });
-action("copy-address", async () => { await navigator.clipboard.writeText(displayedAddress); notice(translate("copiedAddress")); });
+action("copy-address", async () => {
+  requireReceiveAddress();
+  await navigator.clipboard.writeText(displayedAddress);
+  notice(translate("copiedAddress"));
+});
+action("copy-legacy-address", async () => {
+  requireReceiveAddress();
+  await navigator.clipboard.writeText(legacyReceiveAddress);
+  notice(translate("copiedAddress"));
+});
 action("save-qr", () => {
+  requireReceiveAddress();
   const link = document.createElement("a");
   link.download = "sovereign-receive.png";
   link.href = get("address-qr").toDataURL("image/png");

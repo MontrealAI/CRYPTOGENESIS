@@ -168,6 +168,7 @@ class WalletApplication:
             "receive": self.receive, "prepare": self.prepare, "inspect": self.inspect, "sign": self.sign,
             "assemble": self.assemble, "submit": self.submit, "verify": self.verify,
             "activity": self.activity, "balance-proof": self.balance_proof, "track": self.track, "address": self.address, "open-account": self.open_account,
+            "payment-recipient": self.payment_recipient,
             "connect": self.connect, "sync": self.sync, "sync-archive": self.sync_archive, "gateway": self.select_gateway,
             "prepare-handoff": self.prepare_handoff, "prepare-compute": self.prepare_compute,
             "inspect-compute": self.inspect_compute, "prepare-asset": self.prepare_asset, "inspect-asset": self.inspect_asset,
@@ -291,7 +292,33 @@ class WalletApplication:
         qr = QrCode.encode_text(uri, QrCode.Ecc.MEDIUM)
         matrix = ["".join("1" if qr.get_module(x, y) else "0" for x in range(qr.get_size()))
                   for y in range(qr.get_size())]
-        return {"address": uri, "account": name, "qr": matrix}
+        result = {"address": uri, "account": name, "qr": matrix}
+        # Optional display only: the QR and clipboard retain the complete native
+        # network-bound address. No external account mapping is trusted.
+        from .wallet_evm_address import describe, payment_address
+
+        try:
+            ref = describe(ledger, name)
+            payment = payment_address(ledger, name)
+            qr = QrCode.encode_text(payment, QrCode.Ecc.MEDIUM)
+            result.update(evm_address=ref["evm_address"], payment_address=payment,
+                          payment_qr=["".join("1" if qr.get_module(x, y) else "0"
+                                              for x in range(qr.get_size()))
+                                      for y in range(qr.get_size())])
+        except (ValueError, OSError):
+            # Preserve native access on older profiles or unavailable providers.
+            pass
+        return result
+
+    def payment_recipient(self, data):
+        _object(data, {"address", "chain_id"}, "payment destination")
+        ledger = self.history.ledger()
+        if data["chain_id"] != ledger.chain_id:
+            raise ValueError("selected network changed; rescan the payment address")
+        name = recipient(data["address"], ledger.chain_id, verified_ledger=ledger)
+        if name not in ledger._state["accounts"]:
+            raise ValueError("payment recipient is not registered on the verified network")
+        return {"account": name, "chain_id": ledger.chain_id, "address": data["address"]}
 
     def activity(self, data):
         _object(data, {"account", "before"}, "wallet activity")
@@ -381,7 +408,7 @@ class WalletApplication:
             else:
                 amount = parse_amount(values[amount_key])
         if operation == "transfer":
-            payload = transfer_payload(ledger, recipient(values["to"], ledger.chain_id), amount,
+            payload = transfer_payload(ledger, recipient(values["to"], ledger.chain_id, verified_ledger=ledger), amount,
                                        fee_sponsor=values.get("fee_sponsor"))
         elif operation == "sponsor_account":
             card = inspect_receive(loads(values["card"]), ledger, fresh=True)
