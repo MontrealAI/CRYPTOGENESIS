@@ -1,0 +1,88 @@
+{
+  "schema": "cryptogenesis.wallet.capabilities.v1",
+  "release": {
+    "tag": "sovereign-testnet-v0.1.0-rc.12",
+    "source": "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa",
+    "manifest_sha256": "25019a9f03a69bb274c15c676adbf396c19a0549964ca85f2a1b22781971684e",
+    "scope": "controlled_valueless",
+    "financial_activation": "separate_authorization",
+    "verification": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807"
+  },
+  "capabilities": [
+    {
+      "id": "native_desktop_wallet",
+      "platforms": ["linux", "macos", "windows"],
+      "evidence_levels": ["published", "clean_install_verified", "valueless_runtime_qualified"],
+      "channel": "sovereign-testnet-v0.1.0-rc.12",
+      "authority": "native_dual_post_quantum",
+      "evidence": ["https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807"],
+      "open": ["macOS notarized distribution", "Windows signed distribution", "live site commissioning"]
+    },
+    {
+      "id": "native_local_browser_wallet",
+      "platforms": ["chromium_desktop", "chromium_mobile_viewport"],
+      "evidence_levels": ["valueless_runtime_qualified"],
+      "channel": "sovereign-testnet-v0.1.0-rc.12",
+      "authority": "local_vault_via_authenticated_loopback",
+      "evidence": ["https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47642658807"],
+      "open": ["independently installed browser extension", "origin-enrolled external dApp sessions"]
+    },
+    {
+      "id": "backup_preflight_and_unsigned_qr_import",
+      "platforms": ["native_desktop_source"],
+      "evidence_levels": ["implemented"],
+      "channel": "post_rc12_source",
+      "authority": "backup_key_check_and_unsigned_review",
+      "evidence": ["../qualification/wallet_journey.py", "../tests/test_wallet_final.py"],
+      "open": ["release publication", "clean public consumer installations"]
+    },
+    {
+      "id": "metamask_snap",
+      "platforms": ["snap_development_package"],
+      "evidence_levels": ["fixture_qualified"],
+      "authority": "public_unsigned_proposal",
+      "evidence": ["../wallet-adapters/metamask/README.md", "../wallet-adapters/metamask/test.mjs"],
+      "open": ["actual MetaMask runtime", "official distribution", "native signing"]
+    },
+    {
+      "id": "mobile_watch",
+      "platforms": ["android_api35_emulator", "ios_simulator"],
+      "evidence_levels": ["simulated_device_runtime_qualified"],
+      "authority": "public_snapshot_and_unsigned_proposal",
+      "evidence": ["https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47176230955"],
+      "open": ["physical device operation", "native custody", "official store distribution"]
+    },
+    {
+      "id": "ledger_transport",
+      "platforms": ["native_host_fixture"],
+      "evidence_levels": ["fixture_qualified"],
+      "authority": "host_checks_exact_enrolled_key_and_transcript",
+      "evidence": ["../wallet-adapters/ledger/README.md", "../tests/test_wallet_final.py"],
+      "open": ["native device application", "two-family custody on qualified devices", "physical clear signing", "official distribution"]
+    },
+    {
+      "id": "walletconnect_native",
+      "platforms": [],
+      "evidence_levels": [],
+      "authority": "none",
+      "evidence": [],
+      "open": ["native namespace", "paired session authorization", "independent SDK-client tests"]
+    },
+    {
+      "id": "external_wallet_bridge",
+      "platforms": ["embedded_spl", "native_valueless_fixture"],
+      "evidence_levels": ["fixture_qualified"],
+      "authority": "network_specific",
+      "evidence": ["https://github.com/MontrealAI/CRYPTOGENESIS/pull/102"],
+      "open": ["Solana Devnet and Ethereum Sepolia public settlement", "Phantom and Solflare runtime", "public AGIALPHA migration"]
+    },
+    {
+      "id": "scoped_agent_authority",
+      "platforms": ["native_desktop_source", "native_valueless_fixture"],
+      "evidence_levels": ["implemented"],
+      "authority": "typed_signed_mandate",
+      "evidence": ["../cryptogenesis/wallet_sdk.py", "../sovereign_compute/agent.py"],
+      "open": ["independent productive mission from a released wallet", "commercial surplus evidence"]
+    }
+  ]
+}

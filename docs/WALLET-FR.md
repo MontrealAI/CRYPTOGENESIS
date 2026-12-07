@@ -33,13 +33,16 @@ Si le réseau permet le parrainage des frais de transfert, indiquez le compte du
 
 Dans **Envoyer → Importer une proposition de transfert**, ouvrez un fichier fourni par une application comme le Snap MetaMask. Le portefeuille prépare le transfert à partir des données vérifiées du réseau. Comparez le montant et le destinataire avec une source de confiance distincte avant de signer.
 
+La version compilée à partir du code source accepte aussi une image de code QR dans ce panneau. Une application compatible encode le même document JSON non signé. Vérifiez le compte, le destinataire, le montant et les frais avant de donner votre accord.
+
 ## Sauvegarder, renouveler et récupérer
 
-1. Téléchargez la sauvegarde chiffrée de chaque coffre à conserver. Gardez-en deux copies. Testez une restauration avant de supprimer un coffre d’origine.
-2. Pour restaurer, importez la sauvegarde, choisissez un nom local et entrez sa phrase secrète. Vérifiez la restauration en relisant et en autorisant une opération avec le coffre restauré.
-3. Pour renouveler les clés, créez d’abord un nouveau coffre. Choisissez **Renouveler les clés de dépense**, comparez l’empreinte des nouvelles clés et signez avec les deux coffres. Une fois l’opération certifiée, la nouvelle politique s’applique.
-4. Pour vous préparer à une perte de clés, créez un coffre de récupération distinct, sauvegardez-le séparément et inscrivez une politique de récupération. Le renouvellement et la récupération consomment la politique précédente. Inscrivez-en une nouvelle après chaque opération.
-5. En cas de perte, choisissez **Récupérer l’accès**, autorisez avec les clés de récupération préparées et prouvez la possession de nouvelles clés. Attendez la confirmation du nouvel état certifié.
+1. Téléchargez la sauvegarde chiffrée de chaque coffre à conserver. Gardez deux copies sur des supports distincts et conservez la phrase secrète à part. Ouvrez la sauvegarde uniquement dans votre portefeuille local.
+2. Dans la version compilée à partir du code source, choisissez **Vérifier la sauvegarde** avant de changer d’appareil. Pour comparer les clés aux politiques de dépense et de récupération certifiées, sélectionnez votre compte dans **Vue d’ensemble**, puis synchronisez. Le résultat indique le compte et le bloc utilisé pour la comparaison. Le fichier et sa phrase secrète peuvent aussi être vérifiés hors connexion.
+3. Pour restaurer, sélectionnez la sauvegarde, entrez sa phrase secrète et choisissez un nouveau nom local. Conservez l’original jusqu’à la vérification du coffre restauré. Après un renouvellement ou une récupération, vérifiez une nouvelle sauvegarde selon la politique certifiée.
+4. Pour renouveler les clés, créez d’abord un nouveau coffre. Choisissez **Renouveler les clés de dépense**, comparez l’empreinte des nouvelles clés et signez avec les deux coffres. Une fois l’opération certifiée, la nouvelle politique s’applique.
+5. Pour vous préparer à une perte de clés, créez un coffre de récupération distinct, sauvegardez-le séparément et inscrivez une politique de récupération. Le renouvellement et la récupération consomment la politique précédente. Inscrivez-en une nouvelle après chaque opération.
+6. En cas de perte, choisissez **Récupérer l’accès**, autorisez avec les clés de récupération préparées et prouvez la possession de nouvelles clés. Attendez la confirmation du nouvel état certifié.
 
 ## Mises à jour et plateformes
 

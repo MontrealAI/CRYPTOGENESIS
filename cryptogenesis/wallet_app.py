@@ -164,6 +164,7 @@ class WalletApplication:
         self.local = LocalWalletState(vault.root / "local-state")
         self.routes = {
             "overview": self.overview, "create": self.create, "restore": self.restore, "backup": self.backup,
+            "check-backup": self.check_backup,
             "receive": self.receive, "prepare": self.prepare, "inspect": self.inspect, "sign": self.sign,
             "assemble": self.assemble, "submit": self.submit, "verify": self.verify,
             "activity": self.activity, "balance-proof": self.balance_proof, "track": self.track, "address": self.address, "open-account": self.open_account,
@@ -320,6 +321,39 @@ class WalletApplication:
     def backup(self, data):
         _object(data, {"name"}, "wallet backup")
         return self.vault.extract(data["name"])
+
+    def check_backup(self, data):
+        _object(data, {"backup", "password", "account", "chain_id"}, "wallet backup check")
+        account, chain_id = data["account"], data["chain_id"]
+        if account is not None or chain_id is not None:
+            _identifier(account, "account to check")
+            if type(chain_id) is not str or not re.fullmatch(r"[0-9a-f]{96}:[0-9a-f]{96}", chain_id):
+                raise ValueError("choose a pinned network for the account check")
+        keys = self.vault.check_backup(loads(data["backup"]), _password(data["password"]))
+        if account is None:
+            return {"status": "local"}
+        try:
+            ledger = self.history.ledger()
+        except (ValueError, OSError):
+            return {"status": "unavailable"}
+        if ledger.chain_id != chain_id:
+            return {"status": "unavailable"}
+        state = ledger.state
+        entry = state["accounts"].get(account)
+        if entry is None:
+            return {"status": "unavailable"}
+        status = "mismatch"
+        retired = set(state["retired_families"])
+        for role, field in (("spending", "policy"), ("recovery", "recovery")):
+            policy = entry.get(field)
+            if policy is None:
+                continue
+            matching = {ledger._family(algorithm) for algorithm, key in keys.items()
+                        if policy["keys"].get(algorithm) == key}
+            if len(matching - retired) >= policy["threshold"]:
+                status = role
+                break
+        return {"status": status, "account": account, "height": str(ledger.height), "tip": ledger.tip}
 
     def receive(self, data):
         _object(data, {"account", "vault"}, "receiving identity")

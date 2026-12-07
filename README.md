@@ -32,6 +32,8 @@ The cryptographic survival infrastructure for the age of superintelligence.
 
 [Release operations](docs/SOVEREIGN-RELEASE-OPERATIONS.md) · [Wallet installation](docs/WALLET-EN.md) · [Guide français](docs/WALLET-FR.md) · [Wallet SDK](docs/SOVEREIGN-WALLET-SDK.md) · [Wallet source licence](docs/WALLET-LICENCE.md)
 
+The wallet source includes a read-only backup check against certified account keys and QR import for unsigned transfer proposals. [Wallet capability and evidence register](docs/SOVEREIGN-WALLET-CAPABILITIES.json)
+
 **TRANSCENDENCE** adds an archive-backed Threat Graph, a Policy Foundry that compares signing policies under shared failures, and a bounded consensus handover qualification. The witnessed explorer presents ownership and signing bounds in English and French. [Results and reproduction](docs/TRANSCENDENCE.md)
 
 The governed native writer can migrate its account representation and increase signed reservations on the same valueless history. [Account enrollment, capacity and recovery](docs/NATIVE-ACCOUNT-STATE.md)

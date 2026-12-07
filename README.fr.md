@@ -28,6 +28,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 [Exploiter SOVEREIGN et reproduire les essais](docs/SOVEREIGN.md#exploitation-en-français) · [Dossier d’audit indépendant](docs/SOVEREIGN-EXTERNAL-REVIEW.md) · [Résultats de REGENESIS](docs/REGENESIS.md)
 
+Le code source du portefeuille permet de vérifier une sauvegarde selon les clés certifiées du compte et de lire un code QR de proposition de transfert non signée. [Guide du portefeuille](docs/WALLET-FR.md) · [Registre des capacités et des preuves](docs/SOVEREIGN-WALLET-CAPABILITIES.json)
+
 **TRANSCENDENCE** ajoute un graphe de dépendances fondé sur les archives certifiées, une fonderie de politiques de signature et un essai borné de relève du consensus. L’explorateur attesté présente les limites de propriété et de quorum en français et en anglais. [Résultats et reproduction](docs/TRANSCENDENCE.md#français)
 
 Le registre natif peut migrer la représentation de ses comptes et augmenter les réservations signées sur le même historique d’essai sans valeur financière. [Inscription, capacité et récupération des comptes](docs/NATIVE-ACCOUNT-STATE-FR.md)

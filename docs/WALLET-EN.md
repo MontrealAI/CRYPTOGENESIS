@@ -33,13 +33,16 @@ On networks with transfer sponsorship enabled, enter an optional fee sponsor in 
 
 Use **Send → Import a transfer proposal** to open a proposal file from an application such as the MetaMask Snap. The wallet prepares the transaction from verified network data. Compare the recipient and amount with a separate trusted source before signing.
 
+The source build also accepts a transfer proposal QR image in that panel. A compatible application encodes the same unsigned JSON as a proposal file. The review shows the account, destination, amount and fee. You choose whether to sign.
+
 ## Back up, rotate and recover
 
-1. Under **Vault**, download the encrypted backup for each wallet you want to retain. Copy it to your recovery media. Keep a second copy and test restoration before removing any original.
-2. To restore, select the backup, choose a local vault name, and enter its passphrase. A successful restore recreates the enrolled keys. Verify that they work by reviewing and authorizing an operation with the restored vault.
-3. To rotate spending keys, first create a separate new vault. Choose **Rotate spending keys**, review the new key fingerprint, and use the current vault and the new vault to authorize the change. After certification only the new spending policy applies.
-4. To prepare for lost credentials, create an independent recovery vault and choose **Prepare a recovery policy**. Back it up separately. Rotation and recovery consume the previous recovery arrangement. Set a fresh one after either succeeds.
-5. If the spending key is gone, choose **Recover spending access**, authorize using the prepared recovery vault, and prove control of fresh replacement keys. Keep the vault ciphertext and the recovery policy available until the new certified account state is verified.
+1. Under **Vault**, download an encrypted backup of each vault you need. Keep two copies on separate media and store the passphrase separately. Use only your local wallet to open the backup.
+2. In the source build, choose **Check backup** before replacing a device. Select your account in **Overview** and sync first if you want to compare the keys with the account’s certified spending and recovery policies. The result identifies the account and block used for the comparison. You can also check the file and passphrase offline.
+3. To restore, choose the backup file, enter its passphrase and choose a new local vault name. Keep the original until you have verified the restored vault. After a rotation or recovery, check a fresh backup against the new certified policy.
+4. To rotate spending keys, first create a separate new vault. Choose **Rotate spending keys**, review the new key fingerprint, and use the current vault and the new vault to authorize the change. After certification only the new spending policy applies.
+5. To prepare for lost credentials, create an independent recovery vault and choose **Prepare a recovery policy**. Back it up separately. Rotation and recovery consume the previous recovery arrangement. Set a fresh one after either succeeds.
+6. If the spending key is gone, choose **Recover spending access**, authorize using the prepared recovery vault, and prove control of fresh replacement keys. Keep the vault ciphertext and the recovery policy available until the new certified account state is verified.
 
 ## Updates and supported environments
 

@@ -150,6 +150,10 @@
               <label for="transfer-handoff" data-t="handoffFile">Transfer proposal (.json)</label>
               <input type="file" id="transfer-handoff" accept=".json,application/json">
               <button type="button" class="quiet" id="review-handoff" data-t="reviewHandoff">Review imported transfer</button>
+              <div id="handoff-qr-import" hidden>
+                <label for="handoff-qr-file" data-t="uploadHandoffQr">Scan a transfer proposal QR image</label>
+                <input type="file" id="handoff-qr-file" accept="image/png,image/jpeg,image/webp" capture="environment">
+              </div>
             </details>
           </form>
           <form id="sponsor-form" class="card form-card">
@@ -423,10 +427,12 @@
             <button type="submit" data-t="createVault">Create a key vault</button>
           </form>
           <form id="restore-form" class="card form-card">
-            <h2 data-t="restoreBackup">Restore encrypted backup</h2>
-            <label for="restore-name" data-t="vaultName">Vault name</label><input id="restore-name" name="name" required maxlength="64">
+            <h2 data-t="checkOrRestoreBackup">Check or restore a backup</h2>
+            <p data-t="checkBackupGuide">Check your backup before moving devices. Select an active account in Overview to compare with its certified keys.</p>
             <label for="backup-file" data-t="encryptedBackup">Encrypted backup (.json)</label><input id="backup-file" type="file" accept=".json,application/json" required>
             <label for="restore-pass" data-t="passphrase">Passphrase</label><input id="restore-pass" name="password" type="password" required minlength="16" autocomplete="current-password">
+            <button type="button" class="quiet" id="check-backup" data-t="checkBackup">Check backup</button>
+            <label for="restore-name" data-t="restoreName">Vault name for restoration</label><input id="restore-name" name="name" required maxlength="64">
             <button type="submit" class="quiet" data-t="restoreBackup">Restore encrypted backup</button>
           </form>
           <form id="backup-form" class="card form-card">
