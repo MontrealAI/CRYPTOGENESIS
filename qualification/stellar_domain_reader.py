@@ -186,6 +186,14 @@ WIDE_WALLET_EXTRA_FILES = (
     "sovereign_compute/wide_economy.py",
     "sovereign_compute/proof_bundle.py",
 )
+# Browser releases also bind the public submission path used by this reader.
+BROWSER_SUBMISSION_SOURCE = "cryptogenesis/submission.py"
+BROWSER_WALLET_REPLAY_CLOSURES = {
+    "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
+        "9ca62517a0e7880d6f2dbfb6c929aa5571bf1a5e422c2075b6eb249a3d44de90",
+    "17f98e107805bcbc4ecd6a4264dfd3f98b6b882aee3e0e8773e273d05fa2a377":
+        "96660c93a437e2042edd6cb3c29b6269be2d2d8f9af2b43ef4bfc2973237e78e",  # With TEST validator expansion
+}
 COMPENSATION_REPLAY_PROFILES = {
     COMPENSATION_WALLET_PROFILE: COMPENSATION_REPLAY_CLOSURE,
     "ab3447802bb3fe34bb7f4caa671abb366dc3d4388ada13b91de6711e7aabc192":
@@ -358,7 +366,14 @@ def verify_source_files(source, recorded, installed_root):
                       else "installed validator compensation source is missing" if name == COMPENSATION_SOURCE
                       else "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                 installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
-            check(sha256(canonical(installed)).hexdigest() in expected_closures,
+            approved = sha256(canonical(installed)).hexdigest() in expected_closures
+            browser_closure = BROWSER_WALLET_REPLAY_CLOSURES.get(wallet_profile)
+            if not approved and browser_closure is not None:
+                submission_source = installed_root / BROWSER_SUBMISSION_SOURCE
+                check(submission_source.is_file(), "installed browser submission source is missing")
+                installed[BROWSER_SUBMISSION_SOURCE] = sha256(submission_source.read_bytes()).hexdigest()
+                approved = sha256(canonical(installed)).hexdigest() == browser_closure
+            check(approved,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
             return
         if authenticated_profile is not None or wallet_profile == WALLET_HANDOFF_BASE or compensation_closure is not None:
