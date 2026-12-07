@@ -277,6 +277,18 @@ jobs:
           (cd dist && sha256sum -c SOVEREIGN-WALLET-*.tar.gz.sha256)
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify mnemonic recovery and chain-bound payments using the release wheel
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          client="$(mktemp -d)/client"
+          python -m venv "$client"
+          "$client/bin/python" -I -m pip install --no-index --no-deps dist/*.whl
+          "$client/bin/python" -I -m pip install -r sovereign_compute/requirements.txt playwright==1.62.0
+          "$client/bin/python" -I -m playwright install --with-deps chromium
+          "$client/bin/python" -IB qualification/installed_key_payment.py --source . --commit "$HEAD_SHA" \
+            --wheel dist/*.whl --output qualification-output/installed-wallet-keys.json
       - name: Isolate the release binaries and public inventory
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

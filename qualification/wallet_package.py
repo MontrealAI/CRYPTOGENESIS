@@ -22,7 +22,7 @@ from cryptogenesis.wallet_app import main
 main()
 '''
 UPDATE = LAUNCH.replace(b"cryptogenesis.wallet_app", b"cryptogenesis.wallet_update")
-WALLET_GUIDES = ("WALLET-EN.md", "WALLET-FR.md", "WALLET-BACKUP-AND-HANDOFF.md", "WALLET-LICENCE.md")
+WALLET_GUIDES = ("WALLET-EN.md", "WALLET-FR.md", "WALLET-BACKUP-AND-HANDOFF.md", "WALLET-KEY-RC13.md", "WALLET-LICENCE.md")
 WINDOWS_INPUTS = {
     "python": ("https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip",
                "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159"),

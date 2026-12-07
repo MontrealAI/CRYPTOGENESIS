@@ -101,14 +101,24 @@ jobs:
           ) 2>&1 | tee consumer/workbench-operation.log
       - name: Install the released Linux wallet and run the downloaded wheel and ELF
         if: runner.os == 'Linux'
+        env:
+          EXPECTED_TAG: ${{ inputs.release_tag }}
+          EXPECTED_SOURCE: ${{ steps.download.outputs.source }}
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm --shm-size=1g \
-            -v "$PWD/verifier:/verifier:ro" -v "$PWD/consumer:/consumer" \
+          docker run --rm --shm-size=1g -e EXPECTED_TAG -e EXPECTED_SOURCE \
+            -v "$PWD/release-source:/release:ro" -v "$PWD/verifier:/verifier:ro" -v "$PWD/consumer:/consumer" \
             python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 \
             sh -ec 'apt-get update -qq && apt-get install -y --no-install-recommends ca-certificates openssl libsodium23 libseccomp2
-              python -I /verifier/qualification/published_rc_wallet.py --work /consumer'
+              python -I /verifier/qualification/published_rc_wallet.py --work /consumer
+              if [ "$EXPECTED_TAG" = "sovereign-testnet-v0.1.0-rc.13" ]; then
+                apt-get install -y --no-install-recommends git
+                client=/consumer/off-checkout/client/bin/python
+                "$client" -I -m pip install -r /release/sovereign_compute/requirements.txt
+                "$client" -IB /release/qualification/installed_key_payment.py --source /release --commit "$EXPECTED_SOURCE" \
+                  --wheel /consumer/assets/*.whl --output /consumer/installed-wallet-keys.json
+              fi'
       - name: Replay funded Civilization history using the published wheel
         if: runner.os == 'Linux'
         shell: bash
@@ -146,6 +156,7 @@ jobs:
             consumer/portable-verification.json
             consumer/installed-prague-v5.log
             consumer/wallet-verification.json
+            consumer/installed-wallet-keys.json
             consumer/workbench-operation.log
             consumer/civilization-r01-replay.json
             consumer/civilization-r01-controls.json

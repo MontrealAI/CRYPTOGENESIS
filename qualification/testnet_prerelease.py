@@ -558,14 +558,13 @@ def require_immutable_releases():
             "immutable releases must be enabled before publication")
 
 
-def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_source=""):
-    verify_directory(output, sha, runs, tag=tag)
-    check_attestation(output, sha, bundle, tag=tag)
-    require_immutable_releases()
-    files = {file.name: file for file in output.iterdir()}
-    proof_name = "SHA256SUMS.sigstore.json"
-    files[proof_name] = bundle
-    names_and_digests = {name: digest_value(path) for name, path in files.items()}
+def release_presentation(tag, sha):
+    if tag == "sovereign-testnet-v0.1.0-rc.13":
+        title = "SOVEREIGN Ω RC.13 — GENESIS OMEGA ∞"
+        # Read the bilingual text from the selected commit, including on a resumed draft.
+        notes = git("show", sha + ":docs/GENESIS-OMEGA-RC13.md")
+        return title, notes + f"\n\nGit · `{sha}`"
+
     notes = (f"**SOVEREIGN Ω · Valueless testnet**\n\nSource revision `{sha}`. "
              "Authenticate SHA256SUMS and check provenance.json before installing. Download the Linux amd64 validator, "
              "wallet packages, worldwide operator kit, portable institutional qualification and certified histories below. "
@@ -580,6 +579,18 @@ def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_so
              "[Documentation française](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html)\n\n"
              f"[Release notes · Notes de version](https://github.com/{REPO}/blob/{sha}/CHANGELOG.md)")
     title = "SOVEREIGN Ω valueless testnet " + tag.removeprefix("sovereign-testnet-")
+    return title, notes
+
+
+def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_source=""):
+    verify_directory(output, sha, runs, tag=tag)
+    check_attestation(output, sha, bundle, tag=tag)
+    require_immutable_releases()
+    files = {file.name: file for file in output.iterdir()}
+    proof_name = "SHA256SUMS.sigstore.json"
+    files[proof_name] = bundle
+    names_and_digests = {name: digest_value(path) for name, path in files.items()}
+    title, notes = release_presentation(tag, sha)
     tag_ref = "git/ref/tags/" + tag
     identifier = release_id_to_resume(selected_id, tag, title)
     entry = None

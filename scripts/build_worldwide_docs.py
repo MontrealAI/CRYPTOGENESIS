@@ -31,6 +31,11 @@ CHAPTERS = (
     "RELEASE-AND-SUPPORT-MATRIX",
 )
 PACKAGE = "worldwide-operator-kit.zip"
+OPEN_ME = (
+    "Installation: open sources/deploy/OPERATOR-START-HERE.md and use the exact release authorized for your site.\n"
+    "Installation : ouvrez sources/deploy/OPERATOR-START-HERE.md et utilisez la version autorisée pour votre site.\n"
+    "Field guides and historical examples: worldwide.html · Guides et exemples historiques : worldwide-fr.html.\n"
+).encode("utf-8")
 FIELD_GUIDE = "worldwide-operator-field-guide.pdf"
 REPO = "https://github.com/MontrealAI/CRYPTOGENESIS"
 GUIDE_BASE = "41115a5a4383d9f4aab3ba38b0ec492114fb5c22"
@@ -500,9 +505,7 @@ def build():
             "EN", title, body, ""
         ).encode()
     files["BUILD-INPUTS.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
-    files["OPEN-ME.txt"] = (
-        b"Open worldwide.html in a browser. Ouvrir worldwide-fr.html dans un navigateur.\n"
-    )
+    files["OPEN-ME.txt"] = OPEN_ME
     files["SHA256SUMS"] = "".join(
         f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())
     ).encode()
