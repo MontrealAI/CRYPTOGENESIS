@@ -1,0 +1,50 @@
+{
+  "source": "8aa36391db8cadd0fc80e74527261f6de66e31f9",
+  "tag": "sovereign-testnet-v0.1.0-rc.13",
+  "manifest_sha256": "07d7e5f103657e0cb2903d1440d47f2a6ee0b1a7c5e400c81ddb40ab383d0710",
+  "publisher_run": 47758192036,
+  "consumer_run": 47760299686,
+  "jobs": [
+    {
+      "id": 146432988671,
+      "name": "consume (macos-15)",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686/job/146432988671"
+    },
+    {
+      "id": 146432988948,
+      "name": "consume (ubuntu-24.04)",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686/job/146432988948"
+    },
+    {
+      "id": 146432988962,
+      "name": "consume (windows-2025)",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/MontrealAI/CRYPTOGENESIS/actions/runs/47760299686/job/146432988962"
+    }
+  ],
+  "archives": [
+    {
+      "id": 16034857266,
+      "name": "published-rc-consumer-Linux-1",
+      "digest": "sha256:aa5bd4ce0eb579c10f4f2a8ae6d328fe895300c98e5512144ca84547354976b2",
+      "size_in_bytes": 6033809
+    },
+    {
+      "id": 16034755150,
+      "name": "published-rc-consumer-macOS-1",
+      "digest": "sha256:96464cc67a09824ffa74fb99b9398b7e9f1ac50b20718a16a7b86e992ec8cb60",
+      "size_in_bytes": 2220
+    },
+    {
+      "id": 16034301121,
+      "name": "published-rc-consumer-Windows-1",
+      "digest": "sha256:aa14920d2543c6cf2257eeb9b7adc225bb2cdc0f342f77e04e2b9f8830925037",
+      "size_in_bytes": 2225
+    }
+  ]
+}
