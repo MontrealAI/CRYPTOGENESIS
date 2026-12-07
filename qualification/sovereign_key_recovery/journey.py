@@ -1,4 +1,4 @@
-"""Recover and spend from separately installed Linux TEST wallets."""
+"""Recover and spend from separately installed POSIX TEST wallets."""
 
 from argparse import ArgumentParser
 from base64 import b64encode
@@ -14,6 +14,7 @@ from time import monotonic
 from urllib.parse import urlsplit
 import json
 import os
+from platform import system
 import secrets
 import sys
 
@@ -337,8 +338,8 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--chromium", type=Path, help="exercise the last recovered spend in the installed wallet UI")
     args = parser.parse_args(argv)
-    if not sys.platform.startswith("linux"):
-        parser.error("this ceremony uses the Linux mTLS peer and interactive PTY fixture")
+    if os.name != "posix":
+        parser.error("this ceremony requires the POSIX mTLS peer and interactive PTY fixture")
     with TemporaryDirectory(prefix="sovereign-key-one-journey-") as folder, ExitStack() as resources:
         root = Path(folder)
         fixture = JourneyNetwork(root, resources)
@@ -346,7 +347,7 @@ def main(argv=None):
     with args.wheel.open("rb") as stream:
         fingerprint = file_digest(stream, "sha256").hexdigest()
     args.output.write_text(json.dumps({"source": args.source, "wheel_sha256": fingerprint,
-                                       "scope": "valueless native TEST on four isolated Linux mTLS validators",
+                                       "scope": f"valueless native TEST on four isolated {system()} mTLS validators",
                                        **receipt}, indent=2) + "\n", encoding="utf-8")
 
 

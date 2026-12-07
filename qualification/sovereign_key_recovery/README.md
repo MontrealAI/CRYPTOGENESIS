@@ -46,7 +46,7 @@ The ACVP fixture records independently published expected public-key digests for
 
 ## Evidence boundary
 
-The dedicated workflow builds the exact source, checks the public vectors and runs a native TEST journey with two separate wheel installations. It creates and funds a new account, migrates a legacy account, and restores and spends after removing the original local wallet data. It also enrolls an independent recovery policy, verifies that its keys cannot spend directly, replaces the spending credentials through the native recovery operation and checks that the consumed recovery words fail. A fresh reader replays the public certificates. The receipt records policy versions, balances and the terminal tip. The same journey can exercise the final spend through the installed French browser interface with the `--chromium` option.
+The Linux and macOS workflows run a native TEST journey with two separate wheel installations. It creates and funds a new account, migrates a legacy account, and restores and spends after removing the original local wallet data. It also enrolls an independent recovery policy, verifies that its keys cannot spend directly, replaces the spending credentials through the native recovery operation and checks that the consumed recovery words fail. A fresh reader replays the public certificates. The receipt records policy versions, balances and the terminal tip. The same journey can exercise the final spend through the installed French browser interface with the `--chromium` option. The Windows workflow checks the derivation vectors and encrypted vault with the installed Windows crypto runtime.
 
 ## Next promotion requirements
 
