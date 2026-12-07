@@ -18,9 +18,10 @@ FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
 REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
 DOWNLOADS = REPOSITORY + "/releases"
 FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
-FEATURED_RELEASE = "sovereign-testnet-v0.1.0-rc.12"
-FEATURED_SOURCE = "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
-FEATURED_CONSUMERS = REPOSITORY + "/actions/runs/47642658807"
+FEATURED_RELEASE = "sovereign-testnet-v0.1.0-rc.13"
+FEATURED_SOURCE = "8aa36391db8cadd0fc80e74527261f6de66e31f9"
+FEATURED_CONSUMERS = REPOSITORY + "/actions/runs/47760299686"
+FEATURED_DOCS = f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs"
 TOPICS = {"start", "quick-start", "install", "wallet", "operate", "deploy", "developers", "agents", "assets",
           "money", "evolution", "security", "verify", "troubleshooting", "release"}
 
@@ -87,6 +88,15 @@ def verify_portal_sources(page, revisions):
                 f"Portal source URL differs from its marked immutable target: {path}")
 
 
+def release_wallet_links(lang):
+    notes = "english" if lang == "en" else "fran%C3%A7ais"
+    recovery = ("recover-a-native-test-account-from-24-words" if lang == "en"
+                else "retrouver-un-compte-test-natif-avec-24-mots")
+    return {FEATURED_CONSUMERS, f"{FEATURED_DOCS}/WALLET-{lang.upper()}.md",
+            f"{FEATURED_DOCS}/GENESIS-OMEGA-RC13.md#{notes}", f"{FEATURED_DOCS}/WALLET-KEY-RC13.md#{recovery}",
+            f"{DOWNLOADS}/download/{FEATURED_RELEASE}/installed-wallet-keys.json"}
+
+
 def verify_guides(base, lang, portal, alternate, explorer, revisions):
     page = Page()
     page.feed((base / portal).read_text(encoding="utf-8"))
@@ -96,8 +106,7 @@ def verify_guides(base, lang, portal, alternate, explorer, revisions):
     require(("worldwide.html" if lang == "en" else "worldwide-fr.html") in page.links, f"Missing deployment center in {portal}")
     require(page.primary_links == [f"{DOWNLOADS}/tag/{FEATURED_RELEASE}"],
             f"Primary download must open the current immutable release in {portal}")
-    require({FEATURED_CONSUMERS,
-             f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs/WALLET-{lang.upper()}.md"} <= page.links,
+    require(release_wallet_links(lang) <= page.links,
             f"Missing current release installation evidence or wallet guide in {portal}")
     require(page.wordmarks == ["Ω SOVEREIGN"], f"Accessible name must match the visible wordmark in {portal}")
     foundation_pages = {f"{DOWNLOADS}/tag/{FOUNDATION}", f"{REPOSITORY}/blob/{FOUNDATION}/docs/WALLET-{lang.upper()}.md"}
@@ -160,8 +169,7 @@ def verify(base):
         operator_links = {f"{downloads}/operator-deployment.zip",
                           f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs/{ubuntu}"}
         require({f"{wallet}.tar.gz", f"{wallet}-macos.zip", f"{wallet}-windows-x64.zip",
-                 f"{downloads}/SHA256SUMS", f"{downloads}/SHA256SUMS.sigstore.json", FEATURED_CONSUMERS,
-                 f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs/WALLET-{lang.upper()}.md"} <= page.links,
+                 f"{downloads}/SHA256SUMS", f"{downloads}/SHA256SUMS.sigstore.json"} | release_wallet_links(lang) <= page.links,
                 f"Missing exact public wallet, signed manifest, or verification evidence in {filename}")
         worldwide = "worldwide.html" if lang == "en" else "worldwide-fr.html"
         operator = Page()
