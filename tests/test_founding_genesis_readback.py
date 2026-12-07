@@ -7,7 +7,7 @@ from unittest import TestCase
 
 from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
-from qualification import financial_continuity, founding_control
+from qualification import financial_continuity, founding_control, operational_succession
 from qualification import founding_genesis_readback as readback
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
 from qualification.unified_rules import StandardNativeLedger
@@ -252,22 +252,34 @@ class FoundingGenesisReadbackTests(TestCase):
             wallet.write_json(observation / "commissioning-receipt.json", certified)
             witness_policy, witness_keys = history_renewal._fixture_policy(chain.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, crypto)
             pin = history.policy_digest(witness_policy)
-            wallet.write_json(observation / "witness-policy.json", witness_policy)
-            archive_path = root / "public-history.jsonl"
-            archive.write_archive(archive_path, self.genesis, [seal["native_block"] for seal in sealed.seals])
-            checkpoint = history.create_statement(archive_path, witness_policy, pin, expected_tip=sealed.ledger.tip,
-                                                  issued_at=195, valid_until=250, backend=crypto)
-            bundle = history.assemble([
-                history._sign(name, witness_keys[name], checkpoint, witness_policy, crypto)
-                for name in tuple(witness_keys)[:witness_policy["witness_threshold"]]
-            ])
-            wallet.write_json(observation / "checkpoint.json", bundle)
-            observation_args = {"admission": root, "observation": observation, "witness_pin": pin, "at_unix": 200}
+            for phase in ("opening", "current"):
+                wallet.write_json(observation / f"{phase}-witness-policy.json", witness_policy)
+
+            def witnessed(issued, *, height=None):
+                size = sealed.ledger.height if height is None else height
+                blocks = [seal["native_block"] for seal in sealed.seals[:size]]
+                archive_path = root / f"public-history-{size}-{issued}.jsonl"
+                archive.write_archive(archive_path, self.genesis, blocks)
+                checkpoint = history.create_statement(
+                    archive_path, witness_policy, pin, expected_tip=ledger.block_id(blocks[-1]["body"]),
+                    issued_at=issued, valid_until=issued + 55, backend=crypto,
+                )
+                return history.assemble([
+                    history._sign(name, witness_keys[name], checkpoint, witness_policy, crypto)
+                    for name in tuple(witness_keys)[:witness_policy["witness_threshold"]]
+                ])
+
+            opening = witnessed(115, height=1)
+            wallet.write_json(observation / "opening-checkpoint.json", opening)
+            wallet.write_json(observation / "current-checkpoint.json", witnessed(195))
+            observation_args = {"admission": root, "observation": observation, "witness_pin": pin,
+                                "opening_witness_pin": pin, "at_unix": 200}
             public = founding_control.review_package(*context, **observation_args)
             anchor = public["certified_observation"]["checkpoint"]
             self.assertEqual(anchor["height"], 2)
             self.assertEqual(anchor["block_id"], sealed.ledger.tip)
             self.assertEqual(public["certified_observation"]["first_block"], first["first_block"])
+            self.assertEqual(public["certified_observation"]["opening_witness_time"], 115)
             self.assertEqual(public["certified_observation"]["active_validators"], 4)
             self.assertFalse(public["financial_authorization"]["available"])
             self.assertNotIn("founder_signing_requests", public)
@@ -294,9 +306,72 @@ class FoundingGenesisReadbackTests(TestCase):
                 founding_control.review_package(*context, **observation_args, minimum_height=3)
             with self.assertRaisesRegex(ValueError, "outside|expired|valid"):
                 founding_control.review_package(*context, **{**observation_args, "at_unix": 250})
+            wallet.write_json(observation / "opening-checkpoint.json", witnessed(121, height=1), replace=True)
+            with self.assertRaisesRegex(ValueError, "issued in the future"):
+                founding_control.review_package(*context, **observation_args)
+            with self.assertRaisesRegex(ValueError, "both independent witness policy pins"):
+                founding_control.review_package(*context, **{**observation_args, "opening_witness_pin": None})
+            self.check_successor(
+                chain, sealed, root, certified, activation, witnessed,
+                first_witness=(witness_policy, pin, opening), witness_policy=witness_policy, witness_pin=pin,
+                at_unix=200, founding_package=documents, **release,
+            )
             constitution.write_text("Changed terms after verification", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "changed after verification"):
                 founding_control.write_review(root / "substituted-review", approved, admission=root)
+
+    def check_successor(self, initial, native, directory, receipt, approval, witnessed, **scope):
+        current = native.ledger
+        crypto = current.crypto
+        governors = tuple(sorted(current.state["governors"]))[:3]
+        successor_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+        change = current.transaction("rotate_governor", "governance", {
+            "governor": governors[0], "policy": ledger.make_policy(successor_keys.values(), version=2),
+        })
+
+        def signatures(names, message):
+            return {name: wallet.sign_message(crypto, keys, message) for name, keys in names.items()}
+
+        old = {name: self.fixture_keys[name] for name in governors}
+        native.include(ledger.envelope(change, approvals=signatures(old, ledger.tx_message(change)),
+                                       proof=wallet.sign_message(crypto, successor_keys, ledger.proof_message(change))))
+        next_head = native.ledger
+        checkpoint = witnessed(195)
+        topology_path = directory / "successor-topology.json"
+        topology = deepcopy(self.topology)
+        topology["peers"]["validator-0"]["port"] += 500
+        topology_path.write_bytes(codec.canonical(topology))
+        manifest = directory / "successor-release-manifest"
+        manifest.write_bytes(b"disposable reviewed release bytes")
+        predecessor = codec.digest("fixture", "retained predecessor")
+        statement = {
+            "schema": operational_succession.SCHEMA, "chain_id": next_head.chain_id,
+            "founding_approval": receipt["statement"]["approval_id"], "predecessor": predecessor,
+            "checkpoint": {key: checkpoint["statement"][key] for key in ("height", "block_id", "state_root")},
+            "governors": operational_succession.policy_commitment(next_head.state), "release": "b" * 40,
+            "topology_sha256": sha256(topology_path.read_bytes()).hexdigest(),
+            "release_manifest_sha256": sha256(manifest.read_bytes()).hexdigest(),
+        }
+        message = operational_succession.message(statement)
+        votes = signatures({**old, governors[0]: successor_keys}, message)
+        pin = codec.digest(operational_succession.SCHEMA, statement)
+        inputs = {"predecessor_pin": predecessor, "successor_pin": pin, "topology": topology_path,
+                  "release_manifest": manifest, "checkpoint_bundle": checkpoint, **scope}
+
+        def verify(approvals, **changes):
+            return operational_succession.verify(
+                initial, lambda height: native.seals[height - 1], receipt, self.activation_policy, approval,
+                successor={"statement": statement, "approvals": approvals}, **(inputs | changes),
+            )
+
+        self.assertEqual(verify(votes)["checkpoint"]["height"], current.height + 1)
+        with self.assertRaisesRegex(ValueError, "signature|authorize|threshold"):
+            verify(signatures(old, message))
+        with self.assertRaisesRegex(ValueError, "transition commitments"):
+            verify(votes, predecessor_pin=codec.digest("fixture", "different predecessor"))
+        manifest.write_bytes(b"changed release bytes")
+        with self.assertRaisesRegex(ValueError, "approved bytes"):
+            verify(votes)
 
     def test_rejects_topology_changes_and_requires_an_observer_leaf(self):
         with TemporaryDirectory() as directory:

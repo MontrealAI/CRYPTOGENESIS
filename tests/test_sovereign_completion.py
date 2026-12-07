@@ -23,7 +23,7 @@ from qualification.device_broker import SignerJournal
 from qualification.distributed_peer import leader, signed_message
 from qualification.intake_bridge import SCHEMA as INTAKE, process
 from qualification.live_admission import LiveNode, LiveRoutes
-from qualification.live_peer import _OperatorPeer
+from qualification.live_peer import _OperatorPeer, _commissioning_inputs
 from qualification.sustained_peer import PROGRESS, SustainedPeer
 from qualification.unified_network import SUSTAINED_SEAL_FORMAT, StandardCrypto, verify_certified
 from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
@@ -668,6 +668,19 @@ class CompletionTests(unittest.TestCase):
             peer.founding_deadline = None
             peer.poll()
             poll.assert_called_once_with()
+
+    def test_canonical_sov_restart_requires_independent_opening_witness_inputs(self):
+        genesis = {"financial_authority": "pinned", "native_asset": {"symbol": "SOV"}}
+        current = {"commissioning_receipt": "receipt", "commissioning_checkpoint": "head",
+                   "commissioning_witness_policy": "policy", "commissioning_witness_pin": "pin"}
+        self.assertFalse(any(_commissioning_inputs(SimpleNamespace(), genesis)[0]))
+        with self.assertRaisesRegex(ValueError, "independent opening checkpoint"):
+            _commissioning_inputs(SimpleNamespace(**current), genesis)
+        args = SimpleNamespace(**current, opening_witness_policy="opening-policy", opening_witness_pin="opening-pin",
+                               opening_checkpoint="opening")
+        self.assertEqual(_commissioning_inputs(args, genesis)[1], ("opening-policy", "opening-pin", "opening"))
+        with self.assertRaisesRegex(ValueError, "valueless genesis"):
+            _commissioning_inputs(args, {})
 
     def test_canonical_sov_startup_refuses_a_version_one_approval(self):
         base = self.chain(compensation=True)
