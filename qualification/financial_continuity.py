@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from cryptogenesis import financial_gate, history as witnesses
 from cryptogenesis.codec import canonical
 from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+from cryptogenesis.wallet import read_json
 
-from .native_history import NativeHistory
+from .native_history import NativeHistory, seal_reader
 from .unified_network import verify_certified
 
 
@@ -65,6 +66,35 @@ def verify_authority_signatures(initial, policy, statement, signatures):
     retired = initial.state["retired_families"]
     for name, bundle in signatures.items():
         initial._authorize(authorities[name], bundle, message(statement), retired, exclude_retired=True)
+
+
+def witnessed_inputs(initial, admission, observation, *, at_unix, opening_witness_pin, witness_pin,
+                     minimum_height=1, previous_checkpoint=None):
+    """Load the public founding and checkpoint inputs for a keyless review."""
+    from cryptogenesis.monetary_activity import financial_admission_inputs
+
+    receipt = read_json(observation / "commissioning-receipt.json")
+    observed_at = observation_time(receipt, at_unix)
+    policy, scope = financial_admission_inputs(initial, admission, (), observed_at)
+    first_witness = (
+        read_json(observation / "opening-witness-policy.json"),
+        opening_witness_pin,
+        read_json(observation / "opening-checkpoint.json"),
+    )
+    return {
+        **scope,
+        "read_seal": seal_reader(observation / "seals"),
+        "receipt": receipt,
+        "policy": policy,
+        "approval": read_json(admission / "activation-approval.json"),
+        "at_unix": at_unix,
+        "checkpoint_bundle": read_json(observation / "current-checkpoint.json"),
+        "witness_policy": read_json(observation / "current-witness-policy.json"),
+        "witness_pin": witness_pin,
+        "first_witness": first_witness,
+        "minimum_height": minimum_height,
+        "previous_checkpoint": previous_checkpoint,
+    }
 
 
 def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,

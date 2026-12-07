@@ -12,11 +12,10 @@ from tempfile import TemporaryDirectory
 from time import time
 
 from cryptogenesis import codec, financial_gate, wallet
-from cryptogenesis.monetary_activity import financial_admission, financial_admission_inputs
+from cryptogenesis.monetary_activity import financial_admission
 from cryptogenesis.research_storage import read_bounded
 from qualification import financial_continuity, founding_genesis_readback
 from qualification.founding_monetary_rehearsal import VerifyOnlyCrypto
-from qualification.native_history import seal_reader
 from qualification.unified_rules import StandardNativeLedger
 
 
@@ -163,18 +162,11 @@ td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem);white-space:nowrap}
 
 def _certified_observation(chain, admission, directory, opening_witness_pin, witness_pin, now, minimum_height,
                            previous_checkpoint):
-    receipt = wallet.read_json(directory / "commissioning-receipt.json")
-    observed_at = financial_continuity.observation_time(receipt, now)
-    policy, scope = financial_admission_inputs(chain, admission, (), observed_at)
-    return financial_continuity.observe(
-        chain, seal_reader(directory / "seals"), receipt, policy,
-        wallet.read_json(admission / "activation-approval.json"),
-        at_unix=now, checkpoint_bundle=wallet.read_json(directory / "current-checkpoint.json"),
-        witness_policy=wallet.read_json(directory / "current-witness-policy.json"), witness_pin=witness_pin,
-        first_witness=(wallet.read_json(directory / "opening-witness-policy.json"), opening_witness_pin,
-                       wallet.read_json(directory / "opening-checkpoint.json")),
-        minimum_height=minimum_height, previous_checkpoint=previous_checkpoint, **scope,
+    inputs = financial_continuity.witnessed_inputs(
+        chain, admission, directory, at_unix=now, opening_witness_pin=opening_witness_pin, witness_pin=witness_pin,
+        minimum_height=minimum_height, previous_checkpoint=previous_checkpoint,
     )
+    return financial_continuity.observe(chain, **inputs)
 
 
 def review_package(genesis, consents, proposal, review, expected_review, topology_path, test_genesis, *,
