@@ -147,7 +147,9 @@ class FoundingGenesisReadbackTests(TestCase):
                                     ("fr", "La naissance d’une économie souveraine")):
                 page = (output / f"review-{language}.html").read_text(encoding="utf-8")
                 self.assertIn(title, page)
-                self.assertIn('<button type="button" disabled', page)
+                self.assertIn('<button type="button" disabled aria-describedby="activation-hold">', page)
+                self.assertEqual(page.count('id="activation-hold"'), 1)
+                self.assertIn(f'<p id="activation-hold">{founding_control.COPY[language]["held"]}</p>', page)
                 self.assertNotIn("<script", page)
             with self.assertRaisesRegex(ValueError, "new review directory"):
                 founding_control.write_review(output, package)
@@ -384,6 +386,8 @@ class FoundingGenesisReadbackTests(TestCase):
                 html = (observed_output / f"review-{language}.html").read_text(encoding="utf-8")
                 self.assertIn(founding_control.COPY[language]["observation_title"], html)
                 self.assertNotIn(founding_control.COPY[language]["activate"], html)
+                self.assertNotIn('id="activation-hold"', html)
+                self.assertNotIn('aria-describedby="activation-hold"', html)
             self.assertEqual(public, founding_control.review_package(*context, **observation_args, previous_checkpoint=anchor))
             earlier = {**anchor, "height": 1, "block_id": first["first_block"], "issued_at": 125,
                        "state_root": sealed.seals[0]["native_block"]["body"]["state_root"]}

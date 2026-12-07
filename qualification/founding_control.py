@@ -304,8 +304,8 @@ def render(registry, language, constitution=""):
             text = copy["qualifying"]
         else:
             text = copy["partial"] if result["evidence"] else copy["unknown"]
-        status = '<span class="status" data-progress>' if state == "QUALIFYING" else '<span class="status">'
-        rows.append(f'<li><h3>{label}</h3>{status}{text}</span>'
+        badge = '<span class="status" data-progress>' if state == "QUALIFYING" else '<span class="status">'
+        rows.append(f'<li><h3>{label}</h3>{badge}{text}</span>'
                     f'<p>{note}</p></li>')
     allocations = "".join(
         f'<tr><th scope="row">{label}</th><td>{int(readback["allocations_atoms"][role]):,}</td></tr>'
