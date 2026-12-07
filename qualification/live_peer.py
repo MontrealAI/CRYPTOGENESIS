@@ -14,7 +14,7 @@ from time import time
 from types import SimpleNamespace
 
 from cryptogenesis.genesis_ceremony import verify_native_consents
-from cryptogenesis.financial_gate import AuthorizedActivation, verify as verify_financial_activation
+from cryptogenesis.financial_gate import AuthorizedActivation, verify_new_launch
 from cryptogenesis.history import _check_no_role_overlap, _observes_history
 from cryptogenesis.ledger import LedgerError, NATIVE_ROUND_PROFILES, _identifier, block_id
 from cryptogenesis.peer_tls import PeerClient, PeerTLSServer, read_topology
@@ -290,7 +290,7 @@ def run(args):
                      "compute_review": reviewed_compute, "commerce_review": reviewed_commerce,
                      "founding_package": founding_package}
             if not all(commissioning):
-                activation = verify_financial_activation(candidate, activation_policy, approval, other_keys=protected, **scope)
+                activation = verify_new_launch(candidate, activation_policy, approval, other_keys=protected, **scope)
             else:
                 from .native_history import seal_reader
 

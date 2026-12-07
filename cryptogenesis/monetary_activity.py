@@ -219,7 +219,7 @@ def financial_admission_inputs(genesis_ledger, directory, protected_keys, now):
                                              core_review=compute, **scope)
     policy = wallet.read_json(directory / "activation-policy.json")
     founding_package = (directory / "founding-package"
-                        if type(policy) is dict and policy.get("schema") == financial_gate.FOUNDING_POLICY else None)
+                        if type(policy) is dict and policy.get("schema") in financial_gate.FOUNDING_POLICIES else None)
     return policy, {**release, "compute_review": compute, "commerce_review": commerce,
                     "founding_package": founding_package}
 

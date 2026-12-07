@@ -6,7 +6,8 @@ from hmac import compare_digest
 from pathlib import Path
 import re
 
-from .codec import MAX_BYTES, canonical, digest
+from . import sov_constitution
+from .codec import MAX_BYTES, canonical, digest, loads
 from .ledger import LedgerError, _identifier, _integer, _object
 from .research_storage import read_bounded
 
@@ -15,6 +16,8 @@ POLICY = "cryptogenesis.financial-authority.v1"
 APPROVAL = "cryptogenesis.financial-activation.v1"
 DOMAIN = b"CRYPTOGENESIS/owner-approved-activation/v1\x00"
 FOUNDING_POLICY = "cryptogenesis.financial-authority.v2"
+CONSTITUTIONAL_POLICY = "cryptogenesis.financial-authority.v3"
+FOUNDING_POLICIES = (FOUNDING_POLICY, CONSTITUTIONAL_POLICY)
 FOUNDING_APPROVAL = "cryptogenesis.financial-activation.v2"
 FOUNDING_DOMAIN = b"CRYPTOGENESIS/authority-approved-founding-activation/v2\x00"
 ADOPTION_DOMAIN = b"CRYPTOGENESIS/founder-constitution-adoption/v2\x00"
@@ -115,6 +118,14 @@ def verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, o
                    commerce_review=commerce_review, founding_package=founding_package, inspection=False)
 
 
+def verify_new_launch(ledger, policy, approval, **scope):
+    """Apply the constitutional admission requirement to the first live SOV startup."""
+    if ledger.genesis.get("native_asset", {}).get("symbol") == "SOV" and (
+            type(policy) is not dict or policy.get("schema") != CONSTITUTIONAL_POLICY):
+        raise LedgerError("new SOV startup requires the genesis-pinned constitutional authority")
+    return verify(ledger, policy, approval, **scope)
+
+
 def inspect_founding(ledger, policy, review, **scope):
     """Authenticate the prerequisite quorum review without issuing startup authority."""
     return _verify(ledger, policy, review, inspection=True, **scope)
@@ -124,12 +135,17 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
             compute_review=None, commerce_review=None, founding_package=None):
     pinned = ledger.genesis.get("financial_authority")
     _object(policy, label="financial activation policy")
-    founding = policy.get("schema") == FOUNDING_POLICY
+    founding = policy.get("schema") in FOUNDING_POLICIES
+    constitutional = policy.get("schema") == CONSTITUTIONAL_POLICY
     if inspection and not founding:
-        raise LedgerError("founding review requires a version-two authority")
+        raise LedgerError("founding review requires a founding authority")
     fields = {"schema", "authorities"}
-    _object(policy, fields | {"founder"} if founding else fields, "financial activation policy")
-    if pinned is None or policy["schema"] not in (POLICY, FOUNDING_POLICY) or not compare_digest(policy_pin(policy), pinned):
+    if founding:
+        fields.add("founder")
+    if constitutional:
+        fields.add("monetary_terms")
+    _object(policy, fields, "financial activation policy")
+    if pinned is None or policy["schema"] not in (POLICY, *FOUNDING_POLICIES) or not compare_digest(policy_pin(policy), pinned):
         raise LedgerError("financial activation policy differs from the genesis pin")
     authorities = _object(policy["authorities"], label="financial activation authorities")
     if len(authorities) not in (4, 7):
@@ -216,6 +232,12 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
     for name, signatures in checked.items():
         ledger._authorize(authorities[name], signatures, message(statement), state["retired_families"],
                           exclude_retired=True)
+    if constitutional:
+        reserve = sov_constitution.verify_terms(ledger.genesis, policy["monetary_terms"], commitments["constitution"])
+        budget = read_bounded(Path(founding_package) / sov_constitution.BUDGET_FILE, MAX_BYTES)
+        if not compare_digest(document_commitment(budget), evidence["economics"]):
+            raise LedgerError("validator security budget differs from the quorum-approved economic evidence")
+        sov_constitution.verify_budget(ledger.genesis, ledger.chain_id, loads(budget), reserve)
     if inspection:
         return ReviewedFounding(ledger.chain_id, release_sha, topology_sha256,
                                 digest("financial-activation", statement), expires, dict(commitments),

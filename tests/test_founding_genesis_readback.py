@@ -16,6 +16,7 @@ from qualification import founding_genesis_readback as readback
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
 from qualification.unified_rules import StandardNativeLedger
 from qualification.wallet_journey import SealingFixture
+from tests.production_qualification_fixture import qualification_records
 
 
 class FoundingGenesisReadbackTests(TestCase):
@@ -430,8 +431,7 @@ class FoundingGenesisReadbackTests(TestCase):
         wallet.write_json(package / "acceptance-record.json", {**identity, "schema": production_release.ACCEPTANCE,
                                                                "evidence": {name: codec.digest("review-fixture", name)
                                                                             for name in production_release.REVIEW_EVIDENCE}})
-        wallet.write_json(package / "qualified-main-runs.json",
-                          {name: {"id": index} for index, name in enumerate(production_release.delivery.JOBS, 1)})
+        wallet.write_json(package / "qualified-main-runs.json", qualification_records())
         keys = {f"publication-{i}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for i in range(3)}
         policy = {"schema": production_release.POLICY, "threshold": 3,
                   "signers": {name: {suite: key.public_key for suite, key in bundle.items()}

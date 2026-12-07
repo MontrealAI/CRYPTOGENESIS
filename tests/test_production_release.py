@@ -1,6 +1,9 @@
 """Qualification of the software-only production publication boundary."""
 
+from base64 import b64decode
 from hashlib import sha256
+from io import BytesIO
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -11,6 +14,8 @@ from cryptogenesis import codec, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
 from cryptogenesis.ledger import PQ_ONLY_ALGORITHMS
 from qualification import production_release as production
+from qualification import production_staging
+from tests.production_qualification_fixture import qualification_records
 from tests.test_release_id import ReleaseAPI
 
 
@@ -31,7 +36,7 @@ class ProductionPublicationTests(unittest.TestCase):
         self.root = Path(self.enterContext(TemporaryDirectory()))
         self.assets = self.root / "assets"
         self.assets.mkdir()
-        self.runs = {name: {"id": i} for i, name in enumerate(production.delivery.JOBS, 1)}
+        self.runs = qualification_records()
         self.identity = {"repository": production.delivery.REPO, "tag": production.TAG,
                          "source": self.source, "tree": self.tree}
         files = {}
@@ -90,6 +95,79 @@ class ProductionPublicationTests(unittest.TestCase):
         (self.assets / "extra.bin").write_bytes(b"not enrolled")
         with self.assertRaisesRegex(ValueError, "release files"):
             self.verify()
+
+    def test_production_operator_prepares_and_assembles_exact_publication_bytes(self):
+        stage = self.root / "unsigned-delivery"
+        stage.mkdir()
+        products = {f"{name}.bin": name for name in production.REQUIRED_PRODUCTS}
+        for name in products.keys() | {"acceptance-record.json", "publication-policy.json"}:
+            (stage / name).write_bytes((self.assets / name).read_bytes())
+        classifications = self.root / "products.json"
+        wallet.write_json(classifications, products)
+        identity = [str(stage), "--approved-source", self.source, "--tree", self.tree]
+        production.main(["manifest", *identity, "--products", str(classifications)])
+        self.assertEqual(wallet.read_json(stage / "release-manifest.json"),
+                         wallet.read_json(self.assets / "release-manifest.json"))
+
+        runs = qualification_records()
+        with patch.object(production.delivery, "git", return_value=self.tree) as git, \
+                patch.object(production.delivery, "gate", return_value=runs) as gate:
+            production.main(["capture-qualification", *identity])
+        git.assert_called_once_with("rev-parse", self.source + "^{tree}")
+        gate.assert_called_once_with(self.source)
+        params = [*identity, "--policy-pin", self.pin]
+        request_path = self.root / "unsigned-request.json"
+        qualification = stage / "qualified-main-runs.json"
+        workflow = next(iter(runs))
+        incomplete = {**runs, workflow: {**runs[workflow], "jobs": []}}
+        with patch.object(production, "time", return_value=25):
+            wallet.write_json(qualification, incomplete, replace=True)
+            with self.assertRaisesRegex(ValueError, "incomplete canonical main job roster"):
+                production.prepare(stage, self.source, self.tree, self.pin, 20, 30)
+            wallet.write_json(qualification, runs, replace=True)
+            production.main(["prepare", *params, "--issued-at", "20", "--valid-until", "30",
+                             "--output", str(request_path)])
+        request = wallet.read_json(request_path)
+        self.assertEqual(request["statement"]["purpose"], "software-publication")
+        self.assertEqual(request["statement"]["main_qualification_sha256"],
+                         sha256((stage / "qualified-main-runs.json").read_bytes()).hexdigest())
+        message = b64decode(request["transcript_base64"], validate=True)
+        self.assertEqual(message, production.signing_message(request["statement"]))
+        fragments = []
+        for name in tuple(self.keys)[:3]:
+            fragment = self.root / f"{name}.json"
+            wallet.write_json(fragment, {"authority": name,
+                                         "signatures": wallet.sign_message(self.crypto, self.keys[name], message)})
+            fragments.append(fragment)
+
+        changed_request = self.root / "changed-request.json"
+        wallet.write_json(changed_request, {**request, "transcript_base64": "Y2hhbmdlZA=="})
+        with patch.object(production, "time", return_value=25):
+            with self.assertRaisesRegex(ValueError, "exact prepared statement and transcript"):
+                production.assemble(stage, self.source, self.tree, self.pin, changed_request, fragments)
+            with self.assertRaisesRegex(ValueError, "duplicate publication authority"):
+                production.assemble(stage, self.source, self.tree, self.pin, request_path, [fragments[0]] * 3)
+            with self.assertRaisesRegex(ValueError, "enrolled release quorum"):
+                production.assemble(stage, self.source, self.tree, self.pin, request_path, fragments[:2])
+            contents = (stage / "wallet.bin").read_bytes()
+            (stage / "wallet.bin").write_bytes(b"X" * len(contents))
+            with self.assertRaisesRegex(ValueError, "signed inventory"):
+                production.assemble(stage, self.source, self.tree, self.pin, request_path, fragments)
+            (stage / "wallet.bin").write_bytes(contents)
+        with patch.object(production, "time", return_value=30):
+            with self.assertRaisesRegex(ValueError, "outside its validity window"):
+                production.assemble(stage, self.source, self.tree, self.pin, request_path, fragments)
+        self.assertFalse((stage / production.APPROVAL_FILE).exists())
+
+        with patch.object(production, "time", return_value=25):
+            args = ["assemble", *params, "--request", str(request_path)]
+            for path in fragments:
+                args.extend(("--fragment", str(path)))
+            production.main(args)
+        self.assertEqual(production.verify(stage, self.source, self.tree, self.pin, expected_runs=runs), (20, 30))
+        with patch("builtins.print") as output:
+            production.main(["verify", *params])
+        self.assertTrue(json.loads(output.call_args.args[0])["package_verified"])
 
     def test_expiry_and_current_main_gate_precede_promotion(self):
         def receive(artifact_id, artifact_digest, source, output):
@@ -157,6 +235,38 @@ class ProductionPublicationTests(unittest.TestCase):
             second = production.delivery.publish_verified_files(files, self.source, first["id"], **kwargs)
             self.assertEqual(first, second)
             self.assertEqual(server.calls.count(("releases", "POST")), 1)
+
+    def test_read_only_stage_produces_exact_verified_public_files(self):
+        with BytesIO() as archive:
+            with ZipFile(archive, "w") as package:
+                for file in self.assets.iterdir():
+                    package.write(file, file.name)
+            zipped = archive.getvalue()
+        origin = "https://release-input.invalid"
+        url = origin + "/staging.zip"
+        approved_digest = sha256(zipped).hexdigest()
+        output = self.root / "verified-delivery"
+        with patch.dict("os.environ", {"GITHUB_EVENT_NAME": "workflow_dispatch"}), \
+                patch.object(production.delivery, "canonical_release_source", return_value=self.source), \
+                patch.object(production.delivery, "git", return_value=self.tree), \
+                patch.object(production.delivery, "gate", return_value=self.runs), \
+                patch.object(production, "time", return_value=25) as clock, \
+                patch.object(production_staging, "_response", side_effect=lambda *args: BytesIO(zipped)) as fetch:
+            with self.assertRaisesRegex(ValueError, "enrolled public HTTPS origin"):
+                production_staging.stage("https://other.invalid/delivery.zip", origin, approved_digest,
+                                         self.source, self.pin, output)
+            fetch.assert_not_called()
+            with self.assertRaisesRegex(ValueError, "approved SHA-256"):
+                production_staging.stage(url, origin, "c" * 64, self.source, self.pin, output)
+            self.assertFalse(output.exists())
+            clock.return_value = 30
+            with self.assertRaisesRegex(ValueError, "validity window"):
+                production_staging.stage(url, origin, approved_digest, self.source, self.pin, output)
+            self.assertFalse(output.exists())
+            clock.return_value = 25
+            production_staging.stage(url, origin, approved_digest, self.source, self.pin, output)
+        self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()},
+                         {p.name: p.read_bytes() for p in self.assets.iterdir()})
 
 
 if __name__ == "__main__":
