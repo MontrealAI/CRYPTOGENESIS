@@ -157,6 +157,13 @@ def verify(base):
         downloads = f"{DOWNLOADS}/download/{FEATURED_RELEASE}"
         wallet = f"{downloads}/SOVEREIGN-WALLET-{FEATURED_SOURCE[:12]}"
         ubuntu = "UBUNTU-TESTNET-SERVICES.md" if lang == "en" else "UBUNTU-TESTNET-SERVICES-FR.md"
+        notes = "english" if lang == "en" else "fran%C3%A7ais"
+        recovery = ("recover-a-native-test-account-from-24-words" if lang == "en"
+                    else "retrouver-un-compte-test-natif-avec-24-mots")
+        docs = f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs"
+        release_evidence = {f"{docs}/GENESIS-OMEGA-RC13.md#{notes}",
+                            f"{docs}/WALLET-KEY-RC13.md#{recovery}", f"{downloads}/installed-wallet-keys.json"}
+        require(release_evidence <= page.links, f"Missing localized RC.13 wallet evidence in {filename}")
         operator_links = {f"{downloads}/operator-deployment.zip",
                           f"{REPOSITORY}/blob/{FEATURED_SOURCE}/docs/{ubuntu}"}
         require({f"{wallet}.tar.gz", f"{wallet}-macos.zip", f"{wallet}-windows-x64.zip",
