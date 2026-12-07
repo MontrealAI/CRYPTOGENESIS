@@ -1,6 +1,8 @@
 """Check the public explorer artifact; no network or operational files are used."""
+from base64 import b64encode
 import hashlib
 import json
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -14,7 +16,7 @@ from verify_worldwide_docs import verify as verify_worldwide
 FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
          "docs.html", "docs-fr.html", "docs.css", "docs-search.js", "interface-en.webp", "interface-fr.webp",
          "worldwide.html", "worldwide-fr.html", "worldwide.css", "worldwide-operator-kit.zip",
-         "worldwide-operator-field-guide.pdf", "sovereign-civilization.webp"}
+         "worldwide-operator-field-guide.pdf", "sovereign-civilization.webp", "verify-release.html"}
 REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
 DOWNLOADS = REPOSITORY + "/releases"
 FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
@@ -77,6 +79,19 @@ class Page(HTMLParser):
 def require(condition, detail):
     if not condition:
         raise SystemExit(detail)
+
+
+def verify_offline_release_page(base):
+    html = (base / "verify-release.html").read_text(encoding="utf-8")
+    hashes = {}
+    for element in ("script", "style"):
+        contents = re.findall(rf"<{element}>(.*?)</{element}>", html, flags=re.S)
+        require(len(contents) == 1, f"Expected one embedded {element} in the offline verifier")
+        hashes[element] = b64encode(hashlib.sha256(contents[0].encode()).digest()).decode()
+    policy = ('<meta http-equiv="Content-Security-Policy" content="'
+              f"default-src 'none'; script-src 'sha256-{hashes['script']}'; style-src 'sha256-{hashes['style']}'; "
+              "base-uri 'none'; form-action 'none'; object-src 'none'\">")
+    require(html.count(policy) == 1, "The offline verifier must pin its code and styles and deny network requests")
 
 
 def verify_portal_sources(page, revisions):
@@ -155,6 +170,8 @@ def verify(base):
                 f"{DOWNLOADS}/tag/{FEATURED_RELEASE}" in page.links,
                 f"Missing SOVEREIGN public presentation in {filename}")
         downloads = f"{DOWNLOADS}/download/{FEATURED_RELEASE}"
+        verifier = "verify-release.html" if lang == "en" else "verify-release.html#fr"
+        require(verifier in page.links, f"Missing localized offline release verifier link in {filename}")
         wallet = f"{downloads}/SOVEREIGN-WALLET-{FEATURED_SOURCE[:12]}"
         ubuntu = "UBUNTU-TESTNET-SERVICES.md" if lang == "en" else "UBUNTU-TESTNET-SERVICES-FR.md"
         notes = "english" if lang == "en" else "fran%C3%A7ais"
@@ -183,6 +200,7 @@ def verify(base):
                 f"Missing public release downloads in {filename}")
         require("Network 001" in raw, f"Wrong explorer identity in {filename}")
         verify_guides(base, lang, portal, other_portal, filename, revisions)
+    verify_offline_release_page(base)
     verify_worldwide(base)
     print(f"Verified the bilingual explorer, all documentation topics and archive {actual} at height {snapshot['height']}.")
 

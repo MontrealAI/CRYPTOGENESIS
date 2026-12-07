@@ -104,6 +104,14 @@ Object.assign(fr, {workTitle:"Mandats et séquestre",workUnavailable:"Connectez 
   job_dispute:"Contester le mandat",job_accept:"Accepter le travail vérifié",job_settle:"Régler le séquestre",
   job_cancel:"Annuler le mandat admissible",job_refund:"Rembourser le séquestre admissible"});
 en.computeDetails = "Simulated transaction parameters";
+en.wideRecords = "Economic fabric";
+fr.wideRecords = "Registre économique";
+Object.assign(en, {wideAccountingSource:"Derived from the wallet’s verified checkpoint.",
+  wideSupply:"Issued supply",wideLiquid:"Liquid balances",wideEscrow:"Open escrow",
+  wideTurnover:"Cumulative transfers and settlements"});
+Object.assign(fr, {wideAccountingSource:"Calculé à partir du point de contrôle vérifié par le portefeuille.",
+  wideSupply:"Quantité émise",wideLiquid:"Soldes disponibles",wideEscrow:"Montants sous séquestre",
+  wideTurnover:"Cumul des transferts et des règlements"});
 en.evmPreviewTime = "Earliest EVM preview time (UTC)";
 en.reviewQueued = "Review";
 en.dismissQueued = "Dismiss";
@@ -233,6 +241,7 @@ Object.assign(en, {
   createWallet:"Create wallet",recoverWallet:"Recover wallet",allVaultTools:"All vault tools",
   createWalletGuide:"Choose a passphrase of at least 16 characters. It protects the keys on this device.",
   updates:"Wallet updates",checkUpdate:"Check for updates",openUpdate:"Download and open verified installer",
+  updateMirror:"Use a release mirror",updateMirrorAddress:"HTTPS mirror directory",
   updateNone:"No newer signed update is available.",updateChecking:"Checking the signed release…",
   updateQualified:"Verified update",updateOpened:"The verified installer is ready. Follow your operating system’s prompts.",
   desktopVersion:"Desktop release",desktopCandidate:"Qualification build"
@@ -242,6 +251,7 @@ Object.assign(fr, {
   createWallet:"Créer un portefeuille",recoverWallet:"Récupérer un portefeuille",allVaultTools:"Tous les outils du coffre",
   createWalletGuide:"Choisissez une phrase secrète d’au moins 16 caractères. Elle protège les clés sur cet appareil.",
   updates:"Mises à jour du portefeuille",checkUpdate:"Rechercher des mises à jour",openUpdate:"Télécharger et ouvrir le programme vérifié",
+  updateMirror:"Utiliser un miroir de publication",updateMirrorAddress:"Répertoire HTTPS du miroir",
   updateNone:"Aucune mise à jour signée plus récente n’est disponible.",updateChecking:"Vérification de la version signée…",
   updateQualified:"Mise à jour vérifiée",updateOpened:"Le programme vérifié est prêt. Suivez les indications de votre système.",
   desktopVersion:"Version pour ordinateur",desktopCandidate:"Version de qualification"
@@ -249,10 +259,12 @@ Object.assign(fr, {
 const locale = localStorage.getItem("sovereign-language") || navigator.language;
 let language = locale?.toLowerCase().startsWith("fr") ? "fr" : "en";
 let verifiedUpdate = null;
+let updateCheck = 0;
 let selected = localStorage.getItem("sovereign-account") || "";
 let latest = null;
 let verifiedOmega = null;
 let verifiedUsage = null;
+let inspectedEconomy = null;
 let workPage = null, workSelection = null;
 let agentReview = null;
 let card = null;
@@ -325,9 +337,8 @@ function number(value) {
     return String(value);
   }
 }
-function units(value) {
-  if (value === null || value === undefined || !latest?.decimals) return number(value);
-  const decimals = latest.decimals;
+function units(value, decimals = latest?.decimals) {
+  if (value === null || value === undefined || !decimals) return number(value);
   const digits = String(value).padStart(decimals + 1, "0");
   const fractional = digits.slice(-decimals).replace(/0+$/, "");
   return number(digits.slice(0, -decimals)) + (fractional ? (language === "fr" ? "," : ".") + fractional : "");
@@ -344,6 +355,7 @@ function applyLocale() {
   updateOverview();
   if (draft) reviewFields();
   if (workPage) renderWorkJobs();
+  if (inspectedEconomy) renderEconomicAccounting();
 }
 function route() {
   const target = location.hash.slice(1);
@@ -388,7 +400,7 @@ function updateOverview() {
   get("network-scope").dataset.kind = network?.scope || "";
   get("welcome").hidden = !(latest?.managed && !latest.vaults.length && !latest.accounts.length);
   get("desktop-updates").hidden = !latest?.desktop_release;
-  get("check-update").hidden = !latest?.desktop_release?.updates;
+  get("check-update").hidden = get("update-source").hidden = !latest?.desktop_release?.updates;
   if (latest?.desktop_release) {
     const release = latest.desktop_release;
     set("desktop-release", translate(release.updates ? "desktopVersion" : "desktopCandidate") + " " + number(release.sequence));
@@ -398,6 +410,9 @@ function updateOverview() {
   get("sync-network").hidden = !(network?.configured && latest?.managed);
   get("new-account-form").hidden = !latest?.verified;
   get("compute-actions").hidden = !latest?.compute_enabled;
+  const wideRecords = get("wide-economy-records");
+  wideRecords.hidden = wideRecords.disabled = !latest?.wide_economy_enabled;
+  if (wideRecords.disabled && get("compute-section").value === wideRecords.value) get("compute-section").selectedIndex = 0;
   get("work-nav").hidden = get("work-content").hidden = !latest?.compute_enabled;
   get("work-unavailable").hidden = Boolean(latest?.compute_enabled);
   if (workPage && (workPage.account !== selected || workPage.tip !== latest?.tip || workPage.chain !== latest?.chain_id)) {
@@ -1142,10 +1157,29 @@ register("work-commission-form",async input=>{
   const result = await rpc("job-commission",{account,terms:{...fields,display_amount:enteredAmount(input.get("amount").trim())}});
   if (selected === account) openReview(result.request,result.review);
 });
+function renderEconomicAccounting() {
+  get("economic-accounting").hidden = !inspectedEconomy;
+  if (!inspectedEconomy) return;
+  const {record, accounting} = inspectedEconomy;
+  const decimals = accounting.supply.decimals;
+  set("economic-asset-name", record.name);
+  set("economic-supply", units(accounting.supply.atoms, decimals));
+  set("economic-liquid", units(accounting.liquid_atoms, decimals));
+  set("economic-escrow", units(accounting.liability_atoms, decimals));
+  set("economic-turnover", units(accounting.gross_atoms, decimals));
+}
 register("compute-record-form", async input => {
   const output = get("compute-record");
   output.hidden = true;
-  const result = await rpc("inspect-compute", {section:input.get("section"), key:input.get("key").trim()});
+  inspectedEconomy = null;
+  renderEconomicAccounting();
+  const section = input.get("section");
+  const result = await rpc("inspect-compute", {section, key:input.get("key").trim()});
+  if (section === "wide_economy") {
+    const view = JSON.parse(result.document);
+    if (view.accounting) inspectedEconomy = view;
+    renderEconomicAccounting();
+  }
   output.textContent = result.document;
   output.hidden = false;
 });
@@ -1312,23 +1346,37 @@ register("new-account-form", async input => {
   notice(translate("savedAccount"));
 });
 action("new-card-save", () => download("sovereign-receive.json", newCard));
-action("check-update", async () => {
+function clearUpdateReview() {
+  updateCheck++;
   verifiedUpdate = null;
   get("install-update").hidden = true;
+  get("update-result").hidden = true;
+}
+get("update-mirror").addEventListener("input", clearUpdateReview);
+action("check-update", async () => {
+  const input = get("update-mirror");
+  if (!input.reportValidity()) return;
+  clearUpdateReview();
+  const check = updateCheck, mirror = input.value.trim();
   get("update-result").hidden = false;
   set("update-result", translate("updateChecking"));
-  const result = await rpc("check-update", {});
+  const result = await rpc("check-update", mirror ? {mirror} : {});
+  if (check !== updateCheck) return;
   verifiedUpdate = result.update;
   get("install-update").hidden = !verifiedUpdate;
   set("update-result", verifiedUpdate
     ? translate("updateQualified") + " " + number(verifiedUpdate.sequence) + " · " + verifiedUpdate.source.slice(0, 12)
+      + (verifiedUpdate.mirror ? " · " + verifiedUpdate.mirror : "")
     : translate("updateNone"));
 });
 action("install-update", async () => {
   if (!verifiedUpdate) return;
-  await rpc("install-update", {approval:verifiedUpdate.approval});
-  verifiedUpdate = null;
-  get("install-update").hidden = true;
+  const {approval, mirror} = verifiedUpdate;
+  clearUpdateReview();
+  const check = updateCheck;
+  await rpc("install-update", mirror ? {approval, mirror} : {approval});
+  if (check !== updateCheck) return;
+  get("update-result").hidden = false;
   set("update-result", translate("updateOpened"));
 });
 action("check-backup", async () => {

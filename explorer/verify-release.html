@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4DKi3nLTp6emG2gsQKiW+uNzmogj+0zXXtWzBrSH0fU='; style-src 'sha256-EAqm8oGVRKy8pTvmjKxL3M9jBbMd1BSfo8ckXsWfmSw='; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>SOVEREIGN Ω · Verify a release</title>
+<style>
+:root { color-scheme: dark; font: 100%/1.55 system-ui, sans-serif; background: #100c1c; color: #f3edf9; }
+body { margin: 0; }
+main { max-width: 38rem; margin: 0 auto; padding: clamp(1.35rem, 5vw, 4rem) 1.25rem; }
+header { display: flex; gap: 1rem; justify-content: space-between; align-items: center; color: #f3d69e; }
+h1 { margin: 1rem 0 .5rem; font-size: clamp(2rem, 7vw, 3.25rem); line-height: 1.15; }
+p { margin-block: .75rem; }
+form { display: grid; gap: .6rem; margin: 1.5rem 0; padding: 1.25rem; border: 1px solid #796589; border-radius: 1rem; background: #1b1429; }
+label { font-weight: 650; }
+input, button { font: inherit; }
+input { min-width: 0; max-width: 100%; }
+input[type=text] { padding: .55rem; border: 1px solid #a490b6; border-radius: .35rem; background: #100c1c; }
+input[type=file] { margin-bottom: .65rem; }
+button { cursor: pointer; border-radius: .45rem; border: 1px solid #f3d69e; padding: .4rem .75rem; background: #1b1429; color: #fff0cd; }
+button[type=submit] { background: #f3d69e; color: #20142a; font-weight: 700; }
+button:disabled { opacity: .65; cursor: wait; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #d4b4ff; outline-offset: 3px; }
+small { color: #ddd0e6; }
+output { display: block; overflow-wrap: anywhere; }
+output[data-state=pass] { color: #a2e8c6; }
+output[data-state=error] { color: #ffc0ba; }
+a { color: #f3d69e; }
+</style>
+</head>
+<body>
+<main id="fr">
+  <header><strong>SOVEREIGN Ω</strong><button id="language" type="button" lang="fr">Français</button></header>
+  <h1 id="title">Verify a release</h1>
+  <p id="intro">Compare a downloaded file with its release manifest. Verification runs on this device, even offline.</p>
+  <form id="verify">
+    <label for="pin" id="pin-label">Independently authenticated SHA-256 of the manifest</label>
+    <input id="pin" type="text" autocomplete="off" spellcheck="false" required maxlength="64"
+           pattern="[A-Fa-f0-9]{64}" aria-describedby="pin-help">
+    <small id="pin-help">Use the digest from an independently authenticated release record or your own trusted archive.</small>
+    <label for="manifest" id="manifest-label">Checksum manifest (SHA256SUMS)</label>
+    <input id="manifest" type="file" required>
+    <label for="asset" id="asset-label">Downloaded release file</label>
+    <input id="asset" type="file" required aria-describedby="scope">
+    <button id="submit" type="submit">Verify file</button>
+    <output id="result" role="status" aria-live="polite"></output>
+  </form>
+  <p id="scope">Supports files up to 128 MiB. This page checks the bytes against the digest you trust. Publisher signature and provenance verification are separate steps.</p>
+  <p><a id="save" href="verify-release.html" download>Save this page to verify offline</a></p>
+  <noscript>Enable JavaScript in your browser to verify local files. Activez JavaScript pour vérifier les fichiers locaux.</noscript>
+</main>
+<script>
+"use strict";
+const copy = {
+  en: {
+    title: "Verify a release", intro: "Compare a downloaded file with its release manifest. Verification runs on this device, even offline.",
+    "pin-label": "Independently authenticated SHA-256 of the manifest",
+    "pin-help": "Use the digest from an independently authenticated release record or your own trusted archive.",
+    "manifest-label": "Checksum manifest (SHA256SUMS)", "asset-label": "Downloaded release file",
+    submit: "Verify file", scope: "Supports files up to 128 MiB. This page checks the bytes against the digest you trust. Publisher signature and provenance verification are separate steps.",
+    save: "Save this page to verify offline", language: "Français", progress: "Checking the files…",
+    manifestSize: "Choose a nonempty manifest up to 64 KiB.", badPin: "The manifest does not match the trusted SHA-256.",
+    invalidManifest: "The manifest contains an invalid or duplicate file entry.",
+    missing: "The selected file name is absent from the verified manifest.",
+    large: "This file exceeds 128 MiB. Use an independent SHA-256 tool for larger archives.",
+    mismatch: "The file content differs from the verified manifest.",
+    unavailable: "Local cryptography or file access is unavailable in this browser.",
+    verified: "Verified", separator: " — "
+  },
+  fr: {
+    title: "Vérifier une version", intro: "Comparez un fichier téléchargé à son manifeste. La vérification s’exécute sur cet appareil, même hors ligne.",
+    "pin-label": "SHA-256 du manifeste authentifié indépendamment",
+    "pin-help": "Utilisez l’empreinte d’un registre de publication authentifié indépendamment ou de votre propre archive de confiance.",
+    "manifest-label": "Manifeste des empreintes (SHA256SUMS)", "asset-label": "Fichier téléchargé",
+    submit: "Vérifier le fichier", scope: "Fichiers jusqu’à 128 Mio. Cette page compare les octets à l’empreinte de confiance. La signature de l’éditeur et la provenance se vérifient séparément.",
+    save: "Enregistrer la page pour la vérification hors ligne", language: "English", progress: "Vérification des fichiers…",
+    manifestSize: "Choisissez un manifeste non vide de 64 Kio ou moins.", badPin: "Le manifeste ne correspond pas au SHA-256 de confiance.",
+    invalidManifest: "Le manifeste contient une entrée invalide ou en double.",
+    missing: "Le nom du fichier sélectionné est absent du manifeste vérifié.",
+    large: "Ce fichier dépasse 128 Mio. Utilisez un outil SHA-256 indépendant pour les archives plus volumineuses.",
+    mismatch: "Le contenu du fichier diffère du manifeste vérifié.",
+    unavailable: "La cryptographie locale ou l’accès aux fichiers est indisponible dans ce navigateur.",
+    verified: "Vérifié", separator: " — "
+  }
+};
+const get = id => document.getElementById(id);
+const labels = ["title", "intro", "pin-label", "pin-help", "manifest-label", "asset-label", "submit", "scope", "save", "language"];
+const form = get("verify");
+const controls = ["pin", "manifest", "asset", "submit"].map(get);
+let lang = location.hash === "#fr" ? "fr" : "en";
+let status = null;
+let verified = null;
+let busy = false;
+
+function render() {
+  for (const id of labels) get(id).textContent = copy[lang][id];
+  document.documentElement.lang = lang;
+  document.title = "SOVEREIGN Ω · " + copy[lang].title;
+  get("language").lang = lang === "en" ? "fr" : "en";
+  const result = get("result");
+  result.dataset.state = verified ? "pass" : status && !busy ? "error" : "";
+  result.textContent = verified
+    ? copy[lang].verified + copy[lang].separator + verified.name + " (SHA-256 " + verified.digest + ")"
+    : status ? copy[lang][status] : "";
+}
+
+async function sha256(bytes) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function entries(bytes) {
+  const text = new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(bytes);
+  const lines = text.replace(/\r?\n$/, "").split(/\r?\n/);
+  const files = new Map();
+  for (const line of lines) {
+    const match = /^([a-f0-9]{64}) [ *]([A-Za-z0-9][A-Za-z0-9_.+-]{0,254})$/.exec(line);
+    if (!match || files.has(match[2])) throw new Error("invalid manifest");
+    files.set(match[2], match[1]);
+  }
+  return files;
+}
+
+async function verify(pin, manifest, asset) {
+  if (!manifest.size || manifest.size > 64 * 1024) return "manifestSize";
+  if (asset.size > 128 * 1024 * 1024) return "large";
+  const manifestBytes = await manifest.arrayBuffer();
+  if (await sha256(manifestBytes) !== pin) return "badPin";
+  let files;
+  try {
+    files = entries(manifestBytes);
+  } catch {
+    return "invalidManifest";
+  }
+  if (!files.has(asset.name)) return "missing";
+  const digest = await sha256(await asset.arrayBuffer());
+  if (digest !== files.get(asset.name)) return "mismatch";
+  verified = { name: asset.name, digest };
+  return null;
+}
+
+get("language").addEventListener("click", () => {
+  lang = lang === "en" ? "fr" : "en";
+  render();
+});
+form.addEventListener("input", () => {
+  verified = null;
+  status = null;
+  render();
+});
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (busy) return;
+  busy = true;
+  verified = null;
+  status = "progress";
+  controls.forEach(control => { control.disabled = true; });
+  render();
+  try {
+    status = await verify(get("pin").value.toLowerCase(), get("manifest").files[0], get("asset").files[0]);
+  } catch {
+    status = "unavailable";
+  } finally {
+    busy = false;
+    controls.forEach(control => { control.disabled = false; });
+    render();
+  }
+});
+if (location.protocol === "file:") get("save").hidden = true;
+render();
+</script>
+</body>
+</html>

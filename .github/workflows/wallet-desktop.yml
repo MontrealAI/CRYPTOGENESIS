@@ -89,6 +89,41 @@ jobs:
             $compilerInstall = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=""$compilerRoot""" -Wait -PassThru
             if ($compilerInstall.ExitCode -ne 0) { throw 'Inno compiler setup failed' }
             ./deploy/package-wallet-windows.ps1 -Stage $stage -Output $output -Filename $name -Version '1.0.0' -Compiler (Join-Path $compilerRoot 'ISCC.exe')
+            $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin'
+            $verifier = Get-ChildItem -LiteralPath $sdk -Directory |
+              Sort-Object { try { [version]$_.Name } catch { [version]'0.0' } } -Descending |
+              ForEach-Object { Join-Path $_.FullName 'x64/signtool.exe' } |
+              Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+              Select-Object -First 1
+            if (!$verifier) { throw 'Windows SDK SignTool is required to exercise the signature checker' }
+            $audit = New-Item -ItemType Directory -Path (Join-Path $work 'signature-controls')
+            $env:SOVEREIGN_WINDOWS_SIGN_OUTPUT = $audit.FullName
+            $env:SOVEREIGN_WINDOWS_SIGN_VERIFIER = $verifier
+            $publisher = (Get-AuthenticodeSignature -LiteralPath $setup).SignerCertificate.Subject
+            $env:SOVEREIGN_WINDOWS_PUBLISHER_SUBJECT = $publisher
+            Copy-Item -LiteralPath $setup -Destination (Join-Path $audit 'uninst.e64.tmp')
+            ./deploy/verify-wallet-windows-signature.ps1 -FilePath (Join-Path $audit 'uninst.e64.tmp')
+            $receipt = Get-Content -LiteralPath (Join-Path $audit 'uninstaller.json') -Raw | ConvertFrom-Json
+            if ($receipt.publisher -cne $publisher -or $receipt.sha256 -cne
+                (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash) {
+              throw 'The trusted signature control did not bind the input bytes and publisher'
+            }
+            $env:SOVEREIGN_WINDOWS_PUBLISHER_SUBJECT = 'CN=Different publisher'
+            try {
+              ./deploy/verify-wallet-windows-signature.ps1 -FilePath (Join-Path $audit 'uninst.e64.tmp')
+              throw 'The signature checker accepted a different publisher'
+            } catch {
+              if ($_.Exception.Message -ne 'An embedded signature from the enrolled publisher with a trusted timestamp is required') { throw }
+            }
+            $env:SOVEREIGN_WINDOWS_PUBLISHER_SUBJECT = $publisher
+            $unsigned = Join-Path $audit 'unsigned.exe'
+            Copy-Item -LiteralPath $asset -Destination $unsigned
+            try {
+              ./deploy/verify-wallet-windows-signature.ps1 -FilePath $unsigned
+              throw 'The signature checker accepted unsigned bytes'
+            } catch {
+              if ($_.Exception.Message -ne 'Windows SDK signature or timestamp verification failed') { throw }
+            }
           }
           $sha = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
           "$sha  $name.$env:EXTENSION" | Set-Content -Encoding ascii (Join-Path $output 'SHA256SUMS')
@@ -190,8 +225,14 @@ jobs:
             & $launcher @entry --self-test | Set-Content -Encoding utf8 qualification-output/provider.json
           } finally { $env:PATH = $priorPath }
           $provider = Get-Content qualification-output/provider.json -Raw | ConvertFrom-Json
-          if ($provider.target -ne $env:TARGET -or $provider.source -ne $env:EXPECTED_SOURCE -or $provider.validated.Count -ne 3) {
+          if ($provider.target -ne $env:TARGET -or $provider.source -ne $env:EXPECTED_SOURCE -or
+              $provider.validated.Count -ne 3 -or !$provider.openssl.StartsWith('OpenSSL 3.5.10 ')) {
             throw 'The installed runtime did not match the enrolled target or cryptographic coverage'
+          }
+          if ($IsWindows) {
+            # CPython places the OpenSSL 3 patch level after the legacy fix field.
+            & $launcher -IB -c 'import ssl; assert ssl.OPENSSL_VERSION_INFO[:4] == (3, 5, 0, 10), (ssl.OPENSSL_VERSION, ssl.OPENSSL_VERSION_INFO); print(ssl.OPENSSL_VERSION)' |
+              Set-Content -Encoding utf8 qualification-output/windows-tls-provider.txt
           }
           $env:CRYPTOGENESIS_BUNDLED_LIBCRYPTO = $env:CRYPTOGENESIS_LIBCRYPTO
           $journey = @('--wallet-launcher', $launcher, '--output', 'qualification-output/first-run.json')

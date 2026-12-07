@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage one standard, valueless native role and its independently pinned backup on Linux."""
 import argparse
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import fcntl
 import json
 from hashlib import file_digest, sha256
@@ -19,6 +19,7 @@ ETC = "etc/cryptogenesis-native"
 STATE = "/var/lib/cryptogenesis-native"
 SYSTEMD = "etc/systemd/system"
 PREFIX = "/opt/sovereign-testnet"
+RESTART_INPUTS = ("roster_restart", "roster_restart_sha256", "predecessor_topology", "restart_seals")
 
 
 def fail(message):
@@ -70,7 +71,13 @@ def prepare(args):
     # Snapshot each input before validation and installation so that a replaced source path cannot change the installed bytes.
     with TemporaryDirectory() as temporary:
         private = Path(temporary)
-        for key in ("genesis", "possession", "topology", "ca", "certificate", "wheel"):
+        files = ("genesis", "possession", "topology", "ca", "certificate", "wheel")
+        restart = [getattr(args, key) is not None for key in RESTART_INPUTS]
+        if any(restart):
+            if not all(restart):
+                fail("roster restart requires its manifest, independent digest, predecessor topology and public seals")
+            files += ("roster_restart", "predecessor_topology")
+        for key in files:
             source = getattr(args, key)
             target = private / (source.name if key == "wheel" else key)
             shutil.copyfile(source, target)
@@ -103,6 +110,8 @@ def stage(args):
                         "--no-compile", "--target", str(deps), str(args.wheel.resolve())], check=True)
         if args.prague_workers is not None and not (deps / "qualification/prague_live_launcher.py").is_file():
             fail("the authenticated wheel does not support supervised operator workers")
+        if args.watchdog_seconds is not None and not (deps / "qualification/service_supervision.py").is_file():
+            fail("the authenticated wheel does not support validator readiness notifications")
         sys.path.insert(0, str(deps))
         from cryptogenesis.genesis_ceremony import verify_native_consents
         from cryptogenesis.peer_tls import certificate_pin, read_topology
@@ -114,11 +123,27 @@ def stage(args):
             fail("Ubuntu testnet staging refuses financial authority")
         crypto = StandardCrypto()
         ledger = StandardNativeLedger(genesis, crypto)
-        if ledger.chain_id != args.chain_id or args.role not in ledger.state["validators"]:
-            fail("enrolled validator or pinned genesis differs")
+        if ledger.chain_id != args.chain_id:
+            fail("pinned genesis differs")
         verify_native_consents(ledger, read_json(args.possession))
         topology = read_topology(args.topology, args.topology_sha256, args.chain_id)
-        if (not ledger.state["validators"].keys() <= topology.endpoints.keys()
+        restart = None
+        if args.roster_restart is not None:
+            from qualification.native_history import NativeHistory, seal_reader
+            from qualification.roster_restart import read_restart
+
+            # Public stage verifies the same manifest and certified floor as the native
+            # peer without reading or creating the operator's local custody files.
+            restart = read_restart(Path(temporary), args.roster_restart, args.roster_restart_sha256,
+                                   args.predecessor_topology, chain_id=args.chain_id,
+                                   topology_pin=args.topology_sha256, ca=args.ca, topology=topology)
+            height, tip = restart.floors[0]
+            with closing(NativeHistory(genesis, args.chain_id, seal_reader(args.restart_seals),
+                                       retain_blocks=False, backend=crypto)) as history:
+                history.advance(height, tip)
+                restart.check_roster(history.ledger, topology.endpoints)
+                ledger = history.ledger
+        if (args.role not in ledger.state["validators"] or not ledger.state["validators"].keys() <= topology.endpoints.keys()
                 or certificate_pin(args.certificate) not in topology.endpoints[args.role].pins()):
             fail("validator transport roster or certificate differs")
     if subprocess.run(["openssl", "verify", "-CAfile", str(args.ca), str(args.certificate)]).returncode:
@@ -150,9 +175,18 @@ else:
                   f" --genesis-possession {credential_dir}/genesis-possession.json --governed-migration")
     if args.prague_workers is not None:
         native_cmd += f" --prague-workers {args.prague_workers}"
+    if restart is not None:
+        native_cmd += (f" --roster-restart {credential_dir}/roster-restart.json"
+                       f" --roster-restart-sha256 {restart.pin}"
+                       f" --predecessor-topology {credential_dir}/predecessor-topology.json")
     role = args.role
     override = ("[Service]\nWorkingDirectory=/\nEnvironmentFile=\nExecStart=\nExecStart=" + native_cmd
                 + "\nLogNamespace=sovereign-testnet\nCPUAccounting=yes\nCPUWeight=200\nIOWeight=200\nTasksMax=128\n")
+    if args.watchdog_seconds is not None:
+        watchdog = args.watchdog_seconds
+        override += (f"Type=notify\nNotifyAccess=main\nWatchdogSec={watchdog}s\n"
+                     f"TimeoutStartSec={max(180, 2 * watchdog)}s\n\n"
+                     f"[Unit]\nStartLimitIntervalSec={6 * watchdog + 60}s\nStartLimitBurst=5\n")
     backup_unit = (deploy / "sovereign-testnet-backup@.service.in").read_text().replace(
         "@@HISTORY@@", f"{wheel_exec} history {helper_path}")
     watch_unit = (deploy / "sovereign-testnet-watch@.service.in").read_text().replace(
@@ -181,6 +215,9 @@ else:
             b"[Unit]\nDescription=Best-effort SOVEREIGN research workloads\n[Slice]\nCPUWeight=50\nIOWeight=50\n",
         helper_path.lstrip("/"): helper, wheel_root.lstrip("/") + "/run.py": launcher,
     }
+    if restart is not None:
+        records[f"{ETC}/roster-restart.json"] = args.roster_restart.read_bytes()
+        records[f"{ETC}/predecessor-topology.json"] = args.predecessor_topology.read_bytes()
     from zipfile import ZipFile
     with ZipFile(args.wheel) as wheel:
         for member in wheel.infolist():
@@ -205,8 +242,11 @@ else:
         targets = [(same_or_new(root, name, value), value) for name, value in records.items()]
         for path, value in targets:
             install_public(path, value)
-    return {"role": role, "chain_id": args.chain_id, "wheel_sha256": args.wheel_sha256, "files": len(targets),
-            "financial_authority": False, "service_started": False}
+    receipt = {"role": role, "chain_id": args.chain_id, "wheel_sha256": args.wheel_sha256, "files": len(targets),
+               "financial_authority": False, "service_started": False}
+    if restart is not None:
+        receipt.update({"roster_restart_sha256": restart.pin, "verified_checkpoint": restart.document["checkpoint"]})
+    return receipt
 
 
 def main():
@@ -217,6 +257,12 @@ def main():
     parser.add_argument("--python", default="/usr/bin/python3", help="qualified host Python executable with pip")
     parser.add_argument("--prague-workers", type=int, choices=range(1, 9),
                         help="stage an authenticated wheel with supervised Prague V5 execution")
+    parser.add_argument("--watchdog-seconds", type=int, choices=range(30, 3601), metavar="30–3600",
+                        help="restart a stalled operator loop on its existing signer store")
+    parser.add_argument("--roster-restart", type=Path, help="approved active-only transport and checkpoint manifest")
+    parser.add_argument("--roster-restart-sha256", help="independently retained exact restart manifest digest")
+    parser.add_argument("--predecessor-topology", type=Path, help="transport topology pinned by the restart manifest")
+    parser.add_argument("--restart-seals", type=Path, help="public backup seals through the certified restart checkpoint")
     for name in ("genesis", "possession", "topology", "ca", "certificate", "wheel"):
         parser.add_argument("--" + name, required=True, type=Path)
     for name in ("chain-id", "topology-sha256", "ca-sha256", "wheel-sha256", "listen"):

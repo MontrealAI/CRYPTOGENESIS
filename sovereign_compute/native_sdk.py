@@ -182,6 +182,9 @@ def inspect_application(ledger, section, key):
     if section == "jobs":
         from .native_jobs import job_identifier
         job_identifier(key)
+    elif section == "wide_economy":
+        from . import wide_economy
+        wide_economy.record_key(key)
     elif not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}", key):
         raise LedgerError("enter a canonical application record ID")
     proof = record_proof(ledger, section, key)
@@ -189,4 +192,8 @@ def inspect_application(ledger, section, key):
     record = verify_record_proof(proof, root, section, key)
     if section == "contracts":
         record.pop("module")
-    return {"height": ledger.height, "tip": ledger.tip, "state_root": root, "record": record}
+    result = {"height": ledger.height, "tip": ledger.tip, "state_root": root, "record": record}
+    if section == "wide_economy" and key.startswith("asset/"):
+        # Reconciliation uses the complete verified state backing this record proof.
+        result["accounting"] = wide_economy.reconcile(ledger)[record["id"]]
+    return result

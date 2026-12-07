@@ -97,6 +97,16 @@ EXTENDED_READER_PROFILES = {
         + AUTHENTICATED_STORAGE_READER_FILES + (WALLET_HANDOFF_CODEC, "sovereign_compute/native_jobs.py",
                                                   "cryptogenesis/validator_compensation.py"),
     ),
+    "de1a0482669d2a3848e2533bf9589be7f2126e4e5b2fd90856bce8a03891d962": (
+        {
+            "fe1a706501ec2d46b0cf8bd11976a92e28745ecd34410288bf5033da55cbf310",  # Wide settlement
+            "9a920b94bb98e98090aa77fbfa192f72faf56257b50091427d8bc447898c3cb2",  # SDK asset reconciliation
+        },
+        RESOURCE_READER_FILES + TEMPORAL_READER_FILES + DIRECT_TIMED_READER_FILES + AUTHENTICATED_STORAGE_READER_FILES
+        + (WALLET_HANDOFF_CODEC, "sovereign_compute/native_jobs.py", "cryptogenesis/validator_compensation.py",
+           "cryptogenesis/crypto.py", "cryptogenesis/economic_amount.py", "sovereign_compute/wide_economy.py",
+           "sovereign_compute/proof_bundle.py"),
+    ),
 }
 
 

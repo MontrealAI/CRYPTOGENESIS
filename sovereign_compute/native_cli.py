@@ -45,7 +45,8 @@ def main():
             command.add_argument("--data", required=True, help="unprefixed lowercase hexadecimal ABI calldata")
             command.add_argument("--gas", type=int, default=100_000)
         else:
-            command.add_argument("--section", choices=("contracts", "jobs", "grants", "receipts", "evm"), required=True)
+            command.add_argument("--section", choices=("contracts", "jobs", "grants", "receipts", "evm", "wide_economy"),
+                                 required=True)
             command.add_argument("--key", required=True)
         command.add_argument("--output", type=Path)
     args = parser.parse_args()

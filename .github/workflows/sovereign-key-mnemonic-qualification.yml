@@ -15,12 +15,30 @@ jobs:
     timeout-minutes: 20
     env:
       EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      BOTAN_SOURCE: 01af88c039fcfaedc418b1af4d6d3a139674e591
     steps:
-      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git g++ make xvfb xauth libtk8.6
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ env.EXPECTED_HEAD }}
           persist-credentials: false
+      - name: Build the pinned recovery interoperability backend
+        run: |
+          set -eu
+          mkdir -p key-recovery-evidence
+          botan="$RUNNER_TEMP/botan-recovery"
+          git init "$botan"
+          git -C "$botan" fetch --depth=1 https://github.com/randombit/botan.git "$BOTAN_SOURCE"
+          git -C "$botan" checkout --detach FETCH_HEAD
+          test "$(git -C "$botan" rev-parse HEAD)" = "$BOTAN_SOURCE"
+          (cd "$botan" && python configure.py --minimized-build \
+            --enable-modules=ffi,slh_dsa_sha2,ml_dsa --build-targets=shared && make -j2 libs) \
+            > key-recovery-evidence/botan-build.txt 2>&1 || { tail -80 key-recovery-evidence/botan-build.txt; exit 1; }
+          library="$botan/libbotan-3.so.14"
+          sha256=$(sha256sum "$library" | cut -d ' ' -f1)
+          printf '%s\n' "$BOTAN_SOURCE" > key-recovery-evidence/botan-source.txt
+          printf '%s\n' "$sha256" > key-recovery-evidence/botan-library.sha256
+          printf 'BOTAN_LIBRARY=%s\nBOTAN_SHA256=%s\n' "$library" "$sha256" >> "$GITHUB_ENV"
       - name: Qualify public vectors with the native memory backend
         run: |
           set -eu
@@ -35,6 +53,13 @@ jobs:
           python -m unittest -v tests.test_sovereign_key_recovery > key-recovery-evidence/tests.txt 2>&1 || { cat key-recovery-evidence/tests.txt; exit 1; }
           cat key-recovery-evidence/tests.txt
           if grep -q 'skipped=' key-recovery-evidence/tests.txt; then exit 1; fi
+          python -m qualification.sovereign_key_recovery.desktop_trial.botan_interop \
+            --libcrypto "$SOV_KEY_TEST_LIBCRYPTO" --botan "$BOTAN_LIBRARY" --botan-sha256 "$BOTAN_SHA256" \
+            > key-recovery-evidence/botan-vectors.json
+          if python -m qualification.sovereign_key_recovery.desktop_trial.botan_interop \
+            --libcrypto "$SOV_KEY_TEST_LIBCRYPTO" --botan "$BOTAN_LIBRARY" --botan-sha256 "$(printf '%064d' 0)" \
+            > key-recovery-evidence/botan-wrong-digest.txt 2>&1; then exit 1; fi
+          grep -q 'Botan library does not match its authenticated SHA-256' key-recovery-evidence/botan-wrong-digest.txt
       - name: Restore and spend from clean installed TEST wallets
         run: |
           set -eu
@@ -43,8 +68,10 @@ jobs:
           export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
           python -m pip wheel --disable-pip-version-check --no-build-isolation --no-deps --wheel-dir "$build" .
           library="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
-          python -m qualification.sovereign_key_recovery.journey --wheel "$build"/*.whl \
-            --libcrypto "$library" --source "$EXPECTED_HEAD" --output key-recovery-evidence/installed-journey.json
+          xvfb-run -a python -c "import tkinter; tkinter.Tk().destroy()"
+          xvfb-run -a python -m qualification.sovereign_key_recovery.journey --wheel "$build"/*.whl \
+            --libcrypto "$library" --source "$EXPECTED_HEAD" --output key-recovery-evidence/installed-journey.json \
+            --botan "$BOTAN_LIBRARY" --botan-sha256 "$BOTAN_SHA256"
           (cd "$build" && sha256sum -- *.whl) > key-recovery-evidence/test-wheel.sha256
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: always()

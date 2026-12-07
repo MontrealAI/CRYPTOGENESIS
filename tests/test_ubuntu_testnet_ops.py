@@ -2,10 +2,14 @@
 import importlib.util
 import os
 from pathlib import Path
+import socket
+from concurrent.futures import ThreadPoolExecutor
 from subprocess import CompletedProcess
 from tempfile import TemporaryDirectory
+from threading import Event
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 
 @unittest.skipUnless(os.name == "posix", "Linux/POSIX operator tools")
@@ -16,6 +20,60 @@ class UbuntuOperatorTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("testnet_installer", source)
         cls.installer = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.installer)
+
+    def test_supervisor_waits_for_the_operator_loop_and_stops_pinging_on_a_stall(self):
+        from qualification.service_supervision import poll_operator
+
+        first_poll, stalled, release, stopping = Event(), Event(), Event(), Event()
+
+        def poll():
+            if first_poll.is_set():
+                stalled.set()
+                if not release.wait(3):
+                    raise TimeoutError("test did not release the operator loop")
+            first_poll.set()
+
+        try:
+            supervisor = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        except PermissionError:
+            self.skipTest("Unix datagram sockets are restricted by the execution environment")
+        with TemporaryDirectory() as root, supervisor:
+            address = str(Path(root) / "notify.sock")
+            supervisor.bind(address)
+            supervisor.settimeout(2)
+            env = {"NOTIFY_SOCKET": address, "WATCHDOG_PID": str(os.getpid()), "WATCHDOG_USEC": "100000"}
+            with patch.dict(os.environ, env), ThreadPoolExecutor(max_workers=1) as worker:
+                result = worker.submit(poll_operator, SimpleNamespace(poll=poll), stopping)
+                try:
+                    self.assertEqual(supervisor.recv(128), b"READY=1")
+                    self.assertTrue(first_poll.is_set())
+                    self.assertTrue(stalled.wait(2))
+                    supervisor.settimeout(0.2)
+                    with self.assertRaises(TimeoutError):
+                        supervisor.recv(128)
+                    release.set()
+                    supervisor.settimeout(2)
+                    self.assertEqual(supervisor.recv(128), b"WATCHDOG=1")
+                finally:
+                    stopping.set()
+                    release.set()
+                    result.result(timeout=3)
+
+    def test_supervisor_readiness_and_watchdog_track_successful_polls(self):
+        from qualification import service_supervision as supervision
+
+        env = {"NOTIFY_SOCKET": "@notify", "WATCHDOG_PID": str(os.getpid()), "WATCHDOG_USEC": "400000"}
+        stopping = Mock()
+        stopping.wait.side_effect = (False, False, False, False, True)
+        stopping.is_set.return_value = False
+        peer = Mock()
+        with patch.dict(os.environ, env), patch.object(supervision.socket, "socket") as channel:
+            peer.poll.side_effect = (None, None, None, RuntimeError("operator loop failed"))
+            with self.assertRaisesRegex(RuntimeError, "operator loop failed"):
+                supervision.poll_operator(peer, stopping)
+            self.assertEqual(channel.return_value.__enter__.return_value.sendto.call_args_list,
+                             [call(b"READY=1", "\0notify"), call(b"WATCHDOG=1", "\0notify"),
+                              call(b"WATCHDOG=1", "\0notify")])
 
     def test_public_files_are_idempotent_and_preserve_conflicting_content(self):
         ops = self.installer

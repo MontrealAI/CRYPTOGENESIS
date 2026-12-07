@@ -17,6 +17,8 @@ JOB_PAGE_SIZE = 16
 COMPUTE_SECTIONS = (("contracts", 1, 48), ("jobs", JOB_PAGE_SIZE, 256), ("grants", 16, 256),
                     ("receipts", 4, 32))
 EVM_SECTIONS = (*COMPUTE_SECTIONS, ("evm", 1, 16))
+WIDE_SECTION = ("wide_economy", 4, 1024)
+WIDE_RECORD_RESERVE = 2048
 PAGE_SIZE = 16
 # The three existing schemas and their encodings remain byte-identical.
 TERMINAL_SCHEMAS = {POOLED_COMPUTE_SCHEMA: "cryptogenesis.paged-state.terminal.v1",
@@ -50,6 +52,9 @@ def _usage(counts, storage, terminal_bytes=0, *, evm_words=None):
     validate_storage(storage)
     occupied = sum((counts[name] + size - 1) // size for name, size, _ in APP_SECTIONS)
     reserved = sum(counts[name] * RECORD_RESERVES[name] for name, _, _ in APP_SECTIONS)
+    wide = counts.get(WIDE_SECTION[0], 0)
+    occupied += (wide + WIDE_SECTION[1] - 1) // WIDE_SECTION[1]
+    reserved += wide * WIDE_RECORD_RESERVE
     occupied += counts.get("evm", 0)
     reserved += counts.get("evm", 0) * EVM_RECORD_RESERVE
     if evm_words is not None:
@@ -72,6 +77,7 @@ def check_application_reservation(compute, *, retiring_bytes=None, migrating_slo
     counts = {name: len(compute[name]) for name, _, _ in APP_SECTIONS}
     counts["evm"] = len(compute.get("evm", {}))
     counts["retired_jobs"] = len(compute.get("retired_jobs", {}))
+    counts[WIDE_SECTION[0]] = len(compute.get(WIDE_SECTION[0], {}))
     terminal_bytes = compute.get("retired_job_bytes", 0)
     if retiring_bytes is not None:
         counts["jobs"] -= 1
@@ -105,9 +111,7 @@ def _other_contents(state):
                 check_row(job, order)
             yield page
     if "compute" in state:
-        sections = EVM_SECTIONS if "evm" in state["compute"] else COMPUTE_SECTIONS
-        if "retired_jobs" in state["compute"]:
-            sections = (*sections, TERMINAL_SECTION)
+        sections = _compute_sections(state["compute"])
         for name, size, _ in sections:
             if name == "evm" and "evm_storage_activation" in state["compute"]:
                 from .evm_storage import header
@@ -117,6 +121,15 @@ def _other_contents(state):
                     yield [[address, header(records[address])]]
             else:
                 yield from batches(state["compute"][name], size)
+
+
+def _compute_sections(compute):
+    sections = EVM_SECTIONS if "evm" in compute else COMPUTE_SECTIONS
+    if "retired_jobs" in compute:
+        sections = (*sections, TERMINAL_SECTION)
+    if WIDE_SECTION[0] in compute:
+        sections = (*sections, WIDE_SECTION)
+    return sections
 
 
 def page_digest(page):
@@ -165,9 +178,7 @@ def _index(state, account_digests):
         manifest["metadata"]["omega_reserve"] = {k: v for k, v in reserve.items() if k != "commissions"}
     if "compute" in state:
         manifest["schema"] = COMPUTE_SCHEMA
-        sections = EVM_SECTIONS if "evm" in state["compute"] else COMPUTE_SECTIONS
-        if "retired_jobs" in state["compute"]:
-            sections = (*sections, TERMINAL_SECTION)
+        sections = _compute_sections(state["compute"])
         manifest["compute_counts"] = {name: len(state["compute"][name]) for name, _, _ in sections}
         if "storage" in state["compute"]:
             storage = state["compute"]["storage"]
@@ -286,6 +297,8 @@ def layout(manifest):
         layout_sections = EVM_SECTIONS if schema in evm_schemas else COMPUTE_SECTIONS
         if terminal:
             layout_sections = (*layout_sections, TERMINAL_SECTION)
+        if pooled and type(sections) is dict and WIDE_SECTION[0] in sections:
+            layout_sections = (*layout_sections, WIDE_SECTION)
         if type(sections) is not dict or set(sections) != {name for name, _, _ in layout_sections}:
             raise ValueError("invalid authenticated Compute section index")
         if pooled:
