@@ -69,3 +69,78 @@ jobs:
           name: sovereign-wallet-macos-${{ job.status == 'success' && 'public' || 'diagnostics' }}-attempt-${{ github.run_attempt }}
           path: qualification-output/
           if-no-files-found: error
+  standalone-wallet:
+    name: Self-contained wallet DMG (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      EXPECTED_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_HEAD }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+      - name: Build the DMG from the exact revision and pinned runtime inputs
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          mkdir -p qualification-output
+          git rev-parse HEAD > qualification-output/commit.txt
+          python -m pip install setuptools==84.2.1 playwright==1.62.0
+          python -m playwright install chromium
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          python -m pip wheel --no-deps --no-build-isolation -w "$RUNNER_TEMP/wallet-wheel" .
+          python -m qualification.wallet_macos --wheel "$RUNNER_TEMP/wallet-wheel"/*.whl \
+            --source "$EXPECTED_HEAD" --epoch "$SOURCE_DATE_EPOCH" --output qualification-output
+      - name: Mount the DMG and use the copied wallet with a clean consumer environment
+        run: |
+          set -euo pipefail
+          mount_point="$RUNNER_TEMP/wallet-image"
+          app="$RUNNER_TEMP/Consumer Applications/SOVEREIGN Wallet.app"
+          /usr/bin/hdiutil attach qualification-output/*.dmg -readonly -nobrowse -mountpoint "$mount_point"
+          trap '/usr/bin/hdiutil detach "$mount_point"' EXIT
+          test "$(readlink "$mount_point/Applications")" = /Applications
+          mkdir -p "$(dirname "$app")"
+          /usr/bin/ditto "$mount_point/SOVEREIGN Wallet.app" "$app"
+          /usr/bin/hdiutil detach "$mount_point"
+          trap - EXIT
+          /usr/bin/codesign --verify --deep --strict "$app"
+          /usr/bin/plutil -lint "$app/Contents/Info.plist"
+
+          export WALLET_UNDER_TEST="$app/Contents/MacOS/sovereign-wallet"
+          probe="$RUNNER_TEMP/clean-wallet-launcher"
+          cat > "$probe" <<'SH'
+          #!/bin/sh
+          exec /usr/bin/env -i HOME="$HOME" TMPDIR="$TMPDIR" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
+            BROWSER="${BROWSER:-}" SOVEREIGN_BROWSER_CAPTURE="${SOVEREIGN_BROWSER_CAPTURE:-}" \
+            "$WALLET_UNDER_TEST" "$@"
+          SH
+          chmod 700 "$probe"
+          "$probe" --help
+          "$probe" --verify-update --help
+          runtime="$app/Contents/Resources/native"
+          export PATH="$runtime/bin:$PATH"
+          export CRYPTOGENESIS_LIBSODIUM="$runtime/lib/libsodium.dylib"
+          export CRYPTOGENESIS_LIBCRYPTO="$runtime/lib/libcrypto.3.dylib"
+          python -m unittest -v tests.test_wallet_macos_standalone tests.test_wallet_portability
+          python -m qualification.wallet_journey --wallet-launcher "$probe" --output qualification-output/standalone
+      - name: Retain the build and its local TEST evidence
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: sovereign-wallet-standalone-macos-${{ matrix.arch }}-${{ job.status == 'success' && 'qualified' || 'diagnostics' }}-attempt-${{ github.run_attempt }}
+          path: qualification-output/
+          if-no-files-found: error

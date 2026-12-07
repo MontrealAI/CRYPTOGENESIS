@@ -72,9 +72,7 @@ def build(root, wheel, revision, epoch, output):
     return _checksum(artifact)
 
 
-def build_macos(root, wheel, revision, epoch, output):
-    """Build a Finder-installable desktop bundle with external, local runtime dependencies."""
-    _identity(revision, epoch)
+def macos_entries(root, wheel, revision, launcher):
     bundle = "SOVEREIGN Wallet.app/Contents/"
     plist = {"CFBundleIdentifier": "org.montrealai.SovereignWallet",
              "CFBundleName": "SOVEREIGN Ω Wallet", "CFBundleDisplayName": "SOVEREIGN Ω Wallet",
@@ -83,7 +81,7 @@ def build_macos(root, wheel, revision, epoch, output):
              "CFBundleVersion": "0.1.0", "SovereignSourceCommit": revision,
              "LSMinimumSystemVersion": "14.0"}
     entries = {bundle + "Info.plist": (plistlib.dumps(plist), 0o644),
-               bundle + "MacOS/sovereign-wallet": ((root / "deploy/wallet-macos-launcher.sh").read_bytes(), 0o755),
+               bundle + "MacOS/sovereign-wallet": (launcher.read_bytes(), 0o755),
                bundle + "Resources/launch.py": (LAUNCH, 0o644),
                bundle + "Resources/update.py": (UPDATE, 0o644)}
     for name in WALLET_GUIDES:
@@ -96,6 +94,13 @@ def build_macos(root, wheel, revision, epoch, output):
             if target in entries:
                 raise ValueError("wallet wheel contains duplicate resources")
             entries[target] = (package.read(name), 0o644)
+    return entries
+
+
+def build_macos(root, wheel, revision, epoch, output):
+    """Build the historical evaluation ZIP with local runtime dependencies."""
+    _identity(revision, epoch)
+    entries = macos_entries(root, wheel, revision, root / "deploy/wallet-macos-launcher.sh")
     output.mkdir(parents=True, exist_ok=True)
     artifact = output / f"SOVEREIGN-WALLET-{revision[:12]}-macos.zip"
     with ZipFile(artifact, "w", compression=ZIP_DEFLATED, compresslevel=9) as target:
