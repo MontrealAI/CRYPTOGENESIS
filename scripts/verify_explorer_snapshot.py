@@ -18,9 +18,9 @@ FILES = {"index.html", "fr.html", "style.css", "snapshot.json", "ledger.jsonl",
 REPOSITORY = "https://github.com/MontrealAI/CRYPTOGENESIS"
 DOWNLOADS = REPOSITORY + "/releases"
 FOUNDATION = "sovereign-foundation-v0.1.0-alpha.1"
-FEATURED_RELEASE = "sovereign-testnet-v0.1.0-rc.12"
-FEATURED_SOURCE = "86b5dbd2a4f0d455a1c33411423fd4a91e31b2aa"
-FEATURED_CONSUMERS = REPOSITORY + "/actions/runs/47642658807"
+FEATURED_RELEASE = "sovereign-testnet-v0.1.0-rc.13"
+FEATURED_SOURCE = "8aa36391db8cadd0fc80e74527261f6de66e31f9"
+FEATURED_CONSUMERS = REPOSITORY + "/actions/runs/47760299686"
 TOPICS = {"start", "quick-start", "install", "wallet", "operate", "deploy", "developers", "agents", "assets",
           "money", "evolution", "security", "verify", "troubleshooting", "release"}
 
