@@ -1,44 +1,79 @@
-name: Dispatch the verified GENESIS OMEGA consumer
+name: Preserve the verified GENESIS OMEGA consumer receipts
 on:
   push:
     branches: [release-control/genesis-omega-rc13]
 permissions: {}
 jobs:
-  dispatch:
+  archive:
     if: github.repository == 'MontrealAI/CRYPTOGENESIS' && github.actor == 'MontrealAI'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     concurrency:
-      group: genesis-omega-rc13-consumer-dispatch
+      group: genesis-omega-rc13-receipt-archive
       cancel-in-progress: false
     permissions:
-      actions: write
-      contents: read
+      actions: read
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
       REPOSITORY: MontrealAI/CRYPTOGENESIS
       SOURCE: 8aa36391db8cadd0fc80e74527261f6de66e31f9
       RELEASE_TAG: sovereign-testnet-v0.1.0-rc.13
+      CONSUMER_RUN: '47760299686'
+      PUBLISHER_RUN: '47758192036'
       MANIFEST_SHA256: '07d7e5f103657e0cb2903d1440d47f2a6ee0b1a7c5e400c81ddb40ab383d0710'
+      ARCHIVE_REF: evidence/rc13-public-consumer
     steps:
-      - name: Start the existing clean-platform workflow using the original publisher digest
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 8aa36391db8cadd0fc80e74527261f6de66e31f9
+      - name: Preserve the three original verified archives in Git history
         shell: bash
         run: |
           set -euo pipefail
-          target="verification/$RELEASE_TAG"
           api="repos/$REPOSITORY"
-          workflow=testnet-published-consumer.yml
-          test "$(gh api "$api/git/ref/heads/$target" --jq .object.sha)" = "$SOURCE"
-          test "$(gh api "$api/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$SOURCE"
-          gh api "$api/releases/tags/$RELEASE_TAG" |
-            jq -e --arg source "$SOURCE" --arg pin "$MANIFEST_SHA256" '
-              .immutable == true and .draft == false and .prerelease == true and .target_commitish == $source and
-              any(.assets[]; .name == "SHA256SUMS" and .digest == ("sha256:" + $pin))
-            ' >/dev/null
-          previous="$(gh api --method GET "$api/actions/workflows/$workflow/runs" -f branch="$target" -f event=workflow_dispatch -F per_page=100)"
-          if jq -e '.total_count > 0' <<< "$previous" >/dev/null; then
-            echo 'GitHub already records a public consumer dispatch for this release.'
-            exit 0
-          fi
-          gh workflow run "$workflow" --repo "$REPOSITORY" --ref "$target" \
-            -f "source_commit=$SOURCE" -f "release_tag=$RELEASE_TAG" -f "manifest_sha256=$MANIFEST_SHA256"
+          directory=evidence/releases/rc13/consumer
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          mkdir -p "$directory"
+          gh api "$api/actions/runs/$CONSUMER_RUN" > "$RUNNER_TEMP/consumer-run.json"
+          jq -e --arg source "$SOURCE" --arg branch "verification/$RELEASE_TAG" '
+            .head_sha == $source and .head_branch == $branch and .event == "workflow_dispatch" and
+            .path == ".github/workflows/testnet-published-consumer.yml" and
+            .status == "completed" and .conclusion == "success"
+          ' "$RUNNER_TEMP/consumer-run.json" >/dev/null
+          gh api "$api/actions/runs/$CONSUMER_RUN/jobs?filter=latest&per_page=100" > "$RUNNER_TEMP/consumer-jobs.json"
+          jq -e '.total_count == 3 and all(.jobs[]; .status == "completed" and .conclusion == "success")' \
+            "$RUNNER_TEMP/consumer-jobs.json" >/dev/null
+          gh api "$api/actions/runs/$CONSUMER_RUN/artifacts?per_page=100" > "$RUNNER_TEMP/consumer-artifacts.json"
+          : > "$RUNNER_TEMP/selected-consumer-artifacts.jsonl"
+          for platform in Linux macOS Windows; do
+            case "$platform" in
+              Linux) runner=ubuntu-24.04 ;;
+              macOS) runner=macos-15 ;;
+              Windows) runner=windows-2025 ;;
+            esac
+            attempt="$(jq -er --arg name "consume ($runner)" '.jobs[] | select(.name == $name) | .run_attempt' "$RUNNER_TEMP/consumer-jobs.json")"
+            name="published-rc-consumer-$platform-$attempt"
+            asset="$(jq -ec --arg name "$name" '[.artifacts[] | select(.name == $name and .expired == false)] | select(length == 1) | .[0]' "$RUNNER_TEMP/consumer-artifacts.json")"
+            id="$(jq -er '.id | select(type == "number" and . > 0)' <<< "$asset")"
+            digest="$(jq -er '.digest | select(test("^sha256:[a-f0-9]{64}$")) | sub("^sha256:"; "")' <<< "$asset")"
+            file="$directory/$name.zip"
+            gh api "$api/actions/artifacts/$id/zip" > "$file"
+            test "$(stat -c %s "$file")" = "$(jq -er .size_in_bytes <<< "$asset")"
+            printf '%s  %s\n' "$digest" "$file" | sha256sum --check -
+            unzip -tq "$file" >/dev/null
+            jq -c '{id, name, digest, size_in_bytes}' <<< "$asset" >> "$RUNNER_TEMP/selected-consumer-artifacts.jsonl"
+          done
+          jq -n --arg source "$SOURCE" --arg tag "$RELEASE_TAG" --arg manifest "$MANIFEST_SHA256" \
+            --argjson producer "$PUBLISHER_RUN" --argjson consumer "$CONSUMER_RUN" \
+            --slurpfile jobs "$RUNNER_TEMP/consumer-jobs.json" \
+            --slurpfile archives "$RUNNER_TEMP/selected-consumer-artifacts.jsonl" '
+              {source: $source, tag: $tag, manifest_sha256: $manifest, publisher_run: $producer,
+               consumer_run: $consumer, jobs: [$jobs[0].jobs[] | {id, name, run_attempt, conclusion, html_url}],
+               archives: $archives}
+            ' > "$directory/verification.json"
+          (cd "$directory" && sha256sum -- *.zip verification.json > SHA256SUMS)
+          git add -- "$directory"
+          git -c user.name='GitHub Actions' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Preserve the original GENESIS OMEGA consumer verification receipts'
+          git push origin "HEAD:refs/heads/$ARCHIVE_REF"
