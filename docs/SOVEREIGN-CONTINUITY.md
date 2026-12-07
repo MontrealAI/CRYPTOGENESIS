@@ -34,7 +34,9 @@ To update GENESIS CONTROL Ω, regenerate the offline review with `--admission`, 
 
 ### Verify a governed successor
 
-`qualification.operational_succession.verify` reads the witnessed current state and verifies a governor quorum over one exact release, release manifest, topology and predecessor commitment. The topology must cover the certified current validator roster and include an observer leaf. Independently retain the predecessor and accepted successor commitments. The preflight checks the current certified governor keys after rotations. The result is review evidence. The native peer retains its existing active-deployment trust path pending qualification of successor transport, witness policy and hardware fencing.
+Run `python -m qualification.operational_succession --help` to verify a governor-approved release and topology offline. Use the same financial admission and public observation directories as GENESIS CONTROL. Provide the genesis file and its independently retained chain ID, the opening and current witness policy pins, and the retained predecessor and successor commitments. Pass the governor-signed successor JSON, the exact proposed release manifest and topology, and your previously retained observation anchor through `--previous-checkpoint` when one is available.
+
+The command checks the currently certified governor keys after rotations. The proposed topology must cover the certified current validator roster and include an observer leaf. On success, standard output contains one `sovereign.operational-successor-readback.v1` JSON receipt. The readback is review evidence. The native peer continues to use the existing active-deployment trust path pending qualification of successor transport, witness policy and hardware fencing.
 
 ### Validator arithmetic from one to one trillion
 

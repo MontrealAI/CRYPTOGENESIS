@@ -1,9 +1,12 @@
 from base64 import b64decode
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from cryptogenesis import archive, codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
@@ -364,7 +367,12 @@ class FoundingGenesisReadbackTests(TestCase):
                 successor={"statement": statement, "approvals": approvals}, **(inputs | changes),
             )
 
-        self.assertEqual(verify(votes)["checkpoint"]["height"], current.height + 1)
+        verified = verify(votes)
+        self.assertEqual(verified["checkpoint"]["height"], current.height + 1)
+        self.check_successor_command(
+            initial.genesis, native, directory, receipt, {"statement": statement, "approvals": votes},
+            history.retained_anchor(witnessed(194, height=current.height)["statement"]), inputs, verified,
+        )
         with self.assertRaisesRegex(ValueError, "signature|authorize|threshold"):
             verify(signatures(old, message))
         with self.assertRaisesRegex(ValueError, "transition commitments"):
@@ -372,6 +380,44 @@ class FoundingGenesisReadbackTests(TestCase):
         manifest.write_bytes(b"changed release bytes")
         with self.assertRaisesRegex(ValueError, "approved bytes"):
             verify(votes)
+
+    def check_successor_command(self, genesis, native, directory, receipt, successor, previous, inputs, expected):
+        observation = directory / "successor-observation"
+        opening_policy, opening_pin, opening = inputs["first_witness"]
+        for name, value in (
+            ("commissioning-receipt", receipt), ("opening-witness-policy", opening_policy),
+            ("opening-checkpoint", opening), ("current-witness-policy", inputs["witness_policy"]),
+            ("current-checkpoint", inputs["checkpoint_bundle"]),
+        ):
+            wallet.write_json(observation / f"{name}.json", value)
+        for height, seal in enumerate(native.seals, 1):
+            wallet.write_json(observation / "seals" / f"{height:08d}.json", seal)
+        genesis_path, statement_path, previous_path = (
+            directory / name for name in ("command-genesis.json", "successor.json", "retained-checkpoint.json")
+        )
+        wallet.write_json(genesis_path, genesis)
+        wallet.write_json(statement_path, successor)
+        wallet.write_json(previous_path, previous)
+        argv = [
+            "--genesis", str(genesis_path), "--chain-id", expected["chain_id"], "--admission", str(directory),
+            "--observation", str(observation), "--opening-witness-pin", opening_pin,
+            "--current-witness-pin", inputs["witness_pin"], "--previous-checkpoint", str(previous_path),
+            "--predecessor-pin", inputs["predecessor_pin"], "--successor-pin", inputs["successor_pin"],
+            "--successor", str(statement_path), "--topology", str(inputs["topology"]),
+            "--release-manifest", str(inputs["release_manifest"]),
+        ]
+        with patch.object(operational_succession, "time", return_value=inputs["at_unix"]):
+            with redirect_stdout(StringIO()) as output:
+                operational_succession.main(argv)
+            self.assertEqual(codec.loads(output.getvalue()), expected)
+            wallet.write_json(previous_path, {**previous, "state_root": successor["statement"]["checkpoint"]["state_root"]},
+                              replace=True)
+            with redirect_stdout(StringIO()) as output, redirect_stderr(StringIO()) as errors:
+                with self.assertRaises(SystemExit) as refusal:
+                    operational_succession.main(argv)
+            self.assertEqual(refusal.exception.code, 2)
+            self.assertEqual(output.getvalue(), "")
+            self.assertIn("previously retained checkpoint", errors.getvalue())
 
     def test_rejects_topology_changes_and_requires_an_observer_leaf(self):
         with TemporaryDirectory() as directory:
