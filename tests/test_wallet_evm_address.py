@@ -187,3 +187,81 @@ class CertifiedReferenceTests(unittest.TestCase):
         proposal = {"schema": wallet_sdk.TRANSFER_HANDOFF, "chain_id": chain.chain_id,
                     "actor": "alice", "recipient": p, "amount": "42", "fee": "9"}
         self.assertEqual(wallet_sdk.prepare_transfer_handoff(chain, proposal, "alice")["review"]["transaction"]["payload"]["to"], "bob")
+
+
+    def test_payment_reference_survives_certified_rotation(self):
+        from qualification.unified_network import verify_certified
+        chain = self.chain()
+        payment = compat.payment_address(chain, "bob")
+        replacement = wallet.new_keys(self.crypto, ledger.PQ_ONLY_ALGORITHMS)
+        body = chain.transaction("rotate", "bob", {"policy": ledger.make_policy(replacement.values(), version=2)})
+        signed = ledger.envelope(body,
+            wallet.sign_message(self.crypto, self.fixture.keys["bob"], ledger.tx_message(body)),
+            proof=wallet.sign_message(self.crypto, replacement, ledger.proof_message(body)))
+        successor = verify_certified(chain, self.fixture.seal(chain, signed))
+        self.assertEqual(compat.payment_address(successor, "bob"), payment)
+        self.assertEqual(wallet_sdk.recipient(payment, successor.chain_id, verified_ledger=successor), "bob")
+        proposal = {"schema": wallet_sdk.TRANSFER_HANDOFF, "chain_id": successor.chain_id,
+                    "actor": "alice", "recipient": payment, "amount": "42", "fee": "9"}
+        prepared = wallet_sdk.prepare_transfer_handoff(successor, proposal, "alice")
+        body = prepared["review"]["transaction"]
+        signatures = wallet.sign_message(self.crypto, self.fixture.keys["alice"], ledger.tx_message(body))
+        self.assertEqual(set(signatures), set(ledger.PQ_ONLY_ALGORITHMS))
+        for omitted in signatures:
+            with self.assertRaises(ValueError):
+                successor.prepare_block([ledger.envelope(body, {k: v for k, v in signatures.items() if k != omitted})])
+        settled = verify_certified(successor, self.fixture.seal(successor, ledger.envelope(body, signatures)))
+        self.assertEqual(settled.state["accounts"]["bob"]["balance"], 42)
+        self.assertEqual(compat.payment_address(settled, "bob"), payment)
+
+    @unittest.skipUnless(os.environ.get("SOV_ADDRESS_BROWSER") == "1", "dedicated browser campaign")
+    def test_real_browser_payment_journey(self):
+        from threading import Thread
+        from playwright.sync_api import sync_playwright, expect
+        from cryptogenesis.wallet_app import WalletServer
+        from qualification.wallet_journey import click_request, go, save_download, select_account
+
+        chain = self.chain()
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            app = WalletApplication(SimpleNamespace(ledger=lambda: chain),
+                                    wallet_sdk.Vault(root / "vault", self.crypto))
+            with WalletServer(app) as server:
+                worker = Thread(target=server.serve_forever, daemon=True)
+                worker.start()
+                try:
+                    with sync_playwright() as browser_api:
+                        browser = browser_api.chromium.launch(headless=True)
+                        context = browser.new_context(permissions=["clipboard-read", "clipboard-write"],
+                                                      accept_downloads=True)
+                        page = context.new_page()
+                        page.goto(server.origin + "/#" + server.token)
+                        select_account(page, "alice")
+                        go(page, "receive")
+                        page.locator("#address-account").fill("bob")
+                        result = click_request(page, "address", '#address-form button[type="submit"]')
+                        payment = result["payment_address"]
+                        expect(page.locator("#evm-address-text")).to_have_text(result["evm_address"])
+                        expect(page.locator("#evm-address-details")).to_be_visible()
+                        page.locator("#copy-address").click()
+                        page.wait_for_function("async expected => (await navigator.clipboard.readText()) === expected",
+                                               arg=payment)
+                        image = root / "native-payment.png"
+                        save_download(page, "#save-qr", image)
+                        page.locator("#copy-legacy-address").click()
+                        page.wait_for_function("async expected => (await navigator.clipboard.readText()) === expected",
+                                               arg=result["address"])
+                        page.locator("#address-account").fill("alice")
+                        expect(page.locator("#address-result")).to_be_hidden()
+                        go(page, "send")
+                        page.locator("#qr-file").set_input_files(image)
+                        expect(page.locator("#recipient")).to_have_value(payment, timeout=30_000)
+                        page.locator("#amount").fill("42")
+                        prepared = click_request(page, "prepare", '#send-form button[type="submit"]')
+                        self.assertEqual(prepared["review"]["recipient"], "bob")
+                        self.assertEqual(prepared["review"]["chain_id"], chain.chain_id)
+                        self.assertEqual(chain.height, 0)
+                        browser.close()
+                finally:
+                    server.shutdown()
+                    worker.join(timeout=10)

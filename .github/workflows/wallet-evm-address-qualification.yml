@@ -32,10 +32,12 @@ jobs:
           mkdir -p wallet-address-evidence
           git rev-parse HEAD > wallet-address-evidence/source.txt
           openssl version > wallet-address-evidence/openssl.txt
-          python -m pip install -r sovereign_compute/requirements.txt
+          python -m pip install -r sovereign_compute/requirements.txt playwright==1.62.0
+          python -m playwright install --with-deps chromium
           SOV_ADDRESS_LIBCRYPTO="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
           test -f "$SOV_ADDRESS_LIBCRYPTO"
           export SOV_ADDRESS_LIBCRYPTO
+          export SOV_ADDRESS_BROWSER=1
           python -m unittest -v tests.test_wallet_evm_address > wallet-address-evidence/tests.txt 2>&1 || { cat wallet-address-evidence/tests.txt; exit 1; }
           cat wallet-address-evidence/tests.txt
           if grep -q 'skipped=' wallet-address-evidence/tests.txt; then exit 1; fi

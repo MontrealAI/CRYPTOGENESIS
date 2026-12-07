@@ -22,3 +22,9 @@ L’identifiant de compatibilité 0x reprend l’espace natif Compute existant e
 ## Successor payment experience
 
 The primary Receive action on certified Compute networks copies the canonical native destination `sovereign:pay-native:v1:<full chain ID>:<ERC-55 identifier>:<native account>`. Its QR carries identical text. The identifier is displayed separately; the original native address and QR remain in the API, with a legacy-copy option in the interface. Scan resolution checks the full chain and both account identifiers before populating Send. No amount, routing URL, executable request or authority is embedded. Native signing and transaction bytes remain unchanged. The format is not an Ethereum deposit address. Users must independently confirm the intended recipient. The new candidate remains subject to hosted, browser and historical replay qualification.
+
+## Exact installed reader qualification
+
+The PR #105 successful STELLAR receipt artifact (run 47720994444, artifact 16017746076) supplies the exact previous installed inventory. Its tree equals the merged main tree 64a2d6b1524df16c51bb2416bb9fe96f371ae25a. Recomputed the original producer, wallet selector and full closure before adding a distinct successor profile using the exact new Git source. The existing source-integrity checks and all old profiles remain. The successor also binds the new resolver and wallet HTML/JavaScript. Altered resolver or presentation assets must be refused. This enrollment is a candidate for hosted historical replay, not a claim that the new historical replay has already passed.
+
+The dedicated campaign adds a real local Chromium wallet journey for clipboard, QR save/decode, native recipient review and stale receive-display clearing. A separate signed test exercises the new payment reference after actual certified key rotation, refuses missing native signatures and verifies settlement. No production accounts or funds are used.
