@@ -270,6 +270,15 @@ class SustainedPeer(LivePeer):
             prior = self._prevote_record(packet["prior"], packet["proposal"])
         messages = [packet for (_, number), packet in self.own.items()
                     if number == self.number or number is None]
+        if self.rules.ledger.expandable_validator_roster and self.decision is not None:
+            # The verified decision already carries its proposal, phase and
+            # entry proofs. Only application votes are still needed to seal.
+            self.server.sealed[PROGRESS] = canonical({
+                "anchor": self.rules.anchor, "timeout": [], "announcement": None, "prevote": None,
+                "prior": None, "decision": self.decision,
+                "messages": [packet for packet in messages if packet["kind"] == "application"],
+            })
+            return
         self.server.sealed[PROGRESS] = canonical({
             "anchor": self.rules.anchor,
             "timeout": self.quorum("timeout", self.number - 1) if self.number else [],

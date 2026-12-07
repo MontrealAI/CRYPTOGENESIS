@@ -21,6 +21,7 @@ LIVE_MIGRATION_KINDS = frozenset({
 STANDARD_LIVE_KINDS = (LIVE_MIGRATION_KINDS - {"admit_reserve"}) | {
     "commission_instrument", "cancel_instrument", "grow_commission_pages", "fund_contributions", "refund_sponsored_work", "attest_monetary_time", "commission_contribution", "reward_contribution", "budget_disbursement", "treasury_disbursement",
     "admit_capability", "advance_profile", "compute", "sponsor_account", "sponsor_accounts", "rotate_governor", "replace_governor", "set_validator_payee",
+    "add_validator",
 }
 
 

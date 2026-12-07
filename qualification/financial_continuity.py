@@ -1,0 +1,107 @@
+"""Authorize a continuing peer from its certified founding and authenticated current state."""
+
+from contextlib import closing
+from dataclasses import dataclass
+
+from cryptogenesis import financial_gate, history as witnesses
+from cryptogenesis.codec import canonical
+from cryptogenesis.ledger import LedgerError, _identifier, _integer, _object
+
+from .native_history import NativeHistory
+from .unified_network import verify_certified
+
+
+@dataclass(frozen=True)
+class Continuation:
+    authorization: financial_gate.AuthorizedActivation
+    height: int
+    block_id: str
+
+
+SCHEMA = "sovereign.financial-commissioning.v1"
+DOMAIN = b"SOVEREIGN/commissioned-financial-chain/v1\x00"
+
+
+def observation_time(receipt, now):
+    """Read the claimed observation time. Only verify authenticates the receipt."""
+    _object(receipt, {"statement", "signatures"}, "commissioning receipt")
+    statement = _object(receipt["statement"], {"schema", "chain_id", "approval_id", "first_block", "observed_at"},
+                        "commissioning statement")
+    if statement["schema"] != SCHEMA:
+        raise LedgerError("unrecognized commissioning receipt")
+    return _integer(statement["observed_at"], 1, now, "commissioning observation time")
+
+
+def message(statement):
+    return DOMAIN + canonical(statement)
+
+
+def _first_block_time(seal, approval, observed_at):
+    timestamp = seal["native_block"]["body"].get("timestamp")
+    if timestamp is not None and not approval["statement"]["issued_at"] <= timestamp <= observed_at:
+        raise LedgerError("the certified first block is outside the observed founding window")
+
+
+def prepare(initial, seal, policy, approval, **scope):
+    """Prepare the public commissioning statement before the founding authorization expires."""
+    if initial.height != 0:
+        raise LedgerError("commissioning starts at the exact genesis")
+    authorized = financial_gate.verify(initial, policy, approval, **scope)
+    if authorized.founding_decisions is None:
+        raise LedgerError("commissioning requires authenticated SOV founding decisions")
+    certified = verify_certified(initial, seal)
+    _first_block_time(seal, approval, scope["at_unix"])
+    return {"schema": SCHEMA, "chain_id": initial.chain_id, "approval_id": authorized.approval_id,
+            "first_block": certified.tip, "observed_at": scope["at_unix"]}
+
+
+def verify(initial, identity, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,
+           at_unix, checkpoint_bundle, witness_policy, witness_pin, minimum_height=1, protected_keys=(), transport_keys=(),
+           compute_review=None, commerce_review=None, founding_package=None):
+    """Verify historic commissioning and the current witnessed roster without rebasing a signer store."""
+    observed_at = observation_time(receipt, at_unix)
+    checkpoint, witness_keys = witnesses.authenticate(
+        witness_policy, witness_pin, checkpoint_bundle, at_unix=at_unix,
+        minimum_height=max(1, minimum_height), backend=initial.crypto,
+    )
+    if checkpoint["chain_id"] != initial.chain_id:
+        raise LedgerError("continuing startup requires a current authenticated checkpoint for the same genesis")
+    witnesses._check_capability_review_roles(initial.genesis, witness_keys)
+    witnesses._check_no_role_overlap(initial.state, witness_keys)
+    if set(transport_keys) & set(witness_keys):
+        raise LedgerError("commissioning checkpoint witnesses must be independent of protected operational roles")
+    authorized = financial_gate.verify(
+        initial, policy, approval, release_sha=release_sha, topology_sha256=topology_sha256,
+        at_unix=observed_at, other_keys=set(protected_keys) | set(witness_keys), compute_review=compute_review,
+        commerce_review=commerce_review, founding_package=founding_package,
+    )
+    statement = receipt["statement"]
+    if (authorized.founding_decisions is None or statement["chain_id"] != initial.chain_id
+            or statement["approval_id"] != authorized.approval_id):
+        raise LedgerError("commissioning must bind the exact authenticated SOV founding approval")
+
+    authorities = policy["authorities"]
+    signatures = _object(receipt["signatures"], label="commissioning authority signatures")
+    if not signatures.keys() <= authorities.keys() or len(signatures) < 2 * len(authorities) // 3 + 1:
+        raise LedgerError("commissioning requires the enrolled authority quorum")
+    retired = initial.state["retired_families"]
+    for name, bundle in signatures.items():
+        initial._authorize(authorities[name], bundle, message(statement), retired, exclude_retired=True)
+
+    retained = {"chain_id": initial.chain_id, "height": 1, "block_id": statement["first_block"]}
+    first = read_seal(1)
+
+    def sealed(height):
+        return first if height == 1 else read_seal(height)
+
+    with closing(NativeHistory(initial.genesis, initial.chain_id, sealed, retain_blocks=False,
+                               backend=initial.crypto)) as history:
+        history.advance(checkpoint["height"], checkpoint["block_id"], checkpoint=retained)
+        if history.ledger.state_commitment() != checkpoint["state_root"]:
+            raise LedgerError("commissioned history differs from the independently authenticated current state")
+        state = history.ledger.state
+        witnesses._check_no_role_overlap(state, witness_keys)
+        if _identifier(identity, "continuing validator") not in state["validators"]:
+            raise LedgerError("the identity is outside the authenticated current validator roster")
+    _first_block_time(first, approval, observed_at)
+    return Continuation(authorized, checkpoint["height"], checkpoint["block_id"])

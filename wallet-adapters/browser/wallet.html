@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="__POLICY__">
+  <meta name="referrer" content="no-referrer">
+  <title>SOVEREIGN Wallet</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header>
+    <div><strong>SOVEREIGN</strong> <span class="mark" aria-hidden="true">Ω</span></div>
+    <label class="language"><span data-t="language">Language</span>
+      <select id="language"><option value="en">English</option><option value="fr">Français</option></select>
+    </label>
+  </header>
+  <main>
+    <h1 data-t="title">SOVEREIGN Wallet</h1>
+    <p class="muted" data-t="offline">Local wallet for SOVEREIGN TEST.</p>
+    <p id="hosted" class="notice" data-t="hosted" hidden>Save the authenticated wallet file and open it locally to create or recover a wallet.</p>
+    <p id="wallet-status" role="status" aria-live="polite" class="status"></p>
+    <section id="wallet" hidden>
+      <form id="network" class="panel">
+        <h2 data-t="networkTitle">Verify your network</h2>
+        <label><span data-t="profile">Public network profile</span><input id="profile" type="file" accept=".json,application/json" required></label>
+        <label><span data-t="profilePin">Independently verified profile commitment</span>
+          <input id="profile-pin" type="text" required maxlength="193" autocomplete="off" spellcheck="false"></label>
+        <button type="submit" data-t="verifyNetwork">Verify profile</button>
+      </form>
+      <section id="entry" class="panel" hidden>
+        <h2 data-t="entryTitle">Open your wallet</h2>
+        <div class="actions">
+          <button id="create" type="button" data-t="create">Create wallet</button>
+          <button id="recover" type="button" class="quiet" data-t="recover">Recover wallet</button>
+        </div>
+      </section>
+      <form id="create-form" class="panel" hidden>
+        <h2 data-t="backup">Save your recovery words</h2>
+        <p data-t="paper">Write down the words in order and keep them private.</p>
+        <ol id="words-display" class="words"></ol>
+        <label><span data-t="optional">Optional secret</span><input id="create-secret" type="password" maxlength="4096" autocomplete="off"></label>
+        <label><span data-t="confirmSecret">Confirm your optional secret</span><input id="create-confirm" type="password" maxlength="4096" autocomplete="off"></label>
+        <label class="check"><input id="backed-up" type="checkbox" required><span data-t="saved">I saved my words and any optional secret.</span></label>
+        <button type="submit" data-t="open">Open wallet</button>
+      </form>
+      <form id="recover-form" class="panel" hidden>
+        <h2 data-t="recover">Recover wallet</h2>
+        <label><span data-t="words">24 recovery words</span><input id="words-input" type="password" maxlength="1024" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <label><span data-t="optional">Optional secret</span><input id="recover-secret" type="password" maxlength="4096" autocomplete="off"></label>
+        <details><summary data-t="advanced">Advanced recovery</summary>
+          <label><span data-t="index">Account index</span><input id="key-index" type="number" value="0" min="0" max="2147483647" step="1"></label>
+        </details>
+        <button type="submit" data-t="restoreKeys">Recover keys locally</button>
+      </form>
+      <section id="identity" class="panel" hidden>
+        <div class="row"><h2 data-t="account">Your account</h2><button id="lock" class="quiet" type="button" data-t="lock">Lock wallet</button></div>
+        <p id="account-id" class="mono" aria-label="Account ID"></p>
+        <p id="match-status"></p>
+        <button id="receive-card" type="button" class="quiet" data-t="receiveCard" hidden>Download registration card</button>
+        <label id="address-line" hidden><span data-t="address">Network-bound receiving address</span><input id="receive-address" class="mono" readonly></label>
+        <dl id="balance-row" class="summary" hidden><dt data-t="balance">Verified balance</dt><dd id="balance"></dd></dl>
+        <form id="checkpoint">
+          <label><span data-t="checkpointFile">Witnessed checkpoint and account proofs</span><input id="checkpoint-file" type="file" accept=".json,application/json" required></label>
+          <button type="submit" data-t="verifyCheckpoint">Verify checkpoint</button>
+        </form>
+        <form id="registration" hidden>
+          <label><span data-t="registrationFile">Unsigned registration from a sponsor</span><input id="registration-file" type="file" accept=".json,application/json" required></label>
+          <button type="submit" data-t="reviewRegistration">Review registration</button>
+          <section id="registration-review" hidden>
+            <dl class="summary">
+              <dt data-t="sponsor">Sponsor</dt><dd id="registration-sponsor" class="mono"></dd>
+              <dt data-t="amount">Amount in TEST</dt><dd id="registration-amount"></dd>
+              <dt data-t="fee">Network fee</dt><dd id="registration-fee"></dd>
+            </dl>
+            <button id="registration-sign" type="button" data-t="signRegistration">Download signed proof of keys</button>
+          </section>
+        </form>
+      </section>
+      <section id="payment" class="panel" hidden>
+        <h2 data-t="payment">Prepare a TEST payment</h2>
+        <form id="transfer">
+          <label><span data-t="recipient">Recipient</span><input id="recipient" type="text" maxlength="272" autocomplete="off" spellcheck="false" required></label>
+          <label><span data-t="amount">Amount in TEST</span><input id="amount" type="text" inputmode="decimal" maxlength="38" required></label>
+          <button type="submit" data-t="review">Review payment</button>
+        </form>
+        <section id="review" hidden>
+          <h3 data-t="confirmPayment">Confirm payment</h3>
+          <dl class="summary">
+            <dt data-t="recipient">Recipient</dt><dd id="review-recipient" class="mono"></dd>
+            <dt data-t="amount">Amount in TEST</dt><dd id="review-amount"></dd>
+            <dt data-t="fee">Network fee</dt><dd id="review-fee"></dd>
+            <dt data-t="total">Total debit</dt><dd id="review-total"></dd>
+            <dt data-t="height">Checkpoint height</dt><dd id="review-height"></dd>
+          </dl>
+          <button id="sign" type="button" data-t="sign">Sign and download</button>
+        </section>
+      </section>
+    </section>
+    <details id="release" class="panel">
+      <summary data-t="releaseTitle">Verify a software release</summary>
+      <form id="release-form">
+        <p data-t="releaseHelp">Use a separately authenticated release policy commitment. Verification does not open the selected file.</p>
+        <label><span data-t="releasePin">Release policy commitment</span><input id="release-pin" type="text" maxlength="193" required autocomplete="off" spellcheck="false"></label>
+        <label><span data-t="policy">Release policy</span><input id="release-policy" type="file" accept=".json,application/json" required></label>
+        <label><span data-t="approval">Quorum-signed release approval</span><input id="release-approval" type="file" accept=".json,application/json" required></label>
+        <label><span data-t="target">Platform</span><select id="release-target">
+          <option value="web-browser" data-t="browser">Browser wallet</option>
+          <option value="web-relay" data-t="relay">Public relay</option>
+          <option value="macos-arm64">macOS — Apple Silicon</option><option value="macos-x64">macOS — Intel</option>
+          <option value="windows-x64">Windows x64</option><option value="linux-amd64">Linux AMD64</option>
+        </select></label>
+        <label><span data-t="package">Downloaded release file</span><input id="release-package" type="file" required></label>
+        <label><span data-t="previous">Previous verification receipt (if updating)</span><input id="release-previous" type="file" accept=".json,application/json"></label>
+        <button type="submit" data-t="verifyRelease">Verify release</button>
+        <p id="release-status" class="status" role="status" aria-live="polite"></p>
+        <p id="release-details" class="mono" hidden></p>
+        <button id="release-receipt" type="button" data-t="receipt" class="quiet" hidden>Download verification receipt</button>
+      </form>
+    </details>
+    __NOTICES__
+  </main>
+  __NETWORK__
+  <script>__SCRIPT__</script>
+</body>
+</html>
