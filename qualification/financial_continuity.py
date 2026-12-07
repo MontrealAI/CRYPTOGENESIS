@@ -14,6 +14,7 @@ from .unified_network import verify_certified
 @dataclass(frozen=True)
 class Continuation:
     authorization: financial_gate.AuthorizedActivation
+    identity: str
     height: int
     block_id: str
 
@@ -104,4 +105,4 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, release_s
         if _identifier(identity, "continuing validator") not in state["validators"]:
             raise LedgerError("the identity is outside the authenticated current validator roster")
     _first_block_time(first, approval, observed_at)
-    return Continuation(authorized, checkpoint["height"], checkpoint["block_id"])
+    return Continuation(authorized, identity, checkpoint["height"], checkpoint["block_id"])

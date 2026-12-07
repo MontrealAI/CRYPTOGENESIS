@@ -586,11 +586,25 @@ class CompletionTests(unittest.TestCase):
             operator._read_retained = lambda height: {"seal": read_seal(height)}
             operator._check_commissioned_store(continued)
             self.assertIsNone(operator.certified_base)
+            with self.assertRaisesRegex(ValueError, "current identity or founding approval"):
+                _OperatorPeer(old_seat, root, genesis, self.backend, None, {}, approval_keys=None, restart=None,
+                              external_signing=True, activation=continued.authorization, continuity=continued)
+            with self.assertRaisesRegex(ValueError, "requires verified commissioning evidence"):
+                _OperatorPeer(self.validators[0], root, genesis, self.backend, None, {},
+                              approval_keys=None, restart=None, certified_base=current,
+                              external_signing=True, activation=continued.authorization)
+            with (patch.object(LiveNode, "__init__", return_value=None),
+                  patch.object(_OperatorPeer, "_check_commissioned_store") as check):
+                peer = _OperatorPeer(self.validators[0], root, genesis, self.backend, None, {},
+                                     approval_keys=None, restart=None, external_signing=True,
+                                     activation=continued.authorization, continuity=continued)
+                self.assertIsNone(peer.founding_deadline)
+                check.assert_called_once_with(continued)
             operator.ledger = verify_certified(chain, fixture.seals[0])
             with self.assertRaisesRegex(ValueError, "does not cover"):
                 operator._check_commissioned_store(continued)
 
-    def test_uncommenced_operator_stops_at_expiry_while_certified_operation_continues(self):
+    def test_initial_sov_operator_serves_first_certificate_while_waiting_for_commissioning(self):
         peer = _OperatorPeer.__new__(_OperatorPeer)
         peer.founding_deadline = 160
         peer.ledger = SimpleNamespace(height=0)
@@ -599,6 +613,12 @@ class CompletionTests(unittest.TestCase):
                 peer.poll()
             poll.assert_not_called()
             peer.ledger.height = 1
+            peer.poll()
+            poll.assert_not_called()
+            self.assertFalse(peer.active)
+            with self.assertRaisesRegex(ValueError, "verified commissioning evidence"):
+                peer._install({}, "peer-sync")
+            peer.founding_deadline = None
             peer.poll()
             poll.assert_called_once_with()
 

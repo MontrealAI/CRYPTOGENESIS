@@ -51,7 +51,12 @@ class _OperatorPeer(LiveNode):
         decisions = activation.founding_decisions if isinstance(activation, AuthorizedActivation) else None
         if genesis.get("native_asset", {}).get("symbol") == "SOV" and decisions is None:
             raise LedgerError("canonical SOV startup requires the separate version-two founder decisions")
-        self.founding_deadline = decisions.valid_until if decisions is not None else None
+        if continuity is not None and (not isinstance(continuity, financial_continuity.Continuation)
+                                       or continuity.identity != identity or continuity.authorization != activation):
+            raise LedgerError("commissioning evidence differs from the current identity or founding approval")
+        self.founding_deadline = decisions.valid_until if decisions is not None and continuity is None else None
+        if self.founding_deadline is not None and options.get("certified_base") is not None:
+            raise LedgerError("continuing SOV startup requires verified commissioning evidence")
         self.restart = restart
         self._transport_ready = False
         if restart is not None:
@@ -85,11 +90,22 @@ class _OperatorPeer(LiveNode):
             raise LedgerError("continuing startup requires the current durable validator identity")
 
     def poll(self):
-        if self.ledger.height == 0 and self.founding_deadline is not None and int(time()) >= self.founding_deadline:
-            raise LedgerError("the founding approval expired before certified commencement")
+        if self.founding_deadline is not None:
+            if self.ledger.height:
+                # Keep the first public certificate available for the enrolled
+                # witnesses. The next phase requires authenticated restart.
+                return
+            if int(time()) >= self.founding_deadline:
+                raise LedgerError("the founding approval expired before certified commencement")
         super().poll()
 
+    @property
+    def active(self):
+        return (self.founding_deadline is None or self.ledger.height == 0) and super().active
+
     def _install(self, seal, source, *, durable=False, advanced=None):
+        if self.founding_deadline is not None and self.ledger.height:
+            raise LedgerError("retaining history after the first SOV certificate requires verified commissioning evidence")
         if advanced is None:
             advanced = verify_certified(self.ledger, seal, witness_keys=self.checkpoint_witnesses)
         if self._observe_transport_independence is not None:
