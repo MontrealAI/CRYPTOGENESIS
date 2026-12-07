@@ -170,6 +170,11 @@ DESKTOP_WALLET_EXTRA_FILES = (
 )
 WIDE_WALLET_PROFILE = "4401b4bc580941a7adcff5f5028200e64878804194dc2444d80d5c09ac07ce07"
 WIDE_WALLET_CLOSURE = "d2a2b44cb9194e1fafd8690b91254417f6406ebc3709e4e4fc82b4c6c11ead8c"
+WIDE_WALLET_REPLAY_PROFILES = {
+    WIDE_WALLET_PROFILE: WIDE_WALLET_CLOSURE,
+    "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78":
+        "d7917b3acac163bc452e2ba38c3e2ae6cb2ee8ed438c23fb68c919bc80bcfd01",  # Verified accounting view
+}
 WIDE_WALLET_EXTRA_FILES = (
     "cryptogenesis/economic_amount.py",
     "sovereign_compute/wide_economy.py",
@@ -329,17 +334,18 @@ def verify_source_files(source, recorded, installed_root):
         wallet_profile = sha256(canonical(installed)).hexdigest()
         authenticated_profile = AUTHENTICATED_STORAGE_REPLAY_PROFILES.get(wallet_profile)
         compensation_closure = COMPENSATION_REPLAY_PROFILES.get(wallet_profile)
-        if wallet_profile in (PAYMENT_WALLET_PROFILE, DESKTOP_WALLET_PROFILE, WIDE_WALLET_PROFILE):
+        wide_closure = WIDE_WALLET_REPLAY_PROFILES.get(wallet_profile)
+        if wallet_profile in (PAYMENT_WALLET_PROFILE, DESKTOP_WALLET_PROFILE) or wide_closure is not None:
             extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
                       + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                       + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES)
             expected_closure = PAYMENT_WALLET_CLOSURE
-            if wallet_profile in (DESKTOP_WALLET_PROFILE, WIDE_WALLET_PROFILE):
+            if wallet_profile == DESKTOP_WALLET_PROFILE or wide_closure is not None:
                 extras += DESKTOP_WALLET_EXTRA_FILES
                 expected_closure = DESKTOP_WALLET_CLOSURE
-            if wallet_profile == WIDE_WALLET_PROFILE:
+            if wide_closure is not None:
                 extras += WIDE_WALLET_EXTRA_FILES
-                expected_closure = WIDE_WALLET_CLOSURE
+                expected_closure = wide_closure
             for name in extras:
                 check((installed_root / name).is_file(),
                       "installed wallet handoff codec is missing" if name == WALLET_HANDOFF_CODEC

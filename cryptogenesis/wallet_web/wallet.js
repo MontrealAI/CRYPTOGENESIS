@@ -106,6 +106,12 @@ Object.assign(fr, {workTitle:"Mandats et séquestre",workUnavailable:"Connectez 
 en.computeDetails = "Simulated transaction parameters";
 en.wideRecords = "Economic fabric";
 fr.wideRecords = "Registre économique";
+Object.assign(en, {wideAccountingSource:"Derived from the wallet’s verified checkpoint.",
+  wideSupply:"Issued supply",wideLiquid:"Liquid balances",wideEscrow:"Open escrow",
+  wideTurnover:"Cumulative transfers and settlements"});
+Object.assign(fr, {wideAccountingSource:"Calculé à partir du point de contrôle vérifié par le portefeuille.",
+  wideSupply:"Quantité émise",wideLiquid:"Soldes disponibles",wideEscrow:"Montants sous séquestre",
+  wideTurnover:"Cumul des transferts et des règlements"});
 en.evmPreviewTime = "Earliest EVM preview time (UTC)";
 en.reviewQueued = "Review";
 en.dismissQueued = "Dismiss";
@@ -255,6 +261,7 @@ let selected = localStorage.getItem("sovereign-account") || "";
 let latest = null;
 let verifiedOmega = null;
 let verifiedUsage = null;
+let inspectedEconomy = null;
 let workPage = null, workSelection = null;
 let agentReview = null;
 let card = null;
@@ -327,9 +334,8 @@ function number(value) {
     return String(value);
   }
 }
-function units(value) {
-  if (value === null || value === undefined || !latest?.decimals) return number(value);
-  const decimals = latest.decimals;
+function units(value, decimals = latest?.decimals) {
+  if (value === null || value === undefined || !decimals) return number(value);
   const digits = String(value).padStart(decimals + 1, "0");
   const fractional = digits.slice(-decimals).replace(/0+$/, "");
   return number(digits.slice(0, -decimals)) + (fractional ? (language === "fr" ? "," : ".") + fractional : "");
@@ -346,6 +352,7 @@ function applyLocale() {
   updateOverview();
   if (draft) reviewFields();
   if (workPage) renderWorkJobs();
+  if (inspectedEconomy) renderEconomicAccounting();
 }
 function route() {
   const target = location.hash.slice(1);
@@ -1147,10 +1154,29 @@ register("work-commission-form",async input=>{
   const result = await rpc("job-commission",{account,terms:{...fields,display_amount:enteredAmount(input.get("amount").trim())}});
   if (selected === account) openReview(result.request,result.review);
 });
+function renderEconomicAccounting() {
+  get("economic-accounting").hidden = !inspectedEconomy;
+  if (!inspectedEconomy) return;
+  const {record, accounting} = inspectedEconomy;
+  const decimals = accounting.supply.decimals;
+  set("economic-asset-name", record.name);
+  set("economic-supply", units(accounting.supply.atoms, decimals));
+  set("economic-liquid", units(accounting.liquid_atoms, decimals));
+  set("economic-escrow", units(accounting.liability_atoms, decimals));
+  set("economic-turnover", units(accounting.gross_atoms, decimals));
+}
 register("compute-record-form", async input => {
   const output = get("compute-record");
   output.hidden = true;
-  const result = await rpc("inspect-compute", {section:input.get("section"), key:input.get("key").trim()});
+  inspectedEconomy = null;
+  renderEconomicAccounting();
+  const section = input.get("section");
+  const result = await rpc("inspect-compute", {section, key:input.get("key").trim()});
+  if (section === "wide_economy") {
+    const view = JSON.parse(result.document);
+    if (view.accounting) inspectedEconomy = view;
+    renderEconomicAccounting();
+  }
   output.textContent = result.document;
   output.hidden = false;
 });

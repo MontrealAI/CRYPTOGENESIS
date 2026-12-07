@@ -132,6 +132,10 @@ class WideEconomicFabricTests(unittest.TestCase):
             self.send("member", "refund", instrument=refund, amount=self.amount(asset, 1))
             escrow = fabric.reconcile(self.chain)[asset]
             self.assertEqual(escrow["liability_atoms"], "2")
+            verified_asset = loads(app.inspect_compute({"section": fabric.FIELD, "key": f"asset/{asset}"})["document"])
+            self.assertEqual(verified_asset["accounting"], escrow)
+            self.assertEqual(verified_asset["accounting"]["liquid_atoms"], str(supply - 2))
+            self.assertEqual(verified_asset["state_root"], self.chain.state_commitment())
             mid = self.chain
             self.send("worker", "deliver", instrument=root, evidence=self.proof_of_work)
             self.send("reviewer", "settle", instrument=root, evidence=self.proof_of_work,
@@ -139,6 +143,7 @@ class WideEconomicFabricTests(unittest.TestCase):
             key = f"balance/{asset}/worker"
             inspected = loads(app.inspect_compute({"section": fabric.FIELD, "key": key})["document"])
             self.assertEqual(inspected["record"]["atoms"], str(payout + 1))
+            self.assertNotIn("accounting", inspected)
             proof = native_sdk.record_proof(self.chain, fabric.FIELD, key)
             self.assertEqual(native_sdk.verify_record_proof(proof, self.chain.state_commitment(),
                                                              fabric.FIELD, key), inspected["record"])
@@ -183,7 +188,7 @@ class WideEconomicFabricTests(unittest.TestCase):
         full = self.amount(asset, quantity.MAX_ATOMS)
         self.send("member", "transfer", amount=full, recipient="worker")
         self.send("worker", "transfer", amount=full, recipient="member")
-        current = fabric.reconcile(self.chain)[asset]
+        current = native_sdk.inspect_application(self.chain, fabric.FIELD, f"asset/{asset}")["accounting"]
         self.assertEqual(current["gross_atoms"], str(2 * quantity.MAX_ATOMS))
         self.assertEqual(int(current["gross_atoms"]).bit_length(), 257)
         malformed = (True, 1, "01", "-1", str(quantity.MODULUS), "1e38")

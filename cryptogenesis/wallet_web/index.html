@@ -355,6 +355,16 @@
             <label for="compute-record-key" data-t="computeKey">Record ID</label>
             <input id="compute-record-key" name="key" required maxlength="266" autocomplete="off" spellcheck="false">
             <button type="submit" class="quiet" data-t="viewCompute">Verify record</button>
+            <div id="economic-accounting" aria-live="polite" hidden>
+              <h4 id="economic-asset-name"></h4>
+              <p data-t="wideAccountingSource">Derived from the wallet’s verified checkpoint.</p>
+              <dl class="facts">
+                <div><dt data-t="wideSupply">Issued supply</dt><dd id="economic-supply"></dd></div>
+                <div><dt data-t="wideLiquid">Liquid balances</dt><dd id="economic-liquid"></dd></div>
+                <div><dt data-t="wideEscrow">Open escrow</dt><dd id="economic-escrow"></dd></div>
+                <div><dt data-t="wideTurnover">Cumulative transfers and settlements</dt><dd id="economic-turnover"></dd></div>
+              </dl>
+            </div>
             <pre id="compute-record" class="compute-record" aria-live="polite" tabindex="0" hidden></pre>
           </form>
         </article>
