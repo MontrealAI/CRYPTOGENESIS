@@ -1,0 +1,51 @@
+# SOVEREIGN KEY Ω — Desktop Wallet
+
+[English](#english) · [Français](#français)
+
+## English
+
+Download the **separately authenticated Desktop Wallet** for your operating system.
+
+| Platform | Open the wallet |
+| --- | --- |
+| macOS 14 or later | Open the signed and notarized DMG. Drag **SOVEREIGN Wallet** into **Applications**, then open it from Applications. Choose the Apple Silicon or Intel download that matches your Mac. |
+| Windows x64 | Open the signed installer. Choose English or French and select **Install**. Open **SOVEREIGN Wallet** from Start. |
+| Ubuntu 24.04 Desktop, x86-64 | Open the authenticated Debian package in your graphical software installer. Open **SOVEREIGN Wallet** from the applications menu. |
+
+The app opens the wallet in your default browser through an authenticated local session. Its packaged Python, OpenSSL and libsodium provide the wallet runtime. Keep your normal system security settings.
+
+1. Choose **Create wallet**, enter a name and a passphrase of at least 16 characters, then select **Create wallet**. Keep a copy of the encrypted backup if you will need to move this vault to another device.
+2. To restore that vault, choose **Recover wallet**, select the encrypted backup and enter its passphrase. An existing RC.13 encrypted vault backup uses the same format.
+3. For an on-chain account, connect to an authenticated TEST network in **Network**. An existing account can sponsor new account registration. The wallet shows certified balances and history after verification.
+4. Use **Wallet updates** in **Network** to check for a release authorized by the installed release quorum. The wallet checks the selected platform, approval, expiry, sequence and downloaded bytes before opening the installer. Your operating system handles the installation.
+
+**Scope.** The Desktop Wallet is a separate software edition for controlled TEST use. Recovery from 24 words follows the separately qualified TEST procedure. The consumer vault recovery above uses an encrypted backup. [Wallet recovery scope](WALLET-KEY-RC13.md)
+
+## Français
+
+Téléchargez le **Portefeuille pour ordinateur authentifié séparément** pour votre système.
+
+| Plateforme | Ouvrir le portefeuille |
+| --- | --- |
+| macOS 14 ou version ultérieure | Ouvrez le DMG signé et notarié. Glissez **SOVEREIGN Wallet** dans **Applications**, puis ouvrez-le depuis Applications. Choisissez le téléchargement Apple Silicon ou Intel correspondant à votre Mac. |
+| Windows x64 | Ouvrez le programme d’installation signé. Choisissez le français ou l’anglais, puis sélectionnez **Installer**. Ouvrez **SOVEREIGN Wallet** depuis le menu Démarrer. |
+| Ubuntu 24.04 pour ordinateur, x86-64 | Ouvrez le paquet Debian authentifié avec votre gestionnaire de logiciels graphique. Ouvrez **SOVEREIGN Wallet** depuis le menu des applications. |
+
+Le portefeuille s’ouvre dans votre navigateur par défaut au moyen d’une session locale authentifiée. Python, OpenSSL et libsodium sont intégrés au programme. Conservez les réglages de sécurité habituels de votre système.
+
+1. Choisissez **Créer un portefeuille**, puis saisissez un nom et une phrase secrète d’au moins 16 caractères. Conservez une copie de la sauvegarde chiffrée si vous devez déplacer ce coffre vers un autre appareil.
+2. Pour retrouver ce coffre, choisissez **Récupérer un portefeuille**, sélectionnez la sauvegarde chiffrée, puis saisissez sa phrase secrète. Les sauvegardes chiffrées de la RC.13 utilisent le même format.
+3. Pour utiliser un compte sur la chaîne, connectez-vous à un réseau TEST authentifié dans **Réseau**. Un compte existant peut parrainer l’inscription d’un nouveau compte. Le portefeuille affiche les soldes et l’historique certifiés après vérification.
+4. Dans **Réseau**, ouvrez **Mises à jour du portefeuille**. Le portefeuille vérifie le quorum de publication, la plateforme, l’expiration, le numéro de version et les octets téléchargés avant d’ouvrir le programme. L’installation est gérée par votre système.
+
+**Périmètre.** Ce portefeuille est une édition logicielle distincte destinée à TEST. La récupération par 24 mots suit la procédure TEST qualifiée séparément. La récupération graphique du coffre décrite ici utilise une sauvegarde chiffrée. [Périmètre de récupération](WALLET-KEY-RC13.md#français)
+
+## Release qualification
+
+The desktop workflow builds the four candidates on their native platforms, downloads their exact bytes to fresh hosted jobs, and exercises their bundled cryptographic providers and the English creation and French recovery journeys. The macOS candidate uses an ad hoc signature for packaging checks. Windows candidates are unsigned. The resulting artifacts are qualification evidence.
+
+A separate release uses tags of the form `sovereign-wallet-desktop-1` and attaches the exact source, dependency pins, provenance, checksums and receipts. A trusted reviewer supplies the update policy and its independent pin when staging every release build. The installers are authorized as exact bytes under the pinned wallet release quorum. Each signed platform approval goes into the `wallet-updates` branch under its platform name such as `macos-arm64.json` after those bytes and their release have been verified. The wallet keeps its latest verified update sequence in private state.
+
+For macOS, the release form of `package-wallet-dmg.sh` uses a Developer ID Application identity, team ID and an authorized `notarytool` keychain profile. Configure those in the protected signing environment. Retain the app and disk image signature and stapling receipts. Use a recognized publisher and a trusted timestamp to sign the Windows installer and uninstaller through the authorized Windows signing service.
+
+Verify the actual public downloads on clean supported installations with their ordinary security settings. On Mac, exercise Finder download quarantine, drag-and-drop installation and Gatekeeper on both architectures. On Windows, exercise the download, SmartScreen and the graphical per-user wizard. On Ubuntu Desktop, exercise the graphical package installer and applications menu. Record creation, recovery, restart, the supported TEST payment journey and update acceptance from the public URLs before promoting the release.

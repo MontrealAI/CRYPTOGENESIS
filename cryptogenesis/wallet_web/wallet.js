@@ -228,7 +228,27 @@ Object.assign(fr, {agentMandate:"Mandat d’agent",agentMandateFile:"Mandat pré
   agentMandateSaved:"Mandat signé exporté",agentMandateRegistered:"Mandat signé inscrit",agentMandateStale:"Relisez le mandat à la hauteur certifiée actuelle."});
 
 const get = id => document.getElementById(id);
-let language = localStorage.getItem("sovereign-language") === "fr" ? "fr" : "en";
+Object.assign(en, {
+  welcome:"Open your wallet",welcomeGuide:"Create a wallet on this device or recover one from an encrypted backup.",
+  createWallet:"Create wallet",recoverWallet:"Recover wallet",allVaultTools:"All vault tools",
+  createWalletGuide:"Choose a passphrase of at least 16 characters. It protects the keys on this device.",
+  updates:"Wallet updates",checkUpdate:"Check for updates",openUpdate:"Download and open verified installer",
+  updateNone:"No newer signed update is available.",updateChecking:"Checking the signed release…",
+  updateQualified:"Verified update",updateOpened:"The verified installer is ready. Follow your operating system’s prompts.",
+  desktopVersion:"Desktop release",desktopCandidate:"Qualification build"
+});
+Object.assign(fr, {
+  welcome:"Ouvrir votre portefeuille",welcomeGuide:"Créez un portefeuille sur cet appareil ou restaurez une sauvegarde chiffrée.",
+  createWallet:"Créer un portefeuille",recoverWallet:"Récupérer un portefeuille",allVaultTools:"Tous les outils du coffre",
+  createWalletGuide:"Choisissez une phrase secrète d’au moins 16 caractères. Elle protège les clés sur cet appareil.",
+  updates:"Mises à jour du portefeuille",checkUpdate:"Rechercher des mises à jour",openUpdate:"Télécharger et ouvrir le programme vérifié",
+  updateNone:"Aucune mise à jour signée plus récente n’est disponible.",updateChecking:"Vérification de la version signée…",
+  updateQualified:"Mise à jour vérifiée",updateOpened:"Le programme vérifié est prêt. Suivez les indications de votre système.",
+  desktopVersion:"Version pour ordinateur",desktopCandidate:"Version de qualification"
+});
+const locale = localStorage.getItem("sovereign-language") || navigator.language;
+let language = locale?.toLowerCase().startsWith("fr") ? "fr" : "en";
+let verifiedUpdate = null;
 let selected = localStorage.getItem("sovereign-account") || "";
 let latest = null;
 let verifiedOmega = null;
@@ -327,8 +347,13 @@ function applyLocale() {
 }
 function route() {
   const target = location.hash.slice(1);
-  const section = [...document.querySelectorAll(".view")].find(view => view.id === target)?.id || "overview";
+  const journey = target === "create" || target === "recover" ? target : "";
+  const section = journey ? "vault" : [...document.querySelectorAll(".view")].find(view => view.id === target)?.id || "overview";
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== section;
+  get("vault").dataset.journey = journey;
+  get("vault-journey").hidden = !journey;
+  if (journey === "create" && !get("vault-name").value) get("vault-name").value = "wallet";
+  if (journey === "recover" && !get("restore-name").value) get("restore-name").value = "wallet";
   for (const item of document.querySelectorAll("#navigation a")) {
     if (item.hash === "#" + section) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
@@ -361,7 +386,13 @@ function updateOverview() {
   set("network-scope", scope ? translate(scope) : "");
   get("network-scope").hidden = !scope;
   get("network-scope").dataset.kind = network?.scope || "";
-  get("welcome").hidden = !(latest?.managed && !network?.configured);
+  get("welcome").hidden = !(latest?.managed && !latest.vaults.length && !latest.accounts.length);
+  get("desktop-updates").hidden = !latest?.desktop_release;
+  get("check-update").hidden = !latest?.desktop_release?.updates;
+  if (latest?.desktop_release) {
+    const release = latest.desktop_release;
+    set("desktop-release", translate(release.updates ? "desktopVersion" : "desktopCandidate") + " " + number(release.sequence));
+  }
   get("network-form").hidden = latest?.managed === false;
   get("gateway-form").hidden = !(network?.configured && latest?.managed);
   get("sync-network").hidden = !(network?.configured && latest?.managed);
@@ -1281,6 +1312,25 @@ register("new-account-form", async input => {
   notice(translate("savedAccount"));
 });
 action("new-card-save", () => download("sovereign-receive.json", newCard));
+action("check-update", async () => {
+  verifiedUpdate = null;
+  get("install-update").hidden = true;
+  get("update-result").hidden = false;
+  set("update-result", translate("updateChecking"));
+  const result = await rpc("check-update", {});
+  verifiedUpdate = result.update;
+  get("install-update").hidden = !verifiedUpdate;
+  set("update-result", verifiedUpdate
+    ? translate("updateQualified") + " " + number(verifiedUpdate.sequence) + " · " + verifiedUpdate.source.slice(0, 12)
+    : translate("updateNone"));
+});
+action("install-update", async () => {
+  if (!verifiedUpdate) return;
+  await rpc("install-update", {approval:verifiedUpdate.approval});
+  verifiedUpdate = null;
+  get("install-update").hidden = true;
+  set("update-result", translate("updateOpened"));
+});
 action("check-backup", async () => {
   const password = get("restore-pass");
   const file = get("backup-file");

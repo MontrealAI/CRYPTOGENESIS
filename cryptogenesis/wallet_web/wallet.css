@@ -136,3 +136,10 @@ dialog::backdrop { background: #0a0712d9; backdrop-filter: blur(3px); }
 @media (max-width: 330px) { .creds { grid-template-columns: minmax(0, 1fr); } }
 
 .compute-record { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 17rem; overflow: auto; }
+.welcome-network { display: inline-block; margin-top: .85rem; }
+.vault-journey { margin-bottom: 1.15rem; }
+#vault[data-journey="create"] .split, #vault[data-journey="recover"] .split {
+  grid-template-columns: minmax(0, 33rem);
+}
+#vault[data-journey="create"] .split > :not(#create-form),
+#vault[data-journey="recover"] .split > :not(#restore-form) { display: none; }

@@ -1,0 +1,13 @@
+files = [defines["app"]]
+symlinks = {"Applications": "/Applications"}
+icon_locations = {"SOVEREIGN Wallet.app": (165, 154), "Applications": (471, 154)}
+window_rect = ((140, 160), (636, 310))
+icon_size = 116
+text_size = 14
+background = "builtin-arrow"
+show_status_bar = False
+show_tab_view = False
+show_toolbar = False
+show_sidebar = False
+default_view = "icon-view"
+format = "UDZO"

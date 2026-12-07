@@ -7,10 +7,16 @@ import os
 from pathlib import Path
 import re
 import stat
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 from time import time
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
 
 from . import history, wallet
-from .codec import canonical, digest
+from .codec import MAX_BYTES, canonical, digest, loads
 from .crypto import OpenSSLCrypto
 from .ledger import PQ_ONLY_ALGORITHMS, _identifier, _integer, _object
 from .wallet_storage import private_directory, private_lock, regular_fd
@@ -21,7 +27,16 @@ RELEASE = "cryptogenesis.wallet.release.v1"
 DOMAIN = b"CRYPTOGENESIS/wallet-release/v1\x00"
 _SHA256 = re.compile(r"[a-f0-9]{64}")
 _GIT = re.compile(r"[a-f0-9]{40}")
-_PACKAGE = re.compile(r"SOVEREIGN-WALLET-([a-f0-9]{12})(?:\.tar\.gz|-(?:macos|windows-x64)\.zip)")
+_DESKTOP_PACKAGES = {
+    "macos-arm64": "-macos-arm64.dmg",
+    "macos-x64": "-macos-x64.dmg",
+    "windows-x64": "-windows-x64.exe",
+    "linux-amd64": "-linux-amd64.deb",
+}
+_PACKAGE = re.compile(r"SOVEREIGN-WALLET-([a-f0-9]{12})(?:\.tar\.gz|-(?:macos|windows-x64)\.zip|"
+                      + "|".join(map(re.escape, _DESKTOP_PACKAGES.values())) + ")")
+_METADATA = "https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/wallet-updates/"
+_RELEASES = "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/"
 
 
 def policy_pin(policy):
@@ -41,7 +56,7 @@ def package_identity(package, size):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def verify(policy, pin, signed, package, *, now, retained=None, backend=None):
+def verify_manifest(policy, pin, signed, filename, *, now, retained=None, backend=None):
     backend = backend if backend is not None else OpenSSLCrypto()
     _object(policy, {"schema", "minimum_sequence", "signers", "threshold"}, "wallet release policy")
     history._commitment(pin, "independent wallet release policy digest")
@@ -65,7 +80,7 @@ def verify(policy, pin, signed, package, *, now, retained=None, backend=None):
     if (target["schema"] != RELEASE or type(target["commit"]) is not str or not _GIT.fullmatch(target["commit"])
             or type(target["filename"]) is not str or not (package_match := _PACKAGE.fullmatch(target["filename"]))
             or package_match[1] != target["commit"][:12]
-            or Path(package).name != target["filename"] or type(target["sha256"]) is not str
+            or filename != target["filename"] or type(target["sha256"]) is not str
             or not _SHA256.fullmatch(target["sha256"])):
         raise ValueError("wallet manifest does not identify the exact release package")
     floor = _integer(policy["minimum_sequence"], 1, label="minimum release sequence")
@@ -88,10 +103,112 @@ def verify(policy, pin, signed, package, *, now, retained=None, backend=None):
         if not all(backend.verify(suite, signers[name][suite], signature, transcript)
                    for suite, signature in proof.items()):
             raise ValueError("wallet release signature does not match the exact manifest")
-    size = _integer(target["size"], 1, 512 * 1024 * 1024, "wallet package bytes")
-    if not compare_digest(package_identity(package, size), target["sha256"]):
-        raise ValueError("wallet update bytes differ from the signed digest")
+    _integer(target["size"], 1, 512 * 1024 * 1024, "wallet package bytes")
     return {"policy": pin, "sequence": sequence, "manifest": identity, "verified_at": checked}
+
+
+def verify(policy, pin, signed, package, *, now, retained=None, backend=None):
+    result = verify_manifest(policy, pin, signed, Path(package).name, now=now, retained=retained, backend=backend)
+    target = signed["manifest"]
+    if not compare_digest(package_identity(package, target["size"]), target["sha256"]):
+        raise ValueError("wallet update bytes differ from the signed digest")
+    return result
+
+
+def _response(url, hosts):
+    def check_endpoint(address):
+        endpoint = urlsplit(address)
+        if (endpoint.scheme != "https" or endpoint.hostname not in hosts
+                or endpoint.port not in (None, 443) or endpoint.username is not None):
+            raise ValueError("unexpected wallet release host")
+
+    class ReleaseRedirect(HTTPRedirectHandler):
+        def redirect_request(self, request, response, code, message, headers, new_url):
+            check_endpoint(new_url)
+            return super().redirect_request(request, response, code, message, headers, new_url)
+
+    check_endpoint(url)
+    return build_opener(ReleaseRedirect()).open(url, timeout=15)
+
+
+class DesktopUpdates:
+    """Fetch only product-scoped releases authorized by the installed release quorum."""
+
+    def __init__(self, directory, policy, pin, target, installed):
+        self.directory = private_directory(directory, "wallet updates need a private local directory")
+        self.policy, self.pin = policy, pin
+        self.target, self.installed = target, installed
+        self.suffix = _DESKTOP_PACKAGES[target]
+        self.floor = self.directory / "update-floor.json"
+
+    def _approval(self):
+        try:
+            with _response(_METADATA + self.target + ".json", {"raw.githubusercontent.com"}) as response:
+                signed = loads(response.read(MAX_BYTES + 1))
+        except HTTPError as error:
+            if error.code == 404:
+                return None, None
+            raise
+        manifest = signed["manifest"]
+        filename = manifest["filename"]
+        if type(filename) is not str or not filename.endswith(self.suffix):
+            raise ValueError("the signed wallet release targets a different platform")
+        retained = None
+        if self.floor.exists() or self.floor.is_symlink():
+            retained = wallet._read_regular(self.floor, private=True)
+        checked = verify_manifest(self.policy, self.pin, signed, filename, now=int(time()), retained=retained)
+        return (signed, checked) if checked["sequence"] > self.installed else (None, None)
+
+    def check(self, data):
+        _object(data, set(), "wallet update check")
+        with private_lock(self.directory / "instance.lock"):
+            signed, checked = self._approval()
+        if signed is None:
+            return {"update": None}
+        return {"update": {"sequence": checked["sequence"], "approval": checked["manifest"],
+                           "source": signed["manifest"]["commit"], "size": signed["manifest"]["size"]}}
+
+    def install(self, data):
+        _object(data, {"approval"}, "reviewed wallet update")
+        with private_lock(self.directory / "instance.lock"):
+            signed, checked = self._approval()
+            if checked is None or data["approval"] != checked["manifest"]:
+                raise ValueError("review the current signed wallet update before downloading it")
+            target = signed["manifest"]
+            filename = target["filename"]
+            url = f'{_RELEASES}sovereign-wallet-desktop-{checked["sequence"]}/{filename}'
+            with TemporaryDirectory(dir=self.directory) as staging:
+                staged = Path(staging) / filename
+                self._download(url, staged, target["size"])
+                current = verify(self.policy, self.pin, signed, staged, now=int(time()), retained=checked)
+                package = self.directory / filename
+                staged.replace(package)
+            wallet.write_json(self.floor, current, replace=self.floor.exists())
+            self._open_installer(package)
+        return {"sequence": checked["sequence"]}
+
+    @staticmethod
+    def _download(url, destination, size):
+        hosts = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
+        with _response(url, hosts) as response, destination.open("xb") as output:
+            remaining = size
+            while remaining:
+                chunk = response.read(min(1024 * 1024, remaining))
+                if not chunk:
+                    raise ValueError("incomplete signed wallet installer")
+                output.write(chunk)
+                remaining -= len(chunk)
+            if response.read(1):
+                raise ValueError("wallet installer exceeds its signed size")
+
+    @staticmethod
+    def _open_installer(package):
+        if os.name == "nt":
+            os.startfile(package)
+            return
+        opener = "/usr/bin/open" if sys.platform == "darwin" else "/usr/bin/xdg-open"
+        subprocess.Popen((opener, str(package)), stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def main(argv=None):

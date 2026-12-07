@@ -56,6 +56,7 @@ REPLAY_FILE_PROFILES = {
     "ba4e2b1a01a9b1ac5f077086e3e1a4410b5c90570dc894039250a3ef9e425465",  # TEST compensation evolution
     "a75706d9273ad9f884ee4bb456b3143afbb5cc0d7efc7f7e1c1395e69a7015b2",  # Checked proposal reuse
     "b2fc3dc21c4516e55627c01b5b87df258542b351db361f273bfdb35060d14209",  # Backup and QR wallet journey
+    "116dbb5407775633b18368d605aec82bbc075bf3e7a97fb375ac13258453833a",  # Desktop wallet provider selection
 }
 # The archived producer's statement stays at its original 15 files. These eight additional
 # files are executing reader, wallet and Jobs paths independently reviewed on the three trees.
@@ -159,6 +160,13 @@ PAYMENT_WALLET_EXTRA_FILES = (
     "sovereign_compute/evm.py",
     "cryptogenesis/wallet_web/index.html",
     "cryptogenesis/wallet_web/wallet.js",
+)
+DESKTOP_WALLET_PROFILE = "a45510c7e256193ee870efdb344102818e6746c3ab29b5dead5b989f2bc20029"
+DESKTOP_WALLET_CLOSURE = "eb519e8a25d44d70217c6fb754de63301357bfef89302e47a1dd84278f0a9fa4"
+DESKTOP_WALLET_EXTRA_FILES = (
+    "cryptogenesis/_evp.py",
+    "cryptogenesis/wallet_update.py",
+    "cryptogenesis/wallet_web/wallet.css",
 )
 COMPENSATION_REPLAY_PROFILES = {
     COMPENSATION_WALLET_PROFILE: COMPENSATION_REPLAY_CLOSURE,
@@ -314,17 +322,21 @@ def verify_source_files(source, recorded, installed_root):
         wallet_profile = sha256(canonical(installed)).hexdigest()
         authenticated_profile = AUTHENTICATED_STORAGE_REPLAY_PROFILES.get(wallet_profile)
         compensation_closure = COMPENSATION_REPLAY_PROFILES.get(wallet_profile)
-        if wallet_profile == PAYMENT_WALLET_PROFILE:
+        if wallet_profile in (PAYMENT_WALLET_PROFILE, DESKTOP_WALLET_PROFILE):
             extras = (RESOURCE_REPLAY_EXTRA_FILES + TEMPORAL_REPLAY_EXTRA_FILES
                       + DIRECT_TIMED_REPLAY_EXTRA_FILES + AUTHENTICATED_STORAGE_REPLAY_EXTRA_FILES
                       + (WALLET_HANDOFF_CODEC, COMPENSATION_SOURCE) + PAYMENT_WALLET_EXTRA_FILES)
+            expected_closure = PAYMENT_WALLET_CLOSURE
+            if wallet_profile == DESKTOP_WALLET_PROFILE:
+                extras += DESKTOP_WALLET_EXTRA_FILES
+                expected_closure = DESKTOP_WALLET_CLOSURE
             for name in extras:
                 check((installed_root / name).is_file(),
                       "installed wallet handoff codec is missing" if name == WALLET_HANDOFF_CODEC
                       else "installed validator compensation source is missing" if name == COMPENSATION_SOURCE
                       else "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
                 installed[name] = sha256((installed_root / name).read_bytes()).hexdigest()
-            check(sha256(canonical(installed)).hexdigest() == PAYMENT_WALLET_CLOSURE,
+            check(sha256(canonical(installed)).hexdigest() == expected_closure,
                   "installed wallet and native inspection dependencies differ from the enrolled replay profiles")
             return
         if authenticated_profile is not None or wallet_profile == WALLET_HANDOFF_BASE or compensation_closure is not None:

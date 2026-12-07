@@ -154,12 +154,15 @@ class CheckpointWalletHistory:
 
 
 class WalletApplication:
-    def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None, agent_store=None, device=None):
+    def __init__(self, history, vault, gateway=None, *, network=None, proposal_inbox=None, agent_store=None, device=None,
+                 desktop_release=None, updates=None):
         self.history, self.vault, self.fixed_gateway = history, vault, gateway
         self.network = network
         self.proposal_inbox = proposal_inbox
         self.agent_store = agent_store
         self.device = device
+        self.desktop_release = desktop_release
+        self.updates = updates
         self.device_lock = Lock()
         self.local = LocalWalletState(vault.root / "local-state")
         self.routes = {
@@ -184,6 +187,8 @@ class WalletApplication:
             "agent-drafts": self.agent_drafts, "review-agent-draft": self.review_agent_draft, "sign-device": self.sign_device,
             "review-agent-revocation": self.review_agent_revocation, "revoke-agent": self.revoke_agent,
         }
+        if updates is not None:
+            self.routes.update({"check-update": updates.check, "install-update": updates.install})
 
     @property
     def gateway(self):
@@ -226,6 +231,8 @@ class WalletApplication:
                   "network": network, "managed": self.network is not None, "verified": ledger is not None,
                   "accounts": [], "pending": [], "decimals": 0, "compute_enabled": False,
                   "device_signing": self.device is not None, "agent_drafts": self.agent_store is not None}
+        if self.desktop_release is not None:
+            result["desktop_release"] = {"sequence": self.desktop_release, "updates": self.updates is not None}
         if network["chain_id"]:
             tracked = self.local.accounts(network["chain_id"])
             result["accounts"] = [{"name": name, "watch_only": vault is None} for name, vault in tracked.items()]
@@ -1003,7 +1010,7 @@ def open_wallet_window(url):
         raise ValueError("could not open the active local wallet window")
 
 
-def main(argv=None):
+def main(argv=None, *, desktop=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--genesis", type=Path)
     parser.add_argument("--seals", type=Path)
@@ -1057,8 +1064,17 @@ def main(argv=None):
             from .ledger_adapter import open_ledger
 
             device = partial(open_ledger, args.ledger_hid_path)
+        desktop_release, updates = None, None
+        if desktop is not None:
+            resources, release = desktop
+            desktop_release = release["sequence"]
+            if release["policy_pin"] is not None:
+                from .wallet_update import DesktopUpdates
+                updates = DesktopUpdates(args.data_dir / "updates", wallet.read_json(resources / "update-policy.json"),
+                                         release["policy_pin"], release["target"], desktop_release)
         application = WalletApplication(chain, vault, gateway, network=network, proposal_inbox=args.proposal_inbox,
-                                        agent_store=args.agent_store, device=device)
+                                        agent_store=args.agent_store, device=device, desktop_release=desktop_release,
+                                        updates=updates)
         guard = desktop_instance(vault.root) if network is not None else nullcontext()
         marker = application.local.root / "launch-session.json"
         try:

@@ -4,6 +4,7 @@ from base64 import b64decode, b64encode
 from contextlib import nullcontext
 from copy import deepcopy
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import time
@@ -252,6 +253,31 @@ class FinalWalletControls(unittest.TestCase):
             package.write_bytes(data[:-1] + b"X")
             with self.assertRaisesRegex(ValueError, "signed digest"):
                 wallet_update.verify(authority, pin, signed, package, now=now, backend=self.backend)
+
+            desktop_manifest = {**manifest, "filename": f"SOVEREIGN-WALLET-{commit[:12]}-macos-arm64.dmg"}
+            desktop_signed = approved(desktop_manifest)
+            updates = wallet_update.DesktopUpdates(Path(root) / "desktop", authority, pin, "macos-arm64", installed=1)
+            requested = []
+
+            def response(url, hosts):
+                requested.append(url)
+                return BytesIO(canonical(desktop_signed)) if url.startswith(wallet_update._METADATA) else BytesIO(data)
+
+            with patch.object(wallet_update, "_response", side_effect=response), patch.object(updates, "_open_installer") as open_package:
+                first = updates.check({})["update"]
+                self.assertEqual(first["sequence"], 3)
+                with self.assertRaisesRegex(ValueError, "review"):
+                    updates.install({"approval": "wrong approval"})
+                open_package.assert_not_called()
+                result = updates.install({"approval": first["approval"]})
+                self.assertEqual(result["sequence"], 3)
+                open_package.assert_called_once_with(updates.directory / desktop_manifest["filename"])
+                self.assertEqual(wallet.read_json(updates.floor)["sequence"], 3)
+                self.assertEqual(requested[-1], wallet_update._RELEASES
+                                 + "sovereign-wallet-desktop-3/" + desktop_manifest["filename"])
+                wrong_target = wallet_update.DesktopUpdates(Path(root) / "intel", authority, pin, "macos-x64", installed=1)
+                with self.assertRaisesRegex(ValueError, "different platform"):
+                    wrong_target.check({})
 
     def test_named_extensions_cannot_get_wallet_permissions(self):
         chain = self.fixture.chain()
