@@ -30,6 +30,8 @@ L'infrastructure de survie cryptographique pour l'ère de la superintelligence.
 
 Le code source du portefeuille permet de vérifier une sauvegarde selon les clés certifiées du compte et de lire un code QR de proposition de transfert non signée. [Guide du portefeuille](docs/WALLET-BACKUP-AND-HANDOFF.md#vérifier-les-sauvegardes-et-les-propositions-de-transfert) · [Registre des capacités et des preuves](docs/SOVEREIGN-WALLET-CAPABILITIES.json)
 
+Authentifiez hors ligne le premier installateur avec une politique de publication obtenue indépendamment et son approbation signée. [Guide de vérification](docs/WALLET-DESKTOP.md#vérifier-le-premier-installateur)
+
 La version expérimentale de SOVEREIGN KEY Ω rétablit l’accès aux comptes natifs inscrits dans un portefeuille TEST isolé à l’aide de 24 mots BIP-39 et d’un secret facultatif. Le guide présente la création, la récupération et la migration d’un compte existant. [Guide SOVEREIGN KEY Ω pour le réseau TEST](qualification/sovereign_key_recovery/README.md#français)
 
 **TRANSCENDENCE** ajoute un graphe de dépendances fondé sur les archives certifiées, une fonderie de politiques de signature et un essai borné de relève du consensus. L’explorateur attesté présente les limites de propriété et de quorum en français et en anglais. [Résultats et reproduction](docs/TRANSCENDENCE.md#français)

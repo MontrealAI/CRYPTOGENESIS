@@ -8,7 +8,7 @@ from cryptogenesis.financial_gate import ReviewedCompute
 from cryptogenesis.history import _check_no_role_overlap
 from cryptogenesis.ledger import LedgerError, _object
 from cryptogenesis.wallet import read_json
-from sovereign_compute import native
+from sovereign_compute import native, wide_economy
 from sovereign_compute.proof_bundle import load_history
 
 from . import compute_commissioning, production_profile
@@ -29,7 +29,8 @@ def verify(target, request, *, release, topology, at_unix, protected_keys=()):
         raise LedgerError("review package has another financial destination")
     source = Path(request["history"])
     shadow = load_history(source, request["pins"])
-    expected = {key: value for key, value in proposed["native_compute"].items() if not key.startswith("omega_")}
+    expected = {key: value for key, value in proposed["native_compute"].items()
+                if not key.startswith("omega_") and key != wide_economy.FIELD}
     expected["profile"] = native.STRICT_PROFILE
     if "financial_authority" in shadow.genesis or shadow.genesis.get("native_compute") != expected:
         raise LedgerError("finite resource and fees differ from the reviewed valueless strict profile")

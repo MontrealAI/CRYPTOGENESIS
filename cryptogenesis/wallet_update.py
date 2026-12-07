@@ -37,6 +37,8 @@ _PACKAGE = re.compile(r"SOVEREIGN-WALLET-([a-f0-9]{12})(?:\.tar\.gz|-(?:macos|wi
                       + "|".join(map(re.escape, _DESKTOP_PACKAGES.values())) + ")")
 _METADATA = "https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/wallet-updates/"
 _RELEASES = "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/"
+_MIRROR_HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?")
+_MIRROR_PATH = re.compile(r"(?:/[A-Za-z0-9._~-]+)*/?")
 
 
 def policy_pin(policy):
@@ -115,11 +117,26 @@ def verify(policy, pin, signed, package, *, now, retained=None, backend=None):
     return result
 
 
+def _require_platform(filename, suffix):
+    if type(filename) is not str or not filename.endswith(suffix):
+        raise ValueError("the signed wallet release targets a different platform")
+
+
+def verify_first_install(policy, pin, signed, package, platform, *, now):
+    """Authenticate a local desktop installer with an independently enrolled release policy."""
+    filename = Path(package).name
+    _require_platform(filename, _DESKTOP_PACKAGES[platform])
+    result = verify(policy, pin, signed, package, now=now)
+    target = signed["manifest"]
+    return {**result, "platform": platform, "filename": filename,
+            "release": target["commit"], "sha256": target["sha256"]}
+
+
 def _response(url, hosts):
     def check_endpoint(address):
         endpoint = urlsplit(address)
-        if (endpoint.scheme != "https" or endpoint.hostname not in hosts
-                or endpoint.port not in (None, 443) or endpoint.username is not None):
+        origin = endpoint.hostname if endpoint.port in (None, 443) else f"{endpoint.hostname}:{endpoint.port}"
+        if endpoint.scheme != "https" or origin not in hosts or endpoint.username is not None:
             raise ValueError("unexpected wallet release host")
 
     class ReleaseRedirect(HTTPRedirectHandler):
@@ -129,6 +146,40 @@ def _response(url, hosts):
 
     check_endpoint(url)
     return build_opener(ReleaseRedirect()).open(url, timeout=15)
+
+
+def _mirror(value):
+    if type(value) is not str or not 1 <= len(value) <= 512 or not value.isascii() or any(
+        ord(ch) <= 32 or ord(ch) == 127 or ch in "?+#\\%" for ch in value
+    ):
+        raise ValueError("enter an HTTPS wallet mirror directory")
+    try:
+        endpoint = urlsplit(value)
+        host, port = endpoint.hostname, endpoint.port
+    except ValueError as error:
+        raise ValueError("enter an HTTPS wallet mirror directory") from error
+    if (endpoint.scheme != "https" or host is None or not _MIRROR_HOST.fullmatch(host)
+            or endpoint.username is not None or port == 0
+            or not _MIRROR_PATH.fullmatch(endpoint.path)
+            or {".", ".."} & set(endpoint.path.split("/"))):
+        raise ValueError("enter an HTTPS wallet mirror directory")
+    origin = host if port in (None, 443) else f"{host}:{port}"
+    return f"https://{origin}{endpoint.path.rstrip('/')}/"
+
+
+def _update_source(data, fields, label):
+    _object(data, label=label)
+    if "mirror" not in data:
+        _object(data, fields, label)
+        return None
+    _object(data, fields | {"mirror"}, label)
+    return _mirror(data["mirror"])
+
+
+def _review_identity(checked, mirror):
+    if mirror is None:
+        return checked["manifest"]
+    return digest("wallet-release-mirror-review-v1", [checked["manifest"], mirror])
 
 
 class DesktopUpdates:
@@ -141,18 +192,19 @@ class DesktopUpdates:
         self.suffix = _DESKTOP_PACKAGES[target]
         self.floor = self.directory / "update-floor.json"
 
-    def _approval(self):
+    def _approval(self, mirror):
+        base = mirror or _METADATA
         try:
-            with _response(_METADATA + self.target + ".json", {"raw.githubusercontent.com"}) as response:
+            with _response(base + self.target + ".json", {urlsplit(base).netloc}) as response:
                 signed = loads(response.read(MAX_BYTES + 1))
         except HTTPError as error:
+            error.close()
             if error.code == 404:
                 return None, None
             raise
         manifest = signed["manifest"]
         filename = manifest["filename"]
-        if type(filename) is not str or not filename.endswith(self.suffix):
-            raise ValueError("the signed wallet release targets a different platform")
+        _require_platform(filename, self.suffix)
         retained = None
         if self.floor.exists() or self.floor.is_symlink():
             retained = wallet._read_regular(self.floor, private=True)
@@ -160,26 +212,30 @@ class DesktopUpdates:
         return (signed, checked) if checked["sequence"] > self.installed else (None, None)
 
     def check(self, data):
-        _object(data, set(), "wallet update check")
+        mirror = _update_source(data, set(), "wallet update check")
         with private_lock(self.directory / "instance.lock"):
-            signed, checked = self._approval()
+            signed, checked = self._approval(mirror)
         if signed is None:
             return {"update": None}
-        return {"update": {"sequence": checked["sequence"], "approval": checked["manifest"],
-                           "source": signed["manifest"]["commit"], "size": signed["manifest"]["size"]}}
+        update = {"sequence": checked["sequence"], "approval": _review_identity(checked, mirror),
+                  "source": signed["manifest"]["commit"], "size": signed["manifest"]["size"]}
+        if mirror is not None:
+            update["mirror"] = mirror
+        return {"update": update}
 
     def install(self, data):
-        _object(data, {"approval"}, "reviewed wallet update")
+        mirror = _update_source(data, {"approval"}, "reviewed wallet update")
         with private_lock(self.directory / "instance.lock"):
-            signed, checked = self._approval()
-            if checked is None or data["approval"] != checked["manifest"]:
+            signed, checked = self._approval(mirror)
+            if checked is None or data["approval"] != _review_identity(checked, mirror):
                 raise ValueError("review the current signed wallet update before downloading it")
             target = signed["manifest"]
             filename = target["filename"]
-            url = f'{_RELEASES}sovereign-wallet-desktop-{checked["sequence"]}/{filename}'
+            base = mirror or _RELEASES
+            url = f'{base}sovereign-wallet-desktop-{checked["sequence"]}/{filename}'
             with TemporaryDirectory(dir=self.directory) as staging:
                 staged = Path(staging) / filename
-                self._download(url, staged, target["size"])
+                self._download(url, staged, target["size"], mirror=mirror)
                 current = verify(self.policy, self.pin, signed, staged, now=int(time()), retained=checked)
                 package = self.directory / filename
                 staged.replace(package)
@@ -188,8 +244,9 @@ class DesktopUpdates:
         return {"sequence": checked["sequence"]}
 
     @staticmethod
-    def _download(url, destination, size):
-        hosts = {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"}
+    def _download(url, destination, size, *, mirror=None):
+        hosts = ({urlsplit(mirror).netloc} if mirror else
+                 {"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"})
         with _response(url, hosts) as response, destination.open("xb") as output:
             remaining = size
             while remaining:
@@ -217,16 +274,22 @@ def main(argv=None):
     parser.add_argument("--policy-pin", required=True)
     parser.add_argument("--approval", type=Path, required=True)
     parser.add_argument("--package", type=Path, required=True)
-    parser.add_argument("--floor", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--floor", type=Path, help="verify an update and retain its rollback floor")
+    mode.add_argument("--platform", choices=_DESKTOP_PACKAGES,
+                      help="check a first installer for this platform offline and print its verification receipt")
     args = parser.parse_args(argv)
     try:
-        directory = private_directory(args.floor.parent, "the update floor needs a private locally owned directory")
-        with private_lock(directory / "instance.lock"):
-            existed = args.floor.exists() or args.floor.is_symlink()
-            retained = wallet._read_regular(args.floor, private=True) if existed else None
-            result = verify(wallet.read_json(args.policy), args.policy_pin, wallet.read_json(args.approval),
-                            args.package, now=int(time()), retained=retained)
-            wallet.write_json(args.floor, result, replace=existed)
+        policy, signed = wallet.read_json(args.policy), wallet.read_json(args.approval)
+        if args.platform is not None:
+            result = verify_first_install(policy, args.policy_pin, signed, args.package, args.platform, now=int(time()))
+        else:
+            directory = private_directory(args.floor.parent, "the update floor needs a private locally owned directory")
+            with private_lock(directory / "instance.lock"):
+                existed = args.floor.exists() or args.floor.is_symlink()
+                retained = wallet._read_regular(args.floor, private=True) if existed else None
+                result = verify(policy, args.policy_pin, signed, args.package, now=int(time()), retained=retained)
+                wallet.write_json(args.floor, result, replace=existed)
     except (ValueError, OSError, TypeError, KeyError) as error:
         parser.exit(2, f"{error}\n")
     print(canonical(result).decode())

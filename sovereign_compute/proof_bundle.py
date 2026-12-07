@@ -8,11 +8,11 @@ from cryptogenesis import state_pages
 from cryptogenesis.codec import canonical
 from cryptogenesis.ledger import LedgerError, MAX_TRANSACTIONS, _identifier, _integer, _object
 
-from . import native, native_jobs, ordinary_job_archive
+from . import native, native_jobs, ordinary_job_archive, wide_economy
 
 
 SCHEMA = "sovereign.application-proof-bundle.v1"
-SECTIONS = {name for name, _, _ in state_pages.EVM_SECTIONS}
+SECTIONS = {name for name, _, _ in state_pages.EVM_SECTIONS} | {wide_economy.FIELD}
 
 
 def load_history(source, pins):
@@ -40,8 +40,11 @@ def _selection(values):
         section, key = item
         if type(section) is not str or section not in SECTIONS:
             raise LedgerError("unknown application proof section")
-        identifier = native_jobs.job_identifier if section == "jobs" else _identifier
-        selected.append((section, identifier(key, "application record")))
+        if section == wide_economy.FIELD:
+            selected.append((section, wide_economy.record_key(key)))
+        else:
+            identifier = native_jobs.job_identifier if section == "jobs" else _identifier
+            selected.append((section, identifier(key, "application record")))
     if len(set(selected)) != len(selected):
         raise LedgerError("proof selection repeats an application record")
     return sorted(selected)
