@@ -126,9 +126,10 @@ def _seeded_key(crypto, algorithm, seed):
         C.memset(buf, 0, len(buf))
 
 
-def recover_keys(crypto, phrase: str, additional_secret: str, chain_id: str, account_index: int = 0):
+def recover_keys(crypto, phrase: str, additional_secret: str, chain_id: str, account_index: int = 0, *,
+                 seed_to_key=_seeded_key):
     """Disposable qualification keys only; no existing user seed inputs."""
-    return {name: _seeded_key(crypto, name, seed)
+    return {name: seed_to_key(crypto, name, seed)
             for name, seed in derive_inputs(phrase, additional_secret, chain_id, account_index).items()}
 
 

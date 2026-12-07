@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from base64 import b64encode
 from contextlib import ExitStack, contextmanager
+from functools import partial
 from hashlib import file_digest
 from http.client import HTTPConnection
 from pathlib import Path
@@ -23,6 +24,7 @@ from cryptogenesis.sdk import native_supply
 from cryptogenesis.wallet import write_json
 from qualification.wallet_journey import JourneyNetwork, PASSPHRASE, profile_pin
 from .__main__ import COPY
+from .botan_backend import SOURCE as BOTAN_SOURCE
 from .reference import decode_mnemonic
 
 
@@ -105,7 +107,7 @@ class Terminal:
 
 
 def _mnemonic(python, directory, library, action, vault, password, *, lang="en", phrase=None,
-              secret="", index=0, rejected=False):
+              secret="", index=0, rejected=False, botan=None):
     import pty
 
     assert (action == "restore") == (phrase is not None)
@@ -113,6 +115,9 @@ def _mnemonic(python, directory, library, action, vault, password, *, lang="en",
     master, slave = pty.openpty()
     command = [python, "-IB", "-m", "qualification.sovereign_key_recovery", action, "--data-dir", directory,
                "--libcrypto", library, "--vault", vault, "--lang", lang, "--index", str(index)]
+    if botan is not None:
+        provider, sha = botan
+        command += ["--botan-library", provider, "--botan-sha256", sha]
     try:
         with Popen(command, stdin=slave, stdout=PIPE, stderr=slave) as child:
             os.close(slave)
@@ -213,7 +218,7 @@ def _browser_spend(chromium, local, fixture, actor, password):
             browser.close()
 
 
-def _exercise(root, fixture, wheel, library, chromium, launchers):
+def _exercise(root, fixture, wheel, library, chromium, launchers, botan):
     first = _install(wheel, root / "installation-a")
     second = _install(wheel, root / "installation-b")
     launch_a, launch_b = ((path,) for path in launchers) if launchers else (
@@ -247,21 +252,19 @@ def _exercise(root, fixture, wheel, library, chromium, launchers):
 
     with _wallet(launch_b, b, fixture, connect=True) as (rpc, _):
         assert rpc("overview", {"account": owner})["vaults"] == []
-    _mnemonic(second, b, library, "restore", "wrong-secret", password_b, phrase=primary_words,
-              secret=secrets.token_urlsafe(24), rejected=True)
-    _, restore = _mnemonic(second, b, library, "restore", "restored", password_b, lang="fr",
-                           phrase=primary_words, secret=secret)
-    _, legacy = _mnemonic(second, b, library, "restore", "legacy-restored", password_b, phrase=migration_words)
-    _, recovery = _mnemonic(second, b, library, "restore", "recovery-restored", password_b,
-                            phrase=recovery_words)
+    recover = partial(_mnemonic, second, b, library, botan=botan)
+    recover("restore", "wrong-secret", password_b, phrase=primary_words,
+            secret=secrets.token_urlsafe(24), rejected=True)
+    _, restore = recover("restore", "restored", password_b, lang="fr", phrase=primary_words, secret=secret)
+    _, legacy = recover("restore", "legacy-restored", password_b, phrase=migration_words)
+    _, recovery = recover("restore", "recovery-restored", password_b, phrase=recovery_words)
     assert (restore["account"], restore["role"], restore["policy_version"], restore["index"]) == (
         owner, "spending", 1, 0)
     assert (legacy["account"], legacy["role"], legacy["policy_version"], legacy["index"]) == (
         "sponsor", "spending", 2, 3)
     assert (recovery["account"], recovery["role"], recovery["policy_version"], recovery["index"]) == (
         owner, "recovery", 1, 1)
-    replacement_words, replacement = _mnemonic(second, b, library, "prepare-rotation", "rotation", password_b,
-                                               index=2)
+    replacement_words, replacement = recover("prepare-rotation", "rotation", password_b, index=2)
     assert replacement["key_identity"] != owner
     with _wallet(launch_b, b, fixture) as (rpc, _):
         a_spend = _signed(rpc, fixture, "transfer", owner, {"to": "recipient", "amount": "31"},
@@ -341,6 +344,8 @@ def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--wheel", type=Path, required=True)
     parser.add_argument("--libcrypto", type=Path, required=True)
+    parser.add_argument("--botan-library", type=Path, help="absolute Botan TEST library used in the second installation")
+    parser.add_argument("--botan-sha256", help="independently retained SHA-256 of the Botan library")
     parser.add_argument("--source", required=True, help="exact Git source used for the wheel")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--chromium", type=Path, help="exercise the last recovered spend in the installed wallet UI")
@@ -349,11 +354,19 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if os.name != "posix":
         parser.error("this ceremony requires the POSIX mTLS peer and interactive PTY fixture")
+    if (args.botan_library is None) != (args.botan_sha256 is None):
+        parser.error("the Botan qualification library and its independently retained SHA-256 are required together")
+    botan = (args.botan_library, args.botan_sha256) if args.botan_library is not None else None
     with TemporaryDirectory(prefix="sovereign-key-one-journey-") as folder, ExitStack() as resources:
         root = Path(folder)
         fixture = JourneyNetwork(root, resources)
         receipt = _exercise(root, fixture, args.wheel.resolve(), args.libcrypto.resolve(), args.chromium,
-                            args.wallet_launchers)
+                            args.wallet_launchers, botan)
+    if botan is not None:
+        receipt["derivation_interoperability"] = {"botan_source": BOTAN_SOURCE,
+                                                  "botan_library_sha256": args.botan_sha256,
+                                                  "openssl_to_botan_restore": True,
+                                                  "botan_to_openssl_after_rotation": True}
     with args.wheel.open("rb") as stream:
         fingerprint = file_digest(stream, "sha256").hexdigest()
     args.output.write_text(json.dumps({"source": args.source, "wheel_sha256": fingerprint,
