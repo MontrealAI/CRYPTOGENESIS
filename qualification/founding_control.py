@@ -147,7 +147,8 @@ td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem);white-space:nowrap}
 """
 
 
-def _verified_observation(chain, admission, directory, opening_pin, checkpoint_pin, minimum_height, now):
+def _verified_observation(chain, admission, directory, opening_pin, checkpoint_pin, minimum_height,
+                          now, previous_checkpoint):
     receipt = wallet.read_json(directory / "commissioning-receipt.json")
     observed_at = financial_continuity.observation_time(receipt, now)
     policy, scope = financial_admission_scope(chain, admission, (), observed_at)
@@ -156,14 +157,14 @@ def _verified_observation(chain, admission, directory, opening_pin, checkpoint_p
         wallet.read_json(admission / "activation-approval.json"), **scope, at_unix=now,
         first_witness=(wallet.read_json(directory / "opening-witness-policy.json"), opening_pin,
                        wallet.read_json(directory / "opening-checkpoint.json")),
-        checkpoint_bundle=wallet.read_json(directory / "current-checkpoint.json"),
-        witness_policy=wallet.read_json(directory / "current-witness-policy.json"),
-        witness_pin=checkpoint_pin, minimum_height=minimum_height,
+        checkpoint_bundle=wallet.read_json(directory / "checkpoint.json"),
+        witness_policy=wallet.read_json(directory / "witness-policy.json"),
+        witness_pin=checkpoint_pin, minimum_height=minimum_height, previous_checkpoint=previous_checkpoint,
     )
 
 
 def review_package(genesis, consents, proposal, review, expected_review, topology_path, test_genesis, *,
-                   admission=None, at_unix=None, observation=None):
+                   admission=None, at_unix=None, observation=None, previous_checkpoint=None):
     if type(test_genesis) is not dict:
         raise ValueError("Founding Control requires the independently pinned TEST genesis")
     readback = founding_genesis_readback.verify(
@@ -186,11 +187,13 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
     }
     if observation is not None and admission is None:
         raise ValueError("Founding observation requires the retained authenticated financial package")
+    if observation is None and previous_checkpoint is not None:
+        raise ValueError("A retained checkpoint requires an observation package")
     if admission is not None:
         chain = StandardNativeLedger(genesis, VerifyOnlyCrypto())
         observed_at = int(time()) if at_unix is None else at_unix
         if observation is not None:
-            evidence = _verified_observation(chain, admission, *observation, observed_at)
+            evidence = _verified_observation(chain, admission, *observation, observed_at, previous_checkpoint)
             package["observation"] = evidence
             observed_at = evidence["commissioned_at"]
         readiness = financial_admission(chain, admission, (), observed_at, founding_review=True)
@@ -246,10 +249,11 @@ def _utc_timestamp(seconds):
 
 OBSERVATION_LABELS = {
     "en": ("Founding observation", "This offline view shows the latest verified checkpoint supplied to it.",
-           "Independent opening witness", "Witnessed checkpoint", "Enrolled validators", "Checkpoint block"),
+           "Independent opening witness", "Witnessed checkpoint", "Enrolled validators", "Checkpoint block",
+           "Save this observation anchor"),
     "fr": ("Observation de la fondation", "Cette vue hors ligne affiche le dernier point de contrôle fourni et vérifié.",
            "Attestation indépendante de l’ouverture", "Point de contrôle attesté", "Validateurs inscrits",
-           "Bloc du point de contrôle"),
+           "Bloc du point de contrôle", "Conserver l’ancre de cette observation"),
 }
 
 
@@ -308,7 +312,7 @@ def render(registry, language, constitution=""):
     notice = f'<p id="activation-hold">{hold}</p>'
     observation = registry.get("observation")
     if observation is not None:
-        title, intro, opening, checkpoint, validators, block = OBSERVATION_LABELS[language]
+        title, intro, opening, checkpoint, validators, block, anchor = OBSERVATION_LABELS[language]
         action, notice, decision_actions = "", "", ""
         review_summary = (
             f'<dl><dt>{opening}</dt><dd>{_utc_timestamp(observation["opening_witness_time"])}</dd>'
@@ -316,6 +320,7 @@ def render(registry, language, constitution=""):
             f'{_utc_timestamp(observation["checkpoint_witness_time"])}</dd>'
             f'<dt>{validators}</dt><dd>{observation["validator_count"]}</dd>'
             f'<dt>{block}</dt><dd>{escape(observation["checkpoint_block"])}</dd></dl>'
+            f'<a href="observation-anchor.json">{anchor}</a>'
         )
     return f"""<!doctype html>
 <html lang="{language}"><head><meta charset="utf-8">
@@ -360,6 +365,8 @@ def write_review(output, package, *, admission=None):
         staging = Path(temporary) / "review"
         staging.mkdir()
         wallet.write_json(staging / "review.json", package)
+        if "observation" in package:
+            wallet.write_json(staging / "observation-anchor.json", package["observation"]["anchor"])
         for decision, request in package.get("founder_signing_requests", {}).items():
             wallet.write_json(staging / DECISION_FILES[decision], request)
         for language in COPY:
@@ -375,8 +382,9 @@ def main(argv=None):
     parser.add_argument("--admission", type=Path, help="optional authenticated financial review directory")
     parser.add_argument("--observation", type=Path, help="directory of public commissioning, witness and seal evidence")
     parser.add_argument("--opening-witness-pin", help="independently retained opening witness policy digest")
-    parser.add_argument("--current-witness-pin", help="independently retained current witness policy digest")
-    parser.add_argument("--minimum-observation-height", type=int, default=1)
+    parser.add_argument("--current-witness-pin", "--witness-pin", help="independently retained current witness policy digest")
+    parser.add_argument("--minimum-observation-height", "--minimum-height", type=int, default=1)
+    parser.add_argument("--previous-checkpoint", type=Path, help="independently retained observation anchor")
     args = parser.parse_args(argv)
     observation = (args.observation, args.opening_witness_pin, args.current_witness_pin)
     if any(observation) and not all(observation):
@@ -387,6 +395,7 @@ def main(argv=None):
             wallet.read_json(args.review), args.expected_review, args.topology, wallet.read_json(args.test_genesis),
             admission=args.admission,
             observation=(*observation, args.minimum_observation_height) if all(observation) else None,
+            previous_checkpoint=wallet.read_json(args.previous_checkpoint) if args.previous_checkpoint else None,
         )
         write_review(args.output, package, admission=args.admission)
     except (OSError, ValueError, TypeError, KeyError) as error:

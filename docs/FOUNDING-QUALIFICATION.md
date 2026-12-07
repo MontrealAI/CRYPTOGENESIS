@@ -77,3 +77,9 @@ After the enrolled authority quorum has verified the actual evidence, the releas
 If the same directory contains `activation-approval.json`, the viewer verifies both protected founder signatures and shows their separate receipt IDs in `review.json`. Startup authority remains in the financial peer and requires its existing operator and device controls. A static review reports evidence at verification time. Read the current operator and observation records for live network status.
 
 L’option `--admission` vérifie les pièces et le quorum inscrits pour la genèse évaluée. Le dossier affiche le texte constitutionnel exact et la période de validité de la revue. Les signatures protégées d’adoption et d’activation sont vérifiées séparément.
+
+### Certified post-founding observation
+
+Use the same independently pinned founding inputs and admission directory with `--observation`, `--opening-witness-pin` and `--current-witness-pin`. The observation directory contains the commissioning receipt, opening and current checkpoint bundles with their witness policies, and public native seals from genesis. The [continuity guide](SOVEREIGN-CONTINUITY.md#observe-a-commissioned-founding) lists the exact filenames. The generated observation uses fresh current witness evidence and the authenticated opening time of the same chain. Retain `observation-anchor.json` separately and supply it as `--previous-checkpoint` for the next observation. The verifier checks its ancestry and state commitment.
+
+Après la fondation certifiée, utilisez les mêmes pièces fondatrices avec `--observation`, `--opening-witness-pin` et `--current-witness-pin`. Obtenez les engagements des politiques de témoins par des voies indépendantes. La vue passe à l’observation lorsque le reçu fondateur, la première attestation et le point de contrôle courant sont vérifiés. Conservez `observation-anchor.json` séparément et passez-le à `--previous-checkpoint` au prochain contrôle.

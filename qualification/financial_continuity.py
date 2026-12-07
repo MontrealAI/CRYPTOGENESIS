@@ -70,11 +70,11 @@ def verify_authority_signatures(initial, policy, statement, signatures):
 def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,
                   at_unix, checkpoint_bundle, witness_policy, witness_pin, minimum_height=1,
                   protected_keys=(), transport_keys=(), compute_review=None, commerce_review=None,
-                  founding_package=None, first_witness=None):
+                  founding_package=None, first_witness=None, previous_checkpoint=None):
     observed_at = observation_time(receipt, at_unix)
     checkpoint, witness_keys = witnesses.authenticate(
         witness_policy, witness_pin, checkpoint_bundle, at_unix=at_unix,
-        minimum_height=max(1, minimum_height), backend=initial.crypto,
+        minimum_height=max(1, minimum_height), previous=previous_checkpoint, backend=initial.crypto,
     )
     if checkpoint["chain_id"] != initial.chain_id:
         raise LedgerError("continuing startup requires a current authenticated checkpoint for the same genesis")
@@ -115,6 +115,10 @@ def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha,
 
     with closing(NativeHistory(initial.genesis, initial.chain_id, sealed, retain_blocks=False,
                                backend=initial.crypto)) as history:
+        if previous_checkpoint is not None:
+            history.advance(previous_checkpoint["height"], previous_checkpoint["block_id"], checkpoint=retained)
+            if history.ledger.state_commitment() != previous_checkpoint["state_root"]:
+                raise LedgerError("commissioned history conflicts with the previously retained checkpoint")
         history.advance(checkpoint["height"], checkpoint["block_id"], checkpoint=retained)
         if history.ledger.state_commitment() != checkpoint["state_root"]:
             raise LedgerError("commissioned history differs from the independently authenticated current state")
@@ -154,6 +158,7 @@ def observe(initial, read_seal, receipt, policy, approval, *, first_witness, **s
         "checkpoint_state": checkpoint["state_root"],
         "checkpoint_witness_pin": checkpoint["policy_digest"],
         "checkpoint_witness_time": checkpoint["issued_at"],
+        "anchor": checkpoint,
         "validator_count": len(state["validators"]),
         "verified_at": scope["at_unix"],
     }

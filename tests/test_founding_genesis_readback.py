@@ -258,8 +258,8 @@ class FoundingGenesisReadbackTests(TestCase):
             opening = witnessed(115)
             for name, artifact in (
                 ("commissioning-receipt", receipt), ("opening-witness-policy", policy),
-                ("current-witness-policy", policy), ("opening-checkpoint", opening),
-                ("current-checkpoint", witnessed(195)),
+                ("witness-policy", policy), ("opening-checkpoint", opening),
+                ("checkpoint", witnessed(195)),
             ):
                 wallet.write_json(observation / f"{name}.json", artifact)
             wallet.write_json(observation / "seals" / "00000001.json", native.seals[0])
@@ -270,6 +270,11 @@ class FoundingGenesisReadbackTests(TestCase):
             self.assertEqual(result["authority_review"]["verified_at"], 120)
             observed_output = root / "observed"
             founding_control.write_review(observed_output, result, admission=root)
+            past = wallet.read_json(observed_output / "observation-anchor.json")
+            self.assertEqual(result, founding_control.review_package(*context, **arguments, previous_checkpoint=past))
+            with self.assertRaisesRegex(ValueError, "conflict|state"):
+                founding_control.review_package(*context, **arguments,
+                                                previous_checkpoint={**past, "state_root": "a" * 96 + ":" + "b" * 96})
             for language, heading in (("en", "Founding observation"), ("fr", "Observation de la fondation")):
                 page = (observed_output / f"review-{language}.html").read_text(encoding="utf-8")
                 self.assertIn(f"<h1>{heading}</h1>", page)
