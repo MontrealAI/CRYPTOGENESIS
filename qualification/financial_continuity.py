@@ -67,10 +67,10 @@ def verify_authority_signatures(initial, policy, statement, signatures):
         initial._authorize(authorities[name], bundle, message(statement), retired, exclude_retired=True)
 
 
-def verify(initial, identity, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,
-           at_unix, checkpoint_bundle, witness_policy, witness_pin, minimum_height=1, protected_keys=(), transport_keys=(),
-           compute_review=None, commerce_review=None, founding_package=None):
-    """Verify historic commissioning and the current witnessed roster without rebasing a signer store."""
+def _authenticate(initial, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,
+                  at_unix, checkpoint_bundle, witness_policy, witness_pin, minimum_height=1,
+                  protected_keys=(), transport_keys=(), compute_review=None, commerce_review=None,
+                  founding_package=None, first_witness=None):
     observed_at = observation_time(receipt, at_unix)
     checkpoint, witness_keys = witnesses.authenticate(
         witness_policy, witness_pin, checkpoint_bundle, at_unix=at_unix,
@@ -78,6 +78,17 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, release_s
     )
     if checkpoint["chain_id"] != initial.chain_id:
         raise LedgerError("continuing startup requires a current authenticated checkpoint for the same genesis")
+    first_checkpoint = None
+    if first_witness is not None:
+        first_policy, first_pin, first_bundle = first_witness
+        first_checkpoint, first_keys = witnesses.authenticate(
+            first_policy, first_pin, first_bundle, at_unix=observed_at, minimum_height=1, backend=initial.crypto,
+        )
+        first_subject = (first_checkpoint["chain_id"], first_checkpoint["height"], first_checkpoint["block_id"])
+        if (first_subject != (initial.chain_id, 1, receipt["statement"]["first_block"])
+                or first_checkpoint["issued_at"] < approval["statement"]["issued_at"]):
+            raise LedgerError("the independent opening witness must cover the first certificate within approval")
+        witness_keys = set(witness_keys) | set(first_keys)
     witnesses._check_capability_review_roles(initial.genesis, witness_keys)
     witnesses._check_no_role_overlap(initial.state, witness_keys)
     if set(transport_keys) & set(witness_keys):
@@ -96,6 +107,8 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, release_s
 
     retained = {"chain_id": initial.chain_id, "height": 1, "block_id": statement["first_block"]}
     first = read_seal(1)
+    if first_checkpoint is not None and first_checkpoint["state_root"] != first["native_block"]["body"]["state_root"]:
+        raise LedgerError("the independent opening witness differs from the first certified state")
 
     def sealed(height):
         return first if height == 1 else read_seal(height)
@@ -107,7 +120,40 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, release_s
             raise LedgerError("commissioned history differs from the independently authenticated current state")
         state = history.ledger.state
         witnesses._check_no_role_overlap(state, witness_keys)
-        if _identifier(identity, "continuing validator") not in state["validators"]:
-            raise LedgerError("the identity is outside the authenticated current validator roster")
     _first_block_time(first, approval, observed_at)
+    return authorized, checkpoint, state, first_checkpoint
+
+
+def verify(initial, identity, read_seal, receipt, policy, approval, **scope):
+    """Verify historic commissioning and the current witnessed roster without rebasing a signer store."""
+    authorized, checkpoint, state, _ = _authenticate(initial, read_seal, receipt, policy, approval, **scope)
+    if _identifier(identity, "continuing validator") not in state["validators"]:
+        raise LedgerError("the identity is outside the authenticated current validator roster")
     return Continuation(authorized, identity, checkpoint["height"], checkpoint["block_id"])
+
+
+def observe(initial, read_seal, receipt, policy, approval, *, first_witness, **scope):
+    """Produce a keyless observation from independently witnessed opening and current checkpoints."""
+    if first_witness is None:
+        raise LedgerError("founding observation requires an independently authenticated opening witness")
+    authorized, checkpoint, state, opening = _authenticate(
+        initial, read_seal, receipt, policy, approval, first_witness=first_witness, **scope,
+    )
+    if checkpoint["issued_at"] < opening["issued_at"]:
+        raise LedgerError("the current checkpoint predates the authenticated opening witness")
+    return {
+        "schema": "sovereign.founding-observation.v1",
+        "chain_id": authorized.chain_id,
+        "approval_id": authorized.approval_id,
+        "first_block": opening["block_id"],
+        "opening_witness_pin": opening["policy_digest"],
+        "opening_witness_time": opening["issued_at"],
+        "commissioned_at": receipt["statement"]["observed_at"],
+        "checkpoint_height": checkpoint["height"],
+        "checkpoint_block": checkpoint["block_id"],
+        "checkpoint_state": checkpoint["state_root"],
+        "checkpoint_witness_pin": checkpoint["policy_digest"],
+        "checkpoint_witness_time": checkpoint["issued_at"],
+        "validator_count": len(state["validators"]),
+        "verified_at": scope["at_unix"],
+    }

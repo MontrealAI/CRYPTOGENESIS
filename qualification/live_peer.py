@@ -169,6 +169,25 @@ def open_operator(identity, state, initial, possession, crypto, topology, creden
             worker.join(timeout=3)
 
 
+def _commissioning_inputs(args, genesis):
+    current = tuple(getattr(args, name, None) for name in (
+        "commissioning_receipt", "commissioning_checkpoint", "commissioning_witness_policy", "commissioning_witness_pin",
+    ))
+    opening = tuple(getattr(args, name, None) for name in (
+        "opening_witness_policy", "opening_witness_pin", "opening_checkpoint",
+    ))
+    history_path = getattr(args, "commissioning_history", None)
+    requested = any(current) or any(opening) or history_path is not None
+    if (requested or getattr(args, "founding_package", None) is not None) and "financial_authority" not in genesis:
+        raise LedgerError("unexpected financial authority evidence for a valueless genesis")
+    if requested and not all(current):
+        raise LedgerError("continuing startup requires the commissioning receipt and current independent checkpoint")
+    sov = genesis.get("native_asset", {}).get("symbol") == "SOV"
+    if requested and (sov or any(opening)) and not all(opening):
+        raise LedgerError("continuing SOV startup requires the independent opening checkpoint and witness policy pin")
+    return current, opening, history_path
+
+
 def run(args):
     identity = _identifier(args.identity, "operator peer identity")
     state = args.state.resolve(strict=True)
@@ -230,14 +249,7 @@ def run(args):
         activation = None
         founding_package = getattr(args, "founding_package", None)
         continuity = None
-        commissioning = tuple(getattr(args, name, None) for name in (
-            "commissioning_receipt", "commissioning_checkpoint", "commissioning_witness_policy", "commissioning_witness_pin",
-        ))
-        commissioning_history = getattr(args, "commissioning_history", None)
-        if (founding_package is not None or any(commissioning)) and "financial_authority" not in genesis:
-            raise LedgerError("unexpected financial authority evidence for a valueless genesis")
-        if (any(commissioning) or commissioning_history is not None) and not all(commissioning):
-            raise LedgerError("continuing startup requires the commissioning receipt and current independent checkpoint")
+        commissioning, opening, commissioning_history = _commissioning_inputs(args, genesis)
         if args.compute_admission and "compute_admission" not in genesis:
             raise LedgerError("unexpected Compute admission dossier for this genesis")
         if args.commerce_admission and "commerce_admission" not in genesis:
@@ -284,11 +296,13 @@ def run(args):
 
                 history_path = commissioning_history if commissioning_history is not None else role / "seals"
                 archived = seal_reader(history_path, sealed_store=commissioning_history is None)
+                first_witness = (read_json(opening[0]), opening[1], read_json(opening[2])) if all(opening) else None
                 continuity = financial_continuity.verify(
                     initial, identity, archived, receipt, activation_policy, approval,
                     checkpoint_bundle=read_json(commissioning[1]), witness_policy=read_json(commissioning[2]),
                     witness_pin=commissioning[3], minimum_height=args.minimum_checkpoint_height,
                     protected_keys=protected, transport_keys=authority.keyset if authority else (), **scope,
+                    first_witness=first_witness,
                 )
                 activation = continuity.authorization
         listener = _listener(address, topology.endpoints[identity].port)
@@ -338,6 +352,9 @@ def main(argv=None):
     launch.add_argument("--commissioning-witness-policy", type=Path)
     launch.add_argument("--commissioning-witness-pin", help="independently retained continuation witness policy digest")
     launch.add_argument("--commissioning-history", type=Path, help="public seals from genesis to the current checkpoint")
+    launch.add_argument("--opening-checkpoint", type=Path, help="historic independent witness bundle for the first SOV block")
+    launch.add_argument("--opening-witness-policy", type=Path)
+    launch.add_argument("--opening-witness-pin", help="independently retained opening witness policy digest")
     launch.add_argument("--compute-admission", type=Path, help="separate signed financial Compute review package")
     launch.add_argument("--commerce-admission", type=Path, help="separate signed financial Ω Assets review package")
     launch.add_argument("--release-sha")

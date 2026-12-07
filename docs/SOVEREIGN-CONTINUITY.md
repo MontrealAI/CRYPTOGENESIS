@@ -26,6 +26,20 @@ The operator independently verifies the current witnessed checkpoint, retained c
 
 ## Executable bounded specification
 
+### Observe a commissioned founding
+
+Capture an independent opening witness bundle for the first native certificate while the founding approval remains valid. The verifier binds its signed timestamp, chain, height, block and state root to the exact first certificate and checks that the current checkpoint comes after that opening observation. Both policy pins must come from authenticated independent channels. Each witness quorum relies on its own reviewed clock and custody procedure. After expiry, the original signatures are verified at the witnessed historical time while the current checkpoint is verified at the current time. The SOV peer requires `--opening-checkpoint`, `--opening-witness-policy` and `--opening-witness-pin` on continuing startup.
+
+To update GENESIS CONTROL Ω, regenerate the offline review with `--admission`, `--observation`, `--opening-witness-pin` and `--current-witness-pin`. Use `--minimum-observation-height` with your independently retained checkpoint floor. The observation directory contains `commissioning-receipt.json`, `opening-witness-policy.json`, `opening-checkpoint.json`, `current-witness-policy.json`, `current-checkpoint.json` and the native `seals/` from genesis. A valid package automatically produces bilingual read-only observation pages with the certified checkpoint. The founder signing downloads remain available in the verified pre-founding review.
+
+### Verify a governed successor
+
+`qualification.operational_succession.verify` reads the witnessed current state and verifies a governor quorum over one exact release, release manifest, topology and predecessor commitment. The topology must cover the certified current validator roster and include an observer leaf. Independently retain the predecessor and accepted successor commitments. The preflight checks the current certified governor keys after rotations. The result is review evidence. The native peer retains its existing active-deployment trust path pending qualification of successor transport, witness policy and hardware fencing.
+
+### Validator arithmetic from one to one trillion
+
+Run `python -m qualification.validator_bounds` for closed-form equal-weight quorum, minimum intersection and directed full-mesh exchange counts. The flat bound is one directed exchange per peer pair per phase. It excludes protocol retransmissions and supplies no performance measurement. The current native genesis uses four or seven validators. The expandable valueless profile is bounded at thirteen. A deployable architecture for a larger eligible population needs reviewed committee eligibility, selection and reconfiguration rules, independently verified fault domains and authenticated history continuity.
+
 Run from the exact repository source with its supported Python.
 
 ```sh

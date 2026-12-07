@@ -11,9 +11,9 @@ from tempfile import TemporaryDirectory
 from time import time
 
 from cryptogenesis import codec, financial_gate, wallet
-from cryptogenesis.monetary_activity import financial_admission
+from cryptogenesis.monetary_activity import financial_admission, financial_admission_scope
 from cryptogenesis.research_storage import read_bounded
-from qualification import founding_genesis_readback
+from qualification import financial_continuity, founding_genesis_readback, native_history
 from qualification.founding_monetary_rehearsal import VerifyOnlyCrypto
 from qualification.unified_rules import StandardNativeLedger
 
@@ -147,8 +147,23 @@ td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem);white-space:nowrap}
 """
 
 
+def _verified_observation(chain, admission, directory, opening_pin, checkpoint_pin, minimum_height, now):
+    receipt = wallet.read_json(directory / "commissioning-receipt.json")
+    observed_at = financial_continuity.observation_time(receipt, now)
+    policy, scope = financial_admission_scope(chain, admission, (), observed_at)
+    return financial_continuity.observe(
+        chain, native_history.seal_reader(directory / "seals"), receipt, policy,
+        wallet.read_json(admission / "activation-approval.json"), **scope, at_unix=now,
+        first_witness=(wallet.read_json(directory / "opening-witness-policy.json"), opening_pin,
+                       wallet.read_json(directory / "opening-checkpoint.json")),
+        checkpoint_bundle=wallet.read_json(directory / "current-checkpoint.json"),
+        witness_policy=wallet.read_json(directory / "current-witness-policy.json"),
+        witness_pin=checkpoint_pin, minimum_height=minimum_height,
+    )
+
+
 def review_package(genesis, consents, proposal, review, expected_review, topology_path, test_genesis, *,
-                   admission=None, at_unix=None):
+                   admission=None, at_unix=None, observation=None):
     if type(test_genesis) is not dict:
         raise ValueError("Founding Control requires the independently pinned TEST genesis")
     readback = founding_genesis_readback.verify(
@@ -169,9 +184,15 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
         },
         "financial_authorization": {"available": False, "checked": False},
     }
+    if observation is not None and admission is None:
+        raise ValueError("Founding observation requires the retained authenticated financial package")
     if admission is not None:
         chain = StandardNativeLedger(genesis, VerifyOnlyCrypto())
         observed_at = int(time()) if at_unix is None else at_unix
+        if observation is not None:
+            evidence = _verified_observation(chain, admission, *observation, observed_at)
+            package["observation"] = evidence
+            observed_at = evidence["commissioned_at"]
         readiness = financial_admission(chain, admission, (), observed_at, founding_review=True)
         if (readiness.chain_id, readiness.release_sha, readiness.topology_sha256) != (
                 readback["chain_id"], readback["reviewed_source"], readback["topology_sha256"]):
@@ -188,6 +209,8 @@ def review_package(genesis, consents, proposal, review, expected_review, topolog
             granted = financial_admission(chain, admission, (), observed_at)
             if granted.approval_id != readiness.review_id or granted.founding_decisions is None:
                 raise ValueError("Founder decisions differ from the authenticated authority review")
+            if observation is not None and granted.approval_id != package["observation"]["approval_id"]:
+                raise ValueError("Founding observation differs from the authenticated approval")
             package["financial_authorization"] = {
                 "available": False, "checked": True, "decisions": asdict(granted.founding_decisions),
             }
@@ -219,6 +242,15 @@ def _utc_timestamp(seconds):
         return datetime.fromtimestamp(seconds, UTC).isoformat()
     except (OverflowError, OSError, ValueError):
         return f"{seconds} Unix seconds"
+
+
+OBSERVATION_LABELS = {
+    "en": ("Founding observation", "This offline view shows the latest verified checkpoint supplied to it.",
+           "Independent opening witness", "Witnessed checkpoint", "Enrolled validators", "Checkpoint block"),
+    "fr": ("Observation de la fondation", "Cette vue hors ligne affiche le dernier point de contrôle fourni et vérifié.",
+           "Attestation indépendante de l’ouverture", "Point de contrôle attesté", "Validateurs inscrits",
+           "Bloc du point de contrôle"),
+}
 
 
 def render(registry, language, constitution=""):
@@ -271,18 +303,31 @@ def render(registry, language, constitution=""):
             links.append(f'<a class="button" href="data:application/json;base64,{payload}" download="{path}">{copy[decision]}</a>')
         decision_actions = (f'<section aria-labelledby="decision-title"><h3 id="decision-title">{copy["decision_requests"]}</h3>'
                             f'<p>{copy["decision_instructions"]}</p><div class="actions">{"".join(links)}</div></section>')
+    title, intro = copy["title"], copy["intro"]
+    action = f'<button type="button" disabled aria-describedby="activation-hold">{copy["activate"]}</button>'
+    notice = f'<p id="activation-hold">{hold}</p>'
+    observation = registry.get("observation")
+    if observation is not None:
+        title, intro, opening, checkpoint, validators, block = OBSERVATION_LABELS[language]
+        action, notice, decision_actions = "", "", ""
+        review_summary = (
+            f'<dl><dt>{opening}</dt><dd>{_utc_timestamp(observation["opening_witness_time"])}</dd>'
+            f'<dt>{checkpoint}</dt><dd>{observation["checkpoint_height"]} · '
+            f'{_utc_timestamp(observation["checkpoint_witness_time"])}</dd>'
+            f'<dt>{validators}</dt><dd>{observation["validator_count"]}</dd>'
+            f'<dt>{block}</dt><dd>{escape(observation["checkpoint_block"])}</dd></dl>'
+        )
     return f"""<!doctype html>
 <html lang="{language}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-<title>SOVEREIGN Ω v1.0.0 · {copy['title']}</title><style>{STYLE}</style></head>
+<title>SOVEREIGN Ω v1.0.0 · {title}</title><style>{STYLE}</style></head>
 <body><header><span class="brand">🌌♾️ SOVEREIGN Ω v1.0.0</span>
 <a href="review-{copy['alternate']}.html" hreflang="{copy['alternate']}"
 lang="{copy['alternate']}">{copy['language']}</a></header>
-<main><section class="hero"><h1>{copy['title']}</h1><p>{copy['intro']}</p>
-<div class="actions"><a class="button" href="#package">{copy['review']}</a>
-<button type="button" disabled aria-describedby="activation-hold">{copy['activate']}</button></div>
-<p id="activation-hold">{hold}</p>{review_summary}</section>
+<main><section class="hero"><h1>{title}</h1><p>{intro}</p>
+<div class="actions"><a class="button" href="#package">{copy['review']}</a>{action}</div>
+{notice}{review_summary}</section>
 <section aria-labelledby="readiness"><h2 id="readiness">{copy['readiness']}</h2>
 <ul class="grid">{''.join(rows)}</ul></section>
 <section id="package" aria-labelledby="package-title"><h2 id="package-title">{copy['package']}</h2>
@@ -328,12 +373,20 @@ def main(argv=None):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--expected-review", required=True)
     parser.add_argument("--admission", type=Path, help="optional authenticated financial review directory")
+    parser.add_argument("--observation", type=Path, help="directory of public commissioning, witness and seal evidence")
+    parser.add_argument("--opening-witness-pin", help="independently retained opening witness policy digest")
+    parser.add_argument("--current-witness-pin", help="independently retained current witness policy digest")
+    parser.add_argument("--minimum-observation-height", type=int, default=1)
     args = parser.parse_args(argv)
+    observation = (args.observation, args.opening_witness_pin, args.current_witness_pin)
+    if any(observation) and not all(observation):
+        parser.error("observation requires the evidence directory and both independent witness pins")
     try:
         package = review_package(
             wallet.read_json(args.genesis), wallet.read_json(args.consents), wallet.read_json(args.proposal),
             wallet.read_json(args.review), args.expected_review, args.topology, wallet.read_json(args.test_genesis),
             admission=args.admission,
+            observation=(*observation, args.minimum_observation_height) if all(observation) else None,
         )
         write_review(args.output, package, admission=args.admission)
     except (OSError, ValueError, TypeError, KeyError) as error:

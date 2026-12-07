@@ -5,11 +5,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from cryptogenesis import codec, financial_gate, genesis_ceremony, ledger, wallet
+from cryptogenesis import codec, financial_gate, genesis_ceremony, history, history_renewal, ledger, wallet
 from cryptogenesis.crypto import OpenSSLCrypto
-from qualification import founding_control
+from qualification import financial_continuity, founding_control, operational_succession
 from qualification import founding_genesis_readback as readback
 from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
+from qualification.unified_rules import StandardNativeLedger
+from qualification.wallet_journey import SealingFixture
 
 
 class FoundingGenesisReadbackTests(TestCase):
@@ -28,6 +30,7 @@ class FoundingGenesisReadbackTests(TestCase):
         crypto = OpenSSLCrypto()
         keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
                 for name in (*accounts, *validators, *governors)}
+        cls.fixture_keys = keys
         policies = {name: ledger.make_policy(key.values()) for name, key in keys.items()}
         cls.authority_keys = {f"activation-{i}": wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
         cls.founder_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
@@ -222,11 +225,126 @@ class FoundingGenesisReadbackTests(TestCase):
             for filename in founding_control.DECISION_FILES.values():
                 self.assertFalse((complete_output / filename).exists())
 
+            initial = StandardNativeLedger(self.genesis, crypto)
+            native = SealingFixture(initial, tuple(self.genesis["validators"]), self.fixture_keys)
+            body = initial.transaction("transfer", "founder", {"to": "treasury", "amount": 1})
+            native.include(ledger.envelope(body, wallet.sign_message(
+                crypto, self.fixture_keys["founder"], ledger.tx_message(body),
+            )))
+            founding = financial_continuity.prepare(
+                initial, native.seals[0], self.activation_policy, activation,
+                **release, at_unix=120, founding_package=documents,
+            )
+            receipt = {"statement": founding, "signatures": {
+                name: wallet.sign_message(crypto, self.authority_keys[name], financial_continuity.message(founding))
+                for name in tuple(self.authority_keys)[:3]
+            }}
+            policy, witness_keys = history_renewal._fixture_policy(
+                initial.chain_id, 1, ledger.PQ_ONLY_ALGORITHMS, crypto,
+            )
+            pin = history.policy_digest(policy)
+
+            def witnessed(issued):
+                head = native.ledger
+                statement = {"schema": history.STATEMENT, "chain_id": head.chain_id, "policy_digest": pin,
+                             "policy_version": policy["version"], "height": head.height, "block_id": head.tip,
+                             "state_root": head.state_commitment(), "issued_at": issued, "valid_until": issued + 90}
+                return {"schema": history.BUNDLE, "statement": statement, "approvals": {
+                    name: wallet.sign_message(crypto, witness_keys[name], history.checkpoint_message(statement))
+                    for name in tuple(witness_keys)[:policy["witness_threshold"]]
+                }}
+
+            observation = root / "observation"
+            opening = witnessed(115)
+            for name, artifact in (
+                ("commissioning-receipt", receipt), ("opening-witness-policy", policy),
+                ("current-witness-policy", policy), ("opening-checkpoint", opening),
+                ("current-checkpoint", witnessed(195)),
+            ):
+                wallet.write_json(observation / f"{name}.json", artifact)
+            wallet.write_json(observation / "seals" / "00000001.json", native.seals[0])
+            arguments = {"admission": root, "at_unix": 200, "observation": (observation, pin, pin, 1)}
+            result = founding_control.review_package(*context, **arguments)
+            self.assertEqual(result["observation"]["checkpoint_block"], native.ledger.tip)
+            self.assertEqual(result["observation"]["opening_witness_time"], 115)
+            self.assertEqual(result["authority_review"]["verified_at"], 120)
+            observed_output = root / "observed"
+            founding_control.write_review(observed_output, result, admission=root)
+            for language, heading in (("en", "Founding observation"), ("fr", "Observation de la fondation")):
+                page = (observed_output / f"review-{language}.html").read_text(encoding="utf-8")
+                self.assertIn(f"<h1>{heading}</h1>", page)
+                self.assertNotIn("<button", page)
+                self.assertNotIn("download=", page)
+                self.assertIn(native.ledger.tip, page)
+
+            with self.assertRaisesRegex(ValueError, "expired"):
+                founding_control.review_package(*context, **{**arguments, "at_unix": 286})
+            wallet.write_json(observation / "opening-checkpoint.json", witnessed(121), replace=True)
+            with self.assertRaisesRegex(ValueError, "issued in the future"):
+                founding_control.review_package(*context, **arguments)
+
+            self.check_successor(
+                initial, native, root, receipt, activation, witnessed, first_witness=(policy, pin, opening),
+                witness_policy=policy, witness_pin=pin, at_unix=200, founding_package=documents, **release,
+            )
+
             with self.assertRaisesRegex(ValueError, "unavailable or expired"):
                 founding_control.review_package(*context, admission=root, at_unix=160)
             constitution.write_text("Changed terms after verification", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "changed after verification"):
                 founding_control.write_review(root / "substituted-review", approved, admission=root)
+
+    def check_successor(self, initial, native, directory, receipt, approval, witnessed, **scope):
+        current = native.ledger
+        crypto = current.crypto
+        governors = tuple(sorted(current.state["governors"]))[:3]
+        successor_keys = wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+        change = current.transaction("rotate_governor", "governance", {
+            "governor": governors[0], "policy": ledger.make_policy(successor_keys.values(), version=2),
+        })
+        def signatures(names, message):
+            return {name: wallet.sign_message(crypto, keys, message) for name, keys in names.items()}
+
+        old = {name: self.fixture_keys[name] for name in governors}
+        native.include(ledger.envelope(change, approvals=signatures(old, ledger.tx_message(change)),
+                                       proof=wallet.sign_message(crypto, successor_keys, ledger.proof_message(change))))
+        next_head = native.ledger
+        checkpoint = witnessed(195)
+        topology_path = directory / "successor-topology.json"
+        topology = deepcopy(self.topology)
+        topology["peers"]["validator-0"]["port"] += 500
+        topology_path.write_bytes(codec.canonical(topology))
+        manifest = directory / "successor-release-manifest"
+        manifest.write_bytes(b"disposable reviewed release bytes")
+        predecessor = codec.digest("fixture", "retained predecessor")
+        statement = {
+            "schema": operational_succession.SCHEMA, "chain_id": next_head.chain_id,
+            "founding_approval": receipt["statement"]["approval_id"], "predecessor": predecessor,
+            "checkpoint": {key: checkpoint["statement"][key] for key in ("height", "block_id", "state_root")},
+            "governors": operational_succession.policy_commitment(next_head.state), "release": "b" * 40,
+            "topology_sha256": sha256(topology_path.read_bytes()).hexdigest(),
+            "release_manifest_sha256": sha256(manifest.read_bytes()).hexdigest(),
+        }
+        message = operational_succession.message(statement)
+        votes = signatures({**old, governors[0]: successor_keys}, message)
+        pin = codec.digest(operational_succession.SCHEMA, statement)
+        inputs = {"predecessor_pin": predecessor, "successor_pin": pin, "topology": topology_path,
+                  "release_manifest": manifest, "checkpoint_bundle": checkpoint, **scope}
+
+        def verify(approvals, **changes):
+            return operational_succession.verify(
+                initial, lambda height: native.seals[height - 1], receipt, self.activation_policy, approval,
+                successor={"statement": statement, "approvals": approvals}, **(inputs | changes),
+            )
+
+        self.assertEqual(verify(votes)["checkpoint"]["height"], 2)
+        with self.assertRaisesRegex(ValueError, "signature|authorize|threshold"):
+            verify(signatures(old, message))
+        with self.assertRaisesRegex(ValueError, "transition commitments"):
+            verify(votes, predecessor_pin=codec.digest("fixture", "different predecessor"))
+        manifest.write_bytes(b"changed release bytes")
+        with self.assertRaisesRegex(ValueError, "approved bytes"):
+            verify(votes)
 
     def test_rejects_topology_changes_and_requires_an_observer_leaf(self):
         with TemporaryDirectory() as directory:

@@ -203,8 +203,8 @@ def read_review(ledger, directory, registry_pin, at_unix):
     return evidence["sales"], keys
 
 
-def financial_admission(genesis_ledger, directory, protected_keys, now, *, founding_review=False):
-    """Verify the separate production admissions without starting a peer or changing chain state."""
+def financial_admission_scope(genesis_ledger, directory, protected_keys, now):
+    """Read the protected package and verify its separate profile admissions."""
     from qualification import commerce_admission, compute_admission
 
     release = wallet.read_json(directory / "release.json")
@@ -220,11 +220,17 @@ def financial_admission(genesis_ledger, directory, protected_keys, now, *, found
     policy = wallet.read_json(directory / "activation-policy.json")
     founding_package = (directory / "founding-package"
                         if type(policy) is dict and policy.get("schema") == financial_gate.FOUNDING_POLICY else None)
+    return policy, {**release, "compute_review": compute, "commerce_review": commerce,
+                    "founding_package": founding_package}
+
+
+def financial_admission(genesis_ledger, directory, protected_keys, now, *, founding_review=False):
+    """Verify the separate production admissions without starting a peer or changing chain state."""
+    policy, scope = financial_admission_scope(genesis_ledger, directory, protected_keys, now)
     verifier = financial_gate.inspect_founding if founding_review else financial_gate.verify
     approval_file = "founding-review.json" if founding_review else "activation-approval.json"
-    return verifier(genesis_ledger, policy, wallet.read_json(directory / approval_file), **release, at_unix=now,
-                    other_keys=protected_keys, compute_review=compute, commerce_review=commerce,
-                    founding_package=founding_package)
+    return verifier(genesis_ledger, policy, wallet.read_json(directory / approval_file), **scope,
+                    at_unix=now, other_keys=protected_keys)
 
 
 def _evidence_files(directory, files):
