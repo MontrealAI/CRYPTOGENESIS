@@ -4,6 +4,7 @@ from base64 import b64encode
 from copy import deepcopy
 from hashlib import sha256
 from http.client import HTTPConnection
+import os
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -23,7 +24,6 @@ from qualification.device_broker import SignerJournal
 from qualification.distributed_peer import leader, signed_message
 from qualification.intake_bridge import SCHEMA as INTAKE, process
 from qualification.live_admission import LiveNode, LiveRoutes
-from qualification.live_peer import _OperatorPeer, _commissioning_inputs
 from qualification.sustained_peer import PROGRESS, SustainedPeer
 from qualification.unified_network import SUSTAINED_SEAL_FORMAT, StandardCrypto, verify_certified
 from qualification.unified_rules import StandardNativeLedger, StandardNativeStore
@@ -479,7 +479,10 @@ class CompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "four retained founding files"):
                 financial_gate.verify(chain, policy, approvals, **{**arguments, "founding_package": None})
 
+    @unittest.skipUnless(os.name == "posix", "The native operator path requires POSIX custody and service APIs")
     def test_commissioned_sov_resumes_after_expiry_with_current_certified_membership(self):
+        from qualification.live_peer import _OperatorPeer
+
         base = self.chain(compensation=True)
         authority_keys = {f"authority-{i}": wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
         founder_keys = wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS)
@@ -651,7 +654,10 @@ class CompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "does not cover"):
                 operator._check_commissioned_store(continued)
 
+    @unittest.skipUnless(os.name == "posix", "The native operator path requires POSIX custody and service APIs")
     def test_initial_sov_operator_serves_first_certificate_while_waiting_for_commissioning(self):
+        from qualification.live_peer import _OperatorPeer
+
         peer = _OperatorPeer.__new__(_OperatorPeer)
         peer.founding_deadline = 160
         peer.ledger = SimpleNamespace(height=0)
@@ -669,7 +675,10 @@ class CompletionTests(unittest.TestCase):
             peer.poll()
             poll.assert_called_once_with()
 
+    @unittest.skipUnless(os.name == "posix", "The native operator path requires POSIX custody and service APIs")
     def test_canonical_sov_restart_requires_independent_opening_witness_inputs(self):
+        from qualification.live_peer import _commissioning_inputs
+
         genesis = {"financial_authority": "pinned", "native_asset": {"symbol": "SOV"}}
         current = {"commissioning_receipt": "receipt", "commissioning_checkpoint": "head",
                    "commissioning_witness_policy": "policy", "commissioning_witness_pin": "pin"}
@@ -682,7 +691,10 @@ class CompletionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "valueless genesis"):
             _commissioning_inputs(args, {})
 
+    @unittest.skipUnless(os.name == "posix", "The native operator path requires POSIX custody and service APIs")
     def test_canonical_sov_startup_refuses_a_version_one_approval(self):
+        from qualification.live_peer import _OperatorPeer
+
         base = self.chain(compensation=True)
         keys = {f"authority-{i}": wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for i in range(4)}
         policy = {"schema": financial_gate.POLICY,

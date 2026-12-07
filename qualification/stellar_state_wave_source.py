@@ -115,6 +115,11 @@ EXTENDED_READER_PROFILES = {
         WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
                              "qualification/sustained_peer.py"),
     ),
+    "d63453c2e5ea99aaf2f03f24e7df0c5e6f0e4fabf2bbb90fb6df32638b767fa0": (
+        {"77e83405dea682f85e8b9a725f27a06960a71446f5049e72171d6728757d7a62"},  # Certified founding boundary
+        WIDE_READER_FILES + ("cryptogenesis/governance.py", "qualification/round_transcript.py",
+                             "qualification/sustained_peer.py"),
+    ),
 }
 
 
