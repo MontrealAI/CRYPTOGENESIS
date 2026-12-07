@@ -67,13 +67,13 @@ class UbuntuOperatorTests(unittest.TestCase):
         stopping.wait.side_effect = (False, False, False, False, True)
         stopping.is_set.return_value = False
         peer = Mock()
-        with (patch.dict(os.environ, env), patch.object(supervision.socket, "socket") as channel,
-              patch.object(supervision, "monotonic", side_effect=(0, 0.1, 0.3))):
+        with patch.dict(os.environ, env), patch.object(supervision.socket, "socket") as channel:
             peer.poll.side_effect = (None, None, None, RuntimeError("operator loop failed"))
             with self.assertRaisesRegex(RuntimeError, "operator loop failed"):
                 supervision.poll_operator(peer, stopping)
             self.assertEqual(channel.return_value.__enter__.return_value.sendto.call_args_list,
-                             [call(b"READY=1", "\0notify"), call(b"WATCHDOG=1", "\0notify")])
+                             [call(b"READY=1", "\0notify"), call(b"WATCHDOG=1", "\0notify"),
+                              call(b"WATCHDOG=1", "\0notify")])
 
     def test_public_files_are_idempotent_and_preserve_conflicting_content(self):
         ops = self.installer
