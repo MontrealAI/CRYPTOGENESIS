@@ -17,7 +17,7 @@ jobs:
       EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       BOTAN_SOURCE: 01af88c039fcfaedc418b1af4d6d3a139674e591
     steps:
-      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git g++ make xvfb xauth
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git g++ make xvfb xauth libtk8.6
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           ref: ${{ env.EXPECTED_HEAD }}
@@ -68,6 +68,7 @@ jobs:
           export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
           python -m pip wheel --disable-pip-version-check --no-build-isolation --no-deps --wheel-dir "$build" .
           library="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
+          xvfb-run -a python -c "import tkinter; tkinter.Tk().destroy()"
           xvfb-run -a python -m qualification.sovereign_key_recovery.journey --wheel "$build"/*.whl \
             --libcrypto "$library" --source "$EXPECTED_HEAD" --output key-recovery-evidence/installed-journey.json \
             --botan "$BOTAN_LIBRARY" --botan-sha256 "$BOTAN_SHA256"
