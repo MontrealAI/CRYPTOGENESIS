@@ -38,9 +38,10 @@
         <div class="page-title"><h1 data-t="overview">Overview</h1></div>
         <article class="card welcome secondary" id="welcome" hidden>
           <div class="welcome-emblem" aria-hidden="true">Ω</div>
-          <div><h2 data-t="welcome">Set up your wallet</h2>
-          <p data-t="welcomeGuide">Connect a network to open or watch an account. You can create or restore an encrypted vault before you connect.</p>
-          <div class="actions"><a href="#settings" class="primary-link" data-t="connectNetwork">Connect network</a><a href="#vault" class="secondary-link" data-t="openVault">Open vault</a></div></div>
+          <div><h2 data-t="welcome">Open your wallet</h2>
+          <p data-t="welcomeGuide">Create a wallet on this device or recover one from an encrypted backup.</p>
+          <div class="actions"><a href="#create" class="primary-link" data-t="createWallet">Create wallet</a><a href="#recover" class="secondary-link" data-t="recoverWallet">Recover wallet</a></div>
+          <a class="welcome-network" href="#settings" data-t="connectNetwork">Connect network</a></div>
         </article>
         <div class="overview-grid">
           <div class="card balance-card">
@@ -416,6 +417,10 @@
       </section>
       <section id="vault" class="view" hidden>
         <div class="page-title"><h1 data-t="vault">Vault &amp; recovery</h1></div>
+        <div class="actions vault-journey" id="vault-journey" hidden>
+          <a href="#overview" class="secondary-link" data-t="overview">Overview</a>
+          <a href="#vault" class="secondary-link" data-t="allVaultTools">All vault tools</a>
+        </div>
         <div class="split">
           <form id="new-account-form" class="card form-card">
             <h2 data-t="openAccount">Open a new account</h2>
@@ -427,11 +432,12 @@
             <button type="button" id="new-card-save" class="quiet" data-t="downloadCard" hidden>Download card</button>
           </form>
           <form id="create-form" class="card form-card">
-            <h2 data-t="createVault">Create a key vault</h2>
+            <h2 data-t="createWallet">Create wallet</h2>
+            <p data-t="createWalletGuide">Choose a passphrase of at least 16 characters. It protects the keys on this device.</p>
             <label for="vault-name" data-t="vaultName">Vault name</label><input id="vault-name" name="name" required maxlength="64" autocomplete="off">
             <label for="vault-pass" data-t="passphrase">Passphrase</label><input id="vault-pass" name="password" type="password" required minlength="16" autocomplete="new-password">
             <label for="vault-confirm" data-t="confirmPass">Repeat passphrase</label><input id="vault-confirm" name="repeat" type="password" required minlength="16" autocomplete="new-password">
-            <button type="submit" data-t="createVault">Create a key vault</button>
+            <button type="submit" data-t="createWallet">Create wallet</button>
           </form>
           <form id="restore-form" class="card form-card">
             <h2 data-t="checkOrRestoreBackup">Check or restore a backup</h2>
@@ -487,6 +493,15 @@
             <button type="submit" data-t="trustProfile">Verify and save profile</button>
           </form>
         </div>
+        <article class="card form-card secondary" id="desktop-updates" hidden>
+          <h2 data-t="updates">Wallet updates</h2>
+          <p id="desktop-release"></p>
+          <div class="actions">
+            <button type="button" class="quiet" id="check-update" data-t="checkUpdate">Check for updates</button>
+            <button type="button" id="install-update" data-t="openUpdate" hidden>Download and open verified installer</button>
+          </div>
+          <p id="update-result" class="mono" role="status" aria-live="polite" hidden></p>
+        </article>
       </section>
     </main>
   </div>

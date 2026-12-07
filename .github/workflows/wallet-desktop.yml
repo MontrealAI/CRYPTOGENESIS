@@ -1,0 +1,212 @@
+name: SOVEREIGN Wallet desktop packages
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/wallet-desktop.yml'
+      - 'cryptogenesis/crypto.py'
+      - 'cryptogenesis/wallet*'
+      - 'cryptogenesis/wallet_web/**'
+      - 'deploy/*wallet*'
+      - 'qualification/wallet_desktop*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-wallet-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build candidate (${{ matrix.target }})
+    runs-on: ${{ matrix.build }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos-arm64
+            build: macos-15
+            extension: dmg
+          - target: macos-x64
+            build: macos-15-intel
+            extension: dmg
+          - target: windows-x64
+            build: windows-2025
+            extension: exe
+          - target: linux-amd64
+            build: ubuntu-22.04
+            extension: deb
+    env:
+      TARGET: ${{ matrix.target }}
+      EXTENSION: ${{ matrix.extension }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+      - name: Assemble the pinned private runtime and exact wallet source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne $env:EXPECTED_SOURCE) { throw 'Wrong wallet source revision' }
+          $env:SOURCE_DATE_EPOCH = git log -1 --format=%ct
+          python -m pip install 'setuptools==84.2.1'
+          $work = Join-Path $env:RUNNER_TEMP 'sovereign-desktop'
+          $inputs = Join-Path $work 'inputs'
+          $native = Join-Path $work 'native'
+          $wheels = Join-Path $work 'wheel'
+          $stage = Join-Path $work 'stage'
+          $output = Join-Path $PWD 'wallet-candidate'
+          New-Item -ItemType Directory -Path $output | Out-Null
+          python -m qualification.wallet_desktop fetch --target $env:TARGET --cache $inputs
+          if (!$IsWindows) { bash deploy/build-wallet-native.sh $env:TARGET $inputs $native }
+          python -m pip wheel --no-deps --no-build-isolation -w $wheels .
+          $wheel = (Get-ChildItem -LiteralPath $wheels -Filter '*.whl').FullName
+          python -m qualification.wallet_desktop stage --target $env:TARGET --cache $inputs --native (Join-Path $native 'lib') --source $env:EXPECTED_SOURCE --epoch $env:SOURCE_DATE_EPOCH --wheel $wheel --sequence 1 --output $stage
+          $name = "SOVEREIGN-WALLET-$($env:EXPECTED_SOURCE.Substring(0, 12))-$env:TARGET"
+          $asset = Join-Path $output "$name.$env:EXTENSION"
+          if ($IsMacOS) {
+            python -m pip install --require-hashes -r deploy/wallet-dmg-requirements.txt
+            bash deploy/package-wallet-dmg.sh (Join-Path $stage 'SOVEREIGN Wallet.app') $asset --candidate
+          } elseif ($IsLinux) {
+            bash deploy/package-wallet-deb.sh $stage '1.0.0' $asset (Join-Path $work 'deb')
+          } else {
+            $dist = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+            $setup = Join-Path $work 'inno.exe'
+            Invoke-WebRequest -Uri $dist -OutFile $setup
+            if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant() -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') {
+              throw 'Wrong Inno compiler distribution'
+            }
+            if ((Get-AuthenticodeSignature -LiteralPath $setup).Status -ne 'Valid') {
+              throw 'The Inno compiler signature is not valid'
+            }
+            $compilerRoot = Join-Path $work 'inno'
+            $compilerInstall = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=""$compilerRoot""" -Wait -PassThru
+            if ($compilerInstall.ExitCode -ne 0) { throw 'Inno compiler setup failed' }
+            ./deploy/package-wallet-windows.ps1 -Stage $stage -Output $output -Filename $name -Version '1.0.0' -Compiler (Join-Path $compilerRoot 'ISCC.exe')
+          }
+          $sha = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha  $name.$env:EXTENSION" | Set-Content -Encoding ascii (Join-Path $output 'SHA256SUMS')
+          $env:EXPECTED_SOURCE | Set-Content -Encoding ascii (Join-Path $output 'source.txt')
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: desktop-qualification-candidate-${{ matrix.target }}-${{ github.run_attempt }}
+          path: wallet-candidate/
+          if-no-files-found: error
+
+  consume:
+    name: Install and exercise (${{ matrix.target }})
+    needs: build
+    if: ${{ always() && !cancelled() }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: macos-arm64
+            runner: macos-15
+            extension: dmg
+          - target: macos-x64
+            runner: macos-15-intel
+            extension: dmg
+          - target: windows-x64
+            runner: windows-2025
+            extension: exe
+          - target: linux-amd64
+            runner: ubuntu-24.04
+            extension: deb
+    env:
+      TARGET: ${{ matrix.target }}
+      EXTENSION: ${{ matrix.extension }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: desktop-qualification-candidate-${{ matrix.target }}-${{ github.run_attempt }}
+          path: downloaded-wallet
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.10'
+      - name: Install the downloaded candidate and exercise both language journeys
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m pip install 'playwright==1.62.0'
+          python -m playwright install chromium --only-shell
+          $candidate = (Get-ChildItem downloaded-wallet -Filter "*.$env:EXTENSION").FullName
+          $pin = (Get-Content downloaded-wallet/SHA256SUMS).Split(' ', 2)[0]
+          if ((Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin) { throw 'Wrong wallet distribution bytes' }
+          if ((Get-Content downloaded-wallet/source.txt) -ne $env:EXPECTED_SOURCE) { throw 'Wrong wallet package source' }
+          New-Item -ItemType Directory qualification-output | Out-Null
+          $installed = Join-Path $env:RUNNER_TEMP 'Installed SOVEREIGN Wallet'
+          $entry = @()
+          if ($IsMacOS) {
+            $mountpoint = Join-Path $env:RUNNER_TEMP 'Mounted SOVEREIGN Wallet'
+            /usr/bin/hdiutil attach -readonly -nobrowse -mountpoint $mountpoint $candidate
+            try {
+              $app = Join-Path $installed 'SOVEREIGN Wallet.app'
+              /usr/bin/ditto (Join-Path $mountpoint 'SOVEREIGN Wallet.app') $app
+            } finally {
+              /usr/bin/hdiutil detach $mountpoint
+            }
+            /usr/bin/codesign --verify --deep --strict $app
+            $launcher = Join-Path $app 'Contents/MacOS/sovereign-wallet'
+            $env:CRYPTOGENESIS_LIBCRYPTO = Join-Path $app 'Contents/Frameworks/native/libcrypto.3.dylib'
+            $env:CRYPTOGENESIS_LIBSODIUM = Join-Path $app 'Contents/Frameworks/native/libsodium.dylib'
+          } elseif ($IsWindows) {
+            $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=""$installed"""
+            $setup = Start-Process -FilePath $candidate -ArgumentList $arguments -Wait -PassThru
+            if ($setup.ExitCode -ne 0) { throw 'The Windows wallet installer failed' }
+            $launcher = Join-Path $installed 'python/python.exe'
+            $entry = @('-IB', (Join-Path $installed 'launch.py'))
+            $env:CRYPTOGENESIS_LIBCRYPTO = Join-Path $installed 'python/libcrypto-3.dll'
+            $env:CRYPTOGENESIS_LIBSODIUM = Join-Path $installed 'native/libsodium.dll'
+            $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'SOVEREIGN Wallet.lnk'
+            if (!(Test-Path -LiteralPath $link)) { throw 'The Windows Start entry is missing' }
+          } else {
+            dpkg-deb -x $candidate $installed
+            $bundle = Join-Path $installed 'opt/sovereign-wallet'
+            $launcher = Join-Path $bundle 'sovereign-wallet'
+            $env:CRYPTOGENESIS_LIBCRYPTO = Join-Path $bundle 'native/libcrypto.so.3'
+            $env:CRYPTOGENESIS_LIBSODIUM = Join-Path $bundle 'native/libsodium.so'
+            if (!(Test-Path -LiteralPath (Join-Path $installed 'usr/share/applications/sovereign-wallet.desktop'))) {
+              throw 'The Linux desktop entry is missing'
+            }
+          }
+          $priorPath = $env:PATH
+          try {
+            if (!$IsWindows) { $env:PATH = '/nonexistent' }
+            & $launcher @entry --self-test | Set-Content -Encoding utf8 qualification-output/provider.json
+          } finally { $env:PATH = $priorPath }
+          $provider = Get-Content qualification-output/provider.json -Raw | ConvertFrom-Json
+          if ($provider.target -ne $env:TARGET -or $provider.source -ne $env:EXPECTED_SOURCE -or $provider.validated.Count -ne 3) {
+            throw 'The installed runtime did not match the enrolled target or cryptographic coverage'
+          }
+          $env:CRYPTOGENESIS_BUNDLED_LIBCRYPTO = $env:CRYPTOGENESIS_LIBCRYPTO
+          $journey = @('--wallet-launcher', $launcher, '--output', 'qualification-output/first-run.json')
+          $walletJourney = @('--wallet-launcher', $launcher, '--certificate-fixture', '--output', 'qualification-output/wallet-journey')
+          if ($entry.Count) {
+            $journey += @('--wallet-entry', $entry[1])
+            $walletJourney += @('--wallet-entry', $entry[1])
+          }
+          python -m qualification.wallet_desktop_journey @journey
+          python -m unittest -v tests.test_wallet_final
+          python -m qualification.wallet_journey @walletJourney
+          "$pin  $(Split-Path $candidate -Leaf)" | Set-Content -Encoding ascii qualification-output/package.sha256
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: desktop-qualification-receipts-${{ matrix.target }}-${{ github.run_attempt }}
+          path: qualification-output/
+          if-no-files-found: error

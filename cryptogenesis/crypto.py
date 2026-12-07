@@ -239,13 +239,15 @@ class OpenSSLCrypto:
             raise CryptoError("Invalid OpenSSL executable")
         self.memory = None
         self._signer = None
+        if binary is None and memory_library is None:
+            variable = "CRYPTOGENESIS_LIBCRYPTO" if os.name == "nt" else "CRYPTOGENESIS_BUNDLED_LIBCRYPTO"
+            memory_library = os.environ.get(variable)
         if os.name == "nt" or memory_library is not None:
             from ._evp import MemoryCrypto
 
-            library = memory_library if memory_library is not None else os.environ.get("CRYPTOGENESIS_LIBCRYPTO")
-            if not library or binary is not None:
+            if not memory_library or binary is not None:
                 raise CryptoError("the memory backend requires its selected libcrypto")
-            self.memory = self._signer = MemoryCrypto(library)
+            self.memory = self._signer = MemoryCrypto(memory_library)
             self.version = self.memory.version
             _sodium()
             return
