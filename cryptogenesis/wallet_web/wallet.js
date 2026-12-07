@@ -235,6 +235,7 @@ Object.assign(en, {
   createWallet:"Create wallet",recoverWallet:"Recover wallet",allVaultTools:"All vault tools",
   createWalletGuide:"Choose a passphrase of at least 16 characters. It protects the keys on this device.",
   updates:"Wallet updates",checkUpdate:"Check for updates",openUpdate:"Download and open verified installer",
+  updateMirror:"Use a release mirror",updateMirrorAddress:"HTTPS mirror directory",
   updateNone:"No newer signed update is available.",updateChecking:"Checking the signed release…",
   updateQualified:"Verified update",updateOpened:"The verified installer is ready. Follow your operating system’s prompts.",
   desktopVersion:"Desktop release",desktopCandidate:"Qualification build"
@@ -244,6 +245,7 @@ Object.assign(fr, {
   createWallet:"Créer un portefeuille",recoverWallet:"Récupérer un portefeuille",allVaultTools:"Tous les outils du coffre",
   createWalletGuide:"Choisissez une phrase secrète d’au moins 16 caractères. Elle protège les clés sur cet appareil.",
   updates:"Mises à jour du portefeuille",checkUpdate:"Rechercher des mises à jour",openUpdate:"Télécharger et ouvrir le programme vérifié",
+  updateMirror:"Utiliser un miroir de publication",updateMirrorAddress:"Répertoire HTTPS du miroir",
   updateNone:"Aucune mise à jour signée plus récente n’est disponible.",updateChecking:"Vérification de la version signée…",
   updateQualified:"Mise à jour vérifiée",updateOpened:"Le programme vérifié est prêt. Suivez les indications de votre système.",
   desktopVersion:"Version pour ordinateur",desktopCandidate:"Version de qualification"
@@ -251,6 +253,7 @@ Object.assign(fr, {
 const locale = localStorage.getItem("sovereign-language") || navigator.language;
 let language = locale?.toLowerCase().startsWith("fr") ? "fr" : "en";
 let verifiedUpdate = null;
+let updateCheck = 0;
 let selected = localStorage.getItem("sovereign-account") || "";
 let latest = null;
 let verifiedOmega = null;
@@ -390,7 +393,7 @@ function updateOverview() {
   get("network-scope").dataset.kind = network?.scope || "";
   get("welcome").hidden = !(latest?.managed && !latest.vaults.length && !latest.accounts.length);
   get("desktop-updates").hidden = !latest?.desktop_release;
-  get("check-update").hidden = !latest?.desktop_release?.updates;
+  get("check-update").hidden = get("update-source").hidden = !latest?.desktop_release?.updates;
   if (latest?.desktop_release) {
     const release = latest.desktop_release;
     set("desktop-release", translate(release.updates ? "desktopVersion" : "desktopCandidate") + " " + number(release.sequence));
@@ -1317,23 +1320,37 @@ register("new-account-form", async input => {
   notice(translate("savedAccount"));
 });
 action("new-card-save", () => download("sovereign-receive.json", newCard));
-action("check-update", async () => {
+function clearUpdateReview() {
+  updateCheck++;
   verifiedUpdate = null;
   get("install-update").hidden = true;
+  get("update-result").hidden = true;
+}
+get("update-mirror").addEventListener("input", clearUpdateReview);
+action("check-update", async () => {
+  const input = get("update-mirror");
+  if (!input.reportValidity()) return;
+  clearUpdateReview();
+  const check = updateCheck, mirror = input.value.trim();
   get("update-result").hidden = false;
   set("update-result", translate("updateChecking"));
-  const result = await rpc("check-update", {});
+  const result = await rpc("check-update", mirror ? {mirror} : {});
+  if (check !== updateCheck) return;
   verifiedUpdate = result.update;
   get("install-update").hidden = !verifiedUpdate;
   set("update-result", verifiedUpdate
     ? translate("updateQualified") + " " + number(verifiedUpdate.sequence) + " · " + verifiedUpdate.source.slice(0, 12)
+      + (verifiedUpdate.mirror ? " · " + verifiedUpdate.mirror : "")
     : translate("updateNone"));
 });
 action("install-update", async () => {
   if (!verifiedUpdate) return;
-  await rpc("install-update", {approval:verifiedUpdate.approval});
-  verifiedUpdate = null;
-  get("install-update").hidden = true;
+  const {approval, mirror} = verifiedUpdate;
+  clearUpdateReview();
+  const check = updateCheck;
+  await rpc("install-update", mirror ? {approval, mirror} : {approval});
+  if (check !== updateCheck) return;
+  get("update-result").hidden = false;
   set("update-result", translate("updateOpened"));
 });
 action("check-backup", async () => {

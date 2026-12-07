@@ -19,6 +19,8 @@ The app opens the wallet in your default browser through an authenticated local 
 3. For an on-chain account, connect to an authenticated TEST network in **Network**. An existing account can sponsor new account registration. The wallet shows certified balances and history after verification.
 4. Use **Wallet updates** in **Network** to check for a release authorized by the installed release quorum. The wallet checks the selected platform, approval, expiry, sequence and downloaded bytes before opening the installer. Your operating system handles the installation.
 
+If the default release source is unavailable, choose **Use a release mirror** and enter the HTTPS directory of an independent mirror. Review the source and release shown before opening the installer. Both transports use the release policy already authenticated by your installed wallet and the same locally retained update floor.
+
 **Scope.** The Desktop Wallet is a separate software edition for controlled TEST use. Recovery from 24 words follows the separately qualified TEST procedure. The consumer vault recovery above uses an encrypted backup. [Wallet recovery scope](WALLET-KEY-RC13.md)
 
 ## Français
@@ -38,6 +40,8 @@ Le portefeuille s’ouvre dans votre navigateur par défaut au moyen d’une ses
 3. Pour utiliser un compte sur la chaîne, connectez-vous à un réseau TEST authentifié dans **Réseau**. Un compte existant peut parrainer l’inscription d’un nouveau compte. Le portefeuille affiche les soldes et l’historique certifiés après vérification.
 4. Dans **Réseau**, ouvrez **Mises à jour du portefeuille**. Le portefeuille vérifie le quorum de publication, la plateforme, l’expiration, le numéro de version et les octets téléchargés avant d’ouvrir le programme. L’installation est gérée par votre système.
 
+Si la source habituelle est inaccessible, choisissez **Utiliser un miroir de publication** et saisissez le répertoire HTTPS d’un miroir indépendant. Vérifiez la source et la version affichées avant d’ouvrir le programme d’installation. Les deux voies utilisent la politique de publication déjà authentifiée par le portefeuille installé et le même numéro de version minimal conservé sur l’appareil.
+
 **Périmètre.** Ce portefeuille est une édition logicielle distincte destinée à TEST. La récupération par 24 mots suit la procédure TEST qualifiée séparément. La récupération graphique du coffre décrite ici utilise une sauvegarde chiffrée. [Périmètre de récupération](WALLET-KEY-RC13.md#français)
 
 ## Release qualification
@@ -45,6 +49,8 @@ Le portefeuille s’ouvre dans votre navigateur par défaut au moyen d’une ses
 The desktop workflow builds the four candidates on their native platforms, downloads their exact bytes to fresh hosted jobs, and exercises their bundled cryptographic providers and the English creation and French recovery journeys. The macOS candidate uses an ad hoc signature for packaging checks. Windows candidates are unsigned. The resulting artifacts are qualification evidence.
 
 A separate release uses tags of the form `sovereign-wallet-desktop-1` and attaches the exact source, dependency pins, provenance, checksums and receipts. A trusted reviewer supplies the update policy and its independent pin when staging every release build. The installers are authorized as exact bytes under the pinned wallet release quorum. Each signed platform approval goes into the `wallet-updates` branch under its platform name such as `macos-arm64.json` after those bytes and their release have been verified. The wallet keeps its latest verified update sequence in private state.
+
+An independent operator can mirror those original signed approval documents as `<directory>/<platform>.json` and the original installer bytes as `<directory>/sovereign-wallet-desktop-<sequence>/<filename>`. Serve both from the same HTTPS origin. The verifier uses the mirror for transport and uses the installed release quorum for authority. Obtain the initial trust pin and verifier from an independently authenticated source before using this option. Platform installer checks continue to apply.
 
 For macOS, the release form of `package-wallet-dmg.sh` uses a Developer ID Application identity, team ID and an authorized `notarytool` keychain profile. Configure those in the protected signing environment. Retain the app and disk image signature and stapling receipts. Use a recognized publisher and a trusted timestamp to sign the Windows installer and uninstaller through the authorized Windows signing service.
 

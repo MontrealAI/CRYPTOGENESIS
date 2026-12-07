@@ -279,6 +279,75 @@ class FinalWalletControls(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "different platform"):
                     wrong_target.check({})
 
+    def test_independent_update_mirror_preserves_quorum_exact_bytes_and_rollback(self):
+        from urllib.error import URLError
+        from urllib.parse import urlsplit
+
+        keys = {f"release-{i}": wallet.new_keys(self.backend, ledger.PQ_ONLY_ALGORITHMS) for i in range(3)}
+        policy = {"schema": wallet_update.POLICY, "minimum_sequence": 1, "threshold": 3,
+                  "signers": {name: {suite: key.public_key for suite, key in pairs.items()}
+                              for name, pairs in keys.items()}}
+        chosen = "https://releases.example.org/sovereign/"
+        second = "https://continuity.example.net/"
+        package = b"exact verified TEST package"
+        now = int(time())
+        target = {"schema": wallet_update.RELEASE, "sequence": 3, "commit": "a" * 40,
+                  "issued_at": now, "expires_at": now + 120, "filename": "SOVEREIGN-WALLET-aaaaaaaaaaaa-linux-amd64.deb",
+                  "size": len(package), "sha256": sha256(package).hexdigest()}
+
+        def signed(manifest):
+            return {"manifest": manifest, "signatures": {
+                name: wallet.sign_message(self.backend, pairs, wallet_update.message(manifest))
+                for name, pairs in keys.items()}}
+
+        genuine, stale = signed(target), signed({**target, "sequence": 2})
+        payload, metadata = package[:-1] + b"X", genuine
+        requests = []
+
+        def respond(url, hosts):
+            requests.append(url)
+            host = urlsplit(url).hostname
+            self.assertEqual(hosts, {host})
+            if host == "raw.githubusercontent.com":
+                raise URLError("official publisher transport unavailable")
+            if url.endswith(".json"):
+                return BytesIO(canonical(metadata))
+            return BytesIO(payload)
+
+        with TemporaryDirectory() as root:
+            update = wallet_update.DesktopUpdates(Path(root) / "updates", policy, wallet_update.policy_pin(policy),
+                                                  "linux-amd64", installed=1)
+            with patch.object(wallet_update, "_response", side_effect=respond), patch.object(update, "_open_installer") as opened:
+                with self.assertRaises(URLError):
+                    update.check({})
+                verified = update.check({"mirror": chosen.rstrip("/")})["update"]
+                self.assertEqual(verified["mirror"], chosen)
+                with self.assertRaisesRegex(ValueError, "review the current"):
+                    update.install({"mirror": second, "approval": verified["approval"]})
+                with self.assertRaisesRegex(ValueError, "signed digest"):
+                    update.install({"mirror": chosen, "approval": verified["approval"]})
+                self.assertFalse(update.floor.exists())
+                opened.assert_not_called()
+                payload = package
+                verified = update.check({"mirror": second})["update"]
+                update.install({"mirror": second, "approval": verified["approval"]})
+                installer = update.directory / target["filename"]
+                opened.assert_called_once_with(installer)
+                self.assertEqual(installer.read_bytes(), package)
+                self.assertEqual(requests[-1], second + "sovereign-wallet-desktop-3/" + target["filename"])
+                metadata = stale
+                with self.assertRaisesRegex(ValueError, "roll back"):
+                    update.check({"mirror": chosen})
+                metadata = {**genuine, "signatures": {}}
+                with self.assertRaisesRegex(ValueError, "quorum"):
+                    update.check({"mirror": second})
+                request_count = len(requests)
+                for bad in ("http://example.org/", "https://id@example.org/", "https://example.org/../",
+                            "https://example.org:0/", "https://example.org/#x", "https://example.org/%2e%2e/"):
+                    with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "HTTPS wallet mirror"):
+                        update.check({"mirror": bad})
+                self.assertEqual(len(requests), request_count)
+
     def test_named_extensions_cannot_get_wallet_permissions(self):
         chain = self.fixture.chain()
         name, capability = "agi-fleet", extensions.VERSION_TWO_LANES["agi-fleet"]

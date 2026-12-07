@@ -497,6 +497,11 @@
         <article class="card form-card secondary" id="desktop-updates" hidden>
           <h2 data-t="updates">Wallet updates</h2>
           <p id="desktop-release"></p>
+          <details id="update-source" hidden>
+            <summary data-t="updateMirror">Use a release mirror</summary>
+            <label for="update-mirror" data-t="updateMirrorAddress">HTTPS mirror directory</label>
+            <input id="update-mirror" type="url" autocomplete="off" spellcheck="false" maxlength="512">
+          </details>
           <div class="actions">
             <button type="button" class="quiet" id="check-update" data-t="checkUpdate">Check for updates</button>
             <button type="button" id="install-update" data-t="openUpdate" hidden>Download and open verified installer</button>
