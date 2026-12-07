@@ -1,7 +1,6 @@
 param([Parameter(Mandatory)][string]$FilePath)
 
 $ErrorActionPreference = 'Stop'
-$PSNativeCommandUseErrorActionPreference = $false
 $root = $env:SOVEREIGN_WINDOWS_SIGN_OUTPUT
 $publisher = $env:SOVEREIGN_WINDOWS_PUBLISHER_SUBJECT
 $verifier = $env:SOVEREIGN_WINDOWS_SIGN_VERIFIER
@@ -16,8 +15,9 @@ $kind = if ($file.Name -match '\Auninst\.e(?:32|64)\.tmp\z') { 'uninstaller' } e
 $verificationFile = Join-Path $root ("verify-$kind.exe")
 try {
     [System.IO.File]::Copy($file.FullName, $verificationFile)
-    & $verifier verify /pa /all /tw $verificationFile | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Windows SDK signature or timestamp verification failed' }
+    $arguments = @('verify', '/pa', '/all', '/tw', "`"$verificationFile`"")
+    $verification = Start-Process -FilePath $verifier -ArgumentList $arguments -Wait -PassThru -NoNewWindow
+    if ($verification.ExitCode -ne 0) { throw 'Windows SDK signature or timestamp verification failed' }
 
     $signature = Get-AuthenticodeSignature -LiteralPath $verificationFile
     if ($signature.Status -ne 'Valid' -or $signature.SignatureType -ne 'Authenticode' -or
