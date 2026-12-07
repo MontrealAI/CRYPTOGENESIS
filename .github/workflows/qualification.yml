@@ -292,13 +292,14 @@ jobs:
       - name: Isolate the release binaries and public inventory
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          cp qualification-output/commit.txt dist/commit.txt
+          cp qualification-output/commit.txt qualification-output/installed-wallet-keys.json dist/
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           name: sovereign-qualified-software
           path: |
             dist/commit.txt
+            dist/installed-wallet-keys.json
             dist/sovereign-validator
             dist/*.whl
             dist/CRYPTOGENESIS-SOVEREIGN-*.tar.gz

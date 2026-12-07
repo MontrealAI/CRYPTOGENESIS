@@ -6,7 +6,7 @@ The operator package stages one enrolled validator on a Linux systemd host and a
 
 ## Prepare the host and public inputs
 
-Use the separately authenticated operator kit and pure-Python release wheel. Verify the signed manifest, release tag and source revision using the [release guide](TESTNET-PRERELEASE.md). Run the installer from the kit root. Keep the release commit, wheel SHA-256, chain ID, topology SHA-256 and CA PEM SHA-256 on a separate trusted channel. Each validator and observer needs its own valid mTLS certificate. The genesis ceremony supplies signed possession records. [Native deployment preflight](CONTINUUM-NATIVE-DEPLOYMENT.md)
+Use the separately authenticated operator kit and pure-Python release wheel. Verify the signed manifest, release tag and source revision using the [operator verification instructions](../deploy/OPERATOR-START-HERE.md#english). Run the installer from the kit root. Keep the release commit, wheel SHA-256, chain ID, topology SHA-256 and CA PEM SHA-256 on a separate trusted channel. Each validator and observer needs its own valid mTLS certificate. The genesis ceremony supplies signed possession records. [Native deployment preflight](CONTINUUM-NATIVE-DEPLOYMENT.md)
 
 Provide a root-controlled Python 3.12 or newer with pip, systemd system and timer support, OpenSSL with the project's ML-DSA and SLH-DSA suites, and libsodium. A stock Ubuntu release may ship an earlier OpenSSL. Check the actual provider on the target. Where genesis enables optional Compute, install the exact source release's compatible dependency lock in that Python environment and run its provider tests. Ordinary validation needs CPU, disk, memory and network. GPU-intensive work belongs in a separate resource group.
 

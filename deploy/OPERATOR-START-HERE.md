@@ -2,20 +2,32 @@
 
 ## English
 
-Use this kit to stage a **valueless testnet** on an enrolled Linux host. It contains the installer, service and backup templates, keyless history tools and bilingual Ubuntu runbook from the release source.
-
-1. Obtain `operator-deployment.zip`, the Python wheel, `SHA256SUMS` and its Sigstore bundle from the exact release tag approved for this site on the [GitHub Releases page](https://github.com/MontrealAI/CRYPTOGENESIS/releases). All four downloads must come from that same tag. Independently establish the expected release revision and authenticate the manifest before trusting the wheel or running the installer.
-2. Extract the kit and enter the `SOVEREIGN` directory. Run `python3 deploy/install-ubuntu-testnet.py --help` to inspect the required public inputs. The wheel, host runtime, enrolled role, custody material and network trust anchors are provided separately.
-3. Follow the [Ubuntu service and recovery runbook](../docs/UBUNTU-TESTNET-SERVICES.md). Stage the installation first. Confirm genesis, CA and peer identities before starting services. Record a separately retained head and verify a backup restoration before relying on the network.
-
-The release also includes the full bilingual `operator-documentation.zip` and reproducible source package.
+1. Obtain the site's approved tag (`RELEASE_TAG`), full source commit and signed manifest SHA-256 through a trusted channel. Keep the site's approval in a JSON file (`PINS`) with the string fields `tag`, `source_sha` and `manifest_sha256`. Set `PINS` to the path of that file and `RELEASE_TAG` to the approved tag.
+2. In a fresh working directory on Ubuntu, run [the verification commands below](#verify) with Python 3.12 or later, curl, sha256sum and a GitHub CLI with attestation support. The commands authenticate the verifier itself. It checks the approved release commit, immutable tag, signed manifest and publisher, then downloads and hashes the operator files. To use the copy in the extracted worldwide kit, set `VERIFIER_PATH` to its `sources/scripts/verify_operator_release.py`. A successful run writes `verified/operator-release.json`. Keep it with the manifest, attestation and original downloads.
+3. Extract `verified/assets/operator-deployment.zip` and enter its `SOVEREIGN` directory. Use the wheel from the same `verified/assets` directory. The installer lists its inputs with `python3 deploy/install-ubuntu-testnet.py --help`. Follow the [Ubuntu service and recovery runbook](../docs/UBUNTU-TESTNET-SERVICES.md) to stage the approved valueless testnet. Verify enrollment, custody and network trust anchors before starting services. Retain a trusted head separately and verify a backup restoration.
 
 ## Français
 
-Cette trousse sert à préparer un **réseau d’essai sans valeur financière** sur un hôte Linux inscrit. Elle contient l’installateur, les modèles de services et de sauvegarde, les outils de vérification d’historique sans clé et le manuel bilingue Ubuntu de cette version.
+1. Obtenez par un canal de confiance l’étiquette autorisée pour le site (`RELEASE_TAG`), le commit source complet et l’empreinte SHA-256 du manifeste signé. Conservez l’autorisation du site dans un fichier JSON (`PINS`) avec les champs texte `tag`, `source_sha` et `manifest_sha256`. Affectez à `PINS` le chemin de ce fichier et à `RELEASE_TAG` l’étiquette autorisée.
+2. Dans un répertoire de travail neuf sous Ubuntu, exécutez [les commandes de vérification ci-dessous](#verify) avec Python 3.12 ou ultérieur, curl, sha256sum et une version de GitHub CLI qui vérifie les attestations. Les commandes authentifient le vérificateur. Il contrôle le commit autorisé, l’étiquette immuable, le manifeste signé et son auteur, puis télécharge les fichiers d’exploitation et vérifie leurs empreintes. Pour utiliser la copie de la trousse internationale décompressée, affectez à `VERIFIER_PATH` le chemin de son fichier `sources/scripts/verify_operator_release.py`. Une fois la vérification réussie, conservez le reçu `verified/operator-release.json` avec le manifeste, l’attestation et les téléchargements d’origine.
+3. Décompressez `verified/assets/operator-deployment.zip` et entrez dans le répertoire `SOVEREIGN`. Utilisez le paquet Python wheel du même répertoire `verified/assets`. La commande `python3 deploy/install-ubuntu-testnet.py --help` affiche les paramètres requis. Suivez le [manuel Ubuntu des services et de la reprise](../docs/UBUNTU-TESTNET-SERVICES-FR.md) pour préparer le réseau d’essai sans valeur financière autorisé. Vérifiez l’inscription, la garde des clés et les points de confiance du réseau avant le démarrage. Conservez séparément une tête de chaîne de confiance et vérifiez une restauration de sauvegarde.
 
-1. Téléchargez `operator-deployment.zip`, le paquet Python au format wheel, `SHA256SUMS` et son attestation Sigstore depuis la version exacte autorisée pour ce site sur la [page des versions GitHub](https://github.com/MontrealAI/CRYPTOGENESIS/releases). Les quatre téléchargements doivent provenir de cette même version. Établissez la révision attendue par un canal de confiance et authentifiez le manifeste avant d’utiliser le paquet ou de lancer l’installateur.
-2. Décompressez la trousse et placez-vous dans le répertoire `SOVEREIGN`. Lancez `python3 deploy/install-ubuntu-testnet.py --help` pour voir les entrées publiques requises. Le paquet Python, l’environnement d’exécution, le rôle inscrit, les éléments de garde et les points de confiance du réseau sont fournis séparément.
-3. Suivez le [manuel Ubuntu des services et de la reprise](../docs/UBUNTU-TESTNET-SERVICES-FR.md). Préparez d’abord l’installation. Vérifiez la genèse, l’autorité de certification et l’identité des pairs avant le démarrage. Conservez séparément le dernier point de contrôle et vérifiez une restauration avant de vous fier au réseau.
+<a id="verify"></a>
 
-La version comprend également la documentation bilingue complète dans `operator-documentation.zip` et le paquet source reproductible.
+## Verification · Vérification
+
+```sh
+(
+  set -eu
+  : "${RELEASE_TAG:?}" "${PINS:?}"
+  if [ -n "${VERIFIER_PATH:-}" ]; then
+    cp -- "$VERIFIER_PATH" verify_operator_release.py
+  else
+    curl --fail --silent --show-error --location --proto '=https' \
+      'https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/20726feb57f93ae626bcdccce61e2908b5528905/scripts/verify_operator_release.py' \
+      --output verify_operator_release.py
+  fi
+  printf '%s  %s\n' 48c64d75f6c9b8f72e0c9b1c25d2d0a1157a3a8c6b885764b3211244f5fd20e2 verify_operator_release.py | sha256sum --check -
+  python3 -I verify_operator_release.py --tag "$RELEASE_TAG" --pins "$PINS" --output verified
+)
+```

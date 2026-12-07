@@ -14,6 +14,8 @@ from zipfile import ZipFile
 
 PROJECT = "MontrealAI/CRYPTOGENESIS"
 TAG = "sovereign-testnet-v0.1.0-rc.9"
+GENESIS_OMEGA_TAG = "sovereign-testnet-v0.1.0-rc.13"
+WALLET_RECEIPT = "installed-wallet-keys.json"
 SUCCESSOR_TAG = re.compile(r"sovereign-testnet-v0\.1\.0-rc\.[1-9][0-9]+")
 PREDECESSOR = "sovereign-testnet-v0.1.0-rc.6"
 FAILED_RC6_CANDIDATE = "046fca484aa338ad7519d51bca67866159226ccf"
@@ -52,6 +54,20 @@ def digest(path):
 
 def record(path, value):
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def verify_wallet_receipt(path, commit, wheel_digest):
+    receipt = json.loads(path.read_bytes())
+    check(isinstance(receipt, dict) and receipt.get("source") == commit
+          and receipt.get("wheel_sha256") == wheel_digest,
+          "installed-wallet receipt differs from the release source or wheel")
+    check(type(receipt.get("tests_run")) is int and receipt["tests_run"] >= 16
+          and type(receipt.get("skipped")) is int and receipt["skipped"] == 0,
+          "installed-wallet receipt reports incomplete qualification")
+    result = receipt.get("payment_and_recovery")
+    check(isinstance(result, dict) and result.get("scope") == "in-process native TEST certificate and wallet API qualification"
+          and result.get("payment_identity_preserved_after_recovery") is True and result.get("keyless_replay") is True,
+          "installed-wallet receipt lacks completed TEST payment recovery and keyless replay")
 
 
 def verify_operator_kit(kit, documentation, expected):
@@ -104,6 +120,8 @@ def select_rows(data, system, commit, *, tag=TAG):
     wallet = f"SOVEREIGN-WALLET-{commit[:12]}{suffix}"
     subset = {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", "operator-documentation.zip",
               OPERATOR_KIT, WHEEL, wallet}
+    if tag == GENESIS_OMEGA_TAG:
+        subset.add(WALLET_RECEIPT)
     check(subset <= rows.keys(), "missing platform software or verification input")
     return rows, sorted(rows if system == "Linux" else subset)
 
@@ -155,6 +173,8 @@ def download(repo, work, system, requested, *, tag=TAG, manifest_sha256=""):
             cmd.extend(["--pattern", name])
     subprocess.run(cmd, check=True)
     expected = authenticate_files(assets, names, rows, tag, sha)
+    if tag == GENESIS_OMEGA_TAG:
+        verify_wallet_receipt(assets / WALLET_RECEIPT, sha, expected[WHEEL])
     kit = verify_operator_kit(assets / OPERATOR_KIT, assets / "operator-documentation.zip",
                               output("git", "show", sha + ":explorer/" + OPERATOR_KIT, cwd=repo))
     origin = json.loads((assets / "provenance.json").read_bytes())
@@ -350,12 +370,17 @@ def original_anchors(source, work):
         ("omega-assets", "omega-asset-certified-reference"): {
             "pins.json": "asset-pins.json", "commerce/pins.json": "asset-commerce-pins.json",
             "usage/pins.json": "asset-usage-pins.json"}}
+    if tag == GENESIS_OMEGA_TAG:
+        originals["qualification", "sovereign-qualified-software"] = {WALLET_RECEIPT: WALLET_RECEIPT}
     anchor_dir = work / "independent-anchors"
     anchor_dir.mkdir()
     observations = []
     for (workflow, name), members in originals.items():
         run = runs[workflow]["id"]
         observations.append(fetch_original(sha, workflow, run, name, members, anchor_dir))
+    if tag == GENESIS_OMEGA_TAG:
+        check(digest(anchor_dir / WALLET_RECEIPT) == digest(assets / WALLET_RECEIPT),
+              "installed-wallet receipt differs from the original main-push producer")
     for name in CIVILIZATION_PUBLIC_RECORDS.values():
         check(digest(anchor_dir / name) == digest(assets / name), "Civilization producer record differs: " + name)
     portable = "portable-institutional-qualification.json"

@@ -53,6 +53,16 @@ class TestnetPrerelease(unittest.TestCase):
                 self.assertIn("Civilization R01", body)
             source.assert_called_once_with("show", self.sha + ":" + notes_path)
 
+    def test_rc13_assembles_and_manifests_the_installed_linux_wallet_receipt(self):
+        attempts = {"wallet-macos": 1, "wallet-windows": 1, "portable-institutional-pilot": 1, 4: 1, 7: 1}
+        receipt = release.WALLET_RECEIPT
+        tag = release.GENESIS_OMEGA_TAG
+        prior = release.expected_files(self.sha, attempts, tag="sovereign-testnet-v0.1.0-rc.12")
+        self.assertNotIn(receipt, prior)
+        self.assertEqual(release.expected_files(self.sha, attempts, tag=tag), prior | {receipt})
+        software, marker = release.layout(self.sha, attempts, tag=tag)["qualification"]["sovereign-qualified-software"]
+        self.assertEqual((software[receipt], marker), (receipt, "commit.txt"))
+
     def test_worldwide_installer_entry_uses_site_authorized_release(self):
         root = Path(__file__).resolve().parents[1]
         entry = "deploy/OPERATOR-START-HERE.md"
