@@ -91,6 +91,21 @@ class FoundingGenesisReadbackTests(TestCase):
         with self.assertRaisesRegex(ValueError, "different genesis"):
             self.verify(consents={**self.consents, "chain_id": "TEST"})
 
+    def test_retains_a_separately_pinned_valueless_test_genesis(self):
+        genesis = deepcopy(self.genesis)
+        del genesis["financial_authority"]
+        genesis["native_asset"] = {"symbol": "TEST", "decimals": 9}
+        chain_id = ledger.Ledger(genesis).chain_id
+        review = {**self.review, "test_chain_id": chain_id}
+        pins = {"review": review, "expected_review": codec.digest(readback.REVIEW, review)}
+        self.assertEqual(self.verify(test_genesis=genesis, **pins)["test_chain_id"], chain_id)
+        with self.assertRaisesRegex(ValueError, "valueless TEST"):
+            self.verify(test_genesis=self.genesis, **pins)
+        with self.assertRaisesRegex(ValueError, "separately retained chain"):
+            self.verify(test_genesis={**genesis, "name": "Another TEST ceremony"}, **pins)
+        with self.assertRaises(ValueError):
+            self.verify(**pins)
+
     def test_rejects_topology_changes_and_requires_an_observer_leaf(self):
         with TemporaryDirectory() as directory:
             topology_path = Path(directory) / "topology.json"

@@ -49,3 +49,7 @@ python -m qualification.founding_genesis_readback \
 ```
 
 The receipt identifies the genesis chain and state, the reviewed source and topology, the authority policy commitment and the allocations in native atoms. The live commissioning evidence must separately establish who administers the observer and whether it verified certified progression and recovery. Financial activation uses its existing authorization procedure.
+
+For a founding record that also attests the separate valueless history, add its independently authenticated genesis commitment as `test_chain_id` before retaining the review digest. Pass that public genesis file as `--test-genesis "$sealed_test/genesis.json"`. The verifier checks the TEST native asset and reports its distinct chain identity in the same receipt. The original SOV-only readback remains available with a review that omits `test_chain_id`.
+
+Pour inclure l’historique sans valeur dans le dossier fondateur, ajoutez son engagement de genèse authentifié sous `test_chain_id` avant de calculer l’empreinte de revue. Passez la genèse publique TEST avec `--test-genesis`. Le reçu confirme l’identité distincte de la chaîne TEST avec celle de SOV.

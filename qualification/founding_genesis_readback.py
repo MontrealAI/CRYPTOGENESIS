@@ -15,9 +15,10 @@ REVIEW = "sovereign.founding-genesis-review.v1"
 REVIEW_FIELDS = {"schema", "chain_id", "source", "topology_sha256", "proposal", "allocation_accounts"}
 
 
-def verify(genesis, consents, proposal, review, expected_review, topology_path):
+def verify(genesis, consents, proposal, review, expected_review, topology_path, *, test_genesis=None):
     """Read back an independently pinned constitution, roster and sealed consents."""
-    ledger._object(review, REVIEW_FIELDS, "founding review")
+    fields = REVIEW_FIELDS | ({"test_chain_id"} if test_genesis is not None else set())
+    ledger._object(review, fields, "founding review")
     review_id = codec.digest(REVIEW, review)
     if (review["schema"] != REVIEW or type(expected_review) is not str
             or not re.fullmatch(r"[0-9a-f]{96}:[0-9a-f]{96}", expected_review)
@@ -39,6 +40,13 @@ def verify(genesis, consents, proposal, review, expected_review, topology_path):
     if chain.chain_id != review["chain_id"]:
         raise ValueError("candidate genesis differs from the independently retained chain")
 
+    if test_genesis is not None:
+        test_chain = StandardNativeLedger(test_genesis, VerifyOnlyCrypto())
+        if test_genesis.get("native_asset", {}).get("symbol") != "TEST" or "financial_authority" in test_genesis:
+            raise ValueError("the comparison genesis must declare a valueless TEST native asset")
+        if test_chain.chain_id == chain.chain_id or test_chain.chain_id != review["test_chain_id"]:
+            raise ValueError("TEST genesis differs from the separately retained chain")
+
     state = chain.state
     accounts = state["accounts"]
     beneficiaries = ledger._object(review["allocation_accounts"], ROLES, "founding allocation accounts")
@@ -55,7 +63,7 @@ def verify(genesis, consents, proposal, review, expected_review, topology_path):
         raise ValueError("founding topology must name the four validators and an observer leaf")
     genesis_ceremony.verify_native_consents(chain, consents)
 
-    return {
+    receipt = {
         "schema": "sovereign.founding-genesis-readback.v1",
         "scope": "Read-only verification of genesis, reviewed allocations, topology pins and sealed consents.",
         "reviewed_source": source,
@@ -71,6 +79,9 @@ def verify(genesis, consents, proposal, review, expected_review, topology_path):
         "allocations_atoms": {role: str(amount) for role, amount in allocations.items()},
         "activation_checked": False,
     }
+    if test_genesis is not None:
+        receipt["test_chain_id"] = test_chain.chain_id
+    return receipt
 
 
 def main(argv=None):
@@ -78,10 +89,14 @@ def main(argv=None):
     for name in ("genesis", "consents", "proposal", "review", "topology"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--expected-review", required=True, help="review digest retained independently of these files")
+    parser.add_argument("--test-genesis", type=Path, help="valueless genesis named by the pinned review's test_chain_id")
     args = parser.parse_args(argv)
     try:
+        test_genesis = wallet.read_json(args.test_genesis) if args.test_genesis is not None else None
+        if args.test_genesis is not None and type(test_genesis) is not dict:
+            raise ValueError("TEST genesis must be an object")
         result = verify(wallet.read_json(args.genesis), wallet.read_json(args.consents), wallet.read_json(args.proposal),
-                        wallet.read_json(args.review), args.expected_review, args.topology)
+                        wallet.read_json(args.review), args.expected_review, args.topology, test_genesis=test_genesis)
     except (OSError, TypeError, ValueError, KeyError) as error:
         parser.exit(2, f"{error}\n")
     print(codec.canonical(result).decode())
