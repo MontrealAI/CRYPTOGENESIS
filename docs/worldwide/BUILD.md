@@ -2,7 +2,9 @@
 
 The editable English and French guides live in this directory. Each language has the same thirteen task routes, chapter anchors and executable examples. The 3 December 2026 historical example uses the immutable valueless RC.5. The support matrix separately identifies the immutable releases with completed installation receipts.
 
-At the root of the complete successor Git clone, run the following commands. The builder uses Python 3.12+, Pandoc 3.1.11.1 and the Git tree for `41115a5a4383d9f4aab3ba38b0ec492114fb5c22` to resolve archived references. Reading the published or extracted HTML requires a browser only.
+To reproduce the RC.13 installation guides and offline kit, run `python3 scripts/build_worldwide_docs.py --refresh-installation-guides` from the complete Git clone. This uses the historical guide and portal inputs preserved in commit `5a471ad67521d222e5bade691b3a8c0a8c8e132e`, Pandoc 3.1.11.1 and zlib 1.3.2. Validate the result with `python3 scripts/verify_explorer_snapshot.py explorer`.
+
+To build the full deployment center at its documentation source checkpoint, run the following commands. The builder uses Python 3.12+, Pandoc 3.1.11.1 and the Git tree for `41115a5a4383d9f4aab3ba38b0ec492114fb5c22` to resolve archived references. Reading the published or extracted HTML requires a browser only.
 
 ```sh
 python3 scripts/build_worldwide_docs.py
@@ -20,6 +22,8 @@ The six-page `worldwide-operator-field-guide.pdf` provides printable site inspec
 To regenerate the printable PDF in the source checkout, use `python3 scripts/build_operator_field_guide.py` with ReportLab 4.4.9 and system DejaVu Sans, Serif and Mono. Its reviewed release inputs live in `docs/worldwide/field-guide-release.json`. Both authoring sources ship under `sources/` in the kit. Read the PDF and HTML with an ordinary viewer or browser.
 
 ## Édition française
+
+Pour reproduire le kit RC.13 depuis le clone Git complet, exécutez `python3 scripts/build_worldwide_docs.py --refresh-installation-guides` avec Pandoc 3.1.11.1 et zlib 1.3.2. Vérifiez le résultat avec `python3 scripts/verify_explorer_snapshot.py explorer`.
 
 Les deux langues conservent les mêmes treize parcours, ancres et commandes. Les commandes ci-dessus produisent les deux pages et le kit téléchargeable depuis la révision intégrée. Dans un répertoire neuf, décompressez le kit et ouvrez `worldwide-fr.html`. Les guides, leurs sources, les exemples et les empreintes sont utilisables hors ligne. La version et les entrées exactes sont identifiées dans `BUILD-INPUTS.json`. L’attestation de publication lie l’archive à la version distribuée. Les procédures de la machine réelle et l’inscription demeurent sous le contrôle de l’exploitant.
 

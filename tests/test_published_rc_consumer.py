@@ -47,6 +47,36 @@ class PublishedConsumer(unittest.TestCase):
             with self.subTest(modified=modified[:70]), self.assertRaises(ValueError):
                 consumer.authenticated_inventory(modified, rows)
 
+    def test_rc13_consumers_require_the_producer_receipt_on_all_platforms(self):
+        tag = consumer.GENESIS_OMEGA_TAG
+        release = {**self.data, "tag_name": tag}
+        for system, suffix in (("Linux", ".tar.gz"), ("macOS", "-macos.zip"), ("Windows", "-windows-x64.zip")):
+            wallet = "SOVEREIGN-WALLET-aaaaaaaaaaaa" + suffix
+            extra = dict(self.data["assets"][0], name=wallet)
+            release["assets"] = [row for row in self.data["assets"] if row["name"] != wallet] + [extra]
+            with self.subTest(system=system), self.assertRaisesRegex(ValueError, "missing platform"):
+                consumer.select_rows(release, system, self.commit, tag=tag)
+            release["assets"].append(dict(extra, name=consumer.WALLET_RECEIPT))
+            _, names = consumer.select_rows(release, system, self.commit, tag=tag)
+            self.assertIn(consumer.WALLET_RECEIPT, names)
+
+    def test_installed_receipt_binds_public_results_to_source_and_wheel(self):
+        details = {"scope": "in-process native TEST certificate and wallet API qualification",
+                   "payment_identity_preserved_after_recovery": True, "keyless_replay": True}
+        record = {"source": self.commit, "wheel_sha256": self.digest, "tests_run": 16, "skipped": 0,
+                  "payment_and_recovery": details}
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / consumer.WALLET_RECEIPT
+            consumer.record(path, record)
+            consumer.verify_wallet_receipt(path, self.commit, self.digest)
+            substitutions = [{"source": "b" * 40}, {"wheel_sha256": "c" * 64}, {"skipped": 1}, {"tests_run": 1}]
+            for field, value in (("keyless_replay", False), ("payment_identity_preserved_after_recovery", False), ("scope", "")):
+                substitutions.append({"payment_and_recovery": {**details, field: value}})
+            for fields in substitutions:
+                with self.subTest(fields=fields), self.assertRaises(ValueError):
+                    consumer.record(path, {**record, **fields})
+                    consumer.verify_wallet_receipt(path, self.commit, self.digest)
+
     def test_successor_refuses_incomplete_external_pins_before_access(self):
         with patch.object(consumer, "api") as api:
             for source, manifest, error in ((self.commit, "", "source and manifest pins"),
@@ -76,7 +106,7 @@ class PublishedConsumer(unittest.TestCase):
             self.assertEqual(gate.call_count, 2)
 
     def test_successor_download_binds_selected_tag_source_and_manifest(self):
-        tag = "sovereign-testnet-v0.1.0-rc.24"
+        tag = consumer.GENESIS_OMEGA_TAG
         history = b"retained witness history"
         stored = {}
         for name in self.names - {"SHA256SUMS", "SHA256SUMS.sigstore.json", "provenance.json", consumer.OPERATOR_KIT}:
@@ -94,6 +124,11 @@ class PublishedConsumer(unittest.TestCase):
         stored["provenance.json"] = json.dumps({"schema": "sovereign.valueless-source-prerelease.v1",
                                                  "tag": tag, "repository": consumer.PROJECT,
                                                  "source": self.commit, "financial_activation": False}).encode()
+        stored[consumer.WALLET_RECEIPT] = json.dumps({
+            "source": self.commit, "wheel_sha256": sha256(stored[consumer.WHEEL]).hexdigest(),
+            "tests_run": 16, "skipped": 0, "payment_and_recovery": {
+                "scope": "in-process native TEST certificate and wallet API qualification",
+                "payment_identity_preserved_after_recovery": True, "keyless_replay": True}}).encode()
         stored["SHA256SUMS"] = "".join(sha256(body).hexdigest() + "  " + name + "\n"
                                             for name, body in sorted(stored.items())).encode()
         stored["SHA256SUMS.sigstore.json"] = b"detached attestation fixture"
@@ -134,6 +169,8 @@ class PublishedConsumer(unittest.TestCase):
             receipt = json.loads((output_dir / "downloads.json").read_text())
             self.assertEqual((receipt["tag"], receipt["source_commit"], receipt["manifest_sha256"]),
                              (tag, self.commit, manifest))
+            self.assertEqual(receipt["downloaded"][consumer.WALLET_RECEIPT],
+                             "sha256:" + sha256(stored[consumer.WALLET_RECEIPT]).hexdigest())
             attestation, = (call.args for call in cli.call_args_list if call.args[0] == "gh")
             self.assertEqual(attestation[attestation.index("--source-ref") + 1], "refs/heads/release/" + tag)
             self.assertEqual(attestation[attestation.index("--source-digest") + 1], self.commit)

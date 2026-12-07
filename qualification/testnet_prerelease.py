@@ -19,8 +19,9 @@ from zipfile import ZipFile
 
 from qualification.public_evidence import verify_members
 from qualification.published_rc_download import (
-    CIVILIZATION_ARTIFACT, CIVILIZATION_PACKET, CIVILIZATION_PUBLIC_RECORDS, OPERATOR_KIT, TAG,
-    SUCCESSOR_TAG, predecessor_capture, verify_operator_kit,
+    CIVILIZATION_ARTIFACT, CIVILIZATION_PACKET, CIVILIZATION_PUBLIC_RECORDS, GENESIS_OMEGA_TAG,
+    OPERATOR_KIT, TAG, WALLET_RECEIPT,
+    SUCCESSOR_TAG, predecessor_capture, verify_operator_kit, verify_wallet_receipt,
 )
 from qualification.testnet_release_roster import JOBS, SKIPPABLE_MAIN_JOBS
 
@@ -186,17 +187,20 @@ def artifact_attempts(runs):
     return attempts
 
 
-def layout(sha, attempts):
+def layout(sha, attempts, *, tag=TAG):
     short = sha[:12]
     source = "CRYPTOGENESIS-SOVEREIGN-" + short
     wallet = "SOVEREIGN-WALLET-" + short
     macos = f"sovereign-wallet-macos-public-attempt-{attempts['wallet-macos']}"
     windows = f"sovereign-wallet-windows-x64-public-attempt-{attempts['wallet-windows']}"
+    software = {name: name for name in (WHEEL, source + ".tar.gz", source + ".bom.json",
+                                         source + ".runtime-lock.json", wallet + ".tar.gz")}
+    software["sovereign-validator"] = "sovereign-validator-linux-amd64"
+    if tag == GENESIS_OMEGA_TAG:
+        software[WALLET_RECEIPT] = WALLET_RECEIPT
     return {
         "qualification": {
-            "sovereign-qualified-software": ({"sovereign-validator": "sovereign-validator-linux-amd64",
-                **{f: f for f in (WHEEL, source + ".tar.gz", source + ".bom.json", source + ".runtime-lock.json",
-                                   wallet + ".tar.gz")}}, "commit.txt"),
+            "sovereign-qualified-software": (software, "commit.txt"),
             "cryptogenesis-validator-image": ({"validator.oci.tar.gz": "validator-linux-amd64.oci.tar.gz",
                                                "validator-image.cdx.json": "validator-image.cdx.json"}, "commit.txt"),
             **{f"sovereign-native-readiness-{n}-public": (f"native-readiness-{n}.zip", "commit.txt") for n in (4, 7)}},
@@ -251,9 +255,9 @@ def export_artifact(path, output, selection, marker, sha):
             shutil.copyfile(path, output / selection)
 
 
-def collect(sha, runs, output):
+def collect(sha, runs, output, *, tag=TAG):
     records = []
-    plan = layout(sha, artifact_attempts(runs))
+    plan = layout(sha, artifact_attempts(runs), tag=tag)
     for workflow, choices in plan.items():
         rid = runs[workflow]["id"]
         pages = api(f"actions/runs/{rid}/artifacts?per_page=100", pages=True)
@@ -304,9 +308,9 @@ def deployment(sha, output):
     source_zip(sha, output / "operator-deployment.zip", paths)
 
 
-def expected_files(sha, attempts):
+def expected_files(sha, attempts, *, tag=TAG):
     names = {"operator-documentation.zip", "operator-deployment.zip", OPERATOR_KIT, "provenance.json", "SHA256SUMS"}
-    for table in layout(sha, attempts).values():
+    for table in layout(sha, attempts, tag=tag).values():
         for selection, _ in table.values():
             names.update(selection.values() if isinstance(selection, dict) else [selection])
     return names
@@ -396,7 +400,7 @@ def verify_provenance(info, sha, runs, *, tag=TAG):
     checked(info["tag"] == tag and info["source"] == sha and info["repository"] == REPO
             and info["source_tree"] == git("rev-parse", sha + "^{tree}") and info["qualified_main_runs"] == runs,
             "published provenance differs from current canonical qualification")
-    plan = layout(sha, artifact_attempts(runs))
+    plan = layout(sha, artifact_attempts(runs), tag=tag)
     expected = {(workflow, artifact) for workflow, choices in plan.items() for artifact in choices}
     rows = info["actions_artifacts"]
     checked(isinstance(rows, list) and len(rows) == len(expected), "release evidence inventory is incomplete")
@@ -416,8 +420,8 @@ def verify_directory(output, sha, runs, *, tag=TAG):
     info = json.loads((output / "provenance.json").read_text())
     verify_provenance(info, sha, runs, tag=tag)
     attempts = artifact_attempts(runs)
-    names = expected_files(sha, attempts)
-    plan = layout(sha, attempts)
+    names = expected_files(sha, attempts, tag=tag)
+    plan = layout(sha, attempts, tag=tag)
     checked({p.name for p in output.iterdir()} == names and all(p.is_file() and not p.is_symlink()
             and 0 < p.stat().st_size <= MAX_ASSET for p in output.iterdir()), "release asset selection differs")
     for row in info["actions_artifacts"]:
@@ -431,6 +435,8 @@ def verify_directory(output, sha, runs, *, tag=TAG):
                     checked(archive.read(marker).decode("ascii").strip() == sha, "evidence ZIP belongs to another source")
                 verify_members(archive, selection, require_partitioned=True)
     verify_software(output, sha)
+    if tag == GENESIS_OMEGA_TAG:
+        verify_wallet_receipt(output / WALLET_RECEIPT, sha, checksum(output / WHEEL))
     expected = "".join(f"{checksum(output / name)}  {name}\n" for name in sorted(names - {"SHA256SUMS"}))
     checked((output / "SHA256SUMS").read_text() == expected, "release checksum mismatch")
 
@@ -439,7 +445,7 @@ def assemble(output, sha, runs, *, tag=TAG):
     with tempfile.TemporaryDirectory() as temporary:
         predecessor_capture(Path.cwd(), sha, Path(temporary) / "rc6")
     output.mkdir(parents=True, exist_ok=False)
-    assets = collect(sha, runs, output)
+    assets = collect(sha, runs, output, tag=tag)
     documentation(sha, output)
     deployment(sha, output)
     (output / OPERATOR_KIT).write_bytes(subprocess.check_output(["git", "show", sha + ":explorer/" + OPERATOR_KIT]))
@@ -558,14 +564,13 @@ def require_immutable_releases():
             "immutable releases must be enabled before publication")
 
 
-def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_source=""):
-    verify_directory(output, sha, runs, tag=tag)
-    check_attestation(output, sha, bundle, tag=tag)
-    require_immutable_releases()
-    files = {file.name: file for file in output.iterdir()}
-    proof_name = "SHA256SUMS.sigstore.json"
-    files[proof_name] = bundle
-    names_and_digests = {name: digest_value(path) for name, path in files.items()}
+def release_presentation(tag, sha):
+    if tag == GENESIS_OMEGA_TAG:
+        title = "SOVEREIGN Ω RC.13 — GENESIS OMEGA ∞"
+        # Read the bilingual text from the selected commit, including on a resumed draft.
+        notes = git("show", sha + ":docs/GENESIS-OMEGA-RC13.md")
+        return title, notes + f"\n\nGit · `{sha}`"
+
     notes = (f"**SOVEREIGN Ω · Valueless testnet**\n\nSource revision `{sha}`. "
              "Authenticate SHA256SUMS and check provenance.json before installing. Download the Linux amd64 validator, "
              "wallet packages, worldwide operator kit, portable institutional qualification and certified histories below. "
@@ -580,6 +585,18 @@ def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_so
              "[Documentation française](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html)\n\n"
              f"[Release notes · Notes de version](https://github.com/{REPO}/blob/{sha}/CHANGELOG.md)")
     title = "SOVEREIGN Ω valueless testnet " + tag.removeprefix("sovereign-testnet-")
+    return title, notes
+
+
+def publish(output, sha, runs, bundle, selected_id=None, *, tag=TAG, approved_source=""):
+    verify_directory(output, sha, runs, tag=tag)
+    check_attestation(output, sha, bundle, tag=tag)
+    require_immutable_releases()
+    files = {file.name: file for file in output.iterdir()}
+    proof_name = "SHA256SUMS.sigstore.json"
+    files[proof_name] = bundle
+    names_and_digests = {name: digest_value(path) for name, path in files.items()}
+    title, notes = release_presentation(tag, sha)
     tag_ref = "git/ref/tags/" + tag
     identifier = release_id_to_resume(selected_id, tag, title)
     entry = None

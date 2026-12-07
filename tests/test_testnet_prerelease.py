@@ -37,6 +37,42 @@ class TestnetPrerelease(unittest.TestCase):
         with ZipFile(stream) as archive:
             evidence.verify_members(archive, self.profile, **requirements)
 
+    def test_genesis_omega_presentation_uses_qualified_bytes_only_for_rc13(self):
+        tag = "sovereign-testnet-v0.1.0-rc.13"
+        notes_path = "docs/GENESIS-OMEGA-RC13.md"
+        notes = (Path(__file__).resolve().parents[1] / notes_path).read_text(encoding="utf-8").strip()
+        with patch.object(release, "git", return_value=notes) as source:
+            title, body = release.release_presentation(tag, self.sha)
+            self.assertEqual(title, "SOVEREIGN Ω RC.13 — GENESIS OMEGA ∞")
+            self.assertEqual(body, notes + f"\n\nGit · `{self.sha}`")
+            self.assertIn("## English", notes)
+            self.assertIn("## Français", notes)
+            for prior_or_next in (release.TAG, "sovereign-testnet-v0.1.0-rc.12", "sovereign-testnet-v0.1.0-rc.14"):
+                title, body = release.release_presentation(prior_or_next, self.sha)
+                self.assertEqual(title, "SOVEREIGN Ω valueless testnet " + prior_or_next.removeprefix("sovereign-testnet-"))
+                self.assertIn("Civilization R01", body)
+            source.assert_called_once_with("show", self.sha + ":" + notes_path)
+
+    def test_rc13_assembles_and_manifests_the_installed_linux_wallet_receipt(self):
+        attempts = {"wallet-macos": 1, "wallet-windows": 1, "portable-institutional-pilot": 1, 4: 1, 7: 1}
+        receipt = release.WALLET_RECEIPT
+        tag = release.GENESIS_OMEGA_TAG
+        prior = release.expected_files(self.sha, attempts, tag="sovereign-testnet-v0.1.0-rc.12")
+        self.assertNotIn(receipt, prior)
+        self.assertEqual(release.expected_files(self.sha, attempts, tag=tag), prior | {receipt})
+        software, marker = release.layout(self.sha, attempts, tag=tag)["qualification"]["sovereign-qualified-software"]
+        self.assertEqual((software[receipt], marker), (receipt, "commit.txt"))
+
+    def test_worldwide_installer_entry_uses_site_authorized_release(self):
+        root = Path(__file__).resolve().parents[1]
+        entry = "deploy/OPERATOR-START-HERE.md"
+        with ZipFile(root / "explorer" / release.OPERATOR_KIT) as kit:
+            self.assertIn("sources/" + entry, kit.read("OPEN-ME.txt").decode("utf-8"))
+            guide = kit.read("sources/" + entry)
+            self.assertEqual(guide, (root / entry).read_bytes())
+            self.assertNotIn(b"/releases/tag/", guide)
+            self.assertNotIn(b"/releases/download/", guide)
+
     def test_release_ref_and_source_match_before_successor_qualification(self):
         tag = "sovereign-testnet-v0.1.0-rc.24"
         branch = "release/" + tag

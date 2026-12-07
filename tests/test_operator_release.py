@@ -2,13 +2,69 @@
 
 import hashlib
 import json
+import os
+import re
+import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from scripts import verify_operator_release as operator
+
+
+class OperatorGuideTests(unittest.TestCase):
+    root = Path(__file__).resolve().parents[1]
+    entry = "deploy/OPERATOR-START-HERE.md"
+    verifier = "scripts/verify_operator_release.py"
+
+    def test_both_languages_use_the_packaged_verifier_route(self):
+        guide = (self.root / self.entry).read_text(encoding="utf-8")
+        verifier = (self.root / self.verifier).read_bytes()
+        self.assertIn(hashlib.sha256(verifier).hexdigest(), guide)
+        self.assertRegex(guide, r"raw\.githubusercontent\.com/MontrealAI/CRYPTOGENESIS/[a-f0-9]{40}/scripts/verify_operator_release\.py")
+        with ZipFile(self.root / "explorer/worldwide-operator-kit.zip") as kit:
+            self.assertEqual(kit.read("sources/" + self.verifier), verifier)
+            self.assertEqual(kit.read("sources/" + self.entry), (self.root / self.entry).read_bytes())
+            for suffix in ("", "-FR"):
+                name = "UBUNTU-TESTNET-SERVICES" + suffix
+                runbook = f"docs/{name}.md"
+                markdown = (self.root / runbook).read_bytes()
+                self.assertEqual(kit.read("sources/" + runbook), markdown)
+                self.assertIn("../" + runbook, guide)
+                self.assertIn(b"../deploy/OPERATOR-START-HERE.md", markdown)
+                html = kit.read(f"guides/{name}.html").decode("utf-8")
+                self.assertIn("../sources/" + self.entry, html)
+                self.assertNotIn("TESTNET-PRERELEASE.md", html)
+
+    @unittest.skipUnless(shutil.which("sh") and shutil.which("sha256sum") and os.name == "posix",
+                         "the documented operator shell runs on Ubuntu")
+    def test_offline_verification_command_checks_helper_before_trusting_it(self):
+        guide = (self.root / self.entry).read_text(encoding="utf-8")
+        commands = re.search(r"```sh\n(.*?)\n```", guide, re.S)[1]
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            helper = directory / "original.py"
+            helper.write_bytes((self.root / self.verifier).read_bytes())
+            pins = directory / "pins.json"
+            pins.write_text(json.dumps({"tag": "another-site-release"}))
+            env = {**os.environ, "VERIFIER_PATH": str(helper), "PINS": str(pins),
+                   "RELEASE_TAG": "sovereign-testnet-v0.1.0-rc.13"}
+
+            def run():
+                return subprocess.run(["sh", "-c", commands], cwd=directory, env=env,
+                                      capture_output=True, text=True)
+
+            result = run()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("requested tag differs from the independently approved tag", result.stderr)
+            helper.write_text("from pathlib import Path\nPath('executed').touch()\n")
+            result = run()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((directory / "executed").exists())
+            self.assertFalse((directory / "verified").exists())
 
 
 class OperatorReleaseTests(unittest.TestCase):

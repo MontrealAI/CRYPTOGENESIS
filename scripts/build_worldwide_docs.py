@@ -31,6 +31,11 @@ CHAPTERS = (
     "RELEASE-AND-SUPPORT-MATRIX",
 )
 PACKAGE = "worldwide-operator-kit.zip"
+OPEN_ME = (
+    "Installation: open sources/deploy/OPERATOR-START-HERE.md and use the exact release authorized for your site.\n"
+    "Installation : ouvrez sources/deploy/OPERATOR-START-HERE.md et utilisez la version autorisée pour votre site.\n"
+    "Field guides and historical examples: worldwide.html · Guides et exemples historiques : worldwide-fr.html.\n"
+).encode("utf-8")
 FIELD_GUIDE = "worldwide-operator-field-guide.pdf"
 REPO = "https://github.com/MontrealAI/CRYPTOGENESIS"
 GUIDE_BASE = "41115a5a4383d9f4aab3ba38b0ec492114fb5c22"
@@ -427,6 +432,30 @@ def assessment_sources():
     return public
 
 
+def supplemental_guide(p, converted, supplements, resources, source_links):
+    name = "guides/" + p.stem + ".html"
+    language = "FR" if p.stem.endswith("-FR") else "EN"
+    content = link_targets(
+        converted,
+        p,
+        language,
+        offline=True,
+        supplements=supplements,
+        location=name,
+        resources=resources,
+        source_links=source_links,
+    )
+    title = p.read_text().splitlines()[0].lstrip("# ").strip()
+    back = "worldwide-fr.html" if language == "FR" else "worldwide.html"
+    body = f'<main class="wrap supplemental"><a href="../{back}">{LANGUAGES[language][0]}</a>{content}</main>'
+    return wrap(
+        language,
+        title,
+        body,
+        '<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../worldwide.css">',
+    ).encode()
+
+
 def build():
     releases = observed_operator_releases()
     synchronize_release_tables(releases)
@@ -451,26 +480,7 @@ def build():
         files[fn] = page(lang, converted, True, supplements, resources, source_links)
     for p in supplements:
         name = "guides/" + p.stem + ".html"
-        language = "FR" if p.stem.endswith("-FR") else "EN"
-        content = link_targets(
-            converted[p],
-            p,
-            language,
-            offline=True,
-            supplements=supplements,
-            location=name,
-            resources=resources,
-            source_links=source_links,
-        )
-        title = p.read_text().splitlines()[0].lstrip("# ").strip()
-        back = "worldwide-fr.html" if language == "FR" else "worldwide.html"
-        body = f'<main class="wrap supplemental"><a href="../{back}">{LANGUAGES[language][0]}</a>{content}</main>'
-        files[name] = wrap(
-            language,
-            title,
-            body,
-            '<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../worldwide.css">',
-        ).encode()
+        files[name] = supplemental_guide(p, converted[p], supplements, resources, source_links)
     inputs = resources | {PAGES / name for name in (*CSS, FIELD_GUIDE, *PORTAL_PAGES)}
     manifest = {
         "generation": "SOVEREIGN worldwide deployment center v1",
@@ -500,9 +510,11 @@ def build():
             "EN", title, body, ""
         ).encode()
     files["BUILD-INPUTS.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
-    files["OPEN-ME.txt"] = (
-        b"Open worldwide.html in a browser. Ouvrir worldwide-fr.html dans un navigateur.\n"
-    )
+    files["OPEN-ME.txt"] = OPEN_ME
+    write_package(files)
+
+
+def write_package(files):
     files["SHA256SUMS"] = "".join(
         f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(files.items())
     ).encode()
@@ -516,14 +528,50 @@ def build():
     (PAGES / PACKAGE).write_bytes(stream.getvalue())
 
 
+def refresh_installation_guides():
+    """Update current installation routes without rebuilding historical guides and the portal."""
+    base = "5a471ad67521d222e5bade691b3a8c0a8c8e132e"
+    original = subprocess.check_output(["git", "-C", str(ROOT), "show", f"{base}:explorer/{PACKAGE}"])
+    with ZipFile(BytesIO(original)) as package:
+        files = {name: package.read(name) for name in package.namelist() if name != "SHA256SUMS"}
+    inputs = json.loads(files["BUILD-INPUTS.json"])
+    pandoc = subprocess.check_output(["pandoc", "--version"], text=True).splitlines()[0]
+    inputs["pandoc"] = pandoc
+    inputs["zip_deflate"]["zlib"] = zlib.ZLIB_RUNTIME_VERSION
+    source_links = SourceLinks(ROOT, inputs["public_source_checkpoint"], GUIDE_BASE)
+    supplements = guide_sources()
+    resources = {ROOT / rel for rel in inputs["sha256"] if "sources/" + rel in files}
+    runbooks = ("docs/UBUNTU-TESTNET-SERVICES.md", "docs/UBUNTU-TESTNET-SERVICES-FR.md")
+    for rel in runbooks:
+        path = ROOT / rel
+        files[f"guides/{path.stem}.html"] = supplemental_guide(
+            path, fragment(path), supplements, resources, source_links
+        )
+    for rel in (
+        "deploy/OPERATOR-START-HERE.md", "scripts/verify_operator_release.py",
+        *runbooks, "docs/worldwide/BUILD.md", "scripts/build_worldwide_docs.py",
+    ):
+        data = (ROOT / rel).read_bytes()
+        files["sources/" + rel] = data
+        inputs["sha256"][rel] = hashlib.sha256(data).hexdigest()
+    files["BUILD-INPUTS.json"] = (json.dumps(inputs, indent=2, sort_keys=True) + "\n").encode()
+    write_package(files)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
         "--prepare-release-tables",
         action="store_true",
         help="refresh editable release tables before committing a public source checkpoint",
     )
-    if parser.parse_args().prepare_release_tables:
+    modes.add_argument("--refresh-installation-guides", action="store_true",
+                       help="rebuild the RC.13 offline kit from its frozen guide and portal baseline")
+    args = parser.parse_args()
+    if args.refresh_installation_guides:
+        refresh_installation_guides()
+    elif args.prepare_release_tables:
         synchronize_release_tables(observed_operator_releases())
     else:
         build()

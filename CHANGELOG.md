@@ -1,5 +1,11 @@
 # Release notes · Notes de version
 
+## sovereign-testnet-v0.1.0-rc.13 · GENESIS OMEGA ∞
+
+**English.** The controlled valueless release brings together wallet backup checks, unsigned QR proposals, network-bound payments and isolated native TEST recovery. Operators can authenticate all installation files against one publisher and one release manifest. [Release notes and installation](docs/GENESIS-OMEGA-RC13.md#english)
+
+**Français.** Cette version pour réseau d’essai contrôlé et sans valeur financière réunit la vérification des sauvegardes, les propositions non signées par code QR, les paiements liés au réseau et la récupération des comptes natifs en environnement TEST isolé. Une même attestation et un même manifeste permettent d’authentifier tous les fichiers d’installation. [Notes de version et installation](docs/GENESIS-OMEGA-RC13.md#français)
+
 ## sovereign-testnet-v0.1.0-rc.9
 
 **English.** RC.9 adds governed Prague V5 contract storage and certified reads of execution time, native units, receipts and logs. Wallet previews for Prague v4 and V5 use the next block height with the last certified timestamp and slot. At activation, the wallet displays the earliest admissible preview time at slot one. A preview leaves the certified ledger and balances intact. The V5 node status reports each contract’s authenticated storage root and populated-slot count. [Release verification](docs/TESTNET-PRERELEASE-RC9.md) · [Governed storage](docs/STATE-TRANSCENDENCE.md)
