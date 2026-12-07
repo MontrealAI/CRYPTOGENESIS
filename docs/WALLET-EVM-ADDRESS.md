@@ -18,3 +18,7 @@ This is a proposed post-RC.12 change. RC.12, live validators, native financial a
 ## Français
 
 L’identifiant de compatibilité 0x reprend l’espace natif Compute existant et utilise la somme de contrôle ERC-55. L’adresse de paiement et le code QR conservent intégralement l’identité du réseau et du compte natif. Une adresse 0x seule est refusée; elle ne constitue ni une adresse de dépôt Ethereum ni une autorisation de dépense. Aucune modification des signatures postquantiques, de l’état économique ou du consensus. L’identifiant reste stable lors d’une rotation certifiée. La qualification et la publication restent distinctes de la version RC.12.
+
+## Successor payment experience
+
+The primary Receive action on certified Compute networks copies the canonical native destination `sovereign:pay-native:v1:<full chain ID>:<ERC-55 identifier>:<native account>`. Its QR carries identical text. The identifier is displayed separately; the original native address and QR remain in the API, with a legacy-copy option in the interface. Scan resolution checks the full chain and both account identifiers before populating Send. No amount, routing URL, executable request or authority is embedded. Native signing and transaction bytes remain unchanged. The format is not an Ethereum deposit address. Users must independently confirm the intended recipient. The new candidate remains subject to hosted, browser and historical replay qualification.

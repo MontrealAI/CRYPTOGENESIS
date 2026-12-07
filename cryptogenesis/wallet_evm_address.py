@@ -91,3 +91,33 @@ def prepare_transfer(verified_ledger, actor, reference, amount, fee):
     proposal = {"schema": TRANSFER_HANDOFF, "chain_id": verified_ledger.chain_id, "actor": actor,
                 "recipient": resolve(verified_ledger, reference), "amount": amount, "fee": fee}
     return prepare_transfer_handoff(verified_ledger, proposal, actor)
+
+
+PAYMENT_PREFIX = "sovereign:pay-native:v1:"
+MAX_PAYMENT_ADDRESS = 384
+_PAYMENT = re.compile(
+    r"sovereign:pay-native:v1:([0-9a-f]{96}:[0-9a-f]{96}):"
+    r"(0x[0-9a-fA-F]{40}):([A-Za-z0-9][A-Za-z0-9_.:-]{0,63})\Z"
+)
+
+
+def payment_address(verified_ledger, account):
+    """Canonical native-currency payment reference, not an executable request."""
+    ref = describe(verified_ledger, account)
+    return PAYMENT_PREFIX + ref["chain_id"] + ":" + ref["evm_address"] + ":" + ref["account"]
+
+
+def resolve_payment(verified_ledger, value):
+    """Resolve both identities against the same locally verified native state."""
+    if type(value) is not str or len(value) > MAX_PAYMENT_ADDRESS:
+        raise ValueError("invalid native payment address")
+    parsed = _PAYMENT.fullmatch(value)
+    if parsed is None:
+        raise ValueError("invalid native payment address")
+    chain, alias, account = parsed.groups()
+    if chain != verified_ledger.chain_id:
+        raise ValueError("payment address belongs to a different SOVEREIGN network")
+    ref = describe(verified_ledger, account)
+    if alias != ref["evm_address"]:
+        raise ValueError("payment identifier differs from the certified native account")
+    return ref["native_address"]

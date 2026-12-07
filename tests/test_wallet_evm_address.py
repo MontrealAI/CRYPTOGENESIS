@@ -148,3 +148,42 @@ class CertifiedReferenceTests(unittest.TestCase):
         self.assertEqual(successor.state["accounts"]["bob"]["policy"]["version"], 2)
         self.assertEqual(compat.describe(successor, "bob"), ref)
         self.assertEqual(compat.resolve(successor, ref), ref["native_address"])
+
+
+    def test_canonical_native_payment_addresses(self):
+        chain, other = self.chain(), self.chain(other=True)
+        p = compat.payment_address(chain, "bob")
+        a = compat.describe(chain, "bob")["evm_address"]
+        self.assertEqual(wallet_sdk.recipient(p, chain.chain_id, verified_ledger=chain), "bob")
+        self.assertLessEqual(len(p), compat.MAX_PAYMENT_ADDRESS)
+        for bad in (p + "?amount=1", p + "\n", " " + p, p.replace(":bob", ":alice"),
+                    p.replace(a, compat.describe(chain, "alice")["evm_address"]),
+                    p.replace("pay-native", "pay-token"), p.replace("sovereign:", "ethereum:"),
+                    p.replace(a, a.lower()) if a.lower() != a else p.replace(a, a.upper()),
+                    p.replace(chain.chain_id, other.chain_id), a, "x" * 385):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    compat.resolve_payment(chain, bad)
+        with self.assertRaises(ValueError):
+            wallet_sdk.recipient(p, chain.chain_id)
+        with self.assertRaises(ValueError):
+            wallet_sdk.recipient(p, other.chain_id, verified_ledger=other)
+        with TemporaryDirectory() as directory:
+            app = WalletApplication(SimpleNamespace(ledger=lambda: chain),
+                                    wallet_sdk.Vault(Path(directory) / "vault", self.crypto))
+            result = app.address({"account": "bob"})
+            self.assertEqual(result["payment_address"], p)
+            self.assertTrue(result["payment_qr"])
+            self.assertEqual(app.payment_recipient({"address": p, "chain_id": chain.chain_id})["account"], "bob")
+            for bad in ({"address": p, "chain_id": other.chain_id},
+                        {"address": compat.payment_address(other, "bob"), "chain_id": chain.chain_id},
+                        {"address": a, "chain_id": chain.chain_id}):
+                with self.assertRaises(ValueError):
+                    app.payment_recipient(bad)
+            prepared = app.prepare({"operation": "transfer", "actor": "alice", "input": {"to": p, "amount": "42"}})
+            old = app.prepare({"operation": "transfer", "actor": "alice",
+                               "input": {"to": wallet_sdk.address(chain.chain_id, "bob"), "amount": "42"}})
+            self.assertEqual(prepared, old)
+        proposal = {"schema": wallet_sdk.TRANSFER_HANDOFF, "chain_id": chain.chain_id,
+                    "actor": "alice", "recipient": p, "amount": "42", "fee": "9"}
+        self.assertEqual(wallet_sdk.prepare_transfer_handoff(chain, proposal, "alice")["review"]["transaction"]["payload"]["to"], "bob")
