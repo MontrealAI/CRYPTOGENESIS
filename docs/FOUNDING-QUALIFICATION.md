@@ -36,3 +36,16 @@ Authenticate the public RC.13 wheel as described in the [reproduction guide](VAL
 ```
 
 The actual financial genesis additionally requires approved monetary implementation, actual custody enrollments and external evidence under [the financial activation policy](SOVEREIGN-MAINNET-IMPLEMENTATION.md). The existing valueless monetary constitution remains subject to its original admission rules. [Commissioning record](https://github.com/MontrealAI/CRYPTOGENESIS/issues/13) · [Value qualification](https://github.com/MontrealAI/CRYPTOGENESIS/issues/82)
+
+## Offline readback of a sealed founding package
+
+An independent reviewer can check the SOV denomination, funding accounts, exact opening supply, four-validator topology and sealed role consents without importing any signing keys. Prepare a `sovereign.founding-genesis-review.v1` record with `schema`, `chain_id`, the exact `source` commit, `topology_sha256`, the `proposal` digest using the proposal schema as its domain, and `allocation_accounts` mapping the five proposal roles to their reviewed account IDs. Retain the review commitment from `cryptogenesis.codec.digest` with the review schema as its domain through an independently authenticated channel.
+
+```sh
+python -m qualification.founding_genesis_readback \
+  --genesis "$sealed/genesis.json" --consents "$sealed/consents.json" \
+  --proposal "$trusted_proposal" --review "$founding_review" \
+  --topology "$public_topology" --expected-review "$trusted_review_digest"
+```
+
+The receipt identifies the genesis chain and state, the reviewed source and topology, the authority policy commitment and the allocations in native atoms. The live commissioning evidence must separately establish who administers the observer and whether it verified certified progression and recovery. Financial activation uses its existing authorization procedure.

@@ -1,0 +1,104 @@
+from copy import deepcopy
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from cryptogenesis import codec, genesis_ceremony, ledger, wallet
+from cryptogenesis.crypto import OpenSSLCrypto
+from qualification import founding_genesis_readback as readback
+from qualification.founding_monetary_rehearsal import PROFILE, exact_allocations
+
+
+class FoundingGenesisReadbackTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.proposal = {
+            "schema": PROFILE, "status": "owner-review", "symbol": "SOV", "decimals": 9,
+            "genesis_supply_whole_units": 1_000_000_000, "post_genesis_issuance_atoms": 0,
+            "allocation_basis_points": {"frontier-reserve": 5_000, "network-security": 2_000,
+                                        "ecosystem": 1_500, "treasury": 978, "founder": 522},
+        }
+        _, allocations = exact_allocations(cls.proposal)
+        validators = tuple(f"validator-{index}" for index in range(4))
+        governors = tuple(f"governor-{index}" for index in range(4))
+        accounts = (*allocations, "fees")
+        crypto = OpenSSLCrypto()
+        keys = {name: wallet.new_keys(crypto, ledger.PQ_ONLY_ALGORITHMS)
+                for name in (*accounts, *validators, *governors)}
+        policies = {name: ledger.make_policy(key.values()) for name, key in keys.items()}
+        cls.genesis = ledger.make_genesis(
+            {name: {"balance": allocations.get(name, 0), "policy": policies[name]} for name in accounts},
+            {name: policies[name] for name in validators}, "Disposable SOV readback fixture",
+            pq_only=True, validator_replacement=True, native_rounds=True, sustained_rounds=True,
+            governors={name: policies[name] for name in governors},
+            native_asset={"symbol": "SOV", "decimals": 9},
+            native_fees={"collector": "fees", "transfer": 1, "registration": 1},
+            validator_economics={"share_bps": 1_000, "payees": dict(zip(validators, allocations))},
+            financial_authority=codec.digest("readback-fixture", "disposable"),
+        )
+        chain = ledger.Ledger(cls.genesis)
+        ports = {name: 9010 + index for index, name in enumerate(validators)}
+        candidate = {"schema": "cryptogenesis.genesis-candidate.v1", "genesis": cls.genesis,
+                     "chain_id": chain.chain_id, "ports": ports}
+        cls.consents = {"chain_id": chain.chain_id, "ports": ports, "approvals": [
+            genesis_ceremony.approve(candidate, chain.chain_id, role, name, keys[name])
+            for role, names in (("owner", accounts), ("validator", validators), ("governor", governors))
+            for name in names
+        ]}
+        cls.topology = {"format": "cryptogenesis.peer-topology.v1", "chain_id": chain.chain_id,
+                        "peers": {name: {"address": "127.0.0.1", "port": port, "name": "localhost",
+                                         "pin": sha256(name.encode()).hexdigest()}
+                                  for name, port in ports.items()},
+                        "observer_pins": [sha256(b"test observer").hexdigest()]}
+        directory = TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.topology_path = Path(directory.name) / "topology.json"
+        source = codec.canonical(cls.topology)
+        cls.topology_path.write_bytes(source)
+        cls.review = {"schema": readback.REVIEW, "chain_id": chain.chain_id, "source": "a" * 40,
+                      "topology_sha256": sha256(source).hexdigest(), "proposal": codec.digest(PROFILE, cls.proposal),
+                      "allocation_accounts": {role: role for role in allocations}}
+        cls.expected_review = codec.digest(readback.REVIEW, cls.review)
+
+    def verify(self, **changes):
+        return readback.verify(**({"genesis": self.genesis, "consents": self.consents, "proposal": self.proposal,
+                                   "review": self.review, "expected_review": self.expected_review,
+                                   "topology_path": self.topology_path} | changes))
+
+    def test_reconciles_disposable_genesis_without_authorizing_activation(self):
+        receipt = self.verify()
+        self.assertEqual(receipt["opening_supply_atoms"], "1000000000000000000")
+        self.assertEqual(receipt["allocations_atoms"]["founder"], "52200000000000000")
+        self.assertEqual((receipt["validators"], receipt["observer_leaves"]), (4, 1))
+        self.assertFalse(receipt["activation_checked"])
+
+    def test_rejects_changes_to_reviewed_amounts_and_role_consents(self):
+        with self.assertRaisesRegex(ValueError, "independently retained commitment"):
+            self.verify(expected_review=codec.digest(readback.REVIEW, {}))
+        proposal = {**self.proposal, "genesis_supply_whole_units": 900_000_000}
+        with self.assertRaisesRegex(ValueError, "monetary proposal differs"):
+            self.verify(proposal=proposal)
+        genesis = deepcopy(self.genesis)
+        genesis["accounts"]["founder"]["balance"] -= 1
+        genesis["accounts"]["fees"]["balance"] += 1
+        review = {**self.review, "chain_id": ledger.Ledger(genesis).chain_id}
+        with self.assertRaisesRegex(ValueError, "exact reviewed allocations"):
+            self.verify(genesis=genesis, review=review, expected_review=codec.digest(readback.REVIEW, review))
+        consents = {**self.consents, "approvals": self.consents["approvals"][:-1]}
+        with self.assertRaisesRegex(ValueError, "must attest"):
+            self.verify(consents=consents)
+        with self.assertRaisesRegex(ValueError, "different genesis"):
+            self.verify(consents={**self.consents, "chain_id": "TEST"})
+
+    def test_rejects_topology_changes_and_requires_an_observer_leaf(self):
+        with TemporaryDirectory() as directory:
+            topology_path = Path(directory) / "topology.json"
+            source = codec.canonical({**self.topology, "observer_pins": []})
+            topology_path.write_bytes(source)
+            with self.assertRaisesRegex(ValueError, "independent SHA-256 pin"):
+                self.verify(topology_path=topology_path)
+            review = {**self.review, "topology_sha256": sha256(source).hexdigest()}
+            with self.assertRaisesRegex(ValueError, "observer leaf"):
+                self.verify(topology_path=topology_path, review=review,
+                            expected_review=codec.digest(readback.REVIEW, review))
