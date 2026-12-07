@@ -117,6 +117,21 @@ def verify(policy, pin, signed, package, *, now, retained=None, backend=None):
     return result
 
 
+def _require_platform(filename, suffix):
+    if type(filename) is not str or not filename.endswith(suffix):
+        raise ValueError("the signed wallet release targets a different platform")
+
+
+def verify_first_install(policy, pin, signed, package, platform, *, now):
+    """Authenticate a local desktop installer with an independently enrolled release policy."""
+    filename = Path(package).name
+    _require_platform(filename, _DESKTOP_PACKAGES[platform])
+    result = verify(policy, pin, signed, package, now=now)
+    target = signed["manifest"]
+    return {**result, "platform": platform, "filename": filename,
+            "release": target["commit"], "sha256": target["sha256"]}
+
+
 def _response(url, hosts):
     def check_endpoint(address):
         endpoint = urlsplit(address)
@@ -189,8 +204,7 @@ class DesktopUpdates:
             raise
         manifest = signed["manifest"]
         filename = manifest["filename"]
-        if type(filename) is not str or not filename.endswith(self.suffix):
-            raise ValueError("the signed wallet release targets a different platform")
+        _require_platform(filename, self.suffix)
         retained = None
         if self.floor.exists() or self.floor.is_symlink():
             retained = wallet._read_regular(self.floor, private=True)
@@ -260,16 +274,22 @@ def main(argv=None):
     parser.add_argument("--policy-pin", required=True)
     parser.add_argument("--approval", type=Path, required=True)
     parser.add_argument("--package", type=Path, required=True)
-    parser.add_argument("--floor", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--floor", type=Path, help="verify an update and retain its rollback floor")
+    mode.add_argument("--platform", choices=_DESKTOP_PACKAGES,
+                      help="check a first installer for this platform offline and print its verification receipt")
     args = parser.parse_args(argv)
     try:
-        directory = private_directory(args.floor.parent, "the update floor needs a private locally owned directory")
-        with private_lock(directory / "instance.lock"):
-            existed = args.floor.exists() or args.floor.is_symlink()
-            retained = wallet._read_regular(args.floor, private=True) if existed else None
-            result = verify(wallet.read_json(args.policy), args.policy_pin, wallet.read_json(args.approval),
-                            args.package, now=int(time()), retained=retained)
-            wallet.write_json(args.floor, result, replace=existed)
+        policy, signed = wallet.read_json(args.policy), wallet.read_json(args.approval)
+        if args.platform is not None:
+            result = verify_first_install(policy, args.policy_pin, signed, args.package, args.platform, now=int(time()))
+        else:
+            directory = private_directory(args.floor.parent, "the update floor needs a private locally owned directory")
+            with private_lock(directory / "instance.lock"):
+                existed = args.floor.exists() or args.floor.is_symlink()
+                retained = wallet._read_regular(args.floor, private=True) if existed else None
+                result = verify(policy, args.policy_pin, signed, args.package, now=int(time()), retained=retained)
+                wallet.write_json(args.floor, result, replace=existed)
     except (ValueError, OSError, TypeError, KeyError) as error:
         parser.exit(2, f"{error}\n")
     print(canonical(result).decode())

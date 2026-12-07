@@ -170,12 +170,15 @@ DESKTOP_WALLET_EXTRA_FILES = (
 )
 WIDE_WALLET_PROFILE = "4401b4bc580941a7adcff5f5028200e64878804194dc2444d80d5c09ac07ce07"
 WIDE_WALLET_CLOSURE = "d2a2b44cb9194e1fafd8690b91254417f6406ebc3709e4e4fc82b4c6c11ead8c"
-WIDE_MIRROR_WALLET_CLOSURE = "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05"
 WIDE_WALLET_REPLAY_PROFILES = {
-    WIDE_WALLET_PROFILE: {WIDE_WALLET_CLOSURE, WIDE_MIRROR_WALLET_CLOSURE},
+    WIDE_WALLET_PROFILE: {
+        WIDE_WALLET_CLOSURE,
+        "60275e5dcdc74c24bf66d78d94b2bc4c0f1a337b8b9750bc387eb8f188e7cb05",  # Independent mirror route
+    },
     "e971c9f3ac8de01d12877f0d24cac796474aee981e528158fbcdb6dc51d3bf78": {
         "d7917b3acac163bc452e2ba38c3e2ae6cb2ee8ed438c23fb68c919bc80bcfd01",  # Verified accounting view
         "94449af0ca5eb9e78bcdf079a0eaaa2c2973e230d800b0a1abb32567b4b7ef79",  # With independent mirrors
+        "9c93a6366da52b36d401be80a92f9ffed8bcc5a5715d2a7fc75aa935d208da97",  # Integrated wallet and first-install verifier
     },
 }
 WIDE_WALLET_EXTRA_FILES = (

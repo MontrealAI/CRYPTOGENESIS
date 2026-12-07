@@ -1,10 +1,10 @@
 """Wallet and new-profile policy controls exercised with disposable production algorithms."""
 
 from base64 import b64decode, b64encode
-from contextlib import nullcontext
+from contextlib import nullcontext, redirect_stderr, redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import time
@@ -256,6 +256,34 @@ class FinalWalletControls(unittest.TestCase):
 
             desktop_manifest = {**manifest, "filename": f"SOVEREIGN-WALLET-{commit[:12]}-macos-arm64.dmg"}
             desktop_signed = approved(desktop_manifest)
+            first_package = Path(root) / desktop_manifest["filename"]
+            first_package.write_bytes(data)
+            policy_file, approval_file = Path(root) / "policy.json", Path(root) / "approval.json"
+            wallet.write_json(policy_file, authority)
+            wallet.write_json(approval_file, desktop_signed)
+            args = ["--policy", str(policy_file), "--policy-pin", pin, "--approval", str(approval_file),
+                    "--package", str(first_package), "--platform"]
+            output = StringIO()
+            files = set(Path(root).iterdir())
+            with (patch.object(wallet_update, "time", return_value=now),
+                  patch.object(wallet_update, "_response") as requested_first_install,
+                  patch.object(wallet_update.DesktopUpdates, "_open_installer") as executed,
+                  redirect_stdout(output)):
+                wallet_update.main([*args, "macos-arm64"])
+                receipt = loads(output.getvalue().encode())
+                self.assertEqual((receipt["platform"], receipt["release"], receipt["sha256"]),
+                                 ("macos-arm64", commit, sha256(data).hexdigest()))
+                for arguments, error_text in (([*args, "macos-x64"], "different platform"),
+                                              ([*args[:3], "0" * 96 + ":" + "0" * 96, *args[4:], "macos-arm64"],
+                                               "differs from the trusted policy")):
+                    errors = StringIO()
+                    with redirect_stderr(errors), self.assertRaises(SystemExit) as refused:
+                        wallet_update.main(arguments)
+                    self.assertEqual(refused.exception.code, 2)
+                    self.assertIn(error_text, errors.getvalue())
+                requested_first_install.assert_not_called()
+                executed.assert_not_called()
+            self.assertEqual(set(Path(root).iterdir()), files)
             updates = wallet_update.DesktopUpdates(Path(root) / "desktop", authority, pin, "macos-arm64", installed=1)
             requested = []
 

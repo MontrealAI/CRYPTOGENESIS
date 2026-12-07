@@ -65,6 +65,7 @@ sovereign-discovery = "qualification.discovery_transcendence.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["cryptogenesis", "cryptogenesis.*", "qualification", "qualification.*", "sovereign_compute", "sovereign_compute.*"]
+exclude = ["qualification.sovereign_key_recovery.desktop_trial"]
 
 [tool.setuptools.package-data]
 "qualification.sovereign_key_recovery" = ["english.txt", "UPSTREAM-LICENSE.txt", "README.md", "bip39-vectors.json", "acvp-keygen.json"]
