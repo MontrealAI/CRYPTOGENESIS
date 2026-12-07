@@ -56,6 +56,17 @@ def prepare(initial, seal, policy, approval, **scope):
             "first_block": certified.tip, "observed_at": scope["at_unix"]}
 
 
+def verify_authority_signatures(initial, policy, statement, signatures):
+    """Check the receipt quorum against the authenticated founding policy."""
+    authorities = policy["authorities"]
+    signatures = _object(signatures, label="commissioning authority signatures")
+    if not signatures.keys() <= authorities.keys() or len(signatures) < 2 * len(authorities) // 3 + 1:
+        raise LedgerError("commissioning requires the enrolled authority quorum")
+    retired = initial.state["retired_families"]
+    for name, bundle in signatures.items():
+        initial._authorize(authorities[name], bundle, message(statement), retired, exclude_retired=True)
+
+
 def verify(initial, identity, read_seal, receipt, policy, approval, *, release_sha, topology_sha256,
            at_unix, checkpoint_bundle, witness_policy, witness_pin, minimum_height=1, protected_keys=(), transport_keys=(),
            compute_review=None, commerce_review=None, founding_package=None):
@@ -81,13 +92,7 @@ def verify(initial, identity, read_seal, receipt, policy, approval, *, release_s
             or statement["approval_id"] != authorized.approval_id):
         raise LedgerError("commissioning must bind the exact authenticated SOV founding approval")
 
-    authorities = policy["authorities"]
-    signatures = _object(receipt["signatures"], label="commissioning authority signatures")
-    if not signatures.keys() <= authorities.keys() or len(signatures) < 2 * len(authorities) // 3 + 1:
-        raise LedgerError("commissioning requires the enrolled authority quorum")
-    retired = initial.state["retired_families"]
-    for name, bundle in signatures.items():
-        initial._authorize(authorities[name], bundle, message(statement), retired, exclude_retired=True)
+    verify_authority_signatures(initial, policy, statement, receipt["signatures"])
 
     retained = {"chain_id": initial.chain_id, "height": 1, "block_id": statement["first_block"]}
     first = read_seal(1)

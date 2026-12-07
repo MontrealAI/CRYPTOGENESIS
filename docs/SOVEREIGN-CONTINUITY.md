@@ -12,6 +12,16 @@ The founding and runtime authority checks have different inputs and different va
 
 After a verified founding, the intended GENESIS CONTROL Ω mode is observation and any legitimately retained functions under the adopted constitution.
 
+## Prepare the commissioning receipt
+
+Run `python -m qualification.commissioning_handoff prepare --help` for the public inputs. Bring the independently pinned chain identity, source and topology, the four founding files, the complete version-two approval, and the first certified native seal. The command verifies those inputs against the current UTC time and writes the exact public commissioning statement and its Base64-encoded signing transcript.
+
+Each enrolled authority independently inspects the same founding inputs and observes the first certificate during the approval window. Its protected signer signs the decoded transcript with the required enrolled algorithms. Each authority returns one JSON fragment containing `authority` and `signatures`. The signatures map uses the native algorithm names and encoded detached signatures. Keep signing keys in their existing custody systems.
+
+Run `python -m qualification.commissioning_handoff assemble --help` with the same public founding inputs, the retained `--request`, and a `--fragment` argument for each distinct authority. The command reproduces the transcript, verifies the enrolled quorum, and writes the receipt expected by the operator's `--commissioning-receipt` option. A verified receipt can be assembled from retained attestations after expiry. Its signatures must attest the original observation during the valid approval window.
+
+The operator independently verifies the current witnessed checkpoint, retained certified history, exclusive custody and current roster before resuming. The receipt alone gives no authority to start a peer.
+
 ## Executable bounded specification
 
 Run from the exact repository source with its supported Python.

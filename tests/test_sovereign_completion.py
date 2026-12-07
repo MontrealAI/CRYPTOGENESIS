@@ -17,7 +17,7 @@ from cryptogenesis import archive, economics, extensions, financial_gate, histor
 from cryptogenesis.codec import canonical, digest, loads
 from cryptogenesis.wallet_app import WalletApplication, WalletServer
 from cryptogenesis.wallet_sdk import Vault
-from qualification import financial_continuity
+from qualification import commissioning_handoff, financial_continuity
 from qualification.checkpoint_sync import Follower, page_name, publish, restore_ledger, state_head
 from qualification.device_broker import SignerJournal
 from qualification.distributed_peer import leader, signed_message
@@ -538,6 +538,53 @@ class CompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unavailable or expired"):
                 financial_continuity.prepare(chain, fixture.seals[0], policy, approval, at_unix=200, **scope)
             receipt = {"statement": commissioned, "signatures": quorum(financial_continuity.message(commissioned))}
+            sources = {
+                "--genesis": (root / "genesis.json", genesis),
+                "--policy": (root / "policy.json", policy),
+                "--approval": (root / "approval.json", approval),
+                "--first-seal": (root / "first.json", fixture.seals[0]),
+            }
+            inputs = ["--chain-id", chain.chain_id, "--release-sha", release, "--topology-sha256", topology,
+                      "--founding-package", str(root)]
+            for name, (path, data) in sources.items():
+                wallet.write_json(path, data)
+                inputs.extend((name, str(path)))
+            output = root / "commissioning-request.json"
+            with patch("qualification.commissioning_handoff.time", return_value=120):
+                commissioning_handoff.main(["prepare", *inputs, "--output", str(output)])
+            request = wallet.read_json(output)
+            self.assertEqual(request["statement"], commissioned)
+            self.assertEqual(request["transcript_base64"],
+                             b64encode(financial_continuity.message(commissioned)).decode("ascii"))
+            fragments = []
+            for name, bundle in receipt["signatures"].items():
+                path = root / f"{name}.json"
+                wallet.write_json(path, {"authority": name, "signatures": bundle})
+                fragments.extend(("--fragment", str(path)))
+            receipt_path = root / "commissioning-receipt.json"
+            command = ["assemble", *inputs, "--request", str(output), "--output", str(receipt_path)]
+            with patch("qualification.commissioning_handoff.time", return_value=200):
+                with patch("sys.stderr") as stderr, self.assertRaises(SystemExit):
+                    commissioning_handoff.main(["prepare", *inputs, "--output", str(root / "expired.json")])
+                self.assertIn("unavailable or expired", "".join(call.args[0] for call in stderr.write.call_args_list))
+                self.assertFalse((root / "expired.json").exists())
+                for unsafe, message in (
+                    (fragments[:2], "enrolled authority quorum"),
+                    ([*fragments[:4], *fragments[:2]], "duplicate commissioning authority"),
+                ):
+                    with patch("sys.stderr") as stderr, self.assertRaises(SystemExit):
+                        commissioning_handoff.main([*command, *unsafe])
+                    self.assertIn(message, "".join(call.args[0] for call in stderr.write.call_args_list))
+                    self.assertFalse(receipt_path.exists())
+                wallet.write_json(output, {**request, "transcript_base64": "AA=="}, replace=True)
+                with patch("sys.stderr") as stderr, self.assertRaises(SystemExit):
+                    commissioning_handoff.main([*command, *fragments])
+                self.assertIn("exact verified founding transcript",
+                              "".join(call.args[0] for call in stderr.write.call_args_list))
+                self.assertFalse(receipt_path.exists())
+                wallet.write_json(output, request, replace=True)
+                commissioning_handoff.main([*command, *fragments])
+            receipt = wallet.read_json(receipt_path)
             witness, witness_keys = self.witnesses(chain)
             snapshot = root / "snapshot"
             manifest = publish(fixture.ledger, snapshot)
