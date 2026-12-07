@@ -29,6 +29,8 @@ sudo "$PYTHON" -IB deploy/install-ubuntu-testnet.py \
 
 Pour préparer les fichiers sans privilèges, reprenez la commande sans `sudo` et ajoutez `--root "$STAGE"`, où `$STAGE` est un répertoire vide existant. Une nouvelle exécution avec les mêmes entrées vérifie et réutilise les fichiers installés. Si les données publiques, les octets du moteur d’exécution ou les définitions de services diffèrent, l’installation s’arrête avant d’écraser un fichier en conflit. Une première installation interrompue peut reprendre à partir des fichiers concordants. Le programme vérifie les consentements signés de la genèse et l’inscription des identités de transport, puis écrit les fichiers publics. L’activation des services demeure une décision de l’administrateur.
 
+Pour une nouvelle installation avec une version compatible, ajoutez `--watchdog-seconds` et choisissez l’intervalle en fonction de l’itération la plus lente mesurée sur ce matériel pendant la qualification. Le service se déclare prêt après avoir terminé sa première itération. Si la boucle se bloque, les notifications cessent et systemd peut redémarrer le même rôle local avec son journal de signature existant. Le délai de démarrage vaut deux fois l’intervalle du chien de garde, avec un minimum de trois minutes. Après cinq démarrages sur une fenêtre de six intervalles plus une minute, systemd bloque les tentatives suivantes pour permettre à l’exploitant d’intervenir. Maintenez la surveillance indépendante des points de contrôle. Le chien de garde suit l’état de la boucle locale et l’observateur établit la progression certifiée.
+
 ## Mettre en place la garde des clés et démarrer
 
 ```sh

@@ -25,6 +25,7 @@ from .distributed_peer import _Handler
 from .faest_bridge import open_bridge as open_faest
 from .live_admission import LiveNode, submit_file
 from .roster_restart import read_restart
+from .service_supervision import poll_operator
 from .sqisign_bridge import open_bridge as open_sqisign
 from .unified_network import CachedCrypto, StandardCrypto, verify_certified
 from .unified_rules import StandardNativeLedger, UnifiedLedger
@@ -225,8 +226,7 @@ def run(args):
                            outages=args.disable_signing_suite, external_signing=args.external_signing,
                            certified_base=certified_base, checkpoint_witnesses=checkpoint_keys,
                            activation=activation) as peer:
-            while not stopping.wait(0.04):
-                peer.poll()
+            poll_operator(peer, stopping)
 
 
 def main(argv=None):

@@ -29,6 +29,8 @@ sudo "$PYTHON" -IB deploy/install-ubuntu-testnet.py \
 
 A nonprivileged dry staging run uses the same command without `sudo`, adding `--root "$STAGE"` for an existing empty directory. Identical reruns verify and reuse the installed material. Differing public inputs, runtime bytes or service definitions stop the installation before any conflicting file is replaced. An interrupted first installation can resume from matching files. The command verifies signed genesis consents and transport enrollment, writes public files and leaves service activation to the operator.
 
+For a new installation with a release that supports supervisor notifications, add `--watchdog-seconds` with an interval measured against the slowest qualified poll on that hardware. The service reports readiness after its first completed operator poll. A stalled poll stops watchdog notifications, allowing systemd to restart the same local role with its existing signer store. The startup timeout is twice the watchdog interval with a three-minute floor. Five starts within six watchdog intervals plus one minute stop the restart cycle for operator inspection. Keep independent checkpoint monitoring active. Local watchdog receipts establish loop health and the observer establishes certified progress.
+
 ## Enroll custody and start
 
 ```sh

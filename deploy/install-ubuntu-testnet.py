@@ -103,6 +103,8 @@ def stage(args):
                         "--no-compile", "--target", str(deps), str(args.wheel.resolve())], check=True)
         if args.prague_workers is not None and not (deps / "qualification/prague_live_launcher.py").is_file():
             fail("the authenticated wheel does not support supervised operator workers")
+        if args.watchdog_seconds is not None and not (deps / "qualification/service_supervision.py").is_file():
+            fail("the authenticated wheel does not support validator readiness notifications")
         sys.path.insert(0, str(deps))
         from cryptogenesis.genesis_ceremony import verify_native_consents
         from cryptogenesis.peer_tls import certificate_pin, read_topology
@@ -153,6 +155,11 @@ else:
     role = args.role
     override = ("[Service]\nWorkingDirectory=/\nEnvironmentFile=\nExecStart=\nExecStart=" + native_cmd
                 + "\nLogNamespace=sovereign-testnet\nCPUAccounting=yes\nCPUWeight=200\nIOWeight=200\nTasksMax=128\n")
+    if args.watchdog_seconds is not None:
+        watchdog = args.watchdog_seconds
+        override += (f"Type=notify\nNotifyAccess=main\nWatchdogSec={watchdog}s\n"
+                     f"TimeoutStartSec={max(180, 2 * watchdog)}s\n\n"
+                     f"[Unit]\nStartLimitIntervalSec={6 * watchdog + 60}s\nStartLimitBurst=5\n")
     backup_unit = (deploy / "sovereign-testnet-backup@.service.in").read_text().replace(
         "@@HISTORY@@", f"{wheel_exec} history {helper_path}")
     watch_unit = (deploy / "sovereign-testnet-watch@.service.in").read_text().replace(
@@ -217,6 +224,8 @@ def main():
     parser.add_argument("--python", default="/usr/bin/python3", help="qualified host Python executable with pip")
     parser.add_argument("--prague-workers", type=int, choices=range(1, 9),
                         help="stage an authenticated wheel with supervised Prague V5 execution")
+    parser.add_argument("--watchdog-seconds", type=int, choices=range(30, 3601), metavar="30–3600",
+                        help="restart a stalled operator loop on its existing signer store")
     for name in ("genesis", "possession", "topology", "ca", "certificate", "wheel"):
         parser.add_argument("--" + name, required=True, type=Path)
     for name in ("chain-id", "topology-sha256", "ca-sha256", "wheel-sha256", "listen"):
