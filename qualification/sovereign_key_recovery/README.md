@@ -48,6 +48,19 @@ The ACVP fixture records independently published expected public-key digests for
 
 The Linux and macOS workflows run a native TEST journey with two separate wheel installations. It creates and funds a new account, migrates a legacy account, and restores and spends after removing the original local wallet data. It also enrolls an independent recovery policy, verifies that its keys cannot spend directly, replaces the spending credentials through the native recovery operation and checks that the consumed recovery words fail. A fresh reader replays the public certificates. The receipt records policy versions, balances and the terminal tip. The same journey can exercise the final spend through the installed French browser interface with the `--chromium` option. The Windows workflow checks the derivation vectors and encrypted vault with the installed Windows crypto runtime.
 
+## Graphical TEST trial
+
+The source checkout contains a native English and French recovery trial for the pinned loopback TEST network. It accepts the 24 words and optional secret in a local window and looks for an exact match to the current certified spending or recovery policy. After a match, the trial uses the existing encrypted vault format and a new device-local passphrase. The release wallet omits this trial module.
+
+The trial provider uses Botan 3.14.1's public key generation API. A key generator receives a single bounded input of 32 bytes for ML-DSA-65 or three 16-byte inputs for SLH-DSA-SHA2-128f. The generator rejects extra draws, missing draws and unexpected draw sizes. Run the public-vector interoperation check with the signed Botan source release and your pinned OpenSSL memory library. [Botan release and source signatures](https://botan.randombit.net/)
+
+```bash
+python -m qualification.sovereign_key_recovery.desktop_trial.botan_interop \
+  --botan "$LOCAL_LIBBOTAN" --libcrypto "$LOCAL_LIBCRYPTO"
+```
+
+On a private display with Tk, pass `--botan "$LOCAL_LIBBOTAN"` to `qualification.sovereign_key_recovery.journey` from a source checkout. The trial checks both languages, recovery with and without the optional secret, a wrong optional secret, retired spending words and a consumed recovery policy. The ceremony signs and certifies transactions with the recovered vault and independently replays the public ledger.
+
 ## Next promotion requirements
 
 An independent cryptographic implementation and security review remain required before real-value custody. Qualify recovery on each delivery platform, including device-side entropy, memory protection, on-device confirmation, approved firmware updates and secure signing. The Ledger HID host route hands an enrolled application only the reviewed transcript. Any device app deriving the keys must take the recovery words through the device's protected recovery interface and keep the seed off the host. [Ledger host interface](../../wallet-adapters/ledger/) · [Ledger cryptography requirements](https://developers.ledger.com/docs/device-app/integration/requirements/cryptography)

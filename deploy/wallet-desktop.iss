@@ -30,6 +30,12 @@ OutputDir={#Output}
 OutputBaseFilename={#Filename}
 SetupIconFile={#Stage}\sovereign-wallet.ico
 UninstallDisplayIcon={app}\sovereign-wallet.ico
+#ifdef WalletSigning
+SignTool=wallet-sign
+SignTool=wallet-audit
+SignedUninstaller=yes
+SignedUninstallerDir={#Output}
+#endif
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
