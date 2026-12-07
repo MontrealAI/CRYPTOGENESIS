@@ -22,6 +22,7 @@ from cryptogenesis.wallet_app import main
 main()
 '''
 UPDATE = LAUNCH.replace(b"cryptogenesis.wallet_app", b"cryptogenesis.wallet_update")
+WALLET_GUIDES = ("WALLET-EN.md", "WALLET-FR.md", "WALLET-BACKUP-AND-HANDOFF.md", "WALLET-LICENCE.md")
 WINDOWS_INPUTS = {
     "python": ("https://www.python.org/ftp/python/3.14.10/python-3.14.10-embed-amd64.zip",
                "90905e64a840557d8c1bc4f5b74db3d7ee85e3ffb217611cac1c7813acea4159"),
@@ -56,7 +57,7 @@ def build(root, wheel, revision, epoch, output):
         "update.py": (UPDATE, 0o644),
         wheel.name: (wheel_data, 0o644),
     }
-    for name in ("WALLET-EN.md", "WALLET-FR.md", "WALLET-LICENCE.md"):
+    for name in WALLET_GUIDES:
         path = root / "docs" / name
         if path.exists():
             entries[name] = (path.read_bytes(), 0o644)
@@ -85,7 +86,7 @@ def build_macos(root, wheel, revision, epoch, output):
                bundle + "MacOS/sovereign-wallet": ((root / "deploy/wallet-macos-launcher.sh").read_bytes(), 0o755),
                bundle + "Resources/launch.py": (LAUNCH, 0o644),
                bundle + "Resources/update.py": (UPDATE, 0o644)}
-    for name in ("WALLET-EN.md", "WALLET-FR.md", "WALLET-LICENCE.md"):
+    for name in WALLET_GUIDES:
         entries[name] = ((root / "docs" / name).read_bytes(), 0o644)
     with ZipFile(wheel) as package:
         for name in package.namelist():
@@ -138,7 +139,7 @@ def build_windows(root, wheel, revision, epoch, output, *, python_embed, sodium_
             if target in entries:
                 raise ValueError("wallet wheel contains duplicate resources")
             entries[target] = release.read(name)
-    for name in ("WALLET-EN.md", "WALLET-FR.md", "WALLET-LICENCE.md"):
+    for name in WALLET_GUIDES:
         entries[name] = (root / "docs" / name).read_bytes()
     entries["runtime-lock.json"] = (json.dumps(WINDOWS_INPUTS, indent=2, sort_keys=True) + "\n").encode("ascii")
     manifest = {"schema": "cryptogenesis.wallet.windows-install.v1", "source_commit": revision,

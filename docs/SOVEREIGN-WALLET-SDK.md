@@ -27,7 +27,7 @@ The root policy `cryptogenesis.wallet.release-policy.v1` defines a minimum seque
 
 ## Commercial integrations
 
-The desktop file and QR transfer importers accept the same v1 JSON. QR text carries the unsigned document. Either transport can be supplied by an untrusted application, so the user checks the resulting native review before authorizing the transfer.
+The desktop file and QR transfer importers accept the same v1 JSON. QR text carries the unsigned document. Either transport can be supplied by an untrusted application, so the user checks the resulting native review before authorizing the transfer. [User guide in English and French](WALLET-BACKUP-AND-HANDOFF.md)
 
 - [MetaMask Snap package](../wallet-adapters/metamask/) exposes an unverified exact-amount preview and creates unsigned transfer proposals for native authorization. Its manifest permits only dapp RPC. Entropy, network access and signing are outside its capability. Official distribution remains a vendor qualification path.
 - [Ledger protocol](../wallet-adapters/ledger/) ships a tested host-side APDU encoder, chunk reader and interoperability vectors in the wallet tests. A qualifying device application needs the native signing schemes, independent secure-element review, correct on-device clear signing, and vendor approval. The native vault is available without this integration.
