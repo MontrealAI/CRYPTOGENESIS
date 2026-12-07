@@ -33,6 +33,24 @@ _SODIUM = (
     "https://github.com/jedisct1/libsodium/releases/download/1.0.22-RELEASE/libsodium-1.0.22.tar.gz",
     "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349",
 )
+_WINDOWS_OPENSSL_ROOT = (
+    "https://raw.githubusercontent.com/python/cpython-bin-deps/"
+    "ef8a8d56d8eb5285bef39a1c6c9887f48b9b9d58/amd64/"
+)
+_WINDOWS_OPENSSL = {
+    "libcrypto-3.dll": (
+        _WINDOWS_OPENSSL_ROOT + "libcrypto-3.dll",
+        "2e9c9fc7863e9eeb8bc5a75b6e149425fe89e55bd6215928daeedba495baa01a",
+    ),
+    "libssl-3.dll": (
+        _WINDOWS_OPENSSL_ROOT + "libssl-3.dll",
+        "bb341d208efc9bd568ee39200c7fe590057a4ffc08f1553978e11cd740e0caa9",
+    ),
+    "openssl_license": (
+        _WINDOWS_OPENSSL_ROOT + "LICENSE.txt",
+        "ed72ce2b51ee58f117e5a021e2e04af158857f40269fbc03491f0b2a99dbcc96",
+    ),
+}
 _TARGETS = ("linux-amd64", "macos-arm64", "macos-x64", "windows-x64")
 _GUIDES = ("WALLET-DESKTOP.md", "WALLET-BACKUP-AND-HANDOFF.md", "WALLET-KEY-RC13.md", "WALLET-LICENCE.md")
 _SAFE_PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
@@ -40,7 +58,7 @@ _SAFE_PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-
 
 def _pins(target):
     if target == "windows-x64":
-        return WINDOWS_INPUTS
+        return {**WINDOWS_INPUTS, **_WINDOWS_OPENSSL}
     architecture, digest = _RUNTIMES[target]
     return {
         "python": (f"{_PBS}{_PYTHON}-{architecture}-install_only_stripped.tar.gz", digest),
@@ -91,7 +109,12 @@ def _extract_zip(archive, directory):
 
 def _add_runtime(target, resources, libraries, cache, native, licenses):
     if target == "windows-x64":
-        _extract_zip(_archive(cache, target, "python"), resources / "python")
+        python = resources / "python"
+        _extract_zip(_archive(cache, target, "python"), python)
+        # Python's TLS extension and native wallet signing use the same DLL pair.
+        for name in ("libcrypto-3.dll", "libssl-3.dll"):
+            shutil.copyfile(_archive(cache, target, name), python / name)
+        shutil.copyfile(_archive(cache, target, "openssl_license"), licenses / "openssl-LICENSE.txt")
         with ZipFile(_archive(cache, target, "sodium")) as source:
             library = libraries / "libsodium.dll"
             library.parent.mkdir()
