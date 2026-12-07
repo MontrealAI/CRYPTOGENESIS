@@ -17,7 +17,7 @@ DOMAIN = b"CRYPTOGENESIS/owner-approved-activation/v1\x00"
 FOUNDING_POLICY = "cryptogenesis.financial-authority.v2"
 FOUNDING_APPROVAL = "cryptogenesis.financial-activation.v2"
 FOUNDING_DOMAIN = b"CRYPTOGENESIS/authority-approved-founding-activation/v2\x00"
-ADOPTION_DOMAIN = b"CRYPTOGENESIS/founder-constitution-adoption/v1\x00"
+ADOPTION_DOMAIN = b"CRYPTOGENESIS/founder-constitution-adoption/v2\x00"
 FOUNDER_DOMAIN = b"CRYPTOGENESIS/founder-financial-activation/v1\x00"
 FOUNDING_FILES = {
     "release_manifest": "release-manifest.json",
@@ -87,12 +87,8 @@ def message(statement):
     return domain + canonical(statement)
 
 
-def _adoption(statement):
-    return {name: statement[name] for name in ("chain_id", "release", "topology_sha256", "founding_package")}
-
-
 def constitution_message(statement):
-    return ADOPTION_DOMAIN + canonical(_adoption(statement))
+    return ADOPTION_DOMAIN + canonical(statement)
 
 
 def founder_activation_message(statement):
@@ -232,7 +228,7 @@ def _verify(ledger, policy, approval, *, release_sha, topology_sha256, at_unix, 
                           state["retired_families"], exclude_retired=True)
         decisions = FoundingDecisions(
             commitments["constitution"],
-            digest("founding-constitution-adoption", _adoption(statement)),
+            digest("founding-constitution-adoption", statement),
             digest("founder-financial-activation", statement),
             expires,
         )

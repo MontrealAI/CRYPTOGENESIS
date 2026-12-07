@@ -453,6 +453,21 @@ class CompletionTests(unittest.TestCase):
             self.assertEqual(decision.founding_decisions.constitution, statement["founding_package"]["constitution"])
             self.assertNotEqual(decision.founding_decisions.adoption_id, decision.founding_decisions.activation_id)
 
+            revised_evidence = {**statement["review_evidence"], "legal": digest("test-evidence", "revised-legal")}
+            for field, value in (("review_evidence", revised_evidence), ("issued_at", now - 1), ("valid_until", now + 61)):
+                revised = {**statement, field: value}
+                revised_activation = {
+                    **approvals,
+                    "statement": revised,
+                    "founder_activation": wallet.sign_message(
+                        self.backend, founder, financial_gate.founder_activation_message(revised)),
+                    "approvals": {name: wallet.sign_message(self.backend, authorities[name], financial_gate.message(revised))
+                                  for name in tuple(authorities)[:3]},
+                }
+                with self.subTest(field=field):
+                    with self.assertRaisesRegex(ValueError, "invalid cryptographic signature"):
+                        financial_gate.verify(chain, policy, revised_activation, **arguments)
+
             with self.assertRaisesRegex(ValueError, "activation approval"):
                 financial_gate.verify(chain, policy, {k: v for k, v in approvals.items() if k != "founder_activation"},
                                       **arguments)
