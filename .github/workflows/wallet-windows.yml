@@ -74,7 +74,8 @@ jobs:
           & $launcher -IB $entry --help
           $env:CRYPTOGENESIS_LIBCRYPTO = "$installed/python/libcrypto-3.dll"
           $env:CRYPTOGENESIS_LIBSODIUM = "$installed/native/libsodium.dll"
-          python -m unittest -v tests.test_wallet_final tests.test_wallet_portability
+          $env:SOV_KEY_TEST_LIBCRYPTO = $env:CRYPTOGENESIS_LIBCRYPTO
+          python -m unittest -v tests.test_wallet_final tests.test_wallet_portability tests.test_sovereign_key_recovery
           python -m qualification.wallet_journey --wallet-launcher $launcher --wallet-entry $entry `
             --certificate-fixture --output qualification-output/journey
           python -m qualification.windows_wallet_controls $installed $env:SOVEREIGN_TEST_ARCHIVE qualification-output/windows-controls.json
