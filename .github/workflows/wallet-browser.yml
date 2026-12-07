@@ -1,0 +1,59 @@
+name: SOVEREIGN Wallet browser and offline qualification
+on:
+  pull_request:
+    paths:
+      - 'wallet-adapters/browser/**'
+      - 'cryptogenesis/submission.py'
+      - 'cryptogenesis/wallet_update.py'
+      - 'qualification/browser_wallet_journey.py'
+      - '.github/workflows/wallet-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-wallet:
+    runs-on: ubuntu-24.04
+    container: python@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+    timeout-minutes: 35
+    env:
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl libsodium23 git
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+      - name: Rebuild the same browser artifacts twice
+        run: |
+          set -eu
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          mkdir "$RUNNER_TEMP/browser-evidence"
+          npm --prefix wallet-adapters/browser ci --ignore-scripts --no-audit --no-fund
+          npm --prefix wallet-adapters/browser test > "$RUNNER_TEMP/browser-evidence/tests.txt"
+          npm --prefix wallet-adapters/browser run build -- "$RUNNER_TEMP/browser-evidence/release"
+          npm --prefix wallet-adapters/browser run build -- "$RUNNER_TEMP/browser-rebuild"
+          diff -r "$RUNNER_TEMP/browser-evidence/release" "$RUNNER_TEMP/browser-rebuild"
+      - name: Certify a payment after local graphical recovery
+        run: |
+          set -eu
+          python -m pip install --disable-pip-version-check playwright==1.62.0
+          python -m playwright install --with-deps chromium --only-shell
+          wallet_crypto="$(ldd "$(command -v openssl)" | awk '$1 == "libcrypto.so.3" && $2 == "=>" {print $3}')"
+          test -f "$wallet_crypto"
+          export CRYPTOGENESIS_BUNDLED_LIBCRYPTO="$wallet_crypto"
+          release="$RUNNER_TEMP/browser-evidence/release"
+          short="$(printf %.12s "$EXPECTED_SOURCE")"
+          python -m qualification.browser_wallet_journey \
+            --wallet "$release/SOVEREIGN-WALLET-$short-browser.html" \
+            --relay "$release/SOVEREIGN-WALLET-$short-browser-relay.html" \
+            --source "$EXPECTED_SOURCE" --output "$RUNNER_TEMP/browser-evidence/receipt.json"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        if: always()
+        with:
+          name: browser-wallet-qualification
+          path: ${{ runner.temp }}/browser-evidence/
+          if-no-files-found: error

@@ -33,8 +33,10 @@ _DESKTOP_PACKAGES = {
     "windows-x64": "-windows-x64.exe",
     "linux-amd64": "-linux-amd64.deb",
 }
+_FIRST_INSTALL_PACKAGES = {**_DESKTOP_PACKAGES, "web-browser": "-browser.html",
+                           "web-relay": "-browser-relay.html"}
 _PACKAGE = re.compile(r"SOVEREIGN-WALLET-([a-f0-9]{12})(?:\.tar\.gz|-(?:macos|windows-x64)\.zip|"
-                      + "|".join(map(re.escape, _DESKTOP_PACKAGES.values())) + ")")
+                      + "|".join(map(re.escape, _FIRST_INSTALL_PACKAGES.values())) + ")")
 _METADATA = "https://raw.githubusercontent.com/MontrealAI/CRYPTOGENESIS/wallet-updates/"
 _RELEASES = "https://github.com/MontrealAI/CRYPTOGENESIS/releases/download/"
 _MIRROR_HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?")
@@ -123,9 +125,9 @@ def _require_platform(filename, suffix):
 
 
 def verify_first_install(policy, pin, signed, package, platform, *, now):
-    """Authenticate a local desktop installer with an independently enrolled release policy."""
+    """Authenticate a local wallet artifact with an independently enrolled release policy."""
     filename = Path(package).name
-    _require_platform(filename, _DESKTOP_PACKAGES[platform])
+    _require_platform(filename, _FIRST_INSTALL_PACKAGES[platform])
     result = verify(policy, pin, signed, package, now=now)
     target = signed["manifest"]
     return {**result, "platform": platform, "filename": filename,
@@ -276,8 +278,8 @@ def main(argv=None):
     parser.add_argument("--package", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--floor", type=Path, help="verify an update and retain its rollback floor")
-    mode.add_argument("--platform", choices=_DESKTOP_PACKAGES,
-                      help="check a first installer for this platform offline and print its verification receipt")
+    mode.add_argument("--platform", choices=_FIRST_INSTALL_PACKAGES,
+                      help="check a first wallet download for this platform offline and print its verification receipt")
     args = parser.parse_args(argv)
     try:
         policy, signed = wallet.read_json(args.policy), wallet.read_json(args.approval)

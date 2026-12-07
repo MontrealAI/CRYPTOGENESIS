@@ -10,13 +10,14 @@ import re
 import socket
 import sqlite3
 from threading import BoundedSemaphore, Lock, Timer
+from urllib.parse import parse_qs, urlsplit
 
 from .certified_time import preview_at_head
 from .codec import canonical, loads
 from .history_renewal import retained_checkpoint
-from .ledger import LedgerError, block_id
+from .ledger import LedgerError, PQ_ONLY_LAUNCH_PROFILE, SUSTAINED_ROUND_PROFILE, _identifier, block_id
 from .network import Coordinator
-from .sdk import WitnessedClient
+from .sdk import WitnessedClient, balance_proof
 from .wallet import read_json
 from .wallet_storage import private_directory
 
@@ -397,13 +398,30 @@ class PublicSync:
         return None
 
 
+def browser_checkpoint(ledger, bundle, accounts):
+    """Package public proof objects for a browser that verifies its own witness policy."""
+    if (ledger.genesis.get("round_protocol") != SUSTAINED_ROUND_PROFILE
+            or ledger.genesis.get("launch_profile") != PQ_ONLY_LAUNCH_PROFILE
+            or ledger.genesis.get("native_asset", {}).get("symbol", "TEST") != "TEST"
+            or "financial_authority" in ledger.genesis or not 1 <= len(accounts) <= 12
+            or len(set(accounts)) != len(accounts)):
+        raise ValueError("unsupported browser TEST checkpoint")
+    statement = bundle["statement"]
+    if (statement["chain_id"], statement["height"], statement["block_id"], statement["state_root"]) != (
+            ledger.chain_id, ledger.height, ledger.tip, ledger.state_commitment()):
+        raise ValueError("a witness bundle for the current certified head is required")
+    return {"schema": "cryptogenesis.wallet.browser-checkpoint.v1", "checkpoint": bundle,
+            "accounts": [balance_proof(ledger, account) for account in accounts]}
+
+
 class AdmissionServer(ThreadingHTTPServer):
     request_queue_size = 32
     daemon_threads = True
 
-    def __init__(self, port, view, pool, sync=None):
+    def __init__(self, port, view, pool, sync=None, *, browser_access=False):
         self.view, self.pool = view, pool
         self.sync = sync
+        self.browser_access = browser_access
         self.slots = BoundedSemaphore(MAX_ACTIVE)
         super().__init__(("127.0.0.1", port), AdmissionHandler)
 
@@ -444,9 +462,26 @@ class AdmissionHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if self.server.browser_access and (
+                self.path == "/v1/transactions" or self.path.startswith("/v1/browser-checkpoint?")
+                or RECEIPT.fullmatch(self.path)):
+            self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        if not self.server.browser_access or self.path != "/v1/transactions":
+            return self._json(404, {"error": "unknown route"})
+        if (self.headers.get("Access-Control-Request-Method") != "POST"
+                or self.headers.get("Access-Control-Request-Headers", "").lower() != "content-type"):
+            return self._json(400, {"error": "unsupported preflight"})
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST")
+        self.send_header("Access-Control-Allow-Headers", "content-type")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_POST(self):
         if self.path != "/v1/transactions":
@@ -482,6 +517,19 @@ class AdmissionHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         try:
+            if self.server.browser_access and self.path.startswith("/v1/browser-checkpoint?") and self.server.sync:
+                if len(self.path) > 1600:
+                    return self._json(400, {"error": "invalid browser checkpoint request"})
+                query = parse_qs(urlsplit(self.path).query, strict_parsing=True, max_num_fields=12)
+                if set(query) != {"account"}:
+                    return self._json(400, {"error": "invalid browser checkpoint request"})
+                accounts = [_identifier(name, "browser checkpoint account") for name in query["account"]]
+                bundle = self.server.sync.get("/v1/sync/bundle")
+                if bundle is None:
+                    return self._json(503, {"error": "witness bundle unavailable"})
+                packet = browser_checkpoint(self.server.view.current(), bundle, accounts)
+                self._json(200, packet)
+                return
             if self.path.startswith("/v1/sync/") and self.server.sync:
                 record = self.server.sync.get(self.path)
                 if record is not None:
@@ -517,6 +565,8 @@ def main(argv=None):
     serve.add_argument("--sync-snapshot", type=Path)
     serve.add_argument("--sync-bundle", type=Path)
     serve.add_argument("--sync-seals", type=Path)
+    serve.add_argument("--browser-access", action="store_true",
+                       help="serve public TEST account proofs and allow cross-origin public transaction relay")
     queue = sub.add_parser("enqueue", help="admit a detached signed envelope without a web server")
     queue.add_argument("--archive", type=Path, required=True)
     queue.add_argument("--envelope", type=Path, required=True)
@@ -555,7 +605,7 @@ def main(argv=None):
                 if bool(args.sync_snapshot) != bool(args.sync_bundle):
                     parser.error("public state snapshots require a corresponding signed bundle")
                 source = PublicSync(args.sync_snapshot, args.sync_bundle, args.sync_seals or args.native_seals)
-                with AdmissionServer(args.port, view, pool, source) as server:
+                with AdmissionServer(args.port, view, pool, source, browser_access=args.browser_access) as server:
                     server.serve_forever()
                 return
             result = pool.submit(read_json(args.envelope), view.current())
