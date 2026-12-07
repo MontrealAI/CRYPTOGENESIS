@@ -368,7 +368,12 @@
           <div id="address-result" class="result qr-result" hidden>
             <canvas id="address-qr" role="img" aria-label="Receiving QR code" data-aria-t="receiveQr"></canvas>
             <code id="address-text"></code>
-            <div class="actions"><button id="copy-address" type="button" data-t="copyAddress">Copy address</button><button id="save-qr" type="button" class="quiet" data-t="saveQr">Save QR image</button></div>
+            <div class="actions"><button id="copy-address" type="button" data-t="copyAddress">Copy SOVEREIGN address</button><button id="save-qr" type="button" class="quiet" data-t="saveQr">Save QR image</button></div>
+            <details id="evm-address-details" hidden>
+              <summary data-t="evmCompatibilityAddress">0x compatibility identifier (SOVEREIGN Ω only)</summary>
+              <code id="evm-address-text"></code>
+              <p data-t="evmCompatibilityWarning">Not an Ethereum payment address. Use the full network-bound SOVEREIGN address or QR above to receive native funds.</p>
+            </details>
           </div>
         </form>
         <form id="receive-form" class="card form-card">

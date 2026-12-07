@@ -291,7 +291,17 @@ class WalletApplication:
         qr = QrCode.encode_text(uri, QrCode.Ecc.MEDIUM)
         matrix = ["".join("1" if qr.get_module(x, y) else "0" for x in range(qr.get_size()))
                   for y in range(qr.get_size())]
-        return {"address": uri, "account": name, "qr": matrix}
+        result = {"address": uri, "account": name, "qr": matrix}
+        # Optional display only: the QR and clipboard retain the complete native
+        # network-bound address. No external account mapping is trusted.
+        from .wallet_evm_address import describe
+
+        try:
+            result["evm_address"] = describe(ledger, name)["evm_address"]
+        except (ValueError, OSError):
+            # Preserve native access on older profiles or unavailable providers.
+            pass
+        return result
 
     def activity(self, data):
         _object(data, {"account", "before"}, "wallet activity")

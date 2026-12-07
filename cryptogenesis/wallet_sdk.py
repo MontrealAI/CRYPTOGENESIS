@@ -48,6 +48,8 @@ def address(chain_id, account):
 def recipient(value, chain_id):
     if type(value) is not str:
         raise ValueError("enter an account ID or SOVEREIGN address")
+    if re.fullmatch(r"0[xX][0-9a-fA-F]{40}", value):
+        raise ValueError("a bare 0x identifier is not a native payment address; use the full SOVEREIGN network-bound address")
     if not value.startswith("sovereign:v1:"):
         return _identifier(value, "recipient")
     parsed = _ADDRESS.fullmatch(value)
