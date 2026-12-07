@@ -198,9 +198,9 @@ def _exercise(root, fixture, args, resources):
         pair = recover_keys(fixture.crypto, phrase, secret, fixture.ledger.chain_id)
         assert candidate_account_id(fixture.ledger.chain_id, pair) == account
         assert card["policy"]["keys"] == {name: item.public_key for name, item in pair.items()}
-        # Resume before the account exists and before the sponsor issues its first authorization.
+        # Resume in French before the sponsor issues its first authorization.
         page.close()
-        page = english.new_page()
+        page = french.new_page()
         page.goto(local_html.as_uri())
         if not args.bind_profile:
             _profile(page, profile, "#profile-pin")
@@ -208,6 +208,7 @@ def _exercise(root, fixture, args, resources):
         page.locator("#words-input").fill(phrase)
         page.locator("#recover-secret").fill(secret)
         page.locator("#recover-form button").click()
+        expect(page.locator("html")).to_have_attribute("lang", "fr")
         assert _download(page, "#receive-card") == card
         expect(page.locator("#registration")).to_be_visible()
         expect(page.locator("#payment")).to_be_hidden()
@@ -247,6 +248,7 @@ def _exercise(root, fixture, args, resources):
         registration = fixture.wait_receipt(transport.locator("#receipt-id").text_content())
         assert fixture.ledger.state["accounts"][account]["balance"] == 100
         bundle()
+        page.close()
         english.close()
 
         transport.locator("#enrollment-offer button").click()

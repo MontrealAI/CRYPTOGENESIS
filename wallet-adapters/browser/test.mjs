@@ -7,7 +7,7 @@ import { hexToBytes } from "@noble/hashes/utils.js";
 import { deriveKeys, initialAccount, publicKeys, signMessage, verifySignature } from "./keys.mjs";
 import { releaseManifest, verifyRelease } from "./release.mjs";
 import { canonical, digest, encode, parseWire, shaHex, transcript } from "./wire.mjs";
-import { amountFromText } from "./wallet.mjs";
+import { amountFromText, authorizeRegistration, findAccount, receivingCard, reviewRegistration } from "./wallet.mjs";
 
 const formatCases = [
   '{"balance":9223372036854775807,"z":-9223372036854775807}',
@@ -53,6 +53,44 @@ test("wallet derivation binds the exact optional secret and protocol signature c
     assert(verifySignature(name, key, signature, message));
     assert.equal(verifySignature(name, key, signature, encode("changed")), false);
   }
+});
+
+test("account proofs distinguish enrollment from an existing or ambiguous wallet", () => {
+  const keys = deriveKeys(words, "TEST", chain);
+  const card = receivingCard(chain, keys);
+  const senderPolicy = { ...card.policy, keys: publicKeys(deriveKeys(words, "TEST sponsor", chain)) };
+  const sponsor = { policy: senderPolicy, nonce: 0n, balance: 100n };
+  const network = { chain, pin: chain, minimum: 0n, policy: { version: 1n, maximum_age_seconds: 10n },
+    genesis: { native_fees: { registration: 3n } } };
+  const statement = { schema: "cryptogenesis.checkpoint-statement.v1", chain_id: chain,
+    policy_digest: chain, policy_version: 1n, height: 1n, block_id: chain, state_root: chain,
+    issued_at: 5n, valid_until: 15n };
+  const request = { schema: "cryptogenesis.offline-transaction.v1",
+    anchor: { chain_id: chain, tip: chain, height: 1n },
+    transaction: { protocol: 1n, chain_id: chain, kind: "sponsor_account", actor: "sponsor",
+      nonce: 0n, policy_version: 1n, valid_until: 2n,
+      payload: { account: card.account, amount: 10n, fee: 3n, policy: card.policy } } };
+  const onlySponsor = { statement, accounts: { sponsor } };
+  assert.equal(findAccount(onlySponsor, keys), null);
+  const review = reviewRegistration(network, onlySponsor, keys, request, 6n);
+  assert.equal(review.body.payload.account, card.account);
+
+  const record = { policy: card.policy, nonce: 0n, balance: 0n };
+  const unique = { statement, accounts: { sponsor, received: record } };
+  assert.equal(findAccount(unique, keys), "received");
+  assert.throws(() => reviewRegistration(network, unique, keys, request, 6n), { message: "account" });
+
+  const rotated = { statement, accounts: { sponsor, [card.account]: { ...sponsor, policy: {
+    ...senderPolicy, version: 2n,
+  } } } };
+  assert.equal(findAccount(rotated, keys), null);
+  assert.throws(() => reviewRegistration(network, rotated, keys, request, 6n), { message: "account" });
+
+  const ambiguous = { statement, accounts: { sponsor, first: record, second: record } };
+  assert.throws(() => findAccount(ambiguous, keys), { message: "account_ambiguous" });
+  assert.throws(() => reviewRegistration(network, ambiguous, keys, request, 6n), { message: "account_ambiguous" });
+  assert.throws(() => authorizeRegistration(network, ambiguous, keys, request, review.id, 6n),
+    { message: "account_ambiguous" });
 });
 
 test("release authorities bind exact file bytes, source, target, freshness and rollback floor", async () => {

@@ -78,9 +78,10 @@ function units(atoms) {
 function renderAccount() {
   if (!account) return;
   const current = packet?.accounts[account.active];
-  const canEnroll = !current && !packet?.accounts[account.initial];
+  const canEnroll = !current && !account.matchError;
   get("account-id").textContent = account.active ?? account.initial;
-  get("match-status").textContent = copy[current ? "registered" : packet ? "wrongAccount" : "unregistered"];
+  get("match-status").textContent = account.matchError ? copy["error_" + account.matchError] :
+    copy[current ? "registered" : packet ? "wrongAccount" : "unregistered"];
   show("receive-card", canEnroll);
   show("registration", canEnroll);
   show("address-line", Boolean(current));
@@ -105,6 +106,34 @@ function clearRegistration() {
   show("registration-review", false);
 }
 
+function clearCheckpoint() {
+  packet = undefined;
+  account.active = null;
+  clearReview();
+  clearRegistration();
+  renderAccount();
+}
+
+function acceptCheckpoint(verified) {
+  const sameHeight = verified.statement.height === lastCheckpoint?.height;
+  lastCheckpoint = verified.statement;
+  packet = undefined;
+  account.active = null;
+  try {
+    // A different selection of account proofs cannot resolve ambiguity already seen at this height.
+    check(!(sameHeight && account.matchError === "account_ambiguous"), "account_ambiguous");
+    account.active = findAccount(verified, keys);
+    check(account.active !== null || !Object.hasOwn(verified.accounts, account.initial), "account");
+    account.matchError = null;
+    packet = verified;
+  } catch (error) {
+    account.matchError = error.message;
+    throw error;
+  } finally {
+    renderAccount();
+  }
+}
+
 function lock() {
   walletOperation++;
   clearKeys(keys);
@@ -125,7 +154,7 @@ function openWords(phrase, secret, index) {
   const initial = receivingCard(network.chain, derived).account;
   lock();
   keys = derived;
-  account = { initial, active: null };
+  account = { initial, active: null, matchError: null };
   show("entry", false);
   show("identity");
   renderAccount();
@@ -220,38 +249,22 @@ if (window.top === window.self) {
     bind("receive-card", () => download("sovereign-receive.json", receivingCard(network.chain, keys)));
     get("checkpoint-file").addEventListener("change", () => {
       walletOperation++;
-      packet = undefined;
-      account.active = null;
-      clearReview();
-      clearRegistration();
-      renderAccount();
+      clearCheckpoint();
     });
     bind("checkpoint", async () => {
       const operation = ++walletOperation;
-      packet = undefined;
-      account.active = null;
-      clearReview();
-      clearRegistration();
-      renderAccount();
+      clearCheckpoint();
       const value = await readFile("checkpoint-file");
       if (operation !== walletOperation) return;
-      const verified = verifyCheckpoint(network, value, now(), lastCheckpoint);
-      packet = verified;
-      lastCheckpoint = verified.statement;
-      try {
-        account.active = findAccount(verified, keys);
-        status("wallet-status", "");
-      } catch (error) {
-        if (error.message !== "account" || Object.hasOwn(verified.accounts, account.initial)) throw error;
-      } finally {
-        renderAccount();
-      }
+      acceptCheckpoint(verifyCheckpoint(network, value, now(), lastCheckpoint));
+      status("wallet-status", "");
     });
     get("registration-file").addEventListener("change", () => {
       walletOperation++;
       clearRegistration();
     });
     bind("registration", async () => {
+      clearReview();
       clearRegistration();
       const operation = ++walletOperation;
       const value = await readFile("registration-file");
@@ -264,9 +277,8 @@ if (window.top === window.self) {
         witnessed = verifyCheckpoint(network, value.checkpoint, now(), lastCheckpoint);
       }
       check(witnessed, "proof");
+      if (witnessed !== packet) acceptCheckpoint(witnessed);
       const review = reviewRegistration(network, witnessed, keys, request, now());
-      packet = witnessed;
-      lastCheckpoint = witnessed.statement;
       registration = { request, id: review.id };
       get("registration-sponsor").textContent = review.body.actor;
       get("registration-amount").textContent = units(review.body.payload.amount);

@@ -6,8 +6,8 @@ import { accountPattern, canonical, check, digest, encode, fields, integer, matc
 export function findAccount(checkpoint, keys) {
   const expected = canonical(publicKeys(keys));
   const matches = Object.entries(checkpoint.accounts).filter(([, record]) => canonical(record.policy.keys) === expected);
-  check(matches.length === 1, "account");
-  return matches[0][0];
+  check(matches.length < 2, "account_ambiguous");
+  return matches[0]?.[0] ?? null;
 }
 
 export function receivingCard(chain, keys) {
@@ -40,6 +40,7 @@ export function formatAmount(atoms, decimals) {
 export function reviewTransfer(network, checkpoint, keys, destination, amount, now) {
   freshCheckpoint(network, checkpoint.statement, now);
   const account = findAccount(checkpoint, keys);
+  check(account !== null, "account");
   const prefix = "sovereign:v1:" + network.chain + ":";
   const recipient = destination.startsWith(prefix) ? destination.slice(prefix.length) : destination;
   check(matches(recipient, accountPattern) && !/^0[xX][0-9a-fA-F]{40}$/.test(recipient) &&
@@ -76,6 +77,7 @@ export function reviewRegistration(network, checkpoint, keys, request, now) {
   const body = request.transaction;
   fields(body, ["protocol", "chain_id", "kind", "actor", "nonce", "policy_version", "valid_until", "payload"]);
   const card = receivingCard(network.chain, keys);
+  check(findAccount(checkpoint, keys) === null && !Object.hasOwn(checkpoint.accounts, card.account), "account");
   const sponsor = checkpoint.accounts[body.actor];
   const fees = network.genesis.native_fees;
   check(matches(body.actor, accountPattern) && body.actor !== card.account && sponsor &&
