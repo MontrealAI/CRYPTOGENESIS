@@ -10,6 +10,14 @@ from pathlib import Path
 from zipfile import ZipFile
 
 
+# These disposable recovery trials run from the authenticated source checkout.
+# The consumer wheel must exclude them and match every other project module.
+SOURCE_ONLY_RECOVERY_FILES = {
+    "qualification/sovereign_key_recovery/desktop_trial/botan_interop.py",
+    "qualification/sovereign_key_recovery/desktop_trial/graphical.py",
+}
+
+
 def declared_paths(text, name, *, class_name=None):
     statements = ast.parse(text).body
     if class_name:
@@ -55,7 +63,7 @@ def profile(repository, commit, *, reader=False, state_writer=False, wheel=None,
         python_paths = {
             name.decode() for name in git("ls-tree", "-rz", "--name-only", commit, "--", *packages).split(b"\0")
             if name.endswith(b".py")
-        }
+        } - SOURCE_ONLY_RECOVERY_FILES
         files = {}
         with ZipFile(wheel) as package:
             paths = [p for p in package.namelist() if p.startswith(packages) and not p.endswith("/")]
