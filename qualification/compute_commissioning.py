@@ -12,7 +12,7 @@ from cryptogenesis.ledger import LedgerError, _integer, _object, block_id
 from cryptogenesis.submission import transaction_id
 from cryptogenesis.wallet import read_json
 from cryptogenesis.wallet_storage import regular_fd
-from sovereign_compute import native, omega_commerce, omega_meter
+from sovereign_compute import native, omega_commerce, omega_meter, wide_economy
 from sovereign_compute.proof_bundle import load_history
 
 from .native_history import NativeHistory, seal_reader
@@ -29,6 +29,12 @@ METERED_JOB_ACTIONS = {"job_dispute": "disputes", "job_review": "reviews", "job_
                        "job_refund": "refunds", "job_settle": "settlements"}
 COMMERCE_OPERATIONS = set(COMMERCE_ACTIONS.values()) | set(METERED_JOB_ACTIONS.values())
 PLATFORMS = {"linux-x86-64", "linux-arm64"}
+
+
+def commerce_operations(profile):
+    if wide_economy.FIELD in profile:
+        return COMMERCE_OPERATIONS | {"wide_" + operation for operation in wide_economy.OPERATIONS}
+    return COMMERCE_OPERATIONS
 
 
 def campaign_context(ledger, manifest, *, release, operations=OPERATIONS):
@@ -132,7 +138,7 @@ def resource_audit(source, pins, *, commerce=False):
     if commerce and not (omega_commerce.enabled(config) and omega_meter.enabled(config)):
         raise LedgerError("commerce audit requires the sealed licensing and metered escrow policies")
     actions, committed = {}, {}
-    commerce_counts = dict.fromkeys(COMMERCE_OPERATIONS, 0)
+    commerce_counts = dict.fromkeys(commerce_operations(config), 0)
     peak = dict.fromkeys(("block_bytes", "application_bytes", "application_pages", "declared_fuel",
                          "reserved_storage_bytes"), 0)
     totals = dict.fromkeys(("actions", "fees", "declared_fuel", "receipts_observed",
@@ -166,6 +172,11 @@ def resource_audit(source, pins, *, commerce=False):
         app_layout = [row for row in state_pages.layout(manifest) if row[0] in state_pages.RECORD_RESERVES]
         reserved_bytes = sum(count * state_pages.RECORD_RESERVES[name] for name, _, count in app_layout)
         app_pages = sum((count + size - 1) // size for _, size, count in app_layout)
+        if wide_economy.FIELD in config:
+            count = len(state["compute"][wide_economy.FIELD])
+            width = state_pages.WIDE_SECTION[1]
+            app_pages += (count + width - 1) // width
+            reserved_bytes += count * state_pages.WIDE_RECORD_RESERVE
         observed = {"block_bytes": len(canonical(seal)), "application_bytes": len(canonical(state["compute"])),
                     "application_pages": app_pages, "declared_fuel": reserved_fuel, "reserved_storage_bytes": reserved_bytes}
         for label, value in observed.items():
@@ -176,6 +187,8 @@ def resource_audit(source, pins, *, commerce=False):
             "committed_actions_observed": committed, "totals": totals, "peaks": peak, "financial_activation": "held"}
     if commerce:
         result["commerce_operations"] = commerce_counts
+        if wide_economy.FIELD in config:
+            result["wide_accounting"] = wide_economy.reconcile(chain)
     return result
 
 
@@ -188,6 +201,8 @@ def _count_commerce(compute, rows, height, counts):
         action = payload["action"]
         if action in COMMERCE_ACTIONS:
             counts[COMMERCE_ACTIONS[action]] += 1
+        elif action == wide_economy.ACTION:
+            counts["wide_" + receipt[wide_economy.FIELD]["operation"]] += 1
         elif action in METERED_JOB_ACTIONS and compute["jobs"][payload["input"]["job"]].get("meter") is not None:
             counts[METERED_JOB_ACTIONS[action]] += 1
 

@@ -10,7 +10,7 @@ from cryptogenesis.codec import MAX_INT, canonical, digest
 from cryptogenesis.ledger import (LedgerError, MAX_NATIVE_BATCH_BYTES, MAX_TRANSACTIONS,
                                   _identifier, _integer, _object, fee_sponsor_message)
 
-from . import ordinary_job_archive
+from . import ordinary_job_archive, wide_economy
 from . import evm, portable_runtime, isolated_vm, native_jobs, omega_capital, omega_commerce, omega_meter, omega_protocol, prague, prague_resources, prague_state_intent, prague_temporal_intent, wasm_memory
 
 
@@ -67,6 +67,9 @@ def validate_config(config):
                 raise LedgerError("Compute fee sponsorship requires the strict valueless profile")
             fields.add("fee_sponsorship")
         extensions = config["profile"] in (STRICT_PROFILE, COMMERCE_PROFILE)
+        if extensions and wide_economy.FIELD in config:
+            wide_economy.validate_config(config[wide_economy.FIELD])
+            fields.add(wide_economy.FIELD)
         if extensions and "omega_assets" in config:
             if config["omega_assets"] != omega_protocol.PROFILE:
                 raise LedgerError("unknown sealed asset policy")
@@ -109,6 +112,9 @@ def initialize(state, config):
     state["compute"] = {"contracts": {}, "jobs": {}, "grants": {}, "receipts": {}}
     if ordinary_job_archive.enabled(config):
         state["compute"].update(retired_jobs={}, retired_job_bytes=0)
+    if wide_economy.FIELD in config:
+        wide_economy.validate_roles(config[wide_economy.FIELD], state["accounts"])
+        state["compute"][wide_economy.FIELD] = {}
     if "storage" in config:
         state["compute"]["storage"] = deepcopy(config["storage"])
     for identity, name in enumerate(sorted(state["accounts"]), 1):
@@ -182,6 +188,11 @@ def required_fee(config, payload, *, economic=False):
             raise LedgerError("capital requires a separate native commerce block")
         omega_capital._terms(data)
         return config["base_fee"]
+    if action == wide_economy.ACTION:
+        if wide_economy.FIELD not in config or "batch" in fields:
+            raise LedgerError("economic fabric requires its enrolled standalone profile")
+        wide_economy.read_input(data)
+        return config["base_fee"] + declared_fuel(payload) * config["fuel_price"]
     if action == ordinary_job_archive.ACTION:
         if not ordinary_job_archive.enabled(config) or "batch" in fields:
             raise LedgerError("terminal ordinary Job retirement requires its enrolled standalone profile")
@@ -221,6 +232,8 @@ def required_fee(config, payload, *, economic=False):
 
 def declared_fuel(payload):
     action, data = payload["action"], payload["input"]
+    if action == wide_economy.ACTION:
+        return wide_economy.declared_fuel(data)
     if action == portable_runtime.ACTION:
         return portable_runtime.inputs(data)[2]
     if action in evm.ACTIONS:
@@ -503,8 +516,18 @@ def apply(ledger, state, item, height, *, charge=True):
     payer["balance"] -= fee
 
     status, result, used, events = "committed", 0, 0, []
-    evm_receipt = economic_receipt = evm_meter = None
-    if action == portable_runtime.ACTION:
+    evm_receipt = economic_receipt = evm_meter = wide_receipt = None
+    if action == wide_economy.ACTION:
+        from .runtime import ExecutionFailure
+
+        staged = deepcopy(state)
+        try:
+            wide_receipt, used, events = wide_economy.apply(ledger, staged, body, height)
+            state_pages.check_application_reservation(staged["compute"])
+        except ExecutionFailure as error:
+            raise LedgerError("the licensed operation refused the exact settlement") from error
+        state.update(staged)
+    elif action == portable_runtime.ACTION:
         from .runtime import ExecutionFailure
 
         try:
@@ -622,6 +645,8 @@ def apply(ledger, state, item, height, *, charge=True):
                "fuel_used": used, "events": events}
     if action == portable_runtime.ACTION:
         receipt["runtime"] = portable_runtime.receipt(data)
+    if wide_receipt is not None:
+        receipt[wide_economy.FIELD] = wide_receipt
     if economic_receipt is not None:
         receipt[economic_delegation.FIELD] = economic_receipt
     if evm_receipt is not None:
@@ -659,6 +684,8 @@ def validate_snapshot(ledger, state, height):
         raise LedgerError("snapshot contains duplicate Compute account IDs")
     config = ledger.compute_config(state)
     fields = {"contracts", "jobs", "grants", "receipts"}
+    if wide_economy.FIELD in config:
+        fields.add(wide_economy.FIELD)
     if ordinary_job_archive.enabled(config):
         fields.update({ordinary_job_archive.SECTION, ordinary_job_archive.BYTES})
     registered = config["profile"] == STRICT_PROFILE and "evolution_registry" in ledger.genesis
@@ -704,6 +731,8 @@ def validate_snapshot(ledger, state, height):
     if compute.get("storage") != config.get("storage"):
         raise LedgerError("snapshot differs from the signed application storage policy")
     state_pages.layout(state_pages.index(state))
+    if wide_economy.FIELD in config:
+        wide_economy.validate_snapshot(ledger, state, config[wide_economy.FIELD], height)
     address_limit = storage_contract_limit(compute)
     executor = engine()
     for identity, contract in compute["contracts"].items():
@@ -770,6 +799,11 @@ def validate_snapshot(ledger, state, height):
         fields = {"height", "action", "status", "fee", "result", "fuel_used", "events"}
         receipt_height = _integer(receipt.get("height"), 1, height, "receipt height")
         max_fuel = MAX_FUEL
+        if receipt.get("action") == wide_economy.ACTION:
+            if wide_economy.FIELD not in config or receipt["status"] != "committed":
+                raise LedgerError("economic receipt requires the enrolled fabric and a committed action")
+            fields.add(wide_economy.FIELD)
+            wide_economy.validate_receipt(receipt.get(wide_economy.FIELD))
         if receipt.get("action") in economic_delegation.ACTIONS:
             if not enrolled:
                 raise LedgerError("economic receipt requires enrollment")

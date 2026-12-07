@@ -350,10 +350,21 @@
               <option value="jobs" data-t="computeJobs">Jobs and escrow</option>
               <option value="grants" data-t="computeGrants">Agent grants</option>
               <option value="receipts" data-t="computeReceipts">Recent execution receipts</option>
+              <option value="wide_economy" id="wide-economy-records" data-t="wideRecords" hidden disabled>Economic fabric</option>
             </select>
             <label for="compute-record-key" data-t="computeKey">Record ID</label>
-            <input id="compute-record-key" name="key" required maxlength="64" autocomplete="off" spellcheck="false">
+            <input id="compute-record-key" name="key" required maxlength="266" autocomplete="off" spellcheck="false">
             <button type="submit" class="quiet" data-t="viewCompute">Verify record</button>
+            <div id="economic-accounting" aria-live="polite" hidden>
+              <h4 id="economic-asset-name"></h4>
+              <p data-t="wideAccountingSource">Derived from the wallet’s verified checkpoint.</p>
+              <dl class="facts">
+                <div><dt data-t="wideSupply">Issued supply</dt><dd id="economic-supply"></dd></div>
+                <div><dt data-t="wideLiquid">Liquid balances</dt><dd id="economic-liquid"></dd></div>
+                <div><dt data-t="wideEscrow">Open escrow</dt><dd id="economic-escrow"></dd></div>
+                <div><dt data-t="wideTurnover">Cumulative transfers and settlements</dt><dd id="economic-turnover"></dd></div>
+              </dl>
+            </div>
             <pre id="compute-record" class="compute-record" aria-live="polite" tabindex="0" hidden></pre>
           </form>
         </article>
@@ -496,6 +507,11 @@
         <article class="card form-card secondary" id="desktop-updates" hidden>
           <h2 data-t="updates">Wallet updates</h2>
           <p id="desktop-release"></p>
+          <details id="update-source" hidden>
+            <summary data-t="updateMirror">Use a release mirror</summary>
+            <label for="update-mirror" data-t="updateMirrorAddress">HTTPS mirror directory</label>
+            <input id="update-mirror" type="url" autocomplete="off" spellcheck="false" maxlength="512">
+          </details>
           <div class="actions">
             <button type="button" class="quiet" id="check-update" data-t="checkUpdate">Check for updates</button>
             <button type="button" id="install-update" data-t="openUpdate" hidden>Download and open verified installer</button>
