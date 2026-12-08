@@ -2,6 +2,8 @@
 
 **VALIDATION TRANSCENDENCE ∞** fournit aux exploitants inscrits une console bilingue hors ligne pour vérifier l’affectation au réseau TEST et la participation certifiée, puis restaurer l’état public à partir d’un point de contrôle conservé séparément. [Console de validation et preuves publiques](docs/SOVEREIGN-VALIDATOR-CONTROL.md#français)
 
+**SOVEREIGN CONTINUITY ∞** met à l’épreuve la relève des tâches signées et la restauration TEST sans clé de validation auprès d’autres pairs authentifiés. [Interface opérationnelle et qualification](docs/SOVEREIGN-OPERATIONAL-TASKS.md#français)
+
 **[Centre de déploiement international](docs/worldwide/START-HERE-FR.md)** · [Preuves techniques STELLAR GENESIS](docs/stellar-genesis/START-FR.md)
 
 [Portail documentaire](https://montrealai.github.io/CRYPTOGENESIS/docs-fr.html) · [Commencer et vérifier sa première transaction](docs/START-HERE-FR.md) · [Parcours développeurs et agents IA](docs/BUILD-AND-AGENTS-FR.md)
