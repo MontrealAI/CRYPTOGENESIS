@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from unittest.mock import patch
 
-from cryptogenesis import genesis_ceremony, governance, guardian_test, ledger, wallet
+from cryptogenesis import genesis_ceremony, governance, guardian_service, guardian_test, ledger, wallet
 from cryptogenesis.codec import digest as commitment
 from cryptogenesis.peer_tls import certificate_pin
 from cryptogenesis.validator_status import verify
@@ -52,7 +52,7 @@ def reserve(names):
         return ports
 
 
-def run(output, library, *, graphical=None):
+def run(output, library, *, graphical=None, supervised=False):
     source, tree = source_identity()
     output.mkdir(mode=0o700)
     role = "guardian-01"
@@ -143,9 +143,33 @@ def run(output, library, *, graphical=None):
         wallet.write_json(possession, {"chain_id": chain.chain_id, "ports": genesis_ports, "approvals": consents})
         library = library.resolve(strict=True)
         library_pin = digest(library)
+        service_profile = private / "guardian-service.json"
+        service_leaf = transport.credentials[role]
+        wallet.write_json(service_profile, {
+            "schema": guardian_service.SCHEMA, "identity": role, "chain_id": chain.chain_id,
+            "genesis": str(genesis_file), "genesis_possession": str(possession), "topology": str(topology),
+            "topology_sha256": digest(topology), "state": str(state), "ca": str(service_leaf.ca),
+            "ca_sha256": digest(service_leaf.ca), "certificate": str(service_leaf.certificate),
+            "listen": "127.0.0.1", "libcrypto": str(library), "libcrypto_sha256": library_pin,
+        })
+        service_pin = digest(service_profile)
+        service = guardian_service.checked(service_profile, service_pin)[0]
+        rendered = private / service.name
+        rendered.write_bytes(service.config())
+        analyzer = Path("/usr/bin/systemd-analyze")
+        analyzed = analyzer.is_file()
+        if analyzed:
+            subprocess.run([analyzer, "verify", str(rendered)], capture_output=True, check=True, timeout=20)
         peers = {}
+        service_observations = {}
+        if supervised:
+            require(sys.flags.isolated, "user-service qualification needs the installed candidate under isolated Python")
+            require(guardian_service.current(service)["status"] == "not_installed",
+                    "user-service qualification requires a fresh role on a disposable user session")
 
         def stop(name):
+            if name == role and supervised:
+                return guardian_service.stop(service)
             process = peers.pop(name, None)
             if process is None or process.poll() is not None:
                 return
@@ -157,6 +181,12 @@ def run(output, library, *, graphical=None):
                 process.wait(timeout=5)
 
         def start(name):
+            if name == role and supervised:
+                observed = guardian_service.install_and_start(service)
+                require(observed.get("active") == "active" and observed["enabled"],
+                        "the enrolled user service did not reach readiness")
+                stack.callback(stop, name)
+                return observed
             credentials = transport.credentials[name]
             flags = ["-I"] if sys.flags.isolated else []
             cmd = [sys.executable, *flags, "-m", "qualification.component_operator", "run",
@@ -165,19 +195,24 @@ def run(output, library, *, graphical=None):
                    "--ca", str(credentials.ca), "--certificate", str(credentials.certificate),
                    "--tls-key", str(credentials.key), "--listen", "127.0.0.1", "--state", str(state),
                    "--identity", name, "--libcrypto", str(library), "--libcrypto-sha256", library_pin]
+            if name == role:
+                cmd = [sys.executable, *flags, "-m", "cryptogenesis.guardian_service", "run",
+                       str(service_profile), service_pin]
             with (output / f"{name}.log").open("ab") as log:
                 peers[name] = subprocess.Popen(cmd, stdout=log, stderr=log)
             stack.callback(stop, name)
 
         def status(name, height, *, alive=True):
-            if alive and peers[name].poll() is not None:
+            if alive and name in peers and peers[name].poll() is not None:
                 raise RuntimeError(f"{name} exited. See the public operator log.")
             path = state / name / "status.json"
             value = wallet.read_json(path) if path.is_file() else {}
             return value if value.get("height", -1) >= height else None
 
         for name in [*peer_roles, role]:
-            start(name)
+            started = start(name)
+            if supervised and name == role:
+                service_observations["installed"] = started
         for name in [*peer_roles, role]:
             wait_for(lambda: status(name, 0), name)
         observer_cred = transport.credentials[OBSERVER]
@@ -248,7 +283,11 @@ def run(output, library, *, graphical=None):
                     "live observation did not verify the assigned role's current co-signature")
             if desktop:
                 desktop.observe("validating")
-            stop(role)
+            stopped = stop(role)
+            if supervised:
+                require(stopped.get("active") == "inactive" and not stopped["enabled"],
+                        "the managed role did not stop safely")
+                service_observations["stopped"] = stopped
             degraded = observer.refresh()
             require(degraded["status"] == "degraded" and not degraded["peers_authenticated"][role],
                     "stopped validator retained live healthy status")
@@ -257,6 +296,25 @@ def run(output, library, *, graphical=None):
             start(role)
             wait_for(lambda: observer.refresh()["peers_authenticated"][role], "restarted validator mTLS")
             require(status(role, 2)["tip"] == observer.chain.tip, "restart lost the retained signing history")
+            if supervised:
+                before_restart = guardian_service.current(service)
+                after_restart = guardian_service.restart(service)
+                require(before_restart["MainPID"] != after_restart["MainPID"],
+                        "the managed restart did not replace the process")
+                service_observations["restarted"] = after_restart
+                guardian_service.control("kill", "--signal=SIGKILL", "--kill-whom=main", "--", service.name)
+
+                def autorestarted():
+                    observed = guardian_service.current(service)
+                    if (observed.get("active") == "active" and observed["MainPID"] != after_restart["MainPID"]
+                            and int(observed["NRestarts"]) > int(after_restart["NRestarts"])):
+                        return observed
+                    return None
+
+                service_observations["after_process_loss"] = wait_for(
+                    autorestarted, "systemd recovery after disposable process loss")
+                wait_for(lambda: observer.refresh()["peers_authenticated"][role], "recovered validator mTLS")
+                require(status(role, 2)["tip"] == observer.chain.tip, "automatic restart lost certified state")
             start(peer_roles[3])
             wait_for(lambda: status(peer_roles[3], 2), "returning peer catch-up")
             # Retirement is certified by governors and the existing native quorum.
@@ -281,7 +339,11 @@ def run(output, library, *, graphical=None):
               "terminal_checkpoint": terminal, "balances_test": balances, "keyless_restore": True,
               "restarted_native_signer_with_same_durable_store": True, "real_value_rewards_active": False,
               "applicant_signed_native_binding_to_transport_csr": True,
-              "foreign_genesis_rejected": True, "interrupted_enrollment_cleanup": True}
+              "foreign_genesis_rejected": True, "interrupted_enrollment_cleanup": True,
+              "pinned_service_entrypoint_certified_payment": True,
+              "systemd_unit_static_verification": analyzed,
+              "systemd_supervised_execution": supervised,
+              "user_service_observations": service_observations}
     if desktop:
         result.update(graphical_language=desktop.language, graphical_observations=desktop.observations)
     wallet.write_json(output / "receipt.json", result)
@@ -293,8 +355,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--libcrypto", type=Path, required=True)
     parser.add_argument("--gui", choices=("en", "fr"), help="exercise the graphical controls on the active display")
+    parser.add_argument("--user-service", action="store_true",
+                        help="use and exercise a native user manager on a disposable system")
     args = parser.parse_args()
-    print(json.dumps(run(args.output, args.libcrypto, graphical=args.gui), sort_keys=True), flush=True)
+    print(json.dumps(run(args.output, args.libcrypto, graphical=args.gui, supervised=args.user_service),
+                     sort_keys=True), flush=True)
 
 
 if __name__ == "__main__":
