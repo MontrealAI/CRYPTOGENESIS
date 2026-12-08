@@ -153,10 +153,11 @@ th,td{text-align:left;padding:.65rem;border-bottom:1px solid var(--rule)}
 td,thead th:last-child{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 tfoot{font-weight:750}details{margin:1.3rem 0}summary{cursor:pointer;padding:.45rem 0}
 dt{font-weight:700;margin-top:.7rem}dd{margin:0;overflow-wrap:anywhere;color:var(--muted);font-family:monospace}
+code{overflow-wrap:anywhere}
 footer{padding:1rem 0 2rem;border-top:1px solid var(--rule);color:var(--muted)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch;font:inherit}
 @media(max-width:32rem){.button,button{width:100%;justify-content:center}th,td{padding:.55rem .25rem}
-td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem);white-space:nowrap}}
+td,thead th:last-child{font-size:clamp(.78rem,3.25vw,.95rem)}}
 """
 
 
